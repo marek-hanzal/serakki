@@ -15,5 +15,10 @@ export const readCompletedProducerJobsFx = Effect.fn("readCompletedProducerJobsF
 }: readCompletedProducerJobsFx.Props) {
 	return Object.values(save.producerJobs)
 		.filter((job) => job.completesAtMs <= nowMs)
-		.sort(compareGameTimedJobs);
+		.sort((left, right) =>
+			compareGameTimedJobs({
+				left,
+				right,
+			}),
+		);
 });

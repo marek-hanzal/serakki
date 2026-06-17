@@ -52,6 +52,8 @@ export const startProducerProductFx = Effect.fn("startProducerProductFx")(functi
 	nextSave.producerJobs[jobId] = {
 		completesAtMs,
 		id: jobId,
+		outputTableId: checked.product.outputTableId,
+		placement: checked.product.placement,
 		producerItemInstanceId: action.producerItemInstanceId,
 		productId: action.productId,
 		startedAtMs: queuedStartAtMs,
