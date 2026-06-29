@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { consumeResolvedInputRefFx } from "~/v0/game/requirements/consumeResolvedInputRefFx";
-import { resolveInputRefsFx } from "~/v0/game/requirements/resolveInputRefsFx";
+import { consumeResolvedInputRefFx } from "~/v0/game/activation/consumeResolvedInputRefFx";
+import { resolveInputRefsFx } from "~/v0/game/activation/resolveInputRefsFx";
 import { createEngineTestConfig } from "~/v0/game/engine/test/createEngineTestConfig";
 import { runInitialSave } from "~/v0/game/engine/applyGameActionFx.testSupport";
 import type { GameEvent } from "~/v0/game/event/GameEventSchema";

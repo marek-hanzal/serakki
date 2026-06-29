@@ -1,4 +1,4 @@
-import { readActivationInputRequiredQuantity } from "~/v0/game/requirements/readActivationInputRequiredQuantity";
+import { readActivationInputRequiredQuantity } from "~/v0/game/activation/readActivationInputRequiredQuantity";
 
 export const readActivationInputStoredQuantityReady = ({
 	input,

@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { planActivationInputRefsFx } from "~/v0/game/requirements/planActivationInputRefsFx";
+import { planActivationInputRefsFx } from "~/v0/game/activation/planActivationInputRefsFx";
 import { createEngineTestConfig } from "~/v0/game/engine/test/createEngineTestConfig";
 import { runInitialSave } from "~/v0/game/engine/applyGameActionFx.testSupport";
 

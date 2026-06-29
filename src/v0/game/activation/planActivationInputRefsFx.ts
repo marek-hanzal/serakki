@@ -2,13 +2,13 @@ import { Effect } from "effect";
 import type { GameActionItemRef } from "~/v0/game/action/GameActionItemRefSchema";
 import type { GameSave } from "~/v0/game/engine/model/GameSaveSchema";
 import { readGameSaveInventorySlotQuantity } from "~/v0/game/inventory/GameSaveInventorySlot";
-import { isBoardItemConsumableAsInput } from "~/v0/game/requirements/isBoardItemConsumableAsInput";
+import { isBoardItemConsumableAsInput } from "~/v0/game/activation/isBoardItemConsumableAsInput";
 import {
 	type GameItemQuantityIndex,
 	readGameItemQuantity,
 } from "~/v0/game/quantity/GameItemQuantityIndex";
 
-interface ActivationInputRequirement {
+interface ActivationInputDemand {
 	itemId: string;
 	quantity: number;
 	mode?: "exact" | "upTo";
@@ -17,7 +17,7 @@ interface ActivationInputRequirement {
 export namespace planActivationInputRefsFx {
 	export interface Props {
 		excludedBoardItemIds?: ReadonlySet<string>;
-		inputs: readonly ActivationInputRequirement[];
+		inputs: readonly ActivationInputDemand[];
 		save: GameSave;
 		storedInputQuantities: GameItemQuantityIndex;
 	}

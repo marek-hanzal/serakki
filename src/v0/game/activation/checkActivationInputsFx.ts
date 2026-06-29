@@ -1,9 +1,9 @@
 import { Effect } from "effect";
-import { mergeActivationInputRequirementsFx } from "~/v0/game/requirements/mergeActivationInputRequirementsFx";
-import { readActivationInputSelectedQuantityAccepted } from "~/v0/game/requirements/readActivationInputSelectedQuantityAccepted";
-import { resolveInputRefsFx } from "~/v0/game/requirements/resolveInputRefsFx";
-import { sumResolvedInputRefsFx } from "~/v0/game/requirements/sumResolvedInputRefsFx";
-import type { GameActivationInput } from "~/v0/game/requirements/GameActivationInput";
+import { mergeActivationInputDemandsFx } from "~/v0/game/activation/mergeActivationInputDemandsFx";
+import { readActivationInputSelectedQuantityAccepted } from "~/v0/game/activation/readActivationInputSelectedQuantityAccepted";
+import { resolveInputRefsFx } from "~/v0/game/activation/resolveInputRefsFx";
+import { sumResolvedInputRefsFx } from "~/v0/game/activation/sumResolvedInputRefsFx";
+import type { GameActivationInput } from "~/v0/game/activation/GameActivationInput";
 import type { GameActionItemRefSchema } from "~/v0/game/action/GameActionItemRefSchema";
 import type { GameActionResolvedInputRef } from "~/v0/game/action/GameActionResolvedInputRef";
 import { GameEngineError } from "~/v0/game/engine/model/GameEngineError";
@@ -23,7 +23,7 @@ export const checkActivationInputsFx = Effect.fn("checkActivationInputsFx")(func
 	inputs,
 	inputRefs,
 }: checkActivationInputsFx.Props) {
-	const requiredByItemId = yield* mergeActivationInputRequirementsFx({
+	const demandedByItemId = yield* mergeActivationInputDemandsFx({
 		inputs,
 	});
 	const resolvedRefs = yield* resolveInputRefsFx({
@@ -35,54 +35,54 @@ export const checkActivationInputsFx = Effect.fn("checkActivationInputsFx")(func
 	});
 
 	for (const [itemId, selectedQuantity] of Object.entries(selectedByItemId)) {
-		const required = requiredByItemId[itemId];
-		if (!required) {
+		const demand = demandedByItemId[itemId];
+		if (!demand) {
 			return yield* Effect.fail(
 				GameEngineError.actionRejected(
 					"input_mismatch",
-					`Input "${itemId}" is not required by this activation.`,
+					`Input "${itemId}" is not used by this activation.`,
 				),
 			);
 		}
 		if (
 			!readActivationInputSelectedQuantityAccepted({
-				input: required,
+				input: demand,
 				selectedQuantity,
 			})
 		) {
 			return yield* Effect.fail(
 				GameEngineError.actionRejected(
 					"input_mismatch",
-					`Input "${itemId}" quantity mismatch (${selectedQuantity}/${required.quantity}).`,
+					`Input "${itemId}" quantity mismatch (${selectedQuantity}/${demand.quantity}).`,
 				),
 			);
 		}
 	}
 
-	for (const [itemId, required] of Object.entries(requiredByItemId)) {
-		if (!required) continue;
+	for (const [itemId, demand] of Object.entries(demandedByItemId)) {
+		if (!demand) continue;
 		const selectedQuantity = readGameItemQuantity({
 			itemId,
 			quantities: selectedByItemId,
 		});
 		if (
 			!readActivationInputSelectedQuantityAccepted({
-				input: required,
+				input: demand,
 				selectedQuantity,
 			})
 		) {
 			return yield* Effect.fail(
 				GameEngineError.actionRejected(
 					"input_mismatch",
-					`Input "${itemId}" quantity mismatch (${selectedQuantity}/${required.quantity}).`,
+					`Input "${itemId}" quantity mismatch (${selectedQuantity}/${demand.quantity}).`,
 				),
 			);
 		}
 	}
 
 	const consumedItemIds = new Set(
-		Object.entries(requiredByItemId)
-			.filter(([, requirement]) => requirement?.consume)
+		Object.entries(demandedByItemId)
+			.filter(([, demand]) => demand?.consume)
 			.map(([itemId]) => itemId),
 	);
 

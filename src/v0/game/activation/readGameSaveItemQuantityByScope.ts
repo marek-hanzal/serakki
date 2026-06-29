@@ -1,12 +1,12 @@
 import type { GameSave } from "~/v0/game/engine/model/GameSaveSchema";
 import { readGameSaveInventorySlotQuantity } from "~/v0/game/inventory/GameSaveInventorySlot";
-import type { GamePassiveRequirementScope } from "~/v0/game/requirements/GamePassiveRequirementScope";
+import type { GameItemQuantityScope } from "~/v0/game/activation/GameItemQuantityScope";
 
 export namespace readGameSaveItemQuantityByScope {
 	export interface Props {
 		itemId: string;
 		save: GameSave;
-		scope: GamePassiveRequirementScope;
+		scope: GameItemQuantityScope;
 	}
 }
 

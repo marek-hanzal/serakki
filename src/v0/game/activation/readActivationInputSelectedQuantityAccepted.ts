@@ -1,4 +1,4 @@
-import { readActivationInputMode } from "~/v0/game/requirements/readActivationInputMode";
+import { readActivationInputMode } from "~/v0/game/activation/readActivationInputMode";
 
 export const readActivationInputSelectedQuantityAccepted = ({
 	input,
