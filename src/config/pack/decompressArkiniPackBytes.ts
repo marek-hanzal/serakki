@@ -1,5 +1,5 @@
 import { bytesToArrayBuffer } from "~/config/pack/bytesToArrayBuffer";
-export const decompressGzipBytes = async (bytes: Uint8Array): Promise<Uint8Array> => {
+export const decompressArkiniPackBytes = async (bytes: Uint8Array): Promise<Uint8Array> => {
 	if (!("DecompressionStream" in globalThis)) {
 		throw new Error("This browser does not support DecompressionStream for Arkini packs.");
 	}
