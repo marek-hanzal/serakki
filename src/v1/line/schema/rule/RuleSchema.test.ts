@@ -30,12 +30,17 @@ describe("line RuleSchema", () => {
 		}
 	});
 
-	it("rejects the replaced line block discriminator", () => {
-		expect(
-			RuleSchema.safeParse({
-				type: "block",
-				when,
-			}).success,
-		).toBe(false);
+	it("rejects the replaced require and block discriminators", () => {
+		for (const type of [
+			"require",
+			"block",
+		] as const) {
+			expect(
+				RuleSchema.safeParse({
+					type,
+					when,
+				}).success,
+			).toBe(false);
+		}
 	});
 });
