@@ -1,12 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-import { EditorItemViewPage } from "~/page/editor/EditorItemViewPage";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/view")({
-	component: EditorItemViewRoute,
+	beforeLoad: ({ params }) => {
+		throw redirect({
+			to: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
+			params: {
+				...params,
+				sectionId: "identity",
+			},
+			replace: true,
+		});
+	},
 });
-
-function EditorItemViewRoute() {
-	const { itemUid } = Route.useParams();
-	return <EditorItemViewPage uid={itemUid} />;
-}
