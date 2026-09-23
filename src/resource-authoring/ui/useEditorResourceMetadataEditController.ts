@@ -1,51 +1,56 @@
+import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { saveEditorAudioMetadataFx } from "~/audio-authoring/fx/saveEditorAudioMetadataFx";
-import { AudioResourceMetadataSchema } from "~/audio-authoring/schema/AudioResourceMetadataSchema";
+import { saveEditorResourceMetadataFx } from "~/game-config-resource/fx/saveEditorResourceMetadataFx";
+import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import type { Project } from "~/project-authoring/type/Project";
 
-export namespace useEditorAudioResourceEditController {
+export namespace useEditorResourceMetadataEditController {
 	export interface Props {
 		readonly resource: Project.Resource;
-		readonly type: "music" | "sfx";
+		readonly type: "music" | "sfx" | "image";
+		readonly closeFn?: () => void;
 	}
 	export interface Output {
-		readonly name: string;
-		readonly setNameFn: (name: string) => void;
-		readonly nameError?: string;
+		readonly title: string;
+		readonly setTitleFn: (title: string) => void;
+		readonly titleError?: string;
 		readonly error: unknown;
 		readonly dirty: boolean;
 		readonly saving: boolean;
 		readonly saveFn: () => Promise<boolean>;
 		readonly discardFn: () => Promise<void>;
+		readonly requestCloseFn: () => Promise<void>;
 	}
 }
 
-/** Owns a mounted audio-name draft; its original revision prevents overwriting a later metadata edit. */
-export const useEditorAudioResourceEditController = ({
+/** Owns a mounted resource-title draft; its original revision prevents overwriting a later metadata edit. */
+export const useEditorResourceMetadataEditController = ({
 	resource,
 	type,
-}: useEditorAudioResourceEditController.Props): useEditorAudioResourceEditController.Output => {
+	closeFn,
+}: useEditorResourceMetadataEditController.Props): useEditorResourceMetadataEditController.Output => {
 	const project = useEditorProject();
 	const navigateFn = useNavigate();
 	const admission = RendererRuntime.runSync(ProjectWriteAdmission);
+	const unsavedChanges = RendererRuntime.runSync(EditorUnsavedChanges);
 	const [baseline, setBaselineFn] = useState({
-		name: resource.name ?? "",
+		title: resource.title ?? "",
 		revision: project.revision,
 	});
-	const [name, setNameStateFn] = useState(baseline.name);
-	const [nameError, setNameErrorFn] = useState<string>();
+	const [title, setTitleStateFn] = useState(baseline.title);
+	const [titleError, setTitleErrorFn] = useState<string>();
 	const [error, setErrorFn] = useState<unknown>();
 	const [saving, setSavingFn] = useState(false);
 	const pendingRef = useRef(false);
 	const mountedRef = useRef(false);
 	const epochRef = useRef(0);
-	const dirty = name.trim() !== baseline.name;
+	const dirty = title.trim() !== baseline.title;
 	const dirtyRef = useRef(dirty);
 	dirtyRef.current = dirty;
 	useLayoutEffect(() => {
@@ -56,57 +61,57 @@ export const useEditorAudioResourceEditController = ({
 		};
 	}, [
 		project.projectId,
-		resource.id,
+		resource.uid,
 	]);
 	// Pristine forms follow canonical metadata; an authored draft keeps its original CAS revision.
 	useLayoutEffect(() => {
 		if (
 			dirty ||
 			pendingRef.current ||
-			(baseline.name === (resource.name ?? "") && baseline.revision === project.revision)
+			(baseline.title === (resource.title ?? "") && baseline.revision === project.revision)
 		)
 			return;
-		setNameStateFn(resource.name ?? "");
+		setTitleStateFn(resource.title ?? "");
 		setBaselineFn({
-			name: resource.name ?? "",
+			title: resource.title ?? "",
 			revision: project.revision,
 		});
 	}, [
-		baseline.name,
+		baseline.title,
 		baseline.revision,
 		dirty,
 		project.revision,
-		resource.name,
+		resource.title,
 		saving,
 	]);
-	const setNameFn = useCallback((value: string) => {
+	const setTitleFn = useCallback((value: string) => {
 		if (pendingRef.current) return;
 		epochRef.current += 1;
-		setNameStateFn(value);
-		setNameErrorFn(undefined);
+		setTitleStateFn(value);
+		setTitleErrorFn(undefined);
 		setErrorFn(undefined);
 	}, []);
 	const resetFn = useCallback(() => {
 		epochRef.current += 1;
 		dirtyRef.current = false;
-		setNameStateFn(resource.name ?? "");
+		setTitleStateFn(resource.title ?? "");
 		setBaselineFn({
-			name: resource.name ?? "",
+			title: resource.title ?? "",
 			revision: project.revision,
 		});
-		setNameErrorFn(undefined);
+		setTitleErrorFn(undefined);
 		setErrorFn(undefined);
 	}, [
 		project.revision,
-		resource.name,
+		resource.title,
 	]);
 	const persistFn = useCallback(async () => {
 		if (!mountedRef.current || !dirtyRef.current || pendingRef.current) return false;
-		const parsed = AudioResourceMetadataSchema.safeParse({
-			name,
+		const parsed = ResourceMetadataSchema.safeParse({
+			title,
 		});
 		if (!parsed.success) {
-			setNameErrorFn(parsed.error.issues[0]?.message);
+			setTitleErrorFn(parsed.error.issues[0]?.message);
 			return false;
 		}
 		const epoch = epochRef.current;
@@ -114,23 +119,23 @@ export const useEditorAudioResourceEditController = ({
 		pendingRef.current = true;
 		setSavingFn(true);
 		setErrorFn(undefined);
-		setNameErrorFn(undefined);
+		setTitleErrorFn(undefined);
 		try {
 			const saved = await RendererRuntime.runPromise(
-				saveEditorAudioMetadataFx({
+				saveEditorResourceMetadataFx({
 					projectId: project.projectId,
 					expectedRevision: baseline.revision,
-					resourceId: resource.id,
-					name: parsed.data.name,
+					resourceUid: resource.uid,
+					title: parsed.data.title,
 				}),
 			);
 			if (!isCurrentFn()) return false;
 			dirtyRef.current = false;
 			setBaselineFn({
-				name: parsed.data.name,
+				title: parsed.data.title,
 				revision: saved.revision,
 			});
-			setNameStateFn(parsed.data.name);
+			setTitleStateFn(parsed.data.title);
 			return true;
 		} catch (cause) {
 			if (isCurrentFn()) setErrorFn(cause);
@@ -141,29 +146,34 @@ export const useEditorAudioResourceEditController = ({
 		}
 	}, [
 		baseline.revision,
-		name,
+		title,
 		project.projectId,
-		resource.id,
+		resource.uid,
 	]);
 	const leaveFn = useCallback(async () => {
 		if (admission.isNavigationBlockedFn()) return;
+		if (type === "image") {
+			closeFn?.();
+			return;
+		}
 		await navigateFn({
 			to:
 				type === "music"
-					? "/editor/$projectId/music/$resourceId/$sectionId"
-					: "/editor/$projectId/sfx/$resourceId/$sectionId",
+					? "/editor/$projectId/music/$resourceUid/$sectionId"
+					: "/editor/$projectId/sfx/$resourceUid/$sectionId",
 			params: {
 				projectId: project.projectId,
-				resourceId: resource.id,
+				resourceUid: resource.uid,
 				sectionId: "view",
 			},
 			replace: true,
 		});
 	}, [
 		admission,
+		closeFn,
 		navigateFn,
 		project.projectId,
-		resource.id,
+		resource.uid,
 		type,
 	]);
 	const saveFn = useCallback(async () => {
@@ -190,27 +200,38 @@ export const useEditorAudioResourceEditController = ({
 		leaveFn,
 		resetFn,
 	]);
+	const requestCloseFn = useCallback(async () => {
+		if (pendingRef.current || !(await unsavedChanges.requestLeaveFn()) || !mountedRef.current)
+			return;
+		await leaveFn();
+	}, [
+		unsavedChanges,
+		leaveFn,
+	]);
 	useEditorUnsavedChangesRegistration({
-		id: `audio:${project.projectId}:${resource.id}`,
+		id: `resource:${project.projectId}:${resource.uid}`,
 		discardFn: resetFn,
 		isDirtyFn: () => dirtyRef.current,
 		isValidFn: () =>
-			AudioResourceMetadataSchema.safeParse({
-				name,
+			ResourceMetadataSchema.safeParse({
+				title,
 			}).success,
 		ownsPathnameFn: (pathname) =>
-			pathname ===
-			`/editor/${encodeURIComponent(project.projectId)}/${type}/${encodeURIComponent(resource.id)}/edit`,
+			type === "image"
+				? pathname.startsWith(`/editor/${encodeURIComponent(project.projectId)}/project/`)
+				: pathname ===
+					`/editor/${encodeURIComponent(project.projectId)}/${type}/${encodeURIComponent(resource.uid)}/edit`,
 		saveFn: persistFn,
 	});
 	return {
-		name,
-		setNameFn,
-		nameError,
+		title,
+		setTitleFn,
+		titleError,
 		error,
 		dirty,
 		saving,
 		saveFn,
 		discardFn,
+		requestCloseFn,
 	};
 };

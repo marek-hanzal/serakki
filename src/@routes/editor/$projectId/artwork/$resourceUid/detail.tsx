@@ -3,16 +3,16 @@ import { createFileRoute, Outlet, useMatchRoute, useSearch } from "@tanstack/rea
 import { EditorArtworkSectionHelp } from "~/artwork-authoring/ui/EditorArtworkSectionHelp";
 import { EditorArtworkDetail } from "~/artwork-authoring/ui/EditorArtworkDetail";
 
-export const Route = createFileRoute("/editor/$projectId/artwork/$resourceId/detail")({
+export const Route = createFileRoute("/editor/$projectId/artwork/$resourceUid/detail")({
 	component: () => {
-		const { projectId, resourceId } = Route.useParams();
+		const { projectId, resourceUid } = Route.useParams();
 		const matchRouteFn = useMatchRoute();
 		const search = useSearch({
 			from: "/editor/$projectId/artwork",
 		});
 		const detailParams = {
 			projectId,
-			resourceId,
+			resourceUid,
 		};
 		const section =
 			(
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/editor/$projectId/artwork/$resourceId/det
 			).find(
 				(section) =>
 					matchRouteFn({
-						to: `/editor/$projectId/artwork/$resourceId/detail/${section}`,
+						to: `/editor/$projectId/artwork/$resourceUid/detail/${section}`,
 						params: detailParams,
 						pending: false,
 						includeSearch: false,
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/editor/$projectId/artwork/$resourceId/det
 				contentMode={section === "overview" || section === "notes" ? "viewport" : "scroll"}
 				filter={search.filter ?? "all"}
 				query={search.query ?? ""}
-				resourceId={resourceId}
+				resourceUid={resourceUid}
 			>
 				<Outlet />
 			</EditorArtworkDetail>

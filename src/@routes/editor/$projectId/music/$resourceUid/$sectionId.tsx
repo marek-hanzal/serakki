@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { EditorAudioResourceDetail } from "~/audio-authoring/ui/EditorAudioResourceDetail";
-export const Route = createFileRoute("/editor/$projectId/music/$resourceId/$sectionId")({
+export const Route = createFileRoute("/editor/$projectId/music/$resourceUid/$sectionId")({
 	beforeLoad: ({ params }) => {
 		if (
 			![
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/editor/$projectId/music/$resourceId/$sect
 			].includes(params.sectionId)
 		)
 			throw redirect({
-				to: "/editor/$projectId/music/$resourceId/$sectionId",
+				to: "/editor/$projectId/music/$resourceUid/$sectionId",
 				params: {
 					...params,
 					sectionId: "view",
@@ -19,12 +19,12 @@ export const Route = createFileRoute("/editor/$projectId/music/$resourceId/$sect
 			});
 	},
 	component: () => {
-		const { resourceId, sectionId } = Route.useParams();
+		const { resourceUid, sectionId } = Route.useParams();
 		return (
 			<EditorAudioResourceDetail
-				key={`${resourceId}:${sectionId}`}
+				key={`${resourceUid}:${sectionId}`}
 				type="music"
-				resourceId={resourceId}
+				resourceUid={resourceUid}
 				section={sectionId === "edit" ? "edit" : sectionId === "delete" ? "delete" : "view"}
 			/>
 		);

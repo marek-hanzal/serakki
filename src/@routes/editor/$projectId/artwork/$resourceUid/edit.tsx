@@ -2,18 +2,18 @@ import { createFileRoute, useSearch } from "@tanstack/react-router";
 
 import { EditorArtworkEdit } from "~/artwork-authoring/ui/EditorArtworkEdit";
 
-export const Route = createFileRoute("/editor/$projectId/artwork/$resourceId/edit")({
+export const Route = createFileRoute("/editor/$projectId/artwork/$resourceUid/edit")({
 	component: () => {
-		const { resourceId } = Route.useParams();
+		const { resourceUid } = Route.useParams();
 		const search = useSearch({
 			from: "/editor/$projectId/artwork",
 		});
 		return (
 			<EditorArtworkEdit
-				key={resourceId}
+				key={resourceUid}
 				filter={search.filter ?? "all"}
 				query={search.query ?? ""}
-				resourceId={resourceId}
+				resourceUid={resourceUid}
 			/>
 		);
 	},
