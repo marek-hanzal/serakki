@@ -3,8 +3,8 @@
 	"item": {
 		"uid": "f0n6txxbaj0v38ydczyzjd36",
 		"title": "Food Portal",
-		"ui": "simple",
 		"description": "Food stuff",
+		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
@@ -24,12 +24,13 @@
 				"uid": "utozqho0sa8jns80ypytb1wr",
 				"title": "Travel",
 				"description": "Travel to the destination space.",
+				"trigger": "manual",
+				"weight": 1,
 				"default": true,
 				"show": true,
 				"enable": true,
 				"runtimeMs": 0,
 				"input": [],
-				"rules": [],
 				"outcome": {
 					"set": [
 						{
@@ -41,7 +42,7 @@
 									"outcome": [
 										{
 											"type": "space",
-											"space": 753,
+											"space": 3,
 											"rules": []
 										}
 									]
@@ -49,7 +50,8 @@
 							]
 						}
 					]
-				}
+				},
+				"rules": []
 			}
 		]
 	}

@@ -24,6 +24,7 @@
 				"uid": "iv25k9f3yskpvjdgyl8u4u8c",
 				"title": "Travel",
 				"description": "Travel to the destination space.",
+				"trigger": "manual",
 				"weight": 1,
 				"default": true,
 				"show": true,
@@ -42,6 +43,12 @@
 										{
 											"type": "space",
 											"space": 2,
+											"rules": []
+										},
+										{
+											"type": "template",
+											"templateUid": "f0444ea2-cb2e-448b-be55-13bb7f1e785d",
+											"space": 3,
 											"rules": []
 										}
 									]

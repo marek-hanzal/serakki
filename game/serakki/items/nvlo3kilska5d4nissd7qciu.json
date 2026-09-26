@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "nvlo3kilska5d4nissd7qciu",
 		"title": "Leprechaun",
-		"ui": "default",
+		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [

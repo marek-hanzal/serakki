@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "j0p6g891s9lsf4arfij16v75",
+		"title": "Mouse Left",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"odhhgh6vvzrcafxbydevp211"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}
