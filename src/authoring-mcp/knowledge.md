@@ -1,3 +1,13 @@
+# What You Can Build
+
+Combine buildings into production chains, then let players prepare resources by hand through Merges and construct buildings from blueprints or direct recipes. A direct recipe can reward discovery with lower costs or shorter waits if authored that way. Pollution, disease, and other environmental effects can disrupt production, while friendly and hostile creatures move through the same Board and react to it: a wolf may eat sheep, or a bear may threaten a hive. These systems can interact in one economy rather than separate minigames.
+
+# MCP Authoring Workflow
+
+Read the current project revision before editing, use focused Item, Line, and Template tools, and consult `schema_json` for exact write shapes. For Board authoring, find a Template with `template_collection`, inspect its map and free cells with `template_detail`, edit individual placements with `edit_template_cells`, and assign a starting Template with `set_start_space`. A stale revision requires a fresh read.
+
+`artwork_collection` returns text metadata, not image bytes or previews: choose by titles and other listed facts, and never claim to have visually inspected an Artwork through MCP. Resource import and Build belong to the Editor or CLI.
+
 # Core Model
 
 ## Items
@@ -48,6 +58,8 @@ Hint: Space Merge, Source Action, Target Effect
 
 An explicit Merge belongs to the dragged source: `use` keeps it without spending Units, `consume` destroys it, and `spend` removes one Unit. The target effect independently keeps, removes, replaces, or spends one Unit from the receiver. A surviving source is placed near the target; `use` cannot relocate a source with Clock, spent Units, or pending production state. Merge direction is not inferred in reverse.
 
+Use that direction deliberately for puzzles or humor: dragging a Key onto a Door can unlock it, while dragging the Door onto the Key does nothing unless the Door owns a separate matching Merge.
+
 A receiver-owned Space Merge transports any dragged Item to a Space or its Inventory, unless the source has a matching explicit Merge. Transport does not move the player; `space: "previous"` rejects the drop when no previous Space exists.
 
 ## Outcomes
@@ -62,7 +74,9 @@ One available weighted set is chosen; if none qualifies, nothing is emitted. Its
 
 Hint: Item Query, Enable/Disable, Line Selection
 
-Rules test Item queries with `exists`, exact `count`, or inclusive `range`. Query distances stay in the owner's Space: `self` is its cell, `close` one step, `near-close` one or two, `near` exactly two, and `far` any positive distance. Use `enable` to admit conditional behavior and `disable` to veto it; Line Rules can also change visibility or runtime, Clock Rules pause timers, and outcome Rules gate sets or results. Serakki's sheep adds a weighted `Disease Exposure` interval Line only when Disease is nearby; Forester Lines require a nearby Forest. Eligibility does not guarantee selection or successful production.
+Rules test Item queries with `exists`, exact `count`, or inclusive `range`. Query distances use Chebyshev steps (diagonals count) within the owner's Space: `self` is its cell, `close` one step, `near-close` one or two, `near` exactly two, and `far` any positive distance. Use `enable` to admit conditional behavior and `disable` to veto it; Line Rules can also change visibility or runtime, Clock Rules pause timers, and outcome Rules gate sets or results. Serakki's sheep adds a weighted `Disease Exposure` interval Line only when Disease is nearby; Forester Lines require a nearby Forest. Eligibility does not guarantee selection or successful production.
+
+Item definitions have no global instance cap. To limit a building's creation, gate its production Line with an `exists` or `count` query over the intended Board distance. The limit applies to that query's scope, not globally across Spaces.
 
 ## Units
 
@@ -105,6 +119,18 @@ Build a dungeon from addressed Spaces with distinct Templates, sizes, puzzles, a
 
 For a timed room, give an Item finite Clock lifetime and an `item-termination` Line with a Template outcome that replaces the room on expiry. A collapse can remove contents and exits but does not move the player. Provide an escape route unless being stranded and loading an earlier save is intentional.
 
+## Interdependent Production Chains
+
+Hint: Line Inputs, Item Outcomes, Jobs, Rules, Board Capacity
+
+Build an economy as a network of producers: resource sources feed workshops, whose outputs become inputs for other buildings. For example, a mine supplies ore and a coal source supplies fuel to a foundry; its ingots then feed a tool workshop. Each building's Lines define what it consumes, how long work takes, and what it produces. The player can coordinate production through Jobs, while Rules and Clock can gate or automate selected steps. Plan Board space and output placement so one stage can actually supply the next; an authored dependency does not transport Items by itself.
+
+## Merge-Based Resource Bundles
+
+Hint: Explicit Merge, Target Replacement, Line Outcome, Board Capacity
+
+Merges can form playful upgrade chains or practical bundles: dragging Wood onto Wood can consume one piece and replace the other with a bundled Item such as a Wood Stack. Since Items do not stack automatically, a bundle acts as a higher-value resource while freeing a Board cell. Give the bundle a Line that produces the component pieces again so players can spend them separately. How many bundle tiers exist, and which producers accept each tier, are authoring choices; allow enough free cells for splitting.
+
 ## Prepared Resource Loops
 
 Hint: Merge, Units Input, Item Termination, Line Trigger
@@ -116,6 +142,12 @@ Prepare a finite resource by hand, then let a nearby producer repeatedly spend i
 Hint: clock-interval, item-termination, Distance Query
 
 Use weighted `clock-interval` Lines, Rules, and distance queries to react to surroundings. A wolf can appear to hop when expiry runs a terminal Line that creates a fresh wolf at random placement; it may land on the same cell. Another Line can require and consume a nearby sheep, producing bones. Producing a fed wolf also creates a new instance unless the original is removed separately.
+
+## Pollution and Reactive Production
+
+Hint: Item Outcome, Weighted clock-interval Lines, Units Input, Distance Query, Runtime Rule, Disable Rule
+
+A heavy-industry producer can consume coal and raw ore, then emit an Air Pollution Item alongside its product. Give the pollution one Unit and weighted interval Lines: a common drift spends that Unit and creates a fresh cloud at random placement; a rarer dispersal spends it without replacement. Nearby farms can query for pollution and either slow their production with a runtime Rule or disable it entirely. This creates a reason to build a purifier whose Line consumes nearby pollution, possibly requiring a filter or other supply.
 
 # Discovery
 
