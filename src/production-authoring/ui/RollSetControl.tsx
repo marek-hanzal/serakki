@@ -49,7 +49,7 @@ export const RollSetControl = ({
 				initialRuleIndex={initialRollIndex === undefined ? initialRuleIndex : undefined}
 				initialWhenIndex={initialRollIndex === undefined ? initialWhenIndex : undefined}
 				rules={value.rules}
-				target="set"
+				showBranchEnd={false}
 				label={translator.textFn("Set rules")}
 				description={<Mx label="Outcome set rules help" />}
 				allowedTypes={[

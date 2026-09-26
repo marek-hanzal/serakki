@@ -23,8 +23,6 @@ interface OutcomeFieldProps<Value extends OutcomeSchema.Type> {
 	readonly value: Value;
 }
 
-const readRandomOutcomeSpaceFn = (): number => Math.floor(Math.random() * 897) + 128;
-
 const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeSchema.Type>) => {
 	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
@@ -60,6 +58,11 @@ const SpaceOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<SpaceOutcom
 	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
 	if (value.space === "previous") return null;
+	const onPickRandomSpaceFn = () =>
+		onChangeFn({
+			...value,
+			space: Math.floor(Math.random() * 897) + 128,
+		});
 	return (
 		<SpaceDestinationControl
 			kindEditable={false}
@@ -74,12 +77,7 @@ const SpaceOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<SpaceOutcom
 			trailing={
 				<LinkButton
 					className="whitespace-nowrap"
-					onClick={() =>
-						onChangeFn({
-							...value,
-							space: readRandomOutcomeSpaceFn(),
-						})
-					}
+					onClick={onPickRandomSpaceFn}
 				>
 					{translator.textFn("Pick random space")}
 				</LinkButton>
@@ -184,7 +182,6 @@ export const OutcomeFields = ({
 			initialRuleIndex={initialRuleIndex}
 			initialWhenIndex={initialWhenIndex}
 			rules={value.rules}
-			target="outcome"
 			description={<Mx label="Outcome rules help" />}
 			allowedTypes={[
 				"enable",

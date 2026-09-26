@@ -56,7 +56,6 @@ it("creates only allowed rule kinds and typed conditions from the collection men
 					description={null}
 					onChangeFn={onChangeFn}
 					rules={rules}
-					target="line"
 				/>,
 			),
 		);
@@ -133,6 +132,125 @@ it("creates only allowed rule kinds and typed conditions from the collection men
 		expect(firstQuery.selector).not.toBe(secondQuery.selector);
 		expect(firstQuery.selector).not.toBe(DraftDefaults.conditionQuery.selector);
 		expect(secondQuery.selector).not.toBe(DraftDefaults.conditionQuery.selector);
+	} finally {
+		await act(async () => root.unmount());
+		container.remove();
+	}
+});
+
+it("edits a duplicated rule's conditions independently, including removing and replacing its last condition", async () => {
+	const original: RuleSchema.Type = {
+		type: "runtime:adjust",
+		adjustMs: 2400,
+		when: [
+			{
+				type: "count",
+				count: 1,
+				query: {
+					distance: "far",
+					selector: {
+						type: "item",
+						itemUid: "oak",
+					},
+				},
+			},
+		],
+	};
+	const neighbor: RuleSchema.Type = {
+		type: "disable",
+		when: original.when,
+	};
+	const container = document.createElement("div");
+	document.body.append(container);
+	const root = createRoot(container);
+	const onChangeFn = vi.fn();
+	const renderFn = async (rules: RuleSchema.Type[]) =>
+		act(async () =>
+			root.render(
+				<RulesControl
+					allowedTypes={[
+						"runtime:adjust",
+						"disable",
+					]}
+					description={null}
+					rules={rules}
+					onChangeFn={onChangeFn}
+				/>,
+			),
+		);
+	const clickFn = async (selector: string) => {
+		const button = document.querySelector<HTMLButtonElement>(selector);
+		if (button === null) throw new Error(`Missing collection control: ${selector}`);
+		await act(async () => button.click());
+	};
+	try {
+		await renderFn([
+			original,
+			neighbor,
+		]);
+		await clickFn('[data-ui="EditorRulesCollection"] [data-ui="EditorCollectionDuplicate"]');
+		const duplicated = onChangeFn.mock.lastCall?.[0] as RuleSchema.Type[];
+		expect(duplicated).toEqual([
+			original,
+			original,
+			neighbor,
+		]);
+		expect(duplicated[1]).not.toBe(original);
+		expect(duplicated[1].when[0].query).not.toBe(original.when[0].query);
+		await renderFn(duplicated);
+
+		const input = container.querySelector<HTMLInputElement>(
+			'[data-ui="EditorConditionsCollection"] input[type="number"]',
+		);
+		const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+		if (input === null || setValue === undefined)
+			throw new Error("Missing condition count input.");
+		await act(async () => {
+			setValue.call(input, "2");
+			input.dispatchEvent(
+				new Event("input", {
+					bubbles: true,
+				}),
+			);
+		});
+		const changed = onChangeFn.mock.lastCall?.[0] as RuleSchema.Type[];
+		expect(changed[1]).toMatchObject({
+			type: "runtime:adjust",
+			adjustMs: 2400,
+			when: [
+				{
+					type: "count",
+					count: 2,
+				},
+			],
+		});
+		expect(changed[0]).toBe(original);
+		expect(changed[2]).toBe(neighbor);
+		expect(original.when[0]).toMatchObject({
+			count: 1,
+		});
+		await renderFn(changed);
+
+		await clickFn('[data-ui="EditorConditionsCollection"] [data-ui="EditorCollectionRemove"]');
+		const empty = onChangeFn.mock.lastCall?.[0] as RuleSchema.Type[];
+		expect(empty[1]).toMatchObject({
+			type: "runtime:adjust",
+			adjustMs: 2400,
+			when: [],
+		});
+		await renderFn(empty);
+		await clickFn('[data-ui="EditorConditionsCollection"] [data-ui="EditorCollectionAdd"]');
+		await clickFn('[data-ui="ActionMenuOption"][data-ui-id="exists"]');
+		const refilled = onChangeFn.mock.lastCall?.[0] as RuleSchema.Type[];
+		expect(refilled[1].when).toHaveLength(1);
+		expect(refilled[1].when[0].type).toBe("exists");
+		await renderFn(refilled);
+
+		await clickFn('[data-ui="EditorRulesCollection"] [data-ui="EditorCollectionRemove"]');
+		expect(onChangeFn.mock.lastCall?.[0]).toEqual([
+			original,
+			neighbor,
+		]);
 	} finally {
 		await act(async () => root.unmount());
 		container.remove();

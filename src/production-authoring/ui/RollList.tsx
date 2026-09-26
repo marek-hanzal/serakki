@@ -14,7 +14,6 @@ import {
 import type { RollSchema } from "~/outcome/schema/RollSchema";
 import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
 import { readOutcomeCollectionSummaryFn } from "~/production-authoring/fn/readOutcomeCollectionSummaryFn";
-import { readDraftRollOutcomesFn } from "~/production-authoring/fn/readDraftRollOutcomesFn";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
 import { RollControl } from "~/production-authoring/ui/RollControl";
@@ -71,10 +70,10 @@ export const RollList = ({
 	const invalidRollIndex = useFormValidationFocusIndex(value, "roll");
 	const rollSummaries = value.roll.map((roll) =>
 		readOutcomeCollectionSummaryFn({
-			outcomes: readDraftRollOutcomesFn(roll),
+			outcomes: roll.outcome,
 			templates: project.config.templates,
 			readItemLabelFn,
-			textFn: translator.textFn,
+			translator,
 		}),
 	);
 	const onEditFn = (edit: editEditorCollectionFn.Edit<RollSchema.Type>) =>
@@ -111,13 +110,14 @@ export const RollList = ({
 				itemLabelFn={(rollIndex) => {
 					const roll = value.roll[rollIndex];
 					const { label } = rollSummaries[rollIndex];
-					return `${translator.textFn(roll.type === undefined ? "Roll" : RollTypeLabelByType[roll.type])} ${rollIndex + 1} — ${label || translator.textFn("No outcome configured.")}`;
+					return `${translator.textFn(RollTypeLabelByType[roll.type])} ${rollIndex + 1} — ${label || translator.textFn("No outcome configured.")}`;
 				}}
 				itemSearchTermsFn={(rollIndex) => rollSummaries[rollIndex].searchTerms}
 				renderItemContentFn={(rollIndex, label) => (
 					<OutcomeOption
 						label={label}
-						outcomes={readDraftRollOutcomesFn(value.roll[rollIndex])}
+						entries={rollSummaries[rollIndex].entries}
+						items={project.config.items}
 					/>
 				)}
 				label={`${translator.textFn("Outcome set")} ${index + 1} ${translator.textFn("rolls")}`}

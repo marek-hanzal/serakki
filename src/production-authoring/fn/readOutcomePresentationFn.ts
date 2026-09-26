@@ -1,3 +1,4 @@
+import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { match } from "ts-pattern";
 
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
@@ -5,6 +6,7 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 
 export interface OutcomePresentation {
+	readonly outcome: OutcomeSchema.Type;
 	readonly label: string;
 	readonly searchTerms: readonly string[];
 	readonly summary: string;
@@ -15,16 +17,17 @@ export const readOutcomePresentationFn = ({
 	outcome,
 	templates,
 	readItemLabelFn,
-	textFn,
+	translator,
 }: {
 	readonly outcome: OutcomeSchema.Type;
 	readonly templates: readonly TemplateSchema.Type[] | undefined;
 	readonly readItemLabelFn: (itemUid: string, fallback: string) => string;
-	readonly textFn: (key: string) => string;
+	readonly translator: createTranslatorFn.Translator;
 }): OutcomePresentation => {
-	const ruleLabel = outcome.rules.length === 1 ? textFn("rule") : textFn("rules");
+	const ruleLabel =
+		outcome.rules.length === 1 ? translator.textFn("rule") : translator.textFn("rules");
 	const ruleSummary = outcome.rules.length === 0 ? "" : ` · ${outcome.rules.length} ${ruleLabel}`;
-	return match(outcome)
+	const presentation = match(outcome)
 		.with(
 			{
 				type: "item",
@@ -33,9 +36,11 @@ export const readOutcomePresentationFn = ({
 				const { min, max } = value.quantity;
 				const quantity = min === max ? `×${min}` : `×${min}–${max}`;
 				const placement =
-					value.placement === "drop" ? textFn("Local drop") : textFn("Random");
+					value.placement === "drop"
+						? translator.textFn("Local drop")
+						: translator.textFn("Random");
 				return {
-					label: readItemLabelFn(value.itemUid, textFn("No item selected")),
+					label: readItemLabelFn(value.itemUid, translator.textFn("No item selected")),
 					searchTerms: [
 						value.itemUid,
 						readItemLabelFn(value.itemUid, ""),
@@ -49,7 +54,11 @@ export const readOutcomePresentationFn = ({
 				type: "space",
 			},
 			(value) => {
-				const label = readSpaceDestinationLabelFn(value.space, textFn, templates);
+				const label = readSpaceDestinationLabelFn(
+					value.space,
+					translator.textFn,
+					templates,
+				);
 				return {
 					label,
 					searchTerms: [
@@ -70,9 +79,11 @@ export const readOutcomePresentationFn = ({
 			},
 			(value) => {
 				const title = templates?.find(({ uid }) => uid === value.templateUid)?.title;
-				const label = title ?? textFn("No template selected");
+				const label = title ?? translator.textFn("No template selected");
 				const target =
-					value.space === undefined ? "" : ` · ${textFn("Space")} ${value.space}`;
+					value.space === undefined
+						? ""
+						: ` · ${translator.textFn("Space")} ${value.space}`;
 				return {
 					label: `${label}${target}`,
 					searchTerms: [
@@ -84,9 +95,13 @@ export const readOutcomePresentationFn = ({
 									`Space ${value.space}`,
 								]),
 					],
-					summary: `${textFn("Template")}${target}${ruleSummary}`,
+					summary: `${translator.textFn("Template")}${target}${ruleSummary}`,
 				};
 			},
 		)
 		.exhaustive();
+	return {
+		outcome,
+		...presentation,
+	};
 };
