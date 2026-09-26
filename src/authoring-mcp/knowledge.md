@@ -4,9 +4,9 @@
 
 Hint: Item Definition, Runtime Instance, Item UI
 
-An Item definition is the canonical source of game behavior and presentation. Each placed copy is a distinct runtime instance with its own identity. Optional Units, Clock state, and Inventories, plus stored inputs, queued requests, and Jobs, belong to that identity and follow its lifecycle; copies of the same definition do not share them.
+An Item definition sets behavior and presentation; each placed copy is an independent instance. Its Units, Clock, Inventories, and production state are not shared with other copies.
 
-An Item's `ui` mode changes presentation, not engine behavior. Use `ui: "default"` for buildings and other Items whose full set of Lines should be visible. Consider what their titles and descriptions reveal, including spoilers or intentional jokes. `ui: "simple"` keeps Item Detail compact; when an effective Default Line exists, it still shows its title and required materials, alongside Item facts such as remaining Units on a tree.
+Item `ui` changes presentation only. Use `default` when players should see all Lines, and check whether titles reveal spoilers or jokes. Use `simple` for compact details; it still shows the effective Default Line's title and required materials, plus facts such as remaining Units.
 
 ## Spaces
 
@@ -18,15 +18,15 @@ Each Space is an isolated Board with its own contents. All Spaces continue simul
 
 Hint: Item Instance, Space
 
-An Inventory is a Space bound to a specific Item instance. Two instances of the same Item definition, such as two boxes, have separate Inventories and do not share their contents. Each instance creates at most one Inventory per Template UID: the Template initializes it on first use, and later entries preserve its contents. Destroying an Item destroys its Inventories and all their contents, recursively through Inventories owned by contained Items. Nested and self-referential Inventories are allowed because their Spaces are created only when first used.
+An Inventory is a Space owned by one Item instance: two boxes never share contents. Each instance creates at most one room per Template UID, initialized on first use and preserved on later visits. Destroying the owner recursively destroys its Inventories and their contents. Nested or self-referential Inventories work because rooms are created lazily.
 
 ## Board Templates
 
 Hint: Start Space, Template Outcome, Inventory, Board Capacity
 
-A Board Template defines the dimensions and initial Item layout used to create or remake one Space's Board. Assign Templates to starting Spaces through `start.spaces`; the selected `start.currentSpace` must have an assignment before Build. Other assigned Spaces can use different Templates, while unmapped Spaces start empty at the project's fallback dimensions. Reusing one Template across Spaces creates independent Item instances. An Item-owned Inventory instead expands its chosen Template on first use and preserves that room on later visits.
+A Board Template defines the size and Item layout used to create or remake a Space's Board. Assign Templates through `start.spaces`; the selected `start.currentSpace` needs one before Build. Other Spaces may use different Templates; unmapped ones start empty at the project's fallback size. Reusing a Template creates independent Items in each Space. An Inventory initializes from its Template on first use; later visits keep its contents.
 
-A Template outcome can replace an existing Board or initialize another Space, even while the player is elsewhere. Replacement destroys the target Space's Items and work, then creates fresh instances from the Template. Board area is a gameplay resource: Items, outputs, deliveries, and returned inputs need cells, so choose dimensions and layout with room for the interactions the Space must support. Resizing through a Template can deliberately tighten or expand those possibilities.
+A Template outcome can replace a Board or initialize another Space while the player is elsewhere. Replacement destroys that Space's Items and work, then creates fresh Items. Board area is a gameplay resource: leave cells for outputs, deliveries, returned inputs, and movement. A full Board can block an otherwise valid interaction; resizing with a Template can deliberately tighten or expand those possibilities.
 
 # Operations
 
@@ -34,78 +34,88 @@ A Template outcome can replace an existing Board or initialize another Space, ev
 
 Hint: Line Trigger, Default Line, Job Queue
 
-An Item can own multiple Lines, each with its own inputs, runtime, rules, weight, and outcome; they share one production model and queue. Each Line has one `trigger`: `manual` accepts player requests, `clock-interval` is selected at configured Clock pulses, and `item-termination` is selected when finite Clock lifetime expires or Units deplete. An interval Line requires `clock.intervalMs`; a termination Line has no activation source without finite `clock.durationMs` or depletable Units. At most one manual Line is `default`, the initial choice for player production. Visibility controls what the player sees; availability rules control what can run.
+An Item can own multiple Lines with separate inputs, runtime, rules, weight, and outcomes. Each Line has one `trigger`: `manual` accepts player requests, `clock-interval` joins selection at configured Clock pulses, and `item-termination` joins selection when finite Clock lifetime expires or Units deplete. Interval Lines need `clock.intervalMs`; termination Lines need finite `clock.durationMs` or depletable Units. Only manual Lines can be `default`, at most one per Item. Visibility controls what players see; availability rules control what can run.
 
-Mark a Line `default` when players should be able to trigger it directly from the Board. That may be an Item's only Line or the main thing it produces. The flag is optional; leave it unset unless direct Board activation is an intentional part of that Item's behavior.
+Mark a manual Line `default` only when direct Board activation is intentional, such as an Item's sole or main action.
 
-A manual Line command records a request: no materials or Units are spent, and no runtime begins. If materials are missing, the request can wait while Tick arranges Autofill deliveries; a Job starts only after its inputs settle. `maxQueueSize` counts the active Job and pending requests across all Lines. A Clock pulse with missing inputs is skipped without leaving a request.
+Manual requests can wait for missing materials and Autofill; no Units are spent until a Job starts. `maxQueueSize` includes the active Job and pending requests across all Lines. A Clock pulse with missing inputs is skipped, without a waiting request. On lifetime expiry or depletion, `loose-kill` lets accepted work finish before removal; `kill-switch` cancels it. Other removal, including Merge consumption, does not run a termination Line.
 
-Use `consume` for ingredients: Job start claims the input, and completion or abort destroys it without spending its Units or starting a terminal line. Use `reserve` for tools or catalysts: the same Item instance and its owned state normally return to a free Board cell from the producer's current position. Reserve needs room for that return; if ordinary completion cannot place the Item, the Job remains ready for retry.
+Use `consume` for ingredients: completion or abort destroys them without triggering terminal Lines. Use `reserve` for tools: the same instance returns near the producer, so leave a free cell or completion waits.
 
 ## Merges
 
 Hint: Space Merge, Source Action, Target Effect
 
-An explicit Merge belongs to the dragged source: `use` keeps it without spending Units, `consume` destroys it, and `spend` removes one Unit. The target effect independently keeps, removes, replaces, or spends one Unit from the receiver. A surviving source is placed near the target. Merge direction is not inferred in reverse.
+An explicit Merge belongs to the dragged source: `use` keeps it without spending Units, `consume` destroys it, and `spend` removes one Unit. The target effect independently keeps, removes, replaces, or spends one Unit from the receiver. A surviving source is placed near the target; `use` cannot relocate a source with Clock, spent Units, or pending production state. Merge direction is not inferred in reverse.
 
-A receiving Item can instead transport a dragged Item through a receiver-owned Space Merge. Set the destination to another Space or the receiver's Inventory. A matching explicit Merge rule on the dragged Item takes precedence; the receiver's transfer rule applies only when no such rule matches. Transport does not move the player; `space: "previous"` without navigation history rejects the drop.
+A receiver-owned Space Merge transports any dragged Item to a Space or its Inventory, unless the source has a matching explicit Merge. Transport does not move the player; `space: "previous"` rejects the drop when no previous Space exists.
 
 ## Outcomes
 
 Hint: Item Outcome, Space Outcome, Template Outcome, Roll Order
 
-Outcomes create Items with a quantity and placement, move the player to an exact Space, Previous Space, or an Item-owned Inventory, or apply a Board Template to a Space. Lines and Merges use the same outcome mechanism, including automated and terminal Lines. A Template outcome replaces the target Space's board and contents; without an explicit `space`, it targets the outcome origin, even if the player is elsewhere.
+Line and Merge Outcomes create Items, navigate the player to a numbered Space, Previous Space, or Inventory, or apply a Template. Item outputs land in the owner's origin Space even after navigation; a Template outcome without `space` also targets that origin.
 
-An outcome table selects one available weighted set, then resolves its guaranteed and chance rolls in authored order. A chance roll gates its whole group; individual outcome rules can discard results without a reroll. Outcomes apply in authored order within each roll: a later Template reset can erase earlier Item outputs in its Space, while later outputs land on the replacement board. The last successful Space outcome determines the player's destination. `space: "previous"` uses the last committed navigation, not a history stack; without it, that navigation does nothing.
+One available weighted set is chosen; if none qualifies, nothing is emitted. Its guaranteed and chance rolls resolve in authored order. One chance check gates its entire roll, and outcome Rules may discard results without rerolling. Order matters: a Template reset erases earlier Item outputs in its Space, while later outputs use the new Board. The last successful Space outcome wins. `space: "previous"` refers only to the last committed navigation; without one, it does nothing.
 
 ## Rules
 
 Hint: Item Query, Enable/Disable, Line Selection
 
-Rules test game state through Item queries and `exists`, exact `count`, or inclusive `range` conditions. Use them to gate progression and choose conditional behavior: an `enable` rule can make a Line eligible, while an active `disable` rule vetoes it. Line Rules can also control visibility or runtime; Clock Rules pause its timers; outcome Rules filter weighted sets or individual results. For example, Serakki's sheep has a disabled `Disease Exposure` interval Line that joins weighted selection only when a Disease Item is nearby. The Forester's planting Lines require a nearby Forest. Eligibility does not guarantee selection or successful production.
+Rules test Item queries with `exists`, exact `count`, or inclusive `range`. Query distances stay in the owner's Space: `self` is its cell, `close` one step, `near-close` one or two, `near` exactly two, and `far` any positive distance. Use `enable` to admit conditional behavior and `disable` to veto it; Line Rules can also change visibility or runtime, Clock Rules pause timers, and outcome Rules gate sets or results. Serakki's sheep adds a weighted `Disease Exposure` interval Line only when Disease is nearby; Forester Lines require a nearby Forest. Eligibility does not guarantee selection or successful production.
 
 ## Units
 
 Hint: Item Units, Units Input, Merge Spend, Item Termination
 
-`units.amount` is a finite supply on each Item instance, distinct from outcome `quantity`, which creates separate instances. A Line's Units input can charge its owner (`self`) or a queried Board Item (`target`) when the Job starts; a Merge `spend` removes one Unit from its source or target when the interaction commits. Reaching zero enters the Item termination lifecycle. In Serakki, an Axe uses a Merge to spend one of a Tree's ten Units and produce wood; a nearby Lumber camp uses a Units input to spend a Tree's Unit for the same purpose. The Tree's terminal Line emits a seed on depletion.
+`units.amount` is finite supply per Item instance; outcome `quantity` creates separate instances. A Line can spend Units from `self` or a queried Board `target` when its Job starts; Merge `spend` removes one Unit from source or target. Zero triggers termination. In Serakki, an Axe spends a Tree's Units through Merge, while a nearby Lumber camp uses a target Units input. Depletion runs the Tree's terminal Line, producing a seed.
 
 ## Clock
 
 Hint: Clock Interval, Clock Lifetime
 
-`clock.intervalMs` produces pulses that select among eligible `clock-interval` Lines by weight. A finite `clock.durationMs` ends the Item's lifetime and signals the shared termination boundary described under Lines; Units depletion can signal that same boundary without a Clock.
+`clock.intervalMs` pulses select eligible `clock-interval` Lines by weight; `clock.durationMs` gives an Item a finite lifetime. Clock Rules can pause both timers. Time continues even when the Item is stored or its Space is not visible, but interval pulses outside the Board cannot start production or queue catch-up work. Lifetime expiry uses the shared termination behavior under Lines; Units depletion can trigger it without a Clock.
 
 # Authoring Patterns
+
+## Navigation and Portals
+
+Hint: Space Outcome, Space Merge, Inventory Destination, Template Outcome
+
+Player navigation and Item transport are independent; a Template outcome creates or resets a Board but never navigates.
+
+- **Both:** Give the portal Line a Space outcome and its Item a receiver-owned Space Merge. Point both mechanisms at the same numbered Space, or at the same Inventory Template UID. Inventory initializes on first use. A Template reset in the transporting Merge would erase the moved Item.
+- **Player only:** Keep the Space outcome and omit receiver-owned Space Merge. The portal provides no general dragged-Item transport, as useful for equipment-restricted dungeons.
+- **Split route:** Deliberately give player and Items different destinations for a puzzle. Configure each return route separately.
 
 ## Containers and Inventories
 
 Hint: Inventory and Previous Space outcomes, Space Merge, Board Template
 
-1. Give the container a Line with a Space outcome targeting Inventory and a chosen Template. Activating it opens that Item instance's Inventory.
-2. Place an exit Item in the Template. Give its Line a Space outcome with `space: "previous"` to return the player to the Space they came from. Without a previous Space, this outcome does nothing.
-3. Give the container a receiver-owned Space Merge targeting Inventory with the same Template, so dragged Items enter the room the player opens.
-4. Give the exit Item a receiver-owned Space Merge with `space: "previous"`, so dragged Items can leave the Inventory. Without a previous Space, this transport is rejected.
+1. Give the container a Line with a Space outcome targeting Inventory and a Template; this opens its own room.
+2. Put an exit Item in that Template with a `space: "previous"` Line outcome to return the player.
+3. Give the container a receiver-owned Space Merge targeting Inventory with the same Template, so dragged Items enter that room.
+4. Give the exit Item a receiver-owned Space Merge to Previous Space, so dragged Items can leave. Without previous navigation, player return is a no-op and item transport rejects the drop.
 
 ## Rooms, Dungeons, and Minigames
 
 Hint: Board Template, Space Outcome, Merge, Clock Lifetime
 
-Build a dungeon as a network of addressed Spaces with separate Templates, sizes, puzzles, and portal Items. Portals use ordinary Lines with Space outcomes; Merges can unlock routes or solve room puzzles. The dungeon need not be an Inventory: fixed Space addresses let players revisit it whenever an accessible route exists. Reserve Space 0 as the homeland by convention, so authored routes have a simple home destination.
+Build a dungeon from addressed Spaces with distinct Templates, sizes, puzzles, and portal Items. Portal Lines navigate; Merges can unlock routes. It need not be an Inventory: fixed addresses allow revisits whenever a route is available.
 
-For a timed room, place an Item with finite Clock lifetime and an `item-termination` Line whose Template outcome replaces that room's Board on expiry. The replacement can represent a collapse, removing its contents and exits, but it does not move the player. Provide an escape route if intended; otherwise the player can be stranded and may need to load an earlier save.
+For a timed room, give an Item finite Clock lifetime and an `item-termination` Line with a Template outcome that replaces the room on expiry. A collapse can remove contents and exits but does not move the player. Provide an escape route unless being stranded and loading an earlier save is intentional.
 
-## Manual Setup and Repeated Production
+## Prepared Resource Loops
 
 Hint: Merge, Units Input, Item Termination, Line Trigger
 
-Let the player prepare a finite resource by hand, then let a nearby producer draw from it repeatedly. Its Line queries the prepared Item through a `target` Units input; each Job spends part of that instance's supply without moving it. The producer can use a manual or `clock-interval` trigger. On depletion, the resource's terminal Line can create an empty version that needs preparation again. Serakki's Corn Field is prepared from an Empty Corn Field with Compost and Corn Kernels; a nearby Corn Farm spends its Units to produce corn, and depletion returns the empty field. Sheep Pen and Sheep Farm follow the same supply-and-restock cycle.
+Prepare a finite resource by hand, then let a nearby producer repeatedly spend its Units through a `target` input, manually or at Clock intervals. On depletion, a terminal Line can create an empty version to prepare again. In Serakki, Compost and Corn Kernels prepare an Empty Corn Field; a nearby Corn Farm spends the planted field's Units, then depletion returns the empty field. Sheep Pen and Sheep Farm use the same restocking cycle.
 
 ## Autonomous Behavior
 
 Hint: clock-interval, item-termination, Distance Query
 
-Use multiple weighted `clock-interval` Lines with Rules and distance based input queries to let an Item react to nearby Items and other conditions. A wolf can appear to hop around the Board when an `item-termination` Line creates a fresh wolf instance with random placement on expiry; this is replacement with fresh state, and the new instance may land on the same cell. Another interval Line can require a nearby sheep, consume it, and produce bones. A fed-wolf Item outcome would create an additional instance unless another mechanism removes the original.
+Use weighted `clock-interval` Lines, Rules, and distance queries to react to surroundings. A wolf can appear to hop when expiry runs a terminal Line that creates a fresh wolf at random placement; it may land on the same cell. Another Line can require and consume a nearby sheep, producing bones. Producing a fed wolf also creates a new instance unless the original is removed separately.
 
 # Discovery
 
@@ -131,8 +141,14 @@ Outcomes can choose among weighted Space or Inventory destinations, subject to R
 
 # Serakki Tips
 
+## Homeland Space
+
+Hint: Space Outcome
+
+Reserve Space 0 as the homeland by convention, giving authored routes a simple return destination.
+
 ## Order-driven Production
 
 Hint: clock-interval, Order Item, Line Inputs
 
-Represent a request for a specific product as a physical Order Item. Make a `clock-interval` Line require that Order and the recipe's materials—for example, a corn Order, water, and seeds. Prefer gating production on the Line rather than when creating the Order. Each pulse attempts ordinary admission: if the inputs are available, the Job claims the Order at start and destroys it on completion or abort; otherwise no request is queued, and the next interval tries again. This controls automated production without a complex queue UI.
+Represent a product request as a physical Order Item. Require it alongside materials on a `clock-interval` Line—for example, a corn Order, water, and seeds. Gate production on the Line. When inputs exist, the Job claims and consumes the Order; otherwise that pulse leaves no queued request and the next pulse tries again. This controls automation without a complex queue UI.
