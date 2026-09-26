@@ -1,3 +1,4 @@
+import type { OutcomePresentation } from "~/production-authoring/fn/readOutcomePresentationFn";
 import { editEditorCollectionFn } from "~/editor-control/fn/editEditorCollectionFn";
 import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
 import { readOutcomeCollectionSummaryFn } from "~/production-authoring/fn/readOutcomeCollectionSummaryFn";
@@ -8,7 +9,6 @@ import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSe
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { RollSetControl } from "~/production-authoring/ui/RollSetControl";
 import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
-import { readDraftRollOutcomesFn } from "~/production-authoring/fn/readDraftRollOutcomesFn";
 import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemSearchOptions";
 import {
 	useFormValidationFocusIndex,
@@ -30,6 +30,16 @@ const editOutcomeSetsFn = (
 			};
 };
 
+/** Set headings preview only the first roll; search and thumbnails still cover every roll. */
+const readLeadingRollLabelFn = (
+	set: RollSetSchema.Type,
+	entries: readonly OutcomePresentation[],
+): string =>
+	entries
+		.slice(0, set.roll[0]?.outcome.length ?? 0)
+		.map(({ label }) => label)
+		.join(", ");
+
 interface OutcomeControlProps {
 	readonly onChangeFn: (outcome: OutcomeTableSchema.Type | undefined) => void;
 	readonly value: OutcomeTableSchema.Type | undefined;
@@ -45,6 +55,14 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 	const validationIssues = useFormValidationIssues(value);
 	const sets = value?.set ?? [];
 	const invalidSetIndex = useFormValidationFocusIndex(value, "set");
+	const collections = sets.map((set) =>
+		readOutcomeCollectionSummaryFn({
+			outcomes: set.roll.flatMap((roll) => roll.outcome),
+			templates: project.config.templates,
+			readItemLabelFn,
+			translator,
+		}),
+	);
 	const onEditFn = (edit: editEditorCollectionFn.Edit<RollSetSchema.Type>) =>
 		onChangeFn(editOutcomeSetsFn(value, edit));
 	return (
@@ -62,27 +80,15 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 				initialSelectedIndex={outcomeSetIndex}
 				key={outcomeSetIndex}
 				itemLabelFn={(index) => {
-					const roll = sets[index]?.roll[0];
-					const { label } = readOutcomeCollectionSummaryFn({
-						outcomes: roll === undefined ? [] : readDraftRollOutcomesFn(roll),
-						templates: project.config.templates,
-						readItemLabelFn,
-						textFn: translator.textFn,
-					});
+					const label = readLeadingRollLabelFn(sets[index], collections[index].entries);
 					return `${translator.textFn("Outcome set")} ${index + 1} — ${label || translator.textFn("No outcome configured.")}`;
 				}}
-				itemSearchTermsFn={(index) =>
-					readOutcomeCollectionSummaryFn({
-						outcomes: (sets[index]?.roll ?? []).flatMap(readDraftRollOutcomesFn),
-						templates: project.config.templates,
-						readItemLabelFn,
-						textFn: translator.textFn,
-					}).searchTerms
-				}
+				itemSearchTermsFn={(index) => collections[index].searchTerms}
 				renderItemContentFn={(index, label) => (
 					<OutcomeOption
 						label={label}
-						outcomes={(sets[index]?.roll ?? []).flatMap(readDraftRollOutcomesFn)}
+						entries={collections[index].entries}
+						items={project.config.items}
 					/>
 				)}
 				label={translator.textFn("Outcome sets")}

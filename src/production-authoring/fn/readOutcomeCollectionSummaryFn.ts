@@ -1,3 +1,4 @@
+import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
@@ -7,22 +8,23 @@ export const readOutcomeCollectionSummaryFn = ({
 	outcomes,
 	templates,
 	readItemLabelFn,
-	textFn,
+	translator,
 }: {
 	readonly outcomes: readonly OutcomeSchema.Type[];
 	readonly templates: readonly TemplateSchema.Type[] | undefined;
 	readonly readItemLabelFn: (itemUid: string, fallback: string) => string;
-	readonly textFn: (key: string) => string;
+	readonly translator: createTranslatorFn.Translator;
 }) => {
 	const entries = outcomes.map((outcome) =>
 		readOutcomePresentationFn({
 			outcome,
 			templates,
 			readItemLabelFn,
-			textFn,
+			translator,
 		}),
 	);
 	return {
+		entries,
 		label: entries.map(({ label }) => label).join(", "),
 		searchTerms: entries.flatMap(({ searchTerms }) => searchTerms),
 	};

@@ -93,7 +93,6 @@ const ClockFields = () => {
 								}
 								headerVisible={false}
 								rules={rules}
-								target="action"
 								allowedTypes={[
 									"enable",
 									"disable",

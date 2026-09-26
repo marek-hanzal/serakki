@@ -2,7 +2,6 @@ import { readEditorFormValidationErrorFn } from "~/editor-control/fn/readEditorF
 import { EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import type { RollSchema } from "~/outcome/schema/RollSchema";
-import { type DraftRoll } from "~/production-authoring/fn/readDraftRollOutcomesFn";
 import { OutcomeList } from "~/production-authoring/ui/OutcomeList";
 import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -15,18 +14,16 @@ export const RollControl = ({
 	initialWhenIndex,
 	initialOutcomeIndex,
 	onChangeFn,
-	value,
+	value: roll,
 }: {
 	readonly initialOutcomeIndex?: number;
 	readonly onChangeFn: (roll: RollSchema.Type) => void;
 	readonly initialRuleIndex?: number;
 	readonly initialWhenIndex?: number;
-	readonly value: DraftRoll;
+	readonly value: RollSchema.Type;
 }) => {
-	const validationIssues = useFormValidationIssues(value);
+	const validationIssues = useFormValidationIssues(roll);
 	const translator = useTranslator();
-	if (value.type === undefined) return null;
-	const roll = value as RollSchema.Type;
 	return (
 		<div className="grid gap-4">
 			{roll.type === "chance" ? (

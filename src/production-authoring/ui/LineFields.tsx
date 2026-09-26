@@ -213,7 +213,6 @@ export const LineFields = withFieldGroupFn({
 									outcomeIndex === undefined ? whenIndex : undefined
 								}
 								rules={rules}
-								target="line"
 								description={<Mx label="Production line rules help" />}
 								allowedTypes={[
 									"show",

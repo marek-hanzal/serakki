@@ -127,7 +127,7 @@ export const OutcomeList = ({
 			outcome,
 			templates: project.config.templates,
 			readItemLabelFn,
-			textFn: translator.textFn,
+			translator,
 		}),
 	);
 	const onEditFn = (edit: editEditorCollectionFn.Edit<OutcomeSchema.Type>) =>
@@ -169,9 +169,10 @@ export const OutcomeList = ({
 				renderItemContentFn={(index, label) => (
 					<OutcomeOption
 						label={label}
-						outcomes={[
-							value[index],
+						entries={[
+							presentations[index],
 						]}
+						items={items}
 						summary={presentations[index].summary}
 					/>
 				)}

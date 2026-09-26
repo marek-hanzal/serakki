@@ -28,6 +28,8 @@ Add at least {minimum} items.:
   dynamic: true
 Add to playlist:
   value: Add to playlist
+Adjust this production line's running time.:
+  value: Adjust this production line's running time.
 All:
   value: All
 All relationships:
@@ -475,6 +477,8 @@ Disable removes this action, its rules and input requirements. It does not resto
 Disable removes timing, rules and expiry output from this item.:
   value: Disable removes timing, rules and expiry output from this item.
   dynamic: true
+Disable this when its conditions match.:
+  value: Disable this when its conditions match.
 Disabled:
   value: Disabled
 Discard:
@@ -540,6 +544,8 @@ Enable Units on this item before selecting Self.:
   value: Enable Units on this item before selecting Self.
 Enable Units on this item before selecting Spend.:
   value: Enable Units on this item before selecting Spend.
+Enable this when its conditions match.:
+  value: Enable this when its conditions match.
 Enabled:
   value: Enabled
 End of section:
@@ -615,6 +621,8 @@ Hidden:
   value: Hidden
 Hide:
   value: Hide
+Hide this production line when its conditions match.:
+  value: Hide this production line when its conditions match.
 Hint:
   value: Hint
 Hold delivered items, then return them.:
@@ -902,6 +910,8 @@ Loading relationships…:
   value: Loading relationships…
 Local MCP:
   value: Local MCP
+Local drop:
+  value: Local drop
 Local server:
   value: Local server
 Loose-kill:
@@ -1057,6 +1067,8 @@ Move the dropped item to the last space left. Without history, the merge is reje
   value: Move the dropped item to the last space left. Without history, the merge is rejected.
 Move to an exact space number.:
   value: Move to an exact space number.
+Multiply this production line's running time.:
+  value: Multiply this production line's running time.
 Music:
   value: Music
 Music details:
@@ -1611,6 +1623,8 @@ Show:
   value: Show
 Show all:
   value: Show all
+Show this production line when its conditions match.:
+  value: Show this production line when its conditions match.
 Simple:
   value: Simple
 Size:
@@ -1923,12 +1937,12 @@ blocking errors:
   value: errors
 chance:
   value: chance
+condition:
+  value: condition
 conditions:
   value: conditions
 consume:
   value: consume
-count:
-  value: count
 currentSpace:
   value: currentSpace
 entries:
@@ -1951,14 +1965,16 @@ ngrok tunnel:
   value: ngrok tunnel
 random:
   value: random
-range:
-  value: range
 reference must be removed first.:
   value: use must be removed first.
 references must be removed first.:
   value: uses must be removed first.
 rolls:
   value: rolls
+rule:
+  value: rule
+rules:
+  value: rules
 saved:
   value: saved
 self:

@@ -9,7 +9,6 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProductionLineBadges } from "~/production-authoring/ui/ProductionLineBadges";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { readDraftRollOutcomesFn } from "~/production-authoring/fn/readDraftRollOutcomesFn";
 
 /** Keeps authored order and deduplicates references independently on each side. */
 const readItemSidesFn = (line: LineSchema.Type) => {
@@ -24,8 +23,7 @@ const readItemSidesFn = (line: LineSchema.Type) => {
 		for (const rule of set.rules)
 			for (const when of rule.when) outputs.add(when.query.selector.itemUid);
 		for (const roll of set.roll) {
-			const drops = readDraftRollOutcomesFn(roll);
-			for (const outcome of drops) {
+			for (const outcome of roll.outcome) {
 				match(outcome)
 					.with(
 						{
@@ -59,7 +57,7 @@ const readItemSidesFn = (line: LineSchema.Type) => {
 					)
 					.exhaustive();
 			}
-			for (const drop of drops)
+			for (const drop of roll.outcome)
 				for (const rule of drop.rules)
 					for (const when of rule.when) outputs.add(when.query.selector.itemUid);
 		}

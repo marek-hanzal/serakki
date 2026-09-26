@@ -1,7 +1,6 @@
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
-import { readDraftRollOutcomesFn } from "~/production-authoring/fn/readDraftRollOutcomesFn";
 
 /** Indexes authored references only; it never expands the related items' own capabilities. */
 export const readCapabilityRelatedTermsFn = (
@@ -21,8 +20,7 @@ export const readCapabilityRelatedTermsFn = (
 		for (const rule of set.rules)
 			for (const when of rule.when) ids.add(when.query.selector.itemUid);
 		for (const roll of set.roll) {
-			const drops = readDraftRollOutcomesFn(roll);
-			for (const drop of drops) {
+			for (const drop of roll.outcome) {
 				if (drop.type === "item") ids.add(drop.itemUid);
 				for (const rule of drop.rules)
 					for (const when of rule.when) ids.add(when.query.selector.itemUid);
