@@ -14,7 +14,9 @@ const BaseSchema = z
 		),
 		action: SourceActionSchema.exclude([
 			"Space",
-		]).describe("The action applied to the source item after this merge resolves."),
+		]).describe(
+			"Dragged-item action: use keeps it without spending Units; consume destroys it; spend removes one Unit.",
+		),
 		outcome: OutcomeTableSchema.optional().describe(
 			"The optional extra outcome evaluated after this merge resolves.",
 		),

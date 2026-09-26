@@ -12,7 +12,8 @@ export const SourceActionSchema = z
 	})
 	.meta({
 		id: "merge.SourceActionSchema",
-		description: "The action applied to the dragged item during an authored merge.",
+		description:
+			"Dragged-item action: use keeps it without spending Units; consume destroys it; spend removes one Unit. Space is receiver-owned transport.",
 	});
 
 export type SourceActionSchema = typeof SourceActionSchema;
