@@ -1,6 +1,6 @@
 # What You Can Build
 
-Combine buildings into production chains, then let players prepare resources by hand through Merges and construct buildings from blueprints or direct recipes. A direct recipe can reward discovery with lower costs or shorter waits if authored that way. Pollution, disease, and other environmental effects can disrupt production, while friendly and hostile creatures move through the same Board and react to it: a wolf may eat sheep, or a bear may threaten a hive. These systems can interact in one economy rather than separate minigames.
+Combine buildings into production chains, then let players prepare resources by hand through Merges and construct buildings from blueprints or direct recipes. A direct recipe can reward discovery with lower costs or shorter waits if authored that way. Pollution, disease, and other environmental effects can disrupt production, while friendly and hostile creatures move through the same Board and react to it: a wolf may eat sheep, or a bear may threaten a hive. Players can fight those threats through authored Merges. These systems can interact in one economy rather than separate minigames.
 
 # MCP Authoring Workflow
 
@@ -142,6 +142,12 @@ Prepare a finite resource by hand, then let a nearby producer repeatedly spend i
 Hint: clock-interval, item-termination, Distance Query
 
 Use weighted `clock-interval` Lines, Rules, and distance queries to react to surroundings. A wolf can appear to hop when expiry runs a terminal Line that creates a fresh wolf at random placement; it may land on the same cell. Another Line can require and consume a nearby sheep, producing bones. Producing a fed wolf also creates a new instance unless the original is removed separately.
+
+## Primitive Combat and Wounded States
+
+Hint: Directional Merge, Source/Target Units Spend, Target Replacement, Clock Lifetime, Weighted Termination Lines
+
+Combat can be an authored interaction rather than a separate system. Dragging a Bow onto a Bear can spend one Bow Unit as ammunition and one Bear Unit as health; depletion can run the Bear's terminal outcome. A Sword Merge can instead replace the Bear with a Wounded Bear, changing its behavior and threat. Give that state finite Clock lifetime and weighted `item-termination` Lines: one may produce rotten meat when it dies, another may recreate a healthy Bear. A replacement with Units inherits the target's already spent Units, so choose the wounded variant's supply deliberately.
 
 ## Pollution and Reactive Production
 
