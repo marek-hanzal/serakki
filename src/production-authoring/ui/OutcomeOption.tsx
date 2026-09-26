@@ -1,46 +1,67 @@
 import { PanelsTopLeft } from "lucide-react";
+import { match } from "ts-pattern";
 
-import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemSearchOptions";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorCollectionOption } from "~/editor-control/ui/EditorCollectionOption";
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
-import { useTranslator } from "~/translation/ui/useTranslator";
+import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { OutcomePresentation } from "~/production-authoring/fn/readOutcomePresentationFn";
 
-/** Lists possible emitted identities, not condition references or guaranteed runtime outcomes. */
+/** Item thumbnails collapse repeated identities; navigation and template occurrences remain ordered. */
+const readOutcomePreviewsFn = (entries: readonly OutcomePresentation[]) => {
+	const itemUids = new Set<IdSchema.Type>();
+	const spaces: string[] = [];
+	const templates: string[] = [];
+	for (const { outcome, label } of entries) {
+		match(outcome)
+			.with(
+				{
+					type: "item",
+				},
+				({ itemUid }) => {
+					itemUids.add(itemUid);
+				},
+			)
+			.with(
+				{
+					type: "space",
+				},
+				() => {
+					spaces.push(label);
+				},
+			)
+			.with(
+				{
+					type: "template",
+				},
+				() => {
+					templates.push(label);
+				},
+			)
+			.exhaustive();
+	}
+	return {
+		itemUids: [
+			...itemUids,
+		],
+		spaces,
+		templates,
+	};
+};
+
+/** Renders the parent's projection without resolving labels or interpreting rules a second time. */
 export const OutcomeOption = ({
 	label,
-	outcomes,
+	entries,
+	items,
 	summary,
 }: {
 	readonly label: string;
-	readonly outcomes: readonly OutcomeSchema.Type[];
+	readonly entries: readonly OutcomePresentation[];
+	readonly items: GameConfigSchema.Type["items"];
 	readonly summary?: string;
 }) => {
-	const project = useEditorProject();
-	const translator = useTranslator();
-	const readItemLabelFn = useEditorItemOptionLabel();
-	const entries = outcomes.map((outcome) => ({
-		outcome,
-		presentation: readOutcomePresentationFn({
-			outcome,
-			templates: project.config.templates,
-			readItemLabelFn,
-			textFn: translator.textFn,
-		}),
-	}));
-	const itemUids = [
-		...new Set(
-			entries.flatMap(({ outcome }) =>
-				outcome.type === "item"
-					? [
-							outcome.itemUid,
-						]
-					: [],
-			),
-		),
-	];
+	const previews = readOutcomePreviewsFn(entries);
 	return (
 		<EditorCollectionOption
 			label={label}
@@ -50,39 +71,35 @@ export const OutcomeOption = ({
 				)
 			}
 		>
-			{itemUids.map((id) => (
+			{previews.itemUids.map((id) => (
 				<EditorItemThumbnail
 					key={id}
 					size="md"
 					className="rounded-md"
 					resourceUids={
-						project.config.items[id]?.artwork.default ?? [
+						items[id]?.artwork.default ?? [
 							"",
 						]
 					}
 				/>
 			))}
-			{entries
-				.filter(({ outcome }) => outcome.type === "space")
-				.map(({ presentation }, index) => (
-					<span
-						key={`space:${index}`}
-						className="text-xs"
-					>
-						{presentation.label}
-					</span>
-				))}
-			{entries
-				.filter(({ outcome }) => outcome.type === "template")
-				.map(({ presentation }, index) => (
-					<span
-						key={`template:${index}`}
-						className="flex items-center gap-1 text-xs"
-					>
-						<PanelsTopLeft className="size-4" />
-						{presentation.label}
-					</span>
-				))}
+			{previews.spaces.map((space, index) => (
+				<span
+					key={`space:${index}`}
+					className="text-xs"
+				>
+					{space}
+				</span>
+			))}
+			{previews.templates.map((template, index) => (
+				<span
+					key={`template:${index}`}
+					className="flex items-center gap-1 text-xs"
+				>
+					<PanelsTopLeft className="size-4" />
+					{template}
+				</span>
+			))}
 		</EditorCollectionOption>
 	);
 };
