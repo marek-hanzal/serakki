@@ -46,11 +46,12 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 				previousRuntime,
 				runtime: draft,
 			}) ||
-			!isSpaceRetainedFn({
-				space: roll.origin.space,
-				previousRuntime: ownershipRuntime,
-				runtime: draft,
-			})
+			(ownershipRuntime !== previousRuntime &&
+				!isSpaceRetainedFn({
+					space: roll.origin.space,
+					previousRuntime: ownershipRuntime,
+					runtime: draft,
+				}))
 		)
 			break;
 		yield* match(outcome)

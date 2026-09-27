@@ -1,4 +1,9 @@
 import { Effect } from "effect";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { resolveInventoryFx } from "~/space/fx/resolveInventoryFx";
+import { relocateBoardItemFx } from "~/item-placement/fx/relocateBoardItemFx";
+import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
+import { applyMergeRuntimeFx } from "~/item-merge/fx/applyMergeRuntimeFx";
 import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -136,3 +141,56 @@ export const setupFx = Effect.gen(function* () {
 			},
 		});
 });
+
+/** The outer rule snapshot predates the room; the merge's target effect destroys it. */
+export const removeNewRoomOwnerFx = modifyRuntimeFx((runtime) =>
+	Effect.gen(function* () {
+		const inventory = yield* resolveInventoryFx({
+			ownerItemId: "portal",
+			templateUid: "room",
+			runtime,
+		});
+		if (inventory === undefined) return yield* Effect.die("Expected live room owner");
+		let draft = inventory.runtime;
+		for (const itemId of [
+			"portal",
+			"moving",
+		]) {
+			const relocated = yield* relocateBoardItemFx({
+				itemId,
+				originItemId: "portal",
+				runtime: draft,
+				origin: {
+					scope: "board",
+					space: inventory.space,
+					position: {
+						x: 0,
+						y: 0,
+					},
+				},
+			});
+			draft = relocated.runtime;
+		}
+		const source = yield* readBoardRuntimeItemByIdFx({
+			itemId: "moving",
+			runtime: draft,
+		});
+		const target = yield* readBoardRuntimeItemByIdFx({
+			itemId: "portal",
+			runtime: draft,
+		});
+		const result = yield* applyMergeRuntimeFx({
+			rule: source.item.merge![0],
+			ruleIndex: 0,
+			runtime: draft,
+			source,
+			target,
+			viaMove: true,
+		});
+		return [
+			result.runtime,
+			result.runtime,
+			result.facts,
+		] as const;
+	}),
+);
