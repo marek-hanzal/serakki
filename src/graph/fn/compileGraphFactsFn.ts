@@ -632,6 +632,10 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 			"start",
 			"currentSpace",
 		],
+		undefined,
+		{
+			role: "current",
+		},
 	);
 	for (const [index, entry] of config.start.spaces.entries()) {
 		const source = [
@@ -643,10 +647,19 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 			...source,
 			"space",
 		]);
-		edgeFn("start", space, "start-space", [
-			...source,
-			"space",
-		]);
+		edgeFn(
+			"start",
+			space,
+			"start-space",
+			[
+				...source,
+				"space",
+			],
+			undefined,
+			{
+				role: "assignment",
+			},
+		);
 		edgeFn(
 			space,
 			nodeFn("template", entry.templateUid, [
