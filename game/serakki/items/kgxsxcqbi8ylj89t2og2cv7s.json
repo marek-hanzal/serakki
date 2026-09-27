@@ -11,6 +11,11 @@
 				"lb8xopufivmgsh6m7guypqlt"
 			]
 		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -47,11 +52,6 @@
 				"result": "fenhlvaj45ssocm5r935nqli"
 			}
 		],
-		"clock": {
-			"durationMs": 300000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

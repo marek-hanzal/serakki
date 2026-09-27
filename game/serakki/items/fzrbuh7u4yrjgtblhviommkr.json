@@ -11,13 +11,13 @@
 				"vd5hferhm14qv745clo0z2sw"
 			]
 		},
-		"units": {
-			"amount": 12
-		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 900000,
 			"enable": true,
 			"rules": []
+		},
+		"units": {
+			"amount": 12
 		},
 		"maxQueueSize": 1,
 		"lines": [

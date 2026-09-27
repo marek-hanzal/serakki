@@ -19,8 +19,11 @@ const CapabilityHelp = ({ capability }: { readonly capability: DisableCapability
 		.with("merges", () => {
 			return <Mx label="Disable merges help" />;
 		})
-		.with("clock", () => {
-			return <Mx label="Disable Clock help" />;
+		.with("lifetime", () => {
+			return <Mx label="Disable Lifetime help" />;
+		})
+		.with("interval", () => {
+			return <Mx label="Disable Interval help" />;
 		})
 		.exhaustive();
 };
@@ -41,12 +44,18 @@ export const ItemSectionDisableControl = ({
 			.with("merges", () => {
 				return (values.merge?.length ?? 0) > 0;
 			})
-			.with("clock", () => {
+			.with("lifetime", () => {
 				return (
-					values.clock !== undefined ||
-					(values.lines?.some((line) => line.trigger === "clock-interval") ?? false)
+					values.lifetime !== undefined ||
+					(values.lines?.some((line) => line.trigger === "item-termination") ?? false)
 				);
 			})
+			.with(
+				"interval",
+				() =>
+					values.interval !== undefined ||
+					(values.lines?.some((line) => line.trigger === "clock-interval") ?? false),
+			)
 			.exhaustive();
 	});
 	if (!configured) return null;
@@ -69,8 +78,17 @@ export const ItemSectionDisableControl = ({
 						.with("merges", () => {
 							form.setFieldValue("merge", undefined);
 						})
-						.with("clock", () => {
-							form.setFieldValue("clock", undefined);
+						.with("lifetime", () => {
+							form.setFieldValue("lifetime", undefined);
+							form.setFieldValue(
+								"lines",
+								(form.state.values.lines ?? []).filter(
+									(line) => line.trigger !== "item-termination",
+								),
+							);
+						})
+						.with("interval", () => {
+							form.setFieldValue("interval", undefined);
 							form.setFieldValue(
 								"lines",
 								(form.state.values.lines ?? []).filter(

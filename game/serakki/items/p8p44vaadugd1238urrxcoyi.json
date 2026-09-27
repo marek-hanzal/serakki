@@ -12,6 +12,11 @@
 				"runqm531vxhhj1ykudxvcn8p"
 			]
 		},
+		"lifetime": {
+			"durationMs": 2700000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -48,11 +53,6 @@
 				"result": "ceh7j608ofnvzynccgq5nwmq"
 			}
 		],
-		"clock": {
-			"durationMs": 2700000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

@@ -11,7 +11,7 @@
 				"rmezeyvq5mai91famif4z3bz"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 2700000,
 			"enable": true,
 			"rules": []

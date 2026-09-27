@@ -22,13 +22,13 @@ const FormSections = [
 		shortcut: "p",
 	},
 	{
-		id: "clock",
-		label: "Clock",
-		shortcut: "c",
+		id: "lifetime",
+		label: "Lifetime",
+		shortcut: "l",
 	},
 	{
-		id: "automation",
-		label: "Automation",
+		id: "interval",
+		label: "Interval",
 		shortcut: "t",
 	},
 ] as const satisfies ReadonlyArray<SectionDescriptor>;

@@ -16,7 +16,7 @@ export const ProductionLineBadges = ({ line }: { readonly line: LineSchema.Type 
 					label={
 						line.trigger === LineTriggerEnumSchema.enum["item-termination"]
 							? "Item ending"
-							: "Clock - Interval"
+							: "Interval"
 					}
 				/>
 			</span>

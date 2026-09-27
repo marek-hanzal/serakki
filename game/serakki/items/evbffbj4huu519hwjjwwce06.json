@@ -11,6 +11,11 @@
 				"dqlmac28eiz17gcyymtdzciw"
 			]
 		},
+		"lifetime": {
+			"durationMs": 1800000,
+			"enable": true,
+			"rules": []
+		},
 		"units": {
 			"amount": 24
 		},
@@ -50,11 +55,6 @@
 				"result": "x2vm1uc63ibkyo338dhe35w3"
 			}
 		],
-		"clock": {
-			"durationMs": 1800000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

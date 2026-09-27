@@ -16,14 +16,17 @@ export const ProductionDetail = ({
 	kind = "manual",
 }: {
 	readonly item: ItemSchema.Type;
-	readonly kind?: "manual" | "automation";
+	readonly kind?: "manual" | "lifetime" | "interval";
 }) => {
 	const translator = useTranslator();
 	const project = useEditorProject();
 	const lines = item.lines.filter((line) =>
 		kind === "manual"
 			? line.trigger === LineTriggerEnumSchema.enum.manual
-			: line.trigger !== LineTriggerEnumSchema.enum.manual,
+			: line.trigger ===
+				(kind === "interval"
+					? LineTriggerEnumSchema.enum["clock-interval"]
+					: LineTriggerEnumSchema.enum["item-termination"]),
 	);
 	if (kind !== "manual" && lines.length === 0) return null;
 	return (
@@ -51,7 +54,11 @@ export const ProductionDetail = ({
 						readCapabilityRelatedTermsFn(lines[index], project.config.items)
 					}
 					label={translator.textFn(
-						kind === "manual" ? "Product lines" : "Automation lines",
+						kind === "manual"
+							? "Product lines"
+							: kind === "interval"
+								? "Interval lines"
+								: "Lifetime lines",
 					)}
 					navigationCard
 				>

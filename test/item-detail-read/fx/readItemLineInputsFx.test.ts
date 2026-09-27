@@ -383,7 +383,7 @@ it("reads the soonest running lifetime only from physical roots in this slot", (
 		id,
 		item: {
 			...water.item,
-			clock: {
+			lifetime: {
 				durationMs,
 				enable: enabled,
 				rules: [],
@@ -492,12 +492,12 @@ it("reads the soonest running lifetime only from physical roots in this slot", (
 	});
 });
 
-it("shows interval-only Clock phase from stored material without borrowing an unfilled source's clock", () => {
+it("shows an active Interval phase from stored material even when its Lifetime is disabled", () => {
 	const item: RuntimeItemSchema.Type = {
 		...water,
 		item: {
 			...water.item,
-			clock: {
+			interval: {
 				intervalMs: 10000,
 				enable: true,
 				rules: [],
@@ -529,15 +529,24 @@ it("shows interval-only Clock phase from stored material without borrowing an un
 					...item,
 					item: {
 						...item.item,
-						clock: {
-							...item.item.clock!,
+						lifetime: {
+							durationMs: 20000,
 							enable: false,
+							rules: [],
 						},
+					},
+					schedule: {
+						remainingDurationMs: 15000,
+						remainingIntervalMs: 4200,
 					},
 				},
 			],
 		})[0].clock,
-	).toBeUndefined();
+	).toEqual({
+		kind: "cycle",
+		remainingMs: 4200,
+		durationMs: 10000,
+	});
 });
 
 it("reports the selected external target's remaining units, including during an active job", () => {

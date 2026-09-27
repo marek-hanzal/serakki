@@ -133,10 +133,19 @@ export const readGraphFlowEvidenceFn = (
 		)
 		.with(
 			{
-				kind: "clock",
+				kind: "lifetime",
 			},
 			({ data }) => [
-				`Clock timing; enable=${data.enable}; intervalSeconds=${data.intervalMs === undefined ? "none" : data.intervalMs / 1000}; durationSeconds=${data.durationMs === undefined ? "none" : data.durationMs / 1000}`,
+				`Lifetime timing; enable=${data.enable}; durationSeconds=${data.durationMs / 1000}`,
+				...rulesFn("Operation", data.rules, nodes),
+			],
+		)
+		.with(
+			{
+				kind: "interval",
+			},
+			({ data }) => [
+				`Interval timing; enable=${data.enable}; intervalSeconds=${data.intervalMs / 1000}`,
 				...rulesFn("Operation", data.rules, nodes),
 			],
 		)

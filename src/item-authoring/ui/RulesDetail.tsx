@@ -116,7 +116,7 @@ const WhenDetail = ({
 	);
 };
 
-/** Shows authored conditions directly for line, action, clock, and selected-drop rules. */
+/** Shows authored conditions directly for line, action, timer, and selected-drop rules. */
 export const RulesDetail = ({ rules }: { readonly rules: readonly RuleSchema.Type[] }) => {
 	return (
 		<section

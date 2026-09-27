@@ -319,7 +319,7 @@ it("shows Simple progress on artwork and replaces depleted counters with running
 			units: {
 				amount: 1,
 			},
-			clock: {
+			lifetime: {
 				durationMs: 10_000,
 				enable: true,
 				rules: [],

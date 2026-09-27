@@ -12,6 +12,11 @@
 				"vmdthjji13y50ytd2sfxqkfk"
 			]
 		},
+		"lifetime": {
+			"durationMs": 2700000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -48,11 +53,6 @@
 				"result": "umbaslum2ylw4w0bysyhocou"
 			}
 		],
-		"clock": {
-			"durationMs": 2700000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

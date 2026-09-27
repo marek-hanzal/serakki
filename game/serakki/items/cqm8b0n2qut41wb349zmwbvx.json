@@ -11,7 +11,7 @@
 				"iox2nxhqo9w4bou6xs23vqcv"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 240000,
 			"enable": true,
 			"rules": []

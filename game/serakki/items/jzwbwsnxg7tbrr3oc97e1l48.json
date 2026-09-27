@@ -10,7 +10,7 @@
 				"nim1xmgkvpq5nfufzrbukgpp"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 120000,
 			"enable": true,
 			"rules": []

@@ -211,25 +211,30 @@ const GraphOperationDetails = ({
 		)
 		.with(
 			{
-				kind: "clock",
+				kind: "lifetime",
 			},
 			(operation) => (
 				<DetailFacts columns={3}>
 					<DetailFact
-						label={translator.textFn("Clock interval")}
-						value={
-							operation.data.intervalMs === undefined
-								? translator.textFn("None")
-								: formatDurationFn(operation.data.intervalMs)
-						}
+						label={translator.textFn("Lifetime")}
+						value={formatDurationFn(operation.data.durationMs)}
 					/>
 					<DetailFact
-						label={translator.textFn("Lifetime")}
-						value={
-							operation.data.durationMs === undefined
-								? translator.textFn("Unlimited")
-								: formatDurationFn(operation.data.durationMs)
-						}
+						label={translator.textFn("Timer")}
+						value={translator.textFn(operation.data.enable ? "Enabled" : "Disabled")}
+					/>
+				</DetailFacts>
+			),
+		)
+		.with(
+			{
+				kind: "interval",
+			},
+			(operation) => (
+				<DetailFacts columns={3}>
+					<DetailFact
+						label={translator.textFn("Interval")}
+						value={formatDurationFn(operation.data.intervalMs)}
 					/>
 					<DetailFact
 						label={translator.textFn("Timer")}
@@ -417,7 +422,9 @@ export const GraphEdgeRow = ({
 								/>
 							</DetailFacts>
 						) : null}
-						{(operation.kind === "line" || operation.kind === "clock") &&
+						{(operation.kind === "line" ||
+							operation.kind === "lifetime" ||
+							operation.kind === "interval") &&
 						operation.data.rules.length > 0 ? (
 							<RulesDetail rules={operation.data.rules} />
 						) : null}

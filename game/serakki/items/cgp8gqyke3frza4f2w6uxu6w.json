@@ -11,7 +11,7 @@
 				"ycnxh276widzhhr1mnnpk9w2"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 600000,
 			"enable": true,
 			"rules": []

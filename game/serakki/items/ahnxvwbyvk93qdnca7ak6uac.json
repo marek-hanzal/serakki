@@ -11,7 +11,7 @@
 				"qneza56ap355vcz1l2guvj46"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 180000,
 			"enable": true,
 			"rules": []

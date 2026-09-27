@@ -10,7 +10,7 @@
 				"ubb18c8jqb9niyi8t0yt0w9g"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

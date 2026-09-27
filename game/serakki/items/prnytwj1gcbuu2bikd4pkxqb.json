@@ -12,7 +12,7 @@
 				"m00qdmyfcp78gvgsy1fpakzp"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 10000,
 			"enable": true,
 			"rules": []

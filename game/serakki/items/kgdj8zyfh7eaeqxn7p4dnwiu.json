@@ -11,7 +11,7 @@
 				"i61dz23h9tvnmbnybknzt0k3"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

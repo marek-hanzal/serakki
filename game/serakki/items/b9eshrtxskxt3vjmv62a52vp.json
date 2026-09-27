@@ -10,7 +10,7 @@
 				"k6inzdjxrxglbug1ha6654rx"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 60000,
 			"enable": true,
 			"rules": []

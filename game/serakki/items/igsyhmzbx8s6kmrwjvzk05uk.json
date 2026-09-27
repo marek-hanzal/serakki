@@ -10,7 +10,7 @@
 				"lvi2qagukh4p9263re6flnr6"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 5000,
 			"enable": true,
 			"rules": []

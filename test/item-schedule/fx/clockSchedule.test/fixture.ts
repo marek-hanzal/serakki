@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { ItemScheduleSchema } from "~/item-schedule/schema/ItemScheduleSchema";
+import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
+import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
@@ -12,8 +13,9 @@ import {
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
 export const createClockConfig = (
-	overrides: Omit<Partial<ItemSchema.Type>, "clock"> & {
-		clock?: Partial<ItemScheduleSchema.Type>;
+	overrides: Omit<Partial<ItemSchema.Type>, "lifetime" | "interval"> & {
+		lifetime?: Partial<LifetimeSchema.Type>;
+		interval?: Partial<IntervalSchema.Type>;
 	} = {},
 ) =>
 	GameConfigSchema.parse({
@@ -66,10 +68,18 @@ export const createClockConfig = (
 				maxQueueSize: 3,
 				ui: "default",
 				...overrides,
-				clock: {
-					intervalMs: 250,
-					...overrides.clock,
-				},
+				interval:
+					Object.hasOwn(overrides, "interval") &&
+					(overrides.interval === undefined ||
+						(Object.hasOwn(overrides.interval, "intervalMs") &&
+							overrides.interval.intervalMs === undefined))
+						? undefined
+						: {
+								enable: true,
+								rules: [],
+								intervalMs: 250,
+								...overrides.interval,
+							},
 			},
 			permit: {
 				...createSimpleItem("permit"),

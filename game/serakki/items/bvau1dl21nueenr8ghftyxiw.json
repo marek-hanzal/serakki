@@ -11,6 +11,11 @@
 				"ydpgy5p97bcqvhv6jvcyn1y7"
 			]
 		},
+		"lifetime": {
+			"durationMs": 600000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -56,11 +61,6 @@
 				"effect": "keep"
 			}
 		],
-		"clock": {
-			"durationMs": 600000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

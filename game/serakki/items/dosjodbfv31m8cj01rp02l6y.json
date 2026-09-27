@@ -11,7 +11,7 @@
 				"u3ociat59jyzhx0pwi7bcp2b"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 1800000,
 			"enable": true,
 			"rules": []

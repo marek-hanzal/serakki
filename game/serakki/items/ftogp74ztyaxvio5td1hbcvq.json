@@ -10,7 +10,7 @@
 				"pkdlbvycvpj1bnnbljozqvjm"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 120000,
 			"enable": true,
 			"rules": []

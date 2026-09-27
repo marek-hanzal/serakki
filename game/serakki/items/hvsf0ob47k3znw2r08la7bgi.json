@@ -10,6 +10,11 @@
 				"tkv3j2bfoo4a8txj3r2erpdb"
 			]
 		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -46,11 +51,6 @@
 				"result": "fenhlvaj45ssocm5r935nqli"
 			}
 		],
-		"clock": {
-			"durationMs": 300000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

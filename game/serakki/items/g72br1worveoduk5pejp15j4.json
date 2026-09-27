@@ -11,7 +11,7 @@
 				"runqm531vxhhj1ykudxvcn8p"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 1800000,
 			"enable": true,
 			"rules": []

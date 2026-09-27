@@ -10,7 +10,7 @@
 				"vqu8ndm8bo33i4m1dmasszsl"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

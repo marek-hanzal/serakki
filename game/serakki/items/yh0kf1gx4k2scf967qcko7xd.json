@@ -10,9 +10,13 @@
 				"hyz7whzp4hxsxwxl883fnm95"
 			]
 		},
-		"clock": {
-			"intervalMs": 5000,
+		"lifetime": {
 			"durationMs": 60000,
+			"enable": true,
+			"rules": []
+		},
+		"interval": {
+			"intervalMs": 5000,
 			"enable": true,
 			"rules": []
 		},

@@ -11,6 +11,11 @@
 				"ygces9f1ynk9qr5yrs3fl8q7"
 			]
 		},
+		"lifetime": {
+			"durationMs": 900000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -22,11 +27,6 @@
 				"result": "kgxsxcqbi8ylj89t2og2cv7s"
 			}
 		],
-		"clock": {
-			"durationMs": 900000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

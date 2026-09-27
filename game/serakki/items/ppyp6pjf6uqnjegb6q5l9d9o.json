@@ -11,7 +11,7 @@
 				"nqv6tudvc1zw07qkus8ibcm8"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 3600000,
 			"enable": true,
 			"rules": []

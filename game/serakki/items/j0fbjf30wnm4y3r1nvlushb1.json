@@ -12,6 +12,11 @@
 				"ciov1pe1qq3c18mnzfqs27zw"
 			]
 		},
+		"lifetime": {
+			"durationMs": 2700000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -48,11 +53,6 @@
 				"result": "phhu5c11zowwjnv1b1rpmebx"
 			}
 		],
-		"clock": {
-			"durationMs": 2700000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

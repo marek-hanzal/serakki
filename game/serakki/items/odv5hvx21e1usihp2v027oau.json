@@ -10,7 +10,7 @@
 				"jrz0mkxwmn7cuembcmxprj1m"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

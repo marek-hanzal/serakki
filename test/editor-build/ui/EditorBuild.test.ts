@@ -398,7 +398,7 @@ describe("EditorBuild", () => {
 		expect(container.textContent).toContain("Invalid input unit contract");
 		expect(
 			container.querySelector(
-				'a[href="/editor/editor-test/editor/items/academy-uid/form/automation"]',
+				'a[href="/editor/editor-test/editor/items/academy-uid/form/interval"]',
 			),
 		).not.toBeNull();
 		expect(

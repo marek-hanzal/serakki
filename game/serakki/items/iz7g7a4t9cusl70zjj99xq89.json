@@ -11,7 +11,7 @@
 				"p2pafd4mnsywoar50sz8qgpm"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

@@ -10,7 +10,7 @@
 				"d2440gptyyn5wph108va7147"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 120000,
 			"enable": true,
 			"rules": []

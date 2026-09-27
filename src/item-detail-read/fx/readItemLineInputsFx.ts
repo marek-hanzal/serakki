@@ -33,7 +33,7 @@ export namespace readItemLineInputsFx {
 		readonly committed: boolean;
 		readonly canWithdraw: boolean;
 		readonly canAutofill: boolean;
-		/** Earliest running expiry, or the next cycle for Clock without a finite lifetime. */
+		/** Earliest running expiry, or the next active interval cycle. */
 		readonly clock?: {
 			readonly kind: "expiry" | "cycle";
 			readonly remainingMs: number;
@@ -125,18 +125,33 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 				filled += 1;
 				committed = true;
 			} else continue;
-			const remaining =
-				item.schedule?.remainingDurationMs ?? item.schedule?.remainingIntervalMs;
-			const kind = item.schedule?.remainingDurationMs === undefined ? "cycle" : "expiry";
-			const duration =
-				kind === "expiry" ? item.item.clock?.durationMs : item.item.clock?.intervalMs;
-			if (
-				remaining !== undefined &&
-				duration !== undefined &&
+			const lifetimeActive =
+				item.schedule?.remainingDurationMs !== undefined &&
+				item.item.lifetime !== undefined &&
 				(yield* resolveItemScheduleEnabledFx({
 					item,
 					runtime,
-				}))
+					kind: "lifetime",
+				}));
+			const intervalActive =
+				item.schedule?.remainingIntervalMs !== undefined &&
+				item.item.interval !== undefined &&
+				(yield* resolveItemScheduleEnabledFx({
+					item,
+					runtime,
+					kind: "interval",
+				}));
+			const kind = lifetimeActive ? "expiry" : "cycle";
+			const remaining = lifetimeActive
+				? item.schedule?.remainingDurationMs
+				: item.schedule?.remainingIntervalMs;
+			const duration = lifetimeActive
+				? item.item.lifetime?.durationMs
+				: item.item.interval?.intervalMs;
+			if (
+				(lifetimeActive || intervalActive) &&
+				remaining !== undefined &&
+				duration !== undefined
 			) {
 				if (
 					clock === undefined ||

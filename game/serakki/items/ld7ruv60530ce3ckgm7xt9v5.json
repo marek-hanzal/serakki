@@ -11,6 +11,11 @@
 				"skvrd04nekh91j5w9s1poksv"
 			]
 		},
+		"lifetime": {
+			"durationMs": 900000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -31,11 +36,6 @@
 				"result": "hqrm0shkrcrp9i6d2m8ysr0t"
 			}
 		],
-		"clock": {
-			"durationMs": 900000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

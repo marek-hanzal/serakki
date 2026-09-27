@@ -10,13 +10,13 @@
 				"gzw9pd0xcl2a5kg6zqzr0zly"
 			]
 		},
-		"units": {
-			"amount": 1
-		},
-		"clock": {
+		"interval": {
 			"intervalMs": 30000,
 			"enable": true,
 			"rules": []
+		},
+		"units": {
+			"amount": 1
 		},
 		"maxQueueSize": 1,
 		"lines": [

@@ -10,7 +10,7 @@
 				"my1tck6shyb20ffz73g9qup0"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

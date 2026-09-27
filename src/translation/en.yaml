@@ -81,21 +81,10 @@ Assigned:
   value: Assigned
 Audio not found:
   value: Audio not found
-Authored Clock interval summary help:
-  value: |
-    How often the Clock selects one eligible weighted production line.
-
-    **None** means no repeating production. Lifetime can still expire.
-Authored Clock lifetime summary help:
-  value: |
-    How long the item may exist before it expires, including while held as input or inside a job.
-
-    **Unlimited** means it never expires on its own.
-Authored Clock status summary help:
-  value: |
-    The Clock's starting state.
-
-    Rules can still enable or disable it during play.
+Authored Interval summary help:
+  value: Time between this item's independent interval pulses.
+Authored Lifetime summary help:
+  value: Time before this item ends. Its rules can pause the countdown independently of Interval.
 Authored Units amount summary help:
   value: |
     Units stored inside each new item.
@@ -139,9 +128,6 @@ Authored merges summary help:
     It updates or transports the dragged item, updates the receiving item, then applies any extra outcome.
 Authored outcome summary help:
   value: Authored outcome summary help
-Authored production Clock marker help:
-  value: |
-    This line participates in weighted selection at each Clock interval, after its availability rules pass.
 Authored production Default marker help:
   value: |
     The line initially selected for manual production.
@@ -150,9 +136,11 @@ Authored production Enabled marker help:
     Whether this line starts enabled.
 
     Enable and Disable rules may change that during play.
+Authored production Interval marker help:
+  value: This line joins weighted selection on each eligible Interval pulse.
 Authored production Item ending marker help:
   value: |
-    This line participates in weighted selection when the item's Clock lifetime or Units run out, after its availability rules pass.
+    This line participates in weighted selection when the item's Lifetime or Units run out, after its availability rules pass.
 Authored production Visible marker help:
   value: |
     Whether players see this line at the start.
@@ -192,18 +180,6 @@ Autofill search:
 Autofill started:
   value: Autofill started
   dynamic: true
-Automation:
-  value: Automation
-Automation lines:
-  value: Automation lines
-Automation lines help:
-  value: |
-    Automatic lines run without a player starting them.
-
-    - **Clock - Interval** selects one eligible line by weight at each interval while the item is on the Board.
-    - **Item ending** selects one eligible line by weight when either Clock lifetime or Units run out. Both causes share this pool.
-
-    Line rules filter each pool before selection. All admitted jobs use the item's ordinary queue and production flow.
 Availability:
   value: Availability
 Available:
@@ -272,7 +248,7 @@ Chain:
   value: Chain
 Chain help:
   value: |
-    Chain follows authored consequences through production, merges, Clock expiry, unit depletion, spaces and templates.
+    Chain follows authored consequences through production, merges, Lifetime expiry, unit depletion, spaces and templates.
 
     - **Direction matters.** Every arrow keeps the original relationship and its exact source.
     - **Paths** show the sequence of nodes. The rows below explain each relationship, including alternative sets, chances, quantities and conditions.
@@ -300,55 +276,14 @@ Choose a valid value.:
   dynamic: true
 Clear:
   value: Clear
-Clear interval:
-  value: Clear interval
-Clear lifetime:
-  value: Clear lifetime
 Clear units:
   value: Clear units
-Clock:
-  value: Clock
-Clock - Interval:
-  value: Clock - Interval
-Clock expiry output:
-  value: Clock expiry output
-  dynamic: true
-Clock interval:
-  value: Clock interval
-Clock interval help:
-  value: |
-    How often the Clock selects one eligible weighted production line while the item is on a Board.
-
-    Failed rules or a full queue skip that attempt. Leave empty for Lifetime only.
-Clock lifetime help:
-  value: |
-    How long this item remains alive before expiring.
-
-    Time advances in every location while Clock rules allow it, including inputs and production. Leave empty for unlimited Lifetime.
-Clock loop:
-  value: Clock repeats
-  dynamic: true
-Clock rules help:
-  value: |
-    These rules pause or resume the Clock.
-
-    Every **Enable** rule must pass. Any matching **Disable** rule pauses it. The selected production line still checks its own rules.
-Clock status help:
-  value: |
-    ### Starting state
-
-    - **Enabled:** the Clock may run while the item is on a Board.
-    - **Disabled:** it waits until an Enable rule turns it on.
-
-    Rules are checked after this setting. Changing it keeps the timers and output.
 Close:
   value: Close
   dynamic: true
 Condition:
   value: Condition
   dynamic: true
-Configure Clock or Units to add automation lines:
-  value: Configure Clock or Units to add automation lines
 Configure the remote domain in the ngrok tab.:
   value: Configure the remote domain in the ngrok tab.
 Configured — paste to replace:
@@ -447,11 +382,10 @@ Dimensions:
   value: Dimensions
 Disable:
   value: Disable
-Disable Clock help:
-  value: |
-    Removes the Clock timer settings and its interval lines. Item ending lines remain in Automation; Units can still trigger them.
-
-    **Save** keeps the removal. **Discard** restores the saved Clock.
+Disable Interval help:
+  value: Removes the interval timer, its rules and interval lines. Save keeps the removal; Discard restores them.
+Disable Lifetime help:
+  value: Removes the lifetime timer, its rules and shared Item ending lines. This also removes those lines for Units. Save keeps the removal; Discard restores them.
 Disable merges help:
   value: |
     Removes every merge started by this item, including extra outputs.
@@ -459,7 +393,7 @@ Disable merges help:
     **Save** keeps the removal. **Discard** restores the saved merges.
 Disable production help:
   value: |
-    Removes manual production lines with their requirements, rules and output. Automatic lines remain in Automation.
+    Removes manual production lines with their requirements, rules and output. Lifetime and Interval lines stay in their own tabs.
 
     The queue size stays ready for future lines. **Discard** restores the saved Production.
 Disable removes all merge interactions from this item.:
@@ -470,12 +404,6 @@ Disable removes all production lines from this item.:
   dynamic: true
 Disable removes the unit supply and depletion output from this item.:
   value: Disable removes the unit supply and depletion output from this item.
-  dynamic: true
-Disable removes this action, its rules and input requirements. It does not restore removed production lines or Clock.:
-  value: Disable removes this action, its rules and input requirements. It does not restore removed production lines or Clock.
-  dynamic: true
-Disable removes timing, rules and expiry output from this item.:
-  value: Disable removes timing, rules and expiry output from this item.
   dynamic: true
 Disable this when its conditions match.:
   value: Disable this when its conditions match.
@@ -665,7 +593,7 @@ Initial units help:
   value: |
     Units given to each new item.
 
-    Unit costs and **Spend** merges reduce them. At zero, the item ends and may run one weighted **Item ending** line from Automation.
+    Unit costs and **Spend** merges reduce them. At zero, the item ends and may run one weighted **Item ending** line shown under Lifetime.
 Input:
   value: Input
   dynamic: true
@@ -685,6 +613,16 @@ Interval:
   value: Interval
 Interval (seconds):
   value: Interval (seconds)
+Interval lines:
+  value: Interval lines
+Interval lines help:
+  value: Lines selected by weight on each eligible Interval pulse. The plus button creates an Interval line directly.
+Interval rules help:
+  value: Enable and Disable rules control this timer without changing Lifetime.
+Interval status help:
+  value: Initial Interval status. Its own rules can enable or disable it during play.
+Interval timer help:
+  value: Time between pulses. A pulse outside the Board cannot start production or build up missed work.
 Introduction:
   value: Introduction
 Inventory:
@@ -700,22 +638,6 @@ Item artwork help:
     **Base tile scale** sizes both images together. `1` uses the whole image canvas; transparent PNG padding still counts. Scale changes appearance only, never occupied cells.
 
     The preview updates immediately and matches Item detail.
-Item automation help:
-  value: |
-    Automation owns jobs started by the Clock interval or by the item ending. Configure timers on Clock and Units on Item.
-
-    When Clock lifetime or Units run out, they use the same weighted **Item ending** lines and the termination mode configured on Item. Removing the item for another reason does not run those lines.
-Item clock empty title:
-  value: Give this item a repeating interval or a limited lifetime.
-Item clock help:
-  value: |
-    Clock sets an interval, a limited Lifetime, or both. Configure its automatic production lines in Automation.
-
-    - **Interval** triggers one eligible weighted interval line while the item is on the Board. Leave empty for no repeating production.
-    - **Lifetime** ends the item and selects from the same ending lines used by Units. Leave empty for no time limit.
-    - Every Enable rule must pass; any matching Disable rule pauses the Clock.
-
-    Time advances in every location while Clock rules allow it. An item held inside another job skips the ending line's inputs and runtime and immediately settles its output.
 Item connections help:
   value: |
     Connections searches the project's authored graph. Choose a relationship type and optionally a counterpart.
@@ -745,9 +667,6 @@ Item detail music help:
     Choose music to set the mood while the player explores this item's detail. Use **Play** to listen before choosing.
 
     The music fades in gently and keeps playing while the detail is open. Each repeat starts somewhere different in the track, so it doesn't always sound the same.
-Item moved:
-  value: Item moved
-  dynamic: true
 
     When the player closes the detail, the previous music picks up where it left off. Opening another item switches to that item's music, or returns to the regular playlist if none is set.
 
@@ -775,16 +694,24 @@ Item identity help:
     - Each cell holds one item.
     - **Show all** opens the full detail page for a section; **Edit** opens its form.
 
-    Merges work independently of Production and Automation. The item UID never changes.
+    Merges work independently of Production, Lifetime and Interval. The item UID never changes.
 Item interface:
   value: Item interface
 Item interface help:
   value: |
-    **Simple** shows only item information. A plain Board click opens Item Detail. Shift+click runs the Default line and Ctrl+click fills its queue; either opens Detail when the line is unavailable. Without a Default line, modifier clicks do not start production. Players cannot directly select other production lines, manage inputs or queues, or change Default and Clock selections.
+    **Simple** shows only item information. A plain Board click opens Item Detail. Shift+click runs the Default line and Ctrl+click fills its queue; either opens Detail when the line is unavailable. Without a Default line, modifier clicks do not start production. Players cannot directly select other production lines, manage inputs or queues, or change Default and Interval selections.
 
     **Default** shows all sections, even without production lines, and enables ordinary manual production.
 
-    Clock, Actions, movement and merges keep their own rules.
+    Lifetime, Interval, Actions, movement and merges keep their own rules.
+Item interval empty title:
+  value: Add a recurring Interval to this item.
+Item interval help:
+  value: Set a recurring timer with its own status and rules. Its production lines run on eligible pulses.
+Item lifetime empty title:
+  value: Give this item a finite Lifetime.
+Item lifetime help:
+  value: Set when this item ends, with its own status and rules. Item ending lines are shared with Units.
 Item list help:
   value: |
     Browse saved items by title or ID. Cards show artwork and linked Notes.
@@ -803,6 +730,9 @@ Item merges help:
     - **Merge output** may create extra items afterward.
 
     Direction matters: A onto B is not B onto A. Changes start working after **Save**.
+Item moved:
+  value: Item moved
+  dynamic: true
 Item not found:
   value: Item not found
 Item notes empty description:
@@ -821,7 +751,7 @@ Item production help:
     Production contains the jobs a player can start on this item.
 
     - **Default** is the initial line for manual production.
-    - Automatic lines live in **Automation** and share this item's queue.
+    - Lifetime and Interval lines live in their own tabs and share this item's queue.
     - The active job counts toward queue capacity.
     - Item interface **Default** shows all visible manual lines; **Simple** shows controls for the Default line.
 Item search shortcuts:
@@ -838,7 +768,7 @@ Item units help:
   value: |
     Units are a spendable amount inside each item: health, fuel, charges, whatever fits your game.
 
-    **Units** sets the amount for every new item. Spending the last Unit ends the item and can start one weighted **Item ending** line configured in Automation.
+    **Units** sets the amount for every new item. Spending the last Unit ends the item and can start one weighted **Item ending** line shown under Lifetime.
 Items:
   value: Items
 Items merged:
@@ -879,6 +809,16 @@ Lifetime:
   value: Lifetime
 Lifetime (seconds):
   value: Lifetime (seconds)
+Lifetime lines:
+  value: Lifetime lines
+Lifetime lines help:
+  value: Item ending lines selected by weight when Lifetime expires or Units run out. Both causes share these lines.
+Lifetime rules help:
+  value: Enable and Disable rules control this countdown without changing Interval.
+Lifetime status help:
+  value: Initial Lifetime status. Its own rules can enable or disable it during play.
+Lifetime timer help:
+  value: Time until the item ends while this timer is enabled. Its countdown continues in storage.
 Line behavior:
   value: Line behavior
 Line description:
@@ -997,7 +937,7 @@ Merge source spend help:
   value: |
     **Spend** removes one Unit from the dragged item and keeps it in place.
 
-    At zero Units, that item ends and may run one weighted **Item ending** line from Automation.
+    At zero Units, that item ends and may run one weighted **Item ending** line shown under Lifetime.
 Merge source unit cost:
   value: Merge source unit cost
   dynamic: true
@@ -1005,7 +945,7 @@ Merge source use help:
   value: |
     **Use** keeps the dragged item and drops it into the nearest free cell around the target after the interaction.
 
-    Items with Units, Clock state, stored inputs or production work cannot be reused this way. A plain reusable tool works well.
+    Items with Units, Lifetime or Interval state, stored inputs or production work cannot be reused this way. A plain reusable tool works well.
 Merge target:
   value: Merge target
   dynamic: true
@@ -1029,7 +969,7 @@ Merge target spend help:
   value: |
     **Spend** removes one Unit from the target and leaves it in place.
 
-    At zero Units, that item ends and may run one weighted **Item ending** line from Automation.
+    At zero Units, that item ends and may run one weighted **Item ending** line shown under Lifetime.
 Merge target unit cost:
   value: Merge target unit cost
   dynamic: true
@@ -1114,8 +1054,10 @@ New version:
   value: New version
 No:
   value: No
-No Clock configured:
-  value: No Clock configured
+No Interval configured:
+  value: No Interval configured
+No Lifetime configured:
+  value: No Lifetime configured
 No artwork matches this search.:
   value: No artwork matches this search.
 No assigned slots:
@@ -1131,8 +1073,6 @@ No authored operation owned by this item directly inputs or positively requires 
 No authored operation owned by this item outputs another item.:
   value: This item does not create another item.
   dynamic: true
-No automation lines defined:
-  value: No automation lines defined
 No configured Space matches this search.:
   value: No configured Space matches this search.
 No extra outcome configured.:
@@ -1172,7 +1112,7 @@ No merges for this item:
 No music yet:
   value: No music yet
 No other authored item outputs this item through production, expiry, units, or merges.:
-  value: No saved item creates this one through Production, Clock, Units or Merges.
+  value: No saved item creates this one through Production, Lifetime, Interval, Units or Merges.
   dynamic: true
 No outcome:
   value: No outcome
@@ -1340,7 +1280,7 @@ Production line default help:
   value: |
     The initial line selected for manual production.
 
-    Only one line may hold this role. It is separate from the **Clock** pool.
+    Only one line may hold this role. It is separate from the **Interval** pool.
 Production line enabled help:
   value: |
     Whether this line starts enabled.
@@ -1434,8 +1374,10 @@ Remote MCP:
   value: Remote MCP
 Remove:
   value: Remove
-Remove Clock rule:
-  value: Remove Clock rule
+Remove Interval rule:
+  value: Remove Interval rule
+Remove Lifetime rule:
+  value: Remove Lifetime rule
 Remove folder project help:
   value: |
     Removes the project from Recents.
@@ -1608,10 +1550,6 @@ Selected target must have Units enabled before choosing Spend.:
   value: Selected target must have Units enabled before choosing Spend.
 Selected target must have Units enabled.:
   value: Selected target must have Units enabled.
-Selects this line by weight at each Clock interval.:
-  value: Selects this line by weight at each Clock interval.
-Selects this line by weight when lifetime or units run out.:
-  value: Selects this line by weight when lifetime or units run out.
 Self:
   value: Self
   dynamic: true
@@ -1619,11 +1557,9 @@ Self unit cost help:
   value: |
     Units spent from this item when the action or production starts.
 
-    The item stays in place until its Units run out. Then it ends and may run one weighted **Item ending** line from Automation.
+    The item stays in place until its Units run out. Then it ends and may run one weighted **Item ending** line shown under Lifetime.
 Self-paid units input:
   value: Self-paid units input
-Set a Clock interval first.:
-  value: Set a Clock interval first.
 Set rules:
   value: Set rules
 Settings:
@@ -1820,9 +1756,6 @@ Unit depletion output:
   dynamic: true
 Unit payer:
   value: Unit payer
-When a Move outcome moves an item, including into a merge.:
-  value: When a Move outcome moves an item, including into a merge.
-  dynamic: true
 Unit spent:
   value: Unit spent
   dynamic: true
@@ -1836,8 +1769,6 @@ Units input:
 Units per item:
   value: Units per item
   dynamic: true
-Unlimited:
-  value: Unlimited
 Unsaved changes:
   value: Unsaved changes
 Unused:
@@ -1873,6 +1804,9 @@ Weight help:
     Use a whole number from 1 to 999. A weight of 3 is three times as likely as a weight of 1. If no line is eligible, the trigger has no output; a failed queue attempt does not select another line.
 When Autofill starts bringing materials to a production line.:
   value: When Autofill starts bringing materials to a production line.
+  dynamic: true
+When a Move outcome moves an item, including into a merge.:
+  value: When a Move outcome moves an item, including into a merge.
   dynamic: true
 When a new item is created.:
   value: When a new item is created.
@@ -1941,8 +1875,6 @@ added by invisible color cleanup:
   value: added by invisible color cleanup
 assigned:
   value: assigned
-automation:
-  value: automation
 blocking error:
   value: error
 blocking errors:
@@ -1965,10 +1897,14 @@ from:
   value: from
 from the game.:
   value: from the game.
+interval:
+  value: interval
 item-termination:
   value: item-termination
 kill-switch:
   value: kill-switch
+lifetime:
+  value: lifetime
 managed:
   value: managed
 manual:

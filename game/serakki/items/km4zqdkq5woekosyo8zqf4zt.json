@@ -10,7 +10,7 @@
 				"im3fkcui12gzcxucz9j4n9mn"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 3600000,
 			"enable": true,
 			"rules": []

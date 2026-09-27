@@ -11,6 +11,11 @@
 				"qm51fn3rb3az6jd8skoliejo"
 			]
 		},
+		"interval": {
+			"intervalMs": 30000,
+			"enable": true,
+			"rules": []
+		},
 		"units": {
 			"amount": 1
 		},
@@ -25,11 +30,6 @@
 				"result": "o23a0lwo9dfdzakf4koxxjpj"
 			}
 		],
-		"clock": {
-			"intervalMs": 30000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

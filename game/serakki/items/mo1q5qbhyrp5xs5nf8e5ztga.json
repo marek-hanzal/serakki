@@ -10,6 +10,11 @@
 				"sy8j1ma0406rcd4jcsfq5fi6"
 			]
 		},
+		"lifetime": {
+			"durationMs": 900000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -30,11 +35,6 @@
 				"result": "lmnh1x5m8bk40sk8xq5qe6w5"
 			}
 		],
-		"clock": {
-			"durationMs": 900000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

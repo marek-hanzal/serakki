@@ -11,7 +11,7 @@
 				"u5vtij28cf1wlb8vcqb6nrai"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

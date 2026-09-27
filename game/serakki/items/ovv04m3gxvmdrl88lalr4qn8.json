@@ -11,6 +11,11 @@
 				"wdftkwepi6sdt96nxypp8rb3"
 			]
 		},
+		"lifetime": {
+			"durationMs": 600000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -67,11 +72,6 @@
 				"effect": "keep"
 			}
 		],
-		"clock": {
-			"durationMs": 600000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

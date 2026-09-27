@@ -10,7 +10,7 @@
 				"nrxyomqlcp646ekerfwa9kc2"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

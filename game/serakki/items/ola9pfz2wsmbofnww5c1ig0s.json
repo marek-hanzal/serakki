@@ -10,7 +10,7 @@
 				"km3rgx2j4g3dhdwkle2d8jyl"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 180000,
 			"enable": true,
 			"rules": []

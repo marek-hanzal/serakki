@@ -10,7 +10,7 @@
 				"e38uolvnoy9kpjhxuzpzhos9"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 120000,
 			"enable": true,
 			"rules": []

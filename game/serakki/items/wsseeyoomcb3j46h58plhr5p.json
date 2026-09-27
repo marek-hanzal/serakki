@@ -11,6 +11,11 @@
 				"np1dwla0c2u3ym90ufqmfnzu"
 			]
 		},
+		"lifetime": {
+			"durationMs": 1800000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -115,11 +120,6 @@
 				"result": "jx5gnntoo4aj7rxf3eq32lun"
 			}
 		],
-		"clock": {
-			"durationMs": 1800000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

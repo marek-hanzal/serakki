@@ -10,7 +10,7 @@
 				"vnjkpwhna6dujj60y2k8tvxp"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

@@ -10,7 +10,7 @@
 				"vibaz3ioovh42u5lpmdzpyb1"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 15000,
 			"enable": true,
 			"rules": []

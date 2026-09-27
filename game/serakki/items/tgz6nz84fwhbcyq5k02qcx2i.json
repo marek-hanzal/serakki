@@ -11,6 +11,11 @@
 				"c7nyplvmdbrgzcpmv5dx4xgt"
 			]
 		},
+		"interval": {
+			"intervalMs": 30000,
+			"enable": true,
+			"rules": []
+		},
 		"units": {
 			"amount": 1
 		},
@@ -25,11 +30,6 @@
 				"result": "fj0lv7gedwxkby2myttgxdd5"
 			}
 		],
-		"clock": {
-			"intervalMs": 30000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

@@ -10,7 +10,7 @@
 				"l75kud1c2cbq26qwylpq459g"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 180000,
 			"enable": true,
 			"rules": []

@@ -11,6 +11,11 @@
 				"rxpbi0mu35ylblwwky8w04bm"
 			]
 		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -49,11 +54,6 @@
 				"result": "nzu8858by7aipfykf0ygsoyf"
 			}
 		],
-		"clock": {
-			"durationMs": 300000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": []
 	}

@@ -10,7 +10,7 @@
 				"igoc1zganuxl9c6sypgd459g"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

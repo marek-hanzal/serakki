@@ -70,12 +70,12 @@ describe("Item Detail section shortcuts", () => {
 				"production",
 			],
 			[
-				"c",
-				"clock",
+				"l",
+				"lifetime",
 			],
 			[
 				"t",
-				"automation",
+				"interval",
 			],
 			[
 				"h",

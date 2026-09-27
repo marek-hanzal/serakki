@@ -11,7 +11,7 @@
 				"ffbzxdufwade6ssq81so5b9z"
 			]
 		},
-		"clock": {
+		"interval": {
 			"intervalMs": 90000,
 			"enable": true,
 			"rules": []

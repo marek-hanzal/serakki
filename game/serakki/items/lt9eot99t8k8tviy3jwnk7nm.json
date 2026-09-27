@@ -10,7 +10,7 @@
 				"jipvl21pzpxswt3g8x9i8p1u"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 180000,
 			"enable": true,
 			"rules": []

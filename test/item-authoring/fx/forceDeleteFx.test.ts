@@ -63,9 +63,30 @@ describe("forceDeleteFx", () => {
 			...createProducerItem({
 				id: "clock",
 			}),
-			clock: {
-				intervalMs: 1000,
+			lifetime: {
+				enable: true,
 				durationMs: 1000,
+				rules: [
+					{
+						type: "enable",
+						when: [
+							{
+								type: "exists",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "water",
+									},
+								},
+							},
+						],
+					},
+				],
+			},
+			interval: {
+				enable: true,
+				intervalMs: 1000,
 				rules: [
 					{
 						type: "enable",
@@ -111,7 +132,10 @@ describe("forceDeleteFx", () => {
 			}),
 		);
 		expect(result.config.items.clock).toMatchObject({
-			clock: expect.objectContaining({
+			lifetime: expect.objectContaining({
+				rules: [],
+			}),
+			interval: expect.objectContaining({
 				rules: [],
 			}),
 			lines: [],
@@ -119,7 +143,9 @@ describe("forceDeleteFx", () => {
 		expect(result.config.items.clock?.lines).toEqual([]);
 		expect(result.config.items["clock-with-line"]).toMatchObject({
 			lines: [],
-			clock: {
+			interval: {
+				enable: true,
+				rules: [],
 				intervalMs: 1000,
 			},
 		});
@@ -209,7 +235,7 @@ describe("forceDeleteFx", () => {
 					count: 1,
 				},
 			],
-			removedClockRules: [],
+			removedTimerRules: [],
 			removedLines: [
 				{
 					ownerItemUid: "producer",

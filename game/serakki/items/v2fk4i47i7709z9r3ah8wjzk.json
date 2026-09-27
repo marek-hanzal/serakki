@@ -11,6 +11,11 @@
 				"rslsz73dz3cxc3k72f4c5o8a"
 			]
 		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -56,11 +61,6 @@
 				"result": "y5xwsvtgyxy5npclxyzwngo2"
 			}
 		],
-		"clock": {
-			"durationMs": 300000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

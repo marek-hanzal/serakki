@@ -11,6 +11,11 @@
 				"ux51oi6r5ug1wfp4wtsgra6i"
 			]
 		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -47,11 +52,6 @@
 				"result": "sndowrk0b7wr11w8e2svbseu"
 			}
 		],
-		"clock": {
-			"durationMs": 300000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

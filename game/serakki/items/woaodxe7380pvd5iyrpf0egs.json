@@ -10,7 +10,7 @@
 				"w2ne94l551kipkss9s2moco3"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 120000,
 			"enable": true,
 			"rules": []

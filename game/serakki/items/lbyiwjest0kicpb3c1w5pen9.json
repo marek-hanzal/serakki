@@ -11,6 +11,11 @@
 				"qi3z0prh4ozd1ofelnucin2s"
 			]
 		},
+		"lifetime": {
+			"durationMs": 240000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -64,11 +69,6 @@
 				"result": "mbi6nbxtdm8ttfalget74iwm"
 			}
 		],
-		"clock": {
-			"durationMs": 240000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

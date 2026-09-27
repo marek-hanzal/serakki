@@ -11,7 +11,7 @@
 				"sej5oad6jpwjtrekz6pknk95"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 1200000,
 			"enable": true,
 			"rules": []

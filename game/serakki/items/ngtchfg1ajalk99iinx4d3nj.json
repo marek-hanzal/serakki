@@ -10,7 +10,7 @@
 				"mvyb7enhehg0gqdz49plfrxc"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 180000,
 			"enable": true,
 			"rules": []

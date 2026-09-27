@@ -11,7 +11,7 @@
 				"pxhjo8xnkdh4x5rye3ud0jyv"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 30000,
 			"enable": true,
 			"rules": []

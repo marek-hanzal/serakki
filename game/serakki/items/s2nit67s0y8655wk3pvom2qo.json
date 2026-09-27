@@ -11,7 +11,7 @@
 				"rseqyidiainkls2qbo0hp78q"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 120000,
 			"enable": true,
 			"rules": []

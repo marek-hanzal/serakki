@@ -10,9 +10,13 @@
 				"zhgwe1k32env2sacu05hogfw"
 			]
 		},
-		"clock": {
-			"intervalMs": 5000,
+		"lifetime": {
 			"durationMs": 60000,
+			"enable": true,
+			"rules": []
+		},
+		"interval": {
+			"intervalMs": 5000,
 			"enable": true,
 			"rules": []
 		},

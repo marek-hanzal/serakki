@@ -11,6 +11,11 @@
 				"ng6ysy8poe1dwz906gbmxons"
 			]
 		},
+		"interval": {
+			"intervalMs": 30000,
+			"enable": true,
+			"rules": []
+		},
 		"units": {
 			"amount": 1
 		},
@@ -60,11 +65,6 @@
 				"result": "zvxjxnn1fthupm4tw4uxegq1"
 			}
 		],
-		"clock": {
-			"intervalMs": 30000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

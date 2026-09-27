@@ -11,7 +11,7 @@
 				"ttxq0mxiibwlucng829cqa55"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

@@ -10,9 +10,13 @@
 				"liu9yhkdnv64gd2byfdk0dhu"
 			]
 		},
-		"clock": {
-			"intervalMs": 30000,
+		"lifetime": {
 			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
+		"interval": {
+			"intervalMs": 30000,
 			"enable": true,
 			"rules": []
 		},

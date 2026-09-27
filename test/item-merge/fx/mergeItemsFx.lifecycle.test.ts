@@ -152,7 +152,9 @@ const createLifecycleConfig = ({
 					...baseItem({
 						id: "target",
 					}),
-					clock: {
+					lifetime: {
+						enable: true,
+						rules: [],
 						durationMs: targetDurationMs,
 					},
 				};
@@ -199,7 +201,9 @@ const createLifecycleConfig = ({
 							...baseItem({
 								id: "result",
 							}),
-							clock: {
+							lifetime: {
+								enable: true,
+								rules: [],
 								durationMs: resultDurationMs,
 							},
 						},

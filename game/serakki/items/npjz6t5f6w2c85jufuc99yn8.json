@@ -10,7 +10,7 @@
 				"zc14tjp2amx65jrcg7hpoofl"
 			]
 		},
-		"clock": {
+		"interval": {
 			"intervalMs": 30000,
 			"enable": true,
 			"rules": []

@@ -10,7 +10,7 @@
 				"fnom9s6mxxkza9m7iahgp5k9"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

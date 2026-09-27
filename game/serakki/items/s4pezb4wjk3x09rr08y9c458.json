@@ -10,7 +10,7 @@
 				"j2eck5vf6mc5sumaz1a39omz"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

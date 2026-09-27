@@ -11,7 +11,7 @@
 				"md02q64l7jsa704egj6jxpe9"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

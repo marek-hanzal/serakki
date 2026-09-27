@@ -11,7 +11,7 @@
 				"fb1e4jt1jb1gdoxfs3bgdwey"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 900000,
 			"enable": true,
 			"rules": []

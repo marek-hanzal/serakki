@@ -10,7 +10,7 @@
 				"i71uj4cjwnquwciw8lv9smm8"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 30000,
 			"enable": true,
 			"rules": []

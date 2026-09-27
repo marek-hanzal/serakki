@@ -33,7 +33,9 @@ it("replaces one space and its full ownership tree while retaining another space
 			...base.items,
 			water: {
 				...base.items.water,
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 10000,
 				},
 				lines: [

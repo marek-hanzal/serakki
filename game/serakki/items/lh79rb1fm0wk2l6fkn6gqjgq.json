@@ -10,7 +10,7 @@
 				"fxfy8m5eqkewn1weulhu5bk9"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 15000,
 			"enable": true,
 			"rules": []

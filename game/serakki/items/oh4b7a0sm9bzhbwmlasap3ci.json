@@ -10,7 +10,7 @@
 				"u327aqz2fln892050ihy4zgn"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 180000,
 			"enable": true,
 			"rules": []

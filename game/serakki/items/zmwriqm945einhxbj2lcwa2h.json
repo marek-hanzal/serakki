@@ -11,7 +11,7 @@
 				"ciov1pe1qq3c18mnzfqs27zw"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 1800000,
 			"enable": true,
 			"rules": []

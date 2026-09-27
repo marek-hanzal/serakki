@@ -10,7 +10,7 @@
 				"ihcwins3j1vi97atorb6t7wd"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 900000,
 			"enable": true,
 			"rules": []

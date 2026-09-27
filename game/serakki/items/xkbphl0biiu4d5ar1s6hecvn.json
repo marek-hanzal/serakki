@@ -11,14 +11,18 @@
 				"m00qdmyfcp78gvgsy1fpakzp"
 			]
 		},
-		"units": {
-			"amount": 3
-		},
-		"clock": {
-			"intervalMs": 5000,
+		"lifetime": {
 			"durationMs": 30000,
 			"enable": true,
 			"rules": []
+		},
+		"interval": {
+			"intervalMs": 5000,
+			"enable": true,
+			"rules": []
+		},
+		"units": {
+			"amount": 3
 		},
 		"maxQueueSize": 1,
 		"lines": [

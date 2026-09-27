@@ -10,6 +10,11 @@
 				"qalzit0de3z3qrn3oilifzvn"
 			]
 		},
+		"lifetime": {
+			"durationMs": 900000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -30,11 +35,6 @@
 				"result": "j1qvbr13f0cxd3ds0c642yjo"
 			}
 		],
-		"clock": {
-			"durationMs": 900000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

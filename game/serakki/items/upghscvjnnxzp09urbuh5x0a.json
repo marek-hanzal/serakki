@@ -10,6 +10,11 @@
 				"ocsy6etluldr7jbs152iifuz"
 			]
 		},
+		"interval": {
+			"intervalMs": 30000,
+			"enable": true,
+			"rules": []
+		},
 		"units": {
 			"amount": 1
 		},
@@ -101,11 +106,6 @@
 				"result": "mj9yqliwdhhry83a7mnv3sop"
 			}
 		],
-		"clock": {
-			"intervalMs": 30000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

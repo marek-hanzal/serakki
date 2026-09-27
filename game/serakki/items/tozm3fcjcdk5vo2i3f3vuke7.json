@@ -10,6 +10,11 @@
 				"a0rxmc0qu2ynivm3lhjcibi2"
 			]
 		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -91,11 +96,6 @@
 				"result": "sy01gwgqbum87oa96usrv67x"
 			}
 		],
-		"clock": {
-			"durationMs": 300000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": []
 	}

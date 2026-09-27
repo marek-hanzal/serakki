@@ -10,7 +10,7 @@
 				"gxtvm5lcun84ceq75k93y588"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

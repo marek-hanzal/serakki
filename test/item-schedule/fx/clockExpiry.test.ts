@@ -76,9 +76,15 @@ describe("Clock expiry settlement", () => {
 						lines: [
 							createExpiryLine(expiryOutput),
 						],
-						clock: {
-							intervalMs: undefined,
+						lifetime: {
+							enable: true,
+							rules: [],
 							durationMs: 100,
+						},
+						interval: {
+							enable: true,
+							rules: [],
+							intervalMs: undefined,
 						},
 					}),
 				}),
@@ -132,8 +138,14 @@ describe("Clock expiry settlement", () => {
 								runtimeMs: 100,
 							},
 						],
-						clock: {
+						lifetime: {
+							enable: true,
+							rules: [],
 							durationMs: 100,
+						},
+						interval: {
+							enable: true,
+							rules: [],
 							intervalMs: undefined,
 						},
 					}),
@@ -175,7 +187,9 @@ describe("Clock expiry settlement", () => {
 								runtimeMs: 300,
 							},
 						],
-						clock: {
+						lifetime: {
+							enable: true,
+							rules: [],
 							durationMs: 100,
 						},
 					}),
@@ -241,7 +255,9 @@ describe("Clock expiry settlement", () => {
 								...createClockConfig().items.clock!.lines,
 								createExpiryLine(expiryOutput),
 							],
-							clock: {
+							lifetime: {
+								enable: true,
+								rules: [],
 								durationMs: 500,
 							},
 						}),
@@ -304,7 +320,9 @@ describe("Clock expiry settlement", () => {
 							...createClockConfig().items.clock!.lines,
 							createExpiryLine(expiryOutput),
 						],
-						clock: {
+						lifetime: {
+							enable: true,
+							rules: [],
 							durationMs: 500,
 						},
 					}),
@@ -342,9 +360,15 @@ describe("Clock expiry settlement", () => {
 						lines: [
 							materialLine,
 						],
-						clock: {
-							intervalMs: 100,
+						lifetime: {
+							enable: true,
+							rules: [],
 							durationMs: 100,
+						},
+						interval: {
+							enable: true,
+							rules: [],
+							intervalMs: 100,
 						},
 					}),
 				}),
@@ -376,9 +400,15 @@ describe("Clock expiry settlement", () => {
 						lines: [
 							materialLine,
 						],
-						clock: {
-							intervalMs: 100,
+						lifetime: {
+							enable: true,
+							rules: [],
 							durationMs: 200,
+						},
+						interval: {
+							enable: true,
+							rules: [],
+							intervalMs: 100,
 						},
 					}),
 				}),
@@ -467,9 +497,15 @@ describe("Clock expiry settlement", () => {
 							}),
 							createExpiryLine(outcome),
 						],
-						clock: {
-							intervalMs: 100,
+						lifetime: {
+							enable: true,
+							rules: [],
 							durationMs: 100,
+						},
+						interval: {
+							enable: true,
+							rules: [],
+							intervalMs: 100,
 						},
 					}),
 				}),

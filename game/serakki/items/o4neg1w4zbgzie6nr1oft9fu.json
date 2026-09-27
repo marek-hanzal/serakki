@@ -11,7 +11,7 @@
 				"mcmo2o11y0yjihl0ry21ydv0"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

@@ -29,7 +29,9 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 		...projectFn([]),
 		config: configFn({
 			mover: itemFn("mover", {
-				clock: {
+				interval: {
+					enable: true,
+					rules: [],
 					intervalMs: 1000,
 				},
 				lines: [
@@ -40,7 +42,9 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 				],
 			}),
 			disabled: itemFn("disabled", {
-				clock: {
+				interval: {
+					enable: true,
+					rules: [],
 					intervalMs: 1000,
 				},
 				lines: [
@@ -52,7 +56,9 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 				],
 			}),
 			chanceZero: itemFn("chanceZero", {
-				clock: {
+				interval: {
+					enable: true,
+					rules: [],
 					intervalMs: 1000,
 				},
 				lines: [

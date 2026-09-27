@@ -10,7 +10,7 @@
 				"v506v4636ma8rm0q9z1sgmlg"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 30000,
 			"enable": true,
 			"rules": []

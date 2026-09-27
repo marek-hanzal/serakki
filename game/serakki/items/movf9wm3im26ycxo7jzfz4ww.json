@@ -10,7 +10,7 @@
 				"tlxtcqxqyqv5zgudxifkicoi"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 120000,
 			"enable": true,
 			"rules": []

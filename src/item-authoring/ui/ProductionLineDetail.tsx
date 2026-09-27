@@ -106,7 +106,7 @@ export const ProductionLineDetail = ({
 												line.trigger ===
 												LineTriggerEnumSchema.enum["item-termination"]
 													? "Item ending"
-													: "Clock - Interval"
+													: "Interval"
 											}
 										/>{" "}
 										· {line.weight}
@@ -118,7 +118,7 @@ export const ProductionLineDetail = ({
 											line.trigger ===
 											LineTriggerEnumSchema.enum["item-termination"]
 												? "Authored production Item ending marker help"
-												: "Authored production Clock marker help"
+												: "Authored production Interval marker help"
 										}
 									/>
 								}

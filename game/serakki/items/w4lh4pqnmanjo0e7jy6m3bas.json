@@ -10,9 +10,13 @@
 				"fd51osv8g5tj6x7y0damgnuv"
 			]
 		},
-		"clock": {
-			"intervalMs": 5000,
+		"lifetime": {
 			"durationMs": 60000,
+			"enable": true,
+			"rules": []
+		},
+		"interval": {
+			"intervalMs": 5000,
 			"enable": true,
 			"rules": []
 		},

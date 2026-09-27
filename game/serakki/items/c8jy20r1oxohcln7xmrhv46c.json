@@ -10,7 +10,7 @@
 				"p0zione1qrruu5gzspg43zb1"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 30000,
 			"enable": true,
 			"rules": []

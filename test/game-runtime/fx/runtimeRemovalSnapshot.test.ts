@@ -19,7 +19,9 @@ const configFn = (runtimeMs = 1000) =>
 		units: {
 			amount: 1,
 		},
-		clock: {
+		lifetime: {
+			enable: true,
+			rules: [],
 			durationMs: 100,
 		},
 		terminationMode: "kill-switch",

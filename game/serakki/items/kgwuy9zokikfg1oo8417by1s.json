@@ -10,6 +10,16 @@
 				"sr86vyzf5ubcdya8aie6jcp5"
 			]
 		},
+		"lifetime": {
+			"durationMs": 900000,
+			"enable": true,
+			"rules": []
+		},
+		"interval": {
+			"intervalMs": 180000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -39,12 +49,6 @@
 				"result": "m901w07a1x2ta0wbs4qa9pjd"
 			}
 		],
-		"clock": {
-			"intervalMs": 180000,
-			"durationMs": 900000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

@@ -10,7 +10,7 @@
 				"eqvesynk6hr9iwoc5shpub7v"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []
