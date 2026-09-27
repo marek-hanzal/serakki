@@ -47,10 +47,12 @@ export const IntervalDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 					<RulesDetail rules={timer.rules} />
 				</EditorRootCard>
 			)}
-			<ProductionDetail
-				item={item}
-				kind="interval"
-			/>
+			{timer === undefined ? null : (
+				<ProductionDetail
+					item={item}
+					kind="interval"
+				/>
+			)}
 		</div>
 	);
 };
