@@ -139,6 +139,18 @@ const readOperationReferencesFn = (
 						steps: flow.steps.map((step) => ({
 							...step,
 							operationId: referenceFn(step.operationId),
+							evidence:
+								step.evidence.scheduling === undefined
+									? step.evidence
+									: {
+											...step.evidence,
+											scheduling: {
+												...step.evidence.scheduling,
+												operationId: referenceFn(
+													step.evidence.scheduling.operationId,
+												),
+											},
+										},
 						})),
 					})),
 				}),

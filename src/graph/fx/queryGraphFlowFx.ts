@@ -32,6 +32,25 @@ export const queryGraphFlowFx = Effect.fn("queryGraphFlowFx")(function* (
 					message: `Unknown graph node ${node}.`,
 				}),
 			);
+	const schedulers = new Map(
+		index.operations
+			.filter(
+				({ operation }) =>
+					operation.kind === "interval" ||
+					operation.kind === "lifetime" ||
+					operation.kind === "depletion",
+			)
+			.map(
+				({ operation }) =>
+					[
+						JSON.stringify([
+							operation.owner,
+							operation.kind,
+						]),
+						operation,
+					] as const,
+			),
+	);
 	const initial: FlowPath = {
 		nodes: [
 			query.from,
@@ -122,6 +141,18 @@ export const queryGraphFlowFx = Effect.fn("queryGraphFlowFx")(function* (
 						entry.sources.find((source) => source.node === from)!.role,
 						entry.sources.map((source) => source.node),
 						index.nodes,
+						entry.operation.kind !== "line" || entry.operation.data.trigger === "manual"
+							? undefined
+							: schedulers.get(
+									JSON.stringify([
+										entry.operation.owner,
+										entry.operation.data.trigger === "clock-interval"
+											? "interval"
+											: entry.operation.data.terminationCause === "expired"
+												? "lifetime"
+												: "depletion",
+									]),
+								),
 					),
 				})),
 			}),
