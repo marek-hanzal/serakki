@@ -56,10 +56,11 @@ export const resolveInputMaterialRunFx = Effect.fn("resolveInputMaterialRunFx")(
 	reservedUnits,
 	runtime,
 }: resolveInputMaterialRunFx.Props) {
-	const storedQuantity = items.length;
+	const usableItems = items.filter((item) => item.schedule?.remainingDurationMs !== 0);
 	const materialResolution = resolveInputMaterialFn({
 		input,
-		storedQuantity,
+		storedQuantity: items.length,
+		usableQuantity: usableItems.length,
 	});
 	const units = yield* resolveActionUnitFx({
 		units: input.units,
@@ -72,7 +73,7 @@ export const resolveInputMaterialRunFx = Effect.fn("resolveInputMaterialRunFx")(
 		ready: materialResolution.ready && units.ready,
 	};
 	const plan = planInputMaterialRunFn({
-		items,
+		items: usableItems,
 		resolution,
 		units: units.plan,
 	});
