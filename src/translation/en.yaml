@@ -745,6 +745,9 @@ Item detail music help:
     Choose music to set the mood while the player explores this item's detail. Use **Play** to listen before choosing.
 
     The music fades in gently and keeps playing while the detail is open. Each repeat starts somewhere different in the track, so it doesn't always sound the same.
+Item moved:
+  value: Item moved
+  dynamic: true
 
     When the player closes the detail, the previous music picks up where it left off. Opening another item switches to that item's music, or returns to the regular playlist if none is set.
 
@@ -1817,6 +1820,9 @@ Unit depletion output:
   dynamic: true
 Unit payer:
   value: Unit payer
+When a Move outcome moves an item, including into a merge.:
+  value: When a Move outcome moves an item, including into a merge.
+  dynamic: true
 Unit spent:
   value: Unit spent
   dynamic: true

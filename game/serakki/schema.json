@@ -218,6 +218,7 @@
 				"item:expired",
 				"item:spawned",
 				"item:placed",
+				"item:moved",
 				"item:swapped",
 				"item:consumed",
 				"item:input-stored",
