@@ -50,11 +50,22 @@ export const resolveLineStartFx = Effect.fn("resolveLineStartFx")(function* ({
 		runtime,
 	});
 
+	// Available supply may meet the minimum while expired roots still await
+	// terminal settlement. Starting would strand them in a closed input slot.
+	// This is a start boundary, not a reason to reject the player's queued intent.
+	const hasExpiredInput = runtime.items.some(
+		(item) =>
+			item.location.scope === "input" &&
+			item.location.ownerItemId === ownerItemId &&
+			item.location.lineUid === lineUid &&
+			item.schedule?.remainingDurationMs === 0,
+	);
+
 	return {
 		ownerItemId,
 		lineUid,
 		run,
 		queue,
-		ready: run.ready && queue.available && deliveryClaims.length === 0,
+		ready: run.ready && queue.available && deliveryClaims.length === 0 && !hasExpiredInput,
 	} satisfies resolveLineStartFx.Result;
 });
