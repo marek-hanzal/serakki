@@ -444,6 +444,7 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 			outcome: rule.outcome,
 		});
 		const [placement, withOutcome] = yield* applyOutcomeTableFx({
+			ownershipRuntime: runtime,
 			outcome,
 			runtime: draft,
 			visitedMerges,

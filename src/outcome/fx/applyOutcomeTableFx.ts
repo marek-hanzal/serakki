@@ -9,6 +9,8 @@ export namespace applyOutcomeTableFx {
 	export interface Props {
 		readonly outcome: resolveOutcomeTableFx.Result;
 		readonly runtime: RuntimeSchema.Type;
+		/** Live pre-settlement ownership, independent of the pinned condition snapshot. */
+		readonly ownershipRuntime?: RuntimeSchema.Type;
 		readonly overflow?: "discard";
 		readonly visitedMerges?: ReadonlySet<string>;
 	}
@@ -22,6 +24,7 @@ export namespace applyOutcomeTableFx {
 export const applyOutcomeTableFx = Effect.fn("applyOutcomeTableFx")(function* ({
 	outcome,
 	runtime,
+	ownershipRuntime = runtime,
 	overflow,
 	visitedMerges,
 }: applyOutcomeTableFx.Props) {
@@ -32,6 +35,7 @@ export const applyOutcomeTableFx = Effect.fn("applyOutcomeTableFx")(function* ({
 		const result = yield* applyOutcomeRollFx({
 			roll,
 			runtime: draft,
+			ownershipRuntime,
 			overflow,
 			visitedMerges,
 		});
