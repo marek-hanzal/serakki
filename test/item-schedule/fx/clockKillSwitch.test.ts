@@ -1,7 +1,7 @@
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { projectCommittedEngineFactsFx } from "~/game-event/fx/projectCommittedEngineFactsFx";
+import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -85,7 +85,7 @@ const advanceWithEventsFx = Effect.fn("advanceKillTestStepFx")(function* (
 	const step = yield* advanceRuntimeStepFx(previousRuntime);
 	return {
 		runtime: step.runtime,
-		events: yield* projectCommittedEngineFactsFx({
+		events: projectCommittedEngineFactsFn({
 			previousRuntime,
 			runtime: step.runtime,
 			facts: step.facts,

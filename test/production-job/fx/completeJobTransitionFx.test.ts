@@ -14,7 +14,7 @@ import {
 } from "~test/production-job/support/randomCompletionTestRuntime";
 import { completeJobRuntimeForTestFx } from "~test/production-job/support/completeJobRuntimeForTestFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import { projectCommittedEngineFactsFx } from "~/game-event/fx/projectCommittedEngineFactsFx";
+import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 
 describe("job completion transition", () => {
 	it("replays one stable completion outcome across blocking, retry and restore", () => {
@@ -118,13 +118,11 @@ describe("job completion transition", () => {
 		);
 
 		if (result.completion.type !== "completed") throw new Error("Expected completed job.");
-		const events = Effect.runSync(
-			projectCommittedEngineFactsFx({
-				previousRuntime: result.previousRuntime,
-				runtime: result.completion.runtime,
-				facts: result.completion.facts,
-			}),
-		);
+		const events = projectCommittedEngineFactsFn({
+			previousRuntime: result.previousRuntime,
+			runtime: result.completion.runtime,
+			facts: result.completion.facts,
+		});
 		const outputs = result.completion.runtime.items.filter(
 			(item) => item.item.uid === "outputA" || item.item.uid === "outputB",
 		);

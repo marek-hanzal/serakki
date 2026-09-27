@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { projectCommittedEngineFactsFx } from "~/game-event/fx/projectCommittedEngineFactsFx";
+import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -38,7 +38,7 @@ const advanceStepsFx = Effect.fn("advanceTemporaryMaterialTestStepsFx")(function
 		facts.push(...step.facts);
 	}
 	return {
-		events: yield* projectCommittedEngineFactsFx({
+		events: projectCommittedEngineFactsFn({
 			previousRuntime: runtime,
 			runtime: draft,
 			facts,

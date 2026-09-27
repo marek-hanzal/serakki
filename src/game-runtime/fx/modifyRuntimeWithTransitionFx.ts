@@ -1,7 +1,7 @@
 import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNavigationFn";
 import { Effect } from "effect";
 
-import { projectCommittedEngineFactsFx } from "~/game-event/fx/projectCommittedEngineFactsFx";
+import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -73,33 +73,30 @@ export const modifyRuntimeWithTransitionFx = Effect.fn("modifyRuntimeWithTransit
 					runtime: nextRuntime,
 				});
 			}),
-			Effect.flatMap(([result, nextRuntime, facts = []]) =>
-				projectCommittedEngineFactsFx({
+			Effect.map(([result, nextRuntime, facts = []]) => {
+				const events = projectCommittedEngineFactsFn({
 					previousRuntime: transition.runtime,
 					runtime: nextRuntime,
 					facts,
-				}).pipe(
-					Effect.map((events) => {
-						const changed = nextRuntime !== transition.runtime || events.length > 0;
-						const nextTransition = changed
-							? {
-									sequence: transition.sequence + 1,
-									previousRuntime: transition.runtime,
-									runtime: nextRuntime,
-									events,
-								}
-							: transition;
+				});
+				const changed = nextRuntime !== transition.runtime || events.length > 0;
+				const nextTransition = changed
+					? {
+							sequence: transition.sequence + 1,
+							previousRuntime: transition.runtime,
+							runtime: nextRuntime,
+							events,
+						}
+					: transition;
 
-						return [
-							{
-								result,
-								transition: changed ? nextTransition : null,
-							} satisfies RuntimeModification<Result>,
-							nextTransition,
-						] as const;
-					}),
-				),
-			),
+				return [
+					{
+						result,
+						transition: changed ? nextTransition : null,
+					} satisfies RuntimeModification<Result>,
+					nextTransition,
+				] as const;
+			}),
 		),
 	);
 });
