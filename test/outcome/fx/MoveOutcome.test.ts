@@ -278,6 +278,119 @@ describe("Move outcome", () => {
 		);
 	});
 
+	it("prefers the mover's explicit merge over receiver-owned transport", () => {
+		const config = createMergeTestConfig({
+			board: {
+				width: 3,
+				height: 3,
+			},
+			rule: {
+				target: {
+					type: "item",
+					itemUid: "target",
+				},
+				action: "consume",
+				effect: "keep",
+			},
+		});
+		config.items.target.merge = [
+			{
+				action: "space",
+				space: 7,
+				effect: "keep",
+			},
+		];
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				yield* spawnItemFx({
+					id: "moving",
+					itemUid: "source",
+					location: locationFn(1, 1),
+				});
+				yield* surroundFx([
+					"2,1",
+				]);
+				yield* spawnItemFx({
+					id: "portal",
+					itemUid: "target",
+					location: locationFn(2, 1),
+				});
+				yield* runMoveFx();
+				return yield* (yield* CommittedTransitionsFx).read;
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+		expect(result.runtime.items.some((item) => item.id === "moving")).toBe(false);
+		expect(result.runtime.items.find((item) => item.id === "portal")?.location).toMatchObject({
+			scope: "board",
+			space: 0,
+		});
+		expect(result.events).toContainEqual(
+			expect.objectContaining({
+				type: "item:merged",
+				action: "consume",
+				via: "move",
+			}),
+		);
+	});
+
+	it("leaves the mover intact when a receiver's Previous Space is unavailable", () => {
+		const config = createMergeTestConfig({
+			board: {
+				width: 3,
+				height: 3,
+			},
+			rule: {
+				target: {
+					type: "item",
+					itemUid: "result",
+				},
+				action: "consume",
+				effect: "keep",
+			},
+		});
+		config.items.target.merge = [
+			{
+				action: "space",
+				space: "previous",
+				effect: "keep",
+			},
+		];
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				const source = yield* spawnItemFx({
+					id: "moving",
+					itemUid: "source",
+					location: locationFn(1, 1),
+				});
+				yield* surroundFx([
+					"2,1",
+				]);
+				yield* spawnItemFx({
+					id: "portal",
+					itemUid: "target",
+					location: locationFn(2, 1),
+				});
+				yield* runMoveFx();
+				return {
+					source,
+					transition: yield* (yield* CommittedTransitionsFx).read,
+				};
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+		expect(result.transition.runtime.items.find((item) => item.id === "moving")).toBe(
+			result.source,
+		);
+		expect(result.transition.events).toEqual([]);
+	});
+
 	it("enters the receiver's template-backed Inventory Space on contact", () => {
 		const config = createMergeTestConfig({
 			board: {

@@ -23,7 +23,7 @@ const staticMatchFn = (
 		)
 		.with("no-producer", () =>
 			countFn("producer") === 0
-				? "No authored operation outputs this item; template placement is listed separately."
+				? "No authored operation produces a new instance of this Item; Move and Template placement are listed separately."
 				: undefined,
 		)
 		.with("no-usage", () =>
@@ -33,7 +33,7 @@ const staticMatchFn = (
 		)
 		.with("no-behavior", () =>
 			countFn("behavior") === 0
-				? "No owned operation has configured inputs, outputs, unit costs or a merge interaction."
+				? "No owned operation has configured inputs, production outputs, Move outcomes, unit costs or a merge interaction."
 				: undefined,
 		)
 		.with("source-only", () =>

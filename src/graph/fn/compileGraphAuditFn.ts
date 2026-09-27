@@ -13,6 +13,7 @@ export const compileGraphAuditFn = (
 	const connected = new Set<string>();
 	const nonReference = new Set<string>();
 	const templates = new Map<string, Set<string>>();
+	const movingOperations = new Set<string>();
 	const evidence = new Map<string, Map<OperationFactKind, Set<string>>>();
 	const addFn = (nodeId: string, kind: OperationFactKind, operationId: string) => {
 		const categories = evidence.get(nodeId) ?? new Map<OperationFactKind, Set<string>>();
@@ -22,6 +23,8 @@ export const compileGraphAuditFn = (
 		evidence.set(nodeId, categories);
 	};
 	for (const edge of facts.edges) {
+		if (edge.kind === "move-outcome" && edge.operationId !== undefined)
+			movingOperations.add(edge.operationId);
 		connected.add(edge.from);
 		connected.add(edge.to);
 		if (edge.kind === "rule-reference") {
@@ -57,7 +60,8 @@ export const compileGraphAuditFn = (
 				{
 					kind: "line",
 				},
-				({ data }) => outputs.length > 0 || data.input.length > 0,
+				({ id, data }) =>
+					outputs.length > 0 || data.input.length > 0 || movingOperations.has(id),
 			)
 			.with(
 				{

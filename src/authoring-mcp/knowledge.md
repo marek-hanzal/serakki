@@ -171,7 +171,7 @@ Tiers are an optional authoring convention, not an engine rank. Ordinary work mi
 
 Hint: Item Line, Material Input, Units Input, Item Outcome, Directional Merge
 
-There is no dedicated Quest system. A Quest Item can own a Line that requires requested goods, spends its own Unit on completion, and produces rewards. This makes the contract a physical Board object whose cost includes the space it occupies. Offer a discard interaction when quests are optional: in Serakki, dragging an unwanted Quest onto a burning campfire consumes it.
+There is no dedicated Quest system. A Quest Item can own a Line that requires requested goods, spends its own Unit when the Job starts, and produces rewards on completion. This makes the contract a physical Board object whose cost includes the space it occupies. Offer a discard interaction when quests are optional: in Serakki, dragging an unwanted Quest onto a burning campfire consumes it.
 
 ## Merge-Based Resource Bundles
 
@@ -259,7 +259,7 @@ Give a hazard an interval Line that creates more of itself; weights or chance ro
 
 Hint: Graph Paths, Placement/Production
 
-Use graph discovery for broad questions such as where an Item can be found, what can be done with it, or how another Item can be obtained. Trace each possibility to its authored operation and distinguish placement from production: a bucket in a haunted castle chest is a possible find, while a Carpenter's Line explains how to make one. Lead with the route that answers the user's intent, then mention relevant alternatives and conditions. A graph path alone does not prove runtime reachability.
+Use graph discovery for broad questions such as where an Item can be found, what can be done with it, or how another Item can be obtained. Trace each possibility to its authored operation and distinguish placement, movement, and production: a bucket in a haunted castle chest is a possible find, a Carpenter's Line explains how to make one, and Move transports an existing instance. `role=output` includes Move participation and does not by itself identify a producer. Lead with the route that answers the user's intent, then mention relevant alternatives and conditions. A graph path alone does not prove runtime reachability.
 
 ## Reading Interaction Stories
 

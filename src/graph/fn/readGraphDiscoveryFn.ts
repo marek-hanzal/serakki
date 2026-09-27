@@ -62,6 +62,12 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 			},
 			({ input }) => input.query.distance,
 		)
+		.with(
+			{
+				kind: "move-outcome",
+			},
+			() => (annotations.outcome?.type === "move" ? annotations.outcome.distance : undefined),
+		)
 		.otherwise(() => annotations.condition?.query.distance);
 	return {
 		id: edge.id,

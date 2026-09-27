@@ -75,7 +75,10 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 			"output",
 			"reference",
 		])
-		.optional(),
+		.optional()
+		.describe(
+			"Authored participant role. Output includes Move of an existing instance; it does not by itself mean item production.",
+		),
 	search: z
 		.object({
 			text: z.string().trim().min(1).max(500),
