@@ -46,6 +46,8 @@ export const createDragActor = (actorItem: TileActorItem): PixiTileActor => {
 	container.position.set(10, 20);
 	const lifecycleLayer = new Container();
 	const hoverLayer = new Container();
+	const clockRing = new Graphics();
+	clockRing.visible = false;
 	lifecycleLayer.addChild(hoverLayer);
 	container.addChild(lifecycleLayer);
 	const visual = {
@@ -77,6 +79,7 @@ export const createDragActor = (actorItem: TileActorItem): PixiTileActor => {
 		container,
 		currentVisual: visual,
 		dragging: false,
+		hovered: false,
 		dragOffsetX: 0,
 		dragOffsetY: 0,
 		instanceId: `test:${actorItem.id}`,
@@ -88,7 +91,7 @@ export const createDragActor = (actorItem: TileActorItem): PixiTileActor => {
 		onPointerLeaveFn: null,
 		pendingVisual: null,
 		progressBar: new Graphics(),
-		clockRing: new Graphics(),
+		clockRing,
 		size: 80,
 		visualLayer: new Container(),
 		visuals: new Set([

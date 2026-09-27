@@ -1014,7 +1014,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		expect(harness.refreshHover).toHaveBeenCalledTimes(hoverRefreshesBeforeArrival + 1);
 	});
 
-	it("flies multiple spawned outputs from a producer removed in the same commit", () => {
+	it("pops spawned outputs at their destinations after their producer disappears", () => {
 		const producer = createItem("runtime:producer", boardLocation);
 		const first = createItem("runtime:first-output", {
 			...boardLocation,
@@ -1055,53 +1055,99 @@ describe("main reconciliation / snapshot ownership", () => {
 			location: item.location,
 		}));
 
-		const firstFrames: Array<{
-			alpha: number;
-			x: number;
-			y: number;
-		}> = [];
-		harness.transientActorLayer.on("childAdded", (child) => {
-			firstFrames.push({
-				alpha: child.alpha,
-				x: child.x,
-				y: child.y,
-			});
-		});
-		Effect.runSync(harness.reconciler.reconcileFx(transition(2, events)));
-		expect(firstFrames).toEqual([
-			{
-				alpha: 0,
-				x: 120,
-				y: 140,
-			},
-			{
-				alpha: 0,
-				x: 120,
-				y: 140,
-			},
-		]);
-
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(2, [
+					{
+						type: GameEventEnumSchema.enum.ItemDepleted,
+						itemId: producer.id,
+						itemUid: producer.itemUid,
+						location: producer.location,
+					},
+					...events,
+				]),
+			),
+		);
+		expect(harness.disappears).toHaveLength(1);
+		expect(harness.disappears[0]?.actor).toBe(producerActor);
 		expect(producerActor.container.destroyed).toBe(false);
-		expect(harness.arrivals).toHaveLength(2);
-		// No physical pose tween exists while artwork is pending; the request still owns position.
-		for (let sequence = 3; sequence <= 10; sequence++) {
-			Effect.runSync(harness.reconciler.reconcileFx(transition(sequence)));
-			Effect.runSync(harness.reconciler.hydrateFx(transition(sequence)));
-		}
-		for (const flight of harness.arrivals) {
-			expect({
-				x: flight.actor.container.x,
-				y: flight.actor.container.y,
-			}).toEqual({
-				x: 120,
-				y: 140,
+		expect(harness.arrivals).toEqual([]);
+		expect(harness.crossfades).toEqual([]);
+		expect(harness.appears.map(({ actor }) => actor.item.id)).toEqual([
+			first.id,
+			second.id,
+		]);
+		for (const { actor } of harness.appears) {
+			expect(actor.container.parent).toBe(harness.layer);
+			expect(actor.container.position).toMatchObject({
+				x: 420,
+				y: 340,
 			});
-			expect(flight.actor.container.parent).toBe(harness.transientActorLayer);
-			flight.onCompleteFn?.();
-			expect(flight.actor.container.parent).toBe(harness.layer);
 		}
 	});
-	it("flies an originated output even when another actor leaves its destination", () => {
+	it("pops an output when its depleted owner had already left the Board", () => {
+		const other = createItem("runtime:other", boardLocation);
+		const output = createItem("runtime:output", {
+			...boardLocation,
+			position: {
+				x: 2,
+				y: 0,
+			},
+		});
+		const harness = createReconcilerHarness({
+			actor: createActor(other),
+		});
+		projectionState.main = [
+			other,
+			output,
+		];
+		const departedOwner = {
+			id: "runtime:producer",
+			item: {
+				uid: "water",
+			},
+			location: {
+				scope: "terminal",
+				origin: boardLocation,
+			},
+		} as GameTransition["runtime"]["items"][number];
+
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(
+					2,
+					[
+						{
+							type: GameEventEnumSchema.enum.ItemDepleted,
+							itemId: departedOwner.id,
+							itemUid: "water",
+							location: boardLocation,
+						},
+						{
+							type: GameEventEnumSchema.enum.ItemSpawned,
+							itemId: output.id,
+							itemUid: output.itemUid,
+							originItemId: departedOwner.id,
+							location: output.location,
+						},
+					],
+					{
+						previousItems: [
+							departedOwner,
+						],
+						items: [],
+					},
+				),
+			),
+		);
+
+		expect(harness.arrivals).toEqual([]);
+		expect(harness.appears.map(({ actor }) => actor.item.id)).toEqual([
+			output.id,
+		]);
+		expect(harness.actors.get(other.id)).toBeDefined();
+	});
+	it("flies an output from a surviving origin even when another actor leaves its destination", () => {
 		const origin = createItem("runtime:origin", boardLocation);
 		const destination = {
 			...boardLocation,
@@ -1117,6 +1163,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		});
 		Effect.runSync(harness.store.setActorFx(createActor(outgoing)));
 		projectionState.main = [
+			origin,
 			output,
 		];
 
@@ -1140,7 +1187,7 @@ describe("main reconciliation / snapshot ownership", () => {
 			y: 60,
 		});
 		expect(harness.crossfades).toEqual([]);
-		expect(harness.disappears).toHaveLength(2);
+		expect(harness.disappears).toHaveLength(1);
 	});
 	it("flies an item placed from storage when its origin is visible", () => {
 		const origin = createItem("runtime:origin", boardLocation);
@@ -1367,7 +1414,33 @@ describe("main reconciliation / snapshot ownership", () => {
 		harness.travels[0]?.onCompleteFn?.();
 		expect(harness.disappears).toEqual([]);
 	});
-	it("crossfades a different identity committed into the same slot", () => {
+	it("crossfades an unoriginated different identity committed into the same slot", () => {
+		const consumed = createItem("runtime:producer", boardLocation);
+		const output = createItem("runtime:output", boardLocation);
+		const outgoing = createActor(consumed);
+		const harness = createReconcilerHarness({
+			actor: outgoing,
+		});
+		projectionState.main = [
+			output,
+		];
+
+		Effect.runSync(harness.reconciler.reconcileFx(transition(2)));
+
+		const incoming = harness.actors.get(output.id);
+		expect(harness.crossfades).toHaveLength(1);
+		expect(harness.crossfades[0]).toMatchObject({
+			incoming,
+			outgoing,
+		});
+		expect(harness.appears).toEqual([]);
+		expect(harness.disappears).toEqual([]);
+		expect(outgoing.container.destroyed).toBe(false);
+		harness.crossfades[0]?.onCompleteFn?.();
+		expect(outgoing.container.destroyed).toBe(true);
+		expect(incoming?.container.destroyed).toBe(false);
+	});
+	it("disappears a depleted identity and pops its new output in the same slot", () => {
 		const consumed = createItem("runtime:producer", boardLocation);
 		const output = createItem("runtime:output", boardLocation);
 		const outgoing = createActor(consumed);
@@ -1382,28 +1455,73 @@ describe("main reconciliation / snapshot ownership", () => {
 			harness.reconciler.reconcileFx(
 				transition(2, [
 					{
+						type: GameEventEnumSchema.enum.ItemDepleted,
+						itemId: consumed.id,
+						itemUid: consumed.itemUid,
+						location: consumed.location,
+					},
+					{
 						type: GameEventEnumSchema.enum.ItemSpawned,
 						itemId: output.id,
 						itemUid: output.itemUid,
 						originItemId: consumed.id,
-						location: boardLocation,
+						location: output.location,
 					},
 				]),
 			),
 		);
 
-		const incoming = harness.actors.get(output.id);
-		expect(harness.crossfades).toHaveLength(1);
-		expect(harness.crossfades[0]).toMatchObject({
-			incoming,
+		expect(harness.disappears.map(({ actor }) => actor)).toEqual([
 			outgoing,
-		});
-		expect(harness.appears).toEqual([]);
-		expect(harness.disappears).toEqual([]);
-		expect(outgoing.container.destroyed).toBe(false);
-		harness.crossfades[0]?.onCompleteFn?.();
+		]);
+		expect(harness.appears.map(({ actor }) => actor.item.id)).toEqual([
+			output.id,
+		]);
+		expect(harness.arrivals).toEqual([]);
+		expect(harness.crossfades).toEqual([]);
+		harness.disappears[0]?.onCompleteFn?.();
 		expect(outgoing.container.destroyed).toBe(true);
-		expect(incoming?.container.destroyed).toBe(false);
+		expect(harness.actors.get(output.id)?.container.destroyed).toBe(false);
+	});
+	it("pops a new identity without a visible origin actor when its destination is vacated", () => {
+		const outgoing = createItem("runtime:outgoing", boardLocation);
+		const origin = createItem("runtime:origin", {
+			...boardLocation,
+			position: {
+				x: 1,
+				y: 0,
+			},
+		});
+		const output = createItem("runtime:output", boardLocation);
+		const outgoingActor = createActor(outgoing);
+		const harness = createReconcilerHarness({
+			actor: outgoingActor,
+		});
+		projectionState.main = [
+			origin,
+			output,
+		];
+
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(2, [
+					{
+						type: GameEventEnumSchema.enum.ItemSpawned,
+						itemId: output.id,
+						itemUid: output.itemUid,
+						originItemId: origin.id,
+						location: output.location,
+					},
+				]),
+			),
+		);
+
+		expect(harness.disappears.map(({ actor }) => actor)).toEqual([
+			outgoingActor,
+		]);
+		expect(harness.appears.map(({ actor }) => actor.item.id)).toContain(output.id);
+		expect(harness.arrivals).toEqual([]);
+		expect(harness.crossfades).toEqual([]);
 	});
 	it("retargets committed travel to a dragged former slot occupant", () => {
 		const source = createItem("runtime:source", boardLocation);

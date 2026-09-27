@@ -86,6 +86,7 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				size: 0,
 				visualTransitionGeneration: 0,
 				dragging: false,
+				hovered: false,
 				dragOffsetX: 0,
 				dragOffsetY: 0,
 				onPointerDownFn: null,
