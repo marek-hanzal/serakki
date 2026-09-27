@@ -135,6 +135,157 @@ const setupFn = async () => {
 	};
 };
 
+it("rejects a Units input without complete explicit payment across item and line writes", async () => {
+	const { client, readFn, callFn, first } = await setupFn();
+	const before = await readFn();
+	if (before === null) throw new Error("Missing fixture project.");
+	const line = readLineAuthoringFn(first);
+	const canonicalBefore = await client.callTool({
+		name: "item_json",
+		arguments: {
+			itemUid: "owner",
+		},
+	});
+	for (const [input, suffix] of [
+		[
+			{
+				type: "units",
+				query: targetUnits.query,
+			},
+			"units",
+		],
+		[
+			{
+				type: "units",
+				query: targetUnits.query,
+				units: {
+					from: "target",
+				},
+			},
+			"units.cost",
+		],
+		[
+			{
+				type: "units",
+				query: targetUnits.query,
+				units: {
+					cost: 1,
+				},
+			},
+			"units.from",
+		],
+	] as const) {
+		const invalidLine = {
+			...line,
+			input: [
+				input,
+			],
+		};
+		for (const { name, value, path } of [
+			{
+				name: "create_item",
+				value: {
+					title: "Incomplete Units payment",
+					lines: [
+						invalidLine,
+					],
+				},
+				path: `lines[0].input[0].${suffix}`,
+			},
+			{
+				name: "edit_item",
+				value: {
+					itemUid: "owner",
+					revision: before.revision,
+					patch: {
+						lines: [
+							{
+								...first,
+								input: [
+									input,
+								],
+							},
+						],
+					},
+				},
+				path: `patch.lines[0].input[0].${suffix}`,
+			},
+			{
+				name: "create_item_line",
+				value: {
+					itemUid: "owner",
+					revision: before.revision,
+					line: invalidLine,
+				},
+				path: `line.input[0].${suffix}`,
+			},
+			{
+				name: "replace_item_line",
+				value: {
+					itemUid: "owner",
+					revision: before.revision,
+					lineUid: first.uid,
+					line: invalidLine,
+				},
+				path: `line.input[0].${suffix}`,
+			},
+		]) {
+			const response = await callFn(name, value);
+			expect(response.isError, name).toBe(true);
+			expect(response.content[0], name).toMatchObject({
+				text: expect.stringContaining(path),
+			});
+			expect(await readFn(), name).toEqual(before);
+		}
+	}
+	const invalidLine = {
+		...line,
+		input: [
+			{
+				type: "units",
+				query: targetUnits.query,
+			},
+		],
+	};
+	const batch = await callFn("edit_item_lines", {
+		revision: before.revision,
+		operations: [
+			{
+				operation: "create",
+				itemUid: "water",
+				line,
+			},
+			{
+				operation: "replace",
+				itemUid: "owner",
+				lineUid: first.uid,
+				line: invalidLine,
+			},
+		],
+	});
+	expect(batch.isError).toBe(true);
+	expect(batch.content[0]).toMatchObject({
+		text: expect.stringContaining("operations[1].line.input[0].units"),
+	});
+	expect(await readFn()).toEqual(before);
+	const canonicalAfter = await client.callTool({
+		name: "item_json",
+		arguments: {
+			itemUid: "owner",
+		},
+	});
+	expect(canonicalAfter).toEqual(canonicalBefore);
+	const validation = await client.callTool({
+		name: "validate_project",
+		arguments: {
+			includeWarnings: false,
+		},
+	});
+	expect(validation.content[0]).toMatchObject({
+		text: expect.stringContaining("Errors: 0"),
+	});
+});
+
 it("rejects inline material Unit costs before every direct or batch write", async () => {
 	const { repository, readFn, callFn, first } = await setupFn();
 	const before = await readFn();

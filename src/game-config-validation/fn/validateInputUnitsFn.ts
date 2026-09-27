@@ -7,7 +7,6 @@ import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/Game
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import { InvalidInputUnitsReasonEnumSchema } from "~/game-config-diagnostic/schema/InvalidInputUnitsReasonEnumSchema";
-import { TypeSchema } from "~/production-input/schema/TypeSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
@@ -49,20 +48,6 @@ export const validateInputUnitsFn = ({ config, provenance }: validateInputUnitsF
 					inputIndex,
 					"units",
 				];
-				if (input.type === TypeSchema.enum.Units && input.units === undefined) {
-					diagnostics.push({
-						code: DiagnosticCodeEnumSchema.enum.InputUnitsInvalid,
-						severity: DiagnosticSeverityEnumSchema.enum.Error,
-						path: diagnosticPath,
-						source: provenance.items[itemUid],
-						message: `Units input ${inputIndex} of action ${actionId} must author a target unit cost.`,
-						ownerItemUid: itemUid,
-						lineUid: actionId,
-						inputIndex,
-						reason: InvalidInputUnitsReasonEnumSchema.enum.UnitsMissingTargetCost,
-					});
-					continue;
-				}
 				if (input.units === undefined) continue;
 
 				if (input.units.from === UnitSourceSchema.enum.Self) {

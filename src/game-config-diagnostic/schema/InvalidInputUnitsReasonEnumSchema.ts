@@ -3,7 +3,6 @@ import { z } from "zod";
 /** Why one authored input unit contract cannot resolve a valid payer. */
 export const InvalidInputUnitsReasonEnumSchema = z
 	.enum({
-		UnitsMissingTargetCost: "units-missing-target-cost",
 		SelfMissingUnits: "self-missing-units",
 		SelfInsufficientUnits: "self-insufficient-units",
 		TargetUnavailable: "target-unavailable",

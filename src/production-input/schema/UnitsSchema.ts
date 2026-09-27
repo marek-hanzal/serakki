@@ -2,8 +2,8 @@ import { z } from "zod";
 
 import { QuerySchema } from "~/item-query/schema/QuerySchema";
 
-import { BaseSchema } from "./BaseSchema";
 import { TypeSchema } from "./TypeSchema";
+import { UnitCostSchema } from "./UnitCostSchema";
 
 /**
  * A Board item selected to pay an action’s unit cost in place.
@@ -13,7 +13,9 @@ import { TypeSchema } from "./TypeSchema";
  */
 export const UnitsSchema = z
 	.object({
-		...BaseSchema.shape,
+		units: UnitCostSchema.describe(
+			"Required explicit unit cost paid by the action owner or the queried Board target.",
+		),
 		/**
 		 * Identifies this input as one item on the Board that can pay units.
 		 */

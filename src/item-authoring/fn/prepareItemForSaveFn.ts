@@ -99,7 +99,7 @@ export const prepareItemForSaveFn = ({
 	for (const [lineIndex, line] of item.lines.entries())
 		for (const [inputIndex, input] of line.input.entries()) {
 			if (input.type !== "units") continue;
-			if (input.units?.from === "self") {
+			if (input.units.from === "self") {
 				if (item.units === undefined)
 					issues.push({
 						path: [
@@ -114,7 +114,7 @@ export const prepareItemForSaveFn = ({
 					});
 				continue;
 			}
-			if (input.units?.from !== "target") continue;
+			if (input.units.from !== "target") continue;
 			const target =
 				input.query.selector.itemUid === item.uid
 					? item

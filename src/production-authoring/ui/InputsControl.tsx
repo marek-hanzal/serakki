@@ -210,7 +210,7 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 						);
 					}
 					if (input.type === "units") {
-						const units = input.units ?? DraftDefaults.inputs.units.units;
+						const units = input.units;
 						const itemUid = input.query.selector.itemUid;
 						return (
 							<EditorCollectionOption
