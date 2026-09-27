@@ -28,7 +28,7 @@ import type {
 } from "~/graph/type/GraphDiscoveryResult";
 import { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
-import type { GraphFacts } from "~/graph/type/GraphFacts";
+import type { GraphFacts, GraphOperation } from "~/graph/type/GraphFacts";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { ProjectGraph } from "~/graph/type/ProjectGraph";
 import type { Project } from "~/project-authoring/type/Project";
@@ -76,10 +76,26 @@ interface Continuation {
 const ContinuationLimit = 1024;
 const readOperationFilterFn = (
 	operation: GraphDiscoveryOperation,
+	authored: GraphOperation,
 	filter: GraphOperationsQuerySchema.Type["filter"],
 ) => {
 	if (filter === undefined) return true;
+	if (filter.outcomeType !== undefined) {
+		const outcomes =
+			authored.kind === "line" || authored.kind === "merge"
+				? authored.data.outcome
+				: undefined;
+		if (
+			!outcomes?.set.some((set) =>
+				set.roll.some((roll) =>
+					roll.outcome.some((outcome) => outcome.type === filter.outcomeType),
+				),
+			)
+		)
+			return false;
+	}
 	return Object.entries(filter).every(([key, expected]) => {
+		if (key === "outcomeType") return true;
 		if (expected === undefined) return true;
 		if (!Object.hasOwn(operation, key)) return false;
 		const actual = operation[key as keyof GraphDiscoveryOperation];
@@ -835,7 +851,11 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 				candidates = ordered.filter(
 					(index) =>
 						indexes.every((values) => values.has(index)) &&
-						readOperationFilterFn(captured.operationSummaries[index], query.filter),
+						readOperationFilterFn(
+							captured.operationSummaries[index],
+							captured.facts.operations[index],
+							query.filter,
+						),
 				);
 			}
 			if (query.kind === "operations" && query.aggregate !== undefined) {
