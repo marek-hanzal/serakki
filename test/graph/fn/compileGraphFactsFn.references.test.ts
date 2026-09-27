@@ -10,6 +10,50 @@ import {
 	queryFn,
 } from "./compileGraphFactsFn.test/fixtures";
 
+it("retains independent current and assigned Start space provenance", () => {
+	const config = configFn({
+		A: itemFn("A"),
+	});
+	const readFn = () =>
+		compileGraphFactsFn(config)
+			.edges.filter((edge) => edge.kind === "start-space")
+			.map(({ to, source, annotations }) => ({
+				to,
+				source,
+				role: annotations.role,
+			}));
+	expect(readFn()).toEqual([
+		{
+			to: "space:0",
+			source: [
+				"start",
+				"currentSpace",
+			],
+			role: "current",
+		},
+		{
+			to: "space:0",
+			source: [
+				"start",
+				"spaces",
+				0,
+				"space",
+			],
+			role: "assignment",
+		},
+	]);
+	config.start.currentSpace = 1;
+	expect(readFn().map(({ to }) => to)).toEqual([
+		"space:1",
+		"space:0",
+	]);
+	config.start.spaces[0]!.space = 2;
+	expect(readFn().map(({ to }) => to)).toEqual([
+		"space:1",
+		"space:2",
+	]);
+});
+
 it("retains absence, veto, presentation and runtime rule references with their exact conjuncts", () => {
 	const facts = compileGraphFactsFn(adversarialConfigFn());
 	const rules = facts.edges.filter(

@@ -48,7 +48,7 @@ Edges reference reified operation records. Full operation data preserves line in
 | `space-outcome`, `template-outcome` | Outcome owner → navigation space or applied template. A template applies to its explicit authored space when present, otherwise to the operation's origin space; earlier Space navigation in the same roll never changes that target. |
 | `inventory-template` | Inventory destination recipe → its initialization template, once per authored Space reference with the owning operation and exact source path. This is structural, not production or a shared live Inventory. |
 | `template-item` | Template → each placement occurrence, with x/y. |
-| `start-space`, `start-template` | Start → current/configured spaces; each configured space → assigned template. |
+| `start-space`, `start-template` | Start → current space (`role=current`) and each configured space (`role=assignment`); each configured space → assigned template. Coincident Space IDs retain both occurrences. |
 
 Stored facts retain complete authored data for Editor relationship details and selective hydration. MCP discovery projects an explicit compact whitelist: every node has identity, kind and title, plus `templateUid` for an Inventory destination recipe; edges retain identity, authored direction, relationship kind, operation identity and small scalar metadata. Operations carry identity, kind, title, owner and bounded semantic fields. No input, query, condition, rule, roll, set, outcome table, merge configuration or source path is embedded in discovery. Discovery edge metadata also omits set/roll identities and indices, outcome indices and rule/condition bookkeeping. It keeps only meaningful scalars such as quantity, reserve/consume, distance, unit source/cost, input index, probability, alternatives, participant role and placement coordinates.
 
@@ -98,6 +98,7 @@ Examples (focused tools omit the batch dispatch `kind`):
 graph_search({query: "Candle", nodeKinds: ["item"]})
 graph_search({query: "item author alias", nodeKinds: ["item"]})
 graph_connections({from: "item:puppy", direction: "both"})
+graph_connections({from: "start", direction: "out", kinds: ["start-space"]})
 graph_operations({operationKinds: ["merge"], filter: {action: "spend"}})
 graph_operations({filter: {outcomeType: "move"}})
 graph_operations({operationKinds: ["merge"], aggregate: {mode: "count"}})

@@ -35,7 +35,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 		"Board template → initially placed item; repeated placements remain separate edges.",
 	"start-template": "Initial space → assigned template.",
 	"start-space":
-		"Initial configuration → current initial space and every configured initial space; distinct authored occurrences remain separate.",
+		"Initial configuration → current initial space (role=current) and every configured initial space (role=assignment); distinct authored occurrences remain separate.",
 };
 
 /** The advertised request schemas are the exact compact discovery and hydration contracts. */
@@ -238,6 +238,16 @@ export const readGraphSchemaTextFn = () =>
 					query: "item author alias",
 					nodeKinds: [
 						"item",
+					],
+				},
+			},
+			{
+				tool: "graph_connections",
+				arguments: {
+					from: "start",
+					direction: "out",
+					kinds: [
+						"start-space",
 					],
 				},
 			},
