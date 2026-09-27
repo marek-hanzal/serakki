@@ -101,6 +101,19 @@ describe("editor MCP authoring schema registry", () => {
 		const validateCreateLine = ajv.getSchema(schemaUri("McpCompleteItemLineSchema"));
 		if (validateLine === undefined || validateCreateLine === undefined)
 			throw new Error("Missing public line schema.");
+		expect(schemasById.get("input.UnitsSchema")?.required).toEqual(
+			expect.arrayContaining([
+				"type",
+				"query",
+				"units",
+			]),
+		);
+		expect(schemasById.get("input.UnitCostSchema")?.required).toEqual(
+			expect.arrayContaining([
+				"cost",
+				"from",
+			]),
+		);
 		const plainLine = readLineAuthoringFn(createLine({}));
 		const lineWithoutWeight = {
 			...plainLine,
@@ -264,6 +277,49 @@ describe("editor MCP authoring schema registry", () => {
 				JSON.stringify(validateCreate.errors),
 			).toBe(true);
 			expect(validateLine(withInput(valid)), JSON.stringify(validateLine.errors)).toBe(true);
+		}
+		for (const invalid of [
+			{
+				type: "units",
+				query: material.query,
+			},
+			{
+				type: "units",
+				query: material.query,
+				units: {
+					cost: 1,
+				},
+			},
+			{
+				type: "units",
+				query: material.query,
+				units: {
+					from: "target",
+				},
+			},
+		]) {
+			expect(
+				validateCreate({
+					title: "Incomplete payment",
+					lines: [
+						withInput(invalid),
+					],
+				}),
+			).toBe(false);
+			expect(validateCreateLine(withInput(invalid))).toBe(false);
+			expect(
+				validatePatch({
+					lines: [
+						{
+							...lines[0],
+							input: [
+								invalid,
+							],
+						},
+					],
+				}),
+			).toBe(false);
+			expect(validateLine(withInput(invalid))).toBe(false);
 		}
 		expect(
 			validateCreate({

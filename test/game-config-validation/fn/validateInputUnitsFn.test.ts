@@ -92,34 +92,6 @@ describe("validateInputUnitsFn", () => {
 		).toEqual([]);
 	});
 
-	it("requires every units input to author a target unit cost", async () => {
-		const producer = createProducerItem({
-			id: "producer",
-			input: [
-				{
-					type: "units",
-					query: {
-						distance: "close",
-						selector: {
-							type: "item",
-							itemUid: "source",
-						},
-					},
-				},
-			],
-		});
-
-		expect(
-			await unitDiagnostics({
-				[producer.uid]: producer,
-			}),
-		).toEqual([
-			expect.objectContaining({
-				reason: InvalidInputUnitsReasonEnumSchema.enum.UnitsMissingTargetCost,
-			}),
-		]);
-	});
-
 	it("rejects self unit costs without sufficient owner units", async () => {
 		const missing = createProducerItem({
 			id: "missing",

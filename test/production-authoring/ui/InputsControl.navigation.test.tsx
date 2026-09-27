@@ -305,6 +305,10 @@ it("selects the exact routed input without locking later selection", async () =>
 		"third",
 	].map((itemUid) => ({
 		type: "units",
+		units: {
+			cost: 1,
+			from: "target",
+		},
 		query: {
 			distance: "far",
 			selector: {

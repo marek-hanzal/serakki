@@ -1624,7 +1624,7 @@
 			"type": "object",
 			"properties": {
 				"units": {
-					"description": "The optional unit cost paid by the action owner or this requirement's resolved target.",
+					"description": "Required explicit unit cost paid by the action owner or the queried Board target.",
 					"$ref": "urn:serakki:schema:project#/$defs/input.UnitCostSchema"
 				},
 				"type": {
@@ -1640,11 +1640,20 @@
 				}
 			},
 			"required": [
+				"units",
 				"type",
 				"query"
 			],
 			"additionalProperties": false,
 			"description": "A board query that resolves one Board item that can pay units."
+		},
+		"input.UnitSourceSchema": {
+			"type": "string",
+			"enum": [
+				"self",
+				"target"
+			],
+			"description": "Whether one requirement cost is paid by the action owner or its resolved target."
 		},
 		"input.UnitCostSchema": {
 			"type": "object",
@@ -1664,14 +1673,6 @@
 			],
 			"additionalProperties": false,
 			"description": "One action-requirement unit cost and the runtime item that pays it."
-		},
-		"input.UnitSourceSchema": {
-			"type": "string",
-			"enum": [
-				"self",
-				"target"
-			],
-			"description": "Whether one requirement cost is paid by the action owner or its resolved target."
 		},
 		"line.RuleSchema": {
 			"oneOf": [

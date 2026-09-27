@@ -3,7 +3,6 @@ import type { InputSchema as LineInputSchema } from "~/production-input/schema/I
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import type { UnitsSchema } from "~/production-input/schema/UnitsSchema";
 import { match, P } from "ts-pattern";
-import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { QuantityFields } from "~/production-authoring/ui/QuantityControl";
 import { BoardDistanceControl } from "~/production-authoring/ui/BoardDistanceControl";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
@@ -27,7 +26,7 @@ const UnitsSelfUnitCostControl = ({
 	readonly onChangeFn: (input: UnitsSchema.Type) => void;
 }) => {
 	const translator = useTranslator();
-	const units = input.units ?? DraftDefaults.inputs.units.units;
+	const units = input.units;
 	return (
 		<div
 			className="grid gap-3"
@@ -124,7 +123,7 @@ const UnitsTargetUnitCostControl = ({
 }) => {
 	const project = useEditorProject();
 	const translator = useTranslator();
-	const units = input.units ?? DraftDefaults.inputs.units.units;
+	const units = input.units;
 	const selectedItem = project.config.items[input.query.selector.itemUid];
 	const selectedItemUnitAmount = selectedItem?.units?.amount;
 	const targetMissingUnits = selectedItem !== undefined && selectedItem.units === undefined;
@@ -248,7 +247,7 @@ export const InputControl = ({
 						type: "units",
 					},
 					(unitsInput) => {
-						const units = unitsInput.units ?? DraftDefaults.inputs.units.units;
+						const units = unitsInput.units;
 						return units.from === "target" ? (
 							<UnitsTargetUnitCostControl
 								input={unitsInput}
