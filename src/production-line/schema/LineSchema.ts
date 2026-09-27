@@ -143,6 +143,27 @@ export const LineSchema = z
 	.meta({
 		id: "LineSchema",
 		description: "A single product line with its accepted inputs and produced outcome.",
+		allOf: [
+			{
+				if: {
+					properties: {
+						default: {
+							const: true,
+						},
+					},
+					required: [
+						"default",
+					],
+				},
+				then: {
+					properties: {
+						trigger: {
+							const: LineTriggerEnumSchema.enum.manual,
+						},
+					},
+				},
+			},
+		],
 		if: {
 			properties: {
 				trigger: {
