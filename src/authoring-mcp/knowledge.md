@@ -112,12 +112,14 @@ A Gateway can offer portals to farms, mines, shops, or tents on the starting Boa
 
 ## Containers and Inventories
 
-Hint: Inventory and Previous Space outcomes, Space Merge, Board Template
+Hint: Inventory and Previous Space outcomes, Space Merge, Board Template, Move Outcome
 
 1. Give the container a Line with a Space outcome targeting Inventory and a Template; this opens its own room.
 2. Put an exit Item in that Template with a `space: "previous"` Line outcome to return the player.
 3. Give the container a receiver-owned Space Merge targeting Inventory with the same Template, so dragged Items enter that room.
 4. Give the exit Item a receiver-owned Space Merge to Previous Space, so dragged Items can leave. Without previous navigation, player return is a no-op and item transport rejects the drop.
+
+The container can also move. A Caravan or mischievous Chest can run an interval Line with Move: its entrance wanders across the Board while the same Item instance keeps the same Inventory and contents. Move chooses among eligible cells rather than following a route; a collision Merge that removes the owner also destroys its Inventory recursively.
 
 ## Rooms, Dungeons, and Minigames
 
@@ -126,6 +128,8 @@ Hint: Board Template, Space Outcome, Merge, Clock Lifetime
 Build a dungeon from addressed Spaces with distinct Templates, sizes, puzzles, and portal Items. Portal Lines navigate; Merges can unlock routes. It need not be an Inventory: fixed addresses allow revisits whenever a route is available. `Previous Space` remembers only the last committed navigation, not the route through the dungeon. A final exit from a multi-Space dungeon should use the fixed address of the outside world Space; give dragged Items a receiver-owned Space Merge to that address if they should leave too.
 
 For a key puzzle, route the player through a portal Line to one Space while the portal's receiver-owned Space Merge sends the dragged Key through another. The player must discover how to reach the Key's destination; provide a route for both player and Key to reunite at a Chest, unlocked by a directional Merge. If the Chest opens an Inventory, its exit Item needs a receiver-owned Merge to Previous Space so loot can be dragged back out; player return uses its own Space outcome.
+
+A dungeon can make that Chest or a loot-carrying creature wander with Move, turning a fixed room puzzle into an interception problem. Its Inventory remains bound to the moving instance, so catching it later still opens the same contents.
 
 For a timed room, give an Item finite Clock lifetime and an `item-termination` Line with a Template outcome that replaces the room on expiry. A collapse can remove contents and exits but does not move the player. Provide an escape route unless being stranded and loading an earlier save is intentional.
 
@@ -155,6 +159,12 @@ Hint: Explicit Merge, Target Replacement, Line Outcome, Board Capacity
 
 Merges can form playful upgrade chains or practical bundles: dragging Wood onto Wood can consume one piece and replace the other with a bundled Item such as a Wood Stack. Since Items do not stack automatically, a bundle acts as a higher-value resource while freeing a Board cell. Give the bundle a Line that produces the component pieces again so players can spend them separately. How many bundle tiers exist, and which producers accept each tier, are authoring choices; allow enough free cells for splitting.
 
+## Perishable Supply and Packaging
+
+Hint: Clock Lifetime, Item Termination, Directional Merge, Target Replacement
+
+Perishability belongs to the authored Item state. A finite Clock lifetime can turn unused goods into spoiled variants; packaging through Merge can create a new state with a longer lifetime or none. In Serakki, loose Grain Seed spoils sooner than Sack With Grain Seed, Raw Game Meat spoils, and Laboratory Glassware With Milk has no timer. These choices make storage and processing part of the economy: overproduction can occupy Board space and spoil before the player can use it.
+
 ## Hands-On Crafting Chains
 
 Hint: Directional Merge, Source Action, Target Replacement, Item Outcome
@@ -172,6 +182,12 @@ Prepare a finite resource by hand, then let a nearby producer repeatedly spend i
 Hint: clock-interval, Move Outcome, Directional Merge, Distance Query
 
 Use weighted `clock-interval` Lines, Move outcomes, Rules, and distance queries to react to surroundings. A wolf can wander as the same live Item; if it lands on a Sheep and owns the matching directional Merge, that interaction can transform the encounter and produce bones or meat. Other Lines can independently react to nearby Items. Move avoids destroying an actor and spawning a fresh copy just to change its position.
+
+## Cascading Consequences
+
+Hint: Directional Merge, Item Outcome, Clock Lifetime, Weighted clock-interval Lines, Rules
+
+One interaction can solve an immediate problem and create a delayed one. In Serakki, dragging a Bear onto a Beehive produces Bear Chased By Bees; after its Clock lifetime it becomes a Sick Bear. That bear usually idles but can emit Disease through a lower-weight interval Line, which can unlock sickness behavior in nearby Sheep. The hive encounter requires the Bear's explicit Merge; it does not happen merely because the two Items are nearby. Use such chains to make players consider what their solution may unleash later.
 
 ## Primitive Combat and Wounded States
 
