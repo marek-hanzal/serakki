@@ -1,4 +1,3 @@
-import { readItemScheduleFn } from "~/item-schedule/fn/readItemScheduleFn";
 import { resolveItemScheduleEnabledFx } from "~/item-schedule/fx/resolveItemScheduleEnabledFx";
 import { Array, Effect, Result } from "effect";
 
@@ -71,7 +70,7 @@ const readProgressRatioFn = ({
 }) => {
 	if (activeJob !== undefined && activeJob.durationMs > 0)
 		return clampRatioFn(1 - activeJob.remainingMs / activeJob.durationMs);
-	const durationMs = readItemScheduleFn(item.item)?.durationMs;
+	const durationMs = item.item.lifetime?.durationMs;
 	if (durationMs === undefined) return undefined;
 	return durationMs <= 0
 		? 0
@@ -127,7 +126,7 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 				activeJob,
 				item,
 			});
-			const intervalMs = readItemScheduleFn(item.item)?.intervalMs;
+			const intervalMs = item.item.interval?.intervalMs;
 			const clockPulse =
 				item.location.scope !== LocationScopeEnumSchema.enum.Board ||
 				intervalMs === undefined ||
@@ -139,6 +138,7 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 							enabled: yield* resolveItemScheduleEnabledFx({
 								item,
 								runtime,
+								kind: "interval",
 							}),
 						};
 

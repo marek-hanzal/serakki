@@ -94,7 +94,9 @@ it("does not age a Clock created by a job completion until the next simulation b
 				runtimeMs: 100,
 			},
 		],
-		clock: {
+		interval: {
+			enable: true,
+			rules: [],
 			intervalMs: 1000,
 		},
 	});
@@ -139,9 +141,15 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 				runtimeMs: 700,
 			},
 		],
-		clock: {
-			intervalMs: 500,
+		lifetime: {
+			enable: true,
+			rules: [],
 			durationMs: 2000,
+		},
+		interval: {
+			enable: true,
+			rules: [],
+			intervalMs: 500,
 		},
 	});
 	const result = Effect.runSync(

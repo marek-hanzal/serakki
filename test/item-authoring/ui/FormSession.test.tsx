@@ -137,15 +137,14 @@ import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSe
 import { ArtworkSection } from "~/item-authoring/ui/ArtworkSection";
 import { useFormSession } from "~/item-authoring/ui/FormContext";
 import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
-import { ClockSection } from "~/item-authoring/ui/ClockSection";
-import { AutomationSection } from "~/item-authoring/ui/AutomationSection";
+import { TimerSection } from "~/item-authoring/ui/TimerSection";
+
 import { MergesSection } from "~/item-authoring/ui/MergesSection";
 import { ProductionSection } from "~/item-authoring/ui/ProductionSection";
 import type { OptionalCapability, SectionId } from "~/item-authoring/type/Section";
 import {
 	createLine,
 	createOutput,
-	createExpiryLine,
 	createProducerItem,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
@@ -369,7 +368,7 @@ describe("item section form session", () => {
 				<ProjectResourceUrlProvider>
 					<Form
 						uid={item.uid}
-						sectionId="automation"
+						sectionId="interval"
 					>
 						<ArtworkEditProbe />
 					</Form>
@@ -404,7 +403,7 @@ describe("item section form session", () => {
 
 	it("returns to the current section after shortcut Save and Discard", async () => {
 		const { container, renderSection } = await render(<IdentitySection />);
-		await renderSection(<IdentitySection />, "automation");
+		await renderSection(<IdentitySection />, "interval");
 		const title = container.querySelector<HTMLInputElement>('input[name="title"]');
 		if (title === null) throw new Error("Missing title input");
 		await changeInput(title, "Changed");
@@ -428,7 +427,7 @@ describe("item section form session", () => {
 			expect.objectContaining({
 				to: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
 				params: expect.objectContaining({
-					sectionId: "automation",
+					sectionId: "interval",
 				}),
 			}),
 		);
@@ -442,7 +441,7 @@ describe("item section form session", () => {
 		expect(state.navigate).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				params: expect.objectContaining({
-					sectionId: "automation",
+					sectionId: "interval",
 				}),
 			}),
 		);
@@ -930,7 +929,8 @@ describe("item section form session", () => {
 	it.each([
 		"merges",
 		"production",
-		"clock",
+		"lifetime",
+		"interval",
 	] as const)(
 		"disables all %s only in the draft until Save and preserves the other capabilities",
 		async (capability) => {
@@ -940,9 +940,15 @@ describe("item section form session", () => {
 				units: {
 					amount: 3,
 				},
-				clock: {
-					intervalMs: 1500,
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 2000,
+				},
+				interval: {
+					enable: true,
+					rules: [],
+					intervalMs: 1500,
 				},
 				lines: [
 					createLine({
@@ -976,7 +982,8 @@ describe("item section form session", () => {
 			const section = {
 				merges: <MergesSection />,
 				production: <ProductionSection />,
-				clock: <ClockSection />,
+				lifetime: <TimerSection kind="lifetime" />,
+				interval: <TimerSection kind="interval" />,
 			}[capability];
 			const { container, renderSection } = await render(section);
 			await renderSection(section, capability);
@@ -998,7 +1005,8 @@ describe("item section form session", () => {
 					item: expect.objectContaining({
 						uid: configured.uid,
 						maxQueueSize: configured.maxQueueSize,
-						clock: capability === "clock" ? undefined : configured.clock,
+						lifetime: capability === "lifetime" ? undefined : configured.lifetime,
+						interval: capability === "interval" ? undefined : configured.interval,
 						units: configured.units,
 						lines: capability === "production" ? [] : configured.lines,
 						merge: capability === "merges" ? undefined : configured.merge,
@@ -1187,9 +1195,15 @@ describe("item section form session", () => {
 				id: item.uid,
 			}),
 			uid: item.uid,
-			clock: {
-				intervalMs: 5000,
+			lifetime: {
+				enable: true,
+				rules: [],
 				durationMs: 10000,
+			},
+			interval: {
+				enable: true,
+				rules: [],
+				intervalMs: 5000,
 			},
 			lines: [
 				createLine({
@@ -1209,7 +1223,7 @@ describe("item section form session", () => {
 		expect(container.querySelector('input[name="lines[0].title"]')).not.toBeNull();
 		expect(container.querySelector('input[name="lines[1].title"]')).toBeNull();
 		expect(container.querySelector('input[name="lines[0].weight"]')).toBeNull();
-		await renderSection(<AutomationSection />, "automation");
+		await renderSection(<TimerSection kind="interval" />, "interval");
 		expect(container.querySelector('input[name="lines[0].title"]')).toBeNull();
 		expect(container.querySelector('input[name="lines[1].title"]')).not.toBeNull();
 		const clockTitle = container.querySelector<HTMLInputElement>(
@@ -1223,7 +1237,7 @@ describe("item section form session", () => {
 		expect(state.navigate).toHaveBeenLastCalledWith(
 			expect.objectContaining({
 				params: expect.objectContaining({
-					sectionId: "automation",
+					sectionId: "interval",
 				}),
 			}),
 		);
@@ -1234,11 +1248,11 @@ describe("item section form session", () => {
 		await act(async () => {
 			await state.unsavedSession?.saveFn();
 		});
-		expect(state.saveItem.mock.lastCall?.[0].item.lines[0].clock).toBeUndefined();
+		expect(state.saveItem.mock.lastCall?.[0].item.lines[0].trigger).toBe("manual");
 		expect(state.saveItem.mock.lastCall?.[0].item.lines[1].weight).toBe(7);
-		await renderSection(<AutomationSection />, "automation");
+		await renderSection(<TimerSection kind="interval" />, "interval");
 		const remove = container.querySelector<HTMLButtonElement>(
-			'[data-ui="EditorAutomationLinesCollection"] [data-ui="EditorCollectionRemove"]',
+			'[data-ui="EditorIntervalLinesCollection"] [data-ui="EditorCollectionRemove"]',
 		);
 		if (remove === null) throw new Error("Missing automatic line remove control.");
 		await act(async () => remove.click());
@@ -1254,46 +1268,28 @@ describe("item section form session", () => {
 		]);
 	});
 
-	it("shows an unavailable Automation state until Clock or Units supplies a trigger", async () => {
-		const { container, renderSection } = await render(<AutomationSection />);
-		expect(container.querySelector('[data-ui="EditorAutomationUnavailable"]')).not.toBeNull();
-		expect(container.querySelector('[data-ui="EditorAutomationLinesCollection"]')).toBeNull();
-		await renderSection(<IdentitySection />, "identity");
-		const units = container.querySelector<HTMLInputElement>('input[name="units.amount"]');
-		if (units === null) throw new Error("Missing Units field.");
-		await changeInput(units, "2");
-		await renderSection(<AutomationSection />, "automation");
-		expect(
-			container.querySelector('[data-ui="EditorAutomationLinesCollection"]'),
-		).not.toBeNull();
-	});
-
-	it("creates interval and ending lines in Automation without a manual Default", async () => {
+	it("adds an Interval line directly without changing the manual Default", async () => {
 		let session: ReturnType<typeof useFormSession> | undefined;
 		const Probe = () => {
 			session = useFormSession();
-			return <AutomationSection />;
+			return <TimerSection kind="interval" />;
 		};
 		const scheduled = ItemSchema.parse({
 			...item,
-			clock: {
+			interval: {
 				intervalMs: 5000,
-				durationMs: 10000,
+				enable: true,
+				rules: [],
 			},
 		});
 		state.persisted = scheduled;
 		(state.project as Project).config.items[item.uid] = scheduled;
 		const { container } = await render(<Probe />);
 		const add = container.querySelector<HTMLButtonElement>(
-			'[data-ui="EditorAutomationLinesCollection"] [data-ui="EditorCollectionAdd"]',
+			'[data-ui="EditorIntervalLinesCollection"] [data-ui="EditorCollectionAdd"]',
 		);
-		if (add === null) throw new Error("Missing automatic line add control.");
+		if (add === null) throw new Error("Missing Interval line add control.");
 		await act(async () => add.click());
-		const intervalOption = document.querySelector<HTMLButtonElement>(
-			'[data-ui="ActionMenuOption"][data-ui-id="clock-interval"]',
-		);
-		if (intervalOption === null) throw new Error("Missing interval option.");
-		await act(async () => intervalOption.click());
 		expect(
 			session?.form.state.values.lines?.map((line) => [
 				line.trigger,
@@ -1305,240 +1301,6 @@ describe("item section form session", () => {
 				false,
 			],
 		]);
-		await act(async () => add.click());
-		const endingOption = document.querySelector<HTMLButtonElement>(
-			'[data-ui="ActionMenuOption"][data-ui-id="item-termination"]',
-		);
-		if (endingOption === null) throw new Error("Missing item ending option.");
-		await act(async () => endingOption.click());
-		expect(session?.form.state.values.lines?.map((line) => line.trigger)).toEqual([
-			"clock-interval",
-			"item-termination",
-		]);
-	});
-
-	it.each([
-		[
-			"units",
-			{
-				units: {
-					amount: 2,
-				},
-			},
-		],
-		[
-			"lifetime",
-			{
-				clock: {
-					durationMs: 10_000,
-				},
-			},
-		],
-		[
-			"neither",
-			{
-				clock: {
-					intervalMs: 5_000,
-				},
-			},
-		],
-	] as const)("offers Item ending only when %s can end the item", async (_source, settings) => {
-		const configured = ItemSchema.parse({
-			...item,
-			...settings,
-		});
-		state.persisted = configured;
-		(state.project as Project).config.items[item.uid] = configured;
-		const { container } = await render(<AutomationSection />);
-		const add = container.querySelector<HTMLButtonElement>(
-			'[data-ui="EditorAutomationLinesCollection"] [data-ui="EditorCollectionAdd"]',
-		);
-		if (add === null) throw new Error("Missing Automation add control.");
-		await act(async () => add.click());
-		const endingOption = document.querySelector<HTMLButtonElement>(
-			'[data-ui="ActionMenuOption"][data-ui-id="item-termination"]',
-		);
-		expect(endingOption !== null).toBe(_source !== "neither");
-	});
-
-	it.each([
-		"form",
-		"detail",
-	] as const)("enables a clock through the %s entry as one valid saved item", async (entry) => {
-		const common = {
-			...item,
-		};
-		state.persisted = common;
-		(state.project as Project).config.items[item.uid] = common;
-		const { container } = await render(
-			<ClockSection />,
-			false,
-			entry === "detail" ? "clock" : undefined,
-		);
-		if (entry === "form") {
-			const enable = [
-				...container.querySelectorAll("button"),
-			].find((button) => button.textContent === "Enable");
-			if (enable === undefined) throw new Error("Missing clock enable control.");
-			await act(async () => enable.click());
-		}
-		expect(state.saveItem).not.toHaveBeenCalled();
-		await act(async () => {
-			await state.unsavedSession?.saveFn();
-		});
-		expect(state.saveItem.mock.lastCall?.[0].item).toMatchObject({
-			clock: {
-				durationMs: 900_000,
-			},
-			lines: [],
-		});
-		expect(state.saveItem.mock.lastCall?.[0].item.clock.intervalMs).toBeUndefined();
-	});
-
-	it("saves a Clock with a cleared optional lifetime while retaining its interval and production lines", async () => {
-		const clock = ItemSchema.parse({
-			...createProducerItem({
-				id: item.uid,
-			}),
-			uid: item.uid,
-			clock: {
-				intervalMs: 1500,
-				durationMs: 2000,
-			},
-		});
-		state.persisted = clock;
-		(
-			state.project as {
-				config: {
-					items: Record<string, ItemSchema.Type>;
-				};
-			}
-		).config.items[item.uid] = clock;
-		const { container } = await render(<ClockSection />);
-		const duration = container.querySelector<HTMLInputElement>(
-			'input[name="clock.durationMs"]',
-		);
-		if (duration === null) throw new Error("Missing clock lifetime field.");
-		const clear = container.querySelector<HTMLButtonElement>('button[title="Clear lifetime"]');
-		if (clear === null) throw new Error("Missing lifetime clear action");
-		await act(async () => clear.click());
-		expect(duration.value).toBe("");
-		await act(async () => {
-			await state.unsavedSession?.saveFn();
-		});
-		expect(state.saveItem).toHaveBeenCalledWith(
-			expect.objectContaining({
-				item: expect.objectContaining({
-					clock: expect.objectContaining({
-						intervalMs: 1500,
-						durationMs: undefined,
-					}),
-					lines: clock.lines,
-				}),
-			}),
-		);
-	});
-
-	it("clears the Clock interval while preserving the edited lifetime and expiry line", async () => {
-		const expiryOutcome = createOutput([
-			{
-				itemUid: item.uid,
-			},
-		]);
-		const scheduled = ItemSchema.parse({
-			...item,
-			lines: [
-				createExpiryLine(expiryOutcome),
-			],
-			clock: {
-				intervalMs: 1500,
-				durationMs: 1000,
-			},
-		});
-		state.persisted = scheduled;
-		(state.project as Project).config.items[item.uid] = scheduled;
-		const { container } = await render(<ClockSection />);
-		const interval = container.querySelector<HTMLInputElement>(
-			'input[name="clock.intervalMs"]',
-		);
-		const duration = container.querySelector<HTMLInputElement>(
-			'input[name="clock.durationMs"]',
-		);
-		if (interval === null || duration === null) throw new Error("Missing Clock timer fields.");
-		await changeInput(duration, "5");
-		await changeInput(interval, "");
-		await changeInput(interval, "2");
-		await changeInput(interval, "");
-		await act(async () => {
-			await state.unsavedSession?.saveFn();
-		});
-		const saved = state.saveItem.mock.lastCall?.[0].item;
-		expect(saved).toMatchObject({
-			lines: [
-				createExpiryLine(expiryOutcome),
-			],
-			clock: {
-				durationMs: 5000,
-			},
-		});
-		expect(saved.clock.intervalMs).toBeUndefined();
-	});
-
-	it("marks both missing Clock timers invalid and focuses the first field", async () => {
-		const once: ItemSchema.Type = {
-			...item,
-			clock: {
-				durationMs: 2000,
-				enable: true,
-				rules: [],
-			},
-		};
-		state.persisted = once;
-		(
-			state.project as {
-				config: {
-					items: Record<string, ItemSchema.Type>;
-				};
-			}
-		).config.items[item.uid] = once;
-		const { container } = await render(<ClockSection />);
-		const duration = container.querySelector<HTMLInputElement>(
-			'input[name="clock.durationMs"]',
-		);
-		const interval = container.querySelector<HTMLInputElement>(
-			'input[name="clock.intervalMs"]',
-		);
-		const saveButton = [
-			...container.querySelectorAll("button"),
-		].find((button) => button.textContent === "Save");
-		if (interval === null || duration === null || saveButton === undefined)
-			throw new Error("Missing Once lifetime form.");
-
-		await changeInput(duration, "");
-		await act(async () => {
-			saveButton.click();
-			await Promise.resolve();
-		});
-
-		expect(state.saveItem).not.toHaveBeenCalled();
-		expect(duration.dataset.uiInvalid).toBe("true");
-		expect(interval.dataset.uiInvalid).toBe("true");
-		await act(
-			() =>
-				new Promise<void>((resolve) => {
-					requestAnimationFrame(() => resolve());
-				}),
-		);
-		expect(document.activeElement).toBe(duration);
-		await changeInput(interval, "1");
-		await act(async () => {
-			await state.unsavedSession?.saveFn();
-		});
-		expect(state.saveItem.mock.lastCall?.[0].item.clock).toMatchObject({
-			intervalMs: 1000,
-		});
-		expect(duration.dataset.uiInvalid).not.toBe("true");
-		expect(interval.dataset.uiInvalid).not.toBe("true");
 	});
 
 	it.each([

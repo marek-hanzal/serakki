@@ -159,7 +159,9 @@ export const createTemporaryLifetimeTestConfig = () =>
 
 				lines: [],
 				maxQueueSize: 1,
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 600,
 				},
 			},
@@ -177,7 +179,9 @@ export const createTemporaryLifetimeTestConfig = () =>
 					),
 				],
 				maxQueueSize: 1,
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 600,
 				},
 			},
@@ -190,7 +194,9 @@ export const createTemporaryLifetimeTestConfig = () =>
 					expiryLineFn("expiry:temporaryEmptyOutput", emptyChanceOutput("result")),
 				],
 				maxQueueSize: 1,
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 600,
 				},
 			},
@@ -213,7 +219,9 @@ export const createTemporaryLifetimeTestConfig = () =>
 					),
 				],
 				maxQueueSize: 1,
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 600,
 				},
 			},
@@ -231,7 +239,9 @@ export const createTemporaryLifetimeTestConfig = () =>
 					),
 				],
 				maxQueueSize: 1,
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 600,
 				},
 			},

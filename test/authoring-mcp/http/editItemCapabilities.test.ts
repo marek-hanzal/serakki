@@ -37,7 +37,9 @@ const seededConfig = GameConfigSchema.parse({
 			title: "Workshop",
 			description: "Existing workshop.",
 			maxQueueSize: 4,
-			clock: {
+			interval: {
+				enable: true,
+				rules: [],
 				intervalMs: 1000,
 			},
 			ui: "simple",
@@ -89,13 +91,15 @@ describe("editor MCP optional item capabilities", {
 			lines: [],
 			maxQueueSize: 4,
 		});
-		expect(project?.config.items[itemUid]).toHaveProperty("clock.intervalMs", 1000);
+		expect(project?.config.items[itemUid]).toHaveProperty("interval.intervalMs", 1000);
 		const once = await client.callTool({
 			name: "edit_item",
 			arguments: jsonToolInputFn({
 				itemUid: itemUid,
 				patch: {
-					clock: {
+					lifetime: {
+						enable: true,
+						rules: [],
 						durationMs: 2000,
 					},
 				},
@@ -107,11 +111,13 @@ describe("editor MCP optional item capabilities", {
 		];
 		expect(saved).toMatchObject({
 			lines: [],
-			clock: {
+			lifetime: {
+				enable: true,
+				rules: [],
 				durationMs: 2000,
 			},
 		});
-		expect(saved).not.toHaveProperty("clock.intervalMs");
+		expect(saved).toHaveProperty("interval.intervalMs", 1000);
 	});
 	it("preserves authored Space outcomes when changing unrelated item capabilities", async () => {
 		const lines = [
@@ -163,8 +169,8 @@ describe("editor MCP optional item capabilities", {
 			itemUid
 		];
 		expect(saved?.lines).toEqual(lines);
-		expect(saved?.clock).toMatchObject({
-			durationMs: 2000,
+		expect(saved?.interval).toMatchObject({
+			intervalMs: 1000,
 		});
 	});
 });

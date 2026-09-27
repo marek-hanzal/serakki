@@ -1,7 +1,8 @@
 import type { GraphEdgeKindSchema } from "~/graph/schema/GraphEdgeKindSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
-import type { ItemScheduleSchema } from "~/item-schedule/schema/ItemScheduleSchema";
+import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
+import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { UnitsSchema } from "~/item-definition/schema/UnitsSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
@@ -17,10 +18,8 @@ export interface GraphNode {
 	/** Initialization recipe for an owner-specific Inventory destination, not a runtime room. */
 	readonly templateUid?: string;
 	/** Authored item scheduling, converted without rounding or evaluating rules. */
-	readonly clock?: {
-		readonly intervalSeconds?: number;
-		readonly durationSeconds?: number;
-	};
+	readonly lifetimeSeconds?: number;
+	readonly intervalSeconds?: number;
 }
 
 /** Reified operations retain participants, scheduling, guards, costs and all alternative groups. */
@@ -38,8 +37,12 @@ export type GraphOperation = {
 			readonly data: MergeSchema.Type;
 	  }
 	| {
-			readonly kind: "clock";
-			readonly data: ItemScheduleSchema.Type;
+			readonly kind: "lifetime";
+			readonly data: LifetimeSchema.Type;
+	  }
+	| {
+			readonly kind: "interval";
+			readonly data: IntervalSchema.Type;
 	  }
 	| {
 			readonly kind: "depletion";

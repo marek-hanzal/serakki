@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import type { ItemScheduleSchema } from "~/item-schedule/schema/ItemScheduleSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
@@ -20,7 +19,6 @@ export type FormValues = Omit<
 	};
 	readonly description: string;
 	readonly keywords: string;
-	readonly clock?: ItemScheduleSchema.Type;
 	readonly lines?: LineSchema.Type[];
 	readonly maxQueueSize?: number;
 	readonly merge?: MergeSchema.Type[];

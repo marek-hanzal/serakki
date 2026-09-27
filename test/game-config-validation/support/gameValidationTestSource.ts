@@ -62,18 +62,21 @@ export const createProducerItem = ({
 	input,
 	outcome,
 	lines,
-	clock,
+	lifetime,
+	interval,
 }: {
 	id: string;
 	input?: ReadonlyArray<InputSchema.Type>;
 	outcome?: OutcomeTableSchema.Type;
 	lines?: ReadonlyArray<LineSchema.Type>;
-	clock?: ItemSchema.Type["clock"];
+	lifetime?: ItemSchema.Type["lifetime"];
+	interval?: ItemSchema.Type["interval"];
 }) =>
 	ItemSchema.parse({
 		...createSimpleItem(id),
 		ui: "default",
-		clock,
+		lifetime,
+		interval,
 
 		lines: lines ?? [
 			createLine({

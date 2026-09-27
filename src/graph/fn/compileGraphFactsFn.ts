@@ -53,21 +53,15 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 					: {
 							templateUid: inventoryTemplateUid,
 						}),
-				...(item?.clock === undefined
+				...(item?.lifetime === undefined
 					? {}
 					: {
-							clock: {
-								...(item.clock.intervalMs === undefined
-									? {}
-									: {
-											intervalSeconds: item.clock.intervalMs / 1000,
-										}),
-								...(item.clock.durationMs === undefined
-									? {}
-									: {
-											durationSeconds: item.clock.durationMs / 1000,
-										}),
-							},
+							lifetimeSeconds: item.lifetime.durationMs / 1000,
+						}),
+				...(item?.interval === undefined
+					? {}
+					: {
+							intervalSeconds: item.interval.intervalMs / 1000,
 						}),
 				title:
 					item?.title ??
@@ -536,23 +530,37 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 				data: item.units,
 			});
 		}
-		if (item.clock !== undefined) {
+		for (const kind of [
+			"lifetime",
+			"interval",
+		] as const) {
+			const timer = item[kind];
+			if (timer === undefined) continue;
 			const source = [
 				...base,
-				"clock",
+				kind,
 			];
 			const id = JSON.stringify([
 				owner,
-				"clock",
+				kind,
 			]);
-			operationFn({
-				id,
-				owner,
-				source,
-				kind: "clock",
-				data: item.clock,
-			});
-			rulesFn(owner, id, item.clock.rules, [
+			if (kind === "lifetime")
+				operationFn({
+					id,
+					owner,
+					source,
+					kind,
+					data: item.lifetime!,
+				});
+			else
+				operationFn({
+					id,
+					owner,
+					source,
+					kind,
+					data: item.interval!,
+				});
+			rulesFn(owner, id, timer.rules, [
 				...source,
 				"rules",
 			]);

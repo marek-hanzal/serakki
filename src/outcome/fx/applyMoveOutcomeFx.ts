@@ -227,6 +227,13 @@ export const applyMoveOutcomeFx: (props: {
 				},
 				facts: [
 					{
+						type: GameEventEnumSchema.enum.ItemMoved,
+						itemId: source.id,
+						itemUid: source.item.uid,
+						previousLocation: source.location,
+						location: selected.location,
+					},
+					{
 						type: GameEventEnumSchema.enum.ItemPlaced,
 						itemId: source.id,
 						itemUid: source.item.uid,
@@ -280,6 +287,13 @@ export const applyMoveOutcomeFx: (props: {
 		return {
 			runtime: merged.runtime,
 			facts: [
+				{
+					type: GameEventEnumSchema.enum.ItemMoved,
+					itemId: source.id,
+					itemUid: source.item.uid,
+					previousLocation: source.location,
+					location: selected.location,
+				},
 				{
 					type: GameEventEnumSchema.enum.ItemMerged,
 					sourceItemId: source.id,

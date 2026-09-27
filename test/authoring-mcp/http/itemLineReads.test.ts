@@ -36,7 +36,7 @@ const setup = async () => {
 					...config.items,
 					forge: {
 						...config.items.forge!,
-						clock: {
+						interval: {
 							intervalMs: 1_000,
 							enable: true,
 							rules: [],

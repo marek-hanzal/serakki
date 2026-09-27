@@ -17,9 +17,15 @@ it("applies inclusive and exclusive bounds at 30 to every numeric operation filt
 				].map((value) => [
 					String(value),
 					itemFn(String(value), {
-						clock: {
-							intervalMs: value * 1000,
+						lifetime: {
+							enable: true,
+							rules: [],
 							durationMs: value * 1000,
+						},
+						interval: {
+							enable: true,
+							rules: [],
+							intervalMs: value * 1000,
 						},
 						lines: [
 							lineFn(`line-${value}`, {

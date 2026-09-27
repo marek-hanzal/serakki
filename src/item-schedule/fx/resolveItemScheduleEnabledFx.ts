@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { readItemScheduleFn } from "~/item-schedule/fn/readItemScheduleFn";
 import { resolveActionEnableFn } from "~/production-action/fn/resolveActionEnableFn";
 import { resolveActionRuleFx } from "~/production-action/fx/resolveActionRuleFx";
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
@@ -11,11 +10,13 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 export const resolveItemScheduleEnabledFx = Effect.fn("resolveItemScheduleEnabledFx")(function* ({
 	item,
 	runtime,
+	kind,
 }: {
 	readonly item: RuntimeItemSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
+	readonly kind: "lifetime" | "interval";
 }) {
-	const schedule = readItemScheduleFn(item.item);
+	const schedule = item.item[kind];
 	if (item.schedule?.remainingDurationMs === 0 || schedule === undefined) return false;
 	if (schedule.rules.length === 0) return schedule.enable;
 	const context = yield* readItemPhysicalContextFx({

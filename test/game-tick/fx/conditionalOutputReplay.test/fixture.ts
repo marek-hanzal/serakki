@@ -86,7 +86,9 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 						rules: [],
 					},
 				],
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: markerDuration,
 				},
 			},
@@ -104,7 +106,9 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 						rules: [],
 					},
 				],
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 600,
 				},
 			},

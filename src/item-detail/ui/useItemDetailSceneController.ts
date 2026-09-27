@@ -10,7 +10,6 @@ import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemainingUnitsFn";
-import { readItemScheduleFn } from "~/item-schedule/fn/readItemScheduleFn";
 import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
@@ -244,7 +243,7 @@ export const useItemDetailSceneController = ({
 				if (Exit.isFailure(queue)) throw queue.cause;
 				canMake = queue.value.available;
 			}
-			const lifetimeDurationMs = readItemScheduleFn(item)?.durationMs;
+			const lifetimeDurationMs = item.lifetime?.durationMs;
 			const activeJob = runtime.jobs.find((job) => job.ownerItemId === runtimeItem?.id);
 			return {
 				defaultLine,

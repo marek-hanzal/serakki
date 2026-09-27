@@ -163,14 +163,11 @@ it("combines scalar filters without treating missing fields as false and applies
 	expect(merge.operations.map((operation) => operation.kind)).toEqual([
 		"merge",
 	]);
-	const clock = await Effect.runPromise(
+	const lifetime = await Effect.runPromise(
 		graph.discoveryFx(project, {
 			kind: "operations",
 			filter: {
 				enable: false,
-				intervalSeconds: {
-					gte: 1,
-				},
 				durationSeconds: {
 					gt: 4.999,
 					lt: 5.001,
@@ -178,8 +175,8 @@ it("combines scalar filters without treating missing fields as false and applies
 			},
 		}),
 	);
-	expect(clock.operations.map((operation) => operation.kind)).toEqual([
-		"clock",
+	expect(lifetime.operations.map((operation) => operation.kind)).toEqual([
+		"lifetime",
 	]);
 	const excluded = await Effect.runPromise(
 		graph.discoveryFx(project, {

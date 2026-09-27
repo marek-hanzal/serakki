@@ -211,9 +211,14 @@ export const adversarialConfigFn = () => {
 					amount: 20,
 				},
 				terminationMode: "kill-switch",
-				clock: {
-					intervalMs: 100,
+				lifetime: {
+					enable: true,
 					durationMs: 500,
+					rules: enable,
+				},
+				interval: {
+					enable: true,
+					intervalMs: 100,
 					rules: enable,
 				},
 				lines: [

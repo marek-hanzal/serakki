@@ -32,6 +32,7 @@ const cuePriority: Record<AudibleGameEvent, number> = {
 	[GameEventEnumSchema.enum.ItemExpired]: 3,
 	[GameEventEnumSchema.enum.ItemSpawned]: 2,
 	[GameEventEnumSchema.enum.ItemPlaced]: 2,
+	[GameEventEnumSchema.enum.ItemMoved]: 2,
 	[GameEventEnumSchema.enum.ItemSwapped]: 2,
 	[GameEventEnumSchema.enum.ItemConsumed]: 2,
 	[GameEventEnumSchema.enum.ItemInputStored]: 2,
@@ -154,6 +155,12 @@ const readGameAudioCueFn = (
 				type: GameEventEnumSchema.enum.ItemPlaced,
 			},
 			() => cueFn(GameEventEnumSchema.enum.ItemPlaced, 1),
+		)
+		.with(
+			{
+				type: GameEventEnumSchema.enum.ItemMoved,
+			},
+			() => cueFn(GameEventEnumSchema.enum.ItemMoved, 1),
 		)
 		.with(
 			{
@@ -299,6 +306,7 @@ export const readVisibleGameAudioCuesFn = (
 			case GameEventEnumSchema.enum.ItemExpired:
 			case GameEventEnumSchema.enum.ItemSpawned:
 			case GameEventEnumSchema.enum.ItemPlaced:
+			case GameEventEnumSchema.enum.ItemMoved:
 			case GameEventEnumSchema.enum.ItemUnitSpent:
 			case GameEventEnumSchema.enum.ItemDepleted:
 			case GameEventEnumSchema.enum.ItemDisappeared:

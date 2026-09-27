@@ -36,9 +36,9 @@ const ForceDeleteImpactList = ({
 		entries.push(
 			`${translator.textFn("Remove merge rule")} ${ruleNumber} ${translator.textFn("from")} ${readItemTitleFn(project, ownerItemUid)}`,
 		);
-	for (const { ownerItemUid, ruleNumber } of impact.removedClockRules)
+	for (const { ownerItemUid, kind, ruleNumber } of impact.removedTimerRules)
 		entries.push(
-			`${translator.textFn("Remove Clock rule")} ${ruleNumber} ${translator.textFn("from")} ${readItemTitleFn(project, ownerItemUid)}`,
+			`${translator.textFn(kind === "lifetime" ? "Remove Lifetime rule" : "Remove Interval rule")} ${ruleNumber} ${translator.textFn("from")} ${readItemTitleFn(project, ownerItemUid)}`,
 		);
 	for (const { ownerItemUid, title } of impact.removedLines)
 		entries.push(

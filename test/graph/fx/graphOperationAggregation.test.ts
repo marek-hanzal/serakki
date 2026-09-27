@@ -261,11 +261,11 @@ it("groups repeated line titles and keeps inapplicable properties distinct witho
 		}),
 	);
 	expect(action.aggregation).toMatchObject({
-		count: 6,
+		count: 7,
 		groups: [
 			{
 				key: null,
-				count: 5,
+				count: 6,
 			},
 			{
 				key: "spend",

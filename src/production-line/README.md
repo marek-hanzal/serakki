@@ -4,7 +4,7 @@ This README maps the peer `production-*` roots. It lives beside Production Line 
 
 [`GAME.MD`](../../GAME.MD) owns production semantics. [`src/game-runtime/README.md`](../game-runtime/README.md) explains the canonical transaction and Tick lifecycle around these operations.
 
-Each authored Line has an immutable generated `uid`, unique across the project. Runtime owners retain their separate instance IDs; jobs, queue intents, input locations, deliveries and Default/Clock selections reference `lineUid`. Copying an authored line assigns a new UID; editing or reordering preserves it.
+Each authored Line has an immutable generated `uid`, unique across the project. Runtime owners retain their separate instance IDs; jobs, queue intents, input locations, deliveries and Default/Interval selections reference `lineUid`. Copying an authored line assigns a new UID; editing or reordering preserves it.
 
 ## Owners
 
@@ -85,9 +85,9 @@ Autofill sources always belong to the producer’s board space. Authored reach s
 
 A queued request owns no time, material or units. Input filling never starts work. Renderer delivery contact never admits material or settles a job.
 
-Clock interval owners filter `clock-interval` lines by rules, draw by generic line `weight`, and enqueue only when inputs are available in the line or on the Board. Clock lifetime expiry and Units depletion both signal `item-terminal`, which draws one eligible `item-termination` line by the same generic weighted selector. On Board it enqueues an ordinary Job with normal inputs, runtime and output settlement; an internally held item settles the selected outcome immediately because it cannot run a Board Job. `item-schedule` owns time and phase, `item-terminal` owns terminal cause and shared mode, `line-trigger` owns weighted selection, and Production owns queue and Job lifecycle. Other item removals discard termination work without running it.
+Interval owners filter `clock-interval` lines by rules, draw by generic line `weight`, and enqueue only when inputs are available in the line or on the Board. Lifetime expiry and Units depletion both signal `item-terminal`, which draws one eligible `item-termination` line by the same generic weighted selector. On Board it enqueues an ordinary Job with normal inputs, runtime and output settlement; an internally held item settles the selected outcome immediately because it cannot run a Board Job. `item-schedule` owns time and phase, `item-terminal` owns terminal cause and shared mode, `line-trigger` owns weighted selection, and Production owns queue and Job lifecycle. Other item removals discard termination work without running it.
 
-[`enqueueLineRuntimeFx.ts`](../production-job/fx/enqueueLineRuntimeFx.ts) requires the initiating command's expected trigger: player commands use `manual`, Clock pulses use `clock-interval`, and item termination uses `item-termination`. [`isLineAdmissionOpenFn.ts`](fn/isLineAdmissionOpenFn.ts) owns the live owner-state boundary for accepted intent. [`readJobOwnerExitFn.ts`](../item-terminal/fn/readJobOwnerExitFn.ts) resolves owner removal when terminal work or a self-depleting job completes. Job settlement consumes that decision without selecting Clock lines or interpreting timer mode.
+[`enqueueLineRuntimeFx.ts`](../production-job/fx/enqueueLineRuntimeFx.ts) requires the initiating command's expected trigger: player commands use `manual`, Interval pulses use `clock-interval`, and item termination uses `item-termination`. [`isLineAdmissionOpenFn.ts`](fn/isLineAdmissionOpenFn.ts) owns the live owner-state boundary for accepted intent. [`readJobOwnerExitFn.ts`](../item-terminal/fn/readJobOwnerExitFn.ts) resolves owner removal when terminal work or a self-depleting job completes. Job settlement consumes that decision without selecting Interval lines or interpreting timer mode.
 
 ## Important invariants
 

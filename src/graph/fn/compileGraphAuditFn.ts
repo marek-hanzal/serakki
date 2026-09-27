@@ -65,7 +65,10 @@ export const compileGraphAuditFn = (
 			)
 			.with(
 				{
-					kind: "clock",
+					kind: "lifetime",
+				},
+				{
+					kind: "interval",
 				},
 				{
 					kind: "depletion",
