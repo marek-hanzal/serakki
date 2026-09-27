@@ -1,4 +1,4 @@
-import { isSpaceRetainedFn } from "~/space/fn/isSpaceRetainedFn";
+import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNavigationFn";
 import { Effect } from "effect";
 
 import { projectCommittedEngineFactsFx } from "~/game-event/fx/projectCommittedEngineFactsFx";
@@ -37,7 +37,14 @@ export const modifyRuntimeWithTransitionFx = Effect.fn("modifyRuntimeWithTransit
 	Result,
 	Error,
 	Requirements,
->(updateFx: modifyRuntimeWithTransitionFx.Update<Result, Error, Requirements>) {
+>(
+	updateFx: modifyRuntimeWithTransitionFx.Update<Result, Error, Requirements>,
+	{
+		navigationHistory = "transaction",
+	}: {
+		readonly navigationHistory?: "transaction" | "settled";
+	} = {},
+) {
 	const store = yield* RuntimeStoreFx;
 
 	return yield* store.modifyEffectFx((transition) =>
@@ -49,18 +56,14 @@ export const modifyRuntimeWithTransitionFx = Effect.fn("modifyRuntimeWithTransit
 				([result, nextRuntime, facts]) =>
 					[
 						result,
-						// Only the final committed transition records history, never draft hops.
-						nextRuntime.currentSpace === transition.runtime.currentSpace ||
-						!isSpaceRetainedFn({
-							space: transition.runtime.currentSpace,
-							previousRuntime: transition.runtime,
-							runtime: nextRuntime,
-						})
+						// Replay has already settled each fixed step under this same lock.
+						// Outer publication must not overwrite that last step's history.
+						navigationHistory === "settled"
 							? nextRuntime
-							: {
-									...nextRuntime,
-									previousSpace: transition.runtime.currentSpace,
-								},
+							: settleRuntimeNavigationFn({
+									previousRuntime: transition.runtime,
+									runtime: nextRuntime,
+								}),
 						facts,
 					] as const,
 			),
