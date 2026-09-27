@@ -26,6 +26,8 @@ export const createItemFx = Effect.fn("createItemFx")(function* ({
 		uid: createId(),
 	});
 	const { commit, item } = yield* saveWithRepositoryFx({
+		config: project.config,
+		expectedRevision: project.revision,
 		item: {
 			...draft,
 			...input,

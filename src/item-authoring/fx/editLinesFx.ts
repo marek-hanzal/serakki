@@ -2,13 +2,12 @@ import { match } from "ts-pattern";
 import { createId } from "@paralleldrive/cuid2";
 import { Effect } from "effect";
 
-import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { Project, ProjectCommit } from "~/project-authoring/type/Project";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
-import { readItemDefaultLineConflictsFn } from "~/game-config-validation/fn/readItemDefaultLineConflictsFn";
+import { prepareItemForSaveFn } from "~/item-authoring/fn/prepareItemForSaveFn";
 
 const readIssuePathFn = (path: readonly PropertyKey[]): string =>
 	path.reduce<string>(
@@ -122,12 +121,18 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 	}
 	// Validate completed items, not intermediate states between edits on the same owner.
 	for (const [itemUid, indices] of touched) {
-		const result = ItemSchema.safeParse(items[itemUid]);
+		const result = prepareItemForSaveFn({
+			candidate: items[itemUid],
+			config: {
+				...project.config,
+				items,
+			},
+		});
 		if (!result.success) {
 			const originalLineUids = new Set(
 				project.config.items[itemUid]?.lines.map((line) => line.uid) ?? [],
 			);
-			const details = result.error.issues.slice(0, 3).map((issue) => {
+			const details = result.issues.slice(0, 3).map((issue) => {
 				const lineIndex =
 					issue.path[0] === "lines" && typeof issue.path[1] === "number"
 						? issue.path[1]
@@ -144,24 +149,15 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 				);
 				return `${operationIndex < 0 ? "" : `operation ${operationIndex + 1}; `}${existingLineUid === undefined ? "" : `line ${existingLineUid}; `}${readIssuePathFn(issue.path) || "item"}: ${issue.message}`;
 			});
-			const remaining = result.error.issues.length - details.length;
+			const remaining = result.issues.length - details.length;
 			return yield* Effect.fail(
 				new ProjectOperationError({
 					reason: "invalid-item",
 					message: `Operations ${indices.join(", ")} (item ${itemUid}): ${details.join("; ")}${remaining > 0 ? `; ${remaining} more validation issue(s)` : ""}`,
-					cause: result.error,
 				}),
 			);
 		}
-		items[itemUid] = result.data;
-		const conflict = readItemDefaultLineConflictsFn(itemUid, result.data)[0];
-		if (conflict !== undefined)
-			return yield* Effect.fail(
-				new ProjectOperationError({
-					reason: "invalid-item",
-					message: `Operations ${indices.join(", ")} (item ${itemUid}): ${readIssuePathFn(conflict.path.slice(2))}: ${conflict.message}`,
-				}),
-			);
+		items[itemUid] = result.item;
 	}
 	const commit = yield* repository.replaceConfigFx({
 		projectId: project.projectId,
@@ -171,9 +167,19 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 			items,
 		},
 	});
+	const committedOperations = applied.map((operation) =>
+		operation.operation === "delete"
+			? operation
+			: {
+					...operation,
+					line: items[operation.itemUid]!.lines.find(
+						(line) => line.uid === operation.line.uid,
+					)!,
+				},
+	);
 	return {
 		commit,
-		operations: applied,
+		operations: committedOperations,
 	};
 });
 

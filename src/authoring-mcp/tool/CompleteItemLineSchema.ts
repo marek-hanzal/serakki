@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { LineAuthoringSchema, LineSchema } from "~/production-line/schema/LineSchema";
+import { LineSchema } from "~/production-line/schema/LineSchema";
+import { LineAuthoringSchema } from "~/production-line/schema/LineSchema";
 
 /**
  * Complete authored line without the immutable UID assigned by the mutation.

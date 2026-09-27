@@ -84,6 +84,10 @@ const createFixture = async (kind: "item" | "project") => {
 	const write = vi.fn(() => response);
 	vi.stubGlobal("serakki", {
 		editor: {
+			readProjectFn: async () => ({
+				type: "success",
+				value: project,
+			}),
 			upsertItemFn: write,
 			replaceConfigFn: write,
 		},
