@@ -24,6 +24,7 @@ import type { InputRunPlanInvalidError } from "~/production-input/error/InputRun
 import type { PreviousSpaceUnavailableError } from "~/item-merge/error/PreviousSpaceUnavailableError";
 
 interface MergeRuntimeProps {
+	readonly viaMove?: boolean;
 	readonly rule: MergeSchema.Type;
 	readonly ruleIndex: number;
 	readonly runtime: RuntimeSchema.Type;

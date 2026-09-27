@@ -31,6 +31,7 @@ import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationCla
 import { readGridLocationKeyFn } from "~/item-location/fn/readGridLocationKeyFn";
 import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
 import { makeMergeRandomFx } from "~/item-merge/fx/makeMergeRandomFx";
+import { readMergeVisitKeyFn } from "~/item-merge/fn/readMergeVisitKeyFn";
 import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
@@ -110,6 +111,7 @@ export const applyMoveOutcomeFx: (props: {
 		location: BoardLocationSchema.Type;
 		target?: BoardRuntimeItemSchema.Type;
 		ruleIndex?: number;
+		receiverOwned?: boolean;
 	}[] = readBoardLocationsFn({
 		size,
 		space: source.location.space,
@@ -132,7 +134,7 @@ export const applyMoveOutcomeFx: (props: {
 							location,
 						},
 					];
-		const ruleIndex =
+		const sourceRuleIndex =
 			source.item.merge?.findIndex(
 				(rule) =>
 					rule.action !== "space" &&
@@ -143,13 +145,29 @@ export const applyMoveOutcomeFx: (props: {
 						selector: rule.target,
 					}).length > 0,
 			) ?? -1;
-		return ruleIndex < 0 || visitedMerges.has(`${source.id}:${target.id}:${ruleIndex}`)
+		const receiverOwned = sourceRuleIndex < 0;
+		const ruleIndex = receiverOwned
+			? (target.item.merge?.findIndex((rule) => rule.action === "space") ?? -1)
+			: sourceRuleIndex;
+		const rule = receiverOwned
+			? target.item.merge?.[ruleIndex]
+			: source.item.merge?.[ruleIndex];
+		return rule === undefined ||
+			visitedMerges.has(
+				readMergeVisitKeyFn({
+					source,
+					target,
+					rule,
+					ruleIndex,
+				}),
+			)
 			? []
 			: [
 					{
 						location,
 						target,
 						ruleIndex,
+						receiverOwned,
 					},
 				];
 	});
@@ -158,84 +176,99 @@ export const applyMoveOutcomeFx: (props: {
 			runtime,
 			facts: [] as readonly EngineFact[],
 		};
-	const selected =
-		candidates[
-			yield* Random.nextIntBetween(0, candidates.length, {
-				halfOpen: true,
-			})
-		];
-	if (selected.target === undefined) {
-		const moved = yield* reviseRuntimeItemFx({
-			item: {
-				...source,
-				location: selected.location,
-			},
+	// Draw without replacement. A selector match can still fail canonical Merge
+	// admission (busy owner, spent Units); retry the remaining
+	// cells so every executable destination has the same eventual probability.
+	while (candidates.length > 0) {
+		const index = yield* Random.nextIntBetween(0, candidates.length, {
+			halfOpen: true,
 		});
-		return {
-			runtime: {
-				...runtime,
-				items: runtime.items.map((item) => (item.id === source.id ? moved : item)),
-			},
-			facts: [
-				{
-					type: GameEventEnumSchema.enum.ItemPlaced,
-					itemId: source.id,
-					itemUid: source.item.uid,
-					originItemId: source.id,
-					previousLocation: source.location,
+		const [selected] = candidates.splice(index, 1);
+		if (selected.target === undefined) {
+			const moved = yield* reviseRuntimeItemFx({
+				item: {
+					...source,
 					location: selected.location,
 				},
+			});
+			return {
+				runtime: {
+					...runtime,
+					items: runtime.items.map((item) => (item.id === source.id ? moved : item)),
+				},
+				facts: [
+					{
+						type: GameEventEnumSchema.enum.ItemPlaced,
+						itemId: source.id,
+						itemUid: source.item.uid,
+						originItemId: source.id,
+						previousLocation: source.location,
+						location: selected.location,
+					},
+				] satisfies EngineFact[],
+			};
+		}
+		const target = yield* readBoardRuntimeItemByIdFx({
+			itemId: selected.target.id,
+			runtime,
+		});
+		const rule = selected.receiverOwned
+			? target.item.merge?.[selected.ruleIndex ?? -1]
+			: source.item.merge?.[selected.ruleIndex ?? -1];
+		if (rule === undefined) continue;
+		const merge = yield* MergeRuntimeFx;
+		const merged = yield* makeMergeRandomFx({
+			program: merge.applyFx({
+				viaMove: true,
+				rule,
+				ruleIndex: selected.ruleIndex ?? -1,
+				runtime,
+				source,
+				target,
+				visitedMerges: new Set([
+					...visitedMerges,
+					readMergeVisitKeyFn({
+						source,
+						target,
+						rule,
+						ruleIndex: selected.ruleIndex ?? -1,
+					}),
+				]),
+			}),
+			rule,
+			ruleIndex: selected.ruleIndex ?? -1,
+			source,
+			target,
+		}).pipe(
+			Effect.catchTags({
+				ItemStatefulError: () => Effect.succeed(undefined),
+				JobOwnerBusyError: () => Effect.succeed(undefined),
+				ItemUnitsUnavailableError: () => Effect.succeed(undefined),
+				PreviousSpaceUnavailableError: () => Effect.succeed(undefined),
+			}),
+		);
+		if (merged === undefined) continue;
+		return {
+			runtime: merged.runtime,
+			facts: [
+				{
+					type: GameEventEnumSchema.enum.ItemMerged,
+					sourceItemId: source.id,
+					sourceItemUid: source.item.uid,
+					targetItemId: target.id,
+					targetItemUid: target.item.uid,
+					targetLocation: target.location,
+					action: rule.action,
+					effect: rule.effect,
+					resultItemUid: rule.effect === "replace" ? rule.result : undefined,
+					via: "move",
+				},
+				...merged.facts,
 			] satisfies EngineFact[],
 		};
 	}
-	const target = yield* readBoardRuntimeItemByIdFx({
-		itemId: selected.target.id,
-		runtime,
-	});
-	const rule = source.item.merge?.[selected.ruleIndex ?? -1];
-	if (rule === undefined || rule.action === "space")
-		return {
-			runtime,
-			facts: [] as readonly EngineFact[],
-		};
-	const merge = yield* MergeRuntimeFx;
-	const merged = yield* makeMergeRandomFx({
-		program: merge.applyFx({
-			rule,
-			ruleIndex: selected.ruleIndex ?? -1,
-			runtime,
-			source,
-			target,
-			visitedMerges: new Set([
-				...visitedMerges,
-				`${source.id}:${target.id}:${selected.ruleIndex ?? -1}`,
-			]),
-		}),
-		rule,
-		ruleIndex: selected.ruleIndex ?? -1,
-		source,
-		target,
-	}).pipe(Effect.catchTag("PreviousSpaceUnavailableError", () => Effect.succeed(undefined)));
-	if (merged === undefined)
-		return {
-			runtime,
-			facts: [] as readonly EngineFact[],
-		};
 	return {
-		runtime: merged.runtime,
-		facts: [
-			{
-				type: GameEventEnumSchema.enum.ItemMerged,
-				sourceItemId: source.id,
-				sourceItemUid: source.item.uid,
-				targetItemId: target.id,
-				targetItemUid: target.item.uid,
-				action: rule.action,
-				effect: rule.effect,
-				resultItemUid: rule.effect === "replace" ? rule.result : undefined,
-				via: "move",
-			},
-			...merged.facts,
-		] satisfies EngineFact[],
+		runtime,
+		facts: [] as readonly EngineFact[],
 	};
 });

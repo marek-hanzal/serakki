@@ -31,8 +31,10 @@ defines that direction.
   the live input owner, using the exact previous and final Runtime identities; missing visuals simply
   use the final snapshot.
 - Move keeps the same actor during empty-cell travel. When Move merges into an occupied cell, its
-  departing actor travels to the target before fading. The target's ordinary Merge replacement
-  or departure presentation begins at contact, even when another Tick commits during that flight.
+  actor travels to the target before the target's ordinary Merge replacement or departure begins.
+  A surviving actor then travels to its canonical relocation cell. Multiple contacts follow commit
+  order, including contacts committed while a flight is active; a target that is also moving waits
+  for its incoming contact before departing. A new Board arrival retires pending contact presentation.
 - Space and Template use the same sequential transition. The visible Board and its items exit
   together. Until it vanishes, later commits may update that visible Space. After a render barrier,
   the latest snapshot replaces its geometry and actors, the camera fits the new Board immediately,

@@ -9,6 +9,7 @@ import { MergeSameItemError } from "~/item-merge/error/MergeSameItemError";
 import { applyMergeRuntimeFx } from "~/item-merge/fx/applyMergeRuntimeFx";
 import { makeMergeRandomFx } from "~/item-merge/fx/makeMergeRandomFx";
 import { resolveMergeRuleFx } from "~/item-merge/fx/resolveMergeRuleFx";
+import { readMergeVisitKeyFn } from "~/item-merge/fn/readMergeVisitKeyFn";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { assertRevisionFx } from "~/item-revision/fx/assertRevisionFx";
 import type { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
@@ -115,7 +116,12 @@ export const mergeItemsFx = Effect.fn("mergeItemsFx")(function* ({
 					source,
 					target,
 					visitedMerges: new Set([
-						`${source.id}:${target.id}:${resolved.index}`,
+						readMergeVisitKeyFn({
+							source,
+							target,
+							rule: resolved.rule,
+							ruleIndex: resolved.index,
+						}),
 					]),
 				}),
 				rule: resolved.rule,

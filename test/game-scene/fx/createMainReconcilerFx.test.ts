@@ -86,7 +86,383 @@ describe("main reconciliation / snapshot ownership", () => {
 		harness.disappears[0]?.onCompleteFn?.();
 		expect(sourceActor.container.destroyed).toBe(true);
 	});
-	it("keeps both travel requests when a Move target is also a departing Move source", () => {
+	it("reaches a target created earlier in the same commit before showing its result", () => {
+		const source = createItem("runtime:source", boardLocation);
+		const targetLocation = {
+			...boardLocation,
+			position: {
+				x: 1,
+				y: 0,
+			},
+		};
+		const target = createItem("runtime:new-target", targetLocation);
+		const harness = createReconcilerHarness({
+			actor: createActor(source),
+		});
+		projectionState.main = [
+			createItem(target.id, targetLocation, {
+				itemUid: "result",
+			}),
+		];
+		const sourceRuntime = {
+			id: source.id,
+			item: {
+				uid: source.itemUid,
+			},
+			location: source.location,
+			revision: source.revision,
+		} as GameTransition["runtime"]["items"][number];
+		const targetRuntime = {
+			id: target.id,
+			item: {
+				uid: target.itemUid,
+			},
+			location: target.location,
+			revision: target.revision,
+		} as GameTransition["runtime"]["items"][number];
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(
+					2,
+					[
+						{
+							type: GameEventEnumSchema.enum.ItemMerged,
+							sourceItemId: source.id,
+							sourceItemUid: source.itemUid,
+							targetItemId: target.id,
+							targetItemUid: target.itemUid,
+							targetLocation,
+							action: "consume",
+							effect: "replace",
+							resultItemUid: "result",
+							via: "move",
+						},
+					],
+					{
+						previousItems: [
+							sourceRuntime,
+						],
+						items: [
+							targetRuntime,
+						],
+					},
+				),
+			),
+		);
+		expect(harness.travels).toHaveLength(1);
+		expect(harness.store.actors.get(target.id)).toBeUndefined();
+		harness.travels[0]?.onCompleteFn?.();
+		expect(harness.store.actors.get(target.id)?.item.itemUid).toBe("result");
+	});
+	it("holds a Move merge target until its surviving source makes contact", () => {
+		const source = createItem("runtime:beagle", boardLocation);
+		const target = createItem("runtime:fawn", {
+			...boardLocation,
+			position: {
+				x: 1,
+				y: 0,
+			},
+		});
+		const sourceActor = createActor(source);
+		const targetActor = createActor(target);
+		const harness = createReconcilerHarness({
+			actor: sourceActor,
+		});
+		Effect.runSync(harness.store.setActorFx(targetActor));
+		projectionState.main = [
+			source,
+			createItem(target.id, target.location, {
+				itemUid: "grown",
+			}),
+		];
+		const items = [
+			source,
+			target,
+		].map((item) => ({
+			id: item.id,
+			item: {
+				uid: item.itemUid,
+			},
+			location: item.location,
+			revision: item.revision,
+		})) as GameTransition["runtime"]["items"];
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(
+					2,
+					[
+						{
+							type: GameEventEnumSchema.enum.ItemMerged,
+							sourceItemId: source.id,
+							sourceItemUid: source.itemUid,
+							targetItemId: target.id,
+							targetItemUid: target.itemUid,
+							action: "use",
+							effect: "replace",
+							resultItemUid: "grown",
+							via: "move",
+						},
+					],
+					{
+						previousItems: items,
+						items,
+					},
+				),
+			),
+		);
+		expect(harness.travels).toHaveLength(1);
+		expect(harness.travels[0]?.actor).toBe(sourceActor);
+		expect(targetActor.item.itemUid).toBe(target.itemUid);
+		harness.travels[0]?.onCompleteFn?.();
+		expect(targetActor.item.itemUid).toBe("grown");
+		expect(harness.travels).toHaveLength(2);
+		expect(harness.travels[1]?.actor).toBe(sourceActor);
+	});
+	it("queues another committed contact behind an unfinished source flight", () => {
+		const source = createItem("runtime:source", boardLocation);
+		const first = createItem("runtime:first", {
+			...boardLocation,
+			position: {
+				x: 1,
+				y: 0,
+			},
+		});
+		const second = createItem("runtime:second", {
+			...boardLocation,
+			position: {
+				x: 2,
+				y: 0,
+			},
+		});
+		const harness = createReconcilerHarness({
+			actor: createActor(source),
+		});
+		const firstActor = createActor(first);
+		const secondActor = createActor(second);
+		Effect.runSync(harness.store.setActorFx(firstActor));
+		Effect.runSync(harness.store.setActorFx(secondActor));
+		const items = [
+			source,
+			first,
+			second,
+		].map((item) => ({
+			id: item.id,
+			item: {
+				uid: item.itemUid,
+			},
+			location: item.location,
+			revision: item.revision,
+		})) as GameTransition["runtime"]["items"];
+		const merged = (target: typeof first) => ({
+			type: GameEventEnumSchema.enum.ItemMerged,
+			sourceItemId: source.id,
+			sourceItemUid: source.itemUid,
+			targetItemId: target.id,
+			targetItemUid: target.itemUid,
+			action: "use" as const,
+			effect: "replace" as const,
+			resultItemUid: `${target.id}-result`,
+			via: "move" as const,
+		});
+		projectionState.main = [
+			source,
+			createItem(first.id, first.location, {
+				itemUid: "first-result",
+			}),
+			second,
+		];
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(
+					2,
+					[
+						merged(first),
+					],
+					{
+						previousItems: items,
+						items,
+					},
+				),
+			),
+		);
+		projectionState.main = [
+			projectionState.main[0]!,
+			projectionState.main[1]!,
+			createItem(second.id, second.location, {
+				itemUid: "second-result",
+			}),
+		];
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(
+					3,
+					[
+						merged(second),
+					],
+					{
+						previousItems: items,
+						items,
+					},
+				),
+			),
+		);
+		expect(harness.travels).toHaveLength(1);
+		harness.travels[0]?.onCompleteFn?.();
+		expect(firstActor.item.itemUid).toBe("first-result");
+		expect(secondActor.item.itemUid).toBe(second.itemUid);
+		expect(harness.travels).toHaveLength(2);
+		harness.travels[1]?.onCompleteFn?.();
+		expect(secondActor.item.itemUid).toBe("second-result");
+	});
+	it("releases pending Move contact state when a new Board arrives", () => {
+		const source = createItem("runtime:ghost", boardLocation);
+		const target = createItem("runtime:portal", {
+			...boardLocation,
+			position: {
+				x: 1,
+				y: 0,
+			},
+		});
+		const harness = createReconcilerHarness({
+			actor: createActor(source),
+		});
+		Effect.runSync(harness.store.setActorFx(createActor(target)));
+		projectionState.main = [
+			target,
+		];
+		const items = [
+			source,
+			target,
+		].map((item) => ({
+			id: item.id,
+			item: {
+				uid: item.itemUid,
+			},
+			location: item.location,
+			revision: item.revision,
+		})) as GameTransition["runtime"]["items"];
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(
+					2,
+					[
+						{
+							type: GameEventEnumSchema.enum.ItemMerged,
+							sourceItemId: source.id,
+							sourceItemUid: source.itemUid,
+							targetItemId: target.id,
+							targetItemUid: target.itemUid,
+							action: "space",
+							effect: "keep",
+							via: "move",
+						},
+					],
+					{
+						previousItems: items,
+						items: items.slice(1),
+					},
+				),
+			),
+		);
+		expect(harness.travels).toHaveLength(1);
+		const moved = createItem(source.id, {
+			...boardLocation,
+			space: 1,
+		});
+		projectionState.main = [
+			moved,
+		];
+		Effect.runSync(harness.reconciler.boardArriveFx(transition(3)));
+		const arrivedActor = harness.store.actors.get(source.id);
+		expect(arrivedActor).toBeDefined();
+		projectionState.main = [
+			createItem(source.id, moved.location, {
+				itemUid: "changed",
+			}),
+		];
+		Effect.runSync(harness.reconciler.reconcileFx(transition(4)));
+		expect(arrivedActor?.item.itemUid).toBe("changed");
+	});
+	it("presents two Move contacts from one source in their committed order", () => {
+		const source = createItem("runtime:source", boardLocation);
+		const first = createItem("runtime:first", {
+			...boardLocation,
+			position: {
+				x: 1,
+				y: 0,
+			},
+		});
+		const second = createItem("runtime:second", {
+			...boardLocation,
+			position: {
+				x: 2,
+				y: 0,
+			},
+		});
+		const harness = createReconcilerHarness({
+			actor: createActor(source),
+		});
+		const firstActor = createActor(first);
+		const secondActor = createActor(second);
+		Effect.runSync(harness.store.setActorFx(firstActor));
+		Effect.runSync(harness.store.setActorFx(secondActor));
+		projectionState.main = [
+			createItem(first.id, first.location, {
+				itemUid: "first-result",
+			}),
+			createItem(second.id, second.location, {
+				itemUid: "second-result",
+			}),
+		];
+		const items = [
+			source,
+			first,
+			second,
+		].map((item) => ({
+			id: item.id,
+			item: {
+				uid: item.itemUid,
+			},
+			location: item.location,
+			revision: item.revision,
+		})) as GameTransition["runtime"]["items"];
+		const merged = (target: typeof first, action: "use" | "consume") => ({
+			type: GameEventEnumSchema.enum.ItemMerged,
+			sourceItemId: source.id,
+			sourceItemUid: source.itemUid,
+			targetItemId: target.id,
+			targetItemUid: target.itemUid,
+			action,
+			effect: "replace" as const,
+			resultItemUid: `${target.id}-result`,
+			via: "move" as const,
+		});
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(
+					2,
+					[
+						merged(first, "use"),
+						merged(second, "consume"),
+					],
+					{
+						previousItems: items,
+						items: items.slice(1),
+					},
+				),
+			),
+		);
+		expect(harness.travels).toHaveLength(1);
+		expect(firstActor.item.itemUid).toBe(first.itemUid);
+		expect(secondActor.item.itemUid).toBe(second.itemUid);
+		harness.travels[0]?.onCompleteFn?.();
+		expect(harness.travels).toHaveLength(2);
+		expect(firstActor.item.itemUid).toBe("first-result");
+		expect(secondActor.item.itemUid).toBe(second.itemUid);
+		harness.travels[1]?.onCompleteFn?.();
+		expect(secondActor.item.itemUid).toBe("second-result");
+	});
+	it("waits for an incoming Move contact before its target departs", () => {
 		const a = createItem("runtime:a", boardLocation);
 		const b = createItem("runtime:b", {
 			...boardLocation,
@@ -150,6 +526,258 @@ describe("main reconciliation / snapshot ownership", () => {
 			),
 		);
 		expect(harness.travels.map(({ actor }) => actor.item.id)).toEqual([
+			a.id,
+		]);
+		harness.travels[0]?.onCompleteFn?.();
+		expect(harness.travels.map(({ actor }) => actor.item.id)).toEqual([
+			a.id,
+			b.id,
+		]);
+	});
+	it("keeps cross-commit target departure behind an unfinished incoming contact", () => {
+		const a = createItem("runtime:a", boardLocation);
+		const b = createItem("runtime:b", {
+			...boardLocation,
+			position: {
+				x: 1,
+				y: 0,
+			},
+		});
+		const c = createItem("runtime:c", {
+			...boardLocation,
+			position: {
+				x: 2,
+				y: 0,
+			},
+		});
+		const harness = createReconcilerHarness({
+			actor: createActor(a),
+		});
+		Effect.runSync(harness.store.setActorFx(createActor(b)));
+		Effect.runSync(harness.store.setActorFx(createActor(c)));
+		const items = [
+			a,
+			b,
+			c,
+		].map((item) => ({
+			id: item.id,
+			item: {
+				uid: item.itemUid,
+			},
+			location: item.location,
+			revision: item.revision,
+		})) as GameTransition["runtime"]["items"];
+		const merged = (source: typeof a, target: typeof a) => ({
+			type: GameEventEnumSchema.enum.ItemMerged,
+			sourceItemId: source.id,
+			sourceItemUid: source.itemUid,
+			targetItemId: target.id,
+			targetItemUid: target.itemUid,
+			action: "consume" as const,
+			effect: "keep" as const,
+			via: "move" as const,
+		});
+		projectionState.main = [
+			b,
+			c,
+		];
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(
+					2,
+					[
+						merged(a, b),
+					],
+					{
+						previousItems: items,
+						items: items.slice(1),
+					},
+				),
+			),
+		);
+		projectionState.main = [
+			c,
+		];
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(
+					3,
+					[
+						merged(b, c),
+					],
+					{
+						previousItems: items.slice(1),
+						items: items.slice(2),
+					},
+				),
+			),
+		);
+		expect(harness.travels.map(({ actor }) => actor.item.id)).toEqual([
+			a.id,
+		]);
+		harness.travels[0]?.onCompleteFn?.();
+		expect(harness.travels.map(({ actor }) => actor.item.id)).toEqual([
+			a.id,
+			b.id,
+		]);
+	});
+	it("does not let a later incoming contact block an earlier queued departure", () => {
+		const a = createItem("runtime:a", boardLocation);
+		const b = createItem("runtime:b", {
+			...boardLocation,
+			position: {
+				x: 1,
+				y: 0,
+			},
+		});
+		const c = createItem("runtime:c", {
+			...boardLocation,
+			position: {
+				x: 2,
+				y: 0,
+			},
+		});
+		const harness = createReconcilerHarness({
+			actor: createActor(a),
+		});
+		Effect.runSync(harness.store.setActorFx(createActor(b)));
+		Effect.runSync(harness.store.setActorFx(createActor(c)));
+		projectionState.main = [
+			a,
+			b,
+			c,
+		];
+		const items = [
+			a,
+			b,
+			c,
+		].map((item) => ({
+			id: item.id,
+			item: {
+				uid: item.itemUid,
+			},
+			location: item.location,
+			revision: item.revision,
+		})) as GameTransition["runtime"]["items"];
+		const merged = (source: typeof a, target: typeof a) => ({
+			type: GameEventEnumSchema.enum.ItemMerged,
+			sourceItemId: source.id,
+			sourceItemUid: source.itemUid,
+			targetItemId: target.id,
+			targetItemUid: target.itemUid,
+			action: "use" as const,
+			effect: "keep" as const,
+			via: "move" as const,
+		});
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(
+					2,
+					[
+						merged(a, b),
+					],
+					{
+						previousItems: items,
+						items,
+					},
+				),
+			),
+		);
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(
+					3,
+					[
+						merged(b, c),
+					],
+					{
+						previousItems: items,
+						items,
+					},
+				),
+			),
+		);
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(
+					4,
+					[
+						merged(c, b),
+					],
+					{
+						previousItems: items,
+						items,
+					},
+				),
+			),
+		);
+		expect(harness.travels.map(({ actor }) => actor.item.id)).toEqual([
+			a.id,
+		]);
+		harness.travels[0]?.onCompleteFn?.();
+		expect(harness.travels.map(({ actor }) => actor.item.id).slice(0, 2)).toEqual([
+			a.id,
+			b.id,
+		]);
+	});
+	it("starts the first committed contact when two surviving movers target each other", () => {
+		const a = createItem("runtime:a", boardLocation);
+		const b = createItem("runtime:b", {
+			...boardLocation,
+			position: {
+				x: 1,
+				y: 0,
+			},
+		});
+		const harness = createReconcilerHarness({
+			actor: createActor(a),
+		});
+		Effect.runSync(harness.store.setActorFx(createActor(b)));
+		projectionState.main = [
+			a,
+			b,
+		];
+		const items = [
+			a,
+			b,
+		].map((item) => ({
+			id: item.id,
+			item: {
+				uid: item.itemUid,
+			},
+			location: item.location,
+			revision: item.revision,
+		})) as GameTransition["runtime"]["items"];
+		const merged = (source: typeof a, target: typeof a) => ({
+			type: GameEventEnumSchema.enum.ItemMerged,
+			sourceItemId: source.id,
+			sourceItemUid: source.itemUid,
+			targetItemId: target.id,
+			targetItemUid: target.itemUid,
+			action: "use" as const,
+			effect: "keep" as const,
+			via: "move" as const,
+		});
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(
+					2,
+					[
+						merged(a, b),
+						merged(b, a),
+					],
+					{
+						previousItems: items,
+						items,
+					},
+				),
+			),
+		);
+		expect(harness.travels.map(({ actor }) => actor.item.id)).toEqual([
+			a.id,
+		]);
+		harness.travels[0]?.onCompleteFn?.();
+		expect(harness.travels.map(({ actor }) => actor.item.id).slice(0, 2)).toEqual([
 			a.id,
 			b.id,
 		]);
