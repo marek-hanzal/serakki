@@ -236,7 +236,7 @@ it("renders one batch snapshot and preserves per-query partial results, errors a
 	expect(JSON.parse(merges.match(/^Cursor: (.+)$/m)![1])).toBe(cursor);
 	expect(readTokenFn(merges, "operationId")).toBe(operationId);
 	expect(invalid).toContain("Status: unknown; truncated: false");
-	expect(invalid).toContain("Error: invalid-query; Missing root");
+	expect(invalid).toContain("Error: invalid-query\n  Missing root");
 	expect(invalid).not.toContain("operationId=");
 });
 
