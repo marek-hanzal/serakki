@@ -67,7 +67,7 @@ export const registerGraphToolsFn = ({
 		"graph_search",
 		{
 			description:
-				"Find a graph node by human title or exact identity using the same fuzzy search as the Editor. Returns titled node IDs and kinds, without authored configurations. Use these IDs in focused graph tools.",
+				"Find a graph node by human title or exact identity using the same fuzzy search as the Editor. Item nodes also match their description and keywords/aliases, as in item_collection. Returns titled node IDs and kinds, without authored configurations. Use these IDs in focused graph tools.",
 			inputSchema: GraphSearchQuerySchema,
 			annotations: EditorToolAnnotations.readOnly,
 		},

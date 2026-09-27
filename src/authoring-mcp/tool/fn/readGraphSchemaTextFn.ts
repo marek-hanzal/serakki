@@ -108,7 +108,7 @@ export const readGraphSchemaTextFn = () =>
 				pagination:
 					"Audit scans the snapshot item index and pages a frozen result in exact node-ID order. Cursor binds snapshot, audit kind and mode. Continuation does not recompute the analysis. Interrupted scans report lower bounds; retry without cursor and with larger safety bounds for a new scan. limit bounds returned rows, never the analyzed scope; count mode returns no rows. Completed scans have exact totals even while their result pages are truncated.",
 			},
-			search: "graph_search requires query and optionally nodeKinds (item, template, space, start). It searches human titles and node identities with the canonical Editor exact-first Fuse logic, returning relevance-ordered titled identities. It can inspect unfinished projects with missing referenced nodes. No item_collection lookup is needed before graph navigation.",
+			search: "graph_search requires query and optionally nodeKinds (item, template, space, start). It searches human titles and node identities with the canonical Editor exact-first Fuse logic; authored Item nodes also use the same title, UID, description and keywords/alias corpus as item_collection. Other node kinds retain title and identity only. Results are relevance-ordered titled identities, including missing referenced nodes. No item_collection lookup is needed before graph navigation.",
 			connections:
 				"graph_connections requires from, optionally to as an exact direct counterpart. direction defaults both; kinds restricts relationship occurrences. Results are relationship-oriented and may group occurrences belonging to the same authored operation without losing distinct facts. limit counts relationship occurrences, not visual groups. Pages may return Cursor for remaining relationships.",
 			operations:
@@ -227,6 +227,15 @@ export const readGraphSchemaTextFn = () =>
 				tool: "graph_search",
 				arguments: {
 					query: "Candle",
+					nodeKinds: [
+						"item",
+					],
+				},
+			},
+			{
+				tool: "graph_search",
+				arguments: {
+					query: "item author alias",
 					nodeKinds: [
 						"item",
 					],

@@ -13,7 +13,7 @@ export const GraphSearchQuerySchema = GraphDiscoveryBoundsSchema.pick({
 			.min(1)
 			.max(500)
 			.describe(
-				"Human title, exact node ID or identity fragment; canonical Editor fuzzy search.",
+				"Human title, exact node ID or identity, or Item description/keywords; canonical Editor fuzzy search.",
 			),
 		nodeKinds: z
 			.array(
@@ -32,7 +32,7 @@ export const GraphSearchQuerySchema = GraphDiscoveryBoundsSchema.pick({
 		$id: "urn:serakki:schema:mcp:graph-search-input",
 		title: "Graph search",
 		description:
-			"Find titled graph nodes by title or identity without authored configuration bodies.",
+			"Find titled graph nodes by title or identity, including Item description and keywords, without authored configuration bodies.",
 	});
 export type GraphSearchQuerySchema = typeof GraphSearchQuerySchema;
 export namespace GraphSearchQuerySchema {
