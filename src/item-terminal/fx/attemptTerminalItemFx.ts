@@ -102,6 +102,21 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 	const terminal = readItemTerminalStateFn(item);
 	if (terminal === undefined)
 		return yield* Effect.die(new Error(`Item ${item.id} is not ready to terminate.`));
+	// The accepted request/job owns this exit, including while its inputs spend
+	// the last Unit. A second signal must not replace its cause or restart cleanup.
+	if (
+		runtime.jobs.some(
+			(job) => job.ownerItemId === item.id && job.terminalCause !== undefined,
+		) ||
+		runtime.jobQueue.some(
+			(request) => request.ownerItemId === item.id && request.terminalCause !== undefined,
+		)
+	)
+		return {
+			type: "settled",
+			facts: [],
+			runtime,
+		} satisfies CompleteTerminalItemTransitionResult;
 	const context = yield* readItemPhysicalContextFx({
 		item,
 		runtime,
