@@ -13,7 +13,6 @@ export interface TileActorItem extends TileActorVisual {
 	readonly clockPulse?: {
 		readonly intervalMs: number;
 		readonly remainingMs: number;
-		readonly enabled: boolean;
 	};
 	/** Waiting-cursor presentation; instant jobs never flash a wait. */
 	readonly running: boolean;

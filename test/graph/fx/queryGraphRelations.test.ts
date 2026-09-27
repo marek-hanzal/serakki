@@ -101,7 +101,7 @@ it("answers who produces B separately from merges into B and rule mentions of B"
 			],
 		}),
 	);
-	expect(rules.edges).toHaveLength(18);
+	expect(rules.edges).toHaveLength(16);
 	expect(
 		rules.edges.some(
 			(edge) =>

@@ -12,16 +12,14 @@ import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionD
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Mx } from "~/translation/ui/Mx";
 
-/** Both authored timers share the same controls while retaining separate fields and rules. */
+/** Shared timer timing, with Lifetime-only status and rules. */
 export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" }) => {
 	const { form, enableLifetimeFn, enableIntervalFn, ruleIndex, whenIndex, outcomeIndex } =
 		useFormSession();
 	const translator = useTranslator();
 	const lifetime = kind === "lifetime";
 	const title = lifetime ? "Lifetime" : "Interval";
-	const rulesDescription = (
-		<Mx label={lifetime ? "Lifetime rules help" : "Interval rules help"} />
-	);
+	const rulesDescription = <Mx label="Lifetime rules help" />;
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
@@ -48,104 +46,102 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 						<div className="grid gap-[var(--ak-viewport-gap)]">
 							<EditorFormCard>
 								<EditorFormSectionDivider title={translator.textFn(title)} />
-								{lifetime ? (
-									<form.AppField name="lifetime.durationMs">
-										{(field) => (
-											<field.SecondsField
-												label={translator.textFn("Lifetime (seconds)")}
-												description={<Mx label="Lifetime timer help" />}
-												min={5}
-												step={5}
-											/>
-										)}
-									</form.AppField>
-								) : (
-									<form.AppField name="interval.intervalMs">
-										{(field) => (
-											<field.SecondsField
-												label={translator.textFn("Interval (seconds)")}
-												description={<Mx label="Interval timer help" />}
-												min={5}
-												step={5}
-											/>
-										)}
-									</form.AppField>
-								)}
-								<form.AppField
-									name={lifetime ? "lifetime.enable" : "interval.enable"}
-								>
-									{(field) => (
-										<EditorChoiceControl
-											description={
-												<Mx
-													label={
-														lifetime
-															? "Lifetime status help"
-															: "Interval status help"
+								<div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
+									{lifetime ? (
+										<form.AppField name="lifetime.durationMs">
+											{(field) => (
+												<field.SecondsField
+													label={translator.textFn("Lifetime (seconds)")}
+													description={<Mx label="Lifetime timer help" />}
+													min={5}
+													step={5}
+												/>
+											)}
+										</form.AppField>
+									) : (
+										<form.AppField name="interval.intervalMs">
+											{(field) => (
+												<field.SecondsField
+													label={translator.textFn("Interval (seconds)")}
+													description={<Mx label="Interval timer help" />}
+													min={5}
+													step={5}
+												/>
+											)}
+										</form.AppField>
+									)}
+									{lifetime ? (
+										<form.AppField name="lifetime.enable">
+											{(field) => (
+												<EditorChoiceControl
+													description={
+														<Mx label="Lifetime status help" />
+													}
+													label={translator.textFn("Status")}
+													options={[
+														{
+															label: translator.textFn("Enabled"),
+															value: "enabled",
+														},
+														{
+															label: translator.textFn("Disabled"),
+															value: "disabled",
+														},
+													]}
+													required={false}
+													value={
+														field.state.value ? "enabled" : "disabled"
+													}
+													onChangeFn={(value) =>
+														field.handleChange(value === "enabled")
 													}
 												/>
-											}
-											label={translator.textFn("Status")}
-											options={[
-												{
-													label: translator.textFn("Enabled"),
-													value: "enabled",
-												},
-												{
-													label: translator.textFn("Disabled"),
-													value: "disabled",
-												},
-											]}
-											required={false}
-											value={field.state.value ? "enabled" : "disabled"}
-											onChangeFn={(value) =>
-												field.handleChange(value === "enabled")
-											}
-										/>
-									)}
-								</form.AppField>
+											)}
+										</form.AppField>
+									) : null}
+								</div>
 								<SectionEnd />
 							</EditorFormCard>
-							<EditorFormSection
-								title={translator.textFn("Rules")}
-								description={rulesDescription}
-							>
-								<EditorFormCard>
-									<form.Subscribe
-										selector={(state) => state.values[kind]?.rules ?? []}
-									>
-										{(rules) => (
-											<RulesControl
-												initialRuleIndex={
-													outcomeIndex === undefined
-														? ruleIndex
-														: undefined
-												}
-												initialWhenIndex={
-													outcomeIndex === undefined
-														? whenIndex
-														: undefined
-												}
-												headerVisible={false}
-												rules={rules}
-												allowedTypes={[
-													"enable",
-													"disable",
-												]}
-												description={rulesDescription}
-												onChangeFn={(next) =>
-													form.setFieldValue(
-														lifetime
-															? "lifetime.rules"
-															: "interval.rules",
-														next as RuleSchema.Type[],
-													)
-												}
-											/>
-										)}
-									</form.Subscribe>
-								</EditorFormCard>
-							</EditorFormSection>
+							{lifetime ? (
+								<EditorFormSection
+									title={translator.textFn("Rules")}
+									description={rulesDescription}
+								>
+									<EditorFormCard>
+										<form.Subscribe
+											selector={(state) => state.values.lifetime?.rules ?? []}
+										>
+											{(rules) => (
+												<RulesControl
+													initialRuleIndex={
+														outcomeIndex === undefined
+															? ruleIndex
+															: undefined
+													}
+													initialWhenIndex={
+														outcomeIndex === undefined
+															? whenIndex
+															: undefined
+													}
+													headerVisible={false}
+													rules={rules}
+													allowedTypes={[
+														"enable",
+														"disable",
+													]}
+													description={rulesDescription}
+													onChangeFn={(next) =>
+														form.setFieldValue(
+															"lifetime.rules",
+															next as RuleSchema.Type[],
+														)
+													}
+												/>
+											)}
+										</form.Subscribe>
+									</EditorFormCard>
+								</EditorFormSection>
+							) : null}
 							<ProductionLinesSection kind={kind} />
 						</div>
 					)

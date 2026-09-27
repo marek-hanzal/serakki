@@ -950,8 +950,6 @@ describe("item section form session", () => {
 					durationMs: 2000,
 				},
 				interval: {
-					enable: true,
-					rules: [],
 					intervalMs: 1500,
 				},
 				lines: [
@@ -1215,8 +1213,6 @@ describe("item section form session", () => {
 				durationMs: 10000,
 			},
 			interval: {
-				enable: true,
-				rules: [],
 				intervalMs: 5000,
 			},
 			lines: [
@@ -1282,7 +1278,7 @@ describe("item section form session", () => {
 		]);
 	});
 
-	it("adds an Interval line directly without changing the manual Default", async () => {
+	it("adds an Interval line with instant production and no manual Default", async () => {
 		let session: ReturnType<typeof useFormSession> | undefined;
 		const Probe = () => {
 			session = useFormSession();
@@ -1292,8 +1288,6 @@ describe("item section form session", () => {
 			...item,
 			interval: {
 				intervalMs: 5000,
-				enable: true,
-				rules: [],
 			},
 		});
 		state.persisted = scheduled;
@@ -1308,12 +1302,46 @@ describe("item section form session", () => {
 			session?.form.state.values.lines?.map((line) => [
 				line.trigger,
 				line.default,
+				line.runtimeMs,
 			]),
 		).toEqual([
 			[
 				"clock-interval",
 				false,
+				0,
 			],
+		]);
+	});
+
+	it("adds a Lifetime line with instant production", async () => {
+		let session: ReturnType<typeof useFormSession> | undefined;
+		const Probe = () => {
+			session = useFormSession();
+			return <TimerSection kind="lifetime" />;
+		};
+		const scheduled = ItemSchema.parse({
+			...item,
+			lifetime: {
+				durationMs: 10_000,
+				enable: true,
+				rules: [],
+			},
+		});
+		state.persisted = scheduled;
+		(state.project as Project).config.items[item.uid] = scheduled;
+		const { container } = await render(<Probe />);
+		const add = container.querySelector<HTMLButtonElement>(
+			'[data-ui="EditorLifetimeLinesCollection"] [data-ui="EditorCollectionAdd"]',
+		);
+		if (add === null) throw new Error("Missing Lifetime line add control.");
+		await act(async () => add.click());
+		expect(session?.form.state.values.lines).toEqual([
+			expect.objectContaining({
+				trigger: "item-termination",
+				terminationCause: "expired",
+				default: false,
+				runtimeMs: 0,
+			}),
 		]);
 	});
 

@@ -235,8 +235,6 @@ describe("weighted Clock admission", () => {
 						lines: weightedLines,
 						maxQueueSize: 100,
 						interval: {
-							enable: true,
-							rules: [],
 							intervalMs: 100,
 						},
 					}),
@@ -335,8 +333,6 @@ describe("weighted Clock admission", () => {
 							amount: 1,
 						},
 						interval: {
-							enable: true,
-							rules: [],
 							intervalMs: 100,
 						},
 					}),

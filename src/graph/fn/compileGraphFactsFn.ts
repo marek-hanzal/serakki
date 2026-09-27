@@ -530,40 +530,41 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 				data: item.units,
 			});
 		}
-		for (const kind of [
-			"lifetime",
-			"interval",
-		] as const) {
-			const timer = item[kind];
-			if (timer === undefined) continue;
+		if (item.lifetime !== undefined) {
 			const source = [
 				...base,
-				kind,
+				"lifetime",
 			];
 			const id = JSON.stringify([
 				owner,
-				kind,
+				"lifetime",
 			]);
-			if (kind === "lifetime")
-				operationFn({
-					id,
-					owner,
-					source,
-					kind,
-					data: item.lifetime!,
-				});
-			else
-				operationFn({
-					id,
-					owner,
-					source,
-					kind,
-					data: item.interval!,
-				});
-			rulesFn(owner, id, timer.rules, [
+			operationFn({
+				id,
+				owner,
+				source,
+				kind: "lifetime",
+				data: item.lifetime,
+			});
+			rulesFn(owner, id, item.lifetime.rules, [
 				...source,
 				"rules",
 			]);
+		}
+		if (item.interval !== undefined) {
+			operationFn({
+				id: JSON.stringify([
+					owner,
+					"interval",
+				]),
+				owner,
+				source: [
+					...base,
+					"interval",
+				],
+				kind: "interval",
+				data: item.interval,
+			});
 		}
 	}
 	for (const [index, template] of (config.templates ?? []).entries()) {

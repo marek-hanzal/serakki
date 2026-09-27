@@ -19,8 +19,6 @@ it("shows Move distance and existing-instance semantics across direct and batch 
 				...puppy,
 				interval: {
 					intervalMs: 1000,
-					enable: true,
-					rules: [],
 				},
 				lines: (
 					[
@@ -160,8 +158,6 @@ it("admits operation search and scalar filters over MCP and roundtrips compact c
 				...puppy,
 				interval: {
 					intervalMs: 1_000,
-					enable: true,
-					rules: [],
 				},
 				lines: [
 					"Digest",

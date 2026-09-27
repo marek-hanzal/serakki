@@ -145,8 +145,7 @@ export const readGraphFlowEvidenceFn = (
 				kind: "interval",
 			},
 			({ data }) => [
-				`Interval timing; enable=${data.enable}; intervalSeconds=${data.intervalMs / 1000}`,
-				...rulesFn("Operation", data.rules, nodes),
+				`Interval timing; intervalSeconds=${data.intervalMs / 1000}`,
 			],
 		)
 		.with(

@@ -553,8 +553,6 @@ describe("Move outcome", () => {
 					...base.items.source,
 					interval: {
 						intervalMs: 30000,
-						enable: true,
-						rules: [],
 					},
 				},
 			},

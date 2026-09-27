@@ -7,16 +7,14 @@ import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 
 interface ItemCleanup {
 	readonly lifetimeRuleIndexes: Set<number>;
-	readonly intervalRuleIndexes: Set<number>;
 	readonly mergeIndexes: Set<number>;
 	readonly lineIndexes: Set<number>;
 }
 
 export namespace forceDeleteFx {
 	export interface Impact {
-		readonly removedTimerRules: ReadonlyArray<{
+		readonly removedLifetimeRules: ReadonlyArray<{
 			readonly ownerItemUid: string;
-			readonly kind: "lifetime" | "interval";
 			readonly ruleNumber: number;
 		}>;
 		readonly removedLines: ReadonlyArray<{
@@ -48,7 +46,6 @@ export namespace forceDeleteFx {
 
 const createItemCleanupFn = (): ItemCleanup => ({
 	lifetimeRuleIndexes: new Set(),
-	intervalRuleIndexes: new Set(),
 	mergeIndexes: new Set(),
 	lineIndexes: new Set(),
 });
@@ -71,11 +68,9 @@ export const forceDeleteFx = Effect.fn("forceDeleteEditorItemFx")(function* ({
 		const cleanup = itemCleanups.get(second) ?? createItemCleanupFn();
 		itemCleanups.set(second, cleanup);
 		match(third)
-			.with("lifetime", "interval", (kind) => {
+			.with("lifetime", () => {
 				if (fourth === "rules" && typeof fifth === "number")
-					cleanup[
-						kind === "lifetime" ? "lifetimeRuleIndexes" : "intervalRuleIndexes"
-					].add(fifth);
+					cleanup.lifetimeRuleIndexes.add(fifth);
 				else throw new Error(`Invalid timer reference path ${blocker.path.join(".")}.`);
 			})
 			.with("merge", () => {
@@ -95,9 +90,8 @@ export const forceDeleteFx = Effect.fn("forceDeleteEditorItemFx")(function* ({
 			});
 	}
 
-	const removedTimerRules: Array<{
+	const removedLifetimeRules: Array<{
 		ownerItemUid: string;
-		kind: "lifetime" | "interval";
 		ruleNumber: number;
 	}> = [];
 	const removedLines: Array<{
@@ -120,25 +114,18 @@ export const forceDeleteFx = Effect.fn("forceDeleteEditorItemFx")(function* ({
 		const candidate: Record<string, unknown> = {
 			...owner,
 		};
-		for (const kind of [
-			"lifetime",
-			"interval",
-		] as const) {
-			const timer = owner[kind];
-			const indexes =
-				cleanup[kind === "lifetime" ? "lifetimeRuleIndexes" : "intervalRuleIndexes"];
-			if (timer !== undefined && indexes.size > 0)
-				candidate[kind] = {
-					...timer,
-					rules: timer.rules.filter((_rule, index) => !indexes.has(index)),
-				};
-			for (const index of indexes)
-				removedTimerRules.push({
-					ownerItemUid,
-					kind,
-					ruleNumber: index + 1,
-				});
-		}
+		if (owner.lifetime !== undefined && cleanup.lifetimeRuleIndexes.size > 0)
+			candidate.lifetime = {
+				...owner.lifetime,
+				rules: owner.lifetime.rules.filter(
+					(_rule, index) => !cleanup.lifetimeRuleIndexes.has(index),
+				),
+			};
+		for (const index of cleanup.lifetimeRuleIndexes)
+			removedLifetimeRules.push({
+				ownerItemUid,
+				ruleNumber: index + 1,
+			});
 
 		if (cleanup.mergeIndexes.size > 0) {
 			const merge = (owner.merge ?? []).filter(
@@ -191,7 +178,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteEditorItemFx")(function* ({
 							},
 						];
 			}),
-			removedTimerRules,
+			removedLifetimeRules,
 			removedLines,
 			removedMergeRules,
 		},

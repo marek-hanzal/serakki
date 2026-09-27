@@ -38,8 +38,6 @@ const seededConfig = GameConfigSchema.parse({
 			description: "Existing workshop.",
 			maxQueueSize: 4,
 			interval: {
-				enable: true,
-				rules: [],
 				intervalMs: 1000,
 			},
 			ui: "simple",

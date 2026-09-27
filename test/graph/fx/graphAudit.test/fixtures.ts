@@ -121,8 +121,6 @@ export const factualAuditProjectFn = () => ({
 		{
 			emptyClock: itemFn("emptyClock", {
 				interval: {
-					enable: true,
-					rules: [],
 					intervalMs: 100,
 				},
 			}),
@@ -210,8 +208,6 @@ export const factualAuditProjectFn = () => ({
 					amount: 1,
 				},
 				interval: {
-					enable: true,
-					rules: [],
 					intervalMs: 100,
 				},
 			}),

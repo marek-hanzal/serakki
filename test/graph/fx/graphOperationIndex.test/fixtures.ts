@@ -53,7 +53,6 @@ export const searchProjectFn = () => {
 	];
 	project.config.items.A.interval = IntervalSchema.parse({
 		intervalMs: 1000,
-		enable: false,
 	});
 	project.config.items.A.lifetime = {
 		durationMs: 5000,

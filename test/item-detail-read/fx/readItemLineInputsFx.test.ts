@@ -499,8 +499,6 @@ it("shows an active Interval phase from stored material even when its Lifetime i
 			...water.item,
 			interval: {
 				intervalMs: 10000,
-				enable: true,
-				rules: [],
 			},
 		},
 		schedule: {

@@ -3,7 +3,7 @@ import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemaini
 import { resolveLineRunFx } from "~/production-line/fx/resolveLineRunFx";
 import { isItemProductionAdmissionOpenFn } from "~/production-line/fn/isItemProductionAdmissionOpenFn";
 import { isLineInputClosedFn } from "~/production-line/fn/isLineInputClosedFn";
-import { resolveItemScheduleEnabledFx } from "~/item-schedule/fx/resolveItemScheduleEnabledFx";
+import { resolveItemLifetimeEnabledFx } from "~/item-schedule/fx/resolveItemLifetimeEnabledFx";
 
 import { readLineInputAutofillSourcesFn } from "~/production-input/fn/readLineInputAutofillSourcesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -128,19 +128,14 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 			const lifetimeActive =
 				item.schedule?.remainingDurationMs !== undefined &&
 				item.item.lifetime !== undefined &&
-				(yield* resolveItemScheduleEnabledFx({
+				(yield* resolveItemLifetimeEnabledFx({
 					item,
 					runtime,
-					kind: "lifetime",
 				}));
 			const intervalActive =
 				item.schedule?.remainingIntervalMs !== undefined &&
 				item.item.interval !== undefined &&
-				(yield* resolveItemScheduleEnabledFx({
-					item,
-					runtime,
-					kind: "interval",
-				}));
+				item.schedule.remainingDurationMs !== 0;
 			const kind = lifetimeActive ? "expiry" : "cycle";
 			const remaining = lifetimeActive
 				? item.schedule?.remainingDurationMs

@@ -68,10 +68,13 @@ export type GraphDiscoveryOperation = {
 			readonly destination?: string;
 	  }
 	| {
-			readonly kind: "lifetime" | "interval";
-			readonly intervalSeconds?: number;
-			readonly durationSeconds?: number;
+			readonly kind: "lifetime";
+			readonly durationSeconds: number;
 			readonly enable: boolean;
+	  }
+	| {
+			readonly kind: "interval";
+			readonly intervalSeconds: number;
 	  }
 	| {
 			readonly kind: "depletion";

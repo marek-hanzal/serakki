@@ -72,8 +72,6 @@ const fixtureFn = async () => {
 				durationMs: 30000,
 			},
 			interval: {
-				enable: true,
-				rules: [],
 				intervalMs: 30000,
 			},
 			lines: Array.from(

@@ -218,9 +218,7 @@ export const adversarialConfigFn = () => {
 					rules: enable,
 				},
 				interval: {
-					enable: true,
 					intervalMs: 100,
-					rules: enable,
 				},
 				lines: [
 					lineFn("A-L", {

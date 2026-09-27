@@ -75,8 +75,6 @@ export const createClockConfig = (
 							overrides.interval.intervalMs === undefined))
 						? undefined
 						: {
-								enable: true,
-								rules: [],
 								intervalMs: 250,
 								...overrides.interval,
 							},

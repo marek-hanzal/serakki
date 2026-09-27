@@ -22,9 +22,7 @@ it("exposes fractional authored seconds without evaluating timing rules or leaki
 					enable: false,
 				},
 				interval: {
-					rules: [],
 					intervalMs: 250,
-					enable: false,
 				},
 				lines: [
 					lineFn("line", {
@@ -78,7 +76,6 @@ it("exposes fractional authored seconds without evaluating timing rules or leaki
 	});
 	expect(result.operations.find((op) => op.kind === "interval")).toMatchObject({
 		intervalSeconds: 0.25,
-		enable: false,
 	});
 	expect(result.nodes.find((node) => node.id === "item:A")).toMatchObject({
 		intervalSeconds: 0.25,

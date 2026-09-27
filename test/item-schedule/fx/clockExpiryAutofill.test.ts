@@ -75,8 +75,6 @@ const runRangePulseFx = (durationMs: number) =>
 					durationMs,
 				},
 				interval: {
-					enable: true,
-					rules: [],
 					intervalMs: 100,
 				},
 			}),
@@ -116,8 +114,6 @@ describe("Clock expiry and optional Autofill", () => {
 				durationMs: 100,
 			},
 			interval: {
-				enable: true,
-				rules: [],
 				intervalMs: undefined,
 			},
 		});
@@ -188,8 +184,6 @@ describe("Clock expiry and optional Autofill", () => {
 				durationMs: 100,
 			},
 			interval: {
-				enable: true,
-				rules: [],
 				intervalMs: undefined,
 			},
 		});
@@ -253,8 +247,6 @@ describe("Clock expiry and optional Autofill", () => {
 				}),
 			],
 			interval: {
-				enable: true,
-				rules: [],
 				intervalMs: 100,
 			},
 		});
@@ -321,8 +313,6 @@ describe("Clock expiry and optional Autofill", () => {
 				}),
 			],
 			interval: {
-				enable: true,
-				rules: [],
 				intervalMs: 100,
 			},
 		});
@@ -378,8 +368,6 @@ describe("Clock expiry and optional Autofill", () => {
 				}),
 			],
 			interval: {
-				enable: true,
-				rules: [],
 				intervalMs: 100,
 			},
 		});

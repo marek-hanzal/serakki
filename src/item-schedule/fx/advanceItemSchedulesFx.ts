@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import { resolveItemScheduleEnabledFx } from "~/item-schedule/fx/resolveItemScheduleEnabledFx";
+import { resolveItemLifetimeEnabledFx } from "~/item-schedule/fx/resolveItemLifetimeEnabledFx";
 import { selectTriggeredLineFx } from "~/line-trigger/fx/selectTriggeredLineFx";
 import { enqueueLineRuntimeFx } from "~/production-job/fx/enqueueLineRuntimeFx";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
@@ -35,16 +35,11 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 			state.remainingDurationMs === 0
 		)
 			continue;
-		const lifetimeEnabled = yield* resolveItemScheduleEnabledFx({
+		const lifetimeEnabled = yield* resolveItemLifetimeEnabledFx({
 			item: snapshot,
 			runtime: stepStart,
-			kind: "lifetime",
 		});
-		const intervalEnabled = yield* resolveItemScheduleEnabledFx({
-			item: snapshot,
-			runtime: stepStart,
-			kind: "interval",
-		});
+		const intervalEnabled = item.item.interval !== undefined;
 		if (!lifetimeEnabled && !intervalEnabled) continue;
 		const lifetimeElapsed = lifetimeEnabled ? SimulationStepMs : 0;
 		const intervalElapsed = intervalEnabled
