@@ -10,7 +10,7 @@
 				"vsdnpnvn10069kw6rp0pr6lr"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 120000,
 			"enable": true,
 			"rules": []

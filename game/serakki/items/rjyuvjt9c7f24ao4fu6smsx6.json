@@ -10,13 +10,13 @@
 				"nm91rfh1cyrhbbqryilhe4u9"
 			]
 		},
-		"units": {
-			"amount": 1
-		},
-		"clock": {
+		"interval": {
 			"intervalMs": 30000,
 			"enable": true,
 			"rules": []
+		},
+		"units": {
+			"amount": 1
 		},
 		"maxQueueSize": 1,
 		"lines": [

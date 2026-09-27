@@ -11,7 +11,7 @@
 				"l35jexl4xr46carmi387d24m"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

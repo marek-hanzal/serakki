@@ -10,9 +10,13 @@
 				"ipaf1v01we4m303w9w6zgu0t"
 			]
 		},
-		"clock": {
-			"intervalMs": 30000,
+		"lifetime": {
 			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
+		"interval": {
+			"intervalMs": 30000,
 			"enable": true,
 			"rules": []
 		},

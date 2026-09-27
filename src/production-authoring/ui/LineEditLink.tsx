@@ -27,7 +27,12 @@ export const LineEditLink = ({
 			params={{
 				projectId: project.projectId,
 				itemUid,
-				sectionId: trigger === "manual" ? "production" : "automation",
+				sectionId:
+					trigger === "manual"
+						? "production"
+						: trigger === "clock-interval"
+							? "interval"
+							: "lifetime",
 			}}
 			search={{
 				lineUid,

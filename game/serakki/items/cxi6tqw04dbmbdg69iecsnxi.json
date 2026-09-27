@@ -10,6 +10,11 @@
 				"o1spog8t5737s4x8c0xn9lia"
 			]
 		},
+		"lifetime": {
+			"durationMs": 120000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -21,11 +26,6 @@
 				"result": "pnlt3psyz5n49b775otdclwz"
 			}
 		],
-		"clock": {
-			"durationMs": 120000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

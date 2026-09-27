@@ -10,9 +10,13 @@
 				"j23vl46e91a44u0vt6qlcojt"
 			]
 		},
-		"clock": {
-			"intervalMs": 10000,
+		"lifetime": {
 			"durationMs": 15000,
+			"enable": true,
+			"rules": []
+		},
+		"interval": {
+			"intervalMs": 10000,
 			"enable": true,
 			"rules": []
 		},

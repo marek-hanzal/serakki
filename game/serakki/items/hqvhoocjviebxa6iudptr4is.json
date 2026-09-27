@@ -10,7 +10,7 @@
 				"hsfuqdsukpurumqd1hlq9nor"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 60000,
 			"enable": true,
 			"rules": []

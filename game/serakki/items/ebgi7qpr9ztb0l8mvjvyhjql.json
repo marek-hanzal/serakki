@@ -11,6 +11,11 @@
 				"qb4n6e1tqrkzpbnq0ae4cwqm"
 			]
 		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -115,11 +120,6 @@
 				"result": "nb5foeefs8btay03ip0pi1wp"
 			}
 		],
-		"clock": {
-			"durationMs": 300000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

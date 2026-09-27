@@ -11,7 +11,7 @@
 				"hehtsws442iblbmx07766mkl"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 600000,
 			"enable": true,
 			"rules": []

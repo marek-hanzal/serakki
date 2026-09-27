@@ -12,6 +12,11 @@
 				"y1yp090z9xwzu49igrrde8lk"
 			]
 		},
+		"lifetime": {
+			"durationMs": 2700000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -48,11 +53,6 @@
 				"result": "bwa5v4j1546dw6utogyygd4x"
 			}
 		],
-		"clock": {
-			"durationMs": 2700000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

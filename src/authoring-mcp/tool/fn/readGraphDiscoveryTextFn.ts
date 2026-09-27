@@ -83,20 +83,20 @@ const operationDetailsFn = (operation: GraphDiscoveryOperation): readonly string
 		)
 		.with(
 			{
-				kind: "clock",
+				kind: "lifetime",
 			},
-			(clock) => [
-				...(clock.intervalSeconds === undefined
-					? []
-					: [
-							`intervalSeconds=${clock.intervalSeconds}`,
-						]),
-				...(clock.durationSeconds === undefined
-					? []
-					: [
-							`durationSeconds=${clock.durationSeconds}`,
-						]),
-				`enable=${clock.enable}`,
+			(lifetime) => [
+				`durationSeconds=${lifetime.durationSeconds}`,
+				`enable=${lifetime.enable}`,
+			],
+		)
+		.with(
+			{
+				kind: "interval",
+			},
+			(interval) => [
+				`intervalSeconds=${interval.intervalSeconds}`,
+				`enable=${interval.enable}`,
 			],
 		)
 		.with(
@@ -281,15 +281,15 @@ const bodyFn = (result: GraphDiscoveryResult, query: Query): string => {
 				.map((node) =>
 					[
 						`- ${labelFn(node.id)}; kind=${node.kind}`,
-						...(node.clock?.intervalSeconds === undefined
+						...(node.intervalSeconds === undefined
 							? []
 							: [
-									`clock intervalSeconds=${node.clock.intervalSeconds}`,
+									`intervalSeconds=${node.intervalSeconds}`,
 								]),
-						...(node.clock?.durationSeconds === undefined
+						...(node.lifetimeSeconds === undefined
 							? []
 							: [
-									`clock durationSeconds=${node.clock.durationSeconds}`,
+									`lifetimeSeconds=${node.lifetimeSeconds}`,
 								]),
 					].join("; "),
 				)

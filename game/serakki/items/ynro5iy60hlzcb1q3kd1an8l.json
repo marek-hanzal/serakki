@@ -10,6 +10,11 @@
 				"l8fcutyu853b3qmfb8tnig91"
 			]
 		},
+		"interval": {
+			"intervalMs": 5000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -30,11 +35,6 @@
 				"result": "sz71j0pw2csqio32j1eec2dw"
 			}
 		],
-		"clock": {
-			"intervalMs": 5000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

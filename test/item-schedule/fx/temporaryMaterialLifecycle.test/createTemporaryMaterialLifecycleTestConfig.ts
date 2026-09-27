@@ -105,7 +105,9 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 					},
 				],
 				maxQueueSize: 1,
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 600,
 				},
 			},

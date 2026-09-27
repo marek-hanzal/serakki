@@ -66,9 +66,15 @@ const fixtureFn = async () => {
 	const config = configFn({
 		unlit: itemFn("unlit", {
 			title: "Unlit Candle",
-			clock: {
-				intervalMs: 30000,
+			lifetime: {
+				enable: true,
+				rules: [],
 				durationMs: 30000,
+			},
+			interval: {
+				enable: true,
+				rules: [],
+				intervalMs: 30000,
 			},
 			lines: Array.from(
 				{

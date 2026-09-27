@@ -12,6 +12,11 @@
 				"zjnjtqbtsl6zxm3r8s14gj7q"
 			]
 		},
+		"lifetime": {
+			"durationMs": 2700000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -82,11 +87,6 @@
 				"result": "om31d2frwk86m6dhiirx7kw6"
 			}
 		],
-		"clock": {
-			"durationMs": 2700000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

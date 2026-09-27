@@ -11,6 +11,11 @@
 				"e3credp19j7on2s4n2y7d4f8"
 			]
 		},
+		"lifetime": {
+			"durationMs": 900000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -40,11 +45,6 @@
 				"result": "upghscvjnnxzp09urbuh5x0a"
 			}
 		],
-		"clock": {
-			"durationMs": 900000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

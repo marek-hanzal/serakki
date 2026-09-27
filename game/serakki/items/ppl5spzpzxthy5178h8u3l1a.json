@@ -11,6 +11,11 @@
 				"a2o7me2pzkte93mq5a4y7ks7"
 			]
 		},
+		"lifetime": {
+			"durationMs": 1800000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -22,11 +27,6 @@
 				"result": "g8oi8iw4hidud9t24h8lv0p4"
 			}
 		],
-		"clock": {
-			"durationMs": 1800000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

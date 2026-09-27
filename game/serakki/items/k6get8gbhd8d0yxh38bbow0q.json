@@ -11,6 +11,11 @@
 				"xgv55sn5r2i3gerbawrd5v27"
 			]
 		},
+		"lifetime": {
+			"durationMs": 900000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -81,11 +86,6 @@
 				"result": "atevtai2l17xu36oiegylrfw"
 			}
 		],
-		"clock": {
-			"durationMs": 900000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

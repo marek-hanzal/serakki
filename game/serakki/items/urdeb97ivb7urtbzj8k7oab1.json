@@ -10,9 +10,13 @@
 				"p02yugagzqxfk6cc87l4lzh4"
 			]
 		},
-		"clock": {
-			"intervalMs": 5000,
+		"lifetime": {
 			"durationMs": 60000,
+			"enable": true,
+			"rules": []
+		},
+		"interval": {
+			"intervalMs": 5000,
 			"enable": true,
 			"rules": []
 		},

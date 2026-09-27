@@ -1,5 +1,6 @@
 import { match } from "ts-pattern";
 import { readTemplateDeleteBlockersFn } from "~/template-authoring/fn/readTemplateDeleteBlockersFn";
+import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
 import { Status } from "~/ui/ui/Status";
 import { TemplateSectionBar } from "~/template-authoring/ui/TemplateSectionBar";
 import { DetailFact, DetailFacts, DetailSection } from "~/item-authoring/ui/DetailDefinition";
@@ -71,22 +72,19 @@ const TemplateDeleteBlockerLink = ({
 	if (item === undefined) return null;
 	const lineIndex = path[2] === "lines" && typeof path[3] === "number" ? path[3] : undefined;
 	const mergeIndex = path[2] === "merge" && typeof path[3] === "number" ? path[3] : undefined;
-	const sectionId =
-		lineIndex !== undefined
-			? "production"
-			: mergeIndex !== undefined
-				? "merges"
-				: path[2] === "units"
-					? "units"
-					: "clock";
+	const sectionId = readSectionForPathFn(path.slice(2), item.lines);
 	const sectionLabel =
 		sectionId === "production"
 			? "Production"
-			: sectionId === "merges"
-				? "Merges"
-				: sectionId === "units"
-					? "Units"
-					: "Clock";
+			: sectionId === "interval"
+				? "Interval"
+				: sectionId === "lifetime"
+					? "Lifetime"
+					: sectionId === "merges"
+						? "Merges"
+						: path[2] === "units"
+							? "Units"
+							: "Item";
 	const readIndexFn = (name: string) => {
 		const position = path.indexOf(name);
 		const value = path[position + 1];

@@ -53,8 +53,8 @@ const configFn = () => {
 			},
 			temporary: {
 				...temporary,
-				clock: {
-					...temporary.clock!,
+				lifetime: {
+					...temporary.lifetime!,
 					durationMs: 100,
 				},
 				terminationMode: "kill-switch" as const,

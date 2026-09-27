@@ -10,7 +10,7 @@
 				"z8080gex0vifs8osxyec7zie"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

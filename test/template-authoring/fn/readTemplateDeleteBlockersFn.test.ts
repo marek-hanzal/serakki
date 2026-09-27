@@ -47,7 +47,9 @@ it("blocks deleting a generated-room template referenced by every outcome owner 
 					createExpiryLine(outcome, "line:A-expiry"),
 					createExpiryLine(outcome, "line:A-depletion"),
 				],
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 1000,
 				},
 				units: {

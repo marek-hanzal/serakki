@@ -10,6 +10,11 @@
 				"nk2pbyuux3vzrmimvcwy92wk"
 			]
 		},
+		"interval": {
+			"intervalMs": 30000,
+			"enable": true,
+			"rules": []
+		},
 		"units": {
 			"amount": 1
 		},
@@ -169,11 +174,6 @@
 				"result": "kqhuptuolwx1u0uy6opco9xt"
 			}
 		],
-		"clock": {
-			"intervalMs": 30000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

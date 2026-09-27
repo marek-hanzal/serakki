@@ -10,7 +10,7 @@
 				"ykqo388vnt0hldr3py3vir80"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

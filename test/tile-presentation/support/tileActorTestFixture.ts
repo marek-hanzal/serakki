@@ -115,7 +115,9 @@ export const tileActorTestConfig = GameConfigSchema.parse({
 					"artwork:temporary",
 				],
 			},
-			clock: {
+			lifetime: {
+				enable: true,
+				rules: [],
 				durationMs: 1_000,
 			},
 		},

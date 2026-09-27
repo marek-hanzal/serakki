@@ -10,7 +10,7 @@
 				"om57r8gw2nxggwcwjbao95un"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 60000,
 			"enable": true,
 			"rules": []

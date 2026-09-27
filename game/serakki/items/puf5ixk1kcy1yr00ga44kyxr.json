@@ -10,7 +10,7 @@
 				"rg1nt69fhmui8f1h1u4gmt3e"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

@@ -11,6 +11,11 @@
 				"hklguucs52jngeyhf2cmmz0b"
 			]
 		},
+		"interval": {
+			"intervalMs": 30000,
+			"enable": true,
+			"rules": []
+		},
 		"units": {
 			"amount": 1
 		},
@@ -25,11 +30,6 @@
 				"result": "b1ihh5z72i0b4twuntnoaonj"
 			}
 		],
-		"clock": {
-			"intervalMs": 30000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

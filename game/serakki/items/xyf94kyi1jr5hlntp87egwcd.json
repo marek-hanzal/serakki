@@ -10,7 +10,7 @@
 				"oty1igc8mtva603a65hmuzdy"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 120000,
 			"enable": true,
 			"rules": []

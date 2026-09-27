@@ -11,7 +11,7 @@
 				"ej4a81o0roeo2zo7wfr0w80n"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 30000,
 			"enable": true,
 			"rules": []

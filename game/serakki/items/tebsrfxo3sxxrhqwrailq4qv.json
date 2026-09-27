@@ -11,7 +11,7 @@
 				"v1myfx1vyxrwfw1ci5u366mh"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 900000,
 			"enable": true,
 			"rules": []

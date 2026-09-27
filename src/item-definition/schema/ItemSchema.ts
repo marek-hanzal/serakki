@@ -6,7 +6,8 @@ import { ArtworkSchema } from "./ArtworkSchema";
 import { UnitsSchema } from "./UnitsSchema";
 
 import { z } from "zod";
-import { ItemScheduleSchema } from "~/item-schedule/schema/ItemScheduleSchema";
+import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
+import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
@@ -14,7 +15,7 @@ import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema
 import { TerminalModeSchema } from "~/item-terminal/schema/TerminalModeSchema";
 
 /**
- * An ordinary item with optional production, Clock scheduling, or one immediate action.
+ * An ordinary item with optional production, independent Lifetime and Interval timers, or one immediate action.
  */
 export const ItemSchema = z
 	.object({
@@ -103,7 +104,8 @@ export const ItemSchema = z
 			.describe(
 				"Optional directional merges and at most one receiver-owned Space interaction.",
 			),
-		clock: ItemScheduleSchema.optional(),
+		lifetime: LifetimeSchema.optional(),
+		interval: IntervalSchema.optional(),
 		terminationMode: TerminalModeSchema.optional().describe(
 			"How existing work and blocked output are handled when lifetime or units end this item; omission uses loose-kill.",
 		),
@@ -126,7 +128,7 @@ export const ItemSchema = z
 		item.lines.forEach((line, index) => {
 			if (
 				line.trigger === LineTriggerEnumSchema.enum["clock-interval"] &&
-				item.clock?.intervalMs === undefined
+				item.interval === undefined
 			)
 				context.addIssue({
 					code: "custom",
@@ -135,13 +137,14 @@ export const ItemSchema = z
 						index,
 						"trigger",
 					],
-					message: "An interval line requires a Clock interval.",
+					message: "An interval line requires Interval.",
 				});
 		});
 	})
 	.meta({
 		id: "ItemSchema",
-		description: "An ordinary item with optional production and Clock scheduling.",
+		description:
+			"An ordinary item with optional production and independent Lifetime and Interval timers.",
 	});
 
 export type ItemSchema = typeof ItemSchema;

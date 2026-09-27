@@ -35,7 +35,7 @@ const graphArgumentKeys = new Set([
 	"action",
 	"effect",
 	"ownership",
-	"clock",
+	"trigger",
 	"default",
 	"show",
 	"enable",

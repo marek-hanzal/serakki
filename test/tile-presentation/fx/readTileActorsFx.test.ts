@@ -185,8 +185,14 @@ describe("readTileActorsFx", () => {
 				...item,
 				item: {
 					...item.item,
-					clock: {
+					lifetime: {
+						enable: true,
+						rules: [],
 						durationMs: 1_000,
+					},
+					interval: {
+						enable: true,
+						rules: [],
 						intervalMs: 100,
 					},
 					lines: item.item.lines.map((line) => ({
@@ -236,7 +242,9 @@ describe("readTileActorsFx", () => {
 							...item,
 							item: {
 								...item.item,
-								clock: {
+								interval: {
+									enable: true,
+									rules: [],
 									intervalMs: 10_000,
 								},
 							},
@@ -270,7 +278,8 @@ describe("readTileActorsFx", () => {
 							...item,
 							item: {
 								...item.item,
-								clock: {
+								interval: {
+									enable: true,
 									intervalMs: 10_000,
 									rules: [
 										{
@@ -317,8 +326,10 @@ describe("readTileActorsFx", () => {
 				...item,
 				item: {
 					...item.item,
-					clock: {
-						...item.item.clock,
+					interval: {
+						enable: true,
+						rules: [],
+						...item.item.interval,
 						intervalMs: 10_000,
 					},
 				},

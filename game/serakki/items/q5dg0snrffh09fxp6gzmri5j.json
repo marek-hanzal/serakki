@@ -11,6 +11,11 @@
 				"ipbqvkncfhcifd5nyp01apdm"
 			]
 		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -47,11 +52,6 @@
 				"result": "cbivn53v6dc91xiuq55q52m2"
 			}
 		],
-		"clock": {
-			"durationMs": 300000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

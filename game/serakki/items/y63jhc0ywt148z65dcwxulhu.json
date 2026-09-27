@@ -11,7 +11,7 @@
 				"betxtz885dw8edbj36zct9ca"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 600000,
 			"enable": true,
 			"rules": []

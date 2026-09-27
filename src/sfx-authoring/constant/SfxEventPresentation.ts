@@ -101,6 +101,12 @@ export const SfxEventPresentation = [
 		description: "When an existing item is placed in a new location.",
 	},
 	{
+		event: GameEventEnumSchema.enum.ItemMoved,
+		group: "Item",
+		label: "Item moved",
+		description: "When a Move outcome moves an item, including into a merge.",
+	},
+	{
 		event: GameEventEnumSchema.enum.ItemConsumed,
 		group: "Item",
 		label: "Item consumed",

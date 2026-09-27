@@ -10,7 +10,7 @@
 				"utsw7nhp6cyqelyqwoztr8vb"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 600000,
 			"enable": true,
 			"rules": []

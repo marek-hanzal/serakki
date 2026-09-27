@@ -10,7 +10,7 @@
 				"kgvzpv99r882t4612extg35u"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 30000,
 			"enable": true,
 			"rules": []

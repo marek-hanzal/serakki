@@ -10,7 +10,7 @@
 				"jfx18c7vrlrieucca0yoyy9n"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

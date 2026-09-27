@@ -10,7 +10,7 @@
 				"cridk5syrk2ux3c81a59fus2"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

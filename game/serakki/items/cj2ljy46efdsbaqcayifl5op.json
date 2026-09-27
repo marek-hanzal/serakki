@@ -10,13 +10,13 @@
 				"npzl49p9hn4vvai54o6m6wpo"
 			]
 		},
-		"units": {
-			"amount": 1
-		},
-		"clock": {
+		"interval": {
 			"intervalMs": 30000,
 			"enable": true,
 			"rules": []
+		},
+		"units": {
+			"amount": 1
 		},
 		"maxQueueSize": 1,
 		"lines": [

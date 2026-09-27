@@ -1,5 +1,5 @@
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { ItemScheduleSchema } from "~/item-schedule/schema/ItemScheduleSchema";
+import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { projectFn } from "../createProjectGraphFx.test/fixtures";
 import { lineFn, outputFn, queryFn } from "../../fn/compileGraphFactsFn.test/fixtures";
 
@@ -51,11 +51,15 @@ export const searchProjectFn = () => {
 			}),
 		),
 	];
-	project.config.items.A.clock = ItemScheduleSchema.parse({
+	project.config.items.A.interval = IntervalSchema.parse({
 		intervalMs: 1000,
-		durationMs: 5000,
 		enable: false,
 	});
+	project.config.items.A.lifetime = {
+		durationMs: 5000,
+		enable: false,
+		rules: [],
+	};
 	project.config.items.A.merge![0].action = "spend";
 	return project;
 };

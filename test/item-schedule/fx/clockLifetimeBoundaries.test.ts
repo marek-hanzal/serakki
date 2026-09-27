@@ -36,7 +36,9 @@ describe("Clock lifetime boundaries", () => {
 				useGameFx({
 					config: createClockConfig({
 						maxQueueSize: 1,
-						clock: {
+						interval: {
+							enable: true,
+							rules: [],
 							intervalMs: 100,
 						},
 						lines: [
@@ -66,9 +68,15 @@ describe("Clock lifetime boundaries", () => {
 				...base.items,
 				temporary: {
 					...base.items.temporary,
-					clock: {
-						intervalMs: 100,
+					lifetime: {
+						enable: true,
+						rules: [],
 						durationMs: 600,
+					},
+					interval: {
+						enable: true,
+						rules: [],
+						intervalMs: 100,
 					},
 				},
 			},
@@ -146,7 +154,9 @@ describe("Clock lifetime boundaries", () => {
 				...base.items,
 				temporary: {
 					...base.items.temporary,
-					clock: {
+					lifetime: {
+						enable: true,
+						rules: [],
 						durationMs: 100,
 					},
 					lines: [
@@ -262,7 +272,9 @@ describe("Clock lifetime boundaries", () => {
 				},
 				temporary: {
 					...base.items.temporary,
-					clock: {
+					lifetime: {
+						enable: true,
+						rules: [],
 						durationMs: 100,
 					},
 				},

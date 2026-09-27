@@ -10,9 +10,13 @@
 				"c06kvnkoius6gz95o8gesqwm"
 			]
 		},
-		"clock": {
-			"intervalMs": 30000,
+		"lifetime": {
 			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
+		"interval": {
+			"intervalMs": 30000,
 			"enable": true,
 			"rules": []
 		},

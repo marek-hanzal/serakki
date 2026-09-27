@@ -10,15 +10,16 @@ export const readSectionForPathFn = (
 ): SectionId => {
 	if (path[0] === "lines" && typeof path[1] === "number") {
 		const trigger = lines?.[path[1]]?.trigger;
-		if (trigger !== undefined && trigger !== LineTriggerEnumSchema.enum.manual)
-			return "automation";
+		if (trigger === LineTriggerEnumSchema.enum["clock-interval"]) return "interval";
+		if (trigger === LineTriggerEnumSchema.enum["item-termination"]) return "lifetime";
 	}
 	return match(path[0])
 		.returnType<SectionId>()
 		.with("artwork", () => "artwork")
 		.with("units", () => "identity")
 		.with("merge", () => "merges")
-		.with("clock", () => "clock")
+		.with("lifetime", () => "lifetime")
+		.with("interval", () => "interval")
 		.with("terminationMode", () => "identity")
 		.with("lines", "maxQueueSize", () => "production")
 		.otherwise(() => "identity");

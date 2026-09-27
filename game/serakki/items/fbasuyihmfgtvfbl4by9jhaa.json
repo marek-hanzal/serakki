@@ -10,7 +10,7 @@
 				"eau4xgy20liyishcjkgrzpht"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 3600000,
 			"enable": true,
 			"rules": []

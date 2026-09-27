@@ -11,6 +11,11 @@
 				"mq003g3xomvl71vvq6648gt4"
 			]
 		},
+		"lifetime": {
+			"durationMs": 90000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -22,11 +27,6 @@
 				"result": "c8jy20r1oxohcln7xmrhv46c"
 			}
 		],
-		"clock": {
-			"durationMs": 90000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

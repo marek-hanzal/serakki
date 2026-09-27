@@ -10,7 +10,7 @@
 				"gwkdlyypuf9ocit73rq9whwr"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

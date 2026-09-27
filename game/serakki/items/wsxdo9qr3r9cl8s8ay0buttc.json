@@ -11,6 +11,11 @@
 				"zrfgnytiqteu7lq1icxvszq5"
 			]
 		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -81,11 +86,6 @@
 				"result": "bcsqwp1kcn3witslvys9yb1v"
 			}
 		],
-		"clock": {
-			"durationMs": 300000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

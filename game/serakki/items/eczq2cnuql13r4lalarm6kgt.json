@@ -11,7 +11,7 @@
 				"ky0ndi9albk27c4mi7u6gbtg"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 1800000,
 			"enable": true,
 			"rules": []

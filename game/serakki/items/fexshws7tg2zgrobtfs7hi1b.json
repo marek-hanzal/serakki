@@ -10,7 +10,7 @@
 				"lymj94cmtvf0v3v786vvffzj"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 15000,
 			"enable": true,
 			"rules": []

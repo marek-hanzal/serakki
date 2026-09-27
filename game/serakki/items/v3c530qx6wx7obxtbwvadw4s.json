@@ -10,7 +10,7 @@
 				"g0lffupx4zq9sdrzc93xzbun"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 10000,
 			"enable": true,
 			"rules": []

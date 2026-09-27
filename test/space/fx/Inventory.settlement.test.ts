@@ -96,7 +96,7 @@ describe("Inventory settlement", () => {
 
 	it("expiry cannot create a room after destroying its owner", () => {
 		const config = inventoryTestConfigFn();
-		config.items.warehouse!.clock = {
+		config.items.warehouse!.lifetime = {
 			durationMs: 100,
 			enable: true,
 			rules: [],

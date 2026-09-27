@@ -10,7 +10,7 @@
 				"dqz6ai1tktbtulr39r4r7tvz"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

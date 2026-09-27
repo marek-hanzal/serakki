@@ -11,7 +11,7 @@
 				"sp5d2jvpowfnsdm7jlc5k0cs"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 60000,
 			"enable": true,
 			"rules": []

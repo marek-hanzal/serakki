@@ -159,7 +159,9 @@ describe("editor MCP item creation", () => {
 				itemUid: Object.values(project!.config.items).find((item) => item.title === "Bag")!
 					.uid,
 				patch: {
-					clock: {
+					lifetime: {
+						enable: true,
+						rules: [],
 						durationMs: 1000,
 					},
 				},

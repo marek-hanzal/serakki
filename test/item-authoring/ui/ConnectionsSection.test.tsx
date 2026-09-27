@@ -348,11 +348,11 @@ it.each([
 	],
 	[
 		"clock-interval",
-		"automation",
+		"interval",
 	],
 	[
 		"item-termination",
-		"automation",
+		"lifetime",
 	],
 ] as const)(
 	"routes %s line occurrences to %s without losing their coordinates",

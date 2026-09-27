@@ -10,9 +10,13 @@
 				"aq42v7xwc5sccitdn527aggy"
 			]
 		},
-		"clock": {
-			"intervalMs": 5000,
+		"lifetime": {
 			"durationMs": 60000,
+			"enable": true,
+			"rules": []
+		},
+		"interval": {
+			"intervalMs": 5000,
 			"enable": true,
 			"rules": []
 		},

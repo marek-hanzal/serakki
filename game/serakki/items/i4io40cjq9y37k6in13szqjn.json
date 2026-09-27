@@ -11,7 +11,7 @@
 				"km4pg5p4olgoc0ukvh0ch9h6"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 3600000,
 			"enable": true,
 			"rules": []

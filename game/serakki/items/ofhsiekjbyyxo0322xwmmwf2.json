@@ -10,9 +10,13 @@
 				"yzc5c9m3hiuxs80jvpcn2etf"
 			]
 		},
-		"clock": {
-			"intervalMs": 30000,
+		"lifetime": {
 			"durationMs": 180000,
+			"enable": true,
+			"rules": []
+		},
+		"interval": {
+			"intervalMs": 30000,
 			"enable": true,
 			"rules": []
 		},

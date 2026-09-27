@@ -10,6 +10,11 @@
 				"rd9j62ipfnoozxwf7x4fda20"
 			]
 		},
+		"lifetime": {
+			"durationMs": 1200000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -21,11 +26,6 @@
 				"result": "gei0ts23utvtz6qx38cw2mpy"
 			}
 		],
-		"clock": {
-			"durationMs": 1200000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

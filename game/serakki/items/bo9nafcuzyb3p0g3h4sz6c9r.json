@@ -11,7 +11,7 @@
 				"sxuetvib2bp23ez4ct946ukx"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 120000,
 			"enable": true,
 			"rules": []

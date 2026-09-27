@@ -64,23 +64,26 @@ export const readGraphOperationSummaryFn = (
 		)
 		.with(
 			{
-				kind: "clock",
+				kind: "lifetime",
 			},
 			({ data }) => ({
 				...base,
-				kind: "clock",
-				title: `${ownerTitle} · Clock`,
+				kind: "lifetime",
+				title: `${ownerTitle} · Lifetime`,
 				enable: data.enable,
-				...(data.intervalMs === undefined
-					? {}
-					: {
-							intervalSeconds: data.intervalMs / 1000,
-						}),
-				...(data.durationMs === undefined
-					? {}
-					: {
-							durationSeconds: data.durationMs / 1000,
-						}),
+				durationSeconds: data.durationMs / 1000,
+			}),
+		)
+		.with(
+			{
+				kind: "interval",
+			},
+			({ data }) => ({
+				...base,
+				kind: "interval",
+				title: `${ownerTitle} · Interval`,
+				enable: data.enable,
+				intervalSeconds: data.intervalMs / 1000,
 			}),
 		)
 		.with(

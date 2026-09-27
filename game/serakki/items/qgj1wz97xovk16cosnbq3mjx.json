@@ -10,7 +10,7 @@
 				"hainfask0taoo9v689ymwtht"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

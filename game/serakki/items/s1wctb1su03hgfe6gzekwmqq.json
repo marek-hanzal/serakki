@@ -11,6 +11,11 @@
 				"d393nlmwjuz38alccj3gmcsn"
 			]
 		},
+		"lifetime": {
+			"durationMs": 120000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -22,11 +27,6 @@
 				"result": "ahnxvwbyvk93qdnca7ak6uac"
 			}
 		],
-		"clock": {
-			"durationMs": 120000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

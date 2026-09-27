@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { readItemScheduleFn } from "~/item-schedule/fn/readItemScheduleFn";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -28,18 +27,17 @@ export const createRuntimeItemFx = Effect.fn("createRuntimeItemFx")(function* <
 	Location extends LocationSchema.Type,
 >({ id, item, location, remainingUnits }: CreateRuntimeItemProps<Location>) {
 	const revision = yield* createRevisionFx();
-	const schedule = readItemScheduleFn(item);
+	const hasSchedule = item.lifetime !== undefined || item.interval !== undefined;
 	return {
 		id,
 		item,
 		location,
-		schedule:
-			schedule === undefined
-				? undefined
-				: {
-						remainingIntervalMs: schedule.intervalMs,
-						remainingDurationMs: schedule.durationMs,
-					},
+		schedule: !hasSchedule
+			? undefined
+			: {
+					remainingIntervalMs: item.interval?.intervalMs,
+					remainingDurationMs: item.lifetime?.durationMs,
+				},
 		remainingUnits,
 		revision,
 	} satisfies CreateRuntimeItemResult<Location>;

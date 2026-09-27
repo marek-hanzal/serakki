@@ -2,6 +2,7 @@ import { match, P } from "ts-pattern";
 import type { GraphEdge, GraphNode } from "~/graph/type/GraphFacts";
 import type { GraphOperationParticipant } from "~/graph/type/GraphOperationIndex";
 import type { GraphResult } from "~/graph/type/GraphResult";
+import { readGraphDiscoveryNodeFn } from "~/graph/fn/readGraphDiscoveryNodeFn";
 import type {
 	GraphDiscoveryEdge,
 	GraphDiscoveryOperation,
@@ -220,28 +221,7 @@ export const readGraphDiscoveryFn = (
 							node,
 						];
 			})
-			.map((node) => ({
-				id: node.id,
-				kind: node.kind,
-				title: node.title,
-				...(node.templateUid === undefined
-					? {}
-					: {
-							templateUid: node.templateUid,
-						}),
-				...(node.clock === undefined
-					? {}
-					: {
-							clock: {
-								...node.clock,
-							},
-						}),
-				...(node.missing
-					? {
-							missing: true,
-						}
-					: {}),
-			})),
+			.map(readGraphDiscoveryNodeFn),
 		edges: result.edges.map(readEdgeFn),
 		operations,
 		...(matches.length === 0

@@ -10,7 +10,7 @@
 				"qctli2iyk6s9ugaeuo86bi4e"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 180000,
 			"enable": true,
 			"rules": []

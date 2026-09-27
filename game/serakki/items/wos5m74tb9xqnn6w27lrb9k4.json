@@ -10,7 +10,7 @@
 				"ddsd2m6cse6jfa5nn3e8xomb"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 120000,
 			"enable": true,
 			"rules": []

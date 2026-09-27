@@ -69,9 +69,15 @@ const runRangePulseFx = (durationMs: number) =>
 						runtimeMs: 500,
 					},
 				],
-				clock: {
-					intervalMs: 100,
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs,
+				},
+				interval: {
+					enable: true,
+					rules: [],
+					intervalMs: 100,
 				},
 			}),
 		}),
@@ -103,9 +109,15 @@ describe("Clock expiry and optional Autofill", () => {
 					],
 				}),
 			],
-			clock: {
-				intervalMs: undefined,
+			lifetime: {
+				enable: true,
+				rules: [],
 				durationMs: 100,
+			},
+			interval: {
+				enable: true,
+				rules: [],
+				intervalMs: undefined,
 			},
 		});
 		const config = GameConfigSchema.parse({
@@ -114,7 +126,9 @@ describe("Clock expiry and optional Autofill", () => {
 				...base.items,
 				permit: {
 					...base.items.permit,
-					clock: {
+					lifetime: {
+						enable: true,
+						rules: [],
 						durationMs: 100,
 					},
 				},
@@ -166,9 +180,15 @@ describe("Clock expiry and optional Autofill", () => {
 					],
 				}),
 			],
-			clock: {
-				intervalMs: undefined,
+			lifetime: {
+				enable: true,
+				rules: [],
 				durationMs: 100,
+			},
+			interval: {
+				enable: true,
+				rules: [],
+				intervalMs: undefined,
 			},
 		});
 		const result = Effect.runSync(
@@ -230,7 +250,9 @@ describe("Clock expiry and optional Autofill", () => {
 					],
 				}),
 			],
-			clock: {
+			interval: {
+				enable: true,
+				rules: [],
 				intervalMs: 100,
 			},
 		});
@@ -296,7 +318,9 @@ describe("Clock expiry and optional Autofill", () => {
 					],
 				}),
 			],
-			clock: {
+			interval: {
+				enable: true,
+				rules: [],
 				intervalMs: 100,
 			},
 		});
@@ -351,7 +375,9 @@ describe("Clock expiry and optional Autofill", () => {
 					],
 				}),
 			],
-			clock: {
+			interval: {
+				enable: true,
+				rules: [],
 				intervalMs: 100,
 			},
 		});

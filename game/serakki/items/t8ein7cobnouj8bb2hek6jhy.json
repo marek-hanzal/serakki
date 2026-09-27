@@ -12,7 +12,7 @@
 				"v8g54zmhycj9vahfol4yragc"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 2700000,
 			"enable": true,
 			"rules": []

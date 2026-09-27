@@ -10,14 +10,18 @@
 				"na9xwtwxr0iqai839ptcwtfn"
 			]
 		},
-		"units": {
-			"amount": 1
-		},
-		"clock": {
-			"intervalMs": 15000,
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []
+		},
+		"interval": {
+			"intervalMs": 15000,
+			"enable": true,
+			"rules": []
+		},
+		"units": {
+			"amount": 1
 		},
 		"maxQueueSize": 1,
 		"lines": [

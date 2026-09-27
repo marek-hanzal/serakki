@@ -10,7 +10,7 @@
 				"nmiabcthqt82zr52nt8egtzd"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 30000,
 			"enable": true,
 			"rules": []

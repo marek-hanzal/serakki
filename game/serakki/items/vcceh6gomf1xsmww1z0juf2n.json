@@ -11,7 +11,7 @@
 				"ge5corizufqllmaxds8f89x9"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

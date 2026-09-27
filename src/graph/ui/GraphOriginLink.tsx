@@ -33,7 +33,9 @@ export const GraphOriginLink = ({
 				({ data }) =>
 					data.trigger === LineTriggerEnumSchema.enum.manual
 						? ("production" as const)
-						: ("automation" as const),
+						: data.trigger === LineTriggerEnumSchema.enum["clock-interval"]
+							? ("interval" as const)
+							: ("lifetime" as const),
 			)
 			.with(
 				{
@@ -43,9 +45,15 @@ export const GraphOriginLink = ({
 			)
 			.with(
 				{
-					kind: "clock",
+					kind: "lifetime",
 				},
-				() => "clock" as const,
+				() => "lifetime" as const,
+			)
+			.with(
+				{
+					kind: "interval",
+				},
+				() => "interval" as const,
 			)
 			.with(
 				{
@@ -71,9 +79,15 @@ export const GraphOriginLink = ({
 				)
 				.with(
 					{
-						kind: "clock",
+						kind: "lifetime",
 					},
-					() => translator.textFn("Clock"),
+					() => translator.textFn("Lifetime"),
+				)
+				.with(
+					{
+						kind: "interval",
+					},
+					() => translator.textFn("Interval"),
 				)
 				.with(
 					{

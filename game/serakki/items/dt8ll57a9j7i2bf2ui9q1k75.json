@@ -10,7 +10,7 @@
 				"v4o4w54q0cjq0znr98ahyf8v"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 180000,
 			"enable": true,
 			"rules": []

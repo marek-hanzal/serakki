@@ -89,7 +89,9 @@ it.each([
 				lines: [
 					createExpiryLine(outcome, "line:template-expiry"),
 				],
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 1000,
 				},
 			},

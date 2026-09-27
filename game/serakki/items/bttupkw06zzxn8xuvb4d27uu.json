@@ -10,6 +10,11 @@
 				"u4p2zk3urnt3ypeisgw9isck"
 			]
 		},
+		"lifetime": {
+			"durationMs": 3600000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -81,11 +86,6 @@
 				"effect": "keep"
 			}
 		],
-		"clock": {
-			"durationMs": 3600000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

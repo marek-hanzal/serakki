@@ -218,6 +218,7 @@
 				"item:expired",
 				"item:spawned",
 				"item:placed",
+				"item:moved",
 				"item:swapped",
 				"item:consumed",
 				"item:input-stored",
@@ -1313,16 +1314,10 @@
 			"additionalProperties": false,
 			"description": "A merge that replaces its selected receiving item with an explicit result."
 		},
-		"ItemScheduleSchema": {
+		"LifetimeSchema": {
 			"type": "object",
 			"properties": {
-				"intervalMs": {
-					"description": "Optional active milliseconds between weighted selections from rule-enabled Clock lines for ordinary queue admission; omission creates no pulses.",
-					"minimum": 100,
-					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
-				},
 				"durationMs": {
-					"description": "Optional active lifetime; item termination mode determines whether accepted work may outlive it.",
 					"minimum": 100,
 					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
 				},
@@ -1339,23 +1334,12 @@
 				}
 			},
 			"required": [
+				"durationMs",
 				"enable",
 				"rules"
 			],
 			"additionalProperties": false,
-			"anyOf": [
-				{
-					"required": [
-						"intervalMs"
-					]
-				},
-				{
-					"required": [
-						"durationMs"
-					]
-				}
-			],
-			"description": "Clock-line admission, finite lifetime, or both, with availability rules."
+			"description": "A finite item lifetime with independent initial status and rules."
 		},
 		"TimeSchema": {
 			"type": "integer",
@@ -1442,6 +1426,33 @@
 			"additionalProperties": false,
 			"description": "A rule that disables an immediate item action when its conditions pass."
 		},
+		"IntervalSchema": {
+			"type": "object",
+			"properties": {
+				"intervalMs": {
+					"minimum": 100,
+					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
+				},
+				"enable": {
+					"default": true,
+					"type": "boolean"
+				},
+				"rules": {
+					"default": [],
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/action.RuleSchema"
+					}
+				}
+			},
+			"required": [
+				"intervalMs",
+				"enable",
+				"rules"
+			],
+			"additionalProperties": false,
+			"description": "A recurring item interval with independent initial status and rules."
+		},
 		"LineSchema": {
 			"type": "object",
 			"properties": {
@@ -1463,7 +1474,7 @@
 				},
 				"trigger": {
 					"default": "manual",
-					"description": "The event that admits this line: manual action, Clock interval, or item termination.",
+					"description": "The event that admits this line: manual action, Interval pulse, or item termination.",
 					"type": "string",
 					"enum": [
 						"manual",
@@ -1887,8 +1898,11 @@
 					"minContains": 0,
 					"maxContains": 1
 				},
-				"clock": {
-					"$ref": "urn:serakki:schema:project#/$defs/ItemScheduleSchema"
+				"lifetime": {
+					"$ref": "urn:serakki:schema:project#/$defs/LifetimeSchema"
+				},
+				"interval": {
+					"$ref": "urn:serakki:schema:project#/$defs/IntervalSchema"
 				},
 				"terminationMode": {
 					"description": "How existing work and blocked output are handled when lifetime or units end this item; omission uses loose-kill.",
@@ -1921,7 +1935,7 @@
 				"lines"
 			],
 			"additionalProperties": false,
-			"description": "An ordinary item with optional production and Clock scheduling."
+			"description": "An ordinary item with optional production and independent Lifetime and Interval timers."
 		},
 		"ResourceMetadataSchema": {
 			"type": "object",

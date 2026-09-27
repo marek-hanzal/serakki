@@ -57,7 +57,9 @@ const configFn = (terminalLine: "absent" | "blocked" | "retained") =>
 		items: {
 			owner: {
 				...base("owner"),
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 100,
 				},
 				terminationMode: "kill-switch",

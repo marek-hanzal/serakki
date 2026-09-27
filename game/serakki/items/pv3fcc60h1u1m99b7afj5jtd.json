@@ -10,13 +10,13 @@
 				"y676de5zqsj1frjt7jr63ypy"
 			]
 		},
-		"units": {
-			"amount": 1
-		},
-		"clock": {
+		"interval": {
 			"intervalMs": 30000,
 			"enable": true,
 			"rules": []
+		},
+		"units": {
+			"amount": 1
 		},
 		"maxQueueSize": 1,
 		"lines": [

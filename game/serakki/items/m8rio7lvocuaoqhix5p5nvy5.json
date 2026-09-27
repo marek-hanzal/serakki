@@ -10,7 +10,7 @@
 				"ecd9h52614atfopdxdtmtfvo"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

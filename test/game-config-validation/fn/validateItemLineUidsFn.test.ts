@@ -185,7 +185,7 @@ describe("validateItemLineUidsFn", () => {
 	it("accepts multiple weighted Clock lines", async () => {
 		const owner = createProducerItem({
 			id: "producer:sawmill",
-			clock: {
+			interval: {
 				intervalMs: 1000,
 				enable: true,
 				rules: [],

@@ -11,7 +11,7 @@
 				"gdlphftk99kma9ae7388p0d5"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 1200000,
 			"enable": true,
 			"rules": []

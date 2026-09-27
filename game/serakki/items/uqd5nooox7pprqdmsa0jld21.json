@@ -10,13 +10,13 @@
 				"o3p83iv0p8n5n7b5m31wnvf8"
 			]
 		},
-		"units": {
-			"amount": 1
-		},
-		"clock": {
+		"interval": {
 			"intervalMs": 30000,
 			"enable": true,
 			"rules": []
+		},
+		"units": {
+			"amount": 1
 		},
 		"maxQueueSize": 1,
 		"lines": [

@@ -93,7 +93,9 @@ export const config = GameConfigSchema.parse({
 		},
 		food: {
 			...createSimpleItem("food"),
-			clock: {
+			lifetime: {
+				enable: true,
+				rules: [],
 				durationMs: 10_000,
 			},
 			lines: [

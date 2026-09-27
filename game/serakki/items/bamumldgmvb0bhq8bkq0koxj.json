@@ -10,6 +10,11 @@
 				"r93kw8rkdkuwo21gm6fu6i57"
 			]
 		},
+		"interval": {
+			"intervalMs": 30000,
+			"enable": true,
+			"rules": []
+		},
 		"units": {
 			"amount": 1
 		},
@@ -51,11 +56,6 @@
 				"result": "fexshws7tg2zgrobtfs7hi1b"
 			}
 		],
-		"clock": {
-			"intervalMs": 30000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

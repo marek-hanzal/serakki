@@ -17,7 +17,7 @@ it("shows Move distance and existing-instance semantics across direct and batch 
 			expectedRevision: project.revision,
 			item: {
 				...puppy,
-				clock: {
+				interval: {
 					intervalMs: 1000,
 					enable: true,
 					rules: [],
@@ -158,7 +158,7 @@ it("admits operation search and scalar filters over MCP and roundtrips compact c
 			expectedRevision: initial.revision,
 			item: {
 				...puppy,
-				clock: {
+				interval: {
 					intervalMs: 1_000,
 					enable: true,
 					rules: [],

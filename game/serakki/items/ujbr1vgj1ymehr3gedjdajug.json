@@ -11,6 +11,11 @@
 				"m00qdmyfcp78gvgsy1fpakzp"
 			]
 		},
+		"lifetime": {
+			"durationMs": 10000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -31,11 +36,6 @@
 				"result": "xkbphl0biiu4d5ar1s6hecvn"
 			}
 		],
-		"clock": {
-			"durationMs": 10000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

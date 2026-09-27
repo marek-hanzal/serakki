@@ -11,7 +11,7 @@
 				"mkal6b5v5wy7oa2u40bojtrp"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 600000,
 			"enable": true,
 			"rules": []

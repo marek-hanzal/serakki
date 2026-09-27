@@ -10,7 +10,7 @@
 				"n2kwfex1vfezjf9beb3kuvln"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 30000,
 			"enable": true,
 			"rules": []

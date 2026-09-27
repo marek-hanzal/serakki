@@ -10,7 +10,7 @@
 				"w9rdff2rof74pjyx7flc176v"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 20000,
 			"enable": true,
 			"rules": []

@@ -11,7 +11,7 @@
 				"m1cens6m0ae511h3fpm5j5pb"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

@@ -11,6 +11,11 @@
 				"zdadp7u0hzeihjp08vqjovhm"
 			]
 		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
 		"units": {
 			"amount": 4
 		},
@@ -50,11 +55,6 @@
 				"result": "osvxwuyh6iy0achwcuujk97b"
 			}
 		],
-		"clock": {
-			"durationMs": 300000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

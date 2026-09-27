@@ -11,7 +11,7 @@
 				"xqbbjupoynvf20s330pzr0yy"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

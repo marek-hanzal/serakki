@@ -11,7 +11,7 @@
 				"am6q2vbvnx1ozl78sueqccmy"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

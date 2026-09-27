@@ -2,7 +2,6 @@ import { Effect } from "effect";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import { readItemScheduleFn } from "~/item-schedule/fn/readItemScheduleFn";
 import { resolveItemScheduleEnabledFx } from "~/item-schedule/fx/resolveItemScheduleEnabledFx";
 import { selectTriggeredLineFx } from "~/line-trigger/fx/selectTriggeredLineFx";
 import { enqueueLineRuntimeFx } from "~/production-job/fx/enqueueLineRuntimeFx";
@@ -28,28 +27,44 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 		.sort((a, b) => a.id.localeCompare(b.id));
 	for (const snapshot of owners) {
 		const item = draft.items.find((candidate) => candidate.id === snapshot.id);
-		const config = readItemScheduleFn(snapshot.item);
 		const state = item?.schedule;
 		if (
 			item === undefined ||
-			config === undefined ||
 			state === undefined ||
 			item.remainingUnits === 0 ||
-			state.remainingDurationMs === 0 ||
-			!(yield* resolveItemScheduleEnabledFx({
-				item: snapshot,
-				runtime: stepStart,
-			}))
+			state.remainingDurationMs === 0
 		)
 			continue;
-		const elapsed = Math.min(SimulationStepMs, state.remainingDurationMs ?? SimulationStepMs);
+		const lifetimeEnabled = yield* resolveItemScheduleEnabledFx({
+			item: snapshot,
+			runtime: stepStart,
+			kind: "lifetime",
+		});
+		const intervalEnabled = yield* resolveItemScheduleEnabledFx({
+			item: snapshot,
+			runtime: stepStart,
+			kind: "interval",
+		});
+		if (!lifetimeEnabled && !intervalEnabled) continue;
+		const lifetimeElapsed = lifetimeEnabled ? SimulationStepMs : 0;
+		const intervalElapsed = intervalEnabled
+			? Math.min(
+					SimulationStepMs,
+					lifetimeEnabled
+						? (state.remainingDurationMs ?? SimulationStepMs)
+						: SimulationStepMs,
+				)
+			: 0;
 		const phase =
 			state.remainingIntervalMs === undefined
 				? undefined
-				: state.remainingIntervalMs - elapsed;
+				: state.remainingIntervalMs - intervalElapsed;
 		const expired =
-			state.remainingDurationMs !== undefined && state.remainingDurationMs <= elapsed;
+			lifetimeEnabled &&
+			state.remainingDurationMs !== undefined &&
+			state.remainingDurationMs <= lifetimeElapsed;
 		const pulse =
+			intervalEnabled &&
 			phase !== undefined &&
 			phase <= 0 &&
 			!(expired && item.item.terminationMode === "kill-switch");
@@ -109,13 +124,13 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 								remainingIntervalMs:
 									phase !== undefined &&
 									phase <= 0 &&
-									config.intervalMs !== undefined
-										? phase + config.intervalMs
+									item.item.interval !== undefined
+										? phase + item.item.interval.intervalMs
 										: phase,
 								remainingDurationMs:
 									state.remainingDurationMs === undefined
 										? undefined
-										: Math.max(0, state.remainingDurationMs - elapsed),
+										: Math.max(0, state.remainingDurationMs - lifetimeElapsed),
 							},
 						},
 			),

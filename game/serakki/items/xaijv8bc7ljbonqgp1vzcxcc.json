@@ -11,13 +11,13 @@
 				"eptqz8nq13lmixo2304w4gyy"
 			]
 		},
-		"units": {
-			"amount": 1
-		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 1200000,
 			"enable": true,
 			"rules": []
+		},
+		"units": {
+			"amount": 1
 		},
 		"maxQueueSize": 1,
 		"lines": [

@@ -159,6 +159,14 @@ describe("Move outcome", () => {
 		expect(moved.remainingUnits).toBe(result.source.remainingUnits);
 		expect(result.transition.events).toContainEqual(
 			expect.objectContaining({
+				type: "item:moved",
+				itemId: "moving",
+				previousLocation: locationFn(1, 1),
+				location: locationFn(2, 1),
+			}),
+		);
+		expect(result.transition.events).toContainEqual(
+			expect.objectContaining({
 				type: "item:placed",
 				itemId: "moving",
 				previousLocation: locationFn(1, 1),
@@ -207,6 +215,14 @@ describe("Move outcome", () => {
 		);
 		expect(result.runtime.items.some((item) => item.id === "moving")).toBe(false);
 		expect(result.runtime.items.find((item) => item.id === "prey")?.item.uid).toBe("result");
+		expect(result.events).toContainEqual(
+			expect.objectContaining({
+				type: "item:moved",
+				itemId: "moving",
+				previousLocation: locationFn(1, 1),
+				location: locationFn(2, 1),
+			}),
+		);
 		expect(result.events).toContainEqual(
 			expect.objectContaining({
 				type: "item:merged",
@@ -535,7 +551,7 @@ describe("Move outcome", () => {
 				...base.items,
 				source: {
 					...base.items.source,
-					clock: {
+					interval: {
 						intervalMs: 30000,
 						enable: true,
 						rules: [],

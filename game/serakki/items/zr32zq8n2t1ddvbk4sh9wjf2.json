@@ -10,6 +10,11 @@
 				"qf9z8jyll2gr7i9rycs20vu2"
 			]
 		},
+		"lifetime": {
+			"durationMs": 900000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -30,11 +35,6 @@
 				"result": "umbaslum2ylw4w0bysyhocou"
 			}
 		],
-		"clock": {
-			"durationMs": 900000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

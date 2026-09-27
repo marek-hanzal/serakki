@@ -10,6 +10,11 @@
 				"pty4nf7nn03ea62n9xltjz5p"
 			]
 		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
 		"merge": [
 			{
 				"target": {
@@ -46,11 +51,6 @@
 				"result": "drj72ef3yia0euytyg2e1jal"
 			}
 		],
-		"clock": {
-			"durationMs": 300000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

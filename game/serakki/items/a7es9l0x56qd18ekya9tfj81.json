@@ -10,7 +10,7 @@
 				"tp6vwrg2w5frirqizdeclo9n"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 300000,
 			"enable": true,
 			"rules": []

@@ -11,6 +11,11 @@
 				"u1u7y1dyykgyb6z4gv2cz6aa"
 			]
 		},
+		"lifetime": {
+			"durationMs": 1800000,
+			"enable": true,
+			"rules": []
+		},
 		"units": {
 			"amount": 24
 		},
@@ -50,11 +55,6 @@
 				"result": "yn9hgjb16vyih5d7xkb386rd"
 			}
 		],
-		"clock": {
-			"durationMs": 1800000,
-			"enable": true,
-			"rules": []
-		},
 		"maxQueueSize": 1,
 		"lines": [
 			{

@@ -3,8 +3,8 @@ export const SectionIds = [
 	"artwork",
 	"merges",
 	"production",
-	"clock",
-	"automation",
+	"lifetime",
+	"interval",
 	"connections",
 	"chain",
 	"notes",
@@ -13,7 +13,7 @@ export const SectionIds = [
 
 export type SectionId = (typeof SectionIds)[number];
 
-export type OptionalCapability = "units" | "merges" | "clock" | "production";
+export type OptionalCapability = "units" | "merges" | "lifetime" | "interval" | "production";
 
 export interface SectionDescriptor {
 	readonly id: SectionId;

@@ -10,7 +10,7 @@
 				"uzs98cymacsitx56tt2d4dmi"
 			]
 		},
-		"clock": {
+		"lifetime": {
 			"durationMs": 120000,
 			"enable": true,
 			"rules": []

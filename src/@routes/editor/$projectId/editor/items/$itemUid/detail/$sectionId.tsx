@@ -1,7 +1,7 @@
 import { match } from "ts-pattern";
 import { ArtworkDetail } from "~/item-authoring/ui/ArtworkDetail";
-import { AutomationDetail } from "~/item-authoring/ui/AutomationDetail";
-import { ClockDetail } from "~/item-authoring/ui/ClockDetail";
+import { LifetimeDetail } from "~/item-authoring/ui/LifetimeDetail";
+import { IntervalDetail } from "~/item-authoring/ui/IntervalDetail";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { ItemChain } from "~/item-chain/ui/ItemChain";
 import { MergesCollectionDetail } from "~/item-authoring/ui/MergesCollectionDetail";
@@ -79,11 +79,11 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/d
 					</EditorRootCard>
 				);
 			})
-			.with("automation", () => {
-				return <AutomationDetail item={item} />;
+			.with("lifetime", () => {
+				return <LifetimeDetail item={item} />;
 			})
-			.with("clock", () => {
-				return <ClockDetail item={item} />;
+			.with("interval", () => {
+				return <IntervalDetail item={item} />;
 			})
 			.with("production", () => {
 				return <ProductionDetail item={item} />;

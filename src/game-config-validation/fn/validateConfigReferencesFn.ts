@@ -358,8 +358,12 @@ export const validateConfigReferencesFn = ({
 
 	for (const [itemUid, item] of Object.entries(config.items)) {
 		const source = provenance.items[itemUid];
-		const clock = item.clock;
-		if (clock !== undefined) {
+		for (const kind of [
+			"lifetime",
+			"interval",
+		] as const) {
+			const timer = item[kind];
+			if (timer === undefined) continue;
 			diagnostics.push(
 				...validateActionReferencesFn({
 					config,
@@ -367,9 +371,9 @@ export const validateConfigReferencesFn = ({
 					path: [
 						"items",
 						itemUid,
-						"clock",
+						kind,
 					],
-					rules: clock.rules.map((rule, index) => ({
+					rules: timer.rules.map((rule, index) => ({
 						rule,
 						index,
 					})),

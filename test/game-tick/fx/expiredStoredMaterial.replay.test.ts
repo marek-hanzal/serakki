@@ -21,7 +21,9 @@ it("keeps blocked expiry and delivery ownership identical across elapsed batchin
 			...config.items,
 			food: {
 				...config.items.food,
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 500,
 				},
 			},
