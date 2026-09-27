@@ -91,8 +91,9 @@ describe("Diagnostic log", () => {
 			}),
 		);
 
-		const payload = "x".repeat(60_000);
-		for (let index = 0; index < 90; index += 1) {
+		// Cross the 5 MiB rotation boundary with few synchronous writes on Windows.
+		const payload = "x".repeat(700_000);
+		for (let index = 0; index < 8; index += 1) {
 			Effect.runSync(
 				diagnostics.writeFx({
 					category: [
@@ -113,7 +114,7 @@ describe("Diagnostic log", () => {
 					level: "error",
 					message: `Application failure ${index}`,
 					body:
-						index === 89
+						index === 7
 							? 'Project {"projectId":"private-player-project"} at /Users/player/private'
 							: `Operation: test\n\n${payload}`,
 				}),
