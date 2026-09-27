@@ -1,0 +1,142 @@
+import { Effect } from "effect";
+import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
+import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { LineSchema } from "~/production-line/schema/LineSchema";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
+import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
+
+export const move = {
+	type: "move",
+	distance: "close",
+	rules: [],
+} satisfies OutcomeSchema.Type;
+export const createCascadeConfig = (branches = 1, renewTarget = true) => {
+	const base = createMergeTestConfig({
+		board: {
+			width: 2,
+			height: 1,
+		},
+		rule: {
+			target: {
+				type: "item",
+				itemUid: "target",
+			},
+			action: "use",
+			effect: renewTarget ? "remove" : "keep",
+			outcome: tableFn([
+				...(renewTarget
+					? [
+							{
+								type: "item",
+								itemUid: "target",
+								quantity: {
+									min: 1,
+									max: 1,
+								},
+								placement: "drop",
+								rules: [],
+							} satisfies OutcomeSchema.Type,
+						]
+					: []),
+				...Array.from(
+					{
+						length: branches,
+					},
+					() => move,
+				),
+				{
+					type: "space",
+					space: 7,
+					rules: [],
+				},
+			]),
+		},
+	});
+	return GameConfigSchema.parse({
+		...base,
+		items: {
+			...base.items,
+			source: {
+				...base.items.source,
+				lines: [
+					LineSchema.parse({
+						uid: "wander",
+						title: "Wander",
+						runtimeMs: 0,
+						input: [],
+						rules: [],
+						outcome: tableFn([
+							move,
+						]),
+					}),
+				],
+			},
+		},
+	});
+};
+export const setupFx = Effect.gen(function* () {
+	for (const [id, itemUid, x] of [
+		[
+			"moving",
+			"source",
+			0,
+		],
+		[
+			"target",
+			"target",
+			1,
+		],
+	] as const)
+		yield* spawnItemFx({
+			id,
+			itemUid,
+			location: {
+				scope: "board",
+				space: 0,
+				position: {
+					x,
+					y: 0,
+				},
+			},
+		});
+});
+export const applyFx = (
+	outcomes: OutcomeSchema.Type[] = [
+		move,
+	],
+) =>
+	modifyRuntimeFx((runtime) =>
+		Effect.gen(function* () {
+			const resolved = yield* resolveOutcomeTableFx({
+				ownerItemId: "moving",
+				origin: {
+					scope: "board",
+					space: 0,
+					position: {
+						x: 0,
+						y: 0,
+					},
+				},
+				outcome: tableFn(outcomes),
+			});
+			const [applied, next] = yield* applyOutcomeTableFx({
+				outcome: resolved,
+				runtime,
+			});
+			return [
+				next,
+				next,
+				[
+					{
+						type: "outcome:applied" as const,
+						originItemId: "moving",
+						effects: applied.effects,
+					},
+				],
+			] as const;
+		}),
+	);
