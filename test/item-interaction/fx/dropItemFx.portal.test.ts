@@ -53,26 +53,24 @@ const portalConfig = GameConfigSchema.parse({
 					runtimeMs: 0,
 					input: [],
 					rules: [],
-					outcome: {
-						set: [
-							{
-								weight: 1,
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "space",
-												space: 7,
-												rules: [],
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+					outcome: [
+						{
+							weight: 1,
+							rules: [],
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "space",
+											space: 7,
+											rules: [],
+										},
+									],
+								},
+							],
+						},
+					],
 				},
 			],
 			merge: [

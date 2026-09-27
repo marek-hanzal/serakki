@@ -10,47 +10,45 @@ it("keeps mutually exclusive branches grouped through a portal and a template ra
 			A: itemFn("A", {
 				lines: [
 					lineFn("produce", {
-						outcome: {
-							set: [
-								{
-									weight: 1,
-									rules: [],
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "item",
-													itemUid: "portal",
-													quantity: {
-														min: 1,
-														max: 1,
-													},
-													rules: [],
+						outcome: [
+							{
+								weight: 1,
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "item",
+												itemUid: "portal",
+												quantity: {
+													min: 1,
+													max: 1,
 												},
-											],
-										},
-									],
-								},
-								{
-									weight: 9,
-									rules: [],
-									roll: [
-										{
-											type: "chance",
-											chance: 0.25,
-											outcome: [
-												{
-													type: "template",
-													templateUid: "remote",
-													rules: [],
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+												rules: [],
+											},
+										],
+									},
+								],
+							},
+							{
+								weight: 9,
+								rules: [],
+								roll: [
+									{
+										type: "chance",
+										chance: 0.25,
+										outcome: [
+											{
+												type: "template",
+												templateUid: "remote",
+												rules: [],
+											},
+										],
+									},
+								],
+							},
+						],
 					}),
 				],
 			}),
@@ -63,25 +61,23 @@ it("keeps mutually exclusive branches grouped through a portal and a template ra
 							type: "item",
 							itemUid: "A",
 						},
-						outcome: {
-							set: [
-								{
-									rules: [],
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "space",
-													space: 7,
-													rules: [],
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+						outcome: [
+							{
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "space",
+												space: 7,
+												rules: [],
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 				],
 			}),

@@ -19,26 +19,24 @@ it("commits a production template reset without resurrecting captured reserved m
 			board: [],
 		},
 	];
-	config.items.forge!.lines[0]!.outcome = {
-		set: [
-			{
-				weight: 1,
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "template",
-								templateUid: "empty",
-								rules: [],
-							},
-						],
-					},
-				],
-			},
-		],
-	};
+	config.items.forge!.lines[0]!.outcome = [
+		{
+			weight: 1,
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							type: "template",
+							templateUid: "empty",
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	];
 	Effect.runSync(
 		Effect.gen(function* () {
 			const owner = yield* prepareJobLineFx();
@@ -78,31 +76,29 @@ it("does not publish a line spawn erased by the owner's depletion Template", () 
 			board: [],
 		},
 	];
-	config.items.forge!.lines[0]!.outcome = {
-		set: [
-			{
-				weight: 1,
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "item",
-								itemUid: "water",
-								quantity: {
-									min: 1,
-									max: 1,
-								},
-								placement: "drop",
-								rules: [],
+	config.items.forge!.lines[0]!.outcome = [
+		{
+			weight: 1,
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							type: "item",
+							itemUid: "water",
+							quantity: {
+								min: 1,
+								max: 1,
 							},
-						],
-					},
-				],
-			},
-		],
-	};
+							placement: "drop",
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	];
 	config.items.forge!.units = {
 		amount: 1,
 	};
@@ -116,26 +112,24 @@ it("does not publish a line spawn erased by the owner's depletion Template", () 
 		show: false,
 		runtimeMs: 0,
 		input: [],
-		outcome: {
-			set: [
-				{
-					weight: 1,
-					rules: [],
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "template",
-									templateUid: "empty",
-									rules: [],
-								},
-							],
-						},
-					],
-				},
-			],
-		},
+		outcome: [
+			{
+				weight: 1,
+				rules: [],
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "template",
+								templateUid: "empty",
+								rules: [],
+							},
+						],
+					},
+				],
+			},
+		],
 	});
 	const materialInput = config.items.forge!.lines[0]!.input[0]!;
 	if (materialInput.type !== "materials") throw new Error("Expected material input fixture.");
@@ -179,31 +173,29 @@ it("keeps line output without mistaking it for a depleted owner's expired replac
 			rules: [],
 		},
 	};
-	config.items.forge!.lines[0]!.outcome = {
-		set: [
-			{
-				weight: 1,
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "item",
-								itemUid: "water",
-								quantity: {
-									min: 1,
-									max: 1,
-								},
-								placement: "drop",
-								rules: [],
+	config.items.forge!.lines[0]!.outcome = [
+		{
+			weight: 1,
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							type: "item",
+							itemUid: "water",
+							quantity: {
+								min: 1,
+								max: 1,
 							},
-						],
-					},
-				],
-			},
-		],
-	};
+							placement: "drop",
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	];
 	config.items.forge!.units = {
 		amount: 1,
 	};
@@ -217,31 +209,29 @@ it("keeps line output without mistaking it for a depleted owner's expired replac
 		show: false,
 		runtimeMs: 0,
 		input: [],
-		outcome: {
-			set: [
-				{
-					weight: 1,
-					rules: [],
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "item",
-									itemUid: "short",
-									quantity: {
-										min: 1,
-										max: 1,
-									},
-									placement: "drop",
-									rules: [],
+		outcome: [
+			{
+				weight: 1,
+				rules: [],
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "item",
+								itemUid: "short",
+								quantity: {
+									min: 1,
+									max: 1,
 								},
-							],
-						},
-					],
-				},
-			],
-		},
+								placement: "drop",
+								rules: [],
+							},
+						],
+					},
+				],
+			},
+		],
 	});
 	const materialInput = config.items.forge!.lines[0]!.input[0]!;
 	if (materialInput.type !== "materials") throw new Error("Expected material input fixture.");

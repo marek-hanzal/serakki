@@ -18,23 +18,21 @@ const fixedDrop = (itemUid: string, quantity = 1) => ({
 });
 
 const guaranteedOutput = (...itemUids: ReadonlyArray<string>): OutputInput =>
-	OutcomeTableSchema.parse({
-		set: [
-			{
-				rules: [],
-				roll: [
-					{
-						outcome: itemUids.map((itemUid) => fixedDrop(itemUid)),
-						type: "guaranteed",
-					},
-				],
-			},
-		],
-	});
+	OutcomeTableSchema.parse([
+		{
+			rules: [],
+			roll: [
+				{
+					outcome: itemUids.map((itemUid) => fixedDrop(itemUid)),
+					type: "guaranteed",
+				},
+			],
+		},
+	]);
 
 const randomOutput = (...itemUids: ReadonlyArray<string>): OutputInput =>
-	OutcomeTableSchema.parse({
-		set: itemUids.map((itemUid) => ({
+	OutcomeTableSchema.parse(
+		itemUids.map((itemUid) => ({
 			rules: [],
 			roll: [
 				{
@@ -46,7 +44,7 @@ const randomOutput = (...itemUids: ReadonlyArray<string>): OutputInput =>
 			],
 			weight: 1,
 		})),
-	});
+	);
 
 const craftItem = ({
 	id,

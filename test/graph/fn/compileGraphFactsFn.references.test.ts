@@ -339,7 +339,6 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		"lines",
 		1,
 		"outcome",
-		"set",
 		0,
 		"roll",
 		0,

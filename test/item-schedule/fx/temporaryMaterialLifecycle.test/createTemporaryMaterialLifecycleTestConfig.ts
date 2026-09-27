@@ -14,30 +14,28 @@ const baseItem = (id: string) => ({
 	},
 });
 
-const guaranteedOutput = (itemId: string) => ({
-	set: [
-		{
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed" as const,
-					outcome: [
-						{
-							type: "item" as const,
-							itemUid: itemId,
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement: "drop" as const,
-							rules: [],
+const guaranteedOutput = (itemId: string) => [
+	{
+		rules: [],
+		roll: [
+			{
+				type: "guaranteed" as const,
+				outcome: [
+					{
+						type: "item" as const,
+						itemUid: itemId,
+						quantity: {
+							min: 1,
+							max: 1,
 						},
-					],
-				},
-			],
-		},
-	],
-});
+						placement: "drop" as const,
+						rules: [],
+					},
+				],
+			},
+		],
+	},
+];
 
 export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 	GameConfigSchema.parse({

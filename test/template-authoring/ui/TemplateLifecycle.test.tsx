@@ -543,25 +543,23 @@ it("blocks template deletion while an authored outcome references its UID", asyn
 				...project.config.items,
 				portal: createProducerItem({
 					id: "portal",
-					outcome: OutcomeTableSchema.parse({
-						set: [
-							{
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "template",
-												templateUid: "template",
-												rules: [],
-											},
-										],
-									},
-								],
-							},
-						],
-					}),
+					outcome: OutcomeTableSchema.parse([
+						{
+							rules: [],
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "template",
+											templateUid: "template",
+											rules: [],
+										},
+									],
+								},
+							],
+						},
+					]),
 				}),
 			},
 		},

@@ -85,7 +85,6 @@ it("does not collapse repeated drops or lose rules inside zero-chance Space and 
 		"lines",
 		0,
 		"outcome",
-		"set",
 		0,
 	];
 	const rules = facts.edges.filter((edge) => edge.kind === "rule-reference");
@@ -241,40 +240,38 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 			A: itemFn("A", {
 				lines: [
 					lineFn("L", {
-						outcome: {
-							set: [
-								{
-									rules: [],
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "space",
-													space: 7,
-													rules: [],
-												},
-												{
-													type: "template",
-													templateUid: "T",
-													rules: [],
-												},
-												{
-													type: "space",
-													space: 8,
-													rules: [],
-												},
-												{
-													type: "template",
-													templateUid: "T",
-													rules: [],
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+						outcome: [
+							{
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "space",
+												space: 7,
+												rules: [],
+											},
+											{
+												type: "template",
+												templateUid: "T",
+												rules: [],
+											},
+											{
+												type: "space",
+												space: 8,
+												rules: [],
+											},
+											{
+												type: "template",
+												templateUid: "T",
+												rules: [],
+											},
+										],
+									},
+								],
+							},
+						],
 					}),
 				],
 			}),
@@ -323,26 +320,24 @@ it("retains an explicit Template target space without treating it as board-local
 			A: itemFn("A", {
 				lines: [
 					lineFn("L", {
-						outcome: {
-							set: [
-								{
-									rules: [],
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "template",
-													templateUid: "T",
-													space: 12,
-													rules: [],
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+						outcome: [
+							{
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "template",
+												templateUid: "T",
+												space: 12,
+												rules: [],
+											},
+										],
+									},
+								],
+							},
+						],
 					}),
 				],
 			}),
@@ -435,25 +430,23 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 		A: itemFn("A", {
 			lines: [
 				lineFn("return", {
-					outcome: {
-						set: [
-							{
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "space",
-												space: "previous",
-												rules: [],
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+					outcome: [
+						{
+							rules: [],
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "space",
+											space: "previous",
+											rules: [],
+										},
+									],
+								},
+							],
+						},
+					],
 				}),
 			],
 			merge: [
@@ -481,7 +474,6 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 		"lines",
 		0,
 		"outcome",
-		"set",
 		0,
 		"roll",
 		0,

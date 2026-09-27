@@ -78,25 +78,23 @@ const config = GameConfigSchema.parse({
 					runtimeMs: 0,
 					input: [],
 					rules: [],
-					outcome: {
-						set: [
-							{
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "space",
-												space: 9,
-												rules: [],
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+					outcome: [
+						{
+							rules: [],
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "space",
+											space: 9,
+											rules: [],
+										},
+									],
+								},
+							],
+						},
+					],
 				},
 			],
 

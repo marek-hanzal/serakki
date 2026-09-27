@@ -136,7 +136,7 @@ describe("Previous Space", () => {
 					spaceFn(9),
 					spaceFn("previous"),
 				]);
-				mixed.set[0]!.roll.push({
+				mixed[0]!.roll.push({
 					type: "guaranteed",
 					outcome: [
 						spaceFn("previous"),

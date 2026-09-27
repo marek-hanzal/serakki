@@ -28,53 +28,49 @@ const guaranteedOutput = ({
 		min: number;
 		max: number;
 	};
-}) => ({
-	set: [
-		{
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed" as const,
-					outcome: [
-						{
-							type: "item" as const,
-							itemUid: itemId,
-							quantity,
-							placement,
-							rules: [],
-						},
-					],
-				},
-			],
-		},
-	],
-});
+}) => [
+	{
+		rules: [],
+		roll: [
+			{
+				type: "guaranteed" as const,
+				outcome: [
+					{
+						type: "item" as const,
+						itemUid: itemId,
+						quantity,
+						placement,
+						rules: [],
+					},
+				],
+			},
+		],
+	},
+];
 
-const emptyChanceOutput = (itemId: string) => ({
-	set: [
-		{
-			rules: [],
-			roll: [
-				{
-					type: "chance" as const,
-					chance: 0,
-					outcome: [
-						{
-							type: "item" as const,
-							itemUid: itemId,
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement: "drop" as const,
-							rules: [],
+const emptyChanceOutput = (itemId: string) => [
+	{
+		rules: [],
+		roll: [
+			{
+				type: "chance" as const,
+				chance: 0,
+				outcome: [
+					{
+						type: "item" as const,
+						itemUid: itemId,
+						quantity: {
+							min: 1,
+							max: 1,
 						},
-					],
-				},
-			],
-		},
-	],
-});
+						placement: "drop" as const,
+						rules: [],
+					},
+				],
+			},
+		],
+	},
+];
 
 const expiryLineFn = (
 	uid: string,

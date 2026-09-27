@@ -194,26 +194,24 @@ describe("mergeItemsFx", () => {
 							},
 							action: "use",
 							effect: "keep",
-							outcome: {
-								set: [
-									{
-										weight: 1,
-										rules: [],
-										roll: [
-											{
-												type: "guaranteed",
-												outcome: [
-													{
-														type: "move",
-														distance: "close",
-														rules: [],
-													},
-												],
-											},
-										],
-									},
-								],
-							},
+							outcome: [
+								{
+									weight: 1,
+									rules: [],
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "move",
+													distance: "close",
+													rules: [],
+												},
+											],
+										},
+									],
+								},
+							],
 						},
 					}),
 					state: {

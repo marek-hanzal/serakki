@@ -34,26 +34,24 @@ it("shows Move distance and existing-instance semantics across direct and batch 
 					trigger: "clock-interval" as const,
 					default: false,
 					input: [],
-					outcome: {
-						set: [
-							{
-								weight: 1,
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed" as const,
-										outcome: [
-											{
-												type: "move" as const,
-												distance,
-												rules: [],
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+					outcome: [
+						{
+							weight: 1,
+							rules: [],
+							roll: [
+								{
+									type: "guaranteed" as const,
+									outcome: [
+										{
+											type: "move" as const,
+											distance,
+											rules: [],
+										},
+									],
+								},
+							],
+						},
+					],
 				})),
 			},
 		}),

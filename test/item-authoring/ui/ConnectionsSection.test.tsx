@@ -391,7 +391,6 @@ it.each([
 				"lines",
 				1,
 				"outcome",
-				"set",
 				2,
 				"roll",
 				3,

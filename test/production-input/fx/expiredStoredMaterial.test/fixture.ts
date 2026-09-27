@@ -103,30 +103,28 @@ export const config = GameConfigSchema.parse({
 					uid: "rot",
 					trigger: "item-termination",
 					terminationCause: "expired" as const,
-					outcome: OutcomeTableSchema.parse({
-						set: [
-							{
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item",
-												itemUid: "waste",
-												placement: "drop",
-												quantity: {
-													min: 2,
-													max: 2,
-												},
-												rules: [],
+					outcome: OutcomeTableSchema.parse([
+						{
+							rules: [],
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "item",
+											itemUid: "waste",
+											placement: "drop",
+											quantity: {
+												min: 2,
+												max: 2,
 											},
-										],
-									},
-								],
-							},
-						],
-					}),
+											rules: [],
+										},
+									],
+								},
+							],
+						},
+					]),
 				}),
 			],
 		},

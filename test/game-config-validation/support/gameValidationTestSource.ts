@@ -99,28 +99,26 @@ export const createOutput = (
 		placement?: "drop" | "random";
 	}>,
 ) =>
-	OutcomeTableSchema.parse({
-		set: [
-			{
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: drops.map(({ itemUid, placement = "drop" }) => ({
-							type: "item",
-							itemUid,
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement,
-							rules: [],
-						})),
-					},
-				],
-			},
-		],
-	});
+	OutcomeTableSchema.parse([
+		{
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: drops.map(({ itemUid, placement = "drop" }) => ({
+						type: "item",
+						itemUid,
+						quantity: {
+							min: 1,
+							max: 1,
+						},
+						placement,
+						rules: [],
+					})),
+				},
+			],
+		},
+	]);
 
 export const createRootSource = ({
 	path = "/game/game.json",

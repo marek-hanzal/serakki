@@ -121,26 +121,24 @@ describe("editor MCP optional item capabilities", {
 		const lines = [
 			createLine({
 				default: true,
-				outcome: {
-					set: [
-						{
-							weight: 1,
-							rules: [],
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "space",
-											space: 4,
-											rules: [],
-										},
-									],
-								},
-							],
-						},
-					],
-				},
+				outcome: [
+					{
+						weight: 1,
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "space",
+										space: 4,
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
 			}),
 		];
 		const edited = await client.callTool({

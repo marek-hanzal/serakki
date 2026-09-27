@@ -12,25 +12,23 @@ import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-const move = OutcomeTableSchema.parse({
-	set: [
-		{
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "move",
-							distance: "close",
-							rules: [],
-						},
-					],
-				},
-			],
-		},
-	],
-});
+const move = OutcomeTableSchema.parse([
+	{
+		rules: [],
+		roll: [
+			{
+				type: "guaranteed",
+				outcome: [
+					{
+						type: "move",
+						distance: "close",
+						rules: [],
+					},
+				],
+			},
+		],
+	},
+]);
 const base = createMergeTestConfig({
 	board: {
 		width: 2,
@@ -46,25 +44,23 @@ const base = createMergeTestConfig({
 	},
 });
 const table = (space: unknown) =>
-	OutcomeTableSchema.parse({
-		set: [
-			{
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "space",
-								space,
-								rules: [],
-							},
-						],
-					},
-				],
-			},
-		],
-	});
+	OutcomeTableSchema.parse([
+		{
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							type: "space",
+							space,
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	]);
 export const config = GameConfigSchema.parse({
 	...base,
 	start: {

@@ -259,26 +259,24 @@ describe("validateInputUnitsFn", () => {
 							},
 						},
 					],
-					outcome: {
-						set: [
-							{
-								weight: 1,
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "space",
-												space: 1,
-												rules: [],
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+					outcome: [
+						{
+							weight: 1,
+							rules: [],
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "space",
+											space: 1,
+											rules: [],
+										},
+									],
+								},
+							],
+						},
+					],
 				}),
 			],
 
@@ -337,26 +335,24 @@ describe("validateInputUnitsFn", () => {
 							from: "self",
 						}),
 					],
-					outcome: {
-						set: [
-							{
-								weight: 1,
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "space",
-												space: 1,
-												rules: [],
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+					outcome: [
+						{
+							weight: 1,
+							rules: [],
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "space",
+											space: 1,
+											rules: [],
+										},
+									],
+								},
+							],
+						},
+					],
 				}),
 			],
 

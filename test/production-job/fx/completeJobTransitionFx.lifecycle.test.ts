@@ -14,30 +14,28 @@ import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 
-const outcome = {
-	set: [
-		{
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed" as const,
-					outcome: [
-						{
-							type: "item" as const,
-							itemUid: "item:gift",
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement: "drop" as const,
-							rules: [],
+const outcome = [
+	{
+		rules: [],
+		roll: [
+			{
+				type: "guaranteed" as const,
+				outcome: [
+					{
+						type: "item" as const,
+						itemUid: "item:gift",
+						quantity: {
+							min: 1,
+							max: 1,
 						},
-					],
-				},
-			],
-		},
-	],
-};
+						placement: "drop" as const,
+						rules: [],
+					},
+				],
+			},
+		],
+	},
+];
 
 const base = (id: string) => ({
 	uid: id,
@@ -160,30 +158,28 @@ const lifecycleConfig = GameConfigSchema.parse({
 							},
 						},
 					],
-					outcome: {
-						set: [
-							{
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item" as const,
-												itemUid: "producer:phoenix",
-												quantity: {
-													min: 1,
-													max: 1,
-												},
-												placement: "drop",
-												rules: [],
+					outcome: [
+						{
+							rules: [],
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "item" as const,
+											itemUid: "producer:phoenix",
+											quantity: {
+												min: 1,
+												max: 1,
 											},
-										],
-									},
-								],
-							},
-						],
-					},
+											placement: "drop",
+											rules: [],
+										},
+									],
+								},
+							],
+						},
+					],
 					rules: [],
 				},
 			],

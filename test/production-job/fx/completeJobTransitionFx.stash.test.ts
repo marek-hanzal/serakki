@@ -24,41 +24,39 @@ const outcome = (
 		itemUid: string;
 		type?: "chance" | "guaranteed";
 	}>,
-) => ({
-	set: [
-		{
-			rules: [],
-			roll: drops.map(({ itemUid, type = "guaranteed" }) =>
-				type === "chance"
-					? {
-							type,
-							chance: 1,
-							outcome: [
-								{
-									type: "item" as const,
-									itemUid,
-									quantity: value(1),
-									placement: "drop" as const,
-									rules: [],
-								},
-							],
-						}
-					: {
-							type,
-							outcome: [
-								{
-									type: "item" as const,
-									itemUid,
-									quantity: value(1),
-									placement: "drop" as const,
-									rules: [],
-								},
-							],
-						},
-			),
-		},
-	],
-});
+) => [
+	{
+		rules: [],
+		roll: drops.map(({ itemUid, type = "guaranteed" }) =>
+			type === "chance"
+				? {
+						type,
+						chance: 1,
+						outcome: [
+							{
+								type: "item" as const,
+								itemUid,
+								quantity: value(1),
+								placement: "drop" as const,
+								rules: [],
+							},
+						],
+					}
+				: {
+						type,
+						outcome: [
+							{
+								type: "item" as const,
+								itemUid,
+								quantity: value(1),
+								placement: "drop" as const,
+								rules: [],
+							},
+						],
+					},
+		),
+	},
+];
 
 const simpleItem = (id: string) => ({
 	maxQueueSize: 1,

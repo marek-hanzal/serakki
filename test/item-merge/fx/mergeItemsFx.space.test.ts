@@ -271,26 +271,24 @@ describe("receiver-owned Space merge", () => {
 			action: "space",
 			space: 7,
 			effect: "spend",
-			outcome: {
-				set: [
-					{
-						weight: 1,
-						rules: [],
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "space",
-										space: 9,
-										rules: [],
-									},
-								],
-							},
-						],
-					},
-				],
-			},
+			outcome: [
+				{
+					weight: 1,
+					rules: [],
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "space",
+									space: 9,
+									rules: [],
+								},
+							],
+						},
+					],
+				},
+			],
 		});
 		config.items.target.units = {
 			amount: 3,

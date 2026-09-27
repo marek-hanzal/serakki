@@ -22,12 +22,8 @@ const editOutcomeSetsFn = (
 	value: OutcomeTableSchema.Type | undefined,
 	edit: editEditorCollectionFn.Edit<RollSetSchema.Type>,
 ): OutcomeTableSchema.Type | undefined => {
-	const set = editEditorCollectionFn(value?.set ?? [], edit);
-	return set.length === 0
-		? undefined
-		: {
-				set: set as OutcomeTableSchema.Type["set"],
-			};
+	const set = editEditorCollectionFn(value ?? [], edit);
+	return set.length === 0 ? undefined : (set as OutcomeTableSchema.Type);
 };
 
 /** Set headings preview only the first roll; search and thumbnails still cover every roll. */
@@ -53,8 +49,8 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 		useFormSession();
 	const readItemLabelFn = useEditorItemOptionLabel();
 	const validationIssues = useFormValidationIssues(value);
-	const sets = value?.set ?? [];
-	const invalidSetIndex = useFormValidationFocusIndex(value, "set");
+	const sets = value ?? [];
+	const invalidSetIndex = useFormValidationFocusIndex(value);
 	const collections = sets.map((set) =>
 		readOutcomeCollectionSummaryFn({
 			outcomes: set.roll.flatMap((roll) => roll.outcome),
@@ -75,7 +71,6 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 					sets.length,
 					1,
 					translator.textFn("Add at least one outcome set."),
-					"set",
 				)}
 				initialSelectedIndex={outcomeSetIndex}
 				key={outcomeSetIndex}
@@ -95,7 +90,7 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 				onAddFn={() =>
 					onEditFn({
 						type: "append",
-						value: structuredClone(DraftDefaults.outcome.set[0]),
+						value: structuredClone(DraftDefaults.outcome[0]),
 					})
 				}
 				onDuplicateFn={(index) =>

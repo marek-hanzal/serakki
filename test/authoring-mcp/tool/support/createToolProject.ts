@@ -71,30 +71,28 @@ export const createGraphProject = () => {
 					...forge,
 					lines: forge.lines.map((line) => ({
 						...line,
-						outcome: {
-							set: [
-								{
-									rules: [],
-									roll: [
-										{
-											outcome: [
-												{
-													type: "item",
-													itemUid: "ingot",
-													placement: "drop",
-													quantity: {
-														max: 1,
-														min: 1,
-													},
-													rules: [],
+						outcome: [
+							{
+								rules: [],
+								roll: [
+									{
+										outcome: [
+											{
+												type: "item",
+												itemUid: "ingot",
+												placement: "drop",
+												quantity: {
+													max: 1,
+													min: 1,
 												},
-											],
-											type: "guaranteed",
-										},
-									],
-								},
-							],
-						},
+												rules: [],
+											},
+										],
+										type: "guaranteed",
+									},
+								],
+							},
+						],
 					})),
 				},
 				ingot: {

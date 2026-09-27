@@ -27,31 +27,29 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type> = {}) =>
 		...fields,
 	});
 const outputFn = (itemUid: string) =>
-	OutcomeTableSchema.parse({
-		set: [
-			{
-				weight: 1,
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "item",
-								itemUid,
-								quantity: {
-									min: 1,
-									max: 1,
-								},
-								placement: "drop",
-								rules: [],
+	OutcomeTableSchema.parse([
+		{
+			weight: 1,
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							type: "item",
+							itemUid,
+							quantity: {
+								min: 1,
+								max: 1,
 							},
-						],
-					},
-				],
-			},
-		],
-	});
+							placement: "drop",
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	]);
 const lineFn = (uid: string, fields: Partial<LineSchema.Type> = {}) =>
 	LineSchema.parse({
 		uid,

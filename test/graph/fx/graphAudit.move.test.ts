@@ -5,26 +5,24 @@ import { configFn, itemFn, lineFn, outputFn } from "../fn/compileGraphFactsFn.te
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
 
 it("counts Move-only lines as behavior without inventing producers", async () => {
-	const move = {
-		set: [
-			{
-				weight: 1,
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "move",
-								distance: "near-close",
-								rules: [],
-							},
-						],
-					},
-				],
-			},
-		],
-	};
+	const move = [
+		{
+			weight: 1,
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							type: "move",
+							distance: "near-close",
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	];
 	const project = {
 		...projectFn([]),
 		config: configFn({
@@ -58,44 +56,40 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 				lines: [
 					lineFn("wander-chance", {
 						trigger: "clock-interval",
-						outcome: {
-							set: [
-								{
-									weight: 1,
-									rules: [],
-									roll: [
-										{
-											...move.set[0]!.roll[0],
-											type: "chance",
-											chance: 0,
-										},
-									],
-								},
-							],
-						},
+						outcome: [
+							{
+								weight: 1,
+								rules: [],
+								roll: [
+									{
+										...move[0]!.roll[0],
+										type: "chance",
+										chance: 0,
+									},
+								],
+							},
+						],
 					}),
 				],
 			}),
 			mixed: itemFn("mixed", {
 				lines: [
 					lineFn("wander-and-create", {
-						outcome: {
-							set: [
-								{
-									weight: 1,
-									rules: [],
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												...move.set[0]!.roll[0]!.outcome,
-												...outputFn("product").set[0]!.roll[0]!.outcome,
-											],
-										},
-									],
-								},
-							],
-						},
+						outcome: [
+							{
+								weight: 1,
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											...move[0]!.roll[0]!.outcome,
+											...outputFn("product")[0]!.roll[0]!.outcome,
+										],
+									},
+								],
+							},
+						],
 					}),
 				],
 			}),

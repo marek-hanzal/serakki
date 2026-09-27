@@ -66,28 +66,26 @@ export const inventoryTestConfigFn = () =>
 						runtimeMs: 0,
 						input: [],
 						rules: [],
-						outcome: {
-							set: [
-								{
-									rules: [],
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "space",
-													space: {
-														type: "inventory",
-														templateUid: "room",
-													},
-													rules: [],
+						outcome: [
+							{
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "space",
+												space: {
+													type: "inventory",
+													templateUid: "room",
 												},
-											],
-										},
-									],
-								},
-							],
-						},
+												rules: [],
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 				],
 				merge: [

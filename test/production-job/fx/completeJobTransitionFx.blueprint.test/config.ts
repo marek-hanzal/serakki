@@ -127,25 +127,23 @@ const guaranteedOutput = (
 		placement?: "drop";
 	}>,
 ) =>
-	OutcomeTableSchema.parse({
-		set: [
-			{
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed" as const,
-						outcome: drops.map(({ itemId, quantity, placement = "drop" }) => ({
-							type: "item" as const,
-							itemUid: itemId,
-							quantity,
-							placement,
-							rules: [],
-						})),
-					},
-				],
-			},
-		],
-	});
+	OutcomeTableSchema.parse([
+		{
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed" as const,
+					outcome: drops.map(({ itemId, quantity, placement = "drop" }) => ({
+						type: "item" as const,
+						itemUid: itemId,
+						quantity,
+						placement,
+						rules: [],
+					})),
+				},
+			],
+		},
+	]);
 
 const blueprintOutput = (
 	primaryItemId: string,
@@ -247,12 +245,10 @@ export const blueprintConfig = GameConfigSchema.parse({
 			lineUid: "line:blueprint:depletion-random",
 			outcome: blueprintOutput("item:target-unlimited"),
 			reserveTool: true,
-			terminationOutcome: {
-				set: [
-					...blueprintOutput("item:target-unlimited").set,
-					...blueprintOutput("item:depletion-product").set,
-				],
-			},
+			terminationOutcome: [
+				...blueprintOutput("item:target-unlimited"),
+				...blueprintOutput("item:depletion-product"),
+			],
 		}),
 		"item:target": simpleItem({
 			id: "item:target",

@@ -34,30 +34,28 @@ export const createFixedStepTestConfig = () => {
 						description: "Produce one permit.",
 						runtimeMs: 200,
 						input: [],
-						outcome: {
-							set: [
-								{
-									rules: [],
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "item" as const,
-													itemUid: "permit",
-													quantity: {
-														min: 1,
-														max: 1,
-													},
-													placement: "drop",
-													rules: [],
+						outcome: [
+							{
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "item" as const,
+												itemUid: "permit",
+												quantity: {
+													min: 1,
+													max: 1,
 												},
-											],
-										},
-									],
-								},
-							],
-						},
+												placement: "drop",
+												rules: [],
+											},
+										],
+									},
+								],
+							},
+						],
 						rules: [],
 					},
 				],

@@ -199,11 +199,11 @@ export const readGraphFlowEvidenceFn = (
 			? operation.data.outcome
 			: undefined;
 	const { setIndex, rollIndex, outcomeIndex, outcome } = output.annotations;
-	const set = setIndex === undefined ? undefined : table?.set[setIndex];
+	const set = setIndex === undefined ? undefined : table?.[setIndex];
 	const roll = rollIndex === undefined ? undefined : set?.roll[rollIndex];
 	if (set !== undefined && setIndex !== undefined) {
 		facts.push(
-			`Output set ${setIndex + 1}/${table?.set.length}; relative weight=${set.weight}; weighted selection of one rule-eligible set`,
+			`Output set ${setIndex + 1}/${table?.length}; relative weight=${set.weight}; weighted selection of one rule-eligible set`,
 		);
 		facts.push(...rulesFn(`Output set ${setIndex + 1}`, set.rules, nodes));
 	}

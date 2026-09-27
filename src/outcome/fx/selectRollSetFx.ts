@@ -7,7 +7,7 @@ import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 
 export namespace selectRollSetFx {
 	export interface Props {
-		readonly set: OutcomeTableSchema.Type["set"];
+		readonly set: OutcomeTableSchema.Type;
 		readonly origin: BoardLocationSchema.Type;
 	}
 }

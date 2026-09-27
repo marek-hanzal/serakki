@@ -72,19 +72,17 @@ export const drop = (itemId: string) => ({
 	rules: [],
 });
 
-export const outcome = (...itemIds: string[]) => ({
-	set: [
-		{
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed" as const,
-					outcome: itemIds.map(drop),
-				},
-			],
-		},
-	],
-});
+export const outcome = (...itemIds: string[]) => [
+	{
+		rules: [],
+		roll: [
+			{
+				type: "guaranteed" as const,
+				outcome: itemIds.map(drop),
+			},
+		],
+	},
+];
 
 export const targetUnitInput = (itemId: string) => ({
 	type: "units" as const,

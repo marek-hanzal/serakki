@@ -38,7 +38,7 @@ export const OutcomeDetail = ({
 					content={description ?? <Mx label="Authored outcome summary help" />}
 				/>
 			</h4>
-			{outcome?.set.length === 1 ? <div className="mb-3 border-t border-line" /> : null}
+			{outcome?.length === 1 ? <div className="mb-3 border-t border-line" /> : null}
 			<Outcomes
 				emptyLabel={emptyLabel ?? translator.textFn("No outcome configured.")}
 				outcome={projectAuthoredOutcomeFn(outcome, items, project.config.templates)}

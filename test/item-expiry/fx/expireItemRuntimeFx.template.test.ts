@@ -36,26 +36,24 @@ it("uses expiry entry ancestry when its owner and buffers did not exist in the a
 				},
 				runtime,
 				randomSeed: "expiry",
-				outcome: {
-					set: [
-						{
-							weight: 1,
-							rules: [],
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "template",
-											templateUid: "empty",
-											rules: [],
-										},
-									],
-								},
-							],
-						},
-					],
-				},
+				outcome: [
+					{
+						weight: 1,
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "template",
+										templateUid: "empty",
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
 			}).pipe(
 				Effect.provideService(RuntimeFx, {
 					read: Effect.succeed(earlier),

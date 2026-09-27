@@ -27,25 +27,23 @@ const line = (uid: string, runtimeMs: number, space: number | "previous") => ({
 	runtimeMs,
 	input: [],
 	rules: [],
-	outcome: {
-		set: [
-			{
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "space",
-								space,
-								rules: [],
-							},
-						],
-					},
-				],
-			},
-		],
-	},
+	outcome: [
+		{
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							type: "space",
+							space,
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	],
 });
 const createConfigFn = (destination: number | "previous") =>
 	GameConfigSchema.parse({

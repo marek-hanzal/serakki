@@ -16,7 +16,7 @@ export const readGraphOperationSummaryFn = (
 		id: operation.id,
 		owner: operation.owner,
 		hasOutcomes:
-			outcomes?.set.some((set) => set.roll.some((roll) => roll.outcome.length > 0)) ?? false,
+			outcomes?.some((set) => set.roll.some((roll) => roll.outcome.length > 0)) ?? false,
 	};
 	return match(operation)
 		.returnType<GraphDiscoveryOperation>()

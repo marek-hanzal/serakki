@@ -17,12 +17,11 @@ export const readItemTemplateReferencesFn = (
 		itemUid: item.uid,
 		item,
 	}))
-		for (const [setIndex, set] of entry.outcome.set.entries())
+		for (const [setIndex, set] of entry.outcome.entries())
 			for (const [rollIndex, roll] of set.roll.entries())
 				for (const [outcomeIndex, outcome] of roll.outcome.entries()) {
 					const path = [
 						...entry.path.slice(2),
-						"set",
 						setIndex,
 						"roll",
 						rollIndex,

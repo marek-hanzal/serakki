@@ -20,25 +20,23 @@ it("exposes Inventory initialization through public structural graph queries wit
 			Crate: itemFn("Crate", {
 				lines: [
 					lineFn("Enter", {
-						outcome: {
-							set: [
-								{
-									rules: [],
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "space",
-													space,
-													rules: [],
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+						outcome: [
+							{
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "space",
+												space,
+												rules: [],
+											},
+										],
+									},
+								],
+							},
+						],
 					}),
 				],
 				merge: [

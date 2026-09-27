@@ -23,7 +23,7 @@ it.each([
 	"does not emit into an Inventory born and destroyed during nested Move (separate rolls: %s)",
 	(separateRolls) => {
 		const current = structuredClone(config);
-		const set = current.items.source.merge![0].outcome!.set[0];
+		const set = current.items.source.merge![0].outcome![0];
 		if (separateRolls) {
 			const [reset, drop] = set.roll[0].outcome;
 			set.roll = [

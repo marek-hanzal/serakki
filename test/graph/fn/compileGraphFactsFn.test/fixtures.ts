@@ -35,29 +35,27 @@ export const expiryLineFn = (uid: string, outcome: ReturnType<typeof outputFn>) 
 		input: [],
 		outcome,
 	});
-export const outputFn = (itemUid: string) => ({
-	set: [
-		{
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "item",
-							itemUid,
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							rules: [],
+export const outputFn = (itemUid: string) => [
+	{
+		rules: [],
+		roll: [
+			{
+				type: "guaranteed",
+				outcome: [
+					{
+						type: "item",
+						itemUid,
+						quantity: {
+							min: 1,
+							max: 1,
 						},
-					],
-				},
-			],
-		},
-	],
-});
+						rules: [],
+					},
+				],
+			},
+		],
+	},
+];
 export const configFn = (items: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
 	GameConfigSchema.parse({
 		resources: {
@@ -119,92 +117,90 @@ export const adversarialConfigFn = () => {
 			],
 		},
 	];
-	const mixedOutcome = {
-		set: [
-			{
-				weight: 7,
-				rules: enable,
-				roll: [
-					{
-						type: "chance",
-						chance: 0,
-						outcome: [
-							{
-								type: "item",
-								itemUid: "B",
-								quantity: {
-									min: 2,
-									max: 4,
+	const mixedOutcome = [
+		{
+			weight: 7,
+			rules: enable,
+			roll: [
+				{
+					type: "chance",
+					chance: 0,
+					outcome: [
+						{
+							type: "item",
+							itemUid: "B",
+							quantity: {
+								min: 2,
+								max: 4,
+							},
+							placement: "random",
+							rules: enable,
+						},
+						{
+							type: "space",
+							space: 7,
+							rules: [
+								{
+									type: "disable",
+									when: [
+										range,
+									],
 								},
-								placement: "random",
-								rules: enable,
+							],
+						},
+						{
+							type: "template",
+							templateUid: "T",
+							rules: enable,
+						},
+						{
+							type: "item",
+							itemUid: "B",
+							quantity: {
+								min: 1,
+								max: 1,
 							},
-							{
-								type: "space",
-								space: 7,
-								rules: [
-									{
-										type: "disable",
-										when: [
-											range,
-										],
-									},
-								],
+							rules: [],
+						},
+					],
+				},
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							type: "item",
+							itemUid: "B",
+							quantity: {
+								min: 3,
+								max: 3,
 							},
-							{
-								type: "template",
-								templateUid: "T",
-								rules: enable,
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+		{
+			weight: 2,
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							type: "item",
+							itemUid: "B",
+							quantity: {
+								min: 5,
+								max: 8,
 							},
-							{
-								type: "item",
-								itemUid: "B",
-								quantity: {
-									min: 1,
-									max: 1,
-								},
-								rules: [],
-							},
-						],
-					},
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "item",
-								itemUid: "B",
-								quantity: {
-									min: 3,
-									max: 3,
-								},
-								rules: [],
-							},
-						],
-					},
-				],
-			},
-			{
-				weight: 2,
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "item",
-								itemUid: "B",
-								quantity: {
-									min: 5,
-									max: 8,
-								},
-								rules: [],
-							},
-						],
-					},
-				],
-			},
-		],
-	};
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	];
 	return configFn(
 		{
 			A: itemFn("A", {

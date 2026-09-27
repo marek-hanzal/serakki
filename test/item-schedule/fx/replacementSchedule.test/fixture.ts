@@ -85,26 +85,24 @@ export const createConfigFn = (
 						input: [],
 						rules: [],
 						runtimeMs: 100,
-						outcome: OutcomeTableSchema.parse({
-							set: [
-								{
-									weight: 1,
-									rules: [],
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "move",
-													distance: "close",
-													rules: [],
-												},
-											],
-										},
-									],
-								},
-							],
-						}),
+						outcome: OutcomeTableSchema.parse([
+							{
+								weight: 1,
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "move",
+												distance: "close",
+												rules: [],
+											},
+										],
+									},
+								],
+							},
+						]),
 					}),
 				],
 				merge: [

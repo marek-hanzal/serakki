@@ -5,87 +5,85 @@ import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 
 describe("projectAuthoredOutcomeFn", () => {
 	it("keeps set eligibility separate from item rules and grouped chance table", () => {
-		const table = OutcomeTableSchema.parse({
-			set: [
-				{
-					weight: 2,
-					rules: [
-						{
-							type: "enable",
-							when: [
-								{
-									type: "exists",
-									query: {
-										distance: "far" as const,
-										selector: {
-											type: "item",
-											itemUid: "item:key",
-										},
+		const table = OutcomeTableSchema.parse([
+			{
+				weight: 2,
+				rules: [
+					{
+						type: "enable",
+						when: [
+							{
+								type: "exists",
+								query: {
+									distance: "far" as const,
+									selector: {
+										type: "item",
+										itemUid: "item:key",
 									},
 								},
-							],
-						},
-					],
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "item",
-									itemUid: "item:known",
-									quantity: {
-										min: 1,
-										max: 1,
-									},
-									rules: [],
+							},
+						],
+					},
+				],
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "item",
+								itemUid: "item:known",
+								quantity: {
+									min: 1,
+									max: 1,
 								},
-							],
-						},
-						{
-							type: "chance",
-							chance: 0.25,
-							outcome: [
-								{
-									type: "item",
-									itemUid: "item:missing",
-									placement: "random",
-									quantity: {
-										min: 2,
-										max: 4,
-									},
-									rules: [
-										{
-											type: "disable",
-											when: [
-												{
-													type: "exists",
-													query: {
-														distance: "far" as const,
-														selector: {
-															type: "item",
-															itemUid: "item:missing",
-														},
+								rules: [],
+							},
+						],
+					},
+					{
+						type: "chance",
+						chance: 0.25,
+						outcome: [
+							{
+								type: "item",
+								itemUid: "item:missing",
+								placement: "random",
+								quantity: {
+									min: 2,
+									max: 4,
+								},
+								rules: [
+									{
+										type: "disable",
+										when: [
+											{
+												type: "exists",
+												query: {
+													distance: "far" as const,
+													selector: {
+														type: "item",
+														itemUid: "item:missing",
 													},
 												},
-											],
-										},
-									],
-								},
-								{
-									type: "item",
-									itemUid: "item:known",
-									quantity: {
-										min: 1,
-										max: 1,
+											},
+										],
 									},
-									rules: [],
+								],
+							},
+							{
+								type: "item",
+								itemUid: "item:known",
+								quantity: {
+									min: 1,
+									max: 1,
 								},
-							],
-						},
-					],
-				},
-			],
-		});
+								rules: [],
+							},
+						],
+					},
+				],
+			},
+		]);
 		const result = projectAuthoredOutcomeFn(table, {
 			"item:known": {
 				title: "Known item",
@@ -94,7 +92,7 @@ describe("projectAuthoredOutcomeFn", () => {
 		expect(result).toMatchObject([
 			{
 				weight: 2,
-				rules: table.set[0].rules,
+				rules: table[0].rules,
 				activeRuleHints: [],
 				roll: [
 					{
@@ -120,7 +118,7 @@ describe("projectAuthoredOutcomeFn", () => {
 									min: 2,
 									max: 4,
 								},
-								rules: table.set[0].roll[1].outcome[0].rules,
+								rules: table[0].roll[1].outcome[0].rules,
 							},
 							{
 								itemUid: "item:known",
@@ -136,60 +134,58 @@ describe("projectAuthoredOutcomeFn", () => {
 
 it("preserves mixed outcome ordering and Space-only sets in the authored projection", () => {
 	const result = projectAuthoredOutcomeFn(
-		OutcomeTableSchema.parse({
-			set: [
-				{
-					rules: [],
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "space",
-									space: 4,
-									rules: [],
+		OutcomeTableSchema.parse([
+			{
+				rules: [],
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "space",
+								space: 4,
+								rules: [],
+							},
+							{
+								type: "item",
+								itemUid: "reward",
+								quantity: {
+									min: 1,
+									max: 2,
 								},
-								{
-									type: "item",
-									itemUid: "reward",
-									quantity: {
-										min: 1,
-										max: 2,
-									},
-									rules: [],
-								},
-								{
-									type: "space",
-									space: 9,
-									rules: [],
-								},
-								{
-									type: "template",
-									templateUid: "target-template",
-									space: 12,
-									rules: [],
-								},
-							],
-						},
-					],
-				},
-				{
-					rules: [],
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "space",
-									space: 2,
-									rules: [],
-								},
-							],
-						},
-					],
-				},
-			],
-		}),
+								rules: [],
+							},
+							{
+								type: "space",
+								space: 9,
+								rules: [],
+							},
+							{
+								type: "template",
+								templateUid: "target-template",
+								space: 12,
+								rules: [],
+							},
+						],
+					},
+				],
+			},
+			{
+				rules: [],
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "space",
+								space: 2,
+								rules: [],
+							},
+						],
+					},
+				],
+			},
+		]),
 		{
 			reward: {
 				title: "Reward",

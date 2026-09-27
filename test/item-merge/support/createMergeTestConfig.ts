@@ -137,75 +137,71 @@ export const guaranteedMergeOutput = ({
 	itemUid?: string;
 	placement?: "drop" | "random";
 	quantity?: number;
-} = {}): OutcomeTableSchema.Type => ({
-	set: [
-		{
-			weight: 1,
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "item" as const,
-							itemUid,
-							placement,
-							quantity: {
-								min: quantity,
-								max: quantity,
-							},
-							rules: [],
+} = {}): OutcomeTableSchema.Type => [
+	{
+		weight: 1,
+		rules: [],
+		roll: [
+			{
+				type: "guaranteed",
+				outcome: [
+					{
+						type: "item" as const,
+						itemUid,
+						placement,
+						quantity: {
+							min: quantity,
+							max: quantity,
 						},
-					],
-				},
-			],
-		},
-	],
-});
+						rules: [],
+					},
+				],
+			},
+		],
+	},
+];
 
-export const weightedMergeOutput = (): OutcomeTableSchema.Type => ({
-	set: [
-		{
-			weight: 1,
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "item" as const,
-							itemUid: "output:a",
-							placement: "drop",
-							quantity: {
-								min: 2,
-								max: 2,
-							},
-							rules: [],
+export const weightedMergeOutput = (): OutcomeTableSchema.Type => [
+	{
+		weight: 1,
+		rules: [],
+		roll: [
+			{
+				type: "guaranteed",
+				outcome: [
+					{
+						type: "item" as const,
+						itemUid: "output:a",
+						placement: "drop",
+						quantity: {
+							min: 2,
+							max: 2,
 						},
-					],
-				},
-			],
-		},
-		{
-			weight: 1,
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "item" as const,
-							itemUid: "output:b",
-							placement: "drop",
-							quantity: {
-								min: 2,
-								max: 2,
-							},
-							rules: [],
+						rules: [],
+					},
+				],
+			},
+		],
+	},
+	{
+		weight: 1,
+		rules: [],
+		roll: [
+			{
+				type: "guaranteed",
+				outcome: [
+					{
+						type: "item" as const,
+						itemUid: "output:b",
+						placement: "drop",
+						quantity: {
+							min: 2,
+							max: 2,
 						},
-					],
-				},
-			],
-		},
-	],
-});
+						rules: [],
+					},
+				],
+			},
+		],
+	},
+];

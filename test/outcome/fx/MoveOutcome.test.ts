@@ -29,20 +29,18 @@ const tableFn = (
 		move,
 	],
 ) =>
-	OutcomeTableSchema.parse({
-		set: [
-			{
-				weight: 1,
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: outcomes,
-					},
-				],
-			},
-		],
-	});
+	OutcomeTableSchema.parse([
+		{
+			weight: 1,
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: outcomes,
+				},
+			],
+		},
+	]);
 const runMoveFx = () =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {

@@ -90,9 +90,11 @@ const TemplateDeleteBlockerLink = ({
 		const value = path[position + 1];
 		return position >= 0 && typeof value === "number" ? value : undefined;
 	};
+	const tablePosition = path.indexOf("outcome");
+	const setValue = path[tablePosition + 1];
 	const outcomePosition = path.lastIndexOf("outcome");
 	const outcomeValue = path[outcomePosition + 1];
-	const outcomeSet = readIndexFn("set");
+	const outcomeSet = tablePosition >= 0 && typeof setValue === "number" ? setValue : undefined;
 	const outcomeRoll = readIndexFn("roll");
 	const outcomeIndex =
 		outcomePosition >= 0 && typeof outcomeValue === "number" ? outcomeValue : undefined;

@@ -44,69 +44,64 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 								],
 							},
 						],
-						outcome: {
-							set: [
-								{
-									weight: 7,
-									rules: [
-										{
-											type: "enable",
-											when: [
-												{
-													type: "exists",
-													query: queryFn("plague"),
+						outcome: [
+							{
+								weight: 7,
+								rules: [
+									{
+										type: "enable",
+										when: [
+											{
+												type: "exists",
+												query: queryFn("plague"),
+											},
+										],
+									},
+								],
+								roll: [
+									{
+										type: "chance",
+										chance: 0,
+										outcome: [
+											{
+												type: "item",
+												itemUid: "result",
+												quantity: {
+													min: 1,
+													max: 2,
 												},
-											],
-										},
-									],
-									roll: [
-										{
-											type: "chance",
-											chance: 0,
-											outcome: [
-												{
-													type: "item",
-													itemUid: "result",
-													quantity: {
-														min: 1,
-														max: 2,
+												rules: [
+													{
+														type: "disable",
+														when: [
+															{
+																type: "count",
+																count: 4,
+																query: queryFn("plague", "close"),
+															},
+														],
 													},
-													rules: [
-														{
-															type: "disable",
-															when: [
-																{
-																	type: "count",
-																	count: 4,
-																	query: queryFn(
-																		"plague",
-																		"close",
-																	),
-																},
-															],
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-								{
-									...outputFn("other").set[0],
-									rules: [
-										{
-											type: "disable",
-											when: [
-												{
-													type: "exists",
-													query: queryFn("unrelated"),
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+												],
+											},
+										],
+									},
+								],
+							},
+							{
+								...outputFn("other")[0],
+								rules: [
+									{
+										type: "disable",
+										when: [
+											{
+												type: "exists",
+												query: queryFn("unrelated"),
+											},
+										],
+									},
+								],
+							},
+						],
 					}),
 				],
 			}),

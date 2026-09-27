@@ -51,30 +51,28 @@ const line = (id: string, itemId: string, outputItemId?: string) => ({
 	outcome:
 		outputItemId === undefined
 			? undefined
-			: {
-					set: [
-						{
-							rules: [],
-							roll: [
-								{
-									type: "guaranteed" as const,
-									outcome: [
-										{
-											type: "item" as const,
-											itemUid: outputItemId,
-											quantity: {
-												min: 1,
-												max: 1,
-											},
-											placement: "drop" as const,
-											rules: [],
+			: [
+					{
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed" as const,
+								outcome: [
+									{
+										type: "item" as const,
+										itemUid: outputItemId,
+										quantity: {
+											min: 1,
+											max: 1,
 										},
-									],
-								},
-							],
-						},
-					],
-				},
+										placement: "drop" as const,
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
 	rules: [],
 });
 
