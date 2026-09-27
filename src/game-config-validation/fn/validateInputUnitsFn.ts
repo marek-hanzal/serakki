@@ -97,21 +97,6 @@ export const validateInputUnitsFn = ({ config, provenance }: validateInputUnitsF
 					continue;
 				}
 
-				if (input.type !== TypeSchema.enum.Units) {
-					diagnostics.push({
-						code: DiagnosticCodeEnumSchema.enum.InputUnitsInvalid,
-						severity: DiagnosticSeverityEnumSchema.enum.Error,
-						path: diagnosticPath,
-						source: provenance.items[itemUid],
-						message: `Only units inputs may unit an external target; action ${actionId} input ${inputIndex} is ${input.type}.`,
-						ownerItemUid: itemUid,
-						lineUid: actionId,
-						inputIndex,
-						reason: InvalidInputUnitsReasonEnumSchema.enum.TargetRequiresUnits,
-					});
-					continue;
-				}
-
 				const targetUnitCost = input.units.cost;
 				const matchedCandidates = selectItemsFn({
 					items:

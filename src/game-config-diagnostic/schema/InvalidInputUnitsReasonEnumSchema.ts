@@ -4,7 +4,6 @@ import { z } from "zod";
 export const InvalidInputUnitsReasonEnumSchema = z
 	.enum({
 		UnitsMissingTargetCost: "units-missing-target-cost",
-		TargetRequiresUnits: "target-requires-units",
 		SelfMissingUnits: "self-missing-units",
 		SelfInsufficientUnits: "self-insufficient-units",
 		TargetUnavailable: "target-unavailable",

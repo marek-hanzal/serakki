@@ -1574,8 +1574,23 @@
 			"type": "object",
 			"properties": {
 				"units": {
-					"description": "The optional unit cost paid by the action owner or this requirement's resolved target.",
-					"$ref": "urn:serakki:schema:project#/$defs/input.UnitCostSchema"
+					"description": "Optional unit cost paid only by the Line owner; use a Units input for a queried Board target.",
+					"type": "object",
+					"properties": {
+						"cost": {
+							"description": "The positive number of units paid when the enclosing action commits.",
+							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+						},
+						"from": {
+							"type": "string",
+							"const": "self"
+						}
+					},
+					"required": [
+						"cost",
+						"from"
+					],
+					"additionalProperties": false
 				},
 				"type": {
 					"type": "string",
@@ -1606,33 +1621,6 @@
 			],
 			"additionalProperties": false,
 			"description": "A directly delivered material item required by a product line."
-		},
-		"input.UnitCostSchema": {
-			"type": "object",
-			"properties": {
-				"cost": {
-					"description": "The positive number of units paid when the enclosing action commits.",
-					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
-				},
-				"from": {
-					"description": "Whether the cost is paid by the action owner or the requirement's resolved target.",
-					"$ref": "urn:serakki:schema:project#/$defs/input.UnitSourceSchema"
-				}
-			},
-			"required": [
-				"cost",
-				"from"
-			],
-			"additionalProperties": false,
-			"description": "One action-requirement unit cost and the runtime item that pays it."
-		},
-		"input.UnitSourceSchema": {
-			"type": "string",
-			"enum": [
-				"self",
-				"target"
-			],
-			"description": "Whether one requirement cost is paid by the action owner or its resolved target."
 		},
 		"input.ModeSchema": {
 			"type": "string",
@@ -1667,6 +1655,33 @@
 			],
 			"additionalProperties": false,
 			"description": "A board query that resolves one Board item that can pay units."
+		},
+		"input.UnitCostSchema": {
+			"type": "object",
+			"properties": {
+				"cost": {
+					"description": "The positive number of units paid when the enclosing action commits.",
+					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+				},
+				"from": {
+					"description": "Whether the cost is paid by the action owner or the requirement's resolved target.",
+					"$ref": "urn:serakki:schema:project#/$defs/input.UnitSourceSchema"
+				}
+			},
+			"required": [
+				"cost",
+				"from"
+			],
+			"additionalProperties": false,
+			"description": "One action-requirement unit cost and the runtime item that pays it."
+		},
+		"input.UnitSourceSchema": {
+			"type": "string",
+			"enum": [
+				"self",
+				"target"
+			],
+			"description": "Whether one requirement cost is paid by the action owner or its resolved target."
 		},
 		"line.RuleSchema": {
 			"oneOf": [
