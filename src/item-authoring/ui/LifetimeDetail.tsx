@@ -47,10 +47,12 @@ export const LifetimeDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 					<RulesDetail rules={timer.rules} />
 				</EditorRootCard>
 			)}
-			<ProductionDetail
-				item={item}
-				kind="lifetime"
-			/>
+			{timer === undefined ? null : (
+				<ProductionDetail
+					item={item}
+					kind="lifetime"
+				/>
+			)}
 		</div>
 	);
 };

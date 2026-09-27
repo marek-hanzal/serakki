@@ -994,7 +994,17 @@ describe("item section form session", () => {
 			expect(
 				container.querySelectorAll('[data-ui="ItemSectionDisableControl"]'),
 			).toHaveLength(1);
+			const timerLines =
+				capability === "lifetime"
+					? "EditorLifetimeLinesCollection"
+					: capability === "interval"
+						? "EditorIntervalLinesCollection"
+						: undefined;
+			if (timerLines !== undefined)
+				expect(container.querySelector(`[data-ui="${timerLines}"]`)).not.toBeNull();
 			await act(async () => disable.click());
+			if (timerLines !== undefined)
+				expect(container.querySelector(`[data-ui="${timerLines}"]`)).toBeNull();
 			expect(state.saveItem).not.toHaveBeenCalled();
 			expect(state.persisted).toBe(configured);
 			await act(async () => {
