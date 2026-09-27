@@ -281,6 +281,7 @@ export const applyMoveOutcomeFx: (props: {
 				JobOwnerBusyError: () => Effect.succeed(undefined),
 				ItemUnitsUnavailableError: () => Effect.succeed(undefined),
 				PreviousSpaceUnavailableError: () => Effect.succeed(undefined),
+				MergeTransportUnavailableError: () => Effect.succeed(undefined),
 			}),
 		);
 		if (merged === undefined) continue;
