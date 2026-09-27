@@ -64,9 +64,11 @@ A receiver-owned Space Merge transports any dragged Item to a Space or its Inven
 
 ## Outcomes
 
-Hint: Item Outcome, Space Outcome, Template Outcome, Roll Order
+Hint: Item Outcome, Move Outcome, Space Outcome, Template Outcome, Roll Order
 
-Line and Merge Outcomes create Items, navigate the player to a numbered Space, Previous Space, or Inventory, or apply a Template. Item outputs land in the owner's origin Space even after navigation; a Template outcome without `space` also targets that origin.
+Line and Merge Outcomes create Items, move their existing owner, navigate the player to a numbered Space, Previous Space, or Inventory, or apply a Template. Item outputs land in the owner's origin Space even after navigation; a Template outcome without `space` also targets that origin.
+
+Move chooses a random eligible cell at its authored Chebyshev distance within the same Board. An empty cell relocates the same Item instance without resetting its state. An occupied cell is eligible only when the moving Item owns a matching explicit Merge; landing there runs that Merge with the mover as source. Without an eligible cell, Move does nothing.
 
 One available weighted set is chosen; if none qualifies, nothing is emitted. Its guaranteed and chance rolls resolve in authored order. One chance check gates its entire roll, and outcome Rules may discard results without rerolling. Order matters: a Template reset erases earlier Item outputs in its Space, while later outputs use the new Board. The last successful Space outcome wins. `space: "previous"` refers only to the last committed navigation; without one, it does nothing.
 
@@ -167,9 +169,9 @@ Prepare a finite resource by hand, then let a nearby producer repeatedly spend i
 
 ## Autonomous Behavior
 
-Hint: clock-interval, item-termination, Distance Query
+Hint: clock-interval, Move Outcome, Directional Merge, Distance Query
 
-Use weighted `clock-interval` Lines, Rules, and distance queries to react to surroundings. A wolf can appear to hop when expiry runs a terminal Line that creates a fresh wolf at random placement; it may land on the same cell. Another Line can require and consume a nearby sheep, producing bones. Producing a fed wolf also creates a new instance unless the original is removed separately.
+Use weighted `clock-interval` Lines, Move outcomes, Rules, and distance queries to react to surroundings. A wolf can wander as the same live Item; if it lands on a Sheep and owns the matching directional Merge, that interaction can transform the encounter and produce bones or meat. Other Lines can independently react to nearby Items. Move avoids destroying an actor and spawning a fresh copy just to change its position.
 
 ## Primitive Combat and Wounded States
 
@@ -179,15 +181,17 @@ Combat can be an authored interaction rather than a separate system. Dragging a 
 
 ## Pollution and Reactive Production
 
-Hint: Item Outcome, Weighted clock-interval Lines, Units Input, Distance Query, Runtime Rule, Disable Rule
+Hint: Item Outcome, Move Outcome, Weighted clock-interval Lines, Units Input, Distance Query, Runtime Rule, Disable Rule
 
-A heavy-industry producer can consume coal and raw ore, then emit an Air Pollution Item alongside its product. Give the pollution one Unit and weighted interval Lines: a common drift spends that Unit and creates a fresh cloud at random placement; a rarer dispersal spends it without replacement. Nearby farms can query for pollution and either slow their production with a runtime Rule or disable it entirely. This creates a reason to build a purifier whose Line consumes nearby pollution, possibly requiring a filter or other supply.
+A heavy-industry producer can consume coal and raw ore, then emit an Air Pollution Item alongside its product. Give the pollution one Unit and weighted interval Lines: a common drift uses Move to relocate the same cloud; a rarer dispersal spends its Unit without replacement. Nearby farms can query for pollution and either slow their production with a runtime Rule or disable it entirely. This creates a reason to build a purifier whose Line consumes nearby pollution, possibly requiring a filter or other supply.
 
 ## Escalating Hazards
 
 Hint: Clock Interval, Weighted Lines, Chance Roll, Item Outcome, Board Capacity
 
 Give a hazard an interval Line that creates more of itself; weights or chance rolls can make spreading uncertain. New copies can spread too, pressing the player to contain them before they occupy the Board and block production or placement. Available cells still constrain successful outcomes, so design the threat and its cleanup route together. The game has no dedicated hard Game Over: installed games keep a current autosave, a separate manual save, and older checkpoints, allowing harsh scenarios that players may recover from by loading an earlier state.
+
+For a timed ending, place a Moon Item with finite Clock lifetime on the same Space as a success marker such as a Lit Beacon. Give it two mutually exclusive `item-termination` Lines: enable the good result when the marker exists, and disable the bad result under that same condition. Their Template outcomes can remake the chosen Space into dawn or disaster when the Moon expires. Without exclusive Rules, both Lines remain eligible and their weights select the ending by chance.
 
 # Discovery
 
