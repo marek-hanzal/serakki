@@ -52,6 +52,20 @@ const setup = async () => {
 								...line,
 								uid: "first",
 							},
+							{
+								...line,
+								uid: "expired",
+								title: "Same title",
+								trigger: "item-termination",
+								terminationCause: "expired",
+							},
+							{
+								...line,
+								uid: "depleted",
+								title: "Same title",
+								trigger: "item-termination",
+								terminationCause: "depleted",
+							},
 						],
 					},
 				},
@@ -195,6 +209,7 @@ it("discovers authored lines in order and accepts a lightweight detail revision 
 			(tool) => tool.name === "item_lines",
 		);
 		expect(descriptor?.description).toContain("trigger");
+		expect(descriptor?.description).toContain("terminationCause");
 		expect(descriptor?.description).toContain("weight");
 		expect(descriptor?.description).toContain("authored order");
 		expect(descriptor?.description).toContain("project revision");
@@ -211,6 +226,13 @@ it("discovers authored lines in order and accepts a lightweight detail revision 
 	const listing = response.content[0];
 	if (listing?.type !== "text") throw new Error("Missing line listing.");
 	expect(listing.text).toContain("Trigger: clock-interval; Weight: 7");
+	expect(listing.text).toContain(
+		'"Same title" [line:"expired"]\n  Default: false; Trigger: item-termination; Termination cause: expired',
+	);
+	expect(listing.text).toContain(
+		'"Same title" [line:"depleted"]\n  Default: false; Trigger: item-termination; Termination cause: depleted',
+	);
+	expect(listing.text).not.toMatch(/Trigger: (?:manual|clock-interval); Termination cause:/);
 	const lineUids = [
 		...listing.text.matchAll(/\[line:("(?:[^"\\]|\\.)*")\]/g),
 	].map((match) => JSON.parse(match[1]));
