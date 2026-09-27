@@ -8,6 +8,7 @@ import type { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidErr
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import type { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
 import type { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
 import type { ItemNotOnGridError } from "~/item-location/error/ItemNotOnGridError";
 import type { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
@@ -58,7 +59,7 @@ export const advanceRuntimeElapsedFx: (
 ) => Effect.Effect<
 	AdvanceRuntimeElapsedResult,
 	AdvanceRuntimeElapsedError,
-	RuntimeStoreFx | GameConfigFx
+	RuntimeStoreFx | GameConfigFx | MergeRuntimeFx
 > = Effect.fn("advanceRuntimeElapsedFx")(function* ({ elapsedMs }: AdvanceRuntimeElapsedProps) {
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {

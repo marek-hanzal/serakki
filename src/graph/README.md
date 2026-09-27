@@ -35,6 +35,7 @@ Edges reference reified operation records. Full operation data preserves line in
 | --- | --- |
 | `line-material`, `line-unit-selector`, `line-unit-cost` | Selected material/provider or self payer → line owner. Input data keeps consume/reserve, quantity, cost and query distance. |
 | `line-item-outcome` | Line owner → outcome item; Clock-selected and manual lines share this kind and preserve their flags. |
+| `move-outcome` | Outcome owner → itself; preserves an authored Move occurrence and distance without claiming a newly produced item. |
 | `merge-target` | Source-owned merge owner → selected target. Never a claim of production. |
 | `merge-replacement` | Merge owner → replacement; operation and role identify whose instance is replaced. |
 | `merge-target-replacement` | Directional merge target → replacement, with the source-owned operation attached. |

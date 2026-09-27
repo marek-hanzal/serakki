@@ -172,6 +172,12 @@ export const readGraphFlowEvidenceFn = (
 			match(outcome)
 				.with(
 					{
+						type: "move",
+					},
+					(value) => `Outcome: move the existing item within ${value.distance} range`,
+				)
+				.with(
+					{
 						type: "item",
 					},
 					(value) =>

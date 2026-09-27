@@ -1,4 +1,4 @@
-import { match } from "ts-pattern";
+import { matchesBoardDistanceFn } from "~/item-location/fn/matchesBoardDistanceFn";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 
@@ -12,16 +12,12 @@ export const matchesQueryLocationFn = ({
 	readonly origin?: BoardLocationSchema.Type;
 	readonly query: QuerySchema.Type;
 }): boolean => {
-	if (origin === undefined || location.space !== origin.space) return false;
-	const distance = Math.max(
-		Math.abs(location.position.x - origin.position.x),
-		Math.abs(location.position.y - origin.position.y),
+	return (
+		origin !== undefined &&
+		matchesBoardDistanceFn({
+			location,
+			origin,
+			distance: query.distance,
+		})
 	);
-	return match(query.distance)
-		.with("self", () => distance === 0)
-		.with("close", () => distance === 1)
-		.with("near-close", () => distance > 0 && distance <= 2)
-		.with("near", () => distance === 2)
-		.with("far", () => distance > 0)
-		.exhaustive();
 };

@@ -30,6 +30,9 @@ defines that direction.
   replacement crossfades. Newly admitted outbound deliveries pull their existing Board actor toward
   the live input owner, using the exact previous and final Runtime identities; missing visuals simply
   use the final snapshot.
+- Move keeps the same actor during empty-cell travel. When Move merges into an occupied cell, its
+  departing actor travels to the target before fading. The target's ordinary Merge replacement
+  or departure presentation begins at contact, even when another Tick commits during that flight.
 - Space and Template use the same sequential transition. The visible Board and its items exit
   together. Until it vanishes, later commits may update that visible Space. After a render barrier,
   the latest snapshot replaces its geometry and actors, the camera fits the new Board immediately,

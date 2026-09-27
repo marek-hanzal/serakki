@@ -59,6 +59,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"merge-replacement",
 				"merge-target-replacement",
 				"line-item-outcome",
+				"move-outcome",
 				"merge-item-outcome",
 				"depletion-item-outcome",
 				"space-outcome",

@@ -12,6 +12,8 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"line-unit-cost":
 		"Unit-paying owner or selected provider → line owner; annotations retain whether units come from self or target.",
 	"line-item-outcome": "Line owner → item outcome; includes outcomes of Clock-selected lines.",
+	"move-outcome":
+		"Outcome owner → itself; moves an existing Board identity within the authored distance and may trigger a source-owned merge. This is not an item producer.",
 	"merge-target": "Merge owner → selected merge target; distinct from produced-item edges.",
 	"merge-replacement": "Merge owner → replacement item; distinct from a production line outcome.",
 	"merge-target-replacement":

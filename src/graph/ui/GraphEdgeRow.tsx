@@ -15,6 +15,7 @@ const KindLabels = {
 	"line-unit-selector": "Line unit selector",
 	"line-unit-cost": "Line unit cost",
 	"line-item-outcome": "Line output",
+	"move-outcome": "Move outcome",
 	"merge-target": "Merge target",
 	"merge-replacement": "Merge replacement",
 	"merge-target-replacement": "Merge target replacement",

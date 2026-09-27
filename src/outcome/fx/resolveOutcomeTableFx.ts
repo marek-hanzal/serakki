@@ -48,6 +48,26 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 				match(entry)
 					.with(
 						{
+							type: "move",
+						},
+						(outcome) =>
+							Effect.gen(function* () {
+								if (
+									!(yield* resolveOutcomeRulesEnabledFx({
+										origin,
+										rules: outcome.rules,
+									}))
+								)
+									return undefined;
+								return {
+									type: "move",
+									ownerItemId,
+									distance: outcome.distance,
+								} satisfies ResolvedOutcome.Move;
+							}),
+					)
+					.with(
+						{
 							type: "item",
 						},
 						(outcome) =>

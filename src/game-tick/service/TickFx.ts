@@ -4,11 +4,12 @@ import type { TickPerformance } from "~/game-tick/type/TickPerformance";
 import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import type { AdvanceRuntimeElapsedError } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import type { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
 
 type RuntimeAdvanceFx = Effect.Effect<
 	number,
 	AdvanceRuntimeElapsedError,
-	RuntimeStoreFx | GameConfigFx
+	RuntimeStoreFx | GameConfigFx | MergeRuntimeFx
 >;
 
 interface TickFxService {

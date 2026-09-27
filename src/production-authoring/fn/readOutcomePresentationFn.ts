@@ -30,6 +30,19 @@ export const readOutcomePresentationFn = ({
 	const presentation = match(outcome)
 		.with(
 			{
+				type: "move",
+			},
+			(value) => ({
+				label: translator.textFn("Move"),
+				searchTerms: [
+					"move",
+					value.distance,
+				],
+				summary: `${translator.textFn("Move")} · ${translator.textFn(value.distance)}${ruleSummary}`,
+			}),
+		)
+		.with(
+			{
 				type: "item",
 			},
 			(value) => {

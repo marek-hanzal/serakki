@@ -27,6 +27,12 @@ const readItemSidesFn = (line: LineSchema.Type) => {
 				match(outcome)
 					.with(
 						{
+							type: "move",
+						},
+						() => {},
+					)
+					.with(
+						{
 							type: "item",
 						},
 						({ itemUid }) => {

@@ -1,0 +1,241 @@
+import { Effect, Random } from "effect";
+import { ItemJobScopedError } from "~/game-runtime/error/ItemJobScopedError";
+import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
+import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
+import { ItemNotOnGridError } from "~/item-location/error/ItemNotOnGridError";
+import { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
+import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
+import { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
+import { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
+import { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
+import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
+import { ItemUnitsUnavailableError } from "~/production-action/error/ItemUnitsUnavailableError";
+import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
+import { TemplateNotFoundError } from "~/board-template/error/TemplateNotFoundError";
+import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
+import { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
+import { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
+import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
+import type { EngineFact } from "~/game-event/type/EngineFact";
+import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
+import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
+import { matchesBoardDistanceFn } from "~/item-location/fn/matchesBoardDistanceFn";
+import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
+import { readGridLocationKeyFn } from "~/item-location/fn/readGridLocationKeyFn";
+import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
+import { makeMergeRandomFx } from "~/item-merge/fx/makeMergeRandomFx";
+import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
+import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
+
+interface MoveOutcomeResult {
+	readonly runtime: RuntimeSchema.Type;
+	readonly facts: readonly EngineFact[];
+}
+
+type MoveOutcomeError =
+	| ItemJobScopedError
+	| ItemNotFoundError
+	| ItemNotOnBoardError
+	| ItemNotOnGridError
+	| ItemStatefulError
+	| JobOwnerBusyError
+	| ItemUnitsUnavailableError
+	| PlacementUnavailableError
+	| TemplateNotFoundError
+	| LineNotFoundError
+	| RuntimeInvalidError
+	| PlacementPlanInvalidError
+	| InputRunPlanInvalidError
+	| JobNotFoundError
+	| JobNotReadyError
+	| JobQueueFullError;
+
+/** Picks one legal Board cell uniformly, then uses canonical movement or directional merge settlement. */
+export const applyMoveOutcomeFx: (props: {
+	readonly outcome: ResolvedOutcome.Move;
+	readonly runtime: RuntimeSchema.Type;
+	readonly visitedMerges?: ReadonlySet<string>;
+}) => Effect.Effect<
+	MoveOutcomeResult,
+	MoveOutcomeError,
+	GameConfigFx | RuntimeFx | MergeRuntimeFx
+> = Effect.fn("applyMoveOutcomeFx")(function* ({
+	outcome,
+	runtime,
+	visitedMerges = new Set<string>(),
+}: {
+	readonly outcome: ResolvedOutcome.Move;
+	readonly runtime: RuntimeSchema.Type;
+	readonly visitedMerges?: ReadonlySet<string>;
+}) {
+	const source = runtime.items.find(
+		(item): item is BoardRuntimeItemSchema.Type =>
+			item.id === outcome.ownerItemId && item.location.scope === "board",
+	);
+	if (source === undefined)
+		return {
+			runtime,
+			facts: [] as readonly EngineFact[],
+		};
+	const size = readBoardSizeFn({
+		config: yield* GameConfigFx,
+		runtime,
+		space: source.location.space,
+	});
+	const occupied = new Map<string, BoardRuntimeItemSchema.Type>(
+		runtime.items.flatMap((item) =>
+			item.location.scope === "board"
+				? [
+						[
+							readGridLocationKeyFn(item.location),
+							item as BoardRuntimeItemSchema.Type,
+						] as const,
+					]
+				: [],
+		),
+	);
+	const claimed = new Set(
+		readGridLocationClaimsFn({
+			runtime,
+		}).map((claim) => readGridLocationKeyFn(claim.location)),
+	);
+	const candidates: {
+		location: BoardLocationSchema.Type;
+		target?: BoardRuntimeItemSchema.Type;
+		ruleIndex?: number;
+	}[] = readBoardLocationsFn({
+		size,
+		space: source.location.space,
+	}).flatMap((location) => {
+		if (
+			!matchesBoardDistanceFn({
+				location,
+				origin: source.location,
+				distance: outcome.distance,
+			})
+		)
+			return [];
+		const key = readGridLocationKeyFn(location);
+		const target = occupied.get(key);
+		if (target === undefined)
+			return claimed.has(key)
+				? []
+				: [
+						{
+							location,
+						},
+					];
+		const ruleIndex =
+			source.item.merge?.findIndex(
+				(rule) =>
+					rule.action !== "space" &&
+					selectItemsFn({
+						items: [
+							target.item,
+						],
+						selector: rule.target,
+					}).length > 0,
+			) ?? -1;
+		return ruleIndex < 0 || visitedMerges.has(`${source.id}:${target.id}:${ruleIndex}`)
+			? []
+			: [
+					{
+						location,
+						target,
+						ruleIndex,
+					},
+				];
+	});
+	if (candidates.length === 0)
+		return {
+			runtime,
+			facts: [] as readonly EngineFact[],
+		};
+	const selected =
+		candidates[
+			yield* Random.nextIntBetween(0, candidates.length, {
+				halfOpen: true,
+			})
+		];
+	if (selected.target === undefined) {
+		const moved = yield* reviseRuntimeItemFx({
+			item: {
+				...source,
+				location: selected.location,
+			},
+		});
+		return {
+			runtime: {
+				...runtime,
+				items: runtime.items.map((item) => (item.id === source.id ? moved : item)),
+			},
+			facts: [
+				{
+					type: GameEventEnumSchema.enum.ItemPlaced,
+					itemId: source.id,
+					itemUid: source.item.uid,
+					originItemId: source.id,
+					previousLocation: source.location,
+					location: selected.location,
+				},
+			] satisfies EngineFact[],
+		};
+	}
+	const target = yield* readBoardRuntimeItemByIdFx({
+		itemId: selected.target.id,
+		runtime,
+	});
+	const rule = source.item.merge?.[selected.ruleIndex ?? -1];
+	if (rule === undefined || rule.action === "space")
+		return {
+			runtime,
+			facts: [] as readonly EngineFact[],
+		};
+	const merge = yield* MergeRuntimeFx;
+	const merged = yield* makeMergeRandomFx({
+		program: merge.applyFx({
+			rule,
+			ruleIndex: selected.ruleIndex ?? -1,
+			runtime,
+			source,
+			target,
+			visitedMerges: new Set([
+				...visitedMerges,
+				`${source.id}:${target.id}:${selected.ruleIndex ?? -1}`,
+			]),
+		}),
+		rule,
+		ruleIndex: selected.ruleIndex ?? -1,
+		source,
+		target,
+	}).pipe(Effect.catchTag("PreviousSpaceUnavailableError", () => Effect.succeed(undefined)));
+	if (merged === undefined)
+		return {
+			runtime,
+			facts: [] as readonly EngineFact[],
+		};
+	return {
+		runtime: merged.runtime,
+		facts: [
+			{
+				type: GameEventEnumSchema.enum.ItemMerged,
+				sourceItemId: source.id,
+				sourceItemUid: source.item.uid,
+				targetItemId: target.id,
+				targetItemUid: target.item.uid,
+				action: rule.action,
+				effect: rule.effect,
+				resultItemUid: rule.effect === "replace" ? rule.result : undefined,
+				via: "move",
+			},
+			...merged.facts,
+		] satisfies EngineFact[],
+	};
+});

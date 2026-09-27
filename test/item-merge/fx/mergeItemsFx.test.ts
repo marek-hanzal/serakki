@@ -133,6 +133,137 @@ const combinations: ReadonlyArray<{
 ];
 
 describe("mergeItemsFx", () => {
+	it("lets a manual merge Move cascade to a different target without revisiting its first pair", () => {
+		const sourceLocation = {
+			scope: "board" as const,
+			space: 0,
+			position: {
+				x: 1,
+				y: 1,
+			},
+		};
+		const state = makeState({
+			sourceLocation,
+			targetLocation: {
+				scope: "board",
+				space: 0,
+				position: {
+					x: 2,
+					y: 1,
+				},
+			},
+		});
+		const blockers = [
+			[
+				0,
+				0,
+			],
+			[
+				1,
+				0,
+			],
+			[
+				2,
+				0,
+			],
+			[
+				0,
+				1,
+			],
+			[
+				0,
+				2,
+			],
+			[
+				2,
+				2,
+			],
+		] as const;
+		const result = Effect.runSync(
+			runMergeFx().pipe(
+				useGameFx({
+					config: createMergeTestConfig({
+						board: {
+							width: 3,
+							height: 3,
+						},
+						rule: {
+							target: {
+								type: "item",
+								itemUid: "target",
+							},
+							action: "use",
+							effect: "keep",
+							outcome: {
+								set: [
+									{
+										weight: 1,
+										rules: [],
+										roll: [
+											{
+												type: "guaranteed",
+												outcome: [
+													{
+														type: "move",
+														distance: "close",
+														rules: [],
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
+					}),
+					state: {
+						...state,
+						items: [
+							...state.items,
+							{
+								id: "runtime:second-target",
+								itemUid: "target",
+								location: {
+									scope: "board",
+									space: 0,
+									position: {
+										x: 1,
+										y: 2,
+									},
+								},
+							},
+							...blockers.map(([x, y]) => ({
+								id: `blocker:${x}:${y}`,
+								itemUid: "blocker",
+								location: {
+									scope: "board" as const,
+									space: 0,
+									position: {
+										x,
+										y,
+									},
+								},
+							})),
+						],
+					},
+				}),
+			),
+		);
+		expect(result.after.items.find((item) => item.id === "runtime:source")?.mergeSequence).toBe(
+			2,
+		);
+		expect(
+			result.transition.events.filter((event) => event.type === "item:merged"),
+		).toHaveLength(2);
+		expect(result.transition.events).toContainEqual(
+			expect.objectContaining({
+				type: "item:merged",
+				sourceItemId: "runtime:source",
+				targetItemId: "runtime:second-target",
+				via: "move",
+			}),
+		);
+	});
 	for (const { action, effect } of combinations) {
 		it(`applies ${action} + ${effect} explicitly to one source and target identity`, () => {
 			const targetSelector = {
