@@ -143,6 +143,30 @@ export const ItemSchema = z
 	})
 	.meta({
 		id: "ItemSchema",
+		if: {
+			properties: {
+				lines: {
+					contains: {
+						properties: {
+							trigger: {
+								const: LineTriggerEnumSchema.enum["clock-interval"],
+							},
+						},
+						required: [
+							"trigger",
+						],
+					},
+				},
+			},
+			required: [
+				"lines",
+			],
+		},
+		then: {
+			required: [
+				"interval",
+			],
+		},
 		description:
 			"An ordinary item with optional production and independent Lifetime and Interval timers.",
 	});
