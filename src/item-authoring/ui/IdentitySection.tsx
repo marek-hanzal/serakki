@@ -34,28 +34,30 @@ export const IdentitySection = () => {
 					</div>
 					<div className="flex items-start justify-between gap-4">
 						<ItemInterfaceField />
+						<form.AppField name="terminationMode">
+							{(field) => (
+								<EditorChoiceControl
+									label={translator.textFn("Termination mode")}
+									value={field.state.value ?? "loose-kill"}
+									options={[
+										{
+											value: "loose-kill",
+											label: translator.textFn("Loose-kill"),
+											description: <Mx label="Termination loose-kill help" />,
+										},
+										{
+											value: "kill-switch",
+											label: translator.textFn("Kill switch"),
+											description: (
+												<Mx label="Termination kill-switch help" />
+											),
+										},
+									]}
+									onChangeFn={field.handleChange}
+								/>
+							)}
+						</form.AppField>
 					</div>
-					<form.AppField name="terminationMode">
-						{(field) => (
-							<EditorChoiceControl
-								label={translator.textFn("Termination mode")}
-								value={field.state.value ?? "loose-kill"}
-								options={[
-									{
-										value: "loose-kill",
-										label: translator.textFn("Loose-kill"),
-										description: <Mx label="Termination loose-kill help" />,
-									},
-									{
-										value: "kill-switch",
-										label: translator.textFn("Kill switch"),
-										description: <Mx label="Termination kill-switch help" />,
-									},
-								]}
-								onChangeFn={field.handleChange}
-							/>
-						)}
-					</form.AppField>
 					<form.AppField name="music">
 						{(field) => (
 							<EditorMusicSelection
