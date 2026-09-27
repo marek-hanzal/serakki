@@ -19,7 +19,10 @@ const setupFn = async () => {
 	const notifyFn = vi.fn();
 	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
 	const config = createJobTestConfig();
-	const first = config.items.forge.lines[0]!;
+	const first = {
+		...config.items.forge.lines[0]!,
+		default: true,
+	};
 	const sibling = {
 		...first,
 		uid: "sibling",
@@ -79,6 +82,7 @@ const setupFn = async () => {
 			}),
 		});
 	return {
+		client,
 		repository,
 		notifyFn,
 		readFn,
@@ -211,6 +215,111 @@ it("rejects an entire batch before writing when a later operation or resulting i
 			])
 		).isError,
 	).toBe(true);
+	expect(writeSpy).not.toHaveBeenCalled();
+	expect(notifyFn).not.toHaveBeenCalled();
+	expect(await readFn()).toEqual(before);
+});
+
+it.each([
+	"clear-first",
+	"set-first",
+] as const)("transfers Default between existing lines when operations run %s", async (order) => {
+	const { client, readFn, callFn, first, sibling } = await setupFn();
+	const before = await readFn();
+	const clear = {
+		operation: "replace",
+		itemUid: "forge",
+		lineUid: first.uid,
+		line: {
+			...readLineAuthoringFn(first),
+			default: false,
+		},
+	};
+	const select = {
+		operation: "replace",
+		itemUid: "forge",
+		lineUid: sibling.uid,
+		line: {
+			...readLineAuthoringFn(sibling),
+			default: true,
+		},
+	};
+	const response = await callFn(
+		before.revision,
+		order === "clear-first"
+			? [
+					clear,
+					select,
+				]
+			: [
+					select,
+					clear,
+				],
+	);
+	expect(response.isError).not.toBe(true);
+	const after = await readFn();
+	expect(after.config.items.forge.lines.map((line) => line.default)).toEqual([
+		false,
+		true,
+	]);
+	const canonical = await client.callTool({
+		name: "item_json",
+		arguments: {
+			itemUid: "forge",
+		},
+	});
+	const content = canonical.content[0];
+	if (content?.type !== "text") throw new Error("Missing canonical item.");
+	const canonicalItem = JSON.parse(content.text) as {
+		item: {
+			lines: {
+				default: boolean;
+			}[];
+		};
+	};
+	expect(canonicalItem.item.lines.map((line) => line.default)).toEqual([
+		false,
+		true,
+	]);
+	const validation = await client.callTool({
+		name: "validate_project",
+		arguments: {},
+	});
+	expect(validation.content[0]).toMatchObject({
+		text: expect.not.stringContaining("line:multiple-selections"),
+	});
+});
+
+it("rejects a cross-item batch with two final Defaults without any partial write", async () => {
+	const { repository, notifyFn, readFn, callFn, first, sibling } = await setupFn();
+	const before = await readFn();
+	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
+	const response = await callFn(before.revision, [
+		{
+			operation: "replace",
+			itemUid: "other",
+			lineUid: "other-line",
+			line: {
+				...readLineAuthoringFn(first),
+				title: "Valid change",
+			},
+		},
+		{
+			operation: "replace",
+			itemUid: "forge",
+			lineUid: sibling.uid,
+			line: {
+				...readLineAuthoringFn(sibling),
+				default: true,
+			},
+		},
+	]);
+	expect(response.isError).toBe(true);
+	expect(response.content[0]).toMatchObject({
+		text: expect.stringContaining(
+			`lines[1].default: Item forge marks both ${first.uid} and ${sibling.uid}`,
+		),
+	});
 	expect(writeSpy).not.toHaveBeenCalled();
 	expect(notifyFn).not.toHaveBeenCalled();
 	expect(await readFn()).toEqual(before);

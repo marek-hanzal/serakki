@@ -55,6 +55,23 @@ it("explains invalid create_item lines without persisting a candidate or changin
 	const client = await connectMcpClient(port);
 	const before = await Effect.runPromise(repository.readProjectFx(projectId));
 	const writeSpy = vi.spyOn(repository, "upsertItemFx");
+	const duplicateDefault = await client.callTool({
+		name: "create_item",
+		arguments: jsonToolInputFn({
+			title: "Two defaults",
+			lines: [
+				lineFn("First", "manual", true),
+				lineFn("Second", "manual", true),
+			],
+		}),
+	});
+	expect(duplicateDefault.isError).toBe(true);
+	expect(duplicateDefault.content[0]).toMatchObject({
+		text: expect.stringMatching(
+			/lines\[1\]\.default: Item .* marks both .* and .* as authored default lines\./,
+		),
+	});
+	expect(await Effect.runPromise(repository.readProjectFx(projectId))).toEqual(before);
 	for (const { input, path } of [
 		{
 			input: {
@@ -161,4 +178,11 @@ it("explains invalid create_item lines without persisting a candidate or changin
 			"Valid passive",
 		]),
 	);
+	const validation = await client.callTool({
+		name: "validate_project",
+		arguments: {},
+	});
+	expect(validation.content[0]).toMatchObject({
+		text: expect.not.stringContaining("line:multiple-selections"),
+	});
 });
