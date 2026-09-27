@@ -30,6 +30,39 @@ it("serves audits, frozen pages and mixed graph batches through the registered M
 	harness.ownership.setProjectContextFn(project.config.meta.id);
 	await Effect.runPromise(harness.ownership.startLocalFx);
 	const client = await connectMcpClient(harness.port);
+	const descriptor = (await client.listTools()).tools.find((tool) => tool.name === "graph_audit");
+	expect(descriptor?.description).toContain("itemUids");
+	expect(descriptor?.description).toContain("1–50");
+	const scoped = graphTextFn(
+		await client.callTool({
+			name: "graph_audit",
+			arguments: {
+				audit: "dangling",
+				itemUids: [
+					"forgotten",
+					"forgotten",
+					"middle",
+				],
+			},
+		}),
+	);
+	expect(scoped.text).toContain("Audit matches: 1");
+	expect(scoped.text).toContain("forgotten [item:forgotten]");
+	expect(scoped.text).not.toContain("forgottenOther [item:forgottenOther]");
+	const unknown = await client.callTool({
+		name: "graph_audit",
+		arguments: {
+			audit: "dangling",
+			itemUids: [
+				"forgotten",
+				"unknown",
+			],
+		},
+	});
+	expect(unknown.isError).toBe(true);
+	expect(unknown.content[0]).toMatchObject({
+		text: expect.stringContaining("unknown"),
+	});
 	const first = graphTextFn(
 		await client.callTool({
 			name: "graph_audit",
@@ -67,6 +100,9 @@ it("serves audits, frozen pages and mixed graph batches through the registered M
 						query: {
 							kind: "audit",
 							audit: "dangling",
+							itemUids: [
+								"forgotten",
+							],
 						},
 					},
 					{
@@ -104,7 +140,7 @@ it("serves audits, frozen pages and mixed graph batches through the registered M
 	);
 	expect(readSpy).toHaveBeenCalledTimes(1);
 	const [, finished, release, operations, flow, invalid] = batch.text.split(/^Query: /m);
-	expect(finished).toContain("Audit matches: 2");
+	expect(finished).toContain("Audit matches: 1");
 	expect(release).toContain("templateOnly [item:templateOnly]");
 	expect(operations).toContain("middle [item:middle]");
 	expect(flow).toContain("middle [item:middle]");
