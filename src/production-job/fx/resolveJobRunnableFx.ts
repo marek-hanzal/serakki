@@ -43,7 +43,7 @@ export const resolveJobRunnableFx = Effect.fn("resolveJobRunnableFx")(function* 
 	});
 	const rules = yield* lineRulesFx({
 		origin: owner.location,
-		rules: line.rules,
+		rules: line.rules.filter((rule) => rule.type === "enable" || rule.type === "disable"),
 	}).pipe(
 		Effect.provideService(RuntimeFx, {
 			read: Effect.succeed(runtime),
