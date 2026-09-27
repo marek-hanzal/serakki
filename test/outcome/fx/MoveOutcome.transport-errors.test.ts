@@ -1,0 +1,191 @@
+import { Cause, Effect, Exit, Random } from "effect";
+import { expect, it } from "vitest";
+import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
+import { useGameFx } from "~test/support/useGameFx";
+import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
+import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
+import { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
+import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import {
+	createConfigFn,
+	spawnFx,
+	validateFx,
+	readFx,
+	saveFx,
+	applyFx,
+} from "./MoveOutcome.transport.test/fixture";
+
+it("still blocks on receiver output overflow, rolls back its room and cursor, then retries when capacity returns", () => {
+	const config = createConfigFn({
+		type: "inventory",
+		templateUid: "room",
+	});
+	config.items.portal.merge![0].outcome = tableFn([
+		{
+			type: "item",
+			itemUid: "reward",
+			quantity: {
+				min: 2,
+				max: 2,
+			},
+			placement: "drop",
+			rules: [],
+		},
+	]);
+	config.items.blocker = {
+		...config.items.reward,
+		uid: "blocker",
+		lifetime: {
+			durationMs: 300,
+			enable: true,
+			rules: [],
+		},
+	};
+	const result = Effect.runSync(
+		Effect.gen(function* () {
+			yield* validateFx;
+			yield* spawnFx("moving", "owner", 0);
+			yield* spawnFx("receiver", "portal", 1);
+			yield* spawnFx("blocker", "blocker", 2);
+			yield* enqueueLineFx({
+				ownerItemId: "moving",
+				lineUid: "run",
+			});
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 100,
+			});
+			const running = yield* readFx;
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 100,
+			});
+			const blocked = yield* readFx;
+			yield* saveFx;
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 200,
+			});
+			return {
+				running,
+				blocked,
+				after: yield* readFx,
+				saved: yield* saveFx,
+			};
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+			Random.withSeed("output-overflow"),
+		),
+	);
+	expect(result.blocked.runtime.jobs[0]).toMatchObject({
+		id: result.running.runtime.jobs[0].id,
+		remainingMs: 0,
+	});
+	expect(result.blocked.runtime.templateUidBySpace).toEqual({});
+	const blockedReceiver = result.blocked.runtime.items.find((item) => item.id === "receiver")!;
+	expect(blockedReceiver.inventories).toBeUndefined();
+	expect(blockedReceiver.mergeSequence).toBeUndefined();
+	expect(
+		result.blocked.runtime.items.find((item) => item.id === "moving")?.location,
+	).toMatchObject({
+		scope: "board",
+		space: 0,
+	});
+	expect(
+		result.blocked.events.some(
+			(event) => event.type === "item:moved" || event.type === "item:spawned",
+		),
+	).toBe(false);
+	expect(result.saved.jobs).toEqual([]);
+	const receiver = result.saved.items.find((item) => item.id === "receiver")!;
+	expect(receiver.inventories?.room).toEqual(expect.any(Number));
+	expect(receiver.mergeSequence).toBe(1);
+	expect(result.saved.items.find((item) => item.id === "moving")?.location).toMatchObject({
+		scope: "board",
+		space: receiver.inventories!.room,
+	});
+	expect(result.saved.items.filter((item) => item.itemUid === "reward")).toHaveLength(2);
+});
+it("keeps direct player transport's original placement failure and does not publish the rejected draft", () => {
+	const result = Effect.runSync(
+		Effect.gen(function* () {
+			yield* validateFx;
+			yield* spawnFx("moving", "owner", 0);
+			yield* spawnFx("receiver", "portal", 1);
+			for (const x of [
+				0,
+				1,
+			])
+				yield* spawnFx(`blocker-${x}`, "reward", x, 1);
+			const before = yield* readFx;
+			const source = before.runtime.items.find((item) => item.id === "moving")!;
+			const target = before.runtime.items.find((item) => item.id === "receiver")!;
+			const attempt = yield* mergeItemsFx({
+				sourceItemId: source.id,
+				sourceRevision: source.revision,
+				targetItemId: target.id,
+				targetRevision: target.revision,
+			}).pipe(Effect.result);
+			return {
+				before,
+				after: yield* (yield* CommittedTransitionsFx).read,
+				attempt,
+			};
+		}).pipe(
+			useGameFx({
+				config: createConfigFn(1, 2),
+			}),
+			Random.withSeed("direct-full"),
+		),
+	);
+	expect(result.after).toBe(result.before);
+	expect(result.attempt._tag).toBe("Failure");
+	if (result.attempt._tag !== "Failure") throw new Error("Expected rejected transport");
+	expect(result.attempt.failure).toMatchObject({
+		_tag: "PlacementUnavailableError",
+		reason: "board:full",
+	});
+});
+it("does not treat a defect with a transport rejection tag as an unavailable candidate", () => {
+	const defect = new MergeTransportUnavailableError({
+		cause: new PlacementUnavailableError({
+			itemUid: "owner",
+			placement: "drop",
+			quantity: 1,
+			remainingQuantity: 1,
+			reason: "board:full",
+		}),
+	});
+	const result = Effect.runSync(
+		Effect.gen(function* () {
+			yield* validateFx;
+			yield* spawnFx("moving", "owner", 0);
+			yield* spawnFx("receiver", "portal", 1);
+			const before = yield* readFx;
+			const exit = yield* applyFx.pipe(
+				Effect.provideService(MergeRuntimeFx, {
+					applyFx: () => Effect.die(defect),
+				}),
+				Effect.exit,
+			);
+			return {
+				before,
+				after: yield* (yield* CommittedTransitionsFx).read,
+				exit,
+			};
+		}).pipe(
+			useGameFx({
+				config: createConfigFn(1, 2),
+			}),
+		),
+	);
+	expect(result.after).toBe(result.before);
+	expect(Exit.isFailure(result.exit)).toBe(true);
+	if (!Exit.isFailure(result.exit)) throw new Error("Expected defect");
+	expect(Cause.findDefect(result.exit.cause)).toMatchObject({
+		_tag: "Success",
+		success: defect,
+	});
+});

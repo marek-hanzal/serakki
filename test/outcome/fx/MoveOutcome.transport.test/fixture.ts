@@ -1,0 +1,147 @@
+import { Effect } from "effect";
+import { expect } from "vitest";
+import { configFn, tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
+import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
+import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
+import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { applyMoveOutcomeFx } from "~/outcome/fx/applyMoveOutcomeFx";
+import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
+
+export const createConfigFn = (space: SpaceDestinationSchema.Type = 1, width = 3) => {
+	const base = configFn(
+		tableFn([
+			{
+				type: "move",
+				distance: "close",
+				rules: [],
+			},
+		]),
+		width,
+	);
+	return GameConfigSchema.parse({
+		...base,
+		start: {
+			currentSpace: 0,
+			spaces: [
+				{
+					space: 0,
+					templateUid: "initial",
+				},
+			],
+		},
+		items: {
+			...base.items,
+			owner: {
+				...base.items.owner,
+				lines: [
+					{
+						...base.items.owner.lines[0],
+						runtimeMs: 100,
+					},
+				],
+			},
+			portal: {
+				...base.items.reward,
+				uid: "portal",
+				title: "Portal",
+				merge: [
+					{
+						action: "space",
+						space,
+						effect: "keep",
+					},
+				],
+			},
+		},
+		templates: [
+			{
+				uid: "room",
+				title: "Room",
+				width: 2,
+				height: 1,
+				board: [],
+			},
+			{
+				uid: "initial",
+				title: "Initial",
+				width,
+				height: 1,
+				board: [],
+			},
+		],
+	});
+};
+export const spawnFx = (id: string, itemUid: string, x: number, space = 0) =>
+	spawnItemFx({
+		id,
+		itemUid,
+		location: {
+			scope: "board",
+			space,
+			position: {
+				x,
+				y: 0,
+			},
+		},
+	});
+export const validateFx = Effect.gen(function* () {
+	const diagnostics = yield* validateGameConfigFx({
+		config: GameConfigSchema.parse(yield* GameConfigFx),
+		provenance: {
+			items: {},
+		},
+	});
+	expect(diagnostics.filter((entry) => entry.severity === "error")).toEqual([]);
+});
+export const readFx = Effect.gen(function* () {
+	const transition = yield* (yield* CommittedTransitionsFx).read;
+	yield* assertRuntimeFx({
+		runtime: transition.runtime,
+	});
+	return transition;
+});
+export const saveFx = Effect.gen(function* () {
+	const { runtime } = yield* readFx;
+	const state = StateSchema.parse(
+		JSON.parse(
+			JSON.stringify(
+				fromRuntimeFn({
+					runtime,
+				}),
+			),
+		),
+	);
+	const hydrated = yield* fromStateFx({
+		state,
+	});
+	expect(
+		fromRuntimeFn({
+			runtime: hydrated,
+		}),
+	).toEqual(state);
+	return state;
+});
+export const applyFx = modifyRuntimeFx((runtime) =>
+	Effect.gen(function* () {
+		const moved = yield* applyMoveOutcomeFx({
+			outcome: {
+				type: "move",
+				ownerItemId: "moving",
+				distance: "close",
+			},
+			runtime,
+		});
+		return [
+			moved,
+			moved.runtime,
+			moved.facts,
+		] as const;
+	}),
+);

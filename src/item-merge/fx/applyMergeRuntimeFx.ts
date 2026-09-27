@@ -1,3 +1,4 @@
+import { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
 import { resolveInventoryFx } from "~/space/fx/resolveInventoryFx";
@@ -382,7 +383,17 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 							y: Math.floor(size.height / 2),
 						},
 					},
-				});
+				}).pipe(
+					// Only receiver relocation is candidate admission. Failure while
+					// settling target effects or authored output must still block.
+					Effect.catchTag("PlacementUnavailableError", (cause) =>
+						Effect.fail(
+							new MergeTransportUnavailableError({
+								cause,
+							}),
+						),
+					),
+				);
 				return {
 					facts: [
 						...(inventory?.initialization === undefined
