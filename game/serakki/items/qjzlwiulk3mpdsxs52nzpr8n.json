@@ -18,31 +18,29 @@
 					"itemUid": "yrzlnmew6w1t0750olwnte0b"
 				},
 				"action": "consume",
-				"outcome": {
-					"set": [
-						{
-							"weight": 1,
-							"rules": [],
-							"roll": [
-								{
-									"type": "guaranteed",
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "w3x58j053qf9fgq90wqqtylq",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"rules": []
-										}
-									]
-								}
-							]
-						}
-					]
-				},
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "w3x58j053qf9fgq90wqqtylq",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
 				"effect": "replace",
 				"result": "v2fk4i47i7709z9r3ah8wjzk"
 			}

@@ -29,41 +29,39 @@
 				"enable": true,
 				"runtimeMs": 0,
 				"input": [],
-				"outcome": {
-					"set": [
-						{
-							"weight": 1,
-							"rules": [],
-							"roll": [
-								{
-									"type": "guaranteed",
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "k5c77w0nkqa2gik8nxj2mrb2",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"rules": []
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "k5c77w0nkqa2gik8nxj2mrb2",
+										"quantity": {
+											"min": 1,
+											"max": 1
 										},
-										{
-											"type": "item",
-											"itemUid": "ynro5iy60hlzcb1q3kd1an8l",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"rules": []
-										}
-									]
-								}
-							]
-						}
-					]
-				},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "ynro5iy60hlzcb1q3kd1an8l",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
 				"rules": []
 			}
 		],

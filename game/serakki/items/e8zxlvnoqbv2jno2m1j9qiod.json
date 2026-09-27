@@ -30,31 +30,29 @@
 				"enable": true,
 				"runtimeMs": 0,
 				"input": [],
-				"outcome": {
-					"set": [
-						{
-							"weight": 1,
-							"rules": [],
-							"roll": [
-								{
-									"type": "guaranteed",
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "r26qlyj1gy45l0a2j4gx9of1",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"rules": []
-										}
-									]
-								}
-							]
-						}
-					]
-				},
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "r26qlyj1gy45l0a2j4gx9of1",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
 				"rules": []
 			}
 		]

@@ -19,34 +19,32 @@ beforeEach(async () => {
 afterEach(async () => harness.close());
 
 const outcomeFn = (templateUid: string, inventory = false) =>
-	OutcomeTableSchema.parse({
-		set: [
-			{
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							inventory
-								? {
-										type: "space",
-										space: {
-											type: "inventory",
-											templateUid,
-										},
-										rules: [],
-									}
-								: {
-										type: "template",
+	OutcomeTableSchema.parse([
+		{
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						inventory
+							? {
+									type: "space",
+									space: {
+										type: "inventory",
 										templateUid,
-										rules: [],
 									},
-						],
-					},
-				],
-			},
-		],
-	});
+									rules: [],
+								}
+							: {
+									type: "template",
+									templateUid,
+									rules: [],
+								},
+					],
+				},
+			],
+		},
+	]);
 
 it.each([
 	false,

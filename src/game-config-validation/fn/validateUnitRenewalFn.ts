@@ -34,7 +34,7 @@ const readOutcomeRecreationCertaintyFn = (
 	outcome: OutcomeTableSchema.Type,
 	itemUid: IdSchema.Type,
 ) => {
-	const sets = outcome.set.map((set) => {
+	const sets = outcome.map((set) => {
 		const rolls = set.roll.map(
 			(roll): OutcomeRecreationCertainty =>
 				match(roll)
@@ -65,10 +65,7 @@ const readOutcomeRecreationCertaintyFn = (
 		return "none" as const;
 	});
 
-	if (
-		sets.every((set) => set === "guaranteed") &&
-		outcome.set.some((set) => set.rules.length === 0)
-	)
+	if (sets.every((set) => set === "guaranteed") && outcome.some((set) => set.rules.length === 0))
 		return "guaranteed";
 	if (sets.some((set) => set !== "none")) return "stochastic";
 	return "none";

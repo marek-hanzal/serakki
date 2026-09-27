@@ -89,38 +89,36 @@ it("keeps later-roll identities searchable and visible when only the first roll 
 		},
 		rules: [],
 	};
-	const value = OutcomeTableSchema.parse({
-		set: [
-			{
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							first,
-						],
-					},
-					{
-						type: "chance",
-						chance: 0.5,
-						outcome: [
-							{
-								...first,
-								itemUid: "second",
-							},
-							first,
-							{
-								type: "template",
-								templateUid: "room",
-								space: 0,
-								rules: [],
-							},
-						],
-					},
-				],
-			},
-		],
-	});
+	const value = OutcomeTableSchema.parse([
+		{
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						first,
+					],
+				},
+				{
+					type: "chance",
+					chance: 0.5,
+					outcome: [
+						{
+							...first,
+							itemUid: "second",
+						},
+						first,
+						{
+							type: "template",
+							templateUid: "room",
+							space: 0,
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	]);
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);

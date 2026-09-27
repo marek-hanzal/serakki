@@ -313,26 +313,24 @@ it("reports start and nested outcome deletion blockers without removing referenc
 	});
 	config.items.water!.lines = [
 		createLine({
-			outcome: {
-				set: [
-					{
-						weight: 1,
-						rules: [],
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "template",
-										templateUid: "outcome-template",
-										rules: [],
-									},
-								],
-							},
-						],
-					},
-				],
-			},
+			outcome: [
+				{
+					weight: 1,
+					rules: [],
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "template",
+									templateUid: "outcome-template",
+									rules: [],
+								},
+							],
+						},
+					],
+				},
+			],
 		}),
 	];
 	const { client, project, readFn, notifyFn } = await openProjectFn(config);
@@ -344,7 +342,7 @@ it("reports start and nested outcome deletion blockers without removing referenc
 		],
 		[
 			"outcome-template",
-			"items.water.lines.0.outcome.set.0.roll.0.outcome.0.templateUid",
+			"items.water.lines.0.outcome.0.roll.0.outcome.0.templateUid",
 			"Item references template outcome-template.",
 		],
 	]) {

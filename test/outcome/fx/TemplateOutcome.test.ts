@@ -71,20 +71,18 @@ const applyFx = (outcome: OutcomeSchema.Type[]) =>
 			const resolved = yield* resolveOutcomeTableFx({
 				ownerItemId: "test-outcome-owner",
 				origin,
-				outcome: OutcomeTableSchema.parse({
-					set: [
-						{
-							weight: 1,
-							rules: [],
-							roll: [
-								{
-									type: "guaranteed",
-									outcome,
-								},
-							],
-						},
-					],
-				}),
+				outcome: OutcomeTableSchema.parse([
+					{
+						weight: 1,
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome,
+							},
+						],
+					},
+				]),
 			});
 			const [placement, next] = yield* applyOutcomeTableFx({
 				outcome: resolved,

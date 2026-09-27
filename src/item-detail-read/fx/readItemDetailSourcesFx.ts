@@ -114,10 +114,10 @@ const readMatchingFactsFn = ({
 	readonly targetItemUid: IdSchema.Type;
 }): readonly readItemDetailSourcesFx.OutcomeFact[] => {
 	if (outcome === undefined) return [];
-	const totalSetWeight = outcome.set.reduce((total, set) => total + set.weight, 0);
+	const totalSetWeight = outcome.reduce((total, set) => total + set.weight, 0);
 	const facts: readItemDetailSourcesFx.OutcomeFact[] = [];
 
-	for (const set of outcome.set) {
+	for (const set of outcome) {
 		const setWeight = set.weight;
 		for (const roll of set.roll) {
 			match(roll)

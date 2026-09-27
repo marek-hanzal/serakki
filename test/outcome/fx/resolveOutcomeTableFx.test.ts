@@ -153,34 +153,32 @@ describe("resolveOutcomeTableFx", () => {
 						space: 0,
 						position: origin.location.position,
 					},
-					outcome: {
-						set: [
-							createRollSet({
-								weight: 1,
-								roll: guaranteedRoll(
-									createDrop({
-										itemId: "item:ignored",
-									}),
-								),
-							}),
-							createRollSet({
-								weight: 1,
-								roll: guaranteedRoll(
-									createDrop({
-										itemId: "item:log",
-										quantity: {
-											min: 2,
-											max: 2,
-										},
-									}),
-									createDrop({
-										itemId: "item:stone",
-										placement: "random",
-									}),
-								),
-							}),
-						],
-					},
+					outcome: [
+						createRollSet({
+							weight: 1,
+							roll: guaranteedRoll(
+								createDrop({
+									itemId: "item:ignored",
+								}),
+							),
+						}),
+						createRollSet({
+							weight: 1,
+							roll: guaranteedRoll(
+								createDrop({
+									itemId: "item:log",
+									quantity: {
+										min: 2,
+										max: 2,
+									},
+								}),
+								createDrop({
+									itemId: "item:stone",
+									placement: "random",
+								}),
+							),
+						}),
+					],
 				});
 			}).pipe(
 				Effect.provideServiceEffect(
@@ -227,37 +225,35 @@ describe("resolveOutcomeTableFx", () => {
 						space: 0,
 						position: origin.location.position,
 					},
-					outcome: {
-						set: [
-							createRollSet({
-								roll: guaranteedRoll(
-									createDrop({
-										itemId: "item:rejected",
-										quantity: {
-											min: 2,
-											max: 4,
+					outcome: [
+						createRollSet({
+							roll: guaranteedRoll(
+								createDrop({
+									itemId: "item:rejected",
+									quantity: {
+										min: 2,
+										max: 4,
+									},
+									rules: [
+										{
+											type: "enable",
+											when: [
+												missingPermitWhen,
+											],
 										},
-										rules: [
-											{
-												type: "enable",
-												when: [
-													missingPermitWhen,
-												],
-											},
-										],
-									}),
-									createDrop({
-										itemId: "item:accepted",
-										placement: "random",
-										quantity: {
-											min: 2,
-											max: 4,
-										},
-									}),
-								),
-							}),
-						],
-					},
+									],
+								}),
+								createDrop({
+									itemId: "item:accepted",
+									placement: "random",
+									quantity: {
+										min: 2,
+										max: 4,
+									},
+								}),
+							),
+						}),
+					],
 				});
 			}).pipe(
 				Effect.provideServiceEffect(
@@ -308,33 +304,31 @@ describe("resolveOutcomeTableFx", () => {
 						space: 0,
 						position: origin.location.position,
 					},
-					outcome: {
-						set: [
-							createRollSet({
-								weight: 1,
-								rules: allBlocked ? rules : [],
-								roll: guaranteedRoll(
-									createDrop({
-										itemId: "item:normal",
-									}),
-								),
-							}),
-							createRollSet({
-								weight: 99,
-								rules,
-								roll: chanceRoll({
-									chance: 0.5,
-									outcome: createDrop({
-										itemId: "item:blocked",
-										quantity: {
-											min: 1,
-											max: 4,
-										},
-									}),
+					outcome: [
+						createRollSet({
+							weight: 1,
+							rules: allBlocked ? rules : [],
+							roll: guaranteedRoll(
+								createDrop({
+									itemId: "item:normal",
+								}),
+							),
+						}),
+						createRollSet({
+							weight: 99,
+							rules,
+							roll: chanceRoll({
+								chance: 0.5,
+								outcome: createDrop({
+									itemId: "item:blocked",
+									quantity: {
+										min: 1,
+										max: 4,
+									},
 								}),
 							}),
-						],
-					},
+						}),
+					],
 				});
 				return {
 					table,
@@ -386,25 +380,23 @@ describe("resolveOutcomeTableFx", () => {
 						space: 0,
 						position: origin.location.position,
 					},
-					outcome: {
-						set: [
-							createRollSet({
-								roll: chanceRoll({
-									chance: 0.5,
-									outcome: createDrop({
-										itemId: "item:unselected",
-									}),
+					outcome: [
+						createRollSet({
+							roll: chanceRoll({
+								chance: 0.5,
+								outcome: createDrop({
+									itemId: "item:unselected",
 								}),
 							}),
-							createRollSet({
-								roll: guaranteedRoll(
-									createDrop({
-										itemId: "item:selected",
-									}),
-								),
-							}),
-						],
-					},
+						}),
+						createRollSet({
+							roll: guaranteedRoll(
+								createDrop({
+									itemId: "item:selected",
+								}),
+							),
+						}),
+					],
 				});
 				const nextRandom = yield* Random.next;
 

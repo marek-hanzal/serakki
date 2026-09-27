@@ -84,31 +84,29 @@ const changeInput = async (input: HTMLInputElement, value: string) => {
 };
 
 it("adds independent outcome drafts without replacing existing outcomes", async () => {
-	const initial = OutcomeTableSchema.parse({
-		set: [
-			{
-				weight: 1,
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "item",
-								itemUid: "ore",
-								quantity: {
-									min: 2,
-									max: 3,
-								},
-								placement: "random",
-								rules: [],
+	const initial = OutcomeTableSchema.parse([
+		{
+			weight: 1,
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							type: "item",
+							itemUid: "ore",
+							quantity: {
+								min: 2,
+								max: 3,
 							},
-						],
-					},
-				],
-			},
-		],
-	});
+							placement: "random",
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	]);
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
@@ -144,13 +142,13 @@ it("adds independent outcome drafts without replacing existing outcomes", async 
 			if (option === null) throw new Error(`Missing ${id} outcome option.`);
 			await act(async () => option.click());
 			current = onChangeFn.mock.lastCall?.[0] as OutcomeTableSchema.Type;
-			expect(current.set[0].roll[0].outcome[0]).toEqual(initial.set[0].roll[0].outcome[0]);
-			expect(current.set[0].roll[0].outcome.at(-1)?.type).toBe(
+			expect(current[0].roll[0].outcome[0]).toEqual(initial[0].roll[0].outcome[0]);
+			expect(current[0].roll[0].outcome.at(-1)?.type).toBe(
 				id.startsWith("space") ? "space" : id.startsWith("drop") ? "item" : id,
 			);
 		}
-		expect(current.set[0].roll[0].outcome).toEqual([
-			initial.set[0].roll[0].outcome[0],
+		expect(current[0].roll[0].outcome).toEqual([
+			initial[0].roll[0].outcome[0],
 			{
 				type: "space",
 				space: 0,
@@ -195,8 +193,8 @@ it("adds independent outcome drafts without replacing existing outcomes", async 
 				rules: [],
 			},
 		]);
-		const local = current.set[0].roll[0].outcome[5];
-		const random = current.set[0].roll[0].outcome[6];
+		const local = current[0].roll[0].outcome[5];
+		const random = current[0].roll[0].outcome[6];
 		if (local.type !== "item" || random.type !== "item")
 			throw new Error("Expected item drafts from both drop options.");
 		expect(local.quantity).not.toBe(random.quantity);
@@ -210,27 +208,25 @@ it("adds independent outcome drafts without replacing existing outcomes", async 
 });
 
 it("edits and clears the optional target space on a Template outcome", async () => {
-	const initial = OutcomeTableSchema.parse({
-		set: [
-			{
-				weight: 1,
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "template",
-								templateUid: "default-template",
-								space: 4,
-								rules: [],
-							},
-						],
-					},
-				],
-			},
-		],
-	}).set[0];
+	const initial = OutcomeTableSchema.parse([
+		{
+			weight: 1,
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							type: "template",
+							templateUid: "default-template",
+							space: 4,
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	])[0];
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
@@ -344,8 +340,8 @@ it.each([
 					type,
 					outcome: targetOutcomes,
 				};
-	const value = OutcomeTableSchema.parse({
-		set: Array.from(
+	const value = OutcomeTableSchema.parse(
+		Array.from(
 			{
 				length: 2,
 			},
@@ -359,7 +355,7 @@ it.each([
 				],
 			}),
 		),
-	});
+	);
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
@@ -398,45 +394,43 @@ it("focuses and edits a set rule without changing the selected set's drops", asy
 			},
 		},
 	});
-	const value = OutcomeTableSchema.parse({
-		set: [
-			{
-				weight: 1,
-				rules: [
-					{
-						type: "enable",
-						when: [
-							condition("other"),
-						],
-					},
-					{
-						type: "disable",
-						when: [
-							condition("other"),
-							condition("permit"),
-						],
-					},
-				],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								itemUid: "ore",
-								type: "item",
-								quantity: {
-									min: 1,
-									max: 1,
-								},
-								placement: "drop",
-								rules: [],
+	const value = OutcomeTableSchema.parse([
+		{
+			weight: 1,
+			rules: [
+				{
+					type: "enable",
+					when: [
+						condition("other"),
+					],
+				},
+				{
+					type: "disable",
+					when: [
+						condition("other"),
+						condition("permit"),
+					],
+				},
+			],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							itemUid: "ore",
+							type: "item",
+							quantity: {
+								min: 1,
+								max: 1,
 							},
-						],
-					},
-				],
-			},
-		],
-	}).set[0];
+							placement: "drop",
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	])[0];
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
@@ -473,31 +467,29 @@ it("focuses and edits a set rule without changing the selected set's drops", asy
 });
 
 it("adds independent roll drafts without sharing outcome arrays", async () => {
-	const initial = OutcomeTableSchema.parse({
-		set: [
-			{
-				weight: 1,
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "item",
-								itemUid: "ore",
-								quantity: {
-									min: 1,
-									max: 1,
-								},
-								placement: "drop",
-								rules: [],
+	const initial = OutcomeTableSchema.parse([
+		{
+			weight: 1,
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							type: "item",
+							itemUid: "ore",
+							quantity: {
+								min: 1,
+								max: 1,
 							},
-						],
-					},
-				],
-			},
-		],
-	}).set[0];
+							placement: "drop",
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	])[0];
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
@@ -557,25 +549,23 @@ it("adds independent roll drafts without sharing outcome arrays", async () => {
 });
 
 it("removes the optional outcome table when its last set is deleted", async () => {
-	const value = OutcomeTableSchema.parse({
-		set: [
-			{
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "space",
-								space: 4,
-								rules: [],
-							},
-						],
-					},
-				],
-			},
-		],
-	});
+	const value = OutcomeTableSchema.parse([
+		{
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							type: "space",
+							space: 4,
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	]);
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
@@ -595,7 +585,7 @@ it("removes the optional outcome table when its last set is deleted", async () =
 		if (remove === null) throw new Error("Missing outcome set removal control.");
 		await act(async () => remove.click());
 		expect(onChangeFn).toHaveBeenCalledExactlyOnceWith(undefined);
-		expect(value.set).toHaveLength(1);
+		expect(value).toHaveLength(1);
 	} finally {
 		await act(async () => root.unmount());
 		container.remove();

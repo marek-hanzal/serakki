@@ -8,7 +8,7 @@ export const readAuthoredSpaceIdsFn = (config: GameConfigSchema.Type): ReadonlyS
 		...config.start.spaces.map(({ space }) => space),
 	]);
 	const collectOutcomeFn = (table: OutcomeTableSchema.Type | undefined) => {
-		for (const set of table?.set ?? [])
+		for (const set of table ?? [])
 			for (const roll of set.roll)
 				for (const outcome of roll.outcome) {
 					if (outcome.type === "space" && typeof outcome.space === "number")

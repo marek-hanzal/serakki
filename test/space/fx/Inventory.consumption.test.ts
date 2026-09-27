@@ -53,30 +53,28 @@ it("consuming a container destroys its interior producer and detached job reserv
 				},
 			],
 			rules: [],
-			outcome: {
-				set: [
-					{
-						rules: [],
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "item",
-										itemUid: "token",
-										placement: "drop",
-										quantity: {
-											min: 1,
-											max: 1,
-										},
-										rules: [],
+			outcome: [
+				{
+					rules: [],
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								{
+									type: "item",
+									itemUid: "token",
+									placement: "drop",
+									quantity: {
+										min: 1,
+										max: 1,
 									},
-								],
-							},
-						],
-					},
-				],
-			},
+									rules: [],
+								},
+							],
+						},
+					],
+				},
+			],
 		}),
 	];
 	const state = inventoryStateFn([]);

@@ -52,52 +52,50 @@ export const createRandomCompletionConfig = () => {
 						...line,
 						runtimeMs: 200,
 						input: [],
-						outcome: {
-							set: [
-								{
-									weight: 1,
-									rules: [],
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "item" as const,
-													itemUid: "outputA",
-													placement: "random",
-													quantity: {
-														min: 1,
-														max: 3,
-													},
-													rules: [],
+						outcome: [
+							{
+								weight: 1,
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "item" as const,
+												itemUid: "outputA",
+												placement: "random",
+												quantity: {
+													min: 1,
+													max: 3,
 												},
-											],
-										},
-									],
-								},
-								{
-									weight: 1,
-									rules: [],
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "item" as const,
-													itemUid: "outputB",
-													placement: "random",
-													quantity: {
-														min: 1,
-														max: 3,
-													},
-													rules: [],
+												rules: [],
+											},
+										],
+									},
+								],
+							},
+							{
+								weight: 1,
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "item" as const,
+												itemUid: "outputB",
+												placement: "random",
+												quantity: {
+													min: 1,
+													max: 3,
 												},
-											],
-										},
-									],
-								},
-							],
-						},
+												rules: [],
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 				],
 			},

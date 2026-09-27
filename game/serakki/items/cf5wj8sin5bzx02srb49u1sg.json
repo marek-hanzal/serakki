@@ -69,63 +69,61 @@
 						}
 					}
 				],
-				"outcome": {
-					"set": [
-						{
-							"weight": 1,
-							"rules": [],
-							"roll": [
-								{
-									"type": "guaranteed",
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "kww8lkn8pkgrwpx7afo8pwv2",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"rules": []
-										}
-									]
-								},
-								{
-									"type": "chance",
-									"chance": 0.2,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "nh9tf1n52h19igah115s36jk",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"rules": []
-										}
-									]
-								},
-								{
-									"type": "chance",
-									"chance": 0.35,
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "rp06r6pjrhyhxxkujos2r1md",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"rules": []
-										}
-									]
-								}
-							]
-						}
-					]
-				},
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kww8lkn8pkgrwpx7afo8pwv2",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							},
+							{
+								"type": "chance",
+								"chance": 0.2,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "nh9tf1n52h19igah115s36jk",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							},
+							{
+								"type": "chance",
+								"chance": 0.35,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rp06r6pjrhyhxxkujos2r1md",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
 				"rules": []
 			}
 		]

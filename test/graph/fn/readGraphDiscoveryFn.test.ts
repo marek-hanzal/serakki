@@ -116,24 +116,22 @@ const factsFn = (count: number) =>
 							itemUid: "B",
 						},
 						result: "C",
-						outcome: {
-							set: [
-								{
-									rules: [],
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: Array.from(
-												{
-													length: count,
-												},
-												() => outputFn("D").set[0].roll[0].outcome[0],
-											),
-										},
-									],
-								},
-							],
-						},
+						outcome: [
+							{
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: Array.from(
+											{
+												length: count,
+											},
+											() => outputFn("D")[0].roll[0].outcome[0],
+										),
+									},
+								],
+							},
+						],
 					},
 				],
 			}),

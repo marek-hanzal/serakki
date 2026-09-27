@@ -425,30 +425,28 @@ describe("Clock expiry settlement", () => {
 	});
 
 	it("keeps blocked expiry atomic and preserves its random outcome across retries", () => {
-		const outcome = OutcomeTableSchema.parse({
-			set: [
-				{
-					rules: [],
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								{
-									type: "item" as const,
-									itemUid: "expired",
-									quantity: {
-										min: 2,
-										max: 3,
-									},
-									placement: "random",
-									rules: [],
+		const outcome = OutcomeTableSchema.parse([
+			{
+				rules: [],
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "item" as const,
+								itemUid: "expired",
+								quantity: {
+									min: 2,
+									max: 3,
 								},
-							],
-						},
-					],
-				},
-			],
-		});
+								placement: "random",
+								rules: [],
+							},
+						],
+					},
+				],
+			},
+		]);
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnClockItemFx();

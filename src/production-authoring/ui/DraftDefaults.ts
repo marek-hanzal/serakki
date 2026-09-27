@@ -70,16 +70,14 @@ export const DraftDefaults = {
 	} satisfies Record<LineInputSchema.Type["type"], LineInputSchema.Type>,
 	itemOutcome,
 	rolls,
-	outcome: {
-		set: [
-			{
-				weight: 1,
-				rules: [],
-				roll: [] as unknown as RollSetSchema.Type["roll"],
-			},
-		] as [
-			RollSetSchema.Type,
-		],
-	} satisfies OutcomeTableSchema.Type,
+	outcome: [
+		{
+			weight: 1,
+			rules: [],
+			roll: [] as unknown as RollSetSchema.Type["roll"],
+		},
+	] as [
+		RollSetSchema.Type,
+	] satisfies OutcomeTableSchema.Type,
 	conditionQuery: query,
 } as const;

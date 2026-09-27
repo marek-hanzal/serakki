@@ -35,31 +35,29 @@ const diagnostics = async (items: Record<string, unknown>) =>
 	).diagnostics.filter(({ code }) => code.startsWith("units:"));
 
 const chanceOutput = (itemUid: string, chance: number) =>
-	OutcomeTableSchema.parse({
-		set: [
-			{
-				rules: [],
-				roll: [
-					{
-						type: "chance",
-						chance,
-						outcome: [
-							{
-								type: "item",
-								itemUid,
-								quantity: {
-									min: 1,
-									max: 1,
-								},
-								placement: "drop",
-								rules: [],
+	OutcomeTableSchema.parse([
+		{
+			rules: [],
+			roll: [
+				{
+					type: "chance",
+					chance,
+					outcome: [
+						{
+							type: "item",
+							itemUid,
+							quantity: {
+								min: 1,
+								max: 1,
 							},
-						],
-					},
-				],
-			},
-		],
-	});
+							placement: "drop",
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	]);
 
 describe("validateUnitRenewalFn", () => {
 	it("warns when a item with units has no configured recreation path", async () => {
@@ -105,7 +103,7 @@ describe("validateUnitRenewalFn", () => {
 			},
 		]);
 		const conditionalSet: RollSetSchema.Type = {
-			...output.set[0],
+			...output[0],
 			rules: [
 				{
 					type: "enable" as const,
@@ -126,11 +124,9 @@ describe("validateUnitRenewalFn", () => {
 		};
 		const producer = createProducerItem({
 			id: "item:producer",
-			outcome: {
-				set: [
-					conditionalSet,
-				],
-			},
+			outcome: [
+				conditionalSet,
+			],
 		});
 		expect(
 			await diagnostics({
@@ -144,12 +140,10 @@ describe("validateUnitRenewalFn", () => {
 		]);
 		const fallback = createProducerItem({
 			id: producer.uid,
-			outcome: {
-				set: [
-					conditionalSet,
-					output.set[0],
-				],
-			},
+			outcome: [
+				conditionalSet,
+				output[0],
+			],
 		});
 		expect(
 			await diagnostics({

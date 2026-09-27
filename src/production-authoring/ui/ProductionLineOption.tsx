@@ -19,7 +19,7 @@ const readItemSidesFn = (line: LineSchema.Type) => {
 	for (const input of line.input) inputs.add(input.query.selector.itemUid);
 	for (const rule of line.rules)
 		for (const when of rule.when) inputs.add(when.query.selector.itemUid);
-	for (const set of line.outcome?.set ?? []) {
+	for (const set of line.outcome ?? []) {
 		for (const rule of set.rules)
 			for (const when of rule.when) outputs.add(when.query.selector.itemUid);
 		for (const roll of set.roll) {

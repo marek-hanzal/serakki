@@ -16,7 +16,7 @@ export const readCapabilityRelatedTermsFn = (
 		if (capability.action !== "space") ids.add(capability.target.itemUid);
 		if (capability.effect === "replace") ids.add(capability.result);
 	}
-	for (const set of capability.outcome?.set ?? []) {
+	for (const set of capability.outcome ?? []) {
 		for (const rule of set.rules)
 			for (const when of rule.when) ids.add(when.query.selector.itemUid);
 		for (const roll of set.roll) {

@@ -3,49 +3,47 @@ import { createTemporaryLifetimeTestConfig } from "~test/item-schedule/fx/tempor
 
 export type OutputPath = "expiry" | "line" | "deferred-depletion" | "immediate-depletion";
 
-const outcome = (itemId: string, conditional = false) => ({
-	set: [
-		{
-			weight: 1,
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "item" as const,
-							itemUid: itemId,
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement: "drop",
-							rules: conditional
-								? [
-										{
-											type: "enable",
-											when: [
-												{
-													type: "exists",
-													query: {
-														distance: "far",
-														selector: {
-															type: "item",
-															itemUid: "blocker",
-														},
+const outcome = (itemId: string, conditional = false) => [
+	{
+		weight: 1,
+		rules: [],
+		roll: [
+			{
+				type: "guaranteed",
+				outcome: [
+					{
+						type: "item" as const,
+						itemUid: itemId,
+						quantity: {
+							min: 1,
+							max: 1,
+						},
+						placement: "drop",
+						rules: conditional
+							? [
+									{
+										type: "enable",
+										when: [
+											{
+												type: "exists",
+												query: {
+													distance: "far",
+													selector: {
+														type: "item",
+														itemUid: "blocker",
 													},
 												},
-											],
-										},
-									]
-								: [],
-						},
-					],
-				},
-			],
-		},
-	],
-});
+											},
+										],
+									},
+								]
+							: [],
+					},
+				],
+			},
+		],
+	},
+];
 
 export const createConfig = (path: OutputPath, markerDuration = 500) => {
 	const base = createTemporaryLifetimeTestConfig();

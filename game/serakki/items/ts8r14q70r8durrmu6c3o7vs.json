@@ -38,31 +38,29 @@
 						}
 					}
 				],
-				"outcome": {
-					"set": [
-						{
-							"weight": 1,
-							"rules": [],
-							"roll": [
-								{
-									"type": "guaranteed",
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "dqcrkfxcipwet0f0huqmi2cm",
-											"quantity": {
-												"min": 4,
-												"max": 8
-											},
-											"placement": "random",
-											"rules": []
-										}
-									]
-								}
-							]
-						}
-					]
-				},
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dqcrkfxcipwet0f0huqmi2cm",
+										"quantity": {
+											"min": 4,
+											"max": 8
+										},
+										"placement": "random",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
 				"rules": [
 					{
 						"hint": "You've to put source of bubble solution next to bubble maker",

@@ -646,27 +646,17 @@
 			"description": "A selector that resolves one canonical game item by immutable UID."
 		},
 		"OutcomeTableSchema": {
-			"type": "object",
-			"properties": {
-				"set": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/roll.SetSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/roll.SetSchema"
-					},
-					"minItems": 1,
-					"description": "One or more alternative roll sets provided by this outcome."
+			"type": "array",
+			"prefixItems": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/roll.SetSchema"
 				}
-			},
-			"required": [
-				"set"
 			],
-			"additionalProperties": false,
-			"description": "A configured outcome produced by a gameplay source."
+			"items": {
+				"$ref": "urn:serakki:schema:project#/$defs/roll.SetSchema"
+			},
+			"minItems": 1,
+			"description": "One or more alternative roll sets produced by a gameplay source."
 		},
 		"roll.SetSchema": {
 			"type": "object",

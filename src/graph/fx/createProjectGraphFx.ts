@@ -88,7 +88,7 @@ const readOperationFilterFn = (
 				? authored.data.outcome
 				: undefined;
 		if (
-			!outcomes?.set.some((set) =>
+			!outcomes?.some((set) =>
 				set.roll.some((roll) =>
 					roll.outcome.some((outcome) => outcome.type === filter.outcomeType),
 				),

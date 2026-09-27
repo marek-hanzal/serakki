@@ -24,30 +24,28 @@ const simpleItem = (id: string) => ({
 	},
 });
 
-const outcome = (itemId: string) => ({
-	set: [
-		{
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed" as const,
-					outcome: [
-						{
-							type: "item" as const,
-							itemUid: itemId,
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement: "drop" as const,
-							rules: [],
+const outcome = (itemId: string) => [
+	{
+		rules: [],
+		roll: [
+			{
+				type: "guaranteed" as const,
+				outcome: [
+					{
+						type: "item" as const,
+						itemUid: itemId,
+						quantity: {
+							min: 1,
+							max: 1,
 						},
-					],
-				},
-			],
-		},
-	],
-});
+						placement: "drop" as const,
+						rules: [],
+					},
+				],
+			},
+		],
+	},
+];
 
 const materialInput = (itemId: string) => ({
 	type: "materials" as const,

@@ -424,30 +424,28 @@ describe("validateGameResourcesFn", () => {
 					description: id,
 					runtimeMs: 0,
 					input: [],
-					outcome: {
-						set: [
-							{
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed" as const,
-										outcome: [
-											{
-												type: "item",
-												itemUid: targetId,
-												quantity: {
-													min: 1,
-													max: 1,
-												},
-												placement: "drop" as const,
-												rules: [],
+					outcome: [
+						{
+							rules: [],
+							roll: [
+								{
+									type: "guaranteed" as const,
+									outcome: [
+										{
+											type: "item",
+											itemUid: targetId,
+											quantity: {
+												min: 1,
+												max: 1,
 											},
-										],
-									},
-								],
-							},
-						],
-					},
+											placement: "drop" as const,
+											rules: [],
+										},
+									],
+								},
+							],
+						},
+					],
 					rules: [],
 				},
 			],

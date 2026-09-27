@@ -137,43 +137,40 @@ describe("completed config reference validation", () => {
 					input: [
 						unitsInput("item:missing-units"),
 					],
-					outcome: {
-						set: [
-							{
-								weight: 1,
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "space",
-												space: 1,
-												rules: [
-													{
-														type: "enable" as const,
-														when: [
-															{
-																type: "exists" as const,
-																query: {
-																	distance: "far",
-																	selector: {
-																		type: "item" as const,
-																		itemUid:
-																			"item:missing-rule",
-																	},
+					outcome: [
+						{
+							weight: 1,
+							rules: [],
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "space",
+											space: 1,
+											rules: [
+												{
+													type: "enable" as const,
+													when: [
+														{
+															type: "exists" as const,
+															query: {
+																distance: "far",
+																selector: {
+																	type: "item" as const,
+																	itemUid: "item:missing-rule",
 																},
 															},
-														],
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					],
 				}),
 			],
 		};
@@ -266,47 +263,45 @@ describe("completed config reference validation", () => {
 			lines: [
 				{
 					...createLine({}),
-					outcome: {
-						set: [
-							{
-								weight: 1,
-								rules: [
-									{
-										type: "enable",
-										when: [
-											{
-												type: "exists",
-												query: {
-													distance: "far",
-													selector: {
-														type: "item",
-														itemUid: "item:missing-set-rule",
-													},
+					outcome: [
+						{
+							weight: 1,
+							rules: [
+								{
+									type: "enable",
+									when: [
+										{
+											type: "exists",
+											query: {
+												distance: "far",
+												selector: {
+													type: "item",
+													itemUid: "item:missing-set-rule",
 												},
 											},
-										],
-									},
-								],
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item",
-												itemUid: "item:producer",
-												quantity: {
-													min: 1,
-													max: 1,
-												},
-												placement: "drop",
-												rules: [],
+										},
+									],
+								},
+							],
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "item",
+											itemUid: "item:producer",
+											quantity: {
+												min: 1,
+												max: 1,
 											},
-										],
-									},
-								],
-							},
-						],
-					},
+											placement: "drop",
+											rules: [],
+										},
+									],
+								},
+							],
+						},
+					],
 				},
 			],
 		});
@@ -322,7 +317,6 @@ describe("completed config reference validation", () => {
 					"lines",
 					0,
 					"outcome",
-					"set",
 					0,
 					"rules",
 					0,

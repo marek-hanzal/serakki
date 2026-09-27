@@ -36,57 +36,53 @@ const drop = (itemUid: string, min = 1, max = min) => ({
 	rules: [],
 });
 
-const guaranteedOutput = (itemUid: string) => ({
-	set: [
-		{
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed" as const,
-					outcome: [
-						drop(itemUid),
-					],
-				},
-			],
-		},
-	],
-});
+const guaranteedOutput = (itemUid: string) => [
+	{
+		rules: [],
+		roll: [
+			{
+				type: "guaranteed" as const,
+				outcome: [
+					drop(itemUid),
+				],
+			},
+		],
+	},
+];
 
-const targetOutput = {
-	set: [
-		{
-			weight: 3,
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed" as const,
-					outcome: [
-						drop("target", 2),
-					],
-				},
-				{
-					type: "chance" as const,
-					chance: 0.65,
-					outcome: [
-						drop("target", 1, 4),
-					],
-				},
-			],
-		},
-		{
-			weight: 1,
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed" as const,
-					outcome: [
-						drop("byproduct"),
-					],
-				},
-			],
-		},
-	],
-};
+const targetOutput = [
+	{
+		weight: 3,
+		rules: [],
+		roll: [
+			{
+				type: "guaranteed" as const,
+				outcome: [
+					drop("target", 2),
+				],
+			},
+			{
+				type: "chance" as const,
+				chance: 0.65,
+				outcome: [
+					drop("target", 1, 4),
+				],
+			},
+		],
+	},
+	{
+		weight: 1,
+		rules: [],
+		roll: [
+			{
+				type: "guaranteed" as const,
+				outcome: [
+					drop("byproduct"),
+				],
+			},
+		],
+	},
+];
 
 const targetLine = ({
 	id,

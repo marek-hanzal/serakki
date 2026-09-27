@@ -31,32 +31,30 @@
 				"enable": true,
 				"runtimeMs": 0,
 				"input": [],
-				"outcome": {
-					"set": [
-						{
-							"weight": 1,
-							"rules": [],
-							"roll": [
-								{
-									"type": "guaranteed",
-									"outcome": [
-										{
-											"type": "space",
-											"space": 2,
-											"rules": []
-										},
-										{
-											"type": "template",
-											"templateUid": "f0444ea2-cb2e-448b-be55-13bb7f1e785d",
-											"space": 3,
-											"rules": []
-										}
-									]
-								}
-							]
-						}
-					]
-				},
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 2,
+										"rules": []
+									},
+									{
+										"type": "template",
+										"templateUid": "f0444ea2-cb2e-448b-be55-13bb7f1e785d",
+										"space": 3,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
 				"rules": []
 			}
 		]

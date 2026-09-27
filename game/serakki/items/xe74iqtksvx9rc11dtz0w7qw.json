@@ -30,26 +30,24 @@
 				"runtimeMs": 0,
 				"input": [],
 				"rules": [],
-				"outcome": {
-					"set": [
-						{
-							"weight": 1,
-							"rules": [],
-							"roll": [
-								{
-									"type": "guaranteed",
-									"outcome": [
-										{
-											"type": "space",
-											"space": 338,
-											"rules": []
-										}
-									]
-								}
-							]
-						}
-					]
-				}
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 338,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				]
 			}
 		]
 	}

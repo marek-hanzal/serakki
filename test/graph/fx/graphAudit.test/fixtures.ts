@@ -169,25 +169,23 @@ export const factualAuditProjectFn = () => ({
 									},
 								},
 							],
-							outcome: {
-								set: [
-									{
-										...outcome.set[0],
-										weight: 1,
-										roll: [
-											{
-												...outcome.set[0].roll[0],
-												type: "chance",
-												chance: 0,
-												outcome: [
-													...outcome.set[0].roll[0].outcome,
-													...outcome.set[0].roll[0].outcome,
-												],
-											},
-										],
-									},
-								],
-							},
+							outcome: [
+								{
+									...outcome[0],
+									weight: 1,
+									roll: [
+										{
+											...outcome[0].roll[0],
+											type: "chance",
+											chance: 0,
+											outcome: [
+												...outcome[0].roll[0].outcome,
+												...outcome[0].roll[0].outcome,
+											],
+										},
+									],
+								},
+							],
 							rules: [
 								{
 									type: "disable",

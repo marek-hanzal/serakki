@@ -80,26 +80,24 @@ describe("replayRuntimeStepsFx", () => {
 						line.uid === "line:later"
 							? {
 									...line,
-									outcome: {
-										set: [
-											{
-												weight: 1,
-												rules: [],
-												roll: [
-													{
-														type: "guaranteed",
-														outcome: [
-															{
-																type: "template",
-																templateUid: "empty",
-																rules: [],
-															},
-														],
-													},
-												],
-											},
-										],
-									},
+									outcome: [
+										{
+											weight: 1,
+											rules: [],
+											roll: [
+												{
+													type: "guaranteed",
+													outcome: [
+														{
+															type: "template",
+															templateUid: "empty",
+															rules: [],
+														},
+													],
+												},
+											],
+										},
+									],
 								}
 							: line,
 					),

@@ -278,7 +278,7 @@ export const GraphEdgeRow = ({
 		operation?.kind === "line" || operation?.kind === "merge"
 			? operation.data.outcome
 			: undefined;
-	const set = annotations.setIndex === undefined ? undefined : table?.set[annotations.setIndex];
+	const set = annotations.setIndex === undefined ? undefined : table?.[annotations.setIndex];
 	const unitPayer =
 		annotations.input?.units === undefined || operation === undefined
 			? undefined

@@ -23,7 +23,7 @@ describe("internal item termination replay", () => {
 			(line) => line.trigger === "item-termination",
 		)!.outcome!;
 		config.items.temporary!.lines[0]!.outcome = outcome;
-		const roll = outcome.set[0]!.roll[0]!;
+		const roll = outcome[0]!.roll[0]!;
 		if (roll.type !== "guaranteed") throw new Error("Expected guaranteed fixture outcome");
 		const drop = roll.outcome[0]!;
 		if (drop.type !== "item") throw new Error("Expected Item outcome fixture");

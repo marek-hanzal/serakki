@@ -244,7 +244,7 @@ const validateOutcomeReferencesFn = ({
 }) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 
-	for (const [setIndex, set] of outcome.set.entries()) {
+	for (const [setIndex, set] of outcome.entries()) {
 		for (const [ruleIndex, rule] of set.rules.entries()) {
 			for (const [whenIndex, when] of rule.when.entries()) {
 				diagnostics.push(
@@ -254,7 +254,6 @@ const validateOutcomeReferencesFn = ({
 						source,
 						path: [
 							...path,
-							"set",
 							setIndex,
 							"rules",
 							ruleIndex,
@@ -274,7 +273,6 @@ const validateOutcomeReferencesFn = ({
 						source,
 						path: [
 							...path,
-							"set",
 							setIndex,
 							"roll",
 							rollIndex,

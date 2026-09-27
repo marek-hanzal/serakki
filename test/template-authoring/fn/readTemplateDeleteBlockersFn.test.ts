@@ -14,25 +14,23 @@ it("blocks deleting a generated-room template referenced by every outcome owner 
 		type: "inventory",
 		templateUid: "interior",
 	};
-	const outcome = OutcomeTableSchema.parse({
-		set: [
-			{
-				rules: [],
-				roll: [
-					{
-						type: "guaranteed",
-						outcome: [
-							{
-								type: "space",
-								space,
-								rules: [],
-							},
-						],
-					},
-				],
-			},
-		],
-	});
+	const outcome = OutcomeTableSchema.parse([
+		{
+			rules: [],
+			roll: [
+				{
+					type: "guaranteed",
+					outcome: [
+						{
+							type: "space",
+							space,
+							rules: [],
+						},
+					],
+				},
+			],
+		},
+	]);
 	const config = GameConfigSchema.parse({
 		...editorTestConfig,
 		items: {
@@ -81,7 +79,6 @@ it("blocks deleting a generated-room template referenced by every outcome owner 
 	});
 	const blockers = readTemplateDeleteBlockersFn(config, "interior");
 	const tail = [
-		"set",
 		0,
 		"roll",
 		0,

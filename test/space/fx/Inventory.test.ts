@@ -53,7 +53,7 @@ describe("Inventory", () => {
 			...structuredClone(config.templates![0]!),
 			uid: secondTemplateUid,
 		});
-		const firstSet = structuredClone(config.items.warehouse!.lines[0]!.outcome!.set[0]!);
+		const firstSet = structuredClone(config.items.warehouse!.lines[0]!.outcome![0]!);
 		const secondSet = structuredClone(firstSet);
 		firstSet.weight = 1;
 		secondSet.weight = 1;
@@ -61,12 +61,10 @@ describe("Inventory", () => {
 		if (secondDestination.type !== "space" || typeof secondDestination.space !== "object")
 			throw new Error("Expected an Inventory outcome");
 		secondDestination.space.templateUid = secondTemplateUid;
-		config.items.warehouse!.lines[0]!.outcome = {
-			set: [
-				firstSet,
-				secondSet,
-			],
-		};
+		config.items.warehouse!.lines[0]!.outcome = [
+			firstSet,
+			secondSet,
+		];
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* applyInventoryOutcomeFx(config);
@@ -140,9 +138,9 @@ describe("Inventory", () => {
 	it("reuses one Space when weighted outcomes select the same template", () => {
 		const config = inventoryTestConfigFn();
 		const line = config.items.warehouse!.lines[0]!;
-		line.outcome!.set.push(structuredClone(line.outcome!.set[0]!));
-		line.outcome!.set[0]!.weight = 1;
-		line.outcome!.set[1]!.weight = 1;
+		line.outcome!.push(structuredClone(line.outcome![0]!));
+		line.outcome![0]!.weight = 1;
+		line.outcome![1]!.weight = 1;
 		expect(ItemSchema.safeParse(config.items.warehouse).success).toBe(true);
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -179,7 +177,7 @@ describe("Inventory", () => {
 
 	it("rejects a template UID that cannot survive JSON record parsing", () => {
 		const config = inventoryTestConfigFn();
-		const destination = config.items.warehouse!.lines[0]!.outcome!.set[0]!.roll[0]!.outcome[0]!;
+		const destination = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome[0]!;
 		if (destination.type !== "space" || typeof destination.space !== "object")
 			throw new Error("Expected Inventory outcome");
 		destination.space.templateUid = "__proto__";
@@ -307,31 +305,29 @@ describe("Inventory", () => {
 				runtimeMs: 0,
 				input: [],
 				rules: [],
-				outcome: {
-					set: [
-						{
-							rules: [],
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "space",
-											space: 2,
-											rules: [],
-										},
-										{
-											type: "template",
-											templateUid: "room",
-											space: 3,
-											rules: [],
-										},
-									],
-								},
-							],
-						},
-					],
-				},
+				outcome: [
+					{
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "space",
+										space: 2,
+										rules: [],
+									},
+									{
+										type: "template",
+										templateUid: "room",
+										space: 3,
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
 			}),
 		];
 		const runtime = Effect.runSync(

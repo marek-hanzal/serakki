@@ -64,77 +64,75 @@ it("finds inputs, rule dependencies and every authored outcome alternative witho
 				],
 			},
 		],
-		outcome: {
-			set: [
-				{
-					weight: 1,
-					rules: [],
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								dropFn("water"),
-							],
-						},
-						{
-							type: "chance",
-							chance: 0.5,
-							outcome: [
-								dropFn("chance-result"),
-							],
-						},
-					],
-				},
-				{
-					weight: 3,
-					rules: [
-						{
-							type: "enable",
-							when: [
-								{
-									type: "exists",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "set-permit",
-										},
+		outcome: [
+			{
+				weight: 1,
+				rules: [],
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							dropFn("water"),
+						],
+					},
+					{
+						type: "chance",
+						chance: 0.5,
+						outcome: [
+							dropFn("chance-result"),
+						],
+					},
+				],
+			},
+			{
+				weight: 3,
+				rules: [
+					{
+						type: "enable",
+						when: [
+							{
+								type: "exists",
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "set-permit",
 									},
 								},
-							],
-						},
-					],
-					roll: [
-						{
-							type: "guaranteed",
-							outcome: [
-								dropFn("alternative-a"),
-								{
-									...dropFn("alternative-b"),
-									rules: [
-										{
-											type: "enable",
-											when: [
-												{
-													type: "exists",
-													query: {
-														distance: "far",
-														selector: {
-															type: "item",
-															itemUid: "outcome-permit",
-														},
+							},
+						],
+					},
+				],
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							dropFn("alternative-a"),
+							{
+								...dropFn("alternative-b"),
+								rules: [
+									{
+										type: "enable",
+										when: [
+											{
+												type: "exists",
+												query: {
+													distance: "far",
+													selector: {
+														type: "item",
+														itemUid: "outcome-permit",
 													},
 												},
-											],
-										},
-									],
-								},
-							],
-						},
-					],
-				},
-			],
-		},
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		],
 	};
 	const items = {
 		water: {
@@ -168,22 +166,20 @@ it("finds merge targets, replacement items and extra outcome by ID and title", (
 					itemUid: "target",
 				},
 				result: "water",
-				outcome: {
-					set: [
-						{
-							weight: 1,
-							rules: [],
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										dropFn("extra"),
-									],
-								},
-							],
-						},
-					],
-				},
+				outcome: [
+					{
+						weight: 1,
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									dropFn("extra"),
+								],
+							},
+						],
+					},
+				],
 			},
 			editorTestConfig.items,
 		),

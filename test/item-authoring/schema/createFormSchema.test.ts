@@ -467,34 +467,32 @@ it.each([
 			...form,
 			lines: form.lines!.map((line) => ({
 				...line,
-				outcome: {
-					set: [
-						{
-							rules: [],
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										inventory
-											? {
-													type: "space",
-													space: {
-														type: "inventory",
-														templateUid: "destination",
-													},
-													rules: [],
-												}
-											: {
-													type: "template",
+				outcome: [
+					{
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									inventory
+										? {
+												type: "space",
+												space: {
+													type: "inventory",
 													templateUid: "destination",
-													rules: [],
 												},
-									],
-								},
-							],
-						},
-					],
-				},
+												rules: [],
+											}
+										: {
+												type: "template",
+												templateUid: "destination",
+												rules: [],
+											},
+								],
+							},
+						],
+					},
+				],
 			})),
 		};
 		const config = {
@@ -520,7 +518,7 @@ it.each([
 		).safeParse(edited);
 		expect(parsed.success).toBe(true);
 		if (parsed.success)
-			expect(parsed.data.lines[0]!.outcome!.set[0]!.roll[0]!.outcome[0]).toEqual(
+			expect(parsed.data.lines[0]!.outcome![0]!.roll[0]!.outcome[0]).toEqual(
 				inventory
 					? {
 							type: "space",
@@ -554,7 +552,6 @@ it.each([
 							"lines",
 							0,
 							"outcome",
-							"set",
 							0,
 							"roll",
 							0,

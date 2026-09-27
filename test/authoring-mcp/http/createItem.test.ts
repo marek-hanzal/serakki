@@ -118,25 +118,23 @@ describe("editor MCP item creation", () => {
 						default: true,
 						input: [],
 						rules: [],
-						outcome: {
-							set: [
-								{
-									rules: [],
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "space",
-													space: 0,
-													rules: [],
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+						outcome: [
+							{
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "space",
+												space: 0,
+												rules: [],
+											},
+										],
+									},
+								],
+							},
+						],
 					},
 				],
 			}),
@@ -145,7 +143,7 @@ describe("editor MCP item creation", () => {
 		const project = await Effect.runPromise(repository.readProjectFx(projectId));
 		expect(
 			Object.values(project!.config.items).find((item) => item.title === "Bag")!.lines[0]
-				?.outcome?.set[0]?.roll[0]?.outcome,
+				?.outcome?.[0]?.roll[0]?.outcome,
 		).toEqual([
 			{
 				type: "space",

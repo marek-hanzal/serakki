@@ -30,7 +30,7 @@ export const resolveOutcomeTableFx = Effect.fn("resolveOutcomeTableFx")(function
 	ownerItemId,
 }: resolveOutcomeTableFx.Props) {
 	const selected = yield* selectRollSetFx({
-		set: outcome.set,
+		set: outcome,
 		origin,
 	});
 	if (selected === undefined)

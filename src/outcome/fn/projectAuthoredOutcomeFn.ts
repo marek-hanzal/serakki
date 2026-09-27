@@ -98,7 +98,7 @@ export const projectAuthoredOutcomeFn = (
 	items: ItemTitles,
 	templates: readonly TemplateSchema.Type[] = [],
 ): readonly OutcomeProjection.Set<OutcomeProjection.AuthoredItem>[] =>
-	table?.set.map((set) => ({
+	table?.map((set) => ({
 		activeRuleHints: [],
 		rules: set.rules,
 		roll: set.roll.map((roll): OutcomeProjection.Roll<OutcomeProjection.AuthoredItem> => {

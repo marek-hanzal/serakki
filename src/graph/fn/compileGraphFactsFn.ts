@@ -179,10 +179,9 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 		path: Source,
 		itemKind: GraphEdge["kind"],
 	) => {
-		for (const [setIndex, set] of (table?.set ?? []).entries()) {
+		for (const [setIndex, set] of (table ?? []).entries()) {
 			const setPath = [
 				...path,
-				"set",
 				setIndex,
 			];
 			const setAnnotations = {
@@ -193,7 +192,7 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 				]),
 				setIndex,
 				setWeight: set.weight,
-				alternative: (table?.set.length ?? 0) > 1,
+				alternative: (table?.length ?? 0) > 1,
 			};
 			rulesFn(
 				owner,

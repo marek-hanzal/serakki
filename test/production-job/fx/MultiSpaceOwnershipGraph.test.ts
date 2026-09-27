@@ -60,30 +60,28 @@ const createConfig = () => {
 							],
 						},
 					],
-					outcome: {
-						set: [
-							{
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "item" as const,
-												itemUid: "ingot",
-												quantity: {
-													min: 1,
-													max: 1,
-												},
-												placement: "drop",
-												rules: [],
+					outcome: [
+						{
+							rules: [],
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										{
+											type: "item" as const,
+											itemUid: "ingot",
+											quantity: {
+												min: 1,
+												max: 1,
 											},
-										],
-									},
-								],
-							},
-						],
-					},
+											placement: "drop",
+											rules: [],
+										},
+									],
+								},
+							],
+						},
+					],
 				})),
 			},
 		},

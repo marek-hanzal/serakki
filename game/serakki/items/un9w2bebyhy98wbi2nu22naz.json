@@ -18,31 +18,29 @@
 					"itemUid": "l70n80ujrm55lpl6z2n4hcty"
 				},
 				"action": "consume",
-				"outcome": {
-					"set": [
-						{
-							"weight": 1,
-							"rules": [],
-							"roll": [
-								{
-									"type": "guaranteed",
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "l70n80ujrm55lpl6z2n4hcty",
-											"quantity": {
-												"min": 8,
-												"max": 16
-											},
-											"placement": "random",
-											"rules": []
-										}
-									]
-								}
-							]
-						}
-					]
-				},
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "l70n80ujrm55lpl6z2n4hcty",
+										"quantity": {
+											"min": 8,
+											"max": 16
+										},
+										"placement": "random",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
 				"effect": "remove"
 			},
 			{
@@ -51,51 +49,49 @@
 					"itemUid": "aalsr85hfkjpg477l9h99xxb"
 				},
 				"action": "consume",
-				"outcome": {
-					"set": [
-						{
-							"weight": 1,
-							"rules": [],
-							"roll": [
-								{
-									"type": "guaranteed",
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "xnx83d4j7dn7gi6nn8ft7fiw",
-											"quantity": {
-												"min": 4,
-												"max": 8
-											},
-											"placement": "random",
-											"rules": []
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xnx83d4j7dn7gi6nn8ft7fiw",
+										"quantity": {
+											"min": 4,
+											"max": 8
 										},
-										{
-											"type": "item",
-											"itemUid": "v5d2dioqv0zxgjlr6wo2vgeh",
-											"quantity": {
-												"min": 1,
-												"max": 2
-											},
-											"placement": "random",
-											"rules": []
+										"placement": "random",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "v5d2dioqv0zxgjlr6wo2vgeh",
+										"quantity": {
+											"min": 1,
+											"max": 2
 										},
-										{
-											"type": "item",
-											"itemUid": "xf44x3an4an91b5xqmxevd11",
-											"quantity": {
-												"min": 5,
-												"max": 8
-											},
-											"placement": "drop",
-											"rules": []
-										}
-									]
-								}
-							]
-						}
-					]
-				},
+										"placement": "random",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "xf44x3an4an91b5xqmxevd11",
+										"quantity": {
+											"min": 5,
+											"max": 8
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
 				"effect": "replace",
 				"result": "nx2bqbrp0lh39a7qak6sh983"
 			},
@@ -105,31 +101,29 @@
 					"itemUid": "om31d2frwk86m6dhiirx7kw6"
 				},
 				"action": "consume",
-				"outcome": {
-					"set": [
-						{
-							"weight": 1,
-							"rules": [],
-							"roll": [
-								{
-									"type": "guaranteed",
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "vpyhpbdhao06m3rrz4hxy4da",
-											"quantity": {
-												"min": 5,
-												"max": 10
-											},
-											"placement": "random",
-											"rules": []
-										}
-									]
-								}
-							]
-						}
-					]
-				},
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "vpyhpbdhao06m3rrz4hxy4da",
+										"quantity": {
+											"min": 5,
+											"max": 10
+										},
+										"placement": "random",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
 				"effect": "replace",
 				"result": "hlhjwuirteft3l82uxiqrrnh"
 			},
@@ -139,61 +133,59 @@
 					"itemUid": "wqoijk2kx2c313gw99g507iw"
 				},
 				"action": "consume",
-				"outcome": {
-					"set": [
-						{
-							"weight": 1,
-							"rules": [],
-							"roll": [
-								{
-									"type": "guaranteed",
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "rp06r6pjrhyhxxkujos2r1md",
-											"quantity": {
-												"min": 2,
-												"max": 4
-											},
-											"placement": "random",
-											"rules": []
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rp06r6pjrhyhxxkujos2r1md",
+										"quantity": {
+											"min": 2,
+											"max": 4
 										},
-										{
-											"type": "item",
-											"itemUid": "nh9tf1n52h19igah115s36jk",
-											"quantity": {
-												"min": 2,
-												"max": 3
-											},
-											"placement": "random",
-											"rules": []
+										"placement": "random",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "nh9tf1n52h19igah115s36jk",
+										"quantity": {
+											"min": 2,
+											"max": 3
 										},
-										{
-											"type": "item",
-											"itemUid": "kwkucgj71atfynrxw5sugzpe",
-											"quantity": {
-												"min": 3,
-												"max": 5
-											},
-											"placement": "random",
-											"rules": []
+										"placement": "random",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "kwkucgj71atfynrxw5sugzpe",
+										"quantity": {
+											"min": 3,
+											"max": 5
 										},
-										{
-											"type": "item",
-											"itemUid": "rwgifjjoffgcix5149b6q6v1",
-											"quantity": {
-												"min": 4,
-												"max": 6
-											},
-											"placement": "random",
-											"rules": []
-										}
-									]
-								}
-							]
-						}
-					]
-				},
+										"placement": "random",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "rwgifjjoffgcix5149b6q6v1",
+										"quantity": {
+											"min": 4,
+											"max": 6
+										},
+										"placement": "random",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
 				"effect": "replace",
 				"result": "rp06r6pjrhyhxxkujos2r1md"
 			},
@@ -203,31 +195,29 @@
 					"itemUid": "i767otw53htcjcc2y9zrw6it"
 				},
 				"action": "consume",
-				"outcome": {
-					"set": [
-						{
-							"weight": 1,
-							"rules": [],
-							"roll": [
-								{
-									"type": "guaranteed",
-									"outcome": [
-										{
-											"type": "item",
-											"itemUid": "qxqafymuxw7keyketjpn9cye",
-											"quantity": {
-												"min": 3,
-												"max": 5
-											},
-											"placement": "drop",
-											"rules": []
-										}
-									]
-								}
-							]
-						}
-					]
-				},
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "qxqafymuxw7keyketjpn9cye",
+										"quantity": {
+											"min": 3,
+											"max": 5
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
 				"effect": "replace",
 				"result": "gvbhsqk27twjr9q7ycq0ewqq"
 			}

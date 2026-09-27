@@ -22,26 +22,24 @@
 				"enable": true,
 				"runtimeMs": 30000,
 				"input": [],
-				"outcome": {
-					"set": [
-						{
-							"weight": 1,
-							"rules": [],
-							"roll": [
-								{
-									"type": "guaranteed",
-									"outcome": [
-										{
-											"type": "template",
-											"templateUid": "f0444ea2-cb2e-448b-be55-13bb7f1e785d",
-											"rules": []
-										}
-									]
-								}
-							]
-						}
-					]
-				},
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "template",
+										"templateUid": "f0444ea2-cb2e-448b-be55-13bb7f1e785d",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
 				"rules": []
 			}
 		]

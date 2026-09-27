@@ -14,26 +14,24 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 	project.config.items.A!.lines.push(
 		LineSchema.parse(
 			lineFn("A-move", {
-				outcome: {
-					set: [
-						{
-							weight: 1,
-							rules: [],
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "move",
-											distance: "near-close",
-											rules: [],
-										},
-									],
-								},
-							],
-						},
-					],
-				},
+				outcome: [
+					{
+						weight: 1,
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "move",
+										distance: "near-close",
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
 			}),
 		),
 	);

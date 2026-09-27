@@ -16,25 +16,23 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 			A: itemFn("A", {
 				lines: [
 					lineFn("entry", {
-						outcome: {
-							set: [
-								{
-									rules: [],
-									roll: [
-										{
-											type: "guaranteed",
-											outcome: [
-												{
-													type: "space",
-													space,
-													rules: [],
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+						outcome: [
+							{
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "space",
+												space,
+												rules: [],
+											},
+										],
+									},
+								],
+							},
+						],
 					}),
 				],
 			}),
@@ -106,7 +104,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 					"lines",
 					0,
 					"outcome",
-					"set",
 					0,
 					"roll",
 					0,

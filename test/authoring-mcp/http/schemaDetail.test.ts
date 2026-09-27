@@ -138,31 +138,29 @@ describe("editor MCP authoring schema registry", () => {
 			throw new Error("Missing public item schema.");
 		const lines = [
 			createLine({
-				outcome: {
-					set: [
-						{
-							weight: 1,
-							rules: [],
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "space",
-											space: 1,
-											rules: [],
-										},
-										{
-											type: "space",
-											space: 2,
-											rules: [],
-										},
-									],
-								},
-							],
-						},
-					],
-				},
+				outcome: [
+					{
+						weight: 1,
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "space",
+										space: 1,
+										rules: [],
+									},
+									{
+										type: "space",
+										space: 2,
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
 			}),
 		];
 		const input = {

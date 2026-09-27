@@ -26,30 +26,28 @@ describe("Inventory settlement", () => {
 				runtimeMs: 1000,
 				input: [],
 				rules: [],
-				outcome: {
-					set: [
-						{
-							rules: [],
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "item",
-											itemUid: "token",
-											placement: "drop",
-											quantity: {
-												min: 1,
-												max: 1,
-											},
-											rules: [],
+				outcome: [
+					{
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "item",
+										itemUid: "token",
+										placement: "drop",
+										quantity: {
+											min: 1,
+											max: 1,
 										},
-									],
-								},
-							],
-						},
-					],
-				},
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
 			}),
 		];
 		const result = Effect.runSync(

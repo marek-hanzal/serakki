@@ -61,26 +61,24 @@ it("rejects a missing Template outcome through HTTP without persisting the line 
 			revision: before.revision,
 			line: {
 				...readLineAuthoringFn(before.config.items.forge.lines[0]!),
-				outcome: {
-					set: [
-						{
-							weight: 1,
-							rules: [],
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "template",
-											templateUid: "missing-template",
-											rules: [],
-										},
-									],
-								},
-							],
-						},
-					],
-				},
+				outcome: [
+					{
+						weight: 1,
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "template",
+										templateUid: "missing-template",
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
 			},
 		}),
 	});

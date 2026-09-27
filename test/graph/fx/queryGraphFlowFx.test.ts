@@ -196,7 +196,7 @@ it("follows merge replacement, expiry and depletion through exact operations", a
 
 it("keeps disabled, zero-chance, missing and parallel authored output occurrences discoverable", async () => {
 	const chanceFn = (chance: number) => ({
-		...outputFn("B").set[0].roll[0],
+		...outputFn("B")[0].roll[0],
 		type: "chance",
 		chance,
 	});
@@ -209,17 +209,15 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 					outcome: outputFn("missing"),
 				}),
 				lineFn("parallel", {
-					outcome: {
-						set: [
-							{
-								rules: [],
-								roll: [
-									chanceFn(0),
-									chanceFn(0.25),
-								],
-							},
-						],
-					},
+					outcome: [
+						{
+							rules: [],
+							roll: [
+								chanceFn(0),
+								chanceFn(0.25),
+							],
+						},
+					],
 				}),
 			],
 			lifetime: {

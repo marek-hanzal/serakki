@@ -101,18 +101,16 @@ export const configuredOutput = (
 		...ItemOutcomeSchema.Type[],
 	],
 ) => {
-	return {
-		set: [
-			{
-				weight: 1,
-				rules: [],
-				roll: [
-					{
-						outcome,
-						type: "guaranteed",
-					},
-				],
-			},
-		],
-	} satisfies OutcomeTableSchema.Type;
+	return [
+		{
+			weight: 1,
+			rules: [],
+			roll: [
+				{
+					outcome,
+					type: "guaranteed",
+				},
+			],
+		},
+	] satisfies OutcomeTableSchema.Type;
 };
