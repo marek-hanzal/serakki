@@ -107,6 +107,14 @@ export const attemptQueuedLineStartFx = Effect.fn("attemptQueuedLineStartFx")(fu
 		} satisfies attemptQueuedLineStartFx.Result;
 	}).pipe(
 		Effect.catchTags({
+			// Final-unit spending may need Board capacity for the payer's terminal
+			// settlement. Keep that rejected candidate local to this request too.
+			PlacementUnavailableError: (error) =>
+				Effect.succeed({
+					type: "blocked",
+					error,
+					runtime,
+				} satisfies attemptQueuedLineStartFx.Result),
 			LineRunUnavailableError: (error) =>
 				Effect.succeed({
 					type: "blocked",
