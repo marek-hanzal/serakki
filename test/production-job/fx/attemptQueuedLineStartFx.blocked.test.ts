@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { attemptQueuedLineStartFx } from "~/production-job/fx/attemptQueuedLineStartFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { projectCommittedEngineFactsFx } from "~/game-event/fx/projectCommittedEngineFactsFx";
+import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { useGameFx } from "~test/support/useGameFx";
 import {
 	createBlockedQueueFixture,
@@ -88,13 +88,11 @@ describe("queued blocked probes", () => {
 				}),
 			),
 		);
-		const events = Effect.runSync(
-			projectCommittedEngineFactsFx({
-				previousRuntime: runtime,
-				runtime: result.runtime,
-				facts: result.facts,
-			}),
-		);
+		const events = projectCommittedEngineFactsFn({
+			previousRuntime: runtime,
+			runtime: result.runtime,
+			facts: result.facts,
+		});
 		expect(result.runtime.jobs).toMatchObject([
 			{
 				ownerItemId: request.ownerItemId,

@@ -1,5 +1,5 @@
 import { resolveActionEnableFn } from "~/production-action/fn/resolveActionEnableFn";
-import type { lineRulesFx } from "~/production-line/fx/lineRulesFx";
+import type { lineRuleFx } from "~/production-line/fx/lineRuleFx";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 
 /** Interprets evaluated enable gates and disable vetoes for one line run. */
@@ -8,7 +8,7 @@ export const resolveLineEnableFn = ({
 	rules,
 }: {
 	readonly line: Pick<LineSchema.Type, "enable">;
-	readonly rules: lineRulesFx.Result;
+	readonly rules: readonly lineRuleFx.Result[];
 }) =>
 	resolveActionEnableFn({
 		enable: line.enable,

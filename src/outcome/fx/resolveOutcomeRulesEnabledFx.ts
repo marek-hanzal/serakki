@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { match } from "ts-pattern";
 
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { outcomeRuleFx } from "~/outcome/fx/outcomeRuleFx";
+import { evaluateConditionsFx } from "~/production-condition/fx/evaluateConditionsFx";
 import type { OutcomeRuleSchema } from "~/outcome/schema/OutcomeRuleSchema";
 import { OutcomeRuleTypeSchema } from "~/outcome/schema/OutcomeRuleTypeSchema";
 
@@ -19,27 +19,14 @@ export const resolveOutcomeRulesEnabledFx = Effect.fn("resolveOutcomeRulesEnable
 	rules,
 }: resolveOutcomeRulesEnabledFx.Props) {
 	for (const rule of rules) {
-		const enabled = yield* outcomeRuleFx({
+		const active = yield* evaluateConditionsFx({
 			origin,
-			rule,
-		}).pipe(
-			Effect.map((result) =>
-				match(result)
-					.with(
-						{
-							type: OutcomeRuleTypeSchema.enum.Enable,
-						},
-						({ active }) => active,
-					)
-					.with(
-						{
-							type: OutcomeRuleTypeSchema.enum.Disable,
-						},
-						({ active }) => !active,
-					)
-					.exhaustive(),
-			),
-		);
+			conditions: rule.when,
+		});
+		const enabled = match(rule.type)
+			.with(OutcomeRuleTypeSchema.enum.Enable, () => active)
+			.with(OutcomeRuleTypeSchema.enum.Disable, () => !active)
+			.exhaustive();
 		if (!enabled) return false;
 	}
 	return true;

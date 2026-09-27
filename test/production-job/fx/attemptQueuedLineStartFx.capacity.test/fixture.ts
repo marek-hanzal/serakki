@@ -1,0 +1,196 @@
+import { Effect } from "effect";
+import { expect } from "vitest";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { createRuntimeItemFx } from "~/game-runtime/fx/createRuntimeItemFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+
+const base = (uid: string) => ({
+	uid,
+	title: uid,
+	description: uid,
+	ui: "default",
+	artwork: {
+		scale: 1,
+		default: [
+			`artwork:${uid}`,
+		],
+	},
+});
+export const config = GameConfigSchema.parse({
+	resources: {
+		hero: "hero",
+	},
+	meta: {
+		id: "capacity-probe",
+		title: "Capacity probe",
+		board: {
+			width: 3,
+			height: 1,
+		},
+	},
+	templates: [
+		{
+			uid: "start",
+			title: "Start",
+			width: 3,
+			height: 1,
+			board: [],
+		},
+	],
+	start: {
+		currentSpace: 0,
+		spaces: [
+			{
+				space: 0,
+				templateUid: "start",
+			},
+		],
+	},
+	items: {
+		consumer: {
+			...base("consumer"),
+			lines: [
+				{
+					uid: "work",
+					title: "Work",
+					runtimeMs: 5000,
+					rules: [],
+					input: [
+						{
+							type: "units",
+							query: {
+								selector: {
+									type: "item",
+									itemUid: "payer",
+								},
+								distance: "close",
+							},
+							units: {
+								from: "target",
+								cost: 1,
+							},
+						},
+					],
+				},
+			],
+		},
+		payer: {
+			...base("payer"),
+			units: {
+				amount: 1,
+			},
+			lines: [
+				{
+					uid: "storage",
+					title: "Storage",
+					runtimeMs: 5000,
+					rules: [],
+					input: [
+						{
+							type: "materials",
+							mode: "consume",
+							query: {
+								selector: {
+									type: "item",
+									itemUid: "token",
+								},
+								distance: "far",
+							},
+							quantity: {
+								min: 1,
+								max: 2,
+							},
+						},
+					],
+				},
+			],
+		},
+		independent: {
+			...base("independent"),
+			lines: [
+				{
+					uid: "free",
+					title: "Free",
+					runtimeMs: 5000,
+					rules: [],
+					input: [],
+				},
+			],
+		},
+		token: base("token"),
+	},
+});
+export const prepareCapacityStartFx = Effect.gen(function* () {
+	const diagnostics = yield* validateGameConfigFx({
+		config,
+		provenance: {
+			items: {},
+		},
+	});
+	expect(diagnostics.filter((d) => d.severity === "error")).toEqual([]);
+	for (const [x, id] of [
+		"consumer",
+		"payer",
+		"independent",
+	].entries()) {
+		yield* spawnItemFx({
+			id,
+			itemUid: id,
+			location: {
+				scope: "board",
+				space: 0,
+				position: {
+					x,
+					y: 0,
+				},
+			},
+		});
+	}
+	for (const id of [
+		"buffer:1",
+		"buffer:2",
+	]) {
+		const item = yield* createRuntimeItemFx({
+			id,
+			item: config.items.token,
+			location: {
+				scope: "input",
+				ownerItemId: "payer",
+				lineUid: "storage",
+				inputIndex: 0,
+			},
+		});
+		yield* modifyRuntimeFx((runtime) =>
+			Effect.succeed([
+				undefined,
+				{
+					...runtime,
+					items: [
+						...runtime.items,
+						item,
+					],
+				},
+			] as const),
+		);
+	}
+	yield* enqueueLineFx({
+		ownerItemId: "consumer",
+		lineUid: "work",
+	});
+	yield* enqueueLineFx({
+		ownerItemId: "independent",
+		lineUid: "free",
+	});
+	const before = yield* readRuntimeFx();
+	expect(
+		(yield* checkRuntimeFx({
+			runtime: before,
+		})).issues,
+	).toEqual([]);
+	return before;
+});
