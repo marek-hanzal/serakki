@@ -2,12 +2,10 @@ import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readLineInputDeliveryClaimsFn } from "~/production-delivery/fn/readLineInputDeliveryClaimsFn";
-import { resolveInputMaterialFn } from "~/production-input/fn/resolveInputMaterialFn";
+import { filterInputSlotItemsFn } from "~/production-input/fn/filterInputSlotItemsFn";
 import { readLineInputAutofillSourcesFn } from "~/production-input/fn/readLineInputAutofillSourcesFn";
-import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import { isLineInputClosedFn } from "~/production-line/fn/isLineInputClosedFn";
 import { readBoardItemLineFx } from "~/production-line/fx/readBoardItemLineFx";
-import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
@@ -72,40 +70,40 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 	const entries: planLineInputAutofillFx.Entry[] = [];
 	const slots: {
 		readonly closed: boolean;
-		readonly input: MaterialSchema.Type;
 		readonly inputIndex: number;
 		readonly matchingRuntimeItemIds: ReadonlySet<IdSchema.Type>;
 		readonly maxQuantity: number;
 		readonly minQuantity: number;
 		plannedQuantity: number;
+		occupiedQuantity: number;
 	}[] = [];
 
 	for (const [inputIndex, input] of line.input.entries()) {
 		if (targetInputIndex !== undefined && inputIndex !== targetInputIndex) continue;
 		if (input.type !== TypeSchema.enum.Materials) continue;
 
-		const storedItems = runtime.items.filter(
-			(item) =>
-				item.location.scope === LocationScopeEnumSchema.enum.Input &&
-				item.location.ownerItemId === ownerItemId &&
-				item.location.lineUid === lineUid &&
-				item.location.inputIndex === inputIndex &&
-				item.schedule?.remainingDurationMs !== 0,
-		);
-		const storedQuantity = storedItems.length;
-		const incomingQuantity = includeIncomingDeliveries
-			? readLineInputDeliveryClaimsFn({
-					inputIndex,
-					lineUid,
-					ownerItemId,
-					runtime,
-				}).length
-			: 0;
-		let plannedQuantity = storedQuantity + incomingQuantity;
-		const initialResolution = resolveInputMaterialFn({
-			input,
-			storedQuantity: plannedQuantity,
+		const storedItems = filterInputSlotItemsFn({
+			inputIndex,
+			items: runtime.items,
+			lineUid,
+			ownerItemId,
 		});
+		const deliveryClaims = readLineInputDeliveryClaimsFn({
+			inputIndex,
+			lineUid,
+			ownerItemId,
+			runtime,
+		});
+		const usableQuantity = storedItems.filter(
+			(item) => item.schedule?.remainingDurationMs !== 0,
+		).length;
+		const incomingQuantity = includeIncomingDeliveries
+			? deliveryClaims.filter(({ delivery }) => delivery.schedule?.remainingDurationMs !== 0)
+					.length
+			: 0;
+		// Expired roots still own capacity until terminal settlement removes them.
+		// Coverage may ignore in-flight supply, never its already admitted claims.
+		const occupiedQuantity = storedItems.length + deliveryClaims.length;
 		const closed = isLineInputClosedFn({
 			ownerItemId,
 			lineUid,
@@ -122,16 +120,16 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 
 		slots.push({
 			closed,
-			input,
 			inputIndex,
 			matchingRuntimeItemIds: new Set(
 				matchingItems
 					.filter((item) => !excludedSourceItemIds?.has(item.id))
 					.map((item) => item.id),
 			),
-			maxQuantity: initialResolution.required.max,
-			minQuantity: initialResolution.required.min,
-			plannedQuantity,
+			maxQuantity: input.quantity.max,
+			minQuantity: input.quantity.min,
+			plannedQuantity: usableQuantity + incomingQuantity,
+			occupiedQuantity,
 		});
 	}
 
@@ -141,7 +139,8 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 	const allocatedItemIds = new Set<IdSchema.Type>();
 	const allocateToFn = (slot: (typeof slots)[number], targetQuantity: number) => {
 		for (const candidate of candidates) {
-			if (slot.plannedQuantity >= targetQuantity) break;
+			if (slot.plannedQuantity >= targetQuantity || slot.occupiedQuantity >= slot.maxQuantity)
+				break;
 			if (
 				allocatedItemIds.has(candidate.id) ||
 				!slot.matchingRuntimeItemIds.has(candidate.id)
@@ -153,6 +152,7 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 			});
 			allocatedItemIds.add(candidate.id);
 			slot.plannedQuantity += 1;
+			slot.occupiedQuantity += 1;
 		}
 	};
 
