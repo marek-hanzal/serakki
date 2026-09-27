@@ -168,6 +168,90 @@ describe("editor MCP authoring schema registry", () => {
 			lines: lines.map(readLineAuthoringFn),
 		};
 		expect(validateCreate(input), JSON.stringify(validateCreate.errors)).toBe(true);
+		const material = {
+			type: "materials",
+			query: {
+				selector: {
+					type: "item",
+					itemUid: "water",
+				},
+				distance: "far",
+			},
+			mode: "reserve",
+			quantity: {
+				min: 1,
+				max: 1,
+			},
+		};
+		const materialTarget = {
+			...material,
+			units: {
+				cost: 1,
+				from: "target",
+			},
+		};
+		const withInput = (value: unknown) => ({
+			...lineWithoutWeight,
+			input: [
+				value,
+			],
+		});
+		expect(
+			validateCreate({
+				title: "Invalid payer",
+				lines: [
+					withInput(materialTarget),
+				],
+			}),
+		).toBe(false);
+		expect(validateLine(withInput(materialTarget))).toBe(false);
+		expect(
+			validatePatch({
+				lines: [
+					{
+						...lines[0],
+						input: [
+							materialTarget,
+						],
+					},
+				],
+			}),
+		).toBe(false);
+		for (const valid of [
+			material,
+			{
+				...material,
+				units: {
+					cost: 1,
+					from: "self",
+				},
+			},
+			{
+				type: "units",
+				query: {
+					selector: {
+						type: "item",
+						itemUid: "water",
+					},
+					distance: "close",
+				},
+				units: {
+					cost: 1,
+					from: "target",
+				},
+			},
+		]) {
+			expect(
+				validateCreate({
+					title: "Valid payer",
+					lines: [
+						withInput(valid),
+					],
+				}),
+				JSON.stringify(validateCreate.errors),
+			).toBe(true);
+			expect(validateLine(withInput(valid)), JSON.stringify(validateLine.errors)).toBe(true);
+		}
 		expect(
 			validateCreate({
 				title: "Unknown line field",
