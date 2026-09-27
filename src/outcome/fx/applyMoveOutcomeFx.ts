@@ -1,4 +1,5 @@
 import { Effect, Random } from "effect";
+import { MoveCascadeFx } from "~/outcome/context/MoveCascadeFx";
 import { ItemJobScopedError } from "~/game-runtime/error/ItemJobScopedError";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
@@ -34,6 +35,9 @@ import { makeMergeRandomFx } from "~/item-merge/fx/makeMergeRandomFx";
 import { readMergeVisitKeyFn } from "~/item-merge/fn/readMergeVisitKeyFn";
 import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
+
+// A finite board does not bound cascades that keep spawning fresh identities.
+const MaxMoveCascadeSteps = 128;
 
 interface MoveOutcomeResult {
 	readonly runtime: RuntimeSchema.Type;
@@ -76,6 +80,31 @@ export const applyMoveOutcomeFx: (props: {
 	readonly runtime: RuntimeSchema.Type;
 	readonly visitedMerges?: ReadonlySet<string>;
 }) {
+	const admitMoveFx = yield* MoveCascadeFx;
+	if (admitMoveFx === undefined) {
+		let remaining = MaxMoveCascadeSteps;
+		return yield* applyMoveOutcomeFx({
+			outcome,
+			runtime,
+			visitedMerges,
+		}).pipe(
+			Effect.provideService(
+				MoveCascadeFx,
+				Effect.sync(() => {
+					if (remaining === 0) return false;
+					remaining -= 1;
+					return true;
+				}),
+			),
+		);
+	}
+	// Exhaustion stops only further Move evaluations. The already admitted
+	// merge and its remaining non-Move outcomes still settle atomically.
+	if (!(yield* admitMoveFx))
+		return {
+			runtime,
+			facts: [] as readonly EngineFact[],
+		};
 	const source = runtime.items.find(
 		(item): item is BoardRuntimeItemSchema.Type =>
 			item.id === outcome.ownerItemId && item.location.scope === "board",
