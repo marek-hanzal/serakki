@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { resolveLineEnableFn } from "~/production-line/fn/resolveLineEnableFn";
 import { resolveLineShowFn } from "~/production-line/fn/resolveLineShowFn";
-import type { lineRulesFx } from "~/production-line/fx/lineRulesFx";
+import type { lineRuleFx } from "~/production-line/fx/lineRuleFx";
 
 const activeRules = [
 	{
@@ -31,7 +31,7 @@ const activeRules = [
 		active: true,
 		multiplier: 1.5,
 	},
-] satisfies lineRulesFx.Result;
+] satisfies readonly lineRuleFx.Result[];
 
 describe("line run rule projections", () => {
 	it("lets active show reveal a line and active hide veto every show source", () => {
