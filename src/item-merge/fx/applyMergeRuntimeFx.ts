@@ -29,8 +29,8 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { cancelItemTerminationWorkFx } from "~/item-terminal/fx/cancelItemTerminationWorkFx";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
 
-/** Merge reuse and replacement cannot discard identity-owned state. */
-const hasMergeIdentityStateFn = ({
+/** Replacement cannot discard identity-owned state. */
+const hasMergeReplacementBlockingStateFn = ({
 	item,
 	runtime,
 }: {
@@ -67,13 +67,11 @@ const applyMergeSourceActionFx = Effect.fn("applyMergeSourceActionFx")(function*
 	actionId,
 	runtime,
 	source,
-	viaMove,
 }: {
 	readonly action: Exclude<SourceActionSchema.Type, "space">;
 	readonly actionId: string;
 	readonly runtime: RuntimeSchema.Type;
 	readonly source: BoardRuntimeItemSchema.Type;
-	readonly viaMove?: boolean;
 }) {
 	const cancelled =
 		action === SourceActionSchema.enum.Consume
@@ -104,22 +102,6 @@ const applyMergeSourceActionFx = Effect.fn("applyMergeSourceActionFx")(function*
 			readonly facts: readonly EngineFact[];
 			readonly runtime: RuntimeSchema.Type;
 		};
-	}
-
-	// A Move already owns relocation of the live identity and its attached state.
-	// Drag-initiated use retains the narrower historical admission rule.
-	if (action === SourceActionSchema.enum.Use && !viaMove) {
-		const hasState = hasMergeIdentityStateFn({
-			item: source,
-			runtime,
-		});
-		if (hasState) {
-			return yield* Effect.fail(
-				new ItemStatefulError({
-					itemId: source.id,
-				}),
-			);
-		}
 	}
 
 	if (action === SourceActionSchema.enum.Use)
@@ -167,7 +149,7 @@ const resolveMergeReplacementUnitsFx = Effect.fn("resolveMergeReplacementUnitsFx
 	readonly runtime: RuntimeSchema.Type;
 	readonly target: BoardRuntimeItemSchema.Type;
 }) {
-	const hasOtherState = hasMergeIdentityStateFn({
+	const hasOtherState = hasMergeReplacementBlockingStateFn({
 		item: {
 			...target,
 			remainingUnits: undefined,
@@ -323,7 +305,6 @@ const applyMergeTargetEffectFx = Effect.fn("applyMergeTargetEffectFx")(function*
 });
 
 interface ApplyMergeRuntimeProps {
-	readonly viaMove?: boolean;
 	readonly rule: MergeSchema.Type;
 	readonly ruleIndex: number;
 	readonly runtime: RuntimeSchema.Type;
@@ -345,7 +326,6 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 	source,
 	target,
 	visitedMerges,
-	viaMove,
 }: ApplyMergeRuntimeProps) {
 	const owner = rule.action === "space" ? target : source;
 	const sourceAction = yield* rule.action === "space"
@@ -414,7 +394,6 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 				actionId: `merge:${ruleIndex}:${owner.mergeSequence ?? 0}`,
 				runtime,
 				source,
-				viaMove,
 			});
 	// Source destruction can also destroy its target through room ownership or a
 	// terminal template. That resulting destruction wins over remaining merge work.

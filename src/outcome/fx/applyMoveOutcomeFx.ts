@@ -255,7 +255,6 @@ export const applyMoveOutcomeFx: (props: {
 		const merge = yield* MergeRuntimeFx;
 		const merged = yield* makeMergeRandomFx({
 			program: merge.applyFx({
-				viaMove: true,
 				rule,
 				ruleIndex: selected.ruleIndex ?? -1,
 				runtime,

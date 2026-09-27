@@ -56,7 +56,7 @@ Use `consume` for ingredients: completion or abort destroys them without trigger
 
 Hint: Space Merge, Source Action, Target Effect
 
-An explicit Merge belongs to the dragged source: `use` keeps it without spending Units, `consume` destroys it, and `spend` removes one Unit. The target effect independently keeps, removes, replaces, or spends one Unit from the receiver. A surviving source is placed near the target; `use` cannot relocate a source with Lifetime or Interval timers, spent Units, or pending production state. Merge direction is not inferred in reverse.
+An explicit Merge belongs to the dragged source: `use` keeps it without spending Units, `consume` destroys it, and `spend` removes one Unit. The target effect independently keeps, removes, replaces, or spends one Unit from the receiver. A surviving source is placed near the target; `use` preserves its identity, timers, remaining Units, Default selection, stored inputs, and outbound deliveries. Active or queued production blocks `use`. Merge direction is not inferred in reverse.
 
 Use that direction deliberately for puzzles or humor: dragging a Key onto a Door can unlock it, while dragging the Door onto the Key does nothing unless the Door owns a separate matching Merge.
 

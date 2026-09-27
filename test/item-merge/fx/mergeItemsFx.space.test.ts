@@ -472,9 +472,6 @@ describe("receiver-owned Space merge", () => {
 
 	it("does not fall back to receiver transport or swap when the explicit source merge rejects", () => {
 		const config = makeConfig();
-		config.items.source.units = {
-			amount: 3,
-		};
 		config.items.source.merge = [
 			{
 				action: "use",
@@ -482,11 +479,10 @@ describe("receiver-owned Space merge", () => {
 					type: "item",
 					itemUid: "target",
 				},
-				effect: "keep",
+				effect: "spend",
 			},
 		];
 		const state = makeState();
-		state.items[0]!.remainingUnits = 2;
 		const result = Effect.runSync(
 			attemptFx(true).pipe(
 				useGameFx({
