@@ -185,7 +185,6 @@ export const removeNewRoomOwnerFx = modifyRuntimeFx((runtime) =>
 			runtime: draft,
 			source,
 			target,
-			viaMove: true,
 		});
 		return [
 			result.runtime,

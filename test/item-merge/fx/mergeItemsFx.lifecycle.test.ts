@@ -2,6 +2,7 @@ import { Effect, Option, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
+import { settleItemDeliveryFx } from "~test/support/settleItemDeliveryFx";
 import { applyMergeRuntimeFx } from "~/item-merge/fx/applyMergeRuntimeFx";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
@@ -345,10 +346,7 @@ describe("mergeItemsFx participant lifecycle", () => {
 		}
 	}
 
-	it("rejects active or queued work on a consumed source", () => {
-		const config = createLifecycleConfig({
-			sourceProducer: true,
-		});
+	it("rejects active or queued work on a merge source", () => {
 		for (const mode of [
 			"active",
 			"queued",
@@ -388,22 +386,30 @@ describe("mergeItemsFx participant lifecycle", () => {
 							]
 						: [],
 			} satisfies StateSchema.Type;
-			const result = Effect.runSync(
-				attemptMergeFx().pipe(
-					useGameFx({
-						config,
-						state,
-					}),
-				),
-			);
-			expect(Result.isFailure(result.attempt)).toBe(true);
-			if (Result.isFailure(result.attempt)) {
-				expect(result.attempt.failure).toMatchObject({
-					_tag: "JobOwnerBusyError",
-					ownerItemId: "runtime:source",
-				});
+			for (const action of [
+				"consume",
+				"use",
+			] as const) {
+				const result = Effect.runSync(
+					attemptMergeFx().pipe(
+						useGameFx({
+							config: createLifecycleConfig({
+								action,
+								sourceProducer: true,
+							}),
+							state,
+						}),
+					),
+				);
+				expect(Result.isFailure(result.attempt)).toBe(true);
+				if (Result.isFailure(result.attempt)) {
+					expect(result.attempt.failure).toMatchObject({
+						_tag: "JobOwnerBusyError",
+						ownerItemId: "runtime:source",
+					});
+				}
+				expect(result.after).toEqual(result.before);
 			}
-			expect(result.after).toEqual(result.before);
 		}
 	});
 
@@ -572,14 +578,34 @@ describe("mergeItemsFx participant lifecycle", () => {
 		}
 	});
 
-	it("rejects a stateful use source but destructively consumes the same idle owned subtree", () => {
+	it("preserves a stateful use source and its stored input but consumes both identities", () => {
 		for (const action of [
 			"use",
 			"consume",
 		] as const) {
-			const config = createLifecycleConfig({
+			const base = createLifecycleConfig({
 				action,
 				sourceProducer: true,
+			});
+			const config = GameConfigSchema.parse({
+				...base,
+				items: {
+					...base.items,
+					source: {
+						...base.items.source,
+						interval: {
+							intervalMs: 5_000,
+						},
+						lifetime: {
+							enable: true,
+							rules: [],
+							durationMs: 10_000,
+						},
+						units: {
+							amount: 5,
+						},
+					},
+				},
 			});
 			const state = {
 				cheats: {
@@ -590,8 +616,16 @@ describe("mergeItemsFx participant lifecycle", () => {
 				currentSpace: 0,
 				templateUidBySpace: {},
 				items: [
-					boardItem("source", 0),
-					boardItem("target", 1),
+					{
+						...boardItem("source", 0),
+						remainingUnits: 3,
+						schedule: {
+							pulseSequence: 2,
+							remainingIntervalMs: 3_000,
+							remainingDurationMs: 8_000,
+						},
+					},
+					boardItem("target", 3),
 					{
 						id: "runtime:source:material",
 						itemUid: "material",
@@ -605,6 +639,9 @@ describe("mergeItemsFx participant lifecycle", () => {
 				],
 				jobQueue: [],
 				jobs: [],
+				defaultLineByOwnerItemId: {
+					"runtime:source": "line:source",
+				},
 			} satisfies StateSchema.Type;
 			const result = Effect.runSync(
 				attemptMergeFx().pipe(
@@ -616,19 +653,125 @@ describe("mergeItemsFx participant lifecycle", () => {
 			);
 
 			if (action === "use") {
-				expect(Result.isFailure(result.attempt)).toBe(true);
-				if (Result.isFailure(result.attempt)) {
-					expect(result.attempt.failure._tag).toBe("ItemStatefulError");
-				}
-				expect(result.after).toEqual(result.before);
+				expect(Result.isSuccess(result.attempt)).toBe(true);
+				expect(
+					result.after.items.find((item) => item.id === "runtime:source"),
+				).toMatchObject({
+					location: {
+						scope: "board",
+						position: {
+							x: 2,
+							y: 0,
+						},
+					},
+					remainingUnits: 3,
+					schedule: result.before.items.find((item) => item.id === "runtime:source")
+						?.schedule,
+				});
+				expect(
+					result.after.items.find((item) => item.id === "runtime:source:material")
+						?.location,
+				).toEqual({
+					scope: "input",
+					ownerItemId: "runtime:source",
+					lineUid: "line:source",
+					inputIndex: 0,
+				});
+				expect(result.after.defaultLineByOwnerItemId).toEqual({
+					"runtime:source": "line:source",
+				});
 			} else {
 				expect(Result.isSuccess(result.attempt)).toBe(true);
 				expect(result.after.items.some((item) => item.id === "runtime:source")).toBe(false);
 				expect(
 					result.after.items.some((item) => item.id === "runtime:source:material"),
 				).toBe(false);
+				expect(result.after.defaultLineByOwnerItemId).toEqual({});
 			}
 		}
+	});
+
+	it("settles an outbound delivery into a source moved by player use", () => {
+		const state = {
+			cheats: {
+				enabled: false,
+				everEnabled: false,
+				speedUpGameplay: false,
+			},
+			currentSpace: 0,
+			templateUidBySpace: {},
+			items: [
+				boardItem("source", 0),
+				boardItem("target", 3),
+				{
+					id: "runtime:source:delivery",
+					itemUid: "material",
+					location: {
+						scope: "delivery" as const,
+						phase: "outbound" as const,
+						generation: 0,
+						origin: boardItem("source", 5).location,
+						remainingDurationMs: 100,
+						target: {
+							kind: "line-input" as const,
+							ownerItemId: "runtime:source",
+							lineUid: "line:source",
+							inputIndex: 0,
+						},
+					},
+				},
+			],
+			jobQueue: [],
+			jobs: [],
+		} satisfies StateSchema.Type;
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				const merge = yield* attemptMergeFx();
+				const settlement = yield* settleItemDeliveryFx({
+					itemId: "runtime:source:delivery",
+					generation: 0,
+				});
+				return {
+					merge,
+					settlement,
+					afterSettlement: yield* readRuntimeFx(),
+				};
+			}).pipe(
+				useGameFx({
+					config: createLifecycleConfig({
+						action: "use",
+						sourceProducer: true,
+					}),
+					state,
+				}),
+			),
+		);
+
+		expect(Result.isSuccess(result.merge.attempt)).toBe(true);
+		expect(
+			result.merge.after.items.find((item) => item.id === "runtime:source")?.location,
+		).toMatchObject({
+			position: {
+				x: 2,
+				y: 0,
+			},
+		});
+		expect(
+			result.merge.after.items.find((item) => item.id === "runtime:source:delivery")
+				?.location,
+		).toEqual(state.items[2]?.location);
+		expect(result.settlement).toMatchObject({
+			status: "stored",
+		});
+		expect(
+			result.afterSettlement.items.find((item) => item.id === "runtime:source:delivery")
+				?.location,
+		).toEqual({
+			scope: "input",
+			ownerItemId: "runtime:source",
+			lineUid: "line:source",
+			inputIndex: 0,
+		});
 	});
 
 	it("initializes replacement state through the canonical runtime-item constructor", () => {
