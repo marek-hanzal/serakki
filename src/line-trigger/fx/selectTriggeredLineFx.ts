@@ -29,7 +29,7 @@ export const selectTriggeredLineFx = Effect.fn("selectTriggeredLineFx")(function
 		if (line.trigger !== trigger) continue;
 		const rules = yield* lineRulesFx({
 			origin: boardOrigin,
-			rules: line.rules,
+			rules: line.rules.filter((rule) => rule.type === "enable" || rule.type === "disable"),
 		}).pipe(
 			Effect.provideService(RuntimeFx, {
 				read: Effect.succeed(runtime),
