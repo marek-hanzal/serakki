@@ -10,7 +10,7 @@ Each authored Line has an immutable generated `uid`, unique across the project. 
 
 | Domain | Owns | Public entrypoints |
 | --- | --- | --- |
-| `production-condition` | Authored runtime condition evaluation | [`whenFx.ts`](../production-condition/fx/whenFx.ts) |
+| `production-condition` | Single conditions and ordered short-circuit conjunctions against the caller's pinned Runtime | [`whenFx.ts`](../production-condition/fx/whenFx.ts), [`evaluateConditionsFx.ts`](../production-condition/fx/evaluateConditionsFx.ts) |
 | `outcome` | Typed Item/Move/Space/Template outcome schemas; deterministic resolution and ordered application | [`resolveOutcomeTableFx.ts`](../outcome/fx/resolveOutcomeTableFx.ts) |
 | `production-action` | Immediate action admission, action inputs and unit settlement | [`resolveActionRuleFx.ts`](../production-action/fx/resolveActionRuleFx.ts), [`settleActionUnitsFx.ts`](../production-action/fx/settleActionUnitsFx.ts) |
 | `production-input` | Material resolution, buffers, autofill, withdrawal and storage mutation | [`resolveInputRunFx.ts`](../production-input/fx/resolveInputRunFx.ts), [`applyInputRunPlanFx.ts`](../production-input/fx/applyInputRunPlanFx.ts) |
@@ -122,4 +122,4 @@ Changes to persisted Job/Input/Delivery schemas, Game Events or Item placement c
 
 Item termination kill-switch cancels earlier owner intent and active work without refunding consumed inputs or emitting their line outputs. A selected termination line then runs as an ordinary Job. Its completion removes the owner and discards output or returned input that cannot fit; loose-kill keeps a blocked completion ready for retry. Successful completions at the terminal boundary still win.
 
-[`selectTriggeredLineFx.ts`](../line-trigger/fx/selectTriggeredLineFx.ts) evaluates line rules before generic weighted selection. [`advanceItemSchedulesFx.ts`](../item-schedule/fx/advanceItemSchedulesFx.ts) owns the interval pulse cursor and one ordinary admission attempt. [`attemptTerminalItemFx.ts`](../item-terminal/fx/attemptTerminalItemFx.ts) owns the terminal choice and dispatch. Neither path changes Default selection or accepted request identity.
+[`selectTriggeredLineFx.ts`](../line-trigger/fx/selectTriggeredLineFx.ts) evaluates only enable/disable rules before generic weighted selection. Live Job availability uses the same subset; visibility and captured-duration rules are evaluated only by consumers that need them. [`advanceItemSchedulesFx.ts`](../item-schedule/fx/advanceItemSchedulesFx.ts) owns the interval pulse cursor and one ordinary admission attempt. [`attemptTerminalItemFx.ts`](../item-terminal/fx/attemptTerminalItemFx.ts) owns the terminal choice and dispatch. Neither path changes Default selection or accepted request identity.

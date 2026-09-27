@@ -1,5 +1,5 @@
 import { resolveLineEnableFn } from "~/production-line/fn/resolveLineEnableFn";
-import type { lineRulesFx } from "~/production-line/fx/lineRulesFx";
+import type { lineRuleFx } from "~/production-line/fx/lineRuleFx";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 
 /** Explain only the first blocker in authored order, even when it has no hint. */
@@ -8,7 +8,7 @@ export const readLineBlockingHintFn = ({
 	rules,
 }: {
 	readonly line: Pick<LineSchema.Type, "enable" | "rules">;
-	readonly rules: lineRulesFx.Result;
+	readonly rules: readonly lineRuleFx.Result[];
 }): string | undefined => {
 	if (
 		resolveLineEnableFn({

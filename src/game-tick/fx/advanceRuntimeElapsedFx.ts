@@ -5,7 +5,7 @@ import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { ItemJobScopedError } from "~/game-runtime/error/ItemJobScopedError";
 import type { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
 import type { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { modifyRuntimeWithTransitionFx } from "~/game-runtime/fx/modifyRuntimeWithTransitionFx";
 import type { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
@@ -61,23 +61,24 @@ export const advanceRuntimeElapsedFx: (
 	AdvanceRuntimeElapsedError,
 	RuntimeStoreFx | GameConfigFx | MergeRuntimeFx
 > = Effect.fn("advanceRuntimeElapsedFx")(function* ({ elapsedMs }: AdvanceRuntimeElapsedProps) {
-	return yield* modifyRuntimeFx((runtime) =>
-		Effect.gen(function* () {
-			const replay = yield* replayRuntimeStepsFx({
-				elapsedMs,
-				runtime,
-			});
-			return [
-				{
-					// Committing navigation changes history, invalidating the draft stability proof.
-					stableRuntime:
-						replay.isStable && replay.runtime.currentSpace === runtime.currentSpace
-							? replay.runtime
-							: null,
-				} satisfies AdvanceRuntimeElapsedResult,
-				replay.runtime,
-				replay.facts,
-			] as const;
-		}),
+	const modification = yield* modifyRuntimeWithTransitionFx(
+		(runtime) =>
+			Effect.gen(function* () {
+				const replay = yield* replayRuntimeStepsFx({
+					elapsedMs,
+					runtime,
+				});
+				return [
+					{
+						stableRuntime: replay.isStable ? replay.runtime : null,
+					} satisfies AdvanceRuntimeElapsedResult,
+					replay.runtime,
+					replay.facts,
+				] as const;
+			}),
+		{
+			navigationHistory: "settled",
+		},
 	);
+	return modification.result;
 });
