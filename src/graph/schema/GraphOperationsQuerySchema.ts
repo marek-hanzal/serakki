@@ -4,6 +4,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { SourceActionSchema } from "~/item-merge/schema/SourceActionSchema";
 import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
+import { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
 const NumericRangeSchema = z
 	.object({
 		gte: z.number().nonnegative().optional(),
@@ -109,6 +110,7 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 				])
 				.optional(),
 			trigger: LineTriggerEnumSchema.optional(),
+			terminationCause: TerminationCauseSchema.optional(),
 			default: z.boolean().optional(),
 			show: z.boolean().optional(),
 			enable: z.boolean().optional(),

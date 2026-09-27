@@ -30,6 +30,7 @@ export const lineFn = (uid: string, fields: Record<string, unknown> = {}) => ({
 export const expiryLineFn = (uid: string, outcome: ReturnType<typeof outputFn>) =>
 	lineFn(uid, {
 		trigger: "item-termination",
+		terminationCause: "expired" as const,
 		runtimeMs: 0,
 		input: [],
 		outcome,

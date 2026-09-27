@@ -1,5 +1,6 @@
 import { match } from "ts-pattern";
 import { TimerSection } from "~/item-authoring/ui/TimerSection";
+import { UnitsSection } from "~/item-authoring/ui/UnitsSection";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { ArtworkSection } from "~/item-authoring/ui/ArtworkSection";
@@ -37,6 +38,9 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/f
 			})
 			.with("lifetime", () => {
 				return <TimerSection kind="lifetime" />;
+			})
+			.with("units", () => {
+				return <UnitsSection />;
 			})
 			.with("interval", () => {
 				return <TimerSection kind="interval" />;

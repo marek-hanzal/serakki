@@ -59,11 +59,6 @@ export const IdentityDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 								value={item.maxQueueSize}
 							/>
 							<DetailFact
-								label={translator.textFn("Units")}
-								description={<Mx label="Authored Units amount summary help" />}
-								value={item.units?.amount ?? translator.textFn("None")}
-							/>
-							<DetailFact
 								label={translator.textFn("Termination mode")}
 								value={translator.textFn(
 									item.terminationMode === "kill-switch"

@@ -84,6 +84,7 @@ const expiryLineFn = (
 	title: "Expiry",
 	description: "Expiry",
 	trigger: "item-termination",
+	terminationCause: "expired" as const,
 	runtimeMs: 0,
 	input: [],
 	outcome,

@@ -1482,6 +1482,14 @@
 						"item-termination"
 					]
 				},
+				"terminationCause": {
+					"description": "The item-ending reason selecting this termination line.",
+					"type": "string",
+					"enum": [
+						"expired",
+						"depleted"
+					]
+				},
 				"weight": {
 					"default": 1,
 					"description": "Relative selection weight among triggered lines allowed by their evaluated rules.",
@@ -1540,7 +1548,29 @@
 				"rules"
 			],
 			"additionalProperties": false,
-			"description": "A single product line with its accepted inputs and produced outcome."
+			"description": "A single product line with its accepted inputs and produced outcome.",
+			"if": {
+				"properties": {
+					"trigger": {
+						"const": "item-termination"
+					}
+				},
+				"required": [
+					"trigger"
+				]
+			},
+			"then": {
+				"required": [
+					"terminationCause"
+				]
+			},
+			"else": {
+				"not": {
+					"required": [
+						"terminationCause"
+					]
+				}
+			}
 		},
 		"InputSchema": {
 			"oneOf": [

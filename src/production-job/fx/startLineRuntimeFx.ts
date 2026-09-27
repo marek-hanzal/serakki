@@ -15,6 +15,7 @@ import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { LineRunUnavailableError } from "~/production-line/error/LineRunUnavailableError";
 import type { LineRun } from "~/production-line/type/LineRun";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
 
 const assertLineStartReadyFx = Effect.fn("assertLineStartReadyFx")(function* ({
 	resolution,
@@ -55,10 +56,12 @@ const createJobFx = Effect.fn("createJobFx")(function* ({
 	ownerItemId,
 	lineUid,
 	durationMs,
+	terminalCause,
 }: {
 	readonly ownerItemId: IdSchema.Type;
 	readonly lineUid: IdSchema.Type;
 	readonly durationMs: TimeSchema.Type;
+	readonly terminalCause?: TerminationCauseSchema.Type;
 }) {
 	return {
 		id: yield* createJobIdFx(),
@@ -66,6 +69,11 @@ const createJobFx = Effect.fn("createJobFx")(function* ({
 		lineUid,
 		durationMs,
 		remainingMs: durationMs,
+		...(terminalCause === undefined
+			? {}
+			: {
+					terminalCause,
+				}),
 	} satisfies JobSchema.Type;
 });
 
@@ -139,6 +147,7 @@ export namespace startLineRuntimeFx {
 		ownerItemId: IdSchema.Type;
 		lineUid: IdSchema.Type;
 		runtime: RuntimeSchema.Type;
+		terminalCause?: TerminationCauseSchema.Type;
 	}
 }
 /**
@@ -153,6 +162,7 @@ export const startLineRuntimeFx = Effect.fn("startLineRuntimeFx")(function* ({
 	ownerItemId,
 	lineUid,
 	runtime,
+	terminalCause,
 }: startLineRuntimeFx.Props) {
 	const resolution = yield* resolveLineStartFx({
 		ownerItemId,
@@ -166,6 +176,7 @@ export const startLineRuntimeFx = Effect.fn("startLineRuntimeFx")(function* ({
 		ownerItemId,
 		lineUid,
 		durationMs: plan.runtimeMs,
+		terminalCause,
 	});
 	const jobRuntime = {
 		...runtime,

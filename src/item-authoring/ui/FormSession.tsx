@@ -6,6 +6,7 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo, type PropsWithChildren } from "react";
+import { match } from "ts-pattern";
 
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
@@ -205,13 +206,7 @@ export const FormSession = ({
 					contentMode={sectionId === "artwork" ? "viewport" : "scroll"}
 					discardFn={discardFn}
 					error={controller.error}
-					rootCard={
-						sectionId !== "lifetime" &&
-						sectionId !== "interval" &&
-						sectionId !== "artwork" &&
-						sectionId !== "merges" &&
-						sectionId !== "production"
-					}
+					rootCard={sectionId === "identity"}
 					saveEnabled={isNew || controller.isDirty}
 					saveFn={controller.saveFn}
 					saving={controller.isSaving}
@@ -255,14 +250,18 @@ export const FormSession = ({
 					}
 					secondaryNavigation={
 						<EditorSectionBar
-							actions={
-								sectionId === "production" ||
-								sectionId === "merges" ||
-								sectionId === "lifetime" ||
-								sectionId === "interval" ? (
-									<ItemSectionDisableControl capability={sectionId} />
-								) : undefined
-							}
+							actions={match(sectionId)
+								.with(
+									"production",
+									"merges",
+									"lifetime",
+									"units",
+									"interval",
+									(capability) => (
+										<ItemSectionDisableControl capability={capability} />
+									),
+								)
+								.otherwise(() => undefined)}
 							help={help === undefined ? undefined : <EditorPageHelp {...help} />}
 						>
 							{sections.map((candidate) => (

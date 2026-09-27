@@ -20,6 +20,7 @@
 				"uid": "58475bf7d3a748c5983ae1c6",
 				"title": "Depletion",
 				"trigger": "item-termination",
+				"terminationCause": "depleted",
 				"weight": 1,
 				"default": false,
 				"show": false,

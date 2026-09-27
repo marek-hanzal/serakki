@@ -195,6 +195,7 @@ it.each([
 							uid: "water:termination",
 							title: "Termination",
 							trigger: "item-termination",
+							terminationCause: "depleted" as const,
 							weight: 1,
 							default: false,
 							show: false,

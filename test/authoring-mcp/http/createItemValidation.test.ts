@@ -18,6 +18,11 @@ const lineFn = (
 ) => ({
 	title,
 	trigger,
+	...(trigger === "item-termination"
+		? {
+				terminationCause: "expired",
+			}
+		: {}),
 	default: defaultLine,
 	show: true,
 	enable: true,
@@ -54,7 +59,7 @@ it("explains invalid create_item lines without persisting a candidate or changin
 		{
 			input: {
 				title: "Invalid interval",
-				clock: {
+				interval: {
 					intervalMs: 1000,
 				},
 				lines: [
@@ -66,7 +71,7 @@ it("explains invalid create_item lines without persisting a candidate or changin
 		{
 			input: {
 				title: "Invalid termination",
-				clock: {
+				lifetime: {
 					durationMs: 1000,
 				},
 				lines: [
@@ -78,7 +83,7 @@ it("explains invalid create_item lines without persisting a candidate or changin
 		{
 			input: {
 				title: "Invalid second line",
-				clock: {
+				interval: {
 					intervalMs: 1000,
 				},
 				lines: [
@@ -105,7 +110,7 @@ it("explains invalid create_item lines without persisting a candidate or changin
 		name: "create_item",
 		arguments: jsonToolInputFn({
 			title: "Several invalid lines",
-			clock: {
+			interval: {
 				intervalMs: 1000,
 			},
 			lines: Array.from(
