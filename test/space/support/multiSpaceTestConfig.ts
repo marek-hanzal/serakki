@@ -212,6 +212,7 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 					title: "Expiry",
 					description: "Expiry",
 					trigger: "item-termination",
+					terminationCause: "expired" as const,
 					runtimeMs: 0,
 					input: [],
 					outcome: guaranteedOutput("log"),

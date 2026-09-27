@@ -27,6 +27,7 @@ const simpleItem = ({
 						uid: `termination:${id}`,
 						title: "Termination",
 						trigger: "item-termination" as const,
+						terminationCause: "depleted" as const,
 						weight: 1,
 						default: false,
 						show: false,

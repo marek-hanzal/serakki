@@ -4,6 +4,7 @@ import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckI
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { DuplicateJobIdIssueSchema } from "~/production-job/schema/DuplicateJobIdIssueSchema";
 import type { JobLineMissingIssueSchema } from "~/production-job/schema/JobLineMissingIssueSchema";
+import type { JobTerminalCauseInvalidIssueSchema } from "~/production-job/schema/JobTerminalCauseInvalidIssueSchema";
 import type { JobOwnerMissingIssueSchema } from "~/production-job/schema/JobOwnerMissingIssueSchema";
 import type { JobOwnerMultipleActiveIssueSchema } from "~/production-job/schema/JobOwnerMultipleActiveIssueSchema";
 import type { JobOwnerNotOnGridIssueSchema } from "~/production-job/schema/JobOwnerNotOnGridIssueSchema";
@@ -36,6 +37,7 @@ export const checkRuntimeJobsFn = ({ runtime }: checkRuntimeJobsFn.Props) => {
 	const ownerIssues: JobOwnerMissingIssueSchema.Type[] = [];
 	const multipleActiveIssues: JobOwnerMultipleActiveIssueSchema.Type[] = [];
 	const lineIssues: JobLineMissingIssueSchema.Type[] = [];
+	const terminalCauseIssues: JobTerminalCauseInvalidIssueSchema.Type[] = [];
 	const ownerGridIssues: JobOwnerNotOnGridIssueSchema.Type[] = [];
 	const detachedOwnerIssues: JobDetachedOwnerInvalidIssueSchema.Type[] = [];
 	const queueIssues: JobQueueExceededIssueSchema.Type[] = [];
@@ -97,6 +99,24 @@ export const checkRuntimeJobsFn = ({ runtime }: checkRuntimeJobsFn.Props) => {
 				lineUid: entry.lineUid,
 				type: RuntimeCheckIssueEnumSchema.enum.JobLineMissing,
 			});
+		else {
+			const expectedCause =
+				line.trigger === "item-termination" ? line.terminationCause : undefined;
+			const selfDepletingJob =
+				job !== undefined &&
+				line.trigger !== "item-termination" &&
+				job.terminalCause === "depleted" &&
+				readItemTerminalStateFn(owner)?.cause === "depleted";
+			if (entry.terminalCause !== expectedCause && !selfDepletingJob)
+				terminalCauseIssues.push({
+					jobId: entry.id,
+					ownerItemId: entry.ownerItemId,
+					lineUid: entry.lineUid,
+					expectedCause,
+					actualCause: entry.terminalCause,
+					type: RuntimeCheckIssueEnumSchema.enum.JobTerminalCauseInvalid,
+				});
+		}
 	}
 
 	for (const ownerItemId of new Set(runtime.jobs.map((job) => job.ownerItemId))) {
@@ -256,6 +276,7 @@ export const checkRuntimeJobsFn = ({ runtime }: checkRuntimeJobsFn.Props) => {
 		...ownerGridIssues,
 		...detachedOwnerIssues,
 		...lineIssues,
+		...terminalCauseIssues,
 		...queueIssues,
 		...timeIssues,
 		...materialOrphanIssues,

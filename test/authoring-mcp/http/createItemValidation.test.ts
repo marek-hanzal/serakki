@@ -18,6 +18,11 @@ const lineFn = (
 ) => ({
 	title,
 	trigger,
+	...(trigger === "item-termination"
+		? {
+				terminationCause: "expired",
+			}
+		: {}),
 	default: defaultLine,
 	show: true,
 	enable: true,

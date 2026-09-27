@@ -2,7 +2,78 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
+import { LineSchema } from "~/production-line/schema/LineSchema";
 import { searchProjectFn } from "./graphOperationIndex.test/fixtures";
+
+it("discovers and filters termination lines by their authored cause", async () => {
+	const graph = await Effect.runPromise(createProjectGraphFx());
+	const project = searchProjectFn();
+	project.config.items.A.units = {
+		amount: 2,
+	};
+	project.config.items.A.lines = [
+		LineSchema.parse({
+			...project.config.items.A.lines[0],
+			trigger: "item-termination",
+			terminationCause: "expired",
+		}),
+		LineSchema.parse({
+			...project.config.items.A.lines[1],
+			trigger: "item-termination",
+			terminationCause: "depleted",
+		}),
+	];
+	const expired = await Effect.runPromise(
+		graph.discoveryFx(project, {
+			kind: "operations",
+			operationKinds: [
+				"line",
+			],
+			filter: {
+				terminationCause: "expired",
+			},
+		}),
+	);
+	const depleted = await Effect.runPromise(
+		graph.discoveryFx(project, {
+			kind: "operations",
+			operationKinds: [
+				"line",
+			],
+			filter: {
+				terminationCause: "depleted",
+			},
+		}),
+	);
+	expect(
+		expired.operations.map(
+			(operation) =>
+				operation.kind === "line" && [
+					operation.lineUid,
+					operation.terminationCause,
+				],
+		),
+	).toEqual([
+		[
+			"a",
+			"expired",
+		],
+	]);
+	expect(
+		depleted.operations.map(
+			(operation) =>
+				operation.kind === "line" && [
+					operation.lineUid,
+					operation.terminationCause,
+				],
+		),
+	).toEqual([
+		[
+			"b",
+			"depleted",
+		],
+	]);
+});
 
 it("uses canonical Editor relevance for each operation search scope and pins search continuations", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());

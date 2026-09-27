@@ -9,7 +9,7 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { Mx } from "~/translation/ui/Mx";
 
-type DisableCapability = Exclude<OptionalCapability, "units">;
+type DisableCapability = OptionalCapability;
 
 const CapabilityHelp = ({ capability }: { readonly capability: DisableCapability }) => {
 	return match(capability)
@@ -21,6 +21,9 @@ const CapabilityHelp = ({ capability }: { readonly capability: DisableCapability
 		})
 		.with("lifetime", () => {
 			return <Mx label="Disable Lifetime help" />;
+		})
+		.with("units", () => {
+			return <Mx label="Item units help" />;
 		})
 		.with("interval", () => {
 			return <Mx label="Disable Interval help" />;
@@ -47,7 +50,13 @@ export const ItemSectionDisableControl = ({
 			.with("lifetime", () => {
 				return (
 					values.lifetime !== undefined ||
-					(values.lines?.some((line) => line.trigger === "item-termination") ?? false)
+					(values.lines?.some((line) => line.terminationCause === "expired") ?? false)
+				);
+			})
+			.with("units", () => {
+				return (
+					values.units !== undefined ||
+					(values.lines?.some((line) => line.terminationCause === "depleted") ?? false)
 				);
 			})
 			.with(
@@ -83,7 +92,16 @@ export const ItemSectionDisableControl = ({
 							form.setFieldValue(
 								"lines",
 								(form.state.values.lines ?? []).filter(
-									(line) => line.trigger !== "item-termination",
+									(line) => line.terminationCause !== "expired",
+								),
+							);
+						})
+						.with("units", () => {
+							form.setFieldValue("units", undefined);
+							form.setFieldValue(
+								"lines",
+								(form.state.values.lines ?? []).filter(
+									(line) => line.terminationCause !== "depleted",
 								),
 							);
 						})

@@ -107,6 +107,7 @@
 				"title": "Expiry",
 				"description": "Resolves this item’s outcome when its lifetime ends.",
 				"trigger": "item-termination",
+				"terminationCause": "expired",
 				"weight": 1,
 				"default": false,
 				"show": false,

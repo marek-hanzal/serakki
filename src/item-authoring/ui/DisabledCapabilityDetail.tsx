@@ -31,7 +31,7 @@ export const DisabledCapabilityDetail = ({
 					params={{
 						projectId: project.projectId,
 						itemUid,
-						sectionId: capability === "units" ? "identity" : capability,
+						sectionId: capability,
 					}}
 					search={{
 						enable: capability,

@@ -108,6 +108,46 @@
 				"title": "Expiry",
 				"description": "Resolves this item’s outcome when its lifetime ends.",
 				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": {
+					"set": [
+						{
+							"weight": 1,
+							"rules": [],
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "item",
+											"itemUid": "l70n80ujrm55lpl6z2n4hcty",
+											"quantity": {
+												"min": 1,
+												"max": 2
+											},
+											"placement": "drop",
+											"rules": []
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				"rules": []
+			},
+			{
+				"uid": "depletion-xaijv8bc7ljbonqgp1vzcxcc",
+				"title": "Depletion",
+				"description": "Resolves this item’s outcome when its units run out.",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
 				"weight": 1,
 				"default": false,
 				"show": false,

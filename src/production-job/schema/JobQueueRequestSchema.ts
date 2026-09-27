@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
 
 /** One ordered intent to start a line later through the canonical start pipeline. */
 export const JobQueueRequestSchema = z
@@ -7,6 +8,7 @@ export const JobQueueRequestSchema = z
 		id: IdSchema,
 		ownerItemId: IdSchema,
 		lineUid: IdSchema,
+		terminalCause: TerminationCauseSchema.optional(),
 	})
 	.strict()
 	.meta({

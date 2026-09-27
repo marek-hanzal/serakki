@@ -5,8 +5,6 @@ import { duplicateLineFn } from "~/production-authoring/fn/duplicateLineFn";
 import { setLineMarkerFn } from "~/production-authoring/fn/setLineMarkerFn";
 import { ProductionLineOption } from "~/production-authoring/ui/ProductionLineOption";
 import { LineFields } from "~/production-authoring/ui/LineFields";
-import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
 import { EditorFormSection } from "~/editor-control/ui/EditorFormSection";
 import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
@@ -14,66 +12,86 @@ import { useFormSession } from "~/item-authoring/ui/FormContext";
 import { useFormValidationFocusIndex } from "~/item-authoring/ui/useFormValidationIssues";
 import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
+import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
+
+const LineSections = {
+	manual: {
+		section: "production",
+		trigger: "manual",
+		dataUi: "EditorProductionLinesCollection",
+	},
+	interval: {
+		section: "interval",
+		trigger: "clock-interval",
+		dataUi: "EditorIntervalLinesCollection",
+	},
+	lifetime: {
+		section: "lifetime",
+		trigger: "item-termination",
+		terminationCause: "expired",
+		dataUi: "EditorLifetimeLinesCollection",
+	},
+	units: {
+		section: "units",
+		trigger: "item-termination",
+		terminationCause: "depleted",
+		dataUi: "EditorUnitLinesCollection",
+	},
+} as const;
 
 /** One canonical line collection, projected into manual or automatic authoring. */
 export const ProductionLinesSection = ({
 	kind,
 }: {
-	readonly kind: "manual" | "lifetime" | "interval";
+	readonly kind: "manual" | "lifetime" | "interval" | "units";
 }) => {
 	const { form, project, productionLineUid } = useFormSession();
 	const translator = useTranslator();
 	const allLines = useStore(form.store, (state) => state.values.lines) ?? [];
 	const invalidLineIndex = useFormValidationFocusIndex(allLines);
+	const section = LineSections[kind];
 	const indices = allLines.flatMap((line, index) =>
-		(
-			kind === "manual"
-				? line.trigger === LineTriggerEnumSchema.enum.manual
-				: line.trigger ===
-					(kind === "interval"
-						? LineTriggerEnumSchema.enum["clock-interval"]
-						: LineTriggerEnumSchema.enum["item-termination"])
-		)
+		readLineSectionFn(line) === section.section
 			? [
 					index,
 				]
 			: [],
 	);
 	const lines = indices.map((index) => allLines[index]);
-	const title = translator.textFn(
-		kind === "manual"
-			? "Product lines"
-			: kind === "interval"
-				? "Interval lines"
-				: "Lifetime lines",
-	);
-	const addLineFn = (trigger: LineSchema.Type["trigger"] = LineTriggerEnumSchema.enum.manual) => {
+	const title = {
+		manual: translator.textFn("Product lines"),
+		interval: translator.textFn("Interval lines"),
+		lifetime: translator.textFn("Lifetime lines"),
+		units: translator.textFn("Unit lines"),
+	}[kind];
+	const description = {
+		manual: <Mx label="Product lines help" />,
+		interval: <Mx label="Interval lines help" />,
+		lifetime: <Mx label="Lifetime lines help" />,
+		units: <Mx label="Unit lines help" />,
+	}[kind];
+	const addLineFn = () => {
 		const currentLines = form.state.values.lines ?? [];
 		const line = createLineFn(currentLines, "", "", createId());
 		form.setFieldValue("lines", [
 			...currentLines,
 			{
 				...line,
-				trigger,
+				trigger: section.trigger,
+				...("terminationCause" in section
+					? {
+							terminationCause: section.terminationCause,
+						}
+					: {}),
 				default:
-					trigger === LineTriggerEnumSchema.enum.manual &&
+					section.trigger === "manual" &&
 					!currentLines.some((existing) => existing.default),
 			},
 		]);
 	};
 	return (
 		<EditorFormSection
-			description={
-				<Mx
-					label={
-						kind === "manual"
-							? "Product lines help"
-							: kind === "interval"
-								? "Interval lines help"
-								: "Lifetime lines help"
-					}
-				/>
-			}
+			description={description}
 			title={title}
 		>
 			<form.AppField
@@ -82,13 +100,7 @@ export const ProductionLinesSection = ({
 			>
 				{(linesField) => (
 					<EditorCollectionSelector
-						dataUi={
-							kind === "manual"
-								? "EditorProductionLinesCollection"
-								: kind === "interval"
-									? "EditorIntervalLinesCollection"
-									: "EditorLifetimeLinesCollection"
-						}
+						dataUi={section.dataUi}
 						count={lines.length}
 						itemLabelFn={(index) =>
 							lines[index].title ||
@@ -119,15 +131,7 @@ export const ProductionLinesSection = ({
 						}
 						label={title}
 						navigationCard
-						onAddFn={() =>
-							addLineFn(
-								kind === "manual"
-									? LineTriggerEnumSchema.enum.manual
-									: kind === "interval"
-										? LineTriggerEnumSchema.enum["clock-interval"]
-										: LineTriggerEnumSchema.enum["item-termination"],
-							)
-						}
+						onAddFn={addLineFn}
 						onDuplicateFn={(index) => {
 							const currentLines = form.state.values.lines ?? [];
 							const absoluteIndex = indices[index];

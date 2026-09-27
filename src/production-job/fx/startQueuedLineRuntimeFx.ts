@@ -105,6 +105,7 @@ export const startQueuedLineRuntimeFx = Effect.fn("startQueuedLineRuntimeFx")(fu
 		lineUid,
 		ownerItemId,
 		runtime: candidate,
+		terminalCause: request.terminalCause,
 	});
 	return {
 		type: "started",

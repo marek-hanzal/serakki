@@ -60,6 +60,11 @@ const operationDetailsFn = (operation: GraphDiscoveryOperation): readonly string
 				`runtimeSeconds=${line.runtimeSeconds}`,
 				`default=${line.default}`,
 				`trigger=${line.trigger}`,
+				...(line.terminationCause === undefined
+					? []
+					: [
+							`terminationCause=${line.terminationCause}`,
+						]),
 				...(line.trigger !== "manual"
 					? [
 							`weight=${line.weight}`,

@@ -90,6 +90,7 @@ describe("Clock expiry and optional Autofill", () => {
 				createLine({
 					uid: "expiry",
 					trigger: "item-termination",
+					terminationCause: "expired" as const,
 					input: [
 						{
 							type: "materials",
@@ -161,6 +162,7 @@ describe("Clock expiry and optional Autofill", () => {
 				createLine({
 					uid: "expiry",
 					trigger: "item-termination",
+					terminationCause: "expired" as const,
 					input: [
 						{
 							type: "materials",

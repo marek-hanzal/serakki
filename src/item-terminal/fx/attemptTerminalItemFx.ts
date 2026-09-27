@@ -48,12 +48,14 @@ interface CompleteTerminalItemTransitionResult {
 const enqueueSelectedTerminalLineFx = Effect.fn("enqueueSelectedTerminalLineFx")(function* ({
 	itemId,
 	lineUid,
+	terminationCause,
 	runtime,
 	excludedSourceItemIds,
 	allowOccupiedTerminalSlot = false,
 }: {
 	readonly itemId: IdSchema.Type;
 	readonly lineUid: IdSchema.Type;
+	readonly terminationCause: "expired" | "depleted";
 	readonly runtime: RuntimeSchema.Type;
 	readonly excludedSourceItemIds?: ReadonlySet<IdSchema.Type>;
 	readonly allowOccupiedTerminalSlot?: boolean;
@@ -71,6 +73,7 @@ const enqueueSelectedTerminalLineFx = Effect.fn("enqueueSelectedTerminalLineFx")
 			lineUid,
 			runtime,
 			trigger: LineTriggerEnumSchema.enum["item-termination"],
+			terminationCause,
 			allowOccupiedTerminalSlot,
 		});
 		return {
@@ -108,8 +111,9 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 		item,
 		runtime,
 		trigger: LineTriggerEnumSchema.enum["item-termination"],
+		terminationCause: terminal.cause,
 		origin: context.origin,
-		randomSeed: `serakki:terminal-line:v1:${item.id}:${item.item.uid}`,
+		randomSeed: `serakki:terminal-line:v1:${item.id}:${item.item.uid}:${terminal.cause}`,
 	});
 	const force = terminal.mode === "kill-switch";
 	const activeJob = runtime.jobs.some((job) => job.ownerItemId === item.id);
@@ -154,6 +158,7 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 			const queued = yield* enqueueSelectedTerminalLineFx({
 				itemId: item.id,
 				lineUid: selectedLine.uid,
+				terminationCause: terminal.cause,
 				runtime,
 				excludedSourceItemIds,
 				allowOccupiedTerminalSlot: true,
@@ -268,6 +273,7 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 		const queued = yield* enqueueSelectedTerminalLineFx({
 			itemId: item.id,
 			lineUid: selectedLine.uid,
+			terminationCause: terminal.cause,
 			runtime: draft,
 			excludedSourceItemIds,
 		});

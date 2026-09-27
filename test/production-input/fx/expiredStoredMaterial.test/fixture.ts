@@ -102,6 +102,7 @@ export const config = GameConfigSchema.parse({
 				createLine({
 					uid: "rot",
 					trigger: "item-termination",
+					terminationCause: "expired" as const,
 					outcome: OutcomeTableSchema.parse({
 						set: [
 							{

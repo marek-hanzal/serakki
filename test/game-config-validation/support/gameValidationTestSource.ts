@@ -27,12 +27,14 @@ export const createSimpleItem = (id: string) =>
 export const createLine = ({
 	default: isDefault = false,
 	trigger = "manual",
+	terminationCause,
 	uid = "line:test",
 	input = [],
 	outcome,
 }: {
 	default?: boolean;
 	trigger?: LineSchema.Type["trigger"];
+	terminationCause?: LineSchema.Type["terminationCause"];
 	uid?: string;
 	input?: ReadonlyArray<InputSchema.Type>;
 	outcome?: OutcomeTableSchema.Type;
@@ -43,6 +45,11 @@ export const createLine = ({
 		description: uid,
 		default: isDefault,
 		trigger,
+		...(trigger === "item-termination"
+			? {
+					terminationCause: terminationCause ?? "expired",
+				}
+			: {}),
 		runtimeMs: 0,
 		input,
 		outcome,
