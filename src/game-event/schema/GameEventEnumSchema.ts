@@ -16,6 +16,7 @@ export const GameEventEnumSchema = z
 		ItemExpired: "item:expired",
 		ItemSpawned: "item:spawned",
 		ItemPlaced: "item:placed",
+		ItemMoved: "item:moved",
 		ItemSwapped: "item:swapped",
 		ItemConsumed: "item:consumed",
 		ItemInputStored: "item:input-stored",

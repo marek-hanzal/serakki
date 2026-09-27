@@ -134,6 +134,58 @@ describe("readGameAudioCuesFn", () => {
 			},
 		]);
 	});
+
+	it("plays Move and Merge for an automated merge that consumes the moving item", () => {
+		const destination = {
+			...boardLocation,
+			position: { x: 1, y: 0 },
+		};
+		const previousRuntime = {
+			currentSpace: 0,
+			items: [
+				{
+					id: "runtime:mover",
+					location: boardLocation,
+				},
+			],
+		} as unknown as CommittedTransitionSchema.Type["runtime"];
+		const runtime = {
+			currentSpace: 0,
+			items: [],
+		} as unknown as CommittedTransitionSchema.Type["runtime"];
+		const transition = {
+			sequence: 1,
+			previousRuntime,
+			runtime,
+			events: [
+				{
+					type: GameEventEnumSchema.enum.ItemMoved,
+					itemId: "runtime:mover",
+					itemUid: "producer",
+					previousLocation: boardLocation,
+					location: destination,
+				},
+				{
+					type: GameEventEnumSchema.enum.ItemMerged,
+					sourceItemId: "runtime:mover",
+					sourceItemUid: "producer",
+					targetItemId: "runtime:target",
+					targetItemUid: "producer",
+					action: "consume",
+					effect: "replace",
+					resultItemUid: "producer",
+					via: "move",
+					targetLocation: destination,
+				},
+			],
+		} satisfies CommittedTransitionSchema.Type;
+
+		expect(readVisibleGameAudioCuesFn(transition, items)).toEqual([
+			{ event: GameEventEnumSchema.enum.ItemMoved, strength: 1 },
+			{ event: GameEventEnumSchema.enum.ItemMerged, strength: 2 },
+		]);
+	});
+
 	it("projects accepted queue work and explicit queue clearing", () => {
 		expect(
 			readGameAudioCuesFn(
