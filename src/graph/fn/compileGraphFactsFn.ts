@@ -226,9 +226,21 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 						outcome,
 						boardLocal:
 							outcome.type === "item" ||
+							outcome.type === "move" ||
 							(outcome.type === "template" && outcome.space === undefined),
 					};
 					const target = match(outcome)
+						.with(
+							{
+								type: "move",
+							},
+							() => ({
+								kind: "item" as const,
+								key: owner.slice("item:".length),
+								field: "distance",
+								edgeKind: "move-outcome" as const,
+							}),
+						)
 						.with(
 							{
 								type: "item",

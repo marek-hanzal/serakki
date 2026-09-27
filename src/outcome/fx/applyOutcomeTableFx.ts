@@ -3,13 +3,14 @@ import type { resolveOutcomeTableFx } from "./resolveOutcomeTableFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { planBestEffortDropPlacementFx } from "~/item-placement/fx/planBestEffortDropPlacementFx";
 import { applyOutcomeRollFx } from "./applyOutcomeRollFx";
-import type { AppliedOutcome } from "~/outcome/type/AppliedOutcome";
+import type { AppliedOutcome } from "~/game-event/type/EngineFact";
 
 export namespace applyOutcomeTableFx {
 	export interface Props {
 		readonly outcome: resolveOutcomeTableFx.Result;
 		readonly runtime: RuntimeSchema.Type;
 		readonly overflow?: "discard";
+		readonly visitedMerges?: ReadonlySet<string>;
 	}
 	export interface Result {
 		readonly effects: readonly AppliedOutcome[];
@@ -22,6 +23,7 @@ export const applyOutcomeTableFx = Effect.fn("applyOutcomeTableFx")(function* ({
 	outcome,
 	runtime,
 	overflow,
+	visitedMerges,
 }: applyOutcomeTableFx.Props) {
 	let draft = runtime;
 	const effects: AppliedOutcome[] = [];
@@ -31,6 +33,7 @@ export const applyOutcomeTableFx = Effect.fn("applyOutcomeTableFx")(function* ({
 			roll,
 			runtime: draft,
 			overflow,
+			visitedMerges,
 		});
 		draft = result.runtime;
 		effects.push(...result.effects);

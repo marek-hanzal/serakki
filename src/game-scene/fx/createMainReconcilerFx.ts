@@ -84,6 +84,9 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	textures,
 }: CreateMainReconcilerProps) {
 	let closed = false;
+	let latestItems: readonly TileActorItem[] = [];
+	// Engine commits can arrive during a flight; keep its visual impact pending across reconciles.
+	const pendingMoveMergeTargets = new Map<string, number>();
 	const pendingTravel = new WeakMap<PixiTileActor, PixiTileActor | null>();
 
 	const readSlotKeyFn = (item: TileActorItem) =>
@@ -300,6 +303,8 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	}) {
 		if (closed) return;
 		const nextItems = readItemsFn(transition);
+		latestItems = nextItems;
+		if (!present) pendingMoveMergeTargets.clear();
 		yield* actorStore.replaceCanonicalItemsFx(nextItems);
 		const nextById = new Map(
 			nextItems.map(
@@ -311,6 +316,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			),
 		);
 		const inputTargetBySource = new Map<string, string>();
+		const moveMergeTargetBySource = new Map<string, string>();
 		const spawnOriginByItem = new Map<
 			string,
 			{
@@ -345,6 +351,8 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				inputTargetBySource.set(item.id, owner.id);
 			}
 			for (const event of transition.events) {
+				if (event.type === GameEventEnumSchema.enum.ItemMerged && event.via === "move")
+					moveMergeTargetBySource.set(event.sourceItemId, event.targetItemId);
 				if (
 					event.type === GameEventEnumSchema.enum.ItemSpawned ||
 					event.type === GameEventEnumSchema.enum.ItemPlaced
@@ -425,13 +433,140 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				: [],
 		);
 		const paired = new Set(replacementById.values());
+		// Source contact must be scheduled before a removed target can leave the scene.
+		departures.sort(
+			(left, right) =>
+				Number(moveMergeTargetBySource.has(right.item.id)) -
+				Number(moveMergeTargetBySource.has(left.item.id)),
+		);
 		const inputDepartures: {
 			actor: PixiTileActor;
 			targetId: string;
 		}[] = [];
 		for (const actor of departures) {
+			if (
+				pendingMoveMergeTargets.has(actor.item.id) &&
+				!moveMergeTargetBySource.has(actor.item.id)
+			)
+				continue;
 			yield* releaseActorFx(actor);
 			const inputTarget = inputTargetBySource.get(actor.item.id);
+			const moveMergeTarget = moveMergeTargetBySource.get(actor.item.id);
+			if (moveMergeTarget !== undefined && present) {
+				const target = transition.previousRuntime?.items.find(
+					(item) => item.id === moveMergeTarget,
+				);
+				const pose =
+					target?.location.scope === "board"
+						? yield* surface.readBoardPoseFx(target.location)
+						: null;
+				if (pose !== null) {
+					pendingMoveMergeTargets.set(
+						moveMergeTarget,
+						(pendingMoveMergeTargets.get(moveMergeTarget) ?? 0) + 1,
+					);
+					const impactActor = actorStore.actors.get(moveMergeTarget);
+					const impactSlotKey =
+						impactActor === undefined ? null : readSlotKeyFn(impactActor.item);
+					surface.transientActorLayer.addChild(actor.container);
+					yield* presentation.travelFx({
+						actor,
+						target: readContactPoseFn({
+							moving: actor,
+							target: pose,
+						}),
+						readTargetFn: () => {
+							const current = actorStore.actors.get(moveMergeTarget);
+							return current === undefined || current.container.destroyed
+								? readContactPoseFn({
+										moving: actor,
+										target: pose,
+									})
+								: readContactPoseFn({
+										moving: actor,
+										target: current,
+									});
+						},
+						onCompleteFn: () => {
+							const pending = pendingMoveMergeTargets.get(moveMergeTarget);
+							if (pending !== undefined && pending > 1)
+								pendingMoveMergeTargets.set(moveMergeTarget, pending - 1);
+							else pendingMoveMergeTargets.delete(moveMergeTarget);
+							if (!closed && pending === 1) {
+								RendererRuntime.runSync(
+									Effect.gen(function* () {
+										const targetActor = actorStore.actors.get(moveMergeTarget);
+										if (
+											targetActor === undefined ||
+											targetActor !== impactActor
+										)
+											return;
+										const nextTarget = latestItems.find(
+											(item) => item.id === moveMergeTarget,
+										);
+										if (nextTarget !== undefined) {
+											const targetPose =
+												yield* surface.readActorPoseFx(nextTarget);
+											if (targetPose !== null)
+												yield* placeActorFx({
+													actor: targetActor,
+													item: nextTarget,
+													pose: targetPose,
+													present: true,
+													targetActor: undefined,
+												});
+										} else {
+											const incoming =
+												impactSlotKey === null
+													? undefined
+													: latestItems.find(
+															(item) =>
+																readSlotKeyFn(item) ===
+																	impactSlotKey &&
+																actorStore.actors.get(item.id) ===
+																	undefined,
+														);
+											const incomingPose =
+												incoming === undefined
+													? null
+													: yield* surface.readActorPoseFx(incoming);
+											if (incoming !== undefined && incomingPose !== null) {
+												const created = yield* createActorFx({
+													hidden: true,
+													item: incoming,
+													pose: incomingPose,
+												});
+												yield* releaseActorFx(targetActor);
+												yield* presentation.crossfadeFx({
+													incoming: created,
+													outgoing: targetActor,
+													onCompleteFn: () =>
+														destroyReleasedActorFn(targetActor),
+												});
+											} else {
+												yield* releaseActorFx(targetActor);
+												yield* presentation.disappearFx({
+													actor: targetActor,
+													onCompleteFn: () =>
+														destroyReleasedActorFn(targetActor),
+												});
+											}
+										}
+									}),
+								);
+							}
+							if (!actor.container.destroyed)
+								RendererRuntime.runSync(
+									presentation.disappearFx({
+										actor,
+										onCompleteFn: () => destroyReleasedActorFn(actor),
+									}),
+								);
+						},
+					});
+					continue;
+				}
+			}
 			if (inputTarget !== undefined) {
 				inputDepartures.push({
 					actor,
@@ -447,6 +582,8 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			}
 		}
 		for (const item of nextItems) {
+			if (pendingMoveMergeTargets.has(item.id) && !moveMergeTargetBySource.has(item.id))
+				continue;
 			const pose = yield* surface.readActorPoseFx(item);
 			if (pose === null) {
 				const actor = actorStore.actors.get(item.id);
@@ -456,6 +593,12 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			const actor = actorStore.actors.get(item.id);
 			if (actor === undefined) {
 				const outgoing = present ? replacementById.get(item.id) : undefined;
+				if (
+					outgoing !== undefined &&
+					pendingMoveMergeTargets.has(outgoing.item.id) &&
+					!moveMergeTargetBySource.has(outgoing.item.id)
+				)
+					continue;
 				const origin =
 					present && outgoing === undefined ? spawnOriginByItem.get(item.id) : undefined;
 				const created = yield* createActorFx({

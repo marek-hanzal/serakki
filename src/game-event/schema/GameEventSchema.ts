@@ -145,6 +145,7 @@ const itemMergedEventSchema = z
 		action: SourceActionSchema,
 		effect: TargetEffectSchema,
 		resultItemUid: IdSchema.optional(),
+		via: z.literal("move").optional(),
 	})
 	.strict();
 

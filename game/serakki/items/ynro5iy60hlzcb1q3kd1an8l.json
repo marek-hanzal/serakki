@@ -10,9 +10,6 @@
 				"l8fcutyu853b3qmfb8tnig91"
 			]
 		},
-		"units": {
-			"amount": 1
-		},
 		"merge": [
 			{
 				"target": {
@@ -57,29 +54,14 @@
 				"uid": "kn41v06x70ywbreer24kdtyt",
 				"title": "Wander",
 				"artwork": "l8fcutyu853b3qmfb8tnig91",
-				"description": "The ghost drifts somewhere else on the board.",
+				"description": "The ghost drifts nearby.",
 				"trigger": "clock-interval",
 				"weight": 1,
 				"default": false,
 				"show": false,
 				"enable": true,
 				"runtimeMs": 0,
-				"input": [
-					{
-						"units": {
-							"cost": 1,
-							"from": "self"
-						},
-						"type": "units",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "ynro5iy60hlzcb1q3kd1an8l"
-							},
-							"distance": "self"
-						}
-					}
-				],
+				"input": [],
 				"outcome": {
 					"set": [
 						{
@@ -90,13 +72,8 @@
 									"type": "guaranteed",
 									"outcome": [
 										{
-											"type": "item",
-											"itemUid": "ynro5iy60hlzcb1q3kd1an8l",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "random",
+											"type": "move",
+											"distance": "near-close",
 											"rules": []
 										}
 									]

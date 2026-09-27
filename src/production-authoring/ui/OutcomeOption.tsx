@@ -16,6 +16,14 @@ const readOutcomePreviewsFn = (entries: readonly OutcomePresentation[]) => {
 		match(outcome)
 			.with(
 				{
+					type: "move",
+				},
+				() => {
+					spaces.push(label);
+				},
+			)
+			.with(
+				{
 					type: "item",
 				},
 				({ itemUid }) => {

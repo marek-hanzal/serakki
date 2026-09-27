@@ -18,11 +18,29 @@ const projectOutcomeFn = (
 	outcome: OutcomeSchema.Type,
 	items: ItemTitles,
 	templates: readonly TemplateSchema.Type[] = [],
-): OutcomeProjection.AuthoredItem | OutcomeProjection.Space | OutcomeProjection.Template =>
+):
+	| OutcomeProjection.AuthoredItem
+	| OutcomeProjection.Move
+	| OutcomeProjection.Space
+	| OutcomeProjection.Template =>
 	match(outcome)
 		.returnType<
-			OutcomeProjection.AuthoredItem | OutcomeProjection.Space | OutcomeProjection.Template
+			| OutcomeProjection.AuthoredItem
+			| OutcomeProjection.Move
+			| OutcomeProjection.Space
+			| OutcomeProjection.Template
 		>()
+		.with(
+			{
+				type: "move",
+			},
+			(outcome) => ({
+				type: "move",
+				distance: outcome.distance,
+				rules: outcome.rules,
+				activeRuleHints: [],
+			}),
+		)
 		.with(
 			{
 				type: "template",

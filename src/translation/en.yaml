@@ -1059,12 +1059,18 @@ Missing item marker:
   value: Missing item marker
 Missing reference:
   value: Missing reference
+Move:
+  value: Move
+Move range:
+  value: Move range
 Move the dropped item into the receiver's Inventory, an item-owned Space.:
   value: Move the dropped item into the receiver's Inventory, an item-owned Space.
 Move the dropped item to an exact space number.:
   value: Move the dropped item to an exact space number.
 Move the dropped item to the last space left. Without history, the merge is rejected.:
   value: Move the dropped item to the last space left. Without history, the merge is rejected.
+Move this item to a random nearby cell, merging with eligible occupants.:
+  value: Move this item to a random nearby cell, merging with eligible occupants.
 Move to an exact space number.:
   value: Move to an exact space number.
 Multiply this production line's running time.:
@@ -1937,6 +1943,8 @@ blocking errors:
   value: errors
 chance:
   value: chance
+close:
+  value: close
 condition:
   value: condition
 conditions:
@@ -1961,6 +1969,10 @@ manual:
   value: manual
 music:
   value: music
+near:
+  value: near
+near-close:
+  value: near-close
 ngrok tunnel:
   value: ngrok tunnel
 random:

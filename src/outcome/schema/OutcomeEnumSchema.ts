@@ -3,6 +3,7 @@ import { z } from "zod";
 export const OutcomeEnumSchema = z
 	.enum({
 		Item: "item",
+		Move: "move",
 		Space: "space",
 		Template: "template",
 	})

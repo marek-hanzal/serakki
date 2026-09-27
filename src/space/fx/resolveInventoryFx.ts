@@ -7,7 +7,7 @@ import { applyBoardTemplateRuntimeFx } from "~/board-template/fx/applyBoardTempl
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { readAuthoredSpaceIdsFn } from "~/space/fn/readAuthoredSpaceIdsFn";
 import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
-import type { AppliedOutcome } from "~/outcome/type/AppliedOutcome";
+import type { AppliedOutcome } from "~/game-event/type/EngineFact";
 
 export namespace resolveInventoryFx {
 	export interface Props {

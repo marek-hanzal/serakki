@@ -49,29 +49,14 @@
 				"uid": "ydp0quo254lk2isuli6rctrl",
 				"title": "Wander",
 				"artwork": "hklguucs52jngeyhf2cmmz0b",
-				"description": "Wanders somewhere else.",
+				"description": "Wanders nearby.",
 				"trigger": "clock-interval",
 				"weight": 4,
 				"default": false,
 				"show": false,
 				"enable": true,
 				"runtimeMs": 0,
-				"input": [
-					{
-						"units": {
-							"cost": 1,
-							"from": "self"
-						},
-						"type": "units",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "jx5gnntoo4aj7rxf3eq32lun"
-							},
-							"distance": "self"
-						}
-					}
-				],
+				"input": [],
 				"outcome": {
 					"set": [
 						{
@@ -82,13 +67,8 @@
 									"type": "guaranteed",
 									"outcome": [
 										{
-											"type": "item",
-											"itemUid": "jx5gnntoo4aj7rxf3eq32lun",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "random",
+											"type": "move",
+											"distance": "near-close",
 											"rules": []
 										}
 									]

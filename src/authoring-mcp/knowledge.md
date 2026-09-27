@@ -185,9 +185,9 @@ Use weighted `clock-interval` Lines, Move outcomes, Rules, and distance queries 
 
 ## Cascading Consequences
 
-Hint: Directional Merge, Item Outcome, Clock Lifetime, Weighted clock-interval Lines, Rules
+Hint: Directional Merge, Move Outcome, Item Outcome, Clock Lifetime, Weighted clock-interval Lines, Rules
 
-One interaction can solve an immediate problem and create a delayed one. In Serakki, dragging a Bear onto a Beehive produces Bear Chased By Bees; after its Clock lifetime it becomes a Sick Bear. That bear usually idles but can emit Disease through a lower-weight interval Line, which can unlock sickness behavior in nearby Sheep. The hive encounter requires the Bear's explicit Merge; it does not happen merely because the two Items are nearby. Use such chains to make players consider what their solution may unleash later.
+One interaction can solve an immediate problem and create a delayed one. In Serakki, dragging a Bear onto a Beehive produces Bear Chased By Bees; after its Clock lifetime it becomes a Sick Bear. That bear usually idles but can emit Disease through a lower-weight interval Line, which can unlock sickness behavior in nearby Sheep. If the Bear has an interval Move, landing on the Beehive can trigger its explicit Merge without player input; mere proximity cannot. Use such chains to make players consider what their solution may unleash later.
 
 ## Primitive Combat and Wounded States
 

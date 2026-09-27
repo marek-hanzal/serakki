@@ -4,6 +4,8 @@ import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
+import { applyMergeRuntimeFx } from "~/item-merge/fx/applyMergeRuntimeFx";
 import { boardFn, fixtureFn } from "./forceRemoveRuntimeItemFx.test/fixture";
 
 describe("forceRemoveRuntimeItemFx", () => {
@@ -73,7 +75,12 @@ describe("forceRemoveRuntimeItemFx", () => {
 					})).issues,
 				).toEqual([]);
 				expect(runtime).toEqual(original);
-			}).pipe(Effect.provideService(GameConfigFx, config)),
+			}).pipe(
+				Effect.provideService(GameConfigFx, config),
+				Effect.provideService(MergeRuntimeFx, {
+					applyFx: applyMergeRuntimeFx,
+				}),
+			),
 		);
 	});
 	it("preserves a returned stateful buffer identity, its nested materials and selected line when they fit", () => {
@@ -98,7 +105,12 @@ describe("forceRemoveRuntimeItemFx", () => {
 						runtime: result.runtime,
 					})).issues,
 				).toEqual([]);
-			}).pipe(Effect.provideService(GameConfigFx, config)),
+			}).pipe(
+				Effect.provideService(GameConfigFx, config),
+				Effect.provideService(MergeRuntimeFx, {
+					applyFx: applyMergeRuntimeFx,
+				}),
+			),
 		);
 	});
 	it("returns one buffered identity to the freed cell and records the excess identity", () => {
@@ -144,7 +156,12 @@ describe("forceRemoveRuntimeItemFx", () => {
 						runtime: result.runtime,
 					})).issues,
 				).toEqual([]);
-			}).pipe(Effect.provideService(GameConfigFx, config)),
+			}).pipe(
+				Effect.provideService(GameConfigFx, config),
+				Effect.provideService(MergeRuntimeFx, {
+					applyFx: applyMergeRuntimeFx,
+				}),
+			),
 		);
 	});
 	it("redirects incoming deliveries while preserving their return-cell lease before material unloading", () => {
@@ -199,7 +216,12 @@ describe("forceRemoveRuntimeItemFx", () => {
 						runtime: result.runtime,
 					})).issues,
 				).toEqual([]);
-			}).pipe(Effect.provideService(GameConfigFx, config)),
+			}).pipe(
+				Effect.provideService(GameConfigFx, config),
+				Effect.provideService(MergeRuntimeFx, {
+					applyFx: applyMergeRuntimeFx,
+				}),
+			),
 		);
 	});
 	it("does not mutate the input runtime when an unexpected defect interrupts material placement", () => {
@@ -213,6 +235,9 @@ describe("forceRemoveRuntimeItemFx", () => {
 				runtime,
 			}).pipe(
 				Effect.provideService(GameConfigFx, config),
+				Effect.provideService(MergeRuntimeFx, {
+					applyFx: applyMergeRuntimeFx,
+				}),
 				Effect.provideService(
 					RuntimeIdentityFx,
 					Effect.suspend(() =>

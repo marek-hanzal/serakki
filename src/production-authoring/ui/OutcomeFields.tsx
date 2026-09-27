@@ -10,6 +10,9 @@ import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
 import type { TemplateOutcomeSchema } from "~/outcome/schema/TemplateOutcomeSchema";
+import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
+import { BoardDistancePresentation } from "~/item-query/ui/QueryPresentation";
+import { EditorChoiceControl } from "~/editor-control/ui/EditorValueControls";
 import { QuantityControl } from "~/production-authoring/ui/QuantityControl";
 import { RulesControl } from "~/production-authoring/ui/RulesControl";
 import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
@@ -86,6 +89,40 @@ const SpaceOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<SpaceOutcom
 	);
 };
 
+const MoveOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<MoveOutcomeSchema.Type>) => {
+	const translator = useTranslator();
+	const descriptions = {
+		close: "Choose a cell exactly 1 step away, including diagonals.",
+		"near-close": "Choose a cell 1 or 2 steps away, including diagonals.",
+		near: "Choose a cell exactly 2 steps away, including diagonals.",
+		far: "Choose any other cell on this Board.",
+	} as const;
+	return (
+		<EditorChoiceControl
+			label={translator.textFn("Move range")}
+			value={value.distance}
+			options={(
+				[
+					"close",
+					"near-close",
+					"near",
+					"far",
+				] as const
+			).map((distance) => ({
+				value: distance,
+				label: translator.textFn(BoardDistancePresentation[distance].label),
+				description: <Mx label={descriptions[distance]} />,
+			}))}
+			onChangeFn={(distance) =>
+				onChangeFn({
+					...value,
+					distance,
+				})
+			}
+		/>
+	);
+};
+
 const TemplateOutcomeFields = ({
 	onChangeFn,
 	value,
@@ -143,6 +180,17 @@ export const OutcomeFields = ({
 }) => (
 	<div className="grid gap-3">
 		{match(value)
+			.with(
+				{
+					type: "move",
+				},
+				(outcome) => (
+					<MoveOutcomeFields
+						value={outcome}
+						onChangeFn={onChangeFn}
+					/>
+				),
+			)
 			.with(
 				{
 					type: "item",

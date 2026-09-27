@@ -84,29 +84,14 @@
 				"uid": "olppic043zpqynqb2v7saw35",
 				"title": "Wander",
 				"artwork": "ng6ysy8poe1dwz906gbmxons",
-				"description": "The wolf roams to another part of the board.",
+				"description": "The wolf roams nearby.",
 				"trigger": "clock-interval",
 				"weight": 5,
 				"default": false,
 				"show": false,
 				"enable": true,
 				"runtimeMs": 0,
-				"input": [
-					{
-						"units": {
-							"cost": 1,
-							"from": "self"
-						},
-						"type": "units",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "lfxtap8427k9e4nn6uwjgxyo"
-							},
-							"distance": "self"
-						}
-					}
-				],
+				"input": [],
 				"outcome": {
 					"set": [
 						{
@@ -117,13 +102,8 @@
 									"type": "guaranteed",
 									"outcome": [
 										{
-											"type": "item",
-											"itemUid": "lfxtap8427k9e4nn6uwjgxyo",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "random",
+											"type": "move",
+											"distance": "near-close",
 											"rules": []
 										}
 									]

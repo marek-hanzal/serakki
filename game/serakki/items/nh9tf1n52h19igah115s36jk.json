@@ -25,29 +25,14 @@
 				"uid": "o2dfcl832mrbf9q3gpaop49k",
 				"title": "Drift",
 				"artwork": "fp7k69wp5fyf55nz796git6e",
-				"description": "The pollution cloud drifts elsewhere.",
+				"description": "The pollution cloud drifts nearby.",
 				"trigger": "clock-interval",
 				"weight": 4,
 				"default": false,
 				"show": false,
 				"enable": true,
 				"runtimeMs": 0,
-				"input": [
-					{
-						"units": {
-							"cost": 1,
-							"from": "self"
-						},
-						"type": "units",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "nh9tf1n52h19igah115s36jk"
-							},
-							"distance": "self"
-						}
-					}
-				],
+				"input": [],
 				"outcome": {
 					"set": [
 						{
@@ -58,13 +43,8 @@
 									"type": "guaranteed",
 									"outcome": [
 										{
-											"type": "item",
-											"itemUid": "nh9tf1n52h19igah115s36jk",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "random",
+											"type": "move",
+											"distance": "near-close",
 											"rules": []
 										}
 									]

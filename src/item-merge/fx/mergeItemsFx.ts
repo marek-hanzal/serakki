@@ -1,4 +1,4 @@
-import { Effect, Option, Random } from "effect";
+import { Effect, Option } from "effect";
 
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
@@ -7,67 +7,17 @@ import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
 import { ItemNotOnGridError } from "~/item-location/error/ItemNotOnGridError";
 import { MergeSameItemError } from "~/item-merge/error/MergeSameItemError";
 import { applyMergeRuntimeFx } from "~/item-merge/fx/applyMergeRuntimeFx";
+import { makeMergeRandomFx } from "~/item-merge/fx/makeMergeRandomFx";
 import { resolveMergeRuleFx } from "~/item-merge/fx/resolveMergeRuleFx";
-import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { assertRevisionFx } from "~/item-revision/fx/assertRevisionFx";
 import type { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
-import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { CrossSpaceBoardOperationError } from "~/item-location/error/CrossSpaceBoardOperationError";
-import { SourceActionSchema } from "~/item-merge/schema/SourceActionSchema";
 import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
-
-/** Bump only when intentionally changing directional-merge random compatibility. */
-const MergeRandomVersion = 5;
-
-const readRemainingUnitsSeedFn = (item: RuntimeItemSchema.Type) => {
-	return item.remainingUnits ?? item.item.units?.amount ?? "full";
-};
-
-const makeMergeRandomFx = Effect.fn("makeMergeRandomFx")(function* <Result, Error, Requirements>({
-	program,
-	rule,
-	ruleIndex,
-	source,
-	target,
-}: {
-	readonly program: Effect.Effect<Result, Error, Requirements>;
-	readonly rule: MergeSchema.Type;
-	readonly ruleIndex: number;
-	readonly source: RuntimeItemSchema.Type;
-	readonly target: RuntimeItemSchema.Type;
-}) {
-	// Seed tags are stable gameplay identity; renaming an operation must not reroll outcome.
-	const owner = rule.action === "space" ? target : source;
-	const actionSeed = rule.action === SourceActionSchema.enum.Spend ? "deposit" : rule.action;
-	const effectSeed = rule.effect === TargetEffectSchema.enum.Spend ? "deposit" : rule.effect;
-	const result = rule.effect === TargetEffectSchema.enum.Replace ? rule.result : "none";
-
-	return yield* program.pipe(
-		Random.withSeed(
-			[
-				"serakki:merge",
-				`v${MergeRandomVersion}`,
-				source.id,
-				owner.mergeSequence ?? 0,
-				source.item.uid,
-				readRemainingUnitsSeedFn(source),
-				target.id,
-				target.item.uid,
-				readRemainingUnitsSeedFn(target),
-				ruleIndex,
-				actionSeed,
-				effectSeed,
-				result,
-			].join(":"),
-		),
-	);
-});
 
 interface MergeItemsProps {
 	readonly sourceItemId: IdSchema.Type;
@@ -157,7 +107,6 @@ export const mergeItemsFx = Effect.fn("mergeItemsFx")(function* ({
 				source,
 				target,
 			});
-			const owner = resolved.rule.action === "space" ? target : source;
 			const mergeTransition = yield* makeMergeRandomFx({
 				program: applyMergeRuntimeFx({
 					rule: resolved.rule,
@@ -165,27 +114,16 @@ export const mergeItemsFx = Effect.fn("mergeItemsFx")(function* ({
 					runtime,
 					source,
 					target,
+					visitedMerges: new Set([
+						`${source.id}:${target.id}:${resolved.index}`,
+					]),
 				}),
 				rule: resolved.rule,
 				ruleIndex: resolved.index,
 				source,
 				target,
 			});
-			// Advance the surviving definition owner stream only in this committed candidate;
-			// revisions cannot seed it because hydration replaces those tokens.
-			const nextRuntime = {
-				...mergeTransition.runtime,
-				items: yield* Effect.forEach(mergeTransition.runtime.items, (item) =>
-					item.id === owner.id
-						? reviseRuntimeItemFx({
-								item: {
-									...item,
-									mergeSequence: (owner.mergeSequence ?? 0) + 1,
-								},
-							})
-						: Effect.succeed(item),
-				),
-			};
+			const nextRuntime = mergeTransition.runtime;
 			const event = {
 				type: GameEventEnumSchema.enum.ItemMerged,
 				sourceItemId: source.id,

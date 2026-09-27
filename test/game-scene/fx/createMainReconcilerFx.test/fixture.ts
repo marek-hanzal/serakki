@@ -460,6 +460,15 @@ export const createReconcilerHarness = ({
 	const layer = new Container();
 	const transientActorLayer = new Container();
 	const surface = {
+		readBoardPoseFx: () =>
+			Effect.succeed(
+				readPose
+					? {
+							layer,
+							...pose,
+						}
+					: null,
+			),
 		readActorPoseFx: () =>
 			Effect.succeed(
 				readPose

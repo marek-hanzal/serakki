@@ -5,7 +5,7 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { AppliedOutcome } from "~/outcome/type/AppliedOutcome";
+import type { AppliedOutcome } from "~/game-event/type/EngineFact";
 
 type LifecycleFact = Extract<
 	EngineFact,
@@ -14,6 +14,26 @@ type LifecycleFact = Extract<
 	}
 >;
 type Candidate = GameEventSchema.Type | LifecycleFact;
+
+const expandMoveFactsFn = (facts: readonly EngineFact[]): EngineFact[] =>
+	facts.flatMap((fact): EngineFact[] =>
+		fact.type !== "outcome:applied"
+			? [
+					fact,
+				]
+			: fact.effects.flatMap((effect): EngineFact[] =>
+					effect.type === "move"
+						? expandMoveFactsFn(effect.facts)
+						: [
+								{
+									...fact,
+									effects: [
+										effect,
+									],
+								},
+							],
+				),
+	);
 
 const projectTemplateEventsFn = (effect: AppliedOutcome.Template): GameEventSchema.Type[] => [
 	...effect.removed.map(
@@ -46,7 +66,7 @@ export const projectCommittedEngineFactsFx = Effect.fn("projectCommittedEngineFa
 		]),
 	);
 	const candidates: Candidate[] = [];
-	for (const fact of facts) {
+	for (const fact of expandMoveFactsFn(facts)) {
 		match(fact)
 			.with(
 				{
@@ -54,6 +74,7 @@ export const projectCommittedEngineFactsFx = Effect.fn("projectCommittedEngineFa
 				},
 				(fact) => {
 					for (const effect of fact.effects) {
+						if (effect.type === "move") continue;
 						if (effect.type === "template") {
 							candidates.push(...projectTemplateEventsFn(effect));
 							continue;

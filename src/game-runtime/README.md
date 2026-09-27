@@ -20,7 +20,7 @@ Public entrypoints:
 - [`context/RuntimeStoreFx.ts`](context/RuntimeStoreFx.ts) — serialized store capability.
 - [`fx/modifyRuntimeWithTransitionFx.ts`](fx/modifyRuntimeWithTransitionFx.ts) — mutation plus exact committed transition.
 - [`fx/modifyRuntimeFx.ts`](fx/modifyRuntimeFx.ts) — result-only mutation surface.
-- [`layer/GameRuntimeLayerFx.ts`](layer/GameRuntimeLayerFx.ts) — config plus fresh or hydrated Runtime composition.
+- [`layer/GameRuntimeLayerFx.ts`](layer/GameRuntimeLayerFx.ts) — config plus fresh or hydrated Runtime composition, including the recursive Merge settlement capability used by Move.
 
 Depends on:
 

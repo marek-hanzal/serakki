@@ -1,14 +1,21 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
+import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 
 /** Selected results after chance, availability and quantities resolve; Inventory destinations bind on application. */
 export type ResolvedOutcome =
 	| ResolvedOutcome.Item
+	| ResolvedOutcome.Move
 	| ResolvedOutcome.Inventory
 	| ResolvedOutcome.Space
 	| ResolvedOutcome.Template;
 export namespace ResolvedOutcome {
+	export interface Move {
+		readonly type: "move";
+		readonly ownerItemId: IdSchema.Type;
+		readonly distance: MoveOutcomeSchema.Type["distance"];
+	}
 	export interface Inventory {
 		readonly type: "inventory";
 		readonly ownerItemId: IdSchema.Type;

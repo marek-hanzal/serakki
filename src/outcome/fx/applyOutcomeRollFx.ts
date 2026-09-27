@@ -7,14 +7,16 @@ import { match } from "ts-pattern";
 import type { ResolvedOutcomeRoll } from "~/outcome/type/ResolvedOutcomeRoll";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { applyItemOutcomeFx } from "./applyItemOutcomeFx";
+import { applyMoveOutcomeFx } from "./applyMoveOutcomeFx";
 import type { planBestEffortDropPlacementFx } from "~/item-placement/fx/planBestEffortDropPlacementFx";
-import type { AppliedOutcome } from "~/outcome/type/AppliedOutcome";
+import type { AppliedOutcome } from "~/game-event/type/EngineFact";
 
 export namespace applyOutcomeRollFx {
 	export interface Props {
 		readonly roll: ResolvedOutcomeRoll;
 		readonly runtime: RuntimeSchema.Type;
 		readonly overflow?: "discard";
+		readonly visitedMerges?: ReadonlySet<string>;
 	}
 	export interface Result {
 		readonly runtime: RuntimeSchema.Type;
@@ -28,6 +30,7 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 	roll,
 	runtime,
 	overflow,
+	visitedMerges,
 }: applyOutcomeRollFx.Props) {
 	const previousRuntime = yield* (yield* RuntimeFx).read;
 	let draft = runtime;
@@ -43,6 +46,25 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 		)
 			break;
 		yield* match(outcome)
+			.with(
+				{
+					type: "move",
+				},
+				(move) =>
+					Effect.gen(function* () {
+						const applied = yield* applyMoveOutcomeFx({
+							outcome: move,
+							runtime: draft,
+							visitedMerges,
+						});
+						draft = applied.runtime;
+						if (applied.facts.length > 0)
+							effects.push({
+								type: "move",
+								facts: applied.facts,
+							});
+					}),
+			)
 			.with(
 				{
 					type: "item",

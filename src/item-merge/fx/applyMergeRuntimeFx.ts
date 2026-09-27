@@ -17,6 +17,7 @@ import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
 import { spendActionUnitsFx } from "~/production-action/fx/spendActionUnitsFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
+import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { createRuntimeItemFx } from "~/game-runtime/fx/createRuntimeItemFx";
 import { discardRuntimeItemOwnedStateFx } from "~/game-runtime/fx/discardRuntimeItemOwnedStateFx";
@@ -321,6 +322,7 @@ interface ApplyMergeRuntimeProps {
 	readonly runtime: RuntimeSchema.Type;
 	readonly source: BoardRuntimeItemSchema.Type;
 	readonly target: BoardRuntimeItemSchema.Type;
+	readonly visitedMerges?: ReadonlySet<string>;
 }
 
 interface ApplyMergeRuntimeResult {
@@ -335,6 +337,7 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 	runtime,
 	source,
 	target,
+	visitedMerges,
 }: ApplyMergeRuntimeProps) {
 	const owner = rule.action === "space" ? target : source;
 	const sourceAction = yield* rule.action === "space"
@@ -406,7 +409,21 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 		runtime: sourceAction.runtime,
 		target: currentTarget,
 	});
-	let draft = targetEffect.runtime;
+	// Nested outcomes can merge this same survivor again. Advance before they run so
+	// every nested seed reads the next cursor; a failed transaction still publishes nothing.
+	let draft = {
+		...targetEffect.runtime,
+		items: yield* Effect.forEach(targetEffect.runtime.items, (item) =>
+			item.id === owner.id
+				? reviseRuntimeItemFx({
+						item: {
+							...item,
+							mergeSequence: (item.mergeSequence ?? 0) + 1,
+						},
+					})
+				: Effect.succeed(item),
+		),
+	};
 	const facts: EngineFact[] = [
 		...sourceAction.facts,
 		...targetEffect.facts,
@@ -421,6 +438,7 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 		const [placement, withOutcome] = yield* applyOutcomeTableFx({
 			outcome,
 			runtime: draft,
+			visitedMerges,
 		});
 		if (placement.effects.length > 0)
 			facts.push({

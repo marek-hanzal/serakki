@@ -3,9 +3,16 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import type { OutcomeRuleSchema } from "~/outcome/schema/OutcomeRuleSchema";
+import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 
 /** Shared projection vocabulary for authored outcome alternatives and rolls. */
 export namespace OutcomeProjection {
+	export interface Move {
+		readonly type: "move";
+		readonly distance: MoveOutcomeSchema.Type["distance"];
+		readonly activeRuleHints: readonly string[];
+		readonly rules?: readonly OutcomeRuleSchema.Type[];
+	}
 	export interface Item {
 		readonly type: "item";
 		readonly itemUid: IdSchema.Type;
@@ -39,12 +46,12 @@ export namespace OutcomeProjection {
 	export type Roll<Item> =
 		| {
 				readonly kind: "guaranteed";
-				readonly outcome: readonly (Item | Space | Template)[];
+				readonly outcome: readonly (Item | Move | Space | Template)[];
 		  }
 		| {
 				readonly kind: "chance";
 				readonly chance: number;
-				readonly outcome: readonly (Item | Space | Template)[];
+				readonly outcome: readonly (Item | Move | Space | Template)[];
 		  };
 
 	export interface Set<Item> {

@@ -1,6 +1,14 @@
 import { editEditorCollectionFn } from "~/editor-control/fn/editEditorCollectionFn";
 import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
-import { DoorOpen, History, MapPin, PanelsTopLeft, Shuffle, Sparkles } from "lucide-react";
+import {
+	DoorOpen,
+	Footprints,
+	History,
+	MapPin,
+	PanelsTopLeft,
+	Shuffle,
+	Sparkles,
+} from "lucide-react";
 
 import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemSearchOptions";
 import { EditorItemSearchThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
@@ -26,6 +34,20 @@ const readOutcomeAddOptionsFn = (
 	inventoryTemplateUid: string | undefined,
 	onSelectFn: (outcome: OutcomeSchema.Type) => void,
 ): readonly ActionMenuOption[] => [
+	{
+		id: "move",
+		label: translator.textFn("Move"),
+		description: translator.textFn(
+			"Move this item to a random nearby cell, merging with eligible occupants.",
+		),
+		icon: <Footprints className="size-5" />,
+		onSelectFn: () =>
+			onSelectFn({
+				type: "move",
+				distance: "near-close",
+				rules: [],
+			}),
+	},
 	{
 		id: "drop-local",
 		label: translator.textFn("Drop - Local"),

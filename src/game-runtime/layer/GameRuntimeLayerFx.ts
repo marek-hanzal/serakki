@@ -10,6 +10,8 @@ import { makeRuntimeStoreFx } from "~/game-runtime/fx/makeRuntimeStoreFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
+import { applyMergeRuntimeFx } from "~/item-merge/fx/applyMergeRuntimeFx";
 
 interface GameRuntimeLayerProps {
 	config: GameConfigSchema.Type;
@@ -61,6 +63,9 @@ export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerP
 
 	return Layer.mergeAll(
 		configLayer,
+		Layer.succeed(MergeRuntimeFx, {
+			applyFx: applyMergeRuntimeFx,
+		}),
 		runtimeStoreLayer,
 		runtimeReadLayer,
 		committedTransitionsLayer,

@@ -103,7 +103,22 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 					>
 						<div>
 							{eyebrow}
-							{item.type === "space" ? (
+							{item.type === "move" ? (
+								<>
+									<Tx label="Move" /> ·{" "}
+									<Tx
+										label={
+											item.distance === "close"
+												? "Close"
+												: item.distance === "near-close"
+													? "Near-Close"
+													: item.distance === "near"
+														? "Near"
+														: "Far"
+										}
+									/>
+								</>
+							) : item.type === "space" ? (
 								<>
 									{typeof item.space === "object" ? (
 										renderTemplateFn(

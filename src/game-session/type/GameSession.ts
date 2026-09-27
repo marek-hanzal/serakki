@@ -16,11 +16,13 @@ import type { TickFx } from "~/game-tick/service/TickFx";
 import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
 
 export type GameSessionServices =
 	| GameConfigFx
 	| RuntimeStoreFx
 	| RuntimeFx
+	| MergeRuntimeFx
 	| CommittedTransitionsFx
 	| TickFx
 	| GameLoopFx

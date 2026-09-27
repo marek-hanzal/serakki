@@ -961,13 +961,16 @@
 					"$ref": "urn:serakki:schema:project#/$defs/ItemOutcomeSchema"
 				},
 				{
+					"$ref": "urn:serakki:schema:project#/$defs/MoveOutcomeSchema"
+				},
+				{
 					"$ref": "urn:serakki:schema:project#/$defs/SpaceOutcomeSchema"
 				},
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/TemplateOutcomeSchema"
 				}
 			],
-			"description": "One authored item, space or template outcome."
+			"description": "One authored item, move, space or template outcome."
 		},
 		"ItemOutcomeSchema": {
 			"type": "object",
@@ -1035,6 +1038,37 @@
 				"random"
 			],
 			"description": "How a resolved item drop chooses its board origin before canonical nearest-first placement."
+		},
+		"MoveOutcomeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "move"
+				},
+				"distance": {
+					"type": "string",
+					"enum": [
+						"close",
+						"near-close",
+						"near",
+						"far"
+					]
+				},
+				"rules": {
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/outcome.RuleSchema"
+					}
+				}
+			},
+			"required": [
+				"type",
+				"distance",
+				"rules"
+			],
+			"additionalProperties": false,
+			"description": "Move the existing outcome owner to a random eligible Board cell at the selected Chebyshev distance; an occupied cell is eligible only for a source-owned merge."
 		},
 		"SpaceOutcomeSchema": {
 			"type": "object",
