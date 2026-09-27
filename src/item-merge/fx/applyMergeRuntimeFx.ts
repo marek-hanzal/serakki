@@ -26,6 +26,7 @@ import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItem
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { cancelItemTerminationWorkFx } from "~/item-terminal/fx/cancelItemTerminationWorkFx";
+import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
 
 /** Merge reuse and replacement cannot discard identity-owned state. */
 const hasMergeIdentityStateFn = ({
@@ -65,11 +66,13 @@ const applyMergeSourceActionFx = Effect.fn("applyMergeSourceActionFx")(function*
 	actionId,
 	runtime,
 	source,
+	viaMove,
 }: {
 	readonly action: Exclude<SourceActionSchema.Type, "space">;
 	readonly actionId: string;
 	readonly runtime: RuntimeSchema.Type;
 	readonly source: BoardRuntimeItemSchema.Type;
+	readonly viaMove?: boolean;
 }) {
 	const cancelled =
 		action === SourceActionSchema.enum.Consume
@@ -102,7 +105,9 @@ const applyMergeSourceActionFx = Effect.fn("applyMergeSourceActionFx")(function*
 		};
 	}
 
-	if (action === SourceActionSchema.enum.Use) {
+	// A Move already owns relocation of the live identity and its attached state.
+	// Drag-initiated use retains the narrower historical admission rule.
+	if (action === SourceActionSchema.enum.Use && !viaMove) {
 		const hasState = hasMergeIdentityStateFn({
 			item: source,
 			runtime,
@@ -317,6 +322,7 @@ const applyMergeTargetEffectFx = Effect.fn("applyMergeTargetEffectFx")(function*
 });
 
 interface ApplyMergeRuntimeProps {
+	readonly viaMove?: boolean;
 	readonly rule: MergeSchema.Type;
 	readonly ruleIndex: number;
 	readonly runtime: RuntimeSchema.Type;
@@ -338,6 +344,7 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 	source,
 	target,
 	visitedMerges,
+	viaMove,
 }: ApplyMergeRuntimeProps) {
 	const owner = rule.action === "space" ? target : source;
 	const sourceAction = yield* rule.action === "space"
@@ -396,6 +403,7 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 				actionId: `merge:${ruleIndex}:${owner.mergeSequence ?? 0}`,
 				runtime,
 				source,
+				viaMove,
 			});
 	// A source depletion can reset the Board. Without its target, the authored merge cannot commit.
 	const currentTarget = yield* readBoardRuntimeItemByIdFx({
@@ -463,10 +471,16 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 			replacementItemIds: mergeReplacementItemIds,
 		});
 	}
-	// Relocate only a surviving tool; a Template outcome must never resurrect the old source.
+	// Relocate only a surviving source still at its captured origin. A nested Move
+	// may already have carried this same identity elsewhere, including another Space.
+	const currentSource = draft.items.find((item) => item.id === source.id);
 	if (
 		rule.action === SourceActionSchema.enum.Use &&
-		draft.items.some((item) => item.id === source.id)
+		currentSource?.location.scope === "board" &&
+		isSameGridLocationFn({
+			left: currentSource.location,
+			right: source.location,
+		})
 	) {
 		const dropped = yield* relocateBoardItemFx({
 			itemId: source.id,
