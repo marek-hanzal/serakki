@@ -183,16 +183,18 @@ const responseSummaryFn = (text: string | undefined, eventStream: boolean, graph
 			const content = objectFn(entry);
 			if (content?.type !== "text" || typeof content.text !== "string") continue;
 			if (result.isError === true) details.push(content.text);
-			else
-				details.push(
-					...content.text
-						.split("\n")
-						.filter((line) =>
-							/^(Project:|Revision:|Snapshot:|Query:|Status:|Reasons:|Error:)/u.test(
-								line,
-							),
-						),
-				);
+			else {
+				let inError = false;
+				for (const line of content.text.split("\n")) {
+					if (
+						/^(Project:|Revision:|Snapshot:|Query:|Status:|Reasons:|Error:)/u.test(line)
+					) {
+						details.push(line);
+						inError = line.startsWith("Error:");
+					} else if (inError && line.startsWith("  ")) details.push(line);
+					else inError = false;
+				}
+			}
 		}
 	}
 	return {

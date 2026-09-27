@@ -12,6 +12,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { ArtworkCollectionInputSchema } from "./ArtworkCollectionInputSchema";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
+import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { ProjectGraph } from "~/graph/type/ProjectGraph";
 import { CreateItemInputSchema } from "./CreateItemInputSchema";
 import { EditItemLinesInputSchema } from "./EditItemLinesInputSchema";
@@ -170,7 +171,12 @@ const SchemaJsonInputSchema = z
 		description: "The exact registered schema identity to read.",
 	});
 
-const errorTextFn = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
+const errorTextFn = (cause: unknown) =>
+	cause instanceof GraphQueryError
+		? `${cause.reason}: ${cause.message}`
+		: cause instanceof Error
+			? cause.message
+			: String(cause);
 
 const readProjectTextFn = (project: Project) => {
 	const avatarResourceUids = Object.entries(project.config.resources)

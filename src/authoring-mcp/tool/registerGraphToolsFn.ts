@@ -193,7 +193,7 @@ export const registerGraphToolsFn = ({
 		"graph_batch",
 		{
 			description:
-				"Run 1–8 uniquely named focused graph queries (search, connections, operations, path, flow, traverse or audit) against one immutable project snapshot and revision. Returns formatted text with common snapshot metadata and separate named query sections, each with its status, truncation, reasons and exact navigation identities. Use after discovery to expand several interesting branches without repeated graph payloads. Read graph_schema_json for bounds and continuation.",
+				"Run 1–8 uniquely named focused graph queries (search, connections, operations, path, flow, traverse or audit) against one immutable project snapshot and revision. Returns formatted text with common snapshot metadata and separate named query sections, each with its status, truncation, reasons and exact navigation identities. Invalid entries report readable code, field path and reason, bounded to ten issues, without affecting siblings. Use after discovery to expand several interesting branches without repeated graph payloads. Read graph_schema_json for bounds and continuation.",
 			inputSchema: GraphBatchQuerySchema,
 			annotations: EditorToolAnnotations.readOnly,
 		},
