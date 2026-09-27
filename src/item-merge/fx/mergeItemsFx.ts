@@ -128,7 +128,13 @@ export const mergeItemsFx = Effect.fn("mergeItemsFx")(function* ({
 				ruleIndex: resolved.index,
 				source,
 				target,
-			});
+			}).pipe(
+				// A direct player merge keeps its original placement failure surface.
+				// Move alone interprets transport admission as a rejected candidate.
+				Effect.catchTag("MergeTransportUnavailableError", ({ cause }) =>
+					Effect.fail(cause),
+				),
+			);
 			const nextRuntime = mergeTransition.runtime;
 			const event = {
 				type: GameEventEnumSchema.enum.ItemMerged,

@@ -1,3 +1,4 @@
+import type { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
 import { Context, type Effect } from "effect";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -55,7 +56,8 @@ type MergeRuntimeError =
 	| JobNotFoundError
 	| JobNotReadyError
 	| JobQueueFullError
-	| PreviousSpaceUnavailableError;
+	| PreviousSpaceUnavailableError
+	| MergeTransportUnavailableError;
 
 interface MergeRuntimeFxService {
 	readonly applyFx: (
