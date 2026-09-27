@@ -185,6 +185,12 @@ Hint: Lifetime, Item Termination, Directional Merge, Target Replacement
 
 Perishability belongs to the authored Item state. Lifetime can turn goods into spoiled variants; packaging through Merge can give them a longer lifetime or none. In Serakki, loose Grain Seed spoils sooner than Sack With Grain Seed, Raw Game Meat spoils, and Laboratory Glassware With Milk has no timer. Storage and processing matter because overproduction may spoil before use.
 
+## Preservation by Proximity
+
+Hint: Lifetime, Disable Rule, Item Query, Item Termination
+
+To make a perishable Item react to preservation, give its Lifetime a Disable Rule whose `exists` query finds a cooling Item at `close` distance. For example, placing an Icebox beside Raw Game Meat pauses the meat's spoilage clock. Moving the Icebox away resumes the same remaining Lifetime; expiry can still select a termination Line that produces Spoiled Raw Game Meat. The meat keeps its identity and time already spent, so the player can protect supplies temporarily without repackaging or resetting their freshness.
+
 ## Hands-On Crafting Chains
 
 Hint: Directional Merge, Source Action, Target Replacement, Item Outcome
