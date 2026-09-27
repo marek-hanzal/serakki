@@ -1526,6 +1526,27 @@
 			],
 			"additionalProperties": false,
 			"description": "A single product line with its accepted inputs and produced outcome.",
+			"allOf": [
+				{
+					"if": {
+						"properties": {
+							"default": {
+								"const": true
+							}
+						},
+						"required": [
+							"default"
+						]
+					},
+					"then": {
+						"properties": {
+							"trigger": {
+								"const": "manual"
+							}
+						}
+					}
+				}
+			],
 			"if": {
 				"properties": {
 					"trigger": {
@@ -1958,6 +1979,30 @@
 				"lines"
 			],
 			"additionalProperties": false,
+			"if": {
+				"properties": {
+					"lines": {
+						"contains": {
+							"properties": {
+								"trigger": {
+									"const": "clock-interval"
+								}
+							},
+							"required": [
+								"trigger"
+							]
+						}
+					}
+				},
+				"required": [
+					"lines"
+				]
+			},
+			"then": {
+				"required": [
+					"interval"
+				]
+			},
 			"description": "An ordinary item with optional production and independent Lifetime and Interval timers."
 		},
 		"ResourceMetadataSchema": {
