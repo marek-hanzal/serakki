@@ -119,6 +119,7 @@ const terminationLineFn = (uid: string, result: ReturnType<typeof outcome>) => (
 	uid,
 	title: "Depletion",
 	trigger: "item-termination" as const,
+	terminationCause: "depleted" as const,
 	runtimeMs: 0,
 	input: [],
 	outcome: result,

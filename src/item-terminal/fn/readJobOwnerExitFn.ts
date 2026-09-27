@@ -15,10 +15,14 @@ export const readJobOwnerExitFn = ({
 }) => {
 	if (line.trigger !== "item-termination" && job.terminalCause === undefined) return undefined;
 	const terminal = readItemTerminalStateFn(owner);
-	return terminal !== undefined
+	const cause = line.trigger === "item-termination" ? job.terminalCause : terminal?.cause;
+	return cause !== undefined
 		? {
-				cause: job.terminalCause ?? terminal.cause,
-				overflow: terminal.mode === "kill-switch" ? ("discard" as const) : undefined,
+				cause,
+				overflow:
+					(owner.item.terminationMode ?? "loose-kill") === "kill-switch"
+						? ("discard" as const)
+						: undefined,
 			}
 		: undefined;
 };

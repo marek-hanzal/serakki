@@ -344,22 +344,35 @@ it("keeps category counts independent of the visible row cap and marks incomplet
 it.each([
 	[
 		"manual",
+		undefined,
 		"production",
 	],
 	[
 		"clock-interval",
+		undefined,
 		"interval",
 	],
 	[
 		"item-termination",
+		"expired",
 		"lifetime",
 	],
+	[
+		"item-termination",
+		"depleted",
+		"units",
+	],
 ] as const)(
-	"routes %s line occurrences to %s without losing their coordinates",
-	async (trigger, sectionId) => {
+	"routes %s line occurrences with %s cause to %s without losing their coordinates",
+	async (trigger, terminationCause, sectionId) => {
 		const line = LineSchema.parse({
 			uid: "specific-line",
 			trigger,
+			...(terminationCause === undefined
+				? {}
+				: {
+						terminationCause,
+					}),
 			title: "Specific line",
 			description: "Specific",
 			runtimeMs: 1000,

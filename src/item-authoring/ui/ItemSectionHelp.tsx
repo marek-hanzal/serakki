@@ -10,7 +10,6 @@ export const ItemSectionHelp: Record<SectionId, EditorPageHelpContent> = {
 		content: (
 			<>
 				<Mx label="Item identity help" />
-				<Mx label="Item units help" />
 				<Mx label="Item detail music help" />
 			</>
 		),
@@ -34,6 +33,10 @@ export const ItemSectionHelp: Record<SectionId, EditorPageHelpContent> = {
 	lifetime: {
 		title: <Tx label="Lifetime" />,
 		content: <Mx label="Item lifetime help" />,
+	},
+	units: {
+		title: <Tx label="Units" />,
+		content: <Mx label="Item units help" />,
 	},
 	interval: {
 		title: <Tx label="Interval" />,

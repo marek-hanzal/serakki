@@ -10,6 +10,7 @@ export const RuntimeCheckIssueEnumSchema = z
 		JobOwnerNotOnGrid: "job:owner-not-on-grid",
 		JobDetachedOwnerInvalid: "job:detached-owner-invalid",
 		JobLineMissing: "job:line-missing",
+		JobTerminalCauseInvalid: "job:terminal-cause-invalid",
 		JobQueueExceeded: "job:queue-exceeded",
 		JobTimeInvalid: "job:time-invalid",
 		JobMaterialOrphan: "job:material-orphan",

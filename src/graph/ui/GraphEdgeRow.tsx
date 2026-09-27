@@ -55,6 +55,12 @@ const GraphOperationDetails = ({
 						label={translator.textFn("Trigger")}
 						value={operation.data.trigger}
 					/>
+					{operation.data.terminationCause === undefined ? null : (
+						<DetailFact
+							label={translator.textFn("Termination cause")}
+							value={operation.data.terminationCause}
+						/>
+					)}
 					{operation.data.trigger !== "manual" ? (
 						<DetailFact
 							label={translator.textFn("Weight")}

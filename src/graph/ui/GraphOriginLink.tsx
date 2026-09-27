@@ -4,7 +4,7 @@ import type { GraphEdge, GraphOperation } from "~/graph/type/GraphFacts";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { ButtonLink } from "~/ui/ui/Button";
-import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
+import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 
 /** Authored occurrence coordinates become an Editor destination, never a printed config path. */
 export const GraphOriginLink = ({
@@ -30,12 +30,7 @@ export const GraphOriginLink = ({
 				{
 					kind: "line",
 				},
-				({ data }) =>
-					data.trigger === LineTriggerEnumSchema.enum.manual
-						? ("production" as const)
-						: data.trigger === LineTriggerEnumSchema.enum["clock-interval"]
-							? ("interval" as const)
-							: ("lifetime" as const),
+				({ data }) => readLineSectionFn(data),
 			)
 			.with(
 				{
@@ -59,7 +54,7 @@ export const GraphOriginLink = ({
 				{
 					kind: "depletion",
 				},
-				() => "identity" as const,
+				() => "units" as const,
 			)
 			.exhaustive();
 		const location = [

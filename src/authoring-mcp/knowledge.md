@@ -44,7 +44,7 @@ A Template outcome can replace a Board while the player is elsewhere. Replacemen
 
 Hint: Line Trigger, Default Line, Job Queue
 
-An Item can own multiple Lines with separate inputs, runtime, rules, weight, and outcomes. Each Line has one `trigger`: `manual` accepts player requests, `clock-interval` joins selection at configured Interval pulses, and `item-termination` joins selection when finite Lifetime expires or Units deplete. Interval Lines need `interval.intervalMs`; termination Lines may be shared by finite `lifetime.durationMs` and depletable Units. Only manual Lines can be `default`, at most one per Item. Visibility controls what players see; availability rules control what can run.
+An Item can own multiple Lines with separate inputs, runtime, rules, weight, and outcomes. Each Line has one `trigger`: `manual` accepts player requests, `clock-interval` joins selection at configured Interval pulses, and `item-termination` joins selection when finite Lifetime expires or Units deplete. Interval Lines need `interval.intervalMs`; termination Lines require `terminationCause: "expired"` for Lifetime or `"depleted"` for Units. These are separate weighted pools with one shared execution path. Only manual Lines can be `default`, at most one per Item. Visibility controls what players see; availability rules control what can run.
 
 Mark a manual Line `default` only when direct Board activation is intentional, such as an Item's sole or main action.
 

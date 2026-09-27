@@ -224,6 +224,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 					title: "End",
 					description: "Wait before removal.",
 					trigger: "item-termination",
+					terminationCause: "depleted" as const,
 					runtimeMs: 300,
 					input: [],
 					rules: [],
@@ -266,6 +267,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 					title: "End",
 					description: "Cannot pay for termination.",
 					trigger: "item-termination",
+					terminationCause: "depleted" as const,
 					runtimeMs: 300,
 					input: [
 						{

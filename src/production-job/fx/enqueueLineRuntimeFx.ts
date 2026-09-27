@@ -13,6 +13,7 @@ import type { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequ
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
+import type { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
 
 export namespace enqueueLineRuntimeFx {
 	export interface Props {
@@ -20,6 +21,7 @@ export namespace enqueueLineRuntimeFx {
 		readonly ownerItemId: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly trigger?: LineTriggerEnumSchema.Type;
+		readonly terminationCause?: TerminationCauseSchema.Type;
 		readonly allowOccupiedTerminalSlot?: boolean;
 	}
 
@@ -41,6 +43,7 @@ export const enqueueLineRuntimeFx = Effect.fn("enqueueLineRuntimeFx")(function* 
 	ownerItemId,
 	runtime,
 	trigger = LineTriggerEnumSchema.enum.manual,
+	terminationCause,
 	allowOccupiedTerminalSlot = false,
 }: enqueueLineRuntimeFx.Props) {
 	const owner = yield* readRuntimeItemByIdFx({
@@ -49,6 +52,9 @@ export const enqueueLineRuntimeFx = Effect.fn("enqueueLineRuntimeFx")(function* 
 	});
 	if (
 		owner.item.lines.find((line) => line.uid === lineUid)?.trigger !== trigger ||
+		(trigger === "item-termination" &&
+			owner.item.lines.find((line) => line.uid === lineUid)?.terminationCause !==
+				terminationCause) ||
 		!isLineAdmissionOpenFn({
 			owner,
 			lineUid,
@@ -92,6 +98,11 @@ export const enqueueLineRuntimeFx = Effect.fn("enqueueLineRuntimeFx")(function* 
 		id: yield* createJobIdFx(),
 		ownerItemId,
 		lineUid,
+		...(terminationCause === undefined
+			? {}
+			: {
+					terminalCause: terminationCause,
+				}),
 	} satisfies JobQueueRequestSchema.Type;
 
 	return {

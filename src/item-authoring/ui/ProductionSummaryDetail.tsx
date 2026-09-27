@@ -42,6 +42,7 @@ export const ProductionSummaryDetail = ({ item }: { readonly item: ItemSchema.Ty
 										<LineEditLink
 											itemUid={item.uid}
 											lineUid={line.uid}
+											sectionId="production"
 										>
 											{line.title}
 											<ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-accent" />

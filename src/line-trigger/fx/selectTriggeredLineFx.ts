@@ -7,18 +7,21 @@ import { resolveLineEnableFn } from "~/production-line/fn/resolveLineEnableFn";
 import { lineRulesFx } from "~/production-line/fx/lineRulesFx";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
+import type { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
 
 /** Filters rules before one weighted draw; visibility and input admission do not bias the pool. */
 export const selectTriggeredLineFx = Effect.fn("selectTriggeredLineFx")(function* ({
 	item,
 	runtime,
 	trigger,
+	terminationCause,
 	origin,
 	randomSeed,
 }: {
 	readonly item: RuntimeItemSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly trigger: LineTriggerEnumSchema.Type;
+	readonly terminationCause?: TerminationCauseSchema.Type;
 	readonly origin?: BoardLocationSchema.Type;
 	readonly randomSeed: string;
 }) {
@@ -27,6 +30,7 @@ export const selectTriggeredLineFx = Effect.fn("selectTriggeredLineFx")(function
 	const pool: LineSchema.Type[] = [];
 	for (const line of item.item.lines) {
 		if (line.trigger !== trigger) continue;
+		if (trigger === "item-termination" && line.terminationCause !== terminationCause) continue;
 		const rules = yield* lineRulesFx({
 			origin: boardOrigin,
 			rules: line.rules.filter((rule) => rule.type === "enable" || rule.type === "disable"),

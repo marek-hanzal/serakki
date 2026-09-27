@@ -12,6 +12,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
+import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
 
 import { settleJobRuntimeFx } from "./settleJobRuntimeFx";
 
@@ -57,6 +58,11 @@ export const abortJobRuntimeFx = Effect.fn("abortJobRuntimeFx")(function* ({
 	if (owner === undefined && detachedOwner === undefined)
 		return yield* Effect.die(new Error(`Job ${jobId} owner has no grid origin.`));
 	const jobOwner = owner ?? detachedOwner!;
+	const terminalLine =
+		readItemLineFn({
+			item: jobOwner.item,
+			lineUid: job.lineUid,
+		})?.trigger === "item-termination";
 
 	const consumedItems = runtime.items.filter(
 		(item): item is JobRuntimeItemSchema.Type =>
@@ -101,7 +107,7 @@ export const abortJobRuntimeFx = Effect.fn("abortJobRuntimeFx")(function* ({
 			job,
 			owner: jobOwner,
 			ownerExit:
-				owner !== undefined && job.terminalCause !== undefined
+				owner !== undefined && job.terminalCause !== undefined && !terminalLine
 					? {
 							cause: job.terminalCause,
 						}

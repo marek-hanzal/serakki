@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
+import { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
 
 /** One active product-line run owned by one live runtime item. */
 export const JobSchema = z
@@ -11,10 +12,9 @@ export const JobSchema = z
 		lineUid: IdSchema.describe("The configured product line executed by this run."),
 		durationMs: TimeSchema.describe("The duration captured when this job started."),
 		remainingMs: TimeSchema.describe("The real work time still required by this job."),
-		terminalCause: z
-			.literal("depleted")
-			.optional()
-			.describe("Why this job removes its still-visible owner when its outcome settles."),
+		terminalCause: TerminationCauseSchema.optional().describe(
+			"Why this job removes its still-visible owner when its outcome settles.",
+		),
 	})
 	.strict()
 	.meta({

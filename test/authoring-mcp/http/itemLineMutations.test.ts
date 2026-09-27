@@ -278,6 +278,7 @@ it("defaults omitted line weights through create and replace", async () => {
 			...readLineAuthoringFn(first),
 			title: `Weighted ${name}`,
 			trigger: "item-termination",
+			terminationCause: "expired",
 			weight: undefined,
 		};
 		const result = await client.callTool({

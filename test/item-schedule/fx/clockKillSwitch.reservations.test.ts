@@ -71,6 +71,7 @@ const configFn = (terminalLine: "absent" | "blocked" | "retained") =>
 									uid: "exit",
 									title: "Exit",
 									trigger: "item-termination",
+									terminationCause: "expired" as const,
 									runtimeMs: 300,
 									rules: [],
 									input:

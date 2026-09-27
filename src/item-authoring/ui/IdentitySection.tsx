@@ -1,9 +1,5 @@
 import { ItemInterfaceField } from "~/item-authoring/ui/ItemInterfaceField";
-import {
-	EditorChoiceControl,
-	EditorNumberControl,
-	EditorTextControl,
-} from "~/editor-control/ui/EditorValueControls";
+import { EditorChoiceControl, EditorTextControl } from "~/editor-control/ui/EditorValueControls";
 import { readEditorFieldErrorFn } from "~/editor-control/fn/readEditorFieldErrorFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useFormSession } from "~/item-authoring/ui/FormContext";
@@ -39,32 +35,6 @@ export const IdentitySection = () => {
 					<div className="flex items-start justify-between gap-4">
 						<ItemInterfaceField />
 					</div>
-					<form.AppField name="units.amount">
-						{(field) => (
-							<EditorNumberControl
-								label={translator.textFn("Units")}
-								clearLabel={translator.textFn("Clear units")}
-								description={<Mx label="Initial units help" />}
-								name={field.name}
-								value={field.state.value ?? Number.NaN}
-								min={1}
-								step={1}
-								required={false}
-								error={readEditorFieldErrorFn(field.state.meta.errors)}
-								onBlurFn={field.handleBlur}
-								onChangeFn={(amount) =>
-									form.setFieldValue(
-										"units",
-										Number.isNaN(amount)
-											? undefined
-											: {
-													amount,
-												},
-									)
-								}
-							/>
-						)}
-					</form.AppField>
 					<form.AppField name="terminationMode">
 						{(field) => (
 							<EditorChoiceControl

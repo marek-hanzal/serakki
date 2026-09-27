@@ -32,6 +32,11 @@ export const readGraphOperationSummaryFn = (
 				runtimeSeconds: data.runtimeMs / 1000,
 				default: data.default,
 				trigger: data.trigger,
+				...(data.terminationCause === undefined
+					? {}
+					: {
+							terminationCause: data.terminationCause,
+						}),
 				weight: data.weight,
 				show: data.show,
 				enable: data.enable,

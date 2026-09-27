@@ -5,6 +5,7 @@ import type { GraphResult } from "~/graph/type/GraphResult";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import type { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
+import type { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
 
 export interface GraphDiscoveryNode {
 	readonly id: string;
@@ -52,6 +53,7 @@ export type GraphDiscoveryOperation = {
 			readonly runtimeSeconds: number;
 			readonly default: boolean;
 			readonly trigger: LineTriggerEnumSchema.Type;
+			readonly terminationCause?: TerminationCauseSchema.Type;
 			readonly weight: number;
 			readonly show: boolean;
 			readonly enable: boolean;

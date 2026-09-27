@@ -7,6 +7,7 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
+import { checkRuntimeJobsFn } from "~/production-job/fn/checkRuntimeJobsFn";
 
 const config = createJobTestConfig(2);
 const owner = {
@@ -34,6 +35,123 @@ const job = (id: string, overrides: Partial<RuntimeSchema.Type["jobs"][number]> 
 });
 
 describe("checkRuntimeJobsFn", () => {
+	it("rejects queued and active terminal work without its authored cause", () => {
+		const terminalLine = {
+			...config.items.forge!.lines[0]!,
+			uid: "line:forge:terminal",
+			trigger: "item-termination" as const,
+			terminationCause: "expired" as const,
+		};
+		const terminalOwner = {
+			...owner,
+			item: {
+				...owner.item,
+				lines: [
+					terminalLine,
+				],
+			},
+		} satisfies RuntimeItemSchema.Type;
+		const runtime = {
+			cheats: {
+				enabled: false,
+				everEnabled: false,
+				speedUpGameplay: false,
+			},
+			currentSpace: 0,
+			templateUidBySpace: {},
+			items: [
+				terminalOwner,
+			],
+			jobs: [],
+			jobQueue: [],
+			defaultLineByOwnerItemId: {},
+		} satisfies RuntimeSchema.Type;
+		const request = {
+			id: "request:terminal",
+			ownerItemId: owner.id,
+			lineUid: terminalLine.uid,
+		};
+		const activeJob = {
+			...job("job:terminal"),
+			lineUid: terminalLine.uid,
+		};
+		const terminalCauseIssues = (candidate: RuntimeSchema.Type) =>
+			checkRuntimeJobsFn({
+				runtime: candidate,
+			}).filter(
+				(issue) => issue.type === RuntimeCheckIssueEnumSchema.enum.JobTerminalCauseInvalid,
+			);
+		expect(
+			terminalCauseIssues({
+				...runtime,
+				jobQueue: [
+					request,
+				],
+			}),
+		).toContainEqual({
+			jobId: request.id,
+			ownerItemId: owner.id,
+			lineUid: terminalLine.uid,
+			expectedCause: "expired",
+			actualCause: undefined,
+			type: RuntimeCheckIssueEnumSchema.enum.JobTerminalCauseInvalid,
+		});
+		expect(
+			terminalCauseIssues({
+				...runtime,
+				jobs: [
+					activeJob,
+				],
+			}),
+		).toHaveLength(1);
+		expect(
+			terminalCauseIssues({
+				...runtime,
+				jobQueue: [
+					{
+						...request,
+						terminalCause: "depleted",
+					},
+				],
+			}),
+		).toHaveLength(1);
+		expect(
+			terminalCauseIssues({
+				...runtime,
+				jobQueue: [
+					{
+						...request,
+						terminalCause: "expired",
+					},
+				],
+			}),
+		).toEqual([]);
+		const selfDepletedOwner = {
+			...owner,
+			item: {
+				...owner.item,
+				units: {
+					amount: 1,
+				},
+			},
+			remainingUnits: 0,
+		} satisfies RuntimeItemSchema.Type;
+		expect(
+			terminalCauseIssues({
+				...runtime,
+				items: [
+					selfDepletedOwner,
+				],
+				jobs: [
+					{
+						...job("job:self-depleted"),
+						terminalCause: "depleted",
+					},
+				],
+			}),
+		).toEqual([]);
+	});
+
 	it("rejects a detached terminal owner without its one ordinary active job", () => {
 		const detachedConfig = {
 			...config,

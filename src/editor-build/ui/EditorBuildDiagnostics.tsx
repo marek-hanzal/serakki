@@ -121,7 +121,7 @@ const readOwnedItemSectionFn = (diagnostic: GameDiagnosticSchema.Type): SectionI
 			},
 		)
 		.with("units:stochastic-renewal", "units:missing-renewal", () => {
-			return "identity";
+			return "units";
 		})
 		.with("resource:missing", () => {
 			return "artwork";
@@ -151,7 +151,9 @@ const readEditorGameDiagnosticTargetsFn = (
 						kind: "item",
 						itemUid: item.uid,
 						sectionId:
-							pathSection === "lifetime" || pathSection === "interval"
+							pathSection === "lifetime" ||
+							pathSection === "interval" ||
+							pathSection === "units"
 								? pathSection
 								: (itemSection ?? pathSection ?? "identity"),
 						label: item.title,

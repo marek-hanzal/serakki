@@ -45,6 +45,7 @@ describe("weighted Clock admission", () => {
 				for (let index = 0; index < 100; index++) {
 					const line = yield* selectTriggeredLineFx({
 						trigger: "item-termination",
+						terminationCause: "expired" as const,
 						randomSeed: `sample:${index}`,
 						item: {
 							...owner,

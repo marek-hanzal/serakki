@@ -73,6 +73,7 @@ export const lastUnitConfigFn = (terminationMode: "loose-kill" | "kill-switch") 
 						...base.items.temporary!.lines[0]!,
 						uid: "line:owner:termination",
 						trigger: "item-termination",
+						terminationCause: "depleted" as const,
 					},
 				],
 			},
