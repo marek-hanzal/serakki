@@ -118,6 +118,7 @@ export const completeJobTransitionFx = Effect.fn("completeJobTransitionFx")(func
 	const completion = yield* makeJobSettlementRandomFx({
 		job,
 		program: settleJobRuntimeFx({
+			ownershipRuntime: runtime,
 			job,
 			lineOutcome: line.outcome,
 			ownerExit,
