@@ -499,7 +499,10 @@ export const readGraphBatchTextFn = (
 			...(query.error === undefined
 				? []
 				: [
-						`Error: ${query.error.reason}; ${titleFn(query.error.message)}`,
+						`Error: ${query.error.reason}\n${query.error.message
+							.split("\n")
+							.map((line) => `  ${line}`)
+							.join("\n")}`,
 					]),
 			body,
 		]

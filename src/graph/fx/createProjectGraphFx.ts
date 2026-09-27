@@ -5,6 +5,7 @@ import { match } from "ts-pattern";
 import datascript from "datascript";
 import { Clock, Effect, Random } from "effect";
 import { z } from "zod";
+import { formatZodIssuesFn } from "~/graph/fn/formatZodIssuesFn";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsFn";
 import { readGraphOperationSummaryFn } from "~/graph/fn/readGraphOperationSummaryFn";
@@ -544,7 +545,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 				: Effect.fail(
 						new GraphQueryError({
 							reason: "invalid-query",
-							message: parsed.error.message,
+							message: formatZodIssuesFn(parsed.error, "query", 10),
 						}),
 					);
 		};
