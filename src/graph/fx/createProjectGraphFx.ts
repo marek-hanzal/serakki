@@ -209,6 +209,12 @@ const filterKeyFn = (query: PagedQuery): string =>
 					kind: query.kind,
 					audit: query.audit,
 					mode: query.mode,
+					itemUids:
+						query.itemUids === undefined
+							? null
+							: [
+									...new Set(query.itemUids),
+								].sort(),
 				}),
 			)
 			.exhaustive(),
@@ -597,6 +603,21 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			if (query.kind === "audit") {
 				const filters = filterKeyFn(query);
 				const continuation = yield* readContinuationFx(captured, query.cursor, filters);
+				if (query.itemUids !== undefined) {
+					const known = new Set(
+						captured.auditIndex.items.map((item) => item.nodeId.slice("item:".length)),
+					);
+					const missing = [
+						...new Set(query.itemUids),
+					].filter((uid) => !known.has(uid));
+					if (missing.length > 0)
+						return yield* Effect.fail(
+							new GraphQueryError({
+								reason: "missing-node",
+								message: `Unknown authored Item UID(s): ${missing.join(", ")}.`,
+							}),
+						);
+				}
 				const analysis =
 					continuation?.auditAnalysis ??
 					(yield* queryGraphAuditFx(captured.auditIndex, query));

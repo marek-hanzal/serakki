@@ -88,7 +88,7 @@ export const readGraphSchemaTextFn = () =>
 			purpose:
 				"Unsuffixed discovery tools return compact formatted text. graph_schema_json and graph_operations_json return one JSON document. Discovery never returns authored configuration bodies; hydrate selected operations only after discovering their references.",
 			audit: {
-				input: "graph_audit requires audit, with optional mode list/count, limit, cursor, revision, snapshotId, maxExpansions and timeoutMs. Only present authored items are audited. Reports facts, never design correctness or gameplay feasibility. Authored production outputs count regardless of enable flags, chance, weight, quantity, rules or missing participants; Move counts as behavior, not production.",
+				input: "graph_audit requires audit, with optional mode list/count, itemUids, limit, cursor, revision, snapshotId, maxExpansions and timeoutMs. itemUids accepts 1–50 exact authored Item UIDs; omit for the whole project, empty scope is invalid, duplicates are ignored, and unknown UIDs fail. Scope limits audited Items, not relationship context. Cursor binds the normalized UID set. Reports facts, never design correctness or gameplay feasibility. Authored production outputs count regardless of enable flags, chance, weight, quantity, rules or missing participants; Move counts as behavior, not production.",
 				kinds: {
 					dangling:
 						"No authored relationship of any kind and no configured behavior. Bare Lifetime/Interval/units configuration or a line without inputs, produced outputs or Move does not prevent this match.",

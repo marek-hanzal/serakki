@@ -112,6 +112,118 @@ it("pins stable audit pages and detached counts to their mode and exact snapshot
 	expect(stale.reason).toBe("stale-snapshot");
 });
 
+it("audits exact Item scopes with whole-project relationship evidence and scope-bound pages", async () => {
+	const graph = await Effect.runPromise(createProjectGraphFx());
+	const project = auditProjectFn();
+	const scoped = {
+		kind: "audit",
+		audit: "dangling",
+		itemUids: [
+			"forgottenOther",
+			"forgotten",
+			"forgotten",
+		],
+		limit: 1,
+	};
+	const first = await Effect.runPromise(graph.discoveryFx(project, scoped));
+	expect(first.audit).toMatchObject({
+		count: 2,
+		complete: true,
+	});
+	expect(first.audit!.matches.map(({ nodeId }) => nodeId)).toEqual([
+		"item:forgotten",
+	]);
+	const next = await Effect.runPromise(
+		graph.discoveryFx(project, {
+			...scoped,
+			itemUids: [
+				"forgotten",
+				"forgottenOther",
+			],
+			cursor: first.nextCursor,
+			revision: first.revision,
+			snapshotId: first.snapshotId,
+		}),
+	);
+	expect(next.audit!.matches.map(({ nodeId }) => nodeId)).toEqual([
+		"item:forgottenOther",
+	]);
+	const count = await Effect.runPromise(
+		graph.discoveryFx(project, {
+			...scoped,
+			mode: "count",
+		}),
+	);
+	expect(count.audit).toEqual({
+		matches: [],
+		count: 2,
+		complete: true,
+	});
+	const changed = await Effect.runPromise(
+		graph
+			.discoveryFx(project, {
+				...scoped,
+				itemUids: [
+					"forgotten",
+				],
+				cursor: first.nextCursor,
+			})
+			.pipe(Effect.flip),
+	);
+	expect(changed.reason).toBe("invalid-query");
+	const produced = await Effect.runPromise(
+		graph.discoveryFx(project, {
+			kind: "audit",
+			audit: "no-producer",
+			itemUids: [
+				"finished",
+			],
+		}),
+	);
+	expect(produced.audit).toEqual({
+		matches: [],
+		count: 0,
+		complete: true,
+	});
+	const interrupted = await Effect.runPromise(
+		graph.discoveryFx(project, {
+			...scoped,
+			mode: "count",
+			maxExpansions: 1,
+		}),
+	);
+	expect(interrupted.audit?.complete).toBe(false);
+	expect(interrupted.reasons).toContain("expansions");
+	for (const itemUids of [
+		[],
+		[
+			"forgotten",
+			"unknown",
+		],
+	]) {
+		const failure = await Effect.runPromise(
+			graph
+				.discoveryFx(project, {
+					kind: "audit",
+					audit: "dangling",
+					itemUids,
+				})
+				.pipe(Effect.flip),
+		);
+		expect(failure.reason).toBe(itemUids.length === 0 ? "invalid-query" : "missing-node");
+	}
+	delete project.config.items.forgotten;
+	const stale = await Effect.runPromise(
+		graph
+			.discoveryFx(project, {
+				...scoped,
+				cursor: first.nextCursor,
+			})
+			.pipe(Effect.flip),
+	);
+	expect(stale.reason).toBe("stale-snapshot");
+});
+
 it("never presents a safety-interrupted audit count as a complete total", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const result = await Effect.runPromise(
