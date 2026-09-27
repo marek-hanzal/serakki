@@ -27,6 +27,7 @@ const KindLabels = {
 	"rule-reference": "Rule reference",
 	"space-outcome": "Space output",
 	"template-outcome": "Template output",
+	"inventory-template": "Inventory template",
 	"template-item": "Template placement",
 	"start-template": "Starting template",
 	"start-space": "Starting space",
