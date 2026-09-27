@@ -3,7 +3,8 @@
 	"item": {
 		"uid": "smm0dxgs3l2pxr1g7mvpm32u",
 		"title": "Base Camp - Tutorial 02",
-		"ui": "simple",
+		"description": "And now you know everything abou this game.",
+		"ui": "default",
 		"artwork": {
 			"scale": 1,
 			"default": [
@@ -15,12 +16,13 @@
 			{
 				"uid": "jzuz9k5rp9oybx1kho4i7oi2",
 				"title": "Continue",
+				"artwork": "wfgl8iv1n1y23tj999dtynl8",
 				"trigger": "manual",
 				"weight": 1,
 				"default": true,
 				"show": true,
 				"enable": true,
-				"runtimeMs": 5000,
+				"runtimeMs": 3000,
 				"input": [
 					{
 						"type": "materials",
