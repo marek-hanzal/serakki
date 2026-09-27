@@ -197,6 +197,12 @@ Hint: Merge, Units Input, Item Termination, Line Trigger
 
 Prepare a finite resource by hand, then let a nearby producer repeatedly spend its Units through a `target` input, manually or at Clock intervals. On depletion, a terminal Line can create an empty version to prepare again. In Serakki, Compost and Corn Kernels prepare an Empty Corn Field; a nearby Corn Farm spends the planted field's Units, then depletion returns the empty field. Sheep Pen and Sheep Farm use the same restocking cycle.
 
+## Prospecting and Resource Renewal
+
+Hint: Units Depletion, Item Termination, Line Inputs, Reserve, Weighted Outcomes
+
+Finite deposits can lead to exploration rather than endless extraction. Serakki's Copper Mine depletes into an Empty Mine; with reusable Resource research, the player can spend that site's last Unit and work time to establish a new Copper or Iron Mine. For additional deposits, author an exploration Line that requires scouting work, time, or nearby terrain and may find a source—or nothing. The Line still creates an Item outcome, but the player has to organize the search and choose where to invest rather than receiving free resources on a timer.
+
 ## Triggered Production Bursts
 
 Hint: Directional Merge, Target Replacement, Clock Interval, Weighted Outcome Sets, Clock Lifetime
@@ -207,7 +213,9 @@ A one-time payment can turn an Item into a temporary producer. In Serakki, dragg
 
 Hint: clock-interval, Move Outcome, Directional Merge, Distance Query
 
-Use weighted `clock-interval` Lines, Move, Rules, and distance queries to react to surroundings. A wolf can wander as the same instance, then land on a Sheep and trigger its directional Merge to produce bones or meat. Other Lines can react to nearby Items without a collision.
+Use weighted `clock-interval` Lines, Move, Rules, and distance queries to react to surroundings. A wolf can wander as the same instance, then land on a Sheep and trigger the Wolf's matching directional Merge to produce bones or meat. Other Lines can react to nearby Items without a collision.
+
+Tune encounters through Clock interval, Line weights, Move distance, and Board layout. A Move randomly chooses among eligible cells; weighting its Line does not favor a particular target, and it may find no destination at all. Check the scenario on a live Board, and give essential encounters a deliberate route or player action instead of relying on a lucky collision.
 
 ## Temporary Containment
 
