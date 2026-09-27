@@ -6,6 +6,7 @@ import datascript from "datascript";
 import { Clock, Effect, Random } from "effect";
 import { z } from "zod";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
+import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsFn";
 import { readGraphOperationSummaryFn } from "~/graph/fn/readGraphOperationSummaryFn";
 import type { GraphDiscoveryOperation } from "~/graph/type/GraphDiscoveryResult";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -303,7 +304,8 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 					snapshot.configKey !== configKey
 				) {
 					// Snapshot data is detached from caller-owned config and never returned by reference.
-					const facts = compileGraphFactsFn(structuredClone(project.config));
+					const config = structuredClone(project.config);
+					const facts = compileGraphFactsFn(config);
 					const datoms: [
 						number,
 						string,
@@ -452,14 +454,31 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 					snapshot = {
 						snapshotId,
 						searchNodesFn: createFuzzySearchFn({
-							candidates: facts.nodes.map((node, index) => ({
-								terms: [
-									node.title,
-									node.id,
-									node.id.slice(node.id.indexOf(":") + 1),
-								],
-								value: index,
-							})),
+							candidates: facts.nodes.map((node, index) => {
+								const identity = node.id.slice(node.id.indexOf(":") + 1);
+								const item =
+									node.kind === "item" && !node.missing
+										? config.items[identity]
+										: undefined;
+								if (item === undefined)
+									return {
+										terms: [
+											node.title,
+											node.id,
+											identity,
+										],
+										value: index,
+									};
+								const terms = readItemSearchTermsFn(item);
+								return {
+									...terms,
+									identityTerms: [
+										node.id,
+										...terms.identityTerms,
+									],
+									value: index,
+								};
+							}),
 						}),
 						operationIndex,
 						auditIndex: compileGraphAuditFn(facts, operationIndex),
