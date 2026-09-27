@@ -88,7 +88,7 @@ const asCommitFn = (
 	version: {
 		...project.version,
 	},
-	config: GameConfigSchema.parse(project.config),
+	config: structuredClone(project.config),
 	previousRevision,
 });
 
@@ -152,10 +152,12 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 		readonly resourceDelete?: string;
 		readonly nowMs: number;
 	}) {
-		const canonicalConfig = GameConfigSchema.parse({
+		// Entry operations have already validated the candidate. Rewriting the fixed
+		// file-schema reference does not introduce another untrusted input boundary.
+		const canonicalConfig: GameConfigSchema.Type = {
 			...config,
 			$schema: GameProjectGameSchemaReference,
-		});
+		};
 		const previousProjectId = state.project.projectId;
 		const nextProjectId = canonicalConfig.meta.id;
 		const projectIdChanged = nextProjectId !== previousProjectId;
