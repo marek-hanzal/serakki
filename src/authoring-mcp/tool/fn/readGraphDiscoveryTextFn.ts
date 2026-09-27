@@ -313,6 +313,33 @@ const bodyFn = (result: GraphDiscoveryResult, query: Query): string => {
 							`  ${stepIndex + 1}. ${labelFn(step.from)} → ${labelFn(step.to)}; via ${step.kind}; role=${step.evidence.fromRole}; output=${step.evidence.output}; operationId=${identityFn(step.operationId)}`,
 							`     owner: ${labelFn(step.owner)}`,
 							`     participants: ${step.evidence.participants.map(labelFn).join(", ")}`,
+							...(step.evidence.scheduling === undefined
+								? []
+								: [
+										`     Scheduling: ${match(step.evidence.scheduling)
+											.with(
+												{
+													kind: "interval",
+												},
+												(value) =>
+													`Interval; intervalSeconds=${value.intervalSeconds}`,
+											)
+											.with(
+												{
+													kind: "lifetime",
+												},
+												(value) =>
+													`Lifetime; durationSeconds=${value.durationSeconds}; enable=${value.enable}`,
+											)
+											.with(
+												{
+													kind: "depletion",
+												},
+												(value) =>
+													`Units depletion; initialUnits=${value.initialUnits}`,
+											)
+											.exhaustive()}; operationId=${identityFn(step.evidence.scheduling.operationId)}`,
+									]),
 							...step.evidence.facts.map((fact) => `     ${fact}`),
 						]),
 					].join("\n"),

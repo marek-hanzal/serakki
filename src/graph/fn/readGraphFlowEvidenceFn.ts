@@ -75,7 +75,44 @@ export const readGraphFlowEvidenceFn = (
 	fromRole: GraphFlowStep["evidence"]["fromRole"],
 	participants: readonly string[],
 	nodes: ReadonlyMap<string, GraphNode>,
+	scheduler?: GraphOperation,
 ): GraphFlowStep["evidence"] => {
+	const scheduling =
+		operation.kind !== "line" || operation.data.trigger === "manual" || scheduler === undefined
+			? undefined
+			: match(scheduler)
+					.with(
+						{
+							kind: "interval",
+						},
+						({ id, data }) => ({
+							kind: "interval" as const,
+							operationId: id,
+							intervalSeconds: data.intervalMs / 1000,
+						}),
+					)
+					.with(
+						{
+							kind: "lifetime",
+						},
+						({ id, data }) => ({
+							kind: "lifetime" as const,
+							operationId: id,
+							durationSeconds: data.durationMs / 1000,
+							enable: data.enable,
+						}),
+					)
+					.with(
+						{
+							kind: "depletion",
+						},
+						({ id, data }) => ({
+							kind: "depletion" as const,
+							operationId: id,
+							initialUnits: data.amount,
+						}),
+					)
+					.otherwise(() => undefined);
 	const facts = match(operation)
 		.returnType<string[]>()
 		.with(
@@ -212,6 +249,11 @@ export const readGraphFlowEvidenceFn = (
 		fromRole,
 		output: output.kind === "merge-replacement" ? "replacement" : "outcome",
 		participants,
+		...(scheduling === undefined
+			? {}
+			: {
+					scheduling,
+				}),
 		facts,
 	};
 };

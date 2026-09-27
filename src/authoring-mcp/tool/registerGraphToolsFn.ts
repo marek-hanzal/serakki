@@ -151,7 +151,7 @@ export const registerGraphToolsFn = ({
 		"graph_flow",
 		{
 			description:
-				"Find directed simple paths from A to B through authored operations, shortest first. Returns up to 5 paths by default; set limit explicitly for up to 200. Each step binds sources and outputs to the same operation. Returns participants, exact scoped rules and conditions, flags, inputs and stochastic output facts without evaluating them. Disabled operations, zero chances and missing references remain visible. No inventory, consumption-state or gameplay feasibility evaluation. Nodes do not repeat within a path; same-node queries return zero steps. Use operation references for further hydration. Truncated no-match results remain unknown.",
+				"Find directed simple paths from A to B through authored operations, shortest first. Returns up to 5 paths by default; set limit explicitly for up to 200. Each step binds sources and outputs to the same operation. Triggered Line steps include their owner's authored Interval, Lifetime or Units depletion context and a snapshot-bound operation reference when configured. Returns participants, exact scoped rules and conditions, flags, inputs and stochastic output facts without evaluating them. Disabled operations, zero chances and missing references remain visible. No inventory, consumption-state or gameplay feasibility evaluation. Nodes do not repeat within a path; same-node queries return zero steps. Use operation references for further hydration. Truncated no-match results remain unknown.",
 			inputSchema: GraphFlowQuerySchema,
 			annotations: EditorToolAnnotations.readOnly,
 		},
