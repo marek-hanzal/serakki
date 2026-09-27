@@ -46,7 +46,7 @@ export const registerGraphToolsFn = ({
 		"graph_audit",
 		{
 			description:
-				"Read authored item facts from one graph snapshot: dangling, no-producer, no-usage, no-behavior, source-only, reference-only. No gameplay evaluation or design judgment: disabled/zero-chance operations count, template placement is independent of production, and bare Lifetime/Interval/units configuration is not behavior. Returns independent fact counts with up to three exact sample operation/template references per group; operation references can be hydrated. Mode count returns only counts. Interrupted scans report lower bounds. Continue frozen pages with cursor and the same audit/mode plus revision/snapshotId. Read graph_schema_json for precise structural definitions.",
+				"Read authored item facts from one graph snapshot: dangling, no-producer, no-usage, no-behavior, source-only, reference-only. Optional itemUids scopes the audited Items to 1–50 exact authored UIDs; omit for the whole project, empty input is invalid, duplicates are ignored, and unknown UIDs fail. Relationships outside the scope still count. No gameplay evaluation or design judgment: disabled/zero-chance operations count, template placement is independent of production, and bare Lifetime/Interval/units configuration is not behavior. Returns independent fact counts with up to three exact sample operation/template references per group; operation references can be hydrated. Mode count returns only counts. Interrupted scans report lower bounds. Continue frozen pages with cursor and the same audit/mode/itemUids set plus revision/snapshotId. Read graph_schema_json for precise structural definitions.",
 			inputSchema: GraphAuditQuerySchema,
 			annotations: EditorToolAnnotations.readOnly,
 		},

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GraphDiscoveryBoundsSchema } from "~/graph/schema/GraphDiscoveryBoundsSchema";
 
 export const GraphAuditQuerySchema = GraphDiscoveryBoundsSchema.extend({
@@ -17,6 +18,14 @@ export const GraphAuditQuerySchema = GraphDiscoveryBoundsSchema.extend({
 			"count",
 		])
 		.default("list"),
+	itemUids: z
+		.array(IdSchema)
+		.min(1)
+		.max(50)
+		.optional()
+		.describe(
+			"Optional 1–50 exact authored Item UIDs. An empty list is invalid; duplicates are ignored, and unknown UIDs fail the query. Omit for the whole project.",
+		),
 	cursor: z.string().min(1).max(128).optional(),
 })
 	.strict()
