@@ -121,8 +121,107 @@ describe("editor MCP project configuration", () => {
 		});
 		expect(misspelled.isError).toBe(true);
 		expect(notifyProjectChanged).toHaveBeenCalledOnce();
+		for (const [name, args, reason] of [
+			[
+				"edit_project",
+				jsonToolInputFn({
+					patch: {
+						meta: {
+							title: "Unpinned",
+							board: {
+								width: 3,
+								height: 2,
+							},
+						},
+					},
+				}),
+				"revision",
+			],
+			[
+				"edit_project",
+				jsonToolInputFn({
+					revision: project.revision,
+					patch: {
+						resources: {
+							hero: "item-water",
+						},
+					},
+				}),
+				"resources.hero",
+			],
+			[
+				"edit_project",
+				jsonToolInputFn({
+					revision: project.revision,
+					patch: {
+						resources: {
+							hero: "hero",
+							"avatar-01": "hero",
+							"avatar-02": "hero",
+						},
+					},
+				}),
+				"resources.avatar-02",
+			],
+			[
+				"edit_project_layout",
+				{
+					revision: project.revision,
+					board: {
+						width: 43,
+						height: 2,
+					},
+				},
+				"42",
+			],
+		] as const) {
+			const rejected = await client.callTool({
+				name,
+				arguments: args,
+			});
+			expect(rejected.isError, name).toBe(true);
+			expect(rejected.content[0], name).toMatchObject({
+				text: expect.stringContaining(reason),
+			});
+		}
+		expect(notifyProjectChanged).toHaveBeenCalledOnce();
 		expect((await Effect.runPromise(repository.readProjectFx("project-json")))?.revision).toBe(
 			project.revision,
 		);
+
+		const unfinished = await Effect.runPromise(
+			repository.replaceConfigFx({
+				projectId: "project-json",
+				expectedRevision: project.revision,
+				config: {
+					...project.config,
+					start: {
+						...project.config.start,
+						spaces: [
+							{
+								space: 0,
+								templateUid: "missing-template",
+							},
+						],
+					},
+				},
+			}),
+		);
+		const unrelatedEdit = await client.callTool({
+			name: "edit_project",
+			arguments: jsonToolInputFn({
+				revision: unfinished.revision,
+				patch: {
+					meta: {
+						title: "Keep working",
+						board: project.config.meta.board,
+					},
+				},
+			}),
+		});
+		expect(unrelatedEdit.isError).not.toBe(true);
+		expect(
+			(await Effect.runPromise(repository.readProjectFx("project-json")))?.config.meta.title,
+		).toBe("Keep working");
 	});
 });

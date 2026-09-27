@@ -71,6 +71,7 @@ export const orderLinesFx = Effect.fn("orderItemLinesFx")(function* ({
 		);
 	// The repository checks the revision again so a concurrent edit cannot be overwritten.
 	return yield* saveWithRepositoryFx({
+		config: project.config,
 		expectedRevision: revision,
 		item: {
 			...item,

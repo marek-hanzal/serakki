@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { CompleteItemLineSchema } from "./CompleteItemLineSchema";
+import { McpCompleteItemLineSchema } from "./McpLineSchema";
 
 export const CreateItemLineInputSchema = z
 	.object({
@@ -10,7 +10,7 @@ export const CreateItemLineInputSchema = z
 			.int()
 			.nonnegative()
 			.describe("The exact project revision returned by the preceding config read."),
-		line: CompleteItemLineSchema,
+		line: McpCompleteItemLineSchema,
 	})
 	.strict()
 	.meta({

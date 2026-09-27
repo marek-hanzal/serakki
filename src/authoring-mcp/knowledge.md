@@ -84,7 +84,7 @@ Item definitions have no global instance cap. To limit a building's creation, ga
 
 Hint: Item Units, Units Input, Merge Spend, Item Termination
 
-`units.amount` is finite supply per Item instance; outcome `quantity` creates separate instances. A Line can spend Units from `self` or a queried Board `target` when its Job starts; Merge `spend` removes one Unit from source or target. Zero triggers termination. In Serakki, an Axe spends a Tree's Units through Merge, while a nearby Lumber camp uses a target Units input. Depletion runs the Tree's terminal Line, producing a seed.
+`units.amount` is finite supply per Item instance; outcome `quantity` creates separate instances. Lines author whole-Item delivery (`materials`: consume or reserve) and Unit payment (`units`: spend from owner `self` or queried Board `target`) as **separate inputs**, each with its own query and distance. A self Units input uses the owner's UID and `distance: "self"` (bound on save); do not embed Unit cost in `materials`. A recipe can consume Wood and spend one owner Unit, while a Lumber camp can spend a nearby Tree Unit without consuming the Tree. Merge `spend` removes one Unit from source or target. Zero triggers termination; Serakki's Tree then produces a seed.
 
 ## Lifetime and Interval
 

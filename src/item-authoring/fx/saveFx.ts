@@ -57,6 +57,7 @@ export const saveFx = Effect.fn("saveEditorItemFx")(function* ({
 			Effect.uninterruptible(
 				Effect.gen(function* () {
 					const { commit, item } = yield* saveWithRepositoryFx({
+						config,
 						expectedRevision,
 						item: candidate,
 						projectId,

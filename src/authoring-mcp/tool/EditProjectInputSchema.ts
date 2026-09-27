@@ -4,6 +4,7 @@ import { z } from "zod";
 import { MetaSchema } from "~/game-config/schema/MetaSchema";
 import { RolesSchema } from "~/game-config/schema/RolesSchema";
 import { StartSchema } from "~/game-start/schema/StartSchema";
+import { EditorProjectSizeSchema } from "~/project-authoring/schema/ProjectFormSchema";
 
 const editProjectInputSchemaId = "urn:serakki:schema:mcp:edit-project-input";
 
@@ -13,15 +14,17 @@ export const EditProjectInputSchema = z
 			.number()
 			.int()
 			.nonnegative()
-			.optional()
 			.describe(
-				"Optional optimistic concurrency guard copied from project_json. A stale revision rejects the edit; when omitted, the current snapshot is patched.",
+				"The project revision copied from project_json. A stale revision rejects the edit.",
 			),
 		patch: z
 			.object({
 				meta: MetaSchema.omit({
 					id: true,
 				})
+					.extend({
+						board: EditorProjectSizeSchema,
+					})
 					.optional()
 					.describe(
 						"Complete replacement metadata. The stable game ID cannot be changed.",
