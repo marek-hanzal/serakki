@@ -138,7 +138,10 @@ describe("readGameAudioCuesFn", () => {
 	it("plays Move and Merge for an automated merge that consumes the moving item", () => {
 		const destination = {
 			...boardLocation,
-			position: { x: 1, y: 0 },
+			position: {
+				x: 1,
+				y: 0,
+			},
 		};
 		const previousRuntime = {
 			currentSpace: 0,
@@ -181,8 +184,14 @@ describe("readGameAudioCuesFn", () => {
 		} satisfies CommittedTransitionSchema.Type;
 
 		expect(readVisibleGameAudioCuesFn(transition, items)).toEqual([
-			{ event: GameEventEnumSchema.enum.ItemMoved, strength: 1 },
-			{ event: GameEventEnumSchema.enum.ItemMerged, strength: 2 },
+			{
+				event: GameEventEnumSchema.enum.ItemMoved,
+				strength: 1,
+			},
+			{
+				event: GameEventEnumSchema.enum.ItemMerged,
+				strength: 2,
+			},
 		]);
 	});
 
