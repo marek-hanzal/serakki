@@ -19,6 +19,7 @@ export const readItemChainQueryFn = (
 		"space-outcome",
 		"template-outcome",
 		"start-template",
+		"inventory-template",
 		"template-item",
 	],
 	maxDepth,

@@ -120,6 +120,22 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 			annotations,
 		});
 	};
+	const inventoryTemplateFn = (
+		templateUid: string,
+		source: Source,
+		operationId: string,
+		annotations: GraphEdge["annotations"],
+	) => {
+		// The authored occurrence names a recipe; this edge does not produce a live room.
+		edgeFn(
+			nodeFn("space", `inventory:${templateUid}`, source),
+			nodeFn("template", templateUid, source),
+			"inventory-template",
+			source,
+			operationId,
+			annotations,
+		);
+	};
 	const rulesFn = (
 		owner: string,
 		operationId: string,
@@ -286,6 +302,13 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 						operationId,
 						annotations,
 					);
+					if (outcome.type === "space" && typeof outcome.space === "object")
+						inventoryTemplateFn(
+							outcome.space.templateUid,
+							source,
+							operationId,
+							annotations,
+						);
 					rulesFn(
 						owner,
 						operationId,
@@ -426,6 +449,10 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 						role,
 					},
 				);
+				if (typeof merge.space === "object")
+					inventoryTemplateFn(merge.space.templateUid, ref, id, {
+						role,
+					});
 			} else {
 				const ref = [
 					...source,

@@ -78,6 +78,7 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"merge-target",
 				"merge-source-spend",
 				"merge-target-spend",
+				"inventory-template",
 				"template-item",
 				"start-template",
 				"start-space",

@@ -29,6 +29,8 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 		"Rule owner → referenced item; a condition reference is not a production or consumption relation.",
 	"space-outcome": "Outcome owner → affected space.",
 	"template-outcome": "Outcome owner → selected Board template.",
+	"inventory-template":
+		"Item-owned Inventory destination recipe → its initialization template; one structural occurrence per authored Space reference, never a produced room or shared live Inventory.",
 	"template-item":
 		"Board template → initially placed item; repeated placements remain separate edges.",
 	"start-template": "Initial space → assigned template.",
