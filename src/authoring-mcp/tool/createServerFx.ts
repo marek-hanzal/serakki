@@ -447,7 +447,7 @@ const createServerFn = (
 			"create_item",
 			{
 				annotations: EditorToolAnnotations.create,
-				description: `Create and persist one item in the open project with generated item and line UIDs. Supplied lines omit uid. Pass input as a serialized JSON object matching schema ${JSON.stringify(schemaId)}; retrieve it and each returned $ref through schema_json. Omitted fields use the same defaults as a new item form in the Editor UI.`,
+				description: `Create and persist one item in the open project with generated item and line UIDs. Supplied lines omit uid. At most one manual Line may be authored Default; multiple Defaults reject the entire Item. Pass input as a serialized JSON object matching schema ${JSON.stringify(schemaId)}; retrieve it and each returned $ref through schema_json. Omitted fields use the same defaults as a new item form in the Editor UI.`,
 				inputSchema: JsonToolInputSchema,
 			},
 			async ({ input }) =>
@@ -503,7 +503,7 @@ const createServerFn = (
 			annotations: EditorToolAnnotations.guardedCreate,
 			schema: CreateItemLineInputSchema,
 			description:
-				"Append one complete production line without resending the item's other lines. Read item_detail or item_lines first and copy its project revision. Supply the complete line according to the input schema. A fresh immutable UID is generated; omit uid in the authoring value.",
+				"Append one complete production line without resending the item's other lines. Read item_detail or item_lines first and copy its project revision. Supply the complete line according to the input schema. A fresh immutable UID is generated; omit uid in the authoring value. Creating a manual Default Line atomically disables any previous authored Default Line on the same Item; the response names affected UIDs.",
 			decodeFx: (input: string) =>
 				parseToolInputJsonFx(input, CreateItemLineInputSchema).pipe(
 					Effect.map((decoded) => ({
@@ -517,7 +517,7 @@ const createServerFn = (
 			annotations: EditorToolAnnotations.guardedReplace,
 			schema: ReplaceItemLineInputSchema,
 			description:
-				"Replace one existing production line without resending the item's other lines. Read item_line_json first and copy its revision. Supply the complete line according to the input schema; omitted optional values are removed, and the target line UID is retained. Omit uid in the authoring value. Its position is preserved.",
+				"Replace one existing production line without resending the item's other lines. Read item_line_json first and copy its revision. Supply the complete line according to the input schema; omitted optional values are removed, and the target line UID is retained. Omit uid in the authoring value. Its position is preserved. A replacement that would leave two authored Default Lines is rejected; use edit_item_lines to transfer Default atomically.",
 			decodeFx: (input: string) =>
 				parseToolInputJsonFx(input, ReplaceItemLineInputSchema).pipe(
 					Effect.map((decoded) => ({
@@ -575,7 +575,7 @@ const createServerFn = (
 		"edit_item_lines",
 		{
 			annotations: EditorToolAnnotations.guardedReplace,
-			description: `Apply 1–20 create, replace or delete line operations across items with one project revision. Each item/line pair may appear once. Create appends a line with a generated UID; supplied create/replace line objects omit uid. Replace preserves position and the addressed line UID; delete removes exactly one line. Complete replacements use the same schema as replace_item_line. All operations and resulting items are validated before one best-effort repository commit; invalid input or stale revision writes nothing. Returns a new revision and an operation summary. Pass input as serialized JSON matching schema ${JSON.stringify(resolveSchemaId(EditItemLinesInputSchema))}; retrieve it and each $ref through schema_json.`,
+			description: `Apply 1–20 create, replace or delete line operations across items with one project revision. Each item/line pair may appear once. Create appends a line with a generated UID; supplied create/replace line objects omit uid. Replace preserves position and the addressed line UID; delete removes exactly one line. Complete replacements use the same schema as replace_item_line. The completed Item may have at most one authored Default Line; transfer Default between Lines by explicitly clearing one and setting another in either operation order. All operations and resulting items are validated before one best-effort repository commit; invalid input or stale revision writes nothing. Returns a new revision and an operation summary. Pass input as serialized JSON matching schema ${JSON.stringify(resolveSchemaId(EditItemLinesInputSchema))}; retrieve it and each $ref through schema_json.`,
 			inputSchema: JsonToolInputSchema,
 		},
 		async ({ input }) =>
