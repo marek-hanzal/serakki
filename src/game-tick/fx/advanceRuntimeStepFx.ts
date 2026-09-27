@@ -1,3 +1,4 @@
+import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNavigationFn";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { isLineAdmissionOpenFn } from "~/production-line/fn/isLineAdmissionOpenFn";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
@@ -119,7 +120,8 @@ const dispatchIdleQueueRequestsFx = Effect.fn("dispatchIdleQueueRequestsFx")(fun
  * before job identities and runnable decisions are frozen in stable id order.
  * Later completions may remove those identities but cannot change who earned
  * this step. A completion tied with newly ready material wins; material that was
- * already ready at the boundary blocks its job until expiry can settle.
+ * already ready at the boundary blocks its job until expiry can settle. Navigation
+ * history settles once after the whole step, before the next replayed step.
  */
 export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* (
 	stepStart: RuntimeSchema.Type,
@@ -210,6 +212,9 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	}
 	return {
 		facts,
-		runtime: draft,
+		runtime: settleRuntimeNavigationFn({
+			previousRuntime: stepStart,
+			runtime: draft,
+		}),
 	} satisfies RuntimeStepResult;
 });
