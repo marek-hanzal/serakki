@@ -1,6 +1,7 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
+import type { InputRuntimeItemSchema } from "~/game-runtime/schema/InputRuntimeItemSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
 export namespace filterInputSlotItemsFn {
@@ -19,7 +20,7 @@ export const filterInputSlotItemsFn = ({
 	lineUid,
 	ownerItemId,
 }: filterInputSlotItemsFn.Props) =>
-	items.filter((item) => {
+	items.filter((item): item is InputRuntimeItemSchema.Type => {
 		return (
 			item.location.scope === LocationScopeEnumSchema.enum.Input &&
 			item.location.ownerItemId === ownerItemId &&

@@ -5,8 +5,7 @@ import { resolveActionUnitsInputFx } from "~/production-action/fx/resolveActionU
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
-import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
-import type { InputRuntimeItemSchema } from "~/game-runtime/schema/InputRuntimeItemSchema";
+import { filterInputSlotItemsFn } from "~/production-input/fn/filterInputSlotItemsFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
 
@@ -40,14 +39,12 @@ export const resolveInputRunFx = Effect.fn("resolveInputRunFx")(function* ({
 				type: TypeSchema.enum.Materials,
 			},
 			(input) => {
-				const materialItems = runtime.items.filter(
-					(item): item is InputRuntimeItemSchema.Type =>
-						item.location.scope === LocationScopeEnumSchema.enum.Input &&
-						item.location.ownerItemId === ownerItemId &&
-						item.location.lineUid === lineUid &&
-						item.location.inputIndex === inputIndex &&
-						item.schedule?.remainingDurationMs !== 0,
-				);
+				const materialItems = filterInputSlotItemsFn({
+					inputIndex,
+					items: runtime.items,
+					lineUid,
+					ownerItemId,
+				});
 				return resolveInputMaterialRunFx({
 					input,
 					ownerItemId,
