@@ -15,6 +15,8 @@ export namespace applyOutcomeRollFx {
 	export interface Props {
 		readonly roll: ResolvedOutcomeRoll;
 		readonly runtime: RuntimeSchema.Type;
+		/** Live pre-settlement ownership, independent of the pinned condition snapshot. */
+		readonly ownershipRuntime: RuntimeSchema.Type;
 		readonly overflow?: "discard";
 		readonly visitedMerges?: ReadonlySet<string>;
 	}
@@ -29,6 +31,7 @@ export namespace applyOutcomeRollFx {
 export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 	roll,
 	runtime,
+	ownershipRuntime,
 	overflow,
 	visitedMerges,
 }: applyOutcomeRollFx.Props) {
@@ -41,6 +44,11 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 			!isSpaceRetainedFn({
 				space: roll.origin.space,
 				previousRuntime,
+				runtime: draft,
+			}) ||
+			!isSpaceRetainedFn({
+				space: roll.origin.space,
+				previousRuntime: ownershipRuntime,
 				runtime: draft,
 			})
 		)

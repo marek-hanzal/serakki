@@ -95,6 +95,7 @@ export const settleJobRuntimeFx = Effect.fn("settleJobRuntimeFx")(function* (
 				});
 	if (lineOutcome.roll.length > 0) {
 		const [placement, withLineOutcome] = yield* applyOutcomeTableFx({
+			ownershipRuntime: context.runtime,
 			outcome: lineOutcome,
 			overflow,
 			runtime: draft,
