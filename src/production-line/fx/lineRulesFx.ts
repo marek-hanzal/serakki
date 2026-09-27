@@ -6,11 +6,9 @@ import { lineRuleFx } from "./lineRuleFx";
 
 export namespace lineRulesFx {
 	export interface Props {
-		origin: BoardLocationSchema.Type;
-		rules: RuleSchema.Type[];
+		readonly origin: BoardLocationSchema.Type;
+		readonly rules: readonly RuleSchema.Type[];
 	}
-
-	export type Result = ReadonlyArray<lineRuleFx.Result>;
 }
 
 /**
@@ -21,10 +19,10 @@ export const lineRulesFx = Effect.fn("lineRulesFx")(function* ({
 	origin,
 	rules,
 }: lineRulesFx.Props) {
-	return (yield* Effect.forEach(rules, (rule) => {
-		return lineRuleFx({
+	return yield* Effect.forEach(rules, (rule) =>
+		lineRuleFx({
 			origin,
 			rule,
-		});
-	})) satisfies lineRulesFx.Result;
+		}),
+	);
 });

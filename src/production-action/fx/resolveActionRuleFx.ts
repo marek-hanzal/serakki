@@ -2,7 +2,7 @@ import { Effect } from "effect";
 
 import type { RuleSchema } from "~/production-action/schema/RuleSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { whenFx } from "~/production-condition/fx/whenFx";
+import { evaluateConditionsFx } from "~/production-condition/fx/evaluateConditionsFx";
 
 export namespace resolveActionRuleFx {
 	export type Result =
@@ -24,18 +24,10 @@ export const resolveActionRuleFx = Effect.fn("resolveActionRuleFx")(function* ({
 	readonly origin: BoardLocationSchema.Type;
 	readonly rule: RuleSchema.Type;
 }) {
-	let active = true;
-	for (const when of rule.when) {
-		if (
-			!(yield* whenFx({
-				origin,
-				when,
-			}))
-		) {
-			active = false;
-			break;
-		}
-	}
+	const active = yield* evaluateConditionsFx({
+		origin,
+		conditions: rule.when,
+	});
 	return {
 		active,
 		type: rule.type,
