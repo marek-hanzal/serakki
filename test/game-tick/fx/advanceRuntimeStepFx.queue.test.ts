@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
-import { projectCommittedEngineFactsFx } from "~/game-event/fx/projectCommittedEngineFactsFx";
+import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import {
 	boardFn,
@@ -34,12 +34,12 @@ describe("Tick queue progress priority", () => {
 				);
 				const bypassed = yield* advanceRuntimeStepFx(prepared);
 				const active = yield* advanceRuntimeStepFx(bypassed.runtime);
-				const bypassedEvents = yield* projectCommittedEngineFactsFx({
+				const bypassedEvents = projectCommittedEngineFactsFn({
 					previousRuntime: prepared,
 					runtime: bypassed.runtime,
 					facts: bypassed.facts,
 				});
-				const activeEvents = yield* projectCommittedEngineFactsFx({
+				const activeEvents = projectCommittedEngineFactsFn({
 					previousRuntime: bypassed.runtime,
 					runtime: active.runtime,
 					facts: active.facts,
@@ -242,7 +242,7 @@ describe("Tick queue progress priority", () => {
 				const step = yield* advanceRuntimeStepFx(before);
 				return {
 					runtime: step.runtime,
-					events: yield* projectCommittedEngineFactsFx({
+					events: projectCommittedEngineFactsFn({
 						previousRuntime: before,
 						runtime: step.runtime,
 						facts: step.facts,

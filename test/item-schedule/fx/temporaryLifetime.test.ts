@@ -14,7 +14,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { projectCommittedEngineFactsFx } from "~/game-event/fx/projectCommittedEngineFactsFx";
+import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { createTemporaryLifetimeTestConfig } from "~test/item-schedule/fx/temporaryLifetime.test/createTemporaryLifetimeTestConfig";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
@@ -101,7 +101,7 @@ describe("temporary item lifetime", () => {
 					fourth,
 					fifth,
 					sixth,
-					sixthEvents: yield* projectCommittedEngineFactsFx({
+					sixthEvents: projectCommittedEngineFactsFn({
 						previousRuntime: fifth.runtime,
 						runtime: sixth.runtime,
 						facts: sixth.facts,
@@ -326,7 +326,7 @@ describe("temporary item lifetime", () => {
 					outcome,
 					temporary,
 					expiry: seventh,
-					expiryEvents: yield* projectCommittedEngineFactsFx({
+					expiryEvents: projectCommittedEngineFactsFn({
 						previousRuntime: sixth.runtime,
 						runtime: seventh.runtime,
 						facts: seventh.facts,
