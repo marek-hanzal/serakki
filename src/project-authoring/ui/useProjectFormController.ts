@@ -14,7 +14,7 @@ import {
 	type ProjectFormSchema,
 	ProjectAvatarKeys,
 } from "~/project-authoring/schema/ProjectFormSchema";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { createProjectConfigFn } from "~/project-authoring/fn/createProjectConfigFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import { useAppForm } from "~/authoring-form/ui/EditorForm";
@@ -63,40 +63,6 @@ const readProjectFormValidationLocationFn = (
 				];
 	});
 	return labels.length === 0 ? textFn("Project") : labels.join(" → ");
-};
-
-const createProjectConfigFn = (
-	project: Pick<Project, "config">,
-	value: ProjectFormSchema.Type,
-): GameConfigSchema.Type => {
-	const avatarResources = Object.fromEntries(
-		ProjectAvatarKeys.flatMap((slot) => {
-			const resourceUid = value.avatars[slot];
-			return resourceUid === ""
-				? []
-				: [
-						[
-							slot,
-							resourceUid,
-						],
-					];
-		}),
-	);
-	return {
-		...project.config,
-		meta: {
-			...project.config.meta,
-			title: value.title,
-			introduction: value.introduction.trim().length > 0 ? value.introduction : undefined,
-			board: value.board,
-		},
-		resources: {
-			...avatarResources,
-			hero: value.hero,
-		},
-		start: value.start,
-		templates: value.templates,
-	};
 };
 
 const readProjectFormValuesFn = (project: Pick<Project, "config">): ProjectFormSchema.Type => ({

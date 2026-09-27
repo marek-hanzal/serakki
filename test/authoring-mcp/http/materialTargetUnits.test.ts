@@ -59,6 +59,20 @@ const targetUnits = {
 		from: "target" as const,
 	},
 };
+const selfUnits = {
+	type: "units" as const,
+	query: {
+		selector: {
+			type: "item" as const,
+			itemUid: "owner",
+		},
+		distance: "self" as const,
+	},
+	units: {
+		cost: 1,
+		from: "self" as const,
+	},
+};
 
 const setupFn = async () => {
 	const { ownership, port, repository } = await createMcpHarness();
@@ -121,103 +135,249 @@ const setupFn = async () => {
 	};
 };
 
-it("rejects material target costs before every direct or batch write", async () => {
+it("rejects inline material Unit costs before every direct or batch write", async () => {
 	const { repository, readFn, callFn, first } = await setupFn();
 	const before = await readFn();
 	if (before === null) throw new Error("Missing fixture project.");
 	const line = readLineAuthoringFn(first);
-	const invalidLine = {
-		...line,
-		input: [
-			targetPaidMaterial,
-		],
-	};
 	const itemWrite = vi.spyOn(repository, "upsertItemFx");
 	const batchWrite = vi.spyOn(repository, "replaceConfigFx");
-	for (const { name, input, path } of [
-		{
-			name: "create_item",
-			input: {
-				title: "Invalid target payer",
-				lines: [
-					invalidLine,
-				],
-			},
-			path: "lines[0].input[0].units.from",
-		},
-		{
-			name: "edit_item",
-			input: {
-				itemUid: "owner",
-				revision: before.revision,
-				patch: {
+	for (const invalidMaterial of [
+		selfPaidMaterial,
+		targetPaidMaterial,
+	]) {
+		const invalidLine = {
+			...line,
+			input: [
+				invalidMaterial,
+			],
+		};
+		for (const { name, input, path } of [
+			{
+				name: "create_item",
+				input: {
+					title: "Invalid inline payer",
 					lines: [
+						invalidLine,
+					],
+				},
+				path: "lines[0].input[0].units",
+			},
+			{
+				name: "edit_item",
+				input: {
+					itemUid: "owner",
+					revision: before.revision,
+					patch: {
+						lines: [
+							{
+								...first,
+								input: [
+									invalidMaterial,
+								],
+							},
+						],
+					},
+				},
+				path: "patch.lines[0].input[0].units",
+			},
+			{
+				name: "create_item_line",
+				input: {
+					itemUid: "owner",
+					revision: before.revision,
+					line: invalidLine,
+				},
+				path: "line.input[0].units",
+			},
+			{
+				name: "replace_item_line",
+				input: {
+					itemUid: "owner",
+					revision: before.revision,
+					lineUid: first.uid,
+					line: invalidLine,
+				},
+				path: "line.input[0].units",
+			},
+			{
+				name: "edit_item_lines",
+				input: {
+					revision: before.revision,
+					operations: [
 						{
-							...first,
-							input: [
-								targetPaidMaterial,
-							],
+							operation: "create",
+							itemUid: "water",
+							line,
+						},
+						{
+							operation: "replace",
+							itemUid: "owner",
+							lineUid: first.uid,
+							line: invalidLine,
 						},
 					],
 				},
+				path: "operations[1].line.input[0].units",
 			},
-			path: "patch.lines[0].input[0].units.from",
-		},
-		{
-			name: "create_item_line",
-			input: {
-				itemUid: "owner",
-				revision: before.revision,
-				line: invalidLine,
-			},
-			path: "line.input[0].units.from",
-		},
-		{
-			name: "replace_item_line",
-			input: {
-				itemUid: "owner",
-				revision: before.revision,
-				lineUid: first.uid,
-				line: invalidLine,
-			},
-			path: "line.input[0].units.from",
-		},
-		{
-			name: "edit_item_lines",
-			input: {
-				revision: before.revision,
-				operations: [
-					{
-						operation: "create",
-						itemUid: "water",
-						line,
-					},
-					{
-						operation: "replace",
-						itemUid: "owner",
-						lineUid: first.uid,
-						line: invalidLine,
-					},
-				],
-			},
-			path: "operations[1].line.input[0].units.from",
-		},
-	]) {
-		const response = await callFn(name, input);
-		expect(response.isError, name).toBe(true);
-		expect(response.content[0], name).toMatchObject({
-			text: expect.stringContaining(path),
-		});
-		expect(response.content[0], name).toMatchObject({
-			text: expect.stringContaining("Material inputs can pay Units only from self"),
-		});
-		expect(await readFn(), name).toEqual(before);
+		]) {
+			if (
+				invalidMaterial.units.from === "self" &&
+				name !== "create_item" &&
+				name !== "create_item_line"
+			)
+				continue;
+			const response = await callFn(name, input);
+			expect(response.isError, name).toBe(true);
+			const expected =
+				invalidMaterial.units.from === "target" &&
+				name !== "create_item" &&
+				name !== "create_item_line"
+					? `${path}.from: Material inputs can pay Units only from self`
+					: `${path}: Unrecognized key: "units"`;
+			expect(response.content[0], name).toMatchObject({
+				text: expect.stringContaining(expected),
+			});
+			expect(await readFn(), name).toEqual(before);
+		}
 	}
 	expect(itemWrite).not.toHaveBeenCalled();
 	expect(batchWrite).not.toHaveBeenCalled();
 });
 
-it("keeps valid material and target Units inputs readable and project-valid", async () => {
+it("roundtrips a canonical Material self cost through complete replacement", async () => {
+	const { client, readFn, callFn, first } = await setupFn();
+	let project = await readFn();
+	if (project === null) throw new Error("Missing fixture project.");
+	const edited = await callFn("edit_item", {
+		itemUid: "owner",
+		revision: project.revision,
+		patch: {
+			lines: [
+				{
+					...first,
+					input: [
+						selfPaidMaterial,
+					],
+				},
+			],
+		},
+	});
+	expect(edited.isError).not.toBe(true);
+	project = await readFn();
+	if (project === null) throw new Error("Missing edited project.");
+	const canonical = await client.callTool({
+		name: "item_line_json",
+		arguments: {
+			itemUid: "owner",
+			lineUid: first.uid,
+		},
+	});
+	const content = canonical.content[0];
+	if (content?.type !== "text") throw new Error("Missing canonical Line.");
+	const read = JSON.parse(content.text) as {
+		line: typeof first;
+	};
+	const { uid: _uid, ...line } = read.line;
+	const replaced = await callFn("replace_item_line", {
+		itemUid: "owner",
+		lineUid: first.uid,
+		revision: project.revision,
+		line,
+	});
+	expect(replaced.isError).not.toBe(true);
+	project = await readFn();
+	expect(project?.config.items.owner?.lines[0]?.input).toEqual([
+		selfPaidMaterial,
+	]);
+});
+
+it("binds self payment to the saved owner and rejects owners without Units", async () => {
+	const { readFn, callFn, first } = await setupFn();
+	const line = readLineAuthoringFn(first);
+	const mismatched = {
+		...selfUnits,
+		query: material.query,
+	};
+	const before = await readFn();
+	if (before === null) throw new Error("Missing fixture project.");
+	const invalid = await callFn("create_item", {
+		title: "No supply",
+		lines: [
+			{
+				...line,
+				input: [
+					mismatched,
+				],
+			},
+		],
+	});
+	expect(invalid.isError).toBe(true);
+	expect(invalid.content[0]).toMatchObject({
+		text: expect.stringContaining("Enable Units on this item before selecting Self"),
+	});
+	expect(await readFn()).toEqual(before);
+
+	const created = await callFn("create_item", {
+		title: "Own supply",
+		units: {
+			amount: 2,
+		},
+		lines: [
+			{
+				...line,
+				input: [
+					mismatched,
+				],
+			},
+		],
+	});
+	expect(created.isError).not.toBe(true);
+	const createdText = created.content[0];
+	if (createdText?.type !== "text") throw new Error("Missing created Item.");
+	const uid = createdText.text.match(/UID: (\S+)/)?.[1];
+	if (uid === undefined) throw new Error("Missing created UID.");
+	let project = await readFn();
+	expect(project?.config.items[uid]?.lines[0]?.input[0]).toMatchObject({
+		query: {
+			distance: "self",
+			selector: {
+				type: "item",
+				itemUid: uid,
+			},
+		},
+	});
+	if (project === null) throw new Error("Missing created project.");
+	const batch = await callFn("edit_item_lines", {
+		revision: project.revision,
+		operations: [
+			{
+				operation: "replace",
+				itemUid: "owner",
+				lineUid: first.uid,
+				line: {
+					...line,
+					input: [
+						mismatched,
+					],
+				},
+			},
+		],
+	});
+	expect(batch.isError).not.toBe(true);
+	project = await readFn();
+	expect(project?.config.items.owner?.lines[0]?.input[0]).toMatchObject({
+		query: {
+			distance: "self",
+			selector: {
+				type: "item",
+				itemUid: "owner",
+			},
+		},
+	});
+});
+
+it("keeps separate Material, self Units and target Units inputs readable and project-valid", async () => {
 	const { client, readFn, callFn, first } = await setupFn();
 	let project = await readFn();
 	if (project === null) throw new Error("Missing fixture project.");
@@ -248,7 +408,8 @@ it("keeps valid material and target Units inputs readable and project-valid", as
 				{
 					...first,
 					input: [
-						selfPaidMaterial,
+						material,
+						selfUnits,
 					],
 				},
 			],
@@ -285,7 +446,8 @@ it("keeps valid material and target Units inputs readable and project-valid", as
 	};
 	expect(item.item.lines.map((entry) => entry.input)).toEqual([
 		[
-			selfPaidMaterial,
+			material,
+			selfUnits,
 		],
 		[
 			targetUnits,

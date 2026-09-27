@@ -9,7 +9,7 @@ import type { ProjectRepositoryService } from "~/project-authoring/service/Proje
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
-import { SizeSchema } from "~/item-location/schema/SizeSchema";
+import { EditorProjectSizeSchema } from "~/project-authoring/schema/ProjectFormSchema";
 import { deleteItemFx } from "./deleteItemFx";
 import { EditProjectInputSchema } from "./EditProjectInputSchema";
 import { JsonToolInputSchema } from "./JsonToolInputSchema";
@@ -99,7 +99,7 @@ const DeleteItemInputSchema = z
 const EditProjectLayoutInputSchema = z
 	.object({
 		revision: RevisionSchema,
-		board: SizeSchema.describe("The complete replacement board size."),
+		board: EditorProjectSizeSchema.describe("The complete replacement board size."),
 	})
 	.strict()
 	.meta({
@@ -213,7 +213,7 @@ export const registerGameplayDesignToolsFn = ({
 		"edit_project",
 		{
 			annotations: EditorToolAnnotations.replace,
-			description: `Patch the open project's non-item config. Pass input as a serialized JSON object matching schema ${JSON.stringify(editProjectInputSchemaId)}; retrieve it and each returned $ref through schema_json. Supplied top-level sections replace their complete values and omitted sections remain unchanged; this is not a nested merge. Read project_json first, preserve every unchanged value inside a replaced section, and copy its revision when freshness matters. The stable meta.id cannot be changed. Prefer create_template, edit_template, edit_template_cells and delete_template for focused template edits.`,
+			description: `Patch the open project's non-item config. Pass input as a serialized JSON object matching schema ${JSON.stringify(editProjectInputSchemaId)}; retrieve it and each returned $ref through schema_json. Supplied top-level sections replace their complete values and omitted sections remain unchanged; this is not a nested merge. Read project_json first, preserve every unchanged value inside a replaced section, and copy its required revision. The stable meta.id cannot be changed. Prefer create_template, edit_template, edit_template_cells and delete_template for focused template edits.`,
 			inputSchema: JsonToolInputSchema,
 		},
 		async ({ input }) =>

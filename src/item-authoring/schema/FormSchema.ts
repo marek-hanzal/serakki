@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
-import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
+import { bindSelfPaidUnitsInputsToOwnerFn } from "~/item-authoring/fn/bindSelfPaidUnitsInputsToOwnerFn";
 
 /** Local presentation values owned only by one mounted item form. */
 export type FormValues = Omit<
@@ -43,38 +43,6 @@ export const readCanonicalItemArtworkFn = (
 	};
 };
 
-/** Keeps the schema-required query deterministic while Self intentionally hides target controls. */
-const bindSelfPaidInputsToOwnerFn = <Inputs extends ReadonlyArray<LineInputSchema.Type>>(
-	inputs: Inputs,
-	ownerItemUid: string,
-): Inputs =>
-	inputs.map((input) =>
-		input.type === "units" && input.units?.from === "self"
-			? {
-					...input,
-					query: {
-						distance: "self" as const,
-						selector: {
-							type: "item" as const,
-							itemUid: ownerItemUid,
-						},
-					},
-				}
-			: input,
-	) as unknown as Inputs;
-
-const bindSelfPaidUnitsInputsToOwnerFn = (candidate: FormValues): FormValues => ({
-	...candidate,
-	...(candidate.lines === undefined
-		? {}
-		: {
-				lines: candidate.lines.map((line) => ({
-					...line,
-					input: bindSelfPaidInputsToOwnerFn(line.input, candidate.uid),
-				})),
-			}),
-});
-
 /**
  * Validates the local item-form representation and emits one canonical item.
  *
@@ -82,7 +50,14 @@ const bindSelfPaidUnitsInputsToOwnerFn = (candidate: FormValues): FormValues => 
  * at their exact field path instead of silently coercing them to zero.
  */
 export const FormSchema = z.custom<FormValues>().transform((candidate, context) => {
-	const normalized = bindSelfPaidUnitsInputsToOwnerFn(candidate);
+	const normalized = {
+		...candidate,
+		...(candidate.lines === undefined
+			? {}
+			: {
+					lines: bindSelfPaidUnitsInputsToOwnerFn(candidate.lines, candidate.uid),
+				}),
+	};
 	const { description, keywords, ...item } = normalized;
 	const result = ItemSchema.safeParse({
 		...item,

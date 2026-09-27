@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Project } from "~/project-authoring/type/Project";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import {
 	ProjectRepository,
 	type ProjectRepositoryService,
@@ -73,7 +72,7 @@ describe("saveProjectConfigFx", () => {
 			awaitIdleFx: Effect.void,
 			createProjectFx: () => Effect.die("Unexpected create."),
 			listProjectsFx: Effect.die("Unexpected list."),
-			readProjectFx: () => Effect.die("Unexpected read."),
+			readProjectFx: () => Effect.succeed(createProject()),
 			replaceConfigFx,
 			replaceResourceFx: () => Effect.die("Unexpected resource replacement."),
 			deleteItemFx: () => Effect.die("Unexpected item delete."),
@@ -106,7 +105,7 @@ describe("saveProjectConfigFx", () => {
 		expect(registry.get(projectAtom)?.resources).toBe(editorTestResources);
 	});
 
-	it("does not publish a fake revision when the repository rejects a stale save", async () => {
+	it("rejects a stale form before validation or write and does not publish a fake revision", async () => {
 		const registry = AtomRegistry.make({
 			scheduleTask,
 		});
@@ -116,19 +115,14 @@ describe("saveProjectConfigFx", () => {
 		registry.set(projectAtom, {
 			project: createProject(1),
 		});
+		const replaceConfigFx = vi.fn<ProjectRepositoryService["replaceConfigFx"]>();
 		const repository: ProjectRepositoryService = {
 			...UnusedEditorProjectRepository,
 			awaitIdleFx: Effect.void,
 			createProjectFx: () => Effect.die("Unexpected create."),
 			listProjectsFx: Effect.die("Unexpected list."),
-			readProjectFx: () => Effect.die("Unexpected read."),
-			replaceConfigFx: () =>
-				Effect.fail(
-					new ProjectRepositoryError({
-						operation: "replace-config",
-						message: "stale revision",
-					}),
-				),
+			readProjectFx: () => Effect.succeed(createProject(1)),
+			replaceConfigFx,
 			replaceResourceFx: () => Effect.die("Unexpected resource replacement."),
 			deleteItemFx: () => Effect.die("Unexpected item delete."),
 			upsertItemFx: () => Effect.die("Unexpected item save."),
@@ -155,7 +149,10 @@ describe("saveProjectConfigFx", () => {
 					),
 				),
 			),
-		).rejects.toThrow("stale revision");
+		).rejects.toMatchObject({
+			reason: "revision-conflict",
+		});
+		expect(replaceConfigFx).not.toHaveBeenCalled();
 		expect(registry.get(projectAtom)?.revision).toBe(1);
 		expect(registry.get(projectAtom)?.config.meta.title).toBe(
 			editorTestPayload.config.meta.title,

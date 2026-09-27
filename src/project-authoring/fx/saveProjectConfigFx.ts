@@ -4,7 +4,9 @@ import { Effect } from "effect";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { prepareProjectConfigFn } from "~/project-authoring/fn/prepareProjectConfigFn";
 
 export namespace saveProjectConfigFx {
 	export interface Props {
@@ -30,6 +32,33 @@ export const saveProjectConfigFx = Effect.fn("saveEditorProjectConfigFx")(functi
 			}),
 	});
 	const repository = yield* ProjectRepository;
+	const project = yield* repository.readProjectFx(projectId);
+	if (project === null)
+		return yield* Effect.fail(
+			new ProjectOperationError({
+				reason: "invalid-config",
+				message: `Project ${projectId} does not exist.`,
+			}),
+		);
+	if (project.revision !== expectedRevision)
+		return yield* Effect.fail(
+			new ProjectRepositoryError({
+				operation: "replace-config",
+				reason: "revision-conflict",
+				message: `Editor project ${projectId} changed from revision ${expectedRevision} to ${project.revision} before this write could commit.`,
+			}),
+		);
+	const prepared = prepareProjectConfigFn({
+		candidate: config,
+		project,
+	});
+	if (prepared.issues.length > 0)
+		return yield* Effect.fail(
+			new ProjectOperationError({
+				reason: "invalid-config",
+				message: `Project configuration was not saved: ${prepared.issueSummary}`,
+			}),
+		);
 	const admission = yield* ProjectWriteAdmission;
 	yield* Effect.yieldNow;
 	return yield* admission.admitWriteFx(
@@ -37,14 +66,14 @@ export const saveProjectConfigFx = Effect.fn("saveEditorProjectConfigFx")(functi
 		Effect.uninterruptible(
 			Effect.gen(function* () {
 				const commit = yield* repository.replaceConfigFx({
-					config,
+					config: prepared.config,
 					expectedRevision,
 					projectId,
 				});
 				yield* publishEditorProjectFx(projectId, {
 					commit,
 				});
-				return config;
+				return prepared.config;
 			}),
 		),
 	);

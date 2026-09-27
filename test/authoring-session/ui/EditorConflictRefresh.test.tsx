@@ -116,6 +116,10 @@ it.each([
 				writeApplicationFn: logFn,
 			},
 			editor: {
+				readProjectFn: async () => ({
+					type: "success",
+					value: RendererAtomRegistry.get(projectAtom) ?? project,
+				}),
 				replaceConfigFn: writeFn,
 				upsertItemFn: writeFn,
 				awaitIdleFn: async () => ({

@@ -98,7 +98,9 @@ describe("editor MCP authoring schema registry", () => {
 			);
 		for (const id of roots) expect(ajv.getSchema(schemaUri(id)), id).toBeDefined();
 		const validateLine = ajv.getSchema(schemaUri("CompleteItemLineSchema"));
-		if (validateLine === undefined) throw new Error("Missing public line schema.");
+		const validateCreateLine = ajv.getSchema(schemaUri("McpCompleteItemLineSchema"));
+		if (validateLine === undefined || validateCreateLine === undefined)
+			throw new Error("Missing public line schema.");
 		const plainLine = readLineAuthoringFn(createLine({}));
 		const lineWithoutWeight = {
 			...plainLine,
@@ -183,44 +185,57 @@ describe("editor MCP authoring schema registry", () => {
 				max: 1,
 			},
 		};
-		const materialTarget = {
-			...material,
-			units: {
-				cost: 1,
-				from: "target",
-			},
-		};
 		const withInput = (value: unknown) => ({
 			...lineWithoutWeight,
 			input: [
 				value,
 			],
 		});
-		expect(
-			validateCreate({
-				title: "Invalid payer",
-				lines: [
-					withInput(materialTarget),
-				],
-			}),
-		).toBe(false);
-		expect(validateLine(withInput(materialTarget))).toBe(false);
-		expect(
-			validatePatch({
-				lines: [
-					{
-						...lines[0],
-						input: [
-							materialTarget,
-						],
-					},
-				],
-			}),
-		).toBe(false);
+		for (const from of [
+			"self",
+			"target",
+		]) {
+			const inlineUnits = {
+				...material,
+				units: {
+					cost: 1,
+					from,
+				},
+			};
+			expect(
+				validateCreate({
+					title: "Invalid inline payer",
+					lines: [
+						withInput(inlineUnits),
+					],
+				}),
+			).toBe(false);
+			expect(validateCreateLine(withInput(inlineUnits))).toBe(false);
+			expect(
+				validatePatch({
+					lines: [
+						{
+							...lines[0],
+							input: [
+								inlineUnits,
+							],
+						},
+					],
+				}),
+			).toBe(from === "self");
+			expect(validateLine(withInput(inlineUnits))).toBe(from === "self");
+		}
 		for (const valid of [
 			material,
 			{
-				...material,
+				type: "units",
+				query: {
+					selector: {
+						type: "item",
+						itemUid: "water",
+					},
+					distance: "self",
+				},
 				units: {
 					cost: 1,
 					from: "self",

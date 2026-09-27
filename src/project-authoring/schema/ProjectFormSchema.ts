@@ -19,7 +19,7 @@ export const ProjectAvatarKeys = [
 
 export const EditorProjectSizeMax = 42;
 
-const EditorProjectSizeSchema = SizeSchema.extend({
+export const EditorProjectSizeSchema = SizeSchema.extend({
 	height: SizeSchema.shape.height.max(EditorProjectSizeMax),
 	width: SizeSchema.shape.width.max(EditorProjectSizeMax),
 });
