@@ -1,0 +1,155 @@
+import { Effect } from "effect";
+import { afterEach, expect, it, vi } from "vitest";
+
+import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import {
+	cleanupMcpHarnesses,
+	connectMcpClient,
+	createMcpHarness,
+	jsonToolInputFn,
+} from "./support/createMcpHarness";
+
+afterEach(cleanupMcpHarnesses);
+
+const lineFn = (
+	title: string,
+	trigger: "manual" | "clock-interval" | "item-termination",
+	defaultLine: boolean,
+) => ({
+	title,
+	trigger,
+	default: defaultLine,
+	show: true,
+	enable: true,
+	runtimeMs: 0,
+	input: [],
+	rules: [],
+});
+
+it("explains invalid create_item lines without persisting a candidate or changing revision", async () => {
+	const { ownership, port, repository } = await createMcpHarness();
+	const projectId = "create-item-validation";
+	await Effect.runPromise(
+		repository.createProjectFx({
+			...editorTestPayload,
+			version: {
+				major: 1,
+				minor: 0,
+			},
+			config: {
+				...editorTestPayload.config,
+				meta: {
+					...editorTestPayload.config.meta,
+					id: projectId,
+				},
+			},
+		}),
+	);
+	ownership.setProjectContextFn(projectId);
+	await Effect.runPromise(ownership.startLocalFx);
+	const client = await connectMcpClient(port);
+	const before = await Effect.runPromise(repository.readProjectFx(projectId));
+	const writeSpy = vi.spyOn(repository, "upsertItemFx");
+	for (const { input, path } of [
+		{
+			input: {
+				title: "Invalid interval",
+				clock: {
+					intervalMs: 1000,
+				},
+				lines: [
+					lineFn("Wander", "clock-interval", true),
+				],
+			},
+			path: "lines[0].default",
+		},
+		{
+			input: {
+				title: "Invalid termination",
+				clock: {
+					durationMs: 1000,
+				},
+				lines: [
+					lineFn("Expire", "item-termination", true),
+				],
+			},
+			path: "lines[0].default",
+		},
+		{
+			input: {
+				title: "Invalid second line",
+				clock: {
+					intervalMs: 1000,
+				},
+				lines: [
+					lineFn("Manual", "manual", false),
+					lineFn("Wander", "clock-interval", true),
+				],
+			},
+			path: "lines[1].default",
+		},
+	]) {
+		const response = await client.callTool({
+			name: "create_item",
+			arguments: jsonToolInputFn(input),
+		});
+		expect(response.isError).toBe(true);
+		const content = response.content[0];
+		if (content?.type !== "text") throw new Error("Missing create_item error text.");
+		expect(content.text).toContain(`${path}: Only a manual line can be Default.`);
+		expect(content.text).toContain("was not saved");
+		expect(content.text).not.toContain("Created item.");
+		expect(await Effect.runPromise(repository.readProjectFx(projectId))).toEqual(before);
+	}
+	const manyIssues = await client.callTool({
+		name: "create_item",
+		arguments: jsonToolInputFn({
+			title: "Several invalid lines",
+			clock: {
+				intervalMs: 1000,
+			},
+			lines: Array.from(
+				{
+					length: 4,
+				},
+				(_, index) => lineFn(`Wander ${index}`, "clock-interval", true),
+			),
+		}),
+	});
+	expect(manyIssues.isError).toBe(true);
+	expect(manyIssues.content[0]).toMatchObject({
+		text: expect.stringContaining("1 more validation issue(s)"),
+	});
+	expect(await Effect.runPromise(repository.readProjectFx(projectId))).toEqual(before);
+	expect(writeSpy).not.toHaveBeenCalled();
+
+	for (const input of [
+		{
+			title: "Valid manual default",
+			lines: [
+				lineFn("Work", "manual", true),
+			],
+		},
+		{
+			title: "Valid passive",
+		},
+	]) {
+		const response = await client.callTool({
+			name: "create_item",
+			arguments: jsonToolInputFn(input),
+		});
+		expect(response.isError).not.toBe(true);
+		const content = response.content[0];
+		if (content?.type !== "text") throw new Error("Missing create_item success text.");
+		expect(content.text).toContain("Created item.");
+	}
+	const after = await Effect.runPromise(repository.readProjectFx(projectId));
+	expect(after?.revision).toBeGreaterThan(before?.revision ?? 0);
+	expect(writeSpy).toHaveBeenCalledTimes(2);
+	expect(Object.values(after!.config.items).map((item) => item.title)).toEqual(
+		expect.arrayContaining([
+			"Valid manual default",
+			"Valid passive",
+		]),
+	);
+});

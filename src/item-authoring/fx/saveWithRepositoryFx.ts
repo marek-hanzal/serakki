@@ -5,6 +5,15 @@ import { ProjectOperationError } from "~/project-authoring/error/ProjectOperatio
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ItemSchema as CanonicalItemSchema } from "~/item-definition/schema/ItemSchema";
 
+const readIssuePathFn = (path: readonly PropertyKey[]): string =>
+	path.reduce<string>(
+		(text, segment) =>
+			typeof segment === "number"
+				? `${text}[${segment}]`
+				: `${text}${text === "" ? "" : "."}${String(segment)}`,
+		"",
+	);
+
 /** Validates and persists one item through the canonical editor repository. */
 export const saveWithRepositoryFx = Effect.fn("saveEditorItemWithRepositoryFx")(function* ({
 	expectedRevision,
@@ -17,15 +26,23 @@ export const saveWithRepositoryFx = Effect.fn("saveEditorItemWithRepositoryFx")(
 	readonly projectId: string;
 	readonly repository: ProjectRepositoryService;
 }) {
-	const item = yield* Effect.try({
-		try: () => CanonicalItemSchema.parse(candidate),
-		catch: (cause) =>
+	const result = CanonicalItemSchema.safeParse(candidate);
+	if (!result.success) {
+		const details = result.error.issues
+			.slice(0, 3)
+			.map((issue) => `${readIssuePathFn(issue.path) || "item"}: ${issue.message}`);
+		const remaining = result.error.issues.length - details.length;
+		const candidateLabel =
+			candidate.uid === "" ? "Item candidate" : `Item candidate ${candidate.uid}`;
+		return yield* Effect.fail(
 			new ProjectOperationError({
 				reason: "invalid-item",
-				message: `Item ${candidate.uid} does not satisfy the item schema.`,
-				cause,
+				message: `${candidateLabel} does not satisfy the item schema and was not saved: ${details.join("; ")}${remaining > 0 ? `; ${remaining} more validation issue(s)` : ""}`,
+				cause: result.error,
 			}),
-	});
+		);
+	}
+	const item = result.data;
 	const commit = yield* repository.upsertItemFx({
 		expectedRevision,
 		projectId,
