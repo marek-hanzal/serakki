@@ -244,7 +244,7 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 		jobQueue: runtime.jobQueue.filter((request) => request.ownerItemId !== item.id),
 	};
 	const cancelledFacts: EngineFact[] = [];
-	if (force) {
+	if (force && selectedLine !== undefined) {
 		for (const job of runtime.jobs.filter((candidate) => candidate.ownerItemId === item.id)) {
 			if (!draft.jobs.some((candidate) => candidate.id === job.id)) continue;
 			const aborted = yield* abortJobRuntimeFx({
@@ -282,10 +282,13 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 				claimedSourceItemIds: queued.claimedSourceItemIds,
 			} satisfies CompleteTerminalItemTransitionResult;
 	}
+	// Cancellation above is only a candidate for retaining this owner to run a
+	// terminal line. If admission fails, discard that candidate and remove from
+	// the original snapshot: force removal frees the owner cell before returns.
 	const expiry = yield* settleTerminalItemRuntimeFx({
 		cause: terminal.cause,
 		removalMode: force ? "kill-switch" : undefined,
-		item: currentOwner,
+		item: force ? item : currentOwner,
 		origin: context.origin,
 		randomSeed: [
 			`serakki:terminal:${terminal.cause}`,
@@ -293,7 +296,7 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 			item.id,
 			item.item.uid,
 		].join(":"),
-		runtime: draft,
+		runtime: force ? runtime : draft,
 	});
 	const release = force
 		? {
@@ -309,7 +312,6 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 	return {
 		type: "settled",
 		facts: [
-			...cancelledFacts,
 			...expiry.facts,
 			...release.events,
 		],
