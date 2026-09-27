@@ -1,5 +1,8 @@
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
+import { GraphBatchQuerySchema } from "~/graph/schema/GraphBatchQuerySchema";
+import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySchema";
+import { GraphOperationReadSchema } from "~/graph/schema/GraphOperationReadSchema";
 import type { GraphOperationReadResult } from "~/graph/type/GraphDiscoveryResult";
 import {
 	configFn,
@@ -15,6 +18,48 @@ import {
 import { graphTextFn, toolJsonFn } from "./graphQuery.test/fixture";
 
 afterEach(cleanupMcpHarnesses);
+
+it("publishes examples admitted by the current focused and batch schemas", async () => {
+	const { client } = await fixtureFn();
+	const document = toolJsonFn<{
+		examples: readonly {
+			tool: string;
+			arguments: Record<string, unknown>;
+		}[];
+	}>(
+		await client.callTool({
+			name: "graph_schema_json",
+			arguments: {},
+		}),
+	);
+	for (const example of document.examples) {
+		const result =
+			example.tool === "graph_batch"
+				? GraphBatchQuerySchema.safeParse(example.arguments)
+				: example.tool === "graph_operations_json"
+					? GraphOperationReadSchema.safeParse(example.arguments)
+					: GraphDiscoveryQuerySchema.safeParse({
+							...example.arguments,
+							kind: example.tool.slice("graph_".length),
+						});
+		expect(result.success, example.tool).toBe(true);
+		if (example.tool === "graph_batch") {
+			const batch = GraphBatchQuerySchema.parse(example.arguments);
+			for (const entry of batch.queries)
+				expect(GraphDiscoveryQuerySchema.safeParse(entry.query).success, entry.id).toBe(
+					true,
+				);
+		}
+	}
+	expect(
+		GraphDiscoveryQuerySchema.safeParse({
+			kind: "operations",
+			filter: {
+				clock: true,
+			},
+		}).success,
+	).toBe(false);
+});
 
 const fixtureFn = async () => {
 	const harness = await createMcpHarness();

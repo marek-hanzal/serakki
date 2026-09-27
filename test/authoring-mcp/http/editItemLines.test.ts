@@ -216,6 +216,66 @@ it("rejects an entire batch before writing when a later operation or resulting i
 	expect(await readFn()).toEqual(before);
 });
 
+it("explains the invalid line path and reason without committing the batch", async () => {
+	const { repository, readFn, callFn, first } = await setupFn();
+	const before = await readFn();
+	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
+	const response = await callFn(before.revision, [
+		{
+			operation: "create",
+			itemUid: "other",
+			line: {
+				...readLineAuthoringFn(first),
+				default: false,
+			},
+		},
+		{
+			operation: "replace",
+			itemUid: "forge",
+			lineUid: first.uid,
+			line: {
+				...readLineAuthoringFn(first),
+				trigger: "clock-interval",
+				default: true,
+			},
+		},
+	]);
+	expect(response.isError).toBe(true);
+	const message = (
+		response.content[0] as {
+			text: string;
+		}
+	).text;
+	expect(message).toContain("operation 2");
+	expect(message).toContain(`item forge`);
+	expect(message).toContain(`line ${first.uid}`);
+	expect(message).toContain("lines[0].default: Only a manual line can be Default.");
+	expect(writeSpy).not.toHaveBeenCalled();
+	expect(await readFn()).toEqual(before);
+
+	const created = await callFn(before.revision, [
+		{
+			operation: "create",
+			itemUid: "forge",
+			line: {
+				...readLineAuthoringFn(first),
+				trigger: "clock-interval",
+				default: true,
+			},
+		},
+	]);
+	expect(created.isError).toBe(true);
+	const createdMessage = (
+		created.content[0] as {
+			text: string;
+		}
+	).text;
+	expect(createdMessage).toContain("operation 1");
+	expect(createdMessage).toContain("Only a manual line can be Default.");
+	expect(createdMessage).not.toMatch(/line [a-z0-9]{24};/);
+	expect(writeSpy).not.toHaveBeenCalled();
+});
+
 it("accepts 20 edits in one commit but rejects larger batches without writes", async () => {
 	const { repository, notifyFn, readFn, callFn, first } = await setupFn();
 	const before = await readFn();

@@ -9,6 +9,15 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 import type { Project, ProjectCommit } from "~/project-authoring/type/Project";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 
+const readIssuePathFn = (path: readonly PropertyKey[]): string =>
+	path.reduce<string>(
+		(text, segment) =>
+			typeof segment === "number"
+				? `${text}[${segment}]`
+				: `${text}${text === "" ? "" : "."}${String(segment)}`,
+		"",
+	);
+
 /** Builds the whole line batch before one existing best-effort repository commit. */
 export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 	project,
@@ -112,15 +121,38 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 	}
 	// Validate completed items, not intermediate states between edits on the same owner.
 	for (const [itemUid, indices] of touched) {
-		items[itemUid] = yield* Effect.try({
-			try: () => ItemSchema.parse(items[itemUid]),
-			catch: (cause) =>
+		const result = ItemSchema.safeParse(items[itemUid]);
+		if (!result.success) {
+			const originalLineUids = new Set(
+				project.config.items[itemUid]?.lines.map((line) => line.uid) ?? [],
+			);
+			const details = result.error.issues.slice(0, 3).map((issue) => {
+				const lineIndex =
+					issue.path[0] === "lines" && typeof issue.path[1] === "number"
+						? issue.path[1]
+						: undefined;
+				const lineUid =
+					lineIndex === undefined ? undefined : items[itemUid]?.lines[lineIndex]?.uid;
+				const existingLineUid =
+					lineUid !== undefined && originalLineUids.has(lineUid) ? lineUid : undefined;
+				const operationIndex = applied.findIndex(
+					(operation) =>
+						operation.itemUid === itemUid &&
+						operation.operation !== "delete" &&
+						operation.line.uid === lineUid,
+				);
+				return `${operationIndex < 0 ? "" : `operation ${operationIndex + 1}; `}${existingLineUid === undefined ? "" : `line ${existingLineUid}; `}${readIssuePathFn(issue.path) || "item"}: ${issue.message}`;
+			});
+			const remaining = result.error.issues.length - details.length;
+			return yield* Effect.fail(
 				new ProjectOperationError({
 					reason: "invalid-item",
-					message: `Operations ${indices.join(", ")} (item ${itemUid}): the resulting item is invalid.`,
-					cause,
+					message: `Operations ${indices.join(", ")} (item ${itemUid}): ${details.join("; ")}${remaining > 0 ? `; ${remaining} more validation issue(s)` : ""}`,
+					cause: result.error,
 				}),
-		});
+			);
+		}
+		items[itemUid] = result.data;
 	}
 	const commit = yield* repository.replaceConfigFx({
 		projectId: project.projectId,

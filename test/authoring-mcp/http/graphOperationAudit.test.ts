@@ -6,6 +6,141 @@ import { createGraphDiscoveryFixtureFn, graphTextFn, toolJsonFn } from "./graphQ
 
 afterEach(cleanupMcpHarnesses);
 
+it("shows Move distance and existing-instance semantics across direct and batch discovery", async () => {
+	const { client, config, repository } = await createGraphDiscoveryFixtureFn();
+	const project = await Effect.runPromise(repository.readProjectFx(config.meta.id));
+	if (project === null) throw new Error("Missing project");
+	const puppy = config.items.puppy!;
+	await Effect.runPromise(
+		repository.upsertItemFx({
+			projectId: config.meta.id,
+			expectedRevision: project.revision,
+			item: {
+				...puppy,
+				clock: {
+					intervalMs: 1000,
+					enable: true,
+					rules: [],
+				},
+				lines: (
+					[
+						"close",
+						"near-close",
+						"near",
+						"far",
+					] as const
+				).map((distance, index) => ({
+					...puppy.lines[0]!,
+					uid: `wander-${index}`,
+					title: `Wander ${distance}`,
+					trigger: "clock-interval" as const,
+					default: false,
+					input: [],
+					outcome: {
+						set: [
+							{
+								weight: 1,
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed" as const,
+										outcome: [
+											{
+												type: "move" as const,
+												distance,
+												rules: [],
+											},
+										],
+									},
+								],
+							},
+						],
+					},
+				})),
+			},
+		}),
+	);
+	const queries = [
+		{
+			name: "graph_connections",
+			arguments: {
+				from: "item:puppy",
+				kinds: [
+					"move-outcome",
+				],
+			},
+		},
+		{
+			name: "graph_traverse",
+			arguments: {
+				from: "item:puppy",
+				kinds: [
+					"move-outcome",
+				],
+			},
+		},
+		{
+			name: "graph_operations",
+			arguments: {
+				participant: "item:puppy",
+				role: "output",
+				operationKinds: [
+					"line",
+				],
+			},
+		},
+	] as const;
+	for (const query of queries) {
+		const result = graphTextFn(await client.callTool(query));
+		for (const distance of [
+			"close",
+			"near-close",
+			"near",
+			"far",
+		])
+			expect(result.text).toContain(`distance=${distance}`);
+		expect(result.text).toContain("moves existing instance; not production");
+	}
+	const batch = graphTextFn(
+		await client.callTool({
+			name: "graph_batch",
+			arguments: {
+				queries: [
+					{
+						id: "moves",
+						query: {
+							kind: "connections",
+							from: "item:puppy",
+							kinds: [
+								"move-outcome",
+							],
+						},
+					},
+					{
+						id: "outputs",
+						query: {
+							kind: "operations",
+							participant: "item:puppy",
+							role: "output",
+							operationKinds: [
+								"line",
+							],
+						},
+					},
+				],
+			},
+		}),
+	);
+	for (const distance of [
+		"close",
+		"near-close",
+		"near",
+		"far",
+	])
+		expect(batch.text).toContain(`distance=${distance}`);
+	expect(batch.text).toContain("moves existing instance; not production");
+});
+
 it("admits operation search and scalar filters over MCP and roundtrips compact continuation and hydration references", async () => {
 	const { client, config, repository } = await createGraphDiscoveryFixtureFn();
 	const initial = graphTextFn(

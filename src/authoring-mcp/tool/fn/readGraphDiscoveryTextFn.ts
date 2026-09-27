@@ -140,6 +140,7 @@ const edgeDetailsFn = (
 	const metadata = Object.entries(edge.metadata).map(
 		([key, value]) => `${key}=${typeof value === "string" ? titleFn(value) : value}`,
 	);
+	if (edge.kind === "move-outcome") metadata.push("moves existing instance; not production");
 	if (operation !== undefined) {
 		if (operation.owner !== edge.from && operation.owner !== edge.to)
 			metadata.push(`owner=${labelFn(operation.owner)}`);
@@ -185,6 +186,11 @@ const matchRowFn = (evidence: GraphDiscoveryMatch, labelFn: NodeLabelFn): string
 		...Object.entries(metadata).map(
 			([key, value]) => `${key}=${typeof value === "string" ? titleFn(value) : value}`,
 		),
+		...(evidence.edgeKind === "move-outcome"
+			? [
+					"moves existing instance; not production",
+				]
+			: []),
 	];
 	const role = evidence.role === "reference" ? "references" : evidence.role;
 	return `  ${role}: ${labelFn(evidence.nodeId)}${quantity}${details.length === 0 ? "" : `; ${details.join("; ")}`}`;
