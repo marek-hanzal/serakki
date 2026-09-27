@@ -104,6 +104,7 @@ export const abortJobRuntimeFx = Effect.fn("abortJobRuntimeFx")(function* ({
 	const released = yield* makeJobSettlementRandomFx({
 		job,
 		program: settleJobRuntimeFx({
+			ownershipRuntime: runtime,
 			job,
 			owner: jobOwner,
 			ownerExit:

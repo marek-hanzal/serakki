@@ -1,0 +1,354 @@
+import { Effect } from "effect";
+import { expect } from "vitest";
+import { tableFn, spaceFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
+import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
+import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
+import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { startFx } from "~/game-start/fx/startFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { LineSchema } from "~/production-line/schema/LineSchema";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+
+const itemFn = (uid: string, fields: Partial<ItemSchema.Type> = {}) =>
+	ItemSchema.parse({
+		uid,
+		title: uid,
+		artwork: {
+			scale: 1,
+			default: [
+				uid,
+			],
+		},
+		...fields,
+	});
+const lineFn = (uid: string, fields: Partial<LineSchema.Type> = {}) =>
+	LineSchema.parse({
+		uid,
+		title: uid,
+		input: [],
+		rules: [],
+		runtimeMs: 0,
+		...fields,
+	});
+
+export const config = GameConfigSchema.parse({
+	resources: {
+		hero: "hero",
+	},
+	meta: {
+		id: "reservation-move",
+		title: "Reservation Move",
+		board: {
+			width: 3,
+			height: 1,
+		},
+	},
+	start: {
+		currentSpace: 0,
+		spaces: [
+			{
+				space: 0,
+				templateUid: "initial",
+			},
+		],
+	},
+	items: {
+		bag: itemFn("bag", {
+			lines: [
+				lineFn("open", {
+					outcome: tableFn([
+						spaceFn({
+							type: "inventory",
+							templateUid: "room",
+						}),
+					]),
+				}),
+			],
+		}),
+		walker: itemFn("walker", {
+			lines: [
+				lineFn("escape", {
+					runtimeMs: 200,
+					input: [
+						{
+							type: "materials",
+							mode: "reserve",
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							query: {
+								selector: {
+									type: "item",
+									itemUid: "tool",
+								},
+								distance: "far",
+							},
+						},
+					],
+					outcome: tableFn([
+						{
+							type: "move",
+							distance: "close",
+							rules: [],
+						},
+					]),
+				}),
+			],
+		}),
+		portal: itemFn("portal", {
+			merge: [
+				{
+					action: "space",
+					space: 7,
+					effect: "keep",
+					outcome: tableFn([
+						{
+							type: "template",
+							space: 0,
+							templateUid: "cleared",
+							rules: [],
+						},
+					]),
+				},
+			],
+		}),
+		tool: itemFn("tool", {
+			lifetime: {
+				durationMs: 100000,
+				enable: true,
+				rules: [],
+			},
+			units: {
+				amount: 2,
+			},
+			lines: [
+				lineFn("open-tool", {
+					outcome: tableFn([
+						spaceFn({
+							type: "inventory",
+							templateUid: "tool-room",
+						}),
+					]),
+				}),
+				lineFn("expire-tool", {
+					trigger: "item-termination",
+					terminationCause: "expired",
+					outcome: tableFn([
+						{
+							type: "item",
+							itemUid: "forbidden",
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop",
+							rules: [],
+						},
+					]),
+				}),
+			],
+		}),
+		inner: itemFn("inner", {
+			lines: [
+				lineFn("open-inner", {
+					outcome: tableFn([
+						spaceFn({
+							type: "inventory",
+							templateUid: "inner-room",
+						}),
+					]),
+				}),
+			],
+		}),
+		kept: itemFn("kept", {
+			lines: [
+				lineFn("long-work", {
+					runtimeMs: 100000,
+					outcome: tableFn([
+						{
+							type: "item",
+							itemUid: "forbidden",
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+							placement: "drop",
+							rules: [],
+						},
+					]),
+				}),
+			],
+		}),
+		forbidden: itemFn("forbidden"),
+	},
+	templates: [
+		{
+			uid: "initial",
+			title: "Initial",
+			width: 3,
+			height: 1,
+			board: [
+				{
+					itemUid: "bag",
+					x: 0,
+					y: 0,
+				},
+			],
+		},
+		{
+			uid: "cleared",
+			title: "Cleared",
+			width: 3,
+			height: 1,
+			board: [],
+		},
+		{
+			uid: "room",
+			title: "Room",
+			width: 3,
+			height: 1,
+			board: [
+				{
+					itemUid: "walker",
+					x: 0,
+					y: 0,
+				},
+				{
+					itemUid: "portal",
+					x: 1,
+					y: 0,
+				},
+				{
+					itemUid: "tool",
+					x: 2,
+					y: 0,
+				},
+			],
+		},
+		{
+			uid: "tool-room",
+			title: "Tool room",
+			width: 2,
+			height: 1,
+			board: [
+				{
+					itemUid: "inner",
+					x: 0,
+					y: 0,
+				},
+			],
+		},
+		{
+			uid: "inner-room",
+			title: "Inner room",
+			width: 2,
+			height: 1,
+			board: [
+				{
+					itemUid: "kept",
+					x: 0,
+					y: 0,
+				},
+			],
+		},
+	],
+});
+export const readFx = Effect.gen(function* () {
+	const transition = yield* (yield* CommittedTransitionsFx).read;
+	yield* assertRuntimeFx({
+		runtime: transition.runtime,
+	});
+	return transition;
+});
+export const savedStateFx = Effect.gen(function* () {
+	const { runtime } = yield* readFx;
+	const state = StateSchema.parse(
+		JSON.parse(
+			JSON.stringify(
+				fromRuntimeFn({
+					runtime,
+				}),
+			),
+		),
+	);
+	const hydrated = yield* fromStateFx({
+		state,
+	});
+	expect(
+		fromRuntimeFn({
+			runtime: hydrated,
+		}),
+	).toEqual(state);
+	return state;
+});
+/** Build the completed job through real navigation, Autofill, and reservation admission. */
+export const prepareFx = Effect.gen(function* () {
+	const diagnostics = yield* validateGameConfigFx({
+		config: yield* GameConfigFx,
+		provenance: {
+			items: {},
+		},
+	});
+	expect(diagnostics.filter((entry) => entry.severity === "error")).toEqual([]);
+	yield* startFx();
+	const bag = (yield* readFx).runtime.items.find((item) => item.item.uid === "bag")!;
+	yield* enqueueLineFx({
+		ownerItemId: bag.id,
+		lineUid: "open",
+	});
+	yield* advanceRuntimeElapsedFx({
+		elapsedMs: 100,
+	});
+	const opened = (yield* readFx).runtime;
+	const room = opened.items.find((item) => item.id === bag.id)!.inventories!.room;
+	const walker = opened.items.find((item) => item.item.uid === "walker")!;
+	const tool = opened.items.find((item) => item.item.uid === "tool")!;
+	yield* enqueueLineFx({
+		ownerItemId: tool.id,
+		lineUid: "open-tool",
+	});
+	yield* advanceRuntimeElapsedFx({
+		elapsedMs: 100,
+	});
+	const inner = (yield* readFx).runtime.items.find((item) => item.item.uid === "inner")!;
+	yield* enqueueLineFx({
+		ownerItemId: inner.id,
+		lineUid: "open-inner",
+	});
+	yield* advanceRuntimeElapsedFx({
+		elapsedMs: 100,
+	});
+	const kept = (yield* readFx).runtime.items.find((item) => item.item.uid === "kept")!;
+	yield* enqueueLineFx({
+		ownerItemId: kept.id,
+		lineUid: "long-work",
+	});
+	yield* enqueueLineFx({
+		ownerItemId: walker.id,
+		lineUid: "escape",
+	});
+	for (let attempt = 0; attempt < 40; attempt++) {
+		const { runtime } = yield* readFx;
+		if (runtime.jobs.some((job) => job.ownerItemId === walker.id))
+			return {
+				room,
+				walkerId: walker.id,
+				toolId: tool.id,
+				bagId: bag.id,
+				innerId: inner.id,
+				keptId: kept.id,
+				state: yield* savedStateFx,
+			};
+		yield* advanceRuntimeElapsedFx({
+			elapsedMs: 100,
+		});
+	}
+	throw new Error("Escape job did not start");
+});

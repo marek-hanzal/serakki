@@ -1,4 +1,3 @@
-import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { Effect } from "effect";
 
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
@@ -26,6 +25,8 @@ const emptyOutcome = {
 export namespace settleJobRuntimeFx {
 	export interface Props {
 		readonly job: JobSchema.Type;
+		/** Completion/abort input, retaining the job ancestry before it was detached. */
+		readonly ownershipRuntime: RuntimeSchema.Type;
 		readonly owner:
 			| BoardRuntimeItemSchema.Type
 			| (RuntimeItemSchema.Type & {
@@ -77,7 +78,7 @@ export const settleJobRuntimeFx = Effect.fn("settleJobRuntimeFx")(function* (
 			jobQueue: draft.jobQueue.filter((request) => request.ownerItemId !== context.owner.id),
 		};
 		const removed = yield* removeRuntimeItemIdentityFx({
-			ownershipRuntime: yield* (yield* RuntimeFx).read,
+			ownershipRuntime: context.ownershipRuntime,
 			item: context.owner,
 			runtime: withoutOwnerQueue,
 		});
@@ -118,6 +119,7 @@ export const settleJobRuntimeFx = Effect.fn("settleJobRuntimeFx")(function* (
 	}
 
 	const releasedReservations = yield* releaseJobReservationsFx({
+		ownershipRuntime: context.ownershipRuntime,
 		origin,
 		originItemId: context.owner.id,
 		reservations: context.reservations,
