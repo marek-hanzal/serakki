@@ -6,17 +6,15 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
-/** Evaluates timer availability at the item's current physical origin. */
-export const resolveItemScheduleEnabledFx = Effect.fn("resolveItemScheduleEnabledFx")(function* ({
+/** Evaluates Lifetime availability at the item's current physical origin. */
+export const resolveItemLifetimeEnabledFx = Effect.fn("resolveItemLifetimeEnabledFx")(function* ({
 	item,
 	runtime,
-	kind,
 }: {
 	readonly item: RuntimeItemSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
-	readonly kind: "lifetime" | "interval";
 }) {
-	const schedule = item.item[kind];
+	const schedule = item.item.lifetime;
 	if (item.schedule?.remainingDurationMs === 0 || schedule === undefined) return false;
 	if (schedule.rules.length === 0) return schedule.enable;
 	const context = yield* readItemPhysicalContextFx({

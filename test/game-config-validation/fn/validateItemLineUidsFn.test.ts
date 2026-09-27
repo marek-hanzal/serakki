@@ -187,8 +187,6 @@ describe("validateItemLineUidsFn", () => {
 			id: "producer:sawmill",
 			interval: {
 				intervalMs: 1000,
-				enable: true,
-				rules: [],
 			},
 			lines: [
 				{

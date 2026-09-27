@@ -38,8 +38,6 @@ const setup = async () => {
 						...config.items.forge!,
 						interval: {
 							intervalMs: 1_000,
-							enable: true,
-							rules: [],
 						},
 						lines: [
 							{

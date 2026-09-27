@@ -16,9 +16,7 @@
 			"rules": []
 		},
 		"interval": {
-			"intervalMs": 15000,
-			"enable": true,
-			"rules": []
+			"intervalMs": 15000
 		},
 		"units": {
 			"amount": 1

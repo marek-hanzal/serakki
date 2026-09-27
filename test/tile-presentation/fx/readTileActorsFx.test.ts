@@ -191,8 +191,6 @@ describe("readTileActorsFx", () => {
 						durationMs: 1_000,
 					},
 					interval: {
-						enable: true,
-						rules: [],
 						intervalMs: 100,
 					},
 					lines: item.item.lines.map((line) => ({
@@ -224,7 +222,7 @@ describe("readTileActorsFx", () => {
 			expect(actor?.progressRatio).toBe(0.6);
 			expect(actor?.running).toBe(false);
 			expect(actor?.clockPulse).toMatchObject({
-				enabled: true,
+				intervalMs: 100,
 			});
 		}
 	});
@@ -243,8 +241,6 @@ describe("readTileActorsFx", () => {
 							item: {
 								...item.item,
 								interval: {
-									enable: true,
-									rules: [],
 									intervalMs: 10_000,
 								},
 							},
@@ -260,12 +256,11 @@ describe("readTileActorsFx", () => {
 			clockPulse: {
 				intervalMs: 10_000,
 				remainingMs: 7_500,
-				enabled: true,
 			},
 		});
 	});
 
-	it("uses the engine's Clock rule veto without pausing an accepted job", () => {
+	it("keeps the clock pulse visible while an accepted job runs", () => {
 		const runtime = createTileActorRuntime({
 			active: true,
 		});
@@ -279,25 +274,7 @@ describe("readTileActorsFx", () => {
 							item: {
 								...item.item,
 								interval: {
-									enable: true,
 									intervalMs: 10_000,
-									rules: [
-										{
-											type: "disable",
-											when: [
-												{
-													type: "exists",
-													query: {
-														distance: "self",
-														selector: {
-															type: "item",
-															itemUid: item.item.uid,
-														},
-													},
-												},
-											],
-										},
-									],
 								},
 							},
 							schedule: {
@@ -312,7 +289,6 @@ describe("readTileActorsFx", () => {
 			clockPulse: {
 				intervalMs: 10_000,
 				remainingMs: 7_500,
-				enabled: false,
 			},
 		});
 	});
@@ -327,8 +303,6 @@ describe("readTileActorsFx", () => {
 				item: {
 					...item.item,
 					interval: {
-						enable: true,
-						rules: [],
 						...item.item.interval,
 						intervalMs: 10_000,
 					},
@@ -344,7 +318,6 @@ describe("readTileActorsFx", () => {
 			clockPulse: {
 				intervalMs: 10_000,
 				remainingMs: 7_500,
-				enabled: true,
 			},
 		});
 		const exhausted = RuntimeSchema.parse({

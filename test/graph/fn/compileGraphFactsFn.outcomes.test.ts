@@ -365,14 +365,12 @@ it("retains an explicit Template target space without treating it as board-local
 	);
 });
 
-it("retains authored interval and termination line outcomes when clocks are disabled", () => {
+it("retains authored interval and termination line outcomes", () => {
 	const facts = compileGraphFactsFn(
 		configFn({
 			A: itemFn("A", {
 				interval: {
 					intervalMs: 100,
-					enable: false,
-					rules: [],
 				},
 				lines: [
 					lineFn("L", {
@@ -392,9 +390,7 @@ it("retains authored interval and termination line outcomes when clocks are disa
 					enable: false,
 				},
 				interval: {
-					rules: [],
 					intervalMs: 100,
-					enable: false,
 				},
 			}),
 		}),
@@ -413,7 +409,6 @@ it("retains authored interval and termination line outcomes when clocks are disa
 				kind: "interval",
 				owner: "item:B",
 				data: expect.objectContaining({
-					enable: false,
 					intervalMs: 100,
 				}),
 			}),

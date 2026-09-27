@@ -35,7 +35,7 @@ const existsRuleFn = (itemUid: string, duplicate = false) => {
 	};
 };
 
-it("previews exact Lifetime and Interval rule removal through public MCP reads and delete", async () => {
+it("previews exact Lifetime rule removal through public MCP reads and delete", async () => {
 	const marker = {
 		...editorTestPayload.config.items.water,
 		uid: "marker",
@@ -59,11 +59,6 @@ it("previews exact Lifetime and Interval rule removal through public MCP reads a
 		},
 		interval: {
 			intervalMs: 1000,
-			enable: true,
-			rules: [
-				existsRuleFn("keep"),
-				existsRuleFn("marker"),
-			],
 		},
 		lines: [
 			createLine({
@@ -129,11 +124,8 @@ it("previews exact Lifetime and Interval rule removal through public MCP reads a
 	expect(text).toContain(`Revision: ${created.revision}`);
 	expect(text).toContain("Safe delete: no");
 	expect(text).toContain("items.owner.lifetime.rules.0.when.0.query.selector.itemUid");
-	expect(text).toContain("items.owner.interval.rules.1.when.0.query.selector.itemUid");
-	expect(text).toContain("Timer rules removed (timers retained):");
+	expect(text).toContain("Lifetime rules removed (timer retained):");
 	expect(text).toContain("lifetime rule items.owner.lifetime.rules.0 from Timer Owner (owner)");
-	expect(text).toContain("interval rule items.owner.interval.rules.1 from Timer Owner (owner)");
-	expect(text).not.toContain("interval rule items.owner.interval.rules.0 from");
 	expect(text.match(/lifetime rule items\.owner\.lifetime\.rules\.0 from/g)).toHaveLength(1);
 	expect(text).toContain("Lines removed: none");
 	expect(text).toContain("Merge rules removed: none");
@@ -182,9 +174,6 @@ it("previews exact Lifetime and Interval rule removal through public MCP reads a
 		},
 		interval: {
 			...owner.interval,
-			rules: [
-				owner.interval.rules[0],
-			],
 		},
 	});
 	const missing = await client.callTool({

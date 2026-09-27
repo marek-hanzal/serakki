@@ -101,7 +101,6 @@ const operationDetailsFn = (operation: GraphDiscoveryOperation): readonly string
 			},
 			(interval) => [
 				`intervalSeconds=${interval.intervalSeconds}`,
-				`enable=${interval.enable}`,
 			],
 		)
 		.with(

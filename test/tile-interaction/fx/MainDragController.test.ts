@@ -61,7 +61,6 @@ describe("main drag controller: pointer", () => {
 		mounted.actor.item = {
 			...mounted.actor.item,
 			clockPulse: {
-				enabled: true,
 				intervalMs: 1_000,
 				remainingMs: 500,
 			},

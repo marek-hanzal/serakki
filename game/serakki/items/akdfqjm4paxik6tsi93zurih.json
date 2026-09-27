@@ -12,9 +12,7 @@
 			]
 		},
 		"interval": {
-			"intervalMs": 90000,
-			"enable": true,
-			"rules": []
+			"intervalMs": 90000
 		},
 		"maxQueueSize": 1,
 		"lines": [

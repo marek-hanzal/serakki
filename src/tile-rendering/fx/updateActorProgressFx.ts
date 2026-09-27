@@ -65,7 +65,7 @@ export const updateActorProgressFx = Effect.fnUntraced(function* ({
 	const pulse = item.location.scope === "board" ? item.clockPulse : undefined;
 	ring.clear();
 	ring.visible = pulse !== undefined && actor.hovered;
-	ring.alpha = pulse?.enabled === false ? 0.5 : 1;
+	ring.alpha = 1;
 	if (pulse !== undefined) {
 		const inset = (size * (1 - item.artworkScale)) / 2;
 		const faceSize = Math.max(1, size * item.artworkScale);

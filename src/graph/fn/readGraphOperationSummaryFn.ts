@@ -87,7 +87,6 @@ export const readGraphOperationSummaryFn = (
 				...base,
 				kind: "interval",
 				title: `${ownerTitle} · Interval`,
-				enable: data.enable,
 				intervalSeconds: data.intervalMs / 1000,
 			}),
 		)

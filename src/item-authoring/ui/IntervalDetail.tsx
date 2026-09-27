@@ -1,4 +1,3 @@
-import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
 import { Clock } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
@@ -9,7 +8,7 @@ import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapability
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Mx } from "~/translation/ui/Mx";
 
-/** Presents authored interval timing, rules and owned lines. */
+/** Presents authored interval timing and owned lines. */
 export const IntervalDetail = ({ item }: { readonly item: ItemSchema.Type }) => {
 	const translator = useTranslator();
 	const timer = item.interval;
@@ -38,13 +37,7 @@ export const IntervalDetail = ({ item }: { readonly item: ItemSchema.Type }) => 
 							description={<Mx label="Authored Interval summary help" />}
 							value={formatDurationFn(timer.intervalMs)}
 						/>
-						<DetailFact
-							label={translator.textFn("Timer")}
-							description={<Mx label="Interval status help" />}
-							value={translator.textFn(timer.enable ? "Enabled" : "Disabled")}
-						/>
 					</DetailFacts>
-					<RulesDetail rules={timer.rules} />
 				</EditorRootCard>
 			)}
 			{timer === undefined ? null : (

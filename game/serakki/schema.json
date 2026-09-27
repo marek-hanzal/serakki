@@ -1432,26 +1432,13 @@
 				"intervalMs": {
 					"minimum": 100,
 					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
-				},
-				"enable": {
-					"default": true,
-					"type": "boolean"
-				},
-				"rules": {
-					"default": [],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/action.RuleSchema"
-					}
 				}
 			},
 			"required": [
-				"intervalMs",
-				"enable",
-				"rules"
+				"intervalMs"
 			],
 			"additionalProperties": false,
-			"description": "A recurring item interval with independent initial status and rules."
+			"description": "A recurring item interval; its lines own admission rules."
 		},
 		"LineSchema": {
 			"type": "object",

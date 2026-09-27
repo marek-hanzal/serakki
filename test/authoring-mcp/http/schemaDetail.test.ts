@@ -227,8 +227,6 @@ describe("editor MCP authoring schema registry", () => {
 		const scheduled = {
 			title: "Timer",
 			interval: {
-				enable: true,
-				rules: [],
 				intervalMs: 1000,
 			},
 			lines: [

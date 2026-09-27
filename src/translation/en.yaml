@@ -381,7 +381,7 @@ Dimensions:
 Disable:
   value: Disable
 Disable Interval help:
-  value: Removes the interval timer, its rules and interval lines. Save keeps the removal; Discard restores them.
+  value: Removes the interval timer and its lines. Save keeps the removal; Discard restores them.
 Disable Lifetime help:
   value: Removes the lifetime timer, its rules and Lifetime lines. Unit lines stay in Units. Save keeps the removal; Discard restores them.
 Disable merges help:
@@ -615,10 +615,6 @@ Interval lines:
   value: Interval lines
 Interval lines help:
   value: Lines selected by weight on each eligible Interval pulse. The plus button creates an Interval line directly.
-Interval rules help:
-  value: Enable and Disable rules control this timer without changing Lifetime.
-Interval status help:
-  value: Initial Interval status. Its own rules can enable or disable it during play.
 Interval timer help:
   value: Time between pulses. A pulse outside the Board cannot start production or build up missed work.
 Introduction:
@@ -701,11 +697,11 @@ Item interface help:
 
     **Default** shows all sections, even without production lines, and enables ordinary manual production.
 
-    Lifetime, Interval, Actions, movement and merges keep their own rules.
+    Lifetime, interval lines, Actions, movement and merges keep their own rules.
 Item interval empty title:
   value: Add a recurring Interval to this item.
 Item interval help:
-  value: Set a recurring timer with its own status and rules. Its production lines run on eligible pulses.
+  value: Set a recurring timer. Each production line controls its own availability on every pulse.
 Item lifetime empty title:
   value: Give this item a finite Lifetime.
 Item lifetime help:
@@ -1374,8 +1370,6 @@ Remote MCP:
   value: Remote MCP
 Remove:
   value: Remove
-Remove Interval rule:
-  value: Remove Interval rule
 Remove Lifetime rule:
   value: Remove Lifetime rule
 Remove folder project help:
@@ -1907,8 +1901,6 @@ item-termination:
   value: item-termination
 kill-switch:
   value: kill-switch
-lifetime:
-  value: lifetime
 managed:
   value: managed
 music:

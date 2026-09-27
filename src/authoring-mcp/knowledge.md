@@ -76,7 +76,7 @@ One available weighted set is chosen; if none qualifies, nothing is emitted. Its
 
 Hint: Item Query, Enable/Disable, Line Selection
 
-Rules test Item queries with `exists`, exact `count`, or inclusive `range`. Query distances use Chebyshev steps (diagonals count) within the owner's Space: `self` is its cell, `close` one step, `near-close` one or two, `near` exactly two, and `far` any positive distance. Use `enable` to admit conditional behavior and `disable` to veto it; Line Rules can also change visibility or runtime, Lifetime and Interval Rules pause their respective timers, and outcome Rules gate sets or results. Serakki's sheep adds a weighted `Disease Exposure` interval Line only when Disease is nearby; Forester Lines require a nearby Forest. Eligibility does not guarantee selection or successful production.
+Rules test Item queries with `exists`, exact `count`, or inclusive `range`. Query distances use Chebyshev steps (diagonals count) within the owner's Space: `self` is its cell, `close` one step, `near-close` one or two, `near` exactly two, and `far` any positive distance. Use `enable` to admit conditional behavior and `disable` to veto it; Line Rules can also change visibility or runtime, Lifetime Rules may pause its timer, and outcome Rules gate sets or results. Serakki's sheep adds a weighted `Disease Exposure` interval Line only when Disease is nearby; Forester Lines require a nearby Forest. Eligibility does not guarantee selection or successful production.
 
 Item definitions have no global instance cap. To limit a building's creation, gate its production Line with an `exists` or `count` query over the intended Board distance. The limit applies to that query's scope, not globally across Spaces.
 
@@ -90,7 +90,7 @@ Hint: Item Units, Units Input, Merge Spend, Item Termination
 
 Hint: Interval, Lifetime
 
-`interval.intervalMs` pulses select eligible `clock-interval` Lines by weight; `lifetime.durationMs` gives an Item a finite lifetime. Each timer has its own `enable` and rules, so either may pause while the other advances. Time continues even when the Item is stored or its Space is not visible, but interval pulses outside the Board cannot start production or queue catch-up work. Lifetime expiry uses the shared termination behavior under Lines; Units depletion can trigger it without Lifetime configured.
+`interval.intervalMs` pulses select eligible `clock-interval` Lines by weight; `lifetime.durationMs` gives an Item a finite lifetime. Lifetime may pause through its own `enable` and rules; Interval always advances, while each interval line controls its own availability. Time continues even when the Item is stored or its Space is not visible, but interval pulses outside the Board cannot start production or queue catch-up work. Lifetime expiry uses the shared termination behavior under Lines; Units depletion can trigger it without Lifetime configured.
 
 # Authoring Patterns
 

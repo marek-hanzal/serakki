@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 import { existsWhen } from "~test/production-line/support/lineTestRuntime";
-import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
+import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedule.test/fixture";
 
 const ownerItemId = "runtime:clock";
 
 describe("Clock schedule boundaries", () => {
-	it("pauses phase and lifetime through rules while previously accepted production continues", () => {
+	it("pauses lifetime through rules while interval phase and accepted production continue", () => {
 		const config = createClockConfig({
 			lifetime: {
 				durationMs: 1000,
@@ -25,15 +25,6 @@ describe("Clock schedule boundaries", () => {
 			},
 			interval: {
 				intervalMs: 250,
-				enable: false,
-				rules: [
-					{
-						type: "enable",
-						when: [
-							existsWhen("permit"),
-						],
-					},
-				],
 			},
 		});
 		const result = Effect.runSync(
@@ -65,8 +56,11 @@ describe("Clock schedule boundaries", () => {
 			remainingIntervalMs: 200,
 			remainingDurationMs: 700,
 		});
-		expect(result.paused.items.find((item) => item.id === ownerItemId)?.schedule).toEqual(
-			result.running.items.find((item) => item.id === ownerItemId)?.schedule,
+		expect(result.paused.items.find((item) => item.id === ownerItemId)?.schedule).toMatchObject(
+			{
+				remainingIntervalMs: 150,
+				remainingDurationMs: 700,
+			},
 		);
 		expect(result.paused.jobs).toMatchObject([
 			{
@@ -76,69 +70,72 @@ describe("Clock schedule boundaries", () => {
 		expect(
 			result.resumed.items.find((item) => item.id === ownerItemId)?.schedule,
 		).toMatchObject({
-			remainingIntervalMs: 100,
+			remainingIntervalMs: 50,
 			remainingDurationMs: 600,
 		});
-		expect(result.resumed.jobs).toHaveLength(0);
+		expect(result.resumed.jobs).toHaveLength(1);
 	});
 
-	it("evaluates Lifetime and Interval rules independently", () => {
-		const pauseRule: LifetimeSchema.Type["rules"] = [
-			{
-				type: "enable",
-				when: [
-					existsWhen("permit"),
-				],
-			},
-		];
-		const lifetimePaused = createClockConfig({
+	it("consumes pulses while interval line rules reject admission", () => {
+		const config = createClockConfig({
 			lifetime: {
 				durationMs: 1000,
 				enable: false,
-				rules: pauseRule,
-			},
-			interval: {
-				intervalMs: 250,
-				enable: true,
-				rules: [],
-			},
-		});
-		const intervalPaused = createClockConfig({
-			lifetime: {
-				durationMs: 1000,
-				enable: true,
 				rules: [],
 			},
 			interval: {
 				intervalMs: 250,
-				enable: false,
-				rules: pauseRule,
 			},
-		});
-		const run = (config: ReturnType<typeof createClockConfig>) =>
-			Effect.runSync(
-				Effect.gen(function* () {
-					yield* spawnClockItemFx();
-					return yield* tickClockFx(100);
-				}).pipe(
-					useGameFx({
-						config,
+			lines: [
+				{
+					...createLine({
+						uid: "conditional",
+						trigger: "clock-interval",
+						default: false,
 					}),
-				),
-			);
-		const lifetimePausedState = run(lifetimePaused).items.find(
-			(item) => item.id === ownerItemId,
-		)?.schedule;
-		const intervalPausedState = run(intervalPaused).items.find(
-			(item) => item.id === ownerItemId,
-		)?.schedule;
-		expect(lifetimePausedState).toMatchObject({
+					enable: false,
+					rules: [
+						{
+							type: "enable",
+							when: [
+								existsWhen("permit"),
+							],
+						},
+					],
+				},
+			],
+		});
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				yield* spawnClockItemFx();
+				const rejected = yield* tickClockFx(300);
+				yield* spawnClockItemFx("permit", 5);
+				const admitted = yield* tickClockFx(200);
+				return {
+					rejected,
+					admitted,
+				};
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+		expect(
+			result.rejected.items.find((item) => item.id === ownerItemId)?.schedule,
+		).toMatchObject({
 			remainingDurationMs: 1000,
-			remainingIntervalMs: 150,
+			remainingIntervalMs: 200,
+			pulseSequence: 1,
 		});
-		expect(intervalPausedState).toMatchObject({
-			remainingDurationMs: 900,
+		expect(result.rejected.jobs).toHaveLength(0);
+		expect(
+			result.admitted.items.find((item) => item.id === ownerItemId)?.schedule,
+		).toMatchObject({
+			remainingDurationMs: 1000,
 			remainingIntervalMs: 250,
+			pulseSequence: 2,
 		});
+		expect(result.admitted.jobs).toHaveLength(1);
 	});
 });

@@ -52,8 +52,6 @@ const configFn = (mode: "kill-switch" | "loose-kill", runtimeMs = 100) => {
 			durationMs: 100,
 		},
 		interval: {
-			enable: true,
-			rules: [],
 			intervalMs: 100,
 		},
 	});
@@ -143,8 +141,6 @@ describe("Clock kill switch", () => {
 							durationMs: 100,
 						},
 						interval: {
-							enable: true,
-							rules: [],
 							intervalMs: undefined,
 						},
 						terminationMode: mode,

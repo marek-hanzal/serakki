@@ -16,9 +16,7 @@
 			"rules": []
 		},
 		"interval": {
-			"intervalMs": 180000,
-			"enable": true,
-			"rules": []
+			"intervalMs": 180000
 		},
 		"merge": [
 			{

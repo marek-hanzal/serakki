@@ -78,6 +78,7 @@ export const ProductionLinesSection = ({
 			{
 				...line,
 				trigger: section.trigger,
+				runtimeMs: kind === "interval" || kind === "lifetime" ? 0 : line.runtimeMs,
 				...("terminationCause" in section
 					? {
 							terminationCause: section.terminationCause,

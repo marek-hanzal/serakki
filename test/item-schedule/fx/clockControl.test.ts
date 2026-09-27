@@ -95,8 +95,6 @@ it("does not age a Clock created by a job completion until the next simulation b
 			},
 		],
 		interval: {
-			enable: true,
-			rules: [],
 			intervalMs: 1000,
 		},
 	});
@@ -147,8 +145,6 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 			durationMs: 2000,
 		},
 		interval: {
-			enable: true,
-			rules: [],
 			intervalMs: 500,
 		},
 	});

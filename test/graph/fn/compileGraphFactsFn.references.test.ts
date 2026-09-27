@@ -154,11 +154,9 @@ it("retains absence, veto, presentation and runtime rule references with their e
 	});
 	expect(
 		facts.edges.filter(
-			(edge) =>
-				edge.kind === "rule-reference" &&
-				(edge.source[2] === "lifetime" || edge.source[2] === "interval"),
+			(edge) => edge.kind === "rule-reference" && edge.source[2] === "lifetime",
 		),
-	).toHaveLength(4);
+	).toHaveLength(2);
 });
 
 it("retains unresolved authoring references and self output without importing runtime feasibility", () => {
@@ -191,8 +189,6 @@ it("retains unresolved authoring references and self output without importing ru
 						durationMs: 100,
 					},
 					interval: {
-						enable: true,
-						rules: [],
 						intervalMs: 100,
 					},
 					merge: [

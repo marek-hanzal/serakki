@@ -191,8 +191,6 @@ export const useFormController = ({
 		if (form.state.values.interval !== undefined) return;
 		form.setFieldValue("interval", {
 			intervalMs: 5_000,
-			enable: true,
-			rules: [],
 		});
 	}, [
 		form,

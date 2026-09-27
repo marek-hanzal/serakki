@@ -242,10 +242,6 @@ const GraphOperationDetails = ({
 						label={translator.textFn("Interval")}
 						value={formatDurationFn(operation.data.intervalMs)}
 					/>
-					<DetailFact
-						label={translator.textFn("Timer")}
-						value={translator.textFn(operation.data.enable ? "Enabled" : "Disabled")}
-					/>
 				</DetailFacts>
 			),
 		)
@@ -428,9 +424,7 @@ export const GraphEdgeRow = ({
 								/>
 							</DetailFacts>
 						) : null}
-						{(operation.kind === "line" ||
-							operation.kind === "lifetime" ||
-							operation.kind === "interval") &&
+						{(operation.kind === "line" || operation.kind === "lifetime") &&
 						operation.data.rules.length > 0 ? (
 							<RulesDetail rules={operation.data.rules} />
 						) : null}

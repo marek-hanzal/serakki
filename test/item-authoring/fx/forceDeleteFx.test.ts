@@ -58,7 +58,7 @@ describe("forceDeleteFx", () => {
 			},
 		]);
 	});
-	it("clears Clock timer references and expiry line, retaining owners after their final line is removed", () => {
+	it("clears Lifetime rule references and expiry line, retaining owners after their final line is removed", () => {
 		const clock = {
 			...createProducerItem({
 				id: "clock",
@@ -85,25 +85,7 @@ describe("forceDeleteFx", () => {
 				],
 			},
 			interval: {
-				enable: true,
 				intervalMs: 1000,
-				rules: [
-					{
-						type: "enable",
-						when: [
-							{
-								type: "exists",
-								query: {
-									distance: "far",
-									selector: {
-										type: "item",
-										itemUid: "water",
-									},
-								},
-							},
-						],
-					},
-				],
 			},
 			lines: [
 				createExpiryLine(waterOutput, "expiry:clock"),
@@ -135,17 +117,15 @@ describe("forceDeleteFx", () => {
 			lifetime: expect.objectContaining({
 				rules: [],
 			}),
-			interval: expect.objectContaining({
-				rules: [],
-			}),
+			interval: {
+				intervalMs: 1000,
+			},
 			lines: [],
 		});
 		expect(result.config.items.clock?.lines).toEqual([]);
 		expect(result.config.items["clock-with-line"]).toMatchObject({
 			lines: [],
 			interval: {
-				enable: true,
-				rules: [],
 				intervalMs: 1000,
 			},
 		});
@@ -235,7 +215,7 @@ describe("forceDeleteFx", () => {
 					count: 1,
 				},
 			],
-			removedTimerRules: [],
+			removedLifetimeRules: [],
 			removedLines: [
 				{
 					ownerItemUid: "producer",

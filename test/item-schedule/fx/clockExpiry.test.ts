@@ -82,8 +82,6 @@ describe("Clock expiry settlement", () => {
 							durationMs: 100,
 						},
 						interval: {
-							enable: true,
-							rules: [],
 							intervalMs: undefined,
 						},
 					}),
@@ -144,8 +142,6 @@ describe("Clock expiry settlement", () => {
 							durationMs: 100,
 						},
 						interval: {
-							enable: true,
-							rules: [],
 							intervalMs: undefined,
 						},
 					}),
@@ -366,8 +362,6 @@ describe("Clock expiry settlement", () => {
 							durationMs: 100,
 						},
 						interval: {
-							enable: true,
-							rules: [],
 							intervalMs: 100,
 						},
 					}),
@@ -406,8 +400,6 @@ describe("Clock expiry settlement", () => {
 							durationMs: 200,
 						},
 						interval: {
-							enable: true,
-							rules: [],
 							intervalMs: 100,
 						},
 					}),
@@ -503,8 +495,6 @@ describe("Clock expiry settlement", () => {
 							durationMs: 100,
 						},
 						interval: {
-							enable: true,
-							rules: [],
 							intervalMs: 100,
 						},
 					}),

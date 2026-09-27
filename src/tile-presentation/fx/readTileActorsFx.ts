@@ -1,4 +1,3 @@
-import { resolveItemScheduleEnabledFx } from "~/item-schedule/fx/resolveItemScheduleEnabledFx";
 import { Array, Effect, Result } from "effect";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
@@ -135,11 +134,6 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 					: {
 							intervalMs,
 							remainingMs: item.schedule?.remainingIntervalMs ?? intervalMs,
-							enabled: yield* resolveItemScheduleEnabledFx({
-								item,
-								runtime,
-								kind: "interval",
-							}),
 						};
 
 			return {

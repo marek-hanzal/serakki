@@ -37,8 +37,6 @@ describe("Clock lifetime boundaries", () => {
 					config: createClockConfig({
 						maxQueueSize: 1,
 						interval: {
-							enable: true,
-							rules: [],
 							intervalMs: 100,
 						},
 						lines: [
@@ -74,8 +72,6 @@ describe("Clock lifetime boundaries", () => {
 						durationMs: 600,
 					},
 					interval: {
-						enable: true,
-						rules: [],
 						intervalMs: 100,
 					},
 				},

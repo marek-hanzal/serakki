@@ -228,8 +228,6 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 				durationMs: 1000,
 			},
 			interval: {
-				enable: true,
-				rules: [],
 				intervalMs: 1000,
 			},
 		}),
