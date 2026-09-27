@@ -47,7 +47,7 @@ it("edits fallback dimensions without resizing templates, and revision-guards in
 		name: "set_start_space",
 		arguments: {
 			revision: resizedProject.revision,
-			space: 9,
+			space: 77007,
 			templateUid: uid,
 		},
 	});
@@ -59,7 +59,7 @@ it("edits fallback dimensions without resizing templates, and revision-guards in
 			templateUid: uid,
 		},
 		{
-			space: 9,
+			space: 77007,
 			templateUid: uid,
 		},
 	]);
@@ -68,7 +68,7 @@ it("edits fallback dimensions without resizing templates, and revision-guards in
 		name: "remove_start_space",
 		arguments: {
 			revision: resizedProject.revision,
-			space: 9,
+			space: 77007,
 		},
 	});
 	expect(stale.isError).toBe(true);
@@ -86,7 +86,7 @@ it("edits fallback dimensions without resizing templates, and revision-guards in
 		name: "remove_start_space",
 		arguments: {
 			revision: assignedProject.revision,
-			space: 9,
+			space: 77007,
 		},
 	});
 	expect(removed.isError).not.toBe(true);
