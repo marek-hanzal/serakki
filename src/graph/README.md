@@ -68,7 +68,7 @@ Every result carries project, revision and snapshot, plus status and truncation 
 
 ## Queries
 
-`graph_search` uses the canonical Editor fuzzy search over titles, graph node IDs and unprefixed identities, with optional `nodeKinds` and a bounded result count. Exact matches precede fuzzy matches. Results include item, template, space and start nodes without authored bodies; missing references are marked. Internal Editor `node` queries remain separate. `graph_connections` reads direct edges, optionally restricted to an exact counterpart `to`. `graph_traverse` returns a bounded reachable subgraph and requires explicit nonempty `kinds` above depth 1. `graph_path` requires both `from` and `to` and explains simple structural paths, preserving distinct parallel-edge alternatives. A same-node path query returns only the zero-hop identity, without enumerating return cycles. Traversal visits a node once but retains cycle-closing edges; path enumeration does not repeatedly expand a node already on that path.
+`graph_search` uses the canonical Editor fuzzy search over titles, graph node IDs and unprefixed identities, with optional `nodeKinds` and a bounded result count. Present authored Item nodes also use the same title, UID, description and keywords corpus as `item_collection`; other node kinds and missing references retain title and identity only. Exact title and identity matches precede fuzzy matches. Results include item, template, space and start nodes without authored bodies; missing references are marked. Internal Editor `node` queries remain separate. `graph_connections` reads direct edges, optionally restricted to an exact counterpart `to`. `graph_traverse` returns a bounded reachable subgraph and requires explicit nonempty `kinds` above depth 1. `graph_path` requires both `from` and `to` and explains simple structural paths, preserving distinct parallel-edge alternatives. A same-node path query returns only the zero-hop identity, without enumerating return cycles. Traversal visits a node once but retains cycle-closing edges; path enumeration does not repeatedly expand a node already on that path.
 
 `direction` is `out`, `in` or `both`; Connections and path default to `both`; traverse defaults to `out`. Edges always retain authored from/to direction, including when traversed backwards. `kinds` selects which kinds can be used at every hop; omission selects all, an empty list selects none. One hop is one typed relationship, not one operation execution. The same item pair may have both production and merge relationships; finding one never excludes the other.
 
@@ -96,6 +96,7 @@ Examples (focused tools omit the batch dispatch `kind`):
 
 ```text
 graph_search({query: "Candle", nodeKinds: ["item"]})
+graph_search({query: "item author alias", nodeKinds: ["item"]})
 graph_connections({from: "item:puppy", direction: "both"})
 graph_operations({operationKinds: ["merge"], filter: {action: "spend"}})
 graph_operations({filter: {outcomeType: "move"}})
