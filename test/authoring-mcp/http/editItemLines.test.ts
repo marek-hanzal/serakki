@@ -173,6 +173,14 @@ it("rejects an entire batch before writing when a later operation or resulting i
 	};
 	for (const invalid of [
 		{
+			operation: "create",
+			itemUid: "other",
+			line: {
+				...readLineAuthoringFn(first),
+				clock: true,
+			},
+		},
+		{
 			operation: "delete",
 			itemUid: "other",
 			lineUid: "missing",
@@ -356,7 +364,7 @@ it("explains the invalid line path and reason without committing the batch", asy
 		}
 	).text;
 	expect(message).toContain("operation 2");
-	expect(message).toContain(`item forge`);
+	expect(message).toContain("item forge");
 	expect(message).toContain(`line ${first.uid}`);
 	expect(message).toContain("lines[0].default: Only a manual line can be Default.");
 	expect(writeSpy).not.toHaveBeenCalled();

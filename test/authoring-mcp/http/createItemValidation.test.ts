@@ -72,6 +72,58 @@ it("explains invalid create_item lines without persisting a candidate or changin
 		),
 	});
 	expect(await Effect.runPromise(repository.readProjectFx(projectId))).toEqual(before);
+	for (const field of [
+		"clock",
+		"triger",
+	] as const) {
+		const response = await client.callTool({
+			name: "create_item",
+			arguments: jsonToolInputFn({
+				title: `Unknown ${field}`,
+				interval: {
+					intervalMs: 1000,
+				},
+				lines: [
+					{
+						...lineFn("Legacy clock", "manual", false),
+						[field]: true,
+					},
+				],
+			}),
+		});
+		expect(response.isError).toBe(true);
+		expect(response.content[0]).toMatchObject({
+			text: expect.stringContaining(`lines[0].${field}: Unrecognized key: "${field}"`),
+		});
+		expect(await Effect.runPromise(repository.readProjectFx(projectId))).toEqual(before);
+	}
+	for (const line of [
+		{
+			...lineFn("Missing cause", "item-termination", false),
+			terminationCause: undefined,
+		},
+		{
+			...lineFn("Wrong cause", "manual", false),
+			terminationCause: "expired",
+		},
+	]) {
+		const response = await client.callTool({
+			name: "create_item",
+			arguments: jsonToolInputFn({
+				title: line.title,
+				lines: [
+					line,
+				],
+			}),
+		});
+		expect(response.isError).toBe(true);
+		expect(response.content[0]).toMatchObject({
+			text: expect.stringContaining(
+				"lines[0].terminationCause: Termination lines require a cause; other lines cannot have one.",
+			),
+		});
+		expect(await Effect.runPromise(repository.readProjectFx(projectId))).toEqual(before);
+	}
 	for (const { input, path } of [
 		{
 			input: {
@@ -120,7 +172,7 @@ it("explains invalid create_item lines without persisting a candidate or changin
 		const content = response.content[0];
 		if (content?.type !== "text") throw new Error("Missing create_item error text.");
 		expect(content.text).toContain(`${path}: Only a manual line can be Default.`);
-		expect(content.text).toContain("was not saved");
+		expect(content.text).toContain("Invalid tool input");
 		expect(content.text).not.toContain("Created item.");
 		expect(await Effect.runPromise(repository.readProjectFx(projectId))).toEqual(before);
 	}
@@ -145,6 +197,7 @@ it("explains invalid create_item lines without persisting a candidate or changin
 	});
 	expect(await Effect.runPromise(repository.readProjectFx(projectId))).toEqual(before);
 	expect(writeSpy).not.toHaveBeenCalled();
+	const { trigger: _trigger, ...implicitManualLine } = lineFn("Implicit manual", "manual", false);
 
 	for (const input of [
 		{
@@ -154,6 +207,12 @@ it("explains invalid create_item lines without persisting a candidate or changin
 			},
 			lines: [
 				lineFn("Work", "manual", true),
+			],
+		},
+		{
+			title: "Valid omitted trigger",
+			lines: [
+				implicitManualLine,
 			],
 		},
 		{
@@ -171,13 +230,28 @@ it("explains invalid create_item lines without persisting a candidate or changin
 	}
 	const after = await Effect.runPromise(repository.readProjectFx(projectId));
 	expect(after?.revision).toBeGreaterThan(before?.revision ?? 0);
-	expect(writeSpy).toHaveBeenCalledTimes(2);
+	expect(writeSpy).toHaveBeenCalledTimes(3);
 	expect(Object.values(after!.config.items).map((item) => item.title)).toEqual(
 		expect.arrayContaining([
 			"Valid manual default",
+			"Valid omitted trigger",
 			"Valid passive",
 		]),
 	);
+	const implicitManualItem = Object.values(after!.config.items).find(
+		(item) => item.title === "Valid omitted trigger",
+	);
+	expect(implicitManualItem?.lines[0]?.trigger).toBe("manual");
+	const canonicalRead = await client.callTool({
+		name: "item_json",
+		arguments: {
+			itemUid: implicitManualItem!.uid,
+		},
+	});
+	expect(canonicalRead.isError).not.toBe(true);
+	expect(canonicalRead.content[0]).toMatchObject({
+		text: expect.stringContaining('"trigger": "manual"'),
+	});
 	const validation = await client.callTool({
 		name: "validate_project",
 		arguments: {},
