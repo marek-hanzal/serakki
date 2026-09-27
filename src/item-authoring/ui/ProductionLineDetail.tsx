@@ -15,6 +15,7 @@ import { ProductionLineInputs } from "~/item-authoring/ui/ProductionLineInputs";
 import { Mx } from "~/translation/ui/Mx";
 import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
+import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 
 const LineFlag = ({
 	checked,
@@ -83,7 +84,7 @@ export const ProductionLineDetail = ({
 								dataUi="EditorProductionLineDetailEditLink"
 								itemUid={itemUid}
 								lineUid={line.uid}
-								trigger={line.trigger}
+								sectionId={readLineSectionFn(line)}
 							>
 								{line.title}
 								<ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-accent" />

@@ -93,6 +93,7 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 						lines: config.items.forge.lines.map((line) => ({
 							...line,
 							trigger: "item-termination" as const,
+							terminationCause: "depleted" as const,
 							input: [],
 						})),
 					},

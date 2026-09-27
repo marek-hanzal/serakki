@@ -5,6 +5,7 @@ export const SectionIds = [
 	"production",
 	"interval",
 	"lifetime",
+	"units",
 	"connections",
 	"chain",
 	"notes",

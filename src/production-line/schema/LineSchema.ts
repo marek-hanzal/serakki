@@ -5,6 +5,7 @@ import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
+import { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
 import { RuleSchema } from "./RuleSchema";
 import { LineTriggerEnumSchema } from "./LineTriggerEnumSchema";
 
@@ -37,6 +38,9 @@ export const LineSchema = z
 		),
 		trigger: LineTriggerEnumSchema.default("manual").describe(
 			"The event that admits this line: manual action, Interval pulse, or item termination.",
+		),
+		terminationCause: TerminationCauseSchema.optional().describe(
+			"The item-ending reason selecting this termination line.",
 		),
 		weight: z
 			.number()
@@ -110,6 +114,14 @@ export const LineSchema = z
 	})
 	.strict()
 	.superRefine((line, context) => {
+		if ((line.trigger === "item-termination") !== (line.terminationCause !== undefined))
+			context.addIssue({
+				code: "custom",
+				path: [
+					"terminationCause",
+				],
+				message: "Termination lines require a cause; other lines cannot have one.",
+			});
 		if (line.trigger !== LineTriggerEnumSchema.enum.manual) {
 			if (line.default)
 				context.addIssue({
@@ -124,6 +136,28 @@ export const LineSchema = z
 	.meta({
 		id: "LineSchema",
 		description: "A single product line with its accepted inputs and produced outcome.",
+		if: {
+			properties: {
+				trigger: {
+					const: LineTriggerEnumSchema.enum["item-termination"],
+				},
+			},
+			required: [
+				"trigger",
+			],
+		},
+		then: {
+			required: [
+				"terminationCause",
+			],
+		},
+		else: {
+			not: {
+				required: [
+					"terminationCause",
+				],
+			},
+		},
 	});
 
 export type LineSchema = typeof LineSchema;

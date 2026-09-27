@@ -140,7 +140,7 @@ Authored production Interval marker help:
   value: This line joins weighted selection on each eligible Interval pulse.
 Authored production Item ending marker help:
   value: |
-    This line participates in weighted selection when the item's Lifetime or Units run out, after its availability rules pass.
+    This line participates in weighted selection for its authored termination cause, after its availability rules pass.
 Authored production Visible marker help:
   value: |
     Whether players see this line at the start.
@@ -276,8 +276,6 @@ Choose a valid value.:
   dynamic: true
 Clear:
   value: Clear
-Clear units:
-  value: Clear units
 Close:
   value: Close
   dynamic: true
@@ -385,7 +383,7 @@ Disable:
 Disable Interval help:
   value: Removes the interval timer, its rules and interval lines. Save keeps the removal; Discard restores them.
 Disable Lifetime help:
-  value: Removes the lifetime timer, its rules and shared Item ending lines. This also removes those lines for Units. Save keeps the removal; Discard restores them.
+  value: Removes the lifetime timer, its rules and Lifetime lines. Unit lines stay in Units. Save keeps the removal; Discard restores them.
 Disable merges help:
   value: |
     Removes every merge started by this item, including extra outputs.
@@ -593,7 +591,7 @@ Initial units help:
   value: |
     Units given to each new item.
 
-    Unit costs and **Spend** merges reduce them. At zero, the item ends and may run one weighted **Item ending** line shown under Lifetime.
+    Unit costs and **Spend** merges reduce them. At zero, the item ends and may run one weighted line from Units.
 Input:
   value: Input
   dynamic: true
@@ -711,7 +709,7 @@ Item interval help:
 Item lifetime empty title:
   value: Give this item a finite Lifetime.
 Item lifetime help:
-  value: Set when this item ends, with its own status and rules. Item ending lines are shared with Units.
+  value: Set when this item ends, with its own status, rules and expiry lines.
 Item list help:
   value: |
     Browse saved items by title or ID. Cards show artwork and linked Notes.
@@ -751,7 +749,7 @@ Item production help:
     Production contains the jobs a player can start on this item.
 
     - **Default** is the initial line for manual production.
-    - Lifetime and Interval lines live in their own tabs and share this item's queue.
+    - Lifetime, Interval and Unit lines live in their own tabs and share this item's queue.
     - The active job counts toward queue capacity.
     - Item interface **Default** shows all visible manual lines; **Simple** shows controls for the Default line.
 Item search shortcuts:
@@ -764,11 +762,13 @@ Item spawned:
   dynamic: true
 Item unavailable:
   value: Item unavailable
+Item units empty title:
+  value: Give this item a finite supply of Units.
 Item units help:
   value: |
     Units are a spendable amount inside each item: health, fuel, charges, whatever fits your game.
 
-    **Units** sets the amount for every new item. Spending the last Unit ends the item and can start one weighted **Item ending** line shown under Lifetime.
+    **Units** sets the amount for every new item. Spending the last Unit ends the item and can start one weighted line from this tab.
 Items:
   value: Items
 Items merged:
@@ -812,7 +812,7 @@ Lifetime (seconds):
 Lifetime lines:
   value: Lifetime lines
 Lifetime lines help:
-  value: Item ending lines selected by weight when Lifetime expires or Units run out. Both causes share these lines.
+  value: Lines selected by weight when this item's Lifetime expires. The plus button creates a Lifetime line directly.
 Lifetime rules help:
   value: Enable and Disable rules control this countdown without changing Interval.
 Lifetime status help:
@@ -937,7 +937,7 @@ Merge source spend help:
   value: |
     **Spend** removes one Unit from the dragged item and keeps it in place.
 
-    At zero Units, that item ends and may run one weighted **Item ending** line shown under Lifetime.
+    At zero Units, that item ends and may run one weighted line from Units.
 Merge source unit cost:
   value: Merge source unit cost
   dynamic: true
@@ -969,7 +969,7 @@ Merge target spend help:
   value: |
     **Spend** removes one Unit from the target and leaves it in place.
 
-    At zero Units, that item ends and may run one weighted **Item ending** line shown under Lifetime.
+    At zero Units, that item ends and may run one weighted line from Units.
 Merge target unit cost:
   value: Merge target unit cost
   dynamic: true
@@ -1058,6 +1058,8 @@ No Interval configured:
   value: No Interval configured
 No Lifetime configured:
   value: No Lifetime configured
+No Units configured:
+  value: No Units configured
 No artwork matches this search.:
   value: No artwork matches this search.
 No assigned slots:
@@ -1140,8 +1142,6 @@ No unassigned slots:
   value: No unassigned slots
 No unused templates:
   value: No unused templates
-None:
-  value: None
 None available right now.:
   value: None available right now.
 Notes:
@@ -1557,7 +1557,7 @@ Self unit cost help:
   value: |
     Units spent from this item when the action or production starts.
 
-    The item stays in place until its Units run out. Then it ends and may run one weighted **Item ending** line shown under Lifetime.
+    The item stays in place until its Units run out. Then it ends and may run one weighted line from Units.
 Self-paid units input:
   value: Self-paid units input
 Set rules:
@@ -1683,6 +1683,8 @@ Templates help:
     Each template has a stable **UID**. Changing its title or contents keeps that identity. Templates have their own dimensions; the project board size only supplies the initial dimensions when creating one.
 
     A template has no Space number. The same layout can be used for different spaces. Templates are included in the Serapack. A new game creates independent items for each assigned Space. Saved games keep their existing items. Board dimensions always come from the loaded Serapack’s assigned template, or the project defaults for unassigned spaces.
+Termination cause:
+  value: Termination cause
 Termination kill-switch help:
   value: |
     Cancels earlier jobs and queued work when the item runs out of lifetime or units. One eligible termination line can still run as a Job. Its completed output and the item removal settle together.
@@ -1754,6 +1756,10 @@ Unit cost:
 Unit depletion output:
   value: Unit depletion output
   dynamic: true
+Unit lines:
+  value: Unit lines
+Unit lines help:
+  value: Lines selected by weight when this item's Units run out. The plus button creates a Unit line directly.
 Unit payer:
   value: Unit payer
 Unit spent:
@@ -1897,8 +1903,6 @@ from:
   value: from
 from the game.:
   value: from the game.
-interval:
-  value: interval
 item-termination:
   value: item-termination
 kill-switch:
@@ -1907,8 +1911,6 @@ lifetime:
   value: lifetime
 managed:
   value: managed
-manual:
-  value: manual
 music:
   value: music
 near:

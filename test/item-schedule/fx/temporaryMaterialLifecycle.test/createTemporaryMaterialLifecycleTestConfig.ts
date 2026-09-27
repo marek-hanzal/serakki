@@ -98,6 +98,7 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000) =>
 						title: "Expiry",
 						description: "Expiry",
 						trigger: "item-termination",
+						terminationCause: "expired" as const,
 						runtimeMs: 0,
 						input: [],
 						outcome: guaranteedOutput("residue"),

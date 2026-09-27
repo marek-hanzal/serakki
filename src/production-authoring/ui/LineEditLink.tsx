@@ -2,7 +2,7 @@ import type { PropsWithChildren } from "react";
 
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { ButtonLink } from "~/ui/ui/Button";
-import type { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
+import type { SectionId } from "~/item-authoring/type/Section";
 
 /** Opens the form section that owns the selected authored line. */
 export const LineEditLink = ({
@@ -11,13 +11,13 @@ export const LineEditLink = ({
 	disabled = false,
 	itemUid,
 	lineUid,
-	trigger = "manual",
+	sectionId,
 }: PropsWithChildren<{
 	readonly dataUi?: string;
 	readonly disabled?: boolean;
 	readonly itemUid: string;
 	readonly lineUid: string;
-	readonly trigger?: LineTriggerEnumSchema.Type;
+	readonly sectionId: SectionId;
 }>) => {
 	const project = useEditorProject();
 	return (
@@ -27,12 +27,7 @@ export const LineEditLink = ({
 			params={{
 				projectId: project.projectId,
 				itemUid,
-				sectionId:
-					trigger === "manual"
-						? "production"
-						: trigger === "clock-interval"
-							? "interval"
-							: "lifetime",
+				sectionId,
 			}}
 			search={{
 				lineUid,

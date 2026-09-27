@@ -2,6 +2,7 @@ import { match } from "ts-pattern";
 import { ArtworkDetail } from "~/item-authoring/ui/ArtworkDetail";
 import { LifetimeDetail } from "~/item-authoring/ui/LifetimeDetail";
 import { IntervalDetail } from "~/item-authoring/ui/IntervalDetail";
+import { UnitsDetail } from "~/item-authoring/ui/UnitsDetail";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { ItemChain } from "~/item-chain/ui/ItemChain";
 import { MergesCollectionDetail } from "~/item-authoring/ui/MergesCollectionDetail";
@@ -81,6 +82,9 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/d
 			})
 			.with("lifetime", () => {
 				return <LifetimeDetail item={item} />;
+			})
+			.with("units", () => {
+				return <UnitsDetail item={item} />;
 			})
 			.with("interval", () => {
 				return <IntervalDetail item={item} />;

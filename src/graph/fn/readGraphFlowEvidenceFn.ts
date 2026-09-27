@@ -83,7 +83,7 @@ export const readGraphFlowEvidenceFn = (
 				kind: "line",
 			},
 			({ data }) => [
-				`Line ${textFn(data.title)}; uid=${data.uid}; runtimeSeconds=${data.runtimeMs / 1000}; enable=${data.enable}; show=${data.show}; default=${data.default}; trigger=${data.trigger}; weight=${data.weight}`,
+				`Line ${textFn(data.title)}; uid=${data.uid}; runtimeSeconds=${data.runtimeMs / 1000}; enable=${data.enable}; show=${data.show}; default=${data.default}; trigger=${data.trigger}; terminationCause=${data.terminationCause ?? "none"}; weight=${data.weight}`,
 				...data.input.map((input, index) => {
 					const requirement = match(input)
 						.with(

@@ -138,6 +138,7 @@ import { ArtworkSection } from "~/item-authoring/ui/ArtworkSection";
 import { useFormSession } from "~/item-authoring/ui/FormContext";
 import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
 import { TimerSection } from "~/item-authoring/ui/TimerSection";
+import { UnitsSection } from "~/item-authoring/ui/UnitsSection";
 
 import { MergesSection } from "~/item-authoring/ui/MergesSection";
 import { ProductionSection } from "~/item-authoring/ui/ProductionSection";
@@ -448,7 +449,7 @@ describe("item section form session", () => {
 		expect(state.saveItem).toHaveBeenCalledTimes(saves);
 	});
 
-	it("edits and removes Units on the Item page without changing other item settings", async () => {
+	it("edits and disables Units on its own page without changing other item settings", async () => {
 		const configured = ItemSchema.parse({
 			...item,
 			units: {
@@ -457,9 +458,10 @@ describe("item section form session", () => {
 		});
 		state.persisted = configured;
 		(state.project as Project).config.items[item.uid] = configured;
-		const { container } = await render(<IdentitySection />);
+		const { container, renderSection } = await render(<UnitsSection />);
+		await renderSection(<UnitsSection />, "units");
 		const units = container.querySelector<HTMLInputElement>('input[name="units.amount"]');
-		if (units === null) throw new Error("Missing Units field on Item page.");
+		if (units === null) throw new Error("Missing Units field on Units page.");
 		await changeInput(units, "5");
 		await act(async () => {
 			await state.unsavedSession?.saveFn();
@@ -470,9 +472,11 @@ describe("item section form session", () => {
 			},
 			title: configured.title,
 		});
-		const clear = container.querySelector<HTMLButtonElement>('button[title="Clear units"]');
-		if (clear === null) throw new Error("Missing Units clear control.");
-		await act(async () => clear.click());
+		const disable = container.querySelector<HTMLButtonElement>(
+			'[data-ui="ItemSectionDisableControl"]',
+		);
+		if (disable === null) throw new Error("Missing Units disable control.");
+		await act(async () => disable.click());
 		await act(async () => {
 			await state.unsavedSession?.saveFn();
 		});
