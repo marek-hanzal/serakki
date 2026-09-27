@@ -1,3 +1,4 @@
+import type { lineRuleFx } from "~/production-line/fx/lineRuleFx";
 import { Effect, Option } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -62,7 +63,7 @@ const resolveLineRuntimeFn = ({
 	rules,
 }: {
 	readonly line: Pick<LineSchema.Type, "runtimeMs">;
-	readonly rules: lineRulesFx.Result;
+	readonly rules: readonly lineRuleFx.Result[];
 }) => {
 	const multiplier = rules.reduce(
 		(value, rule) =>

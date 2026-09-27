@@ -1,4 +1,4 @@
-import type { lineRulesFx } from "~/production-line/fx/lineRulesFx";
+import type { lineRuleFx } from "~/production-line/fx/lineRuleFx";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { RuleTypeSchema } from "~/production-line/schema/RuleTypeSchema";
 
@@ -8,7 +8,7 @@ export const resolveLineShowFn = ({
 	rules,
 }: {
 	readonly line: Pick<LineSchema.Type, "show">;
-	readonly rules: lineRulesFx.Result;
+	readonly rules: readonly lineRuleFx.Result[];
 }) => {
 	const hidden = rules.some((rule) => rule.type === RuleTypeSchema.enum.Hide && rule.active);
 	const shown =

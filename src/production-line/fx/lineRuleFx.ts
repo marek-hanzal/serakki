@@ -1,11 +1,11 @@
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 
-import { resolveActionRuleFx } from "~/production-action/fx/resolveActionRuleFx";
+import type { resolveActionRuleFx } from "~/production-action/fx/resolveActionRuleFx";
 import { RuleTypeSchema } from "~/production-line/schema/RuleTypeSchema";
 import type { RuleSchema } from "~/production-line/schema/RuleSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { whenFx } from "~/production-condition/fx/whenFx";
+import { evaluateConditionsFx } from "~/production-condition/fx/evaluateConditionsFx";
 
 interface ConditionalRuleResult {
 	readonly active: boolean;
@@ -32,115 +32,47 @@ export namespace lineRuleFx {
 		  });
 }
 
-const evaluateLineRuleWhensFx = Effect.fn("evaluateLineRuleWhensFx")(function* ({
-	origin,
-	rule,
-}: lineRuleFx.Props) {
-	for (const when of rule.when) {
-		if (
-			!(yield* whenFx({
-				origin,
-				when,
-			}))
-		) {
-			return false;
-		}
-	}
-	return true;
-});
-
-/**
- * Dispatches one product-line rule to its specialized evaluator.
- */
+/** Evaluates conditions once, retaining the concrete rule payload for its consumer. */
 export const lineRuleFx = Effect.fn("lineRuleFx")(function* ({ origin, rule }: lineRuleFx.Props) {
-	return yield* match(rule)
+	const active = yield* evaluateConditionsFx({
+		origin,
+		conditions: rule.when,
+	});
+	return match(rule)
+		.returnType<lineRuleFx.Result>()
 		.with(
 			{
-				type: RuleTypeSchema.enum.Show,
+				type: P.union(
+					RuleTypeSchema.enum.Enable,
+					RuleTypeSchema.enum.Disable,
+					RuleTypeSchema.enum.Show,
+					RuleTypeSchema.enum.Hide,
+				),
 			},
-			(rule) =>
-				Effect.gen(function* () {
-					const active = yield* evaluateLineRuleWhensFx({
-						origin,
-						rule,
-					});
-					return {
-						active,
-						type: rule.type,
-					} satisfies lineRuleFx.Result;
-				}),
-		)
-		.with(
-			{
-				type: RuleTypeSchema.enum.Hide,
-			},
-			(rule) =>
-				Effect.gen(function* () {
-					const active = yield* evaluateLineRuleWhensFx({
-						origin,
-						rule,
-					});
-					return {
-						active,
-						type: rule.type,
-					} satisfies lineRuleFx.Result;
-				}),
-		)
-		.with(
-			{
-				type: RuleTypeSchema.enum.Enable,
-			},
-			(rule) => {
-				return resolveActionRuleFx({
-					origin,
-					rule,
-				});
-			},
-		)
-		.with(
-			{
-				type: RuleTypeSchema.enum.Disable,
-			},
-			(rule) => {
-				return resolveActionRuleFx({
-					origin,
-					rule,
-				});
-			},
+			({ type }) => ({
+				active,
+				type,
+			}),
 		)
 		.with(
 			{
 				type: RuleTypeSchema.enum.RuntimeAdjust,
 			},
-			(rule) =>
-				Effect.gen(function* () {
-					const active = yield* evaluateLineRuleWhensFx({
-						origin,
-						rule,
-					});
-					return {
-						active,
-						adjustMs: rule.adjustMs,
-						type: rule.type,
-					} satisfies lineRuleFx.Result;
-				}),
+			({ type, adjustMs }) => ({
+				active,
+				type,
+				adjustMs,
+			}),
 		)
 		.with(
 			{
 				type: RuleTypeSchema.enum.RuntimeMultiplier,
 			},
-			(rule) =>
-				Effect.gen(function* () {
-					const active = yield* evaluateLineRuleWhensFx({
-						origin,
-						rule,
-					});
-					return {
-						active,
-						multiplier: rule.multiplier,
-						type: rule.type,
-					} satisfies lineRuleFx.Result;
-				}),
+			({ type, multiplier }) => ({
+				active,
+				type,
+				multiplier,
+			}),
 		)
 		.exhaustive();
 });
