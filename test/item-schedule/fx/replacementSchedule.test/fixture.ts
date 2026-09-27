@@ -1,0 +1,202 @@
+import { Effect } from "effect";
+import { expect } from "vitest";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
+import { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { LineSchema } from "~/production-line/schema/LineSchema";
+import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
+import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
+import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+
+const itemFn = (uid: string, fields: Partial<ItemSchema.Type>) =>
+	ItemSchema.parse({
+		uid,
+		title: uid,
+		artwork: {
+			scale: 0.8,
+			default: [
+				`art:${uid}`,
+			],
+		},
+		...fields,
+	});
+
+export const createConfigFn = (
+	timer: Pick<ItemSchema.Type, "lifetime" | "interval">,
+	sameDefinition = false,
+) => {
+	const replacement = itemFn(sameDefinition ? "old" : "new", {
+		...timer,
+		lines:
+			timer.interval === undefined
+				? []
+				: [
+						LineSchema.parse({
+							uid: "pulse",
+							title: "Pulse",
+							trigger: "clock-interval",
+							input: [],
+							rules: [],
+							runtimeMs: 1000,
+						}),
+					],
+	});
+	return GameConfigSchema.parse({
+		resources: {
+			hero: "hero",
+		},
+		meta: {
+			id: "replacement-schedule",
+			title: "Replacement schedule",
+			board: {
+				width: 2,
+				height: 1,
+			},
+		},
+		templates: [
+			{
+				uid: "initial",
+				title: "Initial",
+				width: 2,
+				height: 1,
+				board: [],
+			},
+		],
+		start: {
+			currentSpace: 0,
+			spaces: [
+				{
+					space: 0,
+					templateUid: "initial",
+				},
+			],
+		},
+		items: {
+			mover: itemFn("mover", {
+				lines: [
+					LineSchema.parse({
+						uid: "move",
+						title: "Move",
+						input: [],
+						rules: [],
+						runtimeMs: 100,
+						outcome: OutcomeTableSchema.parse({
+							set: [
+								{
+									weight: 1,
+									rules: [],
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "move",
+													distance: "close",
+													rules: [],
+												},
+											],
+										},
+									],
+								},
+							],
+						}),
+					}),
+				],
+				merge: [
+					{
+						action: "consume",
+						effect: "replace",
+						target: {
+							type: "item",
+							itemUid: "old",
+						},
+						result: replacement.uid,
+					},
+				],
+			}),
+			old: sameDefinition
+				? replacement
+				: itemFn("old", {
+						lifetime: {
+							durationMs: 10000,
+							enable: true,
+							rules: [],
+						},
+						interval: {
+							intervalMs: 10000,
+						},
+					}),
+			...(sameDefinition
+				? {}
+				: {
+						new: replacement,
+					}),
+		},
+	});
+};
+
+export const readCheckedFx = Effect.gen(function* () {
+	const transition = yield* (yield* CommittedTransitionsFx).read;
+	yield* assertRuntimeFx({
+		runtime: transition.runtime,
+	});
+	const state = StateSchema.parse(
+		JSON.parse(
+			JSON.stringify(
+				fromRuntimeFn({
+					runtime: transition.runtime,
+				}),
+			),
+		),
+	);
+	const restored = yield* fromStateFx({
+		state,
+	});
+	expect(
+		fromRuntimeFn({
+			runtime: restored,
+		}),
+	).toEqual(state);
+	return transition;
+});
+
+export const setupFx = Effect.gen(function* () {
+	const config = yield* GameConfigFx;
+	const diagnostics = yield* validateGameConfigFx({
+		config,
+		provenance: {
+			items: {},
+		},
+	});
+	expect(diagnostics.filter((entry) => entry.severity === "error")).toEqual([]);
+	yield* spawnItemFx({
+		id: "mover",
+		itemUid: "mover",
+		location: {
+			scope: "board",
+			space: 0,
+			position: {
+				x: 0,
+				y: 0,
+			},
+		},
+	});
+	yield* spawnItemFx({
+		id: "target",
+		itemUid: "old",
+		location: {
+			scope: "board",
+			space: 0,
+			position: {
+				x: 1,
+				y: 0,
+			},
+		},
+	});
+	return yield* readCheckedFx;
+});

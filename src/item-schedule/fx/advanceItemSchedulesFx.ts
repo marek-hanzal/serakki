@@ -28,9 +28,12 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 	for (const snapshot of owners) {
 		const item = draft.items.find((candidate) => candidate.id === snapshot.id);
 		const state = item?.schedule;
+		// Replacement initializes a fresh schedule even when ID and definition
+		// stay the same. Relocation preserves the state that earned this step.
 		if (
 			item === undefined ||
 			state === undefined ||
+			state !== snapshot.schedule ||
 			item.remainingUnits === 0 ||
 			state.remainingDurationMs === 0
 		)
