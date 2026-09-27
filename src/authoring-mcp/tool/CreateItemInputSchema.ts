@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { LineAuthoringSchema } from "~/production-line/schema/LineSchema";
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
@@ -22,11 +22,7 @@ export const CreateItemInputSchema = z
 			"Optional accepted active and queued work count; defaults to one.",
 		),
 		lines: z
-			.array(
-				z.object(LineSchema.shape).omit({
-					uid: true,
-				}),
-			)
+			.array(LineAuthoringSchema)
 			.optional()
 			.describe(
 				"Optional production lines without UIDs; every line receives a fresh immutable UID. Omitted or empty lines create a passive item.",

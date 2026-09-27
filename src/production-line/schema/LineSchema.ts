@@ -9,6 +9,32 @@ import { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseS
 import { RuleSchema } from "./RuleSchema";
 import { LineTriggerEnumSchema } from "./LineTriggerEnumSchema";
 
+const addLineConstraintIssuesFn = (
+	line: {
+		trigger: z.output<typeof LineTriggerEnumSchema>;
+		terminationCause?: z.output<typeof TerminationCauseSchema>;
+		default: boolean;
+	},
+	context: z.RefinementCtx,
+): void => {
+	if ((line.trigger === "item-termination") !== (line.terminationCause !== undefined))
+		context.addIssue({
+			code: "custom",
+			path: [
+				"terminationCause",
+			],
+			message: "Termination lines require a cause; other lines cannot have one.",
+		});
+	if (line.trigger !== LineTriggerEnumSchema.enum.manual && line.default)
+		context.addIssue({
+			code: "custom",
+			path: [
+				"default",
+			],
+			message: "Only a manual line can be Default.",
+		});
+};
+
 /**
  * A single product line with its accepted inputs and produced outcome.
  *
@@ -113,26 +139,7 @@ export const LineSchema = z
 			),
 	})
 	.strict()
-	.superRefine((line, context) => {
-		if ((line.trigger === "item-termination") !== (line.terminationCause !== undefined))
-			context.addIssue({
-				code: "custom",
-				path: [
-					"terminationCause",
-				],
-				message: "Termination lines require a cause; other lines cannot have one.",
-			});
-		if (line.trigger !== LineTriggerEnumSchema.enum.manual) {
-			if (line.default)
-				context.addIssue({
-					code: "custom",
-					path: [
-						"default",
-					],
-					message: "Only a manual line can be Default.",
-				});
-		}
-	})
+	.superRefine(addLineConstraintIssuesFn)
 	.meta({
 		id: "LineSchema",
 		description: "A single product line with its accepted inputs and produced outcome.",
@@ -164,4 +171,23 @@ export type LineSchema = typeof LineSchema;
 
 export namespace LineSchema {
 	export type Type = z.infer<LineSchema>;
+}
+
+/** Shared strict authoring value: canonical Line fields and constraints without a generated UID. */
+export const LineAuthoringSchema = z
+	.object(LineSchema.shape)
+	.omit({
+		uid: true,
+	})
+	.strict()
+	.superRefine(addLineConstraintIssuesFn)
+	.meta({
+		...LineSchema.meta(),
+		id: "LineAuthoringSchema",
+		description: "A production line authoring value before its immutable UID is assigned.",
+	});
+
+export type LineAuthoringSchema = typeof LineAuthoringSchema;
+export namespace LineAuthoringSchema {
+	export type Type = z.infer<LineAuthoringSchema>;
 }

@@ -169,6 +169,67 @@ describe("editor MCP authoring schema registry", () => {
 		};
 		expect(validateCreate(input), JSON.stringify(validateCreate.errors)).toBe(true);
 		expect(
+			validateCreate({
+				title: "Unknown line field",
+				lines: [
+					{
+						...lineWithoutWeight,
+						clock: true,
+					},
+				],
+			}),
+		).toBe(false);
+		expect(
+			validatePatch({
+				lines: [
+					{
+						...lines[0],
+						clock: true,
+					},
+				],
+			}),
+		).toBe(false);
+		expect(
+			validateCreate({
+				title: "Manual by default",
+				lines: [
+					{
+						...lineWithoutWeight,
+						trigger: undefined,
+					},
+				],
+			}),
+		).toBe(true);
+		for (const line of [
+			{
+				...lineWithoutWeight,
+				trigger: "item-termination",
+				terminationCause: undefined,
+			},
+			{
+				...lineWithoutWeight,
+				trigger: "manual",
+				terminationCause: "expired",
+			},
+		]) {
+			expect(validateLine(line)).toBe(false);
+			expect(
+				validateCreate({
+					title: "Invalid cause",
+					lines: [
+						line,
+					],
+				}),
+			).toBe(false);
+		}
+		expect(
+			validateLine({
+				...lineWithoutWeight,
+				trigger: "item-termination",
+				terminationCause: "expired",
+			}),
+		).toBe(true);
+		expect(
 			validatePatch({
 				lines,
 			}),

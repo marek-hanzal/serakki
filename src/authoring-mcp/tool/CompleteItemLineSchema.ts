@@ -1,12 +1,13 @@
 import { z } from "zod";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { LineAuthoringSchema, LineSchema } from "~/production-line/schema/LineSchema";
 
-/** Complete authored line without the immutable UID assigned by the mutation. */
+/**
+ * Complete authored line without the immutable UID assigned by the mutation.
+ * Cross-field checks run on the resulting Item so focused and batch errors retain
+ * operation, Item, and Line identity; the public schema still advertises them.
+ */
 export const CompleteItemLineSchema = z
-	.object(LineSchema.shape)
-	.omit({
-		uid: true,
-	})
+	.object(LineAuthoringSchema.shape)
 	.extend({
 		default: LineSchema.shape.default.removeDefault(),
 		show: LineSchema.shape.show.removeDefault(),
@@ -14,6 +15,7 @@ export const CompleteItemLineSchema = z
 	})
 	.strict()
 	.meta({
+		...LineAuthoringSchema.meta(),
 		id: "CompleteItemLineSchema",
 		description:
 			"A complete production line authoring value without its immutable UID. The trigger and weight default to manual and 1.",

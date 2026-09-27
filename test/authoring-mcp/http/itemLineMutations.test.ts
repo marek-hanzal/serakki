@@ -92,6 +92,67 @@ it("rejects a missing Template outcome through HTTP without persisting the line 
 	expect(notifyFn).not.toHaveBeenCalled();
 });
 
+it("rejects unknown Line fields through focused creation, replacement, and item editing", async () => {
+	const { client, repository, readFn } = await setupFn();
+	const before = await readFn();
+	const first = before.config.items.forge.lines[0]!;
+	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
+	for (const { name, arguments: input, path } of [
+		{
+			name: "create_item_line",
+			arguments: {
+				itemUid: "forge",
+				revision: before.revision,
+				line: {
+					...readLineAuthoringFn(first),
+					clock: true,
+				},
+			},
+			path: "line.clock",
+		},
+		{
+			name: "replace_item_line",
+			arguments: {
+				itemUid: "forge",
+				revision: before.revision,
+				lineUid: first.uid,
+				line: {
+					...readLineAuthoringFn(first),
+					clock: true,
+				},
+			},
+			path: "line.clock",
+		},
+		{
+			name: "edit_item",
+			arguments: {
+				itemUid: "forge",
+				revision: before.revision,
+				patch: {
+					lines: [
+						{
+							...first,
+							clock: true,
+						},
+					],
+				},
+			},
+			path: "patch.lines[0].clock",
+		},
+	]) {
+		const response = await client.callTool({
+			name,
+			arguments: jsonToolInputFn(input),
+		});
+		expect(response.isError).toBe(true);
+		expect(response.content[0]).toMatchObject({
+			text: expect.stringContaining(path),
+		});
+		expect(await readFn()).toEqual(before);
+	}
+	expect(writeSpy).not.toHaveBeenCalled();
+});
+
 it("appends and deletes exact lines without losing other item fields, rejecting invalid identity and incomplete input", async () => {
 	const { client, notifyFn, readFn } = await setupFn();
 	const before = await readFn();
