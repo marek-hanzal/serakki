@@ -146,11 +146,11 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 									</form.Subscribe>
 								</EditorFormCard>
 							</EditorFormSection>
+							<ProductionLinesSection kind={kind} />
 						</div>
 					)
 				}
 			</form.Subscribe>
-			<ProductionLinesSection kind={kind} />
 		</div>
 	);
 };
