@@ -2,7 +2,12 @@ import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
-import { config, output, setupFx } from "./MoveOutcome.inventory.test/fixture";
+import {
+	config,
+	output,
+	setupFx,
+	removeNewRoomOwnerFx,
+} from "./MoveOutcome.inventory.test/fixture";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
@@ -143,4 +148,36 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 		scope: "board",
 		space: 1,
 	});
+});
+
+it("retains newborn room ownership from before target effects, not just from outcome application", () => {
+	const current = structuredClone(config);
+	current.templates!.find((template) => template.uid === "room")!.board = [];
+	current.items.source.merge![0] = {
+		target: {
+			type: "item",
+			itemUid: "blocker",
+		},
+		action: "use",
+		effect: "remove",
+		outcome: tableFn([
+			output,
+		]),
+	};
+	const result = Effect.runSync(
+		Effect.gen(function* () {
+			yield* setupFx;
+			const runtime = yield* removeNewRoomOwnerFx;
+			yield* assertRuntimeFx({
+				runtime,
+			});
+			return runtime;
+		}).pipe(
+			useGameFx({
+				config: current,
+			}),
+		),
+	);
+	expect(result.items).toEqual([]);
+	expect(Object.keys(result.templateUidBySpace)).not.toContain("1");
 });
