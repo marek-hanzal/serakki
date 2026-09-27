@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { projectCommittedEngineFactsFx } from "~/game-event/fx/projectCommittedEngineFactsFx";
+import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
@@ -102,7 +102,7 @@ it("does not announce a queued job erased by another job's template outcome in t
 			const step = yield* advanceRuntimeStepFx(before);
 			return {
 				runtime: step.runtime,
-				events: yield* projectCommittedEngineFactsFx({
+				events: projectCommittedEngineFactsFn({
 					previousRuntime: before,
 					runtime: step.runtime,
 					facts: step.facts,

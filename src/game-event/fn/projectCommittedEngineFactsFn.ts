@@ -1,4 +1,3 @@
-import { Effect } from "effect";
 import { match } from "ts-pattern";
 
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
@@ -30,7 +29,7 @@ const projectTemplateEventsFn = (effect: AppliedOutcome.Template): GameEventSche
 ];
 
 /** Turns calculation receipts into public events once the complete Runtime draft is known. */
-export const projectCommittedEngineFactsFx = Effect.fn("projectCommittedEngineFactsFx")(function* ({
+export const projectCommittedEngineFactsFn = ({
 	previousRuntime,
 	runtime,
 	facts,
@@ -38,7 +37,7 @@ export const projectCommittedEngineFactsFx = Effect.fn("projectCommittedEngineFa
 	readonly previousRuntime: RuntimeSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly facts: readonly EngineFact[];
-}) {
+}): GameEventSchema.Type[] => {
 	const finalItemsById = new Map(
 		runtime.items.map((item) => [
 			item.id,
@@ -212,4 +211,4 @@ export const projectCommittedEngineFactsFx = Effect.fn("projectCommittedEngineFa
 			currentSpace: runtime.currentSpace,
 		});
 	return events;
-});
+};

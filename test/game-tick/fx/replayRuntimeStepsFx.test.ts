@@ -7,7 +7,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
-import { projectCommittedEngineFactsFx } from "~/game-event/fx/projectCommittedEngineFactsFx";
+import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -180,12 +180,12 @@ describe("replayRuntimeStepsFx", () => {
 					runtime,
 				});
 				return {
-					outboundEvents: yield* projectCommittedEngineFactsFx({
+					outboundEvents: projectCommittedEngineFactsFn({
 						previousRuntime: runtime,
 						runtime: outbound.runtime,
 						facts: outbound.facts,
 					}),
-					settledEvents: yield* projectCommittedEngineFactsFx({
+					settledEvents: projectCommittedEngineFactsFn({
 						previousRuntime: runtime,
 						runtime: settled.runtime,
 						facts: settled.facts,
