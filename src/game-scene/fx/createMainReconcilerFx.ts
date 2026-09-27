@@ -349,10 +349,11 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const spawnOriginByItem = new Map<
 			string,
 			{
-				readonly actor?: PixiTileActor;
+				readonly actor: PixiTileActor;
 				readonly pose: PresentationTarget;
 			}
 		>();
+		const popAtDestination = new Set<string>();
 		if (present) {
 			const previousById = new Map(
 				(transition.previousRuntime?.items ?? []).map((item) => [
@@ -402,19 +403,15 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 						actorStore.actors.has(item.id)
 					)
 						continue;
-					const previousOrigin = previousById.get(event.originItemId);
-					const departedOrigin =
-						previousOrigin?.location.scope === "terminal"
-							? RendererRuntime.runSync(
-									surface.readBoardPoseFx(previousOrigin.location.origin),
-								)
-							: null;
-					if (origin === undefined && departedOrigin === null) continue;
+					if (!nextById.has(event.originItemId) || origin === undefined) {
+						popAtDestination.add(item.id);
+						continue;
+					}
 					spawnOriginByItem.set(item.id, {
 						actor: origin,
 						pose: readContactPoseFn({
 							moving: null,
-							target: origin ?? departedOrigin!,
+							target: origin,
 						}),
 					});
 				}
@@ -451,6 +448,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			present
 				? nextItems.flatMap((item) => {
 						if (actorStore.actors.has(item.id)) return [];
+						if (popAtDestination.has(item.id)) return [];
 						const key = readSlotKeyFn(item);
 						const outgoing = key === null ? undefined : departureBySlot.get(key);
 						const origin = spawnOriginByItem.get(item.id);

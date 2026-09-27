@@ -174,7 +174,13 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				1.08,
 			],
 		] as const) {
-			if (target !== null) animateHoverScaleFn(target, scale);
+			if (target === null) continue;
+			target.hovered = target === actor;
+			target.clockRing.visible =
+				target.hovered &&
+				target.item.location.scope === "board" &&
+				target.item.clockPulse !== undefined;
+			animateHoverScaleFn(target, scale);
 		}
 	};
 

@@ -18,6 +18,7 @@ export interface PixiTileActor {
 	size: number;
 	visualTransitionGeneration: number;
 	dragging: boolean;
+	hovered: boolean;
 	dragOffsetX: number;
 	dragOffsetY: number;
 	onPointerDownFn: ((event: FederatedPointerEvent) => void) | null;
