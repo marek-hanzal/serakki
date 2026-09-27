@@ -206,8 +206,8 @@ export const FormSession = ({
 					discardFn={discardFn}
 					error={controller.error}
 					rootCard={
-						sectionId !== "automation" &&
-						sectionId !== "clock" &&
+						sectionId !== "lifetime" &&
+						sectionId !== "interval" &&
 						sectionId !== "artwork" &&
 						sectionId !== "merges" &&
 						sectionId !== "production"
@@ -258,7 +258,8 @@ export const FormSession = ({
 							actions={
 								sectionId === "production" ||
 								sectionId === "merges" ||
-								sectionId === "clock" ? (
+								sectionId === "lifetime" ||
+								sectionId === "interval" ? (
 									<ItemSectionDisableControl capability={sectionId} />
 								) : undefined
 							}

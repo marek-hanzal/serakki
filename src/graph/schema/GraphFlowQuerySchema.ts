@@ -11,11 +11,12 @@ export const GraphFlowQuerySchema = GraphDiscoveryBoundsSchema.extend({
 			z.enum([
 				"line",
 				"merge",
-				"clock",
+				"lifetime",
+				"interval",
 				"depletion",
 			]),
 		)
-		.max(4)
+		.max(5)
 		.optional(),
 	maxDepth: z
 		.number()

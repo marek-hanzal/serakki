@@ -226,7 +226,9 @@ describe("editor MCP authoring schema registry", () => {
 		// The advertised Common graph must reject schedules that canonical saves reject.
 		const scheduled = {
 			title: "Timer",
-			clock: {
+			interval: {
+				enable: true,
+				rules: [],
 				intervalMs: 1000,
 			},
 			lines: [
@@ -236,7 +238,7 @@ describe("editor MCP authoring schema registry", () => {
 		expect(validateCreate(scheduled), JSON.stringify(validateCreate.errors)).toBe(true);
 		expect(
 			validatePatch({
-				clock: null,
+				interval: null,
 				lines: [],
 			}),
 			JSON.stringify(validatePatch.errors),
@@ -245,7 +247,9 @@ describe("editor MCP authoring schema registry", () => {
 		expect(
 			validateCreate({
 				...scheduled,
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 2000,
 				},
 				lines: [],
@@ -255,7 +259,7 @@ describe("editor MCP authoring schema registry", () => {
 		expect(
 			validateCreate({
 				...scheduled,
-				clock: {},
+				interval: {},
 				lines: [],
 			}),
 		).toBe(false);

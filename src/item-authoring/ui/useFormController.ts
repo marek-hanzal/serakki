@@ -177,10 +177,20 @@ export const useFormController = ({
 			if (notifyOnSaved.current) await onSavedFn?.(saved);
 		},
 	});
-	const enableClockFn = useCallback(() => {
-		if (form.state.values.clock !== undefined) return;
-		form.setFieldValue("clock", {
+	const enableLifetimeFn = useCallback(() => {
+		if (form.state.values.lifetime !== undefined) return;
+		form.setFieldValue("lifetime", {
 			durationMs: 900_000,
+			enable: true,
+			rules: [],
+		});
+	}, [
+		form,
+	]);
+	const enableIntervalFn = useCallback(() => {
+		if (form.state.values.interval !== undefined) return;
+		form.setFieldValue("interval", {
+			intervalMs: 5_000,
 			enable: true,
 			rules: [],
 		});
@@ -208,8 +218,11 @@ export const useFormController = ({
 			.with("production", () => {
 				enableProductionFn();
 			})
-			.with("clock", () => {
-				enableClockFn();
+			.with("lifetime", () => {
+				enableLifetimeFn();
+			})
+			.with("interval", () => {
+				enableIntervalFn();
 			})
 			.with("units", () => {
 				if (form.state.values.units === undefined) {
@@ -229,7 +242,8 @@ export const useFormController = ({
 	}, [
 		enableCapability,
 		enableProductionFn,
-		enableClockFn,
+		enableLifetimeFn,
+		enableIntervalFn,
 		form,
 	]);
 	const dirty = useStore(form.store, (state) => state.isDirty);
@@ -331,7 +345,8 @@ export const useFormController = ({
 		() => ({
 			canonicalItem: initialItem,
 			discardFn,
-			enableClockFn,
+			enableLifetimeFn,
+			enableIntervalFn,
 			enableProductionFn,
 			error: persistenceError,
 			isDirty: dirty,
@@ -345,7 +360,8 @@ export const useFormController = ({
 		}),
 		[
 			discardFn,
-			enableClockFn,
+			enableLifetimeFn,
+			enableIntervalFn,
 			enableProductionFn,
 			dirty,
 			persistenceError,

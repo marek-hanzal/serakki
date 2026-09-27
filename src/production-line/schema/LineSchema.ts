@@ -36,7 +36,7 @@ export const LineSchema = z
 			"Optional human-readable explanation of this product line's purpose.",
 		),
 		trigger: LineTriggerEnumSchema.default("manual").describe(
-			"The event that admits this line: manual action, Clock interval, or item termination.",
+			"The event that admits this line: manual action, Interval pulse, or item termination.",
 		),
 		weight: z
 			.number()

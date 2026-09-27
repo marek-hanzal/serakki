@@ -6,15 +6,17 @@ import { GameConfigSchema as GameConfig } from "~/game-config/schema/GameConfigS
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 
 interface ItemCleanup {
-	readonly clockRuleIndexes: Set<number>;
+	readonly lifetimeRuleIndexes: Set<number>;
+	readonly intervalRuleIndexes: Set<number>;
 	readonly mergeIndexes: Set<number>;
 	readonly lineIndexes: Set<number>;
 }
 
 export namespace forceDeleteFx {
 	export interface Impact {
-		readonly removedClockRules: ReadonlyArray<{
+		readonly removedTimerRules: ReadonlyArray<{
 			readonly ownerItemUid: string;
+			readonly kind: "lifetime" | "interval";
 			readonly ruleNumber: number;
 		}>;
 		readonly removedLines: ReadonlyArray<{
@@ -45,7 +47,8 @@ export namespace forceDeleteFx {
 }
 
 const createItemCleanupFn = (): ItemCleanup => ({
-	clockRuleIndexes: new Set(),
+	lifetimeRuleIndexes: new Set(),
+	intervalRuleIndexes: new Set(),
 	mergeIndexes: new Set(),
 	lineIndexes: new Set(),
 });
@@ -68,10 +71,12 @@ export const forceDeleteFx = Effect.fn("forceDeleteEditorItemFx")(function* ({
 		const cleanup = itemCleanups.get(second) ?? createItemCleanupFn();
 		itemCleanups.set(second, cleanup);
 		match(third)
-			.with("clock", () => {
+			.with("lifetime", "interval", (kind) => {
 				if (fourth === "rules" && typeof fifth === "number")
-					cleanup.clockRuleIndexes.add(fifth);
-				else throw new Error(`Invalid clock reference path ${blocker.path.join(".")}.`);
+					cleanup[
+						kind === "lifetime" ? "lifetimeRuleIndexes" : "intervalRuleIndexes"
+					].add(fifth);
+				else throw new Error(`Invalid timer reference path ${blocker.path.join(".")}.`);
 			})
 			.with("merge", () => {
 				if (typeof fourth !== "number")
@@ -90,8 +95,9 @@ export const forceDeleteFx = Effect.fn("forceDeleteEditorItemFx")(function* ({
 			});
 	}
 
-	const removedClockRules: Array<{
+	const removedTimerRules: Array<{
 		ownerItemUid: string;
+		kind: "lifetime" | "interval";
 		ruleNumber: number;
 	}> = [];
 	const removedLines: Array<{
@@ -114,18 +120,25 @@ export const forceDeleteFx = Effect.fn("forceDeleteEditorItemFx")(function* ({
 		const candidate: Record<string, unknown> = {
 			...owner,
 		};
-		if (owner.clock !== undefined && cleanup.clockRuleIndexes.size > 0)
-			candidate.clock = {
-				...owner.clock,
-				rules: owner.clock.rules.filter(
-					(_rule, index) => !cleanup.clockRuleIndexes.has(index),
-				),
-			};
-		for (const index of cleanup.clockRuleIndexes)
-			removedClockRules.push({
-				ownerItemUid,
-				ruleNumber: index + 1,
-			});
+		for (const kind of [
+			"lifetime",
+			"interval",
+		] as const) {
+			const timer = owner[kind];
+			const indexes =
+				cleanup[kind === "lifetime" ? "lifetimeRuleIndexes" : "intervalRuleIndexes"];
+			if (timer !== undefined && indexes.size > 0)
+				candidate[kind] = {
+					...timer,
+					rules: timer.rules.filter((_rule, index) => !indexes.has(index)),
+				};
+			for (const index of indexes)
+				removedTimerRules.push({
+					ownerItemUid,
+					kind,
+					ruleNumber: index + 1,
+				});
+		}
 
 		if (cleanup.mergeIndexes.size > 0) {
 			const merge = (owner.merge ?? []).filter(
@@ -178,7 +191,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteEditorItemFx")(function* ({
 							},
 						];
 			}),
-			removedClockRules,
+			removedTimerRules,
 			removedLines,
 			removedMergeRules,
 		},

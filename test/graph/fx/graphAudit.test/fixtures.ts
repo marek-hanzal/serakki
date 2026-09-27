@@ -120,7 +120,9 @@ export const factualAuditProjectFn = () => ({
 	config: configFn(
 		{
 			emptyClock: itemFn("emptyClock", {
-				clock: {
+				interval: {
+					enable: true,
+					rules: [],
 					intervalMs: 100,
 				},
 			}),
@@ -138,7 +140,9 @@ export const factualAuditProjectFn = () => ({
 				lines: [
 					expiryLineFn("activeClock-expiry", outputFn("product")),
 				],
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 100,
 				},
 			}),
@@ -205,7 +209,9 @@ export const factualAuditProjectFn = () => ({
 				units: {
 					amount: 1,
 				},
-				clock: {
+				interval: {
+					enable: true,
+					rules: [],
 					intervalMs: 100,
 				},
 			}),

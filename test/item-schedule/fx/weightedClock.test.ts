@@ -82,7 +82,9 @@ describe("weighted Clock admission", () => {
 								weight: 9,
 							},
 						],
-						clock: {
+						lifetime: {
+							enable: true,
+							rules: [],
 							durationMs: 100,
 						},
 					}),
@@ -231,7 +233,9 @@ describe("weighted Clock admission", () => {
 					config: createClockConfig({
 						lines: weightedLines,
 						maxQueueSize: 100,
-						clock: {
+						interval: {
+							enable: true,
+							rules: [],
 							intervalMs: 100,
 						},
 					}),
@@ -329,7 +333,9 @@ describe("weighted Clock admission", () => {
 						units: {
 							amount: 1,
 						},
-						clock: {
+						interval: {
+							enable: true,
+							rules: [],
 							intervalMs: 100,
 						},
 					}),

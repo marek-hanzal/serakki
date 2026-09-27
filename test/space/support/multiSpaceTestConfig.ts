@@ -219,7 +219,7 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 				},
 			],
 			maxQueueSize: 1,
-			clock: {
+			lifetime: {
 				durationMs: 600,
 				enable: true,
 				rules: [],

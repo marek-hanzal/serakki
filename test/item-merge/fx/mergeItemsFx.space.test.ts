@@ -146,7 +146,7 @@ describe("receiver-owned Space merge", () => {
 		config.items.source.units = {
 			amount: 10,
 		};
-		config.items.source.clock = {
+		config.items.source.lifetime = {
 			durationMs: 100_000,
 			enable: true,
 			rules: [],

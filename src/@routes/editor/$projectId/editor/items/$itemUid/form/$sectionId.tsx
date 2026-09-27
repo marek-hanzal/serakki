@@ -1,6 +1,5 @@
 import { match } from "ts-pattern";
-import { AutomationSection } from "~/item-authoring/ui/AutomationSection";
-import { ClockSection } from "~/item-authoring/ui/ClockSection";
+import { TimerSection } from "~/item-authoring/ui/TimerSection";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { ArtworkSection } from "~/item-authoring/ui/ArtworkSection";
@@ -36,11 +35,11 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/f
 			.with("merges", () => {
 				return <MergesSection />;
 			})
-			.with("automation", () => {
-				return <AutomationSection />;
+			.with("lifetime", () => {
+				return <TimerSection kind="lifetime" />;
 			})
-			.with("clock", () => {
-				return <ClockSection />;
+			.with("interval", () => {
+				return <TimerSection kind="interval" />;
 			})
 			.with("production", () => {
 				return <ProductionSection />;

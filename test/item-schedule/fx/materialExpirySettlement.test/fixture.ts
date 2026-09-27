@@ -78,7 +78,7 @@ export const lastUnitConfigFn = (terminationMode: "loose-kill" | "kill-switch") 
 			},
 			temporary: {
 				...base.items.temporary,
-				clock: base.items.temporary!.clock,
+				lifetime: base.items.temporary!.lifetime,
 				terminationMode,
 				lines: [
 					{

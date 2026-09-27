@@ -172,7 +172,7 @@ it("keeps line output without mistaking it for a depleted owner's expired replac
 	config.items.short = {
 		...config.items.water!,
 		uid: "short",
-		clock: {
+		lifetime: {
 			durationMs: 100,
 			enable: true,
 			rules: [],

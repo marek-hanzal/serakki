@@ -11,7 +11,8 @@ export interface GraphDiscoveryNode {
 	readonly kind: GraphNode["kind"];
 	readonly title: string;
 	readonly missing?: boolean;
-	readonly clock?: GraphNode["clock"];
+	readonly lifetimeSeconds?: number;
+	readonly intervalSeconds?: number;
 	readonly templateUid?: string;
 }
 
@@ -65,7 +66,7 @@ export type GraphDiscoveryOperation = {
 			readonly destination?: string;
 	  }
 	| {
-			readonly kind: "clock";
+			readonly kind: "lifetime" | "interval";
 			readonly intervalSeconds?: number;
 			readonly durationSeconds?: number;
 			readonly enable: boolean;

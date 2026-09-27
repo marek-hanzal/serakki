@@ -66,7 +66,8 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/f
 				: {}),
 			...(search.enable === "units" ||
 			search.enable === "merges" ||
-			search.enable === "clock" ||
+			search.enable === "lifetime" ||
+			search.enable === "interval" ||
 			search.enable === "production"
 				? {
 						enable: search.enable,

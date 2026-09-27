@@ -58,11 +58,12 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 			z.enum([
 				"line",
 				"merge",
-				"clock",
+				"lifetime",
+				"interval",
 				"depletion",
 			]),
 		)
-		.max(4)
+		.max(5)
 		.optional(),
 	owner: IdSchema.optional(),
 

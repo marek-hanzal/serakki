@@ -26,8 +26,8 @@ const showSectionHeadingFn = (sectionId: SectionId) => {
 		.with(
 			"merges",
 			"production",
-			"clock",
-			"automation",
+			"lifetime",
+			"interval",
 			"chain",
 			"connections",
 			"notes",

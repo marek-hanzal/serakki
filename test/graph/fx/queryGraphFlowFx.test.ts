@@ -141,7 +141,9 @@ it("follows merge replacement, expiry and depletion through exact operations", a
 			lines: [
 				expiryLineFn("lit-expiry", outputFn("ash")),
 			],
-			clock: {
+			lifetime: {
+				enable: true,
+				rules: [],
 				durationMs: 1000,
 			},
 		}),
@@ -220,9 +222,15 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 					},
 				}),
 			],
-			clock: {
-				intervalMs: 1000,
+			lifetime: {
+				enable: true,
+				rules: [],
 				durationMs: 1000,
+			},
+			interval: {
+				enable: true,
+				rules: [],
+				intervalMs: 1000,
 			},
 		}),
 		B: itemFn("B"),

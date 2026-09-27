@@ -71,7 +71,9 @@ it("returns a timed input with its exact identity and elapsed clock intact", () 
 			water: {
 				...queuedInputTestConfig.items.water,
 
-				clock: {
+				lifetime: {
+					enable: true,
+					rules: [],
 					durationMs: 12000,
 				},
 			},

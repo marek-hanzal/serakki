@@ -46,7 +46,7 @@ export const registerGraphToolsFn = ({
 		"graph_audit",
 		{
 			description:
-				"Read authored item facts from one graph snapshot: dangling, no-producer, no-usage, no-behavior, source-only, reference-only. No gameplay evaluation or design judgment: disabled/zero-chance operations count, template placement is independent of production, and bare Clock/units configuration is not behavior. Returns independent fact counts with up to three exact sample operation/template references per group; operation references can be hydrated. Mode count returns only counts. Interrupted scans report lower bounds. Continue frozen pages with cursor and the same audit/mode plus revision/snapshotId. Read graph_schema_json for precise structural definitions.",
+				"Read authored item facts from one graph snapshot: dangling, no-producer, no-usage, no-behavior, source-only, reference-only. No gameplay evaluation or design judgment: disabled/zero-chance operations count, template placement is independent of production, and bare Lifetime/Interval/units configuration is not behavior. Returns independent fact counts with up to three exact sample operation/template references per group; operation references can be hydrated. Mode count returns only counts. Interrupted scans report lower bounds. Continue frozen pages with cursor and the same audit/mode plus revision/snapshotId. Read graph_schema_json for precise structural definitions.",
 			inputSchema: GraphAuditQuerySchema,
 			annotations: EditorToolAnnotations.readOnly,
 		},
@@ -109,7 +109,7 @@ export const registerGraphToolsFn = ({
 		"graph_operations",
 		{
 			description:
-				"Search the authored operation index without a root node: merge, line, Clock and depletion. Filter by kind, owner, participant/role and scalar properties. Output participation includes Move of an existing instance and is not synonymous with production. Time filters use seconds; numeric ranges use inclusive gte/lte and exclusive gt/lt. Search operation, owner or participant titles with canonical Editor Fuse semantics. Matching participant facts explain each result without hydration; selected operation references feed graph_operations_json. Use aggregate {mode: count} for a whole-scope count, or {mode: group, by: owner} for ranked groups (kind, owner, action, effect, ownership, lineTitle). All filters apply before aggregation; limit bounds groups, not the counted scope. Incomplete counts are explicit lower bounds. Supports pinned continuation.",
+				"Search the authored operation index without a root node: merge, line, Lifetime, Interval and depletion. Filter by kind, owner, participant/role and scalar properties. Output participation includes Move of an existing instance and is not synonymous with production. Time filters use seconds; numeric ranges use inclusive gte/lte and exclusive gt/lt. Search operation, owner or participant titles with canonical Editor Fuse semantics. Matching participant facts explain each result without hydration; selected operation references feed graph_operations_json. Use aggregate {mode: count} for a whole-scope count, or {mode: group, by: owner} for ranked groups (kind, owner, action, effect, ownership, lineTitle). All filters apply before aggregation; limit bounds groups, not the counted scope. Incomplete counts are explicit lower bounds. Supports pinned continuation.",
 			inputSchema: GraphOperationsQuerySchema,
 			annotations: EditorToolAnnotations.readOnly,
 		},

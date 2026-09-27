@@ -29,7 +29,7 @@ it("records pre-callback admission and stale tool errors without authored inputs
 				scope: "title",
 			},
 			filter: {
-				clock: true,
+				trigger: "clock-interval",
 				weight: {
 					gt: 15,
 				},
@@ -50,7 +50,7 @@ it("records pre-callback admission and stale tool errors without authored inputs
 	expect(start.body).toContain('"kinds":[]');
 	expect(start.body).toContain('"search":{"text":"Digest","scope":"title"}');
 	expect(start.body).toContain(
-		'"filter":{"clock":true,"weight":{"gt":15},"runtimeSeconds":{"gte":30,"lte":120}}',
+		'"filter":{"trigger":"clock-interval","weight":{"gt":15},"runtimeSeconds":{"gte":30,"lte":120}}',
 	);
 	expect(end.body).toContain("Outcome: tool error");
 	await expect(

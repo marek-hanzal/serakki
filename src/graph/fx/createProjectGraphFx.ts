@@ -19,6 +19,7 @@ import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySch
 import { GraphBatchQuerySchema } from "~/graph/schema/GraphBatchQuerySchema";
 import { GraphOperationReadSchema } from "~/graph/schema/GraphOperationReadSchema";
 import { readGraphDiscoveryFn } from "~/graph/fn/readGraphDiscoveryFn";
+import { readGraphDiscoveryNodeFn } from "~/graph/fn/readGraphDiscoveryNodeFn";
 
 import type {
 	GraphDiscoveryResult,
@@ -585,31 +586,9 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 							]
 						: [],
 					expansions: 0,
-					nodes: matches.slice(0, query.limit).map((index) => {
-						const node = captured.facts.nodes[index];
-						return {
-							id: node.id,
-							title: node.title,
-							kind: node.kind,
-							...(node.templateUid === undefined
-								? {}
-								: {
-										templateUid: node.templateUid,
-									}),
-							...(node.clock === undefined
-								? {}
-								: {
-										clock: {
-											...node.clock,
-										},
-									}),
-							...(node.missing
-								? {
-										missing: true,
-									}
-								: {}),
-						};
-					}),
+					nodes: matches
+						.slice(0, query.limit)
+						.map((index) => readGraphDiscoveryNodeFn(captured.facts.nodes[index])),
 					edges: [],
 					operations: [],
 					paths: [],

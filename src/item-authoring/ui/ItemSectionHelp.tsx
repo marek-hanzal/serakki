@@ -31,13 +31,13 @@ export const ItemSectionHelp: Record<SectionId, EditorPageHelpContent> = {
 		title: <Tx label="Merges" />,
 		content: <Mx label="Item merges help" />,
 	},
-	automation: {
-		title: <Tx label="Automation" />,
-		content: <Mx label="Item automation help" />,
+	lifetime: {
+		title: <Tx label="Lifetime" />,
+		content: <Mx label="Item lifetime help" />,
 	},
-	clock: {
-		title: <Tx label="Clock" />,
-		content: <Mx label="Item clock help" />,
+	interval: {
+		title: <Tx label="Interval" />,
+		content: <Mx label="Item interval help" />,
 	},
 	artwork: {
 		title: <Tx label="Artwork" />,

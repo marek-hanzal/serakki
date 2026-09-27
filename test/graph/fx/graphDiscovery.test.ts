@@ -1,7 +1,7 @@
 import { Clock, Effect, Exit, Fiber } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
-import { ItemScheduleSchema } from "~/item-schedule/schema/ItemScheduleSchema";
+import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
 
@@ -27,7 +27,7 @@ it("discovers indexed operations without a root, including owners with no relati
 			rules: [],
 		}),
 	];
-	project.config.items.A.clock = ItemScheduleSchema.parse({
+	project.config.items.A.interval = IntervalSchema.parse({
 		intervalMs: 1000,
 	});
 	project.config.items.A.units = {
@@ -40,8 +40,8 @@ it("discovers indexed operations without a root, including owners with no relati
 		}),
 	);
 	expect(operations.operations.map((operation) => operation.kind).sort()).toEqual([
-		"clock",
 		"depletion",
+		"interval",
 		"line",
 		"merge",
 	]);

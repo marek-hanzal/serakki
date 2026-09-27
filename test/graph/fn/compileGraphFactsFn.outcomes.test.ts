@@ -369,7 +369,7 @@ it("retains authored interval and termination line outcomes when clocks are disa
 	const facts = compileGraphFactsFn(
 		configFn({
 			A: itemFn("A", {
-				clock: {
+				interval: {
 					intervalMs: 100,
 					enable: false,
 					rules: [],
@@ -386,9 +386,14 @@ it("retains authored interval and termination line outcomes when clocks are disa
 				lines: [
 					expiryLineFn("B-expiry", outputFn("A")),
 				],
-				clock: {
-					intervalMs: 100,
+				lifetime: {
+					rules: [],
 					durationMs: 100,
+					enable: false,
+				},
+				interval: {
+					rules: [],
+					intervalMs: 100,
 					enable: false,
 				},
 			}),
@@ -405,7 +410,7 @@ it("retains authored interval and termination line outcomes when clocks are disa
 				}),
 			}),
 			expect.objectContaining({
-				kind: "clock",
+				kind: "interval",
 				owner: "item:B",
 				data: expect.objectContaining({
 					enable: false,
