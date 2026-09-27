@@ -621,6 +621,9 @@ Introduction:
   value: Introduction
 Inventory:
   value: Inventory
+Inventory template:
+  value: Inventory template
+  dynamic: true
 Item:
   value: Item
 Item UID:
