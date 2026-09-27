@@ -1,0 +1,222 @@
+import { Effect } from "effect";
+import { expect } from "vitest";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
+import { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { LineSchema } from "~/production-line/schema/LineSchema";
+import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
+import type { TerminalModeSchema } from "~/item-terminal/schema/TerminalModeSchema";
+import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
+import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
+import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+
+const itemFn = (uid: string, fields: Partial<ItemSchema.Type> = {}) =>
+	ItemSchema.parse({
+		uid,
+		title: uid,
+		artwork: {
+			scale: 0.8,
+			default: [
+				`art:${uid}`,
+			],
+		},
+		...fields,
+	});
+const outputFn = (itemUid: string) =>
+	OutcomeTableSchema.parse({
+		set: [
+			{
+				weight: 1,
+				rules: [],
+				roll: [
+					{
+						type: "guaranteed",
+						outcome: [
+							{
+								type: "item",
+								itemUid,
+								quantity: {
+									min: 1,
+									max: 1,
+								},
+								placement: "drop",
+								rules: [],
+							},
+						],
+					},
+				],
+			},
+		],
+	});
+const lineFn = (uid: string, fields: Partial<LineSchema.Type> = {}) =>
+	LineSchema.parse({
+		uid,
+		title: uid,
+		input: [],
+		rules: [],
+		runtimeMs: 200,
+		...fields,
+	});
+
+export const createConfigFn = ({
+	mode = "loose-kill",
+	selfSpend = true,
+	depletionLine = false,
+	durationMs = 200,
+}: {
+	readonly mode?: TerminalModeSchema.Type;
+	readonly selfSpend?: boolean;
+	readonly depletionLine?: boolean;
+	readonly durationMs?: number;
+} = {}) =>
+	GameConfigSchema.parse({
+		resources: {
+			hero: "hero",
+		},
+		meta: {
+			id: "terminal-reentry",
+			title: "Terminal reentry",
+			board: {
+				width: 4,
+				height: 1,
+			},
+		},
+		templates: [
+			{
+				uid: "initial",
+				title: "Initial",
+				width: 4,
+				height: 1,
+				board: [],
+			},
+		],
+		start: {
+			currentSpace: 0,
+			spaces: [
+				{
+					space: 0,
+					templateUid: "initial",
+				},
+			],
+		},
+		items: {
+			owner: itemFn("owner", {
+				units: {
+					amount: 1,
+				},
+				lifetime: {
+					durationMs: 100,
+					enable: true,
+					rules: [],
+				},
+				terminationMode: mode,
+				lines: [
+					lineFn("old-work", {
+						runtimeMs: 400,
+						outcome: outputFn("work-output"),
+					}),
+					lineFn("on-expired", {
+						trigger: "item-termination",
+						terminationCause: "expired",
+						runtimeMs: durationMs,
+						input: selfSpend
+							? [
+									{
+										type: "units",
+										query: {
+											selector: {
+												type: "item",
+												itemUid: "owner",
+											},
+											distance: "self",
+										},
+										units: {
+											from: "self",
+											cost: 1,
+										},
+									},
+								]
+							: [],
+						outcome: outputFn("expiry-output"),
+					}),
+					...(depletionLine
+						? [
+								lineFn("on-depleted", {
+									trigger: "item-termination",
+									terminationCause: "depleted",
+									outcome: outputFn("depleted-output"),
+								}),
+							]
+						: []),
+				],
+			}),
+			tool: itemFn("tool", {
+				merge: [
+					{
+						action: "use",
+						effect: "spend",
+						target: {
+							type: "item",
+							itemUid: "owner",
+						},
+					},
+				],
+			}),
+			"expiry-output": itemFn("expiry-output"),
+			"depleted-output": itemFn("depleted-output"),
+			"work-output": itemFn("work-output"),
+		},
+	});
+
+export const readCheckedFx = Effect.gen(function* () {
+	const transition = yield* (yield* CommittedTransitionsFx).read;
+	yield* assertRuntimeFx({
+		runtime: transition.runtime,
+	});
+	const state = StateSchema.parse(
+		JSON.parse(
+			JSON.stringify(
+				fromRuntimeFn({
+					runtime: transition.runtime,
+				}),
+			),
+		),
+	);
+	const restored = yield* fromStateFx({
+		state,
+	});
+	expect(
+		fromRuntimeFn({
+			runtime: restored,
+		}),
+	).toEqual(state);
+	return transition;
+});
+
+export const setupFx = Effect.gen(function* () {
+	const config = yield* GameConfigFx;
+	const diagnostics = yield* validateGameConfigFx({
+		config,
+		provenance: {
+			items: {},
+		},
+	});
+	expect(diagnostics.filter((entry) => entry.severity === "error")).toEqual([]);
+	yield* spawnItemFx({
+		id: "owner",
+		itemUid: "owner",
+		location: {
+			scope: "board",
+			space: 0,
+			position: {
+				x: 0,
+				y: 0,
+			},
+		},
+	});
+	return yield* readCheckedFx;
+});

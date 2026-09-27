@@ -20,25 +20,7 @@ export const settleTerminalItemsFx = Effect.fn("settleTerminalItemsFx")(function
 		const item = draft.items.find((candidate) => candidate.id === itemId);
 		if (item === undefined) continue;
 		if (item.location.scope === "terminal") continue;
-		if (draft.jobs.some((job) => job.ownerItemId === itemId && job.terminalCause !== undefined))
-			continue;
-		const terminal = readItemTerminalStateFn(item);
-		if (terminal === undefined) continue;
-		const terminalLineUids = new Set(
-			item.item.lines
-				.filter((line) => line.trigger === "item-termination")
-				.map((line) => line.uid),
-		);
-		if (
-			draft.jobs.some(
-				(job) => job.ownerItemId === itemId && terminalLineUids.has(job.lineUid),
-			) ||
-			draft.jobQueue.some(
-				(request) =>
-					request.ownerItemId === itemId && terminalLineUids.has(request.lineUid),
-			)
-		)
-			continue;
+		if (readItemTerminalStateFn(item) === undefined) continue;
 		const attempt = yield* attemptTerminalItemFx({
 			itemId,
 			runtime: draft,
