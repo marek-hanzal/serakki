@@ -82,16 +82,17 @@ it("explains invalid create_item lines without persisting a candidate or changin
 		},
 		{
 			input: {
-				title: "Invalid second line",
+				title: "Invalid third line",
 				interval: {
 					intervalMs: 1000,
 				},
 				lines: [
 					lineFn("Manual", "manual", false),
+					lineFn("Another manual", "manual", false),
 					lineFn("Wander", "clock-interval", true),
 				],
 			},
-			path: "lines[1].default",
+			path: "lines[2].default",
 		},
 	]) {
 		const response = await client.callTool({
@@ -131,6 +132,9 @@ it("explains invalid create_item lines without persisting a candidate or changin
 	for (const input of [
 		{
 			title: "Valid manual default",
+			interval: {
+				intervalMs: 1250,
+			},
 			lines: [
 				lineFn("Work", "manual", true),
 			],
