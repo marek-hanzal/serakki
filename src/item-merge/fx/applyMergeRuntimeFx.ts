@@ -405,7 +405,13 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 				source,
 				viaMove,
 			});
-	// A source depletion can reset the Board. Without its target, the authored merge cannot commit.
+	// Source destruction can also destroy its target through room ownership or a
+	// terminal template. That resulting destruction wins over remaining merge work.
+	if (
+		runtime.items.some((item) => item.id === target.id) &&
+		!sourceAction.runtime.items.some((item) => item.id === target.id)
+	)
+		return sourceAction;
 	const currentTarget = yield* readBoardRuntimeItemByIdFx({
 		itemId: target.id,
 		runtime: sourceAction.runtime,
@@ -444,6 +450,7 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 			outcome: rule.outcome,
 		});
 		const [placement, withOutcome] = yield* applyOutcomeTableFx({
+			ownershipRuntime: runtime,
 			outcome,
 			runtime: draft,
 			visitedMerges,

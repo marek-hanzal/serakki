@@ -84,6 +84,7 @@ export const settleTerminalItemRuntimeFx = Effect.fn("settleTerminalItemRuntimeF
 					discarded: [] as readonly GameEventSchema.Type[],
 				};
 			const [placement, withOutcome] = yield* applyOutcomeTableFx({
+				ownershipRuntime: runtime,
 				overflow: removalMode === "kill-switch" ? "discard" : undefined,
 				outcome: resolved,
 				runtime: draft,
