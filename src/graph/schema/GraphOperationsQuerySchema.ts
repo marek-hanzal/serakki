@@ -5,6 +5,7 @@ import { SourceActionSchema } from "~/item-merge/schema/SourceActionSchema";
 import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
 import { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
+import { OutcomeEnumSchema } from "~/outcome/schema/OutcomeEnumSchema";
 const NumericRangeSchema = z
 	.object({
 		gte: z.number().nonnegative().optional(),
@@ -101,6 +102,9 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 	filter: z
 		.object({
 			hasOutcomes: z.boolean().optional(),
+			outcomeType: OutcomeEnumSchema.optional().describe(
+				"Presence of an authored Outcome object of this type in any set or roll, including disabled and zero-chance branches. Merge replacement alone is not an Item outcome.",
+			),
 			action: SourceActionSchema.optional(),
 			effect: TargetEffectSchema.optional(),
 			ownership: z
