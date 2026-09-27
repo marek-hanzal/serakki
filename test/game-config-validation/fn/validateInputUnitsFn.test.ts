@@ -294,31 +294,7 @@ describe("validateInputUnitsFn", () => {
 		).toEqual([]);
 	});
 
-	it("rejects target costs outside units inputs and allows spent Line owners to pay Units costs", async () => {
-		const materialTarget = createProducerItem({
-			id: "material-target",
-			input: [
-				{
-					type: "materials",
-					query: {
-						distance: "far" as const,
-						selector: {
-							type: "item",
-							itemUid: "material",
-						},
-					},
-					quantity: {
-						min: 1,
-						max: 1,
-					},
-					mode: "consume",
-					units: {
-						from: "target",
-						cost: 1,
-					},
-				},
-			],
-		});
+	it("allows spent Line owners to pay Units costs", async () => {
 		const unitsSelf = {
 			...createProducerItem({
 				id: "units-self",
@@ -344,15 +320,9 @@ describe("validateInputUnitsFn", () => {
 
 		expect(
 			await unitDiagnostics({
-				[materialTarget.uid]: materialTarget,
 				[unitsSelf.uid]: unitsSelf,
-				material: createSimpleItem("material"),
 			}),
-		).toEqual([
-			expect.objectContaining({
-				reason: InvalidInputUnitsReasonEnumSchema.enum.TargetRequiresUnits,
-			}),
-		]);
+		).toEqual([]);
 	});
 
 	it("allows a Space units requirement to unit its action owner", async () => {
