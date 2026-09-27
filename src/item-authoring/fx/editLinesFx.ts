@@ -8,6 +8,7 @@ import { ProjectOperationError } from "~/project-authoring/error/ProjectOperatio
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { Project, ProjectCommit } from "~/project-authoring/type/Project";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import { readItemDefaultLineConflictsFn } from "~/game-config-validation/fn/readItemDefaultLineConflictsFn";
 
 const readIssuePathFn = (path: readonly PropertyKey[]): string =>
 	path.reduce<string>(
@@ -153,6 +154,14 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 			);
 		}
 		items[itemUid] = result.data;
+		const conflict = readItemDefaultLineConflictsFn(itemUid, result.data)[0];
+		if (conflict !== undefined)
+			return yield* Effect.fail(
+				new ProjectOperationError({
+					reason: "invalid-item",
+					message: `Operations ${indices.join(", ")} (item ${itemUid}): ${readIssuePathFn(conflict.path.slice(2))}: ${conflict.message}`,
+				}),
+			);
 	}
 	const commit = yield* repository.replaceConfigFx({
 		projectId: project.projectId,

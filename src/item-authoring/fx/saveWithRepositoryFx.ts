@@ -4,6 +4,7 @@ import type { ProjectRepositoryService } from "~/project-authoring/service/Proje
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ItemSchema as CanonicalItemSchema } from "~/item-definition/schema/ItemSchema";
+import { readItemDefaultLineConflictsFn } from "~/game-config-validation/fn/readItemDefaultLineConflictsFn";
 
 const readIssuePathFn = (path: readonly PropertyKey[]): string =>
 	path.reduce<string>(
@@ -43,6 +44,14 @@ export const saveWithRepositoryFx = Effect.fn("saveEditorItemWithRepositoryFx")(
 		);
 	}
 	const item = result.data;
+	const conflict = readItemDefaultLineConflictsFn(item.uid, item)[0];
+	if (conflict !== undefined)
+		return yield* Effect.fail(
+			new ProjectOperationError({
+				reason: "invalid-item",
+				message: `Item candidate ${item.uid} was not saved: ${readIssuePathFn(conflict.path.slice(2))}: ${conflict.message}`,
+			}),
+		);
 	const commit = yield* repository.upsertItemFx({
 		expectedRevision,
 		projectId,

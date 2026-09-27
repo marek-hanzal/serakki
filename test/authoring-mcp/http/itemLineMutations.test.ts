@@ -203,6 +203,118 @@ it("appends and deletes exact lines without losing other item fields, rejecting 
 	expect(notifyFn).toHaveBeenCalledTimes(2);
 });
 
+it("selects a newly created manual Default Line and reports the previous selection", async () => {
+	const { client, repository, readFn } = await setupFn();
+	const first = (await readFn()).config.items.forge.lines[0]!;
+	const createDefaultFn = async (revision: number, title: string) =>
+		client.callTool({
+			name: "create_item_line",
+			arguments: jsonToolInputFn({
+				itemUid: "forge",
+				revision,
+				line: {
+					...readLineAuthoringFn(first),
+					title,
+					default: true,
+				},
+			}),
+		});
+	const initial = await readFn();
+	const firstCreated = await createDefaultFn(initial.revision, "First Default");
+	expect(firstCreated.isError).not.toBe(true);
+	const selected = await readFn();
+	const selectedUid = selected.config.items.forge.lines[1]!.uid;
+	const secondCreated = await createDefaultFn(selected.revision, "Second Default");
+	expect(secondCreated.isError).not.toBe(true);
+	expect(secondCreated.content[0]).toMatchObject({
+		text: expect.stringContaining(`Disabled previous Default Line UID: ${selectedUid}`),
+	});
+	const after = await readFn();
+	expect(after.config.items.forge.lines.map((line) => line.default)).toEqual([
+		false,
+		false,
+		true,
+	]);
+	const canonical = await client.callTool({
+		name: "item_json",
+		arguments: {
+			itemUid: "forge",
+		},
+	});
+	const canonicalContent = canonical.content[0];
+	if (canonicalContent?.type !== "text") throw new Error("Missing canonical item.");
+	const canonicalItem = JSON.parse(canonicalContent.text) as {
+		revision: number;
+		item: {
+			lines: {
+				uid: string;
+				default: boolean;
+			}[];
+		};
+	};
+	expect(canonicalItem.revision).toBe(after.revision);
+	expect(
+		canonicalItem.item.lines.map((line) => [
+			line.uid,
+			line.default,
+		]),
+	).toEqual(
+		after.config.items.forge.lines.map((line) => [
+			line.uid,
+			line.default,
+		]),
+	);
+	const validation = await client.callTool({
+		name: "validate_project",
+		arguments: {},
+	});
+	expect(validation.content[0]).toMatchObject({
+		text: expect.not.stringContaining("line:multiple-selections"),
+	});
+
+	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
+	const rejected = await client.callTool({
+		name: "replace_item_line",
+		arguments: jsonToolInputFn({
+			itemUid: "forge",
+			revision: after.revision,
+			lineUid: selectedUid,
+			line: {
+				...readLineAuthoringFn(after.config.items.forge.lines[1]!),
+				default: true,
+			},
+		}),
+	});
+	expect(rejected.isError).toBe(true);
+	expect(rejected.content[0]).toMatchObject({
+		text: expect.stringContaining("lines[2].default: Item forge marks both"),
+	});
+	expect(writeSpy).not.toHaveBeenCalled();
+	expect(await readFn()).toEqual(after);
+	const editRejected = await client.callTool({
+		name: "edit_item",
+		arguments: jsonToolInputFn({
+			itemUid: "forge",
+			revision: after.revision,
+			patch: {
+				lines: after.config.items.forge.lines.map((line, index) =>
+					index === 1
+						? {
+								...line,
+								default: true,
+							}
+						: line,
+				),
+			},
+		}),
+	});
+	expect(editRejected.isError).toBe(true);
+	expect(editRejected.content[0]).toMatchObject({
+		text: expect.stringContaining("lines[2].default: Item forge marks both"),
+	});
+	expect(await readFn()).toEqual(after);
+});
+
 it("rejects all line writes when another save wins after the MCP snapshot was read", async () => {
 	const { repository, notifyFn, readFn, projectId } = await setupFn();
 	const snapshot = await readFn();
