@@ -28,15 +28,15 @@ Each Space is an isolated Board with its own contents. All Spaces continue simul
 
 Hint: Item Instance, Space
 
-An Inventory is a Space owned by one Item instance: two boxes never share contents. Each instance creates at most one room per Template UID, initialized on first use and preserved on later visits. Destroying the owner recursively destroys its Inventories and their contents. Nested or self-referential Inventories work because rooms are created lazily.
+An Inventory is a Space owned by one Item instance: two boxes never share contents. Each instance creates at most one room per Template UID, initialized on first use and preserved on later visits. Destroying the owner recursively destroys its Inventories and their contents. Nested or self-referential Inventories are allowed.
 
 ## Board Templates
 
 Hint: Start Space, Template Outcome, Inventory, Board Capacity
 
-A Board Template defines the size and Item layout used to create or remake a Space's Board. Assign Templates through `start.spaces`; the selected `start.currentSpace` needs one before Build. Other Spaces may use different Templates; unmapped ones start empty at the project's fallback size. Reusing a Template creates independent Items in each Space. An Inventory initializes from its Template on first use; later visits keep its contents.
+A Board Template defines the size and Item layout used to create or remake a Space's Board. Assign Templates through `start.spaces`; the selected `start.currentSpace` needs one before Build. Other Spaces may use different Templates; unmapped ones start empty at the project's fallback size. Reusing a Template creates independent Items in each Space.
 
-A Template outcome can replace a Board or initialize another Space while the player is elsewhere. Replacement destroys that Space's Items and work, then creates fresh Items. Board area is a gameplay resource: leave cells for outputs, deliveries, returned inputs, and movement. A full Board can block an otherwise valid interaction; resizing with a Template can deliberately tighten or expand those possibilities.
+A Template outcome can replace a Board while the player is elsewhere. Replacement destroys that Space's Items and work, then creates fresh Items. Board area is a gameplay resource: leave cells for outputs, deliveries, returned inputs, and movement. A full Board can block an otherwise valid interaction; resizing with a Template can tighten or expand those possibilities.
 
 # Operations
 
@@ -68,7 +68,7 @@ Hint: Item Outcome, Move Outcome, Space Outcome, Template Outcome, Roll Order
 
 Line and Merge Outcomes create Items, move their existing owner, navigate the player to a numbered Space, Previous Space, or Inventory, or apply a Template. Item outputs land in the owner's origin Space even after navigation; a Template outcome without `space` also targets that origin.
 
-Move chooses a random eligible cell at its authored Chebyshev distance within the same Board. An empty cell relocates the same Item instance without resetting its state. An occupied cell is eligible only when the moving Item owns a matching explicit Merge; landing there runs that Merge with the mover as source. Without an eligible cell, Move does nothing.
+Move chooses a random eligible cell at its authored Chebyshev distance within the same Board. An empty cell relocates the same Item instance without resetting its state. An occupied cell is eligible when the moving Item owns a matching explicit Merge or the receiver owns a Space Merge; the source-owned match takes precedence. Landing there runs that Merge with the mover as source, so receiver-owned transport can carry the existing instance to another Space or Inventory. Without an eligible cell, Move does nothing.
 
 One available weighted set is chosen; if none qualifies, nothing is emitted. Its guaranteed and chance rolls resolve in authored order. One chance check gates its entire roll, and outcome Rules may discard results without rerolling. Order matters: a Template reset erases earlier Item outputs in its Space, while later outputs use the new Board. The last successful Space outcome wins. `space: "previous"` refers only to the last committed navigation; without one, it does nothing.
 
@@ -100,15 +100,23 @@ Hint: Space Outcome, Space Merge, Inventory Destination, Template Outcome
 
 Player navigation and Item transport are independent; a Template outcome creates or resets a Board but never navigates.
 
-- **Both:** Give the portal Line a Space outcome and its Item a receiver-owned Space Merge. Point both mechanisms at the same numbered Space, or at the same Inventory Template UID. Inventory initializes on first use. A Template reset in the transporting Merge would erase the moved Item.
+- **Both:** Give the portal Line a Space outcome and its Item a receiver-owned Space Merge. Point both at the same numbered Space or Inventory Template UID. A Template reset in the transporting Merge would erase the moved Item.
 - **Player only:** Keep the Space outcome and omit receiver-owned Space Merge. The portal provides no general dragged-Item transport, as useful for equipment-restricted dungeons.
 - **Split route:** Deliberately give player and Items different destinations for a puzzle. Configure each return route separately.
+
+## Wandering Through Portals
+
+Hint: Move Outcome, Clock Interval, Space Merge, Inventory Destination, Item States
+
+A creature can cross Spaces without a scripted spawn: let its interval Move land on a portal whose Space Merge transports it. The same instance can return through another portal. A Ghost may bump into a haunted castle's exit Door and emerge outside; give the castle entrance a Space Merge back to its numbered interior or instance-owned Inventory. Movement distance and Board layout determine whether the Ghost can reach each portal, but Move does not guarantee when it will.
+
+An Unlocked Door can let both player and Ghost leave; a Locked Door variant can omit Item transport. Let the player use an ordinary exit Line or spend a Key to lock the Door before leaving. If they leave it unlocked, the Ghost may follow later. Provide an unlock route if return access matters.
 
 ## Gateways and Changing Worlds
 
 Hint: Weighted Outcome Sets, Template Outcome, Space Outcome, Random Item Placement
 
-A Gateway can offer portals to farms, mines, shops, or tents on the starting Board or appear later. For a variable farm, give its portal Line weighted outcome sets that each apply one of several Templates to the farm's numbered Space and then navigate the player there. The chosen Template can contain chests or starter Items whose own outcomes scatter random supplies, creating a world that feels generated anew. Template outcomes can also target several numbered Spaces in one roll, even remaking all addressed world Spaces at a chosen moment. Each reset destroys the old Board contents and work in its target Space, so plan return routes and anything that must survive the change.
+A Gateway can offer portals to farms, mines, shops, or tents. For a variable farm, give its portal Line weighted outcomes that apply one of several Templates to the farm's numbered Space, then navigate the player there. Chests or starter Items can scatter random supplies, creating a world that feels generated anew. One roll can reset several numbered Spaces, even the whole addressed world; plan return routes and anything that must survive those resets.
 
 ## Containers and Inventories
 
@@ -117,27 +125,39 @@ Hint: Inventory and Previous Space outcomes, Space Merge, Board Template, Move O
 1. Give the container a Line with a Space outcome targeting Inventory and a Template; this opens its own room.
 2. Put an exit Item in that Template with a `space: "previous"` Line outcome to return the player.
 3. Give the container a receiver-owned Space Merge targeting Inventory with the same Template, so dragged Items enter that room.
-4. Give the exit Item a receiver-owned Space Merge to Previous Space, so dragged Items can leave. Without previous navigation, player return is a no-op and item transport rejects the drop.
+4. Give the exit Item a receiver-owned Space Merge to Previous Space, so dragged Items can leave. Without previous navigation, player return does nothing and Item transport rejects the drop.
 
-The container can also move. A Caravan or mischievous Chest can run an interval Line with Move: its entrance wanders across the Board while the same Item instance keeps the same Inventory and contents. Move chooses among eligible cells rather than following a route; a collision Merge that removes the owner also destroys its Inventory recursively.
+A Caravan or mischievous Chest can wander with interval Move while its instance keeps the same Inventory and contents. A collision Merge that destroys the owner also destroys its Inventory recursively.
 
 ## Rooms, Dungeons, and Minigames
 
 Hint: Board Template, Space Outcome, Merge, Clock Lifetime
 
-Build a dungeon from addressed Spaces with distinct Templates, sizes, puzzles, and portal Items. Portal Lines navigate; Merges can unlock routes. It need not be an Inventory: fixed addresses allow revisits whenever a route is available. `Previous Space` remembers only the last committed navigation, not the route through the dungeon. A final exit from a multi-Space dungeon should use the fixed address of the outside world Space; give dragged Items a receiver-owned Space Merge to that address if they should leave too.
+Build a dungeon from addressed Spaces with distinct Templates, sizes, puzzles, and portals. It need not be an Inventory: fixed addresses allow revisits. Since `Previous Space` remembers only the last navigation, a multi-Space dungeon's final exit needs the outside world's fixed address; give dragged Items a Space Merge there if they should leave too.
 
-For a key puzzle, route the player through a portal Line to one Space while the portal's receiver-owned Space Merge sends the dragged Key through another. The player must discover how to reach the Key's destination; provide a route for both player and Key to reunite at a Chest, unlocked by a directional Merge. If the Chest opens an Inventory, its exit Item needs a receiver-owned Merge to Previous Space so loot can be dragged back out; player return uses its own Space outcome.
+For a key puzzle, route the player through a portal Line while its Space Merge sends the dragged Key elsewhere. Provide paths for them to reunite at a Chest opened by directional Merge. If its loot is in an Inventory, give that room an exit for both player and Items as described under Containers and Inventories.
 
-A dungeon can make that Chest or a loot-carrying creature wander with Move, turning a fixed room puzzle into an interception problem. Its Inventory remains bound to the moving instance, so catching it later still opens the same contents.
+A Chest or loot-carrying creature can wander with Move, turning a fixed puzzle into an interception problem; its Inventory stays with that instance.
 
-For a timed room, give an Item finite Clock lifetime and an `item-termination` Line with a Template outcome that replaces the room on expiry. A collapse can remove contents and exits but does not move the player. Provide an escape route unless being stranded and loading an earlier save is intentional.
+For a timed room, give an Item finite Clock lifetime and an `item-termination` Line whose Template outcome replaces the room. A collapse removes contents and exits but does not move the player. Provide an escape route unless loading an earlier save is intentional; the game has no dedicated hard Game Over and keeps autosave, manual save, and older checkpoints.
+
+## Timed World Transitions
+
+Hint: Clock Lifetime, Item Termination, Rules, Template Outcome
+
+For dawn or a timed ending, place a Moon Item with finite Clock lifetime beside a success marker such as a Lit Beacon. Give it mutually exclusive `item-termination` Lines: enable the good result when the marker exists, and disable the bad result under that condition. Their Template outcomes can remake the chosen Space into dawn or disaster. Without exclusive Rules, weights choose the ending by chance.
 
 ## Interdependent Production Chains
 
 Hint: Line Inputs, Item Outcomes, Jobs, Rules, Board Capacity
 
-Build an economy as a network of producers: resource sources feed workshops, whose outputs become inputs for other buildings. For example, a mine supplies ore and a coal source supplies fuel to a foundry; its ingots then feed a tool workshop. Each building's Lines define what it consumes, how long work takes, and what it produces. The player can coordinate production through Jobs, while Rules and Clock can gate or automate selected steps. Plan Board space and output placement so one stage can actually supply the next; an authored dependency does not transport Items by itself.
+Build an economy as a network of producers: a mine supplies ore and a coal source fuel to a foundry, whose ingots feed a tool workshop. Lines define each stage's inputs, runtime, and outputs; Jobs coordinate them, while Rules and Clock can gate or automate steps. An authored dependency does not transport Items by itself, so plan where outputs land.
+
+## Alternative Production Routes
+
+Hint: Line Inputs, Runtime, Item Outcomes, Directional Merge, Clock Lifetime
+
+Give one producer several Lines for the same product with different inputs, runtimes, and equipment cycles. Serakki's Copper Mine spends a Candle for slower extraction; its faster route spends a lit Lantern and returns an Empty Lantern. A Candle can refill it, while an unused lit Lantern eventually goes out. Both routes spend a mine Unit: the player chooses simpler preparation or faster production with upkeep.
 
 ## Item-Based Costs and Gates
 
@@ -157,13 +177,13 @@ There is no dedicated Quest system. A Quest Item can own a Line that requires re
 
 Hint: Explicit Merge, Target Replacement, Line Outcome, Board Capacity
 
-Merges can form playful upgrade chains or practical bundles: dragging Wood onto Wood can consume one piece and replace the other with a bundled Item such as a Wood Stack. Since Items do not stack automatically, a bundle acts as a higher-value resource while freeing a Board cell. Give the bundle a Line that produces the component pieces again so players can spend them separately. How many bundle tiers exist, and which producers accept each tier, are authoring choices; allow enough free cells for splitting.
+Merges can form upgrade chains or practical bundles: dragging Wood onto Wood can consume one piece and replace the other with a Wood Stack. Since Items do not stack automatically, bundles free Board cells and act as higher-value resources. Give each bundle a Line to split it again; authors choose how many tiers and which producers accept them. Splitting needs room for every component.
 
 ## Perishable Supply and Packaging
 
 Hint: Clock Lifetime, Item Termination, Directional Merge, Target Replacement
 
-Perishability belongs to the authored Item state. A finite Clock lifetime can turn unused goods into spoiled variants; packaging through Merge can create a new state with a longer lifetime or none. In Serakki, loose Grain Seed spoils sooner than Sack With Grain Seed, Raw Game Meat spoils, and Laboratory Glassware With Milk has no timer. These choices make storage and processing part of the economy: overproduction can occupy Board space and spoil before the player can use it.
+Perishability belongs to the authored Item state. Clock lifetime can turn goods into spoiled variants; packaging through Merge can give them a longer lifetime or none. In Serakki, loose Grain Seed spoils sooner than Sack With Grain Seed, Raw Game Meat spoils, and Laboratory Glassware With Milk has no timer. Storage and processing matter because overproduction may spoil before use.
 
 ## Hands-On Crafting Chains
 
@@ -177,17 +197,29 @@ Hint: Merge, Units Input, Item Termination, Line Trigger
 
 Prepare a finite resource by hand, then let a nearby producer repeatedly spend its Units through a `target` input, manually or at Clock intervals. On depletion, a terminal Line can create an empty version to prepare again. In Serakki, Compost and Corn Kernels prepare an Empty Corn Field; a nearby Corn Farm spends the planted field's Units, then depletion returns the empty field. Sheep Pen and Sheep Farm use the same restocking cycle.
 
+## Triggered Production Bursts
+
+Hint: Directional Merge, Target Replacement, Clock Interval, Weighted Outcome Sets, Clock Lifetime
+
+A one-time payment can turn an Item into a temporary producer. In Serakki, dragging a Coin onto Well With Beer creates Wishing Well With Beer: its interval Line draws weighted beer-related outputs until lifetime expiry returns an Empty Well. The same pattern suits a ritual, festival, or reward fountain; duration and weights shape the event.
+
 ## Autonomous Behavior
 
 Hint: clock-interval, Move Outcome, Directional Merge, Distance Query
 
-Use weighted `clock-interval` Lines, Move outcomes, Rules, and distance queries to react to surroundings. A wolf can wander as the same live Item; if it lands on a Sheep and owns the matching directional Merge, that interaction can transform the encounter and produce bones or meat. Other Lines can independently react to nearby Items. Move avoids destroying an actor and spawning a fresh copy just to change its position.
+Use weighted `clock-interval` Lines, Move, Rules, and distance queries to react to surroundings. A wolf can wander as the same instance, then land on a Sheep and trigger its directional Merge to produce bones or meat. Other Lines can react to nearby Items without a collision.
+
+## Temporary Containment
+
+Hint: Directional Merge, Target Replacement, Clock Lifetime, Item Termination
+
+A trap can buy time without removing a threat permanently. In Serakki, a Ghost merged onto an Empty Bed becomes a Haunted Bed, which releases the Ghost and Bed after its Clock lifetime. A Bed With Teddy Bear holds the Ghost longer before releasing both. The prepared target determines the length of the safe window; the player still needs a plan for what escapes later. Move can make such an encounter happen when the wandering source lands on a matching target.
 
 ## Cascading Consequences
 
 Hint: Directional Merge, Move Outcome, Item Outcome, Clock Lifetime, Weighted clock-interval Lines, Rules
 
-One interaction can solve an immediate problem and create a delayed one. In Serakki, dragging a Bear onto a Beehive produces Bear Chased By Bees; after its Clock lifetime it becomes a Sick Bear. That bear usually idles but can emit Disease through a lower-weight interval Line, which can unlock sickness behavior in nearby Sheep. If the Bear has an interval Move, landing on the Beehive can trigger its explicit Merge without player input; mere proximity cannot. Use such chains to make players consider what their solution may unleash later.
+One interaction can solve an immediate problem and create a delayed one. In Serakki, a Bear merged onto a Beehive becomes Bear Chased By Bees; after its Clock lifetime it becomes a Sick Bear. A lower-weight interval Line can emit Disease, unlocking sickness behavior in nearby Sheep; eventual remains occupy the Board too. The Bear's Move may trigger its Beehive Merge through collision. A treatment Line or hand-crafted herb cure can contain the resulting disease.
 
 ## Primitive Combat and Wounded States
 
@@ -201,13 +233,17 @@ Hint: Item Outcome, Move Outcome, Weighted clock-interval Lines, Units Input, Di
 
 A heavy-industry producer can consume coal and raw ore, then emit an Air Pollution Item alongside its product. Give the pollution one Unit and weighted interval Lines: a common drift uses Move to relocate the same cloud; a rarer dispersal spends its Unit without replacement. Nearby farms can query for pollution and either slow their production with a runtime Rule or disable it entirely. This creates a reason to build a purifier whose Line consumes nearby pollution, possibly requiring a filter or other supply.
 
+## Waste Management
+
+Hint: Item Outcomes, Clock Interval, Item Termination, Line Inputs, Board Capacity
+
+Production, animals, and accidents can leave physical waste on the Board: Serakki includes Bio-Waste, Waste, Toxic Waste, and Clutter. Even harmless debris occupies cells needed for work and new Items. For a small domestic example, a Beagle Puppy tearing a pillow periodically scatters Cotton Wool and Cotton Fabric, then returns to its ordinary state when its lifetime ends. Give such byproducts a deliberate fate: collection, reuse as materials, processing in a dedicated building, or disposal. Waste can become a useful secondary supply chain; leaving it unmanaged makes space and cleanup part of the economic challenge.
+
 ## Escalating Hazards
 
 Hint: Clock Interval, Weighted Lines, Chance Roll, Item Outcome, Board Capacity
 
-Give a hazard an interval Line that creates more of itself; weights or chance rolls can make spreading uncertain. New copies can spread too, pressing the player to contain them before they occupy the Board and block production or placement. Available cells still constrain successful outcomes, so design the threat and its cleanup route together. The game has no dedicated hard Game Over: installed games keep a current autosave, a separate manual save, and older checkpoints, allowing harsh scenarios that players may recover from by loading an earlier state.
-
-For a timed ending, place a Moon Item with finite Clock lifetime on the same Space as a success marker such as a Lit Beacon. Give it two mutually exclusive `item-termination` Lines: enable the good result when the marker exists, and disable the bad result under that same condition. Their Template outcomes can remake the chosen Space into dawn or disaster when the Moon expires. Without exclusive Rules, both Lines remain eligible and their weights select the ending by chance.
+Give a hazard an interval Line that creates more of itself; weights or chance rolls make spreading uncertain. New copies can spread too, pressing the player to contain them before they fill the Board. Design the threat and its cleanup route together.
 
 # Discovery
 
@@ -229,7 +265,7 @@ For questions about Item interactions, start with directional Merges, then inspe
 
 Hint: Space Outcome, Space Merge, Rules
 
-Outcomes can choose among weighted Space or Inventory destinations, subject to Rules. Entry can also require inputs or spend Units, since it remains an ordinary Line. Player navigation and item transport are configured independently: admit a player to a dungeon without their equipment, send Items into a black hole the player cannot enter, or send the player and dragged Items to different Spaces. Together, Spaces, Inventories, and Templates can express mazes, searches, quests, and other elaborate scenarios without special mechanics.
+Outcomes can choose weighted Space or Inventory destinations subject to Rules, inputs, or Units costs. Since player and Item routes are independent, a dungeon can bar equipment, a black hole can admit Items but not players, or one portal can send each to a different Space. Use these primitives for mazes, searches, and puzzles.
 
 # Serakki Tips
 
