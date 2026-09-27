@@ -369,6 +369,57 @@
 					"itemUid": "rok1ie5bkngxk1qbyre9mssz"
 				}
 			]
+		},
+		{
+			"uid": "81547067-9b24-4b8a-b0b5-e23f8de6e8d4",
+			"title": "Tutorial - 01",
+			"width": 5,
+			"height": 9,
+			"board": [
+				{
+					"x": 2,
+					"y": 3,
+					"itemUid": "j0p6g891s9lsf4arfij16v75"
+				},
+				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "r1bwgq17svgdpoghdx1ein35"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "w9timok1a9bltoim6a170hoy"
+				}
+			]
+		},
+		{
+			"uid": "6e70bb8a-f266-4e30-9887-f1adadfd8ee8",
+			"title": "Tutorial - 02",
+			"width": 9,
+			"height": 5,
+			"board": [
+				{
+					"x": 3,
+					"y": 2,
+					"itemUid": "j0p6g891s9lsf4arfij16v75"
+				},
+				{
+					"x": 4,
+					"y": 2,
+					"itemUid": "boc9n026tn3h3pumad7nx2zi"
+				},
+				{
+					"x": 5,
+					"y": 2,
+					"itemUid": "smm0dxgs3l2pxr1g7mvpm32u"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "d45w3z3rsorgnc0oaoxtmfue"
+				}
+			]
 		}
 	],
 	"start": {
@@ -376,7 +427,7 @@
 		"spaces": [
 			{
 				"space": 0,
-				"templateUid": "blnlysibqlvgocdqibrsovdf"
+				"templateUid": "81547067-9b24-4b8a-b0b5-e23f8de6e8d4"
 			},
 			{
 				"space": 1,

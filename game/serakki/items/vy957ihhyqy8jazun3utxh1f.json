@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vy957ihhyqy8jazun3utxh1f",
+		"title": "Key Ctrl",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ruj7slwjyhska20h0ccrt7rh"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}
