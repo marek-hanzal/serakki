@@ -102,6 +102,12 @@ Player navigation and Item transport are independent; a Template outcome creates
 - **Player only:** Keep the Space outcome and omit receiver-owned Space Merge. The portal provides no general dragged-Item transport, as useful for equipment-restricted dungeons.
 - **Split route:** Deliberately give player and Items different destinations for a puzzle. Configure each return route separately.
 
+## Gateways and Changing Worlds
+
+Hint: Weighted Outcome Sets, Template Outcome, Space Outcome, Random Item Placement
+
+A Gateway can offer portals to farms, mines, shops, or tents on the starting Board or appear later. For a variable farm, give its portal Line weighted outcome sets that each apply one of several Templates to the farm's numbered Space and then navigate the player there. The chosen Template can contain chests or starter Items whose own outcomes scatter random supplies, creating a world that feels generated anew. Template outcomes can also target several numbered Spaces in one roll, even remaking all addressed world Spaces at a chosen moment. Each reset destroys the old Board contents and work in its target Space, so plan return routes and anything that must survive the change.
+
 ## Containers and Inventories
 
 Hint: Inventory and Previous Space outcomes, Space Merge, Board Template
@@ -115,7 +121,9 @@ Hint: Inventory and Previous Space outcomes, Space Merge, Board Template
 
 Hint: Board Template, Space Outcome, Merge, Clock Lifetime
 
-Build a dungeon from addressed Spaces with distinct Templates, sizes, puzzles, and portal Items. Portal Lines navigate; Merges can unlock routes. It need not be an Inventory: fixed addresses allow revisits whenever a route is available.
+Build a dungeon from addressed Spaces with distinct Templates, sizes, puzzles, and portal Items. Portal Lines navigate; Merges can unlock routes. It need not be an Inventory: fixed addresses allow revisits whenever a route is available. `Previous Space` remembers only the last committed navigation, not the route through the dungeon. A final exit from a multi-Space dungeon should use the fixed address of the outside world Space; give dragged Items a receiver-owned Space Merge to that address if they should leave too.
+
+For a key puzzle, route the player through a portal Line to one Space while the portal's receiver-owned Space Merge sends the dragged Key through another. The player must discover how to reach the Key's destination; provide a route for both player and Key to reunite at a Chest, unlocked by a directional Merge. If the Chest opens an Inventory, its exit Item needs a receiver-owned Merge to Previous Space so loot can be dragged back out; player return uses its own Space outcome.
 
 For a timed room, give an Item finite Clock lifetime and an `item-termination` Line with a Template outcome that replaces the room on expiry. A collapse can remove contents and exits but does not move the player. Provide an escape route unless being stranded and loading an earlier save is intentional.
 
@@ -125,11 +133,31 @@ Hint: Line Inputs, Item Outcomes, Jobs, Rules, Board Capacity
 
 Build an economy as a network of producers: resource sources feed workshops, whose outputs become inputs for other buildings. For example, a mine supplies ore and a coal source supplies fuel to a foundry; its ingots then feed a tool workshop. Each building's Lines define what it consumes, how long work takes, and what it produces. The player can coordinate production through Jobs, while Rules and Clock can gate or automate selected steps. Plan Board space and output placement so one stage can actually supply the next; an authored dependency does not transport Items by itself.
 
+## Item-Based Costs and Gates
+
+Hint: Material Input, Rules, Item Outcome
+
+There is no built-in global gold or mana balance. An Item's value comes from what a recipe or gate requires, so authors can make key resources act as currency without a special currency system. Serakki represents work and expertise with Labor and Knowledge Items: building a forge can require both, alongside physical materials. Use Line inputs when the cost should be consumed or reserved; use Rules when mere presence should unlock an action.
+
+Tiers are an optional authoring convention, not an engine rank. Ordinary work might accept Labor Tier 1, while a precise masterwork requires Labor Tier 4; Knowledge and other resources can use the same idea. Each tier is an authored Item, and recipes must explicitly request the intended one. Authors decide whether tiers exist and how to obtain them.
+
+## Item-Based Quests
+
+Hint: Item Line, Material Input, Units Input, Item Outcome, Directional Merge
+
+There is no dedicated Quest system. A Quest Item can own a Line that requires requested goods, spends its own Unit on completion, and produces rewards. This makes the contract a physical Board object whose cost includes the space it occupies. Offer a discard interaction when quests are optional: in Serakki, dragging an unwanted Quest onto a burning campfire consumes it.
+
 ## Merge-Based Resource Bundles
 
 Hint: Explicit Merge, Target Replacement, Line Outcome, Board Capacity
 
 Merges can form playful upgrade chains or practical bundles: dragging Wood onto Wood can consume one piece and replace the other with a bundled Item such as a Wood Stack. Since Items do not stack automatically, a bundle acts as a higher-value resource while freeing a Board cell. Give the bundle a Line that produces the component pieces again so players can spend them separately. How many bundle tiers exist, and which producers accept each tier, are authoring choices; allow enough free cells for splitting.
+
+## Hands-On Crafting Chains
+
+Hint: Directional Merge, Source Action, Target Replacement, Item Outcome
+
+Build a manual recipe as a sequence of Item states and directional Merges. For a stew, the player gathers wood, lights a prepared hearth, heats a water-filled pot, chops harvested vegetables on a cutting board, and adds them with meat obtained by hunting. Each step can consume an ingredient and replace the receiving Item with its next state; reusable tools can survive. The intermediate Items make preparation, order, and required supplies visible on the Board. A Clock or Line can add a waiting step if cooking should take time.
 
 ## Prepared Resource Loops
 
@@ -154,6 +182,12 @@ Combat can be an authored interaction rather than a separate system. Dragging a 
 Hint: Item Outcome, Weighted clock-interval Lines, Units Input, Distance Query, Runtime Rule, Disable Rule
 
 A heavy-industry producer can consume coal and raw ore, then emit an Air Pollution Item alongside its product. Give the pollution one Unit and weighted interval Lines: a common drift spends that Unit and creates a fresh cloud at random placement; a rarer dispersal spends it without replacement. Nearby farms can query for pollution and either slow their production with a runtime Rule or disable it entirely. This creates a reason to build a purifier whose Line consumes nearby pollution, possibly requiring a filter or other supply.
+
+## Escalating Hazards
+
+Hint: Clock Interval, Weighted Lines, Chance Roll, Item Outcome, Board Capacity
+
+Give a hazard an interval Line that creates more of itself; weights or chance rolls can make spreading uncertain. New copies can spread too, pressing the player to contain them before they occupy the Board and block production or placement. Available cells still constrain successful outcomes, so design the threat and its cleanup route together. The game has no dedicated hard Game Over: installed games keep a current autosave, a separate manual save, and older checkpoints, allowing harsh scenarios that players may recover from by loading an earlier state.
 
 # Discovery
 
