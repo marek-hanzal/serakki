@@ -3,7 +3,6 @@ import { z } from "zod";
 import { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import { QuerySchema } from "~/item-query/schema/QuerySchema";
 
-import { BaseSchema } from "./BaseSchema";
 import { TypeSchema } from "./TypeSchema";
 import { ModeSchema } from "./ModeSchema";
 import { UnitCostSchema } from "./UnitCostSchema";
@@ -19,7 +18,6 @@ import { UnitSourceSchema } from "./UnitSourceSchema";
  */
 export const MaterialSchema = z
 	.object({
-		...BaseSchema.shape,
 		units: UnitCostSchema.safeExtend({
 			from: z.literal(UnitSourceSchema.enum.Self, {
 				error: "Material inputs can pay Units only from self; use a Units input to pay a Board target.",

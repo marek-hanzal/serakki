@@ -91,8 +91,12 @@ const changeInput = async (input: HTMLInputElement, value: string) => {
 	});
 };
 
-const withoutUnitsUnitsInput = {
+const targetUnitsInput = {
 	type: "units",
+	units: {
+		cost: 1,
+		from: "target",
+	},
 	query: {
 		distance: "close",
 		selector: {
@@ -182,10 +186,10 @@ describe("InputControl", () => {
 		);
 	});
 
-	it("edits target query reach while keeping Target as the default unit payer", async () => {
+	it("edits target query reach while preserving its explicit unit payer", async () => {
 		const { container, root } = createContainer();
 		const onChangeFn = vi.fn();
-		await renderInput(root, withoutUnitsUnitsInput, onChangeFn);
+		await renderInput(root, targetUnitsInput, onChangeFn);
 
 		const unitCost = container.querySelector('[data-ui="EditorInputUnitCost"]');
 		if (unitCost === null) throw new Error("Expected Units unit cost controls.");
@@ -196,13 +200,13 @@ describe("InputControl", () => {
 		if (nearClose === null) throw new Error("Expected Near-Close query control.");
 		await act(async () => nearClose.click());
 		expect(onChangeFn).toHaveBeenLastCalledWith({
-			...withoutUnitsUnitsInput,
+			...targetUnitsInput,
 			units: {
 				cost: 1,
 				from: "target",
 			},
 			query: {
-				...withoutUnitsUnitsInput.query,
+				...targetUnitsInput.query,
 				distance: "near-close",
 			},
 		});
@@ -223,13 +227,13 @@ describe("InputControl", () => {
 		await renderInput(
 			root,
 			{
-				...withoutUnitsUnitsInput,
+				...targetUnitsInput,
 				units: {
 					cost: 99_999,
 					from: "target",
 				},
 				query: {
-					...withoutUnitsUnitsInput.query,
+					...targetUnitsInput.query,
 					selector: {
 						type: "item",
 						itemUid: "",
@@ -264,13 +268,13 @@ describe("InputControl", () => {
 		await renderInput(
 			root,
 			{
-				...withoutUnitsUnitsInput,
+				...targetUnitsInput,
 				units: {
 					cost: 1,
 					from: "target",
 				},
 				query: {
-					...withoutUnitsUnitsInput.query,
+					...targetUnitsInput.query,
 					selector: {
 						type: "item",
 						itemUid: payer.uid,
@@ -299,7 +303,7 @@ describe("InputControl", () => {
 		await act(async () => {
 			root.render(
 				<InputControl
-					input={withoutUnitsUnitsInput}
+					input={targetUnitsInput}
 					issues={[
 						{
 							message: "Choose a target with units.",
@@ -367,13 +371,13 @@ describe("InputControl", () => {
 		};
 		const { container, root } = createContainer();
 		await renderInput(root, {
-			...withoutUnitsUnitsInput,
+			...targetUnitsInput,
 			units: {
 				cost: 1,
 				from: "target",
 			},
 			query: {
-				...withoutUnitsUnitsInput.query,
+				...targetUnitsInput.query,
 				selector: {
 					type: "item",
 					itemUid: withoutUnits.uid,

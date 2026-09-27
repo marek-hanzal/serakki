@@ -38,6 +38,10 @@ it("finds inputs, rule dependencies and every authored outcome alternative witho
 			},
 			{
 				type: "units",
+				units: {
+					cost: 1,
+					from: "target",
+				},
 				query: {
 					distance: "close",
 					selector: {

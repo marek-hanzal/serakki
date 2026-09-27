@@ -8,7 +8,7 @@ export const bindSelfPaidUnitsInputsToOwnerFn = (
 	lines.map((line) => ({
 		...line,
 		input: line.input.map((input) =>
-			input.type === "units" && input.units?.from === "self"
+			input.type === "units" && input.units.from === "self"
 				? {
 						...input,
 						query: {
