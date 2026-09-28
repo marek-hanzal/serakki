@@ -4,10 +4,9 @@ import { pipeline } from "node:stream/promises";
 import { Effect } from "effect";
 import sharp from "sharp";
 
+import { ArtworkPngLimits } from "~/game-config-resource/constant/ArtworkPngLimits";
 import { PngResourceLimits } from "~/game-config-resource/constant/PngResourceLimits";
 import { validatePngResourceFileFx } from "~/game-config-resource/fx/validatePngResourceFileFx";
-
-const maxArtworkDimension = 512;
 
 /** Streams one square Artwork PNG into a bounded normalized RGBA file. */
 export const normalizeArtworkPngFileFx = Effect.fn("normalizeArtworkPngFileFx")(
@@ -47,8 +46,8 @@ export const normalizeArtworkPngFileFx = Effect.fn("normalizeArtworkPngFileFx")(
 							.toColourspace("srgb")
 							.ensureAlpha()
 							.resize({
-								width: maxArtworkDimension,
-								height: maxArtworkDimension,
+								width: ArtworkPngLimits.maxDimension,
+								height: ArtworkPngLimits.maxDimension,
 								fit: "inside",
 								withoutEnlargement: true,
 							})
@@ -65,8 +64,8 @@ export const normalizeArtworkPngFileFx = Effect.fn("normalizeArtworkPngFileFx")(
 					if (
 						output.width === undefined ||
 						output.height === undefined ||
-						output.width > maxArtworkDimension ||
-						output.height > maxArtworkDimension ||
+						output.width > ArtworkPngLimits.maxDimension ||
+						output.height > ArtworkPngLimits.maxDimension ||
 						output.width !== output.height ||
 						output.channels !== 4
 					)

@@ -12,6 +12,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { ArtworkCollectionInputSchema } from "./ArtworkCollectionInputSchema";
+import type { readArtworkPreviewFx } from "~/authoring-mcp/fx/readArtworkPreviewFx";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { ProjectGraph } from "~/graph/type/ProjectGraph";
@@ -51,6 +52,17 @@ const KnowledgeInputSchema = z.object({}).strict().meta({
 	title: "Knowledge handbook tool input",
 	description: "The knowledge handbook tool accepts no arguments.",
 });
+
+const ArtworkPreviewInputSchema = z
+	.object({
+		artworkId: IdSchema.describe("The exact Artwork UID returned by artwork_collection."),
+	})
+	.strict()
+	.meta({
+		$id: "urn:serakki:schema:mcp:artwork-preview-input",
+		title: "Artwork preview tool input",
+		description: "One existing Artwork resource in the currently open project.",
+	});
 
 const BoardSnapshotInputSchema = z
 	.object({
@@ -428,6 +440,11 @@ const createServerFn = (
 	notifyProjectChangedFn: (projectId: string) => void,
 	repository: ProjectRepositoryService,
 	readProjectContextFn: () => string | undefined,
+	readPreviewFx: (
+		projectId: string,
+		artworkId: string,
+	) => Effect.Effect<readArtworkPreviewFx.Result, unknown, never>,
+	requestOrigin: string | undefined,
 	boardCommandFx: (
 		projectId: string,
 		commands: BoardCommandSchema.Type["commands"],
@@ -823,6 +840,58 @@ const createServerFn = (
 				),
 			),
 	);
+	server.registerTool(
+		"artwork_preview",
+		{
+			annotations: EditorToolAnnotations.readOnly,
+			description:
+				"See one exact Artwork image from artwork_collection. Returns a real image/png content block, bounded to 512 x 512 px, plus a direct browser-download URL for clients that cannot display MCP images. The HTTP image URL is open without OAuth while this MCP listener and the same project remain open. Large source PNGs are never sent unchanged.",
+			inputSchema: ArtworkPreviewInputSchema,
+		},
+		async ({ artworkId }) => {
+			try {
+				const { projectId, preview } = await runPromiseFn(
+					Effect.gen(function* () {
+						const project = yield* readProjectFx();
+						return {
+							projectId: project.projectId,
+							preview: yield* readPreviewFx(project.projectId, artworkId),
+						};
+					}),
+				);
+				const url =
+					requestOrigin === undefined
+						? undefined
+						: new URL(
+								`/projects/${encodeURIComponent(projectId)}/artworks/${encodeURIComponent(artworkId)}/preview`,
+								requestOrigin,
+							).href;
+				return {
+					content: [
+						{
+							type: "text" as const,
+							text: `Artwork ${artworkId} (image/png, ${preview.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url}`}`,
+						},
+						{
+							type: "image" as const,
+							data: preview.bytes.toString("base64"),
+							mimeType: "image/png",
+						},
+					],
+				};
+			} catch (cause) {
+				return {
+					isError: true,
+					content: [
+						{
+							type: "text" as const,
+							text: `Editor operation failed: ${errorTextFn(cause)}`,
+						},
+					],
+				};
+			}
+		},
+	);
 	registerNoteToolsFn({
 		notifyProjectChangedFn,
 		readProjectFx,
@@ -928,12 +997,19 @@ export const createServerFx = Effect.fn("createServerFx")(
 	({
 		notifyProjectChangedFn,
 		readProjectContextFn,
+		readPreviewFx,
+		readPreviewOriginFn,
 		repository,
 		boardCommandFx,
 		runPromiseFn,
 	}: {
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectContextFn: () => string | undefined;
+		readonly readPreviewFx: (
+			projectId: string,
+			artworkId: string,
+		) => Effect.Effect<readArtworkPreviewFx.Result, unknown, never>;
+		readonly readPreviewOriginFn: (requestInfo: Request | undefined) => string | undefined;
 		readonly repository: ProjectRepositoryService;
 		readonly boardCommandFx: (
 			projectId: string,
@@ -948,12 +1024,14 @@ export const createServerFx = Effect.fn("createServerFx")(
 			createProjectGraphFx(),
 			(graph) =>
 				({
-					create: () =>
+					create: ({ requestInfo }: { readonly requestInfo?: Request }) =>
 						createServerFn(
 							graph,
 							notifyProjectChangedFn,
 							repository,
 							readProjectContextFn,
+							readPreviewFx,
+							readPreviewOriginFn(requestInfo),
 							boardCommandFx,
 							runPromiseFn,
 						),

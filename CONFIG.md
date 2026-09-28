@@ -181,7 +181,7 @@ edit the smallest owning root/item/resource
 
 Music and SFX are intentionally outside MCP authoring scope: the model cannot listen to and judge the audio. Do not add MCP audio catalogs, preview, import, editing, playlist management, or sound-event assignment tools. Audio selection and authoring belong to the Editor and its existing CLI workflows. Missing Music/SFX tools are not a parity defect.
 
-Resource lifecycle operations (including Artwork and general Images), image catalogs, and Build are also deliberately outside MCP automation scope. Keep resource import, replacement, metadata edits, deletion, optimization, and packaging in their existing Editor/CLI surfaces; do not add MCP counterparts. The existing read-only Artwork catalog remains available for assigning item visuals.
+Resource lifecycle operations (including Artwork and general Images), image catalogs, and Build are also deliberately outside MCP automation scope. Keep resource import, replacement, metadata edits, deletion, optimization, and packaging in their existing Editor/CLI surfaces; do not add MCP counterparts. The existing read-only Artwork catalog remains available for assigning item visuals. The read-only `artwork_preview` tool returns one bounded PNG as an MCP image block and a direct URL for ordinary browser download; it cannot modify resources. The local and remote MCP listeners serve the image without OAuth only while running and only for the currently open project.
 
 Canonical JSON reads retain saved audio references when they are part of the requested entity; general entity round-tripping preserves them. This does not make audio an MCP authoring capability or require dedicated audio projections.
 
