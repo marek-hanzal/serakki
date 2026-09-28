@@ -40,6 +40,20 @@ vi.mock("electron", () => ({
 let root: string | undefined;
 let server: LocalStartServer | undefined;
 
+const reservePort = () =>
+	new Promise<number>((resolveFn, rejectFn) => {
+		const probe = createServer();
+		probe.once("error", rejectFn);
+		probe.listen(0, "127.0.0.1", () => {
+			const address = probe.address();
+			if (address === null || typeof address === "string") {
+				rejectFn(new Error("Expected TCP port."));
+				return;
+			}
+			probe.close(() => resolveFn(address.port));
+		});
+	});
+
 afterEach(async () => {
 	server?.closeFn();
 	server = undefined;
@@ -61,18 +75,7 @@ describe("packaged local Start server", () => {
 			join(root, "server/index.mjs"),
 			'export const middleware = (_request, response) => { response.writeHead(200).end("ok"); };',
 		);
-		const port = await new Promise<number>((resolveFn, rejectFn) => {
-			const probe = createServer();
-			probe.once("error", rejectFn);
-			probe.listen(0, "127.0.0.1", () => {
-				const address = probe.address();
-				if (address === null || typeof address === "string") {
-					rejectFn(new Error("Expected TCP port."));
-					return;
-				}
-				probe.close(() => resolveFn(address.port));
-			});
-		});
+		const port = await reservePort();
 		server = await Effect.runPromise(
 			startLocalStartServerFx({
 				argv: [
@@ -80,6 +83,7 @@ describe("packaged local Start server", () => {
 					String(port),
 				],
 				root,
+				packaged: true,
 			}),
 		);
 		expect(electronState.cookie).toMatchObject({
@@ -89,12 +93,11 @@ describe("packaged local Start server", () => {
 		});
 		expect((await fetch(server.origin)).status).toBe(404);
 		expect((await fetch(`${server.origin}/api/health`)).status).toBe(200);
-		server.setApiHandlerFn((request, response) => {
-			if (request.url !== "/api/mcp") return false;
-			response.writeHead(401).end();
-			return true;
-		});
-		expect((await fetch(`${server.origin}/api/mcp`)).status).toBe(401);
+		expect((await fetch(`${server.origin}/api/mcp`)).status).toBe(200);
+		expect(
+			(await fetch(`${server.origin}/.well-known/oauth-authorization-server/api/oauth`))
+				.status,
+		).toBe(200);
 		expect((await fetch(`${server.origin}/api/health`)).status).toBe(200);
 		expect(
 			(
@@ -121,5 +124,27 @@ describe("packaged local Start server", () => {
 		expect(malformedResponse).toMatch(/^HTTP\/1\.1 400/u);
 		expect((await fetch(`${server.origin}/api/health`)).status).toBe(200);
 		expect(electronState.exit).not.toHaveBeenCalled();
+	});
+
+	it("serves Start API routes during development without an Electron UI cookie", async () => {
+		root = await mkdtemp(join(tmpdir(), "serakki-start-server-dev-"));
+		await mkdir(join(root, "server"));
+		await writeFile(
+			join(root, "server/index.mjs"),
+			'export const middleware = (_request, response) => { response.writeHead(200).end("ok"); };',
+		);
+		server = await Effect.runPromise(
+			startLocalStartServerFx({
+				argv: [
+					"--port",
+					String(await reservePort()),
+				],
+				root,
+				packaged: false,
+			}),
+		);
+		expect(electronState.cookie).toBeUndefined();
+		expect((await fetch(`${server.origin}/api/mcp`)).status).toBe(200);
+		expect((await fetch(`${server.origin}/main-menu`)).status).toBe(404);
 	});
 });

@@ -120,7 +120,9 @@ it("pairs Board screenshots with command IDs and serves their PNG bytes only for
 		if (url === undefined) throw new Error("Expected a public screenshot URL.");
 		return url;
 	});
-	expect(new URL(urls[0]!).pathname).toMatch(/^\/api\/board\/screenshots\/[A-Za-z0-9_-]{32}\.png$/u);
+	expect(new URL(urls[0]!).pathname).toMatch(
+		/^\/api\/board\/screenshots\/[A-Za-z0-9_-]{32}\.png$/u,
+	);
 	expect(urls[0]).not.toBe(urls[1]);
 	for (const [index, url] of urls.entries()) {
 		const response = await fetch(url);

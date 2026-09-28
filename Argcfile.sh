@@ -22,7 +22,7 @@ clean_desktop() {
 }
 
 build_desktop() {
-	vite build
+	start:build
 	electron-vite build
 	cp .out/desktop/build/renderer/electron-renderer.html .out/desktop/build/renderer/index.html
 	node --check .out/desktop/build/main/index.js
@@ -542,12 +542,19 @@ version() {
 
 # @cmd Start the Electron application in development mode
 dev() {
+	start:build
 	electron-vite dev
 }
 
 # @cmd Start development with the loopback Chromium control endpoint
 dev-control() {
+	start:build
 	SERAKKI_DEV_CONTROL=1 electron-vite dev
+}
+
+# @cmd Build the embedded TanStack Start server and client
+start:build() {
+	vite build
 }
 
 # @cmd Inspect the editor MCP endpoint

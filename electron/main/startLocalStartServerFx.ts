@@ -1,9 +1,4 @@
-import {
-	createServer,
-	type IncomingMessage,
-	type RequestListener,
-	type ServerResponse,
-} from "node:http";
+import { createServer, type RequestListener } from "node:http";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -17,22 +12,20 @@ const uiCookieName = "serakki_local_ui";
 export interface LocalStartServer {
 	readonly origin: string;
 	readonly port: number;
-	readonly setApiHandlerFn: (
-		handler: (request: IncomingMessage, response: ServerResponse) => boolean,
-	) => void;
 	readonly closeFn: () => void;
 }
 
 export namespace startLocalStartServerFx {
 	export interface Props {
 		readonly argv: readonly string[];
-		readonly root?: string;
+		readonly root: string;
+		readonly packaged: boolean;
 	}
 }
 
 /** The packaged Nitro middleware shares Electron main's Node runtime and HTTP lifecycle. */
 export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(
-	({ argv, root }: startLocalStartServerFx.Props) =>
+	({ argv, root, packaged }: startLocalStartServerFx.Props) =>
 		Effect.tryPromise({
 			try: async (): Promise<LocalStartServer> => {
 				const portFlag = argv.indexOf("--port");
@@ -43,21 +36,11 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(
 				}
 				const origin = `http://127.0.0.1:${port}`;
 				const uiToken = randomBytes(32).toString("hex");
-				const middleware: RequestListener =
-					root === undefined
-						? (_request, response) => {
-								response.writeHead(404).end();
-							}
-						: (
-								(await import(
-									pathToFileURL(join(root, "server/index.mjs")).href
-								)) as {
-									middleware: RequestListener;
-								}
-							).middleware;
-				let apiHandlerFn:
-					| ((request: IncomingMessage, response: ServerResponse) => boolean)
-					| undefined;
+				const middleware: RequestListener = (
+					(await import(pathToFileURL(join(root, "server/index.mjs")).href)) as {
+						middleware: RequestListener;
+					}
+				).middleware;
 				const server = createServer((request, response) => {
 					let pathname: string;
 					try {
@@ -66,12 +49,15 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(
 						response.writeHead(400).end();
 						return;
 					}
-					if (apiHandlerFn?.(request, response)) return;
 					const publicApi = pathname === "/api" || pathname.startsWith("/api/");
+					const oauthMetadata =
+						/^\/\.well-known\/oauth-(?:authorization-server|protected-resource)(?:\/|$)/u.test(
+							pathname,
+						);
 					const localUi = request.headers.cookie
 						?.split(";")
 						.some((cookie) => cookie.trim() === `${uiCookieName}=${uiToken}`);
-					if (!publicApi && !localUi) {
+					if (!publicApi && !oauthMetadata && !localUi) {
 						response.writeHead(404).end();
 						return;
 					}
@@ -95,7 +81,7 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(
 					throw cause;
 				}
 				try {
-					if (root !== undefined)
+					if (packaged)
 						await session.defaultSession.cookies.set({
 							url: origin,
 							name: uiCookieName,
@@ -110,9 +96,6 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(
 				return {
 					origin,
 					port,
-					setApiHandlerFn: (handler) => {
-						apiHandlerFn = handler;
-					},
 					closeFn: () => {
 						server.closeAllConnections();
 						server.close();

@@ -1,9 +1,15 @@
 import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
-import { createServer } from "node:http";
+import {
+	createServer,
+	type IncomingMessage,
+	type RequestListener,
+	type ServerResponse,
+} from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
+import { toFetchHandler, toNodeHandler } from "srvx/node";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { RemoteHandler } from "~/authoring-mcp/auth/createRemoteHandlerFx";
@@ -18,10 +24,13 @@ afterEach(async () => {
 
 const startRemoteHandler = async () => {
 	let handler: RemoteHandler | undefined;
-	const server = createServer((request, response) => {
+	const fetchHandlerFn = toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
 		if (handler === undefined) throw new Error("Remote handler is unavailable.");
 		handler.handleFn(request, response);
 	});
+	// Keep the Web route boundary; srvx otherwise unwraps its own Node adapter.
+	const nodeHandlerFn = toNodeHandler((request) => fetchHandlerFn(request));
+	const server = createServer(nodeHandlerFn as RequestListener);
 	await new Promise<void>((resolve, reject) => {
 		server.once("error", reject);
 		server.listen(0, "127.0.0.1", resolve);
@@ -83,7 +92,9 @@ describe("createRemoteHandlerFx", () => {
 		const atlas = await fetch(new URL("/api/artworks/atlas?artworks=%5B%5D", origin));
 		expect(atlas.status).toBe(200);
 		expect(await atlas.text()).toBe("preview");
-		const screenshot = await fetch(new URL(`/api/board/screenshots/${"a".repeat(32)}.png`, origin));
+		const screenshot = await fetch(
+			new URL(`/api/board/screenshots/${"a".repeat(32)}.png`, origin),
+		);
 		expect(screenshot.status).toBe(200);
 		expect(await screenshot.text()).toBe("preview");
 		expect(previewHandler).toHaveBeenCalledTimes(3);

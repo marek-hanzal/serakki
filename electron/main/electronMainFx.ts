@@ -1,8 +1,10 @@
 import { match } from "ts-pattern";
 import { app, BrowserWindow, dialog, nativeTheme, protocol } from "electron";
 import { fileURLToPath } from "node:url";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { basename, dirname, join, resolve } from "node:path";
 import { Effect } from "effect";
+import { toFetchHandler } from "srvx/node";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
 import type { ApplicationLogRecordSchema } from "../contract/diagnostics/ApplicationLogRecord";
@@ -24,6 +26,7 @@ import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSera
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import { registerEditorMcpPreferencesIpcFx } from "./editor-mcp/ipc/registerEditorMcpPreferencesIpcFx";
 import { createFilesystemEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createFilesystemEditorMcpOwnershipFx";
+import { installMcpApiHandlerFx } from "~/authoring-mcp/http/McpApiHandler";
 import { createEditorBoardMcpBridgeFx } from "./editor-mcp/fx/createEditorBoardMcpBridgeFx";
 import { registerEditorProjectIpcFx } from "./editor-project/ipc/registerEditorProjectIpcFx";
 import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
@@ -195,7 +198,10 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	});
 	const localServer = yield* startLocalStartServerFx({
 		argv: process.argv,
-		root: app.isPackaged ? join(process.resourcesPath, "start") : undefined,
+		root: app.isPackaged
+			? join(process.resourcesPath, "start")
+			: resolve(process.cwd(), ".output"),
+		packaged: app.isPackaged,
 	});
 	yield* Effect.sync(() => app.once("will-quit", localServer.closeFn));
 	const boardMcpBridge = yield* createEditorBoardMcpBridgeFx;
@@ -224,7 +230,14 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		},
 		root: userDataPaths.editor.root,
 	});
-	localServer.setApiHandlerFn(editorMcpOwnership.handleRequestFn);
+	// Start routes own the paths; srvx carries the existing Node MCP/OAuth handler across the Fetch boundary.
+	const uninstallMcpApiHandlerFn = yield* installMcpApiHandlerFx({
+		fetchFn: toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
+			if (!editorMcpOwnership.handleRequestFn(request, response))
+				response.writeHead(404).end();
+		}),
+	});
+	yield* Effect.sync(() => app.once("will-quit", uninstallMcpApiHandlerFn));
 	yield* Effect.sync(() => app.once("will-quit", editorMcpOwnership.closeSyncFn));
 	yield* Effect.sync(() => app.once("will-quit", boardMcpBridge.closeFn));
 	const windowModeControllerOwnership = yield* createWindowModeControllerOwnershipFx();
