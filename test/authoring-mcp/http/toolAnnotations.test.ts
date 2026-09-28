@@ -43,6 +43,7 @@ it.each([
 			"create_item_line",
 			"create_template",
 			"create_note",
+			"artwork_import",
 		]);
 		const replacements = new Set([
 			"board_command",
@@ -70,6 +71,7 @@ it.each([
 			"edit_item",
 			"edit_project",
 			"rename_item",
+			"artwork_import",
 		]);
 		expect(
 			catalog.tools.find(({ name }) => name === "artwork_collection")?.annotations,
@@ -84,7 +86,7 @@ it.each([
 				readOnlyHint: !additive.has(tool.name) && !replacements.has(tool.name),
 				destructiveHint: replacements.has(tool.name),
 				idempotentHint: !unguarded.has(tool.name),
-				openWorldHint: false,
+				openWorldHint: tool.name === "artwork_import",
 			});
 			expect(tool.outputSchema, tool.name).toBeUndefined();
 		}

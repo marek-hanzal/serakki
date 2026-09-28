@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { Project } from "~/project-authoring/type/Project";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
@@ -15,6 +15,8 @@ import { ArtworkCollectionInputSchema } from "./ArtworkCollectionInputSchema";
 import type { readArtworkPreviewFx } from "~/authoring-mcp/fx/readArtworkPreviewFx";
 import type { readArtworkAtlasFx } from "~/authoring-mcp/fx/readArtworkAtlasFx";
 import { ArtworkAtlasInputSchema } from "~/authoring-mcp/schema/ArtworkAtlasInputSchema";
+import { ArtworkImportInputSchema } from "~/authoring-mcp/schema/ArtworkImportInputSchema";
+import { importEditorRemoteArtworkFx } from "~/resource-authoring/fx/importEditorRemoteArtworkFx";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { ProjectGraph } from "~/graph/type/ProjectGraph";
@@ -415,7 +417,7 @@ const readItemsJsonFn = (project: Project, itemUids: ReadonlyArray<string>) => {
 };
 
 const readCurrentProjectFx = (
-	repository: ProjectRepositoryService,
+	repository: OwnedEditorProjectRepository,
 	readProjectContextFn: () => string | undefined,
 ) =>
 	Effect.gen(function* () {
@@ -442,7 +444,7 @@ const createServerFn = (
 	graph: ProjectGraph,
 	schemas: Readonly<Record<string, unknown>>,
 	notifyProjectChangedFn: (projectId: string) => void,
-	repository: ProjectRepositoryService,
+	repository: OwnedEditorProjectRepository,
 	readProjectContextFn: () => string | undefined,
 	readPreviewFx: (
 		projectId: string,
@@ -921,6 +923,37 @@ const createServerFn = (
 			),
 	);
 	server.registerTool(
+		"artwork_import",
+		{
+			annotations: {
+				...EditorToolAnnotations.create,
+				openWorldHint: true,
+			},
+			description:
+				"Import one ChatGPT-provided square PNG as a new Artwork resource in the currently open Editor project. Pass the top-level file object supplied by ChatGPT and the latest project revision. The file's temporary HTTPS download URL is fetched once, bounded, validated through the normal Editor Artwork importer, and assigned a fresh Artwork UID; the original filename becomes its title. Returns the UID and new revision. This creates a resource but does not assign it to an Item.",
+			inputSchema: ArtworkImportInputSchema,
+			_meta: {
+				"openai/fileParams": [
+					"file",
+				],
+			},
+		},
+		async (input) =>
+			runToolFn(
+				Effect.gen(function* () {
+					const project = yield* readProjectFx();
+					const imported = yield* importEditorRemoteArtworkFx({
+						input,
+						isProjectCurrentFn: () => readProjectContextFn() === project.projectId,
+						projectId: project.projectId,
+						repository,
+					});
+					yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
+					return `Imported Artwork ${JSON.stringify(imported.resource.title)}. Artwork UID: ${imported.resource.uid}. Project revision: ${imported.project.revision}. Source file ID: ${input.file.file_id}.`;
+				}),
+			),
+	);
+	server.registerTool(
 		"artwork_preview",
 		{
 			annotations: EditorToolAnnotations.readOnly,
@@ -1147,7 +1180,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 			readonly bytes: Buffer;
 		};
 		readonly readPreviewOriginFn: (requestInfo: Request | undefined) => string | undefined;
-		readonly repository: ProjectRepositoryService;
+		readonly repository: OwnedEditorProjectRepository;
 		readonly boardCommandFx: (
 			projectId: string,
 			commands: BoardCommandSchema.Type["commands"],

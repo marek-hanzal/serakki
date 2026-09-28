@@ -20,6 +20,8 @@ export interface OwnedEditorProjectRepository
 		serapackPath: string,
 	) => Effect.Effect<Project, ProjectRepositoryError, never>;
 	readonly upsertResourceFilesFx: (props: {
+		readonly expectedRevision?: number;
+		readonly admitWriteFn?: () => boolean;
 		readonly projectId: string;
 		readonly resources: ReadonlyArray<{
 			readonly uid: string;

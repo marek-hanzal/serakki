@@ -466,9 +466,13 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 	});
 
 	const upsertResourceFilesFx = ({
+		expectedRevision,
+		admitWriteFn,
 		projectId,
 		resources,
 	}: {
+		readonly expectedRevision?: number;
+		readonly admitWriteFn?: () => boolean;
 		readonly projectId: string;
 		readonly resources: ReadonlyArray<{
 			readonly uid: string;
@@ -493,34 +497,46 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 							cause,
 						),
 				});
-			return yield* commitResourcesFx("upsert-resource", projectId, undefined, (state) => {
-				for (const resource of resources) {
-					const existing = state.project.resources.find(
-						({ uid }) => uid === resource.uid,
-					);
-					if (existing !== undefined)
+			return yield* commitResourcesFx(
+				"upsert-resource",
+				projectId,
+				expectedRevision,
+				(state) => {
+					if (admitWriteFn !== undefined && !admitWriteFn())
 						return Effect.fail(
 							errorFn(
 								"upsert-resource",
-								`Resource ID ${resource.uid} already exists.`,
+								"The open Editor project changed before Artwork import could commit.",
 							),
 						);
-				}
-				return Effect.succeed({
-					config: state.project.config,
-					resources: [
-						...state.project.resources,
-						...resources.map(({ uid, type, size, title }) => ({
-							uid,
-							type,
-							size,
-							title,
-							version: "pending",
-						})),
-					],
-					resourceFileWrites: resources,
-				});
-			});
+					for (const resource of resources) {
+						const existing = state.project.resources.find(
+							({ uid }) => uid === resource.uid,
+						);
+						if (existing !== undefined)
+							return Effect.fail(
+								errorFn(
+									"upsert-resource",
+									`Resource ID ${resource.uid} already exists.`,
+								),
+							);
+					}
+					return Effect.succeed({
+						config: state.project.config,
+						resources: [
+							...state.project.resources,
+							...resources.map(({ uid, type, size, title }) => ({
+								uid,
+								type,
+								size,
+								title,
+								version: "pending",
+							})),
+						],
+						resourceFileWrites: resources,
+					});
+				},
+			);
 		}).pipe(
 			Effect.mapError((cause) =>
 				errorFn(
