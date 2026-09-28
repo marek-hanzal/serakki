@@ -50,11 +50,13 @@ export const enqueueLineRuntimeFx = Effect.fn("enqueueLineRuntimeFx")(function* 
 		itemId: ownerItemId,
 		runtime,
 	});
+	const line = owner.item.lines.find((candidate) => candidate.uid === lineUid);
+	const matchesSelectedTrigger =
+		line?.trigger === trigger &&
+		(trigger !== LineTriggerEnumSchema.enum["item-termination"] ||
+			line.terminationCause === terminationCause);
 	if (
-		owner.item.lines.find((line) => line.uid === lineUid)?.trigger !== trigger ||
-		(trigger === "item-termination" &&
-			owner.item.lines.find((line) => line.uid === lineUid)?.terminationCause !==
-				terminationCause) ||
+		!matchesSelectedTrigger ||
 		!isLineAdmissionOpenFn({
 			owner,
 			lineUid,

@@ -25,12 +25,15 @@ export const readLineInputAutofillSourcesFn = ({
 	const sources: BoardRuntimeItemSchema.Type[] = [];
 	for (const item of runtime.items) {
 		const candidate = Option.getOrUndefined(narrowBoardRuntimeItemFn(item));
+		if (candidate === undefined) continue;
 		if (
-			candidate === undefined ||
 			candidate.id === owner.id ||
 			candidate.schedule?.remainingDurationMs === 0 ||
 			candidate.location.space !== owner.location.space ||
-			busyOwnerItemIds.has(candidate.id) ||
+			busyOwnerItemIds.has(candidate.id)
+		)
+			continue;
+		if (
 			!matchesItemSelectorFn({
 				item: candidate.item,
 				selector: query.selector,

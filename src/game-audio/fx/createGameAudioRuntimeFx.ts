@@ -136,12 +136,9 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 			};
 			if (detail) return slot;
 			audio.addEventListener("timeupdate", () => {
+				if (disposed || activeMusicSlot !== slot) return;
+				if (detailMusicId !== undefined || explicitMusic || transitioning) return;
 				if (
-					disposed ||
-					activeMusicSlot !== slot ||
-					detailMusicId !== undefined ||
-					explicitMusic ||
-					transitioning ||
 					!Number.isFinite(audio.duration) ||
 					audio.duration - audio.currentTime > crossfadeSeconds
 				)
@@ -226,14 +223,9 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 
 		startMusicFn = (resourceUid, explicit) => {
 			const activeContext = context;
-			if (
-				disposed ||
-				!unlocked ||
-				detailMusicId !== undefined ||
-				activeContext === null ||
-				!musicIds.includes(resourceUid)
-			)
+			if (disposed || !unlocked || detailMusicId !== undefined || activeContext === null)
 				return;
+			if (!musicIds.includes(resourceUid)) return;
 			const previous = activeMusicSlot;
 			const next = musicSlots.find((slot) => slot !== previous);
 			if (next === undefined) return;
@@ -419,16 +411,9 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 		const playCueFn = (cue: GameAudioCue) => {
 			const activeContext = context;
 			const resourceUid = game.config.sfx?.events[cue.event];
-			if (
-				disposed ||
-				sound.master === 0 ||
-				sound.sfx === 0 ||
-				!unlocked ||
-				activeContext === null ||
-				resourceUid === undefined ||
-				!sfxIds.has(resourceUid)
-			)
-				return;
+			if (disposed || !unlocked || activeContext === null) return;
+			if (sound.master === 0 || sound.sfx === 0) return;
+			if (resourceUid === undefined || !sfxIds.has(resourceUid)) return;
 			const slot = sfxSlots.find(({ busy }) => !busy);
 			if (slot === undefined) return;
 			slot.busy = true;

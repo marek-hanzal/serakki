@@ -42,6 +42,7 @@ const assertBoardOnlyCapacityFx = Effect.fn("assertBoardOnlyCapacityFx")(functio
 	for (const { location } of readGridLocationClaimsFn({
 		runtime,
 	})) {
+		// biome-ignore-start lint/plugin/review-long-condition: A claim occupies this Board only when its scope, Space, and both coordinates fall inside the same grid.
 		if (
 			location.scope === "board" &&
 			location.space === boardSpace &&
@@ -52,6 +53,7 @@ const assertBoardOnlyCapacityFx = Effect.fn("assertBoardOnlyCapacityFx")(functio
 		) {
 			occupied.add(readGridLocationKeyFn(location));
 		}
+		// biome-ignore-end lint/plugin/review-long-condition: Board occupancy admission ends here.
 	}
 	const available = size.width * size.height - occupied.size;
 	if (available >= drop.quantity) return;
