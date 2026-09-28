@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { twMerge } from "tailwind-merge";
 
 export namespace Markdown {
@@ -10,13 +11,26 @@ export namespace Markdown {
 }
 
 /** Renders Markdown without admitting embedded HTML. */
-export const Markdown = ({ children, className, components, ...props }: Markdown.Props) => (
+export const Markdown = ({
+	children,
+	className,
+	components,
+	remarkPlugins,
+	...props
+}: Markdown.Props) => (
 	<div
-		className={twMerge("grid gap-3 text-sm leading-6 text-muted", className)}
+		className={twMerge(
+			"grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 text-sm leading-6 text-muted",
+			className,
+		)}
 		data-ui="Markdown"
 	>
 		<ReactMarkdown
 			{...props}
+			remarkPlugins={[
+				remarkGfm,
+				...(remarkPlugins ?? []),
+			]}
 			skipHtml
 			components={{
 				h1: ({ children: heading }) => (
@@ -40,6 +54,21 @@ export const Markdown = ({ children, className, components, ...props }: Markdown
 				li: ({ children: item }) => <li>{item}</li>,
 				blockquote: ({ children: quote }) => (
 					<blockquote className="border-l-2 border-line-strong pl-3">{quote}</blockquote>
+				),
+				table: ({ children: rows }) => (
+					<div className="min-w-0 max-w-full overflow-x-auto rounded-md border border-line">
+						<table className="w-max min-w-full border-collapse text-left">{rows}</table>
+					</div>
+				),
+				th: ({ children: heading }) => (
+					<th className="border-b border-line px-3 py-2 font-semibold text-foreground whitespace-nowrap">
+						{heading}
+					</th>
+				),
+				td: ({ children: value }) => (
+					<td className="border-b border-line px-3 py-2 align-top whitespace-nowrap">
+						{value}
+					</td>
 				),
 				hr: () => <hr className="border-line" />,
 				a: ({ children: link, href }) => (
