@@ -1,5 +1,5 @@
 import { EditorToolAnnotations } from "./EditorToolAnnotations";
-import type { McpServer } from "@modelcontextprotocol/server";
+import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { z } from "zod";
 
@@ -9,16 +9,6 @@ import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeInteger
 import { NoteContentSchema, NoteSchema } from "~/project-note/schema/NoteSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { notifyProjectChangedFx } from "./notifyProjectChangedFx";
-
-type ToolResult = {
-	readonly isError?: boolean;
-	readonly content: Array<{
-		readonly type: "text";
-		readonly text: string;
-	}>;
-};
-
-type RunTool = (effect: Effect.Effect<string, unknown, never>) => Promise<ToolResult>;
 
 const NoteCollectionInputSchema = z
 	.object({
@@ -217,7 +207,9 @@ export namespace registerNoteToolsFn {
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectFx: () => Effect.Effect<Project, unknown, never>;
 		readonly repository: ProjectRepositoryService;
-		readonly runToolFn: RunTool;
+		readonly runToolFn: (
+			effect: Effect.Effect<string, unknown, never>,
+		) => Promise<CallToolResult>;
 		readonly server: McpServer;
 	}
 }
