@@ -5,6 +5,7 @@ import type { Project } from "~/project-authoring/type/Project";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
+import { match } from "ts-pattern";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type MockButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -996,12 +997,10 @@ describe("item section form session", () => {
 			expect(
 				container.querySelectorAll('[data-ui="ItemSectionDisableControl"]'),
 			).toHaveLength(1);
-			const timerLines =
-				capability === "lifetime"
-					? "EditorLifetimeLinesCollection"
-					: capability === "interval"
-						? "EditorIntervalLinesCollection"
-						: undefined;
+			const timerLines = match(capability)
+				.with("lifetime", () => "EditorLifetimeLinesCollection")
+				.with("interval", () => "EditorIntervalLinesCollection")
+				.otherwise(() => undefined);
 			if (timerLines !== undefined)
 				expect(container.querySelector(`[data-ui="${timerLines}"]`)).not.toBeNull();
 			await act(async () => disable.click());

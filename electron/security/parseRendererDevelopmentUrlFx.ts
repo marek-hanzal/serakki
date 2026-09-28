@@ -8,6 +8,7 @@ export const parseRendererDevelopmentUrlFx = Effect.fn("parseRendererDevelopment
 			try: (): RendererDevelopmentUrl => {
 				const parsed = new URL(value);
 				if (
+					// biome-ignore lint/plugin/review-long-condition: Development origin requires credential-free loopback HTTP with no path, query, or fragment.
 					parsed.protocol !== "http:" ||
 					parsed.username !== "" ||
 					parsed.password !== "" ||

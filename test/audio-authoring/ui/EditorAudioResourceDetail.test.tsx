@@ -11,6 +11,7 @@ import {
 } from "@tanstack/react-router";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
+import { match } from "ts-pattern";
 import { expect, it, vi } from "vitest";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
@@ -184,13 +185,10 @@ it.each([
 					<EditorAudioResourceDetail
 						resourceUid={resourceUid}
 						type={type}
-						section={
-							sectionId === "edit"
-								? "edit"
-								: sectionId === "delete"
-									? "delete"
-									: "view"
-						}
+						section={match(sectionId)
+							.with("edit", () => "edit" as const)
+							.with("delete", () => "delete" as const)
+							.otherwise(() => "view" as const)}
 					/>
 				);
 			},

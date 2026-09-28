@@ -219,6 +219,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 					Effect.suspend(() =>
 						Effect.uninterruptibleMask((restoreFx) =>
 							withLifecycleLockFx(
+								// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Finalization admission resolves exact lifecycle ownership under one lock before publishing its completion fiber.
 								Effect.gen(function* () {
 									const state = yield* Ref.get(stateRef);
 									if (state._tag === "Idle") {
@@ -638,6 +639,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				Effect.suspend(() =>
 					Effect.uninterruptibleMask((restoreFx) =>
 						withLifecycleLockFx(
+							// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Lease admission checks lifecycle variants and package identity under one lock before it creates or joins the acquisition owner.
 							Effect.gen(function* () {
 								const state = yield* Ref.get(stateRef);
 								if (state._tag === "OwnershipFailed") {
@@ -679,6 +681,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 										waitFx: Deferred.await(state.recovery.completion),
 									};
 								}
+								// biome-ignore lint/plugin/review-if-heavy-block: These lifecycle guards choose wait, reuse, replacement, or new ownership while the same lock protects every state transition.
 								if (
 									(state._tag === "Acquiring" || state._tag === "Provisional") &&
 									state.owner.packageId !== packageId
@@ -836,6 +839,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 							return state.resource;
 						}
 						if (
+							// biome-ignore lint/plugin/review-long-condition: Adoption requires the exact provisional owner, resource, and live consumer token together.
 							record.owner !== undefined &&
 							state._tag === "Provisional" &&
 							state.owner === record.owner &&

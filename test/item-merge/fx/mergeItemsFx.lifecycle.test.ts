@@ -1,4 +1,5 @@
 import { Effect, Option, Result } from "effect";
+import { match } from "ts-pattern";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
@@ -130,35 +131,48 @@ const createLifecycleConfig = ({
 					merge,
 				],
 			};
-	const target = targetProducer
-		? producerItem({
-				id: "target",
-			})
-		: targetDurationMs === undefined
-			? {
-					maxQueueSize: 1,
-					lines: [],
+	const target = match({
+		targetProducer,
+		targetDurationMs,
+	})
+		.with(
+			{
+				targetProducer: true,
+			},
+			() =>
+				producerItem({
+					id: "target",
+				}),
+		)
+		.with(
+			{
+				targetDurationMs: undefined,
+			},
+			() => ({
+				maxQueueSize: 1,
+				lines: [],
 
-					...baseItem({
-						id: "target",
-					}),
-					units:
-						targetUnits === undefined
-							? undefined
-							: {
-									amount: targetUnits,
-								},
-				}
-			: {
-					...baseItem({
-						id: "target",
-					}),
-					lifetime: {
-						enable: true,
-						rules: [],
-						durationMs: targetDurationMs,
-					},
-				};
+				...baseItem({
+					id: "target",
+				}),
+				units:
+					targetUnits === undefined
+						? undefined
+						: {
+								amount: targetUnits,
+							},
+			}),
+		)
+		.otherwise(({ targetDurationMs: durationMs }) => ({
+			...baseItem({
+				id: "target",
+			}),
+			lifetime: {
+				enable: true,
+				rules: [],
+				durationMs,
+			},
+		}));
 
 	return GameConfigSchema.parse({
 		resources: {

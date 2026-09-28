@@ -122,6 +122,10 @@ describe("editor project deletion lifecycle", () => {
 
 			const Probe = () => {
 				const actions = useProjectCatalogActions();
+				const projectHidden =
+					mode === "delete"
+						? actions.deletedProjectIds.has("project-one")
+						: actions.dismissedProjectRoots.has("/projects/one");
 				return createElement(
 					Fragment,
 					null,
@@ -164,13 +168,7 @@ describe("editor project deletion lifecycle", () => {
 						null,
 						[
 							actions.active ?? "idle",
-							(
-								mode === "delete"
-									? actions.deletedProjectIds.has("project-one")
-									: actions.dismissedProjectRoots.has("/projects/one")
-							)
-								? "hidden"
-								: "visible",
+							projectHidden ? "hidden" : "visible",
 							actions.projectRefreshError === undefined ? "clean" : "refresh-error",
 							actions.error === undefined ? "command-clean" : "command-error",
 						].join("|"),

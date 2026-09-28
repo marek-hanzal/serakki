@@ -34,6 +34,7 @@ export const createDemandFrameLoopFx = Effect.fn("createDemandFrameLoopFx")(
 				queuedFrame = requestFrameFn(runFrameFn);
 			};
 
+			// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: This frame owner runs scheduled work, preparation, rendering, and post-render callbacks in temporal order with shared close and poison guards.
 			const runFrameFn = () => {
 				if (closed || poisoned) return;
 

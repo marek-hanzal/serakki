@@ -17,6 +17,7 @@ it.each([
 	state.templateUidBySpace = {
 		1: "room",
 	};
+	// biome-ignore lint/plugin/no-switch: Each corruption case mutates a different fixture owner before the same hydration assertion.
 	switch (reason) {
 		case "duplicate-owner":
 			state.items[1]!.inventories = {

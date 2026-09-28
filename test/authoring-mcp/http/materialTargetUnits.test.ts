@@ -587,6 +587,7 @@ it("keeps separate Material, self Units and target Units inputs readable and pro
 		},
 	});
 	const canonicalText = canonical.content[0];
+	// biome-ignore lint/plugin/review-if-heavy-block: This scenario verifies ordered MCP writes, then validates each returned document before reading its payload.
 	if (canonicalText?.type !== "text") throw new Error("Missing canonical Item.");
 	const item = JSON.parse(canonicalText.text) as {
 		item: {

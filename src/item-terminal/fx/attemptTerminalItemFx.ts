@@ -264,6 +264,7 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 		jobQueue: runtime.jobQueue.filter((request) => request.ownerItemId !== item.id),
 	};
 	const cancelledFacts: EngineFact[] = [];
+	// biome-ignore lint/plugin/review-if-heavy-block: Terminal exit checks distinct lifecycle phases; these guards preserve cancellation and owner-removal precedence.
 	if (force && selectedLine !== undefined) {
 		for (const job of runtime.jobs.filter((candidate) => candidate.ownerItemId === item.id)) {
 			if (!draft.jobs.some((candidate) => candidate.id === job.id)) continue;
