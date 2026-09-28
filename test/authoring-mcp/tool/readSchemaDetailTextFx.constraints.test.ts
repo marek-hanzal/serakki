@@ -37,7 +37,7 @@ const readValidatorFn = (id: string) => {
 		);
 	for (const [key, schema] of Object.entries(schemas))
 		if (key !== id) ajv.addSchema(documentFn(schema), uriFn(key));
-	return ajv.compile(documentFn(JSON.parse(Effect.runSync(readSchemaDetailTextFx(id)))));
+	return ajv.compile(documentFn(JSON.parse(Effect.runSync(readSchemaDetailTextFx(schemas, id)))));
 };
 
 it("advertises Default/trigger and termination constraints through canonical and MCP line authoring schemas", () => {
