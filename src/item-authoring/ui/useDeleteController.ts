@@ -147,8 +147,8 @@ export const useDeleteController = ({
 		],
 	);
 	const confirmFn = useCallback(async () => {
-		if (confirming === null || (confirming === "safe" && blockers.length > 0) || result.waiting)
-			return;
+		if (confirming === null || result.waiting) return;
+		if (confirming === "safe" && blockers.length > 0) return;
 		const submittedSession = sessionGeneration.current;
 		try {
 			await removeFn({

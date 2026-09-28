@@ -111,12 +111,14 @@ export const useBoardGridDrag = ({
 			if (drag.phase === "dragging") {
 				event.preventDefault();
 				const target = readTargetFn(event.target);
+				// biome-ignore-start lint/plugin/review-long-condition: A drop commits only when it has an actual target cell distinct from its source.
 				if (
 					commit &&
 					target !== undefined &&
 					(target.x !== drag.source.x || target.y !== drag.source.y)
 				)
 					moveFn(drag.source, target);
+				// biome-ignore-end lint/plugin/review-long-condition: Board move admission ends here.
 			}
 			suppressNextClickFn();
 			resetFn();

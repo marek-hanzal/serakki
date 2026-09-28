@@ -58,16 +58,12 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 
 		useEffect(() => {
 			const onKeyDownFn = (event: KeyboardEvent) => {
+				if (event.defaultPrevented || event.repeat || event.isComposing) return;
+				if (event.altKey || event.ctrlKey || event.metaKey) return;
 				if (
-					event.defaultPrevented ||
-					event.repeat ||
-					event.isComposing ||
-					event.altKey ||
-					event.ctrlKey ||
-					event.metaKey ||
-					(event.target instanceof HTMLElement &&
-						(event.target.isContentEditable ||
-							event.target.closest("input, textarea, select") !== null))
+					event.target instanceof HTMLElement &&
+					(event.target.isContentEditable ||
+						event.target.closest("input, textarea, select") !== null)
 				)
 					return;
 

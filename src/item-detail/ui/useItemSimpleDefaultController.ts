@@ -81,8 +81,8 @@ export const useItemSimpleDefaultController = ({
 		(ready || autofillCovered);
 	return {
 		startFn: () => {
-			if (disabled || !ready || !displayReady || result.waiting || ownerItemId === undefined)
-				return;
+			if (disabled || result.waiting || ownerItemId === undefined) return;
+			if (!ready || !displayReady) return;
 			enqueueFn({
 				ownerItemId,
 			});

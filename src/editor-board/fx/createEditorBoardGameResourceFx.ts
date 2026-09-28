@@ -146,20 +146,20 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 						if (routedProjectId !== project.projectId) return;
 						const snapshot = yield* SubscriptionRef.get(state);
 						if (ownsNewerRevisionFn(snapshot, project)) return;
-						if (
-							snapshot.type !== "ready" ||
-							current === undefined ||
-							snapshot.resource !== current ||
-							current.game.projectId !== project.projectId ||
-							current.game.projectRevision !== expectedPreviousRevision
-						) {
+						const ownedResource = current;
+						const ownsSnapshot =
+							snapshot.type === "ready" && snapshot.resource === ownedResource;
+						const matchesRevision =
+							ownedResource?.game.projectId === project.projectId &&
+							ownedResource.game.projectRevision === expectedPreviousRevision;
+						if (ownedResource === undefined || !ownsSnapshot || !matchesRevision) {
 							yield* syncOwnedProjectFx(project);
 							return;
 						}
 						const advanced: EditorBoardGameResource.Resource = {
-							...current,
+							...ownedResource,
 							game: {
-								...current.game,
+								...ownedResource.game,
 								config: project.config,
 								projectRevision: project.revision,
 							},
@@ -199,12 +199,12 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 				)
 				.pipe(Effect.withSpan("EditorBoardGameResourceFx.releaseCurrentFx"));
 
-			const readModeFn = (): BoardCommandSchema.Mode =>
-				isManual
-					? "manual"
-					: current?.game.getSnapshotFn().cheats.speedUpGameplay
-						? "speed_up"
-						: "default";
+			const readModeFn = (): BoardCommandSchema.Mode => {
+				if (isManual) return "manual";
+				return current?.game.getSnapshotFn().cheats.speedUpGameplay
+					? "speed_up"
+					: "default";
+			};
 			const setModeOwnedFx = (mode: BoardCommandSchema.Mode) =>
 				Effect.gen(function* () {
 					if (current === undefined)
