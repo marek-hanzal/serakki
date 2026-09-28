@@ -52,6 +52,8 @@ Hint: Line Trigger, Default Line, Job Queue
 
 An Item can own multiple Lines with separate inputs, runtime, rules, weight, and outcomes. Each Line has one `trigger`: `manual` accepts player requests, `clock-interval` joins selection at configured Interval pulses, and `item-termination` joins selection when finite Lifetime expires or Units deplete. Interval Lines need `interval.intervalMs`; termination Lines require `terminationCause: "expired"` for Lifetime or `"depleted"` for Units. These are separate weighted pools with one shared execution path. Only manual Lines can be `default`, at most one per Item. Visibility controls what players see; availability rules control what can run.
 
+For visible Lines on a `default` UI Item, actively choose fitting Artwork for `line.artwork` instead of leaving this optional field empty by default. It gives the Line a visual backdrop in Item Detail and makes its production row look substantially better in the game.
+
 Mark a manual Line `default` only when direct Board activation is intentional, such as an Item's sole or main action.
 
 Manual requests can wait for missing materials and Autofill; no Units are spent until a Job starts. `maxQueueSize` includes the active Job and pending requests across all Lines. A Interval pulse with missing inputs is skipped, without a waiting request. On lifetime expiry or depletion, `loose-kill` lets accepted work finish before removal; `kill-switch` cancels it. Other removal, including Merge consumption, does not run a termination Line.

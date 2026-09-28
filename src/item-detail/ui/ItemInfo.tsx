@@ -5,6 +5,7 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
+import { Markdown } from "~/ui/ui/Markdown";
 
 interface ItemInfoProps {
 	readonly detail: useItemDetailSceneController.Detail;
@@ -175,9 +176,9 @@ export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
 						{stale ? ` · ${translator.textFn("Gone")}` : null}
 					</h2>
 					{detail.description ? (
-						<p className="whitespace-pre-wrap text-base leading-relaxed text-foreground">
+						<Markdown className="min-w-0 break-words text-base leading-relaxed text-foreground">
 							{detail.description}
-						</p>
+						</Markdown>
 					) : null}
 
 					{!simple && !stale && lifetimeProgress !== null ? (
