@@ -2,7 +2,7 @@ import { Effect } from "effect";
 
 import type { Project } from "~/project-authoring/type/Project";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
-import type { EditProjectInput } from "./EditProjectInputSchema";
+import type { EditProjectInputSchema } from "./EditProjectInputSchema";
 import { commitProjectConfigFx } from "./commitProjectConfigFx";
 
 /** Replaces supplied whole project sections and exact-pins the read-to-commit revision. */
@@ -12,14 +12,15 @@ export const editProjectFx = Effect.fn("editProjectFx")(function* ({
 	project,
 	repository,
 }: {
-	readonly input: EditProjectInput;
+	readonly input: EditProjectInputSchema.Type;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly project: Project;
 	readonly repository: ProjectRepositoryService;
 }) {
+	const { music, sfx, ...patch } = input.patch;
 	const config = {
 		...project.config,
-		...input.patch,
+		...patch,
 		meta:
 			input.patch.meta === undefined
 				? project.config.meta
@@ -28,6 +29,10 @@ export const editProjectFx = Effect.fn("editProjectFx")(function* ({
 						id: project.config.meta.id,
 					},
 	};
+	if (music === null) delete config.music;
+	else if (music !== undefined) config.music = music;
+	if (sfx === null) delete config.sfx;
+	else if (sfx !== undefined) config.sfx = sfx;
 	const commit = yield* commitProjectConfigFx({
 		config,
 		notifyProjectChangedFn,

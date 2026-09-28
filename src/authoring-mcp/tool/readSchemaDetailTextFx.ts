@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { z } from "zod";
 
 // ItemSchema reaches megabytes at deeper expansion; callers can read remaining refs separately.
 export const schemaDetailResolveDepthLimit = 2;
@@ -112,9 +111,9 @@ const resolveSchemaFn = (
 	};
 };
 
-/** Reads one registry schema, optionally expanding registered references without changing their constraints. */
+/** Reads from the HTTP factory catalog without generating schemas or changing their constraints. */
 export const readSchemaDetailTextFx = Effect.fn("readSchemaDetailTextFx")(
-	(id: string, resolveDepth = 0) =>
+	(schemas: Readonly<Record<string, unknown>>, id: string, resolveDepth = 0) =>
 		Effect.try({
 			try: () => {
 				if (
@@ -125,12 +124,6 @@ export const readSchemaDetailTextFx = Effect.fn("readSchemaDetailTextFx")(
 					throw new Error(
 						`resolveDepth must be an integer from 0 to ${schemaDetailResolveDepthLimit}. Read remaining $refs separately.`,
 					);
-				const schemas = z.toJSONSchema(z.globalRegistry, {
-					io: "input",
-					reused: "inline",
-					target: "draft-2020-12",
-					unrepresentable: "any",
-				}).schemas;
 				if (!Object.hasOwn(schemas, id))
 					throw new Error(`Schema ${JSON.stringify(id)} is not registered.`);
 				return JSON.stringify(

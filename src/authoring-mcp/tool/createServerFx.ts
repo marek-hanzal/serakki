@@ -425,6 +425,7 @@ const readCurrentProjectFx = (
 
 const createServerFn = (
 	graph: ProjectGraph,
+	schemas: Readonly<Record<string, unknown>>,
 	notifyProjectChangedFn: (projectId: string) => void,
 	repository: ProjectRepositoryService,
 	readProjectContextFn: () => string | undefined,
@@ -579,7 +580,8 @@ const createServerFn = (
 				"Read one JSON Schema by its exact case-sensitive Zod registry ID. Optional resolveDepth (integer 0–2, default 0) expands that many registered $ref edges, independently in each branch. Cycles, unknown references and references at the depth limit remain as $ref. Local fragment references in embedded schemas retain their original resource ID. Depth limits nesting, not total response size. This tool does not require an open project.",
 			inputSchema: SchemaJsonInputSchema,
 		},
-		async ({ id, resolveDepth }) => runToolFn(readSchemaDetailTextFx(id, resolveDepth)),
+		async ({ id, resolveDepth }) =>
+			runToolFn(readSchemaDetailTextFx(schemas, id, resolveDepth)),
 	);
 	{
 		const schemaId = resolveSchemaId(CreateItemInputSchema);
@@ -944,19 +946,31 @@ export const createServerFx = Effect.fn("createServerFx")(
 			effect: Effect.Effect<Value, Error, never>,
 		) => Promise<Value>;
 	}) =>
-		Effect.map(
-			createProjectGraphFx(),
-			(graph) =>
-				({
-					create: () =>
-						createServerFn(
-							graph,
-							notifyProjectChangedFn,
-							repository,
-							readProjectContextFn,
-							boardCommandFx,
-							runPromiseFn,
-						),
-				}) as const,
-		),
+		Effect.gen(function* () {
+			// Schemas are statically registered by the imported tool owners. Capture once
+			// per listener factory, not per request/server or across listener lifetimes.
+			const schemas = yield* Effect.try({
+				try: () =>
+					z.toJSONSchema(z.globalRegistry, {
+						io: "input",
+						reused: "inline",
+						target: "draft-2020-12",
+						unrepresentable: "any",
+					}).schemas,
+				catch: (cause) => cause,
+			});
+			const graph = yield* createProjectGraphFx();
+			return {
+				create: () =>
+					createServerFn(
+						graph,
+						schemas,
+						notifyProjectChangedFn,
+						repository,
+						readProjectContextFn,
+						boardCommandFx,
+						runPromiseFn,
+					),
+			} as const;
+		}),
 );
