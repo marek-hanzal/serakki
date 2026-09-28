@@ -1,6 +1,6 @@
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
 import { Effect } from "effect";
-import { Rectangle } from "pixi.js";
+import { RenderTexture } from "pixi.js";
 import { match } from "ts-pattern";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
@@ -292,8 +292,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					resumeFn(Effect.fail(new Error("The visible Board canvas is unavailable.")));
 					return;
 				}
-				const { width, height } = application.app.screen;
-				const resolution = Math.min(1, 1920 / Math.max(width, height));
 				const cancelFn = RendererRuntime.runSync(
 					application.frames.scheduleAfterRenderFx(() => {
 						if (closed) {
@@ -302,25 +300,48 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 							);
 							return;
 						}
-						void application.app.renderer.extract
-							.base64({
-								target: application.stage,
-								frame: new Rectangle(0, 0, width, height),
+						const { width, height } = application.app.screen;
+						const resolution = Math.min(1, 1920 / Math.max(width, height));
+						void (async () => {
+							const target = RenderTexture.create({
+								width,
+								height,
 								resolution,
-								format: "png",
 								antialias: true,
-							})
-							.then(
-								(dataUrl) => resumeFn(Effect.succeed(dataUrl)),
-								(cause) =>
-									resumeFn(
-										Effect.fail(
-											new Error("The Board canvas could not be captured.", {
-												cause,
-											}),
-										),
+							});
+							try {
+								// Extracting the stage as a Container replaces its camera transform.
+								// Render into a viewport-sized target with the live camera instead.
+								application.app.renderer.render({
+									container: application.stage,
+									transform: application.stage.localTransform.clone(),
+									target,
+									clear: true,
+									clearColor: [
+										0,
+										0,
+										0,
+										0,
+									],
+								});
+								return await application.app.renderer.extract.base64({
+									target,
+									format: "png",
+								});
+							} finally {
+								target.destroy(true);
+							}
+						})().then(
+							(dataUrl) => resumeFn(Effect.succeed(dataUrl)),
+							(cause) =>
+								resumeFn(
+									Effect.fail(
+										new Error("The Board canvas could not be captured.", {
+											cause,
+										}),
 									),
-							);
+								),
+						);
 					}),
 				);
 				RendererRuntime.runSync(application.frames.invalidateFx);
