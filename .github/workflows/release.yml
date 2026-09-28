@@ -179,6 +179,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Check out release notes
+        uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ env.SERAKKI_RELEASE_TAG }}
       - name: Download macOS artifacts
         uses: actions/download-artifact@v8
         with:
@@ -219,4 +223,4 @@ jobs:
             --verify-tag \
             "${release_flags[@]}" \
             --title "Serakki $SERAKKI_RELEASE_TAG" \
-            --notes "Unsigned macOS Apple Silicon, Windows x64, and Linux x64/arm64 applications with one embedded official Serapack, plus the same standalone Serapack. GitHub exposes the SHA-256 digest of every asset; macOS requires the normal Gatekeeper override."
+            --notes-file "changelog/${SERAKKI_RELEASE_TAG#v}.md"
