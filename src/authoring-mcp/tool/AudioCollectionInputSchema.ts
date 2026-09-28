@@ -12,8 +12,9 @@ export const AudioCollectionInputSchema = z
 	})
 	.strict()
 	.meta({
-		id: "urn:serakki:schema:mcp:audio-collection-input",
+		$id: "urn:serakki:schema:mcp:audio-collection-input",
 		title: "Audio collection tool input",
+		description: "Pagination and fuzzy search for Music or SFX resources.",
 	});
 
 export type AudioCollectionInputSchema = typeof AudioCollectionInputSchema;
