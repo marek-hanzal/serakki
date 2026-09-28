@@ -1,7 +1,7 @@
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readEditorFormValidationErrorFn } from "~/editor-control/fn/readEditorFormValidationErrorFn";
 import { EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
-import type { RollSchema } from "~/outcome/schema/RollSchema";
 import { OutcomeList } from "~/production-authoring/ui/OutcomeList";
 import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -17,10 +17,10 @@ export const RollControl = ({
 	value: roll,
 }: {
 	readonly initialOutcomeIndex?: number;
-	readonly onChangeFn: (roll: RollSchema.Type) => void;
+	readonly onChangeFn: (roll: ProductionDraft.Roll) => void;
 	readonly initialRuleIndex?: number;
 	readonly initialWhenIndex?: number;
-	readonly value: RollSchema.Type;
+	readonly value: ProductionDraft.Roll;
 }) => {
 	const validationIssues = useFormValidationIssues(roll);
 	const translator = useTranslator();
@@ -51,7 +51,7 @@ export const RollControl = ({
 				onChangeFn={(outcome) =>
 					onChangeFn({
 						...roll,
-						outcome: outcome as typeof roll.outcome,
+						outcome,
 					})
 				}
 			/>

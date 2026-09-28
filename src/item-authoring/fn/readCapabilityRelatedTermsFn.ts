@@ -1,10 +1,9 @@
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
 
 /** Indexes authored references only; it never expands the related items' own capabilities. */
 export const readCapabilityRelatedTermsFn = (
-	capability: LineSchema.Type | MergeSchema.Type,
+	capability: ProductionDraft.Line | ProductionDraft.Merge,
 	items: GameConfigSchema.Type["items"],
 ): readonly string[] => {
 	const ids = new Set<string>();

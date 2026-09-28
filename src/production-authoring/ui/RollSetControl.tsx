@@ -1,7 +1,7 @@
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readEditorFormValidationErrorFn } from "~/editor-control/fn/readEditorFormValidationErrorFn";
 import { EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
-import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
 import { RollList } from "~/production-authoring/ui/RollList";
 import { RulesControl } from "~/production-authoring/ui/RulesControl";
 import { Mx } from "~/translation/ui/Mx";
@@ -21,10 +21,10 @@ export const RollSetControl = ({
 	readonly showWeight: boolean;
 	readonly initialRollIndex?: number;
 	readonly initialOutcomeIndex?: number;
-	readonly onChangeFn: (set: RollSetSchema.Type) => void;
+	readonly onChangeFn: (set: ProductionDraft.RollSet) => void;
 	readonly initialRuleIndex?: number;
 	readonly initialWhenIndex?: number;
-	readonly value: RollSetSchema.Type;
+	readonly value: ProductionDraft.RollSet;
 }) => {
 	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
@@ -59,7 +59,7 @@ export const RollSetControl = ({
 				onChangeFn={(rules) =>
 					onChangeFn({
 						...value,
-						rules: rules as RollSetSchema.Type["rules"],
+						rules,
 					})
 				}
 			/>
