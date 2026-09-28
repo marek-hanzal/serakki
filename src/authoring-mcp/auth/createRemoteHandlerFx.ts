@@ -94,7 +94,7 @@ export namespace createRemoteHandlerFx {
 	export interface Props {
 		readonly storage: Pick<McpStorage, "model" | "verifySecretFx">;
 		readonly mcpHandlerFn: (request: IncomingMessage, response: ServerResponse) => void;
-		readonly artworkPreviewHandlerFn: (
+		readonly artworkImageHandlerFn: (
 			request: IncomingMessage,
 			response: ServerResponse,
 		) => void;
@@ -110,7 +110,7 @@ export const createRemoteHandlerFx = Effect.fn("createRemoteHandlerFx")(
 	({
 		storage,
 		mcpHandlerFn,
-		artworkPreviewHandlerFn,
+		artworkImageHandlerFn,
 		origin,
 		runPromiseFn,
 	}: createRemoteHandlerFx.Props) =>
@@ -160,9 +160,12 @@ export const createRemoteHandlerFx = Effect.fn("createRemoteHandlerFx")(
 				response.setHeader("Cache-Control", "no-store");
 				response.status(200).type("html").send(renderConsentFn(request.query));
 			});
-			// Artwork previews are intentionally public while this tunnel and project are open.
-			appFn.get(/^\/projects\/[^/]+\/artworks\/[^/]+\/preview$/u, (request, response) =>
-				artworkPreviewHandlerFn(request, response),
+			// Artwork images are intentionally public while this tunnel and project are open.
+			appFn.get(/^\/artworks\/[^/]+\/preview$/u, (request, response) =>
+				artworkImageHandlerFn(request, response),
+			);
+			appFn.get(/^\/artworks\/atlas$/u, (request, response) =>
+				artworkImageHandlerFn(request, response),
 			);
 			appFn.use(
 				"/confirm",
