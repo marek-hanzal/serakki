@@ -115,12 +115,14 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 			});
 			const totalUnits = item.item.units?.amount;
 			const remainingUnits = readItemRemainingUnitsFn(item);
-			const colorFraction =
+			const unitsColorFraction =
 				totalUnits === undefined
 					? undefined
-					: remainingUnits === 0 && activeJob !== undefined
-						? 1
-						: clampRatioFn((remainingUnits ?? totalUnits) / totalUnits);
+					: clampRatioFn((remainingUnits ?? totalUnits) / totalUnits);
+			const colorFraction =
+				unitsColorFraction !== undefined && remainingUnits === 0 && activeJob !== undefined
+					? 1
+					: unitsColorFraction;
 			const progressRatio = readProgressRatioFn({
 				activeJob,
 				item,

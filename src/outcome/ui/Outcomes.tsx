@@ -1,13 +1,20 @@
 import { Tx } from "~/translation/ui/Tx";
 import { Info } from "lucide-react";
 import { twMerge } from "tailwind-merge";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { ReactNode } from "react";
 
 import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 
 type OutcomesVariant = "compact" | "editor-tree";
+
+const moveDistanceLabels = {
+	close: <Tx label="Close" />,
+	"near-close": <Tx label="Near-Close" />,
+	near: <Tx label="Near" />,
+	far: <Tx label="Far" />,
+} satisfies Record<OutcomeProjection.Move["distance"], ReactNode>;
 
 const OutcomeItem = <Item extends OutcomeProjection.Item>({
 	item,
@@ -66,6 +73,68 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 }) => {
 	const renderTemplateFn = (templateUid: string, label: ReactNode) =>
 		renderTemplateReferenceFn?.(templateUid, label) ?? label;
+	const renderNonItemFn = (
+		item: OutcomeProjection.Move | OutcomeProjection.Space | OutcomeProjection.Template,
+	): ReactNode =>
+		match(item)
+			.with(
+				{
+					type: "move",
+				},
+				({ distance }) => (
+					<>
+						<Tx label="Move" /> · {moveDistanceLabels[distance]}
+					</>
+				),
+			)
+			.with(
+				{
+					type: "space",
+				},
+				({ space, templateTitle }) =>
+					match(space)
+						.with(
+							{
+								type: "inventory",
+							},
+							({ templateUid }) =>
+								renderTemplateFn(
+									templateUid,
+									<>
+										<Tx label="Inventory" /> · {templateTitle ?? templateUid}
+									</>,
+								),
+						)
+						.with("previous", () => <Tx label="Previous Space" />)
+						.with(P.number, (spaceNumber) => (
+							<>
+								<Tx label="Space" /> {spaceNumber}
+							</>
+						))
+						.exhaustive(),
+			)
+			.with(
+				{
+					type: "template",
+				},
+				({ templateUid, title, space }) => (
+					<>
+						{renderTemplateFn(
+							templateUid,
+							<>
+								<Tx label="Template" /> {title ?? templateUid}
+							</>,
+						)}
+						{space === undefined ? null : (
+							<>
+								{" · "}
+								<Tx label="Space" /> {space}
+							</>
+						)}
+					</>
+				),
+			)
+			.exhaustive();
 	const eyebrow = (
 		<span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-muted">
 			{match(roll)
@@ -103,55 +172,7 @@ const OutcomeRoll = <Item extends OutcomeProjection.Item>({
 					>
 						<div>
 							{eyebrow}
-							{item.type === "move" ? (
-								<>
-									<Tx label="Move" /> ·{" "}
-									<Tx
-										label={
-											item.distance === "close"
-												? "Close"
-												: item.distance === "near-close"
-													? "Near-Close"
-													: item.distance === "near"
-														? "Near"
-														: "Far"
-										}
-									/>
-								</>
-							) : item.type === "space" ? (
-								<>
-									{typeof item.space === "object" ? (
-										renderTemplateFn(
-											item.space.templateUid,
-											<>
-												<Tx label="Inventory" /> ·{" "}
-												{item.templateTitle ?? item.space.templateUid}
-											</>,
-										)
-									) : item.space === "previous" ? (
-										<Tx label="Previous Space" />
-									) : (
-										<>
-											<Tx label="Space" /> {item.space}
-										</>
-									)}
-								</>
-							) : (
-								<>
-									{renderTemplateFn(
-										item.templateUid,
-										<>
-											<Tx label="Template" /> {item.title ?? item.templateUid}
-										</>,
-									)}
-									{item.space === undefined ? null : (
-										<>
-											{" · "}
-											<Tx label="Space" /> {item.space}
-										</>
-									)}
-								</>
-							)}
+							{renderNonItemFn(item)}
 						</div>
 						{item.activeRuleHints.map((hint, hintIndex) => (
 							<p

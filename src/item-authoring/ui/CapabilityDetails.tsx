@@ -28,6 +28,32 @@ export const MergeDetail = ({
 }) => {
 	const translator = useTranslator();
 	const project = useEditorProject();
+	const target = match(merge)
+		.with(
+			{
+				action: "space",
+				space: {
+					type: "inventory",
+				},
+			},
+			({ space }) => (
+				<TemplateDetailReference templateUid={space.templateUid}>
+					{readSpaceDestinationLabelFn(
+						space,
+						translator.textFn,
+						project.config.templates,
+					)}
+				</TemplateDetailReference>
+			),
+		)
+		.with(
+			{
+				action: "space",
+			},
+			({ space }) =>
+				readSpaceDestinationLabelFn(space, translator.textFn, project.config.templates),
+		)
+		.otherwise(({ target }) => <SelectorDetail selector={target} />);
 	return (
 		<EditorRootCard dataUi="EditorItemMergeDetailCard">
 			<h3 className="text-base font-semibold">
@@ -52,27 +78,7 @@ export const MergeDetail = ({
 				<DetailFact
 					label={translator.textFn("Target")}
 					description={<Mx label="Authored merge target summary help" />}
-					value={
-						merge.action === "space" ? (
-							typeof merge.space === "object" ? (
-								<TemplateDetailReference templateUid={merge.space.templateUid}>
-									{readSpaceDestinationLabelFn(
-										merge.space,
-										translator.textFn,
-										project.config.templates,
-									)}
-								</TemplateDetailReference>
-							) : (
-								readSpaceDestinationLabelFn(
-									merge.space,
-									translator.textFn,
-									project.config.templates,
-								)
-							)
-						) : (
-							<SelectorDetail selector={merge.target} />
-						)
-					}
+					value={target}
 				/>
 				<DetailFact
 					label={translator.textFn("Source action")}

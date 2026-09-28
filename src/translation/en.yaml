@@ -1886,6 +1886,7 @@ chance:
   value: chance
 close:
   value: close
+  dynamic: true
 condition:
   value: condition
 conditions:
@@ -1896,6 +1897,9 @@ currentSpace:
   value: currentSpace
 entries:
   value: entries
+far:
+  value: far
+  dynamic: true
 from:
   value: from
 from the game.:
@@ -1910,8 +1914,10 @@ music:
   value: music
 near:
   value: near
+  dynamic: true
 near-close:
   value: near-close
+  dynamic: true
 ngrok tunnel:
   value: ngrok tunnel
 random:

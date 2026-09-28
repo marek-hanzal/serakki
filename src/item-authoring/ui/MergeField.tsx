@@ -25,6 +25,7 @@ import { EditorItemReferenceControl } from "~/authoring-form/ui/EditorItemAutoco
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readEditorFormValidationErrorFn } from "~/editor-control/fn/readEditorFormValidationErrorFn";
 import { Mx } from "~/translation/ui/Mx";
+import { match, P } from "ts-pattern";
 
 /** Edits the target, effects, replacement, and optional outcome of one merge definition. */
 export const MergeField = ({
@@ -43,20 +44,37 @@ export const MergeField = ({
 	const validationIssues = useFormValidationIssues(merge);
 	const sourceError = readEditorFormValidationErrorFn(validationIssues, "action");
 	const targetError = readEditorFormValidationErrorFn(validationIssues, "effect");
-	const selectedSpaceKind =
-		merge.action !== "space"
-			? undefined
-			: typeof merge.space === "number"
-				? "exact"
-				: merge.space === "previous"
-					? "previous"
-					: "inventory";
-	const spaceActionLabel =
-		selectedSpaceKind === "previous"
-			? translator.textFn("Previous Space")
-			: selectedSpaceKind === "inventory"
-				? translator.textFn("Inventory")
-				: translator.textFn("Space");
+	const selectedSpaceKind = match(merge)
+		.with(
+			{
+				action: "space",
+				space: P.number,
+			},
+			() => "exact" as const,
+		)
+		.with(
+			{
+				action: "space",
+				space: "previous",
+			},
+			() => "previous" as const,
+		)
+		.with(
+			{
+				action: "space",
+				space: {
+					type: "inventory",
+				},
+			},
+			() => "inventory" as const,
+		)
+		.otherwise(() => undefined);
+	const spaceActionLabels = {
+		exact: translator.textFn("Space"),
+		previous: translator.textFn("Previous Space"),
+		inventory: translator.textFn("Inventory"),
+	};
+	const spaceActionLabel = spaceActionLabels[selectedSpaceKind ?? "exact"];
 	const selectSpaceFn = (space: SpaceDestinationSchema.Type) => {
 		if (merge.action === "space" && merge.space === space) return;
 		const effect =
@@ -75,6 +93,46 @@ export const MergeField = ({
 			outcome: merge.outcome,
 		});
 	};
+	const destinationControl = match(merge)
+		.with(
+			{
+				action: "space",
+				space: "previous",
+			},
+			() => <div />,
+		)
+		.with(
+			{
+				action: "space",
+			},
+			(spaceMerge) => (
+				<SpaceDestinationControl
+					kindEditable={false}
+					error={readEditorFormValidationErrorFn(validationIssues, "space")}
+					value={spaceMerge.space}
+					onChangeFn={(space) =>
+						onChangeFn({
+							...spaceMerge,
+							space,
+						})
+					}
+				/>
+			),
+		)
+		.otherwise((itemMerge) => (
+			<SelectorControl
+				description={<Mx label="Merge with help" />}
+				error={readEditorFormValidationErrorFn(validationIssues, "target")}
+				label={translator.textFn("Merge with")}
+				value={itemMerge.target}
+				onChangeFn={(target) =>
+					onChangeFn({
+						...itemMerge,
+						target,
+					})
+				}
+			/>
+		));
 	return (
 		<div className="grid gap-[var(--ak-viewport-gap)]">
 			<EditorFormCard>
@@ -192,34 +250,7 @@ export const MergeField = ({
 							});
 						}}
 					/>
-					{merge.action === "space" && merge.space !== "previous" ? (
-						<SpaceDestinationControl
-							kindEditable={false}
-							error={readEditorFormValidationErrorFn(validationIssues, "space")}
-							value={merge.space}
-							onChangeFn={(space) =>
-								onChangeFn({
-									...merge,
-									space,
-								})
-							}
-						/>
-					) : merge.action === "space" ? (
-						<div />
-					) : (
-						<SelectorControl
-							description={<Mx label="Merge with help" />}
-							error={readEditorFormValidationErrorFn(validationIssues, "target")}
-							label={translator.textFn("Merge with")}
-							value={merge.target}
-							onChangeFn={(target) =>
-								onChangeFn({
-									...merge,
-									target,
-								})
-							}
-						/>
-					)}
+					{destinationControl}
 					<EditorChoiceControl
 						error={
 							targetError !== undefined &&
