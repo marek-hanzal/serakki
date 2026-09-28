@@ -129,6 +129,7 @@ const indexedMapFn = <Value>(
 
 const parseStateFn = (stored: string): State => {
 	const value: unknown = JSON.parse(stored);
+	// biome-ignore-start lint/plugin/review-long-condition: The persisted envelope needs a nonempty password and all four collections before any record is parsed.
 	if (
 		!isRecordFn(value) ||
 		typeof value.password !== "string" ||
@@ -139,8 +140,10 @@ const parseStateFn = (stored: string): State => {
 		!Array.isArray(value.refreshTokens)
 	)
 		throw new Error("Invalid MCP storage.");
+	// biome-ignore-end lint/plugin/review-long-condition: Persisted envelope admission ends here.
 	let ngrok: StoredNgrok | undefined;
 	if (value.ngrok !== undefined) {
+		// biome-ignore-start lint/plugin/review-long-condition: Stored ngrok settings require both nonempty credential fields as one optional value.
 		if (
 			!isRecordFn(value.ngrok) ||
 			typeof value.ngrok.authtoken !== "string" ||
@@ -149,6 +152,7 @@ const parseStateFn = (stored: string): State => {
 			value.ngrok.domain === ""
 		)
 			throw new Error("Invalid MCP ngrok storage.");
+		// biome-ignore-end lint/plugin/review-long-condition: Optional ngrok admission ends here.
 		ngrok = {
 			authtoken: value.ngrok.authtoken,
 			domain: value.ngrok.domain,

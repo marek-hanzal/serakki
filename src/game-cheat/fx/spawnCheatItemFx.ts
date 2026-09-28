@@ -17,6 +17,21 @@ import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationCla
 import { readGridLocationClaimAtFn } from "~/item-location/fn/readGridLocationClaimAtFn";
 import { CheatItemPositionUnavailableError } from "~/game-cheat/error/CheatItemPositionUnavailableError";
 
+const isBoardPositionFn = (
+	position: {
+		readonly x: number;
+		readonly y: number;
+	},
+	size: {
+		readonly width: number;
+		readonly height: number;
+	},
+): boolean => {
+	const { x, y } = position;
+	if (!Number.isInteger(x) || !Number.isInteger(y)) return false;
+	return x >= 0 && y >= 0 && x < size.width && y < size.height;
+};
+
 export namespace spawnCheatItemFx {
 	export interface Props {
 		readonly itemUid: IdSchema.Type;
@@ -57,14 +72,7 @@ export const spawnCheatItemFx = Effect.fn("spawnCheatItemFx")(function* ({
 			});
 			if (exactLocation !== undefined) {
 				const { x, y } = exactLocation.position;
-				if (
-					!Number.isInteger(x) ||
-					!Number.isInteger(y) ||
-					x < 0 ||
-					y < 0 ||
-					x >= size.width ||
-					y >= size.height
-				)
+				if (!isBoardPositionFn(exactLocation.position, size))
 					return yield* Effect.fail(
 						new CheatItemPositionUnavailableError({
 							location: exactLocation,

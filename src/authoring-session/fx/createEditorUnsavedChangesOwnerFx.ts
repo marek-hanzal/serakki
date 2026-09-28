@@ -39,6 +39,7 @@ export const createEditorUnsavedChangesOwnerFx = Effect.fn("createEditorUnsavedC
 						(pathname === undefined || !session.ownsPathnameFn(pathname)),
 				);
 			const publishFn = (next: EditorUnsavedChangesSnapshot) => {
+				// biome-ignore-start lint/plugin/review-long-condition: Every published snapshot field participates in notification equality, including error identity.
 				if (
 					snapshot.canSave === next.canSave &&
 					Object.is(snapshot.error, next.error) &&
@@ -47,6 +48,7 @@ export const createEditorUnsavedChangesOwnerFx = Effect.fn("createEditorUnsavedC
 					snapshot.saving === next.saving
 				)
 					return;
+				// biome-ignore-end lint/plugin/review-long-condition: Snapshot equality ends here.
 				snapshot = next;
 				for (const listenerFn of listeners) listenerFn();
 			};

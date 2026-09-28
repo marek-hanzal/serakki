@@ -269,6 +269,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					}),
 				),
 			);
+			// biome-ignore lint/plugin/review-if-heavy-block: Catalog candidates use ordered independent guards with different cleanup and error outcomes.
 			if (materialized.type === "failure") {
 				candidates.push({
 					type: "invalid",

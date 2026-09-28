@@ -168,6 +168,7 @@ export const projectCommittedEngineFactsFn = ({
 			candidate.type === GameEventEnumSchema.enum.ItemPlaced
 		) {
 			const item = finalItemsById.get(candidate.itemId);
+			// biome-ignore-start lint/plugin/review-long-condition: Birth survives only when the final canonical item still has the same identity and Board location.
 			if (
 				item?.item.uid !== candidate.itemUid ||
 				item.location.scope !== "board" ||
@@ -176,6 +177,7 @@ export const projectCommittedEngineFactsFn = ({
 				item.location.position.y !== candidate.location.position.y
 			)
 				continue;
+			// biome-ignore-end lint/plugin/review-long-condition: Canonical birth validation ends here.
 		}
 		if (
 			candidate.type === GameEventEnumSchema.enum.JobStarted &&

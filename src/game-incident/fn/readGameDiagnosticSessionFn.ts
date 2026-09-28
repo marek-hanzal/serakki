@@ -60,6 +60,7 @@ export const readGameDiagnosticSessionFn = ({
 		return new Error(`Diagnostic session ${sessionId} has no session-failed record.`);
 	}
 	const failed = GameDiagnosticSessionFailedDataSchema.safeParse(failedRecord.data);
+	// biome-ignore lint/plugin/review-if-heavy-block: Sequential session guards preserve distinct missing and malformed-record errors before history is read.
 	if (!failed.success) return invalidSessionRecordErrorFn(failedRecord);
 
 	const history = [];

@@ -27,6 +27,7 @@ export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* 
 		resourceUid: string,
 		extension: ".ogg" | ".png" | ".json",
 	) {
+		// biome-ignore-start lint/plugin/review-long-condition: These filename forms must all be rejected before joining a resource UID to the project path.
 		if (
 			path.basename(resourceUid) !== resourceUid ||
 			resourceUid.includes("\\") ||
@@ -40,6 +41,7 @@ export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* 
 				),
 			);
 		}
+		// biome-ignore-end lint/plugin/review-long-condition: Filename admission ends here.
 		return path.join(directory, `${resourceUid}${extension}`);
 	});
 	const resourceFileFx = ({
