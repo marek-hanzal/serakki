@@ -64,6 +64,7 @@ describe("startLineRuntimeFx", () => {
 		});
 		expect(result.facts).toContainEqual({
 			type: GameEventEnumSchema.enum.ItemConsumed,
+			space: 0,
 			sourceItemId: result.consumedSource.id,
 			itemUid: "water",
 			sourceLocation: result.consumedSource.location,

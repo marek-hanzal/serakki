@@ -95,6 +95,7 @@ export const settleTerminalItemRuntimeFx = Effect.fn("settleTerminalItemRuntimeF
 				discarded: placement.discarded.map(
 					(loss): GameEventSchema.Type => ({
 						type: GameEventEnumSchema.enum.ItemDiscarded,
+						space: origin.space,
 						ownerItemId: item.id,
 						itemUid: loss.itemUid,
 						quantity: loss.quantity,

@@ -157,6 +157,7 @@ export const settleJobRuntimeFx = Effect.fn("settleJobRuntimeFx")(function* (
 		...lineDiscarded.map(
 			(loss): GameEventSchema.Type => ({
 				type: GameEventEnumSchema.enum.ItemDiscarded,
+				space: origin.space,
 				ownerItemId: context.owner.id,
 				itemUid: loss.itemUid,
 				quantity: loss.quantity,

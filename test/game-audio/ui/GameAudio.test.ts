@@ -60,6 +60,7 @@ const eventState = vi.hoisted(() => {
 			events: [
 				{
 					type: "job:started",
+					space: 0,
 					itemUid: "producer",
 					jobId: "job:replayed",
 					ownerItemId: "runtime:producer",
@@ -145,6 +146,7 @@ const jobStartedBatch = {
 	events: [
 		{
 			type: GameEventEnumSchema.enum.JobStarted,
+			space: 0,
 			itemUid: "producer",
 			jobId: "job:1",
 			ownerItemId: "runtime:producer",
@@ -157,6 +159,7 @@ const jobCompletedBatch = {
 	events: [
 		{
 			type: GameEventEnumSchema.enum.JobCompleted,
+			space: 0,
 			itemUid: "producer",
 			jobId: "job:2",
 			ownerItemId: "runtime:producer",

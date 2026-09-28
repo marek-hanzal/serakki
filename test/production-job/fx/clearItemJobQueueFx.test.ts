@@ -86,6 +86,7 @@ describe("clearItemJobQueueFx", () => {
 		]);
 		expect(result.transition.events).toContainEqual({
 			type: "job-queue:cleared",
+			space: 0,
 			itemUid: "forge",
 			ownerItemId: "runtime:forge:primary",
 			clearedRequestCount: 2,

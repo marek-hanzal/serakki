@@ -52,6 +52,7 @@ it("cancels exact active work without refunding consumed material or cancelling 
 			const transition = yield* (yield* CommittedTransitionsFx).read;
 			expect(transition.events).toContainEqual({
 				type: "job:aborted",
+				space: 0,
 				itemUid: owner.item.uid,
 				jobId: job.id,
 				ownerItemId: owner.id,

@@ -110,6 +110,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 							[
 								{
 									type: GameEventEnumSchema.enum.JobCompleted,
+									space: 0,
 									itemUid: "owner",
 									jobId: "job:event:planned",
 									ownerItemId: "owner:event:planned",

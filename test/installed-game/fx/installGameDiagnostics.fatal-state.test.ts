@@ -78,6 +78,7 @@ describe("Game fatal-state diagnostics", () => {
 			events: [
 				{
 					type: "job:started",
+					space: 0,
 					itemUid: ownerDefinition.uid,
 					jobId: "job:last",
 					ownerItemId,

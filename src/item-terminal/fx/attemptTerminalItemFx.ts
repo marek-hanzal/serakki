@@ -243,6 +243,7 @@ const completeTerminalItemTransitionFx = Effect.fn("completeTerminalItemTransiti
 				},
 				{
 					type: GameEventEnumSchema.enum.ItemDisappeared,
+					space: item.location.space,
 					itemId: item.id,
 					itemUid: item.item.uid,
 					location: item.location,
