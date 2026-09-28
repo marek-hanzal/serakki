@@ -4,6 +4,7 @@ import sharp from "sharp";
 
 import { ArtworkPngLimits } from "~/game-config-resource/constant/ArtworkPngLimits";
 import { PngResourceLimits } from "~/game-config-resource/constant/PngResourceLimits";
+import { hasSupportedPngDimensionsFn } from "~/game-config-resource/fn/hasSupportedPngDimensionsFn";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 
 export namespace readArtworkPreviewFx {
@@ -52,12 +53,8 @@ export const readArtworkPreviewFx = Effect.fn("readArtworkPreviewFx")(function* 
 			const metadata = await sharp(location.path, input).metadata();
 			if (
 				metadata.format !== "png" ||
-				metadata.width === undefined ||
-				metadata.height === undefined ||
-				metadata.width < 1 ||
-				metadata.width !== metadata.height ||
-				metadata.width > PngResourceLimits.maxDimension ||
-				metadata.width * metadata.height > PngResourceLimits.maxPixels
+				!hasSupportedPngDimensionsFn(metadata) ||
+				metadata.width !== metadata.height
 			)
 				throw new Error("Artwork source must decode as a supported square PNG.");
 			return sharp(location.path, input)

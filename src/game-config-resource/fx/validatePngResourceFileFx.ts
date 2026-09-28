@@ -3,6 +3,7 @@ import { Effect } from "effect";
 import sharp from "sharp";
 
 import { PngResourceLimits } from "~/game-config-resource/constant/PngResourceLimits";
+import { hasSupportedPngDimensionsFn } from "~/game-config-resource/fn/hasSupportedPngDimensionsFn";
 
 /** Validates one extracted PNG without materializing its compressed body in JavaScript memory. */
 export const validatePngResourceFileFx = Effect.fn("validatePngResourceFileFx")(
@@ -16,13 +17,7 @@ export const validatePngResourceFileFx = Effect.fn("validatePngResourceFileFx")(
 				const { format, height, width } = metadata;
 				if (format !== "png" || width === undefined || height === undefined)
 					throw new Error(`Resource ${resourceUid} must decode as a valid PNG image.`);
-				if (
-					width < 1 ||
-					height < 1 ||
-					width > PngResourceLimits.maxDimension ||
-					height > PngResourceLimits.maxDimension ||
-					width * height > PngResourceLimits.maxPixels
-				)
+				if (!hasSupportedPngDimensionsFn(metadata))
 					throw new Error(
 						`Resource ${resourceUid} exceeds the supported PNG dimensions.`,
 					);

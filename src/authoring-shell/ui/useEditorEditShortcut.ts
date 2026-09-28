@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 
 const isEditingTextFn = (target: EventTarget | null) =>
 	target instanceof HTMLElement &&
@@ -15,11 +16,11 @@ export const useEditorEditShortcut = () => {
 				event.defaultPrevented ||
 				event.repeat ||
 				event.isComposing ||
+				hasModifierKeyFn(event)
+			)
+				return;
+			if (
 				event.key.toLocaleLowerCase() !== "e" ||
-				event.altKey ||
-				event.ctrlKey ||
-				event.metaKey ||
-				event.shiftKey ||
 				isEditingTextFn(event.target) ||
 				editActionRef.current === null
 			)

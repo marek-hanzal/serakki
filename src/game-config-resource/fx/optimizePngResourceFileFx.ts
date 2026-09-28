@@ -7,6 +7,7 @@ import { Effect } from "effect";
 import sharp from "sharp";
 
 import { PngResourceLimits } from "~/game-config-resource/constant/PngResourceLimits";
+import { hasSupportedPngDimensionsFn } from "~/game-config-resource/fn/hasSupportedPngDimensionsFn";
 
 const pngOptions = {
 	compressionLevel: 9,
@@ -75,13 +76,7 @@ export const optimizePngResourceFileFx = Effect.fn("optimizePngResourceFileFx")(
 				if (
 					metadata.format !== "png" ||
 					metadata.depth !== "uchar" ||
-					metadata.width === undefined ||
-					metadata.height === undefined ||
-					metadata.width < 1 ||
-					metadata.height < 1 ||
-					metadata.width > PngResourceLimits.maxDimension ||
-					metadata.height > PngResourceLimits.maxDimension ||
-					metadata.width * metadata.height > PngResourceLimits.maxPixels
+					!hasSupportedPngDimensionsFn(metadata)
 				)
 					throw new Error(`Resource ${resourceUid} must be a supported 8-bit PNG image.`);
 

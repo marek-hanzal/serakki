@@ -7,6 +7,7 @@ import sharp from "sharp";
 import { ArtworkPngLimits } from "~/game-config-resource/constant/ArtworkPngLimits";
 import { PngResourceLimits } from "~/game-config-resource/constant/PngResourceLimits";
 import { validatePngResourceFileFx } from "~/game-config-resource/fx/validatePngResourceFileFx";
+import { hasSupportedPngDimensionsFn } from "~/game-config-resource/fn/hasSupportedPngDimensionsFn";
 
 /** Streams one square Artwork PNG into a bounded normalized RGBA file. */
 export const normalizeArtworkPngFileFx = Effect.fn("normalizeArtworkPngFileFx")(
@@ -27,14 +28,8 @@ export const normalizeArtworkPngFileFx = Effect.fn("normalizeArtworkPngFileFx")(
 					}).metadata();
 					if (
 						metadata.format !== "png" ||
-						metadata.width === undefined ||
-						metadata.height === undefined ||
-						metadata.width < 1 ||
-						metadata.height < 1 ||
-						metadata.width !== metadata.height ||
-						metadata.width > PngResourceLimits.maxDimension ||
-						metadata.height > PngResourceLimits.maxDimension ||
-						metadata.width * metadata.height > PngResourceLimits.maxPixels
+						!hasSupportedPngDimensionsFn(metadata) ||
+						metadata.width !== metadata.height
 					)
 						throw new Error(
 							`Artwork ${resourceUid} must decode as a square PNG image.`,
@@ -62,10 +57,8 @@ export const normalizeArtworkPngFileFx = Effect.fn("normalizeArtworkPngFileFx")(
 					);
 					const output = await sharp(target).metadata();
 					if (
-						output.width === undefined ||
-						output.height === undefined ||
+						!hasSupportedPngDimensionsFn(output) ||
 						output.width > ArtworkPngLimits.maxDimension ||
-						output.height > ArtworkPngLimits.maxDimension ||
 						output.width !== output.height ||
 						output.channels !== 4
 					)
