@@ -1,6 +1,8 @@
+import { AudioCollectionInputSchema } from "./AudioCollectionInputSchema";
+import { readAudioCollectionTextFn } from "./fn/readAudioCollectionTextFn";
 import { EditorToolAnnotations } from "./EditorToolAnnotations";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
-import type { McpServer } from "@modelcontextprotocol/server";
+import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { z } from "zod";
 
@@ -21,15 +23,6 @@ import { readProjectValidationTextFx } from "./readProjectValidationTextFx";
 import { renameItemFx } from "./renameItemFx";
 import { resolveSchemaId } from "./resolveSchemaId";
 import { updateStartSpaceFx } from "./updateStartSpaceFx";
-
-interface ToolResult {
-	[key: string]: unknown;
-	content: Array<{
-		type: "text";
-		text: string;
-	}>;
-	isError?: boolean;
-}
 
 const RevisionSchema = z.number().int().nonnegative().meta({
 	id: "RevisionSchema",
@@ -134,22 +127,19 @@ const RemoveStartSpaceInputSchema = z
 		description: "Remove one initial space assignment at an exact project revision.",
 	});
 
-const readProjectConfigTextFn = (project: Project) =>
-	JSON.stringify(
+const readProjectConfigTextFn = (project: Project) => {
+	const { items: _items, $schema: _schema, ...config } = project.config;
+	return JSON.stringify(
 		{
 			projectId: project.projectId,
 			revision: project.revision,
 			version: formatVersionFn(project.version),
-			config: {
-				meta: project.config.meta,
-				resources: project.config.resources,
-				start: project.config.start,
-				templates: project.config.templates,
-			},
+			config,
 		},
 		null,
 		2,
 	);
+};
 
 const formatListFn = (values: ReadonlyArray<string>) =>
 	values.length === 0 ? "none" : values.join(", ");
@@ -195,16 +185,34 @@ export const registerGameplayDesignToolsFn = ({
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly readProjectFx: () => Effect.Effect<Project, unknown, never>;
 	readonly repository: ProjectRepositoryService;
-	readonly runToolFn: (effect: Effect.Effect<string, unknown, never>) => Promise<ToolResult>;
+	readonly runToolFn: (effect: Effect.Effect<string, unknown, never>) => Promise<CallToolResult>;
 	readonly server: McpServer;
 }) => {
 	const editProjectInputSchemaId = resolveSchemaId(EditProjectInputSchema);
+	for (const type of [
+		"music",
+		"sfx",
+	] as const)
+		server.registerTool(
+			`${type}_collection`,
+			{
+				annotations: EditorToolAnnotations.readOnly,
+				description: `List one page of ${type} resources from the open project with exact UIDs, titles, and the Editor's fuzzy search. Use Music UIDs in edit_project music.playlist or edit_item music; use SFX UIDs in edit_project sfx.events.`,
+				inputSchema: AudioCollectionInputSchema,
+			},
+			async (input) =>
+				runToolFn(
+					readProjectFx().pipe(
+						Effect.map((project) => readAudioCollectionTextFn(project, type, input)),
+					),
+				),
+		);
 	server.registerTool(
 		"project_json",
 		{
 			annotations: EditorToolAnnotations.readOnly,
 			description:
-				"Read JSON containing the complete editable non-item project config and its revision. The config contains full meta, resources, templates, and start sections but intentionally excludes items. Prefer template_collection, template_detail or template_json to read a single template; read item_json for one complete item.",
+				"Read JSON containing the complete editable non-item project config and its revision. The config contains full meta, resources, music, sfx, templates, and start sections but intentionally excludes items and the file-schema reference. Optional audio sections are absent when unconfigured. Prefer template_collection, template_detail or template_json to read a single template; read item_json for one complete item.",
 			inputSchema: ProjectConfigInputSchema,
 		},
 		async () => runToolFn(readProjectFx().pipe(Effect.map(readProjectConfigTextFn))),
@@ -213,7 +221,7 @@ export const registerGameplayDesignToolsFn = ({
 		"edit_project",
 		{
 			annotations: EditorToolAnnotations.replace,
-			description: `Patch the open project's non-item config. Pass input as a serialized JSON object matching schema ${JSON.stringify(editProjectInputSchemaId)}; retrieve it and each returned $ref through schema_json. Supplied top-level sections replace their complete values and omitted sections remain unchanged; this is not a nested merge. Read project_json first, preserve every unchanged value inside a replaced section, and copy its required revision. The stable meta.id cannot be changed. Prefer create_template, edit_template, edit_template_cells and delete_template for focused template edits.`,
+			description: `Patch the open project's non-item config. Pass input as a serialized JSON object matching schema ${JSON.stringify(editProjectInputSchemaId)}; retrieve it and each returned $ref through schema_json. Supplied top-level sections replace their complete values and omitted sections remain unchanged; this is not a nested merge. Null clears optional music or sfx. Discover available audio UIDs with music_collection or sfx_collection; use music.playlist for global Music and sfx.events for exact event assignments. Read project_json first, preserve every unchanged value inside a replaced section, and copy its required revision. The stable meta.id cannot be changed. Prefer create_template, edit_template, edit_template_cells and delete_template for focused template edits.`,
 			inputSchema: JsonToolInputSchema,
 		},
 		async ({ input }) =>

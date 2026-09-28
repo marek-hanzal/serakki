@@ -1,0 +1,127 @@
+import { Effect } from "effect";
+import { afterEach, expect, it, vi } from "vitest";
+import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
+import { EditItemInputSchema } from "~/authoring-mcp/tool/EditItemInputSchema";
+import { editItemFx } from "~/authoring-mcp/tool/editItemFx";
+import { parseToolInputJsonFx } from "~/authoring-mcp/tool/parseToolInputJsonFx";
+
+let closeFn: (() => Promise<void>) | undefined;
+afterEach(async () => {
+	await closeFn?.();
+	closeFn = undefined;
+});
+
+it("clears optional item capabilities without resetting omitted defaults or accepting a stale write", async () => {
+	const harness = await createProjectTestHarness("serakki-item-clear-");
+	closeFn = harness.close;
+	const repository = await harness.openRepository();
+	const initial = await harness.createProject(repository);
+	await Effect.runPromise(
+		repository.upsertItemFx({
+			projectId: initial.projectId,
+			expectedRevision: initial.revision,
+			item: {
+				...initial.config.items.water!,
+				music: "music:assigned",
+				terminationMode: "kill-switch",
+				maxQueueSize: 7,
+				ui: "default",
+			},
+		}),
+	);
+	const project = await Effect.runPromise(repository.readProjectFx(initial.projectId));
+	if (project === null) throw new Error("Expected saved project.");
+	const notifyProjectChangedFn = vi.fn();
+	const input = await Effect.runPromise(
+		parseToolInputJsonFx(
+			JSON.stringify({
+				itemUid: "water",
+				revision: project.revision,
+				patch: {
+					music: null,
+					terminationMode: null,
+					title: "Renamed",
+				},
+			}),
+			EditItemInputSchema,
+		),
+	);
+	await Effect.runPromise(
+		editItemFx({
+			input,
+			project,
+			repository,
+			notifyProjectChangedFn,
+		}),
+	);
+	const saved = await Effect.runPromise(repository.readProjectFx(initial.projectId));
+	if (saved === null) throw new Error("Expected edited project.");
+	const {
+		music: _music,
+		terminationMode: _terminationMode,
+		...expected
+	} = project.config.items.water!;
+	expect(saved.config.items.water).toEqual({
+		...expected,
+		title: "Renamed",
+	});
+	expect(Object.hasOwn(saved.config.items.water!, "music")).toBe(false);
+	expect(Object.hasOwn(saved.config.items.water!, "terminationMode")).toBe(false);
+	expect(notifyProjectChangedFn).toHaveBeenCalledExactlyOnceWith(project.projectId);
+	await expect(
+		Effect.runPromise(
+			editItemFx({
+				input,
+				project: saved,
+				repository,
+				notifyProjectChangedFn,
+			}),
+		),
+	).rejects.toThrow("stale");
+
+	for (const patch of [
+		{},
+		{
+			uid: "other",
+		},
+		{
+			title: null,
+		},
+		{
+			maxQueueSize: null,
+		},
+		{
+			ui: null,
+		},
+		{
+			lines: null,
+		},
+	]) {
+		const result = await Effect.runPromise(
+			Effect.exit(
+				parseToolInputJsonFx(
+					JSON.stringify({
+						itemUid: "water",
+						revision: saved.revision,
+						patch,
+					}),
+					EditItemInputSchema,
+				).pipe(
+					Effect.flatMap((decoded) =>
+						editItemFx({
+							input: decoded,
+							project: saved,
+							repository,
+							notifyProjectChangedFn,
+						}),
+					),
+				),
+			),
+		);
+		expect(result._tag).toBe("Failure");
+	}
+	expect((await Effect.runPromise(repository.readProjectFx(project.projectId)))?.revision).toBe(
+		saved.revision,
+	);
+	expect(notifyProjectChangedFn).toHaveBeenCalledOnce();
+});
