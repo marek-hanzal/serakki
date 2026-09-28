@@ -33,6 +33,7 @@ import { Route as EditorProjectIdArtworkRouteImport } from "./@routes/editor/$pr
 import { Route as EditorProjectIdBoardRouteImport } from "./@routes/editor/$projectId/board"
 import { Route as EditorProjectIdBuildRouteImport } from "./@routes/editor/$projectId/build"
 import { Route as EditorProjectIdEditorRouteImport } from "./@routes/editor/$projectId/editor"
+import { Route as EditorProjectIdImagesRouteImport } from "./@routes/editor/$projectId/images"
 import { Route as EditorProjectIdMcpRouteImport } from "./@routes/editor/$projectId/mcp"
 import { Route as EditorProjectIdMusicRouteImport } from "./@routes/editor/$projectId/music"
 import { Route as EditorProjectIdNotesRouteImport } from "./@routes/editor/$projectId/notes"
@@ -46,6 +47,8 @@ import { Route as EditorProjectIdArtworkResourceUidRouteImport } from "./@routes
 import { Route as EditorProjectIdBoardIndexRouteImport } from "./@routes/editor/$projectId/board/index"
 import { Route as EditorProjectIdEditorIndexRouteImport } from "./@routes/editor/$projectId/editor/index"
 import { Route as EditorProjectIdEditorItemsRouteImport } from "./@routes/editor/$projectId/editor/items"
+import { Route as EditorProjectIdImagesIndexRouteImport } from "./@routes/editor/$projectId/images/index"
+import { Route as EditorProjectIdImagesResourceUidRouteImport } from "./@routes/editor/$projectId/images/$resourceUid"
 import { Route as EditorProjectIdMcpIndexRouteImport } from "./@routes/editor/$projectId/mcp/index"
 import { Route as EditorProjectIdMcpSectionIdRouteImport } from "./@routes/editor/$projectId/mcp/$sectionId"
 import { Route as EditorProjectIdMusicIndexRouteImport } from "./@routes/editor/$projectId/music/index"
@@ -65,6 +68,8 @@ import { Route as EditorProjectIdArtworkResourceUidEditRouteImport } from "./@ro
 import { Route as EditorProjectIdEditorItemsItemUidRouteImport } from "./@routes/editor/$projectId/editor/items/$itemUid"
 import { Route as EditorProjectIdEditorItemsListRouteImport } from "./@routes/editor/$projectId/editor/items/list"
 import { Route as EditorProjectIdEditorItemsNewRouteImport } from "./@routes/editor/$projectId/editor/items/new"
+import { Route as EditorProjectIdImagesResourceUidDetailRouteImport } from "./@routes/editor/$projectId/images/$resourceUid/detail"
+import { Route as EditorProjectIdImagesResourceUidEditRouteImport } from "./@routes/editor/$projectId/images/$resourceUid/edit"
 import { Route as EditorProjectIdMusicResourceUidSectionIdRouteImport } from "./@routes/editor/$projectId/music/$resourceUid/$sectionId"
 import { Route as EditorProjectIdProjectDetailIndexRouteImport } from "./@routes/editor/$projectId/project/detail/index"
 import { Route as EditorProjectIdProjectDetailSectionIdRouteImport } from "./@routes/editor/$projectId/project/detail/$sectionId"
@@ -79,6 +84,11 @@ import { Route as EditorProjectIdArtworkResourceUidDetailOverviewRouteImport } f
 import { Route as EditorProjectIdArtworkResourceUidDetailUsageRouteImport } from "./@routes/editor/$projectId/artwork/$resourceUid/detail/usage"
 import { Route as EditorProjectIdEditorItemsItemUidDetailRouteImport } from "./@routes/editor/$projectId/editor/items/$itemUid/detail"
 import { Route as EditorProjectIdEditorItemsItemUidFormRouteImport } from "./@routes/editor/$projectId/editor/items/$itemUid/form"
+import { Route as EditorProjectIdImagesResourceUidDetailIndexRouteImport } from "./@routes/editor/$projectId/images/$resourceUid/detail/index"
+import { Route as EditorProjectIdImagesResourceUidDetailDeleteRouteImport } from "./@routes/editor/$projectId/images/$resourceUid/detail/delete"
+import { Route as EditorProjectIdImagesResourceUidDetailNotesRouteImport } from "./@routes/editor/$projectId/images/$resourceUid/detail/notes"
+import { Route as EditorProjectIdImagesResourceUidDetailOverviewRouteImport } from "./@routes/editor/$projectId/images/$resourceUid/detail/overview"
+import { Route as EditorProjectIdImagesResourceUidDetailUsageRouteImport } from "./@routes/editor/$projectId/images/$resourceUid/detail/usage"
 import { Route as EditorProjectIdTemplatesTemplateUidDetailSectionIdRouteImport } from "./@routes/editor/$projectId/templates/$templateUid/detail/$sectionId"
 import { Route as EditorProjectIdTemplatesTemplateUidFormSectionIdRouteImport } from "./@routes/editor/$projectId/templates/$templateUid/form/$sectionId"
 import { Route as EditorProjectIdEditorItemsItemUidDetailIndexRouteImport } from "./@routes/editor/$projectId/editor/items/$itemUid/detail/index"
@@ -204,6 +214,11 @@ const EditorProjectIdEditorRoute = EditorProjectIdEditorRouteImport.update({
   path: "/editor",
   getParentRoute: () => EditorProjectIdRoute,
 } as any)
+const EditorProjectIdImagesRoute = EditorProjectIdImagesRouteImport.update({
+  id: "/images",
+  path: "/images",
+  getParentRoute: () => EditorProjectIdRoute,
+} as any)
 const EditorProjectIdMcpRoute = EditorProjectIdMcpRouteImport.update({
   id: "/mcp",
   path: "/mcp",
@@ -273,6 +288,18 @@ const EditorProjectIdEditorItemsRoute =
     id: "/items",
     path: "/items",
     getParentRoute: () => EditorProjectIdEditorRoute,
+  } as any)
+const EditorProjectIdImagesIndexRoute =
+  EditorProjectIdImagesIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => EditorProjectIdImagesRoute,
+  } as any)
+const EditorProjectIdImagesResourceUidRoute =
+  EditorProjectIdImagesResourceUidRouteImport.update({
+    id: "/$resourceUid",
+    path: "/$resourceUid",
+    getParentRoute: () => EditorProjectIdImagesRoute,
   } as any)
 const EditorProjectIdMcpIndexRoute = EditorProjectIdMcpIndexRouteImport.update({
   id: "/",
@@ -383,6 +410,18 @@ const EditorProjectIdEditorItemsNewRoute =
     path: "/new",
     getParentRoute: () => EditorProjectIdEditorItemsRoute,
   } as any)
+const EditorProjectIdImagesResourceUidDetailRoute =
+  EditorProjectIdImagesResourceUidDetailRouteImport.update({
+    id: "/detail",
+    path: "/detail",
+    getParentRoute: () => EditorProjectIdImagesResourceUidRoute,
+  } as any)
+const EditorProjectIdImagesResourceUidEditRoute =
+  EditorProjectIdImagesResourceUidEditRouteImport.update({
+    id: "/edit",
+    path: "/edit",
+    getParentRoute: () => EditorProjectIdImagesResourceUidRoute,
+  } as any)
 const EditorProjectIdMusicResourceUidSectionIdRoute =
   EditorProjectIdMusicResourceUidSectionIdRouteImport.update({
     id: "/$resourceUid/$sectionId",
@@ -467,6 +506,36 @@ const EditorProjectIdEditorItemsItemUidFormRoute =
     path: "/form",
     getParentRoute: () => EditorProjectIdEditorItemsItemUidRoute,
   } as any)
+const EditorProjectIdImagesResourceUidDetailIndexRoute =
+  EditorProjectIdImagesResourceUidDetailIndexRouteImport.update({
+    id: "/",
+    path: "/",
+    getParentRoute: () => EditorProjectIdImagesResourceUidDetailRoute,
+  } as any)
+const EditorProjectIdImagesResourceUidDetailDeleteRoute =
+  EditorProjectIdImagesResourceUidDetailDeleteRouteImport.update({
+    id: "/delete",
+    path: "/delete",
+    getParentRoute: () => EditorProjectIdImagesResourceUidDetailRoute,
+  } as any)
+const EditorProjectIdImagesResourceUidDetailNotesRoute =
+  EditorProjectIdImagesResourceUidDetailNotesRouteImport.update({
+    id: "/notes",
+    path: "/notes",
+    getParentRoute: () => EditorProjectIdImagesResourceUidDetailRoute,
+  } as any)
+const EditorProjectIdImagesResourceUidDetailOverviewRoute =
+  EditorProjectIdImagesResourceUidDetailOverviewRouteImport.update({
+    id: "/overview",
+    path: "/overview",
+    getParentRoute: () => EditorProjectIdImagesResourceUidDetailRoute,
+  } as any)
+const EditorProjectIdImagesResourceUidDetailUsageRoute =
+  EditorProjectIdImagesResourceUidDetailUsageRouteImport.update({
+    id: "/usage",
+    path: "/usage",
+    getParentRoute: () => EditorProjectIdImagesResourceUidDetailRoute,
+  } as any)
 const EditorProjectIdTemplatesTemplateUidDetailSectionIdRoute =
   EditorProjectIdTemplatesTemplateUidDetailSectionIdRouteImport.update({
     id: "/$templateUid/detail/$sectionId",
@@ -521,6 +590,7 @@ export interface FileRoutesByFullPath {
   "/editor/$projectId/board": typeof EditorProjectIdBoardRouteWithChildren
   "/editor/$projectId/build": typeof EditorProjectIdBuildRoute
   "/editor/$projectId/editor": typeof EditorProjectIdEditorRouteWithChildren
+  "/editor/$projectId/images": typeof EditorProjectIdImagesRouteWithChildren
   "/editor/$projectId/mcp": typeof EditorProjectIdMcpRouteWithChildren
   "/editor/$projectId/music": typeof EditorProjectIdMusicRouteWithChildren
   "/editor/$projectId/notes": typeof EditorProjectIdNotesRoute
@@ -531,6 +601,7 @@ export interface FileRoutesByFullPath {
   "/settings/": typeof LauncherSettingsIndexRoute
   "/editor/$projectId/artwork/$resourceUid": typeof EditorProjectIdArtworkResourceUidRouteWithChildren
   "/editor/$projectId/editor/items": typeof EditorProjectIdEditorItemsRouteWithChildren
+  "/editor/$projectId/images/$resourceUid": typeof EditorProjectIdImagesResourceUidRouteWithChildren
   "/editor/$projectId/mcp/$sectionId": typeof EditorProjectIdMcpSectionIdRoute
   "/editor/$projectId/project/$sectionId": typeof EditorProjectIdProjectSectionIdRoute
   "/editor/$projectId/project/detail": typeof EditorProjectIdProjectDetailRouteWithChildren
@@ -543,6 +614,7 @@ export interface FileRoutesByFullPath {
   "/editor/$projectId/artwork/": typeof EditorProjectIdArtworkIndexRoute
   "/editor/$projectId/board/": typeof EditorProjectIdBoardIndexRoute
   "/editor/$projectId/editor/": typeof EditorProjectIdEditorIndexRoute
+  "/editor/$projectId/images/": typeof EditorProjectIdImagesIndexRoute
   "/editor/$projectId/mcp/": typeof EditorProjectIdMcpIndexRoute
   "/editor/$projectId/music/": typeof EditorProjectIdMusicIndexRoute
   "/editor/$projectId/project/": typeof EditorProjectIdProjectIndexRoute
@@ -553,6 +625,8 @@ export interface FileRoutesByFullPath {
   "/editor/$projectId/editor/items/$itemUid": typeof EditorProjectIdEditorItemsItemUidRouteWithChildren
   "/editor/$projectId/editor/items/list": typeof EditorProjectIdEditorItemsListRoute
   "/editor/$projectId/editor/items/new": typeof EditorProjectIdEditorItemsNewRoute
+  "/editor/$projectId/images/$resourceUid/detail": typeof EditorProjectIdImagesResourceUidDetailRouteWithChildren
+  "/editor/$projectId/images/$resourceUid/edit": typeof EditorProjectIdImagesResourceUidEditRoute
   "/editor/$projectId/music/$resourceUid/$sectionId": typeof EditorProjectIdMusicResourceUidSectionIdRoute
   "/editor/$projectId/project/detail/$sectionId": typeof EditorProjectIdProjectDetailSectionIdRoute
   "/editor/$projectId/project/form/$sectionId": typeof EditorProjectIdProjectFormSectionIdRoute
@@ -566,9 +640,14 @@ export interface FileRoutesByFullPath {
   "/editor/$projectId/artwork/$resourceUid/detail/usage": typeof EditorProjectIdArtworkResourceUidDetailUsageRoute
   "/editor/$projectId/editor/items/$itemUid/detail": typeof EditorProjectIdEditorItemsItemUidDetailRouteWithChildren
   "/editor/$projectId/editor/items/$itemUid/form": typeof EditorProjectIdEditorItemsItemUidFormRouteWithChildren
+  "/editor/$projectId/images/$resourceUid/detail/delete": typeof EditorProjectIdImagesResourceUidDetailDeleteRoute
+  "/editor/$projectId/images/$resourceUid/detail/notes": typeof EditorProjectIdImagesResourceUidDetailNotesRoute
+  "/editor/$projectId/images/$resourceUid/detail/overview": typeof EditorProjectIdImagesResourceUidDetailOverviewRoute
+  "/editor/$projectId/images/$resourceUid/detail/usage": typeof EditorProjectIdImagesResourceUidDetailUsageRoute
   "/editor/$projectId/templates/$templateUid/detail/$sectionId": typeof EditorProjectIdTemplatesTemplateUidDetailSectionIdRoute
   "/editor/$projectId/templates/$templateUid/form/$sectionId": typeof EditorProjectIdTemplatesTemplateUidFormSectionIdRoute
   "/editor/$projectId/artwork/$resourceUid/detail/": typeof EditorProjectIdArtworkResourceUidDetailIndexRoute
+  "/editor/$projectId/images/$resourceUid/detail/": typeof EditorProjectIdImagesResourceUidDetailIndexRoute
   "/editor/$projectId/editor/items/$itemUid/detail/$sectionId": typeof EditorProjectIdEditorItemsItemUidDetailSectionIdRoute
   "/editor/$projectId/editor/items/$itemUid/form/$sectionId": typeof EditorProjectIdEditorItemsItemUidFormSectionIdRoute
   "/editor/$projectId/editor/items/$itemUid/detail/": typeof EditorProjectIdEditorItemsItemUidDetailIndexRoute
@@ -597,6 +676,7 @@ export interface FileRoutesByTo {
   "/settings": typeof LauncherSettingsIndexRoute
   "/editor/$projectId/artwork/$resourceUid": typeof EditorProjectIdArtworkResourceUidRouteWithChildren
   "/editor/$projectId/editor/items": typeof EditorProjectIdEditorItemsRouteWithChildren
+  "/editor/$projectId/images/$resourceUid": typeof EditorProjectIdImagesResourceUidRouteWithChildren
   "/editor/$projectId/mcp/$sectionId": typeof EditorProjectIdMcpSectionIdRoute
   "/editor/$projectId/project/$sectionId": typeof EditorProjectIdProjectSectionIdRoute
   "/game/$packageId/board": typeof GamePackageIdSceneBoardRoute
@@ -607,6 +687,7 @@ export interface FileRoutesByTo {
   "/editor/$projectId/artwork": typeof EditorProjectIdArtworkIndexRoute
   "/editor/$projectId/board": typeof EditorProjectIdBoardIndexRoute
   "/editor/$projectId/editor": typeof EditorProjectIdEditorIndexRoute
+  "/editor/$projectId/images": typeof EditorProjectIdImagesIndexRoute
   "/editor/$projectId/mcp": typeof EditorProjectIdMcpIndexRoute
   "/editor/$projectId/music": typeof EditorProjectIdMusicIndexRoute
   "/editor/$projectId/project": typeof EditorProjectIdProjectIndexRoute
@@ -616,6 +697,7 @@ export interface FileRoutesByTo {
   "/editor/$projectId/editor/items/$itemUid": typeof EditorProjectIdEditorItemsItemUidRouteWithChildren
   "/editor/$projectId/editor/items/list": typeof EditorProjectIdEditorItemsListRoute
   "/editor/$projectId/editor/items/new": typeof EditorProjectIdEditorItemsNewRoute
+  "/editor/$projectId/images/$resourceUid/edit": typeof EditorProjectIdImagesResourceUidEditRoute
   "/editor/$projectId/music/$resourceUid/$sectionId": typeof EditorProjectIdMusicResourceUidSectionIdRoute
   "/editor/$projectId/project/detail/$sectionId": typeof EditorProjectIdProjectDetailSectionIdRoute
   "/editor/$projectId/project/form/$sectionId": typeof EditorProjectIdProjectFormSectionIdRoute
@@ -628,9 +710,14 @@ export interface FileRoutesByTo {
   "/editor/$projectId/artwork/$resourceUid/detail/overview": typeof EditorProjectIdArtworkResourceUidDetailOverviewRoute
   "/editor/$projectId/artwork/$resourceUid/detail/usage": typeof EditorProjectIdArtworkResourceUidDetailUsageRoute
   "/editor/$projectId/editor/items/$itemUid/form": typeof EditorProjectIdEditorItemsItemUidFormRouteWithChildren
+  "/editor/$projectId/images/$resourceUid/detail/delete": typeof EditorProjectIdImagesResourceUidDetailDeleteRoute
+  "/editor/$projectId/images/$resourceUid/detail/notes": typeof EditorProjectIdImagesResourceUidDetailNotesRoute
+  "/editor/$projectId/images/$resourceUid/detail/overview": typeof EditorProjectIdImagesResourceUidDetailOverviewRoute
+  "/editor/$projectId/images/$resourceUid/detail/usage": typeof EditorProjectIdImagesResourceUidDetailUsageRoute
   "/editor/$projectId/templates/$templateUid/detail/$sectionId": typeof EditorProjectIdTemplatesTemplateUidDetailSectionIdRoute
   "/editor/$projectId/templates/$templateUid/form/$sectionId": typeof EditorProjectIdTemplatesTemplateUidFormSectionIdRoute
   "/editor/$projectId/artwork/$resourceUid/detail": typeof EditorProjectIdArtworkResourceUidDetailIndexRoute
+  "/editor/$projectId/images/$resourceUid/detail": typeof EditorProjectIdImagesResourceUidDetailIndexRoute
   "/editor/$projectId/editor/items/$itemUid/detail/$sectionId": typeof EditorProjectIdEditorItemsItemUidDetailSectionIdRoute
   "/editor/$projectId/editor/items/$itemUid/form/$sectionId": typeof EditorProjectIdEditorItemsItemUidFormSectionIdRoute
   "/editor/$projectId/editor/items/$itemUid/detail": typeof EditorProjectIdEditorItemsItemUidDetailIndexRoute
@@ -660,6 +747,7 @@ export interface FileRoutesById {
   "/editor/$projectId/board": typeof EditorProjectIdBoardRouteWithChildren
   "/editor/$projectId/build": typeof EditorProjectIdBuildRoute
   "/editor/$projectId/editor": typeof EditorProjectIdEditorRouteWithChildren
+  "/editor/$projectId/images": typeof EditorProjectIdImagesRouteWithChildren
   "/editor/$projectId/mcp": typeof EditorProjectIdMcpRouteWithChildren
   "/editor/$projectId/music": typeof EditorProjectIdMusicRouteWithChildren
   "/editor/$projectId/notes": typeof EditorProjectIdNotesRoute
@@ -671,6 +759,7 @@ export interface FileRoutesById {
   "/_launcher/settings/": typeof LauncherSettingsIndexRoute
   "/editor/$projectId/artwork/$resourceUid": typeof EditorProjectIdArtworkResourceUidRouteWithChildren
   "/editor/$projectId/editor/items": typeof EditorProjectIdEditorItemsRouteWithChildren
+  "/editor/$projectId/images/$resourceUid": typeof EditorProjectIdImagesResourceUidRouteWithChildren
   "/editor/$projectId/mcp/$sectionId": typeof EditorProjectIdMcpSectionIdRoute
   "/editor/$projectId/project/$sectionId": typeof EditorProjectIdProjectSectionIdRoute
   "/editor/$projectId/project/detail": typeof EditorProjectIdProjectDetailRouteWithChildren
@@ -683,6 +772,7 @@ export interface FileRoutesById {
   "/editor/$projectId/artwork/": typeof EditorProjectIdArtworkIndexRoute
   "/editor/$projectId/board/": typeof EditorProjectIdBoardIndexRoute
   "/editor/$projectId/editor/": typeof EditorProjectIdEditorIndexRoute
+  "/editor/$projectId/images/": typeof EditorProjectIdImagesIndexRoute
   "/editor/$projectId/mcp/": typeof EditorProjectIdMcpIndexRoute
   "/editor/$projectId/music/": typeof EditorProjectIdMusicIndexRoute
   "/editor/$projectId/project/": typeof EditorProjectIdProjectIndexRoute
@@ -693,6 +783,8 @@ export interface FileRoutesById {
   "/editor/$projectId/editor/items/$itemUid": typeof EditorProjectIdEditorItemsItemUidRouteWithChildren
   "/editor/$projectId/editor/items/list": typeof EditorProjectIdEditorItemsListRoute
   "/editor/$projectId/editor/items/new": typeof EditorProjectIdEditorItemsNewRoute
+  "/editor/$projectId/images/$resourceUid/detail": typeof EditorProjectIdImagesResourceUidDetailRouteWithChildren
+  "/editor/$projectId/images/$resourceUid/edit": typeof EditorProjectIdImagesResourceUidEditRoute
   "/editor/$projectId/music/$resourceUid/$sectionId": typeof EditorProjectIdMusicResourceUidSectionIdRoute
   "/editor/$projectId/project/detail/$sectionId": typeof EditorProjectIdProjectDetailSectionIdRoute
   "/editor/$projectId/project/form/$sectionId": typeof EditorProjectIdProjectFormSectionIdRoute
@@ -706,9 +798,14 @@ export interface FileRoutesById {
   "/editor/$projectId/artwork/$resourceUid/detail/usage": typeof EditorProjectIdArtworkResourceUidDetailUsageRoute
   "/editor/$projectId/editor/items/$itemUid/detail": typeof EditorProjectIdEditorItemsItemUidDetailRouteWithChildren
   "/editor/$projectId/editor/items/$itemUid/form": typeof EditorProjectIdEditorItemsItemUidFormRouteWithChildren
+  "/editor/$projectId/images/$resourceUid/detail/delete": typeof EditorProjectIdImagesResourceUidDetailDeleteRoute
+  "/editor/$projectId/images/$resourceUid/detail/notes": typeof EditorProjectIdImagesResourceUidDetailNotesRoute
+  "/editor/$projectId/images/$resourceUid/detail/overview": typeof EditorProjectIdImagesResourceUidDetailOverviewRoute
+  "/editor/$projectId/images/$resourceUid/detail/usage": typeof EditorProjectIdImagesResourceUidDetailUsageRoute
   "/editor/$projectId/templates/$templateUid/detail/$sectionId": typeof EditorProjectIdTemplatesTemplateUidDetailSectionIdRoute
   "/editor/$projectId/templates/$templateUid/form/$sectionId": typeof EditorProjectIdTemplatesTemplateUidFormSectionIdRoute
   "/editor/$projectId/artwork/$resourceUid/detail/": typeof EditorProjectIdArtworkResourceUidDetailIndexRoute
+  "/editor/$projectId/images/$resourceUid/detail/": typeof EditorProjectIdImagesResourceUidDetailIndexRoute
   "/editor/$projectId/editor/items/$itemUid/detail/$sectionId": typeof EditorProjectIdEditorItemsItemUidDetailSectionIdRoute
   "/editor/$projectId/editor/items/$itemUid/form/$sectionId": typeof EditorProjectIdEditorItemsItemUidFormSectionIdRoute
   "/editor/$projectId/editor/items/$itemUid/detail/": typeof EditorProjectIdEditorItemsItemUidDetailIndexRoute
@@ -738,6 +835,7 @@ export interface FileRouteTypes {
     | "/editor/$projectId/board"
     | "/editor/$projectId/build"
     | "/editor/$projectId/editor"
+    | "/editor/$projectId/images"
     | "/editor/$projectId/mcp"
     | "/editor/$projectId/music"
     | "/editor/$projectId/notes"
@@ -748,6 +846,7 @@ export interface FileRouteTypes {
     | "/settings/"
     | "/editor/$projectId/artwork/$resourceUid"
     | "/editor/$projectId/editor/items"
+    | "/editor/$projectId/images/$resourceUid"
     | "/editor/$projectId/mcp/$sectionId"
     | "/editor/$projectId/project/$sectionId"
     | "/editor/$projectId/project/detail"
@@ -760,6 +859,7 @@ export interface FileRouteTypes {
     | "/editor/$projectId/artwork/"
     | "/editor/$projectId/board/"
     | "/editor/$projectId/editor/"
+    | "/editor/$projectId/images/"
     | "/editor/$projectId/mcp/"
     | "/editor/$projectId/music/"
     | "/editor/$projectId/project/"
@@ -770,6 +870,8 @@ export interface FileRouteTypes {
     | "/editor/$projectId/editor/items/$itemUid"
     | "/editor/$projectId/editor/items/list"
     | "/editor/$projectId/editor/items/new"
+    | "/editor/$projectId/images/$resourceUid/detail"
+    | "/editor/$projectId/images/$resourceUid/edit"
     | "/editor/$projectId/music/$resourceUid/$sectionId"
     | "/editor/$projectId/project/detail/$sectionId"
     | "/editor/$projectId/project/form/$sectionId"
@@ -783,9 +885,14 @@ export interface FileRouteTypes {
     | "/editor/$projectId/artwork/$resourceUid/detail/usage"
     | "/editor/$projectId/editor/items/$itemUid/detail"
     | "/editor/$projectId/editor/items/$itemUid/form"
+    | "/editor/$projectId/images/$resourceUid/detail/delete"
+    | "/editor/$projectId/images/$resourceUid/detail/notes"
+    | "/editor/$projectId/images/$resourceUid/detail/overview"
+    | "/editor/$projectId/images/$resourceUid/detail/usage"
     | "/editor/$projectId/templates/$templateUid/detail/$sectionId"
     | "/editor/$projectId/templates/$templateUid/form/$sectionId"
     | "/editor/$projectId/artwork/$resourceUid/detail/"
+    | "/editor/$projectId/images/$resourceUid/detail/"
     | "/editor/$projectId/editor/items/$itemUid/detail/$sectionId"
     | "/editor/$projectId/editor/items/$itemUid/form/$sectionId"
     | "/editor/$projectId/editor/items/$itemUid/detail/"
@@ -814,6 +921,7 @@ export interface FileRouteTypes {
     | "/settings"
     | "/editor/$projectId/artwork/$resourceUid"
     | "/editor/$projectId/editor/items"
+    | "/editor/$projectId/images/$resourceUid"
     | "/editor/$projectId/mcp/$sectionId"
     | "/editor/$projectId/project/$sectionId"
     | "/game/$packageId/board"
@@ -824,6 +932,7 @@ export interface FileRouteTypes {
     | "/editor/$projectId/artwork"
     | "/editor/$projectId/board"
     | "/editor/$projectId/editor"
+    | "/editor/$projectId/images"
     | "/editor/$projectId/mcp"
     | "/editor/$projectId/music"
     | "/editor/$projectId/project"
@@ -833,6 +942,7 @@ export interface FileRouteTypes {
     | "/editor/$projectId/editor/items/$itemUid"
     | "/editor/$projectId/editor/items/list"
     | "/editor/$projectId/editor/items/new"
+    | "/editor/$projectId/images/$resourceUid/edit"
     | "/editor/$projectId/music/$resourceUid/$sectionId"
     | "/editor/$projectId/project/detail/$sectionId"
     | "/editor/$projectId/project/form/$sectionId"
@@ -845,9 +955,14 @@ export interface FileRouteTypes {
     | "/editor/$projectId/artwork/$resourceUid/detail/overview"
     | "/editor/$projectId/artwork/$resourceUid/detail/usage"
     | "/editor/$projectId/editor/items/$itemUid/form"
+    | "/editor/$projectId/images/$resourceUid/detail/delete"
+    | "/editor/$projectId/images/$resourceUid/detail/notes"
+    | "/editor/$projectId/images/$resourceUid/detail/overview"
+    | "/editor/$projectId/images/$resourceUid/detail/usage"
     | "/editor/$projectId/templates/$templateUid/detail/$sectionId"
     | "/editor/$projectId/templates/$templateUid/form/$sectionId"
     | "/editor/$projectId/artwork/$resourceUid/detail"
+    | "/editor/$projectId/images/$resourceUid/detail"
     | "/editor/$projectId/editor/items/$itemUid/detail/$sectionId"
     | "/editor/$projectId/editor/items/$itemUid/form/$sectionId"
     | "/editor/$projectId/editor/items/$itemUid/detail"
@@ -876,6 +991,7 @@ export interface FileRouteTypes {
     | "/editor/$projectId/board"
     | "/editor/$projectId/build"
     | "/editor/$projectId/editor"
+    | "/editor/$projectId/images"
     | "/editor/$projectId/mcp"
     | "/editor/$projectId/music"
     | "/editor/$projectId/notes"
@@ -887,6 +1003,7 @@ export interface FileRouteTypes {
     | "/_launcher/settings/"
     | "/editor/$projectId/artwork/$resourceUid"
     | "/editor/$projectId/editor/items"
+    | "/editor/$projectId/images/$resourceUid"
     | "/editor/$projectId/mcp/$sectionId"
     | "/editor/$projectId/project/$sectionId"
     | "/editor/$projectId/project/detail"
@@ -899,6 +1016,7 @@ export interface FileRouteTypes {
     | "/editor/$projectId/artwork/"
     | "/editor/$projectId/board/"
     | "/editor/$projectId/editor/"
+    | "/editor/$projectId/images/"
     | "/editor/$projectId/mcp/"
     | "/editor/$projectId/music/"
     | "/editor/$projectId/project/"
@@ -909,6 +1027,8 @@ export interface FileRouteTypes {
     | "/editor/$projectId/editor/items/$itemUid"
     | "/editor/$projectId/editor/items/list"
     | "/editor/$projectId/editor/items/new"
+    | "/editor/$projectId/images/$resourceUid/detail"
+    | "/editor/$projectId/images/$resourceUid/edit"
     | "/editor/$projectId/music/$resourceUid/$sectionId"
     | "/editor/$projectId/project/detail/$sectionId"
     | "/editor/$projectId/project/form/$sectionId"
@@ -922,9 +1042,14 @@ export interface FileRouteTypes {
     | "/editor/$projectId/artwork/$resourceUid/detail/usage"
     | "/editor/$projectId/editor/items/$itemUid/detail"
     | "/editor/$projectId/editor/items/$itemUid/form"
+    | "/editor/$projectId/images/$resourceUid/detail/delete"
+    | "/editor/$projectId/images/$resourceUid/detail/notes"
+    | "/editor/$projectId/images/$resourceUid/detail/overview"
+    | "/editor/$projectId/images/$resourceUid/detail/usage"
     | "/editor/$projectId/templates/$templateUid/detail/$sectionId"
     | "/editor/$projectId/templates/$templateUid/form/$sectionId"
     | "/editor/$projectId/artwork/$resourceUid/detail/"
+    | "/editor/$projectId/images/$resourceUid/detail/"
     | "/editor/$projectId/editor/items/$itemUid/detail/$sectionId"
     | "/editor/$projectId/editor/items/$itemUid/form/$sectionId"
     | "/editor/$projectId/editor/items/$itemUid/detail/"
@@ -1113,6 +1238,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof EditorProjectIdEditorRouteImport
       parentRoute: typeof EditorProjectIdRoute
     }
+    "/editor/$projectId/images": {
+      id: "/editor/$projectId/images"
+      path: "/images"
+      fullPath: "/editor/$projectId/images"
+      preLoaderRoute: typeof EditorProjectIdImagesRouteImport
+      parentRoute: typeof EditorProjectIdRoute
+    }
     "/editor/$projectId/mcp": {
       id: "/editor/$projectId/mcp"
       path: "/mcp"
@@ -1203,6 +1335,20 @@ declare module "@tanstack/react-router" {
       fullPath: "/editor/$projectId/editor/items"
       preLoaderRoute: typeof EditorProjectIdEditorItemsRouteImport
       parentRoute: typeof EditorProjectIdEditorRoute
+    }
+    "/editor/$projectId/images/": {
+      id: "/editor/$projectId/images/"
+      path: "/"
+      fullPath: "/editor/$projectId/images/"
+      preLoaderRoute: typeof EditorProjectIdImagesIndexRouteImport
+      parentRoute: typeof EditorProjectIdImagesRoute
+    }
+    "/editor/$projectId/images/$resourceUid": {
+      id: "/editor/$projectId/images/$resourceUid"
+      path: "/$resourceUid"
+      fullPath: "/editor/$projectId/images/$resourceUid"
+      preLoaderRoute: typeof EditorProjectIdImagesResourceUidRouteImport
+      parentRoute: typeof EditorProjectIdImagesRoute
     }
     "/editor/$projectId/mcp/": {
       id: "/editor/$projectId/mcp/"
@@ -1337,6 +1483,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof EditorProjectIdEditorItemsNewRouteImport
       parentRoute: typeof EditorProjectIdEditorItemsRoute
     }
+    "/editor/$projectId/images/$resourceUid/detail": {
+      id: "/editor/$projectId/images/$resourceUid/detail"
+      path: "/detail"
+      fullPath: "/editor/$projectId/images/$resourceUid/detail"
+      preLoaderRoute: typeof EditorProjectIdImagesResourceUidDetailRouteImport
+      parentRoute: typeof EditorProjectIdImagesResourceUidRoute
+    }
+    "/editor/$projectId/images/$resourceUid/edit": {
+      id: "/editor/$projectId/images/$resourceUid/edit"
+      path: "/edit"
+      fullPath: "/editor/$projectId/images/$resourceUid/edit"
+      preLoaderRoute: typeof EditorProjectIdImagesResourceUidEditRouteImport
+      parentRoute: typeof EditorProjectIdImagesResourceUidRoute
+    }
     "/editor/$projectId/music/$resourceUid/$sectionId": {
       id: "/editor/$projectId/music/$resourceUid/$sectionId"
       path: "/$resourceUid/$sectionId"
@@ -1434,6 +1594,41 @@ declare module "@tanstack/react-router" {
       fullPath: "/editor/$projectId/editor/items/$itemUid/form"
       preLoaderRoute: typeof EditorProjectIdEditorItemsItemUidFormRouteImport
       parentRoute: typeof EditorProjectIdEditorItemsItemUidRoute
+    }
+    "/editor/$projectId/images/$resourceUid/detail/": {
+      id: "/editor/$projectId/images/$resourceUid/detail/"
+      path: "/"
+      fullPath: "/editor/$projectId/images/$resourceUid/detail/"
+      preLoaderRoute: typeof EditorProjectIdImagesResourceUidDetailIndexRouteImport
+      parentRoute: typeof EditorProjectIdImagesResourceUidDetailRoute
+    }
+    "/editor/$projectId/images/$resourceUid/detail/delete": {
+      id: "/editor/$projectId/images/$resourceUid/detail/delete"
+      path: "/delete"
+      fullPath: "/editor/$projectId/images/$resourceUid/detail/delete"
+      preLoaderRoute: typeof EditorProjectIdImagesResourceUidDetailDeleteRouteImport
+      parentRoute: typeof EditorProjectIdImagesResourceUidDetailRoute
+    }
+    "/editor/$projectId/images/$resourceUid/detail/notes": {
+      id: "/editor/$projectId/images/$resourceUid/detail/notes"
+      path: "/notes"
+      fullPath: "/editor/$projectId/images/$resourceUid/detail/notes"
+      preLoaderRoute: typeof EditorProjectIdImagesResourceUidDetailNotesRouteImport
+      parentRoute: typeof EditorProjectIdImagesResourceUidDetailRoute
+    }
+    "/editor/$projectId/images/$resourceUid/detail/overview": {
+      id: "/editor/$projectId/images/$resourceUid/detail/overview"
+      path: "/overview"
+      fullPath: "/editor/$projectId/images/$resourceUid/detail/overview"
+      preLoaderRoute: typeof EditorProjectIdImagesResourceUidDetailOverviewRouteImport
+      parentRoute: typeof EditorProjectIdImagesResourceUidDetailRoute
+    }
+    "/editor/$projectId/images/$resourceUid/detail/usage": {
+      id: "/editor/$projectId/images/$resourceUid/detail/usage"
+      path: "/usage"
+      fullPath: "/editor/$projectId/images/$resourceUid/detail/usage"
+      preLoaderRoute: typeof EditorProjectIdImagesResourceUidDetailUsageRouteImport
+      parentRoute: typeof EditorProjectIdImagesResourceUidDetailRoute
     }
     "/editor/$projectId/templates/$templateUid/detail/$sectionId": {
       id: "/editor/$projectId/templates/$templateUid/detail/$sectionId"
@@ -1668,6 +1863,67 @@ const EditorProjectIdEditorRouteWithChildren =
     EditorProjectIdEditorRouteChildren,
   )
 
+interface EditorProjectIdImagesResourceUidDetailRouteChildren {
+  EditorProjectIdImagesResourceUidDetailDeleteRoute: typeof EditorProjectIdImagesResourceUidDetailDeleteRoute
+  EditorProjectIdImagesResourceUidDetailNotesRoute: typeof EditorProjectIdImagesResourceUidDetailNotesRoute
+  EditorProjectIdImagesResourceUidDetailOverviewRoute: typeof EditorProjectIdImagesResourceUidDetailOverviewRoute
+  EditorProjectIdImagesResourceUidDetailUsageRoute: typeof EditorProjectIdImagesResourceUidDetailUsageRoute
+  EditorProjectIdImagesResourceUidDetailIndexRoute: typeof EditorProjectIdImagesResourceUidDetailIndexRoute
+}
+
+const EditorProjectIdImagesResourceUidDetailRouteChildren: EditorProjectIdImagesResourceUidDetailRouteChildren =
+  {
+    EditorProjectIdImagesResourceUidDetailDeleteRoute:
+      EditorProjectIdImagesResourceUidDetailDeleteRoute,
+    EditorProjectIdImagesResourceUidDetailNotesRoute:
+      EditorProjectIdImagesResourceUidDetailNotesRoute,
+    EditorProjectIdImagesResourceUidDetailOverviewRoute:
+      EditorProjectIdImagesResourceUidDetailOverviewRoute,
+    EditorProjectIdImagesResourceUidDetailUsageRoute:
+      EditorProjectIdImagesResourceUidDetailUsageRoute,
+    EditorProjectIdImagesResourceUidDetailIndexRoute:
+      EditorProjectIdImagesResourceUidDetailIndexRoute,
+  }
+
+const EditorProjectIdImagesResourceUidDetailRouteWithChildren =
+  EditorProjectIdImagesResourceUidDetailRoute._addFileChildren(
+    EditorProjectIdImagesResourceUidDetailRouteChildren,
+  )
+
+interface EditorProjectIdImagesResourceUidRouteChildren {
+  EditorProjectIdImagesResourceUidDetailRoute: typeof EditorProjectIdImagesResourceUidDetailRouteWithChildren
+  EditorProjectIdImagesResourceUidEditRoute: typeof EditorProjectIdImagesResourceUidEditRoute
+}
+
+const EditorProjectIdImagesResourceUidRouteChildren: EditorProjectIdImagesResourceUidRouteChildren =
+  {
+    EditorProjectIdImagesResourceUidDetailRoute:
+      EditorProjectIdImagesResourceUidDetailRouteWithChildren,
+    EditorProjectIdImagesResourceUidEditRoute:
+      EditorProjectIdImagesResourceUidEditRoute,
+  }
+
+const EditorProjectIdImagesResourceUidRouteWithChildren =
+  EditorProjectIdImagesResourceUidRoute._addFileChildren(
+    EditorProjectIdImagesResourceUidRouteChildren,
+  )
+
+interface EditorProjectIdImagesRouteChildren {
+  EditorProjectIdImagesResourceUidRoute: typeof EditorProjectIdImagesResourceUidRouteWithChildren
+  EditorProjectIdImagesIndexRoute: typeof EditorProjectIdImagesIndexRoute
+}
+
+const EditorProjectIdImagesRouteChildren: EditorProjectIdImagesRouteChildren = {
+  EditorProjectIdImagesResourceUidRoute:
+    EditorProjectIdImagesResourceUidRouteWithChildren,
+  EditorProjectIdImagesIndexRoute: EditorProjectIdImagesIndexRoute,
+}
+
+const EditorProjectIdImagesRouteWithChildren =
+  EditorProjectIdImagesRoute._addFileChildren(
+    EditorProjectIdImagesRouteChildren,
+  )
+
 interface EditorProjectIdMcpRouteChildren {
   EditorProjectIdMcpSectionIdRoute: typeof EditorProjectIdMcpSectionIdRoute
   EditorProjectIdMcpIndexRoute: typeof EditorProjectIdMcpIndexRoute
@@ -1806,6 +2062,7 @@ interface EditorProjectIdRouteChildren {
   EditorProjectIdBoardRoute: typeof EditorProjectIdBoardRouteWithChildren
   EditorProjectIdBuildRoute: typeof EditorProjectIdBuildRoute
   EditorProjectIdEditorRoute: typeof EditorProjectIdEditorRouteWithChildren
+  EditorProjectIdImagesRoute: typeof EditorProjectIdImagesRouteWithChildren
   EditorProjectIdMcpRoute: typeof EditorProjectIdMcpRouteWithChildren
   EditorProjectIdMusicRoute: typeof EditorProjectIdMusicRouteWithChildren
   EditorProjectIdNotesRoute: typeof EditorProjectIdNotesRoute
@@ -1819,6 +2076,7 @@ const EditorProjectIdRouteChildren: EditorProjectIdRouteChildren = {
   EditorProjectIdBoardRoute: EditorProjectIdBoardRouteWithChildren,
   EditorProjectIdBuildRoute: EditorProjectIdBuildRoute,
   EditorProjectIdEditorRoute: EditorProjectIdEditorRouteWithChildren,
+  EditorProjectIdImagesRoute: EditorProjectIdImagesRouteWithChildren,
   EditorProjectIdMcpRoute: EditorProjectIdMcpRouteWithChildren,
   EditorProjectIdMusicRoute: EditorProjectIdMusicRouteWithChildren,
   EditorProjectIdNotesRoute: EditorProjectIdNotesRoute,

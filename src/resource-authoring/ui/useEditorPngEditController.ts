@@ -1,12 +1,12 @@
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import { Effect, Exit } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
-import { editEditorArtworkFx } from "~/artwork-authoring/fx/editEditorArtworkFx";
+import { editEditorPngFx } from "~/resource-authoring/fx/editEditorPngFx";
+import { validateEditorImageFileFx } from "~/image-authoring/fx/validateEditorImageFileFx";
 import { validateEditorArtworkFileFx } from "~/artwork-authoring/fx/validateEditorArtworkFileFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
@@ -15,23 +15,24 @@ import { ProjectOperationError } from "~/project-authoring/error/ProjectOperatio
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
-import { useEditorArtworkByUid } from "~/artwork-authoring/ui/useEditorArtworkByUid";
 import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
 
-interface EditEditorArtworkCommandProps {
+interface EditEditorPngCommandProps {
 	readonly title: string;
 	readonly file?: File;
 	readonly resourceUid: string;
 }
 
-const validateEditorArtworkDraftFx = Effect.fn("validateEditorArtworkDraftFx")(function* ({
+const validateEditorPngDraftFx = Effect.fn("validateEditorPngDraftFx")(function* ({
 	file,
 	resourceUid,
 	title,
+	type,
 }: {
 	readonly file?: File;
 	readonly resourceUid: string;
 	readonly title: string;
+	readonly type: "artwork" | "image";
 }) {
 	yield* Effect.try({
 		try: () =>
@@ -41,39 +42,49 @@ const validateEditorArtworkDraftFx = Effect.fn("validateEditorArtworkDraftFx")(f
 		catch: (cause) =>
 			new ProjectOperationError({
 				reason: "invalid-resource-title",
-				message: "Artwork title must not be empty.",
+				message: `${type === "artwork" ? "Artwork" : "Image"} title must not be empty.`,
 				cause,
 			}),
 	});
-	if (file !== undefined) yield* validateEditorArtworkFileFx(file, resourceUid);
+	if (file !== undefined) {
+		if (type === "artwork") yield* validateEditorArtworkFileFx(file, resourceUid);
+		else yield* validateEditorImageFileFx(file, resourceUid);
+	}
 });
 
-const editEditorArtworkCommandAtom = RendererRuntime.runSync(
+const editEditorPngCommandAtom = RendererRuntime.runSync(
 	Effect.map(
 		Effect.all([
 			ProjectRepository,
 			ProjectWriteAdmission,
 		]),
 		([repository, admission]) =>
-			Atom.family((projectId: string) =>
-				Atom.fn((props: EditEditorArtworkCommandProps) =>
-					editEditorArtworkFx({
-						...props,
-						projectId,
-					}).pipe(
-						Effect.provideService(ProjectRepository, repository),
-						Effect.provideService(ProjectWriteAdmission, admission),
-					),
-				).pipe(Atom.setIdleTTL(0)),
-			),
+			Atom.family((projectId: string) => {
+				const commandFn = (type: "artwork" | "image") =>
+					Atom.fn((props: EditEditorPngCommandProps) =>
+						editEditorPngFx({
+							...props,
+							projectId,
+							type,
+						}).pipe(
+							Effect.provideService(ProjectRepository, repository),
+							Effect.provideService(ProjectWriteAdmission, admission),
+						),
+					).pipe(Atom.setIdleTTL(0));
+				return {
+					artwork: commandFn("artwork"),
+					image: commandFn("image"),
+				};
+			}),
 	),
 );
 
-export namespace useEditorArtworkEditController {
+export namespace useEditorPngEditController {
 	export interface Props {
-		readonly filter: ArtworkCatalogFilterSchema.Type;
+		readonly filter: "all" | "unused" | "with-note";
 		readonly query: string;
 		readonly resourceUid: string;
+		readonly type: "artwork" | "image";
 	}
 
 	export interface Output {
@@ -94,17 +105,20 @@ export namespace useEditorArtworkEditController {
 	}
 }
 
-export const useEditorArtworkEditController = ({
+export const useEditorPngEditController = ({
 	filter,
 	query,
 	resourceUid,
-}: useEditorArtworkEditController.Props): useEditorArtworkEditController.Output => {
+	type,
+}: useEditorPngEditController.Props): useEditorPngEditController.Output => {
 	const project = useEditorProject();
 	const admission = RendererRuntime.runSync(ProjectWriteAdmission);
-	const resource = useEditorArtworkByUid(resourceUid);
+	const resource = project.resources.find(
+		(entry) => entry.uid === resourceUid && entry.type === type,
+	);
 	const currentUrl = useResourceUrl(resourceUid);
 	const navigateFn = useNavigate();
-	const commandAtom = editEditorArtworkCommandAtom(project.projectId);
+	const commandAtom = editEditorPngCommandAtom(project.projectId)[type];
 	const result = useAtomValue(commandAtom);
 	const mutateFn = useAtomSet(commandAtom, {
 		mode: "promise",
@@ -206,10 +220,11 @@ export const useEditorArtworkEditController = ({
 		setSavingFn(true);
 		try {
 			const validation = await RendererRuntime.runPromise(
-				validateEditorArtworkDraftFx({
+				validateEditorPngDraftFx({
 					file,
 					resourceUid,
 					title,
+					type,
 				}).pipe(
 					Effect.match({
 						onFailure: (issue) => ({
@@ -223,7 +238,11 @@ export const useEditorArtworkEditController = ({
 			if (!isCurrentFn()) return false;
 			if ("issue" in validation) {
 				showValidationIssueFn({
-					field: validation.issue.reason === "invalid-artwork" ? "file" : "title",
+					field:
+						validation.issue.reason === "invalid-artwork" ||
+						validation.issue.reason === "invalid-image"
+							? "file"
+							: "title",
 					message: validation.issue.message,
 				});
 				return false;
@@ -261,6 +280,7 @@ export const useEditorArtworkEditController = ({
 		resourceUid,
 		result.waiting,
 		showValidationIssueFn,
+		type,
 	]);
 	const saveFn = useCallback(async () => {
 		const epoch = draftEpochRef.current;
@@ -272,7 +292,10 @@ export const useEditorArtworkEditController = ({
 		)
 			return false;
 		await navigateFn({
-			to: "/editor/$projectId/artwork/$resourceUid/detail/overview",
+			to:
+				type === "artwork"
+					? "/editor/$projectId/artwork/$resourceUid/detail/overview"
+					: "/editor/$projectId/images/$resourceUid/detail/overview",
 			params: {
 				projectId: project.projectId,
 				resourceUid,
@@ -292,6 +315,7 @@ export const useEditorArtworkEditController = ({
 		persistFn,
 		project.projectId,
 		query,
+		type,
 	]);
 	const resetDraftFn = useCallback(() => {
 		invalidateSaveFn();
@@ -307,7 +331,10 @@ export const useEditorArtworkEditController = ({
 		if (pendingSaveRef.current !== undefined || result.waiting) return;
 		resetDraftFn();
 		await navigateFn({
-			to: "/editor/$projectId/artwork/$resourceUid/detail/overview",
+			to:
+				type === "artwork"
+					? "/editor/$projectId/artwork/$resourceUid/detail/overview"
+					: "/editor/$projectId/images/$resourceUid/detail/overview",
 			params: {
 				projectId: project.projectId,
 				resourceUid,
@@ -326,23 +353,27 @@ export const useEditorArtworkEditController = ({
 		resetDraftFn,
 		resourceUid,
 		result.waiting,
+		type,
 	]);
 	useEditorUnsavedChangesRegistration({
 		discardFn: resetDraftFn,
-		id: `artwork:${project.projectId}:${resourceUid}`,
+		id: `${type}:${project.projectId}:${resourceUid}`,
 		isDirtyFn: () => dirtyRef.current,
 		isValidFn: async () =>
 			Exit.isSuccess(
 				await RendererRuntime.runPromiseExit(
-					validateEditorArtworkDraftFx({
+					validateEditorPngDraftFx({
 						file,
 						resourceUid,
 						title,
+						type,
 					}),
 				),
 			),
 		ownsPathnameFn: (pathname) =>
-			pathname.startsWith(`/editor/${project.projectId}/artwork/${resourceUid}/edit`),
+			pathname.startsWith(
+				`/editor/${project.projectId}/${type === "artwork" ? "artwork" : "images"}/${resourceUid}/edit`,
+			),
 		saveFn: persistFn,
 	});
 	const settledError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(result));

@@ -9,7 +9,7 @@ import type { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGam
 import { Button, DangerButton } from "~/ui/ui/Button";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
 import { useEditorArtworkDeleteController } from "~/artwork-authoring/ui/useEditorArtworkDeleteController";
-import { EditorArtworkUsageRow } from "~/artwork-authoring/ui/EditorArtworkUsageRow";
+import { EditorResourceUsageRow } from "~/resource-authoring/ui/EditorResourceUsageRow";
 import { Status } from "~/ui/ui/Status";
 
 const EditorArtworkDeleteError = ({ error }: { readonly error: unknown }) =>
@@ -88,7 +88,7 @@ const EditorArtworkDeleteBlockerLink = ({
 		const owner = project.config.items[blocker.ownerId];
 		if (owner !== undefined)
 			return (
-				<EditorArtworkUsageRow
+				<EditorResourceUsageRow
 					dataUi="EditorArtworkDeleteBlocker"
 					leading={
 						<EditorItemThumbnail
@@ -103,7 +103,7 @@ const EditorArtworkDeleteBlockerLink = ({
 			);
 	}
 	return (
-		<EditorArtworkUsageRow
+		<EditorResourceUsageRow
 			dataUi="EditorArtworkDeleteBlocker"
 			project={project}
 			title={`${translator.textFn("Project")} · ${translator.textFn("Artwork")}`}

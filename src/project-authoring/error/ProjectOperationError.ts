@@ -4,6 +4,7 @@ import { Data } from "effect";
 export class ProjectOperationError extends Data.TaggedError("EditorProjectError")<{
 	readonly reason:
 		| "invalid-artwork"
+		| "invalid-image"
 		| "invalid-config"
 		| "invalid-item"
 		| "invalid-resource-title"

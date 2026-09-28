@@ -1,9 +1,9 @@
+import { EditorPngCard } from "~/resource-authoring/ui/EditorPngCard";
 import { EditorResourceOptimizationLabel } from "~/resource-authoring/ui/EditorResourceOptimizationLabel";
 import { match, P } from "ts-pattern";
 import { Tx } from "~/translation/ui/Tx";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import {
 	EditorSectionBar,
@@ -15,7 +15,6 @@ import {
 	BadgeCheck,
 	ChevronDown,
 	CircleAlert,
-	Image as ImageIcon,
 	ImageOff,
 	Images,
 	type LucideIcon,
@@ -33,7 +32,6 @@ import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import { useEditorFloatingMenu } from "~/authoring-shell/ui/useEditorFloatingMenu";
 import type { Project } from "~/project-authoring/type/Project";
 import { Button, PrimaryButton } from "~/ui/ui/Button";
-import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
 import { useEditorArtworkManagerController } from "~/artwork-authoring/ui/useEditorArtworkManagerController";
 import { Status } from "~/ui/ui/Status";
 import { SearchInput } from "~/ui/ui/SearchInput";
@@ -236,69 +234,6 @@ const EditorArtworkOptimizationAlert = ({
 	</div>
 );
 
-const EditorArtworkCard = ({
-	filter,
-	query,
-	resource,
-	unused,
-}: {
-	readonly filter: ArtworkCatalogFilterSchema.Type;
-	readonly query: string;
-	readonly resource: Project.Resource;
-	readonly unused: boolean;
-}) => {
-	const translator = useTranslator();
-	const project = useEditorProject();
-	const url = useResourceUrl(resource.uid);
-	return (
-		<ArtworkCardLink
-			to="/editor/$projectId/artwork/$resourceUid/detail/overview"
-			params={{
-				projectId: project.projectId,
-				resourceUid: resource.uid,
-			}}
-			search={{
-				filter,
-				query,
-			}}
-			preload="intent"
-			className="data-[ui-unused=true]:bg-accent/10 data-[ui-unused=true]:hover:bg-accent/15"
-			{...readDataUiFn({
-				dataUi: "EditorArtworkCard",
-				state: {
-					unused,
-				},
-			})}
-			label={resource.title}
-			cornerEnd={
-				unused ? (
-					<span
-						className="rounded-full border border-accent/35 bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent"
-						data-ui="EditorArtworkUsageBadge"
-					>
-						{translator.textFn("Unused")}
-					</span>
-				) : undefined
-			}
-			artwork={
-				<span className="relative grid aspect-square w-66 max-w-full place-items-center">
-					{url === undefined ? (
-						<ImageIcon className="size-8 text-subtle" />
-					) : (
-						<img
-							src={url}
-							alt=""
-							className="absolute inset-0 size-full object-contain"
-							draggable={false}
-							loading="lazy"
-						/>
-					)}
-				</span>
-			}
-		/>
-	);
-};
-
 interface EditorArtworkGridProps {
 	readonly filter: ArtworkCatalogFilterSchema.Type;
 	readonly query: string;
@@ -318,7 +253,8 @@ const EditorArtworkGrid = memo(({ filter, query, resources }: EditorArtworkGridP
 	);
 	const renderArtworkFn = useCallback(
 		(resource: Project["resources"][number]) => (
-			<EditorArtworkCard
+			<EditorPngCard
+				type="artwork"
 				filter={filter}
 				query={query}
 				resource={resource}

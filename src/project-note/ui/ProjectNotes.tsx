@@ -55,6 +55,7 @@ const noteMotion = {
 interface ProjectNotesProps extends useNotesController.Props {
 	readonly artworkFilter?: ArtworkCatalogFilterSchema.Type;
 	readonly artworkQuery?: string;
+	readonly resourceType?: "artwork" | "image";
 }
 
 /** Shared two-column Notes workspace; the list and composer own independent scroll areas. */
@@ -114,6 +115,13 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 													.with(
 														{
 															requiredCurrentResourceUid: P.string,
+															resourceType: "image",
+														},
+														() => "Image notes empty description",
+													)
+													.with(
+														{
+															requiredCurrentResourceUid: P.string,
 														},
 														() => "Artwork notes empty description",
 													)
@@ -132,6 +140,13 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 										icon={NotebookPen}
 										title={translator.textFn(
 											match(props)
+												.with(
+													{
+														requiredCurrentResourceUid: P.string,
+														resourceType: "image",
+													},
+													() => "Image notes empty title",
+												)
 												.with(
 													{
 														requiredCurrentResourceUid: P.string,

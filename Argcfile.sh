@@ -611,7 +611,7 @@ preview-macos() {
 			--publish never
 	fi
 	if [[ -n "${argc_port:-}" ]]; then
-		open "$application" --args --port "$argc_port"
+		open -n "$application" --args --port "$argc_port" --serakki-parallel-preview
 	else
 		open "$application"
 	fi

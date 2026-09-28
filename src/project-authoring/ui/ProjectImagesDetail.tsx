@@ -6,7 +6,6 @@ import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { ProjectAvatarKeys } from "~/project-authoring/schema/ProjectFormSchema";
 import type { Project } from "~/project-authoring/type/Project";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { ProjectImageLibrary } from "~/project-authoring/ui/ProjectImageLibrary";
 
 /** Presents the project-wide launcher hero and About portraits. */
 export const ProjectImagesDetail = ({ project }: { readonly project: Project }) => {
@@ -67,8 +66,6 @@ export const ProjectImagesDetail = ({ project }: { readonly project: Project }) 
 					})}
 				</ul>
 			</EditorRootCard>
-			<hr className="border-line/70" />
-			<ProjectImageLibrary project={project} />
 		</div>
 	);
 };

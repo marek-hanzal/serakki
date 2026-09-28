@@ -32,25 +32,33 @@ import { registerEditorProjectIpcFx } from "./editor-project/ipc/registerEditorP
 import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
 import { createInstallationFx } from "./cli/createInstallationFx";
 import { createCompletionFx } from "./cli/createCompletionFx";
-import { consumeApplicationHardResetFx } from "./consumeApplicationHardResetFx";
+import {
+	applicationHardResetArgument,
+	consumeApplicationHardResetFx,
+} from "./consumeApplicationHardResetFx";
 import { registerCliIpcFx } from "./cli/registerCliIpcFx";
 import { startLocalStartServerFx } from "./startLocalStartServerFx";
 
 export const electronMainFx = Effect.fn("electronMainFx")(function* () {
-	const hasSingleInstanceLock = app.requestSingleInstanceLock();
-	if (!hasSingleInstanceLock) {
-		app.quit();
-		return;
-	}
+	const parallelPreview =
+		process.argv.includes("--serakki-parallel-preview") &&
+		!process.argv.includes(applicationHardResetArgument);
+	if (!parallelPreview) {
+		const hasSingleInstanceLock = app.requestSingleInstanceLock();
+		if (!hasSingleInstanceLock) {
+			app.quit();
+			return;
+		}
 
-	yield* Effect.sync(() => {
-		app.on("second-instance", () => {
-			const window = BrowserWindow.getAllWindows()[0];
-			if (!window) return;
-			if (window.isMinimized()) window.restore();
-			window.focus();
+		yield* Effect.sync(() => {
+			app.on("second-instance", () => {
+				const window = BrowserWindow.getAllWindows()[0];
+				if (!window) return;
+				if (window.isMinimized()) window.restore();
+				window.focus();
+			});
 		});
-	});
+	}
 	yield* Effect.sync(() => {
 		app.on("window-all-closed", () => {
 			app.quit();

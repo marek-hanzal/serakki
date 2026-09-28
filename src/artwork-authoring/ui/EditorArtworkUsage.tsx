@@ -5,7 +5,7 @@ import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorResourceUsages } from "~/artwork-authoring/ui/useEditorResourceUsages";
 import { Mx } from "~/translation/ui/Mx";
 import { Status } from "~/ui/ui/Status";
-import { EditorArtworkUsageRow } from "~/artwork-authoring/ui/EditorArtworkUsageRow";
+import { EditorResourceUsageRow } from "~/resource-authoring/ui/EditorResourceUsageRow";
 
 export const EditorArtworkUsage = ({ resourceUid }: { readonly resourceUid: string }) => {
 	const project = useEditorProject();
@@ -29,8 +29,8 @@ export const EditorArtworkUsage = ({ resourceUid }: { readonly resourceUid: stri
 			data-ui="EditorArtworkUsage"
 		>
 			{usages.map((usage) => (
-				<EditorArtworkUsageRow
-					dataUi="EditorArtworkUsageRow"
+				<EditorResourceUsageRow
+					dataUi="EditorResourceUsageRow"
 					key={`${usage.owner}:${usage.path.join(".")}`}
 					project={project}
 					trailing={

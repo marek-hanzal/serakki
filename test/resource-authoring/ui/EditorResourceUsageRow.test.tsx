@@ -18,7 +18,7 @@ vi.mock("~/ui/ui/Button", () => ({
 		),
 }));
 
-import { EditorArtworkUsageRow } from "~/artwork-authoring/ui/EditorArtworkUsageRow";
+import { EditorResourceUsageRow } from "~/resource-authoring/ui/EditorResourceUsageRow";
 import type { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import type { Project } from "~/project-authoring/type/Project";
 import {
@@ -68,7 +68,7 @@ const renderUsage = async (usage: readGameResourceUsagesFn.Usage) => {
 	roots.push(root);
 	await act(async () =>
 		root.render(
-			<EditorArtworkUsageRow
+			<EditorResourceUsageRow
 				dataUi="Usage"
 				project={project}
 				usage={usage}
@@ -80,7 +80,7 @@ const renderUsage = async (usage: readGameResourceUsagesFn.Usage) => {
 	return link;
 };
 
-describe("EditorArtworkUsageRow", () => {
+describe("EditorResourceUsageRow", () => {
 	it("opens project hero and avatar usages in their exact Images destination", async () => {
 		const hero = await renderUsage({
 			owner: "project",

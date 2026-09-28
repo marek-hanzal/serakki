@@ -74,10 +74,10 @@ export const NoteResourceLinks = ({
 									},
 									(resource) => (
 										<ButtonLink
-											to="/editor/$projectId/project/detail/$sectionId"
+											to="/editor/$projectId/images/$resourceUid/detail/overview"
 											params={{
 												projectId: project.projectId,
-												sectionId: "images",
+												resourceUid,
 											}}
 											className="flex min-h-0 min-w-0 items-center gap-2 border-0 bg-transparent p-0 pr-2 text-left text-sm font-normal text-accent shadow-none hover:bg-transparent hover:text-accent-hover"
 										>

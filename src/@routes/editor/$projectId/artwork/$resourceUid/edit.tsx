@@ -1,6 +1,6 @@
 import { createFileRoute, useSearch } from "@tanstack/react-router";
 
-import { EditorArtworkEdit } from "~/artwork-authoring/ui/EditorArtworkEdit";
+import { EditorPngEdit } from "~/resource-authoring/ui/EditorPngEdit";
 
 export const Route = createFileRoute("/editor/$projectId/artwork/$resourceUid/edit")({
 	component: () => {
@@ -9,11 +9,12 @@ export const Route = createFileRoute("/editor/$projectId/artwork/$resourceUid/ed
 			from: "/editor/$projectId/artwork",
 		});
 		return (
-			<EditorArtworkEdit
+			<EditorPngEdit
 				key={resourceUid}
 				filter={search.filter ?? "all"}
 				query={search.query ?? ""}
 				resourceUid={resourceUid}
+				type="artwork"
 			/>
 		);
 	},

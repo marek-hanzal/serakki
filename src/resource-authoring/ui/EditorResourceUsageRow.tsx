@@ -6,8 +6,8 @@ import { ProjectAvatarKeys } from "~/project-authoring/schema/ProjectFormSchema"
 import type { Project } from "~/project-authoring/type/Project";
 import { ButtonLink } from "~/ui/ui/Button";
 
-/** Owns the common row behavior and destinations for one saved artwork usage. */
-export const EditorArtworkUsageRow = ({
+/** Owns the common row behavior and destinations for one saved resource usage. */
+export const EditorResourceUsageRow = ({
 	dataUi,
 	detail,
 	leading,

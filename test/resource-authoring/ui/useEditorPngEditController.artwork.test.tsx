@@ -72,7 +72,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	};
 });
 
-import { useEditorArtworkEditController } from "~/artwork-authoring/ui/useEditorArtworkEditController";
+import { useEditorPngEditController } from "~/resource-authoring/ui/useEditorPngEditController";
 
 (
 	globalThis as {
@@ -93,7 +93,7 @@ afterEach(async () => {
 	document.body.replaceChildren();
 });
 
-describe("useEditorArtworkEditController", () => {
+describe("useEditorPngEditController", () => {
 	it("rejects an empty title before persistence", async () => {
 		state.project = {
 			projectId: "project",
@@ -113,7 +113,8 @@ describe("useEditorArtworkEditController", () => {
 		});
 		registries.push(registry);
 		const Probe = () => {
-			const controller = useEditorArtworkEditController({
+			const controller = useEditorPngEditController({
+				type: "artwork",
 				filter: "all",
 				query: "",
 				resourceUid: "hero",
