@@ -1,10 +1,9 @@
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { OutcomePresentation } from "~/production-authoring/fn/readOutcomePresentationFn";
 import { editEditorCollectionFn } from "~/editor-control/fn/editEditorCollectionFn";
-import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
 import { readOutcomeCollectionSummaryFn } from "~/production-authoring/fn/readOutcomeCollectionSummaryFn";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useFormSession } from "~/item-authoring/ui/FormContext";
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { RollSetControl } from "~/production-authoring/ui/RollSetControl";
@@ -19,16 +18,16 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 
 /** Removing the last set removes the optional outcome table from its owner. */
 const editOutcomeSetsFn = (
-	value: OutcomeTableSchema.Type | undefined,
-	edit: editEditorCollectionFn.Edit<RollSetSchema.Type>,
-): OutcomeTableSchema.Type | undefined => {
+	value: ProductionDraft.OutcomeTable | undefined,
+	edit: editEditorCollectionFn.Edit<ProductionDraft.RollSet>,
+): ProductionDraft.OutcomeTable | undefined => {
 	const set = editEditorCollectionFn(value ?? [], edit);
-	return set.length === 0 ? undefined : (set as OutcomeTableSchema.Type);
+	return set.length === 0 ? undefined : set;
 };
 
 /** Set headings preview only the first roll; search and thumbnails still cover every roll. */
 const readLeadingRollLabelFn = (
-	set: RollSetSchema.Type,
+	set: ProductionDraft.RollSet,
 	entries: readonly OutcomePresentation[],
 ): string =>
 	entries
@@ -37,8 +36,8 @@ const readLeadingRollLabelFn = (
 		.join(", ");
 
 interface OutcomeControlProps {
-	readonly onChangeFn: (outcome: OutcomeTableSchema.Type | undefined) => void;
-	readonly value: OutcomeTableSchema.Type | undefined;
+	readonly onChangeFn: (outcome: ProductionDraft.OutcomeTable | undefined) => void;
+	readonly value: ProductionDraft.OutcomeTable | undefined;
 }
 
 /** Edits weighted outcome sets through their concrete RollSet domain. */
@@ -59,7 +58,7 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 			translator,
 		}),
 	);
-	const onEditFn = (edit: editEditorCollectionFn.Edit<RollSetSchema.Type>) =>
+	const onEditFn = (edit: editEditorCollectionFn.Edit<ProductionDraft.RollSet>) =>
 		onChangeFn(editOutcomeSetsFn(value, edit));
 	return (
 		<section className="grid gap-3">

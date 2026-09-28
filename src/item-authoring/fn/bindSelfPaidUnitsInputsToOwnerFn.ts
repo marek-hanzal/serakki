@@ -1,10 +1,10 @@
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 
 /** Self payment has no author-controlled target: the Editor binds its hidden query to the owner. */
-export const bindSelfPaidUnitsInputsToOwnerFn = (
-	lines: ReadonlyArray<LineSchema.Type>,
+export const bindSelfPaidUnitsInputsToOwnerFn = <Line extends Pick<LineSchema.Type, "input">>(
+	lines: ReadonlyArray<Line>,
 	ownerItemUid: string,
-): LineSchema.Type[] =>
+): Array<Omit<Line, "input"> & Pick<LineSchema.Type, "input">> =>
 	lines.map((line) => ({
 		...line,
 		input: line.input.map((input) =>

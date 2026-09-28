@@ -1,3 +1,4 @@
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { match, P } from "ts-pattern";
@@ -8,7 +9,6 @@ import { Mx } from "~/translation/ui/Mx";
 import { Combine } from "lucide-react";
 import { useStore } from "@tanstack/react-form";
 
-import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import { EditorCapabilityStatus } from "~/editor-control/ui/EditorCapabilityStatus";
 import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
@@ -31,16 +31,16 @@ const MergeFields = ({
 	readonly currentItemUid: string;
 	readonly initialSelectedIndex: number;
 	readonly invalidMergeIndex?: number;
-	readonly onChangeFn: (value: MergeSchema.Type[] | undefined) => void;
+	readonly onChangeFn: (value: ProductionDraft.Merge[] | undefined) => void;
 	readonly sourceUnitsEnabled: boolean;
 	readonly targetItems: GameConfigSchema.Type["items"];
-	readonly value: MergeSchema.Type[] | undefined;
+	readonly value: ProductionDraft.Merge[] | undefined;
 }) => {
 	const translator = useTranslator();
 	const readItemLabelFn = useEditorItemOptionLabel();
 	const project = useEditorProject();
 	const merges = value ?? [];
-	const updateFn = (index: number, merge: MergeSchema.Type) => {
+	const updateFn = (index: number, merge: ProductionDraft.Merge) => {
 		const next = [
 			...merges,
 		];

@@ -1,6 +1,6 @@
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 
 /** Shared authoring labels and searchable identities for outcome sets and rolls. */
@@ -10,7 +10,7 @@ export const readOutcomeCollectionSummaryFn = ({
 	readItemLabelFn,
 	translator,
 }: {
-	readonly outcomes: readonly OutcomeSchema.Type[];
+	readonly outcomes: readonly ProductionDraft.Outcome[];
 	readonly templates: readonly TemplateSchema.Type[] | undefined;
 	readonly readItemLabelFn: (itemUid: string, fallback: string) => string;
 	readonly translator: createTranslatorFn.Translator;
