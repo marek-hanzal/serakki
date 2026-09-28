@@ -1,5 +1,5 @@
 import { EditorToolAnnotations } from "./EditorToolAnnotations";
-import type { McpServer } from "@modelcontextprotocol/server";
+import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
@@ -198,13 +198,7 @@ export const registerTemplateToolsFn = ({
 	readonly readProjectFx: () => Effect.Effect<Project, unknown>;
 	readonly repository: ProjectRepositoryService;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
-	readonly runToolFn: (effect: Effect.Effect<string, unknown>) => Promise<{
-		content: Array<{
-			type: "text";
-			text: string;
-		}>;
-		isError?: boolean;
-	}>;
+	readonly runToolFn: (effect: Effect.Effect<string, unknown>) => Promise<CallToolResult>;
 }) => {
 	const runMutationFx = (change: mutateTemplateFx.Change) =>
 		readProjectFx().pipe(
