@@ -2,7 +2,7 @@
 
 This is the global map of implemented ownership and lifecycle. It keeps only cross-cutting invariants. Use [`DOMAIN_ATLAS.md`](DOMAIN_ATLAS.md) to find a domain and follow its local README for a dense island.
 
-Gameplay meaning belongs to [`GAME.MD`](GAME.MD), portable authoring to [`CONFIG.md`](CONFIG.md), persisted compatibility to [`VERSION.md`](VERSION.md), and agent/code grammar to [`AGENTS.md`](AGENTS.md).
+Gameplay meaning belongs to [`GAME.MD`](GAME.MD), portable authoring to [`CONFIG.md`](CONFIG.md), persisted compatibility to [`VERSION.md`](VERSION.md), agent work rules to [`AGENTS.md`](AGENTS.md), and implementation grammar to [`CODE_GRAMMAR.md`](CODE_GRAMMAR.md).
 
 ## Reading the architecture
 
