@@ -104,6 +104,7 @@ const readPublicUrlFx = Effect.fn("readPublicArtworkUrlFx")(function* (
 	url: URL,
 	writeDiagnosticFx?: (body: string) => Effect.Effect<void, unknown, never>,
 ) {
+	// biome-ignore-start lint/plugin/review-long-condition: Scheme, credentials, and port form one HTTPS admission boundary before DNS resolution.
 	if (
 		url.protocol !== "https:" ||
 		url.username !== "" ||
@@ -111,6 +112,7 @@ const readPublicUrlFx = Effect.fn("readPublicArtworkUrlFx")(function* (
 		(url.port !== "" && url.port !== "443")
 	)
 		return yield* Effect.fail(new Error("Artwork download requires a public HTTPS URL."));
+	// biome-ignore-end lint/plugin/review-long-condition: Public URL admission ends here.
 	const hostname = url.hostname.replace(/^\[|\]$/gu, "");
 	const addresses = yield* Effect.tryPromise({
 		try: () =>
