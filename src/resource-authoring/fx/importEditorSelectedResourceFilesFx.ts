@@ -32,6 +32,8 @@ const titleFromFilenameFn = (filename: string) =>
 export const importEditorSelectedResourceFilesFx = Effect.fn("importEditorSelectedResourceFilesFx")(
 	function* ({
 		files,
+		expectedRevision,
+		admitWriteFn,
 		projectId,
 		repository,
 		type,
@@ -40,6 +42,8 @@ export const importEditorSelectedResourceFilesFx = Effect.fn("importEditorSelect
 			readonly name: string;
 			readonly path: string;
 		}>;
+		readonly expectedRevision?: number;
+		readonly admitWriteFn?: () => boolean;
 		readonly projectId: string;
 		readonly repository: OwnedEditorProjectRepository;
 		readonly type: "artwork" | "image" | "music" | "sfx";
@@ -78,6 +82,8 @@ export const importEditorSelectedResourceFilesFx = Effect.fn("importEditorSelect
 				},
 			);
 			const saved = yield* repository.upsertResourceFilesFx({
+				expectedRevision,
+				admitWriteFn,
 				projectId,
 				resources,
 			});
@@ -115,6 +121,8 @@ export const importEditorSelectedResourceFilesFx = Effect.fn("importEditorSelect
 				},
 			);
 			const saved = yield* repository.upsertResourceFilesFx({
+				expectedRevision,
+				admitWriteFn,
 				projectId,
 				resources,
 			});

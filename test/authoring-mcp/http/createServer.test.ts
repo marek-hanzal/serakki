@@ -63,6 +63,7 @@ describe("editor MCP server", () => {
 			"project",
 			"item_collection",
 			"artwork_collection",
+			"artwork_import",
 			"artwork_preview",
 			"artwork_atlas",
 			"note_collection",
@@ -97,6 +98,37 @@ describe("editor MCP server", () => {
 			page: expect.any(Object),
 			limit: expect.any(Object),
 			query: expect.any(Object),
+		});
+		const artworkImport = tools.tools.find(({ name }) => name === "artwork_import");
+		expect(artworkImport?._meta).toMatchObject({
+			"openai/fileParams": [
+				"file",
+			],
+		});
+		expect(artworkImport?.inputSchema.required).toEqual([
+			"file",
+			"revision",
+		]);
+		expect(artworkImport?.inputSchema.properties?.file).toMatchObject({
+			type: "object",
+			required: [
+				"download_url",
+				"file_id",
+			],
+			properties: {
+				download_url: {
+					type: "string",
+				},
+				file_id: {
+					type: "string",
+				},
+				mime_type: {
+					type: "string",
+				},
+				file_name: {
+					type: "string",
+				},
+			},
 		});
 		const artworkCollectionDefinitions = isJsonSchemaRecord(artworkCollectionSchema?.$defs)
 			? artworkCollectionSchema.$defs
