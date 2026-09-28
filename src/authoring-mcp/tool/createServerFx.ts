@@ -227,12 +227,11 @@ const SchemaJsonInputSchema = z
 		description: "The exact registered schema identity to read.",
 	});
 
-const errorTextFn = (cause: unknown) =>
-	cause instanceof GraphQueryError
-		? `${cause.reason}: ${cause.message}`
-		: cause instanceof Error
-			? cause.message
-			: String(cause);
+const errorTextFn = (cause: unknown) => {
+	if (cause instanceof GraphQueryError) return `${cause.reason}: ${cause.message}`;
+	if (cause instanceof Error) return cause.message;
+	return String(cause);
+};
 
 const readProjectTextFn = (project: Project) => {
 	const avatarResourceUids = Object.entries(project.config.resources)

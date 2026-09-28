@@ -11,6 +11,7 @@ import {
 } from "@modelcontextprotocol/node";
 import { createMcpHandler, type McpHttpHandler } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
@@ -102,6 +103,93 @@ const writePngFn = (response: ServerResponse, bytes: Buffer) => {
 		"x-content-type-options": "nosniff",
 	});
 	response.end(bytes);
+};
+
+type McpRoute = "mcp" | "artwork" | "board-screenshot" | "oauth";
+
+const readMcpRouteFn = (pathname: string): McpRoute | undefined => {
+	if (pathname === "/api/mcp") return "mcp";
+	if (artworkPreviewPath.test(pathname) || artworkAtlasPath.test(pathname)) return "artwork";
+	if (boardScreenshotPath.test(pathname)) return "board-screenshot";
+	if (oauthPath.test(pathname)) return "oauth";
+	return undefined;
+};
+
+type ArtworkImageRoute =
+	| {
+			readonly kind: "bad-request";
+	  }
+	| {
+			readonly kind: "not-found";
+	  }
+	| {
+			readonly kind: "preview";
+			readonly encodedId: string;
+	  }
+	| {
+			readonly kind: "atlas";
+			readonly url: URL;
+	  };
+
+const readArtworkImageRouteFn = (request: IncomingMessage): ArtworkImageRoute => {
+	if ((request.url?.length ?? 0) > 8192)
+		return {
+			kind: "bad-request",
+		};
+	try {
+		const url = new URL(request.url ?? "/", "http://127.0.0.1");
+		if (request.method !== "GET")
+			return {
+				kind: "not-found",
+			};
+		const previewMatch = artworkPreviewPath.exec(url.pathname);
+		if (previewMatch !== null)
+			return {
+				kind: "preview",
+				encodedId: previewMatch[1]!,
+			};
+		if (artworkAtlasPath.test(url.pathname))
+			return {
+				kind: "atlas",
+				url,
+			};
+		return {
+			kind: "not-found",
+		};
+	} catch {
+		return {
+			kind: "not-found",
+		};
+	}
+};
+
+const readArtworkAtlasInputFn = (
+	url: URL,
+):
+	| {
+			readonly kind: "bad-request";
+	  }
+	| {
+			readonly kind: "atlas";
+			readonly artworks: ArtworkAtlasInputSchema.Type["artworks"];
+	  } => {
+	const raw = url.searchParams.get("artworks");
+	if (raw === null || url.searchParams.getAll("artworks").length !== 1)
+		return {
+			kind: "bad-request",
+		};
+	try {
+		return {
+			kind: "atlas",
+			artworks: ArtworkAtlasInputSchema.parse({
+				artworks: JSON.parse(raw),
+			}).artworks,
+		};
+	} catch {
+		return {
+			kind: "bad-request",
+		};
+	}
 };
 
 /** Owns MCP request routing on the application's existing HTTP listener. */
@@ -229,50 +317,34 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 			onerror: (error) => console.error("Serakki editor MCP request failed.", error),
 		});
 		const boundArtworkImageHandlerFn: NodeMcpHandler = (request, response) => {
+			const route = readArtworkImageRouteFn(request);
+			if (route.kind === "bad-request") return writeBadRequestFn(response);
+			if (route.kind === "not-found") return writeNotFoundFn(response);
+			const projectId = readProjectContextFn();
+			if (projectId === undefined) return writeNotFoundFn(response);
+			const imageRequest =
+				route.kind === "atlas" ? readArtworkAtlasInputFn(route.url) : route;
+			if (imageRequest.kind === "bad-request") return writeBadRequestFn(response);
+			if (activeArtworkPreviews >= maxConcurrentArtworkPreviews) {
+				response.writeHead(429, {
+					"retry-after": "1",
+				});
+				return response.end();
+			}
+			activeArtworkPreviews += 1;
 			void (async () => {
-				let acquired = false;
 				try {
-					if ((request.url?.length ?? 0) > 8192) return writeBadRequestFn(response);
-					const url = new URL(request.url ?? "/", "http://127.0.0.1");
-					const previewMatch = artworkPreviewPath.exec(url.pathname);
-					const atlasMatch = artworkAtlasPath.exec(url.pathname);
-					if (request.method !== "GET" || (previewMatch === null && atlasMatch === null))
-						return writeNotFoundFn(response);
-					const projectId = readProjectContextFn();
-					if (projectId === undefined) return writeNotFoundFn(response);
-					let artworks: ArtworkAtlasInputSchema.Type["artworks"] | undefined;
-					if (atlasMatch !== null) {
-						try {
-							const raw = url.searchParams.get("artworks");
-							if (raw === null || url.searchParams.getAll("artworks").length !== 1)
-								return writeBadRequestFn(response);
-							const parsed = ArtworkAtlasInputSchema.parse({
-								artworks: JSON.parse(raw),
-							});
-							artworks = parsed.artworks;
-						} catch {
-							return writeBadRequestFn(response);
-						}
-					}
-					if (activeArtworkPreviews >= maxConcurrentArtworkPreviews) {
-						response.writeHead(429, {
-							"retry-after": "1",
-						});
-						return response.end();
-					}
-					activeArtworkPreviews += 1;
-					acquired = true;
 					const image = await runPromiseFn(
-						artworks === undefined
+						imageRequest.kind === "preview"
 							? readArtworkPreviewFx({
 									repository: editor.repository,
 									projectId,
-									artworkId: decodeURIComponent(previewMatch![1]!),
+									artworkId: decodeURIComponent(imageRequest.encodedId),
 								})
 							: readArtworkAtlasFx({
 									repository: editor.repository,
 									projectId,
-									artworks,
+									artworks: imageRequest.artworks,
 								}),
 					);
 					if (readProjectContextFn() !== projectId) return writeNotFoundFn(response);
@@ -281,7 +353,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 					if (response.headersSent) response.destroy();
 					else writeNotFoundFn(response);
 				} finally {
-					if (acquired) activeArtworkPreviews -= 1;
+					activeArtworkPreviews -= 1;
 				}
 			})();
 		};
@@ -306,62 +378,32 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 				writeBadRequestFn(response);
 				return true;
 			}
-			if (
-				remote !== undefined &&
-				(pathname === "/api/mcp" ||
-					artworkPreviewPath.test(pathname) ||
-					artworkAtlasPath.test(pathname) ||
-					boardScreenshotPath.test(pathname) ||
-					oauthPath.test(pathname))
-			) {
+			const route = readMcpRouteFn(pathname);
+			if (route === undefined) return false;
+			if (remote !== undefined) {
 				remote.handler.handleFn(request, response);
 				return true;
 			}
-			if (oauthPath.test(pathname)) {
+			if (route === "oauth") {
 				if (oauthHandler === undefined) writeNotFoundFn(response);
 				else oauthHandler.handleFn(request, response);
 				return true;
 			}
-			if (pathname === "/api/mcp") {
-				if (!localEnabled) {
-					writeNotFoundFn(response);
-					return true;
-				}
-				if (
-					!validateLocalHostFn(request, response) ||
-					!validateLocalOriginFn(request, response)
-				)
-					return true;
-				void boundNodeHandlerFn(request, response);
+			if (!localEnabled) {
+				writeNotFoundFn(response);
 				return true;
 			}
-			if (artworkPreviewPath.test(pathname) || artworkAtlasPath.test(pathname)) {
-				if (!localEnabled) {
-					writeNotFoundFn(response);
-					return true;
-				}
-				if (
-					!validateLocalHostFn(request, response) ||
-					!validateLocalOriginFn(request, response)
-				)
-					return true;
-				boundArtworkImageHandlerFn(request, response);
+			if (
+				!validateLocalHostFn(request, response) ||
+				!validateLocalOriginFn(request, response)
+			)
 				return true;
-			}
-			if (boardScreenshotPath.test(pathname)) {
-				if (!localEnabled) {
-					writeNotFoundFn(response);
-					return true;
-				}
-				if (
-					!validateLocalHostFn(request, response) ||
-					!validateLocalOriginFn(request, response)
-				)
-					return true;
-				boundBoardScreenshotHandlerFn(request, response);
-				return true;
-			}
-			return false;
+			match(route)
+				.with("mcp", () => void boundNodeHandlerFn(request, response))
+				.with("artwork", () => boundArtworkImageHandlerFn(request, response))
+				.with("board-screenshot", () => boundBoardScreenshotHandlerFn(request, response))
+				.exhaustive();
+			return true;
 		};
 		mcpHandler = observedHandler;
 		nodeHandlerFn = boundNodeHandlerFn;
