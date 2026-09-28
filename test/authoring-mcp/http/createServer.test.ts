@@ -148,7 +148,9 @@ describe("editor MCP server", () => {
 						"sfx_collection",
 						() => "urn:serakki:schema:mcp:audio-collection-input",
 					)
-					.otherwise((name) => `urn:serakki:schema:mcp:${name.replaceAll("_", "-")}-input`);
+					.otherwise(
+						(name) => `urn:serakki:schema:mcp:${name.replaceAll("_", "-")}-input`,
+					);
 				expectNamedJsonSchemaGraph(inputSchema, {
 					id: expectedId,
 				});

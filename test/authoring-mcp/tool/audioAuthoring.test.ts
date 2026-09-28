@@ -42,28 +42,36 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 				resources: [
 					...editorTestPayload.resources,
 					{
-						uid: "music:ambient",
+						uid: "music-ambient",
 						type: "music",
 						bytes: createTestOggOpusBytesFn(),
 					},
 					{
-						uid: "music:other",
+						uid: "music-other",
 						type: "music",
 						bytes: createTestOggOpusBytesFn(),
 					},
 					{
-						uid: "sfx:step",
+						uid: "sfx-step",
 						type: "sfx",
 						bytes: createTestOggOpusBytesFn(),
 					},
 				],
 			}),
 		);
+		// Resource identities are raw filename stems, not URI-style names.
+		expect(project.resources.map(({ uid }) => uid)).toEqual(
+			expect.arrayContaining([
+				"music-ambient",
+				"music-other",
+				"sfx-step",
+			]),
+		);
 		await Effect.runPromise(
 			repository.saveResourceMetadataFx({
 				expectedRevision: project.revision,
 				projectId: project.projectId,
-				resourceUid: "music:ambient",
+				resourceUid: "music-ambient",
 				title: "Mystic Forest",
 			}),
 		);
@@ -109,7 +117,7 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 		const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
 		await server.connect(serverTransport);
 		await client.connect(clientTransport);
-		const callFx = (name: string, args: Record<string, unknown> = {}) =>
+		const callFn = (name: string, args: Record<string, unknown> = {}) =>
 			client.callTool({
 				name,
 				arguments: args,
@@ -122,29 +130,29 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 			]),
 		);
 		const music = textFn(
-			await callFx("music_collection", {
+			await callFn("music_collection", {
 				query: "Mystic Forest",
 			}),
 		);
-		expect(music).toContain("UID: music:ambient");
-		expect(music).not.toContain("UID: sfx:step");
+		expect(music).toContain("UID: music-ambient");
+		expect(music).not.toContain("UID: sfx-step");
 		const first = textFn(
-			await callFx("music_collection", {
+			await callFn("music_collection", {
 				limit: 1,
 			}),
 		);
 		const second = textFn(
-			await callFx("music_collection", {
+			await callFn("music_collection", {
 				page: 2,
 				limit: 1,
 			}),
 		);
 		expect(first).toContain("Has next page: true");
-		expect(second).toContain("UID: music:other");
-		expect(textFn(await callFx("sfx_collection"))).toContain("UID: sfx:step");
+		expect(second).toContain("UID: music-other");
+		expect(textFn(await callFn("sfx_collection"))).toContain("UID: sfx-step");
 		expect(
 			textFn(
-				await callFx("sfx_collection", {
+				await callFn("sfx_collection", {
 					page: 2,
 				}),
 			),
@@ -153,17 +161,17 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 		const patch = {
 			music: {
 				playlist: [
-					"music:ambient",
-					"music:other",
+					"music-ambient",
+					"music-other",
 				],
 			},
 			sfx: {
 				events: {
-					"item:moved": "sfx:step",
+					"item:moved": "sfx-step",
 				},
 			},
 		};
-		const edit = await callFx("edit_project", {
+		const edit = await callFn("edit_project", {
 			input: JSON.stringify({
 				revision: initial.revision,
 				patch,
@@ -173,13 +181,13 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 		const saved = await Effect.runPromise(readFx());
 		expect(saved.config.music).toEqual(patch.music);
 		expect(saved.config.sfx).toEqual(patch.sfx);
-		const projected = JSON.parse(textFn(await callFx("project_json")));
+		const projected = JSON.parse(textFn(await callFn("project_json")));
 		expect(projected.revision).toBe(saved.revision);
 		expect(projected.config.music).toEqual(patch.music);
 		expect(projected.config.sfx).toEqual(patch.sfx);
 		expect(projected.config).not.toHaveProperty("items");
 		expect(projected.config).not.toHaveProperty("$schema");
-		const stale = await callFx("edit_project", {
+		const stale = await callFn("edit_project", {
 			input: JSON.stringify({
 				revision: initial.revision,
 				patch: {
@@ -188,13 +196,13 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 			}),
 		});
 		expect(stale.isError).toBe(true);
-		const invalid = await callFx("edit_project", {
+		const invalid = await callFn("edit_project", {
 			input: JSON.stringify({
 				revision: saved.revision,
 				patch: {
 					sfx: {
 						events: {
-							invented: "sfx:step",
+							invented: "sfx-step",
 						},
 					},
 				},
@@ -210,7 +218,7 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 					itemUid: "water",
 					revision: saved.revision,
 					patch: {
-						music: "music:ambient",
+						music: "music-ambient",
 					},
 				}),
 				project: saved,
@@ -219,10 +227,10 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 			}),
 		);
 		const assigned = await Effect.runPromise(readFx());
-		expect(assigned.config.items.water.music).toBe("music:ambient");
+		expect(assigned.config.items.water.music).toBe("music-ambient");
 		expect(
 			(
-				await callFx("edit_project", {
+				await callFn("edit_project", {
 					input: JSON.stringify({
 						revision: assigned.revision,
 						patch: {
@@ -235,10 +243,10 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 		const clearedMusic = await Effect.runPromise(readFx());
 		expect(clearedMusic.config).not.toHaveProperty("music");
 		expect(clearedMusic.config.sfx).toEqual(patch.sfx);
-		expect(clearedMusic.config.items.water.music).toBe("music:ambient");
+		expect(clearedMusic.config.items.water.music).toBe("music-ambient");
 		expect(
 			(
-				await callFx("edit_project", {
+				await callFn("edit_project", {
 					input: JSON.stringify({
 						revision: clearedMusic.revision,
 						patch: {
