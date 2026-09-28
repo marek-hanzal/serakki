@@ -51,7 +51,11 @@ afterEach(() => electron.reset());
 const boardMcpBridge: EditorBoardMcpBridge = {
 	setOwnerFn: () => undefined,
 	clearOwnerFn: () => undefined,
-	runFx: () => Effect.succeed(""),
+	runFx: () =>
+		Effect.succeed({
+			text: "",
+			screenshots: [],
+		}),
 	closeFn: () => undefined,
 };
 

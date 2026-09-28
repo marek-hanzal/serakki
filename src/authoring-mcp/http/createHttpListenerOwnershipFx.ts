@@ -3,6 +3,7 @@ import { readArtworkPreviewFx } from "../fx/readArtworkPreviewFx";
 import { readArtworkAtlasFx } from "../fx/readArtworkAtlasFx";
 import { ArtworkAtlasInputSchema } from "../schema/ArtworkAtlasInputSchema";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { randomBytes } from "node:crypto";
 import {
 	localhostHostValidation,
 	localhostOriginValidation,
@@ -13,6 +14,7 @@ import { Effect } from "effect";
 
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
+import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
 import type { RemoteHandler } from "../auth/createRemoteHandlerFx";
 import type { McpStorage } from "../storage/McpStorage";
 import { TunnelProvenanceHeader } from "../tunnel/TunnelProvenanceHeader";
@@ -24,6 +26,8 @@ interface HttpListenerOwnership {
 	readonly ensureStartedFx: Effect.Effect<void, unknown, never>;
 	readonly readMcpHandlerFn: () => NodeMcpHandler | undefined;
 	readonly readArtworkImageHandlerFn: () => NodeMcpHandler | undefined;
+	readonly readBoardScreenshotHandlerFn: () => NodeMcpHandler | undefined;
+	readonly clearBoardScreenshotsFn: () => void;
 	readonly setLocalEnabledFn: (enabled: boolean) => void;
 	readonly setRemoteHandlerFn: (
 		remote:
@@ -47,7 +51,7 @@ export namespace createHttpListenerOwnershipFx {
 		readonly boardCommandFx: (
 			projectId: string,
 			commands: BoardCommandSchema.Type["commands"],
-		) => Effect.Effect<string, unknown, never>;
+		) => Effect.Effect<BoardCommandBatchResult, unknown, never>;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly storage: Pick<McpStorage, "readPortFx">;
 		readonly readProjectContextFn: () => string | undefined;
@@ -74,7 +78,31 @@ const writeBadRequestFn = (response: ServerResponse) => {
 
 const artworkPreviewPath = /^\/artworks\/([^/]+)\/preview$/u;
 const artworkAtlasPath = /^\/artworks\/atlas$/u;
+const boardScreenshotPath = /^\/board\/screenshots\/([A-Za-z0-9_-]{32})\.png$/u;
 const maxConcurrentArtworkPreviews = 2;
+const maxStoredBoardScreenshots = 8;
+const maxBoardScreenshotBytes = 16 * 1024 * 1024;
+const pngSignature = Buffer.from([
+	137,
+	80,
+	78,
+	71,
+	13,
+	10,
+	26,
+	10,
+]);
+
+const writePngFn = (response: ServerResponse, bytes: Buffer) => {
+	response.writeHead(200, {
+		"content-type": "image/png",
+		"content-length": bytes.byteLength,
+		"cache-control": "private, no-store",
+		"referrer-policy": "no-referrer",
+		"x-content-type-options": "nosniff",
+	});
+	response.end(bytes);
+};
 
 /** Owns the one physical loopback listener shared by local and Remote MCP routing. */
 export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwnershipFx")(function* ({
@@ -91,7 +119,37 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 	let mcpHandler: McpHttpHandler | undefined;
 	let nodeHandlerFn: NodeMcpHandler | undefined;
 	let artworkImageHandlerFn: NodeMcpHandler | undefined;
+	let boardScreenshotHandlerFn: NodeMcpHandler | undefined;
 	let activeArtworkPreviews = 0;
+	const boardScreenshots = new Map<
+		string,
+		{
+			readonly projectId: string;
+			readonly bytes: Buffer;
+		}
+	>();
+	const storeBoardScreenshotFn = (projectId: string, dataUrl: string) => {
+		if (readProjectContextFn() !== projectId)
+			throw new Error("The Editor project changed before its screenshot was published.");
+		if (dataUrl.length > maxBoardScreenshotBytes * 1.4 + 100)
+			throw new Error("The Board screenshot exceeds the PNG byte limit.");
+		const match = /^data:image\/png;base64,([A-Za-z0-9+/]+={0,2})$/u.exec(dataUrl);
+		if (match === null) throw new Error("The Board screenshot is not PNG data.");
+		const bytes = Buffer.from(match[1]!, "base64");
+		if (bytes.length > maxBoardScreenshotBytes || !bytes.subarray(0, 8).equals(pngSignature))
+			throw new Error("The Board screenshot is not a bounded PNG.");
+		const token = randomBytes(24).toString("base64url");
+		if (boardScreenshots.size >= maxStoredBoardScreenshots)
+			boardScreenshots.delete(boardScreenshots.keys().next().value!);
+		boardScreenshots.set(token, {
+			projectId,
+			bytes,
+		});
+		return {
+			token,
+			bytes,
+		};
+	};
 	let remote:
 		| {
 				readonly handler: RemoteHandler;
@@ -109,6 +167,8 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 			mcpHandler = undefined;
 			nodeHandlerFn = undefined;
 			artworkImageHandlerFn = undefined;
+			boardScreenshotHandlerFn = undefined;
+			boardScreenshots.clear();
 			remote = undefined;
 			localEnabled = false;
 			await Promise.all([
@@ -130,6 +190,7 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 		if (editor.type === "unavailable") return yield* Effect.fail(new Error(editor.message));
 		const factory = yield* createServerFx({
 			boardCommandFx,
+			storeBoardScreenshotFn,
 			notifyProjectChangedFn,
 			readProjectContextFn,
 			readPreviewFx: (projectId, artworkId) =>
@@ -215,14 +276,7 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 								}),
 					);
 					if (readProjectContextFn() !== projectId) return writeNotFoundFn(response);
-					response.writeHead(200, {
-						"content-type": "image/png",
-						"content-length": image.bytes.byteLength,
-						"cache-control": "private, no-store",
-						"referrer-policy": "no-referrer",
-						"x-content-type-options": "nosniff",
-					});
-					response.end(image.bytes);
+					writePngFn(response, image.bytes);
 				} catch {
 					if (response.headersSent) response.destroy();
 					else writeNotFoundFn(response);
@@ -230,6 +284,19 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 					if (acquired) activeArtworkPreviews -= 1;
 				}
 			})();
+		};
+		const boundBoardScreenshotHandlerFn: NodeMcpHandler = (request, response) => {
+			const match = boardScreenshotPath.exec(
+				new URL(request.url ?? "/", "http://127.0.0.1").pathname,
+			);
+			const snapshot = match === null ? undefined : boardScreenshots.get(match[1]!);
+			if (
+				request.method !== "GET" ||
+				snapshot === undefined ||
+				readProjectContextFn() !== snapshot.projectId
+			)
+				return writeNotFoundFn(response);
+			writePngFn(response, snapshot.bytes);
 		};
 		const listener = createServer((request, response) => {
 			let pathname: string;
@@ -266,6 +333,16 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 				boundArtworkImageHandlerFn(request, response);
 				return;
 			}
+			if (boardScreenshotPath.test(pathname)) {
+				if (!localEnabled) return writeNotFoundFn(response);
+				if (
+					!validateLocalHostFn(request, response) ||
+					!validateLocalOriginFn(request, response)
+				)
+					return;
+				boundBoardScreenshotHandlerFn(request, response);
+				return;
+			}
 			writeNotFoundFn(response);
 		});
 		const port = yield* storage.readPortFx;
@@ -298,11 +375,14 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 		mcpHandler = observedHandler;
 		nodeHandlerFn = boundNodeHandlerFn;
 		artworkImageHandlerFn = boundArtworkImageHandlerFn;
+		boardScreenshotHandlerFn = boundBoardScreenshotHandlerFn;
 	});
 	return {
 		ensureStartedFx,
 		readMcpHandlerFn: () => nodeHandlerFn,
 		readArtworkImageHandlerFn: () => artworkImageHandlerFn,
+		readBoardScreenshotHandlerFn: () => boardScreenshotHandlerFn,
+		clearBoardScreenshotsFn: () => boardScreenshots.clear(),
 		setLocalEnabledFn: (enabled) => {
 			localEnabled = enabled;
 		},
@@ -328,6 +408,8 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 			mcpHandler = undefined;
 			nodeHandlerFn = undefined;
 			artworkImageHandlerFn = undefined;
+			boardScreenshotHandlerFn = undefined;
+			boardScreenshots.clear();
 		},
 	} satisfies HttpListenerOwnership;
 });

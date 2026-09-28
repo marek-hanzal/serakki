@@ -17,9 +17,11 @@ interface BoardRuntime {
 export const useBoardRuntime = <Runtime extends BoardRuntime>({
 	createRuntimeFx,
 	game,
+	onRuntimeReadyFn,
 }: {
 	readonly createRuntimeFx: (host: HTMLElement) => Effect.Effect<Runtime, unknown>;
 	readonly game: GameEngine;
+	readonly onRuntimeReadyFn?: (runtime: Runtime) => () => void;
 }) => {
 	const gameMenu = useGameMenuControl();
 	const itemDetail = useItemDetailControl();
@@ -35,6 +37,7 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 		let cancelled = false;
 		let runtime: Runtime | null = null;
 		let unregisterInteractionFn: () => void = () => undefined;
+		let unregisterRuntimeFn: () => void = () => undefined;
 		void RendererRuntime.runPromise(createRuntimeFx(host))
 			.then((created) => {
 				if (cancelled) return RendererRuntime.runPromise(created.closeFx);
@@ -46,6 +49,7 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 						RendererRuntime.runSync(created.cancelInteractionFx),
 					),
 				);
+				unregisterRuntimeFn = onRuntimeReadyFn?.(created) ?? (() => undefined);
 			})
 			.catch((cause) => {
 				if (!cancelled) game.reportCriticalFailureFn("game-presentation", cause);
@@ -53,6 +57,7 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 		return () => {
 			cancelled = true;
 			unregisterInteractionFn();
+			unregisterRuntimeFn();
 			if (runtimeRef.current === runtime) runtimeRef.current = null;
 			if (runtime !== null)
 				void RendererRuntime.runPromise(runtime.closeFx).catch((cause) =>
@@ -63,6 +68,7 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 		createRuntimeFx,
 		game,
 		interaction,
+		onRuntimeReadyFn,
 	]);
 	useEffect(() => {
 		const runtime = runtimeRef.current;

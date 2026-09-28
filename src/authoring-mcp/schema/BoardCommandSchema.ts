@@ -195,6 +195,12 @@ export const BoardCommandSchema = z
 								.optional(),
 						})
 						.strict(),
+					z
+						.object({
+							id: IdSchema,
+							type: z.literal("screenshot"),
+						})
+						.strict(),
 				]),
 			)
 			.min(1)
@@ -203,7 +209,9 @@ export const BoardCommandSchema = z
 	.strict()
 	.superRefine(({ commands }, context) => {
 		const ids = new Set<string>();
+		let screenshotCount = 0;
 		commands.forEach((command, index) => {
+			if (command.type === "screenshot") screenshotCount += 1;
 			if (ids.has(command.id))
 				context.addIssue({
 					code: "custom",
@@ -216,6 +224,14 @@ export const BoardCommandSchema = z
 				});
 			ids.add(command.id);
 		});
+		if (screenshotCount > 4)
+			context.addIssue({
+				code: "custom",
+				path: [
+					"commands",
+				],
+				message: "One batch may contain at most four screenshots.",
+			});
 	})
 	.meta({
 		$id: "urn:serakki:schema:mcp:board-command-input",

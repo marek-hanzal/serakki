@@ -67,10 +67,10 @@ const EditorBoardGameLayer = Layer.effectDiscard(
 								},
 							)
 								.then(
-									(text) =>
+									(result) =>
 										window.serakki.editorMcp.respondBoardCommandFn({
 											id: request.id,
-											text,
+											result,
 										}),
 									(cause) =>
 										window.serakki.editorMcp.respondBoardCommandFn({

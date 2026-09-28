@@ -106,7 +106,12 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 	const board: EditorBoardGameResource = {
 		manualMode: Effect.runSync(SubscriptionRef.make(false)),
 		setModeFx: () => Effect.void,
-		runCommandsFx: () => Effect.succeed(""),
+		runCommandsFx: () =>
+			Effect.succeed({
+				text: "",
+				screenshots: [],
+			}),
+		registerSceneCaptureFn: () => () => undefined,
 		state: Effect.runSync(
 			SubscriptionRef.make<EditorBoardGameResource.State>({
 				type: "idle",

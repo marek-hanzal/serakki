@@ -9,6 +9,7 @@ import type { EditorMcpRemoteStatusSchema } from "~/authoring-mcp/schema/EditorM
 import type { EditorMcpStatus } from "~/authoring-mcp/schema/EditorMcpStatusSchema";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
+import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
 import { createRemoteHandlerFx } from "../auth/createRemoteHandlerFx";
 import type { McpStorage } from "../storage/McpStorage";
 import type { McpTunnel, McpTunnelSession } from "../tunnel/McpTunnel";
@@ -47,7 +48,7 @@ export namespace createEditorMcpOwnershipFx {
 		readonly boardCommandFx: (
 			projectId: string,
 			commands: BoardCommandSchema.Type["commands"],
-		) => Effect.Effect<string, unknown, never>;
+		) => Effect.Effect<BoardCommandBatchResult, unknown, never>;
 		readonly notifyOverviewChangedFn: (overview: EditorMcpOverviewSchema.Type) => void;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly storage: McpStorage;
@@ -258,12 +259,18 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 					const origin = openedSession.url;
 					const mcpNodeHandlerFn = httpListener.readMcpHandlerFn();
 					const artworkImageHandlerFn = httpListener.readArtworkImageHandlerFn();
-					if (mcpNodeHandlerFn === undefined || artworkImageHandlerFn === undefined)
+					const boardScreenshotHandlerFn = httpListener.readBoardScreenshotHandlerFn();
+					if (
+						mcpNodeHandlerFn === undefined ||
+						artworkImageHandlerFn === undefined ||
+						boardScreenshotHandlerFn === undefined
+					)
 						return yield* Effect.fail(new Error("The MCP handler is unavailable."));
 					const handler = yield* createRemoteHandlerFx({
 						storage,
 						mcpHandlerFn: mcpNodeHandlerFn,
 						artworkImageHandlerFn,
+						boardScreenshotHandlerFn,
 						origin,
 						runPromiseFn,
 					});
@@ -348,13 +355,16 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 		resetRemoteAuthFx,
 		readProjectContextFn: () => projectContext,
 		setProjectContextFn: (projectId) => {
+			if (projectContext !== projectId) httpListener.clearBoardScreenshotsFn();
 			projectContext = projectId;
 		},
 		clearProjectContextFn: (projectId) => {
 			if (projectContext !== projectId) return;
+			httpListener.clearBoardScreenshotsFn();
 			projectContext = undefined;
 		},
 		resetProjectContextFn: () => {
+			httpListener.clearBoardScreenshotsFn();
 			projectContext = undefined;
 		},
 		closeFx,

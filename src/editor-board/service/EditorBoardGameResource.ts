@@ -4,6 +4,8 @@ import type { Project } from "~/project-authoring/type/Project";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
+import type { GameSession } from "~/game-session/type/GameSession";
+import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
 
 export namespace EditorBoardGameResource {
 	export type Resource = GameEngineResource<EditorBoardGame>;
@@ -36,7 +38,12 @@ export interface EditorBoardGameResource {
 	readonly runCommandsFx: (
 		project: Project,
 		commands: BoardCommandSchema.Type["commands"],
-	) => Effect.Effect<string, unknown, never>;
+	) => Effect.Effect<BoardCommandBatchResult, unknown, never>;
+	/** Registers the mounted Pixi scene for its exact game; teardown removes only that registration. */
+	readonly registerSceneCaptureFn: (
+		game: GameSession,
+		captureFx: Effect.Effect<string, unknown, never>,
+	) => () => void;
 	/** Restarts only the exact routed game; stale or repeated requests cannot replace its successor. */
 	readonly resetFx: (
 		project: Project,

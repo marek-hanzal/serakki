@@ -98,6 +98,10 @@ export namespace createRemoteHandlerFx {
 			request: IncomingMessage,
 			response: ServerResponse,
 		) => void;
+		readonly boardScreenshotHandlerFn: (
+			request: IncomingMessage,
+			response: ServerResponse,
+		) => void;
 		readonly origin: URL;
 		readonly runPromiseFn: <Value, Error>(
 			effect: Effect.Effect<Value, Error, never>,
@@ -111,6 +115,7 @@ export const createRemoteHandlerFx = Effect.fn("createRemoteHandlerFx")(
 		storage,
 		mcpHandlerFn,
 		artworkImageHandlerFn,
+		boardScreenshotHandlerFn,
 		origin,
 		runPromiseFn,
 	}: createRemoteHandlerFx.Props) =>
@@ -166,6 +171,9 @@ export const createRemoteHandlerFx = Effect.fn("createRemoteHandlerFx")(
 			);
 			appFn.get(/^\/artworks\/atlas$/u, (request, response) =>
 				artworkImageHandlerFn(request, response),
+			);
+			appFn.get(/^\/board\/screenshots\/[A-Za-z0-9_-]{32}\.png$/u, (request, response) =>
+				boardScreenshotHandlerFn(request, response),
 			);
 			appFn.use(
 				"/confirm",

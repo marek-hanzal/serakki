@@ -68,10 +68,16 @@ it("does not cancel project B when project A clears the same renderer later", as
 		},
 		{
 			id: request.id,
-			text: "B is ready",
+			result: {
+				text: "B is ready",
+				screenshots: [],
+			},
 		},
 	);
-	await expect(result).resolves.toBe("B is ready");
+	await expect(result).resolves.toEqual({
+		text: "B is ready",
+		screenshots: [],
+	});
 	bridge.closeFn();
 });
 

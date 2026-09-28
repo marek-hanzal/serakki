@@ -61,6 +61,7 @@ const startRemoteHandler = async () => {
 				response.end();
 			},
 			artworkImageHandlerFn: (request, response) => previewHandler(request, response),
+			boardScreenshotHandlerFn: (request, response) => previewHandler(request, response),
 			origin,
 			runPromiseFn: Effect.runPromise,
 		}),
@@ -82,7 +83,10 @@ describe("createRemoteHandlerFx", () => {
 		const atlas = await fetch(new URL("/artworks/atlas?artworks=%5B%5D", origin));
 		expect(atlas.status).toBe(200);
 		expect(await atlas.text()).toBe("preview");
-		expect(previewHandler).toHaveBeenCalledTimes(2);
+		const screenshot = await fetch(new URL(`/board/screenshots/${"a".repeat(32)}.png`, origin));
+		expect(screenshot.status).toBe(200);
+		expect(await screenshot.text()).toBe("preview");
+		expect(previewHandler).toHaveBeenCalledTimes(3);
 	});
 
 	it("completes PKCE login with the generated password and protects the remote MCP endpoint", async () => {
