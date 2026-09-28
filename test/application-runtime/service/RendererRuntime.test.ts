@@ -1,5 +1,5 @@
 import { Effect, SubscriptionRef } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";

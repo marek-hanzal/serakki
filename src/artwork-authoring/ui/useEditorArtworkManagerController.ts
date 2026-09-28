@@ -1,8 +1,8 @@
 import { match } from "ts-pattern";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Effect } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
-import * as AsyncResult from "effect/unstable/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { type ChangeEventHandler, type RefObject, useRef } from "react";
 
 import { importEditorArtworkFx } from "~/artwork-authoring/fx/importEditorArtworkFx";

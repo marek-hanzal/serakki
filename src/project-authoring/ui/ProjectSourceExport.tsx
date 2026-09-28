@@ -1,6 +1,6 @@
 import { Tx } from "~/translation/ui/Tx";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { FolderOutput } from "lucide-react";
 import { useCallback } from "react";
 

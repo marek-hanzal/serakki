@@ -1,5 +1,5 @@
 import { Effect, SubscriptionRef } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { SerakkiDefaultPackageId } from "~shared/SerakkiAppMetadata";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";

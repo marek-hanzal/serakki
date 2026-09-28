@@ -1,5 +1,5 @@
 import { Deferred, Effect } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 
 const cheatAvailabilityReady = Deferred.makeUnsafe<void>();

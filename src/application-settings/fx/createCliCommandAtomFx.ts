@@ -1,6 +1,6 @@
 import { match } from "ts-pattern";
 import { Cause, Effect, Exit, Option } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 

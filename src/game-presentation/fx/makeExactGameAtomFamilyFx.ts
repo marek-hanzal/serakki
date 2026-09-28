@@ -1,5 +1,5 @@
 import { Effect, Equal, Hash } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 

@@ -1,6 +1,6 @@
 import { useAtom } from "@effect/atom-react";
 import { Effect } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { useMemo } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";

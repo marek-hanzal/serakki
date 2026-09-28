@@ -1,6 +1,6 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Effect } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { type ChangeEventHandler, type RefObject, useMemo, useRef, useState } from "react";
 
 import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";

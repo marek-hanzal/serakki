@@ -2,7 +2,7 @@
 
 import { Effect } from "effect";
 import { installRendererNativeDragGuardFx } from "~/application-runtime/fx/installRendererNativeDragGuardFx";
-import * as AsyncResult from "effect/unstable/reactivity/AsyncResult";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { act, type PropsWithChildren } from "react";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";

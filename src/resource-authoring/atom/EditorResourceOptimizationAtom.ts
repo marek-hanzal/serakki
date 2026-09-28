@@ -1,7 +1,7 @@
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { Effect, Exit, Option } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
-import * as AsyncResult from "effect/unstable/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";

@@ -3,7 +3,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import { Effect } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";

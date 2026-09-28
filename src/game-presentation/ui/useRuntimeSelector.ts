@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { Option } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { useMemo } from "react";
 
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";

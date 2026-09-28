@@ -1,4 +1,4 @@
-import { Argument, CliError, Command, Flag } from "effect/unstable/cli";
+import { Argument, CliError, Command, Flag } from "effect/cli";
 import { Console, Effect, FileSystem, Option } from "effect";
 import { join } from "node:path";
 

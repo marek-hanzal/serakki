@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { scheduleTask } from "@effect/atom-react";
-import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CliCommandAtom } from "~/application-settings/atom/CliCommandAtom";

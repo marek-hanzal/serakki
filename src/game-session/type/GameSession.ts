@@ -1,5 +1,5 @@
 import type { Effect, Exit } from "effect";
-import type * as Atom from "effect/unstable/reactivity/Atom";
+import type * as Atom from "effect/reactivity/Atom";
 
 import type { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
 import type {

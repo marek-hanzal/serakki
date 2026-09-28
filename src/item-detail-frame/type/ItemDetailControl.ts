@@ -1,5 +1,5 @@
 import type { Effect } from "effect";
-import type * as Atom from "effect/unstable/reactivity/Atom";
+import type * as Atom from "effect/reactivity/Atom";
 
 export type ItemDetailTarget =
 	| {

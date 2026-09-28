@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import * as AsyncResult from "effect/unstable/reactivity/AsyncResult";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { act, createElement, type AnchorHTMLAttributes, type ButtonHTMLAttributes } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -59,8 +59,8 @@ type MockButtonLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
 	readonly to: string;
 };
 
-vi.mock("effect/unstable/reactivity/Atom", async (importOriginal) => {
-	const original = await importOriginal<typeof import("effect/unstable/reactivity/Atom")>();
+vi.mock("effect/reactivity/Atom", async (importOriginal) => {
+	const original = await importOriginal<typeof import("effect/reactivity/Atom")>();
 	const familyKinds = [
 		"build",
 		"install",

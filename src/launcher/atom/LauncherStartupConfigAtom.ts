@@ -1,4 +1,4 @@
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import type { LauncherStartup } from "~/launcher/type/LauncherStartup";
 
 /** Application-shell fallback shown until package-owned Hero artwork is ready. */

@@ -1,10 +1,10 @@
 import tailwindcss from "@tailwindcss/vite";
-import ViteYaml from "@modyfi/vite-plugin-yaml";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
+import { viteYamlPluginFn } from "./scripts/viteYamlPluginFn.ts";
 
 export default defineConfig({
 	resolve: {
@@ -23,7 +23,7 @@ export default defineConfig({
 		},
 	},
 	plugins: [
-		ViteYaml(),
+		viteYamlPluginFn(),
 		tanstackStart({
 			router: {
 				routesDirectory: "./@routes",

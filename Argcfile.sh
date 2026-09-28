@@ -189,6 +189,18 @@ add() {
 	npm install --save-exact "${argc_packages[@]}"
 }
 
+# @cmd Add exact development dependencies and update the lockfile
+# @arg packages+ Dependency packages
+add-dev() {
+	npm install --save-dev --save-exact "${argc_packages[@]}"
+}
+
+# @cmd Refresh selected dependencies within their declared version ranges
+# @arg packages+ Dependency packages
+update() {
+	npm update "${argc_packages[@]}"
+}
+
 # @cmd Remove JavaScript dependencies and update the lockfile
 # @arg packages+ Dependency packages
 remove() {
@@ -563,7 +575,7 @@ start:build() {
 
 # @cmd Inspect the editor MCP endpoint
 mcp-inspect() {
-	mcp-inspector \
+	npm exec --yes --package=@modelcontextprotocol/inspector@2.8.0 -- mcp-inspector \
 		--web \
 		--server-url http://127.0.0.1:32310/api/mcp \
 		--transport http

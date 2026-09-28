@@ -1,4 +1,4 @@
-import { Argument, Command, Flag } from "effect/unstable/cli";
+import { Argument, Command, Flag } from "effect/cli";
 import { Console, Effect } from "effect";
 
 import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";

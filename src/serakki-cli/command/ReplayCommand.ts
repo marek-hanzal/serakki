@@ -1,5 +1,5 @@
 import { match } from "ts-pattern";
-import { CliError, Command, Flag } from "effect/unstable/cli";
+import { CliError, Command, Flag } from "effect/cli";
 import { Clock, Console, Effect, FileSystem, Option } from "effect";
 import { join } from "node:path";
 

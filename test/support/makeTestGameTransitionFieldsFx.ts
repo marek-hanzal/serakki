@@ -1,5 +1,5 @@
 import { Effect, SubscriptionRef } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 
 import type { GameSession } from "~/game-session/type/GameSession";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";

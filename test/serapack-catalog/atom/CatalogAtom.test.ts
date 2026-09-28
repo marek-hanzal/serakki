@@ -1,6 +1,6 @@
 import { scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
-import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { CatalogAtom } from "~/serapack-catalog/atom/CatalogAtom";

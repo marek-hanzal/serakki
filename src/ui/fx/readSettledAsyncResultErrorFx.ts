@@ -1,5 +1,5 @@
 import { Cause, Effect } from "effect";
-import * as AsyncResult from "effect/unstable/reactivity/AsyncResult";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 /**
  * Projects only a settled typed failure into UI state.

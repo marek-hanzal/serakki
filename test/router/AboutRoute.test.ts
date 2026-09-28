@@ -27,8 +27,8 @@ const portraitState = vi.hoisted(() => ({
 
 vi.mock("~/launcher/atom/AboutPortraitImagesAtom", async () => {
 	const [Atom, AsyncResult] = await Promise.all([
-		import("effect/unstable/reactivity/Atom"),
-		import("effect/unstable/reactivity/AsyncResult"),
+		import("effect/reactivity/Atom"),
+		import("effect/reactivity/AsyncResult"),
 	]);
 	return {
 		AboutPortraitImagesAtom: Atom.make(() => AsyncResult.success(portraitState.urls)),

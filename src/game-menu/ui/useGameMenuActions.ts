@@ -5,7 +5,7 @@ import { useAtom } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import { Cause, Exit, Option } from "effect";
 import { useEffect, useRef, useState } from "react";
-import * as AsyncResult from "effect/unstable/reactivity/AsyncResult";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import type { Game } from "~/installed-game/type/Game";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
