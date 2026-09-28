@@ -48,6 +48,7 @@ export type EngineFact =
 	  }
 	| {
 			readonly type: "autofill:admitted";
+			readonly space: number;
 			readonly ownerItemId: IdSchema.Type;
 			readonly itemUid: IdSchema.Type;
 			readonly lineUid: IdSchema.Type;
@@ -58,6 +59,7 @@ export type EngineFact =
 	  }
 	| {
 			readonly type: "job:admitted";
+			readonly space: number;
 			readonly jobId: IdSchema.Type;
 			readonly ownerItemId: IdSchema.Type;
 			readonly itemUid: IdSchema.Type;

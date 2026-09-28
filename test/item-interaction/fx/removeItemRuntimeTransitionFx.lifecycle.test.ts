@@ -234,6 +234,7 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 		expect(result.removed.id).toBe(startProps.ownerItemId);
 		expect(result.transition.events[0]).toEqual({
 			type: GameEventEnumSchema.enum.ItemDisappeared,
+			space: 0,
 			itemId: startProps.ownerItemId,
 			itemUid: "forge",
 			location: {

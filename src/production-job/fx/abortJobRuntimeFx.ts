@@ -58,6 +58,10 @@ export const abortJobRuntimeFx = Effect.fn("abortJobRuntimeFx")(function* ({
 	if (owner === undefined && detachedOwner === undefined)
 		return yield* Effect.die(new Error(`Job ${jobId} owner has no grid origin.`));
 	const jobOwner = owner ?? detachedOwner!;
+	const space =
+		jobOwner.location.scope === "terminal"
+			? jobOwner.location.origin.space
+			: jobOwner.location.space;
 	const terminalLine =
 		readItemLineFn({
 			item: jobOwner.item,
@@ -81,6 +85,7 @@ export const abortJobRuntimeFx = Effect.fn("abortJobRuntimeFx")(function* ({
 	const events: GameEventSchema.Type[] = [
 		{
 			type: GameEventEnumSchema.enum.JobAborted,
+			space,
 			jobId: job.id,
 			ownerItemId: jobOwner.id,
 			itemUid: jobOwner.item.uid,
@@ -93,6 +98,7 @@ export const abortJobRuntimeFx = Effect.fn("abortJobRuntimeFx")(function* ({
 		const discarded = yield* discardRuntimeItemTreeFx({
 			ownershipRuntime: runtime,
 			item: consumedItem,
+			space,
 			ownerItemId: jobOwner.id,
 			source: "consumed-input",
 			reason: "job-aborted",
