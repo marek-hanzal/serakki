@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.4.16/schema.json",
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
 	"vcs": {
 		"enabled": false,
 		"clientKind": "git",
@@ -35,8 +35,12 @@
 		"lineWidth": 100
 	},
 	"linter": {
-		"enabled": false
+		"enabled": true,
+		"rules": {
+			"preset": "none"
+		}
 	},
+	"plugins": ["./plugins/no-nested-ternary.grit"],
 	"assist": {
 		"enabled": false
 	},
