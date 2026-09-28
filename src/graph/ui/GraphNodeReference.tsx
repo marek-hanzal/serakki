@@ -20,12 +20,12 @@ export const GraphNodeReference = ({
 			? project.config.items[id.slice(5)]
 			: undefined;
 	const inventoryTemplateUid = id.startsWith("space:inventory:") ? id.slice(16) : undefined;
+	const templateUid =
+		inventoryTemplateUid ?? (id.startsWith("template:") ? id.slice(9) : undefined);
 	const template =
-		inventoryTemplateUid !== undefined
-			? project.config.templates?.find((entry) => entry.uid === inventoryTemplateUid)
-			: id.startsWith("template:")
-				? project.config.templates?.find((entry) => entry.uid === id.slice(9))
-				: undefined;
+		templateUid === undefined
+			? undefined
+			: project.config.templates?.find((entry) => entry.uid === templateUid);
 	const className =
 		"min-h-0 min-w-0 justify-start gap-2 border-0 bg-transparent p-0 text-left text-sm shadow-none hover:bg-transparent hover:text-accent";
 	if (item !== undefined)

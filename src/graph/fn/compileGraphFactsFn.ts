@@ -1,6 +1,7 @@
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GraphEdge, GraphFacts, GraphNode, GraphOperation } from "~/graph/type/GraphFacts";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { RuleSchema } from "~/production-line/schema/RuleSchema";
@@ -15,7 +16,10 @@ const orderFn = (
 	b: {
 		readonly id: string;
 	},
-) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+) => {
+	if (a.id === b.id) return 0;
+	return a.id < b.id ? -1 : 1;
+};
 
 /** Compiles occurrences, never availability: even impossible guards and zero-chance rolls are facts. */
 export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts => {
@@ -35,62 +39,90 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 	const edges: GraphEdge[] = [];
 	const nodeFn = (kind: GraphNode["kind"], key: string, source: Source): string => {
 		const id = kind === "start" ? "start" : `${kind}:${key}`;
-		if (!nodes.has(id)) {
-			const item =
-				kind === "item" && Object.hasOwn(config.items, key) ? config.items[key] : undefined;
-			const inventoryTemplateUid =
-				kind === "space" && key.startsWith("inventory:") ? key.slice(10) : undefined;
-			const template = kind === "template" ? templates.get(key) : undefined;
-			const inventoryTemplate =
-				inventoryTemplateUid === undefined
-					? undefined
-					: templates.get(inventoryTemplateUid);
-			nodes.set(id, {
-				id,
-				kind,
-				...(inventoryTemplateUid === undefined
-					? {}
-					: {
-							templateUid: inventoryTemplateUid,
-						}),
-				...(item?.lifetime === undefined
-					? {}
-					: {
-							lifetimeSeconds: item.lifetime.durationMs / 1000,
-						}),
-				...(item?.interval === undefined
-					? {}
-					: {
-							intervalSeconds: item.interval.intervalMs / 1000,
-						}),
-				title:
-					item?.title ??
-					template?.title ??
-					(kind === "space"
-						? inventoryTemplateUid !== undefined
-							? `Inventory · ${inventoryTemplate?.title ?? inventoryTemplateUid}`
-							: key === "previous"
-								? "Previous Space"
-								: `Space ${key}`
-						: key),
-				missing: match(kind)
-					.with("item", () => item === undefined)
-					.with("template", () => template === undefined)
-					.with(
-						"space",
-						() => inventoryTemplateUid !== undefined && inventoryTemplate === undefined,
-					)
-					.with("start", () => false)
-					.exhaustive(),
-				source:
-					kind === "item" && item !== undefined
-						? [
-								"items",
-								key,
-							]
-						: source,
-			});
-		}
+		if (nodes.has(id)) return id;
+		const base = {
+			id,
+			kind,
+			source,
+		};
+		const node = match(kind)
+			.returnType<GraphNode>()
+			.with("item", () => {
+				const item = Object.hasOwn(config.items, key) ? config.items[key] : undefined;
+				return {
+					...base,
+					title: item?.title ?? key,
+					missing: item === undefined,
+					source:
+						item === undefined
+							? source
+							: [
+									"items",
+									key,
+								],
+					...(item?.lifetime === undefined
+						? {}
+						: {
+								lifetimeSeconds: item.lifetime.durationMs / 1000,
+							}),
+					...(item?.interval === undefined
+						? {}
+						: {
+								intervalSeconds: item.interval.intervalMs / 1000,
+							}),
+				};
+			})
+			.with("template", () => {
+				const template = templates.get(key);
+				return {
+					...base,
+					title: template?.title ?? key,
+					missing: template === undefined,
+				};
+			})
+			.with("space", () => {
+				const inventoryTemplateUid = key.startsWith("inventory:")
+					? key.slice(10)
+					: undefined;
+				const inventoryTemplate =
+					inventoryTemplateUid === undefined
+						? undefined
+						: templates.get(inventoryTemplateUid);
+				return {
+					...base,
+					title: match({
+						key,
+						inventoryTemplateUid,
+					})
+						.with(
+							{
+								inventoryTemplateUid: P.string,
+							},
+							({ inventoryTemplateUid }) =>
+								`Inventory · ${inventoryTemplate?.title ?? inventoryTemplateUid}`,
+						)
+						.with(
+							{
+								key: "previous",
+							},
+							() => "Previous Space",
+						)
+						.otherwise(({ key }) => `Space ${key}`),
+					missing: inventoryTemplateUid !== undefined && inventoryTemplate === undefined,
+					...(inventoryTemplateUid === undefined
+						? {}
+						: {
+								templateUid: inventoryTemplateUid,
+							}),
+				};
+			})
+			.with("start", () => ({
+				...base,
+				title: key,
+				missing: false,
+			}))
+			.exhaustive();
+		nodes.set(id, node);
 		return id;
 	};
 	const edgeFn = (
@@ -322,23 +354,7 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 			}
 		}
 	};
-	for (const key of Object.keys(config.items).sort())
-		nodeFn("item", key, [
-			"items",
-			key,
-		]);
-	for (const [index, template] of (config.templates ?? []).entries())
-		nodeFn("template", template.uid, [
-			"templates",
-			index,
-		]);
-	for (const key of Object.keys(config.items).sort()) {
-		const item = config.items[key]!;
-		const owner = `item:${key}`;
-		const base = [
-			"items",
-			key,
-		];
+	const compileItemLineFactsFn = (item: ItemSchema.Type, owner: string, base: Source) => {
 		for (const [lineIndex, line] of item.lines.entries()) {
 			const source = [
 				...base,
@@ -409,6 +425,8 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 				"line-item-outcome",
 			);
 		}
+	};
+	const compileItemMergeFactsFn = (item: ItemSchema.Type, owner: string, base: Source) => {
 		for (const [mergeIndex, merge] of (item.merge ?? []).entries()) {
 			const source = [
 				...base,
@@ -539,6 +557,8 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 				"merge-item-outcome",
 			);
 		}
+	};
+	const compileItemScheduleFactsFn = (item: ItemSchema.Type, owner: string, base: Source) => {
 		if (item.units !== undefined) {
 			const source = [
 				...base,
@@ -592,6 +612,27 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 				data: item.interval,
 			});
 		}
+	};
+	for (const key of Object.keys(config.items).sort())
+		nodeFn("item", key, [
+			"items",
+			key,
+		]);
+	for (const [index, template] of (config.templates ?? []).entries())
+		nodeFn("template", template.uid, [
+			"templates",
+			index,
+		]);
+	for (const key of Object.keys(config.items).sort()) {
+		const item = config.items[key]!;
+		const owner = `item:${key}`;
+		const base = [
+			"items",
+			key,
+		];
+		compileItemLineFactsFn(item, owner, base);
+		compileItemMergeFactsFn(item, owner, base);
+		compileItemScheduleFactsFn(item, owner, base);
 	}
 	for (const [index, template] of (config.templates ?? []).entries()) {
 		for (const [cellIndex, cell] of template.board.entries()) {

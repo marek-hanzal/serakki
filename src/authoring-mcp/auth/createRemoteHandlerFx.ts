@@ -185,7 +185,10 @@ export const createRemoteHandlerFx = Effect.fn("createRemoteHandlerFx")(
 							.status(401)
 							.type("html")
 							.send(
-								renderConsentFn(request.body, "That password isn't right. Try the one shown in Serakki."),
+								renderConsentFn(
+									request.body,
+									"That password isn't right. Try the one shown in Serakki.",
+								),
 							);
 					} catch (cause) {
 						nextFn(cause);

@@ -20,6 +20,35 @@ it("allows the public IPv4 address returned by the ChatGPT file host", async () 
 		Effect.runPromise(downloadEditorArtworkFileFx("https://20.209.105.193/artwork.png")),
 	).rejects.toThrow("HTTPS request reached");
 	expect(requestMock).toHaveBeenCalledOnce();
+	const options = requestMock.mock.calls[0]?.[1] as {
+		readonly lookup: (
+			hostname: string,
+			options: {
+				readonly all?: boolean;
+			},
+			callbackFn: (error: Error | null, address: unknown, family?: number) => void,
+		) => void;
+	};
+	options.lookup(
+		"oaisdmntprnortheu.blob.core.windows.net",
+		{
+			all: true,
+		},
+		(error, addresses) => {
+			expect(error).toBeNull();
+			expect(addresses).toEqual([
+				{
+					address: "20.209.105.193",
+					family: 4,
+				},
+			]);
+		},
+	);
+	options.lookup("oaisdmntprnortheu.blob.core.windows.net", {}, (error, address, family) => {
+		expect(error).toBeNull();
+		expect(address).toBe("20.209.105.193");
+		expect(family).toBe(4);
+	});
 });
 
 it("still rejects loopback and IPv4-mapped IPv6 before an HTTPS request", async () => {

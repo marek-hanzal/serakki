@@ -4,8 +4,9 @@ import { readGraphFlowEvidenceFn } from "~/graph/fn/readGraphFlowEvidenceFn";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { GraphFlowQuerySchema } from "~/graph/schema/GraphFlowQuerySchema";
 import type { GraphFlow, GraphFlowResult } from "~/graph/type/GraphFlow";
-import type { GraphEdge } from "~/graph/type/GraphFacts";
+import type { GraphEdge, GraphOperation } from "~/graph/type/GraphFacts";
 import type { GraphIndexedOperation, GraphOperationIndex } from "~/graph/type/GraphOperationIndex";
+import type { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
 
 interface FlowPath {
 	readonly nodes: readonly string[];
@@ -16,22 +17,41 @@ interface FlowPath {
 	}[];
 }
 
-/** Breadth-first authored paths: each step stays inside one operation, without gameplay evaluation. */
-export const queryGraphFlowFx = Effect.fn("queryGraphFlowFx")(function* (
-	index: GraphOperationIndex,
-	query: GraphFlowQuerySchema.Type,
-): Effect.fn.Return<GraphFlowResult, GraphQueryError> {
-	for (const node of [
-		query.from,
-		query.to,
-	])
-		if (!index.nodes.has(node))
-			return yield* Effect.fail(
-				new GraphQueryError({
-					reason: "missing-node",
-					message: `Unknown graph node ${node}.`,
-				}),
+const SchedulerKindByCause = {
+	expired: "lifetime",
+	depleted: "depletion",
+} as const satisfies Record<TerminationCauseSchema.Type, GraphOperation["kind"]>;
+
+const readSchedulerFn = (
+	operation: GraphOperation,
+	schedulers: ReadonlyMap<string, GraphOperation>,
+): GraphOperation | undefined => {
+	if (operation.kind !== "line") return undefined;
+	const kind = match(operation.data.trigger)
+		.with("manual", () => undefined)
+		.with("clock-interval", () => "interval" as const)
+		.with("item-termination", () =>
+			operation.data.terminationCause === undefined
+				? undefined
+				: SchedulerKindByCause[operation.data.terminationCause],
+		)
+		.exhaustive();
+	return kind === undefined
+		? undefined
+		: schedulers.get(
+				JSON.stringify([
+					operation.owner,
+					kind,
+				]),
 			);
+};
+
+const readFlowResultFn = (
+	index: GraphOperationIndex,
+	flows: readonly FlowPath[],
+	reasons: ReadonlySet<GraphFlowResult["reasons"][number]>,
+	expansions: number,
+): GraphFlowResult => {
 	const schedulers = new Map(
 		index.operations
 			.filter(
@@ -51,6 +71,83 @@ export const queryGraphFlowFx = Effect.fn("queryGraphFlowFx")(function* (
 					] as const,
 			),
 	);
+	const truncated = reasons.size > 0;
+	return structuredClone({
+		// Render facts only for returned paths; unsuccessful search branches retain cheap references.
+		flows: flows.map(
+			(path): GraphFlow => ({
+				nodes: path.nodes,
+				steps: path.steps.map(({ from, entry, output }) => ({
+					from,
+					to: output.to,
+					operationId: entry.operation.id,
+					kind: entry.operation.kind,
+					owner: entry.operation.owner,
+					evidence: readGraphFlowEvidenceFn(
+						entry.operation,
+						output,
+						entry.sources.find((source) => source.node === from)!.role,
+						entry.sources.map((source) => source.node),
+						index.nodes,
+						readSchedulerFn(entry.operation, schedulers),
+					),
+				})),
+			}),
+		),
+		status: match({
+			found: flows.length > 0,
+			truncated,
+		})
+			.with(
+				{
+					found: true,
+				},
+				() => "yes" as const,
+			)
+			.with(
+				{
+					truncated: true,
+				},
+				() => "unknown" as const,
+			)
+			.otherwise(() => "no" as const),
+		truncated,
+		reasons: [
+			...reasons,
+		].sort(),
+		expansions,
+	});
+};
+
+const checkFlowExpansionFx = Effect.fn("queryGraphFlowFx.checkFlowExpansionFx")(function* (
+	started: number,
+	expansions: number,
+	query: GraphFlowQuerySchema.Type,
+): Effect.fn.Return<GraphFlowResult["reasons"][number] | undefined> {
+	if (expansions >= query.maxExpansions) return "expansions";
+	if (expansions % 64 === 0) {
+		yield* Effect.yieldNow;
+		if ((yield* Clock.currentTimeMillis) - started >= query.timeoutMs) return "timeout";
+	}
+	return undefined;
+});
+
+/** Breadth-first authored paths: each step stays inside one operation, without gameplay evaluation. */
+export const queryGraphFlowFx = Effect.fn("queryGraphFlowFx")(function* (
+	index: GraphOperationIndex,
+	query: GraphFlowQuerySchema.Type,
+): Effect.fn.Return<GraphFlowResult, GraphQueryError> {
+	for (const node of [
+		query.from,
+		query.to,
+	])
+		if (!index.nodes.has(node))
+			return yield* Effect.fail(
+				new GraphQueryError({
+					reason: "missing-node",
+					message: `Unknown graph node ${node}.`,
+				}),
+			);
 	const initial: FlowPath = {
 		nodes: [
 			query.from,
@@ -82,16 +179,10 @@ export const queryGraphFlowFx = Effect.fn("queryGraphFlowFx")(function* (
 			)
 				continue;
 			for (const output of entry.outputs) {
-				if (expansions >= query.maxExpansions) {
-					reasons.add("expansions");
+				const budgetReason = yield* checkFlowExpansionFx(started, expansions, query);
+				if (budgetReason !== undefined) {
+					reasons.add(budgetReason);
 					break search;
-				}
-				if (expansions % 64 === 0) {
-					yield* Effect.yieldNow;
-					if ((yield* Clock.currentTimeMillis) - started >= query.timeoutMs) {
-						reasons.add("timeout");
-						break search;
-					}
 				}
 				expansions++;
 				if (path.nodes.includes(output.to)) continue;
@@ -123,61 +214,5 @@ export const queryGraphFlowFx = Effect.fn("queryGraphFlowFx")(function* (
 			}
 		}
 	}
-	const truncated = reasons.size > 0;
-	return structuredClone({
-		// Render facts only for returned paths; unsuccessful search branches retain cheap references.
-		flows: flows.map(
-			(path): GraphFlow => ({
-				nodes: path.nodes,
-				steps: path.steps.map(({ from, entry, output }) => ({
-					from,
-					to: output.to,
-					operationId: entry.operation.id,
-					kind: entry.operation.kind,
-					owner: entry.operation.owner,
-					evidence: readGraphFlowEvidenceFn(
-						entry.operation,
-						output,
-						entry.sources.find((source) => source.node === from)!.role,
-						entry.sources.map((source) => source.node),
-						index.nodes,
-						entry.operation.kind !== "line" || entry.operation.data.trigger === "manual"
-							? undefined
-							: schedulers.get(
-									JSON.stringify([
-										entry.operation.owner,
-										entry.operation.data.trigger === "clock-interval"
-											? "interval"
-											: entry.operation.data.terminationCause === "expired"
-												? "lifetime"
-												: "depletion",
-									]),
-								),
-					),
-				})),
-			}),
-		),
-		status: match({
-			found: flows.length > 0,
-			truncated,
-		})
-			.with(
-				{
-					found: true,
-				},
-				() => "yes" as const,
-			)
-			.with(
-				{
-					truncated: true,
-				},
-				() => "unknown" as const,
-			)
-			.otherwise(() => "no" as const),
-		truncated,
-		reasons: [
-			...reasons,
-		].sort(),
-		expansions,
-	});
+	return readFlowResultFn(index, flows, reasons, expansions);
 });
