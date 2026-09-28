@@ -18,8 +18,16 @@ const registerFn = <Schema extends z.ZodType>(schema: Schema, id: string): Schem
 	registered.push(result);
 	return result;
 };
-const readFn = (id: string, depth = 0) =>
-	JSON.parse(Effect.runSync(readSchemaDetailTextFx(id, depth)));
+const createReadFn = () => {
+	const schemas = z.toJSONSchema(z.globalRegistry, {
+		io: "input",
+		reused: "inline",
+		target: "draft-2020-12",
+		unrepresentable: "any",
+	}).schemas;
+	return (id: string, depth = 0) =>
+		JSON.parse(Effect.runSync(readSchemaDetailTextFx(schemas, id, depth)));
+};
 afterEach(async () => {
 	for (const schema of registered) z.globalRegistry.remove(schema);
 	registered.length = 0;
@@ -46,6 +54,7 @@ it("counts reference edges rather than object nesting and expands shared sibling
 		}),
 		"resolution.Root",
 	);
+	const readFn = createReadFn();
 	const original = readFn("resolution.Root");
 	expect(readFn("resolution.Root", 0)).toEqual(original);
 	expect(original.properties.left.$ref).toBe("resolution.Middle");
@@ -69,6 +78,7 @@ it("counts reference edges rather than object nesting and expands shared sibling
 });
 
 it("rejects deep expansion before resolving a registered schema", () => {
+	const readFn = createReadFn();
 	expect(() => readFn("ItemSchema", 3)).toThrow("resolveDepth must be an integer from 0 to 2");
 });
 
@@ -91,6 +101,7 @@ it("keeps recursive and unknown references finite at maximum depth", () => {
 		}),
 		"resolution.CycleRoot",
 	);
+	const readFn = createReadFn();
 	const result = readFn("resolution.CycleRoot", 2);
 	for (const side of [
 		"a",
@@ -124,6 +135,7 @@ it("preserves reference sibling constraints and literal annotation data in a val
 		}),
 		"resolution.ConstrainedRoot",
 	);
+	const readFn = createReadFn();
 	const result = readFn("resolution.ConstrainedRoot", 1);
 	expect(result.properties.value.examples).toEqual([
 		{
@@ -186,6 +198,7 @@ it("retains local fragment scope when embedding a registered schema", () => {
 		}),
 		"resolution.LocalRoot",
 	);
+	const readFn = createReadFn();
 	const result = readFn("resolution.LocalRoot", 1);
 	expect(JSON.stringify(result)).toContain('"$ref":"resolution.Local#/$defs/Local"');
 	const validate = new Ajv2020({
