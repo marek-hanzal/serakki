@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 
-import { createHeadlessEditorBoardFx } from "~/editor-board/fx/createHeadlessEditorBoardFx";
+import { createManualBoardHarnessFx } from "./support/createManualBoardHarnessFx";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import { lineStatusTestConfig, materialDescription } from "./boardLineStatus.test/config";
 import {
@@ -14,7 +14,7 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 it("keeps active work, pending intent and next-start supplies distinct across both MCP reads", async () => {
-	let board: Effect.Success<ReturnType<typeof createHeadlessEditorBoardFx>> | undefined;
+	let board: Effect.Success<ReturnType<typeof createManualBoardHarnessFx>> | undefined;
 	const { ownership, port, repository } = await createMcpHarness(
 		Effect.runPromise,
 		undefined,
@@ -24,7 +24,7 @@ it("keeps active work, pending intent and next-start supplies distinct across bo
 				? Effect.fail(new Error("Board did not start."))
 				: board.runFx(projectId, commands),
 	);
-	board = Effect.runSync(createHeadlessEditorBoardFx(repository));
+	board = Effect.runSync(createManualBoardHarnessFx(repository));
 	registerMcpCleanup(() => Effect.runPromise(board!.closeFx));
 	const project = await Effect.runPromise(
 		repository.createProjectFx({

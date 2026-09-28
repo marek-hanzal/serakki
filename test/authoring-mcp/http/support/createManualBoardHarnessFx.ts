@@ -9,8 +9,8 @@ import type { Project } from "~/project-authoring/type/Project";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import { runBoardCommandBatchFx } from "~/editor-board/fx/runBoardCommandBatchFx";
 
-/** CLI MCP owns a private, permanently manual Board until its process exits. */
-export const createHeadlessEditorBoardFx = Effect.fn("createHeadlessEditorBoardFx")(
+/** Gives MCP HTTP tests a private manual Board without a renderer process. */
+export const createManualBoardHarnessFx = Effect.fn("createManualBoardHarnessFx")(
 	(repository: ProjectRepositoryService) =>
 		Effect.gen(function* () {
 			const gate = yield* Semaphore.make(1);
@@ -65,7 +65,7 @@ export const createHeadlessEditorBoardFx = Effect.fn("createHeadlessEditorBoardF
 						)
 							yield* resetSessionFx(project);
 						if (current === undefined)
-							return yield* Effect.fail(new Error("CLI Board could not start."));
+							return yield* Effect.fail(new Error("Test Board could not start."));
 						return yield* runBoardCommandBatchFx({
 							project,
 							session: current.session,
@@ -75,7 +75,7 @@ export const createHeadlessEditorBoardFx = Effect.fn("createHeadlessEditorBoardF
 							setModeFx: (mode) =>
 								mode === "manual"
 									? Effect.void
-									: Effect.fail(new Error("CLI Board stays in manual mode.")),
+									: Effect.fail(new Error("Test Board stays in manual mode.")),
 						});
 					}),
 				);

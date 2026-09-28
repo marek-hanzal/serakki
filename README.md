@@ -98,15 +98,7 @@ MCP Board Templates have focused collection/detail reads. `template_detail` show
 
 MCP `schema_json({ id, resolveDepth })` optionally inlines registered schema references. `resolveDepth` defaults to `0` (the original response) and accepts integers from `0` through `2`; each followed `$ref` consumes one level, independently per branch. Cycles, unknown references, and references at the limit remain visible as `$ref`. Embedded local fragment references retain their original resource identity. The shallow limit avoids enormous expanded authoring schemas; request remaining `$ref` IDs separately. It bounds reference depth, not a fixed response byte size.
 
-The installed macOS CLI can list Editor projects and run one project's configured MCP server without opening the Editor:
-
-```bash
-serakki-cli project list
-serakki-cli editor mcp <projectId>
-serakki-cli editor mcp <projectId> --remote
-```
-
-Local MCP always starts on the port saved by the Editor. `--remote` additionally starts its saved ngrok tunnel. Running the GUI Editor and this command at the same time is unsupported and is not actively prevented.
+Start Local or Remote MCP from the Editor's MCP screen for the open project. Local MCP uses the port saved there; Remote MCP uses the configured ngrok tunnel. The CLI can still list and edit saved Editor projects, but it does not start an MCP server.
 
 ## Distribution
 

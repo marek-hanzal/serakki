@@ -18,7 +18,6 @@ One GUI Electron main or Node CLI process owns the physical Editor project repos
 | Notes and Build | Their `src/*` contracts plus Project Authoring filesystem operations | `src/project-authoring/filesystem/fx/create*OperationsFx.ts` |
 | Ordered current-tree writes | `src/project-authoring/filesystem` + mechanical `filesystem-write` | [`../../../src/project-authoring/filesystem/fx/writeProjectFileSetFx.ts`](../../../src/project-authoring/filesystem/fx/writeProjectFileSetFx.ts) |
 | IPC authorization and dispatch | `electron/main/editor-project` | [`ipc/registerEditorProjectIpcFx.ts`](ipc/registerEditorProjectIpcFx.ts) |
-| CLI MCP lifecycle | `src/serakki-cli` | [`../../../src/serakki-cli/command/EditorMcpCommand.ts`](../../../src/serakki-cli/command/EditorMcpCommand.ts) |
 | Mounted renderer projection and replacement guard | `src/authoring-session` | [`../../../src/authoring-session/fx/refreshEditorProjectFx.ts`](../../../src/authoring-session/fx/refreshEditorProjectFx.ts) |
 
 The filesystem repository implements product capabilities; it does not own their schemas or renderer presentation. Renderer code sees no managed project path, file handle, native object or mutable repository state. A browser-selected Resource contributes only its native source path so Electron main can stream or copy it without an IPC byte payload.
@@ -35,7 +34,7 @@ This island has deliberate cross-process and lifecycle coupling:
 - `filesystem-write` stays mechanical and imports none of its product consumers. The Editor repository supplies path ownership, file sets, serialization and error meaning.
 - MCP calls the same Project Repository capabilities and revision checks. It never owns a second project store or bypass mutation path.
 - Serapack import is selected in Electron main, stream-extracted through the shared admission owner, and published as one managed portable project. Archive and resource bytes never cross renderer IPC.
-- `serakki-cli editor mcp <projectId>` selects one catalog project and composes the same Node-compatible filesystem MCP storage, HTTP server, tools and optional ngrok tunnel as the GUI Editor without starting Electron.
+- Electron main composes the filesystem MCP storage, HTTP server, tools and optional ngrok tunnel for the open Editor project.
 
 The top-level domain graph is cyclic; the process authority is not. Physical mutation terminates in this filesystem repository.
 
@@ -139,7 +138,6 @@ Build and CLI pack publish compiled JSON and validated staged resource bytes. Im
 - MCP uses the same schema, expected revision, reference checks and repository mutation operations. Note edits, relationship removal and deletes use the exact `updatedAtMs` returned by the last read as their freshness token. Notes MCP collection composes Item UID, Resource UID and content filters before pagination; collection/detail resolve current Item and Resource presentation.
 - Item line authoring reads one canonical line through `item_line_json` and replaces that complete line through `replace_item_line`; the owning item, sibling order and sibling lines remain untouched. Project validation can suppress warning details while retaining their count.
 - Successful MCP mutation emits invalidation; the renderer rereads canonical repository state. Notes also refresh after a local project revision changes. They preserve a local draft across refresh, reject a stale save and leave edit mode when its note disappears from the active global, Item, or Artwork collection.
-- GUI Editor and CLI MCP access are mutually unsupported by contract. No process lock or runtime detection enforces that restriction.
 
 ## Changing this island?
 
