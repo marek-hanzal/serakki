@@ -14,6 +14,14 @@ export default defineConfig({
 			"~shared": fileURLToPath(new URL("./shared", import.meta.url)),
 		},
 	},
+	build: {
+		rolldownOptions: {
+			// Serakki does not use module-level directives; dependency `use client` warnings bury useful build output.
+			checks: {
+				moduleLevelDirective: false,
+			},
+		},
+	},
 	plugins: [
 		ViteYaml(),
 		tanstackStart({
