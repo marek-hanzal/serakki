@@ -107,7 +107,12 @@ export const installEditorBoardGameOwner = (
 		state,
 		manualMode: Effect.runSync(SubscriptionRef.make(false)),
 		setModeFx: () => Effect.void,
-		runCommandsFx: () => Effect.succeed(""),
+		runCommandsFx: () =>
+			Effect.succeed({
+				text: "",
+				screenshots: [],
+			}),
+		registerSceneCaptureFn: () => () => undefined,
 		resetFx: () => Effect.void,
 		syncFx: () => Effect.void,
 		publishFx: () => Effect.void,

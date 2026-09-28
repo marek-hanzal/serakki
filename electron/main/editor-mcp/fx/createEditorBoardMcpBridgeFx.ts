@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
+import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
 
 export interface EditorBoardMcpBridge {
 	readonly setOwnerFn: (sender: WebContents, projectId: string) => void;
@@ -11,7 +12,7 @@ export interface EditorBoardMcpBridge {
 	readonly runFx: (
 		projectId: string,
 		commands: BoardCommandSchema.Type["commands"],
-	) => Effect.Effect<string, unknown, never>;
+	) => Effect.Effect<BoardCommandBatchResult, unknown, never>;
 	readonly closeFn: () => void;
 }
 
@@ -28,7 +29,7 @@ export const createEditorBoardMcpBridgeFx = Effect.sync((): EditorBoardMcpBridge
 		{
 			sender: WebContents;
 			projectId: string;
-			resolveFn: (text: string) => void;
+			resolveFn: (result: BoardCommandBatchResult) => void;
 			rejectFn: (error: Error) => void;
 			cleanupFn: () => void;
 		}
@@ -66,8 +67,25 @@ export const createEditorBoardMcpBridgeFx = Effect.sync((): EditorBoardMcpBridge
 		request.cleanupFn();
 		if ("error" in candidate && typeof candidate.error === "string")
 			request.rejectFn(new Error(candidate.error));
-		else if ("text" in candidate && typeof candidate.text === "string")
-			request.resolveFn(candidate.text);
+		else if (
+			"result" in candidate &&
+			typeof candidate.result === "object" &&
+			candidate.result !== null &&
+			"text" in candidate.result &&
+			typeof candidate.result.text === "string" &&
+			"screenshots" in candidate.result &&
+			Array.isArray(candidate.result.screenshots) &&
+			candidate.result.screenshots.length <= 4 &&
+			candidate.result.screenshots.every(
+				(entry) =>
+					typeof entry === "object" &&
+					entry !== null &&
+					typeof entry.id === "string" &&
+					typeof entry.dataUrl === "string" &&
+					entry.dataUrl.length <= 24 * 1024 * 1024,
+			)
+		)
+			request.resolveFn(candidate.result as BoardCommandBatchResult);
 		else request.rejectFn(new Error("Invalid Editor Board response."));
 	};
 	ipcMain.on(SerakkiElectronApi.channels.editorMcpBoardResponse, onResponseFn);
@@ -84,7 +102,7 @@ export const createEditorBoardMcpBridgeFx = Effect.sync((): EditorBoardMcpBridge
 		runFx: (projectId, commands) =>
 			Effect.tryPromise({
 				try: (signal) =>
-					new Promise<string>((resolveFn, rejectFn) => {
+					new Promise<BoardCommandBatchResult>((resolveFn, rejectFn) => {
 						const target = owner;
 						if (
 							target === undefined ||

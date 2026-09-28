@@ -5,12 +5,15 @@ import { CheatItemSpotlight } from "~/game-cheat/ui/CheatItemSpotlight";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { PixiBoardSurface } from "~/game-scene/ui/PixiBoardSurface";
 import { usePixiGameRuntime } from "~/game-scene/ui/PixiGameRuntime";
+import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 
 /** Shared Board gameplay leaf with its exact cheat presentation. */
 export const PlayableBoard = ({
 	cheatAlwaysAvailable,
+	onBoardRuntimeReadyFn,
 }: {
 	readonly cheatAlwaysAvailable?: boolean;
+	readonly onBoardRuntimeReadyFn?: (runtime: MainRuntime) => () => void;
 }) => {
 	const game = useGameEngine();
 	const { interaction } = usePixiGameRuntime();
@@ -26,7 +29,7 @@ export const PlayableBoard = ({
 				className="size-full min-h-0 min-w-0"
 				data-ui="GameBoardLayout"
 			>
-				<PixiBoardSurface />
+				<PixiBoardSurface onRuntimeReadyFn={onBoardRuntimeReadyFn} />
 			</div>
 			<CheatItemSpotlight
 				alwaysAvailable={cheatAlwaysAvailable}

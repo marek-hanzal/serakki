@@ -19,6 +19,7 @@ import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { ProjectGraph } from "~/graph/type/ProjectGraph";
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
+import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
 import { CreateItemInputSchema } from "./CreateItemInputSchema";
 import { EditItemLinesInputSchema } from "./EditItemLinesInputSchema";
 import { editLinesFx } from "~/item-authoring/fx/editLinesFx";
@@ -451,11 +452,18 @@ const createServerFn = (
 		projectId: string,
 		artworks: ArtworkAtlasInputSchema.Type["artworks"],
 	) => Effect.Effect<readArtworkAtlasFx.Result, unknown, never>,
+	storeBoardScreenshotFn: (
+		projectId: string,
+		dataUrl: string,
+	) => {
+		readonly token: string;
+		readonly bytes: Buffer;
+	},
 	requestOrigin: string | undefined,
 	boardCommandFx: (
 		projectId: string,
 		commands: BoardCommandSchema.Type["commands"],
-	) => Effect.Effect<string, unknown, never>,
+	) => Effect.Effect<BoardCommandBatchResult, unknown, never>,
 
 	runPromiseFn: <Value, Error>(effect: Effect.Effect<Value, Error, never>) => Promise<Value>,
 ) => {
@@ -497,17 +505,81 @@ const createServerFn = (
 		{
 			annotations: EditorToolAnnotations.replace,
 			description:
-				"Run up to 64 ordered commands against the ephemeral Editor Board. Every command requires a unique top-level id within the batch; the Markdown log echoes that id with each result, failure, or skipped step. reset restarts the Board from its authored start state. Set mode to manual before mutating actions or tick. spawn_item cheats an item onto an exact free Space/x/y cell; move uses the player's drop interaction, including merge and swap. enqueue_line clicks a live owner's authored manual line, or its current Default when lineUid is omitted. It admits queue intent only; tick later dispatches Autofill and Jobs. autofill_input schedules material delivery for one zero-based input index without enqueuing a Job. withdraw_input returns one buffered item by default, or all with amount=all, and clears pending work for that line. clear_queue removes pending requests for an owner, optionally narrowed by lineUid and/or requestId, without cancelling active Jobs. cancel_job cancels only the exact active jobId for its owner and does not refund consumed material. line_status reads active Job IDs and captured work times, committed material counts, pending request IDs, and separate input coverage for a new start without advancing time. One tick accepts up to 600000 ms in whole 100 ms steps. board and runtime return full text snapshots; runtime data.itemId focuses one live instance. Multiple snapshots can be enormous. Writes through other authoring tools refresh the Board and reset its runtime, though Manual mode stays selected. On the first failed step, earlier steps remain committed and later steps are skipped.",
+				"Run up to 64 ordered commands against the ephemeral Editor Board. Every command requires a unique top-level id within the batch; the Markdown log echoes that id with each result, failure, or skipped step. reset restarts the Board from its authored start state. Set mode to manual before mutating actions or tick. spawn_item cheats an item onto an exact free Space/x/y cell; move uses the player's drop interaction, including merge and swap. enqueue_line clicks a live owner's authored manual line, or its current Default when lineUid is omitted. It admits queue intent only; tick later dispatches Autofill and Jobs. autofill_input schedules material delivery for one zero-based input index without enqueuing a Job. withdraw_input returns one buffered item by default, or all with amount=all, and clears pending work for that line. clear_queue removes pending requests for an owner, optionally narrowed by lineUid and/or requestId, without cancelling active Jobs. cancel_job cancels only the exact active jobId for its owner and does not refund consumed material. line_status reads active Job IDs and captured work times, committed material counts, pending request IDs, and separate input coverage for a new start without advancing time. One tick accepts up to 600000 ms in whole 100 ms steps. board and runtime return full text snapshots; runtime data.itemId focuses one live instance. screenshot captures the full visible Editor Board canvas after a rendered frame, without surrounding Editor UI or cropping; the Board page must be open. Up to four screenshot steps return image/png blocks paired by command ID and public URLs, so multiple screenshots can make the response large. Writes through other authoring tools refresh the Board and reset its runtime, though Manual mode stays selected. On the first failed step, earlier steps remain committed and later steps are skipped.",
 			inputSchema: BoardCommandSchema,
 		},
-		async (input) =>
-			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) =>
-						boardCommandFx(project.projectId, BoardCommandSchema.parse(input).commands),
-					),
-				),
-			),
+		async (input) => {
+			try {
+				const { projectId, result } = await runPromiseFn(
+					Effect.gen(function* () {
+						const project = yield* readProjectFx();
+						return {
+							projectId: project.projectId,
+							result: yield* boardCommandFx(
+								project.projectId,
+								BoardCommandSchema.parse(input).commands,
+							),
+						};
+					}),
+				);
+				const content: Array<
+					| {
+							type: "text";
+							text: string;
+					  }
+					| {
+							type: "image";
+							data: string;
+							mimeType: "image/png";
+					  }
+				> = [
+					{
+						type: "text",
+						text: result.text,
+					},
+				];
+				let imagePublicationFailed = false;
+				for (const screenshot of result.screenshots) {
+					try {
+						const stored = storeBoardScreenshotFn(projectId, screenshot.dataUrl);
+						const url =
+							requestOrigin === undefined
+								? undefined
+								: new URL(`/board/screenshots/${stored.token}.png`, requestOrigin)
+										.href;
+						content.push({
+							type: "text",
+							text: `Screenshot for command ID ${JSON.stringify(screenshot.id)} (image/png, ${stored.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url}`}`,
+						});
+						content.push({
+							type: "image",
+							data: stored.bytes.toString("base64"),
+							mimeType: "image/png",
+						});
+					} catch (cause) {
+						imagePublicationFailed = true;
+						content.push({
+							type: "text",
+							text: `Screenshot for command ID ${JSON.stringify(screenshot.id)} could not be published: ${errorTextFn(cause)}. Earlier successful commands remain committed.`,
+						});
+					}
+				}
+				return {
+					content,
+					isError: imagePublicationFailed,
+				};
+			} catch (cause) {
+				return {
+					isError: true,
+					content: [
+						{
+							type: "text" as const,
+							text: `Editor operation failed: ${errorTextFn(cause)}`,
+						},
+					],
+				};
+			}
+		},
 	);
 	server.registerTool(
 		"board_snapshot",
@@ -529,7 +601,7 @@ const createServerFn = (
 									space: input.space,
 								},
 							},
-						]),
+						]).pipe(Effect.map((result) => result.text)),
 					),
 				),
 			),
@@ -554,7 +626,7 @@ const createServerFn = (
 									itemId: input.itemId,
 								},
 							},
-						]),
+						]).pipe(Effect.map((result) => result.text)),
 					),
 				),
 			),
@@ -579,7 +651,7 @@ const createServerFn = (
 									ownerItemId: input.ownerItemId,
 								},
 							},
-						]),
+						]).pipe(Effect.map((result) => result.text)),
 					),
 				),
 			),
@@ -1051,6 +1123,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 		readProjectContextFn,
 		readPreviewFx,
 		readAtlasFx,
+		storeBoardScreenshotFn,
 		readPreviewOriginFn,
 		repository,
 		boardCommandFx,
@@ -1066,12 +1139,19 @@ export const createServerFx = Effect.fn("createServerFx")(
 			projectId: string,
 			artworks: ArtworkAtlasInputSchema.Type["artworks"],
 		) => Effect.Effect<readArtworkAtlasFx.Result, unknown, never>;
+		readonly storeBoardScreenshotFn: (
+			projectId: string,
+			dataUrl: string,
+		) => {
+			readonly token: string;
+			readonly bytes: Buffer;
+		};
 		readonly readPreviewOriginFn: (requestInfo: Request | undefined) => string | undefined;
 		readonly repository: ProjectRepositoryService;
 		readonly boardCommandFx: (
 			projectId: string,
 			commands: BoardCommandSchema.Type["commands"],
-		) => Effect.Effect<string, unknown, never>;
+		) => Effect.Effect<BoardCommandBatchResult, unknown, never>;
 
 		readonly runPromiseFn: <Value, Error>(
 			effect: Effect.Effect<Value, Error, never>,
@@ -1101,6 +1181,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						readProjectContextFn,
 						readPreviewFx,
 						readAtlasFx,
+						storeBoardScreenshotFn,
 						readPreviewOriginFn(requestInfo),
 						boardCommandFx,
 						runPromiseFn,

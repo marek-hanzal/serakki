@@ -10,6 +10,7 @@ import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { runBoardCommandBatchFx } from "~/editor-board/fx/runBoardCommandBatchFx";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
+import type { GameSession } from "~/game-session/type/GameSession";
 
 export namespace createEditorBoardGameResourceFx {
 	export interface Dependencies {
@@ -45,6 +46,16 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 			const manualMode = yield* SubscriptionRef.make(false);
 			let isManual = false;
 			let current: EditorBoardGameResource.Resource | undefined;
+			let sceneCapture:
+				| {
+						readonly game: GameSession;
+						readonly captureFx: Effect.Effect<string, unknown, never>;
+				  }
+				| undefined;
+			const captureWaiters = new Set<{
+				readonly game: GameSession;
+				readonly resumeFn: (effect: Effect.Effect<string, unknown, never>) => void;
+			}>();
 			let routedProjectId: string | undefined;
 			const createResourceFx =
 				dependencies.createResourceFx ??
@@ -247,6 +258,41 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 									return current.game;
 								}),
 							setModeFx: setModeOwnedFx,
+							captureBoardFx: (session) =>
+								Effect.suspend(() => {
+									if (sceneCapture?.game === session)
+										return sceneCapture.captureFx;
+									return Effect.callback<string, unknown>((resumeFn) => {
+										const waiter = {
+											game: session,
+											resumeFn,
+										};
+										captureWaiters.add(waiter);
+										return Effect.sync(() => {
+											captureWaiters.delete(waiter);
+										});
+									}).pipe(
+										Effect.timeoutOrElse({
+											duration: 3_000,
+											orElse: () =>
+												Effect.fail(
+													new Error(
+														"Open the Editor Board page before taking a screenshot.",
+													),
+												),
+										}),
+									);
+								}).pipe(
+									Effect.timeoutOrElse({
+										duration: 15_000,
+										orElse: () =>
+											Effect.fail(
+												new Error(
+													"The Board screenshot did not finish rendering.",
+												),
+											),
+									}),
+								),
 						});
 					}),
 				);
@@ -256,6 +302,19 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 				manualMode,
 				setModeFx,
 				runCommandsFx,
+				registerSceneCaptureFn: (game, captureFx) => {
+					const registration = {
+						game,
+						captureFx,
+					};
+					sceneCapture = registration;
+					for (const waiter of captureWaiters) {
+						if (waiter.game === game) waiter.resumeFn(captureFx);
+					}
+					return () => {
+						if (sceneCapture === registration) sceneCapture = undefined;
+					};
+				},
 				syncFx,
 				resetFx,
 				publishFx,

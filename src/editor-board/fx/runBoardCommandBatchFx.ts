@@ -6,6 +6,7 @@ import type { GameSession } from "~/game-session/type/GameSession";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
+import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
 import { readBoardSnapshotTextFn } from "~/editor-board/fn/readBoardSnapshotTextFn";
 import { readRuntimeSnapshotTextFn } from "~/editor-board/fn/readRuntimeSnapshotTextFn";
 import { readBoardLineStatusTextFx } from "~/editor-board/fx/readBoardLineStatusTextFx";
@@ -30,6 +31,7 @@ export namespace runBoardCommandBatchFx {
 		readonly readModeFn: () => BoardCommandSchema.Mode;
 		readonly resetSessionFx: () => Effect.Effect<GameSession, unknown, never>;
 		readonly setModeFx: (mode: BoardCommandSchema.Mode) => Effect.Effect<void, unknown, never>;
+		readonly captureBoardFx?: (session: GameSession) => Effect.Effect<string, unknown, never>;
 	}
 }
 
@@ -41,8 +43,13 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 	readModeFn,
 	resetSessionFx,
 	setModeFx,
+	captureBoardFx,
 }: runBoardCommandBatchFx.Props) {
 	let session = initialSession;
+	const screenshots: Array<{
+		id: string;
+		dataUrl: string;
+	}> = [];
 	const output = [
 		"# Board command log",
 		`Project: ${project.config.meta.title} [${project.projectId}]`,
@@ -296,6 +303,18 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						);
 					return snapshot;
 				}
+				case "screenshot": {
+					if (captureBoardFx === undefined)
+						return yield* Effect.fail(
+							new Error("Open the Editor Board page before taking a screenshot."),
+						);
+					const dataUrl = yield* captureBoardFx(session);
+					screenshots.push({
+						id: command.id,
+						dataUrl,
+					});
+					return "Captured the current visible Board canvas as PNG.";
+				}
 			}
 		});
 		const result = yield* Effect.exit(step);
@@ -317,5 +336,8 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 		}
 		output.push(sectionFn(index, command, "success", result.value));
 	}
-	return output.join("\n\n");
+	return {
+		text: output.join("\n\n"),
+		screenshots,
+	} satisfies BoardCommandBatchResult;
 });

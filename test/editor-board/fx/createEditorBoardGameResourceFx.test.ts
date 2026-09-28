@@ -4,6 +4,7 @@ import { afterEach, vi } from "vitest";
 
 import type { Project } from "~/project-authoring/type/Project";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
+import type { GameSession } from "~/game-session/type/GameSession";
 import { createEditorBoardGameFx } from "~/editor-board/fx/createEditorBoardGameFx";
 import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
@@ -34,6 +35,113 @@ afterEach(() => {
 });
 
 describe("Board Scenario createEditorBoardGameResourceFx", () => {
+	it("waits for the newly rendered Board scene before capturing after reset", async () => {
+		const owner = await Effect.runPromise(createEditorBoardGameResourceFx());
+		const project = createProject(1);
+		await Effect.runPromise(owner.syncFx(project));
+		const first = await Effect.runPromise(SubscriptionRef.get(owner.state));
+		if (first.type !== "ready") throw new Error("Board is missing.");
+		let oldCaptureCount = 0;
+		const unregisterOldFn = owner.registerSceneCaptureFn(
+			first.resource.game,
+			Effect.sync(() => {
+				oldCaptureCount++;
+				return "data:image/png;base64,old";
+			}),
+		);
+		const batch = Effect.runPromise(
+			owner.runCommandsFx(project, [
+				{
+					id: "reset-before-capture",
+					type: "reset",
+				},
+				{
+					id: "new-image",
+					type: "screenshot",
+				},
+			]),
+		);
+		let refreshedGame: GameSession | undefined;
+		await vi.waitFor(async () => {
+			const state = await Effect.runPromise(SubscriptionRef.get(owner.state));
+			expect(state.type).toBe("ready");
+			if (state.type !== "ready") return;
+			expect(state.resource.game).not.toBe(first.resource.game);
+			refreshedGame = state.resource.game;
+		});
+		if (refreshedGame === undefined) throw new Error("Reset Board is missing.");
+		const unregisterNewFn = owner.registerSceneCaptureFn(
+			refreshedGame,
+			Effect.succeed("data:image/png;base64,new"),
+		);
+		const result = await batch;
+		expect(result.screenshots).toEqual([
+			{
+				id: "new-image",
+				dataUrl: "data:image/png;base64,new",
+			},
+		]);
+		expect(oldCaptureCount).toBe(0);
+		unregisterNewFn();
+		unregisterOldFn();
+		await Effect.runPromise(owner.releaseCurrentFx);
+	});
+
+	it.effect(
+		"captures ordered Board screenshots from the scene registered for the live session",
+		() =>
+			Effect.gen(function* () {
+				const owner = yield* createEditorBoardGameResourceFx();
+				const project = createProject(1);
+				yield* owner.syncFx(project);
+				const state = yield* SubscriptionRef.get(owner.state);
+				if (state.type !== "ready") throw new Error("Board is missing.");
+				const captures: string[] = [];
+				const unregisterFn = owner.registerSceneCaptureFn(
+					state.resource.game,
+					Effect.sync(() => {
+						const dataUrl = `data:image/png;base64,${captures.length === 0 ? "first" : "second"}`;
+						captures.push(dataUrl);
+						return dataUrl;
+					}),
+				);
+				const result = yield* owner.runCommandsFx(project, [
+					{
+						id: "initial-image",
+						type: "screenshot",
+					},
+					{
+						id: "current-board",
+						type: "board",
+						data: {},
+					},
+					{
+						id: "later-image",
+						type: "screenshot",
+					},
+				]);
+				expect(result.text).toContain(
+					'## 1. screenshot\n\nID: "initial-image"\n\nStatus: success',
+				);
+				expect(result.text).toContain(
+					'## 3. screenshot\n\nID: "later-image"\n\nStatus: success',
+				);
+				expect(result.screenshots).toEqual([
+					{
+						id: "initial-image",
+						dataUrl: "data:image/png;base64,first",
+					},
+					{
+						id: "later-image",
+						dataUrl: "data:image/png;base64,second",
+					},
+				]);
+				expect(captures).toHaveLength(2);
+				unregisterFn();
+				yield* owner.releaseCurrentFx;
+			}),
+	);
+
 	it.effect(
 		"runs named snapshots and explicit-space template application in manual mode across a project refresh",
 		() =>
@@ -76,10 +184,14 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 						type: "runtime",
 					},
 				]);
-				expect(result).toContain('## 3. board\n\nID: "other-space"\n\nStatus: success');
-				expect(result).toContain("Space: 1");
-				expect(result).toContain("Water [item template:water; live instance:");
-				expect(result).toContain('## 5. runtime\n\nID: "after-tick"\n\nStatus: success');
+				expect(result.text).toContain(
+					'## 3. board\n\nID: "other-space"\n\nStatus: success',
+				);
+				expect(result.text).toContain("Space: 1");
+				expect(result.text).toContain("Water [item template:water; live instance:");
+				expect(result.text).toContain(
+					'## 5. runtime\n\nID: "after-tick"\n\nStatus: success',
+				);
 				expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
 				yield* owner.publishFx(createProject(2));
 				expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
@@ -132,10 +244,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					data: {},
 				},
 			]);
-			expect(result).toContain(
+			expect(result.text).toContain(
 				'## 3. apply_template\n\nID: "apply_template-8"\n\nStatus: failed',
 			);
-			expect(result).toContain('## 4. board\n\nID: "must-not-run"\n\nStatus: skipped');
+			expect(result.text).toContain('## 4. board\n\nID: "must-not-run"\n\nStatus: skipped');
 			const state = yield* SubscriptionRef.get(owner.state);
 			if (state.type !== "ready") throw new Error("Board is missing.");
 			expect(state.resource.game.getSnapshotFn().templateUidBySpace[1]).toBe("initial");
@@ -184,13 +296,13 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					},
 				},
 			]);
-			expect(result).toContain('## 3. reset\n\nID: "reset-12"\n\nStatus: success');
-			expect(result).toContain("Board reset to its authored start state.");
-			expect(result).toContain('## 4. board\n\nID: "after-reset"\n\nStatus: success');
-			expect(result).toContain(
+			expect(result.text).toContain('## 3. reset\n\nID: "reset-12"\n\nStatus: success');
+			expect(result.text).toContain("Board reset to its authored start state.");
+			expect(result.text).toContain('## 4. board\n\nID: "after-reset"\n\nStatus: success');
+			expect(result.text).toContain(
 				"Space 1 does not exist in the project or this Board runtime.",
 			);
-			expect(result).toContain('## 5. tick\n\nID: "tick-14"\n\nStatus: success');
+			expect(result.text).toContain('## 5. tick\n\nID: "tick-14"\n\nStatus: success');
 			const after = yield* SubscriptionRef.get(owner.state);
 			if (after.type !== "ready") throw new Error("Reset Board is missing.");
 			expect(after.resource.game).not.toBe(before.resource.game);

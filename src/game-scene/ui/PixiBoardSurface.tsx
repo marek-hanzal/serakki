@@ -14,6 +14,7 @@ import type { MainActivationIntent } from "~/tile-interaction/type/MainActivatio
 import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
 import { PointerDragThreshold } from "~/ui/constant/PointerDragThreshold";
 import { usePixiGameRuntime } from "~/game-scene/ui/PixiGameRuntime";
+import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 
 /**
  * Mounts the one Pixi-native Board scene into the React-owned game shell.
@@ -22,7 +23,11 @@ import { usePixiGameRuntime } from "~/game-scene/ui/PixiGameRuntime";
  * Ctrl+left fills its queue; unavailable actions fall back to Detail. Queue playback
  * owns Autofill and start; the scene owns pointer and display lifecycle.
  */
-export const PixiBoardSurface = () => {
+export const PixiBoardSurface = ({
+	onRuntimeReadyFn,
+}: {
+	readonly onRuntimeReadyFn?: (runtime: MainRuntime) => () => void;
+}) => {
 	const game = useGameEngine();
 	const { playSfxEventFn } = useGameAudioControl();
 	const onRejectedDropFn = useCallback(
@@ -91,6 +96,7 @@ export const PixiBoardSurface = () => {
 	const { hostRef } = useBoardRuntime({
 		createRuntimeFx,
 		game,
+		onRuntimeReadyFn,
 	});
 
 	useEffect(() => {

@@ -1,5 +1,6 @@
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
 import { Effect } from "effect";
+import { Rectangle } from "pixi.js";
 import { match } from "ts-pattern";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
@@ -286,6 +287,45 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 
 		return {
 			canvas: application.app.canvas,
+			capturePngFx: Effect.callback<string, Error>((resumeFn) => {
+				if (closed || document.hidden) {
+					resumeFn(Effect.fail(new Error("The visible Board canvas is unavailable.")));
+					return;
+				}
+				const { width, height } = application.app.screen;
+				const resolution = Math.min(1, 1920 / Math.max(width, height));
+				const cancelFn = RendererRuntime.runSync(
+					application.frames.scheduleAfterRenderFx(() => {
+						if (closed) {
+							resumeFn(
+								Effect.fail(new Error("The visible Board canvas is unavailable.")),
+							);
+							return;
+						}
+						void application.app.renderer.extract
+							.base64({
+								target: application.stage,
+								frame: new Rectangle(0, 0, width, height),
+								resolution,
+								format: "png",
+								antialias: true,
+							})
+							.then(
+								(dataUrl) => resumeFn(Effect.succeed(dataUrl)),
+								(cause) =>
+									resumeFn(
+										Effect.fail(
+											new Error("The Board canvas could not be captured.", {
+												cause,
+											}),
+										),
+									),
+							);
+					}),
+				);
+				RendererRuntime.runSync(application.frames.invalidateFx);
+				return Effect.sync(cancelFn);
+			}),
 			cancelInteractionFx: camera.cancelInteractionFx,
 			setInteractionBlockedFx: transitionPresenter.setInteractionBlockedFx,
 			closeFx: Effect.gen(function* () {

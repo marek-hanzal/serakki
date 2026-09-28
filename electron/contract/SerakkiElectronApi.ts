@@ -316,7 +316,13 @@ export namespace SerakkiElectronApi {
 			) => () => void;
 			readonly respondBoardCommandFn: (response: {
 				readonly id: string;
-				readonly text?: string;
+				readonly result?: {
+					readonly text: string;
+					readonly screenshots: ReadonlyArray<{
+						readonly id: string;
+						readonly dataUrl: string;
+					}>;
+				};
 				readonly error?: string;
 			}) => void;
 			readonly onBoardCommandCancelFn: (listenerFn: (id: string) => void) => () => void;
