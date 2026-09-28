@@ -1,7 +1,7 @@
 import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { AudioLines, ImageOff } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 const thumbnailSizeClassName = {
 	input: "size-[var(--ak-control-min-height)]",
@@ -24,26 +24,30 @@ export const EditorResourceThumbnail = ({
 	const audio = resource?.type === "music" || resource?.type === "sfx";
 	const url = useResourceUrl(audio ? undefined : resourceUid);
 	const [failedUrl, setFailedUrlFn] = useState<string>();
+	let preview: ReactNode;
+	if (audio) {
+		preview = <AudioLines className="size-5 text-muted" />;
+	} else if (url === undefined || failedUrl === url) {
+		preview = (
+			<ImageOff className={size === "input" ? "size-4 text-subtle" : "size-6 text-subtle"} />
+		);
+	} else {
+		preview = (
+			<img
+				src={url}
+				alt=""
+				className="size-full object-contain"
+				draggable={false}
+				onError={() => setFailedUrlFn(url)}
+			/>
+		);
+	}
 	return (
 		<span
 			data-ui="EditorResourceThumbnail"
 			className={`grid ${thumbnailSizeClassName[size]} shrink-0 place-items-center overflow-hidden rounded-lg bg-canvas/70`}
 		>
-			{audio ? (
-				<AudioLines className="size-5 text-muted" />
-			) : url === undefined || failedUrl === url ? (
-				<ImageOff
-					className={size === "input" ? "size-4 text-subtle" : "size-6 text-subtle"}
-				/>
-			) : (
-				<img
-					src={url}
-					alt=""
-					className="size-full object-contain"
-					draggable={false}
-					onError={() => setFailedUrlFn(url)}
-				/>
-			)}
+			{preview}
 		</span>
 	);
 };

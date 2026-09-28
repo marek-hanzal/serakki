@@ -14,6 +14,14 @@ const thumbnailSizeClassName = {
 	xl: "size-54",
 } as const;
 
+const missingImageSizeClassName = {
+	input: "size-4",
+	lg: "size-8",
+	md: "size-6",
+	sm: "size-6",
+	xl: "size-12",
+} as const;
+
 interface EditorItemThumbnailProps {
 	readonly className?: string;
 	readonly imageClassName?: string;
@@ -131,18 +139,7 @@ export const EditorItemThumbnail = ({
 			)}
 			data-ui="EditorItemThumbnail"
 		>
-			<ImageOff
-				className={twMerge(
-					"text-subtle",
-					size === "input"
-						? "size-4"
-						: size === "xl"
-							? "size-12"
-							: size === "lg"
-								? "size-8"
-								: "size-6",
-				)}
-			/>
+			<ImageOff className={twMerge("text-subtle", missingImageSizeClassName[size])} />
 		</div>
 	);
 };

@@ -6,6 +6,7 @@ import { EditorChoiceControl, EditorNumberControl } from "~/editor-control/ui/Ed
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Mx } from "~/translation/ui/Mx";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { match, P } from "ts-pattern";
 
 /** Shared authored destination choice for navigation outcomes and receiver transport. */
 export const SpaceDestinationControl = ({
@@ -27,6 +28,47 @@ export const SpaceDestinationControl = ({
 }) => {
 	const translator = useTranslator();
 	const project = useEditorProject();
+	const destination = match(value)
+		.with(P.number, (space) => ({
+			kind: "exact" as const,
+			control: (
+				<EditorNumberControl
+					label={translator.textFn("Space number")}
+					description={<Mx label="Space number help" />}
+					min={0}
+					value={space}
+					onChangeFn={onChangeFn}
+					error={error}
+					trailing={trailing}
+				/>
+			),
+		}))
+		.with("previous", () => ({
+			kind: "previous" as const,
+			control: null,
+		}))
+		.with(
+			{
+				type: "inventory",
+			},
+			({ templateUid }) => ({
+				kind: "inventory" as const,
+				control: (
+					<TemplateSelector
+						templates={project.config.templates ?? []}
+						value={templateUid}
+						onChangeFn={(nextTemplateUid) =>
+							onChangeFn({
+								type: "inventory",
+								templateUid: nextTemplateUid,
+							})
+						}
+						error={error}
+					/>
+				),
+			}),
+		)
+		.exhaustive();
 	return (
 		<div
 			className="grid min-w-0 content-start items-start gap-1.5 data-[ui-layout=columns]:grid-cols-2 data-[ui-layout=columns]:gap-x-[var(--ak-panel-padding)]"
@@ -42,13 +84,7 @@ export const SpaceDestinationControl = ({
 					label={translator.textFn("Target space")}
 					description={description}
 					error={value === "previous" ? error : undefined}
-					value={
-						typeof value === "object"
-							? "inventory"
-							: value === "previous"
-								? "previous"
-								: "exact"
-					}
+					value={destination.kind}
 					options={[
 						{
 							value: "exact",
@@ -63,26 +99,26 @@ export const SpaceDestinationControl = ({
 							label: translator.textFn("Inventory"),
 						},
 					]}
-					onChangeFn={(destination) =>
-						onChangeFn(
-							destination === "previous"
-								? "previous"
-								: destination === "inventory"
-									? {
-											type: "inventory",
-											templateUid:
-												typeof value === "object"
-													? value.templateUid
-													: (project.config.templates?.[0]?.uid ?? ""),
-										}
-									: typeof value === "number"
-										? value
-										: 0,
-						)
-					}
+					onChangeFn={(nextKind) => {
+						if (nextKind === "previous") {
+							onChangeFn("previous");
+							return;
+						}
+						if (nextKind === "inventory") {
+							onChangeFn({
+								type: "inventory",
+								templateUid:
+									typeof value === "object"
+										? value.templateUid
+										: (project.config.templates?.[0]?.uid ?? ""),
+							});
+							return;
+						}
+						onChangeFn(typeof value === "number" ? value : 0);
+					}}
 				/>
 			) : null}
-			{kindEditable || value !== "previous" ? (
+			{kindEditable || destination.kind !== "previous" ? (
 				<div
 					className={
 						kindEditable
@@ -90,29 +126,7 @@ export const SpaceDestinationControl = ({
 							: "min-w-0"
 					}
 				>
-					{typeof value === "object" ? (
-						<TemplateSelector
-							templates={project.config.templates ?? []}
-							value={value.templateUid}
-							onChangeFn={(templateUid) =>
-								onChangeFn({
-									type: "inventory",
-									templateUid,
-								})
-							}
-							error={error}
-						/>
-					) : value === "previous" ? null : (
-						<EditorNumberControl
-							label={translator.textFn("Space number")}
-							description={<Mx label="Space number help" />}
-							min={0}
-							value={value}
-							onChangeFn={onChangeFn}
-							error={error}
-							trailing={trailing}
-						/>
-					)}
+					{destination.control}
 				</div>
 			) : null}
 		</div>
