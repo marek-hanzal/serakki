@@ -43,8 +43,9 @@ to the existing helper branch; never recreate workflows or modify main:
 
 1. `GitHub.fetch` the current `git/ref/heads/main`. Record the desired SHA.
 2. Inspect workflow runs with `GitHub.fetch` at
-   `https://api.github.com/repos/marek-hanzal/serakki/actions/workflows/agent-workspace-export.yml/runs?branch=agent%2Fworkspace-export&per_page=20`.
-   Inspect artifacts and reuse a successful matching source export when present.
+   `https://api.github.com/repos/marek-hanzal/serakki/actions/runs?branch=agent%2Fworkspace-export&event=push&per_page=20`.
+   Select `.github/workflows/agent-workspace-export.yml` and inspect its artifacts.
+   Reuse a successful matching source export when present.
    Follow pagination when needed; do not use `fetch_commit_workflow_runs`, which
    filters to pull-request runs and misses these push runs.
 3. If export is needed, fetch `git/ref/heads/agent/workspace-export`, then fetch
