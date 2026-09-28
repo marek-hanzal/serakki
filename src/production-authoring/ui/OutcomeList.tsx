@@ -1,3 +1,4 @@
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { editEditorCollectionFn } from "~/editor-control/fn/editEditorCollectionFn";
 import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import {
@@ -20,7 +21,6 @@ import {
 	useFormValidationFocusIndex,
 	useFormValidationIssues,
 } from "~/item-authoring/ui/useFormValidationIssues";
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 import { OutcomeFields } from "~/production-authoring/ui/OutcomeFields";
@@ -32,7 +32,7 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 const readOutcomeAddOptionsFn = (
 	translator: createTranslatorFn.Translator,
 	inventoryTemplateUid: string | undefined,
-	onSelectFn: (outcome: OutcomeSchema.Type) => void,
+	onSelectFn: (outcome: ProductionDraft.Outcome) => void,
 ): readonly ActionMenuOption[] => [
 	{
 		id: "move",
@@ -133,10 +133,10 @@ export const OutcomeList = ({
 	value,
 }: {
 	readonly initialOutcomeIndex?: number;
-	readonly onChangeFn: (outcomes: OutcomeSchema.Type[]) => void;
+	readonly onChangeFn: (outcomes: ProductionDraft.Outcome[]) => void;
 	readonly initialRuleIndex?: number;
 	readonly initialWhenIndex?: number;
-	readonly value: OutcomeSchema.Type[];
+	readonly value: ProductionDraft.Outcome[];
 }) => {
 	const readItemLabelFn = useEditorItemOptionLabel();
 	const project = useEditorProject();
@@ -152,7 +152,7 @@ export const OutcomeList = ({
 			translator,
 		}),
 	);
-	const onEditFn = (edit: editEditorCollectionFn.Edit<OutcomeSchema.Type>) =>
+	const onEditFn = (edit: editEditorCollectionFn.Edit<ProductionDraft.Outcome>) =>
 		onChangeFn(editEditorCollectionFn(value, edit));
 	const addOptions = readOutcomeAddOptionsFn(
 		translator,

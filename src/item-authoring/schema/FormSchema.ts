@@ -1,14 +1,13 @@
 import { z } from "zod";
 
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
-import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { bindSelfPaidUnitsInputsToOwnerFn } from "~/item-authoring/fn/bindSelfPaidUnitsInputsToOwnerFn";
 
 /** Local presentation values owned only by one mounted item form. */
 export type FormValues = Omit<
 	ItemSchema.Type,
-	"artwork" | "description" | "keywords" | "merge" | "lines" | "maxQueueSize"
+	"artwork" | "description" | "keywords" | "merge" | "lines" | "maxQueueSize" | "lifetime"
 > & {
 	readonly artwork: {
 		readonly scale: number;
@@ -19,9 +18,12 @@ export type FormValues = Omit<
 	};
 	readonly description: string;
 	readonly keywords: string;
-	readonly lines?: LineSchema.Type[];
+	readonly lines?: ProductionDraft.Line[];
 	readonly maxQueueSize?: number;
-	readonly merge?: MergeSchema.Type[];
+	readonly merge?: ProductionDraft.Merge[];
+	readonly lifetime?: Omit<NonNullable<ItemSchema.Type["lifetime"]>, "rules"> & {
+		readonly rules: ProductionDraft.Rule<"enable" | "disable">[];
+	};
 };
 
 /** Removes empty optional artwork slots from the local form representation. */

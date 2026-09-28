@@ -6,7 +6,7 @@ import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 /** Maps one canonical item-schema path to its route-owned form section. */
 export const readSectionForPathFn = (
 	path: ReadonlyArray<PropertyKey>,
-	lines?: ReadonlyArray<LineSchema.Type>,
+	lines?: ReadonlyArray<Pick<LineSchema.Type, "trigger" | "terminationCause">>,
 ): SectionId => {
 	if (path[0] === "lines" && typeof path[1] === "number") {
 		const line = lines?.[path[1]];

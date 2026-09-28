@@ -1,3 +1,4 @@
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 // @vitest-environment jsdom
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -111,7 +112,7 @@ it("adds independent outcome drafts without replacing existing outcomes", async 
 	document.body.append(container);
 	const root = createRoot(container);
 	const onChangeFn = vi.fn();
-	const renderFn = async (value: OutcomeTableSchema.Type) =>
+	const renderFn = async (value: ProductionDraft.OutcomeTable) =>
 		act(async () =>
 			root.render(
 				<OutcomeControl
@@ -121,7 +122,7 @@ it("adds independent outcome drafts without replacing existing outcomes", async 
 			),
 		);
 	try {
-		let current = initial;
+		let current: ProductionDraft.OutcomeTable = initial;
 		for (const [id, expectedType] of [
 			[
 				"space",
@@ -159,7 +160,7 @@ it("adds independent outcome drafts without replacing existing outcomes", async 
 			);
 			if (option === null) throw new Error(`Missing ${id} outcome option.`);
 			await act(async () => option.click());
-			current = onChangeFn.mock.lastCall?.[0] as OutcomeTableSchema.Type;
+			current = onChangeFn.mock.lastCall?.[0] as ProductionDraft.OutcomeTable;
 			expect(current[0].roll[0].outcome[0]).toEqual(initial[0].roll[0].outcome[0]);
 			expect(current[0].roll[0].outcome.at(-1)?.type).toBe(expectedType);
 		}
@@ -509,8 +510,8 @@ it("adds independent roll drafts without sharing outcome arrays", async () => {
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
-	const onChangeFn = vi.fn();
-	const renderFn = async (value: typeof initial) =>
+	const onChangeFn = vi.fn<(value: ProductionDraft.RollSet) => void>();
+	const renderFn = async (value: ProductionDraft.RollSet) =>
 		act(async () =>
 			root.render(
 				<RollSetControl
@@ -522,7 +523,7 @@ it("adds independent roll drafts without sharing outcome arrays", async () => {
 			),
 		);
 	try {
-		let current = initial;
+		let current: ProductionDraft.RollSet = initial;
 		for (const id of [
 			"chance",
 			"guaranteed",
@@ -539,7 +540,7 @@ it("adds independent roll drafts without sharing outcome arrays", async () => {
 			);
 			if (option === null) throw new Error(`Missing ${id} roll option.`);
 			await act(async () => option.click());
-			current = onChangeFn.mock.lastCall?.[0] as typeof initial;
+			current = onChangeFn.mock.lastCall![0];
 			expect(current.roll.at(-1)?.type).toBe(id);
 			expect(current.roll[0]).toEqual(initial.roll[0]);
 		}
