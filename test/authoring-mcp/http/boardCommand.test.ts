@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 
-import { createHeadlessEditorBoardFx } from "~/editor-board/fx/createHeadlessEditorBoardFx";
+import { createManualBoardHarnessFx } from "./support/createManualBoardHarnessFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import {
@@ -14,7 +14,7 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 it("exposes the same ordered manual Board batch through the MCP HTTP handler", async () => {
-	let board: Effect.Success<ReturnType<typeof createHeadlessEditorBoardFx>> | undefined;
+	let board: Effect.Success<ReturnType<typeof createManualBoardHarnessFx>> | undefined;
 	const { ownership, port, repository } = await createMcpHarness(
 		Effect.runPromise,
 		undefined,
@@ -24,7 +24,7 @@ it("exposes the same ordered manual Board batch through the MCP HTTP handler", a
 				? Effect.fail(new Error("Board did not start."))
 				: board.runFx(projectId, commands),
 	);
-	board = Effect.runSync(createHeadlessEditorBoardFx(repository));
+	board = Effect.runSync(createManualBoardHarnessFx(repository));
 	registerMcpCleanup(() => Effect.runPromise(board!.closeFx));
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
@@ -405,7 +405,7 @@ it("exposes the same ordered manual Board batch through the MCP HTTP handler", a
 });
 
 it("enqueues the player's manual line click and reports material coverage before Tick dispatch", async () => {
-	let board: Effect.Success<ReturnType<typeof createHeadlessEditorBoardFx>> | undefined;
+	let board: Effect.Success<ReturnType<typeof createManualBoardHarnessFx>> | undefined;
 	const { ownership, port, repository } = await createMcpHarness(
 		Effect.runPromise,
 		undefined,
@@ -415,7 +415,7 @@ it("enqueues the player's manual line click and reports material coverage before
 				? Effect.fail(new Error("Board did not start."))
 				: board.runFx(projectId, commands),
 	);
-	board = Effect.runSync(createHeadlessEditorBoardFx(repository));
+	board = Effect.runSync(createManualBoardHarnessFx(repository));
 	registerMcpCleanup(() => Effect.runPromise(board!.closeFx));
 	const project = await Effect.runPromise(
 		repository.createProjectFx({

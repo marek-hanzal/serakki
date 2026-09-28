@@ -59,7 +59,7 @@ renderer      → RendererRuntime
 product CLI   → NodeRuntime.runMain
 ```
 
-`serakki-cli editor mcp` owns its filesystem repository, MCP server and optional ngrok tunnel directly inside the existing Node CLI root. It does not start or import an Electron runtime. The GUI Electron main composes the same Node-compatible capabilities independently.
+Electron main owns the Editor MCP server and optional ngrok tunnel for the open project. The product CLI remains a separate Node runtime for project and game commands; it does not start MCP.
 
 Application Runtime also owns the renderer's one process-lifetime Atom registry/runtime bridge. It installs exact lower capabilities and never becomes a second source of their state. Ordinary components, callbacks and IPC handlers do not create private runtimes or Promise schedulers.
 
@@ -130,7 +130,7 @@ The router uses history routing in development and packaged Electron. Renderer b
 
 ## Electron and security
 
-Electron main owns native windows, protocols, privileged IPC and GUI-side filesystem composition. Window-mode requests persist the preference before publishing it to the renderer; applying it to the native window is best effort. Native acknowledgement failures are diagnostic only, while preference-write failures remain observable to the caller. Node-compatible Project and MCP transport capabilities live under their semantic `src` owners, so the GUI and CLI may compose them without importing each other's process root. Renderer domains receive typed capabilities through `electron/contract`; native objects and managed project-internal paths never cross it. A user-selected Resource source crosses only as Electron's native path identity so main can copy it without transporting its bytes.
+Electron main owns native windows, protocols, privileged IPC and GUI-side filesystem composition. Window-mode requests persist the preference before publishing it to the renderer; applying it to the native window is best effort. Native acknowledgement failures are diagnostic only, while preference-write failures remain observable to the caller. Node-compatible Project and MCP transport capabilities live under their semantic `src` owners; Electron main composes MCP, while the CLI uses Project capabilities for its own commands. Renderer domains receive typed capabilities through `electron/contract`; native objects and managed project-internal paths never cross it. A user-selected Resource source crosses only as Electron's native path identity so main can copy it without transporting its bytes.
 
 Hard reset is a trusted, path-free main-process request. It relaunches with a one-shot reset flag and exits the old process; the replacement process removes the canonical application data root before initializing diagnostics, repositories, or gameplay services. It never removes the root while the old application can still write into it.
 
@@ -154,7 +154,7 @@ The Editor's portable current tree is canonical. The GUI Electron main and Node 
 
 External authored JSON and Resource catalog changes do not refresh mounted Editor projections. Project projections hold resource metadata, never binary bodies; item/config saves write only changed JSON and the revision marker. Requested image and music previews stream current files from their registered native paths; Music may request byte ranges. Already mounted images, audio and Editor Board are not watched. Explicit Refresh settles writes, discards drafts and Editor Board, rereads the directory metadata and publishes one replacement. Build reads and validates the saved source tree independently of that projection. There is no watcher, merge, repair mode, partial load or second project store. MCP uses the same repository, schemas and revision checks.
 
-The GUI Editor and `serakki-cli editor mcp` are alternative owners of that repository. Running them concurrently is unsupported by contract and is neither detected nor prevented.
+Editor MCP uses the repository owned by Electron main for the open project.
 
 Gameplay version is output metadata stored as `{ major, minor, suffix? }` in `game.json`. Build remembers valid settings before compilation without advancing authoring revision or publishing a Board change; failed compilation retains those settings. The produced artifact owns the formatted version used by install compatibility. Ordinary content writes preserve output metadata and retain their normal revision boundary.
 

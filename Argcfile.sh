@@ -136,7 +136,7 @@ package_macos_artifacts() {
 		.out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game/serakki.serapack
 	"$packaged_cli" serapack verify game/serakki/build/serakki.serapack |
 		grep -Fx "{\"type\":\"${SERAKKI_EXPECTED_PROVENANCE:-community}\"}"
-	"$packaged_cli" editor mcp --help | grep -F -- "--remote"
+	"$packaged_cli" editor import artwork --help | grep -F -- "--file"
 	"$packaged_cli" game replay --help | grep -F -- "--until-fatal"
 	"$packaged_cli" diagnostics slice --help | grep -F -- "--session-id"
 	"$packaged_cli" diagnostics slice --help | grep -F -- "--section"
