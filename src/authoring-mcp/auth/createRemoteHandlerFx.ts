@@ -44,8 +44,6 @@ const trustLoopbackProxyFn = (address: string) =>
 	address === "127.0.0.1" || address === "::1" || address.startsWith("::ffff:127.");
 
 const renderConsentFn = (candidate: unknown, error?: string) => {
-	const clientName = readFormValueFn(candidate, "client_name") ?? "Remote MCP client";
-	const redirectUri = readFormValueFn(candidate, "redirect_uri") ?? "an unknown callback";
 	const hidden = oauthFields
 		.flatMap((field) => {
 			const value = readFormValueFn(candidate, field);
@@ -61,29 +59,33 @@ const renderConsentFn = (candidate: unknown, error?: string) => {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connect to Serakki</title>
+<title>Allow access to Serakki</title>
 <style>
 :root { color-scheme: dark; font-family: ui-sans-serif, system-ui, sans-serif; background: #111014; color: #f5f2f7; }
-body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
-main { width: min(100%, 440px); border: 1px solid #3d3744; border-radius: 18px; padding: 28px; background: #1b181f; box-shadow: 0 20px 70px #0008; }
-p { color: #bbb3c2; line-height: 1.55; }
-label { display: grid; gap: 8px; margin-top: 24px; font-weight: 650; }
-input[type=password] { width: 100%; box-sizing: border-box; border: 1px solid #4b4353; border-radius: 10px; padding: 12px; background: #111014; color: inherit; font: inherit; }
-button { width: 100%; margin-top: 18px; border: 0; border-radius: 10px; padding: 12px; background: #ef4d88; color: #fff; font: inherit; font-weight: 750; cursor: pointer; }
-.error { color: #ff8ba7; }
+body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 32px; box-sizing: border-box; }
+main { width: min(100%, 440px); }
+h1 { margin: 0 0 18px; font-size: 2.25rem; line-height: 1.15; letter-spacing: -0.03em; }
+p { margin: 0; color: #bbb3c2; line-height: 1.55; }
+form { margin-top: 32px; }
+label { display: block; margin-bottom: 10px; font-weight: 650; }
+input[type=password] { width: 100%; box-sizing: border-box; border: 1px solid #4b4353; border-radius: 10px; padding: 14px; background: #1b181f; color: inherit; font: inherit; }
+input[type=password]:focus { outline: 2px solid #ef4d88; outline-offset: 2px; }
+.hint { margin-top: 10px; font-size: 0.9rem; }
+button { width: 100%; margin-top: 24px; border: 0; border-radius: 10px; padding: 14px; background: #ef4d88; color: #fff; font: inherit; font-weight: 750; cursor: pointer; }
+.error { margin-top: 24px; color: #ff8ba7; }
 </style>
 </head>
 <body>
 <main>
-<p>SERAKKI EDITOR</p>
-<h1>Connect ${escapeHtmlFn(clientName)}</h1>
-<p>This client will receive full access to the project currently open in Serakki.</p>
-<p>After approval, Serakki will return control to ${escapeHtmlFn(redirectUri)}.</p>
+<h1>Allow access to your project?</h1>
+<p>The app you're connecting can view and change the project currently open in Serakki.</p>
 ${error === undefined ? "" : `<p class="error">${escapeHtmlFn(error)}</p>`}
 <form method="post" action="/api/oauth/confirm">
 ${hidden}
-<label>Remote password<input type="password" name="secret" required autocomplete="current-password"></label>
-<button type="submit">Connect to Serakki</button>
+<label for="secret">Password from Serakki</label>
+<input id="secret" type="password" name="secret" required autocomplete="current-password">
+<p class="hint">Copy it from the Serakki window.</p>
+<button type="submit">Allow access</button>
 </form>
 </main>
 </body>
@@ -136,9 +138,6 @@ export const createRemoteHandlerFx = Effect.fn("createRemoteHandlerFx")(
 				],
 				refreshTokenLifetime: 90 * 24 * 60 * 60,
 				dynamicClientRegistration: true,
-				modifyAuthorizationRedirectUrl: (url, client) => {
-					url.searchParams.set("client_name", client.client_name ?? "Remote MCP client");
-				},
 				errorHandler: (step, error) =>
 					console.error(`Remote MCP OAuth ${step} failed.`, error),
 			});
@@ -186,7 +185,7 @@ export const createRemoteHandlerFx = Effect.fn("createRemoteHandlerFx")(
 							.status(401)
 							.type("html")
 							.send(
-								renderConsentFn(request.body, "The Remote password is incorrect."),
+								renderConsentFn(request.body, "That password isn't right. Try the one shown in Serakki."),
 							);
 					} catch (cause) {
 						nextFn(cause);
