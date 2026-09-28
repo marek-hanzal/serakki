@@ -93,6 +93,10 @@ export default defineConfig({
 			outDir: resolve(".out/desktop/build/renderer"),
 			target: "esnext",
 			rollupOptions: {
+				// Serakki does not use module-level directives; dependency `use client` warnings bury useful build output.
+				checks: {
+					moduleLevelDirective: false,
+				},
 				input: resolve("electron-renderer.html"),
 			},
 		},
