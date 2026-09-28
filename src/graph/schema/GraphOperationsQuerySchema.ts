@@ -17,6 +17,7 @@ const NumericRangeSchema = z
 	.superRefine((range, context) => {
 		const lower = Math.max(range.gte ?? -Infinity, range.gt ?? -Infinity);
 		const upper = Math.min(range.lte ?? Infinity, range.lt ?? Infinity);
+		// biome-ignore-start lint/plugin/review-long-condition: An empty, inverted, or exclusively equal interval is the same invalid range state.
 		if (
 			Object.values(range).every((value) => value === undefined) ||
 			lower > upper ||
@@ -26,6 +27,7 @@ const NumericRangeSchema = z
 				code: "custom",
 				message: "Provide bounds defining a nonempty numeric range.",
 			});
+		// biome-ignore-end lint/plugin/review-long-condition: Numeric range admission ends here.
 	});
 
 export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({

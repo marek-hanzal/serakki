@@ -124,10 +124,10 @@ export const prepareProjectConfigFn = ({
 		const templateUids = new Set(config.templates?.map(({ uid }) => uid) ?? []);
 		const previousTemplateUids = new Set(project.config.templates?.map(({ uid }) => uid) ?? []);
 		config.start.spaces.forEach((entry, index) => {
-			if (
-				!templateUids.has(entry.templateUid) &&
-				(checkAll || startChanged || previousTemplateUids.has(entry.templateUid))
-			)
+			const templateMissing = !templateUids.has(entry.templateUid);
+			const affectedByEdit =
+				checkAll || startChanged || previousTemplateUids.has(entry.templateUid);
+			if (templateMissing && affectedByEdit)
 				issues.push({
 					path: [
 						"start",

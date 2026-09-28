@@ -38,11 +38,9 @@ export const readRuntimeOwnershipClosureFn = ({
 			}
 		}
 		for (const item of items) {
-			if (
-				(item.location.scope === "job" || item.location.scope === "reserved") &&
-				jobIds.has(item.location.jobId) &&
-				!jobItemIds.has(item.id)
-			) {
+			const location = item.location;
+			if (location.scope !== "job" && location.scope !== "reserved") continue;
+			if (jobIds.has(location.jobId) && !jobItemIds.has(item.id)) {
 				jobItemIds.add(item.id);
 				ownerItemIds.add(item.id);
 				changed = true;

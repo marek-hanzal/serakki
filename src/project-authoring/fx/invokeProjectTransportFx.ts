@@ -14,6 +14,7 @@ const parseEnvelopeFn = <Value>(candidate: unknown): EditorProjectTransport.Resu
 	if (candidate.type === "success" && "value" in candidate) {
 		return candidate as EditorProjectTransport.Result<Value>;
 	}
+	// biome-ignore-start lint/plugin/review-long-condition: A failure envelope is usable only with a structured operation and message.
 	if (
 		candidate.type === "failure" &&
 		"error" in candidate &&
@@ -26,6 +27,7 @@ const parseEnvelopeFn = <Value>(candidate: unknown): EditorProjectTransport.Resu
 	) {
 		return candidate as EditorProjectTransport.Result<Value>;
 	}
+	// biome-ignore-end lint/plugin/review-long-condition: Failure envelope admission ends here.
 	throw new Error("Editor IPC returned an invalid result envelope.");
 };
 
