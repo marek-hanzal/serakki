@@ -179,11 +179,11 @@ edit the smallest owning root/item/resource
 
 ### MCP scope
 
-Music and SFX are intentionally outside MCP authoring scope: the model cannot listen to and judge the audio. Do not add MCP audio catalogs, preview, import, editing, playlist management, or sound-event assignment tools. Audio selection and authoring belong to the Editor and its existing CLI workflows. Missing Music/SFX tools are not a parity defect.
+MCP exposes read-only `music_collection` and `sfx_collection` with exact resource UIDs and titles. Revision-guarded `edit_project` may assign the global Music playlist and exact SFX events; `edit_item` may assign an item's Music UID. The model cannot listen to and judge audio, so audio preview, import, replacement, deletion, and optimization remain Editor/CLI operations.
 
 Resource lifecycle operations (including Artwork and general Images), image catalogs, and Build are also deliberately outside MCP automation scope. Keep resource import, replacement, metadata edits, deletion, optimization, and packaging in their existing Editor/CLI surfaces; do not add MCP counterparts. The existing read-only Artwork catalog remains available for assigning item visuals. The read-only `artwork_preview` tool returns one bounded PNG as an MCP image block and a direct URL for ordinary browser download; it cannot modify resources. The local and remote MCP listeners serve the image without OAuth only while running and only for the currently open project.
 
-Canonical JSON reads retain saved audio references when they are part of the requested entity; general entity round-tripping preserves them. This does not make audio an MCP authoring capability or require dedicated audio projections.
+Canonical JSON reads retain saved audio references when they are part of the requested entity; general entity round-tripping preserves them. The focused audio catalogs expose resource identities and titles, never audio bodies.
 
 ### MCP Board Template authoring
 

@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { createEditorMcpOwnershipFx } from "~/authoring-mcp/http/createEditorMcpOwnershipFx";
@@ -41,6 +42,8 @@ describe("editor MCP server", () => {
 			"delete_item_line",
 			"edit_item_lines",
 			"item_line_order",
+			"music_collection",
+			"sfx_collection",
 			"project_json",
 			"edit_project",
 			"edit_project_layout",
@@ -139,10 +142,20 @@ describe("editor MCP server", () => {
 		tools.tools
 			.filter(({ name }) => !jsonInputToolNames.has(name))
 			.forEach(({ inputSchema, name }) => {
-				const expectedId =
-					name === "template_detail" || name === "template_json"
-						? "urn:serakki:schema:mcp:template-read-input"
-						: `urn:serakki:schema:mcp:${name.replaceAll("_", "-")}-input`;
+				const expectedId = match(name)
+					.with(
+						"template_detail",
+						"template_json",
+						() => "urn:serakki:schema:mcp:template-read-input",
+					)
+					.with(
+						"music_collection",
+						"sfx_collection",
+						() => "urn:serakki:schema:mcp:audio-collection-input",
+					)
+					.otherwise(
+						(name) => `urn:serakki:schema:mcp:${name.replaceAll("_", "-")}-input`,
+					);
 				expectNamedJsonSchemaGraph(inputSchema, {
 					id: expectedId,
 				});
