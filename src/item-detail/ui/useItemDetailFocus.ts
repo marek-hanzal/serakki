@@ -45,6 +45,7 @@ export const useItemDetailFocus = ({
 		return () => {
 			if (!restoreFocusRef.current) return;
 			const latestOrigin = originRef.current;
+			// biome-ignore-start lint/plugin/review-long-condition: Restore the previous Board target only while it remains connected, interactive, and visible after Detail closes.
 			if (
 				latestOrigin !== null &&
 				latestOrigin.isConnected &&
@@ -58,6 +59,7 @@ export const useItemDetailFocus = ({
 				latestOrigin.focus();
 				return;
 			}
+			// biome-ignore-end lint/plugin/review-long-condition: Previous-target focus eligibility ends here.
 			document.querySelector<HTMLElement>('[data-ui="GameShell"]')?.focus();
 		};
 	}, []);

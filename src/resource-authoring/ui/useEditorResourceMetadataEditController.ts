@@ -65,12 +65,9 @@ export const useEditorResourceMetadataEditController = ({
 	]);
 	// Pristine forms follow canonical metadata; an authored draft keeps its original CAS revision.
 	useLayoutEffect(() => {
-		if (
-			dirty ||
-			pendingRef.current ||
-			(baseline.title === (resource.title ?? "") && baseline.revision === project.revision)
-		)
-			return;
+		const matchesCanonical =
+			baseline.title === (resource.title ?? "") && baseline.revision === project.revision;
+		if (dirty || pendingRef.current || matchesCanonical) return;
 		setTitleStateFn(resource.title ?? "");
 		setBaselineFn({
 			title: resource.title ?? "",

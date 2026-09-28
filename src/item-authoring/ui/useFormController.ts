@@ -292,6 +292,7 @@ export const useFormController = ({
 						"input[data-ui-invalid='true'], textarea[data-ui-invalid='true'], [data-ui-invalid='true'] input, [data-ui-invalid='true'] textarea, [data-ui-invalid='true'] button",
 					)
 					?.focus();
+			// biome-ignore lint/plugin/review-if-heavy-block: Save admission, stale-session rejection, validation failure, and focus scheduling are ordered steps with distinct outcomes.
 			if (typeof requestAnimationFrame === "function") {
 				requestAnimationFrame(focusInvalidFieldFn);
 			} else {

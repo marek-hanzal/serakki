@@ -138,22 +138,21 @@ export const useItemDetailSceneController = ({
 							line,
 							rules,
 						});
-						const materialsAvailable =
-							visible &&
-							enabled &&
-							line.input.some((input) => input.type === "materials")
-								? (yield* readLineInputAutofillCoverageFx({
-										ownerItemId: boardOwnerItemId,
-										lineUid: line.uid,
-										runtime,
-									})).type === "complete"
-								: false;
+						const hasMaterialInput = line.input.some(
+							(input) => input.type === "materials",
+						);
+						const inspectMaterials = visible && enabled && hasMaterialInput;
+						const materialsAvailable = inspectMaterials
+							? (yield* readLineInputAutofillCoverageFx({
+									ownerItemId: boardOwnerItemId,
+									lineUid: line.uid,
+									runtime,
+								})).type === "complete"
+							: false;
 						const materialVisualAvailable =
 							// Own outbound claims keep the tint stable; only settled material admits a start.
 							materialsAvailable ||
-							(visible &&
-							enabled &&
-							line.input.some((input) => input.type === "materials")
+							(inspectMaterials
 								? (yield* planLineInputAutofillFx({
 										ownerItemId: boardOwnerItemId,
 										lineUid: line.uid,
@@ -162,14 +161,12 @@ export const useItemDetailSceneController = ({
 								: false);
 						const autofillCovered = !materialsAvailable && materialVisualAvailable;
 						let playReady = false;
-						if (
+						const productionAdmissionOpen =
 							visible &&
 							enabled &&
 							runtimeItem !== undefined &&
-							isItemProductionAdmissionOpenFn(runtimeItem) &&
-							(!line.input.some((input) => input.type === "materials") ||
-								materialsAvailable)
-						) {
+							isItemProductionAdmissionOpenFn(runtimeItem);
+						if (productionAdmissionOpen && (!hasMaterialInput || materialsAvailable)) {
 							const start = yield* resolveLineStartFx({
 								ownerItemId: boardOwnerItemId,
 								lineUid: line.uid,
