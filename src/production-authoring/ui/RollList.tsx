@@ -1,3 +1,4 @@
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { editEditorCollectionFn } from "~/editor-control/fn/editEditorCollectionFn";
 import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { CircleCheck, Dice5 } from "lucide-react";
@@ -11,8 +12,6 @@ import {
 	useFormValidationFocusIndex,
 	useFormValidationIssues,
 } from "~/item-authoring/ui/useFormValidationIssues";
-import type { RollSchema } from "~/outcome/schema/RollSchema";
-import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
 import { readOutcomeCollectionSummaryFn } from "~/production-authoring/fn/readOutcomeCollectionSummaryFn";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
@@ -24,11 +23,11 @@ import type { ActionMenuOption } from "~/ui/ui/ActionMenu";
 const RollTypeLabelByType = {
 	chance: "Chance",
 	guaranteed: "Guaranteed",
-} as const satisfies Record<RollSchema.Type["type"], string>;
+} as const satisfies Record<ProductionDraft.Roll["type"], string>;
 
 const readRollAddOptionsFn = (
 	translator: createTranslatorFn.Translator,
-	onSelectFn: (roll: RollSchema.Type) => void,
+	onSelectFn: (roll: ProductionDraft.Roll) => void,
 ): readonly ActionMenuOption[] => [
 	{
 		id: "guaranteed",
@@ -58,10 +57,10 @@ export const RollList = ({
 	readonly index: number;
 	readonly initialRollIndex?: number;
 	readonly initialOutcomeIndex?: number;
-	readonly onChangeFn: (set: RollSetSchema.Type) => void;
+	readonly onChangeFn: (set: ProductionDraft.RollSet) => void;
 	readonly initialRuleIndex?: number;
 	readonly initialWhenIndex?: number;
-	readonly value: RollSetSchema.Type;
+	readonly value: ProductionDraft.RollSet;
 }) => {
 	const readItemLabelFn = useEditorItemOptionLabel();
 	const project = useEditorProject();
@@ -76,10 +75,10 @@ export const RollList = ({
 			translator,
 		}),
 	);
-	const onEditFn = (edit: editEditorCollectionFn.Edit<RollSchema.Type>) =>
+	const onEditFn = (edit: editEditorCollectionFn.Edit<ProductionDraft.Roll>) =>
 		onChangeFn({
 			...value,
-			roll: editEditorCollectionFn(value.roll, edit) as RollSetSchema.Type["roll"],
+			roll: editEditorCollectionFn(value.roll, edit),
 		});
 	const addOptions = readRollAddOptionsFn(translator, (roll) =>
 		onEditFn({
