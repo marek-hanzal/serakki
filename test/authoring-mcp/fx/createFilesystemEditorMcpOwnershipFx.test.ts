@@ -10,9 +10,9 @@ import type { OwnedEditorProjectRepository } from "~/project-authoring/service/E
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
+	createMcpHost,
 	createProjectRepository,
 	registerMcpCleanup,
-	reserveReleasedPort,
 } from "../http/support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
@@ -40,8 +40,10 @@ describe("filesystem Editor MCP ownership", () => {
 					Effect.ensuring(Effect.sync(() => (finalized = true))),
 				),
 		};
+		const host = await createMcpHost();
 		const ownership = await Effect.runPromise(
 			createFilesystemEditorMcpOwnershipFx({
+				port: host.port,
 				boardCommandFx: () => Effect.fail(new Error("Board is unavailable in this test.")),
 				editor: {
 					type: "ready",
@@ -52,17 +54,11 @@ describe("filesystem Editor MCP ownership", () => {
 				root: join(directory, "editor"),
 			}).pipe(Effect.provide(NodeServices.layer)),
 		);
+		host.attachFn(ownership);
 		registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
-		const port = await reserveReleasedPort();
-		await Effect.runPromise(
-			ownership.configureFx({
-				type: "port",
-				port,
-			}),
-		);
 		ownership.setProjectContextFn("blocked-project");
 		await Effect.runPromise(ownership.startLocalFx);
-		const client = await connectMcpClient(port);
+		const client = await connectMcpClient(host.port);
 		const call = client
 			.callTool({
 				name: "project",

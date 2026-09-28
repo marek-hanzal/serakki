@@ -444,7 +444,7 @@ Editor MCP help:
 
     ### Local MCP
 
-    Start **Local MCP** and copy its address into a client running on this computer. No ngrok needed.
+    Start **Local MCP** and copy its address into a client running on this computer. It uses the application's launch port; no ngrok is needed.
 
     ### Remote MCP
 
@@ -454,6 +454,8 @@ Editor MCP help:
     2. Return to **Server** and start Remote MCP.
     3. Copy the published address into your client.
     4. When Serakki asks, paste the password from **Copy password**.
+
+    While Remote MCP is on, OAuth is required for this same MCP address on localhost too.
 
     The token is stored unencrypted on this device, so use one you can revoke. **Reset password** stops Remote MCP and disconnects existing clients.
 Editor game could not synchronize:
@@ -854,8 +856,6 @@ Local MCP:
   value: Local MCP
 Local drop:
   value: Local drop
-Local server:
-  value: Local server
 Loose-kill:
   value: Wait for output
 Main menu:
@@ -1243,8 +1243,6 @@ Player hint:
   value: Player hint
 Playlist:
   value: Playlist
-Port:
-  value: Port
 Preparing artwork preview…:
   value: Preparing artwork preview…
 Preparing editor game…:
@@ -1790,8 +1788,6 @@ Usage:
   value: Usage
 Use:
   value: Use
-Use a port from 1024 to 65535.:
-  value: Use a port from 1024 to 65535.
 Validation findings:
   value: Validation findings
 Version:

@@ -18,35 +18,47 @@ export namespace createTrustedRendererFx {
 	export interface Props {
 		readonly isPackaged: boolean;
 		readonly developmentRendererUrl?: string;
+		readonly packagedRendererUrl?: string;
+		readonly expectedDevelopmentOrigin?: string;
 	}
 }
 
 export const createTrustedRendererFx = Effect.fn("createTrustedRendererFx")(
 	(props: createTrustedRendererFx.Props) =>
 		Effect.gen(function* () {
+			const packagedRendererUrl =
+				props.isPackaged && props.packagedRendererUrl !== undefined
+					? (yield* parseRendererDevelopmentUrlFx(props.packagedRendererUrl)).href
+					: undefined;
 			const developmentRendererUrl =
 				props.isPackaged || props.developmentRendererUrl === undefined
 					? undefined
 					: (yield* parseRendererDevelopmentUrlFx(props.developmentRendererUrl)).href;
 			if (
 				developmentRendererUrl !== undefined &&
-				new URL(developmentRendererUrl).origin !== RendererDevelopmentServer.origin
+				new URL(developmentRendererUrl).origin !==
+					(props.expectedDevelopmentOrigin ?? RendererDevelopmentServer.origin)
 			) {
 				return yield* Effect.fail(
 					new Error(
-						`Electron development renderer must use ${RendererDevelopmentServer.origin}.`,
+						`Electron development renderer must use ${props.expectedDevelopmentOrigin ?? RendererDevelopmentServer.origin}.`,
 					),
 				);
 			}
 			return yield* Effect.try({
 				try: (): TrustedRenderer => {
-					const trustedOrigin = new URL(developmentRendererUrl ?? "serakki://app/");
+					const trustedOrigin = new URL(
+						packagedRendererUrl ?? developmentRendererUrl ?? "serakki://app/",
+					);
 					const trustedWebContents = new Map<number, WebContents>();
 					const isTrustedUrlFn = (candidate: string) => {
 						try {
 							const parsed = new URL(candidate);
 							if (parsed.username !== "" || parsed.password !== "") return false;
-							if (developmentRendererUrl !== undefined) {
+							if (
+								packagedRendererUrl !== undefined ||
+								developmentRendererUrl !== undefined
+							) {
 								return (
 									(parsed.protocol === "http:" || parsed.protocol === "https:") &&
 									parsed.origin === trustedOrigin.origin
@@ -177,6 +189,7 @@ export const createTrustedRendererFx = Effect.fn("createTrustedRendererFx")(
 
 					return {
 						developmentRendererUrl,
+						packagedRendererUrl,
 						isTrustedUrlFn,
 						isTrustedIpcSenderFn,
 						assertTrustedIpcSenderFx,

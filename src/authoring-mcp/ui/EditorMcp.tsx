@@ -176,19 +176,15 @@ export const EditorMcp = ({ section }: { readonly section: EditorMcpSectionId })
 									pending={overviewController.pending}
 								/>
 							))
-							.with("local", "ngrok", (settingsSection) => (
+							.with("ngrok", () => (
 								<EditorMcpSettings
-									section={settingsSection}
 									authtoken={settingsController.authtoken}
 									ngrokDomain={settingsController.ngrokDomain}
 									onSaveNgrokFn={settingsController.saveNgrokFn}
-									onSavePortFn={settingsController.savePortFn}
 									onSetAuthtokenFn={settingsController.setAuthtokenFn}
 									onSetNgrokDomainFn={settingsController.setNgrokDomainFn}
-									onSetPortFn={settingsController.setPortFn}
 									overview={overview}
 									pending={overviewController.pending}
-									port={settingsController.port}
 								/>
 							))
 							.exhaustive()

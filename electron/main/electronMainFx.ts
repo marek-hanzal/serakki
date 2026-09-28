@@ -31,6 +31,7 @@ import { createInstallationFx } from "./cli/createInstallationFx";
 import { createCompletionFx } from "./cli/createCompletionFx";
 import { consumeApplicationHardResetFx } from "./consumeApplicationHardResetFx";
 import { registerCliIpcFx } from "./cli/registerCliIpcFx";
+import { startLocalStartServerFx } from "./startLocalStartServerFx";
 
 export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	const hasSingleInstanceLock = app.requestSingleInstanceLock();
@@ -192,8 +193,14 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	const soundPreferences = yield* createFilesystemSoundPreferencesFx({
 		root: userDataPaths.game.preferences,
 	});
+	const localServer = yield* startLocalStartServerFx({
+		argv: process.argv,
+		root: app.isPackaged ? join(process.resourcesPath, "start") : undefined,
+	});
+	yield* Effect.sync(() => app.once("will-quit", localServer.closeFn));
 	const boardMcpBridge = yield* createEditorBoardMcpBridgeFx;
 	const editorMcpOwnership = yield* createFilesystemEditorMcpOwnershipFx({
+		port: localServer.port,
 		boardCommandFx: boardMcpBridge.runFx,
 		writeMcpLogFx: diagnostics.writeEditorMcpFx,
 		editor: editorProjectServiceOwnership,
@@ -217,6 +224,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		},
 		root: userDataPaths.editor.root,
 	});
+	localServer.setApiHandlerFn(editorMcpOwnership.handleRequestFn);
 	yield* Effect.sync(() => app.once("will-quit", editorMcpOwnership.closeSyncFn));
 	yield* Effect.sync(() => app.once("will-quit", boardMcpBridge.closeFn));
 	const windowModeControllerOwnership = yield* createWindowModeControllerOwnershipFx();
@@ -228,6 +236,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	const trustedRenderer = yield* createTrustedRendererFx({
 		isPackaged: app.isPackaged,
 		developmentRendererUrl: process.env.ELECTRON_RENDERER_URL,
+		packagedRendererUrl: app.isPackaged ? `${localServer.origin}/` : undefined,
 	});
 	const packagedCliLauncherPath = join(dirname(process.execPath), "serakki-cli");
 	const transientMacAppPath =

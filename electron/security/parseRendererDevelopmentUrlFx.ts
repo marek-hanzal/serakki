@@ -25,14 +25,11 @@ export const parseRendererDevelopmentUrlFx = Effect.fn("parseRendererDevelopment
 					);
 				}
 
-				const webSocketUrl = new URL(parsed.href);
-				webSocketUrl.protocol = "ws:";
 				return Object.freeze({
 					href: parsed.href,
 					origin: parsed.origin,
 					hostname: parsed.hostname,
 					port: parsed.port === "" ? 80 : Number(parsed.port),
-					webSocketEndpoint: webSocketUrl.href,
 				});
 			},
 			catch: (cause) => cause,

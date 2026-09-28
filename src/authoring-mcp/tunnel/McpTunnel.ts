@@ -11,6 +11,5 @@ export interface McpTunnel {
 		readonly authtoken: string;
 		readonly domain: string;
 		readonly port: number;
-		readonly provenance: string;
 	}) => Effect.Effect<McpTunnelSession, unknown, never>;
 }

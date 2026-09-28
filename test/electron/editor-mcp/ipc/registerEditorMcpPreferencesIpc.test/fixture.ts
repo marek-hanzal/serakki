@@ -43,7 +43,6 @@ export const createOwnership = (localReady = false): ServerOwnership => {
 		local: localReady
 			? {
 					type: "ready" as const,
-					port: 32_310,
 				}
 			: {
 					type: "inactive" as const,
@@ -53,16 +52,13 @@ export const createOwnership = (localReady = false): ServerOwnership => {
 		},
 	};
 	return {
+		handleRequestFn: () => false,
 		readLocalStatusFn: () => ({
 			type: "inactive",
 		}),
 		readOverviewFx: Effect.succeed(overview),
 		publishOverviewFx: Effect.void,
-		configureFx: vi.fn((configuration) =>
-			localReady && configuration.type === "port"
-				? Effect.fail(new Error("Stop Local and Remote MCP before changing the port."))
-				: Effect.succeed(overview),
-		),
+		configureFx: vi.fn(() => Effect.succeed(overview)),
 		startLocalFx: Effect.succeed({
 			overview,
 		}),

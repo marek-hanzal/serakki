@@ -33,12 +33,10 @@ describe("registerSerakkiElectronIpcFx authorization", () => {
 			harness.invoke(
 				SerakkiElectronApi.channels.clipboardWriteText,
 				harness.trustedEvent,
-				"http://127.0.0.1:32310/editor/mcp",
+				"http://127.0.0.1:32310/api/mcp",
 			),
 		).resolves.toBeUndefined();
-		expect(harness.writeClipboardText).toHaveBeenCalledWith(
-			"http://127.0.0.1:32310/editor/mcp",
-		);
+		expect(harness.writeClipboardText).toHaveBeenCalledWith("http://127.0.0.1:32310/api/mcp");
 
 		for (const invalid of [
 			new Uint8Array(),

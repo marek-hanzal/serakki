@@ -55,6 +55,7 @@ beforeEach(async () => {
 		"game/serakki/sfx",
 		"game/serakki/notes",
 		".out/desktop/build/main/cli",
+		".out/desktop/build/renderer",
 	]) {
 		await mkdir(join(root, dir), {
 			recursive: true,
@@ -73,6 +74,7 @@ beforeEach(async () => {
 	}
 	await writeFile(join(root, "mise.toml"), "");
 	await writeFile(join(root, "electron.vite.config.ts"), "export default {};");
+	await writeFile(join(root, "vite.config.ts"), "export default {};");
 	await writeFile(join(root, "src/builder.ts"), "export const builder = 1;");
 	await writeFile(join(root, "game/serakki/artwork/a space.png"), "image bytes");
 	await writeFile(join(root, "game/serakki/music/theme.ogg"), "music bytes");
@@ -82,8 +84,12 @@ beforeEach(async () => {
 	await writeFile(join(root, "bin/electron-vite"), "#!/usr/bin/env bash\nexit 0\n", {
 		mode: 0o755,
 	});
+	await writeFile(join(root, "bin/vite"), "#!/usr/bin/env bash\nexit 0\n", {
+		mode: 0o755,
+	});
 	// Isolate expensive compilation while exercising the real Argcfile control flow and hasher.
 	await writeFile(join(root, ".out/desktop/build/main/index.js"), "");
+	await writeFile(join(root, ".out/desktop/build/renderer/electron-renderer.html"), "");
 	await writeFile(
 		join(root, ".out/desktop/build/main/cli/serakki.js"),
 		`

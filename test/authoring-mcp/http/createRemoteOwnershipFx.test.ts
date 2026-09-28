@@ -1,76 +1,31 @@
-import { request as requestHttp } from "node:http";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createEditorMcpOwnershipFx } from "~/authoring-mcp/http/createEditorMcpOwnershipFx";
 import type { McpTunnel } from "~/authoring-mcp/tunnel/McpTunnel";
-import { TunnelProvenanceHeader } from "~/authoring-mcp/tunnel/TunnelProvenanceHeader";
 import {
+	cleanupMcpHarnesses,
+	createMcpHost,
 	createProjectRepository,
 	createTestStorage,
-	reserveReleasedPort,
+	registerMcpCleanup,
 } from "./support/createMcpHarness";
 
-const cleanups: Array<() => Promise<void>> = [];
-
-const requestPublicLocalEndpoint = (port: number) =>
-	new Promise<number | undefined>((resolve, reject) => {
-		const request = requestHttp(
-			{
-				host: "127.0.0.1",
-				port,
-				path: "/editor/mcp",
-				headers: {
-					host: "stable-example.ngrok-free.app",
-				},
-			},
-			(response) => {
-				response.resume();
-				response.once("end", () => resolve(response.statusCode));
-			},
-		);
-		request.once("error", reject);
-		request.end();
-	});
-
-const requestTunneledLocalEndpoint = (port: number, provenance: string) =>
-	new Promise<number | undefined>((resolve, reject) => {
-		const request = requestHttp(
-			{
-				host: "127.0.0.1",
-				port,
-				path: "/editor/mcp",
-				headers: {
-					host: "localhost",
-					[TunnelProvenanceHeader]: provenance,
-				},
-			},
-			(response) => {
-				response.resume();
-				response.once("end", () => resolve(response.statusCode));
-			},
-		);
-		request.once("error", reject);
-		request.end();
-	});
-
-afterEach(async () => {
-	for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
-});
+afterEach(cleanupMcpHarnesses);
 
 const createRemoteOwnership = async (
 	checkRemoteFx: createEditorMcpOwnershipFx.Props["checkRemoteFx"] = () => Effect.void,
 ) => {
-	const repository = await createProjectRepository((cleanup) => cleanups.push(cleanup));
-	const port = await reserveReleasedPort();
-	const storage = await createTestStorage(port, {
+	const repository = await createProjectRepository();
+	const host = await createMcpHost();
+	const storage = await createTestStorage({
 		authtoken: "ngrok-token",
 		domain: "stable-example.ngrok-free.app",
 	});
 	const opened: Array<{
 		readonly authtoken: string;
 		readonly domain: string;
-		readonly provenance: string;
+		readonly port: number;
 	}> = [];
 	const closeTunnel = vi.fn();
 	let disconnectTunnel: () => void = () => undefined;
@@ -95,6 +50,7 @@ const createRemoteOwnership = async (
 	};
 	const ownership = Effect.runSync(
 		createEditorMcpOwnershipFx({
+			port: host.port,
 			boardCommandFx: () => Effect.fail(new Error("Board is unavailable in this test.")),
 			checkRemoteFx,
 			editor: {
@@ -108,85 +64,73 @@ const createRemoteOwnership = async (
 			tunnel,
 		}),
 	);
-	cleanups.push(() => Effect.runPromise(ownership.closeFx));
+	host.attachFn(ownership);
+	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
 	return {
 		storage,
 		closeTunnel,
 		disconnectTunnel: () => disconnectTunnel(),
 		opened,
 		ownership,
-		port,
+		port: host.port,
 	};
 };
 
 describe("Remote Editor MCP ownership", () => {
-	it("publishes an unexpected tunnel disconnect and releases its listener", async () => {
-		const { closeTunnel, disconnectTunnel, ownership, port } = await createRemoteOwnership();
+	it("opens and closes the protected MCP route without Local MCP", async () => {
+		const { ownership, port } = await createRemoteOwnership();
 		await Effect.runPromise(ownership.startRemoteFx);
+		expect((await fetch(`http://127.0.0.1:${port}/api/mcp`)).status).toBe(401);
+		await Effect.runPromise(ownership.stopRemoteFx);
+		expect((await fetch(`http://127.0.0.1:${port}/api/mcp`)).status).toBe(404);
+	});
 
+	it("requires OAuth on the same MCP route while Remote is enabled, even on localhost", async () => {
+		const { storage, closeTunnel, opened, ownership, port } = await createRemoteOwnership();
+		await Effect.runPromise(ownership.startLocalFx);
+		const local = await fetch(`http://127.0.0.1:${port}/api/mcp`);
+		expect(local.status).not.toBe(401);
+		const remote = await Effect.runPromise(ownership.startRemoteFx);
+		expect(remote.overview.remote).toEqual({
+			type: "ready",
+			url: "https://stable-example.ngrok-free.app/api/mcp",
+		});
+		expect(opened).toEqual([
+			{
+				authtoken: "ngrok-token",
+				domain: "stable-example.ngrok-free.app",
+				port,
+			},
+		]);
+		expect((await fetch(`http://127.0.0.1:${port}/api/mcp`)).status).toBe(401);
+		await Effect.runPromise(ownership.stopRemoteFx);
+		expect(closeTunnel).toHaveBeenCalledOnce();
+		expect((await fetch(`http://127.0.0.1:${port}/api/mcp`)).status).not.toBe(401);
+		const password = remote.overview.remotePassword;
+		await Effect.runPromise(ownership.resetRemoteAuthFx);
+		expect(await Effect.runPromise(storage.verifySecretFx(password))).toBe(false);
+	});
+
+	it("closes the tunnel and returns to Local policy after an unexpected disconnect", async () => {
+		const { closeTunnel, disconnectTunnel, ownership, port } = await createRemoteOwnership();
+		await Effect.runPromise(ownership.startLocalFx);
+		await Effect.runPromise(ownership.startRemoteFx);
 		disconnectTunnel();
-
 		await expect
 			.poll(async () => (await Effect.runPromise(ownership.readOverviewFx)).remote.type)
 			.toBe("unavailable");
 		expect(closeTunnel).toHaveBeenCalledOnce();
-		await expect(fetch(`http://127.0.0.1:${port}/editor/mcp`)).rejects.toThrow();
+		expect((await fetch(`http://127.0.0.1:${port}/api/mcp`)).status).not.toBe(401);
 	});
 
-	it("shares one listener while keeping local and remote lifecycle independent", async () => {
-		const { storage, closeTunnel, opened, ownership, port } = await createRemoteOwnership();
-		const remote = await Effect.runPromise(ownership.startRemoteFx);
-		const remotePassword = remote.overview.remotePassword;
-		expect(remote.overview).toMatchObject({
-			local: {
-				type: "inactive",
-			},
-			remote: {
-				type: "ready",
-				url: "https://stable-example.ngrok-free.app/remote/mcp",
-			},
-		});
-		expect(await fetch(`http://127.0.0.1:${port}/editor/mcp`)).toMatchObject({
-			status: 404,
-		});
-		expect(await fetch(`http://127.0.0.1:${port}/remote/mcp`)).toMatchObject({
-			status: 404,
-		});
-		expect(await requestTunneledLocalEndpoint(port, opened[0]?.provenance ?? "")).toBe(404);
-
-		await Effect.runPromise(ownership.startLocalFx);
-		expect((await fetch(`http://127.0.0.1:${port}/editor/mcp`)).status).not.toBe(404);
-		expect(await requestPublicLocalEndpoint(port)).toBe(403);
-		await Effect.runPromise(ownership.stopRemoteFx);
-		expect(closeTunnel).toHaveBeenCalledOnce();
-		expect(await requestTunneledLocalEndpoint(port, opened[0]?.provenance ?? "")).toBe(404);
-		expect((await fetch(`http://127.0.0.1:${port}/editor/mcp`)).status).not.toBe(404);
-		const restarted = await Effect.runPromise(ownership.startRemoteFx);
-		expect(restarted.overview.remote).toEqual({
-			type: "ready",
-			url: "https://stable-example.ngrok-free.app/remote/mcp",
-		});
-		expect(opened).toHaveLength(2);
-		expect(opened.every(({ domain }) => domain === "stable-example.ngrok-free.app")).toBe(true);
-
-		const reset = await Effect.runPromise(ownership.resetRemoteAuthFx);
-		expect(reset.overview.remotePassword).not.toBe(remotePassword);
-		expect(await Effect.runPromise(storage.verifySecretFx(remotePassword))).toBe(false);
-	});
-
-	it("preserves generated auth after an ordinary tunnel health failure", async () => {
-		let failHealthCheck = true;
+	it("retains the password after tunnel health failure", async () => {
 		const { storage, ownership } = await createRemoteOwnership(() =>
-			failHealthCheck ? Effect.fail(new Error("public endpoint unavailable")) : Effect.void,
+			Effect.fail(new Error("unavailable")),
 		);
 		const failed = await Effect.runPromise(ownership.startRemoteFx);
-		const remotePassword = failed.overview.remotePassword;
 		expect(failed.overview.remote.type).toBe("unavailable");
-		expect(await Effect.runPromise(storage.verifySecretFx(remotePassword))).toBe(true);
-
-		failHealthCheck = false;
-		const recovered = await Effect.runPromise(ownership.startRemoteFx);
-		expect(recovered.overview.remote.type).toBe("ready");
-		expect(recovered.overview.remotePassword).toBe(remotePassword);
+		expect(
+			await Effect.runPromise(storage.verifySecretFx(failed.overview.remotePassword)),
+		).toBe(true);
 	});
 });

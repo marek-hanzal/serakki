@@ -80,7 +80,7 @@ button { width: 100%; margin-top: 18px; border: 0; border-radius: 10px; padding:
 <p>This client will receive full access to the project currently open in Serakki.</p>
 <p>After approval, Serakki will return control to ${escapeHtmlFn(redirectUri)}.</p>
 ${error === undefined ? "" : `<p class="error">${escapeHtmlFn(error)}</p>`}
-<form method="post" action="/confirm">
+<form method="post" action="/api/oauth/confirm">
 ${hidden}
 <label>Remote password<input type="password" name="secret" required autocomplete="current-password"></label>
 <button type="submit">Connect to Serakki</button>
@@ -120,11 +120,11 @@ export const createRemoteHandlerFx = Effect.fn("createRemoteHandlerFx")(
 		runPromiseFn,
 	}: createRemoteHandlerFx.Props) =>
 		Effect.sync((): RemoteHandler => {
-			const resourceUrl = new URL("/remote/mcp", origin);
+			const resourceUrl = new URL("/api/mcp", origin);
 			const provider = new OAuthServer({
 				model: storage.model,
 				issuerUrl: origin,
-				authorizationUrl: new URL("/consent", origin),
+				authorizationUrl: new URL("/api/oauth/consent", origin),
 				resourceServerUrl: resourceUrl,
 				strictResource: false,
 				scopesSupported: [
@@ -145,38 +145,22 @@ export const createRemoteHandlerFx = Effect.fn("createRemoteHandlerFx")(
 			const appFn = express();
 			appFn.disable("x-powered-by");
 			appFn.set("trust proxy", trustLoopbackProxyFn);
-			appFn.use((request, response, nextFn) => {
-				if (request.headers.host === origin.host) {
-					nextFn();
-					return;
-				}
-				response.status(404).type("text/plain").send("Not found");
-			});
-			appFn.use((_request, response, nextFn) => {
-				// The fixed local form action finishes with the OAuth client's validated external redirect.
-				// A form-action CSP would make Chromium reject that redirect chain before POSTing.
-				response.setHeader(
-					"Content-Security-Policy",
-					"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
-				);
-				nextFn();
-			});
-			appFn.get("/consent", (request, response) => {
+			appFn.get("/api/oauth/consent", (request, response) => {
 				response.setHeader("Cache-Control", "no-store");
 				response.status(200).type("html").send(renderConsentFn(request.query));
 			});
 			// Artwork images are intentionally public while this tunnel and project are open.
-			appFn.get(/^\/artworks\/[^/]+\/preview$/u, (request, response) =>
+			appFn.get(/^\/api\/artworks\/[^/]+\/preview$/u, (request, response) =>
 				artworkImageHandlerFn(request, response),
 			);
-			appFn.get(/^\/artworks\/atlas$/u, (request, response) =>
+			appFn.get(/^\/api\/artworks\/atlas$/u, (request, response) =>
 				artworkImageHandlerFn(request, response),
 			);
-			appFn.get(/^\/board\/screenshots\/[A-Za-z0-9_-]{32}\.png$/u, (request, response) =>
+			appFn.get(/^\/api\/board\/screenshots\/[A-Za-z0-9_-]{32}\.png$/u, (request, response) =>
 				boardScreenshotHandlerFn(request, response),
 			);
 			appFn.use(
-				"/confirm",
+				"/api/oauth/confirm",
 				rateLimit({
 					windowMs: 5 * 60 * 1_000,
 					limit: 10,
@@ -217,7 +201,7 @@ export const createRemoteHandlerFx = Effect.fn("createRemoteHandlerFx")(
 				}),
 			);
 			appFn.all(
-				"/remote/mcp",
+				"/api/mcp",
 				requireBearerAuth({
 					verifier: provider,
 					requiredScopes: [
@@ -231,7 +215,7 @@ export const createRemoteHandlerFx = Effect.fn("createRemoteHandlerFx")(
 			appFn.use(
 				mcpAuthRouter({
 					provider,
-					baseUrl: origin,
+					baseUrl: new URL("/api/oauth", origin),
 					resourceServerUrl: resourceUrl,
 					resourceName: "Serakki Editor MCP",
 					scopesSupported: [

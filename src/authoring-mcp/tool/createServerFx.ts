@@ -547,7 +547,7 @@ const createServerFn = (
 						const url =
 							requestOrigin === undefined
 								? undefined
-								: new URL(`/board/screenshots/${stored.token}.png`, requestOrigin)
+								: new URL(`/api/board/screenshots/${stored.token}.png`, requestOrigin)
 										.href;
 						content.push({
 							type: "text",
@@ -973,7 +973,7 @@ const createServerFn = (
 					requestOrigin === undefined
 						? undefined
 						: new URL(
-								`/artworks/${encodeURIComponent(artworkId)}/preview`,
+								`/api/artworks/${encodeURIComponent(artworkId)}/preview`,
 								requestOrigin,
 							).href;
 				return {
@@ -1021,7 +1021,7 @@ const createServerFn = (
 				const url =
 					requestOrigin === undefined
 						? undefined
-						: new URL("/artworks/atlas", requestOrigin);
+						: new URL("/api/artworks/atlas", requestOrigin);
 				url?.searchParams.set("artworks", JSON.stringify(artworks));
 				return {
 					content: [

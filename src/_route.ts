@@ -18,6 +18,7 @@ import { Route as LauncherSerapacksRouteImport } from "./@routes/_launcher/serap
 import { Route as LauncherSettingsRouteImport } from "./@routes/_launcher/settings"
 import { Route as ActionDiscardFailedGameRouteImport } from "./@routes/action/discard-failed-game"
 import { Route as ActionRecoverGameSaveRouteImport } from "./@routes/action/recover-game-save"
+import { Route as ApiHealthRouteImport } from "./@routes/api/health"
 import { Route as EditorProjectIdRouteImport } from "./@routes/editor/$projectId"
 import { Route as GamePackageIdRouteImport } from "./@routes/game/$packageId"
 import { Route as LauncherSettingsIndexRouteImport } from "./@routes/_launcher/settings/index"
@@ -124,6 +125,11 @@ const ActionDiscardFailedGameRoute = ActionDiscardFailedGameRouteImport.update({
 const ActionRecoverGameSaveRoute = ActionRecoverGameSaveRouteImport.update({
   id: "/action/recover-game-save",
   path: "/action/recover-game-save",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: "/api/health",
+  path: "/api/health",
   getParentRoute: () => rootRouteImport,
 } as any)
 const EditorProjectIdRoute = EditorProjectIdRouteImport.update({
@@ -489,6 +495,7 @@ export interface FileRoutesByFullPath {
   "/settings": typeof LauncherSettingsRouteWithChildren
   "/action/discard-failed-game": typeof ActionDiscardFailedGameRoute
   "/action/recover-game-save": typeof ActionRecoverGameSaveRoute
+  "/api/health": typeof ApiHealthRoute
   "/editor/$projectId": typeof EditorProjectIdRouteWithChildren
   "/game/$packageId": typeof GamePackageIdRouteWithChildren
   "/settings/common": typeof LauncherSettingsCommonRoute
@@ -560,6 +567,7 @@ export interface FileRoutesByTo {
   "/serapacks": typeof LauncherSerapacksRoute
   "/action/discard-failed-game": typeof ActionDiscardFailedGameRoute
   "/action/recover-game-save": typeof ActionRecoverGameSaveRoute
+  "/api/health": typeof ApiHealthRoute
   "/editor/$projectId": typeof EditorProjectIdRouteWithChildren
   "/game/$packageId": typeof GamePackageIdRouteWithChildren
   "/settings/common": typeof LauncherSettingsCommonRoute
@@ -622,6 +630,7 @@ export interface FileRoutesById {
   "/_launcher/settings": typeof LauncherSettingsRouteWithChildren
   "/action/discard-failed-game": typeof ActionDiscardFailedGameRoute
   "/action/recover-game-save": typeof ActionRecoverGameSaveRoute
+  "/api/health": typeof ApiHealthRoute
   "/editor/$projectId": typeof EditorProjectIdRouteWithChildren
   "/game/$packageId": typeof GamePackageIdRouteWithChildren
   "/_launcher/settings/common": typeof LauncherSettingsCommonRoute
@@ -697,6 +706,7 @@ export interface FileRouteTypes {
     | "/settings"
     | "/action/discard-failed-game"
     | "/action/recover-game-save"
+    | "/api/health"
     | "/editor/$projectId"
     | "/game/$packageId"
     | "/settings/common"
@@ -768,6 +778,7 @@ export interface FileRouteTypes {
     | "/serapacks"
     | "/action/discard-failed-game"
     | "/action/recover-game-save"
+    | "/api/health"
     | "/editor/$projectId"
     | "/game/$packageId"
     | "/settings/common"
@@ -829,6 +840,7 @@ export interface FileRouteTypes {
     | "/_launcher/settings"
     | "/action/discard-failed-game"
     | "/action/recover-game-save"
+    | "/api/health"
     | "/editor/$projectId"
     | "/game/$packageId"
     | "/_launcher/settings/common"
@@ -900,6 +912,7 @@ export interface RootRouteChildren {
   EditorRoute: typeof EditorRouteWithChildren
   ActionDiscardFailedGameRoute: typeof ActionDiscardFailedGameRoute
   ActionRecoverGameSaveRoute: typeof ActionRecoverGameSaveRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   GamePackageIdRoute: typeof GamePackageIdRouteWithChildren
   ActionLoadGamePackageIdRoute: typeof ActionLoadGamePackageIdRoute
 }
@@ -967,6 +980,13 @@ declare module "@tanstack/react-router" {
       path: "/action/recover-game-save"
       fullPath: "/action/recover-game-save"
       preLoaderRoute: typeof ActionRecoverGameSaveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/health": {
+      id: "/api/health"
+      path: "/api/health"
+      fullPath: "/api/health"
+      preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/editor/$projectId": {
@@ -1821,6 +1841,7 @@ const rootRouteChildren: RootRouteChildren = {
   EditorRoute: EditorRouteWithChildren,
   ActionDiscardFailedGameRoute: ActionDiscardFailedGameRoute,
   ActionRecoverGameSaveRoute: ActionRecoverGameSaveRoute,
+  ApiHealthRoute: ApiHealthRoute,
   GamePackageIdRoute: GamePackageIdRouteWithChildren,
   ActionLoadGamePackageIdRoute: ActionLoadGamePackageIdRoute,
 }

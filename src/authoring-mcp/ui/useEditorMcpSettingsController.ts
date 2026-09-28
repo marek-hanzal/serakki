@@ -14,12 +14,9 @@ export namespace useEditorMcpSettingsController {
 		readonly clearErrorFn: () => void;
 		readonly error?: string;
 		readonly ngrokDomain: string;
-		readonly port: string;
 		readonly saveNgrokFn: () => void;
-		readonly savePortFn: () => void;
 		readonly setAuthtokenFn: (value: string) => void;
 		readonly setNgrokDomainFn: (value: string) => void;
-		readonly setPortFn: (value: string) => void;
 	}
 }
 
@@ -29,11 +26,9 @@ export const useEditorMcpSettingsController = ({
 	overview,
 }: useEditorMcpSettingsController.Props): useEditorMcpSettingsController.Output => {
 	const translator = useTranslator();
-	const [portDraft, setPortDraftFn] = useState<string>();
 	const [authtoken, setAuthtokenFn] = useState("");
 	const [ngrokDomainDraft, setNgrokDomainDraftFn] = useState<string>();
 	const [error, setErrorFn] = useState<string>();
-	const port = portDraft ?? (overview === undefined ? "" : String(overview.port));
 	const ngrokDomain = ngrokDomainDraft ?? overview?.ngrokDomain ?? "";
 
 	return {
@@ -41,7 +36,6 @@ export const useEditorMcpSettingsController = ({
 		clearErrorFn: () => setErrorFn(undefined),
 		error,
 		ngrokDomain,
-		port,
 		saveNgrokFn: () => {
 			if (authtoken.trim() === "") {
 				setErrorFn(translator.textFn("Paste an ngrok authtoken first."));
@@ -66,26 +60,10 @@ export const useEditorMcpSettingsController = ({
 			setAuthtokenFn("");
 			setNgrokDomainDraftFn(undefined);
 		},
-		savePortFn: () => {
-			const candidate = Number(port);
-			if (!Number.isInteger(candidate) || candidate < 1_024 || candidate > 65_535) {
-				setErrorFn(translator.textFn("Use a port from 1024 to 65535."));
-				return;
-			}
-			onConfigureFn({
-				type: "port",
-				port: candidate,
-			});
-			setPortDraftFn(undefined);
-		},
 		setAuthtokenFn,
 		setNgrokDomainFn: (value) => {
 			setErrorFn(undefined);
 			setNgrokDomainDraftFn(value);
-		},
-		setPortFn: (value) => {
-			setErrorFn(undefined);
-			setPortDraftFn(value);
 		},
 	};
 };

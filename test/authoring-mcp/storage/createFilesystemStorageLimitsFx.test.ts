@@ -41,7 +41,7 @@ describe("filesystem MCP storage limits", () => {
 		const storage = await createStorage(root);
 
 		expect(storage).toBeDefined();
-		await expect(Effect.runPromise(storage.readPortFx)).rejects.toThrow();
+		await expect(Effect.runPromise(storage.ensureSecretFx)).rejects.toThrow();
 	});
 
 	it("bounds public OAuth client registration", async () => {
@@ -52,7 +52,6 @@ describe("filesystem MCP storage limits", () => {
 		writeFileSync(
 			join(root, "mcp.json"),
 			JSON.stringify({
-				port: 32_310,
 				password: "serakki_mcp_fixture",
 				clients: Array.from(
 					{

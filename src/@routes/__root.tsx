@@ -1,4 +1,11 @@
-import { createRootRouteWithContext, Outlet, useRouter } from "@tanstack/react-router";
+import {
+	createRootRouteWithContext,
+	HeadContent,
+	Outlet,
+	Scripts,
+	useRouter,
+} from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { Effect } from "effect";
 import { Canvas } from "~/ui/ui/Canvas";
 import { RootFatalErrorView } from "~/application-shell/ui/RootFatalErrorView";
@@ -23,7 +30,45 @@ const RootRouteFatalErrorView = ({ error }: { readonly error: unknown }) => {
 	);
 };
 
+const RootShell = ({ children }: { readonly children: ReactNode }) => {
+	// The existing Electron renderer mounts RouterProvider inside #root.
+	if (typeof window !== "undefined") return <>{children}</>;
+	return (
+		<html
+			lang="en"
+			data-accent="rose"
+			style={{
+				background: "#000",
+				colorScheme: "dark",
+			}}
+		>
+			<head>
+				<meta charSet="UTF-8" />
+				<meta
+					name="viewport"
+					content="width=device-width, initial-scale=1.0"
+				/>
+				<title>Serakki</title>
+				<HeadContent />
+			</head>
+			<body
+				style={{
+					background: "#000",
+				}}
+			>
+				<div id="root">
+					<main data-ui="StartupLoading" />
+					{children}
+				</div>
+				<Scripts />
+			</body>
+		</html>
+	);
+};
+
 export const Route = createRootRouteWithContext<RootContext>()({
+	ssr: false,
+	shellComponent: RootShell,
 	/** Mounting the root viewport must never imply a playable Game resource. */
 	component: () => (
 		<Canvas>

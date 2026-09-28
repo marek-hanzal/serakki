@@ -74,7 +74,7 @@ The repository also builds a local `serakki-cli`. To discover its current comman
 
 `argc platform-check` is the narrower hosted macOS/Windows portability gate. It runs the production build plus real filesystem, Electron, pack, source, and schema-writer suites. Use focused tests during implementation; this does not replace the complete closing gate.
 
-Serakki is Electron-only and requires WebGL or WebGPU for its Board. If neither renderer is available, startup shows a standalone graphics alert instead of the game menu. There is no web target or browser-storage fallback. Development uses the Vite renderer; packaged builds serve the same history-routed application from `serakki://app/`. Disposable build output lives below `.out/`; the official project owns its ignored `game/serakki/build/` artifacts.
+Serakki is Electron-only and requires WebGL or WebGPU for its Board. If neither renderer is available, startup shows a standalone graphics alert instead of the game menu. There is no standalone browser distribution or browser-storage fallback. Development uses the Vite renderer; packaged builds serve the history-routed application through TanStack Start on a local loopback port (default `32310`, selectable with `--port` at launch). Electron main embeds the Nitro middleware and owns the listener lifecycle. `/api` and OAuth's standard `/.well-known` metadata endpoints are available to ordinary loopback HTTP clients; UI routes and assets require the Electron session. Native Editor and Game resources still use `serakki://app/`. Disposable build output lives below `.out/` and `.output/`; the official project owns its ignored `game/serakki/build/` artifacts.
 
 Settings → Dev includes a two-click **Hard reset**. It permanently deletes the entire `~/.serakki` data root (including managed Editor projects, installed games, saves, preferences, and logs) and restarts the app. Projects stored outside that root are not deleted.
 
@@ -98,7 +98,7 @@ MCP Board Templates have focused collection/detail reads. `template_detail` show
 
 MCP `schema_json({ id, resolveDepth })` optionally inlines registered schema references. `resolveDepth` defaults to `0` (the original response) and accepts integers from `0` through `2`; each followed `$ref` consumes one level, independently per branch. Cycles, unknown references, and references at the limit remain visible as `$ref`. Embedded local fragment references retain their original resource identity. The shallow limit avoids enormous expanded authoring schemas; request remaining `$ref` IDs separately. It bounds reference depth, not a fixed response byte size.
 
-Start Local or Remote MCP from the Editor's MCP screen for the open project. Local MCP uses the port saved there; Remote MCP uses the configured ngrok tunnel. The CLI can still list and edit saved Editor projects, but it does not start an MCP server.
+Enable Local or Remote MCP from the Editor's MCP screen for the open project. Both use `/api/mcp` on the application's launch port. Remote MCP opens the configured ngrok tunnel and requires OAuth on that route, including for localhost clients while Remote is enabled. The CLI can still list and edit saved Editor projects, but it does not start MCP.
 
 ## Distribution
 

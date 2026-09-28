@@ -10,7 +10,6 @@ describe("RendererDevelopmentUrl", () => {
 			origin: "http://127.0.0.1:4040",
 			hostname: "127.0.0.1",
 			port: 4040,
-			webSocketEndpoint: "ws://127.0.0.1:4040/",
 		});
 	});
 

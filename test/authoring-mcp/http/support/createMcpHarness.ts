@@ -62,13 +62,44 @@ export const reserveReleasedPort = () =>
 		});
 	});
 
-export const createTestStorage = async (
-	port?: number,
-	ngrok?: {
-		readonly authtoken: string;
-		readonly domain: string;
-	},
+export const createMcpHost = async (
+	registerCleanup: (cleanup: () => Promise<void> | void) => void = registerMcpCleanup,
 ) => {
+	let ownership: ServerOwnership | undefined;
+	const server = createServer((request, response) => {
+		if (ownership?.handleRequestFn(request, response)) return;
+		response.writeHead(404).end();
+	});
+	const port = await new Promise<number>((resolve, reject) => {
+		server.once("error", reject);
+		server.listen(0, "127.0.0.1", () => {
+			const address = server.address();
+			if (address === null || typeof address === "string") {
+				reject(new Error("Expected an ephemeral TCP port."));
+				return;
+			}
+			resolve(address.port);
+		});
+	});
+	registerCleanup(
+		() =>
+			new Promise<void>((resolve, reject) => {
+				server.closeAllConnections();
+				server.close((error) => (error === undefined ? resolve() : reject(error)));
+			}),
+	);
+	return {
+		port,
+		attachFn: (candidate: ServerOwnership) => {
+			ownership = candidate;
+		},
+	};
+};
+
+export const createTestStorage = async (ngrok?: {
+	readonly authtoken: string;
+	readonly domain: string;
+}) => {
 	const directory = await mkdtemp(join(tmpdir(), "serakki-editor-mcp-storage-"));
 	registerMcpCleanup(() =>
 		rm(directory, {
@@ -82,7 +113,6 @@ export const createTestStorage = async (
 			runPromiseFn: Effect.runPromise,
 		}),
 	);
-	if (port !== undefined) await Effect.runPromise(storage.writePortFx(port));
 	if (ngrok !== undefined) await Effect.runPromise(storage.writeNgrokFx(ngrok));
 	return storage;
 };
@@ -103,7 +133,7 @@ export const connectMcpClient = async (port: number) => {
 	);
 	registerMcpCleanup(() => client.close());
 	await client.connect(
-		new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/editor/mcp`)),
+		new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/api/mcp`)),
 	);
 	return client;
 };
@@ -122,10 +152,12 @@ export const createMcpHarness = async (
 		Effect.fail(new Error("Board is unavailable in this harness.")),
 ): Promise<McpHarness> => {
 	const repository = await createProjectRepository();
-	const port = await reserveReleasedPort();
-	const storage = await createTestStorage(port);
+	const host = await createMcpHost();
+	const port = host.port;
+	const storage = await createTestStorage();
 	const ownership = Effect.runSync(
 		createEditorMcpOwnershipFx({
+			port,
 			boardCommandFx,
 			writeMcpLogFx,
 			editor: {
@@ -142,6 +174,7 @@ export const createMcpHarness = async (
 			},
 		}),
 	);
+	host.attachFn(ownership);
 	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
 	return {
 		ownership,

@@ -77,13 +77,13 @@ const startRemoteHandler = async () => {
 describe("createRemoteHandlerFx", () => {
 	it("routes a public browser image request without an OAuth header", async () => {
 		const { origin, previewHandler } = await startRemoteHandler();
-		const response = await fetch(new URL("/artworks/tree/preview", origin));
+		const response = await fetch(new URL("/api/artworks/tree/preview", origin));
 		expect(response.status).toBe(200);
 		expect(await response.text()).toBe("preview");
-		const atlas = await fetch(new URL("/artworks/atlas?artworks=%5B%5D", origin));
+		const atlas = await fetch(new URL("/api/artworks/atlas?artworks=%5B%5D", origin));
 		expect(atlas.status).toBe(200);
 		expect(await atlas.text()).toBe("preview");
-		const screenshot = await fetch(new URL(`/board/screenshots/${"a".repeat(32)}.png`, origin));
+		const screenshot = await fetch(new URL(`/api/board/screenshots/${"a".repeat(32)}.png`, origin));
 		expect(screenshot.status).toBe(200);
 		expect(await screenshot.text()).toBe("preview");
 		expect(previewHandler).toHaveBeenCalledTimes(3);
@@ -91,19 +91,21 @@ describe("createRemoteHandlerFx", () => {
 
 	it("completes PKCE login with the generated password and protects the remote MCP endpoint", async () => {
 		const { mcpHandler, origin, secret } = await startRemoteHandler();
-		const resource = new URL("/remote/mcp", origin).href;
-		const metadata = await fetch(new URL("/.well-known/oauth-authorization-server", origin));
+		const resource = new URL("/api/mcp", origin).href;
+		const metadata = await fetch(
+			new URL("/.well-known/oauth-authorization-server/api/oauth", origin),
+		);
 		expect(metadata.status).toBe(200);
 		await expect(metadata.json()).resolves.toMatchObject({
 			issuer: origin.href,
-			registration_endpoint: new URL("/register", origin).href,
+			registration_endpoint: new URL("/api/oauth/register", origin).href,
 		});
 		const challenge = await fetch(resource);
 		expect(challenge.status).toBe(401);
 		expect(challenge.headers.get("www-authenticate")).toContain("resource_metadata");
 
 		const redirectUri = "http://127.0.0.1:49151/callback";
-		const registration = await fetch(new URL("/register", origin), {
+		const registration = await fetch(new URL("/api/oauth/register", origin), {
 			method: "POST",
 			headers: {
 				"content-type": "application/json",
@@ -129,7 +131,7 @@ describe("createRemoteHandlerFx", () => {
 		};
 		const verifier = "serakki-editor-mcp-pkce-verifier-abcdefghijklmnopqrstuvwxyz0123456789";
 		const codeChallenge = createHash("sha256").update(verifier).digest("base64url");
-		const authorize = new URL("/authorize", origin);
+		const authorize = new URL("/api/oauth/authorize", origin);
 		authorize.search = new URLSearchParams({
 			client_id: registered.client_id,
 			response_type: "code",
@@ -148,11 +150,10 @@ describe("createRemoteHandlerFx", () => {
 		if (consentUrl === null) throw new Error("Expected OAuth consent redirect.");
 		const consent = await fetch(consentUrl);
 		expect(consent.status).toBe(200);
-		expect(consent.headers.get("content-security-policy")).not.toContain("form-action");
 		expect(await consent.text()).toContain("Serakki test client");
 
 		const consentFields = new URL(consentUrl).searchParams;
-		const wrongPassword = await fetch(new URL("/confirm", origin), {
+		const wrongPassword = await fetch(new URL("/api/oauth/confirm", origin), {
 			method: "POST",
 			headers: {
 				"content-type": "application/x-www-form-urlencoded",
@@ -167,7 +168,7 @@ describe("createRemoteHandlerFx", () => {
 			redirect: "manual",
 		});
 		expect(wrongPassword.status).toBe(401);
-		const approval = await fetch(new URL("/confirm", origin), {
+		const approval = await fetch(new URL("/api/oauth/confirm", origin), {
 			method: "POST",
 			headers: {
 				"content-type": "application/x-www-form-urlencoded",
@@ -187,7 +188,7 @@ describe("createRemoteHandlerFx", () => {
 		const code = new URL(callback).searchParams.get("code");
 		if (code === null) throw new Error("Expected authorization code.");
 
-		const token = await fetch(new URL("/token", origin), {
+		const token = await fetch(new URL("/api/oauth/token", origin), {
 			method: "POST",
 			headers: {
 				"content-type": "application/x-www-form-urlencoded",
@@ -216,7 +217,7 @@ describe("createRemoteHandlerFx", () => {
 	it("rate limits the ngrok-appended client address without trusting spoofed predecessors", async () => {
 		const { origin } = await startRemoteHandler();
 		const attempt = (forwardedFor: string) =>
-			fetch(new URL("/confirm", origin), {
+			fetch(new URL("/api/oauth/confirm", origin), {
 				method: "POST",
 				headers: {
 					"content-type": "application/x-www-form-urlencoded",

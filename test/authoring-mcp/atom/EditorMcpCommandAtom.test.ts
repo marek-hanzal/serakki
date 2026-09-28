@@ -18,7 +18,7 @@ const mcpState = vi.hoisted(
 			},
 			remote: {
 				type: "ready" as const,
-				url: "https://stable-example.ngrok-free.app/remote/mcp",
+				url: "https://stable-example.ngrok-free.app/api/mcp",
 			},
 		},
 	}),

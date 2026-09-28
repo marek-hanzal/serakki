@@ -22,7 +22,9 @@ clean_desktop() {
 }
 
 build_desktop() {
+	vite build
 	electron-vite build
+	cp .out/desktop/build/renderer/electron-renderer.html .out/desktop/build/renderer/index.html
 	node --check .out/desktop/build/main/index.js
 }
 
@@ -112,7 +114,7 @@ format_check() {
 dependency_check() {
 	depcruise \
 		src electron shared scripts test \
-		electron.vite.config.ts vitest.config.ts \
+		electron.vite.config.ts vite.config.ts vitest.config.ts \
 		--output-type err-long
 }
 
@@ -552,7 +554,7 @@ dev-control() {
 mcp-inspect() {
 	mcp-inspector \
 		--web \
-		--server-url http://127.0.0.1:32310/editor/mcp \
+		--server-url http://127.0.0.1:32310/api/mcp \
 		--transport http
 }
 
@@ -565,6 +567,7 @@ build() {
 # @cmd Open the unpacked macOS arm64 application
 # @flag --build Force a rebuild before opening the application
 # @flag --skip-serapack Skip bundled game Serapack packing and verification
+# @option --port Port for the local app server (defaults to 32310)
 preview-macos() {
 	local application
 	application=.out/desktop/release/mac-arm64/Serakki.app
@@ -584,7 +587,11 @@ preview-macos() {
 			--dir \
 			--publish never
 	fi
-	open "$application"
+	if [[ -n "${argc_port:-}" ]]; then
+		open "$application" --args --port "$argc_port"
+	else
+		open "$application"
+	fi
 }
 
 # @cmd Run the compiled Serakki CLI

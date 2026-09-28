@@ -35,7 +35,7 @@ it.each([
 		);
 		registerMcpCleanup(() => client.close());
 		await client.connect(
-			new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/editor/mcp`)),
+			new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/api/mcp`)),
 		);
 		const catalog = await client.listTools();
 		const additive = new Set([

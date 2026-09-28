@@ -59,7 +59,7 @@ renderer      → RendererRuntime
 product CLI   → NodeRuntime.runMain
 ```
 
-Electron main owns the Editor MCP server and optional ngrok tunnel for the open project. The product CLI remains a separate Node runtime for project and game commands; it does not start MCP.
+Electron main mounts the Editor MCP handler on the application's local Start listener and owns the optional ngrok tunnel for the open project. Local MCP enables direct `/api/mcp` access. Remote MCP tunnels the same port and requires OAuth on the same route for every client while enabled. The product CLI remains a separate Node runtime for project and game commands; it does not start MCP.
 
 Application Runtime also owns the renderer's one process-lifetime Atom registry/runtime bridge. It installs exact lower capabilities and never becomes a second source of their state. Ordinary components, callbacks and IPC handlers do not create private runtimes or Promise schedulers.
 
@@ -126,7 +126,7 @@ Runtime + committed events
 
 Tile Interaction owns pointer gestures and submits exact Item Interaction commands. Runtime commits immediately; animation and audio may lag, redirect, collapse or skip without gating gameplay, Tick, publication or save. See [`src/game-scene/README.md`](src/game-scene/README.md).
 
-The router uses history routing in development and packaged Electron. Renderer bootstrap requires WebGL or WebGPU before mounting Launcher or the router; if neither is available, it renders a standalone graphics alert. Pixi admits only those two backends, preferring WebGL. `/` owns the Launcher startup splash; Launcher creates no Game; the Game parent owns the installed resource. Blocking load, leave, reset, recovery and exit operations are explicit action leaves.
+The router uses history routing in development and packaged Electron. TanStack Start serves the packaged renderer with SSR disabled for the application routes; client bootstrap keeps the existing Launcher, Editor, and Game behavior. Electron main loads the packaged Nitro middleware in its own Node runtime, binds the local HTTP listener on `127.0.0.1`, and closes it with the app. The default port is `32310`; `--port` selects a different port only at launch. Renderer bootstrap requires WebGL or WebGPU before mounting Launcher or the router; if neither is available, it renders a standalone graphics alert. Pixi admits only those two backends, preferring WebGL. `/` owns the Launcher startup splash; Launcher creates no Game; the Game parent owns the installed resource. Blocking load, leave, reset, recovery and exit operations are explicit action leaves.
 
 ## Electron and security
 
@@ -134,7 +134,7 @@ Electron main owns native windows, protocols, privileged IPC and GUI-side filesy
 
 Hard reset is a trusted, path-free main-process request. It relaunches with a one-shot reset flag and exits the old process; the replacement process removes the canonical application data root before initializing diagnostics, repositories, or gameplay services. It never removes the root while the old application can still write into it.
 
-Development admits only the configured loopback Vite origin. Packaged builds admit only `serakki://app/*`. Navigation, frames, popups, permissions, CSP and privileged channels fail closed. HTTP(S) links requesting a new window from the trusted renderer open in the system browser; Electron popups remain denied, as do other URL schemes and URLs containing credentials. IPC validates the registered Serakki `webContents`, exact main frame and current trusted URL; an ID alone is not authorization.
+Development admits only the configured loopback Vite origin. Packaged builds admit only their exact local Start origin for the renderer; `serakki://app/editor/resource` and `serakki://app/game/resource` continue to stream native media. The local HTTP listener exposes `/api` and OAuth's standard `/.well-known` metadata paths to ordinary clients; UI routes and assets require the launch-scoped Electron session cookie. Navigation, frames, popups, permissions and privileged channels fail closed. HTTP(S) links requesting a new window from the trusted renderer open in the system browser; Electron popups remain denied, as do other URL schemes and URLs containing credentials. IPC validates the registered Serakki `webContents`, exact main frame and current trusted URL; an ID alone is not authorization.
 
 ## Persistence and Editor
 

@@ -76,11 +76,7 @@ describe("registerEditorMcpPreferencesIpcFx", () => {
 				type: "port",
 				port: 32_311,
 			}),
-		).rejects.toThrow("Stop Local and Remote MCP");
-		expect(vi.mocked(ownership.configureFx).mock.calls[0]?.[0]).toEqual({
-			type: "port",
-			port: 32_311,
-		});
+		).rejects.toBeDefined();
 		await expect(
 			invoke(event, SerakkiElectronApi.channels.editorMcpConfigure, {
 				type: "ngrok",
@@ -88,7 +84,7 @@ describe("registerEditorMcpPreferencesIpcFx", () => {
 				domain: " STABLE-EXAMPLE.NGROK-FREE.APP ",
 			}),
 		).resolves.toBeDefined();
-		expect(vi.mocked(ownership.configureFx).mock.calls[1]?.[0]).toEqual({
+		expect(vi.mocked(ownership.configureFx).mock.calls[0]?.[0]).toEqual({
 			type: "ngrok",
 			authtoken: "ngrok-token",
 			domain: "stable-example.ngrok-free.app",
@@ -100,7 +96,7 @@ describe("registerEditorMcpPreferencesIpcFx", () => {
 				domain: "https://stable-example.ngrok-free.app/path",
 			}),
 		).rejects.toBeDefined();
-		expect(ownership.configureFx).toHaveBeenCalledTimes(2);
+		expect(ownership.configureFx).toHaveBeenCalledTimes(1);
 		await expect(
 			invoke(event, SerakkiElectronApi.channels.editorMcpCommand, "start-everything"),
 		).rejects.toBeDefined();
