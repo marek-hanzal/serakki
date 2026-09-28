@@ -1,33 +1,95 @@
-# Serakki
+# Serakki offline agent workspace
 
-<p align="center">
-  <img src="game/serakki/image/t7gotajnzi1aokgvtn405yng.png" alt="Serakki logo with winged unicorns and magical machinery" width="100%" />
-</p>
+This permanent **transport-only** branch is `agent/workspace-export`.
+**Never merge it into main.** Its tree deliberately contains no game code and no
+release/check workflows. It exports the real `main`, not this helper branch.
 
-Serakki is an offline desktop economy game about merging items and building production chains. Its Editor lets authors create portable games and test them on the same engine players use.
+## Contract
 
-## Run locally
+A push to this branch starts **Agent workspace export**. Each run fetches main
+once, then pins that exact commit for both source and dependencies. A later push
+to main does not change the in-flight export. Re-running a job takes a new main
+snapshot; artifact names and `identity.txt` disclose the actual source commit.
 
-[`mise.toml`](mise.toml) pins the toolchain. Install it, then run:
+There is no schedule and no main-push trigger. Reuse a successful, unexpired
+artifact for the required main SHA before requesting another export. Artifacts
+expire after seven days; the workflow remains available and can regenerate them.
 
-```bash
-mise install
-argc install
-argc dev
+The two separate artifacts contain:
+
+- **Source:** a `.tgz` with the exact shallow/partial `.git` and worktree, complete
+  tree manifest, commit/tree identity, sparse rules, lockfile, toolchain and
+  SHA-256 checksums. `game/serakki/{artwork,music,image,sfx}` is omitted; all other
+  tracked source is retained. No `node_modules` is accepted or archived.
+- **Cache:** only npm `_cacache`, plus lockfile, identity, toolchain and checksums.
+  Its name is keyed by the complete lockfile SHA-256 and Linux x64. It contains
+  neither `node_modules` nor npm config/logs. A second clean `npm ci --offline`
+  must succeed before this artifact is published. A dependency failure does not
+  hide the already published source artifact.
+
+The runner uses Node 22 and its bundled npm, matching the offline agent's
+supported install path. This is a **cache transport**, not Serakki's release
+or prescribed validation toolchain. Package versions come from the captured
+lockfile; no dependency or lockfile update is performed. Package install scripts,
+Electron downloads, game builds, tests, signing and release actions do not run.
+The source uses anonymous HTTPS to this public repository; no token or checkout
+credential is stored in the archived `.git`. Workflow permission is contents:read.
+A future private repository needs an explicitly credential-safe transport change.
+
+## Request through the GitHub connector
+
+The connector currently has no workflow-dispatch action. Use an **empty commit**
+to the existing helper branch; never recreate workflows or modify main:
+
+1. `GitHub.fetch` the current `git/ref/heads/main`. Record the desired SHA.
+2. Inspect workflow runs with `GitHub.fetch` at
+   `https://api.github.com/repos/marek-hanzal/serakki/actions/workflows/agent-workspace-export.yml/runs?branch=agent%2Fworkspace-export&per_page=20`.
+   Inspect artifacts and reuse a successful matching source export when present.
+   Follow pagination when needed; do not use `fetch_commit_workflow_runs`, which
+   filters to pull-request runs and misses these push runs.
+3. If export is needed, fetch `git/ref/heads/agent/workspace-export`, then fetch
+   `git/commits/<helper-head>` to get its tree SHA.
+4. Call `GitHub.create_commit` with that **unchanged tree**, the current helper
+   head as `parent_sha`, and message `chore(agent): request current main export`.
+5. Call `GitHub.update_ref` with `branch_name: agent/workspace-export`, the new commit SHA,
+   and `force: false`. On a non-fast-forward conflict, reread the helper ref and
+   create a new child; never force-push over another request.
+6. Find the exact run via `GitHub.fetch`:
+   `https://api.github.com/repos/marek-hanzal/serakki/actions/runs?head_sha=<request-commit>&event=push`.
+   The run head SHA is the **helper request**, not the exported source SHA.
+7. Use `fetch_workflow_run_jobs`, `fetch_workflow_run_artifacts`, then
+   `download_workflow_artifact` for both artifact IDs. Choose a matching attempt;
+   a source-only run is not proof that a cache was produced. The download tool
+   returns real attachable bytes, not just an unreachable download URL.
+
+If main advanced before the runner fetched it, compare the actual source SHA
+with the requested baseline. Record the new baseline or request another export;
+never relabel an artifact with a SHA it does not contain. No user upload is needed
+while the connector retains repository write and artifact-download access.
+
+## Consume without losing existing work
+
+Verify each artifact ZIP's digest against the GitHub artifact metadata, then its
+internal `SHA256SUMS`. Verify source/cache lockfiles are byte-identical and match
+the cache name. Extract only to a safe staging location; preserve `.git`, modes,
+symlinks and sparse rules from the inner tar. Keep source media exclusions intact.
+
+For a new workspace, use this exact git checkout. For an existing workspace,
+inspect dirty state first, preserve local refs/commits, import Git objects and the
+new shallow/promisor checkpoint, then advance the clean local main. Do not delete
+or replace the workspace or its `.git`, and never overwrite unrelated edits.
+Verify HEAD, the full tree SHA, every non-excluded tracked blob/mode, clean status
+and `git fsck --full`. Missing excluded media are intentional promisor objects,
+not evidence that an unchanged file has been deleted upstream.
+
+Extract `_cacache` into an npm cache directory and run from the captured source:
+
+```sh
+npm ci --offline --ignore-scripts --omit=peer --include=dev --include=optional \
+  --no-audit --no-fund --cache /absolute/path/to/cache
 ```
 
-Run `argc --help` to discover commands and `argc check` for the complete repository gate. [`Argcfile.sh`](Argcfile.sh) owns their definitions; there are no repository npm scripts. The product CLI is exposed through `argc preview-cli --build -- --help`; its authoring commands and resource rules are covered in [`CONFIG.md`](CONFIG.md).
-
-## Find your way
-
-| Looking for | Read |
-| --- | --- |
-| Gameplay rules | [`GAME.MD`](GAME.MD) |
-| Game projects, Editor authoring, validation, and CLI import/pack | [`CONFIG.md`](CONFIG.md) |
-| Runtime, Electron, persistence, security, and delivery | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
-| Versions, saves, Serapack format, and provenance | [`VERSION.md`](VERSION.md) |
-| An owning domain or its local map | [`DOMAIN_ATLAS.md`](DOMAIN_ATLAS.md) |
-| Editor MCP tools and graph queries | [`src/authoring-mcp/README.md`](src/authoring-mcp/README.md), [`src/graph/README.md`](src/graph/README.md) |
-| Agent workflow and implementation rules | [`AGENTS.md`](AGENTS.md), [`CODE_GRAMMAR.md`](CODE_GRAMMAR.md) |
-
-[`LICENSE`](LICENSE) explains repository terms; [`CREDITS.md`](CREDITS.md) credits the people, tools, and resources behind Serakki.
+Recheck `package.json` and the lockfile against HEAD. The cache is Linux x64 only
+and contains no downloaded Electron executable. Use current `AGENTS.md` and
+`Argcfile.sh` for source work and tests; successful export/install is not a green
+repository gate. The main source tree does not contain this helper workflow.

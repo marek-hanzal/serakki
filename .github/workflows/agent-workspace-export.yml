@@ -1,0 +1,126 @@
+name: Agent workspace export
+run-name: Export current main for offline agents
+
+# This transport-only branch is never merged into main.
+# A connector-created empty commit requests a new export without editing this file.
+on:
+  push:
+    branches:
+      - agent/workspace-export
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-workspace-export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install the agent-compatible cache toolchain
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Fetch and pin main without credentials or game media
+        id: source
+        env:
+          SOURCE_REPOSITORY: ${{ github.repository }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          SOURCE_ROOT="$RUNNER_TEMP/serakki-source"
+          EXPORT_ROOT="$RUNNER_TEMP/serakki-export"
+          CACHE_ROOT="$RUNNER_TEMP/serakki-npm-cache"
+          mkdir -p "$SOURCE_ROOT" "$EXPORT_ROOT/source" "$EXPORT_ROOT/cache" "$CACHE_ROOT"
+          printf 'SOURCE_ROOT=%s\nEXPORT_ROOT=%s\nCACHE_ROOT=%s\n' "$SOURCE_ROOT" "$EXPORT_ROOT" "$CACHE_ROOT" >> "$GITHUB_ENV"
+          git init --initial-branch=main "$SOURCE_ROOT"
+          cd "$SOURCE_ROOT"
+          test "$(node -p 'process.platform + "-" + process.arch')" = linux-x64
+          git remote add origin "https://github.com/${SOURCE_REPOSITORY}.git"
+          git config remote.origin.fetch '+refs/heads/main:refs/remotes/origin/main'
+          git config remote.origin.promisor true
+          git config remote.origin.partialclonefilter blob:none
+          git -c protocol.version=2 fetch --no-tags --depth=1 --filter=blob:none origin refs/heads/main
+          SOURCE_SHA="$(git rev-parse FETCH_HEAD)"
+          git config core.sparseCheckout true
+          git config core.sparseCheckoutCone false
+          mkdir -p .git/info
+          printf '%s\n' '/*' '!/game/serakki/artwork/' '!/game/serakki/music/' '!/game/serakki/image/' '!/game/serakki/sfx/' > .git/info/sparse-checkout
+          git ls-tree -r --name-only "$SOURCE_SHA" > "$EXPORT_ROOT/tracked-paths.txt"
+          if grep -Eq '(^|/)node_modules(/|$)' "$EXPORT_ROOT/tracked-paths.txt"; then
+            echo 'Refusing to export tracked node_modules.' >&2
+            exit 1
+          fi
+          git checkout -B main "$SOURCE_SHA"
+          git update-ref refs/remotes/origin/main "$SOURCE_SHA"
+          git branch --set-upstream-to=origin/main main
+          test -z "$(git status --porcelain)"
+          test ! -d node_modules
+          git fsck --full
+          SOURCE_TREE="$(git rev-parse 'HEAD^{tree}')"
+          LOCK_SHA="$(sha256sum package-lock.json | cut -d ' ' -f 1)"
+          printf 'source_sha=%s\nlock_sha=%s\n' "$SOURCE_SHA" "$LOCK_SHA" >> "$GITHUB_OUTPUT"
+          printf 'SOURCE_SHA=%s\nLOCK_SHA=%s\n' "$SOURCE_SHA" "$LOCK_SHA" >> "$GITHUB_ENV"
+          git ls-tree -r --full-tree HEAD > "$EXPORT_ROOT/source/tree.tsv"
+          printf '%s\n%s\n' "$SOURCE_SHA" "$SOURCE_TREE" > "$EXPORT_ROOT/source/identity.txt"
+          cp .git/info/sparse-checkout "$EXPORT_ROOT/source/sparse-checkout.txt"
+          cp package-lock.json "$EXPORT_ROOT/source/package-lock.json"
+          printf 'node=%s\nnpm=%s\nplatform=linux\narch=x64\ninstall=npm ci --ignore-scripts --omit=peer --include=dev --include=optional --no-audit --no-fund\n' "$(node --version)" "$(npm --version)" > "$EXPORT_ROOT/source/toolchain.txt"
+          # Archive before npm runs: includes .git and modes, never node_modules.
+          tar -czf "$EXPORT_ROOT/source/serakki-source-${SOURCE_SHA}.tgz" -C "$SOURCE_ROOT" .
+          cd "$EXPORT_ROOT/source"
+          sha256sum *.tgz *.txt package-lock.json tree.tsv > SHA256SUMS
+          {
+            echo "## Offline workspace"
+            echo "Source commit: \`$SOURCE_SHA\`"
+            echo "Source tree: \`$SOURCE_TREE\`"
+            echo "Lock SHA-256: \`$LOCK_SHA\`"
+            echo 'Sparse, shallow Git checkpoint; game media omitted. No package scripts, build, signing or release.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish source independently of dependency preparation
+        uses: actions/upload-artifact@v6
+        with:
+          name: serakki-agent-source-${{ steps.source.outputs.source_sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/serakki-export/source/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+      - name: Prepare and prove the lock-matched offline cache
+        env:
+          NPM_CONFIG_ENGINE_STRICT: 'false'
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: |
+          set -euo pipefail
+          cd "$SOURCE_ROOT"
+          npm ci --ignore-scripts --omit=peer --include=dev --include=optional --no-audit --no-fund --cache "$CACHE_ROOT"
+          # A second clean install must succeed without any registry access.
+          npm ci --offline --ignore-scripts --omit=peer --include=dev --include=optional --no-audit --no-fund --cache "$CACHE_ROOT"
+          git diff --exit-code -- package.json package-lock.json
+          test -z "$(git status --porcelain)"
+          test "$(sha256sum package-lock.json | cut -d ' ' -f 1)" = "$LOCK_SHA"
+          cp "$EXPORT_ROOT/source/identity.txt" "$EXPORT_ROOT/source/toolchain.txt" "$EXPORT_ROOT/cache/"
+          cp package-lock.json "$EXPORT_ROOT/cache/package-lock.json"
+          # Only npm's content-addressed cache; no config, tokens, logs or modules.
+          tar -czf "$EXPORT_ROOT/cache/serakki-npm-cache-linux-x64-${LOCK_SHA}.tgz" -C "$CACHE_ROOT" _cacache
+          cd "$EXPORT_ROOT/cache"
+          sha256sum *.tgz *.txt package-lock.json > SHA256SUMS
+          echo 'Offline cache proof: a fresh npm ci --offline passed; source/lockfile unchanged.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish verified Linux x64 npm cache
+        uses: actions/upload-artifact@v6
+        with:
+          name: serakki-agent-npm-cache-linux-x64-${{ steps.source.outputs.lock_sha }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/serakki-export/cache/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
