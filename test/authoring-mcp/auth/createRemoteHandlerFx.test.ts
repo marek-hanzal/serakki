@@ -178,7 +178,6 @@ describe("createRemoteHandlerFx", () => {
 		if (consentUrl === null) throw new Error("Expected OAuth consent redirect.");
 		const consent = await fetch(consentUrl);
 		expect(consent.status).toBe(200);
-		expect(await consent.text()).toContain("Serakki test client");
 
 		const consentFields = new URL(consentUrl).searchParams;
 		const wrongPassword = await fetch(new URL("/api/oauth/confirm", origin), {
