@@ -173,13 +173,13 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 			yield* surface.renderDropFeedbackFx(null, null);
 			return null;
 		}
+		const cachedSource =
+			!force && drag.targetKey === targetFacts.stableKey ? drag.previewSource : null;
 		if (
-			!force &&
-			drag.targetKey === targetFacts.stableKey &&
-			drag.previewSource !== null &&
-			drag.previewSource.id === sourceItem.id &&
-			drag.previewSource.revision === sourceItem.revision &&
-			isSameTileActorLocationFn(drag.previewSource.location, sourceItem.location)
+			cachedSource !== null &&
+			cachedSource.id === sourceItem.id &&
+			cachedSource.revision === sourceItem.revision &&
+			isSameTileActorLocationFn(cachedSource.location, sourceItem.location)
 		) {
 			yield* projectTargetFx(drag);
 			return sourceItem;

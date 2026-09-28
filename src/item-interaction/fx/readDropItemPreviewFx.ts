@@ -74,6 +74,7 @@ export const readDropItemPreviewFx = Effect.fnUntraced(function* ({
 	) {
 		return rejectedFn(DropItemRejectedReason.StaleSource);
 	}
+	// biome-ignore lint/plugin/review-if-heavy-block: Preview validates source identity first, then empty and occupied targets with distinct rejection reasons.
 	if (target.occupant === null) {
 		if (source.location.space !== target.location.space) {
 			return rejectedFn(DropItemRejectedReason.InvalidTarget);

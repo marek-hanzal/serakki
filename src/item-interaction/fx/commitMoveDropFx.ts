@@ -120,6 +120,7 @@ const moveItemFx = Effect.fn("moveItemFx")(function* ({
 				}).filter((candidate) => candidate.itemId !== itemId),
 				location,
 			});
+			// biome-ignore lint/plugin/review-if-heavy-block: Ordered move guards preserve stale-source, same-cell, cross-Space, occupancy, and bounds outcomes before mutation.
 			if (claim !== undefined) {
 				return yield* Effect.fail(
 					new LocationOccupiedError({
