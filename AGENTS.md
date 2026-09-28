@@ -147,6 +147,8 @@ Run at least one standalone read-only reviewer for substantial code or architect
 
 A review is read-only unless implementation or external tracking is explicitly requested. Record `.git`, HEAD/baseline/range, dirty state, and toolchain; review the diff plus complete touched ownership boundaries. Each finding states contract, exact location, actual behavior, impact, evidence type, required behavior, and focused proof. Distinguish reproduced, generated-output observation, deterministic test, direct structural inference, and speculation (not a finding). P1 means release/security/data/canonical-truth/core-lifecycle blocker; P2 means material recoverable contract or maintenance defect. Ignore taste and hypothetical extensibility.
 
+When Biome reports `noExcessiveCognitiveComplexity` in touched code, review the flagged function's branching and responsibilities and state whether it actually needs maintenance. Refactor only when that review finds a clearer flow or a coherent responsibility to extract; do not split code solely to lower the score.
+
 Validate focused → affected → broad as risk requires, using `argc`; report hangs, failures, skipped platforms, and generated/package smoke honestly. Preserve unrelated worktree changes and remove probes. If issue tracking is requested, search open/closed Issues before creating or duplicating anything.
 
 ## Product boundaries
