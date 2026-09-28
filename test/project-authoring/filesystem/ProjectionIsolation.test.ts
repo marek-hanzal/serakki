@@ -1,0 +1,89 @@
+import { Effect } from "effect";
+import { afterEach, expect, it } from "vitest";
+import { createProjectTestHarness } from "./support/createProjectTestHarness";
+
+let closeFn: (() => Promise<void>) | undefined;
+afterEach(async () => {
+	await closeFn?.();
+	closeFn = undefined;
+});
+
+it("detaches nested committed and read projections without weakening schema or revision admission", async () => {
+	const harness = await createProjectTestHarness("serakki-projection-isolation-");
+	closeFn = harness.close;
+	const repository = await harness.openRepository();
+	const project = await harness.createProject(repository);
+	const candidate = {
+		...project.config,
+		music: {
+			playlist: [
+				"music:one",
+			],
+		},
+		sfx: {
+			events: {
+				"item:moved": "sfx:one",
+			},
+		},
+	};
+	const saved = await Effect.runPromise(
+		repository.replaceConfigFx({
+			projectId: project.projectId,
+			expectedRevision: project.revision,
+			config: candidate,
+		}),
+	);
+	const expected = structuredClone(saved.config);
+	candidate.music.playlist.push("music:external");
+	saved.config.music!.playlist.push("music:returned");
+	saved.config.items.water.artwork.default[0] = "artwork:external";
+	saved.version.major++;
+	const read = await Effect.runPromise(repository.readProjectFx(project.projectId));
+	expect(read?.config).toEqual(expected);
+	expect(read?.version).toEqual(project.version);
+	if (read === null) throw new Error("Project missing.");
+	read.config.sfx!.events["item:moved"] = "sfx:external";
+	read.config.music!.playlist.length = 0;
+	const renamed = await Effect.runPromise(
+		repository.upsertItemFx({
+			projectId: project.projectId,
+			expectedRevision: saved.revision,
+			item: {
+				...expected.items.water,
+				title: "Renamed",
+			},
+		}),
+	);
+	const persisted = structuredClone(renamed.config);
+	renamed.config.items.water.artwork.default[0] = "artwork:returned";
+	await expect(
+		Effect.runPromise(
+			repository.upsertItemFx({
+				projectId: project.projectId,
+				expectedRevision: saved.revision,
+				item: {
+					...expected.items.water,
+					title: "Stale",
+				},
+			}),
+		),
+	).rejects.toThrow("changed from revision");
+	await expect(
+		Effect.runPromise(
+			repository.upsertItemFx({
+				projectId: project.projectId,
+				expectedRevision: renamed.revision,
+				item: {
+					...expected.items.water,
+					maxQueueSize: 0,
+				},
+			}),
+		),
+	).rejects.toThrow("invalid");
+	await harness.closeRepository(repository);
+	const reopened = await harness.openRepository();
+	const final = await Effect.runPromise(reopened.readProjectFx(project.projectId));
+	expect(final?.config).toEqual(persisted);
+	expect(final?.revision).toBe(renamed.revision);
+	expect(final?.version).toEqual(project.version);
+});

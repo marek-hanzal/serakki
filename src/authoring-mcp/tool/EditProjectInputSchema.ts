@@ -32,6 +32,16 @@ export const EditProjectInputSchema = z
 				resources: RolesSchema.optional().describe(
 					"Complete replacement of every named non-item resource role.",
 				),
+				music: GameConfigSchema.shape.music
+					.nullable()
+					.describe(
+						"Complete Music playlist replacement using music_collection UIDs; null removes the playlist configuration.",
+					),
+				sfx: GameConfigSchema.shape.sfx
+					.nullable()
+					.describe(
+						"Complete SFX event assignment replacement using sfx_collection UIDs; null removes every assignment.",
+					),
 				templates: GameConfigSchema.shape.templates,
 				start: StartSchema.optional().describe(
 					"Complete replacement of the initial board state.",
@@ -58,4 +68,7 @@ export const EditProjectInputSchema = z
 			"A revision-guarded replacement patch for the editable non-item project configuration.",
 	});
 
-export type EditProjectInput = z.infer<typeof EditProjectInputSchema>;
+export type EditProjectInputSchema = typeof EditProjectInputSchema;
+export namespace EditProjectInputSchema {
+	export type Type = z.output<EditProjectInputSchema>;
+}
