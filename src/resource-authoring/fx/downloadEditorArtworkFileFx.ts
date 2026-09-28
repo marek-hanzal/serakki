@@ -183,7 +183,8 @@ const readPublicUrlFx = Effect.fn("readPublicArtworkUrlFx")(function* (
 								].includes(status)
 							) {
 								const location = response.headers.location;
-								response.resume();
+								// This hop is finished; never drain an unused, unbounded body.
+								response.destroy();
 								if (location === undefined)
 									throw new Error("Artwork download redirect has no location.");
 								resolveFn({
@@ -193,7 +194,7 @@ const readPublicUrlFx = Effect.fn("readPublicArtworkUrlFx")(function* (
 								return;
 							}
 							if (status !== 200) {
-								response.resume();
+								response.destroy();
 								throw new Error(`Artwork download returned HTTP ${status}.`);
 							}
 							const declaredSize = Number(response.headers["content-length"]);
