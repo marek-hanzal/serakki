@@ -10,5 +10,5 @@ JsConditionalExpression(test=$test, consequent=$consequent, alternate=$alternate
 		$alternate <: JsConditionalExpression() as $inner,
 		$alternate <: JsParenthesizedExpression(expression=JsConditionalExpression() as $inner)
 	},
-	register_diagnostic(span=$inner, message="Avoid nested ternaries. Prefer `ts-pattern` with `match(...).with(...).exhaustive()` for multi-branch values; use `if`/`else` for control flow.", severity="warn")
+	register_diagnostic(span=$inner, message="Avoid nested ternaries. Prefer `ts-pattern` with `match(...).with(...).exhaustive()` for multi-branch values; use `if`/`else` for control flow.", severity="error")
 }
