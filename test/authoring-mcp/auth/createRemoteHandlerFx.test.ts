@@ -60,7 +60,7 @@ const startRemoteHandler = async () => {
 				mcpHandler(request, response);
 				response.end();
 			},
-			artworkPreviewHandlerFn: (request, response) => previewHandler(request, response),
+			artworkImageHandlerFn: (request, response) => previewHandler(request, response),
 			origin,
 			runPromiseFn: Effect.runPromise,
 		}),
@@ -76,10 +76,13 @@ const startRemoteHandler = async () => {
 describe("createRemoteHandlerFx", () => {
 	it("routes a public browser image request without an OAuth header", async () => {
 		const { origin, previewHandler } = await startRemoteHandler();
-		const response = await fetch(new URL("/projects/open/artworks/tree/preview", origin));
+		const response = await fetch(new URL("/artworks/tree/preview", origin));
 		expect(response.status).toBe(200);
 		expect(await response.text()).toBe("preview");
-		expect(previewHandler).toHaveBeenCalledOnce();
+		const atlas = await fetch(new URL("/artworks/atlas?artworks=%5B%5D", origin));
+		expect(atlas.status).toBe(200);
+		expect(await atlas.text()).toBe("preview");
+		expect(previewHandler).toHaveBeenCalledTimes(2);
 	});
 
 	it("completes PKCE login with the generated password and protects the remote MCP endpoint", async () => {

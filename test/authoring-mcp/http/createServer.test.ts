@@ -64,6 +64,7 @@ describe("editor MCP server", () => {
 			"item_collection",
 			"artwork_collection",
 			"artwork_preview",
+			"artwork_atlas",
 			"note_collection",
 			"note_detail",
 			"create_note",

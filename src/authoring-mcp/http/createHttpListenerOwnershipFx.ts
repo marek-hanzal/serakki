@@ -1,5 +1,7 @@
 import { createMcpDiagnosticHandlerFx } from "./createMcpDiagnosticHandlerFx";
 import { readArtworkPreviewFx } from "../fx/readArtworkPreviewFx";
+import { readArtworkAtlasFx } from "../fx/readArtworkAtlasFx";
+import { ArtworkAtlasInputSchema } from "../schema/ArtworkAtlasInputSchema";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import {
 	localhostHostValidation,
@@ -21,7 +23,7 @@ type NodeMcpHandler = (request: IncomingMessage, response: ServerResponse) => vo
 interface HttpListenerOwnership {
 	readonly ensureStartedFx: Effect.Effect<void, unknown, never>;
 	readonly readMcpHandlerFn: () => NodeMcpHandler | undefined;
-	readonly readArtworkPreviewHandlerFn: () => NodeMcpHandler | undefined;
+	readonly readArtworkImageHandlerFn: () => NodeMcpHandler | undefined;
 	readonly setLocalEnabledFn: (enabled: boolean) => void;
 	readonly setRemoteHandlerFn: (
 		remote:
@@ -70,7 +72,8 @@ const writeBadRequestFn = (response: ServerResponse) => {
 	response.end("Bad request");
 };
 
-const artworkPreviewPath = /^\/projects\/([^/]+)\/artworks\/([^/]+)\/preview$/u;
+const artworkPreviewPath = /^\/artworks\/([^/]+)\/preview$/u;
+const artworkAtlasPath = /^\/artworks\/atlas$/u;
 const maxConcurrentArtworkPreviews = 2;
 
 /** Owns the one physical loopback listener shared by local and Remote MCP routing. */
@@ -87,7 +90,7 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 	let server: Server | undefined;
 	let mcpHandler: McpHttpHandler | undefined;
 	let nodeHandlerFn: NodeMcpHandler | undefined;
-	let artworkPreviewHandlerFn: NodeMcpHandler | undefined;
+	let artworkImageHandlerFn: NodeMcpHandler | undefined;
 	let activeArtworkPreviews = 0;
 	let remote:
 		| {
@@ -105,7 +108,7 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 			server = undefined;
 			mcpHandler = undefined;
 			nodeHandlerFn = undefined;
-			artworkPreviewHandlerFn = undefined;
+			artworkImageHandlerFn = undefined;
 			remote = undefined;
 			localEnabled = false;
 			await Promise.all([
@@ -135,6 +138,12 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 					projectId,
 					artworkId,
 				}),
+			readAtlasFx: (projectId, artworks) =>
+				readArtworkAtlasFx({
+					repository: editor.repository,
+					projectId,
+					artworks,
+				}),
 			readPreviewOriginFn: (requestInfo) => {
 				if (requestInfo === undefined) return undefined;
 				const origin = new URL(requestInfo.url);
@@ -158,22 +167,32 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 		const boundNodeHandlerFn = toNodeHandler(observedHandler, {
 			onerror: (error) => console.error("Serakki editor MCP request failed.", error),
 		});
-		const boundArtworkPreviewHandlerFn: NodeMcpHandler = (request, response) => {
+		const boundArtworkImageHandlerFn: NodeMcpHandler = (request, response) => {
 			void (async () => {
 				let acquired = false;
 				try {
+					if ((request.url?.length ?? 0) > 8192) return writeBadRequestFn(response);
 					const url = new URL(request.url ?? "/", "http://127.0.0.1");
-					const match = artworkPreviewPath.exec(url.pathname);
-					if (request.method !== "GET" || match === null)
+					const previewMatch = artworkPreviewPath.exec(url.pathname);
+					const atlasMatch = artworkAtlasPath.exec(url.pathname);
+					if (request.method !== "GET" || (previewMatch === null && atlasMatch === null))
 						return writeNotFoundFn(response);
-					const projectId = decodeURIComponent(match[1]!);
-					const artworkId = decodeURIComponent(match[2]!);
-					if (
-						projectId.length === 0 ||
-						artworkId.length === 0 ||
-						readProjectContextFn() !== projectId
-					)
-						return writeNotFoundFn(response);
+					const projectId = readProjectContextFn();
+					if (projectId === undefined) return writeNotFoundFn(response);
+					let artworks: ArtworkAtlasInputSchema.Type["artworks"] | undefined;
+					if (atlasMatch !== null) {
+						try {
+							const raw = url.searchParams.get("artworks");
+							if (raw === null || url.searchParams.getAll("artworks").length !== 1)
+								return writeBadRequestFn(response);
+							const parsed = ArtworkAtlasInputSchema.parse({
+								artworks: JSON.parse(raw),
+							});
+							artworks = parsed.artworks;
+						} catch {
+							return writeBadRequestFn(response);
+						}
+					}
 					if (activeArtworkPreviews >= maxConcurrentArtworkPreviews) {
 						response.writeHead(429, {
 							"retry-after": "1",
@@ -182,22 +201,28 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 					}
 					activeArtworkPreviews += 1;
 					acquired = true;
-					const preview = await runPromiseFn(
-						readArtworkPreviewFx({
-							repository: editor.repository,
-							projectId,
-							artworkId,
-						}),
+					const image = await runPromiseFn(
+						artworks === undefined
+							? readArtworkPreviewFx({
+									repository: editor.repository,
+									projectId,
+									artworkId: decodeURIComponent(previewMatch![1]!),
+								})
+							: readArtworkAtlasFx({
+									repository: editor.repository,
+									projectId,
+									artworks,
+								}),
 					);
 					if (readProjectContextFn() !== projectId) return writeNotFoundFn(response);
 					response.writeHead(200, {
 						"content-type": "image/png",
-						"content-length": preview.bytes.byteLength,
+						"content-length": image.bytes.byteLength,
 						"cache-control": "private, no-store",
 						"referrer-policy": "no-referrer",
 						"x-content-type-options": "nosniff",
 					});
-					response.end(preview.bytes);
+					response.end(image.bytes);
 				} catch {
 					if (response.headersSent) response.destroy();
 					else writeNotFoundFn(response);
@@ -231,14 +256,14 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 				void boundNodeHandlerFn(request, response);
 				return;
 			}
-			if (artworkPreviewPath.test(pathname)) {
+			if (artworkPreviewPath.test(pathname) || artworkAtlasPath.test(pathname)) {
 				if (!localEnabled) return writeNotFoundFn(response);
 				if (
 					!validateLocalHostFn(request, response) ||
 					!validateLocalOriginFn(request, response)
 				)
 					return;
-				boundArtworkPreviewHandlerFn(request, response);
+				boundArtworkImageHandlerFn(request, response);
 				return;
 			}
 			writeNotFoundFn(response);
@@ -272,12 +297,12 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 		server = listener;
 		mcpHandler = observedHandler;
 		nodeHandlerFn = boundNodeHandlerFn;
-		artworkPreviewHandlerFn = boundArtworkPreviewHandlerFn;
+		artworkImageHandlerFn = boundArtworkImageHandlerFn;
 	});
 	return {
 		ensureStartedFx,
 		readMcpHandlerFn: () => nodeHandlerFn,
-		readArtworkPreviewHandlerFn: () => artworkPreviewHandlerFn,
+		readArtworkImageHandlerFn: () => artworkImageHandlerFn,
 		setLocalEnabledFn: (enabled) => {
 			localEnabled = enabled;
 		},
@@ -302,7 +327,7 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 				);
 			mcpHandler = undefined;
 			nodeHandlerFn = undefined;
-			artworkPreviewHandlerFn = undefined;
+			artworkImageHandlerFn = undefined;
 		},
 	} satisfies HttpListenerOwnership;
 });

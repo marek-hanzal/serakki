@@ -13,6 +13,8 @@ import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeInteger
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { ArtworkCollectionInputSchema } from "./ArtworkCollectionInputSchema";
 import type { readArtworkPreviewFx } from "~/authoring-mcp/fx/readArtworkPreviewFx";
+import type { readArtworkAtlasFx } from "~/authoring-mcp/fx/readArtworkAtlasFx";
+import { ArtworkAtlasInputSchema } from "~/authoring-mcp/schema/ArtworkAtlasInputSchema";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { ProjectGraph } from "~/graph/type/ProjectGraph";
@@ -445,6 +447,10 @@ const createServerFn = (
 		projectId: string,
 		artworkId: string,
 	) => Effect.Effect<readArtworkPreviewFx.Result, unknown, never>,
+	readAtlasFx: (
+		projectId: string,
+		artworks: ArtworkAtlasInputSchema.Type["artworks"],
+	) => Effect.Effect<readArtworkAtlasFx.Result, unknown, never>,
 	requestOrigin: string | undefined,
 	boardCommandFx: (
 		projectId: string,
@@ -847,25 +853,22 @@ const createServerFn = (
 		{
 			annotations: EditorToolAnnotations.readOnly,
 			description:
-				"See one exact Artwork image from artwork_collection. Returns a real image/png content block, bounded to 512 x 512 px, plus a direct browser-download URL for clients that cannot display MCP images. The HTTP image URL is open without OAuth while this MCP listener and the same project remain open. Large source PNGs are never sent unchanged.",
+				"See one exact Artwork image from artwork_collection. Returns a real image/png content block, bounded to 512 x 512 px, plus a direct browser-download URL for clients that cannot display MCP images. The HTTP image URL is open without OAuth while this MCP listener runs and always resolves against the currently open Editor project. Large source PNGs are never sent unchanged.",
 			inputSchema: ArtworkPreviewInputSchema,
 		},
 		async ({ artworkId }) => {
 			try {
-				const { projectId, preview } = await runPromiseFn(
+				const preview = await runPromiseFn(
 					Effect.gen(function* () {
 						const project = yield* readProjectFx();
-						return {
-							projectId: project.projectId,
-							preview: yield* readPreviewFx(project.projectId, artworkId),
-						};
+						return yield* readPreviewFx(project.projectId, artworkId);
 					}),
 				);
 				const url =
 					requestOrigin === undefined
 						? undefined
 						: new URL(
-								`/projects/${encodeURIComponent(projectId)}/artworks/${encodeURIComponent(artworkId)}/preview`,
+								`/artworks/${encodeURIComponent(artworkId)}/preview`,
 								requestOrigin,
 							).href;
 				return {
@@ -877,6 +880,53 @@ const createServerFn = (
 						{
 							type: "image" as const,
 							data: preview.bytes.toString("base64"),
+							mimeType: "image/png",
+						},
+					],
+				};
+			} catch (cause) {
+				return {
+					isError: true,
+					content: [
+						{
+							type: "text" as const,
+							text: `Editor operation failed: ${errorTextFn(cause)}`,
+						},
+					],
+				};
+			}
+		},
+	);
+	server.registerTool(
+		"artwork_atlas",
+		{
+			annotations: EditorToolAnnotations.readOnly,
+			description:
+				"See 1–9 exact Artwork images in input order on a transparent grid of at most 3 columns. Each cell is 256 x 256 px with a visible outline; smaller sources are not enlarged. Set showArtworkId on individual cells to burn their exact IDs into the image. Returns an image/png block and a public browser-download URL that resolves against the currently open Editor project while this MCP listener runs. The response includes full IDs in a legend. More images or labels make the response larger.",
+			inputSchema: ArtworkAtlasInputSchema,
+		},
+		async ({ artworks }) => {
+			try {
+				const atlas = await runPromiseFn(
+					Effect.gen(function* () {
+						const project = yield* readProjectFx();
+						return yield* readAtlasFx(project.projectId, artworks);
+					}),
+				);
+				const url =
+					requestOrigin === undefined
+						? undefined
+						: new URL("/artworks/atlas", requestOrigin);
+				url?.searchParams.set("artworks", JSON.stringify(artworks));
+				return {
+					content: [
+						{
+							type: "text" as const,
+							text: `Artwork atlas (${atlas.columns} x ${atlas.rows}, image/png, ${atlas.bytes.byteLength} bytes). Cells in row-major order:\n${artworks.map((artwork, index) => `${index + 1}. ${artwork.artworkId}${artwork.showArtworkId ? " (ID shown)" : ""}`).join("\n")}${url === undefined ? "" : `\nDownload: ${url.href}`}`,
+						},
+						{
+							type: "image" as const,
+							data: atlas.bytes.toString("base64"),
 							mimeType: "image/png",
 						},
 					],
@@ -1000,6 +1050,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 		notifyProjectChangedFn,
 		readProjectContextFn,
 		readPreviewFx,
+		readAtlasFx,
 		readPreviewOriginFn,
 		repository,
 		boardCommandFx,
@@ -1011,6 +1062,10 @@ export const createServerFx = Effect.fn("createServerFx")(
 			projectId: string,
 			artworkId: string,
 		) => Effect.Effect<readArtworkPreviewFx.Result, unknown, never>;
+		readonly readAtlasFx: (
+			projectId: string,
+			artworks: ArtworkAtlasInputSchema.Type["artworks"],
+		) => Effect.Effect<readArtworkAtlasFx.Result, unknown, never>;
 		readonly readPreviewOriginFn: (requestInfo: Request | undefined) => string | undefined;
 		readonly repository: ProjectRepositoryService;
 		readonly boardCommandFx: (
@@ -1045,6 +1100,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						repository,
 						readProjectContextFn,
 						readPreviewFx,
+						readAtlasFx,
 						readPreviewOriginFn(requestInfo),
 						boardCommandFx,
 						runPromiseFn,
