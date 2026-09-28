@@ -1,6 +1,6 @@
 import type { createMcpDiagnosticHandlerFx } from "./createMcpDiagnosticHandlerFx";
 import { Effect, Exit, Semaphore } from "effect";
-import { randomBytes } from "node:crypto";
+import type { IncomingMessage, ServerResponse } from "node:http";
 
 import type { EditorMcpCommandResultSchema } from "~/authoring-mcp/schema/EditorMcpCommandResultSchema";
 import type { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
@@ -13,11 +13,11 @@ import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBa
 import { createRemoteHandlerFx } from "../auth/createRemoteHandlerFx";
 import type { McpStorage } from "../storage/McpStorage";
 import type { McpTunnel, McpTunnelSession } from "../tunnel/McpTunnel";
-import { checkPortAvailabilityFx } from "./checkPortAvailabilityFx";
 import { checkRemoteEndpointFx } from "./checkRemoteEndpointFx";
-import { createHttpListenerOwnershipFx } from "./createHttpListenerOwnershipFx";
+import { createMcpHttpHandlerFx } from "./createMcpHttpHandlerFx";
 
 export interface ServerOwnership {
+	readonly handleRequestFn: (request: IncomingMessage, response: ServerResponse) => boolean;
 	readonly readLocalStatusFn: () => EditorMcpStatus;
 	readonly readOverviewFx: Effect.Effect<EditorMcpOverviewSchema.Type, unknown, never>;
 	readonly publishOverviewFx: Effect.Effect<void, unknown, never>;
@@ -39,7 +39,7 @@ export interface ServerOwnership {
 
 export namespace createEditorMcpOwnershipFx {
 	export interface Props {
-		readonly checkPortFx?: typeof checkPortAvailabilityFx;
+		readonly port: number;
 		readonly checkRemoteFx?: (origin: URL) => Effect.Effect<void, unknown, never>;
 		readonly writeMcpLogFx?: (
 			record: createMcpDiagnosticHandlerFx.Record,
@@ -59,9 +59,9 @@ export namespace createEditorMcpOwnershipFx {
 	}
 }
 
-/** Owns one optional listener shared by open local MCP and OAuth-protected Remote MCP. */
+/** Owns MCP access and its optional ngrok tunnel on the application's HTTP listener. */
 export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx")(function* ({
-	checkPortFx = checkPortAvailabilityFx,
+	port,
 	checkRemoteFx = checkRemoteEndpointFx,
 	writeMcpLogFx,
 	editor,
@@ -88,19 +88,38 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 	let tunnelSession: McpTunnelSession | undefined;
 	let projectContext: string | undefined;
 	const commandLock = yield* Semaphore.make(1);
-	const httpListener = yield* createHttpListenerOwnershipFx({
+	const mcpHttp = yield* createMcpHttpHandlerFx({
 		writeMcpLogFx,
 		editor,
 		boardCommandFx,
 		notifyProjectChangedFn,
-		storage,
 		readProjectContextFn: () => projectContext,
 		runPromiseFn,
 	});
+	const localOAuthHandler = yield* createRemoteHandlerFx({
+		storage,
+		mcpHandlerFn: (request, response) => {
+			const handler = mcpHttp.readMcpHandlerFn();
+			if (handler === undefined) response.writeHead(404).end();
+			else handler(request, response);
+		},
+		artworkImageHandlerFn: (request, response) => {
+			const handler = mcpHttp.readArtworkImageHandlerFn();
+			if (handler === undefined) response.writeHead(404).end();
+			else handler(request, response);
+		},
+		boardScreenshotHandlerFn: (request, response) => {
+			const handler = mcpHttp.readBoardScreenshotHandlerFn();
+			if (handler === undefined) response.writeHead(404).end();
+			else handler(request, response);
+		},
+		origin: new URL(`http://127.0.0.1:${port}`),
+		runPromiseFn,
+	});
+	mcpHttp.setOAuthHandlerFn(localOAuthHandler);
 
 	const readOverviewFx = Effect.gen(function* () {
-		const [port, ngrok, remotePassword] = yield* Effect.all([
-			storage.readPortFx,
+		const [ngrok, remotePassword] = yield* Effect.all([
 			storage.readNgrokFx,
 			storage.ensureSecretFx,
 		]);
@@ -119,42 +138,27 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 	const configureFx = (configuration: EditorMcpConfigurationSchema.Type) =>
 		commandLock.withPermits(1)(
 			Effect.gen(function* () {
-				if (configuration.type === "port") {
-					if (
-						localEnabled ||
-						remoteStatus.type === "ready" ||
-						remoteStatus.type === "starting"
-					)
-						return yield* Effect.fail(
-							new Error("Stop Local and Remote MCP before changing the port."),
-						);
-					const availability = yield* checkPortFx(configuration.port);
-					if (availability.type === "unavailable")
-						return yield* Effect.fail(new Error(availability.message));
-					yield* storage.writePortFx(configuration.port);
-				} else {
-					if (remoteStatus.type === "ready" || remoteStatus.type === "starting")
-						return yield* Effect.fail(
-							new Error("Stop Remote MCP before changing the ngrok configuration."),
-						);
-					yield* storage.writeNgrokFx({
-						authtoken: configuration.authtoken,
-						domain: configuration.domain,
-					});
-				}
+				if (remoteStatus.type === "ready" || remoteStatus.type === "starting")
+					return yield* Effect.fail(
+						new Error("Stop Remote MCP before changing the ngrok configuration."),
+					);
+				yield* storage.writeNgrokFx({
+					authtoken: configuration.authtoken,
+					domain: configuration.domain,
+				});
 				const overview = yield* readOverviewFx;
 				yield* Effect.sync(() => notifyOverviewChangedFn(overview));
 				return overview;
 			}),
 		);
-	const closeServerFx = httpListener.closeFx;
-	const ensureServerFx = httpListener.ensureStartedFx;
+	const closeHandlerFx = mcpHttp.closeFx;
+	const ensureHandlerFx = mcpHttp.ensureStartedFx;
 	const finishTunnelFx = (session: McpTunnelSession, cause?: unknown) =>
 		commandLock.withPermits(1)(
 			Effect.gen(function* () {
 				if (tunnelSession !== session) return;
 				tunnelSession = undefined;
-				httpListener.setRemoteHandlerFn(undefined);
+				mcpHttp.setRemoteHandlerFn(undefined);
 				yield* session.closeFx.pipe(Effect.ignore);
 				remoteStatus = {
 					type: "unavailable",
@@ -163,7 +167,6 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 							? "The Remote MCP tunnel stopped unexpectedly."
 							: `The Remote MCP tunnel stopped: ${cause instanceof Error ? cause.message : String(cause)}`,
 				};
-				if (!localEnabled) yield* closeServerFx.pipe(Effect.ignore);
 				yield* publishOverviewFx;
 			}),
 		);
@@ -173,18 +176,17 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 				return {
 					overview: yield* readOverviewFx,
 				};
-			const result = yield* Effect.exit(ensureServerFx);
+			const result = yield* Effect.exit(ensureHandlerFx);
 			if (Exit.isFailure(result)) {
 				localStatus = {
 					type: "unavailable",
-					message: `The local MCP server could not start: ${String(result.cause)}`,
+					message: `The local MCP handler is unavailable: ${String(result.cause)}`,
 				};
 			} else {
 				localEnabled = true;
-				httpListener.setLocalEnabledFn(true);
+				mcpHttp.setLocalEnabledFn(true);
 				localStatus = {
 					type: "ready",
-					port: yield* storage.readPortFx,
 				};
 			}
 			const overview = yield* readOverviewFx;
@@ -197,7 +199,7 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 	const stopLocalFx = commandLock.withPermits(1)(
 		Effect.gen(function* () {
 			localEnabled = false;
-			httpListener.setLocalEnabledFn(false);
+			mcpHttp.setLocalEnabledFn(false);
 			localStatus =
 				editor.type === "ready"
 					? {
@@ -207,8 +209,6 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 							type: "unavailable",
 							message: editor.message,
 						};
-			if (remoteStatus.type !== "ready" && remoteStatus.type !== "starting")
-				yield* closeServerFx.pipe(Effect.ignore);
 			const overview = yield* readOverviewFx;
 			yield* Effect.sync(() => notifyOverviewChangedFn(overview));
 			return {
@@ -217,14 +217,13 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 		}),
 	);
 	const stopRemoteUnlockedFx = Effect.gen(function* () {
-		httpListener.setRemoteHandlerFn(undefined);
+		mcpHttp.setRemoteHandlerFn(undefined);
 		const session = tunnelSession;
 		tunnelSession = undefined;
 		if (session !== undefined) yield* session.closeFx.pipe(Effect.ignore);
 		remoteStatus = {
 			type: "inactive",
 		};
-		if (!localEnabled) yield* closeServerFx.pipe(Effect.ignore);
 	});
 	const startRemoteFx = commandLock.withPermits(1)(
 		Effect.gen(function* () {
@@ -237,7 +236,6 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 			};
 			yield* publishOverviewFx;
 			let openedSession: McpTunnelSession | undefined;
-			const provenance = randomBytes(32).toString("base64url");
 			const started = yield* Effect.exit(
 				Effect.gen(function* () {
 					const ngrok = yield* storage.readNgrokFx;
@@ -248,18 +246,11 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 							),
 						);
 					yield* storage.ensureSecretFx;
-					yield* ensureServerFx;
-					const port = yield* storage.readPortFx;
-					openedSession = yield* tunnel.openFx({
-						authtoken: ngrok.authtoken,
-						domain: ngrok.domain,
-						port,
-						provenance,
-					});
-					const origin = openedSession.url;
-					const mcpNodeHandlerFn = httpListener.readMcpHandlerFn();
-					const artworkImageHandlerFn = httpListener.readArtworkImageHandlerFn();
-					const boardScreenshotHandlerFn = httpListener.readBoardScreenshotHandlerFn();
+					yield* ensureHandlerFx;
+					const origin = new URL(`https://${ngrok.domain}`);
+					const mcpNodeHandlerFn = mcpHttp.readMcpHandlerFn();
+					const artworkImageHandlerFn = mcpHttp.readArtworkImageHandlerFn();
+					const boardScreenshotHandlerFn = mcpHttp.readBoardScreenshotHandlerFn();
 					if (
 						mcpNodeHandlerFn === undefined ||
 						artworkImageHandlerFn === undefined ||
@@ -274,10 +265,14 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 						origin,
 						runPromiseFn,
 					});
-					httpListener.setRemoteHandlerFn({
+					mcpHttp.setRemoteHandlerFn({
 						handler,
-						provenance,
 						origin,
+					});
+					openedSession = yield* tunnel.openFx({
+						authtoken: ngrok.authtoken,
+						domain: ngrok.domain,
+						port,
 					});
 					yield* checkRemoteFx(origin);
 					return {
@@ -287,9 +282,8 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 				}),
 			);
 			if (Exit.isFailure(started)) {
-				httpListener.setRemoteHandlerFn(undefined);
+				mcpHttp.setRemoteHandlerFn(undefined);
 				if (openedSession !== undefined) yield* openedSession.closeFx.pipe(Effect.ignore);
-				if (!localEnabled) yield* closeServerFx.pipe(Effect.ignore);
 				remoteStatus = {
 					type: "unavailable",
 					message: `Remote MCP could not start: ${String(started.cause)}`,
@@ -298,7 +292,7 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 				tunnelSession = started.value.session;
 				remoteStatus = {
 					type: "ready",
-					url: new URL("/remote/mcp", started.value.origin).href,
+					url: new URL("/api/mcp", started.value.origin).href,
 				};
 				void runPromiseFn(started.value.session.closedFx)
 					.then(
@@ -336,14 +330,15 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 	);
 	const closeFx = commandLock.withPermits(1)(
 		Effect.gen(function* () {
-			httpListener.setRemoteHandlerFn(undefined);
+			mcpHttp.setRemoteHandlerFn(undefined);
 			const session = tunnelSession;
 			tunnelSession = undefined;
 			if (session !== undefined) yield* session.closeFx.pipe(Effect.ignore);
-			yield* closeServerFx.pipe(Effect.ignore);
+			yield* closeHandlerFx.pipe(Effect.ignore);
 		}),
 	);
 	return {
+		handleRequestFn: mcpHttp.handleRequestFn,
 		readLocalStatusFn: () => localStatus,
 		readOverviewFx,
 		publishOverviewFx,
@@ -355,28 +350,28 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 		resetRemoteAuthFx,
 		readProjectContextFn: () => projectContext,
 		setProjectContextFn: (projectId) => {
-			if (projectContext !== projectId) httpListener.clearBoardScreenshotsFn();
+			if (projectContext !== projectId) mcpHttp.clearBoardScreenshotsFn();
 			projectContext = projectId;
 		},
 		clearProjectContextFn: (projectId) => {
 			if (projectContext !== projectId) return;
-			httpListener.clearBoardScreenshotsFn();
+			mcpHttp.clearBoardScreenshotsFn();
 			projectContext = undefined;
 		},
 		resetProjectContextFn: () => {
-			httpListener.clearBoardScreenshotsFn();
+			mcpHttp.clearBoardScreenshotsFn();
 			projectContext = undefined;
 		},
 		closeFx,
 		closeSyncFn: () => {
-			httpListener.setRemoteHandlerFn(undefined);
+			mcpHttp.setRemoteHandlerFn(undefined);
 			const session = tunnelSession;
 			tunnelSession = undefined;
 			if (session !== undefined)
 				void runPromiseFn(session.closeFx).catch((cause) =>
 					console.error("Remote MCP tunnel could not close.", cause),
 				);
-			httpListener.closeSyncFn();
+			mcpHttp.closeSyncFn();
 		},
 	} satisfies ServerOwnership;
 });

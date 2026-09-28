@@ -5,7 +5,6 @@ import { describe, expect, it } from "@effect/vitest";
 import { vi } from "vitest";
 
 import { createNgrokEditorMcpTunnelFx } from "~/authoring-mcp/tunnel/createNgrokEditorMcpTunnelFx";
-import { TunnelProvenanceHeader } from "~/authoring-mcp/tunnel/TunnelProvenanceHeader";
 
 const ReconnectGraceMs = 10_000;
 
@@ -16,7 +15,7 @@ vi.mock("@ngrok/ngrok", () => ({
 }));
 
 describe("createNgrokEditorMcpTunnelFx", () => {
-	it("replaces any caller-supplied provenance header at the ngrok edge", async () => {
+	it("forwards the application's existing loopback port", async () => {
 		vi.mocked(ngrok.forward).mockResolvedValue({
 			url: () => "https://stable-example.ngrok-free.app",
 			join: vi.fn(() => new Promise<void>(() => undefined)),
@@ -29,18 +28,12 @@ describe("createNgrokEditorMcpTunnelFx", () => {
 				authtoken: "ngrok-token",
 				domain: "stable-example.ngrok-free.app",
 				port: 32_310,
-				provenance: "server-generated-marker",
 			}),
 		);
 
 		expect(ngrok.forward).toHaveBeenCalledWith(
 			expect.objectContaining({
-				request_header_remove: [
-					TunnelProvenanceHeader,
-				],
-				request_header_add: [
-					`${TunnelProvenanceHeader}:server-generated-marker`,
-				],
+				addr: "127.0.0.1:32310",
 				domain: "stable-example.ngrok-free.app",
 			}),
 		);
@@ -58,7 +51,6 @@ describe("createNgrokEditorMcpTunnelFx", () => {
 					authtoken,
 					domain: "stable-example.ngrok-free.app",
 					port: 32_310,
-					provenance: "server-generated-marker",
 				}),
 			),
 		);
@@ -83,7 +75,6 @@ describe("createNgrokEditorMcpTunnelFx", () => {
 				authtoken: "ngrok-token",
 				domain: "stable-example.ngrok-free.app",
 				port: 32_310,
-				provenance: "server-generated-marker",
 			});
 			const closed = yield* session.closedFx.pipe(Effect.forkChild);
 			const options = vi.mocked(ngrok.forward).mock.calls[0]?.[0];
@@ -114,7 +105,6 @@ describe("createNgrokEditorMcpTunnelFx", () => {
 				authtoken: "ngrok-token",
 				domain: "stable-example.ngrok-free.app",
 				port: 32_310,
-				provenance: "server-generated-marker",
 			});
 			const closed = yield* session.closedFx.pipe(Effect.forkChild);
 			const options = vi.mocked(ngrok.forward).mock.calls[0]?.[0];
@@ -156,7 +146,6 @@ describe("createNgrokEditorMcpTunnelFx", () => {
 				authtoken: "ngrok-token",
 				domain: "stable-example.ngrok-free.app",
 				port: 32_310,
-				provenance: "server-generated-marker",
 			});
 			const closed = yield* session.closedFx.pipe(Effect.forkChild);
 			const options = vi.mocked(ngrok.forward).mock.calls[0]?.[0];

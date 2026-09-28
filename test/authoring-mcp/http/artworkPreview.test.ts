@@ -96,7 +96,7 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 	});
 	const url = text.text.match(/Download: (https?:\/\/\S+)/u)?.[1];
 	if (url === undefined) throw new Error("Expected a browser-download URL.");
-	expect(new URL(url).pathname).toBe("/artworks/large-artwork/preview");
+	expect(new URL(url).pathname).toBe("/api/artworks/large-artwork/preview");
 	expect(new URL(url).search).toBe("");
 	const downloaded = await fetch(url);
 	expect(downloaded.status).toBe(200);
@@ -138,12 +138,12 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 	expect(atlasText.text).toContain("2. large-artwork\n");
 	const atlasUrl = atlasText.text.match(/Download: (https?:\/\/\S+)/u)?.[1];
 	if (atlasUrl === undefined) throw new Error("Expected an atlas download URL.");
-	expect(new URL(atlasUrl).pathname).toBe("/artworks/atlas");
+	expect(new URL(atlasUrl).pathname).toBe("/api/artworks/atlas");
 	const atlasDownload = await fetch(atlasUrl);
 	expect(atlasDownload.status).toBe(200);
 	expect(atlasDownload.headers.get("content-type")).toBe("image/png");
 	expect(Buffer.from(await atlasDownload.arrayBuffer())).toEqual(atlasBytes);
-	expect((await fetch(new URL("/artworks/atlas", atlasUrl))).status).toBe(400);
+	expect((await fetch(new URL("/api/artworks/atlas", atlasUrl))).status).toBe(400);
 	expect(
 		(await fetch(new URL(`/projects/${project.projectId}/artworks/large-artwork/preview`, url)))
 			.status,

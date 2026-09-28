@@ -13,8 +13,10 @@ const fetchRemoteEndpointFx = (url: URL) =>
 export const checkRemoteEndpointFx = Effect.fn("checkRemoteEndpointFx")((origin: URL) =>
 	Effect.all(
 		[
-			fetchRemoteEndpointFx(new URL("/.well-known/oauth-authorization-server", origin)),
-			fetchRemoteEndpointFx(new URL("/remote/mcp", origin)),
+			fetchRemoteEndpointFx(
+				new URL("/.well-known/oauth-authorization-server/api/oauth", origin),
+			),
+			fetchRemoteEndpointFx(new URL("/api/mcp", origin)),
 		],
 		{
 			concurrency: "unbounded",

@@ -64,11 +64,9 @@ const StoredRefreshTokenSchema = StoredAccessTokenSchema.meta({
 });
 
 import { EditorMcpNgrokSettingsSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
-import { EditorMcpPortSchema } from "~/authoring-mcp/schema/EditorMcpPortSchema";
 import type { McpStorage } from "./McpStorage";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 
-export const DefaultPort = 32_310;
 const MaxClients = 100;
 
 interface StoredNgrok {
@@ -77,7 +75,6 @@ interface StoredNgrok {
 }
 
 interface StoredState {
-	readonly port: number;
 	readonly ngrok?: StoredNgrok;
 	readonly password: string;
 	readonly clients: ReadonlyArray<OAuthClientInformationFull>;
@@ -87,7 +84,6 @@ interface StoredState {
 }
 
 interface State {
-	port: number;
 	ngrok?: StoredNgrok;
 	readonly password: string;
 	readonly clients: Map<string, OAuthClientInformationFull>;
@@ -98,8 +94,7 @@ interface State {
 
 const createPasswordFn = () => `serakki_mcp_${createId()}`;
 
-const createStateFn = (port = DefaultPort, ngrok?: StoredNgrok): State => ({
-	port,
+const createStateFn = (ngrok?: StoredNgrok): State => ({
 	...(ngrok === undefined
 		? {}
 		: {
@@ -144,7 +139,6 @@ const parseStateFn = (stored: string): State => {
 		!Array.isArray(value.refreshTokens)
 	)
 		throw new Error("Invalid MCP storage.");
-	const port = EditorMcpPortSchema.parse(value.port);
 	let ngrok: StoredNgrok | undefined;
 	if (value.ngrok !== undefined) {
 		if (
@@ -167,7 +161,6 @@ const parseStateFn = (stored: string): State => {
 	const accessTokens = value.accessTokens.map((token) => StoredAccessTokenSchema.parse(token));
 	const refreshTokens = value.refreshTokens.map((token) => StoredRefreshTokenSchema.parse(token));
 	return {
-		port,
 		...(ngrok === undefined
 			? {}
 			: {
@@ -186,7 +179,6 @@ const parseStateFn = (stored: string): State => {
 };
 
 const serializeStateFn = (state: State): StoredState => ({
-	port: state.port,
 	...(state.ngrok === undefined
 		? {}
 		: {
@@ -369,17 +361,6 @@ const createStorageFx = Effect.fn("createFilesystemEditorMcpStorageFx")(function
 	};
 	return {
 		model,
-		readPortFx: readStateFx.pipe(Effect.map((current) => current.port)),
-		writePortFx: (port) =>
-			Effect.gen(function* () {
-				const parsed = yield* Effect.try({
-					try: () => EditorMcpPortSchema.parse(port),
-					catch: (cause) => cause,
-				});
-				yield* mutateFx((next) => {
-					next.port = parsed;
-				});
-			}),
 		readNgrokFx: Effect.gen(function* () {
 			const ngrok = (yield* readStateFx).ngrok;
 			if (ngrok === undefined) return undefined;
@@ -424,7 +405,7 @@ const createStorageFx = Effect.fn("createFilesystemEditorMcpStorageFx")(function
 				lock,
 				Effect.gen(function* () {
 					const current = yield* readDiskFx;
-					const next = createStateFn(current.port, current.ngrok);
+					const next = createStateFn(current.ngrok);
 					yield* writeStateFx(next);
 					state = next;
 					return next.password;

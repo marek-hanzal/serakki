@@ -83,8 +83,15 @@ export const createMainWindowFx = Effect.fn("createMainWindowFx")(
 
 				yield* Effect.tryPromise({
 					try: async () => {
-						if (trustedRenderer.developmentRendererUrl !== undefined) {
-							await window.loadURL(trustedRenderer.developmentRendererUrl);
+						if (trustedRenderer.packagedRendererUrl !== undefined) {
+							await window.loadURL(trustedRenderer.packagedRendererUrl);
+						} else if (trustedRenderer.developmentRendererUrl !== undefined) {
+							await window.loadURL(
+								new URL(
+									"electron-renderer.html",
+									trustedRenderer.developmentRendererUrl,
+								).href,
+							);
 							window.webContents.openDevTools({
 								mode: "detach",
 							});

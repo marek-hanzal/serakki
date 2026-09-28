@@ -5,11 +5,6 @@ export const EditorMcpSections = [
 		shortcut: "s",
 	},
 	{
-		id: "local",
-		label: "Local",
-		shortcut: "l",
-	},
-	{
 		id: "ngrok",
 		label: "Ngrok",
 		shortcut: "n",

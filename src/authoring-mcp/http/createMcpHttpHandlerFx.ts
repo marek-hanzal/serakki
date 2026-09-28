@@ -2,7 +2,7 @@ import { createMcpDiagnosticHandlerFx } from "./createMcpDiagnosticHandlerFx";
 import { readArtworkPreviewFx } from "../fx/readArtworkPreviewFx";
 import { readArtworkAtlasFx } from "../fx/readArtworkAtlasFx";
 import { ArtworkAtlasInputSchema } from "../schema/ArtworkAtlasInputSchema";
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
 import {
 	localhostHostValidation,
@@ -16,24 +16,23 @@ import type { EditorProjectServiceOwnership } from "~/project-authoring/service/
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
 import type { RemoteHandler } from "../auth/createRemoteHandlerFx";
-import type { McpStorage } from "../storage/McpStorage";
-import { TunnelProvenanceHeader } from "../tunnel/TunnelProvenanceHeader";
 import { createServerFx } from "../tool/createServerFx";
 
 type NodeMcpHandler = (request: IncomingMessage, response: ServerResponse) => void;
 
-interface HttpListenerOwnership {
+interface McpHttpHandlerOwnership {
 	readonly ensureStartedFx: Effect.Effect<void, unknown, never>;
+	readonly handleRequestFn: (request: IncomingMessage, response: ServerResponse) => boolean;
 	readonly readMcpHandlerFn: () => NodeMcpHandler | undefined;
 	readonly readArtworkImageHandlerFn: () => NodeMcpHandler | undefined;
 	readonly readBoardScreenshotHandlerFn: () => NodeMcpHandler | undefined;
 	readonly clearBoardScreenshotsFn: () => void;
 	readonly setLocalEnabledFn: (enabled: boolean) => void;
+	readonly setOAuthHandlerFn: (handler: RemoteHandler) => void;
 	readonly setRemoteHandlerFn: (
 		remote:
 			| {
 					readonly handler: RemoteHandler;
-					readonly provenance: string;
 					readonly origin: URL;
 			  }
 			| undefined,
@@ -42,7 +41,7 @@ interface HttpListenerOwnership {
 	readonly closeSyncFn: () => void;
 }
 
-export namespace createHttpListenerOwnershipFx {
+export namespace createMcpHttpHandlerFx {
 	export interface Props {
 		readonly writeMcpLogFx?: (
 			record: createMcpDiagnosticHandlerFx.Record,
@@ -53,7 +52,6 @@ export namespace createHttpListenerOwnershipFx {
 			commands: BoardCommandSchema.Type["commands"],
 		) => Effect.Effect<BoardCommandBatchResult, unknown, never>;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
-		readonly storage: Pick<McpStorage, "readPortFx">;
 		readonly readProjectContextFn: () => string | undefined;
 
 		readonly runPromiseFn: <Value, Error>(
@@ -76,9 +74,11 @@ const writeBadRequestFn = (response: ServerResponse) => {
 	response.end("Bad request");
 };
 
-const artworkPreviewPath = /^\/artworks\/([^/]+)\/preview$/u;
-const artworkAtlasPath = /^\/artworks\/atlas$/u;
-const boardScreenshotPath = /^\/board\/screenshots\/([A-Za-z0-9_-]{32})\.png$/u;
+const artworkPreviewPath = /^\/api\/artworks\/([^/]+)\/preview$/u;
+const artworkAtlasPath = /^\/api\/artworks\/atlas$/u;
+const boardScreenshotPath = /^\/api\/board\/screenshots\/([A-Za-z0-9_-]{32})\.png$/u;
+const oauthPath =
+	/^(?:\/api\/oauth(?:\/|$)|\/\.well-known\/oauth-(?:authorization-server|protected-resource)(?:\/|$))/u;
 const maxConcurrentArtworkPreviews = 2;
 const maxStoredBoardScreenshots = 8;
 const maxBoardScreenshotBytes = 16 * 1024 * 1024;
@@ -104,22 +104,23 @@ const writePngFn = (response: ServerResponse, bytes: Buffer) => {
 	response.end(bytes);
 };
 
-/** Owns the one physical loopback listener shared by local and Remote MCP routing. */
-export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwnershipFx")(function* ({
+/** Owns MCP request routing on the application's existing HTTP listener. */
+export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(function* ({
 	writeMcpLogFx,
 	editor,
 	boardCommandFx,
 	notifyProjectChangedFn,
-	storage,
 	readProjectContextFn,
 	runPromiseFn,
-}: createHttpListenerOwnershipFx.Props) {
+}: createMcpHttpHandlerFx.Props) {
 	let localEnabled = false;
-	let server: Server | undefined;
 	let mcpHandler: McpHttpHandler | undefined;
 	let nodeHandlerFn: NodeMcpHandler | undefined;
 	let artworkImageHandlerFn: NodeMcpHandler | undefined;
 	let boardScreenshotHandlerFn: NodeMcpHandler | undefined;
+	let activeHandlerFn:
+		| ((request: IncomingMessage, response: ServerResponse) => boolean)
+		| undefined;
 	let activeArtworkPreviews = 0;
 	const boardScreenshots = new Map<
 		string,
@@ -153,40 +154,30 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 	let remote:
 		| {
 				readonly handler: RemoteHandler;
-				readonly provenance: string;
 				readonly origin: URL;
 		  }
 		| undefined;
+	let oauthHandler: RemoteHandler | undefined;
 	const validateLocalHostFn = localhostHostValidation();
 	const validateLocalOriginFn = localhostOriginValidation();
 	const closeFx = Effect.tryPromise({
 		try: async () => {
-			const currentServer = server;
 			const currentHandler = mcpHandler;
-			server = undefined;
 			mcpHandler = undefined;
 			nodeHandlerFn = undefined;
 			artworkImageHandlerFn = undefined;
 			boardScreenshotHandlerFn = undefined;
 			boardScreenshots.clear();
+			activeHandlerFn = undefined;
 			remote = undefined;
+			oauthHandler = undefined;
 			localEnabled = false;
-			await Promise.all([
-				currentServer === undefined
-					? Promise.resolve()
-					: new Promise<void>((resolveFn, rejectFn) => {
-							currentServer.close((error) =>
-								error === undefined ? resolveFn() : rejectFn(error),
-							);
-							currentServer.closeAllConnections();
-						}),
-				currentHandler?.close() ?? Promise.resolve(),
-			]);
+			await (currentHandler?.close() ?? Promise.resolve());
 		},
 		catch: (cause) => cause,
 	});
 	const ensureStartedFx = Effect.gen(function* () {
-		if (server !== undefined && nodeHandlerFn !== undefined) return;
+		if (nodeHandlerFn !== undefined) return;
 		if (editor.type === "unavailable") return yield* Effect.fail(new Error(editor.message));
 		const factory = yield* createServerFx({
 			boardCommandFx,
@@ -298,87 +289,95 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 				return writeNotFoundFn(response);
 			writePngFn(response, snapshot.bytes);
 		};
-		const listener = createServer((request, response) => {
+		const handleRequestFn = (request: IncomingMessage, response: ServerResponse) => {
 			let pathname: string;
 			try {
 				pathname = new URL(request.url ?? "/", "http://127.0.0.1").pathname;
 			} catch {
 				writeBadRequestFn(response);
-				return;
+				return true;
 			}
-			const tunnelProvenance = request.headers[TunnelProvenanceHeader];
-			if (tunnelProvenance !== undefined) {
-				if (remote !== undefined && tunnelProvenance === remote.provenance)
-					remote.handler.handleFn(request, response);
-				else writeNotFoundFn(response);
-				return;
+			if (
+				remote !== undefined &&
+				(pathname === "/api/mcp" ||
+					artworkPreviewPath.test(pathname) ||
+					artworkAtlasPath.test(pathname) ||
+					boardScreenshotPath.test(pathname) ||
+					oauthPath.test(pathname))
+			) {
+				remote.handler.handleFn(request, response);
+				return true;
 			}
-			if (pathname === "/editor/mcp") {
-				if (!localEnabled) return writeNotFoundFn(response);
+			if (oauthPath.test(pathname)) {
+				if (oauthHandler === undefined) writeNotFoundFn(response);
+				else oauthHandler.handleFn(request, response);
+				return true;
+			}
+			if (pathname === "/api/mcp") {
+				if (!localEnabled) {
+					writeNotFoundFn(response);
+					return true;
+				}
 				if (
 					!validateLocalHostFn(request, response) ||
 					!validateLocalOriginFn(request, response)
 				)
-					return;
+					return true;
 				void boundNodeHandlerFn(request, response);
-				return;
+				return true;
 			}
 			if (artworkPreviewPath.test(pathname) || artworkAtlasPath.test(pathname)) {
-				if (!localEnabled) return writeNotFoundFn(response);
+				if (!localEnabled) {
+					writeNotFoundFn(response);
+					return true;
+				}
 				if (
 					!validateLocalHostFn(request, response) ||
 					!validateLocalOriginFn(request, response)
 				)
-					return;
+					return true;
 				boundArtworkImageHandlerFn(request, response);
-				return;
+				return true;
 			}
 			if (boardScreenshotPath.test(pathname)) {
-				if (!localEnabled) return writeNotFoundFn(response);
+				if (!localEnabled) {
+					writeNotFoundFn(response);
+					return true;
+				}
 				if (
 					!validateLocalHostFn(request, response) ||
 					!validateLocalOriginFn(request, response)
 				)
-					return;
+					return true;
 				boundBoardScreenshotHandlerFn(request, response);
-				return;
+				return true;
 			}
-			writeNotFoundFn(response);
-		});
-		const port = yield* storage.readPortFx;
-		yield* Effect.callback<void, Error>((resumeFn) => {
-			const onErrorFn = (cause: Error) => resumeFn(Effect.fail(cause));
-			listener.once("error", onErrorFn);
-			listener.listen(port, "127.0.0.1", () => {
-				listener.removeListener("error", onErrorFn);
-				resumeFn(Effect.void);
-			});
-			return Effect.sync(() => {
-				try {
-					listener.close();
-				} catch {
-					// A listener that never bound has nothing to close.
-				}
-			});
-		}).pipe(
-			Effect.tapError(() =>
-				Effect.promise(() =>
-					observedHandler
-						.close()
-						.catch((error) =>
-							console.error("Serakki editor MCP handler could not close.", error),
-						),
-				),
-			),
-		);
-		server = listener;
+			return false;
+		};
 		mcpHandler = observedHandler;
 		nodeHandlerFn = boundNodeHandlerFn;
 		artworkImageHandlerFn = boundArtworkImageHandlerFn;
 		boardScreenshotHandlerFn = boundBoardScreenshotHandlerFn;
+		activeHandlerFn = handleRequestFn;
 	});
 	return {
 		ensureStartedFx,
+		handleRequestFn: (request, response) => {
+			if (activeHandlerFn !== undefined) return activeHandlerFn(request, response);
+			if (oauthHandler !== undefined) {
+				try {
+					const pathname = new URL(request.url ?? "/", "http://127.0.0.1").pathname;
+					if (oauthPath.test(pathname)) {
+						oauthHandler.handleFn(request, response);
+						return true;
+					}
+				} catch {
+					writeBadRequestFn(response);
+					return true;
+				}
+			}
+			return false;
+		},
 		readMcpHandlerFn: () => nodeHandlerFn,
 		readArtworkImageHandlerFn: () => artworkImageHandlerFn,
 		readBoardScreenshotHandlerFn: () => boardScreenshotHandlerFn,
@@ -386,20 +385,18 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 		setLocalEnabledFn: (enabled) => {
 			localEnabled = enabled;
 		},
+		setOAuthHandlerFn: (handler) => {
+			oauthHandler = handler;
+		},
 		setRemoteHandlerFn: (candidate) => {
 			remote = candidate;
 		},
 		closeFx,
 		closeSyncFn: () => {
 			remote = undefined;
+			oauthHandler = undefined;
 			localEnabled = false;
-			try {
-				server?.close();
-				server?.closeAllConnections();
-			} catch {
-				// Process shutdown may race a failed listener bind.
-			}
-			server = undefined;
+			activeHandlerFn = undefined;
 			void mcpHandler
 				?.close()
 				.catch((error) =>
@@ -411,5 +408,5 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 			boardScreenshotHandlerFn = undefined;
 			boardScreenshots.clear();
 		},
-	} satisfies HttpListenerOwnership;
+	} satisfies McpHttpHandlerOwnership;
 });

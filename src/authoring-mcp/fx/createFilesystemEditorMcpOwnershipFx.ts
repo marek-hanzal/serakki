@@ -14,6 +14,7 @@ import { createNgrokEditorMcpTunnelFx } from "../tunnel/createNgrokEditorMcpTunn
 
 export namespace createFilesystemEditorMcpOwnershipFx {
 	export interface Props {
+		readonly port: number;
 		readonly writeMcpLogFx?: (
 			record: createMcpDiagnosticHandlerFx.Record,
 		) => Effect.Effect<void, unknown, never>;
@@ -32,6 +33,7 @@ export namespace createFilesystemEditorMcpOwnershipFx {
 export const createFilesystemEditorMcpOwnershipFx = Effect.fn(
 	"createFilesystemEditorMcpOwnershipFx",
 )(function* ({
+	port,
 	writeMcpLogFx,
 	editor,
 	notifyOverviewChangedFn,
@@ -50,6 +52,7 @@ export const createFilesystemEditorMcpOwnershipFx = Effect.fn(
 		});
 		const tunnel = yield* createNgrokEditorMcpTunnelFx;
 		const ownership = yield* createEditorMcpOwnershipFx({
+			port,
 			writeMcpLogFx,
 			editor,
 			notifyOverviewChangedFn,

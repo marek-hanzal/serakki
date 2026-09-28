@@ -2,7 +2,6 @@ import ngrok from "@ngrok/ngrok";
 import { Deferred, Effect, Exit, FiberHandle, Scope } from "effect";
 
 import type { McpTunnel } from "./McpTunnel";
-import { TunnelProvenanceHeader } from "./TunnelProvenanceHeader";
 
 const NgrokReconnectGraceMs = 10_000;
 
@@ -21,7 +20,7 @@ const createSafeNgrokErrorFn = (message: string, cause: unknown) => {
 /** Creates the optional ngrok transport without opening a public endpoint. */
 export const createNgrokEditorMcpTunnelFx = Effect.sync(
 	(): McpTunnel => ({
-		openFx: ({ authtoken, domain, port, provenance }) =>
+		openFx: ({ authtoken, domain, port }) =>
 			Effect.gen(function* () {
 				const reconnectScope = yield* Scope.make();
 				const closed = yield* Deferred.make<void>();
@@ -46,12 +45,6 @@ export const createNgrokEditorMcpTunnelFx = Effect.sync(
 									),
 								);
 							},
-							request_header_remove: [
-								TunnelProvenanceHeader,
-							],
-							request_header_add: [
-								`${TunnelProvenanceHeader}:${provenance}`,
-							],
 							forwards_to: "serakki-editor-mcp",
 						});
 						const candidate = listener.url();

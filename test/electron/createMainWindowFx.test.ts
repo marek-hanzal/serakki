@@ -131,6 +131,29 @@ const createTestMainWindowFx = Effect.fn("createTestMainWindowFx")(
 );
 
 describe("createMainWindowFx", () => {
+	it("loads the packaged Start root", async () => {
+		electronState.loadSucceeds = true;
+		const trustedRenderer = {
+			packagedRendererUrl: "http://127.0.0.1:32310/",
+			isTrustedIpcSenderFn: () => false,
+			registerWindowFx: () => Effect.void,
+		} as unknown as TrustedRenderer;
+		await Effect.runPromise(
+			createTestMainWindowFx({
+				trustedRenderer,
+				windowMode: "default",
+				windowPreferences: {
+					readModeFx: Effect.succeed("default"),
+					writeModeFx: () => Effect.void,
+				},
+			}),
+		);
+		const window = electronState.windows[0] as BrowserWindow & {
+			readonly loadURL: ReturnType<typeof vi.fn>;
+		};
+		expect(window.loadURL).toHaveBeenCalledWith("http://127.0.0.1:32310/");
+	});
+
 	it("destroys a failed hidden window and releases its lifecycle listeners", async () => {
 		const trustedWindowRemoved = vi.fn();
 		const trustedRenderer = {

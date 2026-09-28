@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-import { EditorMcpPortSchema } from "./EditorMcpPortSchema";
-
 export const EditorMcpStatusSchema = z.discriminatedUnion("type", [
 	z
 		.object({
@@ -11,7 +9,6 @@ export const EditorMcpStatusSchema = z.discriminatedUnion("type", [
 	z
 		.object({
 			type: z.literal("ready"),
-			port: EditorMcpPortSchema,
 		})
 		.strict(),
 	z

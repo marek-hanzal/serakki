@@ -1,6 +1,7 @@
 *.local
 .serakki/
 .out/
+.output/
 .DS_Store
 .env
 .env.*

@@ -3,7 +3,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { RendererContentSecurityPolicy } from "~electron/security/RendererContentSecurityPolicy";
 
 const netFetch = vi.hoisted(() => vi.fn());
 
@@ -18,7 +17,7 @@ import { handleSerakkiProtocolRequestFx } from "~electron/main/handleSerakkiProt
 let rendererRoot = "";
 
 beforeEach(async () => {
-	rendererRoot = await mkdtemp(join(tmpdir(), "serakki-csp-"));
+	rendererRoot = await mkdtemp(join(tmpdir(), "serakki-protocol-"));
 	await writeFile(join(rendererRoot, "index.html"), "<main>Serakki</main>");
 	netFetch.mockResolvedValue(
 		new Response("<main>Serakki</main>", {
@@ -38,7 +37,7 @@ afterEach(async () => {
 });
 
 describe("handleSerakkiProtocolRequestFx", () => {
-	it("delivers the restrictive production CSP on packaged renderer responses", async () => {
+	it("delivers the packaged renderer response", async () => {
 		const response = await Effect.runPromise(
 			handleSerakkiProtocolRequestFx({
 				request: new Request("serakki://app/"),
@@ -46,13 +45,10 @@ describe("handleSerakkiProtocolRequestFx", () => {
 			}),
 		);
 
-		expect(response.headers.get("Content-Security-Policy")).toBe(
-			RendererContentSecurityPolicy.production,
-		);
 		expect(await response.text()).toBe("<main>Serakki</main>");
 	});
 
-	it("keeps CSP on rejected protocol methods", async () => {
+	it("rejects protocol methods other than GET and HEAD", async () => {
 		const response = await Effect.runPromise(
 			handleSerakkiProtocolRequestFx({
 				request: new Request("serakki://app/", {
@@ -63,9 +59,6 @@ describe("handleSerakkiProtocolRequestFx", () => {
 		);
 
 		expect(response.status).toBe(405);
-		expect(response.headers.get("Content-Security-Policy")).toBe(
-			RendererContentSecurityPolicy.production,
-		);
 	});
 	it("routes Editor resource requests to the registered resource owner instead of the renderer tree", async () => {
 		const request = new Request(

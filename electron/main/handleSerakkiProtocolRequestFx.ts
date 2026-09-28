@@ -1,7 +1,6 @@
 import { net } from "electron";
 import { pathToFileURL } from "node:url";
 import { Effect } from "effect";
-import { RendererContentSecurityPolicy } from "../security/RendererContentSecurityPolicy";
 import { SerakkiProtocolError } from "../protocol/SerakkiProtocolError";
 import { readSerakkiProtocolFilePathFx } from "../protocol/readSerakkiProtocolFilePathFx";
 
@@ -17,16 +16,6 @@ export namespace handleSerakkiProtocolRequestFx {
 		) => Effect.Effect<Response, never, never>;
 	}
 }
-
-const withProductionContentSecurityPolicyFn = (response: Response) => {
-	const headers = new Headers(response.headers);
-	headers.set("Content-Security-Policy", RendererContentSecurityPolicy.production);
-	return new Response(response.body, {
-		status: response.status,
-		statusText: response.statusText,
-		headers,
-	});
-};
 
 export const handleSerakkiProtocolRequestFx = Effect.fn("handleSerakkiProtocolRequestFx")(
 	({
@@ -52,11 +41,9 @@ export const handleSerakkiProtocolRequestFx = Effect.fn("handleSerakkiProtocolRe
 					: yield* handleGameResourceRequestFx(request);
 			}
 			if (request.method !== "GET" && request.method !== "HEAD") {
-				return withProductionContentSecurityPolicyFn(
-					new Response("Method not allowed.", {
-						status: 405,
-					}),
-				);
+				return new Response("Method not allowed.", {
+					status: 405,
+				});
 			}
 
 			const pathOrResponse = yield* readSerakkiProtocolFilePathFx({
@@ -65,11 +52,9 @@ export const handleSerakkiProtocolRequestFx = Effect.fn("handleSerakkiProtocolRe
 			}).pipe(
 				Effect.catch((error) =>
 					Effect.succeed(
-						withProductionContentSecurityPolicyFn(
-							new Response(error.message, {
-								status: error.status,
-							}),
-						),
+						new Response(error.message, {
+							status: error.status,
+						}),
 					),
 				),
 			);
@@ -88,6 +73,6 @@ export const handleSerakkiProtocolRequestFx = Effect.fn("handleSerakkiProtocolRe
 								message: "Serakki renderer resource could not be served.",
 							}),
 			});
-			return withProductionContentSecurityPolicyFn(response);
+			return response;
 		}),
 );

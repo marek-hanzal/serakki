@@ -187,7 +187,7 @@ it("stops pending response observation on close without recording a false comple
 		}),
 	);
 	const response = await observed.fetch(
-		new Request("http://localhost/editor/mcp", {
+		new Request("http://localhost/api/mcp", {
 			method: "POST",
 			body: JSON.stringify({
 				jsonrpc: "2.0",
@@ -252,7 +252,7 @@ it("caps diagnostic capture without truncating the response delivered to the cli
 	);
 	try {
 		const response = await observed.fetch(
-			new Request("http://localhost/editor/mcp", {
+			new Request("http://localhost/api/mcp", {
 				method: "POST",
 				body: JSON.stringify({
 					jsonrpc: "2.0",

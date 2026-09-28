@@ -5,10 +5,7 @@ import { Effect } from "effect";
 import type { AccessToken, AuthorizationCode, RefreshToken } from "mcp-oauth-server";
 import { afterEach, describe, expect, it } from "vitest";
 
-import {
-	createFilesystemEditorMcpStorageFx,
-	DefaultPort,
-} from "~/authoring-mcp/storage/createFilesystemEditorMcpStorageFx";
+import { createFilesystemEditorMcpStorageFx } from "~/authoring-mcp/storage/createFilesystemEditorMcpStorageFx";
 
 const directories: string[] = [];
 
@@ -115,8 +112,6 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 	it("persists all MCP state in one local file", async () => {
 		const first = await createStorage();
 		const configured = first.storage;
-		expect(await Effect.runPromise(configured.readPortFx)).toBe(DefaultPort);
-		await Effect.runPromise(configured.writePortFx(45_678));
 		await Effect.runPromise(
 			configured.writeNgrokFx({
 				authtoken: "ngrok-secret-token",
@@ -146,7 +141,6 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 				runPromiseFn: Effect.runPromise,
 			}),
 		);
-		expect(await Effect.runPromise(reopened.readPortFx)).toBe(45_678);
 		expect(await Effect.runPromise(reopened.readNgrokFx)).toEqual({
 			authtoken: "ngrok-secret-token",
 			domain: "mcp.example.com",
@@ -170,7 +164,6 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 
 	it("resets OAuth state and password while preserving transport configuration", async () => {
 		const { storage } = await createStorage();
-		await Effect.runPromise(storage.writePortFx(45_678));
 		await Effect.runPromise(
 			storage.writeNgrokFx({
 				authtoken: "ngrok-secret-token",
@@ -190,7 +183,6 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 		expect(replacement).not.toBe(original);
 		expect(await Effect.runPromise(storage.verifySecretFx(original))).toBe(false);
 		expect(await Effect.runPromise(storage.verifySecretFx(replacement))).toBe(true);
-		expect(await Effect.runPromise(storage.readPortFx)).toBe(45_678);
 		expect(await Effect.runPromise(storage.readNgrokFx)).toEqual({
 			authtoken: "ngrok-secret-token",
 			domain: "mcp.example.com",

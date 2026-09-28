@@ -28,10 +28,7 @@ export const EditorMcpServer = ({
 	pending,
 	startingLocal,
 }: EditorMcpServerProps) => {
-	const localUrl =
-		overview.local.type === "ready"
-			? `http://127.0.0.1:${overview.local.port}/editor/mcp`
-			: `http://127.0.0.1:${overview.port}/editor/mcp`;
+	const localUrl = `http://127.0.0.1:${overview.port}/api/mcp`;
 	const remoteUrl = match(overview)
 		.with(
 			{
@@ -45,7 +42,7 @@ export const EditorMcpServer = ({
 			{
 				ngrokDomain: P.string,
 			},
-			({ ngrokDomain }) => `https://${ngrokDomain}/remote/mcp`,
+			({ ngrokDomain }) => `https://${ngrokDomain}/api/mcp`,
 		)
 		.otherwise(() => undefined);
 	return (

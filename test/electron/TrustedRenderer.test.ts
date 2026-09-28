@@ -93,6 +93,19 @@ const createIpcEvent = (webContents: WebContents, senderFrame: WebFrameMain | nu
 	}) as IpcMainEvent;
 
 describe("trusted Electron renderer policy", () => {
+	it("pins the packaged app to its local Start origin", async () => {
+		const policy = await Effect.runPromise(
+			createTrustedRendererFx({
+				isPackaged: true,
+				packagedRendererUrl: "http://127.0.0.1:32310/",
+			}),
+		);
+		expect(policy.isTrustedUrlFn("http://127.0.0.1:32310/editor/serakki")).toBe(true);
+		expect(policy.isTrustedUrlFn("http://localhost:32310/")).toBe(false);
+		expect(policy.isTrustedUrlFn("http://127.0.0.1:32311/")).toBe(false);
+		expect(policy.isTrustedUrlFn("serakki://app/")).toBe(false);
+	});
+
 	it("allows only the packaged Serakki origin in production", async () => {
 		const policy = await Effect.runPromise(
 			createTrustedRendererFx({
@@ -123,6 +136,28 @@ describe("trusted Electron renderer policy", () => {
 		expect(policy.isTrustedUrlFn("http://localhost:4040/")).toBe(false);
 		expect(policy.isTrustedUrlFn("https://127.0.0.1:4040/")).toBe(false);
 		expect(policy.isTrustedUrlFn("serakki://app/")).toBe(false);
+	});
+
+	it("pins prototype renderer IPC to the configured Start origin", async () => {
+		const policy = await Effect.runPromise(
+			createTrustedRendererFx({
+				isPackaged: false,
+				developmentRendererUrl: "http://127.0.0.1:32310/",
+				expectedDevelopmentOrigin: "http://127.0.0.1:32310",
+			}),
+		);
+		expect(policy.isTrustedUrlFn("http://127.0.0.1:32310/editor/serakki")).toBe(true);
+		expect(policy.isTrustedUrlFn("http://127.0.0.1:4040/")).toBe(false);
+		expect(policy.isTrustedUrlFn("http://localhost:32310/")).toBe(false);
+		await expect(
+			Effect.runPromise(
+				createTrustedRendererFx({
+					isPackaged: false,
+					developmentRendererUrl: "http://127.0.0.1:4040/",
+					expectedDevelopmentOrigin: "http://127.0.0.1:32310",
+				}),
+			),
+		).rejects.toThrow("configure the trusted Serakki renderer origin");
 	});
 
 	it("rejects development URLs outside the exact configured loopback origin", async () => {
