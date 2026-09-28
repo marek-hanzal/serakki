@@ -21,6 +21,7 @@ import { copyTemplateFn } from "~/template-authoring/fn/copyTemplateFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import { match } from "ts-pattern";
 
 const templateFilters = [
 	{
@@ -109,6 +110,38 @@ export const Templates = () => {
 			if (ownGeneration === generation.current) setCopyPendingUidFn(undefined);
 		}
 	};
+	const emptyState = match({
+		hasTemplates: allTemplates.length > 0,
+		unusedOnly: filter === "unused" && query.trim() === "",
+	})
+		.with(
+			{
+				hasTemplates: false,
+			},
+			() => ({
+				icon: PanelsTopLeft,
+				title: translator.textFn("No templates yet"),
+				description: translator.textFn("Create a template to prepare a reusable board."),
+				canCreate: true,
+			}),
+		)
+		.with(
+			{
+				unusedOnly: true,
+			},
+			() => ({
+				icon: SearchX,
+				title: translator.textFn("No unused templates"),
+				description: translator.textFn("Every template is in use."),
+				canCreate: false,
+			}),
+		)
+		.otherwise(() => ({
+			icon: SearchX,
+			title: translator.textFn("No matching templates"),
+			description: translator.textFn("Try a different search."),
+			canCreate: false,
+		}));
 	return (
 		<EditorSectionPage
 			header={
@@ -169,27 +202,13 @@ export const Templates = () => {
 				{copyError === undefined ? null : <p className="text-danger">{copyError}</p>}
 				{templates.length === 0 ? (
 					<Status
-						icon={allTemplates.length === 0 ? PanelsTopLeft : SearchX}
+						icon={emptyState.icon}
 						size="large"
 						variant="flat"
-						title={
-							allTemplates.length === 0
-								? translator.textFn("No templates yet")
-								: filter === "unused" && query.trim() === ""
-									? translator.textFn("No unused templates")
-									: translator.textFn("No matching templates")
-						}
-						description={
-							allTemplates.length === 0
-								? translator.textFn(
-										"Create a template to prepare a reusable board.",
-									)
-								: filter === "unused" && query.trim() === ""
-									? translator.textFn("Every template is in use.")
-									: translator.textFn("Try a different search.")
-						}
+						title={emptyState.title}
+						description={emptyState.description}
 						action={
-							allTemplates.length === 0 ? (
+							emptyState.canCreate ? (
 								<PrimaryButtonLink
 									to="/editor/$projectId/templates/$templateUid/form/$sectionId"
 									params={{

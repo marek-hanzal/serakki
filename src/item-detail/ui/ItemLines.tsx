@@ -74,13 +74,11 @@ const ItemLineProgressBackdrop = ({
 			const job = runtime.jobs.find(
 				(job) => job.ownerItemId === ownerItemId && job.lineUid === lineUid,
 			);
+			let progress: number | undefined;
+			if (job !== undefined)
+				progress = job.durationMs === 0 ? 1 : 1 - job.remainingMs / job.durationMs;
 			return {
-				progress:
-					job === undefined
-						? undefined
-						: job.durationMs === 0
-							? 1
-							: 1 - job.remainingMs / job.durationMs,
+				progress,
 				queued: runtime.jobQueue.some(
 					(request) => request.ownerItemId === ownerItemId && request.lineUid === lineUid,
 				),
