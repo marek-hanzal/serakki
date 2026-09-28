@@ -1,16 +1,18 @@
 import type { ComponentProps } from "react";
 import ReactMarkdown from "react-markdown";
+import { twMerge } from "tailwind-merge";
 
 export namespace Markdown {
 	export interface Props extends Omit<ComponentProps<typeof ReactMarkdown>, "children"> {
 		readonly children: string;
+		readonly className?: string;
 	}
 }
 
 /** Renders Markdown without admitting embedded HTML. */
-export const Markdown = ({ children, components, ...props }: Markdown.Props) => (
+export const Markdown = ({ children, className, components, ...props }: Markdown.Props) => (
 	<div
-		className="grid gap-3 text-sm leading-6 text-muted"
+		className={twMerge("grid gap-3 text-sm leading-6 text-muted", className)}
 		data-ui="Markdown"
 	>
 		<ReactMarkdown

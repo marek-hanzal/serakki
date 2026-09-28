@@ -12,6 +12,8 @@ import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProj
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
+import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
+import { readProjectFx } from "~/project-authoring/fx/readProjectFx";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
@@ -40,11 +42,67 @@ const EditorUnsavedChangesLayer = Layer.effect(
 
 const EditorBoardGameLayer = Layer.effectDiscard(
 	Effect.acquireRelease(
-		createEditorBoardGameResourceFx().pipe(
-			Effect.tap((owner) => Atom.set(EditorBoardGameResourceOwnerAtom, owner)),
-		),
-		(owner) =>
-			owner.shutdownFx.pipe(
+		Effect.gen(function* () {
+			const owner = yield* createEditorBoardGameResourceFx();
+			yield* Atom.set(EditorBoardGameResourceOwnerAtom, owner);
+			const activeCommands = new Map<string, AbortController>();
+			const unsubscribeFn =
+				(typeof window === "undefined"
+					? undefined
+					: window.serakki?.editorMcp?.onBoardCommandFn?.((request) => {
+							const controller = new AbortController();
+							activeCommands.set(request.id, controller);
+							void RendererRuntime.runPromise(
+								Effect.gen(function* () {
+									const input = BoardCommandSchema.parse({
+										commands: request.commands,
+									});
+									const project = yield* readProjectFx({
+										projectId: request.projectId,
+									});
+									return yield* owner.runCommandsFx(project, input.commands);
+								}),
+								{
+									signal: controller.signal,
+								},
+							)
+								.then(
+									(text) =>
+										window.serakki.editorMcp.respondBoardCommandFn({
+											id: request.id,
+											text,
+										}),
+									(cause) =>
+										window.serakki.editorMcp.respondBoardCommandFn({
+											id: request.id,
+											error:
+												cause instanceof Error
+													? cause.message
+													: String(cause),
+										}),
+								)
+								.finally(() => activeCommands.delete(request.id));
+						})) ?? (() => undefined);
+			const unsubscribeCancelFn =
+				(typeof window === "undefined"
+					? undefined
+					: window.serakki?.editorMcp?.onBoardCommandCancelFn?.((id) =>
+							activeCommands.get(id)?.abort(),
+						)) ?? (() => undefined);
+			return {
+				owner,
+				unsubscribeFn,
+				unsubscribeCancelFn,
+				activeCommands,
+			};
+		}),
+		({ owner, unsubscribeFn, unsubscribeCancelFn, activeCommands }) =>
+			Effect.sync(() => {
+				unsubscribeFn();
+				unsubscribeCancelFn();
+				for (const command of activeCommands.values()) command.abort();
+			}).pipe(
+				Effect.andThen(owner.shutdownFx),
 				Effect.ensuring(Atom.set(EditorBoardGameResourceOwnerAtom, undefined)),
 			),
 	),

@@ -58,6 +58,9 @@ describe("publishEditorProjectFx", () => {
 		const publishFx = vi.fn<EditorBoardGameResource["publishFx"]>(() => Effect.void);
 		const advanceNoopFx = vi.fn<EditorBoardGameResource["advanceNoopFx"]>(() => Effect.void);
 		const owner: EditorBoardGameResource = {
+			manualMode: Effect.runSync(SubscriptionRef.make(false)),
+			setModeFx: () => Effect.void,
+			runCommandsFx: () => Effect.succeed(""),
 			state: Effect.runSync(
 				SubscriptionRef.make<EditorBoardGameResource.State>({
 					type: "idle",

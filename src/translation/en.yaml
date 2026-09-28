@@ -868,6 +868,8 @@ Make this recipe when you click the item on the board.:
   value: Make this recipe when you click the item on the board.
 Managed:
   value: Managed
+Manual:
+  value: Manual
 Match a range of selected item counts.:
   value: Match a range of selected item counts.
 Match an exact number of selected items.:
@@ -1725,6 +1727,8 @@ This template cannot be deleted yet:
   value: This template cannot be deleted yet
 "This will also:":
   value: "This will also:"
+Tick:
+  value: Tick
 Time limit:
   value: Time limit
   dynamic: true

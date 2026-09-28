@@ -9,6 +9,7 @@ import { createMcpHandler, type McpHttpHandler } from "@modelcontextprotocol/ser
 import { Effect } from "effect";
 
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { RemoteHandler } from "../auth/createRemoteHandlerFx";
 import type { McpStorage } from "../storage/McpStorage";
 import { TunnelProvenanceHeader } from "../tunnel/TunnelProvenanceHeader";
@@ -38,6 +39,10 @@ export namespace createHttpListenerOwnershipFx {
 			record: createMcpDiagnosticHandlerFx.Record,
 		) => Effect.Effect<void, unknown, never>;
 		readonly editor: EditorProjectServiceOwnership;
+		readonly boardCommandFx: (
+			projectId: string,
+			commands: BoardCommandSchema.Type["commands"],
+		) => Effect.Effect<string, unknown, never>;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly storage: Pick<McpStorage, "readPortFx">;
 		readonly readProjectContextFn: () => string | undefined;
@@ -66,6 +71,7 @@ const writeBadRequestFn = (response: ServerResponse) => {
 export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwnershipFx")(function* ({
 	writeMcpLogFx,
 	editor,
+	boardCommandFx,
 	notifyProjectChangedFn,
 	storage,
 	readProjectContextFn,
@@ -110,6 +116,7 @@ export const createHttpListenerOwnershipFx = Effect.fn("createHttpListenerOwners
 		if (server !== undefined && nodeHandlerFn !== undefined) return;
 		if (editor.type === "unavailable") return yield* Effect.fail(new Error(editor.message));
 		const factory = yield* createServerFx({
+			boardCommandFx,
 			notifyProjectChangedFn,
 			readProjectContextFn,
 			repository: editor.repository,

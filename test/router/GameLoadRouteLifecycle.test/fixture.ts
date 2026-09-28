@@ -105,6 +105,9 @@ export const installEditorBoardGameOwner = (
 	);
 	const owner = {
 		state,
+		manualMode: Effect.runSync(SubscriptionRef.make(false)),
+		setModeFx: () => Effect.void,
+		runCommandsFx: () => Effect.succeed(""),
 		resetFx: () => Effect.void,
 		syncFx: () => Effect.void,
 		publishFx: () => Effect.void,

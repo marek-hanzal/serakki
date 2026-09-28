@@ -1,7 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, StepForward } from "lucide-react";
+import { Effect } from "effect";
 
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
+import { EditorBoardManualModeAtom } from "~/editor-board/atom/EditorBoardManualModeAtom";
 import type { Project } from "~/project-authoring/type/Project";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
@@ -21,6 +23,7 @@ const BoardGameplayControls = ({
 	readonly project: Project;
 }) => {
 	const owner = useAtomValue(EditorBoardGameResourceOwnerAtom);
+	const manual = useAtomValue(EditorBoardManualModeAtom);
 	const cheats = useCheatsModel(game);
 	const translator = useTranslator();
 	return (
@@ -38,7 +41,18 @@ const BoardGameplayControls = ({
 			</LinkButton>
 			<SegmentedControl
 				dataUi="EditorBoardGameplayMode"
-				onChangeFn={(mode) => cheats.setSpeedUpGameplayFn(mode === "speed-up")}
+				onChangeFn={(mode) => {
+					if (owner !== undefined)
+						cheats.requestExitFn(
+							owner.setModeFx(
+								mode === "speed-up"
+									? "speed_up"
+									: mode === "manual"
+										? "manual"
+										: "default",
+							),
+						);
+				}}
 				optionDataUi="EditorBoardGameplayModeOption"
 				options={[
 					{
@@ -49,11 +63,40 @@ const BoardGameplayControls = ({
 						label: translator.textFn("Speed up"),
 						value: "speed-up",
 					},
+					{
+						label: translator.textFn("Manual"),
+						value: "manual",
+					},
 				]}
 				pending={cheats.blocked}
 				size="compact"
-				value={cheats.speedUpGameplay ? "speed-up" : "default"}
+				value={manual ? "manual" : cheats.speedUpGameplay ? "speed-up" : "default"}
 			/>
+			{manual && owner !== undefined ? (
+				<LinkButton
+					className="ml-2 inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap px-3 py-1"
+					data-ui="EditorBoardManualTick"
+					disabled={cheats.blocked}
+					onClick={() =>
+						cheats.requestExitFn(
+							owner
+								.runCommandsFx(project, [
+									{
+										id: "ui-tick",
+										type: "tick",
+										data: {
+											elapsedMs: 100,
+										},
+									},
+								])
+								.pipe(Effect.asVoid),
+						)
+					}
+				>
+					<StepForward className="size-4" />
+					<Tx label="Tick" />
+				</LinkButton>
+			) : null}
 		</>
 	);
 };

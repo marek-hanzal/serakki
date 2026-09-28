@@ -112,6 +112,7 @@ describe("Game diagnostics", () => {
 				Effect.runSyncExit(
 					effect.pipe(
 						Effect.provideService(TickFx, {
+							rebaseWallClock: Effect.void,
 							advanceRuntime: Effect.succeed(100),
 							subscribePerformanceFn: (listenerFn) => {
 								performanceListener = listenerFn;
