@@ -1,7 +1,7 @@
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Cause, Clock, Effect, Exit } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
 

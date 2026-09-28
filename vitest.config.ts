@@ -1,10 +1,10 @@
-import ViteYaml from "@modyfi/vite-plugin-yaml";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { viteYamlPluginFn } from "./scripts/viteYamlPluginFn.ts";
 
 export default defineConfig({
 	plugins: [
-		ViteYaml(),
+		viteYamlPluginFn(),
 	],
 	resolve: {
 		alias: {

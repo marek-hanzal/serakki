@@ -2,7 +2,7 @@
 
 import { Effect } from "effect";
 import { RegistryContext } from "@effect/atom-react";
-import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import {
 	createMemoryHistory,
 	createRootRoute,

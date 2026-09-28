@@ -11,7 +11,7 @@ import {
 	Scope,
 	Semaphore,
 } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 
 import type { GameSession, GameSessionServices } from "~/game-session/type/GameSession";
 import {

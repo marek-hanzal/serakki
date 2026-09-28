@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { Deferred, Effect, SubscriptionRef } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

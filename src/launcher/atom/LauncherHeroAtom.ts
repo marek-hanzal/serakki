@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { RendererAtomRuntime } from "~/application-runtime/atom/RendererAtomRegistry";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 import { prepareLauncherHeroFx } from "~/launcher/fx/prepareLauncherHeroFx";

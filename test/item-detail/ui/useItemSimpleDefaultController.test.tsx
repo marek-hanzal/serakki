@@ -19,7 +19,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@effect/atom-react", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("@effect/atom-react")>();
-	const AsyncResult = await import("effect/unstable/reactivity/AsyncResult");
+	const AsyncResult = await import("effect/reactivity/AsyncResult");
 	return {
 		...actual,
 		useAtom: () => [

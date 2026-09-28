@@ -1,7 +1,7 @@
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Effect } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { useMemo, useState } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";

@@ -2,8 +2,8 @@
 
 import { scheduleTask } from "@effect/atom-react";
 import { Effect, SubscriptionRef } from "effect";
-import * as AsyncResult from "effect/unstable/reactivity/AsyncResult";
-import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";

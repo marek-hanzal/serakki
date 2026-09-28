@@ -1,6 +1,6 @@
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { Effect, SubscriptionRef } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";

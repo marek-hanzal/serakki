@@ -1,6 +1,6 @@
 import { match } from "ts-pattern";
 import { Effect } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";

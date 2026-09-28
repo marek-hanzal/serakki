@@ -3,7 +3,7 @@ import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/Artw
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
 import { Effect, Exit } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import { editEditorArtworkFx } from "~/artwork-authoring/fx/editEditorArtworkFx";

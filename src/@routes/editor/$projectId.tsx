@@ -2,7 +2,7 @@ import { EditorGraphProvider } from "~/graph/ui/EditorGraphProvider";
 import { Tx } from "~/translation/ui/Tx";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 
 import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";

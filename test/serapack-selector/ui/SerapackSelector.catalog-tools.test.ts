@@ -14,7 +14,7 @@ const openEditorSerapack = vi.hoisted(() => vi.fn());
 
 vi.mock("~/project-authoring/atom/openEditorSerapackAtom", async () => {
 	const { Effect } = await import("effect");
-	const Atom = await import("effect/unstable/reactivity/Atom");
+	const Atom = await import("effect/reactivity/Atom");
 	return {
 		openEditorSerapackAtom: Atom.fn((packageId: string) =>
 			Effect.sync(() => openEditorSerapack(packageId)),

@@ -4,8 +4,8 @@ import { useEditorDiscardShortcut } from "~/editor-control/ui/useEditorDiscardSh
 import { useEditorResourceMetadataEditController } from "~/resource-authoring/ui/useEditorResourceMetadataEditController";
 import { Effect } from "effect";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import * as Atom from "effect/unstable/reactivity/Atom";
-import * as AsyncResult from "effect/unstable/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ImagePlus, Pencil } from "lucide-react";
 import { type ChangeEventHandler, useRef, useState, useCallback } from "react";
 

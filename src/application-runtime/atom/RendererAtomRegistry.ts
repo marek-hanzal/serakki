@@ -1,7 +1,7 @@
 import { scheduleTask } from "@effect/atom-react";
 import { Layer } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
-import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 /**
  * One process-lifetime registry for every React-visible renderer Atom.

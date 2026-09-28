@@ -2,7 +2,7 @@
 
 import { RegistryContext, scheduleTask, useAtomSet } from "@effect/atom-react";
 import { Deferred, Effect, SubscriptionRef } from "effect";
-import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";

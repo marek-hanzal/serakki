@@ -1,6 +1,6 @@
 import { basename, resolve } from "node:path";
 import { Console, Effect } from "effect";
-import { Argument, CliError, Command, Flag } from "effect/unstable/cli";
+import { Argument, CliError, Command, Flag } from "effect/cli";
 
 import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
 import { IdSchema } from "~/game-value/schema/IdSchema";

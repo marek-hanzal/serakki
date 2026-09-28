@@ -1,10 +1,10 @@
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import viteReact from "@vitejs/plugin-react";
-import ViteYaml from "@modyfi/vite-plugin-yaml";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "electron-vite";
+import { viteYamlPluginFn } from "./scripts/viteYamlPluginFn.ts";
 import { RendererDevelopmentServer } from "./electron/security/RendererDevelopmentUrl";
 import { SerapackDistributionChannelDefaults } from "./src/serapack-artifact/constant/SerapackDistributionChannel";
 
@@ -77,7 +77,7 @@ export default defineConfig({
 			alias: sourceAlias,
 		},
 		plugins: [
-			ViteYaml(),
+			viteYamlPluginFn(),
 			tanstackRouter({
 				target: "react",
 				routesDirectory: "./src/@routes",

@@ -1,5 +1,5 @@
 import { Effect, Exit, Option } from "effect";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 
 import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";

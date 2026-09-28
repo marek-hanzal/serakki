@@ -1,6 +1,6 @@
 import { scheduleTask } from "@effect/atom-react";
 import { Effect, Layer, ManagedRuntime } from "effect";
-import * as AtomRegistry from "effect/unstable/reactivity/AtomRegistry";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import {
 	ProjectRepository,
@@ -17,7 +17,7 @@ import {
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
-import * as Atom from "effect/unstable/reactivity/Atom";
+import * as Atom from "effect/reactivity/Atom";
 import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
 import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";

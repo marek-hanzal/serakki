@@ -1,6 +1,6 @@
 import { match, P } from "ts-pattern";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import * as AsyncResult from "effect/unstable/reactivity/AsyncResult";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 
 import { CatalogAtom } from "~/serapack-catalog/atom/CatalogAtom";
