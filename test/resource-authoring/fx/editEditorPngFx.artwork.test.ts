@@ -12,7 +12,7 @@ import {
 	type ProjectRepositoryService,
 } from "~/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { editEditorArtworkFx } from "~/artwork-authoring/fx/editEditorArtworkFx";
+import { editEditorPngFx } from "~/resource-authoring/fx/editEditorPngFx";
 import {
 	editorTestResources,
 	editorTestPayload,
@@ -54,7 +54,7 @@ afterEach(() => {
 	for (const registry of registries.splice(0)) registry.dispose();
 });
 
-describe("Artwork Authoring editEditorArtworkFx", () => {
+describe("Resource Authoring editEditorPngFx: artwork", () => {
 	it("plans the resource replacement from the canonical repository snapshot", async () => {
 		const registry = AtomRegistry.make({
 			scheduleTask,
@@ -88,7 +88,8 @@ describe("Artwork Authoring editEditorArtworkFx", () => {
 		);
 
 		await Effect.runPromise(
-			editEditorArtworkFx({
+			editEditorPngFx({
+				type: "artwork",
 				title: "New water",
 				projectId: project.projectId,
 				resourceUid: "item-water",
@@ -139,7 +140,8 @@ describe("Artwork Authoring editEditorArtworkFx", () => {
 
 		await expect(
 			Effect.runPromise(
-				editEditorArtworkFx({
+				editEditorPngFx({
+					type: "artwork",
 					title: "New water",
 					projectId: project.projectId,
 					resourceUid: "item-water",

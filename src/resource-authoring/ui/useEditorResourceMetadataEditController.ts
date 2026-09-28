@@ -1,4 +1,3 @@
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
@@ -13,8 +12,7 @@ import type { Project } from "~/project-authoring/type/Project";
 export namespace useEditorResourceMetadataEditController {
 	export interface Props {
 		readonly resource: Project.Resource;
-		readonly type: "music" | "sfx" | "image";
-		readonly closeFn?: () => void;
+		readonly type: "music" | "sfx";
 	}
 	export interface Output {
 		readonly title: string;
@@ -25,7 +23,6 @@ export namespace useEditorResourceMetadataEditController {
 		readonly saving: boolean;
 		readonly saveFn: () => Promise<boolean>;
 		readonly discardFn: () => Promise<void>;
-		readonly requestCloseFn: () => Promise<void>;
 	}
 }
 
@@ -33,12 +30,10 @@ export namespace useEditorResourceMetadataEditController {
 export const useEditorResourceMetadataEditController = ({
 	resource,
 	type,
-	closeFn,
 }: useEditorResourceMetadataEditController.Props): useEditorResourceMetadataEditController.Output => {
 	const project = useEditorProject();
 	const navigateFn = useNavigate();
 	const admission = RendererRuntime.runSync(ProjectWriteAdmission);
-	const unsavedChanges = RendererRuntime.runSync(EditorUnsavedChanges);
 	const [baseline, setBaselineFn] = useState({
 		title: resource.title ?? "",
 		revision: project.revision,
@@ -149,10 +144,6 @@ export const useEditorResourceMetadataEditController = ({
 	]);
 	const leaveFn = useCallback(async () => {
 		if (admission.isNavigationBlockedFn()) return;
-		if (type === "image") {
-			closeFn?.();
-			return;
-		}
 		await navigateFn({
 			to:
 				type === "music"
@@ -167,7 +158,6 @@ export const useEditorResourceMetadataEditController = ({
 		});
 	}, [
 		admission,
-		closeFn,
 		navigateFn,
 		project.projectId,
 		resource.uid,
@@ -197,14 +187,6 @@ export const useEditorResourceMetadataEditController = ({
 		leaveFn,
 		resetFn,
 	]);
-	const requestCloseFn = useCallback(async () => {
-		if (pendingRef.current || !(await unsavedChanges.requestLeaveFn()) || !mountedRef.current)
-			return;
-		await leaveFn();
-	}, [
-		unsavedChanges,
-		leaveFn,
-	]);
 	useEditorUnsavedChangesRegistration({
 		id: `resource:${project.projectId}:${resource.uid}`,
 		discardFn: resetFn,
@@ -214,10 +196,8 @@ export const useEditorResourceMetadataEditController = ({
 				title,
 			}).success,
 		ownsPathnameFn: (pathname) =>
-			type === "image"
-				? pathname.startsWith(`/editor/${encodeURIComponent(project.projectId)}/project/`)
-				: pathname ===
-					`/editor/${encodeURIComponent(project.projectId)}/${type}/${encodeURIComponent(resource.uid)}/edit`,
+			pathname ===
+			`/editor/${encodeURIComponent(project.projectId)}/${type}/${encodeURIComponent(resource.uid)}/edit`,
 		saveFn: persistFn,
 	});
 	return {
@@ -229,6 +209,5 @@ export const useEditorResourceMetadataEditController = ({
 		saving,
 		saveFn,
 		discardFn,
-		requestCloseFn,
 	};
 };

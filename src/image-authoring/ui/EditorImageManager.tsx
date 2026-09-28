@@ -1,0 +1,256 @@
+import {
+	ImageOff,
+	Images,
+	SearchX,
+	BadgeCheck,
+	ImagePlus,
+	NotebookPen,
+	type LucideIcon,
+} from "lucide-react";
+import { memo, useCallback } from "react";
+
+import { EditorPngCard } from "~/resource-authoring/ui/EditorPngCard";
+import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
+import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
+import {
+	EditorSectionBar,
+	EditorSectionShortcutNavigation,
+} from "~/authoring-shell/ui/EditorSectionBar";
+import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
+import { EditorVirtualCollection } from "~/editor-control/ui/EditorVirtualCollection";
+import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
+import { useEditorImageManagerController } from "~/image-authoring/ui/useEditorImageManagerController";
+import type { Project } from "~/project-authoring/type/Project";
+import { Mx } from "~/translation/ui/Mx";
+import { useTranslator } from "~/translation/ui/useTranslator";
+import { PrimaryButton } from "~/ui/ui/Button";
+import { SearchInput } from "~/ui/ui/SearchInput";
+import { Status } from "~/ui/ui/Status";
+import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
+
+interface EditorImageManagerProps {
+	readonly filter: ImageCatalogFilterSchema.Type;
+	readonly query: string;
+	readonly onFilterChangeFn: (filter: ImageCatalogFilterSchema.Type) => void;
+	readonly onQueryChangeFn: (query: string) => void;
+}
+
+const imageFilters = [
+	{
+		icon: Images,
+		label: "All",
+		value: "all",
+		shortcut: "a",
+	},
+	{
+		icon: ImageOff,
+		label: "Unused",
+		value: "unused",
+		shortcut: "u",
+	},
+	{
+		icon: NotebookPen,
+		label: "With note",
+		value: "with-note",
+		shortcut: "w",
+	},
+] as const;
+
+const readImageKeyFn = (resource: Project.Resource) => resource.uid;
+
+const EditorImageGrid = memo(
+	({
+		filter,
+		query,
+		resources,
+		usedResourceUids,
+	}: {
+		readonly filter: ImageCatalogFilterSchema.Type;
+		readonly query: string;
+		readonly resources: ReadonlyArray<Project.Resource>;
+		readonly usedResourceUids: ReadonlySet<string>;
+	}) => {
+		const renderImageFn = useCallback(
+			(resource: Project.Resource) => (
+				<EditorPngCard
+					type="image"
+					filter={filter}
+					query={query}
+					resource={resource}
+					unused={!usedResourceUids.has(resource.uid)}
+				/>
+			),
+			[
+				filter,
+				query,
+				usedResourceUids,
+			],
+		);
+		return (
+			<EditorVirtualCollection
+				items={resources}
+				itemKeyFn={readImageKeyFn}
+				renderItemFn={renderImageFn}
+				estimatedRowHeight={332}
+				gapRem={0.75}
+				minColumnWidthRem={19}
+			/>
+		);
+	},
+);
+
+/** Standalone catalog for general Image resources, independent of their Project roles. */
+export const EditorImageManager = (props: EditorImageManagerProps) => {
+	const project = useEditorProject();
+	const translator = useTranslator();
+	const settledQuery = useDebouncedSearchQuery(props.query);
+	const controller = useEditorImageManagerController({
+		filter: props.filter,
+		query: settledQuery,
+	});
+	let emptyState:
+		| {
+				readonly icon: LucideIcon;
+				readonly title: string;
+				readonly description: string;
+		  }
+		| undefined;
+	if (controller.empty) {
+		emptyState = {
+			icon: Images,
+			title: "No images yet",
+			description: "Import PNG images to start the library.",
+		};
+	} else if (
+		!controller.notesLoading &&
+		controller.notesError === undefined &&
+		controller.resources.length === 0
+	) {
+		if (props.filter === "unused" && settledQuery.trim() === "") {
+			emptyState = {
+				icon: BadgeCheck,
+				title: "No unused images",
+				description: "Every image is assigned to a Project role.",
+			};
+		} else {
+			emptyState = {
+				icon: SearchX,
+				title: "No matching images",
+				description: "Try a different search or change the active filters.",
+			};
+		}
+	}
+	const importButton = (
+		<PrimaryButton
+			className="h-10 min-h-0 gap-2 px-3 py-0 text-sm"
+			data-ui="EditorImageImport"
+			cursorIntent={controller.importPending ? "progress" : undefined}
+			disabled={controller.importPending}
+			onClick={controller.openImportFn}
+		>
+			<ImagePlus className="size-4" />
+			{translator.textFn("Import images")}
+		</PrimaryButton>
+	);
+	return (
+		<EditorSectionPage
+			fillContent={emptyState !== undefined}
+			header={
+				<header className="flex min-w-0 flex-wrap items-center gap-2">
+					<EditorHistoryBackButton
+						to="/editor/$projectId/editor/items/list"
+						params={{
+							projectId: project.projectId,
+						}}
+					/>
+					<input
+						ref={controller.fileInputRef}
+						type="file"
+						accept="image/png,.png"
+						multiple
+						className="hidden"
+						data-ui="EditorImageImportInput"
+						disabled={controller.importPending}
+						onChange={controller.onFilesChangeFn}
+					/>
+					<SearchInput
+						value={props.query}
+						containerClassName="min-w-64 flex-1"
+						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-editor-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
+						data-ui="EditorImageSearch"
+						placeholder={`${translator.textFn("Search images...")} (${controller.resources.length})`}
+						onValueChangeFn={props.onQueryChangeFn}
+					/>
+					{controller.empty ? null : importButton}
+				</header>
+			}
+			secondaryNavigation={
+				<EditorSectionBar
+					help={
+						<EditorPageHelp
+							title={translator.textFn("Images")}
+							content={<Mx label="Images catalog help" />}
+						/>
+					}
+				>
+					<EditorSectionShortcutNavigation
+						dataUi="EditorImageFilter"
+						onChangeFn={props.onFilterChangeFn}
+						options={imageFilters.map((option) => ({
+							...option,
+							label: translator.textFn(option.label),
+						}))}
+						value={props.filter}
+					/>
+				</EditorSectionBar>
+			}
+			scrollRestorationId="editor-image-list"
+		>
+			<div
+				className="flex flex-1 flex-col"
+				data-ui="EditorImageManager"
+			>
+				{controller.importError === undefined ? null : (
+					<p className="mb-3 rounded-xl border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
+						{String(controller.importError)}
+					</p>
+				)}
+				{controller.notesLoading ? (
+					<p className="mb-3 text-sm text-muted">{translator.textFn("Loading notes…")}</p>
+				) : null}
+				{controller.notesError === undefined ? null : (
+					<p className="mb-3 text-sm text-danger">
+						{translator.textFn("Could not load notes.")}
+					</p>
+				)}
+				{controller.importedCount === undefined ? null : (
+					<p className="mb-3 text-sm text-success">
+						{translator
+							.textFn("Imported image count")
+							.replace("{count}", String(controller.importedCount))}
+					</p>
+				)}
+				{emptyState === undefined ? null : (
+					<Status
+						dataUi="EditorImageEmpty"
+						description={<Mx label={emptyState.description} />}
+						size="large"
+						variant="flat"
+						icon={emptyState.icon}
+						title={translator.textFn(emptyState.title)}
+						action={controller.empty ? importButton : undefined}
+					/>
+				)}
+				{controller.resources.length === 0 ? null : (
+					<EditorImageGrid
+						filter={props.filter}
+						query={settledQuery}
+						resources={controller.resources}
+						usedResourceUids={controller.usedResourceUids}
+					/>
+				)}
+			</div>
+		</EditorSectionPage>
+	);
+};

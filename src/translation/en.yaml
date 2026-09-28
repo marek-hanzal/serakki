@@ -349,6 +349,10 @@ Delete audio:
   value: Delete audio
 Delete audio?:
   value: Delete audio?
+Delete image:
+  value: Delete image
+Delete image?:
+  value: Delete image?
 Delete item:
   value: Delete item
 Delete item irreversible warning:
@@ -421,6 +425,8 @@ Edit:
   value: Edit
 Edit artwork:
   value: Edit artwork
+Edit image:
+  value: Edit image
 Editor Board:
   value: Editor Board
 Editor Board help:
@@ -533,8 +539,6 @@ From Serapack:
   value: From Serapack
 General:
   value: General
-General PNG images keep their original dimensions.:
-  value: General PNG images keep their original dimensions.
 Global playlist:
   value: Global playlist
 Gone:
@@ -557,8 +561,34 @@ Hold delivered items, then return them.:
   value: Hold delivered items, then return them.
 Image:
   value: Image
+Image delete available description:
+  value: This Image has no Hero or About avatar assignments. Deleting it removes its PNG and title metadata.
+Image delete confirmation warning:
+  value: The PNG and title metadata will be permanently deleted. This cannot be undone.
+Image delete help:
+  value: Images can be deleted only after every saved Project assignment is removed.
+Image editing help:
+  value: Rename the Image, replace its PNG, or do both in one save.
+Image editing replacement help:
+  value: Choose a PNG of any supported aspect ratio to replace the current Image bytes.
+Image missing description:
+  value: This Image is not present in the project. Return to Images and choose an available entry.
+Image not found:
+  value: Image not found
+Image notes empty description:
+  value: Create a note here to keep decisions linked to this Image.
+Image notes empty title:
+  value: No notes for this Image yet
+Image overview help:
+  value: Review the Image preview, ID, dimensions, and file size.
+Image usage empty description:
+  value: No saved Project role uses this Image.
+Image usage help:
+  value: Shows every saved Hero or About avatar assignment that uses this Image.
 Images:
   value: Images
+Images catalog help:
+  value: Browse PNG Images independently of their Project roles. Import, inspect, rename, replace, annotate, or safely delete them here. Unused shows Images with no Hero or About avatar assignment; With note shows Images linked to an authoring Note.
 Import SFX:
   value: Import SFX
 Import artwork:
@@ -1243,10 +1273,10 @@ Player hint:
   value: Player hint
 Playlist:
   value: Playlist
-Preparing artwork preview…:
-  value: Preparing artwork preview…
 Preparing editor game…:
   value: Preparing editor game…
+Preparing image preview…:
+  value: Preparing image preview…
 Previous Space:
   value: Previous Space
 Produce this roll's outcomes with a chosen chance.:
@@ -1336,7 +1366,7 @@ Project hero image help:
     The Image shown by the launcher and game shell. Choose one from this project.
 Project images help:
   value: |
-    Configure general PNG images used by the launcher and game shell.
+    Select existing Images for the launcher and game shell. Import, rename, replace and delete their files in the Images gallery.
 
     Unlike square Item Artwork, Images preserve their original dimensions and are loaded only when their surface requests them.
 Project item count:
@@ -1709,6 +1739,12 @@ This audio is still in use:
   value: This audio is still in use
 This audio is unused. Deleting it removes its file and metadata.:
   value: This audio is unused. Deleting it removes its file and metadata.
+This image can be deleted:
+  value: This image can be deleted
+This image cannot be deleted yet:
+  value: This image cannot be deleted yet
+This image is not used:
+  value: This image is not used
 This item can be deleted:
   value: This item can be deleted
 This item cannot be deleted yet:
@@ -1876,6 +1912,8 @@ Yes:
   value: Yes
 added by invisible color cleanup:
   value: added by invisible color cleanup
+artwork:
+  value: artwork
 assigned:
   value: assigned
 blocking error:
@@ -1904,6 +1942,8 @@ from:
   value: from
 from the game.:
   value: from the game.
+image:
+  value: image
 item-termination:
   value: item-termination
 kill-switch:

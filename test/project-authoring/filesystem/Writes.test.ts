@@ -437,6 +437,105 @@ describe("filesystem Editor project writes", () => {
 		expect(await readFile(join(root, "image", "hero.png"))).toEqual(original);
 	});
 
+	it("replaces a rectangular Image without changing its role, then blocks deletion until reassigned", async () => {
+		const repository = await harness.openRepository();
+		const project = await harness.createProject(repository);
+		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
+		if (root === null) throw new Error("Managed project root missing.");
+		const source = join(harness.temporaryDirectory, "wide-image.png");
+		await sharp({
+			create: {
+				width: 3,
+				height: 2,
+				channels: 4,
+				background: {
+					r: 120,
+					g: 80,
+					b: 200,
+					alpha: 1,
+				},
+			},
+		})
+			.png()
+			.toFile(source);
+		const bytes = await readFile(source);
+		const replaced = await Effect.runPromise(
+			repository.replaceResourceFx({
+				projectId: project.projectId,
+				expectedRevision: project.revision,
+				resourceUid: "hero",
+				resource: {
+					uid: "hero",
+					type: "image",
+					title: "Wide hero",
+					path: source,
+					size: bytes.byteLength,
+				},
+			}),
+		);
+		expect(replaced.config.resources.hero).toBe("hero");
+		expect(replaced.resources.find(({ uid }) => uid === "hero")).toMatchObject({
+			title: "Wide hero",
+			size: bytes.byteLength,
+			type: "image",
+		});
+		expect(await readFile(join(root, "image", "hero.png"))).toEqual(bytes);
+		expect(JSON.parse(await readFile(join(root, "image", "hero.json"), "utf8"))).toEqual({
+			title: "Wide hero",
+		});
+		await expect(
+			Effect.runPromise(
+				repository.deleteResourceFx({
+					projectId: project.projectId,
+					expectedRevision: replaced.revision,
+					resourceUid: "hero",
+				}),
+			),
+		).rejects.toThrow("still referenced");
+		const backup = await Effect.runPromise(
+			repository.upsertResourceFilesFx({
+				projectId: project.projectId,
+				resources: [
+					{
+						uid: "backup",
+						type: "image",
+						title: "Backup",
+						path: source,
+						size: bytes.byteLength,
+					},
+				],
+			}),
+		);
+		const reassigned = await Effect.runPromise(
+			repository.replaceConfigFx({
+				projectId: project.projectId,
+				expectedRevision: backup.revision,
+				config: {
+					...backup.config,
+					resources: {
+						...backup.config.resources,
+						hero: "backup",
+					},
+				},
+			}),
+		);
+		const deleted = await Effect.runPromise(
+			repository.deleteResourceFx({
+				projectId: project.projectId,
+				expectedRevision: reassigned.revision,
+				resourceUid: "hero",
+			}),
+		);
+		expect(deleted.config.resources.hero).toBe("backup");
+		expect(deleted.resources.some(({ uid }) => uid === "hero")).toBe(false);
+		await expect(readFile(join(root, "image", "hero.png"))).rejects.toMatchObject({
+			code: "ENOENT",
+		});
+		await expect(readFile(join(root, "image", "hero.json"))).rejects.toMatchObject({
+			code: "ENOENT",
+		});
+	});
+
 	it("writes and reopens Music under its canonical Ogg path", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);

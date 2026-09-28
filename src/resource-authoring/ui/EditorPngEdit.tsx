@@ -1,0 +1,146 @@
+import { FileQuestion } from "lucide-react";
+
+import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
+import { EditorArtworkSectionHelp } from "~/artwork-authoring/ui/EditorArtworkSectionHelp";
+import { EditorImageSectionHelp } from "~/image-authoring/ui/EditorImageSectionHelp";
+import { EditorValueField } from "~/editor-control/ui/EditorValueField";
+import { Mx } from "~/translation/ui/Mx";
+import { Tx } from "~/translation/ui/Tx";
+import { useTranslator } from "~/translation/ui/useTranslator";
+import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
+import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
+import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
+import { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
+import { useEditorPngEditController } from "~/resource-authoring/ui/useEditorPngEditController";
+import { Status } from "~/ui/ui/Status";
+import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
+import { EditorPngDropZone } from "~/resource-authoring/ui/EditorPngDropZone";
+
+export const EditorPngEdit = ({
+	filter,
+	query,
+	resourceUid,
+	type,
+}: useEditorPngEditController.Props) => {
+	const artwork = type === "artwork";
+	const translator = useTranslator();
+	const controller = useEditorPngEditController({
+		filter,
+		query,
+		resourceUid,
+		type,
+	});
+	if (!controller.resourceFound)
+		return (
+			<EditorSectionPage
+				header={
+					<EditorSectionNavigation
+						leading={
+							<EditorHistoryBackButton
+								params={{
+									projectId: controller.projectId,
+								}}
+								search={{
+									filter,
+									query,
+								}}
+								to={
+									artwork
+										? "/editor/$projectId/artwork"
+										: "/editor/$projectId/images"
+								}
+							/>
+						}
+						title={
+							<h1 className="truncate text-xl font-semibold">
+								<Tx label="Edit" /> {resourceUid}
+							</h1>
+						}
+					/>
+				}
+			>
+				<Status
+					dataUi={artwork ? "EditorArtworkNotFound" : "EditorImageNotFound"}
+					description={
+						<Mx
+							label={
+								artwork
+									? "Artwork missing description"
+									: "Image missing description"
+							}
+						/>
+					}
+					icon={FileQuestion}
+					title={translator.textFn(artwork ? "Artwork not found" : "Image not found")}
+				/>
+			</EditorSectionPage>
+		);
+	return (
+		<EditorFormSectionPage
+			discardFn={controller.discardFn}
+			error={controller.error}
+			help={artwork ? EditorArtworkSectionHelp.edit : EditorImageSectionHelp.edit}
+			saveEnabled={controller.dirty}
+			saveFn={controller.saveFn}
+			saving={controller.saving}
+			tabs={undefined}
+			title={
+				<ItemHeaderTitle
+					resourceUids={[
+						resourceUid,
+					]}
+					title={controller.title}
+				/>
+			}
+			leading={
+				<EditorHistoryBackButton
+					to={
+						artwork
+							? "/editor/$projectId/artwork/$resourceUid/detail/overview"
+							: "/editor/$projectId/images/$resourceUid/detail/overview"
+					}
+					params={{
+						projectId: controller.projectId,
+						resourceUid,
+					}}
+					search={{
+						filter,
+						query,
+					}}
+				/>
+			}
+		>
+			<div className="grid w-full max-w-3xl gap-6">
+				<EditorTextControl
+					autoFocus
+					error={controller.titleError}
+					label={translator.textFn("Title")}
+					onChangeFn={controller.setTitleFn}
+					value={controller.title}
+				/>
+				<EditorValueField
+					as="div"
+					label={translator.textFn("Image")}
+					description={
+						<Mx
+							label={
+								artwork
+									? "Artwork image replacement help"
+									: "Image editing replacement help"
+							}
+						/>
+					}
+					error={controller.fileError}
+				>
+					<EditorPngDropZone
+						dataUi={artwork ? "EditorArtworkImageDropZone" : "EditorImageDropZone"}
+						currentUrl={controller.currentUrl}
+						error={controller.fileError}
+						file={controller.file}
+						onFileFn={controller.setFileFn}
+					/>
+				</EditorValueField>
+			</div>
+		</EditorFormSectionPage>
+	);
+};

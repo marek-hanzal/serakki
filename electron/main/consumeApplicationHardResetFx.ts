@@ -4,7 +4,7 @@ import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSera
 
 export const applicationHardResetArgument = "--serakki-hard-reset";
 
-/** Runs after acquiring the single-instance lock, before any data writers are created. */
+/** Runs after single-instance admission, before any data writers are created. */
 export const consumeApplicationHardResetFx = Effect.gen(function* () {
 	if (!process.argv.includes(applicationHardResetArgument)) return;
 	// Consume even on failure: a later ordinary relaunch must never repeat the deletion.

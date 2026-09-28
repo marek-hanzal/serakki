@@ -4,6 +4,7 @@ import {
 	PanelsTopLeft,
 	AudioLines,
 	FolderCog,
+	Image,
 	Images,
 	LayoutGrid,
 	Music2,
@@ -36,6 +37,14 @@ export const EditorWorkspaceRoutes = [
 		matchTo: "/editor/$projectId/artwork",
 		shortcut: "Mod+Shift+A",
 		to: "/editor/$projectId/artwork",
+	},
+	{
+		id: "images",
+		icon: Image,
+		label: "Images",
+		matchTo: "/editor/$projectId/images",
+		shortcut: "Mod+Shift+G",
+		to: "/editor/$projectId/images",
 	},
 	{
 		id: "templates",

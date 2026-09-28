@@ -10,8 +10,8 @@ const state = vi.hoisted(() => ({
 	fileError: undefined as string | undefined,
 }));
 
-vi.mock("~/artwork-authoring/ui/useEditorArtworkEditController", () => ({
-	useEditorArtworkEditController: () => ({
+vi.mock("~/resource-authoring/ui/useEditorPngEditController", () => ({
+	useEditorPngEditController: () => ({
 		titleError: state.titleError,
 		currentUrl: "blob:canonical",
 		dirty: true,
@@ -53,7 +53,7 @@ vi.mock("~/editor-control/ui/EditorFormContent", () => ({
 }));
 
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
-import { EditorArtworkEdit } from "~/artwork-authoring/ui/EditorArtworkEdit";
+import { EditorPngEdit } from "~/resource-authoring/ui/EditorPngEdit";
 
 (
 	globalThis as {
@@ -88,7 +88,8 @@ describe("EditorArtworkEdit", () => {
 				createElement(
 					TranslationTestProvider,
 					null,
-					createElement(EditorArtworkEdit, {
+					createElement(EditorPngEdit, {
+						type: "artwork",
 						filter: "all",
 						query: "",
 						resourceUid: "hero",
@@ -127,7 +128,8 @@ describe("EditorArtworkEdit", () => {
 				createElement(
 					TranslationTestProvider,
 					null,
-					createElement(EditorArtworkEdit, {
+					createElement(EditorPngEdit, {
+						type: "artwork",
 						filter: "all",
 						query: "",
 						resourceUid: "hero",

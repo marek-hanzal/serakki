@@ -1,26 +1,27 @@
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { Effect } from "effect";
 
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
 import { validateEditorArtworkFileFx } from "~/artwork-authoring/fx/validateEditorArtworkFileFx";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
+import { validateEditorImageFileFx } from "~/image-authoring/fx/validateEditorImageFileFx";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 
-interface EditEditorArtworkProps {
-	readonly title: string;
-	readonly file?: File;
-	readonly projectId: string;
-	readonly resourceUid: string;
-}
-
-/** Updates artwork title and optional PNG bytes while preserving its UID. */
-export const editEditorArtworkFx = Effect.fn("editEditorArtworkFx")(function* ({
-	title: candidateTitle,
+/** Saves PNG metadata and optional bytes as one canonical Artwork or Image revision. */
+export const editEditorPngFx = Effect.fn("editEditorPngFx")(function* ({
 	file,
 	projectId,
 	resourceUid,
-}: EditEditorArtworkProps) {
+	title: candidateTitle,
+	type,
+}: {
+	readonly file?: File;
+	readonly projectId: string;
+	readonly resourceUid: string;
+	readonly title: string;
+	readonly type: "artwork" | "image";
+}) {
 	const { title } = yield* Effect.try({
 		try: () =>
 			ResourceMetadataSchema.parse({
@@ -29,7 +30,7 @@ export const editEditorArtworkFx = Effect.fn("editEditorArtworkFx")(function* ({
 		catch: (cause) =>
 			new ProjectOperationError({
 				reason: "invalid-resource-title",
-				message: "Artwork title must not be empty.",
+				message: `${type === "artwork" ? "Artwork" : "Image"} title must not be empty.`,
 				cause,
 			}),
 	});
@@ -42,23 +43,24 @@ export const editEditorArtworkFx = Effect.fn("editEditorArtworkFx")(function* ({
 			Effect.gen(function* () {
 				const project = yield* repository.readProjectFx(projectId);
 				const existing = project?.resources.find(({ uid }) => uid === resourceUid);
-				if (project === null || existing?.type !== "artwork") {
+				if (project === null || existing?.type !== type)
 					return yield* Effect.fail(
 						new ProjectOperationError({
-							reason: "invalid-artwork",
-							message: `Artwork ${resourceUid} no longer exists.`,
+							reason: type === "artwork" ? "invalid-artwork" : "invalid-image",
+							message: `${type === "artwork" ? "Artwork" : "Image"} ${resourceUid} no longer exists.`,
 						}),
 					);
-				}
 				const resource =
 					file === undefined
 						? {
-								type: existing.type,
+								type,
 								uid: resourceUid,
 								title,
 							}
 						: {
-								...(yield* validateEditorArtworkFileFx(file, resourceUid)),
+								...(type === "artwork"
+									? yield* validateEditorArtworkFileFx(file, resourceUid)
+									: yield* validateEditorImageFileFx(file, resourceUid)),
 								path: window.serakki.file.readPathFn(file),
 								title,
 							};

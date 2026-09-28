@@ -81,7 +81,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	};
 });
 
-import { useEditorArtworkEditController } from "~/artwork-authoring/ui/useEditorArtworkEditController";
+import { useEditorPngEditController } from "~/resource-authoring/ui/useEditorPngEditController";
 
 (
 	globalThis as {
@@ -123,9 +123,10 @@ const mountEditor = async () => {
 		scheduleTask,
 	});
 	registries.push(registry);
-	let controller!: useEditorArtworkEditController.Output;
+	let controller!: useEditorPngEditController.Output;
 	const Probe = () => {
-		controller = useEditorArtworkEditController({
+		controller = useEditorPngEditController({
+			type: "artwork",
 			filter: "all",
 			query: "",
 			resourceUid: "item-water",
