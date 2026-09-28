@@ -51,6 +51,7 @@
 		"remark-gfm": "4.0.1",
 		"sharp": "0.35.4",
 		"sigstore": "^5.0.0",
+		"srvx": "0.11.22",
 		"tailwind-merge": "3.7.0",
 		"ts-pattern": "5.9.0",
 		"zod": "4.6.3"

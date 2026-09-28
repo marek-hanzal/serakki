@@ -547,8 +547,10 @@ const createServerFn = (
 						const url =
 							requestOrigin === undefined
 								? undefined
-								: new URL(`/api/board/screenshots/${stored.token}.png`, requestOrigin)
-										.href;
+								: new URL(
+										`/api/board/screenshots/${stored.token}.png`,
+										requestOrigin,
+									).href;
 						content.push({
 							type: "text",
 							text: `Screenshot for command ID ${JSON.stringify(screenshot.id)} (image/png, ${stored.bytes.byteLength} bytes).${url === undefined ? "" : ` Download: ${url}`}`,

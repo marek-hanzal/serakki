@@ -59,7 +59,7 @@ renderer      → RendererRuntime
 product CLI   → NodeRuntime.runMain
 ```
 
-Electron main mounts the Editor MCP handler on the application's local Start listener and owns the optional ngrok tunnel for the open project. Local MCP enables direct `/api/mcp` access. Remote MCP tunnels the same port and requires OAuth on the same route for every client while enabled. The product CLI remains a separate Node runtime for project and game commands; it does not start MCP.
+TanStack Start routes `/api` and OAuth metadata requests to the Editor MCP handler that Electron main composes for the open project. Electron main owns the listener and optional ngrok tunnel, but no API path dispatch. Local MCP enables direct `/api/mcp` access. Remote MCP tunnels the same port and requires OAuth on the same route for every client while enabled. The product CLI remains a separate Node runtime for project and game commands; it does not start MCP.
 
 Application Runtime also owns the renderer's one process-lifetime Atom registry/runtime bridge. It installs exact lower capabilities and never becomes a second source of their state. Ordinary components, callbacks and IPC handlers do not create private runtimes or Promise schedulers.
 
@@ -126,7 +126,7 @@ Runtime + committed events
 
 Tile Interaction owns pointer gestures and submits exact Item Interaction commands. Runtime commits immediately; animation and audio may lag, redirect, collapse or skip without gating gameplay, Tick, publication or save. See [`src/game-scene/README.md`](src/game-scene/README.md).
 
-The router uses history routing in development and packaged Electron. TanStack Start serves the packaged renderer with SSR disabled for the application routes; client bootstrap keeps the existing Launcher, Editor, and Game behavior. Electron main loads the packaged Nitro middleware in its own Node runtime, binds the local HTTP listener on `127.0.0.1`, and closes it with the app. The default port is `32310`; `--port` selects a different port only at launch. Renderer bootstrap requires WebGL or WebGPU before mounting Launcher or the router; if neither is available, it renders a standalone graphics alert. Pixi admits only those two backends, preferring WebGL. `/` owns the Launcher startup splash; Launcher creates no Game; the Game parent owns the installed resource. Blocking load, leave, reset, recovery and exit operations are explicit action leaves.
+The router uses history routing in development and packaged Electron. TanStack Start serves the packaged renderer with SSR disabled for the application routes; client bootstrap keeps the existing Launcher, Editor, and Game behavior. Electron main loads the Nitro middleware in its own Node runtime, binds the local HTTP listener on `127.0.0.1`, and closes it with the app. Development builds that middleware before launching Electron while the renderer uses Vite. The default port is `32310`; `--port` selects a different port only at launch. Renderer bootstrap requires WebGL or WebGPU before mounting Launcher or the router; if neither is available, it renders a standalone graphics alert. Pixi admits only those two backends, preferring WebGL. `/` owns the Launcher startup splash; Launcher creates no Game; the Game parent owns the installed resource. Blocking load, leave, reset, recovery and exit operations are explicit action leaves.
 
 ## Electron and security
 

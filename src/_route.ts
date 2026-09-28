@@ -12,12 +12,14 @@ import { Route as rootRouteImport } from "./@routes/__root"
 import { Route as IndexRouteImport } from "./@routes/index"
 import { Route as LauncherRouteImport } from "./@routes/_launcher"
 import { Route as EditorRouteImport } from "./@routes/editor"
+import { Route as DotwellKnownSplatRouteImport } from "./@routes/[.]well-known/$"
 import { Route as LauncherAboutRouteImport } from "./@routes/_launcher/about"
 import { Route as LauncherMainMenuRouteImport } from "./@routes/_launcher/main-menu"
 import { Route as LauncherSerapacksRouteImport } from "./@routes/_launcher/serapacks"
 import { Route as LauncherSettingsRouteImport } from "./@routes/_launcher/settings"
 import { Route as ActionDiscardFailedGameRouteImport } from "./@routes/action/discard-failed-game"
 import { Route as ActionRecoverGameSaveRouteImport } from "./@routes/action/recover-game-save"
+import { Route as ApiSplatRouteImport } from "./@routes/api/$"
 import { Route as ApiHealthRouteImport } from "./@routes/api/health"
 import { Route as EditorProjectIdRouteImport } from "./@routes/editor/$projectId"
 import { Route as GamePackageIdRouteImport } from "./@routes/game/$packageId"
@@ -97,6 +99,11 @@ const EditorRoute = EditorRouteImport.update({
   path: "/editor",
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownSplatRoute = DotwellKnownSplatRouteImport.update({
+  id: "/.well-known/$",
+  path: "/.well-known/$",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LauncherAboutRoute = LauncherAboutRouteImport.update({
   id: "/about",
   path: "/about",
@@ -125,6 +132,11 @@ const ActionDiscardFailedGameRoute = ActionDiscardFailedGameRouteImport.update({
 const ActionRecoverGameSaveRoute = ActionRecoverGameSaveRouteImport.update({
   id: "/action/recover-game-save",
   path: "/action/recover-game-save",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSplatRoute = ApiSplatRouteImport.update({
+  id: "/api/$",
+  path: "/api/$",
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -489,12 +501,14 @@ const EditorProjectIdEditorItemsItemUidFormSectionIdRoute =
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
   "/editor": typeof EditorRouteWithChildren
+  "/.well-known/$": typeof DotwellKnownSplatRoute
   "/about": typeof LauncherAboutRoute
   "/main-menu": typeof LauncherMainMenuRoute
   "/serapacks": typeof LauncherSerapacksRoute
   "/settings": typeof LauncherSettingsRouteWithChildren
   "/action/discard-failed-game": typeof ActionDiscardFailedGameRoute
   "/action/recover-game-save": typeof ActionRecoverGameSaveRoute
+  "/api/$": typeof ApiSplatRoute
   "/api/health": typeof ApiHealthRoute
   "/editor/$projectId": typeof EditorProjectIdRouteWithChildren
   "/game/$packageId": typeof GamePackageIdRouteWithChildren
@@ -562,11 +576,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
   "/editor": typeof EditorRouteWithChildren
+  "/.well-known/$": typeof DotwellKnownSplatRoute
   "/about": typeof LauncherAboutRoute
   "/main-menu": typeof LauncherMainMenuRoute
   "/serapacks": typeof LauncherSerapacksRoute
   "/action/discard-failed-game": typeof ActionDiscardFailedGameRoute
   "/action/recover-game-save": typeof ActionRecoverGameSaveRoute
+  "/api/$": typeof ApiSplatRoute
   "/api/health": typeof ApiHealthRoute
   "/editor/$projectId": typeof EditorProjectIdRouteWithChildren
   "/game/$packageId": typeof GamePackageIdRouteWithChildren
@@ -624,12 +640,14 @@ export interface FileRoutesById {
   "/": typeof IndexRoute
   "/_launcher": typeof LauncherRouteWithChildren
   "/editor": typeof EditorRouteWithChildren
+  "/.well-known/$": typeof DotwellKnownSplatRoute
   "/_launcher/about": typeof LauncherAboutRoute
   "/_launcher/main-menu": typeof LauncherMainMenuRoute
   "/_launcher/serapacks": typeof LauncherSerapacksRoute
   "/_launcher/settings": typeof LauncherSettingsRouteWithChildren
   "/action/discard-failed-game": typeof ActionDiscardFailedGameRoute
   "/action/recover-game-save": typeof ActionRecoverGameSaveRoute
+  "/api/$": typeof ApiSplatRoute
   "/api/health": typeof ApiHealthRoute
   "/editor/$projectId": typeof EditorProjectIdRouteWithChildren
   "/game/$packageId": typeof GamePackageIdRouteWithChildren
@@ -700,12 +718,14 @@ export interface FileRouteTypes {
   fullPaths:
     | "/"
     | "/editor"
+    | "/.well-known/$"
     | "/about"
     | "/main-menu"
     | "/serapacks"
     | "/settings"
     | "/action/discard-failed-game"
     | "/action/recover-game-save"
+    | "/api/$"
     | "/api/health"
     | "/editor/$projectId"
     | "/game/$packageId"
@@ -773,11 +793,13 @@ export interface FileRouteTypes {
   to:
     | "/"
     | "/editor"
+    | "/.well-known/$"
     | "/about"
     | "/main-menu"
     | "/serapacks"
     | "/action/discard-failed-game"
     | "/action/recover-game-save"
+    | "/api/$"
     | "/api/health"
     | "/editor/$projectId"
     | "/game/$packageId"
@@ -834,12 +856,14 @@ export interface FileRouteTypes {
     | "/"
     | "/_launcher"
     | "/editor"
+    | "/.well-known/$"
     | "/_launcher/about"
     | "/_launcher/main-menu"
     | "/_launcher/serapacks"
     | "/_launcher/settings"
     | "/action/discard-failed-game"
     | "/action/recover-game-save"
+    | "/api/$"
     | "/api/health"
     | "/editor/$projectId"
     | "/game/$packageId"
@@ -910,8 +934,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LauncherRoute: typeof LauncherRouteWithChildren
   EditorRoute: typeof EditorRouteWithChildren
+  DotwellKnownSplatRoute: typeof DotwellKnownSplatRoute
   ActionDiscardFailedGameRoute: typeof ActionDiscardFailedGameRoute
   ActionRecoverGameSaveRoute: typeof ActionRecoverGameSaveRoute
+  ApiSplatRoute: typeof ApiSplatRoute
   ApiHealthRoute: typeof ApiHealthRoute
   GamePackageIdRoute: typeof GamePackageIdRouteWithChildren
   ActionLoadGamePackageIdRoute: typeof ActionLoadGamePackageIdRoute
@@ -938,6 +964,13 @@ declare module "@tanstack/react-router" {
       path: "/editor"
       fullPath: "/editor"
       preLoaderRoute: typeof EditorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/.well-known/$": {
+      id: "/.well-known/$"
+      path: "/.well-known/$"
+      fullPath: "/.well-known/$"
+      preLoaderRoute: typeof DotwellKnownSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/_launcher/about": {
@@ -980,6 +1013,13 @@ declare module "@tanstack/react-router" {
       path: "/action/recover-game-save"
       fullPath: "/action/recover-game-save"
       preLoaderRoute: typeof ActionRecoverGameSaveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/$": {
+      id: "/api/$"
+      path: "/api/$"
+      fullPath: "/api/$"
+      preLoaderRoute: typeof ApiSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/api/health": {
@@ -1839,8 +1879,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LauncherRoute: LauncherRouteWithChildren,
   EditorRoute: EditorRouteWithChildren,
+  DotwellKnownSplatRoute: DotwellKnownSplatRoute,
   ActionDiscardFailedGameRoute: ActionDiscardFailedGameRoute,
   ActionRecoverGameSaveRoute: ActionRecoverGameSaveRoute,
+  ApiSplatRoute: ApiSplatRoute,
   ApiHealthRoute: ApiHealthRoute,
   GamePackageIdRoute: GamePackageIdRouteWithChildren,
   ActionLoadGamePackageIdRoute: ActionLoadGamePackageIdRoute,

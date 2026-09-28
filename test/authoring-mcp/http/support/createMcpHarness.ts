@@ -1,10 +1,16 @@
-import { createServer } from "node:http";
+import {
+	createServer,
+	type IncomingMessage,
+	type RequestListener,
+	type ServerResponse,
+} from "node:http";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
+import { toFetchHandler, toNodeHandler } from "srvx/node";
 
 import {
 	createEditorMcpOwnershipFx,
@@ -66,10 +72,13 @@ export const createMcpHost = async (
 	registerCleanup: (cleanup: () => Promise<void> | void) => void = registerMcpCleanup,
 ) => {
 	let ownership: ServerOwnership | undefined;
-	const server = createServer((request, response) => {
+	const fetchHandlerFn = toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
 		if (ownership?.handleRequestFn(request, response)) return;
 		response.writeHead(404).end();
 	});
+	// Keep the Web route boundary; srvx otherwise unwraps its own Node adapter.
+	const nodeHandlerFn = toNodeHandler((request) => fetchHandlerFn(request));
+	const server = createServer(nodeHandlerFn as RequestListener);
 	const port = await new Promise<number>((resolve, reject) => {
 		server.once("error", reject);
 		server.listen(0, "127.0.0.1", () => {
