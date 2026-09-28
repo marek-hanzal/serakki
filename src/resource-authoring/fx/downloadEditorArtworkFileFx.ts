@@ -160,8 +160,13 @@ const readPublicUrlFx = Effect.fn("readPublicArtworkUrlFx")(function* (
 						headers: {
 							accept: "image/png",
 						},
-						lookup: (_hostname, _options, callbackFn) =>
-							callbackFn(null, address.address, address.family),
+						lookup: (_hostname, options, callbackFn) => {
+							if (options.all)
+								return callbackFn(null, [
+									address,
+								]);
+							callbackFn(null, address.address, address.family);
+						},
 					},
 					(response) => {
 						void (async () => {

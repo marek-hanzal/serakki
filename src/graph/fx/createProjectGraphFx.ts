@@ -185,6 +185,12 @@ const readOperationReferencesFn = (
 	};
 };
 
+type DiscoveryQuery<K extends GraphDiscoveryQuerySchema.Type["kind"]> = Extract<
+	GraphDiscoveryQuerySchema.Type,
+	{
+		kind: K;
+	}
+>;
 type PagedQuery = Extract<
 	GraphDiscoveryQuerySchema.Type,
 	{
@@ -613,180 +619,183 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			const captured = yield* captureSnapshotFx(project);
 			return yield* runQueryFx(captured, query);
 		});
-		const runDiscoveryFx = Effect.fn("ProjectGraph.runDiscoveryFx")(function* (
+		const runSearchDiscoveryFn = (
 			captured: Snapshot,
-			input: unknown,
+			query: DiscoveryQuery<"search">,
+		): GraphDiscoveryResult => {
+			const matches = captured
+				.searchNodesFn(query.query)
+				.filter(
+					(index) =>
+						query.nodeKinds === undefined ||
+						query.nodeKinds.includes(captured.facts.nodes[index].kind),
+				);
+			const truncated = matches.length > query.limit;
+			return {
+				projectId: captured.projectId,
+				revision: captured.revision,
+				snapshotId: captured.snapshotId,
+				status: readQueryStatusFn(matches.length > 0, truncated),
+				truncated,
+				reasons: truncated
+					? [
+							"limit",
+						]
+					: [],
+				expansions: 0,
+				nodes: matches
+					.slice(0, query.limit)
+					.map((index) => readGraphDiscoveryNodeFn(captured.facts.nodes[index])),
+				edges: [],
+				operations: [],
+				paths: [],
+			};
+		};
+		const runAuditDiscoveryFx = Effect.fn("ProjectGraph.runAuditDiscoveryFx")(function* (
+			captured: Snapshot,
+			query: DiscoveryQuery<"audit">,
 		): Effect.fn.Return<GraphDiscoveryResult, GraphQueryError> {
-			const query = yield* parseInputFx(GraphDiscoveryQuerySchema, input);
-			yield* assertPinsFx(captured, query);
-			if (query.kind === "search") {
-				const matches = captured
-					.searchNodesFn(query.query)
-					.filter(
-						(index) =>
-							query.nodeKinds === undefined ||
-							query.nodeKinds.includes(captured.facts.nodes[index].kind),
+			const filters = filterKeyFn(query);
+			const continuation = yield* readContinuationFx(captured, query.cursor, filters);
+			if (query.itemUids !== undefined) {
+				const known = new Set(
+					captured.auditIndex.items.map((item) => item.nodeId.slice("item:".length)),
+				);
+				const missing = [
+					...new Set(query.itemUids),
+				].filter((uid) => !known.has(uid));
+				if (missing.length > 0)
+					return yield* Effect.fail(
+						new GraphQueryError({
+							reason: "missing-node",
+							message: `Unknown authored Item UID(s): ${missing.join(", ")}.`,
+						}),
 					);
-				const truncated = matches.length > query.limit;
-				return {
+			}
+			const analysis =
+				continuation?.auditAnalysis ??
+				(yield* queryGraphAuditFx(captured.auditIndex, query));
+			const offset = continuation?.offset ?? 0;
+			const matches =
+				query.mode === "count"
+					? []
+					: analysis.audit.matches.slice(offset, offset + query.limit);
+			const hasMore =
+				query.mode === "list" && offset + matches.length < analysis.audit.matches.length;
+			const nextCursor = hasMore
+				? yield* issueContinuationFx({
+						snapshotId: captured.snapshotId,
+						revision: captured.revision,
+						filters,
+						offset: offset + matches.length,
+						auditAnalysis: analysis,
+					})
+				: undefined;
+			const selected = new Set(
+				matches.flatMap((entry) => [
+					entry.nodeId,
+					...entry.facts.flatMap((fact) =>
+						fact.kind === "template" ? fact.nodeIds : [],
+					),
+				]),
+			);
+			const operationIds = new Set(
+				matches.flatMap((entry) =>
+					entry.facts.flatMap((fact) =>
+						fact.kind === "template" ? [] : fact.operationIds,
+					),
+				),
+			);
+			const projected = readGraphDiscoveryFn(
+				{
 					projectId: captured.projectId,
 					revision: captured.revision,
-					snapshotId: captured.snapshotId,
-					status: readQueryStatusFn(matches.length > 0, truncated),
-					truncated,
-					reasons: truncated
-						? [
-								"limit",
-							]
-						: [],
-					expansions: 0,
-					nodes: matches
-						.slice(0, query.limit)
-						.map((index) => readGraphDiscoveryNodeFn(captured.facts.nodes[index])),
+					status: readQueryStatusFn(analysis.audit.count > 0, !analysis.audit.complete),
+					truncated: hasMore || !analysis.audit.complete,
+					reasons: [
+						...analysis.reasons,
+						...(hasMore
+							? [
+									"limit" as const,
+								]
+							: []),
+					],
+					expansions: analysis.expansions,
+					nodes: captured.facts.nodes.filter((node) => selected.has(node.id)),
 					edges: [],
-					operations: [],
 					paths: [],
-				};
-			}
-			if (query.kind === "audit") {
-				const filters = filterKeyFn(query);
-				const continuation = yield* readContinuationFx(captured, query.cursor, filters);
-				if (query.itemUids !== undefined) {
-					const known = new Set(
-						captured.auditIndex.items.map((item) => item.nodeId.slice("item:".length)),
-					);
-					const missing = [
-						...new Set(query.itemUids),
-					].filter((uid) => !known.has(uid));
-					if (missing.length > 0)
-						return yield* Effect.fail(
-							new GraphQueryError({
-								reason: "missing-node",
-								message: `Unknown authored Item UID(s): ${missing.join(", ")}.`,
-							}),
-						);
-				}
-				const analysis =
-					continuation?.auditAnalysis ??
-					(yield* queryGraphAuditFx(captured.auditIndex, query));
-				const offset = continuation?.offset ?? 0;
-				const matches =
-					query.mode === "count"
-						? []
-						: analysis.audit.matches.slice(offset, offset + query.limit);
-				const hasMore =
-					query.mode === "list" &&
-					offset + matches.length < analysis.audit.matches.length;
-				const nextCursor = hasMore
-					? yield* issueContinuationFx({
-							snapshotId: captured.snapshotId,
-							revision: captured.revision,
-							filters,
-							offset: offset + matches.length,
-							auditAnalysis: analysis,
-						})
-					: undefined;
-				const selected = new Set(
-					matches.flatMap((entry) => [
-						entry.nodeId,
-						...entry.facts.flatMap((fact) =>
-							fact.kind === "template" ? fact.nodeIds : [],
-						),
-					]),
-				);
-				const operationIds = new Set(
-					matches.flatMap((entry) =>
-						entry.facts.flatMap((fact) =>
-							fact.kind === "template" ? [] : fact.operationIds,
-						),
+					operations: captured.facts.operations.filter((operation) =>
+						operationIds.has(operation.id),
 					),
-				);
-				const projected = readGraphDiscoveryFn(
-					{
-						projectId: captured.projectId,
-						revision: captured.revision,
-						status: readQueryStatusFn(
-							analysis.audit.count > 0,
-							!analysis.audit.complete,
-						),
-						truncated: hasMore || !analysis.audit.complete,
-						reasons: [
-							...analysis.reasons,
-							...(hasMore
-								? [
-										"limit" as const,
-									]
-								: []),
-						],
-						expansions: analysis.expansions,
-						nodes: captured.facts.nodes.filter((node) => selected.has(node.id)),
-						edges: [],
-						paths: [],
-						operations: captured.facts.operations.filter((operation) =>
-							operationIds.has(operation.id),
-						),
-					},
-					captured.snapshotId,
-					captured.discoveryIndex,
-				);
-				return readOperationReferencesFn(
-					{
-						...projected,
-						audit: structuredClone({
-							...analysis.audit,
-							matches,
-						}),
-						...(nextCursor === undefined
-							? {}
-							: {
-									nextCursor,
-								}),
-					},
-					captured,
-				);
-			}
-			if (query.kind === "flow") {
-				const result = yield* queryGraphFlowFx(captured.operationIndex, query);
-				const nodes = new Set([
-					query.from,
-					query.to,
-				]);
-				const operationIds = new Set<string>();
-				for (const flow of result.flows)
-					for (const step of flow.steps) {
-						nodes.add(step.from);
-						nodes.add(step.to);
-						nodes.add(step.owner);
-						for (const node of step.evidence.participants) nodes.add(node);
-						operationIds.add(step.operationId);
-					}
-				const projected = readGraphDiscoveryFn(
-					{
-						projectId: captured.projectId,
-						revision: captured.revision,
-						status: result.status,
-						truncated: result.truncated,
-						reasons: result.reasons,
-						expansions: result.expansions,
-						nodes: captured.facts.nodes.filter((node) => nodes.has(node.id)),
-						edges: [],
-						paths: [],
-						operations: captured.facts.operations.filter((operation) =>
-							operationIds.has(operation.id),
-						),
-					},
-					captured.snapshotId,
-					captured.discoveryIndex,
-				);
-				return readOperationReferencesFn(
-					{
-						...projected,
-						flows: result.flows,
-					},
-					captured,
-				);
-			}
-			if (query.kind === "path" || query.kind === "traverse") {
+				},
+				captured.snapshotId,
+				captured.discoveryIndex,
+			);
+			return readOperationReferencesFn(
+				{
+					...projected,
+					audit: structuredClone({
+						...analysis.audit,
+						matches,
+					}),
+					...(nextCursor === undefined
+						? {}
+						: {
+								nextCursor,
+							}),
+				},
+				captured,
+			);
+		});
+		const runFlowDiscoveryFx = Effect.fn("ProjectGraph.runFlowDiscoveryFx")(function* (
+			captured: Snapshot,
+			query: DiscoveryQuery<"flow">,
+		): Effect.fn.Return<GraphDiscoveryResult, GraphQueryError> {
+			const result = yield* queryGraphFlowFx(captured.operationIndex, query);
+			const nodes = new Set([
+				query.from,
+				query.to,
+			]);
+			const operationIds = new Set<string>();
+			for (const flow of result.flows)
+				for (const step of flow.steps) {
+					nodes.add(step.from);
+					nodes.add(step.to);
+					nodes.add(step.owner);
+					for (const node of step.evidence.participants) nodes.add(node);
+					operationIds.add(step.operationId);
+				}
+			const projected = readGraphDiscoveryFn(
+				{
+					projectId: captured.projectId,
+					revision: captured.revision,
+					status: result.status,
+					truncated: result.truncated,
+					reasons: result.reasons,
+					expansions: result.expansions,
+					nodes: captured.facts.nodes.filter((node) => nodes.has(node.id)),
+					edges: [],
+					paths: [],
+					operations: captured.facts.operations.filter((operation) =>
+						operationIds.has(operation.id),
+					),
+				},
+				captured.snapshotId,
+				captured.discoveryIndex,
+			);
+			return readOperationReferencesFn(
+				{
+					...projected,
+					flows: result.flows,
+				},
+				captured,
+			);
+		});
+		const runStructuralDiscoveryFx = Effect.fn("ProjectGraph.runStructuralDiscoveryFx")(
+			function* (
+				captured: Snapshot,
+				query: DiscoveryQuery<"path" | "traverse">,
+			): Effect.fn.Return<GraphDiscoveryResult, GraphQueryError> {
 				const { snapshotId: _snapshotId, ...editorInput } = query;
 				const editorQuery = yield* parseInputFx(GraphQuerySchema, {
 					...editorInput,
@@ -797,29 +806,12 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 					readGraphDiscoveryFn(result, captured.snapshotId, captured.discoveryIndex),
 					captured,
 				);
-			}
-			const requiredNodes =
-				query.kind === "connections"
-					? [
-							query.from,
-							query.to,
-						]
-					: [
-							query.owner,
-							query.participant,
-						];
-			for (const nodeId of requiredNodes) {
-				if (nodeId !== undefined && !captured.operationIndex.nodes.has(nodeId))
-					return yield* Effect.fail(
-						new GraphQueryError({
-							reason: "missing-node",
-							message: `Unknown graph node ${nodeId}.`,
-						}),
-					);
-			}
-			const filters = filterKeyFn(query);
-			const continuation = yield* readContinuationFx(captured, query.cursor, filters);
-			const offset = continuation?.offset ?? 0;
+			},
+		);
+		const readPagedCandidatesFn = (
+			captured: Snapshot,
+			query: DiscoveryQuery<"connections" | "operations">,
+		): readonly number[] => {
 			let candidates: readonly number[];
 			if (query.kind === "connections") {
 				candidates = [
@@ -890,7 +882,17 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 						),
 				);
 			}
-			if (query.kind === "operations" && query.aggregate !== undefined) {
+			return candidates;
+		};
+		const runAggregatedDiscoveryFx = Effect.fn("ProjectGraph.runAggregatedDiscoveryFx")(
+			function* (
+				captured: Snapshot,
+				query: DiscoveryQuery<"operations">,
+				aggregate: NonNullable<GraphOperationsQuerySchema.Type["aggregate"]>,
+				candidates: readonly number[],
+				offset: number,
+				filters: string,
+			): Effect.fn.Return<GraphDiscoveryResult, GraphQueryError> {
 				const aggregated = yield* aggregateGraphOperationsFx(
 					captured.operationSummaries,
 					candidates,
@@ -902,7 +904,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 					),
 					{
 						...query,
-						aggregate: query.aggregate,
+						aggregate,
 					},
 					offset,
 				);
@@ -937,31 +939,18 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 								nextCursor,
 							}),
 				};
-			}
-			const started = yield* Clock.currentTimeMillis;
-			const reasons = new Set<GraphResult["reasons"][number]>();
-			const selected: number[] = [];
-			let expansions = 0;
-			let position = offset;
-			for (; position < candidates.length; position++) {
-				if (selected.length >= query.limit) {
-					reasons.add("limit");
-					break;
-				}
-				if (expansions >= query.maxExpansions) {
-					reasons.add("expansions");
-					break;
-				}
-				if (expansions % 64 === 0) {
-					yield* Effect.yieldNow;
-					if ((yield* Clock.currentTimeMillis) - started >= query.timeoutMs) {
-						reasons.add("timeout");
-						break;
-					}
-				}
-				expansions++;
-				selected.push(candidates[position]);
-			}
+			},
+		);
+		const emitPagedDiscoveryFx = Effect.fn("ProjectGraph.emitPagedDiscoveryFx")(function* (
+			captured: Snapshot,
+			query: DiscoveryQuery<"connections" | "operations">,
+			candidates: readonly number[],
+			selected: readonly number[],
+			position: number,
+			reasons: ReadonlySet<GraphResult["reasons"][number]>,
+			expansions: number,
+			filters: string,
+		): Effect.fn.Return<GraphDiscoveryResult, GraphQueryError> {
 			const operations =
 				query.kind === "operations"
 					? selected.map((index) => captured.facts.operations[index])
@@ -1021,6 +1010,90 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 				},
 				captured,
 			);
+		});
+		const runPagedDiscoveryFx = Effect.fn("ProjectGraph.runPagedDiscoveryFx")(function* (
+			captured: Snapshot,
+			query: DiscoveryQuery<"connections" | "operations">,
+		): Effect.fn.Return<GraphDiscoveryResult, GraphQueryError> {
+			const requiredNodes =
+				query.kind === "connections"
+					? [
+							query.from,
+							query.to,
+						]
+					: [
+							query.owner,
+							query.participant,
+						];
+			for (const nodeId of requiredNodes) {
+				if (nodeId !== undefined && !captured.operationIndex.nodes.has(nodeId))
+					return yield* Effect.fail(
+						new GraphQueryError({
+							reason: "missing-node",
+							message: `Unknown graph node ${nodeId}.`,
+						}),
+					);
+			}
+			const filters = filterKeyFn(query);
+			const continuation = yield* readContinuationFx(captured, query.cursor, filters);
+			const offset = continuation?.offset ?? 0;
+			const candidates = readPagedCandidatesFn(captured, query);
+			if (query.kind === "operations" && query.aggregate !== undefined)
+				return yield* runAggregatedDiscoveryFx(
+					captured,
+					query,
+					query.aggregate,
+					candidates,
+					offset,
+					filters,
+				);
+			const started = yield* Clock.currentTimeMillis;
+			const reasons = new Set<GraphResult["reasons"][number]>();
+			const selected: number[] = [];
+			let expansions = 0;
+			let position = offset;
+			for (; position < candidates.length; position++) {
+				if (selected.length >= query.limit) {
+					reasons.add("limit");
+					break;
+				}
+				if (expansions >= query.maxExpansions) {
+					reasons.add("expansions");
+					break;
+				}
+				if (expansions % 64 === 0) {
+					yield* Effect.yieldNow;
+					if ((yield* Clock.currentTimeMillis) - started >= query.timeoutMs) {
+						reasons.add("timeout");
+						break;
+					}
+				}
+				expansions++;
+				selected.push(candidates[position]);
+			}
+			return yield* emitPagedDiscoveryFx(
+				captured,
+				query,
+				candidates,
+				selected,
+				position,
+				reasons,
+				expansions,
+				filters,
+			);
+		});
+		const runDiscoveryFx = Effect.fn("ProjectGraph.runDiscoveryFx")(function* (
+			captured: Snapshot,
+			input: unknown,
+		): Effect.fn.Return<GraphDiscoveryResult, GraphQueryError> {
+			const query = yield* parseInputFx(GraphDiscoveryQuerySchema, input);
+			yield* assertPinsFx(captured, query);
+			if (query.kind === "search") return runSearchDiscoveryFn(captured, query);
+			if (query.kind === "audit") return yield* runAuditDiscoveryFx(captured, query);
+			if (query.kind === "flow") return yield* runFlowDiscoveryFx(captured, query);
+			if (query.kind === "path" || query.kind === "traverse")
+				return yield* runStructuralDiscoveryFx(captured, query);
+			return yield* runPagedDiscoveryFx(captured, query);
 		});
 		const discoveryFx = Effect.fn("ProjectGraph.discoveryFx")(function* (
 			project: Project,
