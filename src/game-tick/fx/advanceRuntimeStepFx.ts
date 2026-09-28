@@ -30,13 +30,12 @@ const sortJobsFn = (jobs: readonly JobSchema.Type[]) =>
 const readReadyMaterialJobIdsFn = (runtime: RuntimeSchema.Type) =>
 	new Set(
 		runtime.items.flatMap((item) => {
+			if (item.schedule?.remainingDurationMs !== 0 && item.remainingUnits !== 0) return [];
 			if (
-				(item.schedule?.remainingDurationMs !== 0 && item.remainingUnits !== 0) ||
-				(item.location.scope !== LocationScopeEnumSchema.enum.Job &&
-					item.location.scope !== LocationScopeEnumSchema.enum.Reserved)
-			) {
+				item.location.scope !== LocationScopeEnumSchema.enum.Job &&
+				item.location.scope !== LocationScopeEnumSchema.enum.Reserved
+			)
 				return [];
-			}
 			return [
 				item.location.jobId,
 			];

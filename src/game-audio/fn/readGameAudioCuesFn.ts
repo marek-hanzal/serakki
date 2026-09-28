@@ -272,14 +272,39 @@ export const readVisibleGameAudioCuesFn = (
 			const item = runtime.items.find((candidate) => candidate.id === itemId);
 			if (item === undefined) continue;
 			const location = item.location;
-			if (location.scope === "board") return location.space;
-			if (location.scope === "terminal") return location.origin.space;
-			if (location.scope === "delivery") return location.origin.space;
-			if (location.scope === "input") return ownerSpaceFn(location.ownerItemId, visited);
-			const job = snapshots
-				.flatMap((candidate) => candidate.jobs)
-				.find((candidate) => candidate.id === location.jobId);
-			if (job !== undefined) return ownerSpaceFn(job.ownerItemId, visited);
+			if (location.scope === "job" || location.scope === "reserved") {
+				const job = snapshots
+					.flatMap((candidate) => candidate.jobs)
+					.find((candidate) => candidate.id === location.jobId);
+				if (job !== undefined) return ownerSpaceFn(job.ownerItemId, visited);
+				continue;
+			}
+			return match(location)
+				.with(
+					{
+						scope: "board",
+					},
+					({ space }) => space,
+				)
+				.with(
+					{
+						scope: "terminal",
+					},
+					({ origin }) => origin.space,
+				)
+				.with(
+					{
+						scope: "delivery",
+					},
+					({ origin }) => origin.space,
+				)
+				.with(
+					{
+						scope: "input",
+					},
+					({ ownerItemId }) => ownerSpaceFn(ownerItemId, visited),
+				)
+				.exhaustive();
 		}
 		return undefined;
 	};
@@ -295,45 +320,95 @@ export const readVisibleGameAudioCuesFn = (
 		return job === undefined ? undefined : spaceOfFn(job.ownerItemId);
 	};
 	const visibleEvents = transition.events.filter((event) => {
-		if (event.type === GameEventEnumSchema.enum.CurrentSpaceChanged) return true;
-		if (
-			event.type === GameEventEnumSchema.enum.BoardTemplateApplied ||
-			event.type === GameEventEnumSchema.enum.ItemRemoved
-		)
-			return false;
-		let space: number | undefined;
-		switch (event.type) {
-			case GameEventEnumSchema.enum.ItemExpired:
-			case GameEventEnumSchema.enum.ItemSpawned:
-			case GameEventEnumSchema.enum.ItemPlaced:
-			case GameEventEnumSchema.enum.ItemMoved:
-			case GameEventEnumSchema.enum.ItemUnitSpent:
-			case GameEventEnumSchema.enum.ItemDepleted:
-			case GameEventEnumSchema.enum.ItemDisappeared:
-				space = locationSpaceFn(event.location);
-				break;
-			case GameEventEnumSchema.enum.ItemSwapped:
-				space = event.sourceLocation.space;
-				break;
-			case GameEventEnumSchema.enum.ItemInputStored:
-				space = event.previousSourceLocation.space;
-				break;
-			case GameEventEnumSchema.enum.ItemConsumed:
-				space = spaceOfFn(event.sourceLocation.ownerItemId);
-				break;
-			case GameEventEnumSchema.enum.ItemMerged:
-				space = spaceOfFn(event.sourceItemId);
-				break;
-			case GameEventEnumSchema.enum.LineInputAutofillStarted:
-			case GameEventEnumSchema.enum.JobQueued:
-			case GameEventEnumSchema.enum.JobQueueCleared:
-			case GameEventEnumSchema.enum.JobStarted:
-			case GameEventEnumSchema.enum.JobCompleted:
-			case GameEventEnumSchema.enum.JobAborted:
-			case GameEventEnumSchema.enum.ItemDiscarded:
-				space = spaceOfFn(event.ownerItemId);
-				break;
-		}
+		const space = match(event)
+			.with(
+				{
+					type: GameEventEnumSchema.enum.CurrentSpaceChanged,
+				},
+				() => transition.runtime.currentSpace,
+			)
+			.with(
+				{
+					type: GameEventEnumSchema.enum.BoardTemplateApplied,
+				},
+				{
+					type: GameEventEnumSchema.enum.ItemRemoved,
+				},
+				() => undefined,
+			)
+			.with(
+				{
+					type: GameEventEnumSchema.enum.ItemExpired,
+				},
+				{
+					type: GameEventEnumSchema.enum.ItemSpawned,
+				},
+				{
+					type: GameEventEnumSchema.enum.ItemPlaced,
+				},
+				{
+					type: GameEventEnumSchema.enum.ItemMoved,
+				},
+				{
+					type: GameEventEnumSchema.enum.ItemUnitSpent,
+				},
+				{
+					type: GameEventEnumSchema.enum.ItemDepleted,
+				},
+				{
+					type: GameEventEnumSchema.enum.ItemDisappeared,
+				},
+				(event) => locationSpaceFn(event.location),
+			)
+			.with(
+				{
+					type: GameEventEnumSchema.enum.ItemSwapped,
+				},
+				(event) => event.sourceLocation.space,
+			)
+			.with(
+				{
+					type: GameEventEnumSchema.enum.ItemInputStored,
+				},
+				(event) => event.previousSourceLocation.space,
+			)
+			.with(
+				{
+					type: GameEventEnumSchema.enum.ItemConsumed,
+				},
+				(event) => spaceOfFn(event.sourceLocation.ownerItemId),
+			)
+			.with(
+				{
+					type: GameEventEnumSchema.enum.ItemMerged,
+				},
+				(event) => spaceOfFn(event.sourceItemId),
+			)
+			.with(
+				{
+					type: GameEventEnumSchema.enum.LineInputAutofillStarted,
+				},
+				{
+					type: GameEventEnumSchema.enum.JobQueued,
+				},
+				{
+					type: GameEventEnumSchema.enum.JobQueueCleared,
+				},
+				{
+					type: GameEventEnumSchema.enum.JobStarted,
+				},
+				{
+					type: GameEventEnumSchema.enum.JobCompleted,
+				},
+				{
+					type: GameEventEnumSchema.enum.JobAborted,
+				},
+				{
+					type: GameEventEnumSchema.enum.ItemDiscarded,
+				},
+				(event) => spaceOfFn(event.ownerItemId),
+			)
+			.exhaustive();
 		return space === transition.runtime.currentSpace;
 	});
 	return visibleEvents.length === 0

@@ -30,14 +30,8 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 		const state = item?.schedule;
 		// Replacement initializes a fresh schedule even when ID and definition
 		// stay the same. Relocation preserves the state that earned this step.
-		if (
-			item === undefined ||
-			state === undefined ||
-			state !== snapshot.schedule ||
-			item.remainingUnits === 0 ||
-			state.remainingDurationMs === 0
-		)
-			continue;
+		if (item === undefined || state === undefined || state !== snapshot.schedule) continue;
+		if (item.remainingUnits === 0 || state.remainingDurationMs === 0) continue;
 		const lifetimeEnabled = yield* resolveItemLifetimeEnabledFx({
 			item: snapshot,
 			runtime: stepStart,

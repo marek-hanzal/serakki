@@ -38,6 +38,7 @@ export const assertLineEnqueueConditionsFx = Effect.fn("assertLineEnqueueConditi
 			missingConcreteInputsOnly = false;
 			break;
 		}
+		// biome-ignore-start lint/plugin/review-long-condition: Waiting is valid only for an unready material input with a concrete missing quantity in both resolved and authored forms.
 		if (
 			!runInput.resolution.ready &&
 			(runInput.resolution.type !== TypeSchema.enum.Materials ||
@@ -47,6 +48,7 @@ export const assertLineEnqueueConditionsFx = Effect.fn("assertLineEnqueueConditi
 			missingConcreteInputsOnly = false;
 			break;
 		}
+		// biome-ignore-end lint/plugin/review-long-condition: Queueable missing-material check ends here.
 		// Run plans omit missing materials. Recheck every cost against one budget,
 		// including ready plans that did not account for those earlier missing inputs.
 		const units = yield* resolveActionUnitFx({
