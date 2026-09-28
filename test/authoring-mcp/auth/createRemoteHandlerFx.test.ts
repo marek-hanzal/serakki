@@ -52,6 +52,7 @@ const startRemoteHandler = async () => {
 	const secret = await Effect.runPromise(storage.ensureSecretFx);
 	if (secret === undefined) throw new Error("Expected the initial Remote password.");
 	const mcpHandler = vi.fn((_request, response) => (response.statusCode = 204));
+	const previewHandler = vi.fn((_request, response) => response.end("preview"));
 	handler = Effect.runSync(
 		createRemoteHandlerFx({
 			storage,
@@ -59,18 +60,28 @@ const startRemoteHandler = async () => {
 				mcpHandler(request, response);
 				response.end();
 			},
+			artworkPreviewHandlerFn: (request, response) => previewHandler(request, response),
 			origin,
 			runPromiseFn: Effect.runPromise,
 		}),
 	);
 	return {
 		mcpHandler,
+		previewHandler,
 		origin,
 		secret,
 	};
 };
 
 describe("createRemoteHandlerFx", () => {
+	it("routes a public browser image request without an OAuth header", async () => {
+		const { origin, previewHandler } = await startRemoteHandler();
+		const response = await fetch(new URL("/projects/open/artworks/tree/preview", origin));
+		expect(response.status).toBe(200);
+		expect(await response.text()).toBe("preview");
+		expect(previewHandler).toHaveBeenCalledOnce();
+	});
+
 	it("completes PKCE login with the generated password and protects the remote MCP endpoint", async () => {
 		const { mcpHandler, origin, secret } = await startRemoteHandler();
 		const resource = new URL("/remote/mcp", origin).href;

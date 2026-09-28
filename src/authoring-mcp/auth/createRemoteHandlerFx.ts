@@ -94,6 +94,10 @@ export namespace createRemoteHandlerFx {
 	export interface Props {
 		readonly storage: Pick<McpStorage, "model" | "verifySecretFx">;
 		readonly mcpHandlerFn: (request: IncomingMessage, response: ServerResponse) => void;
+		readonly artworkPreviewHandlerFn: (
+			request: IncomingMessage,
+			response: ServerResponse,
+		) => void;
 		readonly origin: URL;
 		readonly runPromiseFn: <Value, Error>(
 			effect: Effect.Effect<Value, Error, never>,
@@ -103,7 +107,13 @@ export namespace createRemoteHandlerFx {
 
 /** Mounts OAuth and protected MCP routes over one existing Node HTTP listener. */
 export const createRemoteHandlerFx = Effect.fn("createRemoteHandlerFx")(
-	({ storage, mcpHandlerFn, origin, runPromiseFn }: createRemoteHandlerFx.Props) =>
+	({
+		storage,
+		mcpHandlerFn,
+		artworkPreviewHandlerFn,
+		origin,
+		runPromiseFn,
+	}: createRemoteHandlerFx.Props) =>
 		Effect.sync((): RemoteHandler => {
 			const resourceUrl = new URL("/remote/mcp", origin);
 			const provider = new OAuthServer({
@@ -150,6 +160,10 @@ export const createRemoteHandlerFx = Effect.fn("createRemoteHandlerFx")(
 				response.setHeader("Cache-Control", "no-store");
 				response.status(200).type("html").send(renderConsentFn(request.query));
 			});
+			// Artwork previews are intentionally public while this tunnel and project are open.
+			appFn.get(/^\/projects\/[^/]+\/artworks\/[^/]+\/preview$/u, (request, response) =>
+				artworkPreviewHandlerFn(request, response),
+			);
 			appFn.use(
 				"/confirm",
 				rateLimit({

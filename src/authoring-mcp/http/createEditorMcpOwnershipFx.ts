@@ -257,17 +257,20 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 					});
 					const origin = openedSession.url;
 					const mcpNodeHandlerFn = httpListener.readMcpHandlerFn();
-					if (mcpNodeHandlerFn === undefined)
+					const artworkPreviewHandlerFn = httpListener.readArtworkPreviewHandlerFn();
+					if (mcpNodeHandlerFn === undefined || artworkPreviewHandlerFn === undefined)
 						return yield* Effect.fail(new Error("The MCP handler is unavailable."));
 					const handler = yield* createRemoteHandlerFx({
 						storage,
 						mcpHandlerFn: mcpNodeHandlerFn,
+						artworkPreviewHandlerFn,
 						origin,
 						runPromiseFn,
 					});
 					httpListener.setRemoteHandlerFn({
 						handler,
 						provenance,
+						origin,
 					});
 					yield* checkRemoteFx(origin);
 					return {
