@@ -117,7 +117,7 @@ it("controls one owner's inputs, pending requests and exact active Job through p
 	);
 	expect(initialStatus).toContain("Default manual line: Work with stone [line:water:stone]");
 	expect(initialStatus).toContain(
-		"Autofill source coverage: complete; 1 Board source item(s) selected",
+		"Autofill source coverage for a new start: complete; 1 Board source item(s) selected",
 	);
 	expect(initialStatus).toContain("Inputs by zero-based index: 0=");
 	const fill = textFn(
@@ -168,7 +168,7 @@ it("controls one owner's inputs, pending requests and exact active Job through p
 			},
 		}),
 	);
-	expect(settled).toContain("inputs currently ready: true");
+	expect(settled).toContain("inputs ready for a new start: true");
 	const withdrawn = textFn(
 		await client.callTool({
 			name: "board_command",
