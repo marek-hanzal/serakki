@@ -30,6 +30,14 @@ An Item definition sets behavior and presentation; each placed copy is an indepe
 
 Item `ui` changes presentation only. Use `default` when players should see all Lines, and check whether titles reveal spoilers or jokes. Use `simple` for compact details; it still shows the effective Default Line's title and required materials, plus facts such as remaining Units.
 
+## Item Artwork
+
+Hint: Artwork, Item State, Base and Overlay
+
+An Item's `artwork.default` is its complete visual composition: one required base Artwork UID, optionally followed by one overlay Artwork UID, in back-to-front order. The Editor calls these **Base artwork** and **Overlay artwork**. When both are present, the renderer places the base toward the upper left and the overlay toward the lower right, with each occupying about three quarters of the artwork canvas. `artwork.scale` (0.25–1) scales the whole composition inside the tile; it does not change Board occupancy.
+
+Use this composition to express authored Item states without generating a new PNG with the overlay baked in every time. Several Item definitions can reuse one base Artwork and choose different transparent overlays—for example, an empty container and variants holding different contents. Each definition selects its own fixed composition; a Merge target replacement or a lifecycle outcome producing a different Item can change what the player sees. The engine does **not** choose a new overlay automatically as Units, Lifetime, or production progress changes. Generate separate artwork only when the silhouette or visual state cannot be expressed clearly by the available base-and-overlay composition, and inspect the combined preview before committing to it.
+
 ## Spaces
 
 Hint: Space, Board
