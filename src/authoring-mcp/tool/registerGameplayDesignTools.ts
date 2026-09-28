@@ -2,7 +2,7 @@ import { AudioCollectionInputSchema } from "./AudioCollectionInputSchema";
 import { readAudioCollectionTextFn } from "./fn/readAudioCollectionTextFn";
 import { EditorToolAnnotations } from "./EditorToolAnnotations";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
-import type { McpServer } from "@modelcontextprotocol/server";
+import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { z } from "zod";
 
@@ -23,15 +23,6 @@ import { readProjectValidationTextFx } from "./readProjectValidationTextFx";
 import { renameItemFx } from "./renameItemFx";
 import { resolveSchemaId } from "./resolveSchemaId";
 import { updateStartSpaceFx } from "./updateStartSpaceFx";
-
-interface ToolResult {
-	[key: string]: unknown;
-	content: Array<{
-		type: "text";
-		text: string;
-	}>;
-	isError?: boolean;
-}
 
 const RevisionSchema = z.number().int().nonnegative().meta({
 	id: "RevisionSchema",
@@ -194,7 +185,7 @@ export const registerGameplayDesignToolsFn = ({
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly readProjectFx: () => Effect.Effect<Project, unknown, never>;
 	readonly repository: ProjectRepositoryService;
-	readonly runToolFn: (effect: Effect.Effect<string, unknown, never>) => Promise<ToolResult>;
+	readonly runToolFn: (effect: Effect.Effect<string, unknown, never>) => Promise<CallToolResult>;
 	readonly server: McpServer;
 }) => {
 	const editProjectInputSchemaId = resolveSchemaId(EditProjectInputSchema);
