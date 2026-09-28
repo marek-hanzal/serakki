@@ -119,6 +119,14 @@ const makeTickFx = Effect.fn("makeTickFx")(function* (speedUpMultiplier: number)
 	);
 	return {
 		advanceRuntime,
+		rebaseWallClock: SynchronizedRef.updateEffect(cursor, () =>
+			Clock.currentTimeMillis.pipe(
+				Effect.map((observedAtMs) => ({
+					observedAtMs,
+					pendingElapsedMs: 0,
+				})),
+			),
+		),
 		subscribePerformanceFn: (listenerFn: (sample: TickPerformance) => void) => {
 			performanceListeners.add(listenerFn);
 			return () => {

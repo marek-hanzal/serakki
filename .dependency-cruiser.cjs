@@ -10,7 +10,7 @@ const routeCompositionPattern = "^(?:src/@routes(?:/|$)|src/_route[.]ts$)";
 const electronContractPattern = "^electron/contract(?:/|$)";
 const electronPreloadPattern = "^electron/preload(?:/|$)";
 const authoringMcpTransportSchemaPattern =
-	"^src/authoring-mcp/schema/EditorMcp(?:CommandResult|Command|Configuration|Overview)Schema[.]ts$";
+	"^src/authoring-mcp/schema/(?:BoardCommand|EditorMcp(?:CommandResult|Command|Configuration|Overview))Schema[.]ts$";
 const filesystemWritePattern = "^src/filesystem-write(?:/|$)";
 const gameValuePattern = "^src/game-value(?:/|$)";
 const itemRevisionPattern = "^src/item-revision(?:/|$)";

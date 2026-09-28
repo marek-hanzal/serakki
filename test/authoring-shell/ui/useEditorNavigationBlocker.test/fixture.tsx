@@ -104,6 +104,9 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 	state.writeAdmission = admission;
 	const syncFx = vi.fn(() => Effect.void);
 	const board: EditorBoardGameResource = {
+		manualMode: Effect.runSync(SubscriptionRef.make(false)),
+		setModeFx: () => Effect.void,
+		runCommandsFx: () => Effect.succeed(""),
 		state: Effect.runSync(
 			SubscriptionRef.make<EditorBoardGameResource.State>({
 				type: "idle",

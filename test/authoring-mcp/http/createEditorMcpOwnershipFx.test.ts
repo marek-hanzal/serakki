@@ -39,6 +39,7 @@ const createOwnership = async (
 	const storage = await createTestStorage(port);
 	const ownership = Effect.runSync(
 		createEditorMcpOwnershipFx({
+			boardCommandFx: () => Effect.fail(new Error("Board is unavailable in this test.")),
 			editor,
 			notifyOverviewChangedFn: () => undefined,
 			notifyProjectChangedFn: () => undefined,
@@ -163,6 +164,7 @@ describe("createEditorMcpOwnershipFx", () => {
 		});
 		const ownership = Effect.runSync(
 			createEditorMcpOwnershipFx({
+				boardCommandFx: () => Effect.fail(new Error("Board is unavailable in this test.")),
 				checkPortFx: () =>
 					Effect.succeed({
 						type: "available" as const,

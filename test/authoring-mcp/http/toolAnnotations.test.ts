@@ -45,6 +45,7 @@ it.each([
 			"create_note",
 		]);
 		const replacements = new Set([
+			"board_command",
 			"edit_item",
 			"replace_item_line",
 			"delete_item_line",
@@ -63,6 +64,7 @@ it.each([
 			"delete_note",
 		]);
 		const unguarded = new Set([
+			"board_command",
 			"create_item",
 			"create_note",
 			"edit_item",

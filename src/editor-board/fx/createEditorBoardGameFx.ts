@@ -13,14 +13,17 @@ import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnost
 export namespace createEditorBoardGameFx {
 	export interface Props {
 		readonly project: Project;
+		readonly startPaused?: boolean;
 	}
 }
 
 /** Creates one fresh canonical game session without any durable save capability. */
 export const createEditorBoardGameFx = Effect.fn("createEditorBoardGameFx")(function* ({
 	project,
+	startPaused = false,
 }: createEditorBoardGameFx.Props) {
 	const session = yield* createGameSessionFx({
+		startPaused,
 		speedUpMultiplier: GameplaySpeedUpMultiplier,
 		config: project.config,
 	});

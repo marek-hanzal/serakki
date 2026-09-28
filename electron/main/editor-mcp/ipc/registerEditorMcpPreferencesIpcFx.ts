@@ -9,6 +9,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
 import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
 import type { ServerOwnership } from "~/authoring-mcp/http/createEditorMcpOwnershipFx";
+import type { EditorBoardMcpBridge } from "../fx/createEditorBoardMcpBridgeFx";
 
 let registered = false;
 
@@ -18,12 +19,13 @@ export namespace registerEditorMcpPreferencesIpcFx {
 	export interface Props {
 		readonly trustedRenderer: TrustedRenderer;
 		readonly ownership: ServerOwnership;
+		readonly boardMcpBridge: EditorBoardMcpBridge;
 	}
 }
 
 /** Registers global MCP lifecycle/configuration independently from project persistence. */
 export const registerEditorMcpPreferencesIpcFx = Effect.fn("registerEditorMcpPreferencesIpcFx")(
-	({ trustedRenderer, ownership }: registerEditorMcpPreferencesIpcFx.Props) =>
+	({ trustedRenderer, ownership, boardMcpBridge }: registerEditorMcpPreferencesIpcFx.Props) =>
 		Effect.sync(() => {
 			if (registered) return;
 			registered = true;
@@ -38,9 +40,17 @@ export const registerEditorMcpPreferencesIpcFx = Effect.fn("registerEditorMcpPre
 				if (watchedProjectContextSenders.has(sender)) return;
 				watchedProjectContextSenders.add(sender);
 				sender.on("did-start-navigation", (_event, _url, isInPlace, isMainFrame) => {
-					if (isMainFrame && !isInPlace) ownership.resetProjectContextFn();
+					if (isMainFrame && !isInPlace) {
+						const projectId = ownership.readProjectContextFn();
+						if (projectId !== undefined) boardMcpBridge.clearOwnerFn(sender, projectId);
+						ownership.resetProjectContextFn();
+					}
 				});
-				sender.once("destroyed", ownership.resetProjectContextFn);
+				sender.once("destroyed", () => {
+					const projectId = ownership.readProjectContextFn();
+					if (projectId !== undefined) boardMcpBridge.clearOwnerFn(sender, projectId);
+					ownership.resetProjectContextFn();
+				});
 			};
 			ipcMain.handle(SerakkiElectronApi.channels.editorMcpOverviewRead, (event) =>
 				runAuthorizedFn(event, ownership.readOverviewFx),
@@ -86,6 +96,7 @@ export const registerEditorMcpPreferencesIpcFx = Effect.fn("registerEditorMcpPre
 								Effect.sync(() => {
 									watchProjectContextSenderFn(event.sender);
 									ownership.setProjectContextFn(projectId);
+									boardMcpBridge.setOwnerFn(event.sender, projectId);
 								}),
 							),
 							Effect.asVoid,
@@ -102,7 +113,10 @@ export const registerEditorMcpPreferencesIpcFx = Effect.fn("registerEditorMcpPre
 							catch: (cause) => cause,
 						}).pipe(
 							Effect.tap((projectId) =>
-								Effect.sync(() => ownership.clearProjectContextFn(projectId)),
+								Effect.sync(() => {
+									boardMcpBridge.clearOwnerFn(event.sender, projectId);
+									ownership.clearProjectContextFn(projectId);
+								}),
 							),
 							Effect.asVoid,
 						),

@@ -19,6 +19,43 @@ import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
 
 describe("GameLoopLayerFx", () => {
+	it.effect("manual pause discards elapsed wall time before resuming automatic Tick", () =>
+		Effect.gen(function* () {
+			const owner = yield* spawnItemFx({
+				id: "runtime:paused-forge",
+				itemUid: "forge",
+				location: {
+					scope: "board",
+					space: 0,
+					position: {
+						x: 0,
+						y: 0,
+					},
+				},
+			});
+			yield* startLineFx({
+				ownerItemId: owner.id,
+				lineUid: "line:forge:run",
+			});
+			yield* Effect.gen(function* () {
+				const loop = yield* GameLoopFx;
+				yield* loop.pause;
+				yield* TestClock.adjust(5000);
+				expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(200);
+				yield* loop.resume;
+				yield* TestClock.adjust(99);
+				expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(200);
+				yield* TestClock.adjust(1);
+				expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(100);
+			}).pipe(Effect.provide(GameLoopLayerFx()), Effect.provide(TickLayerFx()));
+		}).pipe(
+			Effect.provide(
+				GameRuntimeLayerFx({
+					config: createTickFailureTestConfig(),
+				}),
+			),
+		),
+	);
 	it.effect("does not report interruption of an in-flight Tick advance as fatal", () => {
 		let fatalFailures = 0;
 		return Effect.gen(function* () {
@@ -39,6 +76,7 @@ describe("GameLoopLayerFx", () => {
 					}),
 				),
 				Effect.provideService(TickFx, {
+					rebaseWallClock: Effect.void,
 					subscribePerformanceFn: () => () => undefined,
 					advanceRuntime: Deferred.succeed(advanceStarted, undefined).pipe(
 						Effect.andThen(Deferred.await(releaseAdvance)),
