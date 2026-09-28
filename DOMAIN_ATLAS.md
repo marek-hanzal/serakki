@@ -35,12 +35,6 @@ Use both kinds of evidence:
 
 The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored hand-maintained graph would be large, noisy and stale; source owns exact edges, while these maps own navigation and meaning.
 
-### Automation boundary
-
-A future read-only domain-impact command should derive direct consumers, mutual domain pairs and edge kinds from the TypeScript graph, then print the source modules that justify each edge. It may use grammar paths such as `schema/`, `error/` and `constant/` to separate value contracts from executable imports, but mixed imports must be classified per binding.
-
-Do not commit its exhaustive output into this Atlas. Generated edges answer “who imports this now?”; local maps still own role, invariants, semantic blast radius and “usually not affected,” because those facts cannot be inferred safely from imports alone.
-
 ## Gameplay truth and execution
 
 | Domain | Role | First read |
@@ -50,7 +44,6 @@ Do not commit its exhaustive output into this Atlas. Generated edges answer “w
 | `simulation-time` | Immutable fixed simulation quantum | [`src/simulation-time/constant/SimulationStepMs.ts`](src/simulation-time/constant/SimulationStepMs.ts) |
 | `game-tick` | Fixed-step budget, replay and lifecycle advancement | [`src/game-tick/fx/advanceRuntimeStepFx.ts`](src/game-tick/fx/advanceRuntimeStepFx.ts) |
 | `item-schedule` | Independent Lifetime and Interval evaluation, lifetime across storage, saved phase/selection and owner/material expiry | [`src/item-schedule/fx/advanceItemSchedulesFx.ts`](src/item-schedule/fx/advanceItemSchedulesFx.ts) |
-| `item-expiry` | Atomic identity expiry and deterministic optional output shared by lifetime owners | [`src/item-expiry/fx/expireItemRuntimeFx.ts`](src/item-expiry/fx/expireItemRuntimeFx.ts) |
 | `game-persistence` | Serializable State, hydration, save codec and autosave | [`src/game-persistence/schema/StateSchema.ts`](src/game-persistence/schema/StateSchema.ts) |
 | `game-session` | One Runtime/Tick/save execution scope and fail-stop lifecycle | [`src/game-session/fx/createGameSessionFx.ts`](src/game-session/fx/createGameSessionFx.ts) |
 | `playable-game` | Package-independent live Game capability and resource URLs | [`src/playable-game/type/PlayableGame.ts`](src/playable-game/type/PlayableGame.ts) |
@@ -115,7 +108,7 @@ Do not commit its exhaustive output into this Atlas. Generated edges answer “w
 | `game-version` | Project-owned gameplay compatibility | [`src/game-version/schema/VersionSchema.ts`](src/game-version/schema/VersionSchema.ts) |
 | `filesystem-write` | Shared Node-only lock, path validation and file writes | [`src/filesystem-write/fx/createFilesystemWriteFx.ts`](src/filesystem-write/fx/createFilesystemWriteFx.ts) |
 | `serapack-artifact` | Package bytes, envelope, compression, signing and provenance | [`src/serapack-artifact/fx/packDirectoryFx.ts`](src/serapack-artifact/fx/packDirectoryFx.ts) |
-| `serapack-admission` | Bounded decode and semantic package admission | [`src/serapack-admission/fx/readSerapackFx.ts`](src/serapack-admission/fx/readSerapackFx.ts) |
+| `serapack-admission` | Bounded extraction and semantic package admission | [`src/serapack-admission/fx/extractSerapackFileFx.ts`](src/serapack-admission/fx/extractSerapackFileFx.ts) |
 | `serapack-catalog` | Renderer catalog state, storage and mutation lifecycle | [`src/serapack-catalog/service/SerapackCatalog.ts`](src/serapack-catalog/service/SerapackCatalog.ts) |
 | `serapack-selector` | Launcher game-list projection across Editor projects and installed Serapacks | [`src/serapack-selector/ui/YourGamesList.tsx`](src/serapack-selector/ui/YourGamesList.tsx) |
 | `serakki-cli` | Product CLI, replay, diagnostic slicing and Node root | [`src/serakki-cli/serakki.ts`](src/serakki-cli/serakki.ts) |
