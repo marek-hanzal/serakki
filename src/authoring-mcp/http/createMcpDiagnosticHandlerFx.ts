@@ -85,6 +85,40 @@ const objectFn = (value: unknown): Record<string, unknown> | undefined =>
 		? (value as Record<string, unknown>)
 		: undefined;
 
+const artworkImportArgumentsFn = (value: unknown): string => {
+	const file = objectFn(objectFn(value)?.file);
+	if (file === undefined)
+		return JSON.stringify({
+			file: "missing or not an object",
+		});
+	const downloadUrl = file.download_url;
+	if (typeof downloadUrl !== "string")
+		return JSON.stringify({
+			downloadUrl: "missing or not a string",
+		});
+	try {
+		const url = new URL(downloadUrl);
+		return JSON.stringify({
+			protocol: url.protocol,
+			hostname: url.hostname.slice(0, 1024),
+			hostnameTruncated: url.hostname.length > 1024,
+			port: url.port || "default",
+			hasCredentials: url.username !== "" || url.password !== "",
+		});
+	} catch {
+		return JSON.stringify({
+			downloadUrl: "invalid URL",
+		});
+	}
+};
+
+const toolArgumentsSummaryFn = (tool: string, value: unknown): string => {
+	if (graphTools.has(tool))
+		return (JSON.stringify(boundedValueFn(value)) ?? "{}").slice(0, MAX_DETAIL_LENGTH);
+	if (tool === "artwork_import") return artworkImportArgumentsFn(value);
+	return "<omitted>";
+};
+
 // A clone is observed only up to the cap; cancelling its branch never consumes the caller's stream.
 const readBoundedBodyFx = Effect.fn("readBoundedBodyFx")(
 	(body: ReadableStream<Uint8Array> | null, signal: AbortSignal) =>
@@ -271,7 +305,7 @@ export const createMcpDiagnosticHandlerFx = Effect.fn("createMcpDiagnosticHandle
 			await writeFn({
 				level: "info",
 				message: "Editor MCP tool started",
-				body: `${context}\nArguments: ${graph ? (JSON.stringify(boundedValueFn(params.arguments)) ?? "{}").slice(0, MAX_DETAIL_LENGTH) : "<omitted>"}`,
+				body: `${context}\nArguments: ${toolArgumentsSummaryFn(tool, params.arguments)}`,
 			});
 			try {
 				const response = await handler.fetch(request, options);

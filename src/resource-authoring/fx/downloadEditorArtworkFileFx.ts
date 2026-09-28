@@ -5,7 +5,10 @@ import { Effect } from "effect";
 
 import { PngResourceLimits } from "~/game-config-resource/constant/PngResourceLimits";
 
-const blockedAddresses = new BlockList();
+// Node BlockList also matches IPv4 against IPv4-mapped IPv6 subnets.
+// Keep the families separate so ::ffff:0:0/96 cannot reject every IPv4 host.
+const blockedIpv4Addresses = new BlockList();
+const blockedIpv6Addresses = new BlockList();
 for (const [address, prefix] of [
 	[
 		"0.0.0.0",
@@ -64,7 +67,7 @@ for (const [address, prefix] of [
 		4,
 	],
 ] as const)
-	blockedAddresses.addSubnet(address, prefix, "ipv4");
+	blockedIpv4Addresses.addSubnet(address, prefix, "ipv4");
 for (const [address, prefix] of [
 	[
 		"::",
@@ -95,9 +98,12 @@ for (const [address, prefix] of [
 		8,
 	],
 ] as const)
-	blockedAddresses.addSubnet(address, prefix, "ipv6");
+	blockedIpv6Addresses.addSubnet(address, prefix, "ipv6");
 
-const readPublicUrlFx = Effect.fn("readPublicArtworkUrlFx")(function* (url: URL) {
+const readPublicUrlFx = Effect.fn("readPublicArtworkUrlFx")(function* (
+	url: URL,
+	writeDiagnosticFx?: (body: string) => Effect.Effect<void, unknown, never>,
+) {
 	if (
 		url.protocol !== "https:" ||
 		url.username !== "" ||
@@ -115,11 +121,24 @@ const readPublicUrlFx = Effect.fn("readPublicArtworkUrlFx")(function* (url: URL)
 	});
 	const address = addresses.find(({ address, family }) =>
 		family === 4
-			? !blockedAddresses.check(address, "ipv4")
-			: family === 6 && /^[23]/u.test(address) && !blockedAddresses.check(address, "ipv6"),
+			? !blockedIpv4Addresses.check(address, "ipv4")
+			: family === 6 &&
+				/^[23]/u.test(address) &&
+				!blockedIpv6Addresses.check(address, "ipv6"),
 	);
-	if (address === undefined)
+	if (address === undefined) {
+		const dnsAddresses =
+			addresses
+				.slice(0, 16)
+				.map(({ address, family }) => `${address} (IPv${family})`)
+				.join(", ") || "none";
+		const omitted = addresses.length > 16 ? `, and ${addresses.length - 16} more` : "";
+		if (writeDiagnosticFx !== undefined)
+			yield* writeDiagnosticFx(
+				`Host: ${JSON.stringify(hostname)}\nDNS addresses: ${dnsAddresses}${omitted}\nDecision: no public address`,
+			).pipe(Effect.ignore);
 		return yield* Effect.fail(new Error("Artwork download host is not public."));
+	}
 	return yield* Effect.tryPromise({
 		try: (signal) =>
 			new Promise<
@@ -205,14 +224,17 @@ const readPublicUrlFx = Effect.fn("readPublicArtworkUrlFx")(function* (url: URL)
 
 /** Downloads a bounded image from a pinned public HTTPS address, checking each redirect anew. */
 export const downloadEditorArtworkFileFx = Effect.fn("downloadEditorArtworkFileFx")(
-	(downloadUrl: string) =>
+	(
+		downloadUrl: string,
+		writeDiagnosticFx?: (body: string) => Effect.Effect<void, unknown, never>,
+	) =>
 		Effect.gen(function* () {
 			let url = yield* Effect.try({
 				try: () => new URL(downloadUrl),
 				catch: () => new Error("Artwork download URL is invalid."),
 			});
 			for (let redirect = 0; redirect <= 3; redirect++) {
-				const response = yield* readPublicUrlFx(url);
+				const response = yield* readPublicUrlFx(url, writeDiagnosticFx);
 				if (response.type === "file") return response.bytes;
 				if (redirect === 3)
 					return yield* Effect.fail(
