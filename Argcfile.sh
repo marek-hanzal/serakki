@@ -111,6 +111,10 @@ format_check() {
 	biome format .
 }
 
+lint_check() {
+	biome lint .
+}
+
 dependency_check() {
 	depcruise \
 		src electron shared scripts test \
@@ -660,6 +664,16 @@ format() {
 	biome format --write .
 }
 
+# @cmd Report custom Biome lint warnings, optionally filtered by paths
+# @arg filters~ File or directory filters
+lint() {
+	if [[ -n "${argc_filters+x}" ]]; then
+		biome lint "${argc_filters[@]}"
+		return
+	fi
+	lint_check
+}
+
 # @cmd Typecheck source, tests, and Electron
 typecheck() {
 	tsc -p tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
@@ -708,6 +722,7 @@ platform-check() {
 # @flag --silent Suppress bundled game warning diagnostics during Serapack packing
 check() {
 	format_check
+	lint_check
 	translations:check
 	typecheck
 	build_desktop
