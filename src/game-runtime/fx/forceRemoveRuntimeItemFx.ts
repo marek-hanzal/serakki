@@ -45,6 +45,7 @@ export const forceRemoveRuntimeItemFx = Effect.fn("forceRemoveRuntimeItemFx")(fu
 	);
 	const facts: EngineFact[] = jobs.map((job) => ({
 		type: "job:aborted",
+		space: origin.space,
 		jobId: job.id,
 		ownerItemId: item.id,
 		itemUid: item.item.uid,
@@ -61,6 +62,7 @@ export const forceRemoveRuntimeItemFx = Effect.fn("forceRemoveRuntimeItemFx")(fu
 		const discarded = yield* discardRuntimeItemTreeFx({
 			ownershipRuntime: runtime,
 			item: consumedItem,
+			space: origin.space,
 			ownerItemId: item.id,
 			source: "consumed-input",
 			reason: "job-aborted",

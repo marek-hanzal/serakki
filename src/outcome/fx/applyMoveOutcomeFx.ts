@@ -296,6 +296,7 @@ export const applyMoveOutcomeFx: (props: {
 				},
 				{
 					type: GameEventEnumSchema.enum.ItemMerged,
+					space: source.location.space,
 					sourceItemId: source.id,
 					sourceItemUid: source.item.uid,
 					targetItemId: target.id,

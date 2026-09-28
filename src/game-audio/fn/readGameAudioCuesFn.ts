@@ -5,8 +5,6 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { LocationSchema } from "~/item-location/schema/LocationSchema";
 
 type GameEvent = GameEventBatchSchema.Type["events"][number];
 type AudibleGameEvent = Exclude<
@@ -256,69 +254,11 @@ export const readGameAudioCuesFn = (
 		.map(({ candidate }) => candidate);
 };
 
-/** Keeps committed world sounds in the presented Space, including terminal facts whose owner was removed. */
+/** Filters by the captured event-time Space; endpoint snapshots cannot reconstruct earlier movement or ancestry. */
 export const readVisibleGameAudioCuesFn = (
 	transition: CommittedTransitionSchema.Type,
 	items: GameConfigSchema.Type["items"],
 ): ReadonlyArray<GameAudioCue> => {
-	const snapshots = [
-		transition.previousRuntime,
-		transition.runtime,
-	].filter((runtime): runtime is RuntimeSchema.Type => runtime !== null);
-	const ownerSpaceFn = (itemId: string, visited: Set<string>): number | undefined => {
-		if (visited.has(itemId)) return undefined;
-		visited.add(itemId);
-		for (const runtime of snapshots) {
-			const item = runtime.items.find((candidate) => candidate.id === itemId);
-			if (item === undefined) continue;
-			const location = item.location;
-			if (location.scope === "job" || location.scope === "reserved") {
-				const job = snapshots
-					.flatMap((candidate) => candidate.jobs)
-					.find((candidate) => candidate.id === location.jobId);
-				if (job !== undefined) return ownerSpaceFn(job.ownerItemId, visited);
-				continue;
-			}
-			return match(location)
-				.with(
-					{
-						scope: "board",
-					},
-					({ space }) => space,
-				)
-				.with(
-					{
-						scope: "terminal",
-					},
-					({ origin }) => origin.space,
-				)
-				.with(
-					{
-						scope: "delivery",
-					},
-					({ origin }) => origin.space,
-				)
-				.with(
-					{
-						scope: "input",
-					},
-					({ ownerItemId }) => ownerSpaceFn(ownerItemId, visited),
-				)
-				.exhaustive();
-		}
-		return undefined;
-	};
-	const spaceOfFn = (itemId: string) => ownerSpaceFn(itemId, new Set());
-	const locationSpaceFn = (location: LocationSchema.Type): number | undefined => {
-		if (location.scope === "board") return location.space;
-		if (location.scope === "terminal") return location.origin.space;
-		if (location.scope === "delivery") return location.origin.space;
-		if (location.scope === "input") return spaceOfFn(location.ownerItemId);
-		const job = snapshots
-			.flatMap((runtime) => runtime.jobs)
-			.find((candidate) => candidate.id === location.jobId);
-		return job === undefined ? undefined : spaceOfFn(job.ownerItemId);
-	};
 	const visibleEvents = transition.events.filter((event) => {
 		const space = match(event)
 			.with(
@@ -355,10 +295,7 @@ export const readVisibleGameAudioCuesFn = (
 				{
 					type: GameEventEnumSchema.enum.ItemDepleted,
 				},
-				{
-					type: GameEventEnumSchema.enum.ItemDisappeared,
-				},
-				(event) => locationSpaceFn(event.location),
+				(event) => event.location.space,
 			)
 			.with(
 				{
@@ -376,15 +313,9 @@ export const readVisibleGameAudioCuesFn = (
 				{
 					type: GameEventEnumSchema.enum.ItemConsumed,
 				},
-				(event) => spaceOfFn(event.sourceLocation.ownerItemId),
-			)
-			.with(
 				{
 					type: GameEventEnumSchema.enum.ItemMerged,
 				},
-				(event) => spaceOfFn(event.sourceItemId),
-			)
-			.with(
 				{
 					type: GameEventEnumSchema.enum.LineInputAutofillStarted,
 				},
@@ -406,7 +337,10 @@ export const readVisibleGameAudioCuesFn = (
 				{
 					type: GameEventEnumSchema.enum.ItemDiscarded,
 				},
-				(event) => spaceOfFn(event.ownerItemId),
+				{
+					type: GameEventEnumSchema.enum.ItemDisappeared,
+				},
+				(event) => event.space,
 			)
 			.exhaustive();
 		return space === transition.runtime.currentSpace;

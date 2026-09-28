@@ -63,6 +63,7 @@ describe("autofillLineInputsFx transition", () => {
 				expect(committed[0]?.events).toEqual([
 					{
 						type: "line-input:autofill-started",
+						space: 0,
 						itemUid: "workshop",
 						ownerItemId: "runtime:workshop",
 						lineUid: "line:workshop:build",

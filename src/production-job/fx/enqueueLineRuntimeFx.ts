@@ -1,3 +1,4 @@
+import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { Effect } from "effect";
 import { isLineAdmissionOpenFn } from "~/production-line/fn/isLineAdmissionOpenFn";
 import { LineRunUnavailableError } from "~/production-line/error/LineRunUnavailableError";
@@ -111,6 +112,10 @@ export const enqueueLineRuntimeFx = Effect.fn("enqueueLineRuntimeFx")(function* 
 		events: [
 			{
 				type: "job:queued",
+				space: (yield* readItemPhysicalContextFx({
+					item: owner,
+					runtime,
+				})).origin.space,
 				requestId: request.id,
 				ownerItemId,
 				itemUid: owner.item.uid,

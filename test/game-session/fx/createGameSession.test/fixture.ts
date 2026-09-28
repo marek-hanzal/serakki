@@ -21,6 +21,7 @@ export const emitCompletedEventFx = (jobId: string) =>
 			[
 				{
 					type: GameEventEnumSchema.enum.JobCompleted,
+					space: 0,
 					itemUid: "owner",
 					jobId,
 					ownerItemId: "owner:listener",

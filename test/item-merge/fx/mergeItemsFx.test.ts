@@ -343,6 +343,7 @@ describe("mergeItemsFx", () => {
 
 			expect(result.event).toEqual({
 				type: GameEventEnumSchema.enum.ItemMerged,
+				space: 0,
 				sourceItemId: "runtime:source",
 				sourceItemUid: "source",
 				targetItemId: "runtime:target",
