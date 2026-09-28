@@ -181,6 +181,15 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 		if (editor.type === "unavailable") return yield* Effect.fail(new Error(editor.message));
 		const factory = yield* createServerFx({
 			boardCommandFx,
+			writeDownloadDiagnosticFx:
+				writeMcpLogFx === undefined
+					? undefined
+					: (body) =>
+							writeMcpLogFx({
+								level: "warning",
+								message: "Editor MCP artwork download rejected",
+								body,
+							}),
 			storeBoardScreenshotFn,
 			notifyProjectChangedFn,
 			readProjectContextFn,

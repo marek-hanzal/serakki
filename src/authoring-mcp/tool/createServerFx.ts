@@ -17,6 +17,7 @@ import type { readArtworkAtlasFx } from "~/authoring-mcp/fx/readArtworkAtlasFx";
 import { ArtworkAtlasInputSchema } from "~/authoring-mcp/schema/ArtworkAtlasInputSchema";
 import { ArtworkImportInputSchema } from "~/authoring-mcp/schema/ArtworkImportInputSchema";
 import { importEditorRemoteArtworkFx } from "~/resource-authoring/fx/importEditorRemoteArtworkFx";
+import { downloadEditorArtworkFileFx } from "~/resource-authoring/fx/downloadEditorArtworkFileFx";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { ProjectGraph } from "~/graph/type/ProjectGraph";
@@ -466,6 +467,7 @@ const createServerFn = (
 		projectId: string,
 		commands: BoardCommandSchema.Type["commands"],
 	) => Effect.Effect<BoardCommandBatchResult, unknown, never>,
+	writeDownloadDiagnosticFx: ((body: string) => Effect.Effect<void, unknown, never>) | undefined,
 
 	runPromiseFn: <Value, Error>(effect: Effect.Effect<Value, Error, never>) => Promise<Value>,
 ) => {
@@ -946,6 +948,8 @@ const createServerFn = (
 					const project = yield* readProjectFx();
 					const imported = yield* importEditorRemoteArtworkFx({
 						input,
+						downloadBytesFx: (url) =>
+							downloadEditorArtworkFileFx(url, writeDownloadDiagnosticFx),
 						isProjectCurrentFn: () => readProjectContextFn() === project.projectId,
 						projectId: project.projectId,
 						repository,
@@ -1162,6 +1166,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 		readPreviewOriginFn,
 		repository,
 		boardCommandFx,
+		writeDownloadDiagnosticFx,
 		runPromiseFn,
 	}: {
 		readonly notifyProjectChangedFn: (projectId: string) => void;
@@ -1187,6 +1192,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 			projectId: string,
 			commands: BoardCommandSchema.Type["commands"],
 		) => Effect.Effect<BoardCommandBatchResult, unknown, never>;
+		readonly writeDownloadDiagnosticFx?: (body: string) => Effect.Effect<void, unknown, never>;
 
 		readonly runPromiseFn: <Value, Error>(
 			effect: Effect.Effect<Value, Error, never>,
@@ -1284,6 +1290,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						storeBoardScreenshotFn,
 						readPreviewOriginFn(requestInfo),
 						boardCommandFx,
+						writeDownloadDiagnosticFx,
 						runPromiseFn,
 					),
 			} as const;
