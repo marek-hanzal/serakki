@@ -127,6 +127,7 @@ export const createTrustedRendererFx = Effect.fn("createTrustedRendererFx")(
 								// Web links leave the app; no destination gets an Electron window.
 								const destination = URL.parse(url);
 								if (
+									// biome-ignore lint/plugin/review-long-condition: External browser handoff requires a trusted sender, credential-free HTTP destination, and exclusion from the app origin.
 									isTrustedUrlFn(webContents.mainFrame.url) &&
 									destination !== null &&
 									(destination.protocol === "https:" ||

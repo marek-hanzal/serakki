@@ -153,6 +153,7 @@ describe("manual drop target feedback", () => {
 		"overlay",
 	] as const)("restores the target on %s", (ending) => {
 		const mounted = mountTarget();
+		// biome-ignore lint/plugin/no-switch: Each ending triggers a distinct imperative gesture against the same mounted controller.
 		switch (ending) {
 			case "release":
 				mounted.stage.emit("pointerup", pointer(30, 20));

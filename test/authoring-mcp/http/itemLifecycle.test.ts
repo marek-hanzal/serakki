@@ -229,7 +229,7 @@ describe("editor MCP item lifecycle", () => {
 			},
 		});
 		expect(titleOnly.isError).not.toBe(true);
-		let project = await Effect.runPromise(repository.readProjectFx(created.projectId));
+		const project = await Effect.runPromise(repository.readProjectFx(created.projectId));
 		expect(project?.config.items.water).toEqual({
 			...created.config.items.water,
 			title: "Fresh Water",

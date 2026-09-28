@@ -39,6 +39,7 @@ export const createEditorResourceProtocolFx = Effect.fn("createEditorResourcePro
 					}
 					const origin = request.headers.get("Origin");
 					if (
+						// biome-ignore lint/plugin/review-long-condition: Origin and referrer are independent trusted-renderer evidence; either untrusted value denies the resource.
 						(origin !== null && !isTrustedUrlFn(origin)) ||
 						(request.referrer !== "" &&
 							request.referrer !== "about:client" &&
@@ -53,6 +54,7 @@ export const createEditorResourceProtocolFx = Effect.fn("createEditorResourcePro
 					const resourceUid = url.searchParams.get("resourceUid");
 					const version = url.searchParams.get("version");
 					if (
+						// biome-ignore lint/plugin/review-long-condition: A resource URL is accepted only with the exact route, credential-free authority, and three required query fields.
 						url.protocol !== "serakki:" ||
 						url.host !== "app" ||
 						url.pathname !== "/editor/resource" ||
@@ -78,6 +80,7 @@ export const createEditorResourceProtocolFx = Effect.fn("createEditorResourcePro
 					const root = yield* fs.realPath(location.root);
 					const filePath = yield* fs.realPath(location.path);
 					const relative = path.relative(root, filePath);
+					// biome-ignore lint/plugin/review-if-heavy-block: Protocol admission checks URL, registered version, filesystem containment, file type, and byte range in that order.
 					if (
 						relative === "" ||
 						relative.startsWith("..") ||

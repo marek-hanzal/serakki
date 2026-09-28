@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { act, createElement, type AnchorHTMLAttributes, type ButtonHTMLAttributes } from "react";
 import { createRoot } from "react-dom/client";
+import { match } from "ts-pattern";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const createArtifact = (
@@ -133,17 +134,13 @@ vi.mock("@effect/atom-react", () => ({
 			| "save";
 		readonly key: string;
 	}) =>
-		atom.kind === "build"
-			? state.buildResult
-			: atom.kind === "dismiss-validation"
-				? state.dismissedValidations.get(atom.key)
-				: atom.kind === "catalog"
-					? state.catalogState
-					: atom.kind === "install"
-						? (state.installResults.get(atom.key) ?? AsyncResult.initial())
-						: atom.kind === "export"
-							? (state.exportResults.get(atom.key) ?? AsyncResult.initial())
-							: AsyncResult.initial(),
+		match(atom.kind)
+			.with("build", () => state.buildResult)
+			.with("dismiss-validation", () => state.dismissedValidations.get(atom.key))
+			.with("catalog", () => state.catalogState)
+			.with("install", () => state.installResults.get(atom.key) ?? AsyncResult.initial())
+			.with("export", () => state.exportResults.get(atom.key) ?? AsyncResult.initial())
+			.otherwise(() => AsyncResult.initial()),
 }));
 
 vi.mock("~/serapack-catalog/atom/CatalogAtom", () => ({

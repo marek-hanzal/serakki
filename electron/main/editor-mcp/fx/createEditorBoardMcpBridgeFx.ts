@@ -68,6 +68,7 @@ export const createEditorBoardMcpBridgeFx = Effect.sync((): EditorBoardMcpBridge
 		if ("error" in candidate && typeof candidate.error === "string")
 			request.rejectFn(new Error(candidate.error));
 		else if (
+			// biome-ignore lint/plugin/review-long-condition: The complete result shape and per-image size limits must hold before resolving a pending IPC request.
 			"result" in candidate &&
 			typeof candidate.result === "object" &&
 			candidate.result !== null &&

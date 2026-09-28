@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
 import { GraphBatchQuerySchema } from "~/graph/schema/GraphBatchQuerySchema";
 import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySchema";
@@ -33,15 +34,17 @@ it("publishes examples admitted by the current focused and batch schemas", async
 		}),
 	);
 	for (const example of document.examples) {
-		const result =
-			example.tool === "graph_batch"
-				? GraphBatchQuerySchema.safeParse(example.arguments)
-				: example.tool === "graph_operations_json"
-					? GraphOperationReadSchema.safeParse(example.arguments)
-					: GraphDiscoveryQuerySchema.safeParse({
-							...example.arguments,
-							kind: example.tool.slice("graph_".length),
-						});
+		const result = match(example.tool)
+			.with("graph_batch", () => GraphBatchQuerySchema.safeParse(example.arguments))
+			.with("graph_operations_json", () =>
+				GraphOperationReadSchema.safeParse(example.arguments),
+			)
+			.otherwise(() =>
+				GraphDiscoveryQuerySchema.safeParse({
+					...example.arguments,
+					kind: example.tool.slice("graph_".length),
+				}),
+			);
 		expect(result.success, example.tool).toBe(true);
 		if (example.tool === "graph_batch") {
 			const batch = GraphBatchQuerySchema.parse(example.arguments);

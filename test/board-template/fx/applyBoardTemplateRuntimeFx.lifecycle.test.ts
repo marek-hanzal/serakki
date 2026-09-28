@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import { expect, it } from "vitest";
 import { applyBoardTemplateRuntimeFx } from "~/board-template/fx/applyBoardTemplateRuntimeFx";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
@@ -176,39 +177,55 @@ it("replaces one space and its full ownership tree while retaining another space
 				items: source.items.map((item) => ({
 					...item,
 					id: ids.get(item.id)!,
-					location:
-						item.location.scope === "board"
-							? {
-									...item.location,
+					location: match(item.location)
+						.with(
+							{
+								scope: "board",
+							},
+							(location) => ({
+								...location,
+								space: 7,
+							}),
+						)
+						.with(
+							{
+								scope: "input",
+							},
+							(location) => ({
+								...location,
+								ownerItemId: ids.get(location.ownerItemId)!,
+							}),
+						)
+						.with(
+							{
+								scope: "delivery",
+								phase: "outbound",
+							},
+							(location) => ({
+								...location,
+								origin: {
+									...location.origin,
 									space: 7,
-								}
-							: item.location.scope === "input"
-								? {
-										...item.location,
-										ownerItemId: ids.get(item.location.ownerItemId)!,
-									}
-								: item.location.scope === "delivery" &&
-										item.location.phase === "outbound"
-									? {
-											...item.location,
-											origin: {
-												...item.location.origin,
-												space: 7,
-											},
-											target: {
-												...item.location.target,
-												ownerItemId: ids.get(
-													item.location.target.ownerItemId,
-												)!,
-											},
-										}
-									: item.location.scope === "job" ||
-											item.location.scope === "reserved"
-										? {
-												...item.location,
-												jobId: ids.get(item.location.jobId)!,
-											}
-										: item.location,
+								},
+								target: {
+									...location.target,
+									ownerItemId: ids.get(location.target.ownerItemId)!,
+								},
+							}),
+						)
+						.with(
+							{
+								scope: "job",
+							},
+							{
+								scope: "reserved",
+							},
+							(location) => ({
+								...location,
+								jobId: ids.get(location.jobId)!,
+							}),
+						)
+						.otherwise((location) => location),
 				})),
 				jobs: source.jobs.map((job) => ({
 					...job,

@@ -122,14 +122,32 @@ it("adds independent outcome drafts without replacing existing outcomes", async 
 		);
 	try {
 		let current = initial;
-		for (const id of [
-			"space",
-			"space-previous",
-			"space-inventory",
-			"template",
-			"drop-local",
-			"drop-random",
-		]) {
+		for (const [id, expectedType] of [
+			[
+				"space",
+				"space",
+			],
+			[
+				"space-previous",
+				"space",
+			],
+			[
+				"space-inventory",
+				"space",
+			],
+			[
+				"template",
+				"template",
+			],
+			[
+				"drop-local",
+				"item",
+			],
+			[
+				"drop-random",
+				"item",
+			],
+		] as const) {
 			await renderFn(current);
 			const add = container.querySelector<HTMLButtonElement>(
 				'[data-ui="EditorOutcomesCollection"] [data-ui="EditorCollectionAdd"]',
@@ -143,9 +161,7 @@ it("adds independent outcome drafts without replacing existing outcomes", async 
 			await act(async () => option.click());
 			current = onChangeFn.mock.lastCall?.[0] as OutcomeTableSchema.Type;
 			expect(current[0].roll[0].outcome[0]).toEqual(initial[0].roll[0].outcome[0]);
-			expect(current[0].roll[0].outcome.at(-1)?.type).toBe(
-				id.startsWith("space") ? "space" : id.startsWith("drop") ? "item" : id,
-			);
+			expect(current[0].roll[0].outcome.at(-1)?.type).toBe(expectedType);
 		}
 		expect(current[0].roll[0].outcome).toEqual([
 			initial[0].roll[0].outcome[0],

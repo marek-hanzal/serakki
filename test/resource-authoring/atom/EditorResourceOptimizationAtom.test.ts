@@ -1,6 +1,7 @@
 import { scheduleTask } from "@effect/atom-react";
 import { Cause, Deferred, Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { match } from "ts-pattern";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -250,12 +251,13 @@ describe("EditorResourceOptimizationAtom", () => {
 		"interrupt",
 	] as const)("propagates the complete %s cause across optimization remount", async (kind) => {
 		const defect = new Error("project publication defect");
-		const cause =
-			kind === "defect"
-				? Cause.die(defect)
-				: kind === "mixed"
-					? Cause.combine(Cause.fail(new Error("conversion failure")), Cause.die(defect))
-					: Cause.interrupt(123);
+		const cause = match(kind)
+			.with("defect", () => Cause.die(defect))
+			.with("mixed", () =>
+				Cause.combine(Cause.fail(new Error("conversion failure")), Cause.die(defect)),
+			)
+			.with("interrupt", () => Cause.interrupt(123))
+			.exhaustive();
 		state.optimize.mockReturnValue(
 			kind === "mixed"
 				? Effect.yieldNow.pipe(Effect.andThen(Effect.failCause(cause)))

@@ -316,6 +316,7 @@ export const createAnimator = () => {
 				Effect.sync(() => {
 					clearChannel(write.actor, write.channel);
 					writes.push(write);
+					// biome-ignore lint/plugin/no-switch: The fixture applies distinct imperative Pixi writes for each animation channel.
 					switch (write.channel) {
 						case "pose":
 							write.actor.container.position.set(write.x, write.y);

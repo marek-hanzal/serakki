@@ -309,6 +309,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		yield* drag.settleOriginGhostFx(actor);
 	});
 
+	// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Reconciliation orders canonical replacement, event origins, move contacts, departures, and arrivals in one temporal scene transaction.
 	const reconcileTransitionFx = Effect.fn("MainReconciler.reconcileTransitionFx")(function* ({
 		present,
 		transition,
@@ -370,9 +371,12 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				if (
 					previous?.location.scope !== "board" ||
 					actor === undefined ||
-					owner?.location.scope !== "board" ||
-					previous.item.uid !== item.item.uid ||
-					actor.item.itemUid !== item.item.uid ||
+					owner?.location.scope !== "board"
+				)
+					continue;
+				if (previous.item.uid !== item.item.uid || actor.item.itemUid !== item.item.uid)
+					continue;
+				if (
 					!isSameTileActorLocationFn(previous.location, item.location.origin) ||
 					!isSameTileActorLocationFn(actor.item.location, previous.location) ||
 					owner.location.space !== previous.location.space
@@ -516,6 +520,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				}
 			}
 		}
+		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Contact settlement must release one ordered claim before selecting target update, crossfade, or disappearance.
 		const settleMoveContactFx = Effect.fn("MainReconciler.settleMoveContactFx")(function* ({
 			order,
 			targetId,
@@ -554,6 +559,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				}
 				return;
 			}
+			// biome-ignore lint/plugin/review-if-heavy-block: These guards are sequential contact lifecycle checks, not variants of one value decision.
 			if (targetActor === undefined || targetActor !== impactActor) return;
 			if (nextTarget !== undefined) {
 				const targetPose = yield* surface.readActorPoseFx(nextTarget);

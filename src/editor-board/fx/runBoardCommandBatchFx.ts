@@ -1,4 +1,5 @@
 import { Cause, Effect, Exit } from "effect";
+import { match } from "ts-pattern";
 
 import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
 import type { Project } from "~/project-authoring/type/Project";
@@ -75,7 +76,9 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 		].join("\n\n");
 	};
 	for (const [index, command] of commands.entries()) {
+		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One ordered command dispatcher keeps each Board mutation and its result text adjacent to the failure boundary.
 		const step = Effect.gen(function* () {
+			// biome-ignore lint/plugin/no-switch: Commands execute distinct Effect programs with yield and session mutation; a switch keeps their ordering and narrowed payloads local.
 			switch (command.type) {
 				case "reset":
 					session = yield* resetSessionFx();
@@ -144,12 +147,34 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							}),
 						)
 						.pipe(Effect.option);
-					const materialStatus =
-						coverage._tag === "None"
-							? "Material coverage could not be read."
-							: coverage.value.type === "complete"
-								? `Material coverage now: complete; ${coverage.value.plan.entry.length} Board source item(s) available for Autofill.`
-								: `Material coverage now: incomplete; ${coverage.value.plan.remainingMissingQuantity} material item(s) missing after available Autofill sources.`;
+					const materialStatus = match(coverage)
+						.with(
+							{
+								_tag: "None",
+							},
+							() => "Material coverage could not be read.",
+						)
+						.with(
+							{
+								_tag: "Some",
+								value: {
+									type: "complete",
+								},
+							},
+							({ value }) =>
+								`Material coverage now: complete; ${value.plan.entry.length} Board source item(s) available for Autofill.`,
+						)
+						.with(
+							{
+								_tag: "Some",
+								value: {
+									type: "incomplete",
+								},
+							},
+							({ value }) =>
+								`Material coverage now: incomplete; ${value.plan.remainingMissingQuantity} material item(s) missing after available Autofill sources.`,
+						)
+						.exhaustive();
 					return `Queued request ${request.id} for item instance ${ownerItemId}, line ${request.lineUid}. ${materialStatus} No Job or Autofill has run yet; use tick to dispatch.`;
 				}
 				case "autofill_input": {

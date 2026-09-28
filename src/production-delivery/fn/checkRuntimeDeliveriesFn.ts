@@ -141,6 +141,7 @@ export const checkRuntimeDeliveriesFn = ({ runtime }: checkRuntimeDeliveriesFn.P
 		});
 		const claimedQuantity = claims.length;
 		const remainingTargetQuantity = Math.max(0, resolution.required.max - storedQuantity);
+		// biome-ignore lint/plugin/review-if-heavy-block: Target identity, authored slot, selector, closure, and capacity are independent ordered delivery diagnostics.
 		if (claimedQuantity > remainingTargetQuantity) {
 			issues.push({
 				itemIds: claims.map(({ delivery }) => delivery.id),

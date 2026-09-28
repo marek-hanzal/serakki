@@ -8,6 +8,7 @@ import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { EditorSfxManager } from "~/sfx-authoring/ui/EditorSfxManager";
 import { createRoot } from "react-dom/client";
+import { match } from "ts-pattern";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
@@ -41,17 +42,16 @@ vi.mock("@effect/atom-react", async (importOriginal) => ({
 			state.optimizeResourcesFn,
 		][state.setCall++ % 3],
 	useAtomValue: () =>
-		state.valueCall++ % 4 === 1
-			? {
-					master: 100,
-					music: 10,
-					sfx: 5,
-				}
-			: state.valueCall % 4 === 0
-				? {
-						kind: "idle",
-					}
-				: AsyncResult.initial(),
+		match(state.valueCall++ % 4)
+			.with(1, () => ({
+				master: 100,
+				music: 10,
+				sfx: 5,
+			}))
+			.with(3, () => ({
+				kind: "idle",
+			}))
+			.otherwise(() => AsyncResult.initial()),
 }));
 
 vi.mock("~/resource-authoring/atom/EditorResourceOptimizationAtom", () => ({

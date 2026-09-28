@@ -47,18 +47,18 @@ export const settleTerminalItemRuntimeFx = Effect.fn("settleTerminalItemRuntimeF
 	const removalFacts = "facts" in removal ? removal.facts : removal.events;
 	let draft = removal.runtime;
 	let abortedFacts: readonly EngineFact[] = [];
+	const materialJobId =
+		item.location.scope === "job" || item.location.scope === "reserved"
+			? item.location.jobId
+			: undefined;
 	if (
 		removalMode !== "kill-switch" &&
-		(item.location.scope === "job" || item.location.scope === "reserved") &&
-		draft.jobs.some(
-			(job) =>
-				(item.location.scope === "job" || item.location.scope === "reserved") &&
-				job.id === item.location.jobId,
-		)
+		materialJobId !== undefined &&
+		draft.jobs.some((job) => job.id === materialJobId)
 	) {
 		const aborted = yield* abortJobRuntimeFx({
 			reason: cause === "expired" ? "material-expired" : "material-depleted",
-			jobId: item.location.jobId,
+			jobId: materialJobId,
 			runtime: draft,
 		}).pipe(
 			Effect.provideService(RuntimeFx, {

@@ -31,8 +31,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 			? {
 					units: {
 						from: "self",
-						cost:
-							blocker === "self-unit" ? 4 : blocker === "aggregate-self-unit" ? 2 : 1,
+						cost: blocker === "self-unit" ? 4 : 2,
 					},
 				}
 			: {}),

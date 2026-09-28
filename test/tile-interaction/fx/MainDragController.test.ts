@@ -253,6 +253,7 @@ describe("main drag controller: pointer", () => {
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 		mounted.stage.emit("globalpointermove", pointer(70, 20));
 
+		// biome-ignore lint/plugin/no-switch: Each cancellation variant performs a different imperative lifecycle action before common assertions.
 		switch (action) {
 			case "pointer-cancel":
 				mounted.stage.emit("pointercancel", pointer(70, 20));

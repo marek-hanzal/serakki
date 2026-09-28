@@ -41,6 +41,7 @@ export const createGameResourceProtocolFx = Effect.fn("createGameResourceProtoco
 		Effect.succeed({
 			handleRequestFx: (request: Request) =>
 				Effect.tryPromise({
+					// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One request owns ordered trust, installation identity, containment, range, and response checks before streaming native bytes.
 					try: async () => {
 						if (request.method !== "GET" && request.method !== "HEAD")
 							return new Response("Method not allowed.", {
@@ -48,6 +49,7 @@ export const createGameResourceProtocolFx = Effect.fn("createGameResourceProtoco
 							});
 						const origin = request.headers.get("Origin");
 						if (
+							// biome-ignore lint/plugin/review-long-condition: Either untrusted Origin or untrusted referrer denies this native resource.
 							(origin !== null && !isTrustedUrlFn(origin)) ||
 							(request.referrer !== "" &&
 								request.referrer !== "about:client" &&
@@ -66,6 +68,7 @@ export const createGameResourceProtocolFx = Effect.fn("createGameResourceProtoco
 							JSON.parse(url.searchParams.get("resourceUid") ?? "null"),
 						);
 						if (
+							// biome-ignore lint/plugin/review-long-condition: Native resources require the exact protocol route and three complete identity fields.
 							url.protocol !== "serakki:" ||
 							url.host !== "app" ||
 							url.pathname !== "/game/resource" ||
@@ -101,6 +104,7 @@ export const createGameResourceProtocolFx = Effect.fn("createGameResourceProtoco
 							});
 						const resourcePath = resolve(root, resource.path);
 						const contained = relative(root, resourcePath);
+						// biome-ignore lint/plugin/review-if-heavy-block: Resource admission rejects each distinct package, manifest, path, file, or range failure before native fetch.
 						if (
 							contained === "" ||
 							contained.startsWith("..") ||
