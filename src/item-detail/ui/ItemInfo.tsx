@@ -54,11 +54,10 @@ const ItemInfoProgress = ({
 export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
 	const translator = useTranslator();
 	const colorFraction =
-		detail.units === undefined
+		detail.units === undefined ||
+		(detail.units.remaining === 0 && detail.activeJob !== undefined)
 			? 1
-			: detail.units.remaining === 0 && detail.activeJob !== undefined
-				? 1
-				: Math.max(0, Math.min(1, detail.units.remaining / detail.units.total));
+			: Math.max(0, Math.min(1, detail.units.remaining / detail.units.total));
 	const lifetimeProgress =
 		detail.lifetime === undefined ? null : (
 			<ItemInfoProgress
@@ -89,22 +88,20 @@ export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
 			/>
 		) : null;
 	const artworkProgress =
-		jobProgress !== null
-			? {
-					key: "job",
-					content: jobProgress,
-				}
-			: unitsProgress !== null
-				? {
-						key: "units",
-						content: unitsProgress,
-					}
-				: lifetimeProgress !== null
-					? {
-							key: "lifetime",
-							content: lifetimeProgress,
-						}
-					: null;
+		[
+			{
+				key: "job",
+				content: jobProgress,
+			},
+			{
+				key: "units",
+				content: unitsProgress,
+			},
+			{
+				key: "lifetime",
+				content: lifetimeProgress,
+			},
+		].find(({ content }) => content !== null) ?? null;
 	return (
 		<section
 			className="flex items-center justify-center p-6"

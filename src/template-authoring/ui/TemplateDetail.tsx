@@ -1,6 +1,7 @@
 import { match } from "ts-pattern";
 import { readTemplateDeleteBlockersFn } from "~/template-authoring/fn/readTemplateDeleteBlockersFn";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
+import type { SectionId } from "~/item-authoring/type/Section";
 import { Status } from "~/ui/ui/Status";
 import { TemplateSectionBar } from "~/template-authoring/ui/TemplateSectionBar";
 import { DetailFact, DetailFacts, DetailSection } from "~/item-authoring/ui/DetailDefinition";
@@ -21,9 +22,18 @@ import { ButtonLink, DangerButton, PrimaryButtonLink } from "~/ui/ui/Button";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import type { Project } from "~/project-authoring/type/Project";
+
+const sectionLabelById: Partial<Record<SectionId, string>> = {
+	production: "Production",
+	interval: "Interval",
+	lifetime: "Lifetime",
+	merges: "Merges",
+	units: "Units",
+};
 
 const TemplateDeleteBlockerLink = ({
 	blocker,
@@ -73,18 +83,7 @@ const TemplateDeleteBlockerLink = ({
 	const lineIndex = path[2] === "lines" && typeof path[3] === "number" ? path[3] : undefined;
 	const mergeIndex = path[2] === "merge" && typeof path[3] === "number" ? path[3] : undefined;
 	const sectionId = readSectionForPathFn(path.slice(2), item.lines);
-	const sectionLabel =
-		sectionId === "production"
-			? "Production"
-			: sectionId === "interval"
-				? "Interval"
-				: sectionId === "lifetime"
-					? "Lifetime"
-					: sectionId === "merges"
-						? "Merges"
-						: path[2] === "units"
-							? "Units"
-							: "Item";
+	const sectionLabel = sectionLabelById[sectionId] ?? "Item";
 	const readIndexFn = (name: string) => {
 		const position = path.indexOf(name);
 		const value = path[position + 1];

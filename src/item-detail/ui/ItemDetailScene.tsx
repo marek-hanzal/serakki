@@ -4,6 +4,7 @@ import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailScen
 import { Tx } from "~/translation/ui/Tx";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { useLayoutEffect, useRef } from "react";
+import { match } from "ts-pattern";
 
 interface ItemDetailSceneProps extends useItemDetailSceneController.Props {
 	readonly disabled: boolean;
@@ -26,6 +27,38 @@ export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
 		targetKey,
 		controller.detail?.ui,
 	]);
+	const detailContent = match(controller.detail)
+		.with(
+			{
+				ui: "default",
+			},
+			(detail) => (
+				<ItemDetailDefault
+					detail={detail}
+					disabled={disabled}
+					stale={controller.stale}
+					target={target}
+				/>
+			),
+		)
+		.with(
+			{
+				ui: "simple",
+			},
+			(detail) => (
+				<ItemDetailSimple
+					detail={detail}
+					disabled={disabled}
+					ownerItemId={target.kind === "runtime" ? target.itemId : undefined}
+					stale={controller.stale}
+				/>
+			),
+		)
+		.otherwise(() => (
+			<h2 className="p-6 text-2xl font-semibold">
+				<Tx label="Item unavailable" />
+			</h2>
+		));
 	return (
 		<div
 			className="flex min-h-0 flex-1 flex-col"
@@ -42,25 +75,7 @@ export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
 					},
 				})}
 			>
-				{controller.detail?.ui === "default" ? (
-					<ItemDetailDefault
-						detail={controller.detail}
-						disabled={disabled}
-						stale={controller.stale}
-						target={target}
-					/>
-				) : controller.detail?.ui === "simple" ? (
-					<ItemDetailSimple
-						detail={controller.detail}
-						disabled={disabled}
-						ownerItemId={target.kind === "runtime" ? target.itemId : undefined}
-						stale={controller.stale}
-					/>
-				) : (
-					<h2 className="p-6 text-2xl font-semibold">
-						<Tx label="Item unavailable" />
-					</h2>
-				)}
+				{detailContent}
 			</div>
 		</div>
 	);

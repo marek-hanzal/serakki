@@ -140,7 +140,8 @@ export const EditorCollectionSelector = ({
 								</EditorIconButton>
 							)}
 						/>
-					) : onAddFn === undefined ? null : (
+					) : null}
+					{addOptions === undefined && onAddFn !== undefined ? (
 						<EditorIconButton
 							data-ui="EditorCollectionAdd"
 							onClick={() => {
@@ -150,7 +151,7 @@ export const EditorCollectionSelector = ({
 						>
 							<Plus className="size-5" />
 						</EditorIconButton>
-					)}
+					) : null}
 					{onDuplicateFn === undefined ? null : (
 						<EditorIconButton
 							data-ui="EditorCollectionDuplicate"

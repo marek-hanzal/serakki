@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef } from "react";
+import { match } from "ts-pattern";
 
 /** Routes the form's Discard shortcuts through its existing discard operation. */
 export const useEditorDiscardShortcut = ({
@@ -45,6 +46,11 @@ export const useEditorDiscardShortcut = ({
 				(event.target.matches("input, textarea, select") ||
 					event.target.closest('[contenteditable]:not([contenteditable="false"])') !==
 						null);
+			const scopeAllowsDiscard = match(scope)
+				.with("page", () => overlay === null && !anyDialogOpen)
+				.with("overlay", () => overlayOwnsTarget && !anyDialogOpen)
+				.with("dialog", () => dialogOwnsTarget)
+				.exhaustive();
 			if (
 				event.key !== "d" ||
 				event.altKey ||
@@ -52,11 +58,7 @@ export const useEditorDiscardShortcut = ({
 				event.metaKey ||
 				event.shiftKey ||
 				isTypingTarget ||
-				(scope === "page"
-					? overlay !== null || anyDialogOpen
-					: scope === "overlay"
-						? !overlayOwnsTarget || anyDialogOpen
-						: !dialogOwnsTarget)
+				!scopeAllowsDiscard
 			)
 				return;
 			discardOnKeyDownFn(event);
