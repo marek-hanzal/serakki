@@ -9,6 +9,7 @@ import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUn
 import { Button, PrimaryButton } from "~/ui/ui/Button";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { useOverlayFocus } from "~/ui/ui/useOverlayFocus";
+import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 import type { EditorUnsavedChangesSnapshot } from "~/authoring-session/service/EditorUnsavedChanges";
 
 const EditorUnsavedChangesPrompt = ({
@@ -33,15 +34,8 @@ const EditorUnsavedChangesPrompt = ({
 		scope: "dialog",
 	});
 	const onShortcutKeyDownFn = (event: KeyboardEvent<HTMLDivElement>) => {
-		if (
-			event.defaultPrevented ||
-			event.altKey ||
-			event.ctrlKey ||
-			event.metaKey ||
-			event.shiftKey ||
-			(event.key !== "c" && event.key !== "s")
-		)
-			return;
+		const isDecisionShortcut = event.key === "c" || event.key === "s";
+		if (event.defaultPrevented || hasModifierKeyFn(event) || !isDecisionShortcut) return;
 		event.preventDefault();
 		event.stopPropagation();
 		if (event.repeat || event.nativeEvent.isComposing || state.saving) return;

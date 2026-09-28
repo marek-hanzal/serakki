@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 import { match } from "ts-pattern";
+import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 
 /** Routes the form's Discard shortcuts through its existing discard operation. */
 export const useEditorDiscardShortcut = ({
@@ -15,14 +16,8 @@ export const useEditorDiscardShortcut = ({
 	const discard = useEffectEvent(discardFn);
 	useEffect(() => {
 		const discardOnKeyDownFn = (event: KeyboardEvent) => {
-			if (
-				event.defaultPrevented ||
-				event.repeat ||
-				event.isComposing ||
-				!discardEnabled ||
-				pending.current
-			)
-				return;
+			if (event.defaultPrevented || event.repeat || event.isComposing) return;
+			if (!discardEnabled || pending.current) return;
 			event.preventDefault();
 			event.stopPropagation();
 			pending.current = true;
@@ -53,10 +48,7 @@ export const useEditorDiscardShortcut = ({
 				.exhaustive();
 			if (
 				event.key !== "d" ||
-				event.altKey ||
-				event.ctrlKey ||
-				event.metaKey ||
-				event.shiftKey ||
+				hasModifierKeyFn(event) ||
 				isTypingTarget ||
 				!scopeAllowsDiscard
 			)

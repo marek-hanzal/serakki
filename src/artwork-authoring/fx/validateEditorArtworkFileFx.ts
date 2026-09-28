@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 
 import { PngResourceLimits } from "~/game-config-resource/constant/PngResourceLimits";
+import { hasSupportedPngDimensionsFn } from "~/game-config-resource/fn/hasSupportedPngDimensionsFn";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 
 export type EditorArtworkFileInput = File;
@@ -31,14 +32,7 @@ export const validateEditorArtworkFileFx = Effect.fn("validateEditorArtworkFileF
 			}),
 	});
 	try {
-		if (
-			bitmap.width < 1 ||
-			bitmap.height < 1 ||
-			bitmap.width !== bitmap.height ||
-			bitmap.width > PngResourceLimits.maxDimension ||
-			bitmap.height > PngResourceLimits.maxDimension ||
-			bitmap.width * bitmap.height > PngResourceLimits.maxPixels
-		)
+		if (!hasSupportedPngDimensionsFn(bitmap) || bitmap.width !== bitmap.height)
 			return yield* Effect.fail(
 				new ProjectOperationError({
 					reason: "invalid-artwork",

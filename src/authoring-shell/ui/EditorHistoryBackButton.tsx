@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ButtonLink, type ButtonLinkProps } from "~/ui/ui/Button";
+import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 import { useEditorHistoryBack } from "~/authoring-shell/ui/useEditorHistoryBack";
 
 const editorBackLinkClassName =
@@ -26,16 +27,13 @@ export const EditorHistoryBackButton = <
 			{...props}
 			className={props.className ?? editorBackLinkClassName}
 			onClick={(event) => {
-				if (
-					event.defaultPrevented ||
-					event.button !== 0 ||
-					event.metaKey ||
-					event.ctrlKey ||
-					event.shiftKey ||
-					event.altKey ||
-					(event.currentTarget.target !== "" && event.currentTarget.target !== "_self") ||
-					event.currentTarget.hasAttribute("download")
-				) {
+				const handlesCurrentTabClick =
+					!event.defaultPrevented &&
+					event.button === 0 &&
+					!hasModifierKeyFn(event) &&
+					(event.currentTarget.target === "" || event.currentTarget.target === "_self") &&
+					!event.currentTarget.hasAttribute("download");
+				if (!handlesCurrentTabClick) {
 					props.onClick?.(event);
 					return;
 				}
