@@ -103,17 +103,34 @@ describe("createRemoteHandlerFx", () => {
 	it("completes PKCE login with the generated password and protects the remote MCP endpoint", async () => {
 		const { mcpHandler, origin, secret } = await startRemoteHandler();
 		const resource = new URL("/api/mcp", origin).href;
+		const challenge = await fetch(resource);
+		expect(challenge.status).toBe(401);
+		const resourceMetadataUrl = challenge.headers
+			.get("www-authenticate")
+			?.match(/resource_metadata="([^"]+)"/u)?.[1];
+		if (resourceMetadataUrl === undefined)
+			throw new Error("Expected OAuth resource metadata challenge.");
+		const resourceMetadata = await fetch(resourceMetadataUrl);
+		expect(resourceMetadata.status).toBe(200);
+		const protectedResource = (await resourceMetadata.json()) as {
+			readonly resource: string;
+			readonly authorization_servers: readonly string[];
+		};
+		expect(protectedResource.resource).toBe(resource);
+		const issuer = protectedResource.authorization_servers[0];
+		if (issuer === undefined) throw new Error("Expected an OAuth authorization server.");
+		const issuerUrl = new URL(issuer);
 		const metadata = await fetch(
-			new URL("/.well-known/oauth-authorization-server/api/oauth", origin),
+			new URL(
+				`/.well-known/oauth-authorization-server${issuerUrl.pathname.replace(/\/$/u, "")}`,
+				issuerUrl,
+			),
 		);
 		expect(metadata.status).toBe(200);
 		await expect(metadata.json()).resolves.toMatchObject({
-			issuer: origin.href,
+			issuer: new URL("/api/oauth", origin).href,
 			registration_endpoint: new URL("/api/oauth/register", origin).href,
 		});
-		const challenge = await fetch(resource);
-		expect(challenge.status).toBe(401);
-		expect(challenge.headers.get("www-authenticate")).toContain("resource_metadata");
 
 		const redirectUri = "http://127.0.0.1:49151/callback";
 		const registration = await fetch(new URL("/api/oauth/register", origin), {
@@ -196,6 +213,7 @@ describe("createRemoteHandlerFx", () => {
 		expect(approval.status, await approval.clone().text()).toBe(302);
 		const callback = approval.headers.get("location");
 		if (callback === null) throw new Error("Expected OAuth callback redirect.");
+		expect(new URL(callback).searchParams.get("iss")).toBe(issuer);
 		const code = new URL(callback).searchParams.get("code");
 		if (code === null) throw new Error("Expected authorization code.");
 

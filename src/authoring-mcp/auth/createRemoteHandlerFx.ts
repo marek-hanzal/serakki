@@ -123,7 +123,7 @@ export const createRemoteHandlerFx = Effect.fn("createRemoteHandlerFx")(
 			const resourceUrl = new URL("/api/mcp", origin);
 			const provider = new OAuthServer({
 				model: storage.model,
-				issuerUrl: origin,
+				issuerUrl: new URL("/api/oauth", origin),
 				authorizationUrl: new URL("/api/oauth/consent", origin),
 				resourceServerUrl: resourceUrl,
 				strictResource: false,
