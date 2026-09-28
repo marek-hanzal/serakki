@@ -3,6 +3,7 @@ import type { Effect, SubscriptionRef } from "effect";
 import type { Project } from "~/project-authoring/type/Project";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
+import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 
 export namespace EditorBoardGameResource {
 	export type Resource = GameEngineResource<EditorBoardGame>;
@@ -30,6 +31,12 @@ export namespace EditorBoardGameResource {
 /** Process-owned, serialized lifecycle for the revision-pinned editor game. */
 export interface EditorBoardGameResource {
 	readonly state: SubscriptionRef.SubscriptionRef<EditorBoardGameResource.State>;
+	readonly manualMode: SubscriptionRef.SubscriptionRef<boolean>;
+	readonly setModeFx: (mode: BoardCommandSchema.Mode) => Effect.Effect<void, unknown, never>;
+	readonly runCommandsFx: (
+		project: Project,
+		commands: BoardCommandSchema.Type["commands"],
+	) => Effect.Effect<string, unknown, never>;
 	/** Restarts only the exact routed game; stale or repeated requests cannot replace its successor. */
 	readonly resetFx: (
 		project: Project,

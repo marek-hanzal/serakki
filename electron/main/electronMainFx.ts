@@ -24,6 +24,7 @@ import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSera
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import { registerEditorMcpPreferencesIpcFx } from "./editor-mcp/ipc/registerEditorMcpPreferencesIpcFx";
 import { createFilesystemEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createFilesystemEditorMcpOwnershipFx";
+import { createEditorBoardMcpBridgeFx } from "./editor-mcp/fx/createEditorBoardMcpBridgeFx";
 import { registerEditorProjectIpcFx } from "./editor-project/ipc/registerEditorProjectIpcFx";
 import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
 import { createInstallationFx } from "./cli/createInstallationFx";
@@ -191,7 +192,9 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	const soundPreferences = yield* createFilesystemSoundPreferencesFx({
 		root: userDataPaths.game.preferences,
 	});
+	const boardMcpBridge = yield* createEditorBoardMcpBridgeFx;
 	const editorMcpOwnership = yield* createFilesystemEditorMcpOwnershipFx({
+		boardCommandFx: boardMcpBridge.runFx,
 		writeMcpLogFx: diagnostics.writeEditorMcpFx,
 		editor: editorProjectServiceOwnership,
 		notifyOverviewChangedFn: (overview) => {
@@ -215,6 +218,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		root: userDataPaths.editor.root,
 	});
 	yield* Effect.sync(() => app.once("will-quit", editorMcpOwnership.closeSyncFn));
+	yield* Effect.sync(() => app.once("will-quit", boardMcpBridge.closeFn));
 	const windowModeControllerOwnership = yield* createWindowModeControllerOwnershipFx();
 	yield* Effect.sync(() => {
 		nativeTheme.themeSource = "dark";
@@ -339,6 +343,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	yield* registerEditorMcpPreferencesIpcFx({
 		trustedRenderer,
 		ownership: editorMcpOwnership,
+		boardMcpBridge,
 	});
 	yield* registerCliIpcFx({
 		completion: cliCompletion,

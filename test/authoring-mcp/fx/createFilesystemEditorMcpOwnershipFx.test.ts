@@ -42,6 +42,7 @@ describe("filesystem Editor MCP ownership", () => {
 		};
 		const ownership = await Effect.runPromise(
 			createFilesystemEditorMcpOwnershipFx({
+				boardCommandFx: () => Effect.fail(new Error("Board is unavailable in this test.")),
 				editor: {
 					type: "ready",
 					repository: blockingRepository,

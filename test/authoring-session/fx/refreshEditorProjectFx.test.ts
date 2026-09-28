@@ -50,6 +50,9 @@ const runRefresh = async (
 	);
 	const owner = {
 		state,
+		manualMode: Effect.runSync(SubscriptionRef.make(false)),
+		setModeFx: () => Effect.void,
+		runCommandsFx: () => Effect.succeed(""),
 		resetFx: () => Effect.void,
 		syncFx: (nextProject) =>
 			Effect.sync(() => events.push(`board-sync-${nextProject.revision}`)),

@@ -6,6 +6,10 @@ import { type EditorBoardGameResource } from "~/editor-board/service/EditorBoard
 import { createEditorBoardGameFx } from "~/editor-board/fx/createEditorBoardGameFx";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
+import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
+import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
+import { runBoardCommandBatchFx } from "~/editor-board/fx/runBoardCommandBatchFx";
+import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 
 export namespace createEditorBoardGameResourceFx {
 	export interface Dependencies {
@@ -38,6 +42,8 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 			const state = yield* SubscriptionRef.make<EditorBoardGameResource.State>({
 				type: "idle",
 			});
+			const manualMode = yield* SubscriptionRef.make(false);
+			let isManual = false;
 			let current: EditorBoardGameResource.Resource | undefined;
 			let routedProjectId: string | undefined;
 			const createResourceFx =
@@ -45,6 +51,7 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 				((project: Project) =>
 					createEditorBoardGameFx({
 						project,
+						startPaused: isManual,
 					}).pipe(Effect.flatMap((game) => createGameEngineResourceFx(game))));
 			const publishFailureFx = (project: Project, cause: Cause.Cause<unknown>) =>
 				SubscriptionRef.set(state, {
@@ -172,6 +179,8 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 							}
 							current = undefined;
 						}
+						isManual = false;
+						yield* SubscriptionRef.set(manualMode, false);
 						yield* SubscriptionRef.set(state, {
 							type: "idle",
 						});
@@ -179,8 +188,74 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 				)
 				.pipe(Effect.withSpan("EditorBoardGameResourceFx.releaseCurrentFx"));
 
+			const readModeFn = (): BoardCommandSchema.Mode =>
+				isManual
+					? "manual"
+					: current?.game.getSnapshotFn().cheats.speedUpGameplay
+						? "speed_up"
+						: "default";
+			const setModeOwnedFx = (mode: BoardCommandSchema.Mode) =>
+				Effect.gen(function* () {
+					if (current === undefined)
+						return yield* Effect.fail(new Error("Editor Board is not ready."));
+					const game = current.game;
+					if (mode === "manual") {
+						yield* game.runFx(GameLoopFx.pipe(Effect.flatMap((loop) => loop.pause)));
+						isManual = true;
+						yield* SubscriptionRef.set(manualMode, true);
+						return;
+					}
+					yield* game.runFx(
+						setSpeedUpGameplayFx({
+							enabled: mode === "speed_up",
+						}),
+					);
+					yield* game.runFx(GameLoopFx.pipe(Effect.flatMap((loop) => loop.resume)));
+					isManual = false;
+					yield* SubscriptionRef.set(manualMode, false);
+				});
+			const setModeFx: EditorBoardGameResource["setModeFx"] = (mode) =>
+				lifecycle.withPermits(1)(setModeOwnedFx(mode));
+			const runCommandsFx: EditorBoardGameResource["runCommandsFx"] = (project, commands) =>
+				lifecycle.withPermits(1)(
+					Effect.gen(function* () {
+						if (routedProjectId !== project.projectId)
+							return yield* Effect.fail(
+								new Error("This project no longer owns the Editor Board."),
+							);
+						yield* syncOwnedProjectFx(project);
+						if (current === undefined || !ownsRevisionFn(current, project))
+							return yield* Effect.fail(
+								new Error(
+									"Editor Board could not load the current project revision.",
+								),
+							);
+						return yield* runBoardCommandBatchFx({
+							project,
+							session: current.game,
+							commands,
+							readModeFn,
+							resetSessionFx: () =>
+								Effect.gen(function* () {
+									yield* syncOwnedProjectFx(project, true);
+									if (current === undefined || !ownsRevisionFn(current, project))
+										return yield* Effect.fail(
+											new Error(
+												"Editor Board could not reset the current project revision.",
+											),
+										);
+									return current.game;
+								}),
+							setModeFx: setModeOwnedFx,
+						});
+					}),
+				);
+
 			return {
 				state,
+				manualMode,
+				setModeFx,
+				runCommandsFx,
 				syncFx,
 				resetFx,
 				publishFx,
