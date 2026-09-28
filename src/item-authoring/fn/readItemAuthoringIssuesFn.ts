@@ -11,6 +11,7 @@ export namespace readItemAuthoringIssuesFn {
 }
 
 /** Checks project-relative authoring constraints on an already canonical Item. */
+// biome-ignore-start lint/complexity/noExcessiveCognitiveComplexity: Independent line, template, merge, and input checks append field-local issues in form order.
 export const readItemAuthoringIssuesFn = (
 	item: ItemSchema.Type,
 	config: GameConfigSchema.Type,
@@ -105,3 +106,4 @@ export const readItemAuthoringIssuesFn = (
 		}
 	return issues;
 };
+// biome-ignore-end lint/complexity/noExcessiveCognitiveComplexity: Form issue collection ends here.

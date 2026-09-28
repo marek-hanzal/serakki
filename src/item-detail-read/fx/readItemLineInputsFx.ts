@@ -8,6 +8,7 @@ import { resolveItemLifetimeEnabledFx } from "~/item-schedule/fx/resolveItemLife
 import { readLineInputAutofillSourcesFn } from "~/production-input/fn/readLineInputAutofillSourcesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { readLineInputDeliveryClaimsFn } from "~/production-delivery/fn/readLineInputDeliveryClaimsFn";
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
@@ -41,6 +42,93 @@ export namespace readItemLineInputsFx {
 		};
 	}
 }
+
+type InputClock = NonNullable<readItemLineInputsFx.Input["clock"]>;
+
+const selectMaterialClockFn = (
+	current: InputClock | undefined,
+	candidate: InputClock,
+): InputClock => {
+	if (current === undefined) return candidate;
+	if (candidate.kind === "expiry" && current.kind === "cycle") return candidate;
+	if (candidate.kind === current.kind && candidate.remainingMs < current.remainingMs)
+		return candidate;
+	return current;
+};
+
+const readStoredMaterialInputFx = Effect.fn("readItemLineInputsFx.readStoredMaterialInputFx")(
+	function* ({
+		ownerItemId,
+		lineUid,
+		inputIndex,
+		job,
+		runtime,
+	}: {
+		readonly ownerItemId: IdSchema.Type | undefined;
+		readonly lineUid: IdSchema.Type;
+		readonly inputIndex: number;
+		readonly job: JobSchema.Type | undefined;
+		readonly runtime: RuntimeSchema.Type;
+	}) {
+		let filled = 0;
+		let committed = false;
+		let buffered = 0;
+		let clock: readItemLineInputsFx.Input["clock"];
+		for (const item of runtime.items) {
+			const location = item.location;
+			if (location.scope === "input") {
+				if (
+					location.ownerItemId !== ownerItemId ||
+					location.lineUid !== lineUid ||
+					location.inputIndex !== inputIndex
+				)
+					continue;
+				filled += 1;
+				buffered += 1;
+			} else if (location.scope === "job" || location.scope === "reserved") {
+				if (
+					job === undefined ||
+					location.jobId !== job.id ||
+					location.inputIndex !== inputIndex
+				)
+					continue;
+				filled += 1;
+				committed = true;
+			} else continue;
+			const lifetimeActive =
+				item.schedule?.remainingDurationMs !== undefined &&
+				item.item.lifetime !== undefined &&
+				(yield* resolveItemLifetimeEnabledFx({
+					item,
+					runtime,
+				}));
+			const intervalActive =
+				item.schedule?.remainingIntervalMs !== undefined &&
+				item.item.interval !== undefined &&
+				item.schedule.remainingDurationMs !== 0;
+			if (!lifetimeActive && !intervalActive) continue;
+			const kind = lifetimeActive ? "expiry" : "cycle";
+			const remaining = lifetimeActive
+				? item.schedule?.remainingDurationMs
+				: item.schedule?.remainingIntervalMs;
+			const duration = lifetimeActive
+				? item.item.lifetime?.durationMs
+				: item.item.interval?.intervalMs;
+			if (remaining === undefined || duration === undefined) continue;
+			clock = selectMaterialClockFn(clock, {
+				kind,
+				remainingMs: remaining,
+				durationMs: duration,
+			});
+		}
+		return {
+			filled,
+			committed,
+			buffered,
+			clock,
+		};
+	},
+);
 
 /** Projects material ownership and in-place unit readiness without duplicating production admission. */
 export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* ({
@@ -102,65 +190,13 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 			continue;
 		}
 		if (input.type !== "materials") continue;
-		let filled = 0;
-		let committed = false;
-		let buffered = 0;
-		let clock: readItemLineInputsFx.Input["clock"];
-		for (const item of runtime.items) {
-			const location = item.location;
-			if (
-				location.scope === "input" &&
-				location.ownerItemId === ownerItemId &&
-				location.lineUid === line.uid &&
-				location.inputIndex === inputIndex
-			) {
-				filled += 1;
-				buffered += 1;
-			} else if (
-				(location.scope === "job" || location.scope === "reserved") &&
-				job !== undefined &&
-				location.jobId === job.id &&
-				location.inputIndex === inputIndex
-			) {
-				filled += 1;
-				committed = true;
-			} else continue;
-			const lifetimeActive =
-				item.schedule?.remainingDurationMs !== undefined &&
-				item.item.lifetime !== undefined &&
-				(yield* resolveItemLifetimeEnabledFx({
-					item,
-					runtime,
-				}));
-			const intervalActive =
-				item.schedule?.remainingIntervalMs !== undefined &&
-				item.item.interval !== undefined &&
-				item.schedule.remainingDurationMs !== 0;
-			const kind = lifetimeActive ? "expiry" : "cycle";
-			const remaining = lifetimeActive
-				? item.schedule?.remainingDurationMs
-				: item.schedule?.remainingIntervalMs;
-			const duration = lifetimeActive
-				? item.item.lifetime?.durationMs
-				: item.item.interval?.intervalMs;
-			if (
-				(lifetimeActive || intervalActive) &&
-				remaining !== undefined &&
-				duration !== undefined
-			) {
-				if (
-					clock === undefined ||
-					(kind === "expiry" && clock.kind === "cycle") ||
-					(kind === clock.kind && remaining < clock.remainingMs)
-				) {
-					clock = {
-						kind,
-						remainingMs: remaining,
-						durationMs: duration,
-					};
-				}
-			}
-		}
+		const { filled, committed, buffered, clock } = yield* readStoredMaterialInputFx({
+			ownerItemId,
+			lineUid: line.uid,
+			inputIndex,
+			job,
+			runtime,
+		});
 		const incoming =
 			ownerItemId === undefined
 				? []

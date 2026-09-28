@@ -4,6 +4,13 @@ const maxDiagnosticScalarLength = 8_192;
 const maxDiagnosticSerializedLength = 48 * 1_024;
 const maxDiagnosticDepth = 6;
 const maxDiagnosticEntries = 100;
+const standardErrorKeys = new Set([
+	"name",
+	"message",
+	"stack",
+	"cause",
+	"errors",
+]);
 
 type DiagnosticBudget = {
 	remaining: number;
@@ -49,6 +56,135 @@ const toUnreadableDiagnosticValueFn = (
 const createDiagnosticRecordFn = (): Record<string, DiagnosticValue> =>
 	Object.create(null) as Record<string, DiagnosticValue>;
 
+const toDiagnosticScalarFn = (value: unknown, budget: DiagnosticBudget): DiagnosticValue => {
+	if (typeof value === "string") return toDiagnosticStringFn(value, budget);
+	if (typeof value === "number" && !Number.isFinite(value))
+		return toDiagnosticStringFn(String(value), budget);
+	if (value === null || typeof value === "boolean" || typeof value === "number") {
+		const serializedLength = JSON.stringify(value).length;
+		if (serializedLength > budget.remaining) {
+			budget.truncated = true;
+			return toDiagnosticStringFn("", budget);
+		}
+		budget.remaining -= serializedLength;
+		return value;
+	}
+	return toDiagnosticStringFn(String(value), budget);
+};
+
+const toDiagnosticErrorFn = (
+	value: Error,
+	depth: number,
+	seen: WeakSet<object>,
+	budget: DiagnosticBudget,
+): DiagnosticValue => {
+	const error = createDiagnosticRecordFn();
+	let entryCount = 0;
+	budget.remaining -= 2;
+	const appendEntryFn = (key: string, readValueFn: () => DiagnosticValue): boolean => {
+		const boundedKey = key.slice(0, 100);
+		const entryOverhead = (entryCount === 0 ? 0 : 1) + JSON.stringify(boundedKey).length + 1;
+		if (budget.remaining < entryOverhead + 2) {
+			budget.truncated = true;
+			return false;
+		}
+		budget.remaining -= entryOverhead;
+		error[boundedKey] = readValueFn();
+		entryCount += 1;
+		return true;
+	};
+
+	appendEntryFn("name", () => toDiagnosticStringFn(value.name, budget));
+	appendEntryFn("message", () => toDiagnosticStringFn(value.message, budget));
+	if (value.stack !== undefined) {
+		appendEntryFn("stack", () => toDiagnosticStringFn(value.stack ?? "", budget));
+	}
+	if ("cause" in value && value.cause !== undefined) {
+		appendEntryFn("cause", () =>
+			toDiagnosticValueAtDepthFn(value.cause, depth + 1, seen, budget),
+		);
+	}
+	if (value instanceof AggregateError) {
+		const causes: unknown[] = [];
+		for (const cause of value.errors) {
+			if (causes.length >= 20) break;
+			causes.push(cause);
+		}
+		appendEntryFn("errors", () => toDiagnosticValueAtDepthFn(causes, depth + 1, seen, budget));
+	}
+	const keys = Object.keys(value);
+	if (keys.length > maxDiagnosticEntries) budget.truncated = true;
+	for (const key of keys.slice(0, maxDiagnosticEntries)) {
+		if (standardErrorKeys.has(key)) continue;
+		let customValue: unknown;
+		try {
+			customValue = (value as unknown as Record<string, unknown>)[key];
+		} catch (cause) {
+			if (!appendEntryFn(key, () => toUnreadableDiagnosticValueFn(cause, budget))) break;
+			continue;
+		}
+		if (!appendEntryFn(key, () => toDiagnosticValueAtDepthFn(customValue, 0, seen, budget))) {
+			break;
+		}
+	}
+	return error;
+};
+
+const toDiagnosticArrayFn = (
+	value: unknown[],
+	depth: number,
+	seen: WeakSet<object>,
+	budget: DiagnosticBudget,
+): DiagnosticValue => {
+	const result: DiagnosticValue[] = [];
+	budget.remaining -= 2;
+	if (value.length > maxDiagnosticEntries) budget.truncated = true;
+	for (const entry of value.slice(0, maxDiagnosticEntries)) {
+		const entryOverhead = result.length === 0 ? 0 : 1;
+		if (budget.remaining < entryOverhead + 2) {
+			budget.truncated = true;
+			break;
+		}
+		budget.remaining -= entryOverhead;
+		result.push(toDiagnosticValueAtDepthFn(entry, depth + 1, seen, budget));
+	}
+	return result;
+};
+
+const toDiagnosticObjectFn = (
+	value: object,
+	depth: number,
+	seen: WeakSet<object>,
+	budget: DiagnosticBudget,
+): DiagnosticValue => {
+	const result = createDiagnosticRecordFn();
+	let entryCount = 0;
+	budget.remaining -= 2;
+	const keys = Object.keys(value);
+	if (keys.length > maxDiagnosticEntries) budget.truncated = true;
+	for (const key of keys.slice(0, maxDiagnosticEntries)) {
+		const boundedKey = key.slice(0, 100);
+		const entryOverhead = (entryCount === 0 ? 0 : 1) + JSON.stringify(boundedKey).length + 1;
+		if (budget.remaining < entryOverhead + 2) {
+			budget.truncated = true;
+			break;
+		}
+		let propertyValue: unknown;
+		try {
+			propertyValue = (value as Record<string, unknown>)[key];
+		} catch (cause) {
+			budget.remaining -= entryOverhead;
+			result[boundedKey] = toUnreadableDiagnosticValueFn(cause, budget);
+			entryCount += 1;
+			continue;
+		}
+		budget.remaining -= entryOverhead;
+		result[boundedKey] = toDiagnosticValueAtDepthFn(propertyValue, depth + 1, seen, budget);
+		entryCount += 1;
+	}
+	return result;
+};
+
 const toDiagnosticValueAtDepthFn = (
 	value: unknown,
 	depth: number,
@@ -58,30 +194,7 @@ const toDiagnosticValueAtDepthFn = (
 	const startingBudget = budget.remaining;
 	const startingTruncated = budget.truncated;
 	try {
-		if (typeof value === "string") return toDiagnosticStringFn(value, budget);
-		if (value === null || typeof value === "boolean") {
-			const serializedLength = JSON.stringify(value).length;
-			if (serializedLength > budget.remaining) {
-				budget.truncated = true;
-				return toDiagnosticStringFn("", budget);
-			}
-			budget.remaining -= serializedLength;
-			return value;
-		}
-		if (typeof value === "number") {
-			if (!Number.isFinite(value)) return toDiagnosticStringFn(String(value), budget);
-			const serializedLength = JSON.stringify(value).length;
-			if (serializedLength > budget.remaining) {
-				budget.truncated = true;
-				return toDiagnosticStringFn("", budget);
-			}
-			budget.remaining -= serializedLength;
-			return value;
-		}
-		if (typeof value === "bigint" || typeof value === "symbol" || typeof value === "function") {
-			return toDiagnosticStringFn(String(value), budget);
-		}
-		if (typeof value !== "object") return toDiagnosticStringFn(String(value), budget);
+		if (value === null || typeof value !== "object") return toDiagnosticScalarFn(value, budget);
 		if (seen.has(value)) return toDiagnosticStringFn("[Circular]", budget);
 		if (depth >= maxDiagnosticDepth) {
 			budget.truncated = true;
@@ -90,117 +203,16 @@ const toDiagnosticValueAtDepthFn = (
 		seen.add(value);
 
 		if (value instanceof Error) {
-			const error = createDiagnosticRecordFn();
-			let entryCount = 0;
-			budget.remaining -= 2;
-			const appendEntryFn = (key: string, readValueFn: () => DiagnosticValue): boolean => {
-				const boundedKey = key.slice(0, 100);
-				const entryOverhead =
-					(entryCount === 0 ? 0 : 1) + JSON.stringify(boundedKey).length + 1;
-				if (budget.remaining < entryOverhead + 2) {
-					budget.truncated = true;
-					return false;
-				}
-				budget.remaining -= entryOverhead;
-				error[boundedKey] = readValueFn();
-				entryCount += 1;
-				return true;
-			};
-
-			appendEntryFn("name", () => toDiagnosticStringFn(value.name, budget));
-			appendEntryFn("message", () => toDiagnosticStringFn(value.message, budget));
-			if (value.stack !== undefined) {
-				appendEntryFn("stack", () => toDiagnosticStringFn(value.stack ?? "", budget));
-			}
-			if ("cause" in value && value.cause !== undefined) {
-				appendEntryFn("cause", () =>
-					toDiagnosticValueAtDepthFn(value.cause, depth + 1, seen, budget),
-				);
-			}
-			if (value instanceof AggregateError) {
-				const causes: unknown[] = [];
-				for (const cause of value.errors) {
-					if (causes.length >= 20) break;
-					causes.push(cause);
-				}
-				appendEntryFn("errors", () =>
-					toDiagnosticValueAtDepthFn(causes, depth + 1, seen, budget),
-				);
-			}
-			const keys = Object.keys(value);
-			if (keys.length > maxDiagnosticEntries) budget.truncated = true;
-			for (const key of keys.slice(0, maxDiagnosticEntries)) {
-				if (
-					key === "name" ||
-					key === "message" ||
-					key === "stack" ||
-					key === "cause" ||
-					key === "errors"
-				) {
-					continue;
-				}
-				let customValue: unknown;
-				try {
-					customValue = (value as unknown as Record<string, unknown>)[key];
-				} catch (cause) {
-					if (!appendEntryFn(key, () => toUnreadableDiagnosticValueFn(cause, budget)))
-						break;
-					continue;
-				}
-				if (
-					!appendEntryFn(key, () =>
-						toDiagnosticValueAtDepthFn(customValue, 0, seen, budget),
-					)
-				) {
-					break;
-				}
-			}
+			const error = toDiagnosticErrorFn(value, depth, seen, budget);
 			seen.delete(value);
 			return error;
 		}
 		if (Array.isArray(value)) {
-			const result: DiagnosticValue[] = [];
-			budget.remaining -= 2;
-			if (value.length > maxDiagnosticEntries) budget.truncated = true;
-			for (const entry of value.slice(0, maxDiagnosticEntries)) {
-				const entryOverhead = result.length === 0 ? 0 : 1;
-				if (budget.remaining < entryOverhead + 2) {
-					budget.truncated = true;
-					break;
-				}
-				budget.remaining -= entryOverhead;
-				result.push(toDiagnosticValueAtDepthFn(entry, depth + 1, seen, budget));
-			}
+			const result = toDiagnosticArrayFn(value, depth, seen, budget);
 			seen.delete(value);
 			return result;
 		}
-
-		const result = createDiagnosticRecordFn();
-		let entryCount = 0;
-		budget.remaining -= 2;
-		const keys = Object.keys(value);
-		if (keys.length > maxDiagnosticEntries) budget.truncated = true;
-		for (const key of keys.slice(0, maxDiagnosticEntries)) {
-			const boundedKey = key.slice(0, 100);
-			const entryOverhead =
-				(entryCount === 0 ? 0 : 1) + JSON.stringify(boundedKey).length + 1;
-			if (budget.remaining < entryOverhead + 2) {
-				budget.truncated = true;
-				break;
-			}
-			let propertyValue: unknown;
-			try {
-				propertyValue = (value as Record<string, unknown>)[key];
-			} catch (cause) {
-				budget.remaining -= entryOverhead;
-				result[boundedKey] = toUnreadableDiagnosticValueFn(cause, budget);
-				entryCount += 1;
-				continue;
-			}
-			budget.remaining -= entryOverhead;
-			result[boundedKey] = toDiagnosticValueAtDepthFn(propertyValue, depth + 1, seen, budget);
-			entryCount += 1;
-		}
+		const result = toDiagnosticObjectFn(value, depth, seen, budget);
 		seen.delete(value);
 		return result;
 	} catch (cause) {

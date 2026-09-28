@@ -38,6 +38,37 @@ const formatStackFn = (stack: string): readonly string[] => {
 	];
 };
 
+const appendArrayFn = (
+	lines: string[],
+	value: readonly DiagnosticValue[],
+	indent: string,
+	prefix: string,
+	redactPaths: boolean,
+	formatStringFn: (value: string) => string,
+) => {
+	lines.push(prefix);
+	if (value.length === 0) {
+		lines.push(`${indent}  (none)`);
+		return;
+	}
+	for (const entry of value) {
+		if (entry === null || typeof entry !== "object") {
+			if (typeof entry === "string" && entry.includes("\n")) {
+				lines.push(`${indent}  -`);
+				for (const line of formatStringFn(entry).split(/\r?\n/))
+					lines.push(`${indent}    ${line}`);
+			} else {
+				lines.push(
+					`${indent}  - ${typeof entry === "string" ? formatStringFn(entry) : String(entry)}`,
+				);
+			}
+			continue;
+		}
+		lines.push(`${indent}  -`);
+		appendValueFn(lines, entry, `${indent}    `, redactPaths);
+	}
+};
+
 const appendValueFn = (
 	lines: string[],
 	value: DiagnosticValue,
@@ -68,27 +99,7 @@ const appendValueFn = (
 		return;
 	}
 	if (Array.isArray(value)) {
-		lines.push(prefix);
-		if (value.length === 0) {
-			lines.push(`${indent}  (none)`);
-			return;
-		}
-		for (const entry of value) {
-			if (entry === null || typeof entry !== "object") {
-				if (typeof entry === "string" && entry.includes("\n")) {
-					lines.push(`${indent}  -`);
-					for (const line of formatStringFn(entry).split(/\r?\n/))
-						lines.push(`${indent}    ${line}`);
-				} else {
-					lines.push(
-						`${indent}  - ${typeof entry === "string" ? formatStringFn(entry) : String(entry)}`,
-					);
-				}
-				continue;
-			}
-			lines.push(`${indent}  -`);
-			appendValueFn(lines, entry, `${indent}    `, redactPaths);
-		}
+		appendArrayFn(lines, value, indent, prefix, redactPaths, formatStringFn);
 		return;
 	}
 	if (renderedLabel !== undefined) lines.push(prefix);
