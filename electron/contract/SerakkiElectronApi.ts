@@ -13,6 +13,7 @@ import type { EditorMcpCommandResultSchema } from "~/authoring-mcp/schema/Editor
 import type { EditorMcpCommandSchema } from "~/authoring-mcp/schema/EditorMcpCommandSchema";
 import type { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
+import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { WindowModeSchema } from "./window/WindowModeSchema";
 import type { SoundChannel, SoundSettings } from "./sound/SoundSettings";
 import type { SoundVolumeSchema } from "./sound/SoundVolumeSchema";
@@ -85,6 +86,9 @@ export namespace SerakkiElectronApi {
 		editorMcpOverviewChanged: "serakki:editor:mcp:overview:changed",
 		editorMcpProjectContextSet: "serakki:editor:mcp:project-context:set",
 		editorMcpProjectContextClear: "serakki:editor:mcp:project-context:clear",
+		editorMcpBoardRequest: "serakki:editor:mcp:board:request",
+		editorMcpBoardResponse: "serakki:editor:mcp:board:response",
+		editorMcpBoardCancel: "serakki:editor:mcp:board:cancel",
 		diagnosticsWrite: "serakki:diagnostics:write",
 		diagnosticsWriteApplication: "serakki:diagnostics:write-application",
 		diagnosticsOpenDirectory: "serakki:diagnostics:open-directory",
@@ -303,6 +307,19 @@ export namespace SerakkiElectronApi {
 			) => () => void;
 			readonly setProjectContextFn: (projectId: string) => Promise<void>;
 			readonly clearProjectContextFn: (projectId: string) => Promise<void>;
+			readonly onBoardCommandFn: (
+				listenerFn: (request: {
+					readonly id: string;
+					readonly projectId: string;
+					readonly commands: BoardCommandSchema.Type["commands"];
+				}) => void,
+			) => () => void;
+			readonly respondBoardCommandFn: (response: {
+				readonly id: string;
+				readonly text?: string;
+				readonly error?: string;
+			}) => void;
+			readonly onBoardCommandCancelFn: (listenerFn: (id: string) => void) => () => void;
 		};
 		readonly save: {
 			readonly readFn: (key: SaveKey, slot?: SaveSlot) => Promise<Uint8Array | null>;

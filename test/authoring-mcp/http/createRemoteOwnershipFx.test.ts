@@ -95,6 +95,7 @@ const createRemoteOwnership = async (
 	};
 	const ownership = Effect.runSync(
 		createEditorMcpOwnershipFx({
+			boardCommandFx: () => Effect.fail(new Error("Board is unavailable in this test.")),
 			checkRemoteFx,
 			editor: {
 				type: "ready",

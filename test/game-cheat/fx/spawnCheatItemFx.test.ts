@@ -5,11 +5,95 @@ import { readCheatItemCatalogFx } from "~/game-cheat/fx/readCheatItemCatalogFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
+import { CheatItemPositionUnavailableError } from "~/game-cheat/error/CheatItemPositionUnavailableError";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 describe("Cheat item spawning", () => {
+	it("places an explicit item only at its requested free cell and leaves rejected cells unchanged", () => {
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				yield* setCheatEnabledFx({
+					enabled: true,
+				});
+				const placed = yield* spawnCheatItemFx({
+					itemUid: "water",
+					exactLocation: {
+						scope: "board",
+						space: 0,
+						position: {
+							x: 2,
+							y: 1,
+						},
+					},
+				});
+				const afterPlaced = yield* readRuntimeFx();
+				const occupied = yield* Effect.result(
+					spawnCheatItemFx({
+						itemUid: "water",
+						exactLocation: {
+							scope: "board",
+							space: 0,
+							position: {
+								x: 2,
+								y: 1,
+							},
+						},
+					}),
+				);
+				const afterOccupied = yield* readRuntimeFx();
+				const outside = yield* Effect.result(
+					spawnCheatItemFx({
+						itemUid: "water",
+						exactLocation: {
+							scope: "board",
+							space: 0,
+							position: {
+								x: 5,
+								y: 1,
+							},
+						},
+					}),
+				);
+				return {
+					placed,
+					afterPlaced,
+					occupied,
+					afterOccupied,
+					outside,
+					afterOutside: yield* readRuntimeFx(),
+				};
+			}).pipe(
+				useGameFx({
+					config: createJobTestConfig(),
+				}),
+			),
+		);
+		expect(result.placed.spawn).toHaveLength(1);
+		expect(result.placed.spawn[0]?.location).toEqual({
+			scope: "board",
+			space: 0,
+			position: {
+				x: 2,
+				y: 1,
+			},
+		});
+		expect(Result.isFailure(result.occupied)).toBe(true);
+		if (Result.isFailure(result.occupied))
+			expect(result.occupied.failure).toMatchObject({
+				_tag: "CheatItemPositionUnavailableError",
+				reason: "occupied",
+			} satisfies Partial<CheatItemPositionUnavailableError>);
+		expect(Result.isFailure(result.outside)).toBe(true);
+		if (Result.isFailure(result.outside))
+			expect(result.outside.failure).toMatchObject({
+				_tag: "CheatItemPositionUnavailableError",
+				reason: "out-of-bounds",
+			} satisfies Partial<CheatItemPositionUnavailableError>);
+		expect(result.afterOccupied).toEqual(result.afterPlaced);
+		expect(result.afterOutside).toEqual(result.afterPlaced);
+	});
 	it("reads the compiled spawnable catalog and authorizes standard Board placement from persisted state", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {

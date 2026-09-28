@@ -8,6 +8,7 @@ import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOv
 import type { EditorMcpRemoteStatusSchema } from "~/authoring-mcp/schema/EditorMcpRemoteStatusSchema";
 import type { EditorMcpStatus } from "~/authoring-mcp/schema/EditorMcpStatusSchema";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import { createRemoteHandlerFx } from "../auth/createRemoteHandlerFx";
 import type { McpStorage } from "../storage/McpStorage";
 import type { McpTunnel, McpTunnelSession } from "../tunnel/McpTunnel";
@@ -43,6 +44,10 @@ export namespace createEditorMcpOwnershipFx {
 			record: createMcpDiagnosticHandlerFx.Record,
 		) => Effect.Effect<void, unknown, never>;
 		readonly editor: EditorProjectServiceOwnership;
+		readonly boardCommandFx: (
+			projectId: string,
+			commands: BoardCommandSchema.Type["commands"],
+		) => Effect.Effect<string, unknown, never>;
 		readonly notifyOverviewChangedFn: (overview: EditorMcpOverviewSchema.Type) => void;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly storage: McpStorage;
@@ -59,6 +64,7 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 	checkRemoteFx = checkRemoteEndpointFx,
 	writeMcpLogFx,
 	editor,
+	boardCommandFx,
 	notifyOverviewChangedFn,
 	notifyProjectChangedFn,
 	storage,
@@ -84,6 +90,7 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 	const httpListener = yield* createHttpListenerOwnershipFx({
 		writeMcpLogFx,
 		editor,
+		boardCommandFx,
 		notifyProjectChangedFn,
 		storage,
 		readProjectContextFn: () => projectContext,

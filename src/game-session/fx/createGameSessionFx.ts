@@ -37,6 +37,7 @@ export namespace createGameSessionFx {
 		config: GameConfigSchema.Type;
 		state?: StateSchema.Type;
 		tickIntervalMs?: number;
+		startPaused?: boolean;
 		speedUpMultiplier?: number;
 		save?: {
 			debounceMs?: number;
@@ -157,6 +158,7 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 		config,
 		state,
 		tickIntervalMs,
+		startPaused,
 		speedUpMultiplier,
 		save,
 	}: createGameSessionFx.Props<SaveError>) =>
@@ -184,6 +186,7 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 					config,
 					state,
 					intervalMs: tickIntervalMs,
+					startPaused,
 					speedUpMultiplier,
 					onFatalErrorFn: (cause) => failStopFn("tick", cause),
 				});

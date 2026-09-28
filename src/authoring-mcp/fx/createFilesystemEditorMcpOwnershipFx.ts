@@ -3,6 +3,7 @@ import { Effect, Exit, FiberSet, Scope } from "effect";
 
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import {
 	createEditorMcpOwnershipFx,
 	type ServerOwnership,
@@ -19,6 +20,10 @@ export namespace createFilesystemEditorMcpOwnershipFx {
 		readonly notifyOverviewChangedFn: (overview: EditorMcpOverviewSchema.Type) => void;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly root: string;
+		readonly boardCommandFx: (
+			projectId: string,
+			commands: BoardCommandSchema.Type["commands"],
+		) => Effect.Effect<string, unknown, never>;
 	}
 }
 
@@ -31,6 +36,7 @@ export const createFilesystemEditorMcpOwnershipFx = Effect.fn(
 	notifyOverviewChangedFn,
 	notifyProjectChangedFn,
 	root,
+	boardCommandFx,
 }: createFilesystemEditorMcpOwnershipFx.Props) {
 	const callbackScope = yield* Scope.make();
 	return yield* Effect.gen(function* () {
@@ -49,6 +55,7 @@ export const createFilesystemEditorMcpOwnershipFx = Effect.fn(
 			notifyProjectChangedFn,
 			runPromiseFn,
 			storage,
+			boardCommandFx,
 			tunnel,
 		});
 		const closeCallbacksFx = Scope.close(callbackScope, Exit.void);

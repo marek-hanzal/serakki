@@ -28,6 +28,10 @@ describe("editor MCP server", () => {
 		});
 		const tools = await client.listTools();
 		expect(tools.tools.map(({ name }) => name)).toEqual([
+			"board_command",
+			"board_snapshot",
+			"runtime_snapshot",
+			"line_status",
 			"knowledge",
 			"schema_json",
 			"create_item",

@@ -34,6 +34,171 @@ afterEach(() => {
 });
 
 describe("Board Scenario createEditorBoardGameResourceFx", () => {
+	it.effect(
+		"runs named snapshots and explicit-space template application in manual mode across a project refresh",
+		() =>
+			Effect.gen(function* () {
+				const owner = yield* createEditorBoardGameResourceFx();
+				const project = createProject(1);
+				yield* owner.syncFx(project);
+				const result = yield* owner.runCommandsFx(project, [
+					{
+						id: "mode-1",
+						type: "mode",
+						data: {
+							mode: "manual",
+						},
+					},
+					{
+						id: "apply_template-2",
+						type: "apply_template",
+						data: {
+							templateUid: "initial",
+							space: 1,
+						},
+					},
+					{
+						id: "other-space",
+						type: "board",
+						data: {
+							space: 1,
+						},
+					},
+					{
+						id: "tick-4",
+						type: "tick",
+						data: {
+							elapsedMs: 100,
+						},
+					},
+					{
+						id: "after-tick",
+						type: "runtime",
+					},
+				]);
+				expect(result).toContain('## 3. board\n\nID: "other-space"\n\nStatus: success');
+				expect(result).toContain("Space: 1");
+				expect(result).toContain("Water [item template:water; live instance:");
+				expect(result).toContain('## 5. runtime\n\nID: "after-tick"\n\nStatus: success');
+				expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
+				yield* owner.publishFx(createProject(2));
+				expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
+				const refreshed = yield* SubscriptionRef.get(owner.state);
+				if (refreshed.type !== "ready") throw new Error("Refreshed Board is missing.");
+				expect(refreshed.resource.game.projectRevision).toBe(2);
+				expect(
+					refreshed.resource.game
+						.getSnapshotFn()
+						.items.every(
+							({ location }) => location.scope !== "board" || location.space !== 1,
+						),
+				).toBe(true);
+				yield* owner.releaseCurrentFx;
+			}),
+	);
+
+	it.effect("stops a batch at its first failed step without undoing its earlier template", () =>
+		Effect.gen(function* () {
+			const owner = yield* createEditorBoardGameResourceFx();
+			const project = createProject(1);
+			yield* owner.syncFx(project);
+			const result = yield* owner.runCommandsFx(project, [
+				{
+					id: "mode-6",
+					type: "mode",
+					data: {
+						mode: "manual",
+					},
+				},
+				{
+					id: "apply_template-7",
+					type: "apply_template",
+					data: {
+						templateUid: "initial",
+						space: 1,
+					},
+				},
+				{
+					id: "apply_template-8",
+					type: "apply_template",
+					data: {
+						templateUid: "missing",
+						space: 1,
+					},
+				},
+				{
+					id: "must-not-run",
+					type: "board",
+					data: {},
+				},
+			]);
+			expect(result).toContain(
+				'## 3. apply_template\n\nID: "apply_template-8"\n\nStatus: failed',
+			);
+			expect(result).toContain('## 4. board\n\nID: "must-not-run"\n\nStatus: skipped');
+			const state = yield* SubscriptionRef.get(owner.state);
+			if (state.type !== "ready") throw new Error("Board is missing.");
+			expect(state.resource.game.getSnapshotFn().templateUidBySpace[1]).toBe("initial");
+			yield* owner.releaseCurrentFx;
+		}),
+	);
+	it.effect("resets inside a batch and continues against the fresh Board in manual mode", () =>
+		Effect.gen(function* () {
+			const owner = yield* createEditorBoardGameResourceFx();
+			const project = createProject(1);
+			yield* owner.syncFx(project);
+			const before = yield* SubscriptionRef.get(owner.state);
+			if (before.type !== "ready") throw new Error("Initial Board is missing.");
+			const result = yield* owner.runCommandsFx(project, [
+				{
+					id: "mode-10",
+					type: "mode",
+					data: {
+						mode: "manual",
+					},
+				},
+				{
+					id: "apply_template-11",
+					type: "apply_template",
+					data: {
+						templateUid: "initial",
+						space: 1,
+					},
+				},
+				{
+					id: "reset-12",
+					type: "reset",
+				},
+				{
+					id: "after-reset",
+					type: "board",
+					data: {
+						space: 1,
+					},
+				},
+				{
+					id: "tick-14",
+					type: "tick",
+					data: {
+						elapsedMs: 100,
+					},
+				},
+			]);
+			expect(result).toContain('## 3. reset\n\nID: "reset-12"\n\nStatus: success');
+			expect(result).toContain("Board reset to its authored start state.");
+			expect(result).toContain('## 4. board\n\nID: "after-reset"\n\nStatus: success');
+			expect(result).toContain(
+				"Space 1 does not exist in the project or this Board runtime.",
+			);
+			expect(result).toContain('## 5. tick\n\nID: "tick-14"\n\nStatus: success');
+			const after = yield* SubscriptionRef.get(owner.state);
+			if (after.type !== "ready") throw new Error("Reset Board is missing.");
+			expect(after.resource.game).not.toBe(before.resource.game);
+			expect(after.resource.game.getSnapshotFn().templateUidBySpace[1]).toBeUndefined();
+			expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
+			yield* owner.releaseCurrentFx;
+		}),
+	);
 	it.effect("reset restores authored start and ignores requests from the discarded game", () =>
 		Effect.gen(function* () {
 			const owner = yield* createEditorBoardGameResourceFx();

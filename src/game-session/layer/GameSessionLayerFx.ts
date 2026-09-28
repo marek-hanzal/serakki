@@ -13,6 +13,7 @@ interface GameSessionLayerProps {
 	config: GameConfigSchema.Type;
 	state?: StateSchema.Type;
 	intervalMs?: number;
+	startPaused?: boolean;
 	speedUpMultiplier?: number;
 	onFatalErrorFn?: (cause: unknown) => void;
 }
@@ -22,6 +23,7 @@ export const GameSessionLayerFx = ({
 	config,
 	state,
 	intervalMs,
+	startPaused,
 	speedUpMultiplier,
 	onFatalErrorFn,
 }: GameSessionLayerProps) => {
@@ -36,6 +38,7 @@ export const GameSessionLayerFx = ({
 		const core = Layer.merge(runtime, tick);
 		const loop = GameLoopLayerFx({
 			intervalMs,
+			startPaused,
 			onFatalErrorFn,
 		}).pipe(Layer.provide(core));
 		return Layer.merge(core, loop);

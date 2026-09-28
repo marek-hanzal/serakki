@@ -9,11 +9,13 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { Project } from "~/project-authoring/type/Project";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { ArtworkCollectionInputSchema } from "./ArtworkCollectionInputSchema";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { ProjectGraph } from "~/graph/type/ProjectGraph";
+import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import { CreateItemInputSchema } from "./CreateItemInputSchema";
 import { EditItemLinesInputSchema } from "./EditItemLinesInputSchema";
 import { editLinesFx } from "~/item-authoring/fx/editLinesFx";
@@ -49,6 +51,42 @@ const KnowledgeInputSchema = z.object({}).strict().meta({
 	title: "Knowledge handbook tool input",
 	description: "The knowledge handbook tool accepts no arguments.",
 });
+
+const BoardSnapshotInputSchema = z
+	.object({
+		space: NonNegativeIntegerSchema.optional(),
+	})
+	.strict()
+	.meta({
+		$id: "urn:serakki:schema:mcp:board-snapshot-input",
+		title: "Live Board snapshot input",
+		description: "An optional Space; omitted means the current Space.",
+	});
+
+const RuntimeSnapshotInputSchema = z
+	.object({
+		itemId: IdSchema.optional(),
+	})
+	.strict()
+	.meta({
+		$id: "urn:serakki:schema:mcp:runtime-snapshot-input",
+		title: "Live Runtime snapshot input",
+		description: "An optional live item instance ID; omitted means the complete runtime.",
+	});
+
+const LineStatusInputSchema = z
+	.object({
+		ownerItemId: IdSchema.describe(
+			"The exact live owner item instance ID from a Board or Runtime snapshot.",
+		),
+	})
+	.strict()
+	.meta({
+		$id: "urn:serakki:schema:mcp:line-status-input",
+		title: "Live item production line status input",
+		description:
+			"One live Board item instance whose manual lines and queue state should be inspected.",
+	});
 
 const ItemDetailInputSchema = z
 	.object({
@@ -390,6 +428,10 @@ const createServerFn = (
 	notifyProjectChangedFn: (projectId: string) => void,
 	repository: ProjectRepositoryService,
 	readProjectContextFn: () => string | undefined,
+	boardCommandFx: (
+		projectId: string,
+		commands: BoardCommandSchema.Type["commands"],
+	) => Effect.Effect<string, unknown, never>,
 
 	runPromiseFn: <Value, Error>(effect: Effect.Effect<Value, Error, never>) => Promise<Value>,
 ) => {
@@ -426,6 +468,98 @@ const createServerFn = (
 		},
 	);
 	const readProjectFx = () => readCurrentProjectFx(repository, readProjectContextFn);
+	server.registerTool(
+		"board_command",
+		{
+			annotations: EditorToolAnnotations.replace,
+			description:
+				"Run up to 64 ordered commands against the ephemeral Editor Board. Every command requires a unique top-level id within the batch; the Markdown log echoes that id with each result, failure, or skipped step. reset restarts the Board from its authored start state. Set mode to manual before mutating actions or tick. spawn_item cheats an item onto an exact free Space/x/y cell; move uses the player's drop interaction, including merge and swap. enqueue_line clicks a live owner's authored manual line, or its current Default when lineUid is omitted. It admits queue intent only; tick later dispatches Autofill and Jobs. autofill_input schedules material delivery for one zero-based input index without enqueuing a Job. withdraw_input returns one buffered item by default, or all with amount=all, and clears pending work for that line. clear_queue removes pending requests for an owner, optionally narrowed by lineUid and/or requestId, without cancelling active Jobs. cancel_job cancels only the exact active jobId for its owner and does not refund consumed material. line_status reads evaluated manual lines, input indexes, Autofill coverage, active Job IDs and pending request IDs for one live Board owner without advancing time. One tick accepts up to 600000 ms in whole 100 ms steps. CLI Board is always manual. board and runtime return full text snapshots; runtime data.itemId focuses one live instance. Multiple snapshots can be enormous. Writes through other authoring tools refresh the Board and reset its runtime, though Manual mode stays selected. On the first failed step, earlier steps remain committed and later steps are skipped.",
+			inputSchema: BoardCommandSchema,
+		},
+		async (input) =>
+			runToolFn(
+				readProjectFx().pipe(
+					Effect.flatMap((project) =>
+						boardCommandFx(project.projectId, BoardCommandSchema.parse(input).commands),
+					),
+				),
+			),
+	);
+	server.registerTool(
+		"board_snapshot",
+		{
+			annotations: EditorToolAnnotations.readOnly,
+			description:
+				"Read the current ephemeral Editor Board or an explicit numeric Space without advancing time. An active Space returns the complete ASCII grid, zero-based coordinates, and an exact item-instance legend. A Space named by the project but not yet created and a Space absent from both project and runtime return distinct messages. The Board refreshes after authoring writes through other tools.",
+			inputSchema: BoardSnapshotInputSchema,
+		},
+		async (input) =>
+			runToolFn(
+				readProjectFx().pipe(
+					Effect.flatMap((project) =>
+						boardCommandFx(project.projectId, [
+							{
+								id: "board-snapshot",
+								type: "board",
+								data: {
+									space: input.space,
+								},
+							},
+						]),
+					),
+				),
+			),
+	);
+	server.registerTool(
+		"runtime_snapshot",
+		{
+			annotations: EditorToolAnnotations.readOnly,
+			description:
+				"Read an untruncated snapshot of the canonical ephemeral Board runtime without advancing time. Without itemId, returns every runtime field, full live item data, jobs, job queue, and selections as formatted JSON. With a live item instance ID, returns that item's full state, owned input and inventory items, jobs and job materials, queued work, inbound deliveries, and containing owner or job. Full output can be enormous. The Board refreshes after authoring writes through other tools.",
+			inputSchema: RuntimeSnapshotInputSchema,
+		},
+		async (input) =>
+			runToolFn(
+				readProjectFx().pipe(
+					Effect.flatMap((project) =>
+						boardCommandFx(project.projectId, [
+							{
+								id: "runtime-snapshot",
+								type: "runtime",
+								data: {
+									itemId: input.itemId,
+								},
+							},
+						]),
+					),
+				),
+			),
+	);
+	server.registerTool(
+		"line_status",
+		{
+			annotations: EditorToolAnnotations.readOnly,
+			description:
+				"Read the current production status of one exact live Board item instance without advancing time. Lists its authored manual lines, effective Default, evaluated visibility and enablement, zero-based input indexes, queue capacity, active Job IDs, pending request IDs, and current Autofill source coverage. This is a snapshot; mutation commands recheck the live runtime. Authoring writes through other tools refresh the Board.",
+			inputSchema: LineStatusInputSchema,
+		},
+		async (input) =>
+			runToolFn(
+				readProjectFx().pipe(
+					Effect.flatMap((project) =>
+						boardCommandFx(project.projectId, [
+							{
+								id: "line-status",
+								type: "line_status",
+								data: {
+									ownerItemId: input.ownerItemId,
+								},
+							},
+						]),
+					),
+				),
+			),
+	);
 	server.registerTool(
 		"knowledge",
 		{
@@ -795,11 +929,16 @@ export const createServerFx = Effect.fn("createServerFx")(
 		notifyProjectChangedFn,
 		readProjectContextFn,
 		repository,
+		boardCommandFx,
 		runPromiseFn,
 	}: {
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectContextFn: () => string | undefined;
 		readonly repository: ProjectRepositoryService;
+		readonly boardCommandFx: (
+			projectId: string,
+			commands: BoardCommandSchema.Type["commands"],
+		) => Effect.Effect<string, unknown, never>;
 
 		readonly runPromiseFn: <Value, Error>(
 			effect: Effect.Effect<Value, Error, never>,
@@ -815,6 +954,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							notifyProjectChangedFn,
 							repository,
 							readProjectContextFn,
+							boardCommandFx,
 							runPromiseFn,
 						),
 				}) as const,

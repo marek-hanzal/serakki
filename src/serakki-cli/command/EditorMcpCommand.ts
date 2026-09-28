@@ -5,6 +5,7 @@ import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSera
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { createFilesystemEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createFilesystemEditorMcpOwnershipFx";
 import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
+import { createHeadlessEditorBoardFx } from "~/editor-board/fx/createHeadlessEditorBoardFx";
 
 const toUserErrorFn = (cause: unknown) =>
 	new CliError.UserError({
@@ -36,8 +37,13 @@ const runEditorMcpFx = Effect.fn("runEditorMcpFx")(function* ({
 			const project = yield* repository.readProjectFx(projectId);
 			if (project === null)
 				return yield* Effect.fail(new Error(`Editor project ${projectId} does not exist.`));
+			const board = yield* Effect.acquireRelease(
+				createHeadlessEditorBoardFx(repository),
+				(board) => board.closeFx.pipe(Effect.ignore),
+			);
 			const ownership = yield* Effect.acquireRelease(
 				createFilesystemEditorMcpOwnershipFx({
+					boardCommandFx: board.runFx,
 					editor: {
 						type: "ready",
 						repository,

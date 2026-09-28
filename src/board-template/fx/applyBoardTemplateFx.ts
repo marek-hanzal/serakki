@@ -3,17 +3,20 @@ import { applyBoardTemplateRuntimeFx } from "~/board-template/fx/applyBoardTempl
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
-/** Replaces the currently viewed board in one serialized commit. */
+/** Replaces an explicit Space, or the currently viewed board, in one serialized commit. */
 export const applyBoardTemplateFx = Effect.fn("applyBoardTemplateFx")(function* ({
 	templateUid,
+	space,
 }: {
 	readonly templateUid: IdSchema.Type;
+	readonly space?: number;
 }) {
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
+			const targetSpace = space ?? runtime.currentSpace;
 			const result = yield* applyBoardTemplateRuntimeFx({
 				runtime,
-				space: runtime.currentSpace,
+				space: targetSpace,
 				templateUid,
 			});
 			return [
@@ -24,7 +27,7 @@ export const applyBoardTemplateFx = Effect.fn("applyBoardTemplateFx")(function* 
 						type: "template:applied",
 						effect: {
 							type: "template",
-							space: runtime.currentSpace,
+							space: targetSpace,
 							templateUid,
 							removed: result.removed,
 						},

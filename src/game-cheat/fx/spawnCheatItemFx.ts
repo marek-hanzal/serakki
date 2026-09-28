@@ -12,16 +12,22 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
+import { readGridLocationClaimAtFn } from "~/item-location/fn/readGridLocationClaimAtFn";
+import { CheatItemPositionUnavailableError } from "~/game-cheat/error/CheatItemPositionUnavailableError";
 
 export namespace spawnCheatItemFx {
 	export interface Props {
 		readonly itemUid: IdSchema.Type;
+		readonly exactLocation?: BoardLocationSchema.Type;
 	}
 }
 
 /** Authorizes and atomically places one ordinary item through canonical Board placement. */
 export const spawnCheatItemFx = Effect.fn("spawnCheatItemFx")(function* ({
 	itemUid,
+	exactLocation,
 }: spawnCheatItemFx.Props) {
 	const config = yield* GameConfigFx;
 	const item = yield* resolveItemFx({
@@ -43,16 +49,49 @@ export const spawnCheatItemFx = Effect.fn("spawnCheatItemFx")(function* ({
 					}),
 				);
 			}
+			const space = exactLocation?.space ?? runtime.currentSpace;
 			const size = readBoardSizeFn({
 				runtime,
 				config,
-				space: runtime.currentSpace,
+				space,
 			});
+			if (exactLocation !== undefined) {
+				const { x, y } = exactLocation.position;
+				if (
+					!Number.isInteger(x) ||
+					!Number.isInteger(y) ||
+					x < 0 ||
+					y < 0 ||
+					x >= size.width ||
+					y >= size.height
+				)
+					return yield* Effect.fail(
+						new CheatItemPositionUnavailableError({
+							location: exactLocation,
+							reason: "out-of-bounds",
+							message: `Space ${space} position (${x}, ${y}) is outside the ${size.width} × ${size.height} Board.`,
+						}),
+					);
+				const claim = readGridLocationClaimAtFn({
+					claims: readGridLocationClaimsFn({
+						runtime,
+					}),
+					location: exactLocation,
+				});
+				if (claim !== undefined)
+					return yield* Effect.fail(
+						new CheatItemPositionUnavailableError({
+							location: exactLocation,
+							reason: claim.kind === "occupant" ? "occupied" : "delivery-origin",
+							message: `Space ${space} position (${x}, ${y}) is ${claim.kind === "occupant" ? "occupied" : "reserved for a delivery return"} by item ${claim.itemId}.`,
+						}),
+					);
+			}
 			const plan = yield* planBoardPlacementFx({
 				item,
-				origin: {
+				origin: exactLocation ?? {
 					scope: LocationScopeEnumSchema.enum.Board,
-					space: runtime.currentSpace,
+					space,
 					position: {
 						x: Math.floor(size.width / 2),
 						y: Math.floor(size.height / 2),
