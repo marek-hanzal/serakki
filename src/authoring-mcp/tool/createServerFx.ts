@@ -1196,13 +1196,78 @@ export const createServerFx = Effect.fn("createServerFx")(
 			// Schemas are statically registered by the imported tool owners. Capture once
 			// per listener factory, not per request/server or across listener lifetimes.
 			const schemas = yield* Effect.try({
-				try: () =>
-					z.toJSONSchema(z.globalRegistry, {
+				try: () => {
+					// Electron and Start evaluate some source schemas in separate bundles.
+					// Keep Zod's canonical ID map while inlining the duplicate instances
+					// referenced by the other bundle, with their metadata intact.
+					const catalog = z.registry<{
+						id?: string;
+					}>();
+					for (const [id, schema] of z.globalRegistry._idmap)
+						catalog.add(schema, {
+							id,
+						});
+					const comparisonMetadata = new Proxy(z.globalRegistry, {
+						get(target, property, receiver) {
+							if (property !== "get") return Reflect.get(target, property, receiver);
+							return (schema: z.core.$ZodType) => {
+								const value = target.get(schema);
+								if (value?.id === undefined) return value;
+								const withoutId = {
+									...value,
+								};
+								delete withoutId.id;
+								return withoutId;
+							};
+						},
+					});
+					const shapes = new WeakMap<z.core.$ZodType, string>();
+					const metadata = new Proxy(z.globalRegistry, {
+						get(target, property, receiver) {
+							if (property !== "get") return Reflect.get(target, property, receiver);
+							return (schema: z.core.$ZodType) => {
+								const value = target.get(schema);
+								if (value?.id === undefined) return value;
+								const canonical = catalog._idmap.get(value.id);
+								if (canonical === undefined || canonical === schema) return value;
+								for (const candidate of [
+									schema,
+									canonical,
+								]) {
+									if (shapes.has(candidate)) continue;
+									shapes.set(
+										candidate,
+										JSON.stringify(
+											z.toJSONSchema(candidate, {
+												io: "input",
+												metadata: comparisonMetadata,
+												reused: "inline",
+												target: "draft-2020-12",
+												unrepresentable: "any",
+											}),
+										),
+									);
+								}
+								if (shapes.get(schema) !== shapes.get(canonical))
+									throw new Error(
+										`Conflicting schema id ${JSON.stringify(value.id)}.`,
+									);
+								const duplicate = {
+									...value,
+								};
+								delete duplicate.id;
+								return duplicate;
+							};
+						},
+					});
+					return z.toJSONSchema(catalog, {
 						io: "input",
+						metadata,
 						reused: "inline",
 						target: "draft-2020-12",
 						unrepresentable: "any",
-					}).schemas,
+					}).schemas;
+				},
 				catch: (cause) => cause,
 			});
 			const graph = yield* createProjectGraphFx();

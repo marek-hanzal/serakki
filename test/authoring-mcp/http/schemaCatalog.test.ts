@@ -105,3 +105,110 @@ it("keeps one catalog across HTTP requests while a new listener captures its own
 	expect((await readFn(firstClient, 2)).properties.value.minLength).toBe(3);
 	expect((await readFn(secondClient, 1)).properties.value.minimum).toBe(10);
 });
+
+it("starts MCP when separate bundles register the same schema ID", async () => {
+	const firstId = registerFn(z.string().min(3), "catalog.SharedId");
+	registerFn(
+		z.object({
+			value: firstId,
+		}),
+		"catalog.FirstRoot",
+	);
+	const secondId = registerFn(z.string().min(3), "catalog.SharedId");
+	registerFn(
+		z.object({
+			value: secondId,
+		}),
+		"catalog.SecondRoot",
+	);
+
+	const harness = await createMcpHarness();
+	const started = await Effect.runPromise(harness.ownership.startLocalFx);
+	expect(started.overview.local).toEqual({
+		type: "ready",
+	});
+	const client = await connectMcpClient(harness.port);
+	const first = await client.callTool({
+		name: "schema_json",
+		arguments: {
+			id: "catalog.FirstRoot",
+		},
+	});
+	const second = await client.callTool({
+		name: "schema_json",
+		arguments: {
+			id: "catalog.SecondRoot",
+			resolveDepth: 1,
+		},
+	});
+	expect(first.isError).not.toBe(true);
+	expect(second.isError).not.toBe(true);
+	const firstText = first.content[0];
+	const secondText = second.content[0];
+	if (firstText?.type !== "text" || secondText?.type !== "text")
+		throw new Error("Expected schema JSON text.");
+	expect(JSON.parse(firstText.text).properties.value).toMatchObject({
+		type: "string",
+		minLength: 3,
+	});
+	expect(JSON.parse(secondText.text).properties.value).toMatchObject({
+		type: "string",
+		minLength: 3,
+	});
+});
+
+it("rejects different schema contracts registered under one ID", async () => {
+	const first = registerFn(z.string().min(3), "catalog.ConflictingId");
+	registerFn(
+		z.object({
+			value: first,
+		}),
+		"catalog.ConflictingFirstRoot",
+	);
+	const second = registerFn(z.number().int(), "catalog.ConflictingId");
+	registerFn(
+		z.object({
+			value: second,
+		}),
+		"catalog.ConflictingSecondRoot",
+	);
+
+	const harness = await createMcpHarness();
+	const started = await Effect.runPromise(harness.ownership.startLocalFx);
+	expect(started.overview.local).toMatchObject({
+		type: "unavailable",
+		message: expect.stringContaining('Conflicting schema id "catalog.ConflictingId"'),
+	});
+});
+
+it("rejects conflicting JSON Schema metadata registered under one ID", async () => {
+	const first = z.string().meta({
+		id: "catalog.MetadataId",
+		minLength: 3,
+	});
+	registered.push(first);
+	registerFn(
+		z.object({
+			value: first,
+		}),
+		"catalog.MetadataFirstRoot",
+	);
+	const second = z.string().meta({
+		id: "catalog.MetadataId",
+		minLength: 5,
+	});
+	registered.push(second);
+	registerFn(
+		z.object({
+			value: second,
+		}),
+		"catalog.MetadataSecondRoot",
+	);
+
+	const harness = await createMcpHarness();
+	const started = await Effect.runPromise(harness.ownership.startLocalFx);
+	expect(started.overview.local).toMatchObject({
+		type: "unavailable",
+		message: expect.stringContaining('Conflicting schema id "catalog.MetadataId"'),
+	});
+});
