@@ -13,7 +13,7 @@ import {
 import { match } from "ts-pattern";
 
 import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
-import type { RuleSchema as LineRuleSchema } from "~/production-line/schema/RuleSchema";
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { RuleTypeSchema } from "~/production-line/schema/RuleTypeSchema";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { BoardDistanceControl } from "~/production-authoring/ui/BoardDistanceControl";
@@ -42,33 +42,6 @@ import { EditorCollectionOption } from "~/editor-control/ui/EditorCollectionOpti
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemSearchOptions";
-
-/** Conditions may be temporarily empty in the Editor; save validation owns non-emptiness. */
-type DraftRule<Value extends LineRuleSchema.Type = LineRuleSchema.Type> =
-	Value extends LineRuleSchema.Type
-		? Omit<Value, "when"> & {
-				readonly when: WhenSchema.Type[];
-			}
-		: never;
-
-const createRuleFn = (type: RuleTypeSchema.Type): DraftRule =>
-	match(type)
-		.returnType<DraftRule>()
-		.with("enable", "disable", "show", "hide", (type) => ({
-			type,
-			when: [],
-		}))
-		.with("runtime:adjust", (type) => ({
-			type,
-			when: [],
-			adjustMs: 0,
-		}))
-		.with("runtime:multiplier", (type) => ({
-			type,
-			when: [],
-			multiplier: 1,
-		}))
-		.exhaustive();
 
 const readConditionAddOptionsFn = (
 	translator: createTranslatorFn.Translator,
@@ -150,10 +123,10 @@ const readRulePresentationFn = (
 		}))
 		.exhaustive();
 
-const readRuleAddOptionsFn = (
-	allowedTypes: readonly RuleTypeSchema.Type[],
+const readRuleAddOptionsFn = <Type extends RuleTypeSchema.Type>(
+	allowedTypes: readonly Type[],
 	translator: createTranslatorFn.Translator,
-	onSelectFn: (rule: DraftRule) => void,
+	onSelectFn: (rule: ProductionDraft.Rule<Type>) => void,
 ): readonly ActionMenuOption[] =>
 	allowedTypes.map((type) => {
 		const { label, description, icon } = readRulePresentationFn(type, translator);
@@ -162,7 +135,7 @@ const readRuleAddOptionsFn = (
 			label,
 			description,
 			icon,
-			onSelectFn: () => onSelectFn(createRuleFn(type)),
+			onSelectFn: () => onSelectFn(structuredClone(DraftDefaults.rules[type])),
 		};
 	});
 
@@ -191,7 +164,7 @@ const readConditionLabelFn = (
 		)
 		.exhaustive();
 
-const readRuleItemUidsFn = (rule: DraftRule): ReadonlyArray<string> => [
+const readRuleItemUidsFn = (rule: ProductionDraft.Rule): ReadonlyArray<string> => [
 	...new Set(
 		rule.when
 			.map((when) => when.query.selector.itemUid)
@@ -199,7 +172,10 @@ const readRuleItemUidsFn = (rule: DraftRule): ReadonlyArray<string> => [
 	),
 ];
 
-const readRuleSummaryFn = (rule: DraftRule, translator: createTranslatorFn.Translator): string => {
+const readRuleSummaryFn = (
+	rule: ProductionDraft.Rule,
+	translator: createTranslatorFn.Translator,
+): string => {
 	const conditionLabel =
 		rule.when.length === 1 ? translator.textFn("condition") : translator.textFn("conditions");
 	const conditionSummary = `${rule.when.length} ${conditionLabel}`;
@@ -234,7 +210,13 @@ const readRuleSummaryFn = (rule: DraftRule, translator: createTranslatorFn.Trans
 		.exhaustive();
 };
 
-const RuleOption = ({ label, rule }: { readonly label: string; readonly rule: DraftRule }) => {
+const RuleOption = ({
+	label,
+	rule,
+}: {
+	readonly label: string;
+	readonly rule: ProductionDraft.Rule;
+}) => {
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const itemUids = readRuleItemUidsFn(rule);
@@ -427,16 +409,16 @@ const WhenControl = ({
 	);
 };
 
-const RuleControl = ({
+const RuleControl = <Rule extends ProductionDraft.Rule>({
 	initialWhenIndex,
 	onChangeFn,
 	rule,
 	ruleIndex,
 	showBranchEnd,
 }: {
-	readonly onChangeFn: (rule: DraftRule) => void;
+	readonly onChangeFn: (rule: Rule) => void;
 	readonly initialWhenIndex?: number;
-	readonly rule: DraftRule;
+	readonly rule: Rule;
 	readonly ruleIndex: number;
 	readonly showBranchEnd: boolean;
 }) => {
@@ -565,7 +547,7 @@ const RuleControl = ({
 };
 
 /** Assembles the shared conditional Rule collection used by lines and selected drops. */
-export const RulesControl = ({
+export const RulesControl = <Type extends RuleTypeSchema.Type>({
 	initialRuleIndex,
 	initialWhenIndex,
 	allowedTypes,
@@ -576,24 +558,24 @@ export const RulesControl = ({
 	rules,
 	showBranchEnd = true,
 }: {
-	readonly allowedTypes: ReadonlyArray<RuleTypeSchema.Type>;
+	readonly allowedTypes: ReadonlyArray<Type>;
 	readonly description: ReactNode;
 	readonly headerVisible?: boolean;
 	readonly label?: string;
-	readonly onChangeFn: (rules: LineRuleSchema.Type[]) => void;
+	readonly onChangeFn: (rules: ProductionDraft.Rule<NoInfer<Type>>[]) => void;
 	readonly initialRuleIndex?: number;
 	readonly initialWhenIndex?: number;
-	readonly rules: ReadonlyArray<LineRuleSchema.Type>;
+	readonly rules: ReadonlyArray<ProductionDraft.Rule<NoInfer<Type>>>;
 	readonly showBranchEnd?: boolean;
 }) => {
-	const draftRules: readonly DraftRule[] = rules;
+	const draftRules = rules;
 	const invalidRuleIndex = useFormValidationFocusIndex(rules as object);
 	const readItemLabelFn = useEditorItemOptionLabel();
 	const translator = useTranslator();
 	const collectionLabel = label ?? translator.textFn("Rules");
 	// The Editor permits an empty condition list until save validation runs.
-	const onEditRuleFn = (edit: editEditorCollectionFn.Edit<DraftRule>) =>
-		onChangeFn(editEditorCollectionFn(draftRules, edit) as LineRuleSchema.Type[]);
+	const onEditRuleFn = (edit: editEditorCollectionFn.Edit<ProductionDraft.Rule<Type>>) =>
+		onChangeFn(editEditorCollectionFn(draftRules, edit));
 	return (
 		<section className="grid gap-3">
 			{headerVisible ? (

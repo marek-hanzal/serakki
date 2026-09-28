@@ -1,8 +1,8 @@
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { DoorOpen } from "lucide-react";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
 import { EditorCollectionOption } from "~/editor-control/ui/EditorCollectionOption";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 /** Identifies a merge by its receiving item and separate target/source behavior. */
@@ -12,7 +12,7 @@ export const MergeOption = ({
 	items,
 }: {
 	readonly label: string;
-	readonly merge: MergeSchema.Type;
+	readonly merge: ProductionDraft.Merge;
 	readonly items: Readonly<Record<string, ItemSchema.Type>>;
 }) => {
 	const translator = useTranslator();

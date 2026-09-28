@@ -19,6 +19,8 @@ Each authored Line has an immutable generated `uid`, unique across the project. 
 | `production-delivery` | Single-item delivery, travel, reconciliation and input settlement | [`advanceDeliveriesRuntimeFx.ts`](../production-delivery/fx/advanceDeliveriesRuntimeFx.ts), [`settleItemDeliveryRuntimeFx.ts`](../production-delivery/fx/settleItemDeliveryRuntimeFx.ts) |
 | `production-authoring` | Shared controlled Editor fields for Line/Input/Rule/Outcome values | [`LineFields.tsx`](../production-authoring/ui/LineFields.tsx) |
 
+Editor controls carry incomplete conditions, rolls and outcomes through [`ProductionDraft`](../production-authoring/type/ProductionDraft.ts), derived from the canonical variants. The mounted Item form retains these values; [`FormSchema`](../item-authoring/schema/FormSchema.ts) grants the canonical non-empty guarantees only after complete validation. No second persisted schema or draft store is introduced.
+
 Gameplay consumers import these exact owners directly. Do not add a `production` barrel, coordinator, adapter or directory just to make the island look hierarchical.
 
 ## Dependency shape

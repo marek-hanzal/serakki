@@ -2,7 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-import type { RuleSchema } from "~/production-line/schema/RuleSchema";
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => ({
@@ -44,8 +44,8 @@ it("creates only allowed rule kinds and typed conditions from the collection men
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
-	const onChangeFn = vi.fn();
-	const renderFn = async (rules: RuleSchema.Type[]) =>
+	const onChangeFn = vi.fn<(rules: ProductionDraft.Rule<"enable" | "disable">[]) => void>();
+	const renderFn = async (rules: ProductionDraft.Rule<"enable" | "disable">[]) =>
 		act(async () =>
 			root.render(
 				<RulesControl
@@ -79,7 +79,7 @@ it("creates only allowed rule kinds and typed conditions from the collection men
 			document.querySelector('[data-ui="ActionMenuOption"][data-ui-id="show"]'),
 		).toBeNull();
 		await selectOptionFn("disable");
-		const rules = onChangeFn.mock.lastCall?.[0] as RuleSchema.Type[];
+		const rules = onChangeFn.mock.lastCall![0];
 		expect(rules).toEqual([
 			{
 				type: "disable",
@@ -95,7 +95,7 @@ it("creates only allowed rule kinds and typed conditions from the collection men
 				?.click(),
 		);
 		await selectOptionFn("count");
-		expect(onChangeFn.mock.lastCall?.[0]).toEqual([
+		expect(onChangeFn.mock.lastCall![0]).toEqual([
 			{
 				type: "disable",
 				when: [
@@ -113,7 +113,7 @@ it("creates only allowed rule kinds and typed conditions from the collection men
 				],
 			},
 		]);
-		const withCount = onChangeFn.mock.lastCall?.[0] as RuleSchema.Type[];
+		const withCount = onChangeFn.mock.lastCall![0];
 		await renderFn(withCount);
 		await act(async () =>
 			container
@@ -123,7 +123,7 @@ it("creates only allowed rule kinds and typed conditions from the collection men
 				?.click(),
 		);
 		await selectOptionFn("range");
-		const withRange = onChangeFn.mock.lastCall?.[0] as RuleSchema.Type[];
+		const withRange = onChangeFn.mock.lastCall![0];
 		expect(withRange[0].when).toHaveLength(2);
 		expect(withRange[0].when[0]).toBe(withCount[0].when[0]);
 		const firstQuery = withRange[0].when[0].query;
@@ -139,7 +139,7 @@ it("creates only allowed rule kinds and typed conditions from the collection men
 });
 
 it("edits a duplicated rule's conditions independently, including removing and replacing its last condition", async () => {
-	const original: RuleSchema.Type = {
+	const original: ProductionDraft.Rule<"runtime:adjust"> = {
 		type: "runtime:adjust",
 		adjustMs: 2400,
 		when: [
@@ -156,15 +156,16 @@ it("edits a duplicated rule's conditions independently, including removing and r
 			},
 		],
 	};
-	const neighbor: RuleSchema.Type = {
+	const neighbor: ProductionDraft.Rule<"disable"> = {
 		type: "disable",
 		when: original.when,
 	};
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
-	const onChangeFn = vi.fn();
-	const renderFn = async (rules: RuleSchema.Type[]) =>
+	const onChangeFn =
+		vi.fn<(rules: ProductionDraft.Rule<"runtime:adjust" | "disable">[]) => void>();
+	const renderFn = async (rules: ProductionDraft.Rule<"runtime:adjust" | "disable">[]) =>
 		act(async () =>
 			root.render(
 				<RulesControl
@@ -189,7 +190,7 @@ it("edits a duplicated rule's conditions independently, including removing and r
 			neighbor,
 		]);
 		await clickFn('[data-ui="EditorRulesCollection"] [data-ui="EditorCollectionDuplicate"]');
-		const duplicated = onChangeFn.mock.lastCall?.[0] as RuleSchema.Type[];
+		const duplicated = onChangeFn.mock.lastCall![0];
 		expect(duplicated).toEqual([
 			original,
 			original,
@@ -213,7 +214,7 @@ it("edits a duplicated rule's conditions independently, including removing and r
 				}),
 			);
 		});
-		const changed = onChangeFn.mock.lastCall?.[0] as RuleSchema.Type[];
+		const changed = onChangeFn.mock.lastCall![0];
 		expect(changed[1]).toMatchObject({
 			type: "runtime:adjust",
 			adjustMs: 2400,
@@ -232,7 +233,7 @@ it("edits a duplicated rule's conditions independently, including removing and r
 		await renderFn(changed);
 
 		await clickFn('[data-ui="EditorConditionsCollection"] [data-ui="EditorCollectionRemove"]');
-		const empty = onChangeFn.mock.lastCall?.[0] as RuleSchema.Type[];
+		const empty = onChangeFn.mock.lastCall![0];
 		expect(empty[1]).toMatchObject({
 			type: "runtime:adjust",
 			adjustMs: 2400,
@@ -241,13 +242,13 @@ it("edits a duplicated rule's conditions independently, including removing and r
 		await renderFn(empty);
 		await clickFn('[data-ui="EditorConditionsCollection"] [data-ui="EditorCollectionAdd"]');
 		await clickFn('[data-ui="ActionMenuOption"][data-ui-id="exists"]');
-		const refilled = onChangeFn.mock.lastCall?.[0] as RuleSchema.Type[];
+		const refilled = onChangeFn.mock.lastCall![0];
 		expect(refilled[1].when).toHaveLength(1);
 		expect(refilled[1].when[0].type).toBe("exists");
 		await renderFn(refilled);
 
 		await clickFn('[data-ui="EditorRulesCollection"] [data-ui="EditorCollectionRemove"]');
-		expect(onChangeFn.mock.lastCall?.[0]).toEqual([
+		expect(onChangeFn.mock.lastCall![0]).toEqual([
 			original,
 			neighbor,
 		]);

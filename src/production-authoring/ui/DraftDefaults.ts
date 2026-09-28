@@ -1,9 +1,8 @@
+import type { RuleSchema } from "~/production-line/schema/RuleSchema";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { RollSchema } from "~/outcome/schema/RollSchema";
-import type { RollSetSchema } from "~/outcome/schema/RollSetSchema";
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 
 const itemOutcome = {
 	type: "item",
@@ -14,12 +13,9 @@ const itemOutcome = {
 	},
 	placement: "drop",
 	rules: [],
-} satisfies OutcomeSchema.Type;
+} satisfies ProductionDraft.Outcome;
 
-const drops = [] as unknown as [
-	OutcomeSchema.Type,
-	...OutcomeSchema.Type[],
-];
+const drops: ProductionDraft.Outcome[] = [];
 
 const rolls = {
 	guaranteed: {
@@ -31,7 +27,39 @@ const rolls = {
 		chance: 0.5,
 		outcome: drops,
 	},
-} satisfies Record<RollSchema.Type["type"], RollSchema.Type>;
+} satisfies Record<RollSchema.Type["type"], ProductionDraft.Roll>;
+
+/** Exact variant keys let a rule control keep its allowed subset through draft creation. */
+const rules: {
+	[Type in RuleSchema.Type["type"]]: ProductionDraft.Rule<Type>;
+} = {
+	enable: {
+		type: "enable",
+		when: [],
+	},
+	disable: {
+		type: "disable",
+		when: [],
+	},
+	show: {
+		type: "show",
+		when: [],
+	},
+	hide: {
+		type: "hide",
+		when: [],
+	},
+	"runtime:adjust": {
+		type: "runtime:adjust",
+		when: [],
+		adjustMs: 0,
+	},
+	"runtime:multiplier": {
+		type: "runtime:multiplier",
+		when: [],
+		multiplier: 1,
+	},
+};
 
 const query = {
 	distance: "far",
@@ -70,14 +98,13 @@ export const DraftDefaults = {
 	} satisfies Record<LineInputSchema.Type["type"], LineInputSchema.Type>,
 	itemOutcome,
 	rolls,
+	rules,
 	outcome: [
 		{
 			weight: 1,
 			rules: [],
-			roll: [] as unknown as RollSetSchema.Type["roll"],
+			roll: [],
 		},
-	] as [
-		RollSetSchema.Type,
-	] satisfies OutcomeTableSchema.Type,
+	] satisfies ProductionDraft.OutcomeTable,
 	conditionQuery: query,
 } as const;
