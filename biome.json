@@ -58,7 +58,8 @@
 	"plugins": [
 		"./plugins/no-nested-ternary.grit",
 		"./plugins/no-switch.grit",
-		"./plugins/review-if-heavy-block.grit"
+		"./plugins/review-if-heavy-block.grit",
+		"./plugins/review-long-condition.grit"
 	],
 	"assist": {
 		"enabled": false
