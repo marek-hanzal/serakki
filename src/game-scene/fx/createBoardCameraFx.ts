@@ -149,14 +149,10 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		cancelEdgeFrameFn = RendererRuntime.runSync(frames.scheduleFx(edgeFrameFn));
 	};
 	const trackEdgePointerFn = (event: PointerEvent) => {
-		if (
-			event.target !== canvas ||
-			(event.buttons & ~1) !== 0 ||
-			blocked ||
-			closed ||
-			pan !== null ||
-			!event.isPrimary
-		) {
+		const interactionUnavailable = blocked || closed || pan !== null;
+		const pointerUnavailable =
+			event.target !== canvas || (event.buttons & ~1) !== 0 || !event.isPrimary;
+		if (interactionUnavailable || pointerUnavailable) {
 			stopEdgePanFn();
 			return;
 		}
@@ -236,16 +232,8 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		RendererRuntime.runSync(drag.cancelInteractionFx);
 	};
 	const resetKeyFn = (event: KeyboardEvent) => {
-		if (
-			closed ||
-			blocked ||
-			event.defaultPrevented ||
-			event.key !== "0" ||
-			event.altKey ||
-			event.ctrlKey ||
-			event.metaKey
-		)
-			return;
+		const isResetKey = event.key === "0" && !event.altKey && !event.ctrlKey && !event.metaKey;
+		if (closed || blocked || event.defaultPrevented || !isResetKey) return;
 		if (
 			event.target instanceof Element &&
 			event.target.closest("input, textarea, select, [contenteditable]")
@@ -257,15 +245,10 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	};
 	const pointerDownFn = (event: PointerEvent) => {
 		stopEdgePanFn();
-		if (
-			closed ||
-			blocked ||
-			pan !== null ||
-			event.target !== canvas ||
-			event.button !== 2 ||
-			!event.isPrimary
-		)
-			return;
+		const interactionUnavailable = closed || blocked || pan !== null;
+		const pointerUnavailable =
+			event.target !== canvas || event.button !== 2 || !event.isPrimary;
+		if (interactionUnavailable || pointerUnavailable) return;
 		stopFitFn();
 		pan = {
 			phase: "pressed",

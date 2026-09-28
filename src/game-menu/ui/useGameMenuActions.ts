@@ -12,6 +12,7 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 import type { GameMenuAction, GameMenuPhase } from "~/game-menu/type/GameMenuControl";
 import { gameMenuCommandAtom } from "~/game-menu/atom/gameMenuCommandAtom";
 import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
+import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 
 const errorMessageFn = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -105,11 +106,8 @@ export const useGameMenuActions = ({
 	);
 
 	useEffect(() => {
-		if (
-			(menu.activeAction !== "save" && menu.activeAction !== "save-and-exit") ||
-			commandResult.waiting ||
-			AsyncResult.isInitial(commandResult)
-		) {
+		const isSaveAction = menu.activeAction === "save" || menu.activeAction === "save-and-exit";
+		if (!isSaveAction || commandResult.waiting || AsyncResult.isInitial(commandResult)) {
 			return;
 		}
 		menu.completeActionFn(menu.activeAction);
@@ -204,16 +202,10 @@ export const useGameMenuActions = ({
 	useEffect(() => {
 		const onKeyDownFn = (event: KeyboardEvent) => {
 			if (event.key !== "F5" && event.key !== "F9") return;
-			if (
-				event.defaultPrevented ||
-				event.altKey ||
-				event.ctrlKey ||
-				event.metaKey ||
-				event.shiftKey
-			)
-				return;
+			if (event.defaultPrevented || hasModifierKeyFn(event)) return;
 			event.preventDefault();
-			if (event.repeat || pending || (phase !== "closed" && phase !== "open")) return;
+			const canRunShortcut = phase === "closed" || phase === "open";
+			if (event.repeat || pending || !canRunShortcut) return;
 			if (event.key === "F5") requestSaveFn();
 			else requestLoadFn("manual");
 		};

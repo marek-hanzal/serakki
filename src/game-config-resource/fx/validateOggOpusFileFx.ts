@@ -5,6 +5,16 @@ const HeaderBytes = 256 * 1024;
 const OggCapturePattern = Buffer.from("OggS", "ascii");
 const OpusIdentification = Buffer.from("OpusHead", "ascii");
 const OpusComments = Buffer.from("OpusTags", "ascii");
+const requiredOpusHeaders = [
+	{
+		prefix: OpusIdentification,
+		minimumLength: 19,
+	},
+	{
+		prefix: OpusComments,
+		minimumLength: 16,
+	},
+] as const;
 const OggCrcPolynomial = 0x04c11db7;
 
 const startsWithFn = (source: Buffer, expected: Buffer, offset = 0) =>
@@ -31,12 +41,14 @@ const hasCompleteOpusHeadersFn = (source: Buffer) => {
 	let packetPrefix = Buffer.alloc(8);
 	let packetPrefixLength = 0;
 	while (offset + 27 <= source.length) {
+		// biome-ignore-start lint/plugin/review-long-condition: The signature, version, and first-page marker jointly validate one Ogg page header.
 		if (
 			!startsWithFn(source, OggCapturePattern, offset) ||
 			source[offset + 4] !== 0 ||
 			(offset === 0 && (source[offset + 5]! & 0x02) === 0)
 		)
 			return false;
+		// biome-ignore-end lint/plugin/review-long-condition: Ogg page header admission ends here.
 		const segmentCount = source[offset + 26]!;
 		const segmentTableOffset = offset + 27;
 		const bodyOffset = segmentTableOffset + segmentCount;
@@ -62,10 +74,11 @@ const hasCompleteOpusHeadersFn = (source: Buffer) => {
 			packetLength += segmentLength;
 			bodyCursor += segmentLength;
 			if (segmentLength === 255) continue;
+			const requiredHeader = requiredOpusHeaders[packetIndex];
 			if (
-				(packetIndex === 0 &&
-					(packetLength < 19 || !packetPrefix.equals(OpusIdentification))) ||
-				(packetIndex === 1 && (packetLength < 16 || !packetPrefix.equals(OpusComments)))
+				requiredHeader !== undefined &&
+				(packetLength < requiredHeader.minimumLength ||
+					!packetPrefix.equals(requiredHeader.prefix))
 			)
 				return false;
 			if (packetIndex >= 2) return packetLength > 0;

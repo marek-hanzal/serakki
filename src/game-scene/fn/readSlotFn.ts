@@ -13,8 +13,8 @@ interface Slot {
 
 /** Resolves viewport coordinates to one clamped slot on the supplied grid. */
 export const readSlotFn = ({ surface, x, y }: ReadSlotProps): Slot | null => {
+	if (surface === null) return null;
 	if (
-		surface === null ||
 		x < surface.x ||
 		x > surface.x + surface.width ||
 		y < surface.y ||

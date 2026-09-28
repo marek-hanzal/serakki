@@ -54,16 +54,10 @@ export const readBoardEdgePanFn = ({
 	readonly x: number;
 	readonly y: number;
 } => {
-	if (
-		width <= 0 ||
-		height <= 0 ||
-		scale <= 0 ||
-		deltaMs <= 0 ||
-		pointerX < 0 ||
-		pointerY < 0 ||
-		pointerX > width ||
-		pointerY > height
-	) {
+	const invalidFrame = width <= 0 || height <= 0 || scale <= 0 || deltaMs <= 0;
+	const pointerOutsideViewport =
+		pointerX < 0 || pointerY < 0 || pointerX > width || pointerY > height;
+	if (invalidFrame || pointerOutsideViewport) {
 		return {
 			x,
 			y,

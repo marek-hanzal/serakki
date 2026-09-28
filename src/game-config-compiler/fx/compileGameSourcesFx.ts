@@ -189,8 +189,10 @@ const assembleGameSourcesFn = (sources: ReadonlyArray<GameSourceFileSchema.Type>
 				.exhaustive();
 		}
 
-		const items = source.value.items === undefined ? undefined : (value.items ??= {});
-		for (const [key, item] of Object.entries(source.value.items ?? {})) {
+		const sourceItems = source.value.items;
+		if (sourceItems === undefined) continue;
+		value.items ??= {};
+		for (const [key, item] of Object.entries(sourceItems)) {
 			const previousPath = provenance.items[key];
 			if (previousPath !== undefined) {
 				diagnostics.push({
@@ -213,7 +215,7 @@ const assembleGameSourcesFn = (sources: ReadonlyArray<GameSourceFileSchema.Type>
 			}
 
 			provenance.items[key] = source.path;
-			items![key] = item;
+			value.items[key] = item;
 		}
 	}
 
@@ -229,30 +231,10 @@ const readSourcePathFn = (
 	provenance: GameSourceProvenanceSchema.Type,
 ) => {
 	const [root, key] = path;
-	if (root === "items" && typeof key === "string") {
-		return provenance.items[key];
-	}
-	if (root === "meta") {
-		return provenance.meta;
-	}
-	if (root === "music") {
-		return provenance.music;
-	}
-	if (root === "sfx") {
-		return provenance.sfx;
-	}
-	if (root === "resources") {
-		return provenance.resources;
-	}
-	if (root === "templates") return provenance.templates;
-	if (root === "start") {
-		return provenance.start;
-	}
-	if (root === "$schema") {
-		return provenance.schema?.path;
-	}
-
-	return undefined;
+	if (root === "items") return typeof key === "string" ? provenance.items[key] : undefined;
+	if (root === "$schema") return provenance.schema?.path;
+	const provider = DiagnosticProviderEnumSchema.safeParse(root);
+	return provider.success ? provenance[provider.data] : undefined;
 };
 
 /**
