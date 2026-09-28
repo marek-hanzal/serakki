@@ -2,6 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { RotateCcw, StepForward } from "lucide-react";
 import { Effect } from "effect";
 
+import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import { EditorBoardManualModeAtom } from "~/editor-board/atom/EditorBoardManualModeAtom";
 import type { Project } from "~/project-authoring/type/Project";
@@ -26,6 +27,10 @@ const BoardGameplayControls = ({
 	const manual = useAtomValue(EditorBoardManualModeAtom);
 	const cheats = useCheatsModel(game);
 	const translator = useTranslator();
+	let selectedMode: BoardCommandSchema.Mode;
+	if (manual) selectedMode = "manual";
+	else if (cheats.speedUpGameplay) selectedMode = "speed_up";
+	else selectedMode = "default";
 	return (
 		<>
 			<LinkButton
@@ -42,16 +47,7 @@ const BoardGameplayControls = ({
 			<SegmentedControl
 				dataUi="EditorBoardGameplayMode"
 				onChangeFn={(mode) => {
-					if (owner !== undefined)
-						cheats.requestExitFn(
-							owner.setModeFx(
-								mode === "speed-up"
-									? "speed_up"
-									: mode === "manual"
-										? "manual"
-										: "default",
-							),
-						);
+					if (owner !== undefined) cheats.requestExitFn(owner.setModeFx(mode));
 				}}
 				optionDataUi="EditorBoardGameplayModeOption"
 				options={[
@@ -61,7 +57,7 @@ const BoardGameplayControls = ({
 					},
 					{
 						label: translator.textFn("Speed up"),
-						value: "speed-up",
+						value: "speed_up",
 					},
 					{
 						label: translator.textFn("Manual"),
@@ -70,7 +66,7 @@ const BoardGameplayControls = ({
 				]}
 				pending={cheats.blocked}
 				size="compact"
-				value={manual ? "manual" : cheats.speedUpGameplay ? "speed-up" : "default"}
+				value={selectedMode}
 			/>
 			{manual && owner !== undefined ? (
 				<LinkButton
