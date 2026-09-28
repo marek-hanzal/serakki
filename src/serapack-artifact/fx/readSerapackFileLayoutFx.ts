@@ -47,6 +47,7 @@ export const readSerapackFileLayoutFx = Effect.fn("readSerapackFileLayoutFx")(fu
 			catch: (cause) => cause,
 		}),
 		(file) =>
+			// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Archive offsets and distinct truncation errors must be checked in byte order before reading or hashing later ranges.
 			Effect.gen(function* () {
 				const stat = yield* Effect.tryPromise({
 					try: () => file.stat(),
@@ -81,6 +82,7 @@ export const readSerapackFileLayoutFx = Effect.fn("readSerapackFileLayoutFx")(fu
 				if (payloadEnd > size)
 					return yield* Effect.fail(new Error("Invalid Serapack: truncated payload."));
 				const proofLength = size - payloadEnd;
+				// biome-ignore lint/plugin/review-if-heavy-block: Each ordered envelope guard protects the next byte range and reports its own invalid-pack boundary.
 				if (proofLength > SerapackLimits.maxProofBytes)
 					return yield* Effect.fail(
 						new Error(
