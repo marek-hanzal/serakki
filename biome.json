@@ -37,10 +37,19 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"preset": "none"
+			"preset": "none",
+			"style": {
+				"useConst": "warn"
+			},
+			"suspicious": {
+				"noExplicitAny": "warn"
+			}
 		}
 	},
-	"plugins": ["./plugins/no-nested-ternary.grit"],
+	"plugins": [
+		"./plugins/no-nested-ternary.grit",
+		"./plugins/no-switch.grit"
+	],
 	"assist": {
 		"enabled": false
 	},
