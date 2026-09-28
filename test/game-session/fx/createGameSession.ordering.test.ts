@@ -84,6 +84,7 @@ describe("createGameSessionFx / callback ordering", () => {
 						[
 							{
 								type: GameEventEnumSchema.enum.JobCompleted,
+								space: 0,
 								itemUid: "owner",
 								jobId: "job:combined",
 								ownerItemId: "owner:combined",
@@ -153,6 +154,7 @@ describe("createGameSessionFx / callback ordering", () => {
 						[
 							{
 								type: GameEventEnumSchema.enum.JobCompleted,
+								space: 0,
 								itemUid: "owner",
 								jobId: "job:nested:current",
 								ownerItemId: "owner:nested",

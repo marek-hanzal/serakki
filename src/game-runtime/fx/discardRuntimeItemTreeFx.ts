@@ -19,6 +19,7 @@ export namespace discardRuntimeItemTreeFx {
 	export interface Props {
 		readonly item: RuntimeItemSchema.Type;
 		readonly ownerItemId: IdSchema.Type;
+		readonly space: number;
 		readonly source: DiscardEvent["source"];
 		readonly reason: DiscardEvent["reason"];
 		readonly runtime: RuntimeSchema.Type;
@@ -35,6 +36,7 @@ export namespace discardRuntimeItemTreeFx {
 export const discardRuntimeItemTreeFx = Effect.fn("discardRuntimeItemTreeFx")(function* ({
 	item,
 	ownerItemId,
+	space,
 	source,
 	reason,
 	runtime,
@@ -65,6 +67,7 @@ export const discardRuntimeItemTreeFx = Effect.fn("discardRuntimeItemTreeFx")(fu
 			].map(
 				(lost): DiscardEvent => ({
 					type: "item:discarded",
+					space,
 					ownerItemId,
 					itemId: lost.id,
 					itemUid: lost.item.uid,

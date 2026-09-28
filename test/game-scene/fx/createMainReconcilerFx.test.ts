@@ -51,6 +51,7 @@ describe("main reconciliation / snapshot ownership", () => {
 					[
 						{
 							type: GameEventEnumSchema.enum.ItemMerged,
+							space: 0,
 							sourceItemId: source.id,
 							sourceItemUid: source.itemUid,
 							targetItemId: target.id,
@@ -127,6 +128,7 @@ describe("main reconciliation / snapshot ownership", () => {
 					[
 						{
 							type: GameEventEnumSchema.enum.ItemMerged,
+							space: 0,
 							sourceItemId: source.id,
 							sourceItemUid: source.itemUid,
 							targetItemId: target.id,
@@ -193,6 +195,7 @@ describe("main reconciliation / snapshot ownership", () => {
 					[
 						{
 							type: GameEventEnumSchema.enum.ItemMerged,
+							space: 0,
 							sourceItemId: source.id,
 							sourceItemUid: source.itemUid,
 							targetItemId: target.id,
@@ -255,6 +258,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		})) as GameTransition["runtime"]["items"];
 		const merged = (target: typeof first) => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
+			space: 0,
 			sourceItemId: source.id,
 			sourceItemUid: source.itemUid,
 			targetItemId: target.id,
@@ -348,6 +352,7 @@ describe("main reconciliation / snapshot ownership", () => {
 					[
 						{
 							type: GameEventEnumSchema.enum.ItemMerged,
+							space: 0,
 							sourceItemId: source.id,
 							sourceItemUid: source.itemUid,
 							targetItemId: target.id,
@@ -428,6 +433,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		})) as GameTransition["runtime"]["items"];
 		const merged = (target: typeof first, action: "use" | "consume") => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
+			space: 0,
 			sourceItemId: source.id,
 			sourceItemUid: source.itemUid,
 			targetItemId: target.id,
@@ -500,6 +506,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		})) as GameTransition["runtime"]["items"];
 		const merged = (source: typeof a, target: typeof a) => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
+			space: 0,
 			sourceItemId: source.id,
 			sourceItemUid: source.itemUid,
 			targetItemId: target.id,
@@ -569,6 +576,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		})) as GameTransition["runtime"]["items"];
 		const merged = (source: typeof a, target: typeof a) => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
+			space: 0,
 			sourceItemId: source.id,
 			sourceItemUid: source.itemUid,
 			targetItemId: target.id,
@@ -661,6 +669,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		})) as GameTransition["runtime"]["items"];
 		const merged = (source: typeof a, target: typeof a) => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
+			space: 0,
 			sourceItemId: source.id,
 			sourceItemUid: source.itemUid,
 			targetItemId: target.id,
@@ -750,6 +759,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		})) as GameTransition["runtime"]["items"];
 		const merged = (source: typeof a, target: typeof a) => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
+			space: 0,
 			sourceItemId: source.id,
 			sourceItemUid: source.itemUid,
 			targetItemId: target.id,
@@ -823,6 +833,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		})) as GameTransition["runtime"]["items"];
 		const merged = (source: typeof a) => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
+			space: 0,
 			sourceItemId: source.id,
 			sourceItemUid: source.itemUid,
 			targetItemId: target.id,

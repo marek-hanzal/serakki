@@ -33,6 +33,7 @@ describe("createGameSessionFx / planner disposal", () => {
 						[
 							{
 								type: GameEventEnumSchema.enum.JobCompleted,
+								space: 0,
 								itemUid: "owner",
 								jobId: "job:dispose:pending",
 								ownerItemId: "owner:dispose:pending",

@@ -1,3 +1,4 @@
+import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -48,6 +49,10 @@ export const removeItemRuntimeTransitionFx = Effect.fn("removeItemRuntimeTransit
 
 	const disappearedEvent = {
 		type: GameEventEnumSchema.enum.ItemDisappeared,
+		space: (yield* readItemPhysicalContextFx({
+			item,
+			runtime,
+		})).origin.space,
 		itemId: item.id,
 		itemUid: item.item.uid,
 		location: item.location,

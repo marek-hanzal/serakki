@@ -61,6 +61,7 @@ describe("createGameSessionTransitionSubscriptionsFx / event delivery", () => {
 							[
 								{
 									type: GameEventEnumSchema.enum.JobCompleted,
+									space: 0,
 									itemUid: "owner",
 									jobId: "job:fake",
 									ownerItemId: "owner:fake",
@@ -79,6 +80,7 @@ describe("createGameSessionTransitionSubscriptionsFx / event delivery", () => {
 						[
 							{
 								type: GameEventEnumSchema.enum.JobCompleted,
+								space: 0,
 								itemUid: "owner",
 								jobId: "job:event:validation-barrier",
 								ownerItemId: "owner:event:validation-barrier",
@@ -142,6 +144,7 @@ describe("createGameSessionTransitionSubscriptionsFx / event delivery", () => {
 							[
 								{
 									type: GameEventEnumSchema.enum.JobCompleted,
+									space: 0,
 									itemUid: "owner",
 									jobId: "job:event:first",
 									ownerItemId: "owner:event:first",
@@ -161,6 +164,7 @@ describe("createGameSessionTransitionSubscriptionsFx / event delivery", () => {
 						[
 							{
 								type: GameEventEnumSchema.enum.JobCompleted,
+								space: 0,
 								itemUid: "owner",
 								jobId: "job:event:second",
 								ownerItemId: "owner:event:second",
