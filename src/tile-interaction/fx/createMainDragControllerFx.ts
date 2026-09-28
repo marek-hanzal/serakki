@@ -497,17 +497,9 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	};
 
 	const removeDraggedItemFn = (event: KeyboardEvent) => {
-		if (
-			closed ||
-			event.repeat ||
-			event.key.toLowerCase() !== "d" ||
-			event.altKey ||
-			event.ctrlKey ||
-			event.metaKey ||
-			!game.getSnapshotFn().cheats.enabled
-		) {
-			return;
-		}
+		if (closed || event.repeat || event.key.toLowerCase() !== "d") return;
+		if (event.altKey || event.ctrlKey || event.metaKey) return;
+		if (!game.getSnapshotFn().cheats.enabled) return;
 		RendererRuntime.runSync(pointerSampler.flushFx());
 		const drag = activeDrag;
 		if (drag === null || drag.phase !== "dragging") {
@@ -560,17 +552,11 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					running: actor.item.running,
 				});
 				const onPointerDownFn = (event: FederatedPointerEvent) => {
-					if (
-						closed ||
-						interactionBlocked ||
-						isMovingFn(actor) ||
-						activeDrag !== null ||
-						RendererRuntime.runSync(dropSubmission.isPendingActorFx(actor.item.id)) ||
-						!event.isPrimary ||
-						event.button !== 0
-					) {
+					if (closed || interactionBlocked || isMovingFn(actor) || activeDrag !== null)
 						return;
-					}
+					if (RendererRuntime.runSync(dropSubmission.isPendingActorFx(actor.item.id)))
+						return;
+					if (!event.isPrimary || event.button !== 0) return;
 					event.stopPropagation();
 					setHoveredActorFn(null);
 					try {
@@ -625,14 +611,10 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 				actor.onPointerDownFn = onPointerDownFn;
 				actor.container.on("pointerdown", onPointerDownFn);
 				const onPointerEnterFn = () => {
-					if (
-						closed ||
-						interactionBlocked ||
-						activeDrag !== null ||
-						actor.dragging ||
-						isMovingFn(actor) ||
-						RendererRuntime.runSync(dropSubmission.isPendingActorFx(actor.item.id))
-					)
+					if (closed || interactionBlocked || activeDrag !== null || actor.dragging)
+						return;
+					if (isMovingFn(actor)) return;
+					if (RendererRuntime.runSync(dropSubmission.isPendingActorFx(actor.item.id)))
 						return;
 					setHoveredActorFn(actor);
 				};
@@ -676,12 +658,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		refreshPointerFx: Effect.fn("MainDragController.refreshPointerFx")((pointer) =>
 			Effect.gen(function* () {
 				const drag = activeDrag;
-				if (
-					drag === null ||
-					drag.phase !== "dragging" ||
-					(pointer.pointerId !== undefined && drag.pointerId !== pointer.pointerId)
-				)
-					return;
+				if (drag === null || drag.phase !== "dragging") return;
+				if (pointer.pointerId !== undefined && drag.pointerId !== pointer.pointerId) return;
 				const point = application.stage.toLocal(pointer);
 				// Replace queued world coordinates captured before the camera moved.
 				yield* pointerSampler.flushFx({

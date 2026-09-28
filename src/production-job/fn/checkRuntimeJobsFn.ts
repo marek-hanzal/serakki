@@ -31,25 +31,18 @@ export namespace checkRuntimeJobsFn {
 	}
 }
 
-/** Reports invalid active jobs, queued start requests, and job-owned materials. */
-export const checkRuntimeJobsFn = ({ runtime }: checkRuntimeJobsFn.Props) => {
+const readJobEntryIssuesFn = (
+	runtime: RuntimeSchema.Type,
+	entries: ReadonlyArray<
+		RuntimeSchema.Type["jobs"][number] | RuntimeSchema.Type["jobQueue"][number]
+	>,
+) => {
 	const duplicateIssues: DuplicateJobIdIssueSchema.Type[] = [];
 	const ownerIssues: JobOwnerMissingIssueSchema.Type[] = [];
-	const multipleActiveIssues: JobOwnerMultipleActiveIssueSchema.Type[] = [];
 	const lineIssues: JobLineMissingIssueSchema.Type[] = [];
 	const terminalCauseIssues: JobTerminalCauseInvalidIssueSchema.Type[] = [];
 	const ownerGridIssues: JobOwnerNotOnGridIssueSchema.Type[] = [];
-	const detachedOwnerIssues: JobDetachedOwnerInvalidIssueSchema.Type[] = [];
-	const queueIssues: JobQueueExceededIssueSchema.Type[] = [];
 	const timeIssues: JobTimeInvalidIssueSchema.Type[] = [];
-	const materialOrphanIssues: JobMaterialOrphanIssueSchema.Type[] = [];
-	const materialInputIssues: JobMaterialInputIssueSchema.Type[] = [];
-	const consumedStateIssues: JobConsumedMaterialStateIssueSchema.Type[] = [];
-	const queue = runtime.jobQueue;
-	const entries = [
-		...runtime.jobs,
-		...queue,
-	];
 	const seenIds = new Set<IdSchema.Type>();
 
 	for (const entry of entries) {
@@ -118,6 +111,72 @@ export const checkRuntimeJobsFn = ({ runtime }: checkRuntimeJobsFn.Props) => {
 				});
 		}
 	}
+	return {
+		duplicateIssues,
+		ownerIssues,
+		lineIssues,
+		terminalCauseIssues,
+		ownerGridIssues,
+		timeIssues,
+	};
+};
+
+const readConsumedMaterialStateIssuesFn = (
+	runtime: RuntimeSchema.Type,
+): JobConsumedMaterialStateIssueSchema.Type[] => {
+	const issues: JobConsumedMaterialStateIssueSchema.Type[] = [];
+	const consumedItems = runtime.items.filter(
+		(item): item is JobRuntimeItemSchema.Type =>
+			item.location.scope === LocationScopeEnumSchema.enum.Job,
+	);
+	for (const item of consumedItems) {
+		const owned = readRuntimeItemOwnedStateFn({
+			ownerItemId: item.id,
+			runtime,
+		});
+		if (
+			owned.inputItems.length === 0 &&
+			owned.jobs.length === 0 &&
+			owned.jobItems.length === 0 &&
+			owned.queue.length === 0
+		) {
+			continue;
+		}
+		issues.push({
+			itemId: item.id,
+			jobId: item.location.jobId,
+			ownedItemIds: [
+				...owned.inputItems.map((ownedItem) => ownedItem.id),
+				...owned.jobItems.map((ownedItem) => ownedItem.id),
+			],
+			ownedJobIds: owned.jobs.map((job) => job.id),
+			requestIds: owned.queue.map((request) => request.id),
+			type: RuntimeCheckIssueEnumSchema.enum.JobConsumedMaterialState,
+		});
+	}
+	return issues;
+};
+
+/** Reports invalid active jobs, queued start requests, and job-owned materials. */
+export const checkRuntimeJobsFn = ({ runtime }: checkRuntimeJobsFn.Props) => {
+	const multipleActiveIssues: JobOwnerMultipleActiveIssueSchema.Type[] = [];
+	const detachedOwnerIssues: JobDetachedOwnerInvalidIssueSchema.Type[] = [];
+	const queueIssues: JobQueueExceededIssueSchema.Type[] = [];
+	const materialOrphanIssues: JobMaterialOrphanIssueSchema.Type[] = [];
+	const materialInputIssues: JobMaterialInputIssueSchema.Type[] = [];
+	const queue = runtime.jobQueue;
+	const entries = [
+		...runtime.jobs,
+		...queue,
+	];
+	const {
+		duplicateIssues,
+		ownerIssues,
+		lineIssues,
+		terminalCauseIssues,
+		ownerGridIssues,
+		timeIssues,
+	} = readJobEntryIssuesFn(runtime, entries);
 
 	for (const ownerItemId of new Set(runtime.jobs.map((job) => job.ownerItemId))) {
 		const jobIds = runtime.jobs
@@ -142,11 +201,11 @@ export const checkRuntimeJobsFn = ({ runtime }: checkRuntimeJobsFn.Props) => {
 						lineUid: jobs[0]!.lineUid,
 					})
 				: undefined;
+		const hasOrdinaryJobLine = line !== undefined && line.trigger !== "item-termination";
 		if (
 			jobs.length === 1 &&
 			requests.length === 0 &&
-			line !== undefined &&
-			line.trigger !== "item-termination" &&
+			hasOrdinaryJobLine &&
 			readItemTerminalStateFn(item) !== undefined
 		)
 			continue;
@@ -223,6 +282,7 @@ export const checkRuntimeJobsFn = ({ runtime }: checkRuntimeJobsFn.Props) => {
 			});
 			continue;
 		}
+		// biome-ignore lint/plugin/review-if-heavy-block: Material diagnostics check scope, Job, owner, line, slot, and selector in order so each invalid state has its own issue.
 		if (
 			!matchesItemSelectorFn({
 				item: item.item,
@@ -239,35 +299,7 @@ export const checkRuntimeJobsFn = ({ runtime }: checkRuntimeJobsFn.Props) => {
 		}
 	}
 
-	const consumedItems = runtime.items.filter(
-		(item): item is JobRuntimeItemSchema.Type =>
-			item.location.scope === LocationScopeEnumSchema.enum.Job,
-	);
-	for (const item of consumedItems) {
-		const owned = readRuntimeItemOwnedStateFn({
-			ownerItemId: item.id,
-			runtime,
-		});
-		if (
-			owned.inputItems.length === 0 &&
-			owned.jobs.length === 0 &&
-			owned.jobItems.length === 0 &&
-			owned.queue.length === 0
-		) {
-			continue;
-		}
-		consumedStateIssues.push({
-			itemId: item.id,
-			jobId: item.location.jobId,
-			ownedItemIds: [
-				...owned.inputItems.map((ownedItem) => ownedItem.id),
-				...owned.jobItems.map((ownedItem) => ownedItem.id),
-			],
-			ownedJobIds: owned.jobs.map((job) => job.id),
-			requestIds: owned.queue.map((request) => request.id),
-			type: RuntimeCheckIssueEnumSchema.enum.JobConsumedMaterialState,
-		});
-	}
+	const consumedStateIssues = readConsumedMaterialStateIssuesFn(runtime);
 
 	return [
 		...duplicateIssues,
