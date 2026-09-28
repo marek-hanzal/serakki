@@ -12,7 +12,5 @@ export const setLineMarkerFn = (
 		default:
 			lineIndex === index
 				? value && line.trigger === LineTriggerEnumSchema.enum.manual
-				: value
-					? false
-					: line.default,
+				: !value && line.default,
 	}));

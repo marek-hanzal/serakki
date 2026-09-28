@@ -5,7 +5,7 @@ import { resolveInventoryFx } from "~/space/fx/resolveInventoryFx";
 import { PreviousSpaceUnavailableError } from "~/item-merge/error/PreviousSpaceUnavailableError";
 import { relocateBoardItemFx } from "~/item-placement/fx/relocateBoardItemFx";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
@@ -338,12 +338,16 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 								runtime,
 							})
 						: undefined;
-				const space =
-					typeof rule.space === "object"
-						? inventory?.space
-						: rule.space === "previous"
-							? runtime.previousSpace
-							: rule.space;
+				const space = match(rule.space)
+					.with(
+						{
+							type: "inventory",
+						},
+						() => inventory?.space,
+					)
+					.with("previous", () => runtime.previousSpace)
+					.with(P.number, (space) => space)
+					.exhaustive();
 				if (space === undefined) return yield* new PreviousSpaceUnavailableError();
 				const destinationRuntime = inventory?.runtime ?? runtime;
 				const size = readBoardSizeFn({

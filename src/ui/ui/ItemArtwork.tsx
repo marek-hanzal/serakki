@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { twMerge } from "tailwind-merge";
+import { match } from "ts-pattern";
 
 const artworkSizeClassName = {
 	input: "size-[var(--ak-control-min-height)]",
@@ -34,7 +35,10 @@ export const ItemArtwork = ({
 }: ItemArtworkProps) => {
 	const layered = compositeUrl !== undefined;
 	const depleted = 1 - Math.max(0, Math.min(1, colorFraction ?? 1));
-	const boundary = depleted === 0 ? -8 : depleted === 1 ? 108 : depleted * 100;
+	const boundary = match(depleted)
+		.with(0, () => -8)
+		.with(1, () => 108)
+		.otherwise((fraction) => fraction * 100);
 	const sharedImageClassName = "absolute object-contain";
 	const artwork = (
 		<>
