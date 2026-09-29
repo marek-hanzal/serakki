@@ -2,11 +2,11 @@ import { match } from "ts-pattern";
 import { Effect } from "effect";
 
 import type {
-	EditorUnsavedChangesLocation,
 	EditorUnsavedChangesService,
 	EditorUnsavedChangesSession,
 	EditorUnsavedChangesSnapshot,
 } from "~/authoring-session/service/EditorUnsavedChanges";
+import type { BlockerLocation } from "~/tss/type/BlockerLocation";
 
 const idleSnapshot: EditorUnsavedChangesSnapshot = {
 	canSave: false,
@@ -31,7 +31,7 @@ export const createEditorUnsavedChangesOwnerFx = Effect.fn("createEditorUnsavedC
 				  }
 				| undefined;
 
-			const dirtySessionsFn = (location?: EditorUnsavedChangesLocation) =>
+			const dirtySessionsFn = (location?: BlockerLocation) =>
 				[
 					...sessions.values(),
 				].filter(
