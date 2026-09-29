@@ -23,6 +23,7 @@ describe("readGameDiagnosticHistoryEntryFn", () => {
 				},
 				GameEventSchema.parse({
 					type: "item:merged",
+					space: 0,
 					sourceItemId: "runtime:consumed",
 					sourceItemUid: "water",
 					targetItemId: "runtime:forge",
