@@ -711,13 +711,19 @@ run_tests() {
 }
 
 # @cmd Run the permanent test suite, optionally filtered by paths
+# @option --shard Vitest file shard in index/count form
 # @arg filters~ Vitest file or directory filters
 test() {
+	local -a test_arguments
+	test_arguments=()
+	if [[ -n "${argc_shard:-}" ]]; then
+		test_arguments+=(--shard "$argc_shard")
+	fi
 	if [[ -n "${argc_filters+x}" ]]; then
-		run_tests "${argc_filters[@]}"
+		run_tests "${test_arguments[@]}" "${argc_filters[@]}"
 		return
 	fi
-	run_tests
+	run_tests "${test_arguments[@]}"
 }
 
 # @cmd Build and test operating-system boundaries
@@ -744,6 +750,7 @@ platform-check() {
 
 # @cmd Run the complete repository gate
 # @flag --skip-serapack Skip bundled game Serapack packing and verification
+# @flag --skip-tests Run source and build checks without the test suite
 # @flag --silent Suppress bundled game warning diagnostics during Serapack packing
 check() {
 	format_check
@@ -760,7 +767,9 @@ check() {
 	fi
 	dependency_check
 	copy_paste_check
-	test
+	if [[ "${argc_skip_tests:-0}" != 1 ]]; then
+		test
+	fi
 }
 
 eval "$(argc --argc-eval "$0" "$@")"
