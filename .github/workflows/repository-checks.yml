@@ -4,6 +4,7 @@ on:
   push:
     branches-ignore:
       - main
+    # GitHub checks only the first 3,000 changed paths; revisit for bulk mixed game/source pushes.
     paths-ignore:
       - game/**
 
