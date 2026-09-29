@@ -64,7 +64,7 @@ jobs:
           fi
 
   game:
-    name: Validate authored game (Linux)
+    name: Build and verify authored game (Linux)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -80,5 +80,5 @@ jobs:
       - name: Install dependencies
         run: ./Argcfile.sh install
 
-      - name: Validate authored game and current schema
-        run: ./Argcfile.sh game:validate
+      - name: Build and verify authored game Serapack
+        run: ./Argcfile.sh build

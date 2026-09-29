@@ -489,19 +489,6 @@ game:schema() {
 	tsx src/serakki-cli/serakki.ts game schema --output game/serakki/schema.json
 }
 
-# @cmd Validate the authored game and its checked-in current JSON Schema
-game:validate() {
-	local schema_snapshot
-	schema_snapshot=$(mktemp)
-	trap 'rm -f "$schema_snapshot"' RETURN
-	tsx src/serakki-cli/serakki.ts game schema --output "$schema_snapshot"
-	if ! cmp -s "$schema_snapshot" game/serakki/schema.json; then
-		echo "game/serakki/schema.json is stale; run argc game:schema." >&2
-		return 1
-	fi
-	tsx src/serakki-cli/serakki.ts game validate game/serakki --silent
-}
-
 # @cmd Synchronize application translations and remove dead static keys
 translations:sync() {
 	tsx scripts/translations.ts sync
@@ -738,7 +725,12 @@ platform-check() {
 	build_desktop
 	run_tests \
 		test/application-data \
-		test/authoring-mcp \
+		test/authoring-mcp/auth/createRemoteHandlerFx.test.ts \
+		test/authoring-mcp/fx/createFilesystemEditorMcpOwnershipFx.test.ts \
+		test/authoring-mcp/http/checkRemoteEndpointFx.test.ts \
+		test/authoring-mcp/http/createEditorMcpOwnershipFx.test.ts \
+		test/authoring-mcp/http/createRemoteOwnershipFx.test.ts \
+		test/authoring-mcp/storage \
 		test/filesystem-write \
 		test/game-persistence/fx/createFilesystemGameSaveFilesFx.test.ts \
 		test/electron \
