@@ -1,14 +1,14 @@
-import type { ShouldBlockFn } from "@tanstack/react-router";
 import { Deferred, Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
+import type { EditorUnsavedChangesLocation } from "~/authoring-session/service/EditorUnsavedChanges";
 
 const createSession = ({ valid = true }: { readonly valid?: boolean } = {}) => ({
 	discardFn: vi.fn(),
 	isDirtyFn: () => true,
 	isValidFn: () => valid,
-	ownsRouteFn: (location: Parameters<ShouldBlockFn>[0]["next"]) =>
+	ownsRouteFn: (location: EditorUnsavedChangesLocation) =>
 		location.routeId === "/editor/$projectId/editor/items/$itemUid/form/$sectionId" &&
 		location.params.projectId === "project" &&
 		location.params.itemUid === "item",
