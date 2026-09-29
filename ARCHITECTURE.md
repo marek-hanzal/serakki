@@ -166,6 +166,6 @@ Editor Build and CLI pack compile the current saved source tree under the projec
 
 ## Hosted validation and delivery
 
-[`Argcfile.sh`](Argcfile.sh) owns every repository and packaging command. Working branches run the Linux source and test gate with `argc check --skip-serapack`, plus a separate full-checkout `argc build` for Community Serapack packing and verification. macOS and Windows run `argc platform-check` for production build and real filesystem, Electron, Serapack, source and schema-writer portability. Source and test jobs exclude `game/` from checkout; the packing job alone reads its authored sources.
+[`Argcfile.sh`](Argcfile.sh) owns every repository and packaging command. Working branches run the Linux source and test gate with `argc check --skip-serapack`; macOS and Windows run `argc platform-check` for production build and real filesystem, Electron, Serapack, source and schema-writer portability. These jobs exclude `game/` from checkout. Only the release Serapack builder checks out the authored game and produces the canonical artifact shared by all platform packages.
 
 Prerelease tags repeat those gates before delivery; stable tags deliberately skip them. Both build and sign one canonical Serapack, byte-compare it across native packages and publish the same standalone artifact. Production packages omit source maps; incident diagnostics and exact replay are the supported debugging surface.
