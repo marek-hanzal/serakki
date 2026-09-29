@@ -29,8 +29,11 @@ const hashRangeFx = Effect.fn("readSerapackFileLayoutFx.hashRangeFx")(
 					autoClose: false,
 					start,
 					end: start + length - 1,
-				}))
-					hash.update(chunk as Buffer);
+				})) {
+					if (!Buffer.isBuffer(chunk))
+						throw new TypeError("Serapack payload stream yielded non-binary data.");
+					hash.update(chunk);
+				}
 				return hash.digest("hex");
 			},
 			catch: (cause) => cause,

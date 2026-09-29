@@ -2,7 +2,7 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
 
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
+import { PackageGameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
 
 /**
@@ -38,9 +38,9 @@ export const Route = createFileRoute("/game/$packageId")({
 		const { gameEngine } = Route.useRouteContext();
 		return (
 			<GameCriticalFailureBoundary>
-				<GameEngineProvider game={gameEngine}>
+				<PackageGameEngineProvider game={gameEngine}>
 					<Outlet />
-				</GameEngineProvider>
+				</PackageGameEngineProvider>
 			</GameCriticalFailureBoundary>
 		);
 	},

@@ -32,13 +32,19 @@ const defaultLine: ProductionDraft.Line = {
 	rules: [],
 };
 
+const defaultLineFieldsProps: {
+	readonly label?: string | null;
+	readonly onMarkerChangeFn: (value: boolean) => void;
+} = {
+	onMarkerChangeFn: () => {
+		throw new Error("Line marker handler is missing.");
+	},
+};
+
 /** Edits one line through registered leaf fields while preserving authored rules. */
 export const LineFields = withFieldGroupFn({
 	defaultValues: defaultLine,
-	props: {
-		label: undefined as string | null | undefined,
-		onMarkerChangeFn: undefined as unknown as (value: boolean) => void,
-	},
+	props: defaultLineFieldsProps,
 	render: ({ group, label, onMarkerChangeFn }) => {
 		const translator = useTranslator();
 		const { ruleIndex, whenIndex, outcomeIndex } = useFormSession();

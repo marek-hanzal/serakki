@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { match, P } from "ts-pattern";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
@@ -10,25 +9,21 @@ const editableFields = z.object(ItemSchema.shape).omit({
 // Optional canonical fields can be cleared. Defaulted fields remain replaceable,
 // but their defaults must not materialize when a patch omits them.
 const itemPatch = z
-	.object(
-		Object.fromEntries(
-			Object.entries(editableFields).map(([key, field]) => [
-				key,
-				match(field)
-					.with(P.instanceOf(z.ZodDefault), (schema) => schema.removeDefault().optional())
-					.with(P.instanceOf(z.ZodOptional), (schema) => schema.nullable())
-					.otherwise((schema) => schema.optional()),
-			]),
-		) as {
-			[Key in keyof typeof editableFields]: (typeof editableFields)[Key] extends z.ZodDefault<
-				infer Inner
-			>
-				? z.ZodOptional<Inner>
-				: (typeof editableFields)[Key] extends z.ZodOptional<infer Inner>
-					? z.ZodNullable<z.ZodOptional<Inner>>
-					: z.ZodOptional<(typeof editableFields)[Key]>;
-		},
-	)
+	.object({
+		title: editableFields.title.optional(),
+		description: editableFields.description.nullable(),
+		keywords: editableFields.keywords.nullable(),
+		ui: editableFields.ui.removeDefault().optional(),
+		music: editableFields.music.nullable(),
+		artwork: editableFields.artwork.optional(),
+		units: editableFields.units.nullable(),
+		merge: editableFields.merge.nullable(),
+		lifetime: editableFields.lifetime.nullable(),
+		interval: editableFields.interval.nullable(),
+		terminationMode: editableFields.terminationMode.nullable(),
+		maxQueueSize: editableFields.maxQueueSize.removeDefault().optional(),
+		lines: editableFields.lines.removeDefault().optional(),
+	} satisfies Record<keyof typeof editableFields, z.ZodType>)
 	.strict()
 	.refine((value) => Object.keys(value).length > 0, "Patch must replace at least one field.")
 	.meta({

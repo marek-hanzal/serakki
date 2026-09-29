@@ -58,13 +58,13 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")((context
 				document,
 				"startViewTransition",
 			);
-			const guardedStartViewTransitionFn = ((
+			const guardedStartViewTransitionFn: typeof document.startViewTransition = (
 				...args: Parameters<typeof document.startViewTransition>
 			) => {
 				const transition = Reflect.apply(startNativeViewTransitionFn, document, args);
 				observeSkippedViewTransitionFn(transition);
 				return transition;
-			}) as typeof document.startViewTransition;
+			};
 			Object.defineProperty(document, "startViewTransition", {
 				configurable: true,
 				value: guardedStartViewTransitionFn,

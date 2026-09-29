@@ -15,8 +15,6 @@ export const createDraftFn = ({ resourceUid, uid }: CreateDraftFnProps): ItemSch
 			scale: 1,
 			default: [
 				resourceUid,
-			] as [
-				string,
 			],
 		},
 		lines: [],

@@ -7,12 +7,14 @@ import {
 } from "~/project-authoring/error/ProjectRepositoryError";
 import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 
-const parseEnvelopeFn = <Value>(candidate: unknown): EditorProjectTransport.Result<Value> => {
+const parseEnvelopeFn = <Value>(
+	candidate: EditorProjectTransport.Result<Value>,
+): EditorProjectTransport.Result<Value> => {
 	if (typeof candidate !== "object" || candidate === null || !("type" in candidate)) {
 		throw new Error("Editor IPC returned no result envelope.");
 	}
 	if (candidate.type === "success" && "value" in candidate) {
-		return candidate as EditorProjectTransport.Result<Value>;
+		return candidate;
 	}
 	// biome-ignore-start lint/plugin/review-long-condition: A failure envelope is usable only with a structured operation and message.
 	if (
@@ -25,7 +27,7 @@ const parseEnvelopeFn = <Value>(candidate: unknown): EditorProjectTransport.Resu
 		typeof candidate.error.operation === "string" &&
 		typeof candidate.error.message === "string"
 	) {
-		return candidate as EditorProjectTransport.Result<Value>;
+		return candidate;
 	}
 	// biome-ignore-end lint/plugin/review-long-condition: Failure envelope admission ends here.
 	throw new Error("Editor IPC returned an invalid result envelope.");

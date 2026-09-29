@@ -43,13 +43,13 @@ export const useFormValidationIssues = (value: object | undefined) => {
 
 /** Selects a collection item only when it contains the form's current validation target. */
 export const useFormValidationFocusIndex = (
-	value: object | undefined,
+	value: unknown,
 	...collectionPath: ReadonlyArray<PropertyKey>
 ) => {
 	const { form, validationIssues } = useFormSession();
 	const values = useStore(form.store, (state) => state.values);
 	return useMemo(() => {
-		if (value === undefined) return undefined;
+		if (typeof value !== "object" || value === null) return undefined;
 		const valuePath = readValuePathFn(values, value);
 		const issue = validationIssues[0];
 		if (valuePath === undefined || issue === undefined) return undefined;

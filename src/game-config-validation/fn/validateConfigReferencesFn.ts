@@ -31,8 +31,8 @@ const validateSelectorReferenceFn = ({
 	selector: SelectorSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
-}) => {
-	if (config.items[selector.itemUid] !== undefined) return [] as GameDiagnosticsSchema.Type;
+}): GameDiagnosticsSchema.Type => {
+	if (config.items[selector.itemUid] !== undefined) return [];
 	return [
 		{
 			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,

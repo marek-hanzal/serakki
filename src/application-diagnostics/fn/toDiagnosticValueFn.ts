@@ -53,8 +53,7 @@ const toUnreadableDiagnosticValueFn = (
 	}
 };
 
-const createDiagnosticRecordFn = (): Record<string, DiagnosticValue> =>
-	Object.create(null) as Record<string, DiagnosticValue>;
+const createDiagnosticRecordFn = (): Record<string, DiagnosticValue> => Object.create(null);
 
 const toDiagnosticScalarFn = (value: unknown, budget: DiagnosticBudget): DiagnosticValue => {
 	if (typeof value === "string") return toDiagnosticStringFn(value, budget);
@@ -118,7 +117,7 @@ const toDiagnosticErrorFn = (
 		if (standardErrorKeys.has(key)) continue;
 		let customValue: unknown;
 		try {
-			customValue = (value as unknown as Record<string, unknown>)[key];
+			customValue = Reflect.get(value, key);
 		} catch (cause) {
 			if (!appendEntryFn(key, () => toUnreadableDiagnosticValueFn(cause, budget))) break;
 			continue;
@@ -171,7 +170,7 @@ const toDiagnosticObjectFn = (
 		}
 		let propertyValue: unknown;
 		try {
-			propertyValue = (value as Record<string, unknown>)[key];
+			propertyValue = Reflect.get(value, key);
 		} catch (cause) {
 			budget.remaining -= entryOverhead;
 			result[boundedKey] = toUnreadableDiagnosticValueFn(cause, budget);

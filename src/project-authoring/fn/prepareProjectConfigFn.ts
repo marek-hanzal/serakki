@@ -17,15 +17,13 @@ const equalProjectValueFn = (left: unknown, right: unknown): boolean => {
 			left.length === right.length &&
 			left.every((value, index) => equalProjectValueFn(value, right[index]))
 		);
-	const leftRecord = left as Record<string, unknown>;
-	const rightRecord = right as Record<string, unknown>;
-	const keys = Object.keys(leftRecord);
+	const keys = Object.keys(left);
 	return (
-		keys.length === Object.keys(rightRecord).length &&
+		keys.length === Object.keys(right).length &&
 		keys.every(
 			(key) =>
-				Object.hasOwn(rightRecord, key) &&
-				equalProjectValueFn(leftRecord[key], rightRecord[key]),
+				Object.hasOwn(right, key) &&
+				equalProjectValueFn(Reflect.get(left, key), Reflect.get(right, key)),
 		)
 	);
 };

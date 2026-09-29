@@ -5,13 +5,19 @@ import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
 
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 
-declare const GameEngineLeaseTypeId: unique symbol;
+const GameEngineLeaseTypeId = Symbol("GameEngineLease");
 
 /** Opaque scoped claim on one exact renderer Game resource acquisition. */
 export interface GameEngineLease {
 	readonly [GameEngineLeaseTypeId]: typeof GameEngineLeaseTypeId;
 	readonly resource: InstalledGameEngineResource;
 }
+
+/** Constructs the opaque claim; the owning service separately tracks its live record. */
+export const makeGameEngineLeaseFn = (resource: InstalledGameEngineResource): GameEngineLease => ({
+	[GameEngineLeaseTypeId]: GameEngineLeaseTypeId,
+	resource,
+});
 
 export namespace GameEngineResourceFx {
 	export interface AcquireProps {

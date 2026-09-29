@@ -82,7 +82,7 @@ const boundedValueFn = (value: unknown, depth = 0): unknown => {
 
 const objectFn = (value: unknown): Record<string, unknown> | undefined =>
 	value !== null && typeof value === "object" && !Array.isArray(value)
-		? (value as Record<string, unknown>)
+		? Object.fromEntries(Object.entries(value))
 		: undefined;
 
 const artworkImportArgumentsFn = (value: unknown): string => {
@@ -166,7 +166,7 @@ const readBoundedBodyFx = Effect.fn("readBoundedBodyFx")(
 
 const parseJsonFn = (text: string): unknown => {
 	try {
-		return JSON.parse(text) as unknown;
+		return JSON.parse(text);
 	} catch {
 		return undefined;
 	}

@@ -8,6 +8,7 @@ import {
 	GameEngineResourceFx,
 	type GameEngineLease,
 	type GameEngineResourceFxService,
+	makeGameEngineLeaseFn,
 } from "~/installed-game/service/GameEngineResourceFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
@@ -27,12 +28,6 @@ interface LeaseRecord {
 	readonly owner: AcquisitionOwner | undefined;
 	readonly token: symbol;
 }
-
-const LeaseRecordTypeId = Symbol("GameEngineLeaseRecord");
-
-type InternalGameEngineLease = GameEngineLease & {
-	readonly [LeaseRecordTypeId]: LeaseRecord;
-};
 
 interface Cancellation {
 	readonly owner: AcquisitionOwner;
@@ -144,6 +139,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				_tag: "Idle",
 				lastFinalized: undefined,
 			});
+			const leaseRecords = new WeakMap<GameEngineLease, LeaseRecord>();
 
 			const withLifecycleLockFx = Effect.fn("GameEngineResourceFx.withLifecycleLockFx")(
 				<Result, Error, Requirements>(effect: Effect.Effect<Result, Error, Requirements>) =>
@@ -627,10 +623,11 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 
 			const makeLeaseFx = Effect.fn("GameEngineAcquisitionFx.makeLeaseFx")(
 				(resource: InstalledGameEngineResource, record: LeaseRecord) =>
-					Effect.succeed({
-						resource,
-						[LeaseRecordTypeId]: record,
-					} as InternalGameEngineLease),
+					Effect.sync(() => {
+						const lease = makeGameEngineLeaseFn(resource);
+						leaseRecords.set(lease, record);
+						return lease;
+					}),
 			);
 
 			const acquireLeaseFx: GameEngineResourceFxService["acquireLeaseFx"] = Effect.fn(
@@ -825,9 +822,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 			)((lease) =>
 				withLifecycleLockFx(
 					Effect.gen(function* () {
-						const record = (lease as Partial<InternalGameEngineLease>)[
-							LeaseRecordTypeId
-						];
+						const record = leaseRecords.get(lease);
 						if (record === undefined) {
 							return yield* Effect.fail(new Error("Unknown Game Engine lease."));
 						}

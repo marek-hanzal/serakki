@@ -42,6 +42,12 @@ const DirectionRules = {
 } as const;
 const AdjacentQuery =
 	'[:find ?index ?next :in $ % ?node :where (adjacent ?e ?node ?next) [?e "edge/index" ?index]]';
+const AdjacentRowsSchema = z.array(
+	z.tuple([
+		z.number().int().nonnegative(),
+		z.string(),
+	]),
+);
 
 interface Snapshot {
 	readonly projectId: string;
@@ -100,7 +106,7 @@ const readOperationFilterFn = (
 		if (key === "outcomeType") return true;
 		if (expected === undefined) return true;
 		if (!Object.hasOwn(operation, key)) return false;
-		const actual = operation[key as keyof GraphDiscoveryOperation];
+		const actual: unknown = Reflect.get(operation, key);
 		if (typeof expected !== "object") return actual === expected;
 		return (
 			typeof actual === "number" &&
@@ -531,15 +537,14 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 				revision: snapshot.revision,
 				query,
 				adjacentFn: (nodeId) =>
-					datascript.q(
-						AdjacentQuery,
-						snapshot.db,
-						DirectionRules[query.direction],
-						nodeId,
-					) as [
-						number,
-						string,
-					][],
+					AdjacentRowsSchema.parse(
+						datascript.q(
+							AdjacentQuery,
+							snapshot.db,
+							DirectionRules[query.direction],
+							nodeId,
+						),
+					),
 			});
 		const parseInputFx = <T>(
 			schema: z.ZodType<T>,
@@ -816,16 +821,13 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			if (query.kind === "connections") {
 				candidates = [
 					...new Set(
-						(
+						AdjacentRowsSchema.parse(
 							datascript.q(
 								AdjacentQuery,
 								captured.db,
 								DirectionRules[query.direction],
 								query.from,
-							) as [
-								number,
-								string,
-							][]
+							),
 						)
 							.filter(
 								([index, next]) =>

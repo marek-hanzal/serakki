@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { EditorMcp } from "~/authoring-mcp/ui/EditorMcp";
-import { type EditorMcpSectionId, EditorMcpSections } from "~/authoring-mcp/ui/EditorMcpSections";
+import { EditorMcpSections } from "~/authoring-mcp/ui/EditorMcpSections";
 
 export const Route = createFileRoute("/editor/$projectId/mcp/$sectionId")({
 	beforeLoad: ({ params }) => {
@@ -17,6 +17,12 @@ export const Route = createFileRoute("/editor/$projectId/mcp/$sectionId")({
 	},
 	component: () => {
 		const { sectionId } = Route.useParams();
-		return <EditorMcp section={sectionId as EditorMcpSectionId} />;
+		return (
+			<EditorMcp
+				section={
+					EditorMcpSections.find((section) => section.id === sectionId)?.id ?? "server"
+				}
+			/>
+		);
 	},
 });

@@ -5,7 +5,8 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { ProjectBoardSection } from "~/project-authoring/ui/ProjectBoardSection";
 import { ProjectImagesSection } from "~/project-authoring/ui/ProjectImagesSection";
 import { ProjectGeneralSection } from "~/project-authoring/ui/ProjectGeneralSection";
-import { type ProjectSectionId, ProjectSectionIds } from "~/project-authoring/type/ProjectSections";
+import { ProjectSectionIds } from "~/project-authoring/type/ProjectSections";
+import { readProjectSectionIdFn } from "~/project-authoring/fn/readProjectSectionIdFn";
 
 export const Route = createFileRoute("/editor/$projectId/project/form/$sectionId")({
 	beforeLoad: ({ params }) => {
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/editor/$projectId/project/form/$sectionId
 	component: () => {
 		const { sectionId } = Route.useParams();
 		const { avatar, space } = Route.useSearch();
-		return match(sectionId as ProjectSectionId)
+		return match(readProjectSectionIdFn(sectionId))
 			.with("introduction", () => {
 				return <ProjectIntroductionSection />;
 			})

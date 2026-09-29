@@ -436,9 +436,13 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 								}),
 							);
 						}
-						// Initialization above has already made this ManagedRuntime hot, so its
-						// construction failures cannot enter a live read's error channel.
-						return managed.runSyncExit(effect) as Exit.Exit<Result, ReadError>;
+						// Initialization above has already built this context. Reading it directly
+						// keeps layer construction errors out of a live query's error channel.
+						const context = managed.cachedContext;
+						if (context === undefined) {
+							return Exit.die(new Error("Game session context is unavailable."));
+						}
+						return Effect.runSyncExitWith(context)(effect);
 					};
 
 					return {
