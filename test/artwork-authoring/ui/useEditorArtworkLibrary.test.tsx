@@ -8,6 +8,8 @@ import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import * as usageModule from "~/game-config-resource/fn/readGameResourceUsagesFn";
+import * as searchModule from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { projectFn, resourceFn } from "./useEditorArtworkLibrary.test/fixtures";
 import type { Project } from "~/project-authoring/type/Project";
 
@@ -271,4 +273,61 @@ it("invalidates usage for same-revision config replacement and does not mix it w
 	]);
 	expect(library?.projectId).toBe("second");
 	expect(library?.projectRevision).toBe(1);
+});
+
+it("reuses the prepared search across settled queries and unrelated Notes refreshes", async () => {
+	state.project = projectFn();
+	const usage = vi.spyOn(usageModule, "readGameResourceUsagesFn");
+	const search = vi.spyOn(searchModule, "createFuzzySearchFn");
+	await renderFn("all");
+	expect(library?.resources).toHaveLength(3);
+	expect(usage).not.toHaveBeenCalled();
+	search.mockClear();
+	for (const query of [
+		"art-spare",
+		"Obsidian obelisk",
+		"art-line",
+	]) {
+		state.notes = [];
+		await renderFn("all", query);
+		expect(library?.resources[0]?.uid).toBe(query === "art-line" ? "art-line" : "art-spare");
+	}
+	expect(search).not.toHaveBeenCalled();
+	expect(usage).not.toHaveBeenCalled();
+
+	await renderFn("unused");
+	expect(library?.resources.map(({ uid }) => uid)).toEqual([
+		"art-spare",
+	]);
+	usage.mockClear();
+	search.mockClear();
+	for (const query of [
+		"art-spare",
+		"Obsidian obelisk",
+		"PNG",
+	]) {
+		state.notes = [];
+		await renderFn("unused", query);
+		expect(library?.resources.map(({ uid }) => uid)).toEqual([
+			"art-spare",
+		]);
+	}
+	expect(search).not.toHaveBeenCalled();
+	expect(usage).not.toHaveBeenCalled();
+
+	// The Notes stream returns fresh empty arrays while loading; they are not new search data.
+	state.loading = true;
+	await renderFn("with-note");
+	search.mockClear();
+	for (const query of [
+		"art-spare",
+		"Obsidian",
+	]) {
+		state.notes = [];
+		await renderFn("with-note", query);
+		expect(library?.resources).toEqual([]);
+		expect(library?.notesLoading).toBe(true);
+	}
+	expect(search).not.toHaveBeenCalled();
+	expect(usage).not.toHaveBeenCalled();
 });
