@@ -41,8 +41,8 @@ export const normalizeArtworkPngFileFx = Effect.fn("normalizeArtworkPngFileFx")(
 							.toColourspace("srgb")
 							.ensureAlpha()
 							.resize({
-								width: ArtworkPngLimits.maxDimension,
-								height: ArtworkPngLimits.maxDimension,
+								width: ArtworkPngLimits.packedMaxDimension,
+								height: ArtworkPngLimits.packedMaxDimension,
 								fit: "inside",
 								withoutEnlargement: true,
 							})
@@ -58,7 +58,7 @@ export const normalizeArtworkPngFileFx = Effect.fn("normalizeArtworkPngFileFx")(
 					const output = await sharp(target).metadata();
 					if (
 						!hasSupportedPngDimensionsFn(output) ||
-						output.width > ArtworkPngLimits.maxDimension ||
+						output.width > ArtworkPngLimits.packedMaxDimension ||
 						output.width !== output.height ||
 						output.channels !== 4
 					)
