@@ -54,6 +54,7 @@ export const editorProjectIpcNote = {
 /** Creates one explicit repository spy for the editor-project IPC boundary. */
 export const createEditorProjectIpcRepository = (): OwnedEditorProjectRepository => ({
 	awaitIdleFx: Effect.void,
+	readProjectSnapshotFx: () => Effect.die("Unexpected conditional native snapshot read."),
 	readResourceLocationFx: () => Effect.die("Unexpected resource location read."),
 	saveBuildVersionFx: vi.fn(({ version }) => Effect.succeed(version)),
 	buildProjectFx: vi.fn(() => Effect.succeed(editorProjectIpcBuild)),
