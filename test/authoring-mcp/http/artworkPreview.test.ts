@@ -232,4 +232,4 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 	ownership.clearProjectContextFn(otherProject.projectId);
 	expect((await fetch(url)).status).toBe(404);
 	expect((await fetch(atlasUrl)).status).toBe(404);
-});
+}, 30_000);

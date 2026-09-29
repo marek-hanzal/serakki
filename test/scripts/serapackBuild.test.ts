@@ -115,6 +115,25 @@ afterEach(async () => {
 });
 
 describe("repository Serapack build cache", () => {
+	it("verifies a cached pack without checking out authored game files", async () => {
+		const cached = join(root, ".ci-cache/serakki.serapack");
+		await mkdir(join(root, ".ci-cache"));
+		await writeFile(cached, "cached pack");
+		await rm(join(root, "game/serakki"), {
+			recursive: true,
+		});
+		await runFn("game:pack", {
+			SERAKKI_PREBUILT_SERAPACK: cached,
+		});
+		expect(await readFile(join(root, artifact), "utf8")).toBe("cached pack");
+		await expect(
+			runFn("game:pack", {
+				SERAKKI_PREBUILT_SERAPACK: cached,
+				FAIL_VERIFY: "1",
+			}),
+		).rejects.toThrow();
+	});
+
 	it("hashes content and membership, excluding Notes and build output", async () => {
 		const initial = await fingerprintFn();
 		expect(initial).toMatch(/^[a-f0-9]{64}$/);
