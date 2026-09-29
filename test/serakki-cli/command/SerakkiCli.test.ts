@@ -343,9 +343,11 @@ describe("game incident CLI", () => {
 				properties: {
 					sessionId: "session:new",
 					sequence: 7,
+					eventCount: 1,
 					eventTypes: [
 						"job:started",
 					],
+					eventTypesTruncated: false,
 					history: diagnosticHistoryEntry,
 					historyTruncated: true,
 				},
