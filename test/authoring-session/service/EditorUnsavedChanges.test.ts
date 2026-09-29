@@ -2,13 +2,13 @@ import { Deferred, Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
-import type { EditorUnsavedChangesLocation } from "~/authoring-session/service/EditorUnsavedChanges";
+import type { BlockerLocation } from "~/tss/type/BlockerLocation";
 
 const createSession = ({ valid = true }: { readonly valid?: boolean } = {}) => ({
 	discardFn: vi.fn(),
 	isDirtyFn: () => true,
 	isValidFn: () => valid,
-	ownsRouteFn: (location: EditorUnsavedChangesLocation) =>
+	ownsRouteFn: (location: BlockerLocation) =>
 		location.routeId === "/editor/$projectId/editor/items/$itemUid/form/$sectionId" &&
 		location.params.projectId === "project" &&
 		location.params.itemUid === "item",
