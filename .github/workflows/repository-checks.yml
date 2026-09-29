@@ -4,7 +4,7 @@ on:
   push:
     branches-ignore:
       - main
-    # Only source, test, build-input, and package-asset changes need this gate.
+    # Source, test, build-input, package-asset, and workflow changes need this gate.
     # A new branch's first push can also include earlier unpublished commits in the path diff.
     # GitHub checks only the first 3,000 changed paths; revisit for bulk mixed pushes.
     paths-ignore:
@@ -13,7 +13,6 @@ on:
       - changelog/**
       - obs/**
       - .llm/**
-      - .github/**
       - AGENTS.md
       - ARCHITECTURE.md
       - CODE_GRAMMAR.md
