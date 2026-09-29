@@ -16,7 +16,10 @@ const pngOptions = {
 
 const hashFileFn = async (path: string) => {
 	const hash = createHash("sha256");
-	for await (const chunk of createReadStream(path)) hash.update(chunk as Buffer);
+	for await (const chunk of createReadStream(path)) {
+		if (!Buffer.isBuffer(chunk)) throw new TypeError("PNG stream yielded non-binary data.");
+		hash.update(chunk);
+	}
 	return hash.digest("hex");
 };
 

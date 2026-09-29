@@ -10,10 +10,7 @@ import { ProjectRepository } from "~/project-authoring/service/ProjectRepository
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { createProjectFormSchema } from "~/project-authoring/schema/createProjectFormSchema";
 import type { Project } from "~/project-authoring/type/Project";
-import {
-	type ProjectFormSchema,
-	ProjectAvatarKeys,
-} from "~/project-authoring/schema/ProjectFormSchema";
+import { type ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
 import { createProjectConfigFn } from "~/project-authoring/fn/createProjectConfigFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
@@ -54,9 +51,8 @@ const readProjectFormValidationLocationFn = (
 
 	const labels = path.flatMap((segment) => {
 		if (typeof segment !== "string") return [];
-		const label =
-			ProjectFormPathLabelBySegment[segment as keyof typeof ProjectFormPathLabelBySegment];
-		return label === undefined
+		const label: unknown = Reflect.get(ProjectFormPathLabelBySegment, segment);
+		return typeof label !== "string"
 			? []
 			: [
 					textFn(label),
@@ -69,12 +65,16 @@ const readProjectFormValuesFn = (project: Pick<Project, "config">): ProjectFormS
 	title: project.config.meta.title,
 	introduction: project.config.meta.introduction ?? "",
 	hero: project.config.resources.hero,
-	avatars: Object.fromEntries(
-		ProjectAvatarKeys.map((slot) => [
-			slot,
-			project.config.resources[slot] ?? "",
-		]),
-	) as ProjectFormSchema.Type["avatars"],
+	avatars: {
+		"avatar-01": project.config.resources["avatar-01"] ?? "",
+		"avatar-02": project.config.resources["avatar-02"] ?? "",
+		"avatar-03": project.config.resources["avatar-03"] ?? "",
+		"avatar-04": project.config.resources["avatar-04"] ?? "",
+		"avatar-05": project.config.resources["avatar-05"] ?? "",
+		"avatar-06": project.config.resources["avatar-06"] ?? "",
+		"avatar-07": project.config.resources["avatar-07"] ?? "",
+		"avatar-08": project.config.resources["avatar-08"] ?? "",
+	},
 	board: {
 		...project.config.meta.board,
 	},

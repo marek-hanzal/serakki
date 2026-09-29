@@ -6,7 +6,8 @@ import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { ProjectBoardDetail } from "~/project-authoring/ui/ProjectBoardDetail";
 import { ProjectImagesDetail } from "~/project-authoring/ui/ProjectImagesDetail";
 import { ProjectGeneralDetail } from "~/project-authoring/ui/ProjectGeneralDetail";
-import { type ProjectSectionId, ProjectSectionIds } from "~/project-authoring/type/ProjectSections";
+import { ProjectSectionIds } from "~/project-authoring/type/ProjectSections";
+import { readProjectSectionIdFn } from "~/project-authoring/fn/readProjectSectionIdFn";
 
 export const Route = createFileRoute("/editor/$projectId/project/detail/$sectionId")({
 	validateSearch: (
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/editor/$projectId/project/detail/$section
 		const { sectionId } = Route.useParams();
 		const { space } = Route.useSearch();
 		const project = useEditorProject();
-		return match(sectionId as ProjectSectionId)
+		return match(readProjectSectionIdFn(sectionId))
 			.with("introduction", () => {
 				return <ProjectIntroductionDetail project={project} />;
 			})

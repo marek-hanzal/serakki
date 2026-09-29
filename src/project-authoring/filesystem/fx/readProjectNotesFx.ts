@@ -38,7 +38,7 @@ const readJsonFilesFx = Effect.fn("readNoteJsonFilesFx")(function* (directory: s
 					Effect.try({
 						try: () => ({
 							file: target,
-							value: JSON.parse(source) as unknown,
+							value: JSON.parse(source),
 						}),
 						catch: (cause) =>
 							new Error(`Editor Note ${target} is invalid.`, {

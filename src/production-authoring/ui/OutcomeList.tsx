@@ -143,7 +143,7 @@ export const OutcomeList = ({
 	const items = project.config.items ?? {};
 	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
-	const invalidOutcomeIndex = useFormValidationFocusIndex(value as object);
+	const invalidOutcomeIndex = useFormValidationFocusIndex(value);
 	const presentations = value.map((outcome) =>
 		readOutcomePresentationFn({
 			outcome,

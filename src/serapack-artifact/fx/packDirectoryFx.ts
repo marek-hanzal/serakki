@@ -118,8 +118,11 @@ const writeSerapackFx = Effect.fn("packDirectoryFx.writeSerapackFx")(
 					if (payload) contentHash.update(bytes);
 				};
 				const copyPayloadFileFn = async (source: string) => {
-					for await (const chunk of createReadStream(source))
-						await writeFn(chunk as Buffer, true);
+					for await (const chunk of createReadStream(source)) {
+						if (!Buffer.isBuffer(chunk))
+							throw new TypeError("Serapack source stream yielded non-binary data.");
+						await writeFn(chunk, true);
+					}
 				};
 				try {
 					const envelopeHeader = new Uint8Array(Magic.byteLength + 4);

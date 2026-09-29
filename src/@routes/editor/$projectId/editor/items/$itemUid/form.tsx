@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, useParams } from "@tanstack/react-router";
 import { Form } from "~/item-authoring/ui/Form";
-import type { OptionalCapability, SectionId } from "~/item-authoring/type/Section";
+import type { OptionalCapability } from "~/item-authoring/type/Section";
+import { readSectionIdFn } from "~/item-authoring/fn/readSectionIdFn";
 
 interface EditorItemFormSearch {
 	readonly defaultTitle?: string;
@@ -114,9 +115,7 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/f
 		const params = useParams({
 			strict: false,
 		});
-		const sectionId = (
-			typeof params.sectionId === "string" ? params.sectionId : "identity"
-		) as SectionId;
+		const sectionId = readSectionIdFn(params.sectionId, "form");
 		return (
 			<Form
 				defaultTitle={defaultTitle}

@@ -49,10 +49,14 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 		return [];
 	}
 
-	const error = result.failure as {
-		readonly _tag?: string;
-	};
-	const failureTag = error._tag ?? "start:unknown";
+	const error = result.failure;
+	const failureTag =
+		typeof error === "object" &&
+		error !== null &&
+		"_tag" in error &&
+		typeof error._tag === "string"
+			? error._tag
+			: "start:unknown";
 	return [
 		{
 			code: DiagnosticCodeEnumSchema.enum.StartInvalid,

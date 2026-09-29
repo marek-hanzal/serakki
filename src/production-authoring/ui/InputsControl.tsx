@@ -40,7 +40,7 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 			index,
 		]),
 	);
-	const invalidInputIndex = useFormValidationFocusIndex(value as object);
+	const invalidInputIndex = useFormValidationFocusIndex(value);
 	const replaceAtFn = (index: number, input: LineInputSchema.Type) => {
 		const next = value.map((current, currentIndex) =>
 			currentIndex === index ? input : current,

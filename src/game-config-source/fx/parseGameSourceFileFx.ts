@@ -51,18 +51,13 @@ export const parseGameSourceFileFx = Effect.fn("parseGameSourceFileFx")(
 				};
 			}
 
-			const gameProjectRoot = relative === "game.json";
-			const parsed = gameProjectRoot
-				? GameFileSchema.safeParse(json)
-				: ItemFileSchema.safeParse(json);
-			if (!parsed.success) {
-				return {
-					diagnostics: gameSourceSchemaDiagnosticsFn(path, parsed.error),
-				};
-			}
-
-			if (gameProjectRoot) {
-				const { version, ...value } = parsed.data as GameFileSchema.Type;
+			if (relative === "game.json") {
+				const parsed = GameFileSchema.safeParse(json);
+				if (!parsed.success)
+					return {
+						diagnostics: gameSourceSchemaDiagnosticsFn(path, parsed.error),
+					};
+				const { version, ...value } = parsed.data;
 				return {
 					source: {
 						path,
@@ -75,47 +70,49 @@ export const parseGameSourceFileFx = Effect.fn("parseGameSourceFileFx")(
 					diagnostics: [],
 				};
 			}
-			if (!gameProjectRoot) {
-				const value = parsed.data as ItemFileSchema.Type;
-				const item = value.item;
-				const segments = relative.split("/");
-				const expectedFilename = `${encodeGameProjectFileStemFn(item.uid)}.json`;
-				const formatError = match(segments)
-					.with(
-						[
-							"items",
-							expectedFilename,
-						],
-						() => undefined,
-					)
-					.with(
-						[
-							"items",
-							P.string,
-						],
-						() =>
-							`Item UID ${JSON.stringify(item.uid)} requires filename ${JSON.stringify(expectedFilename)}.`,
-					)
-					.otherwise(() => "Expected items/<encoded uid>.json.");
-				if (formatError !== undefined) {
-					return {
-						diagnostics: [
-							{
-								code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
-								severity: DiagnosticSeverityEnumSchema.enum.Error,
-								path: [
-									"item",
-								],
-								source: path,
-								message: formatError,
-								issueCode: "game-project-path",
-							},
-						],
-					};
-				}
+			const parsed = ItemFileSchema.safeParse(json);
+			if (!parsed.success)
+				return {
+					diagnostics: gameSourceSchemaDiagnosticsFn(path, parsed.error),
+				};
+			const itemFile = parsed.data;
+			const item = itemFile.item;
+			const segments = relative.split("/");
+			const expectedFilename = `${encodeGameProjectFileStemFn(item.uid)}.json`;
+			const formatError = match(segments)
+				.with(
+					[
+						"items",
+						expectedFilename,
+					],
+					() => undefined,
+				)
+				.with(
+					[
+						"items",
+						P.string,
+					],
+					() =>
+						`Item UID ${JSON.stringify(item.uid)} requires filename ${JSON.stringify(expectedFilename)}.`,
+				)
+				.otherwise(() => "Expected items/<encoded uid>.json.");
+			if (formatError !== undefined) {
+				return {
+					diagnostics: [
+						{
+							code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
+							severity: DiagnosticSeverityEnumSchema.enum.Error,
+							path: [
+								"item",
+							],
+							source: path,
+							message: formatError,
+							issueCode: "game-project-path",
+						},
+					],
+				};
 			}
 
-			const itemFile = parsed.data as ItemFileSchema.Type;
 			return {
 				source: {
 					path,

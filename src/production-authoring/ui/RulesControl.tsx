@@ -569,7 +569,7 @@ export const RulesControl = <Type extends RuleTypeSchema.Type>({
 	readonly showBranchEnd?: boolean;
 }) => {
 	const draftRules = rules;
-	const invalidRuleIndex = useFormValidationFocusIndex(rules as object);
+	const invalidRuleIndex = useFormValidationFocusIndex(rules);
 	const readItemLabelFn = useEditorItemOptionLabel();
 	const translator = useTranslator();
 	const collectionLabel = label ?? translator.textFn("Rules");

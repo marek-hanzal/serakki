@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, useParams } from "@tanstack/react-router";
 
 import { ProjectFormSession } from "~/project-authoring/ui/ProjectFormSession";
-import type { ProjectSectionId } from "~/project-authoring/type/ProjectSections";
+import { readProjectSectionIdFn } from "~/project-authoring/fn/readProjectSectionIdFn";
 
 interface EditorProjectFormSearch {
 	readonly avatar?: number;
@@ -29,9 +29,7 @@ export const Route = createFileRoute("/editor/$projectId/project/form")({
 		const params = useParams({
 			strict: false,
 		});
-		const sectionId = (
-			typeof params.sectionId === "string" ? params.sectionId : "general"
-		) as ProjectSectionId;
+		const sectionId = readProjectSectionIdFn(params.sectionId);
 		return (
 			<ProjectFormSession sectionId={sectionId}>
 				<Outlet />

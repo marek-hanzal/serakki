@@ -152,6 +152,7 @@ const createButtonLinkFn = (CreatedLink: LinkComponent<typeof ButtonAnchor>) =>
 			disabled: undefined,
 			linkDisabled: props.disabled,
 			preload: props.preload ?? "intent",
+			// biome-ignore lint/nursery/noUnsafeTypeAssertion: createElement loses createLink's generic route signature; the wrapper preserves route props and maps disabled/preload.
 		} as never)) as LinkComponent<typeof ButtonAnchor>;
 
 /** Renders the canonical neutral game action with TanStack Router Link semantics. */

@@ -17,5 +17,5 @@ export const reviseRuntimeItemFx = Effect.fn("reviseRuntimeItemFx")(function* <
 	return {
 		...item,
 		revision,
-	} as Item;
+	};
 });

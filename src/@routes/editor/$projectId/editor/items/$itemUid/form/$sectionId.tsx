@@ -7,7 +7,7 @@ import { ArtworkSection } from "~/item-authoring/ui/ArtworkSection";
 import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
 import { MergesSection } from "~/item-authoring/ui/MergesSection";
 import { ProductionSection } from "~/item-authoring/ui/ProductionSection";
-import { type SectionId } from "~/item-authoring/type/Section";
+import { readSectionIdFn } from "~/item-authoring/fn/readSectionIdFn";
 import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
 
 export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/form/$sectionId")({
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/f
 	},
 	component: () => {
 		const { sectionId } = Route.useParams();
-		const section = sectionId as SectionId;
+		const section = readSectionIdFn(sectionId, "form");
 		return match(section)
 			.with("identity", () => {
 				return <IdentitySection />;

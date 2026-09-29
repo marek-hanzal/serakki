@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, useParams } from "@tanstack/react-router";
 
 import { Detail } from "~/item-authoring/ui/Detail";
-import type { SectionId } from "~/item-authoring/type/Section";
+import { readSectionIdFn } from "~/item-authoring/fn/readSectionIdFn";
 
 export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/detail")({
 	component: () => {
@@ -9,9 +9,7 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/d
 		const params = useParams({
 			strict: false,
 		});
-		const sectionId = (
-			typeof params.sectionId === "string" ? params.sectionId : "identity"
-		) as SectionId;
+		const sectionId = readSectionIdFn(params.sectionId);
 		return (
 			<Detail
 				sectionId={sectionId}

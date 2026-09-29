@@ -14,7 +14,7 @@ import { IdentityDetail } from "~/item-authoring/ui/IdentityDetail";
 import { NotFound } from "~/item-authoring/ui/NotFound";
 import { ProductionDetail } from "~/item-authoring/ui/ProductionDetail";
 import { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFilterSchema";
-import { type SectionId } from "~/item-authoring/type/Section";
+import { readSectionIdFn } from "~/item-authoring/fn/readSectionIdFn";
 import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
 import { useItemByUid } from "~/item-authoring/ui/useItemByUid";
 
@@ -65,7 +65,7 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/d
 		});
 		const item = useItemByUid(itemUid);
 		if (item === undefined) return <NotFound uid={itemUid} />;
-		const section = sectionId as SectionId;
+		const section = readSectionIdFn(sectionId);
 		return match(section)
 			.with("identity", () => {
 				return <IdentityDetail item={item} />;

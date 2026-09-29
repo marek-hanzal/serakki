@@ -18,10 +18,10 @@ export const GameProjectJsonSchema = (() => {
 			return;
 		}
 		if (typeof value !== "object" || value === null) return;
-		const record = value as Record<string, unknown>;
-		if (typeof record.$ref === "string" && record.$ref.startsWith("#/$defs/"))
-			record.$ref = `${rootId}${record.$ref}`;
-		for (const child of Object.values(record)) visitFn(child);
+		const reference: unknown = Reflect.get(value, "$ref");
+		if (typeof reference === "string" && reference.startsWith("#/$defs/"))
+			Reflect.set(value, "$ref", `${rootId}${reference}`);
+		for (const child of Object.values(value)) visitFn(child);
 	};
 	visitFn(schema);
 	return schema;
