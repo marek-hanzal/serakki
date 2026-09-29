@@ -313,9 +313,18 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 						readProjectContextFn,
 						runPromiseFn,
 					});
-		const boundNodeHandlerFn = toNodeHandler(observedHandler, {
+		const sdkNodeHandlerFn = toNodeHandler(observedHandler, {
 			onerror: (error) => console.error("Serakki editor MCP request failed.", error),
 		});
+		const boundNodeHandlerFn: NodeMcpHandler = (request, response) => {
+			// The Node/Fetch bridge can close the response while the SDK awaits a tool.
+			// Own the adapter promise for both local and OAuth-protected requests.
+			void sdkNodeHandlerFn(request, response).catch((error) => {
+				if (response.destroyed) return;
+				console.error("Serakki editor MCP response failed.", error);
+				response.destroy();
+			});
+		};
 		const boundArtworkImageHandlerFn: NodeMcpHandler = (request, response) => {
 			const route = readArtworkImageRouteFn(request);
 			if (route.kind === "bad-request") return writeBadRequestFn(response);
