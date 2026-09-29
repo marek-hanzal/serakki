@@ -1,3 +1,4 @@
+import { readEditorFormIssuesFn } from "~/editor-control/fn/readEditorFormIssuesFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -188,16 +189,23 @@ export const useProjectFormController = ({
 			if (notifyOnSaved.current) await onSavedFn?.();
 		},
 	});
+	// Recheck a changed project snapshot through the same form-owned validator.
+	useLayoutEffect(() => {
+		void form.validate("change");
+	}, [
+		form,
+		schema,
+	]);
 	const dirty = useStore(form.store, (state) => state.isDirty);
 	const touched = useStore(form.store, (state) => state.isTouched);
 	const draftRevision = useAuthoringDraftRevision(project.revision, touched);
 	const submitting = useStore(form.store, (state) => state.isSubmitting);
 	const submissionAttempts = useStore(form.store, (state) => state.submissionAttempts);
 	const currentValues = useStore(form.store, (state) => state.values);
+	const validationErrors = useStore(form.store, (state) => state.errorMap.onDynamic);
 	const validationIssues = useAuthoringFormValidation({
-		schema,
+		errors: validationErrors,
 		submissionAttempts,
-		values: currentValues,
 	});
 	const runSaveFn = useCallback(
 		async (notify: boolean) => {
@@ -212,8 +220,9 @@ export const useProjectFormController = ({
 			}
 			if (sessionGeneration.current !== submittedSession) return false;
 			if (!submitSucceeded.current) {
-				const result = schema.safeParse(form.state.values);
-				const issue = result.success ? undefined : result.error.issues[0];
+				const issue = readEditorFormIssuesFn({
+					errors: form.state.errorMap.onDynamic,
+				})[0];
 				if (issue !== undefined) {
 					await onInvalidDestinationFn(readProjectFormDestinationForPathFn(issue.path));
 					const focusInvalidFieldFn = () =>
@@ -235,7 +244,6 @@ export const useProjectFormController = ({
 			dirty,
 			form,
 			onInvalidDestinationFn,
-			schema,
 			submitting,
 		],
 	);

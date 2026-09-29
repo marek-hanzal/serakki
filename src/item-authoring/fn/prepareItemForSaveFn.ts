@@ -1,7 +1,7 @@
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { bindSelfPaidUnitsInputsToOwnerFn } from "./bindSelfPaidUnitsInputsToOwnerFn";
-import { readItemAuthoringIssuesFn } from "./readItemAuthoringIssuesFn";
+import { createItemAuthoringValidatorFn } from "./createItemAuthoringValidatorFn";
 
 export namespace prepareItemForSaveFn {
 	export type Result =
@@ -12,7 +12,7 @@ export namespace prepareItemForSaveFn {
 		| {
 				readonly success: false;
 				readonly kind: "schema" | "authoring";
-				readonly issues: readonly readItemAuthoringIssuesFn.Issue[];
+				readonly issues: readonly createItemAuthoringValidatorFn.Issue[];
 		  };
 
 	export interface Props {
@@ -40,7 +40,7 @@ export const prepareItemForSaveFn = ({
 		...parsed.data,
 		lines: bindSelfPaidUnitsInputsToOwnerFn(parsed.data.lines, parsed.data.uid),
 	};
-	const issues = readItemAuthoringIssuesFn(item, config);
+	const issues = createItemAuthoringValidatorFn(config)(item);
 	return issues.length > 0
 		? {
 				success: false,
