@@ -594,6 +594,17 @@ desktop:build() {
 	build_desktop
 }
 
+# @cmd Validate the authored game without building a Serapack
+# @flag --silent Suppress warning diagnostics
+game:validate() {
+	local -a validate_arguments
+	validate_arguments=(game validate ./game/serakki)
+	if [[ "${argc_silent:-0}" == 1 ]]; then
+		validate_arguments+=(--silent)
+	fi
+	tsx src/serakki-cli/serakki.ts "${validate_arguments[@]}"
+}
+
 # @cmd Build or verify the game Serapack using the compiled CLI
 game:pack() {
 	install_game_serapack
