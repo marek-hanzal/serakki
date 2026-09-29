@@ -44,7 +44,9 @@ export const GameDiagnosticSessionStartedDataSchema = z
 export const GameDiagnosticRuntimeCommittedDataSchema = z
 	.object({
 		sequence: z.number().int().nonnegative(),
+		eventCount: z.number().int().nonnegative(),
 		eventTypes: z.array(z.string().min(1)).max(100),
+		eventTypesTruncated: z.boolean(),
 		history: GameDiagnosticHistoryEntrySchema,
 		historyTruncated: z.boolean(),
 	})

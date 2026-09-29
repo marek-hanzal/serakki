@@ -53,6 +53,8 @@ export namespace installGameDiagnosticsFx {
 
 const fatalStateDiagnosticLengthLimit = 14 * 1_024;
 const fatalErrorDiagnosticLengthLimit = 24 * 1_024;
+// Together with the history's 48 KiB budget, leave room for the 64 KiB record envelope.
+const transitionEventTypesDiagnosticLengthLimit = 4 * 1_024;
 
 export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(function* (
 	props: installGameDiagnosticsFx.Props,
@@ -136,6 +138,10 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 			previousObservedAtMs = observedAtMs;
 			totalHistoryEntries += 1;
 			const diagnosticEntry = toDiagnosticValueResultFn(entry);
+			const eventTypes = toDiagnosticValueResultFn(
+				transition.events.map((event) => event.type),
+				transitionEventTypesDiagnosticLengthLimit,
+			);
 			const record = {
 				category: [
 					"game",
@@ -146,7 +152,9 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 				sessionId,
 				data: {
 					sequence: transition.sequence,
-					eventTypes: transition.events.map((event) => event.type),
+					eventCount: transition.events.length,
+					eventTypes: eventTypes.value,
+					eventTypesTruncated: eventTypes.truncated,
 					history: diagnosticEntry.value,
 					historyTruncated: entry.truncated || diagnosticEntry.truncated,
 				},

@@ -22,8 +22,9 @@ afterEach(() =>
 );
 
 it("logs every committed removal loss beyond the history cap with owner, source, and reason", () => {
+	const accepted: DiagnosticRecord[] = [];
 	const writeFn = vi.fn<(record: DiagnosticRecord) => Promise<void>>((record) => {
-		DiagnosticRecordSchema.parse(record);
+		accepted.push(DiagnosticRecordSchema.parse(record));
 		return Promise.resolve();
 	});
 	Object.defineProperty(globalThis, "window", {
@@ -102,13 +103,9 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 			},
 		}),
 	);
-	expect(writeFn.mock.calls.filter(([record]) => record.category[1] === "removal")).toHaveLength(
-		0,
-	);
+	expect(accepted.filter((record) => record.category[1] === "removal")).toHaveLength(0);
 	listenerFn?.(transition);
-	const audit = writeFn.mock.calls
-		.map(([record]) => record)
-		.filter((record) => record.category[1] === "removal");
+	const audit = accepted.filter((record) => record.category[1] === "removal");
 	expect(audit).toHaveLength(102);
 	expect(audit[0]).toMatchObject({
 		event: "job:aborted",
