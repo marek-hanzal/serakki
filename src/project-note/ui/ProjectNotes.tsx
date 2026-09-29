@@ -210,6 +210,14 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 													</div>
 												)}
 											</header>
+											{editing && controller.editingNoteUnavailable ? (
+												<p
+													className="rounded-lg bg-warning/10 p-3 text-sm text-warning"
+													data-ui="EditorNoteUnavailable"
+												>
+													<Tx label="Edited note unavailable description" />
+												</p>
+											) : null}
 											{editing ? (
 												<NoteForm
 													content={controller.editContent}

@@ -427,6 +427,8 @@ Edit artwork:
   value: Edit artwork
 Edit image:
   value: Edit image
+Edited note unavailable description:
+  value: This note was deleted or unlinked from this view. Your draft is still here. Copy any text you need before canceling. Saving will not recreate a deleted note or overwrite newer changes.
 Editor Board:
   value: Editor Board
 Editor Board help:
