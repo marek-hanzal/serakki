@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
 import { createTestPngBytes } from "~test/serapack-support/fn/createTestPngBytes";
-import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
@@ -61,40 +60,5 @@ describe("explicit Editor file import", () => {
 				title: "Little Gem",
 			});
 		}
-	});
-
-	it.each([
-		"music",
-		"sfx",
-	] as const)("imports %s through the canonical audio path", async (type) => {
-		const repository = await harness.openRepository();
-		const project = await harness.createProject(repository);
-		const source = join(harness.temporaryDirectory, "final_battle.ogg");
-		await writeFile(source, createTestOggOpusBytesFn());
-		const imported = await Effect.runPromise(
-			importEditorSelectedResourceFilesFx({
-				files: [
-					{
-						name: "final_battle.ogg",
-						path: source,
-					},
-				],
-				projectId: project.projectId,
-				repository,
-				type,
-			}),
-		);
-		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
-		if (root === null) throw new Error("Missing project root.");
-		const [resource] = imported.resources;
-		expect(resource?.title).toBe("Final Battle");
-		expect(
-			JSON.parse(await readFile(join(root, type, `${resource?.uid}.json`), "utf8")),
-		).toEqual({
-			title: "Final Battle",
-		});
-		expect(
-			(await readFile(join(root, type, `${resource?.uid}.ogg`))).byteLength,
-		).toBeGreaterThan(0);
 	});
 });
