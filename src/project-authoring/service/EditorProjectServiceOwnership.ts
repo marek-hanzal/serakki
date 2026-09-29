@@ -1,3 +1,4 @@
+import type { ProjectSnapshotRead } from "~/project-authoring/type/ProjectSnapshotRead";
 import type { Effect } from "effect";
 
 import type { Project } from "~/project-authoring/type/Project";
@@ -13,6 +14,11 @@ import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceT
 export interface OwnedEditorProjectRepository
 	extends ProjectRepositoryService,
 		EditorBuildRepositoryService {
+	/** O(1) unchanged reads; changed publications return a detached Project, including same-marker Refresh. */
+	readonly readProjectSnapshotFx: (
+		projectId: string,
+		knownToken?: symbol,
+	) => Effect.Effect<ProjectSnapshotRead | null, ProjectRepositoryError>;
 	readonly dismissInvalidProjectFx: (
 		root: string,
 	) => Effect.Effect<void, ProjectRepositoryError, never>;

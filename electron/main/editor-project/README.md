@@ -49,6 +49,8 @@ One process-lifetime repository owns:
 - One in-memory `ProjectState` per opened project, derived from disk.
 - Current Project, Note and Build operations.
 
+Native readers may use [`readProjectSnapshotFx`](../../../src/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx.ts) from the owned repository contract. It checks the accepted Project under the existing operation semaphore and returns either a detached Project plus an opaque publication token, the same token with `unchanged`, or `null` when absent. Tokens are weakly keyed by immutable internal Project objects; they are not a parallel revision counter. Commits and Refresh replace that object even when disk revision is unchanged; Notes-only writes do not. Tokens never cross renderer IPC or enter files. MCP uses this conditional read to avoid cloning an unchanged project before graph queries; ordinary reads retain their detached-value contract.
+
 The catalog never copies canonical project identity or mutable project fields. `game.json.meta.id` remains project/package identity. Invalid catalog entries stay independently visible with their concrete error until explicitly dismissed by exact root. Dismissal preserves files and persists in the catalog so managed discovery does not restore the row. Explicitly reopening a repaired folder clears dismissal and retains its catalog ownership.
 
 Managed roots may be deleted only by explicit managed-project deletion. External roots are edited in place; deletion only unregisters them. Serakki writes only allowlisted owned paths and preserves `.git` plus unrelated files.
