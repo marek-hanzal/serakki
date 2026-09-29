@@ -1,7 +1,10 @@
+import * as cloning from "~/project-authoring/fn/cloneProjectFn";
+import * as serialization from "~/game-config/fn/serializeGameConfigFn";
+import datascript from "datascript";
 import { Effect } from "effect";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { graphTextFn } from "./graphQuery.test/fixture";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -11,7 +14,10 @@ import {
 	createMcpHarness,
 } from "./support/createMcpHarness";
 
-afterEach(cleanupMcpHarnesses);
+afterEach(async () => {
+	vi.restoreAllMocks();
+	await cleanupMcpHarnesses();
+});
 
 it("refreshes graph results after writes and project switches, rejecting stale revisions", async () => {
 	const { ownership, port, repository } = await createMcpHarness();
@@ -49,6 +55,24 @@ it("refreshes graph results after writes and project switches, rejecting stale r
 	const query = {
 		query: "item:water",
 	};
+	const clone = vi.spyOn(cloning, "cloneProjectFn");
+	const serialize = vi.spyOn(serialization, "serializeGameConfigFn");
+	const init = vi.spyOn(datascript, "init_db");
+	const warm = await Promise.all(
+		Array.from(
+			{
+				length: 3,
+			},
+			() =>
+				client.callTool({
+					name: "graph_search",
+					arguments: query,
+				}),
+		),
+	);
+	expect(clone).toHaveBeenCalledTimes(1);
+	expect(serialize).toHaveBeenCalledTimes(1);
+	expect(init).toHaveBeenCalledTimes(1);
 	const first = graphTextFn(
 		await client.callTool({
 			name: "graph_search",
@@ -56,6 +80,18 @@ it("refreshes graph results after writes and project switches, rejecting stale r
 		}),
 	);
 	expect(first.text).toContain("graph-first [item:water]");
+	for (const reply of warm) expect(graphTextFn(reply)).toEqual(first);
+	expect(clone).toHaveBeenCalledTimes(1);
+	expect(serialize).toHaveBeenCalledTimes(1);
+	await Effect.runPromise(repository.refreshProjectFx("graph-first"));
+	const rematerialized = graphTextFn(
+		await client.callTool({
+			name: "graph_search",
+			arguments: query,
+		}),
+	);
+	expect(rematerialized.snapshotId).toBe(first.snapshotId);
+	expect(init).toHaveBeenCalledTimes(1);
 	await Effect.runPromise(
 		repository.upsertItemFx({
 			projectId: "graph-first",
@@ -101,6 +137,17 @@ it("refreshes graph results after writes and project switches, rejecting stale r
 	expect(refreshed.revision).toBe(changed.revision);
 	expect(refreshed.snapshotId).not.toBe(changed.snapshotId);
 	expect(refreshed.text).toContain("Reloaded without marker change [item:water]");
+	expect(
+		(
+			await client.callTool({
+				name: "graph_search",
+				arguments: {
+					...query,
+					snapshotId: changed.snapshotId,
+				},
+			})
+		).isError,
+	).toBe(true);
 	ownership.setProjectContextFn("graph-second");
 	const second = graphTextFn(
 		await client.callTool({
@@ -110,6 +157,25 @@ it("refreshes graph results after writes and project switches, rejecting stale r
 	);
 	expect(second.projectId).toBe("graph-second");
 	expect(second.text).toContain("graph-second [item:water]");
+	ownership.clearProjectContextFn("graph-second");
+	expect(
+		(
+			await client.callTool({
+				name: "graph_search",
+				arguments: query,
+			})
+		).isError,
+	).toBe(true);
+	ownership.setProjectContextFn("graph-second");
+	await Effect.runPromise(repository.deleteProjectFx("graph-second"));
+	expect(
+		(
+			await client.callTool({
+				name: "graph_search",
+				arguments: query,
+			})
+		).isError,
+	).toBe(true);
 });
 
 it("admits only bounded graph requests and exposes discovery without project context", async () => {

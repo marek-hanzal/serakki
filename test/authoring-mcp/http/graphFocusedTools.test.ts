@@ -79,7 +79,7 @@ it("distinguishes a structural connection from an actual operation flow through 
 
 it("renders mixed focused batches over one snapshot with query-local flows, errors and reusable connections continuation", async () => {
 	const { client, repository } = await createGraphDiscoveryFixtureFn();
-	const readSpy = vi.spyOn(repository, "readProjectFx");
+	const readSpy = vi.spyOn(repository, "readProjectSnapshotFx");
 	const batch = graphTextFn(
 		await client.callTool({
 			name: "graph_batch",
@@ -167,7 +167,7 @@ it("exposes aggregate counts and ranked owner pages through standalone and mixed
 	expect(count.text).toContain("Count: 3");
 	expect(count.text).toContain("truncated: false");
 	expect(count.operationIds).toEqual([]);
-	const readSpy = vi.spyOn(repository, "readProjectFx");
+	const readSpy = vi.spyOn(repository, "readProjectSnapshotFx");
 	const request = {
 		queries: [
 			{

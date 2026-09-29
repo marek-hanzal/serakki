@@ -66,20 +66,28 @@ it("counts the whole filtered operation index rather than the listing limit, pre
 	];
 	for (const filter of filters) {
 		const listed = await Effect.runPromise(
-			graph.discoveryFx(project, {
-				kind: "operations",
-				...filter,
-			}),
+			graph.publishFx(project).pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						kind: "operations",
+						...filter,
+					}),
+				),
+			),
 		);
 		const counted = await Effect.runPromise(
-			graph.discoveryFx(project, {
-				kind: "operations",
-				...filter,
-				limit: 1,
-				aggregate: {
-					mode: "count",
-				},
-			}),
+			graph.publishFx(project).pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						kind: "operations",
+						...filter,
+						limit: 1,
+						aggregate: {
+							mode: "count",
+						},
+					}),
+				),
+			),
 		);
 		expect(counted.aggregation).toEqual({
 			mode: "count",
@@ -125,7 +133,11 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 		},
 		limit: 1,
 	};
-	const first = await Effect.runPromise(graph.discoveryFx(project, query));
+	const first = await Effect.runPromise(
+		graph
+			.publishFx(project)
+			.pipe(Effect.flatMap((publishedGraph) => publishedGraph.discoveryFx(query))),
+	);
 	expect(first.aggregation).toEqual({
 		mode: "group",
 		by: "owner",
@@ -149,7 +161,11 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 		snapshotId: first.snapshotId,
 		revision: first.revision,
 	};
-	const second = await Effect.runPromise(graph.discoveryFx(project, nextQuery));
+	const second = await Effect.runPromise(
+		graph
+			.publishFx(project)
+			.pipe(Effect.flatMap((publishedGraph) => publishedGraph.discoveryFx(nextQuery))),
+	);
 	expect(second.aggregation).toMatchObject({
 		count: 4,
 		groups: [
@@ -160,10 +176,14 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 		],
 	});
 	const last = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			...nextQuery,
-			cursor: second.nextCursor,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					...nextQuery,
+					cursor: second.nextCursor,
+				}),
+			),
+		),
 	);
 	expect(last.aggregation).toMatchObject({
 		groups: [
@@ -198,17 +218,27 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 	]) {
 		const failure = await Effect.runPromise(
 			graph
-				.discoveryFx(project, {
-					...nextQuery,
-					...change,
-				})
+				.publishFx(project)
+				.pipe(
+					Effect.flatMap((publishedGraph) =>
+						publishedGraph.discoveryFx({
+							...nextQuery,
+							...change,
+						}),
+					),
+				)
 				.pipe(Effect.flip),
 		);
 		expect(failure.reason).toBe("invalid-query");
 	}
 	const changed = structuredClone(project);
 	requireConfigItem(changed.config, "B").title = "New title";
-	const stale = await Effect.runPromise(graph.discoveryFx(changed, nextQuery).pipe(Effect.flip));
+	const stale = await Effect.runPromise(
+		graph
+			.publishFx(changed)
+			.pipe(Effect.flatMap((publishedGraph) => publishedGraph.discoveryFx(nextQuery)))
+			.pipe(Effect.flip),
+	);
 	expect(stale.reason).toBe("stale-snapshot");
 });
 
@@ -223,16 +253,20 @@ it("groups repeated line titles and keeps inapplicable properties distinct witho
 		),
 	];
 	const titles = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			operationKinds: [
-				"line",
-			],
-			aggregate: {
-				mode: "group",
-				by: "lineTitle",
-			},
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					operationKinds: [
+						"line",
+					],
+					aggregate: {
+						mode: "group",
+						by: "lineTitle",
+					},
+				}),
+			),
+		),
 	);
 	expect(titles.aggregation).toMatchObject({
 		count: 4,
@@ -253,13 +287,17 @@ it("groups repeated line titles and keeps inapplicable properties distinct witho
 		],
 	});
 	const action = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			aggregate: {
-				mode: "group",
-				by: "action",
-			},
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					aggregate: {
+						mode: "group",
+						by: "action",
+					},
+				}),
+			),
+		),
 	);
 	expect(action.aggregation).toMatchObject({
 		count: 7,
@@ -302,12 +340,16 @@ it("reports partial aggregates as lower bounds and never issues unstable ranked-
 		},
 	]) {
 		const result = await Effect.runPromise(
-			graph.discoveryFx(project, {
-				kind: "operations",
-				aggregate,
-				maxExpansions: 1,
-				limit: 1,
-			}),
+			graph.publishFx(project).pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						kind: "operations",
+						aggregate,
+						maxExpansions: 1,
+						limit: 1,
+					}),
+				),
+			),
 		);
 		expect(result.aggregation).toMatchObject({
 			count: 1,
@@ -338,17 +380,20 @@ it("does not turn an aggregation timeout before the first row into an exact zero
 				},
 				timeoutMs: 1,
 			};
-			const timed = yield* graph.discoveryFx(project, query).pipe(
-				Effect.provideService(Clock.Clock, {
-					currentTimeNanos: clock.currentTimeNanos,
-					currentTimeNanosUnsafe: () => clock.currentTimeNanosUnsafe(),
-					monotonicTimeNanos: clock.monotonicTimeNanos,
-					monotonicTimeNanosUnsafe: () => clock.monotonicTimeNanosUnsafe(),
-					sleep: (duration) => clock.sleep(duration),
-					currentTimeMillis: Effect.sync(() => reads++ * 2),
-					currentTimeMillisUnsafe: () => reads++ * 2,
-				}),
-			);
+			const timed = yield* graph
+				.publishFx(project)
+				.pipe(Effect.flatMap((publishedGraph) => publishedGraph.discoveryFx(query)))
+				.pipe(
+					Effect.provideService(Clock.Clock, {
+						currentTimeNanos: clock.currentTimeNanos,
+						currentTimeNanosUnsafe: () => clock.currentTimeNanosUnsafe(),
+						monotonicTimeNanos: clock.monotonicTimeNanos,
+						monotonicTimeNanosUnsafe: () => clock.monotonicTimeNanosUnsafe(),
+						sleep: (duration) => clock.sleep(duration),
+						currentTimeMillis: Effect.sync(() => reads++ * 2),
+						currentTimeMillisUnsafe: () => reads++ * 2,
+					}),
+				);
 			expect(timed.status).toBe("unknown");
 			expect(timed.aggregation).toEqual({
 				mode: "count",
@@ -359,10 +404,14 @@ it("does not turn an aggregation timeout before the first row into an exact zero
 				"timeout",
 			]);
 			expect(timed.nextCursor).toBeUndefined();
-			const retried = yield* graph.discoveryFx(project, {
-				...query,
-				timeoutMs: 1000,
-			});
+			const retried = yield* graph.publishFx(project).pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						...query,
+						timeoutMs: 1000,
+					}),
+				),
+			);
 			expect(retried.aggregation).toEqual({
 				mode: "count",
 				count: 1,

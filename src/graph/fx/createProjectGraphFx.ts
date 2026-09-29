@@ -33,6 +33,7 @@ import { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { GraphFacts, GraphOperation } from "~/graph/type/GraphFacts";
 import type { GraphResult } from "~/graph/type/GraphResult";
+import type { ProjectGraphSnapshot } from "~/graph/type/ProjectGraphSnapshot";
 import type { ProjectGraph } from "~/graph/type/ProjectGraph";
 import type { Project } from "~/project-authoring/type/Project";
 
@@ -309,8 +310,8 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 		let snapshot: Snapshot | undefined;
 		const captureSnapshotFx = (project: Project) =>
 			Effect.sync(() => {
-				// Hard Refresh can rematerialize edited files without changing the persisted marker.
-				// Comparing serialized authoring data is much cheaper than rebuilding DataScript.
+				// Admission, not each query, compares content: Refresh may keep the persisted marker.
+				// Never infer unchanged content from caller identity or revision alone.
 				const configKey = JSON.stringify(serializeGameConfigFn(project.config));
 				if (
 					snapshot?.projectId !== project.projectId ||
@@ -611,18 +612,11 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 		});
 
 		const queryFx = Effect.fn("ProjectGraph.queryFx")(function* (
-			project: Project,
+			captured: Snapshot,
 			input: unknown,
 		) {
 			const query = yield* parseInputFx(GraphQuerySchema, input);
-			yield* assertPinsFx(
-				{
-					revision: project.revision,
-					snapshotId: "",
-				},
-				query,
-			);
-			const captured = yield* captureSnapshotFx(project);
+			yield* assertPinsFx(captured, query);
 			return yield* runQueryFx(captured, query);
 		});
 		const runSearchDiscoveryFn = (
@@ -1098,27 +1092,11 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 				return yield* runStructuralDiscoveryFx(captured, query);
 			return yield* runPagedDiscoveryFx(captured, query);
 		});
-		const discoveryFx = Effect.fn("ProjectGraph.discoveryFx")(function* (
-			project: Project,
-			input: unknown,
-		) {
-			const query = yield* parseInputFx(GraphDiscoveryQuerySchema, input);
-			if (query.revision !== undefined && query.revision !== project.revision)
-				return yield* Effect.fail(
-					new GraphQueryError({
-						reason: "stale-revision",
-						message: `Requested revision ${query.revision}; current project revision is ${project.revision}.`,
-					}),
-				);
-			const captured = yield* captureSnapshotFx(project);
-			return yield* runDiscoveryFx(captured, query);
-		});
 		const batchFx = Effect.fn("ProjectGraph.batchFx")(function* (
-			project: Project,
+			captured: Snapshot,
 			input: unknown,
 		): Effect.fn.Return<GraphBatchResult, GraphQueryError> {
 			const request = yield* parseInputFx(GraphBatchQuerySchema, input);
-			const captured = yield* captureSnapshotFx(project);
 			yield* assertPinsFx(captured, request);
 			const nodes = new Map<string, GraphDiscoveryResult["nodes"][number]>();
 			const edges = new Map<string, GraphDiscoveryResult["edges"][number]>();
@@ -1194,11 +1172,10 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			};
 		});
 		const readOperationsFx = Effect.fn("ProjectGraph.readOperationsFx")(function* (
-			project: Project,
+			captured: Snapshot,
 			input: unknown,
 		): Effect.fn.Return<GraphOperationReadResult, GraphQueryError> {
 			const request = yield* parseInputFx(GraphOperationReadSchema, input);
-			const captured = yield* captureSnapshotFx(project);
 			yield* assertPinsFx(captured, request);
 			const operations: GraphFacts["operations"][number][] = [];
 			const issues: GraphOperationReadResult["issues"][number][] = [];
@@ -1224,11 +1201,20 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			});
 		});
 
+		const publishFx = Effect.fn("ProjectGraph.publishFx")(function* (project: Project) {
+			const captured = yield* captureSnapshotFx(project);
+			return {
+				projectId: captured.projectId,
+				revision: captured.revision,
+				snapshotId: captured.snapshotId,
+				queryFx: (input) => queryFx(captured, input),
+				discoveryFx: (input) => runDiscoveryFx(captured, input),
+				batchFx: (input) => batchFx(captured, input),
+				readOperationsFx: (input) => readOperationsFx(captured, input),
+			} satisfies ProjectGraphSnapshot;
+		});
 		return {
-			queryFx,
-			discoveryFx,
-			batchFx,
-			readOperationsFx,
+			publishFx,
 		};
 	},
 );

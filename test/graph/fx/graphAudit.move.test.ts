@@ -106,29 +106,41 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 	};
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const outputParticipation = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			participant: "item:mover",
-			role: "output",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					participant: "item:mover",
+					role: "output",
+				}),
+			),
+		),
 	);
 	expect(outputParticipation.operations.map((operation) => operation.title)).toEqual([
 		"wander",
 	]);
 	const behavior = (
 		await Effect.runPromise(
-			graph.discoveryFx(project, {
-				kind: "audit",
-				audit: "no-behavior",
-			}),
+			graph.publishFx(project).pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						kind: "audit",
+						audit: "no-behavior",
+					}),
+				),
+			),
 		)
 	).audit!;
 	const unproduced = (
 		await Effect.runPromise(
-			graph.discoveryFx(project, {
-				kind: "audit",
-				audit: "no-producer",
-			}),
+			graph.publishFx(project).pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						kind: "audit",
+						audit: "no-producer",
+					}),
+				),
+			),
 		)
 	).audit!;
 	for (const uid of [
@@ -172,33 +184,41 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 	expect(unproduced.matches.map((match) => match.nodeId)).not.toContain("item:product");
 	const count = (
 		await Effect.runPromise(
-			graph.discoveryFx(project, {
-				kind: "audit",
-				audit: "no-behavior",
-				mode: "count",
-			}),
+			graph.publishFx(project).pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						kind: "audit",
+						audit: "no-behavior",
+						mode: "count",
+					}),
+				),
+			),
 		)
 	).audit!;
 	expect(count.count).toBe(behavior.count);
 	const batch = await Effect.runPromise(
-		graph.batchFx(project, {
-			queries: [
-				{
-					id: "behavior",
-					query: {
-						kind: "audit",
-						audit: "no-behavior",
-					},
-				},
-				{
-					id: "producer",
-					query: {
-						kind: "audit",
-						audit: "no-producer",
-					},
-				},
-			],
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.batchFx({
+					queries: [
+						{
+							id: "behavior",
+							query: {
+								kind: "audit",
+								audit: "no-behavior",
+							},
+						},
+						{
+							id: "producer",
+							query: {
+								kind: "audit",
+								audit: "no-producer",
+							},
+						},
+					],
+				}),
+			),
+		),
 	);
 	expect(batch.queries[0]?.audit?.count).toBe(behavior.count);
 	expect(batch.queries[1]?.audit?.count).toBe(unproduced.count);

@@ -1,4 +1,4 @@
-import type { EditorGraphWorker } from "~/graph/worker/createEditorGraphWorkerFx";
+import type { EditorGraphSnapshot } from "~/graph/worker/createEditorGraphWorkerFx";
 import { Effect } from "effect";
 import { useEffect, useState } from "react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
@@ -26,14 +26,14 @@ export const useEditorGraphQuery = (query: GraphQuerySchema.Type): EditorGraphQu
 	const session = useEditorGraphSession();
 	const [settled, setSettledFn] = useState<{
 		readonly project: Project;
-		readonly worker: EditorGraphWorker;
+		readonly worker: EditorGraphSnapshot;
 		readonly query: GraphQuerySchema.Type;
 		readonly state: EditorGraphQueryState;
 	}>();
 	useEffect(() => {
 		if (session.status !== "ready") return;
 		const controller = new AbortController();
-		void Effect.runPromise(session.worker.queryFx(project, query), {
+		void Effect.runPromise(session.worker.queryFx(query), {
 			signal: controller.signal,
 		})
 			.then((result) => {
