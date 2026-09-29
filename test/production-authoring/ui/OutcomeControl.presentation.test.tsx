@@ -8,7 +8,7 @@ vi.mock("~/item-authoring/ui/FormContext", () => ({
 	useFormSession: () => ({}),
 }));
 vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
-	useFormValidationFocusIndex: () => undefined,
+	useFormValidationFocus: () => undefined,
 	useFormValidationIssues: () => [],
 }));
 vi.mock("~/translation/ui/useTranslator", () => ({

@@ -9,7 +9,7 @@ import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSe
 import { EditorFormSection } from "~/editor-control/ui/EditorFormSection";
 import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { useFormSession } from "~/item-authoring/ui/FormContext";
-import { useFormValidationFocusIndex } from "~/item-authoring/ui/useFormValidationIssues";
+import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationIssues";
 import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
@@ -48,7 +48,7 @@ export const ProductionLinesSection = ({
 	const { form, project, productionLineUid } = useFormSession();
 	const translator = useTranslator();
 	const allLines = useStore(form.store, (state) => state.values.lines) ?? [];
-	const invalidLineIndex = useFormValidationFocusIndex(allLines);
+	const invalidLineFocus = useFormValidationFocus(allLines);
 	const section = LineSections[kind];
 	const indices = allLines.flatMap((line, index) =>
 		readLineSectionFn(line) === section.section
@@ -125,10 +125,14 @@ export const ProductionLinesSection = ({
 							0,
 							lines.findIndex((line) => line.uid === productionLineUid),
 						)}
-						selectedIndex={
-							invalidLineIndex === undefined || !indices.includes(invalidLineIndex)
+						focusRequest={
+							invalidLineFocus === undefined ||
+							!indices.includes(invalidLineFocus.index)
 								? undefined
-								: indices.indexOf(invalidLineIndex)
+								: {
+										...invalidLineFocus,
+										index: indices.indexOf(invalidLineFocus.index),
+									}
 						}
 						label={title}
 						navigationCard

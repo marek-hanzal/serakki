@@ -14,7 +14,7 @@ import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemSearc
 import { useFormSession } from "~/item-authoring/ui/FormContext";
 import { useStore } from "@tanstack/react-form";
 import {
-	useFormValidationFocusIndex,
+	useFormValidationFocus,
 	useFormValidationIssues,
 } from "~/item-authoring/ui/useFormValidationIssues";
 import { readEditorFormValidationIssuesFn } from "~/editor-control/fn/readEditorFormValidationIssuesFn";
@@ -40,7 +40,7 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 			index,
 		]),
 	);
-	const invalidInputIndex = useFormValidationFocusIndex(value);
+	const invalidInputFocus = useFormValidationFocus(value);
 	const replaceAtFn = (index: number, input: LineInputSchema.Type) => {
 		const next = value.map((current, currentIndex) =>
 			currentIndex === index ? input : current,
@@ -255,7 +255,7 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 				onRemoveFn={(index) =>
 					onChangeFn(value.filter((_current, currentIndex) => currentIndex !== index))
 				}
-				selectedIndex={invalidInputIndex}
+				focusRequest={invalidInputFocus}
 			>
 				{(index) => (
 					<InputControl

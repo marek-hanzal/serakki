@@ -1,7 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { NoteContentMaxLength, type NoteSchema } from "~/project-note/schema/NoteSchema";
 import type { useProjectNotes } from "~/project-note/ui/useProjectNotes";
+
+const sameUidsFn = (left: ReadonlyArray<string>, right: ReadonlyArray<string>) =>
+	left.length === right.length && left.every((uid, index) => uid === right[index]);
 
 export namespace useNotesController {
 	export interface Props {
@@ -11,6 +16,7 @@ export namespace useNotesController {
 		readonly defaultItemUids: ReadonlyArray<string>;
 		readonly requiredCurrentResourceUid?: string;
 		readonly defaultResourceUids: ReadonlyArray<string>;
+		readonly resourceType?: "artwork" | "image";
 	}
 	export interface Output {
 		readonly cancelEditFn: () => void;
@@ -51,16 +57,16 @@ export const useNotesController = ({
 	defaultItemUids,
 	requiredCurrentResourceUid,
 	defaultResourceUids,
+	resourceType = "artwork",
 }: useNotesController.Props): useNotesController.Output => {
+	const project = useEditorProject();
 	const { error, loaded, loading, pending, runFn } = collection;
 	const [newResourceUids, setNewResourceUidsFn] = useState(defaultResourceUids);
 	const [editResourceUids, setEditResourceUidsFn] = useState<ReadonlyArray<string>>([]);
 	const [newItemUids, setNewItemUidsFn] = useState(defaultItemUids);
 	const [editItemUids, setEditItemUidsFn] = useState<ReadonlyArray<string>>([]);
 	const [editContent, setEditContentFn] = useState("");
-	const [editingNote, setEditingNoteFn] = useState<
-		Pick<NoteSchema.Type, "noteId" | "updatedAtMs"> | undefined
-	>();
+	const [editingNote, setEditingNoteFn] = useState<NoteSchema.Type>();
 	const [newContent, setNewContentFn] = useState("");
 	const editingNoteId = editingNote?.noteId;
 
@@ -80,44 +86,55 @@ export const useNotesController = ({
 		loaded && !pending && newContentLength > 0 && newContentLength <= NoteContentMaxLength;
 	const canSaveEdit =
 		!pending && editContentLength > 0 && editContentLength <= NoteContentMaxLength;
-	const createFn = () => {
-		if (!canCreate) return;
-		void runFn({
-			action: "create",
-			content: newContent,
-			resourceUids: [
-				...new Set(
-					requiredCurrentResourceUid === undefined
-						? newResourceUids
-						: [
-								...newResourceUids,
-								requiredCurrentResourceUid,
-							],
-				),
-			],
-			itemUids: [
-				...new Set(
-					requiredCurrentItemUid === undefined
-						? newItemUids
-						: [
-								...newItemUids,
-								requiredCurrentItemUid,
-							],
-				),
-			],
-		})
-			.then(() => {
-				setNewContentFn("");
-				setNewItemUidsFn(defaultItemUids);
-				setNewResourceUidsFn(defaultResourceUids);
-			})
-			.catch(() => undefined);
+	const newDirty =
+		newContent.length > 0 ||
+		!sameUidsFn(newItemUids, defaultItemUids) ||
+		!sameUidsFn(newResourceUids, defaultResourceUids);
+	const editDirty =
+		editingNote !== undefined &&
+		(editContent !== editingNote.content ||
+			!sameUidsFn(editItemUids, editingNote.itemUids) ||
+			!sameUidsFn(editResourceUids, editingNote.resourceUids));
+	const dirtyRef = useRef(newDirty || editDirty);
+	dirtyRef.current = newDirty || editDirty;
+	const persistNewFn = async () => {
+		if (!canCreate) return false;
+		try {
+			await runFn({
+				action: "create",
+				content: newContent,
+				resourceUids: [
+					...new Set(
+						requiredCurrentResourceUid === undefined
+							? newResourceUids
+							: [
+									...newResourceUids,
+									requiredCurrentResourceUid,
+								],
+					),
+				],
+				itemUids: [
+					...new Set(
+						requiredCurrentItemUid === undefined
+							? newItemUids
+							: [
+									...newItemUids,
+									requiredCurrentItemUid,
+								],
+					),
+				],
+			});
+			dirtyRef.current = editDirty;
+			setNewContentFn("");
+			setNewItemUidsFn(defaultItemUids);
+			setNewResourceUidsFn(defaultResourceUids);
+			return true;
+		} catch {
+			return false;
+		}
 	};
 	const startEditFn = (note: NoteSchema.Type) => {
-		setEditingNoteFn({
-			noteId: note.noteId,
-			updatedAtMs: note.updatedAtMs,
-		});
+		setEditingNoteFn(note);
 		setEditContentFn(note.content);
 		setEditItemUidsFn(note.itemUids);
 		setEditResourceUidsFn(note.resourceUids);
@@ -127,26 +144,56 @@ export const useNotesController = ({
 		setEditingNoteFn(undefined);
 		setEditContentFn("");
 	};
-	const saveEditFn = () => {
-		if (!canSaveEdit || editingNote === undefined) return;
-		void runFn({
-			action: "update",
-			noteId: editingNote.noteId,
-			content: editContent,
-			resourceUids: [
-				...editResourceUids,
-			],
-			itemUids: [
-				...editItemUids,
-			],
-			expectedUpdatedAtMs: editingNote.updatedAtMs,
-		})
-			.then(() => {
-				setEditingNoteFn(undefined);
-				setEditContentFn("");
-			})
-			.catch(() => undefined);
+	const persistEditFn = async () => {
+		if (!canSaveEdit || editingNote === undefined) return false;
+		try {
+			await runFn({
+				action: "update",
+				noteId: editingNote.noteId,
+				content: editContent,
+				resourceUids: [
+					...editResourceUids,
+				],
+				itemUids: [
+					...editItemUids,
+				],
+				expectedUpdatedAtMs: editingNote.updatedAtMs,
+			});
+			dirtyRef.current = newDirty;
+			setEditingNoteFn(undefined);
+			setEditContentFn("");
+			return true;
+		} catch {
+			return false;
+		}
 	};
+	const projectPath = `/editor/${encodeURIComponent(project.projectId)}`;
+	let notesPath = `${projectPath}/notes`;
+	if (requiredCurrentItemUid !== undefined)
+		notesPath = `${projectPath}/editor/items/${encodeURIComponent(requiredCurrentItemUid)}/detail/notes`;
+	else if (requiredCurrentResourceUid !== undefined)
+		notesPath = `${projectPath}/${resourceType === "image" ? "images" : "artwork"}/${encodeURIComponent(requiredCurrentResourceUid)}/detail/notes`;
+	useEditorUnsavedChangesRegistration({
+		id: `notes:${notesPath}`,
+		isDirtyFn: () => dirtyRef.current,
+		isValidFn: () => (!newDirty || canCreate) && (!editDirty || canSaveEdit),
+		ownsPathnameFn: (pathname) => pathname === notesPath,
+		discardFn: () => {
+			dirtyRef.current = false;
+			setNewContentFn("");
+			setNewItemUidsFn(defaultItemUids);
+			setNewResourceUidsFn(defaultResourceUids);
+			setEditingNoteFn(undefined);
+			setEditContentFn("");
+		},
+		saveFn: async () => {
+			// One Notes surface can hold both drafts; serialize their writes through its command Atom.
+			if (editDirty && !(await persistEditFn())) return false;
+			if (newDirty && !(await persistNewFn())) return false;
+			dirtyRef.current = false;
+			return true;
+		},
+	});
 	const removeFn = (note: NoteSchema.Type) => {
 		if (pending) return;
 		void runFn({
@@ -188,7 +235,7 @@ export const useNotesController = ({
 		cancelEditFn,
 		canCreate,
 		canSaveEdit,
-		createFn,
+		createFn: () => void persistNewFn(),
 		editContent,
 		editItemUids,
 		editResourceUids,
@@ -211,7 +258,7 @@ export const useNotesController = ({
 		pending,
 		removeFn,
 		retryFn,
-		saveEditFn,
+		saveEditFn: () => void persistEditFn(),
 		setEditContentFn,
 		setEditItemUidsFn,
 		setEditResourceUidsFn,

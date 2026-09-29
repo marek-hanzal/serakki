@@ -3,7 +3,7 @@ import { useEditorDiscardShortcut } from "~/editor-control/ui/useEditorDiscardSh
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Tx } from "~/translation/ui/Tx";
 import { Save, Trash2 } from "lucide-react";
-import type { PropsWithChildren, ReactNode } from "react";
+import type { PropsWithChildren, ReactNode, SyntheticEvent } from "react";
 
 import {
 	EditorSectionNavigation,
@@ -88,6 +88,12 @@ export const EditorFormSectionPage = ({
 		saveEnabled: saveEnabled && !saving,
 		saveFn,
 	});
+	const blockSavingInteractionFn = (event: SyntheticEvent<HTMLFieldSetElement>) => {
+		if (!saving) return;
+		// React capture follows owned portals outside the native disabled fieldset.
+		event.preventDefault();
+		event.stopPropagation();
+	};
 	return (
 		<EditorSectionPage
 			contentMode={contentMode}
@@ -145,6 +151,8 @@ export const EditorFormSectionPage = ({
 							className="contents"
 							disabled={saving}
 							inert={saving}
+							onClickCapture={blockSavingInteractionFn}
+							onKeyDownCapture={blockSavingInteractionFn}
 						>
 							{children}
 						</fieldset>

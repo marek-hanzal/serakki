@@ -10,7 +10,7 @@ import { RollSetControl } from "~/production-authoring/ui/RollSetControl";
 import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
 import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemSearchOptions";
 import {
-	useFormValidationFocusIndex,
+	useFormValidationFocus,
 	useFormValidationIssues,
 } from "~/item-authoring/ui/useFormValidationIssues";
 import { readRequiredEditorCollectionErrorFn } from "~/editor-control/fn/readRequiredEditorCollectionErrorFn";
@@ -49,7 +49,7 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 	const readItemLabelFn = useEditorItemOptionLabel();
 	const validationIssues = useFormValidationIssues(value);
 	const sets = value ?? [];
-	const invalidSetIndex = useFormValidationFocusIndex(value);
+	const invalidSetFocus = useFormValidationFocus(value);
 	const collections = sets.map((set) =>
 		readOutcomeCollectionSummaryFn({
 			outcomes: set.roll.flatMap((roll) => roll.outcome),
@@ -105,7 +105,7 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 						index,
 					})
 				}
-				selectedIndex={invalidSetIndex}
+				focusRequest={invalidSetFocus}
 			>
 				{(index) => {
 					const set = sets[index];

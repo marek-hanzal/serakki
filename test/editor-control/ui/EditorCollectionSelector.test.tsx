@@ -37,6 +37,59 @@ const changeInput = async (input: HTMLInputElement, value: string) => {
 };
 
 describe("EditorCollectionSelector", () => {
+	it("allows selecting another entry after validation focuses an invalid entry", async () => {
+		vi.useFakeTimers();
+		const container = document.createElement("div");
+		document.body.append(container);
+		const root = createRoot(container);
+		roots.push(root);
+		const renderFn = (index?: number, attempt = 1) =>
+			act(async () => {
+				root.render(
+					<TranslationTestProvider>
+						<EditorCollectionSelector
+							count={2}
+							itemLabelFn={(index) =>
+								[
+									"First",
+									"Second",
+								][index]
+							}
+							label="Entries"
+							focusRequest={
+								index === undefined
+									? undefined
+									: {
+											index,
+											attempt,
+										}
+							}
+						>
+							{(index) => <output>{index}</output>}
+						</EditorCollectionSelector>
+					</TranslationTestProvider>,
+				);
+			});
+		await renderFn();
+		await renderFn(1);
+		expect(container.querySelector("output")?.textContent).toBe("1");
+		const input = container.querySelector<HTMLInputElement>('input[type="search"]');
+		if (input === null) throw new Error("Expected collection search input.");
+		await act(async () => input.click());
+		await act(async () => vi.advanceTimersByTime(250));
+		const firstOption = document.querySelector<HTMLButtonElement>(
+			'[data-ui="EditorSearchComboboxOption"]',
+		);
+		if (firstOption === null) throw new Error("Expected first collection option.");
+		await act(async () => firstOption.click());
+		expect(input.value).toBe("First");
+		expect(container.querySelector("output")?.textContent).toBe("0");
+		await renderFn(1);
+		expect(container.querySelector("output")?.textContent).toBe("0");
+		await renderFn(1, 2);
+		expect(container.querySelector("output")?.textContent).toBe("1");
+	});
+
 	it("duplicates the selected entry and moves selection to the inserted copy", async () => {
 		const container = document.createElement("div");
 		document.body.append(container);

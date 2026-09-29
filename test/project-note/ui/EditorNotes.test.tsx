@@ -3,6 +3,9 @@
 import { detectPlatform } from "@tanstack/react-hotkeys";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { Effect } from "effect";
+import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
+import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
 import { act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -147,6 +150,10 @@ const renderNotes = async (itemUid?: string) => {
 	const registry = AtomRegistry.make({
 		scheduleTask,
 	});
+	registry.set(
+		EditorUnsavedChangesOwnerAtom,
+		Effect.runSync(createEditorUnsavedChangesOwnerFx()),
+	);
 	registries.push(registry);
 	await act(async () =>
 		root.render(
