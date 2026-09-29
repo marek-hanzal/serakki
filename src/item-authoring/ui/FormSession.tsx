@@ -20,6 +20,7 @@ import type { OptionalCapability, SectionId } from "~/item-authoring/type/Sectio
 import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
 import { useFormController } from "~/item-authoring/ui/useFormController";
+import { NotFound } from "~/item-authoring/ui/NotFound";
 
 /** Owns navigation, controller state, tabs, and save presentation for one item form lifecycle. */
 export const FormSession = ({
@@ -196,6 +197,7 @@ export const FormSession = ({
 		projectId: project.projectId,
 		itemUid: initialItem.uid,
 	};
+	if (controller.missing && !controller.isDirty) return <NotFound uid={initialItem.uid} />;
 	return (
 		<FormProvider value={context}>
 			<section
@@ -206,8 +208,20 @@ export const FormSession = ({
 					contentMode={sectionId === "artwork" ? "viewport" : "scroll"}
 					discardFn={discardFn}
 					error={controller.error}
+					notice={
+						controller.missing ? (
+							<p
+								className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-warning"
+								data-ui="EditorItemDeletedNotice"
+							>
+								{translator.textFn(
+									"This item was deleted while you were editing. Copy your changes before discarding; this draft cannot be saved.",
+								)}
+							</p>
+						) : undefined
+					}
 					rootCard={sectionId === "identity"}
-					saveEnabled={isNew || controller.isDirty}
+					saveEnabled={!controller.missing && (isNew || controller.isDirty)}
 					saveFn={controller.saveFn}
 					saving={controller.isSaving}
 					leading={

@@ -1755,6 +1755,8 @@ This item has no inputs:
 This item produces nothing:
   value: This item produces nothing
   dynamic: true
+This item was deleted while you were editing. Copy your changes before discarding; this draft cannot be saved.:
+  value: This item was deleted while you were editing. Copy your changes before discarding; this draft cannot be saved.
 This template can be deleted:
   value: This template can be deleted
 This template cannot be deleted yet:

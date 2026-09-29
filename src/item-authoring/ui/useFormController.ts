@@ -116,6 +116,9 @@ export const useFormController = ({
 	onSavedFn,
 }: useFormController.Props) => {
 	const project = useEditorProject();
+	const missing = !isNew && project.config.items[initialItem.uid] === undefined;
+	const missingRef = useRef(missing);
+	missingRef.current = missing;
 	const sessionGeneration = useRef(0);
 	useLayoutEffect(
 		() => () => {
@@ -163,6 +166,7 @@ export const useFormController = ({
 			onDynamic: schema,
 		},
 		onSubmit: async ({ formApi, value }) => {
+			if (missingRef.current) return;
 			const submittedSession = sessionGeneration.current;
 			const item = schema.parse(value);
 			const saved = await saveItemFn({
@@ -265,7 +269,7 @@ export const useFormController = ({
 	});
 	const runSaveFn = useCallback(
 		async (notify: boolean) => {
-			if (submitting || (!dirty && !isNew)) return false;
+			if (missingRef.current || submitting || (!dirty && !isNew)) return false;
 			const submittedSession = sessionGeneration.current;
 			notifyOnSaved.current = notify;
 			submitSucceeded.current = false;
@@ -332,7 +336,7 @@ export const useFormController = ({
 		discardFn,
 		id: `item:${project.projectId}:${initialItem.uid}`,
 		isDirtyFn: () => form.state.isDirty,
-		isValidFn: () => schema.safeParse(form.state.values).success,
+		isValidFn: () => !missingRef.current && schema.safeParse(form.state.values).success,
 		ownsPathnameFn: (pathname) =>
 			pathname.startsWith(
 				`/editor/${project.projectId}/editor/items/${initialItem.uid}/form`,
@@ -350,6 +354,7 @@ export const useFormController = ({
 			error: persistenceError,
 			isDirty: dirty,
 			isSaving: submitting,
+			missing,
 			form,
 			initialItem,
 			itemUid,
@@ -370,6 +375,7 @@ export const useFormController = ({
 			project,
 			saveFn,
 			submitting,
+			missing,
 			validationIssues,
 		],
 	);
