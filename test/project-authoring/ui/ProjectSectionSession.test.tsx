@@ -504,6 +504,63 @@ describe("project section form session", () => {
 		});
 	});
 
+	it("revalidates published resource changes through the live form errors without replacing its local draft", async () => {
+		const project = boardSpaceProject;
+		state.project = project;
+		let session: ReturnType<typeof useProjectFormSession> | undefined;
+		const Probe = () => {
+			session = useProjectFormSession();
+			return <ProjectGeneralSection />;
+		};
+		state.section = <Probe />;
+		const container = document.createElement("div");
+		document.body.append(container);
+		const root = createRoot(container);
+		roots.push(root);
+		const renderFn = async () => {
+			await act(async () =>
+				root.render(
+					createElement(TranslationTestProvider, null, createElement(EditorProjectForm)),
+				),
+			);
+		};
+		const readSessionFn = () => {
+			if (session === undefined) throw new Error("Missing project form session.");
+			return session;
+		};
+		await renderFn();
+		const title = container.querySelector<HTMLInputElement>('input[name="title"]');
+		if (title === null) throw new Error("Missing project title input.");
+		await changeInput(title, "");
+		expect(readSessionFn().validationIssues).toEqual([]);
+		await act(async () => readSessionFn().saveFn());
+		expect(readSessionFn().validationIssues[0]?.path).toEqual([
+			"title",
+		]);
+		await changeInput(title, "Unsaved project title");
+		expect(readSessionFn().validationIssues).toEqual([]);
+		state.project = {
+			...project,
+			resources: project.resources.filter(({ uid }) => uid !== project.config.resources.hero),
+		};
+		await renderFn();
+		expect(readSessionFn().form.state.isValid).toBe(false);
+		expect(readSessionFn().validationIssues).toContainEqual(
+			expect.objectContaining({
+				path: [
+					"hero",
+				],
+			}),
+		);
+		expect(title.value).toBe("Unsaved project title");
+		expect(state.saveConfig).not.toHaveBeenCalled();
+		state.project = project;
+		await renderFn();
+		expect(readSessionFn().form.state.isValid).toBe(true);
+		expect(readSessionFn().validationIssues).toEqual([]);
+		expect(title.value).toBe("Unsaved project title");
+	});
+
 	it("opens the exact invalid avatar in Images after cross-section validation", async () => {
 		const project = {
 			...boardSpaceProject,
