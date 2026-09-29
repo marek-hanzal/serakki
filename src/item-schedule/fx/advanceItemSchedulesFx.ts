@@ -9,6 +9,15 @@ import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
 
+/** Publishes this pass's completed item batch without changing an earlier read snapshot. */
+const withItemsFn = (runtime: RuntimeSchema.Type, items: RuntimeSchema.Type["items"]) => {
+	if (runtime.items === items) return runtime;
+	return {
+		...runtime,
+		items,
+	};
+};
+
 /** Advances boundary identities only; a pulse admits ordinary intent before closing its final lifetime. */
 export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(function* ({
 	stepStart,
@@ -18,6 +27,11 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 	readonly runtime: RuntimeSchema.Type;
 }) {
 	let draft = runtime;
+	let items = runtime.items;
+	// Pulses append intent only; they never add, replace, or relocate Items.
+	// Positions therefore remain stable for this one scheduler pass.
+	const indexByItemId = new Map<IdSchema.Type, number>();
+	for (const [index, item] of items.entries()) indexByItemId.set(item.id, index);
 	const facts: EngineFact[] = [];
 	let dispatched = false;
 	// One Board source cannot satisfy two owners pulsing in the same scheduler pass.
@@ -26,11 +40,13 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 		.filter((item) => item.schedule !== undefined)
 		.sort((a, b) => a.id.localeCompare(b.id));
 	for (const snapshot of owners) {
-		const item = draft.items.find((candidate) => candidate.id === snapshot.id);
-		const state = item?.schedule;
+		const index = indexByItemId.get(snapshot.id);
+		if (index === undefined) continue;
+		const item = items[index];
+		const state = item.schedule;
 		// Replacement initializes a fresh schedule even when ID and definition
 		// stay the same. Relocation preserves the state that earned this step.
-		if (item === undefined || state === undefined || state !== snapshot.schedule) continue;
+		if (state === undefined || state !== snapshot.schedule) continue;
 		if (item.remainingUnits === 0 || state.remainingDurationMs === 0) continue;
 		const lifetimeEnabled = yield* resolveItemLifetimeEnabledFx({
 			item: snapshot,
@@ -61,6 +77,9 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 			phase <= 0 &&
 			!(expired && item.item.terminationMode === "kill-switch");
 		if (pulse) {
+			// Admission sees earlier aging and intent, but not this owner's final
+			// lifetime decrement or any later owner's schedule change.
+			draft = withItemsFn(draft, items);
 			// A rejected choice consumes this pulse; never retry another line or mutate accepted work.
 			const attempt = yield* Effect.gen(function* () {
 				const line = yield* selectTriggeredLineFx({
@@ -101,36 +120,28 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 			}
 			dispatched = true;
 		}
-		draft = {
-			...draft,
-			items: draft.items.map((candidate) =>
-				candidate.id !== item.id
-					? candidate
-					: {
-							...candidate,
-							schedule: {
-								...state,
-								pulseSequence: pulse
-									? (state.pulseSequence ?? 0) + 1
-									: state.pulseSequence,
-								remainingIntervalMs:
-									phase !== undefined &&
-									phase <= 0 &&
-									item.item.interval !== undefined
-										? phase + item.item.interval.intervalMs
-										: phase,
-								remainingDurationMs:
-									state.remainingDurationMs === undefined
-										? undefined
-										: Math.max(0, state.remainingDurationMs - lifetimeElapsed),
-							},
-						},
-			),
+		// A pulse may retain its read snapshot. Copy before the first write and
+		// after each read boundary; all intervening timer updates share fresh scratch.
+		if (items === draft.items) items = items.slice();
+		items[index] = {
+			...item,
+			schedule: {
+				...state,
+				pulseSequence: pulse ? (state.pulseSequence ?? 0) + 1 : state.pulseSequence,
+				remainingIntervalMs:
+					phase !== undefined && phase <= 0 && item.item.interval !== undefined
+						? phase + item.item.interval.intervalMs
+						: phase,
+				remainingDurationMs:
+					state.remainingDurationMs === undefined
+						? undefined
+						: Math.max(0, state.remainingDurationMs - lifetimeElapsed),
+			},
 		};
 		dispatched ||= expired;
 	}
 	return {
-		runtime: draft,
+		runtime: withItemsFn(draft, items),
 		facts,
 		dispatched,
 	};
