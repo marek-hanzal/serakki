@@ -1,10 +1,9 @@
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { once } from "node:events";
-import { resolve } from "node:path";
 import { Worker } from "node:worker_threads";
 import { gzipSync } from "node:zlib";
-import { build } from "vite";
+import { buildGraphWorkerFn } from "./projectGraph.worker.test/buildGraphWorker";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -32,36 +31,13 @@ const firstNodeTitleFn = (value: unknown): unknown => {
 };
 
 it("runs the browser-bundled DataScript worker with the same canonical answers as Node and bounded large graphs", async () => {
-	const built = await build({
-		configFile: false,
-		logLevel: "silent",
-		resolve: {
-			alias: {
-				"~": resolve("src"),
-			},
-		},
-		build: {
-			write: false,
-			minify: true,
-			lib: {
-				entry: resolve("src/graph/worker/projectGraph.worker.ts"),
-				formats: [
-					"es",
-				],
-				fileName: "graph",
-			},
-		},
-	});
-	const bundle = Array.isArray(built) ? built[0] : built;
-	if (!("output" in bundle)) throw new Error("Expected one browser worker bundle.");
-	const chunk = bundle.output.find((output) => output.type === "chunk");
-	if (chunk?.type !== "chunk") throw new Error("Missing browser worker entry.");
+	const code = await buildGraphWorkerFn();
 	// Only the worker message transport is adapted; execute the actual browser bundle unchanged.
 	const worker = new Worker(
 		`
 		const { parentPort } = require('node:worker_threads');
 		globalThis.self = { postMessage: (data) => parentPort.postMessage(data) };
-		import(${JSON.stringify(`data:text/javascript;base64,${Buffer.from(chunk.code).toString("base64")}`)}).then(() => {
+		import(${JSON.stringify(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`)}).then(() => {
 			parentPort.on('message', (data) => self.onmessage({ data }));
 			parentPort.postMessage({ ready: true });
 		});
@@ -210,8 +186,8 @@ it("runs the browser-bundled DataScript worker with the same canonical answers a
 		});
 		await publishFn(large);
 		const result = await requestFn(query);
-		expect(Buffer.byteLength(chunk.code)).toBeLessThan(1024 * 1024);
-		expect(gzipSync(chunk.code).byteLength).toBeLessThan(256 * 1024);
+		expect(Buffer.byteLength(code)).toBeLessThan(1024 * 1024);
+		expect(gzipSync(code).byteLength).toBeLessThan(256 * 1024);
 		expect(propertyFn(result, "edges")).toHaveLength(10);
 		expect(propertyFn(result, "expansions")).toBeLessThanOrEqual(20);
 		expect(propertyFn(result, "truncated")).toBe(true);
