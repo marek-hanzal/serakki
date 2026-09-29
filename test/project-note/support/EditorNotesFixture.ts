@@ -59,6 +59,7 @@ export const routeParamFn = (params: unknown, key: string): string => {
 
 type EditorNotesTestState = {
 	beforeCreateFn: (() => Promise<void>) | undefined;
+	beforeUpdateFn: (() => Promise<void>) | undefined;
 	createFailures: number;
 	listFailures: number;
 	nextNote: number;
@@ -67,6 +68,7 @@ type EditorNotesTestState = {
 
 export const editorNotesTestState: EditorNotesTestState = {
 	beforeCreateFn: undefined,
+	beforeUpdateFn: undefined,
 	createFailures: 0,
 	listFailures: 0,
 	nextNote: 2,
@@ -137,41 +139,47 @@ const repository: Pick<
 			),
 		),
 	updateNoteFx: ({ projectId, noteId, content, itemUids, resourceUids, expectedUpdatedAtMs }) =>
-		Effect.try({
-			try: () => {
-				const previous = editorNotesTestState.notes.find((note) => note.noteId === noteId);
-				if (previous === undefined)
-					throw new Error(`Editor note ${noteId} does not exist.`);
-				if (previous.updatedAtMs !== expectedUpdatedAtMs)
-					throw new Error(`Editor note ${noteId} changed after it was read.`);
-				const updated = {
-					...previous,
-					projectId,
-					content,
-					resourceUids: [
-						...resourceUids,
-					],
-					itemUids: [
-						...itemUids,
-					],
-					updatedAtMs: Math.max(
-						editorNotesTestState.nextNote++,
-						...editorNotesTestState.notes.map((note) => note.updatedAtMs + 1),
-					),
-				};
-				editorNotesTestState.notes = [
-					updated,
-					...editorNotesTestState.notes.filter((note) => note.noteId !== noteId),
-				];
-				return updated;
-			},
-			catch: (cause) =>
-				new ProjectRepositoryError({
-					operation: "update-note",
-					message: cause instanceof Error ? cause.message : String(cause),
-					cause,
+		Effect.promise(() => editorNotesTestState.beforeUpdateFn?.() ?? Promise.resolve()).pipe(
+			Effect.andThen(
+				Effect.try({
+					try: () => {
+						const previous = editorNotesTestState.notes.find(
+							(note) => note.noteId === noteId,
+						);
+						if (previous === undefined)
+							throw new Error(`Editor note ${noteId} does not exist.`);
+						if (previous.updatedAtMs !== expectedUpdatedAtMs)
+							throw new Error(`Editor note ${noteId} changed after it was read.`);
+						const updated = {
+							...previous,
+							projectId,
+							content,
+							resourceUids: [
+								...resourceUids,
+							],
+							itemUids: [
+								...itemUids,
+							],
+							updatedAtMs: Math.max(
+								editorNotesTestState.nextNote++,
+								...editorNotesTestState.notes.map((note) => note.updatedAtMs + 1),
+							),
+						};
+						editorNotesTestState.notes = [
+							updated,
+							...editorNotesTestState.notes.filter((note) => note.noteId !== noteId),
+						];
+						return updated;
+					},
+					catch: (cause) =>
+						new ProjectRepositoryError({
+							operation: "update-note",
+							message: cause instanceof Error ? cause.message : String(cause),
+							cause,
+						}),
 				}),
-		}),
+			),
+		),
 	deleteNoteFx: ({ noteId, expectedUpdatedAtMs }) =>
 		Effect.try({
 			try: () => {
