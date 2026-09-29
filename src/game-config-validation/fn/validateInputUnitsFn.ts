@@ -1,8 +1,8 @@
 import { DistanceSchema } from "~/item-location/schema/DistanceSchema";
 import { UnitSourceSchema } from "~/production-input/schema/UnitSourceSchema";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { GameSourceProvenanceSchema } from "~/game-config-source/schema/GameSourceProvenanceSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
@@ -15,8 +15,8 @@ import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
 
 export namespace validateInputUnitsFn {
 	export interface Props {
-		config: GameConfigSchema.Type;
-		provenance: GameSourceProvenanceSchema.Type;
+		config: GameConfig;
+		provenance: GameSourceProvenance;
 	}
 }
 
@@ -24,7 +24,7 @@ export namespace validateInputUnitsFn {
 export const validateInputUnitsFn = ({ config, provenance }: validateInputUnitsFn.Props) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 
-	for (const [itemUid, item] of Object.entries(config.items)) {
+	for (const [itemUid, item] of config.itemById) {
 		const lines = readItemLineEntriesFn({
 			itemUid,
 			item,
@@ -56,7 +56,7 @@ export const validateInputUnitsFn = ({ config, provenance }: validateInputUnitsF
 							code: DiagnosticCodeEnumSchema.enum.InputUnitsInvalid,
 							severity: DiagnosticSeverityEnumSchema.enum.Error,
 							path: diagnosticPath,
-							source: provenance.items[itemUid],
+							source: provenance.itemSourceById.get(itemUid),
 							message: `Action ${actionId} units owner ${itemUid}, but the item has no units.`,
 							ownerItemUid: itemUid,
 							lineUid: actionId,
@@ -71,7 +71,7 @@ export const validateInputUnitsFn = ({ config, provenance }: validateInputUnitsF
 							code: DiagnosticCodeEnumSchema.enum.InputUnitsInvalid,
 							severity: DiagnosticSeverityEnumSchema.enum.Error,
 							path: diagnosticPath,
-							source: provenance.items[itemUid],
+							source: provenance.itemSourceById.get(itemUid),
 							message: `Action ${actionId} costs ${selfCost} total self units, but ${itemUid} has only ${item.units.amount}.`,
 							ownerItemUid: itemUid,
 							lineUid: actionId,
@@ -89,7 +89,7 @@ export const validateInputUnitsFn = ({ config, provenance }: validateInputUnitsF
 							? [
 									item,
 								]
-							: Object.values(config.items),
+							: Array.from(config.itemById.values()),
 					selector: input.query.selector,
 				});
 				const available = matchedCandidates.some((candidate) => {
@@ -102,7 +102,7 @@ export const validateInputUnitsFn = ({ config, provenance }: validateInputUnitsF
 						code: DiagnosticCodeEnumSchema.enum.InputUnitsInvalid,
 						severity: DiagnosticSeverityEnumSchema.enum.Error,
 						path: diagnosticPath,
-						source: provenance.items[itemUid],
+						source: provenance.itemSourceById.get(itemUid),
 						message: `Units input ${inputIndex} of action ${actionId} cannot match any item with at least ${input.units.cost} units.`,
 						ownerItemUid: itemUid,
 						lineUid: actionId,

@@ -232,7 +232,7 @@ const RuleOption = ({
 					key={itemUid}
 					className="rounded-md"
 					resourceUids={
-						project.config.items[itemUid]?.artwork.default ?? [
+						project.config.itemById.get(itemUid)?.artwork.default ?? [
 							"",
 						]
 					}
@@ -293,7 +293,7 @@ const ConditionOption = ({
 				<EditorItemThumbnail
 					className="rounded-md"
 					resourceUids={
-						project.config.items[itemUid]?.artwork.default ?? [
+						project.config.itemById.get(itemUid)?.artwork.default ?? [
 							"",
 						]
 					}

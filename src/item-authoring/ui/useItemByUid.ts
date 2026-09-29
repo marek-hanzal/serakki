@@ -6,9 +6,9 @@ import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 export const useItemByUid = (uid: string) => {
 	const project = useEditorProject();
 	return useMemo(
-		() => project.config.items[uid],
+		() => project.config.itemById.get(uid),
 		[
-			project.config.items,
+			project.config.itemById,
 			uid,
 		],
 	);

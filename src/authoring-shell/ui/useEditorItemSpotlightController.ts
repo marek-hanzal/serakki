@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { useEditorItemSearchOptions } from "~/authoring-form/ui/useEditorItemSearchOptions";
 import type { EditorSearchOption } from "~/editor-control/ui/EditorSearchCombobox";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 
 export namespace useEditorItemSpotlightController {
 	export interface Props {
@@ -14,7 +14,7 @@ export namespace useEditorItemSpotlightController {
 
 	export interface Output {
 		readonly closeFn: () => void;
-		readonly items: GameConfigSchema.Type["items"];
+		readonly items: GameConfig["itemById"];
 		readonly open: boolean;
 		readonly options: ReadonlyArray<EditorSearchOption>;
 		readonly selectItemFn: (itemUid: string) => void;
@@ -31,7 +31,7 @@ export const useEditorItemSpotlightController = ({
 	const [open, setOpenFn] = useState(false);
 	const closeFn = () => setOpenFn(false);
 	const selectItemFn = (itemUid: string) => {
-		const item = items[itemUid];
+		const item = items.get(itemUid);
 		if (item === undefined) return;
 		closeFn();
 		void router.navigate({

@@ -12,10 +12,10 @@ export const useEditorItemSearchOptions = (
 	includeItemFn: (item: ItemSchema.Type) => boolean = includeEveryItemFn,
 ) => {
 	const project = useEditorProject();
-	const items = project.config?.items ?? {};
+	const items = project.config.itemById;
 	const options = useMemo(
 		() =>
-			Object.values(items)
+			Array.from(items.values())
 				.filter(includeItemFn)
 				.sort((left, right) => left.title.localeCompare(right.title))
 				.map(
@@ -40,11 +40,11 @@ export const useEditorItemSearchOptions = (
 /** Resolves one canonical item reference into compact select-option copy. */
 export const useEditorItemOptionLabel = () => {
 	const project = useEditorProject();
-	const items = project.config?.items ?? {};
+	const items = project.config.itemById;
 	return useCallback(
 		(itemUid: string, fallback: string) => {
 			if (itemUid.length === 0) return fallback;
-			const title = items[itemUid]?.title;
+			const title = items.get(itemUid)?.title;
 			return title === undefined || title.length === 0 ? fallback : title;
 		},
 		[

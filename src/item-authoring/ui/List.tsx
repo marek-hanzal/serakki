@@ -69,9 +69,9 @@ export const List = ({
 
 	const settledQuery = useDebouncedSearchQuery(query);
 	const items = useMemo(
-		() => Object.values(project.config.items),
+		() => Array.from(project.config.itemById.values()),
 		[
-			project.config?.items,
+			project.config.itemById,
 		],
 	);
 	const empty = items.length === 0;

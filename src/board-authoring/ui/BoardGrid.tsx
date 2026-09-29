@@ -25,7 +25,7 @@ interface BoardGridCommonProps {
 }
 
 interface BoardGridDetailProps extends BoardGridCommonProps {
-	readonly items: Readonly<Record<string, ItemSchema.Type>>;
+	readonly items: ReadonlyMap<string, ItemSchema.Type>;
 	readonly mode: "detail";
 	readonly projectId: string;
 }
@@ -191,7 +191,7 @@ const BoardGridSurface = ({
 		) => void;
 		readonly suppressClickRef: RefObject<boolean>;
 	};
-	readonly items: Readonly<Record<string, ItemSchema.Type>>;
+	readonly items: ReadonlyMap<string, ItemSchema.Type>;
 	readonly projectId?: string;
 }) => {
 	const cellsByPosition = new Map(
@@ -230,7 +230,7 @@ const BoardGridSurface = ({
 				{positions.map((position) => {
 					const key = positionKeyFn(position);
 					const cell = cellsByPosition.get(key);
-					const item = cell === undefined ? undefined : items[cell.itemUid];
+					const item = cell === undefined ? undefined : items.get(cell.itemUid);
 					if (edit === undefined) {
 						const className =
 							"relative grid aspect-square w-full min-w-0 min-h-0 [container-type:inline-size] place-items-center border-0 bg-transparent p-0 text-subtle shadow-none";
@@ -395,6 +395,10 @@ const BoardGridEdit = ({
 		);
 	};
 
+	const dragArtwork =
+		dragVisual === undefined
+			? undefined
+			: items.get(dragVisual.source.itemUid)?.artwork.default;
 	return (
 		<>
 			<BoardGridSurface
@@ -432,13 +436,13 @@ const BoardGridEdit = ({
 					}
 				/>
 			)}
-			{dragVisual === undefined ? null : (
+			{dragVisual === undefined || dragArtwork === undefined ? null : (
 				<BoardGridDragPreview
 					clientX={dragVisual.clientX}
 					clientY={dragVisual.clientY}
 					cellSize={dragVisual.cellSize}
 					previewRef={dragPreviewRef}
-					resourceUids={items[dragVisual.source.itemUid]?.artwork.default ?? []}
+					resourceUids={dragArtwork}
 				/>
 			)}
 		</>

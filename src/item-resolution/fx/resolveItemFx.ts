@@ -18,7 +18,7 @@ export const resolveItemFx = Effect.fn("resolveItemFx")(function* ({
 	itemUid,
 }: resolveItemFx.Props) {
 	const config = yield* GameConfigFx;
-	const item = config.items[itemUid];
+	const item = config.itemById.get(itemUid);
 
 	if (item === undefined) {
 		return yield* Effect.fail(

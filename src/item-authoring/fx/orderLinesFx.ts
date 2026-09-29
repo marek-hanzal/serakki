@@ -20,8 +20,8 @@ export const orderLinesFx = Effect.fn("orderItemLinesFx")(function* ({
 	readonly revision: number;
 	readonly repository: ProjectRepositoryService;
 }) {
-	const item = project.config.items[itemUid];
-	if (!Object.hasOwn(project.config.items, itemUid) || item === undefined)
+	const item = project.config.itemById.get(itemUid);
+	if (!project.config.itemById.has(itemUid) || item === undefined)
 		return yield* Effect.fail(
 			new ProjectOperationError({
 				reason: "invalid-item",

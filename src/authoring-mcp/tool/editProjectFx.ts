@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 
 import type { Project } from "~/project-authoring/type/Project";
@@ -19,7 +20,7 @@ export const editProjectFx = Effect.fn("editProjectFx")(function* ({
 }) {
 	const { music, sfx, ...patch } = input.patch;
 	const config = {
-		...project.config,
+		...serializeGameConfigFn(project.config),
 		...patch,
 		meta:
 			input.patch.meta === undefined

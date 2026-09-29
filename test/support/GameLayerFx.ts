@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Layer } from "effect";
 
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -18,7 +19,12 @@ export namespace GameLayerFx {
 }
 
 /** Test-only composition of canonical Runtime and deterministic Tick without a live loop. */
-export const GameLayerFx = ({ config, state, speedUpMultiplier }: GameLayerFx.Props) => {
+export const GameLayerFx = ({
+	config: canonicalConfig,
+	state,
+	speedUpMultiplier,
+}: GameLayerFx.Props) => {
+	const config = prepareGameConfigFn(canonicalConfig);
 	const makeGameLayer = (initialRuntime?: RuntimeSchema.Type) => {
 		const runtime = GameRuntimeLayerFx({
 			config,

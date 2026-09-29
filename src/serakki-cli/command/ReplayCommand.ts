@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { match } from "ts-pattern";
 import { CliError, Command, Flag } from "effect/cli";
 import { Clock, Console, Effect, FileSystem, Option } from "effect";
@@ -143,7 +144,7 @@ const runReplayFx = Effect.fn("runReplayFx")(function* ({
 	const layout = yield* readSerapackFileLayoutFx(paths.serapack).pipe(
 		Effect.mapError(() => new Error("Could not read the replay Serapack.")),
 	);
-	const config = yield* readSerapackFileConfigFx(layout);
+	const config = prepareGameConfigFn(yield* readSerapackFileConfigFx(layout));
 	const version = layout.manifest.version;
 	const contentHash = layout.contentHash;
 	const saveBytes = yield* fileSystem

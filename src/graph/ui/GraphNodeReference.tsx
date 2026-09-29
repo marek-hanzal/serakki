@@ -15,10 +15,7 @@ export const GraphNodeReference = ({
 }) => {
 	const project = useEditorProject();
 	const translator = useTranslator();
-	const item =
-		id.startsWith("item:") && Object.hasOwn(project.config.items, id.slice(5))
-			? project.config.items[id.slice(5)]
-			: undefined;
+	const item = id.startsWith("item:") ? project.config.itemById.get(id.slice(5)) : undefined;
 	const inventoryTemplateUid = id.startsWith("space:inventory:") ? id.slice(16) : undefined;
 	const templateUid =
 		inventoryTemplateUid ?? (id.startsWith("template:") ? id.slice(9) : undefined);

@@ -49,7 +49,7 @@ export const NoteLinkPickers = ({
 				value=""
 				includeItemFn={includeItemFn}
 				onChangeFn={(itemUid) => {
-					const item = project.config.items[itemUid];
+					const item = project.config.itemById.get(itemUid);
 					if (disabled || item === undefined || itemUids.includes(item.uid)) return;
 					onItemUidsChangeFn([
 						...itemUids,

@@ -117,7 +117,7 @@ export const ConnectionsSection = ({
 	};
 	const searchOptions = useMemo(() => {
 		const options = new Map<string, EditorSearchOption>();
-		for (const item of Object.values(project.config.items))
+		for (const item of project.config.itemById.values())
 			options.set(`item:${item.uid}`, {
 				id: `item:${item.uid}`,
 				label: item.title,
@@ -147,7 +147,7 @@ export const ConnectionsSection = ({
 			...options.values(),
 		];
 	}, [
-		project.config.items,
+		project.config.itemById,
 		project.config.templates,
 		state,
 		translator,

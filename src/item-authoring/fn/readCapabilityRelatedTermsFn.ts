@@ -1,10 +1,10 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 
 /** Indexes authored references only; it never expands the related items' own capabilities. */
 export const readCapabilityRelatedTermsFn = (
 	capability: ProductionDraft.Line | ProductionDraft.Merge,
-	items: GameConfigSchema.Type["items"],
+	items: GameConfig["itemById"],
 ): readonly string[] => {
 	const ids = new Set<string>();
 	if ("input" in capability) {
@@ -32,7 +32,7 @@ export const readCapabilityRelatedTermsFn = (
 				...ids,
 			].flatMap((id) => [
 				id,
-				items[id]?.title ?? id,
+				items.get(id)?.title ?? id,
 			]),
 		),
 	];

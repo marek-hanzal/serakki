@@ -1,3 +1,5 @@
+import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 
 import { compileGameSourcesFx } from "./compileGameSourcesFx";
@@ -43,8 +45,8 @@ export const compileGameDirectoryFx = Effect.fn("compileGameDirectoryFx")(functi
 		};
 	}
 	const resourceDiagnostics = validateGameResourcesFn({
-		config: compilation.config,
-		provenance: compilation.provenance,
+		config: prepareGameConfigFn(compilation.config),
+		provenance: prepareGameSourceProvenanceFn(compilation.provenance),
 		resources,
 	});
 

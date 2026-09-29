@@ -17,7 +17,7 @@ const DeleteError = ({ error }: { readonly error: unknown }) =>
 	);
 
 const readItemTitleFn = (project: Project, itemUid: string) =>
-	project.config.items[itemUid]?.title || itemUid;
+	project.config.itemById.get(itemUid)?.title || itemUid;
 
 const ForceDeleteImpactList = ({
 	impact,

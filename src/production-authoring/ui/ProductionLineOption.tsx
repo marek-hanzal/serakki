@@ -6,7 +6,7 @@ import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { ArrowRight, PanelsTopLeft } from "lucide-react";
 import { EditorCollectionOption } from "~/editor-control/ui/EditorCollectionOption";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { ProductionLineBadges } from "~/production-authoring/ui/ProductionLineBadges";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
@@ -90,7 +90,7 @@ const ItemImages = ({
 	emptyLabel,
 }: {
 	readonly ids: readonly string[];
-	readonly items: GameConfigSchema.Type["items"];
+	readonly items: GameConfig["itemById"];
 	readonly emptyLabel: string;
 }) =>
 	ids.length === 0 ? (
@@ -103,7 +103,7 @@ const ItemImages = ({
 					className="rounded-md"
 					size="md"
 					resourceUids={
-						items[id]?.artwork.default ?? [
+						items.get(id)?.artwork.default ?? [
 							"",
 						]
 					}
@@ -120,7 +120,7 @@ export const ProductionLineOption = ({
 }: {
 	readonly line: ProductionDraft.Line;
 	readonly label: string;
-	readonly items: GameConfigSchema.Type["items"];
+	readonly items: GameConfig["itemById"];
 }) => {
 	const translator = useTranslator();
 	const project = useEditorProject();

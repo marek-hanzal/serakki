@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { match } from "ts-pattern";
 import { createId } from "@paralleldrive/cuid2";
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
@@ -130,7 +131,7 @@ const materializeProjectFx = Effect.fn("materializeProjectFx")(function* (
 					createdAtMs: Math.min(catalog.createdAtMs, files.marker.revision),
 					updatedAtMs: files.marker.revision,
 					revision: files.marker.revision,
-					config: files.config,
+					config: prepareGameConfigFn(files.config),
 					resources: files.resources,
 				},
 			} satisfies ProjectState;
@@ -380,7 +381,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				pendingRoot: string,
 			) => Effect.Effect<void, unknown, never>;
 		}) {
-			yield* assertUniqueLineUidsFx(config, "create-project");
+			yield* assertUniqueLineUidsFx(prepareGameConfigFn(config), "create-project");
 			const nowMs = yield* Clock.currentTimeMillis;
 			return yield* operations
 				.withPermits(1)(

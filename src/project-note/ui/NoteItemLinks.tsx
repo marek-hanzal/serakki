@@ -23,7 +23,7 @@ export const NoteItemLinks = ({
 	onUnlinkFn,
 }: NoteItemLinksProps) => {
 	const project = useEditorProject();
-	const items = Object.values(project.config.items);
+	const items = Array.from(project.config.itemById.values());
 	if (itemUids.length === 0) return null;
 	return (
 		<div

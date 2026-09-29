@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { match } from "ts-pattern";
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
@@ -179,7 +180,7 @@ const packDirectoryUnlockedFx = Effect.fn("packDirectoryFx.unlocked")(function* 
 		yield* fileSystem.makeDirectory(resourcesRoot);
 		const resources: PackedResourceFile[] = [];
 		const musicUids = new Set(
-			readGameResourceUsagesFn(config)
+			readGameResourceUsagesFn(prepareGameConfigFn(config))
 				.filter((usage) => usage.resourceType === "music")
 				.map((usage) => usage.resourceUid),
 		);

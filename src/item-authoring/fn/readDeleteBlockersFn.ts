@@ -1,4 +1,4 @@
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticRecordEntityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
@@ -10,7 +10,7 @@ export namespace readDeleteBlockersFn {
 	}
 
 	export interface Props {
-		readonly config: GameConfigSchema.Type;
+		readonly config: GameConfig;
 		readonly itemUid: string;
 	}
 }
@@ -20,17 +20,15 @@ export const readDeleteBlockersFn = ({
 	config,
 	itemUid,
 }: readDeleteBlockersFn.Props): ReadonlyArray<readDeleteBlockersFn.Blocker> => {
-	const items = {
-		...config.items,
-	};
-	delete items[itemUid];
+	const itemById = new Map(config.itemById);
+	itemById.delete(itemUid);
 	const diagnostics = validateConfigReferencesFn({
 		config: {
 			...config,
-			items,
+			itemById,
 		},
 		provenance: {
-			items: {},
+			itemSourceById: new Map(),
 		},
 	});
 	return diagnostics.flatMap(

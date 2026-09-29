@@ -1,5 +1,5 @@
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { SizeSchema } from "~/item-location/schema/SizeSchema";
 
 /** Loaded configuration owns dimensions; unmapped spaces use the project default. */
@@ -8,7 +8,7 @@ export const readBoardSizeFn = ({
 	runtime,
 	space,
 }: {
-	readonly config: GameConfigSchema.Type;
+	readonly config: GameConfig;
 	readonly space: number;
 	readonly runtime: RuntimeSchema.Type;
 }): SizeSchema.Type => {

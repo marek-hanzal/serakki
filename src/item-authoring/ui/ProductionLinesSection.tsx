@@ -112,11 +112,11 @@ export const ProductionLinesSection = ({
 							lines[index].description ?? "",
 						]}
 						itemRelatedSearchTermsFn={(index) =>
-							readCapabilityRelatedTermsFn(lines[index], project.config.items)
+							readCapabilityRelatedTermsFn(lines[index], project.config.itemById)
 						}
 						renderItemContentFn={(index, label) => (
 							<ProductionLineOption
-								items={project.config.items}
+								items={project.config.itemById}
 								line={lines[index]}
 								label={label}
 							/>

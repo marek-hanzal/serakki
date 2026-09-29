@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match, P } from "ts-pattern";
 import { createId } from "@paralleldrive/cuid2";
 import { Effect } from "effect";
@@ -36,16 +37,13 @@ export namespace mutateTemplateFx {
 const editCellsFx = Effect.fn("editTemplateCellsFx")(function* (
 	template: TemplateSchema.Type,
 	changes: EditTemplateCellsInputSchema.Type["changes"],
-	items: Project["config"]["items"],
+	items: Project["config"]["itemById"],
 ) {
 	const board = [
 		...template.board,
 	];
 	for (const [index, change] of changes.entries()) {
-		if (
-			(change.type === "place" || change.type === "replace") &&
-			!Object.hasOwn(items, change.itemUid)
-		)
+		if ((change.type === "place" || change.type === "replace") && !items.has(change.itemUid))
 			return yield* Effect.fail(
 				new Error(
 					`Change ${index + 1}: item ${change.itemUid} does not exist. Use item_collection to find an existing item UID.`,
@@ -192,7 +190,7 @@ export const mutateTemplateFx = Effect.fn("mutateTemplateFx")(function* ({
 				type: "cells",
 			},
 			({ input }) =>
-				editCellsFx(previous!, input.changes, project.config.items).pipe(
+				editCellsFx(previous!, input.changes, project.config.itemById).pipe(
 					Effect.map((board) => ({
 						...previous!,
 						board,
@@ -232,7 +230,7 @@ export const mutateTemplateFx = Effect.fn("mutateTemplateFx")(function* ({
 		next = parsed.data;
 		// The repository permits unfinished projects. Validate this template's item references only.
 		for (const cell of next.board) {
-			if (!Object.hasOwn(project.config.items, cell.itemUid))
+			if (!project.config.itemById.has(cell.itemUid))
 				return yield* Effect.fail(
 					new Error(
 						`Template ${uid}, cell (${cell.x}, ${cell.y}): item ${cell.itemUid} does not exist. Use item_collection to find an existing item UID.`,
@@ -243,7 +241,7 @@ export const mutateTemplateFx = Effect.fn("mutateTemplateFx")(function* ({
 	const candidate = next;
 	const commit = yield* commitProjectConfigFx({
 		config: {
-			...project.config,
+			...serializeGameConfigFn(project.config),
 			templates:
 				change.type === "create"
 					? [

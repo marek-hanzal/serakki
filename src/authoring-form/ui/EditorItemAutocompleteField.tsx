@@ -33,10 +33,10 @@ export const EditorItemAutocompleteField = ({
 			value={field.state.value}
 			onBlurFn={field.handleBlur}
 			onChangeFn={field.handleChange}
-			renderPreviewFn={(option) => <EditorItemSearchThumbnail item={items?.[option.id]} />}
+			renderPreviewFn={(option) => <EditorItemSearchThumbnail item={items.get(option.id)} />}
 			renderSelectedPreviewFn={(option) => (
 				<EditorItemSearchThumbnail
-					item={option === undefined ? undefined : items?.[option.id]}
+					item={option === undefined ? undefined : items.get(option.id)}
 					selected
 				/>
 			)}
@@ -81,12 +81,12 @@ export const EditorItemReferenceControl = ({
 			options={options}
 			value={value}
 			onChangeFn={onChangeFn}
-			renderPreviewFn={(option) => <EditorItemSearchThumbnail item={items?.[option.id]} />}
+			renderPreviewFn={(option) => <EditorItemSearchThumbnail item={items.get(option.id)} />}
 			renderSelectedPreviewFn={
 				showSelectedPreview
 					? (option) => (
 							<EditorItemSearchThumbnail
-								item={option === undefined ? undefined : items?.[option.id]}
+								item={option === undefined ? undefined : items.get(option.id)}
 								selected
 							/>
 						)

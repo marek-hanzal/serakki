@@ -101,7 +101,8 @@ export const useItemDetailSceneController = ({
 					? (runtime.items.find((candidate) => candidate.id === itemId) ??
 						finalSnapshot?.snapshot)
 					: undefined;
-			const item = itemUid === undefined ? runtimeItem?.item : game.config.items[itemUid];
+			const item =
+				itemUid === undefined ? runtimeItem?.item : game.config.itemById.get(itemUid);
 			if (item === undefined) return undefined;
 			const boardLocation =
 				runtimeItem?.location.scope === "board" && finalSnapshot === undefined

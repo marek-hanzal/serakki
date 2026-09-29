@@ -139,7 +139,7 @@ const readEditorGameDiagnosticTargetsFn = (
 	const itemTargets = [
 		...new Set(readDiagnosticItemUidsFn(diagnostic)),
 	].flatMap((itemUid) => {
-		const item = project.config.items[itemUid];
+		const item = project.config.itemById.get(itemUid);
 		const pathSection =
 			item === undefined
 				? undefined

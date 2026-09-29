@@ -1,4 +1,4 @@
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
 import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
@@ -18,7 +18,7 @@ export const readBoardSnapshotTextFn = ({
 	runtime,
 	space,
 }: {
-	readonly config: GameConfigSchema.Type;
+	readonly config: GameConfig;
 	readonly runtime: RuntimeSchema.Type;
 	readonly space: number;
 }) => {

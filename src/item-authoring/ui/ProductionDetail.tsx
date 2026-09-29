@@ -56,7 +56,7 @@ export const ProductionDetail = ({
 					itemLabelFn={(index) => lines[index].title}
 					renderItemContentFn={(index, label) => (
 						<ProductionLineOption
-							items={project.config.items}
+							items={project.config.itemById}
 							line={lines[index]}
 							label={label}
 						/>
@@ -66,7 +66,7 @@ export const ProductionDetail = ({
 						lines[index].description ?? "",
 					]}
 					itemRelatedSearchTermsFn={(index) =>
-						readCapabilityRelatedTermsFn(lines[index], project.config.items)
+						readCapabilityRelatedTermsFn(lines[index], project.config.itemById)
 					}
 					label={title}
 					navigationCard

@@ -13,10 +13,10 @@ export const MergeOption = ({
 }: {
 	readonly label: string;
 	readonly merge: ProductionDraft.Merge;
-	readonly items: Readonly<Record<string, ItemSchema.Type>>;
+	readonly items: ReadonlyMap<string, ItemSchema.Type>;
 }) => {
 	const translator = useTranslator();
-	const target = merge.action === "space" ? undefined : items[merge.target.itemUid];
+	const target = merge.action === "space" ? undefined : items.get(merge.target.itemUid);
 	const effects = {
 		keep: translator.textFn("Keep"),
 		remove: translator.textFn("Remove"),

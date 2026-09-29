@@ -140,7 +140,7 @@ export const OutcomeList = ({
 }) => {
 	const readItemLabelFn = useEditorItemOptionLabel();
 	const project = useEditorProject();
-	const items = project.config.items ?? {};
+	const items = project.config.itemById ?? {};
 	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
 	const invalidOutcomeFocus = useFormValidationFocus(value);
@@ -203,7 +203,7 @@ export const OutcomeList = ({
 						item={
 							index === undefined || value[index]?.type !== "item"
 								? undefined
-								: items[value[index].itemUid]
+								: items.get(value[index].itemUid)
 						}
 						selected
 					/>

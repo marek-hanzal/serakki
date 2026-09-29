@@ -124,7 +124,7 @@ const UnitsTargetUnitCostControl = ({
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const units = input.units;
-	const selectedItem = project.config.items[input.query.selector.itemUid];
+	const selectedItem = project.config.itemById.get(input.query.selector.itemUid);
 	const selectedItemUnitAmount = selectedItem?.units?.amount;
 	const targetMissingUnits = selectedItem !== undefined && selectedItem.units === undefined;
 	const selectedItemError = readEditorFormValidationErrorFn(issues, "query", "selector");
@@ -159,8 +159,8 @@ const UnitsTargetUnitCostControl = ({
 				label={translator.textFn("Unit cost")}
 				value={input.query.selector}
 				onChangeFn={(selector) => {
-					const selectedUnitAmount =
-						project.config.items[selector.itemUid]?.units?.amount;
+					const selectedUnitAmount = project.config.itemById.get(selector.itemUid)?.units
+						?.amount;
 					onChangeFn({
 						...input,
 						units: {

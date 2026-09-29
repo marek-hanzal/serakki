@@ -41,7 +41,7 @@ const assertLinksFx = (
 	operation: "create-note" | "update-note",
 ) => {
 	const existingItemUids = new Set(
-		Object.values(state.project.config.items).map((item) => item.uid),
+		Array.from(state.project.config.itemById.values()).map((item) => item.uid),
 	);
 	const missingItemUids = itemUids.filter((uid) => !existingItemUids.has(uid));
 	if (missingItemUids.length > 0)

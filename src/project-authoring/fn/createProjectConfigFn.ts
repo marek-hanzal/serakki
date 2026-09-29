@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { Project } from "~/project-authoring/type/Project";
 import {
@@ -24,7 +25,7 @@ export const createProjectConfigFn = (
 		}),
 	);
 	return {
-		...project.config,
+		...serializeGameConfigFn(project.config),
 		meta: {
 			...project.config.meta,
 			title: value.title,
