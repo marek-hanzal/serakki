@@ -2,6 +2,7 @@ import {
 	createServer,
 	type IncomingMessage,
 	type RequestListener,
+	type Server,
 	type ServerResponse,
 } from "node:http";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -99,6 +100,7 @@ export const createMcpHost = async (
 	);
 	return {
 		port,
+		server,
 		attachFn: (candidate: ServerOwnership) => {
 			ownership = candidate;
 		},
@@ -148,6 +150,7 @@ export const connectMcpClient = async (port: number) => {
 };
 
 export interface McpHarness {
+	readonly server: Server;
 	readonly ownership: ServerOwnership;
 	readonly port: number;
 	readonly repository: OwnedEditorProjectRepository;
@@ -189,5 +192,6 @@ export const createMcpHarness = async (
 		ownership,
 		port,
 		repository,
+		server: host.server,
 	};
 };

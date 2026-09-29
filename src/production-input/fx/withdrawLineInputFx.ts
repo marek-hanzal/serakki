@@ -105,6 +105,7 @@ export const withdrawLineInputFx = Effect.fn("withdrawLineInputFx")(function* ({
 						: [
 								{
 									type: "job-queue:cleared" as const,
+									space: owner.location.space,
 									ownerItemId,
 									itemUid: owner.item.uid,
 									clearedRequestCount,

@@ -1,3 +1,4 @@
+import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { Effect, Option } from "effect";
 
@@ -124,6 +125,10 @@ export const autofillLineInputsRuntimeFx = Effect.fn("autofillLineInputsRuntimeF
 		});
 		facts.push({
 			type: "autofill:admitted",
+			space: (yield* readItemPhysicalContextFx({
+				item: owner,
+				runtime,
+			})).origin.space,
 			ownerItemId,
 			itemUid: owner.item.uid,
 			lineUid,

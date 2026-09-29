@@ -156,6 +156,7 @@ describe("enqueueLineFx", () => {
 		);
 		expect(result.transition.events).toContainEqual({
 			type: "job:queued",
+			space: 0,
 			requestId: result.request.id,
 			itemUid: "forge",
 			ownerItemId: props.ownerItemId,

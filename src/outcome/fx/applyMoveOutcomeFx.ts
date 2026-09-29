@@ -117,10 +117,14 @@ export const applyMoveOutcomeFx: (props: {
 	});
 	const occupied = new Map<string, BoardRuntimeItemSchema.Type>(
 		runtime.items
-			.filter(
-				(item): item is BoardRuntimeItemSchema.Type => item.location.scope === "board",
-			)
-			.map((item) => [readGridLocationKeyFn(item.location), item] as const),
+			.filter((item): item is BoardRuntimeItemSchema.Type => item.location.scope === "board")
+			.map(
+				(item) =>
+					[
+						readGridLocationKeyFn(item.location),
+						item,
+					] as const,
+			),
 	);
 	const claimed = new Set(
 		readGridLocationClaimsFn({
@@ -287,6 +291,7 @@ export const applyMoveOutcomeFx: (props: {
 				},
 				{
 					type: GameEventEnumSchema.enum.ItemMerged,
+					space: source.location.space,
 					sourceItemId: source.id,
 					sourceItemUid: source.item.uid,
 					targetItemId: target.id,

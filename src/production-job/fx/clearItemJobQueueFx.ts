@@ -1,3 +1,4 @@
+import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { Array, Effect, Option } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -111,6 +112,10 @@ export const clearItemJobQueueFx = Effect.fn("clearItemJobQueueFx")(function* ({
 				[
 					{
 						type: "job-queue:cleared",
+						space: (yield* readItemPhysicalContextFx({
+							item: owner,
+							runtime,
+						})).origin.space,
 						ownerItemId,
 						itemUid: owner.item.uid,
 						clearedRequestCount: clearedRequests.length,

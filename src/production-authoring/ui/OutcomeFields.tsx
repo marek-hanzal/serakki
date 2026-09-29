@@ -1,3 +1,4 @@
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { match } from "ts-pattern";
 
 import { EditorItemReferenceControl } from "~/authoring-form/ui/EditorItemAutocompleteField";
@@ -7,7 +8,6 @@ import { readEditorFormValidationErrorFn } from "~/editor-control/fn/readEditorF
 import { EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
 import type { TemplateOutcomeSchema } from "~/outcome/schema/TemplateOutcomeSchema";
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
@@ -21,12 +21,15 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
 
-interface OutcomeFieldProps<Value extends OutcomeSchema.Type> {
-	readonly onChangeFn: (outcome: OutcomeSchema.Type) => void;
+interface OutcomeFieldProps<Value extends ProductionDraft.Outcome> {
+	readonly onChangeFn: (outcome: ProductionDraft.Outcome) => void;
 	readonly value: Value;
 }
 
-const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeSchema.Type>) => {
+const ItemOutcomeFields = ({
+	onChangeFn,
+	value,
+}: OutcomeFieldProps<ProductionDraft.Outcome<ItemOutcomeSchema.Type>>) => {
 	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
 	return (
@@ -57,7 +60,10 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 	);
 };
 
-const SpaceOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<SpaceOutcomeSchema.Type>) => {
+const SpaceOutcomeFields = ({
+	onChangeFn,
+	value,
+}: OutcomeFieldProps<ProductionDraft.Outcome<SpaceOutcomeSchema.Type>>) => {
 	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
 	if (value.space === "previous") return null;
@@ -89,7 +95,10 @@ const SpaceOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<SpaceOutcom
 	);
 };
 
-const MoveOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<MoveOutcomeSchema.Type>) => {
+const MoveOutcomeFields = ({
+	onChangeFn,
+	value,
+}: OutcomeFieldProps<ProductionDraft.Outcome<MoveOutcomeSchema.Type>>) => {
 	const translator = useTranslator();
 	const descriptions = {
 		close: "Choose a cell exactly 1 step away, including diagonals.",
@@ -126,7 +135,7 @@ const MoveOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<MoveOutcomeS
 const TemplateOutcomeFields = ({
 	onChangeFn,
 	value,
-}: OutcomeFieldProps<TemplateOutcomeSchema.Type>) => {
+}: OutcomeFieldProps<ProductionDraft.Outcome<TemplateOutcomeSchema.Type>>) => {
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
@@ -173,10 +182,10 @@ export const OutcomeFields = ({
 	onChangeFn,
 	value,
 }: {
-	readonly onChangeFn: (outcome: OutcomeSchema.Type) => void;
+	readonly onChangeFn: (outcome: ProductionDraft.Outcome) => void;
 	readonly initialRuleIndex?: number;
 	readonly initialWhenIndex?: number;
-	readonly value: OutcomeSchema.Type;
+	readonly value: ProductionDraft.Outcome;
 }) => (
 	<div className="grid gap-3">
 		{match(value)
@@ -238,7 +247,7 @@ export const OutcomeFields = ({
 			onChangeFn={(rules) =>
 				onChangeFn({
 					...value,
-					rules: rules as OutcomeSchema.Type["rules"],
+					rules,
 				})
 			}
 		/>
