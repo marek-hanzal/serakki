@@ -119,7 +119,7 @@ describe("createGameSessionFx bootstrap lifecycle", () => {
 					config,
 					tickIntervalMs: 60_000,
 					save: {
-						debounceMs: 60_000,
+						intervalMs: 60_000,
 						writeFx: (state) =>
 							Effect.sync(() => {
 								preparedState = state;
@@ -151,7 +151,7 @@ describe("createGameSessionFx bootstrap lifecycle", () => {
 					state: preparedState,
 					tickIntervalMs: 2,
 					save: {
-						debounceMs: 0,
+						intervalMs: 0,
 						writeFx: () =>
 							Effect.gen(function* () {
 								writes += 1;

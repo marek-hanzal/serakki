@@ -40,7 +40,7 @@ export namespace createGameSessionFx {
 		startPaused?: boolean;
 		speedUpMultiplier?: number;
 		save?: {
-			debounceMs?: number;
+			intervalMs?: number;
 			isEnabledFn?: () => boolean;
 			writeFx: (state: StateSchema.Type) => Effect.Effect<void, SaveError, never>;
 		};
@@ -198,7 +198,7 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 								flush: Effect.void,
 							})
 						: RuntimeSaveLayerFx({
-								debounceMs: save.debounceMs,
+								intervalMs: save.intervalMs,
 								isEnabledFn: save.isEnabledFn,
 								onFatalErrorFn: (cause) => failStopFn("autosave", cause),
 								saveFx: save.writeFx,

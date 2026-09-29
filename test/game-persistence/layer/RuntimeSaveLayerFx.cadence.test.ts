@@ -1,0 +1,82 @@
+import { Deferred, Effect, Layer } from "effect";
+import { TestClock } from "effect/testing";
+import { expect, it } from "@effect/vitest";
+import { RuntimeSaveLayerFx } from "~/game-persistence/layer/RuntimeSaveLayerFx";
+import { RuntimeSaveFx } from "~/game-persistence/service/RuntimeSaveFx";
+import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { GameSessionLayerFx } from "~/game-session/layer/GameSessionLayerFx";
+import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
+
+it.effect("autosaves while an ordinary long-running job keeps the runtime changing", () => {
+	const saves: StateSchema.Type[] = [];
+	const core = GameSessionLayerFx({
+		config: createJobTestConfig(2, 60_000),
+	});
+	const save = RuntimeSaveLayerFx({
+		saveFx: (state) =>
+			Effect.sync(() => {
+				saves.push(state);
+			}),
+	}).pipe(Layer.provide(core));
+	return Effect.gen(function* () {
+		const owner = yield* prepareJobLineFx();
+		yield* startLineFx({
+			ownerItemId: owner.id,
+			lineUid: "line:forge:run",
+		});
+		yield* TestClock.adjust(5_000);
+		expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(55_000);
+		const writesWhileRunning = saves.length;
+		yield* (yield* RuntimeSaveFx).discard;
+		expect(writesWhileRunning).toBeGreaterThan(0);
+		expect(saves.at(-1)?.jobs[0]?.remainingMs).toBeLessThanOrEqual(55_300);
+	}).pipe(Effect.provide(Layer.merge(core, save)));
+});
+
+it.effect(
+	"coalesces Tick changes during a slow autosave and then saves the latest snapshot",
+	() => {
+		const savedRemainingMs: number[] = [];
+		const core = GameSessionLayerFx({
+			config: createJobTestConfig(2, 60_000),
+		});
+		return Effect.gen(function* () {
+			const releaseFirstWrite = yield* Deferred.make<void>();
+			let writes = 0;
+			const save = RuntimeSaveLayerFx({
+				saveFx: (state) =>
+					Effect.gen(function* () {
+						writes += 1;
+						if (writes === 1) yield* Deferred.await(releaseFirstWrite);
+						savedRemainingMs.push(state.jobs[0]?.remainingMs ?? -1);
+					}),
+			}).pipe(Layer.provide(core));
+			yield* Effect.gen(function* () {
+				const owner = yield* prepareJobLineFx();
+				yield* startLineFx({
+					ownerItemId: owner.id,
+					lineUid: "line:forge:run",
+				});
+				yield* TestClock.adjust(250);
+				expect(writes).toBe(1);
+				yield* TestClock.adjust(1_000);
+				yield* (yield* GameLoopFx).pause;
+				expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(58_800);
+				expect(writes).toBe(1);
+				yield* Deferred.succeed(releaseFirstWrite, undefined);
+				yield* TestClock.adjust(500);
+				expect(savedRemainingMs).toEqual([
+					59_800,
+					58_800,
+				]);
+				yield* (yield* RuntimeSaveFx).discard;
+			}).pipe(
+				Effect.ensuring(Deferred.succeed(releaseFirstWrite, undefined)),
+				Effect.provide(Layer.merge(core, save)),
+			);
+		});
+	},
+);

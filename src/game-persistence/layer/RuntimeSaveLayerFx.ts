@@ -1,4 +1,4 @@
-import { Cause, Effect, Fiber, Layer, Ref, Semaphore, Stream } from "effect";
+import { Cause, Effect, Fiber, Layer, Ref, Schedule, Semaphore, Sink, Stream } from "effect";
 
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -8,7 +8,7 @@ import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { RuntimeSaveFx } from "~/game-persistence/service/RuntimeSaveFx";
 
 interface Props<Error = unknown> {
-	debounceMs?: number;
+	intervalMs?: number;
 	isEnabledFn?: () => boolean;
 	onFatalErrorFn?: (cause: Cause.Cause<Error>) => void;
 	saveFx: (state: StateSchema.Type) => Effect.Effect<void, Error, never>;
@@ -17,12 +17,12 @@ interface Props<Error = unknown> {
 /**
  * Owns autosave for one GameSession.
  *
- * Debounced commits, explicit flush and scope finalization share one mutex, so
+ * Coalesced commits, explicit flush and scope finalization share one mutex, so
  * durable writes cannot overtake each other. Gameplay owns the runtime; this
  * layer only converts the latest committed snapshot into persisted state.
  */
 export const RuntimeSaveLayerFx = <Error>({
-	debounceMs = 250,
+	intervalMs = 250,
 	isEnabledFn = () => true,
 	onFatalErrorFn = () => undefined,
 	saveFx,
@@ -79,7 +79,12 @@ export const RuntimeSaveLayerFx = <Error>({
 			const stream = committedTransitions.changes.pipe(
 				Stream.map((transition) => transition.runtime),
 				Stream.changesWith(Object.is),
-				debounceMs > 0 ? Stream.debounce(`${debounceMs} millis`) : (value) => value,
+				Stream.map((): void => undefined),
+				// Tick can change Runtime forever. A bounded window coalesces save signals
+				// without requiring gameplay to become quiet; flush reads the latest snapshot.
+				intervalMs > 0
+					? Stream.aggregateWithin(Sink.drain, Schedule.spaced(`${intervalMs} millis`))
+					: (value) => value,
 				Stream.runForEach(() =>
 					flush.pipe(
 						Effect.onError((cause) =>
@@ -99,7 +104,7 @@ export const RuntimeSaveLayerFx = <Error>({
 				Effect.andThen(saveMutex.withPermits(1)(Effect.void)),
 			);
 
-			// Normal scope closure stops future debounce work before the final flush.
+			// Normal scope closure stops future autosave work before the final flush.
 			yield* Effect.addFinalizer(() =>
 				Fiber.interrupt(consumer).pipe(
 					Effect.andThen(Ref.get(discarded)),

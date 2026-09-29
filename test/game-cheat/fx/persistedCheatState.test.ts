@@ -16,7 +16,7 @@ describe("persisted cheat state", () => {
 			config,
 			tickIntervalMs: 60_000,
 			save: {
-				debounceMs: 0,
+				intervalMs: 0,
 				writeFx: (state) =>
 					Effect.sync(() => {
 						saved = state;
