@@ -21,6 +21,7 @@ import { Route as ActionDiscardFailedGameRouteImport } from "./@routes/action/di
 import { Route as ActionRecoverGameSaveRouteImport } from "./@routes/action/recover-game-save"
 import { Route as ApiSplatRouteImport } from "./@routes/api/$"
 import { Route as ApiHealthRouteImport } from "./@routes/api/health"
+import { Route as EditorIndexRouteImport } from "./@routes/editor/index"
 import { Route as EditorProjectIdRouteImport } from "./@routes/editor/$projectId"
 import { Route as GamePackageIdRouteImport } from "./@routes/game/$packageId"
 import { Route as LauncherSettingsIndexRouteImport } from "./@routes/_launcher/settings/index"
@@ -29,6 +30,7 @@ import { Route as LauncherSettingsDevRouteImport } from "./@routes/_launcher/set
 import { Route as LauncherSettingsGameRouteImport } from "./@routes/_launcher/settings/game"
 import { Route as LauncherSettingsSoundRouteImport } from "./@routes/_launcher/settings/sound"
 import { Route as ActionLoadGamePackageIdRouteImport } from "./@routes/action/load-game/$packageId"
+import { Route as EditorProjectIdIndexRouteImport } from "./@routes/editor/$projectId/index"
 import { Route as EditorProjectIdArtworkRouteImport } from "./@routes/editor/$projectId/artwork"
 import { Route as EditorProjectIdBoardRouteImport } from "./@routes/editor/$projectId/board"
 import { Route as EditorProjectIdBuildRouteImport } from "./@routes/editor/$projectId/build"
@@ -154,6 +156,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: "/api/health",
   getParentRoute: () => rootRouteImport,
 } as any)
+const EditorIndexRoute = EditorIndexRouteImport.update({
+  id: "/",
+  path: "/",
+  getParentRoute: () => EditorRoute,
+} as any)
 const EditorProjectIdRoute = EditorProjectIdRouteImport.update({
   id: "/$projectId",
   path: "/$projectId",
@@ -193,6 +200,11 @@ const ActionLoadGamePackageIdRoute = ActionLoadGamePackageIdRouteImport.update({
   id: "/action/load-game/$packageId",
   path: "/action/load-game/$packageId",
   getParentRoute: () => rootRouteImport,
+} as any)
+const EditorProjectIdIndexRoute = EditorProjectIdIndexRouteImport.update({
+  id: "/",
+  path: "/",
+  getParentRoute: () => EditorProjectIdRoute,
 } as any)
 const EditorProjectIdArtworkRoute = EditorProjectIdArtworkRouteImport.update({
   id: "/artwork",
@@ -581,6 +593,7 @@ export interface FileRoutesByFullPath {
   "/api/health": typeof ApiHealthRoute
   "/editor/$projectId": typeof EditorProjectIdRouteWithChildren
   "/game/$packageId": typeof GamePackageIdRouteWithChildren
+  "/editor/": typeof EditorIndexRoute
   "/settings/common": typeof LauncherSettingsCommonRoute
   "/settings/dev": typeof LauncherSettingsDevRoute
   "/settings/game": typeof LauncherSettingsGameRoute
@@ -599,6 +612,7 @@ export interface FileRoutesByFullPath {
   "/editor/$projectId/templates": typeof EditorProjectIdTemplatesRouteWithChildren
   "/game/$packageId/cheats": typeof GamePackageIdCheatsRoute
   "/settings/": typeof LauncherSettingsIndexRoute
+  "/editor/$projectId/": typeof EditorProjectIdIndexRoute
   "/editor/$projectId/artwork/$resourceUid": typeof EditorProjectIdArtworkResourceUidRouteWithChildren
   "/editor/$projectId/editor/items": typeof EditorProjectIdEditorItemsRouteWithChildren
   "/editor/$projectId/images/$resourceUid": typeof EditorProjectIdImagesResourceUidRouteWithChildren
@@ -654,7 +668,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
-  "/editor": typeof EditorRouteWithChildren
   "/.well-known/$": typeof DotwellKnownSplatRoute
   "/about": typeof LauncherAboutRoute
   "/main-menu": typeof LauncherMainMenuRoute
@@ -663,8 +676,8 @@ export interface FileRoutesByTo {
   "/action/recover-game-save": typeof ActionRecoverGameSaveRoute
   "/api/$": typeof ApiSplatRoute
   "/api/health": typeof ApiHealthRoute
-  "/editor/$projectId": typeof EditorProjectIdRouteWithChildren
   "/game/$packageId": typeof GamePackageIdRouteWithChildren
+  "/editor": typeof EditorIndexRoute
   "/settings/common": typeof LauncherSettingsCommonRoute
   "/settings/dev": typeof LauncherSettingsDevRoute
   "/settings/game": typeof LauncherSettingsGameRoute
@@ -674,6 +687,7 @@ export interface FileRoutesByTo {
   "/editor/$projectId/notes": typeof EditorProjectIdNotesRoute
   "/game/$packageId/cheats": typeof GamePackageIdCheatsRoute
   "/settings": typeof LauncherSettingsIndexRoute
+  "/editor/$projectId": typeof EditorProjectIdIndexRoute
   "/editor/$projectId/artwork/$resourceUid": typeof EditorProjectIdArtworkResourceUidRouteWithChildren
   "/editor/$projectId/editor/items": typeof EditorProjectIdEditorItemsRouteWithChildren
   "/editor/$projectId/images/$resourceUid": typeof EditorProjectIdImagesResourceUidRouteWithChildren
@@ -738,6 +752,7 @@ export interface FileRoutesById {
   "/api/health": typeof ApiHealthRoute
   "/editor/$projectId": typeof EditorProjectIdRouteWithChildren
   "/game/$packageId": typeof GamePackageIdRouteWithChildren
+  "/editor/": typeof EditorIndexRoute
   "/_launcher/settings/common": typeof LauncherSettingsCommonRoute
   "/_launcher/settings/dev": typeof LauncherSettingsDevRoute
   "/_launcher/settings/game": typeof LauncherSettingsGameRoute
@@ -757,6 +772,7 @@ export interface FileRoutesById {
   "/game/$packageId/_scene": typeof GamePackageIdSceneRouteWithChildren
   "/game/$packageId/cheats": typeof GamePackageIdCheatsRoute
   "/_launcher/settings/": typeof LauncherSettingsIndexRoute
+  "/editor/$projectId/": typeof EditorProjectIdIndexRoute
   "/editor/$projectId/artwork/$resourceUid": typeof EditorProjectIdArtworkResourceUidRouteWithChildren
   "/editor/$projectId/editor/items": typeof EditorProjectIdEditorItemsRouteWithChildren
   "/editor/$projectId/images/$resourceUid": typeof EditorProjectIdImagesResourceUidRouteWithChildren
@@ -826,6 +842,7 @@ export interface FileRouteTypes {
     | "/api/health"
     | "/editor/$projectId"
     | "/game/$packageId"
+    | "/editor/"
     | "/settings/common"
     | "/settings/dev"
     | "/settings/game"
@@ -844,6 +861,7 @@ export interface FileRouteTypes {
     | "/editor/$projectId/templates"
     | "/game/$packageId/cheats"
     | "/settings/"
+    | "/editor/$projectId/"
     | "/editor/$projectId/artwork/$resourceUid"
     | "/editor/$projectId/editor/items"
     | "/editor/$projectId/images/$resourceUid"
@@ -899,7 +917,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/"
-    | "/editor"
     | "/.well-known/$"
     | "/about"
     | "/main-menu"
@@ -908,8 +925,8 @@ export interface FileRouteTypes {
     | "/action/recover-game-save"
     | "/api/$"
     | "/api/health"
-    | "/editor/$projectId"
     | "/game/$packageId"
+    | "/editor"
     | "/settings/common"
     | "/settings/dev"
     | "/settings/game"
@@ -919,6 +936,7 @@ export interface FileRouteTypes {
     | "/editor/$projectId/notes"
     | "/game/$packageId/cheats"
     | "/settings"
+    | "/editor/$projectId"
     | "/editor/$projectId/artwork/$resourceUid"
     | "/editor/$projectId/editor/items"
     | "/editor/$projectId/images/$resourceUid"
@@ -982,6 +1000,7 @@ export interface FileRouteTypes {
     | "/api/health"
     | "/editor/$projectId"
     | "/game/$packageId"
+    | "/editor/"
     | "/_launcher/settings/common"
     | "/_launcher/settings/dev"
     | "/_launcher/settings/game"
@@ -1001,6 +1020,7 @@ export interface FileRouteTypes {
     | "/game/$packageId/_scene"
     | "/game/$packageId/cheats"
     | "/_launcher/settings/"
+    | "/editor/$projectId/"
     | "/editor/$projectId/artwork/$resourceUid"
     | "/editor/$projectId/editor/items"
     | "/editor/$projectId/images/$resourceUid"
@@ -1154,6 +1174,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/editor/": {
+      id: "/editor/"
+      path: "/"
+      fullPath: "/editor/"
+      preLoaderRoute: typeof EditorIndexRouteImport
+      parentRoute: typeof EditorRoute
+    }
     "/editor/$projectId": {
       id: "/editor/$projectId"
       path: "/$projectId"
@@ -1209,6 +1236,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/action/load-game/$packageId"
       preLoaderRoute: typeof ActionLoadGamePackageIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    "/editor/$projectId/": {
+      id: "/editor/$projectId/"
+      path: "/"
+      fullPath: "/editor/$projectId/"
+      preLoaderRoute: typeof EditorProjectIdIndexRouteImport
+      parentRoute: typeof EditorProjectIdRoute
     }
     "/editor/$projectId/artwork": {
       id: "/editor/$projectId/artwork"
@@ -2069,6 +2103,7 @@ interface EditorProjectIdRouteChildren {
   EditorProjectIdProjectRoute: typeof EditorProjectIdProjectRouteWithChildren
   EditorProjectIdSfxRoute: typeof EditorProjectIdSfxRouteWithChildren
   EditorProjectIdTemplatesRoute: typeof EditorProjectIdTemplatesRouteWithChildren
+  EditorProjectIdIndexRoute: typeof EditorProjectIdIndexRoute
 }
 
 const EditorProjectIdRouteChildren: EditorProjectIdRouteChildren = {
@@ -2083,6 +2118,7 @@ const EditorProjectIdRouteChildren: EditorProjectIdRouteChildren = {
   EditorProjectIdProjectRoute: EditorProjectIdProjectRouteWithChildren,
   EditorProjectIdSfxRoute: EditorProjectIdSfxRouteWithChildren,
   EditorProjectIdTemplatesRoute: EditorProjectIdTemplatesRouteWithChildren,
+  EditorProjectIdIndexRoute: EditorProjectIdIndexRoute,
 }
 
 const EditorProjectIdRouteWithChildren = EditorProjectIdRoute._addFileChildren(
@@ -2091,10 +2127,12 @@ const EditorProjectIdRouteWithChildren = EditorProjectIdRoute._addFileChildren(
 
 interface EditorRouteChildren {
   EditorProjectIdRoute: typeof EditorProjectIdRouteWithChildren
+  EditorIndexRoute: typeof EditorIndexRoute
 }
 
 const EditorRouteChildren: EditorRouteChildren = {
   EditorProjectIdRoute: EditorProjectIdRouteWithChildren,
+  EditorIndexRoute: EditorIndexRoute,
 }
 
 const EditorRouteWithChildren =

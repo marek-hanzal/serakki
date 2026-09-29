@@ -1,3 +1,4 @@
+import { useLocation } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
@@ -12,6 +13,9 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 export const NotFound = ({ uid }: { readonly uid: string }) => {
 	const project = useEditorProject();
 	const translator = useTranslator();
+	const pathname = useLocation({
+		select: (location) => location.pathname,
+	});
 	useEffect(() => {
 		RendererRuntime.runSync(
 			writeDiagnosticRecordFx({
@@ -26,11 +30,12 @@ export const NotFound = ({ uid }: { readonly uid: string }) => {
 					itemUid: uid,
 					visibleRevision: project.revision,
 					itemCount: project.config.itemById.size,
-					pathname: window.location.pathname,
+					pathname,
 				},
 			}),
 		);
 	}, [
+		pathname,
 		project,
 		uid,
 	]);

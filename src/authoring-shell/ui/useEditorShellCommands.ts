@@ -65,7 +65,7 @@ export const useEditorShellCommands = ({
 		if (exitPending || refresh.pending || writeAdmission.isNavigationBlockedFn()) return;
 		setExitPendingFn(true);
 		try {
-			if (!(await owner.requestLeaveFn("/main-menu"))) return;
+			if (!(await owner.requestLeaveFn())) return;
 			await waitForProjectWritesFn(undefined);
 			if (writeAdmission.isNavigationBlockedFn()) return;
 			void router

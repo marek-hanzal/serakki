@@ -62,12 +62,7 @@ export const ProjectFormSession = ({
 		},
 	});
 	const discardFn = useCallback(async () => {
-		if (
-			!(await unsavedChanges.requestLeaveFn(
-				`/editor/${project.projectId}/project/detail/${sectionId}`,
-			))
-		)
-			return;
+		if (!(await unsavedChanges.requestLeaveFn())) return;
 		await navigateFn({
 			to: "/editor/$projectId/project/detail/$sectionId",
 			params: {

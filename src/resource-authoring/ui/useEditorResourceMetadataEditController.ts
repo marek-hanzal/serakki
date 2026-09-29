@@ -195,9 +195,14 @@ export const useEditorResourceMetadataEditController = ({
 			ResourceMetadataSchema.safeParse({
 				title,
 			}).success,
-		ownsPathnameFn: (pathname) =>
-			pathname ===
-			`/editor/${encodeURIComponent(project.projectId)}/${type}/${encodeURIComponent(resource.uid)}/edit`,
+		ownsRouteFn: (location) =>
+			location.routeId ===
+				(type === "music"
+					? "/editor/$projectId/music/$resourceUid/$sectionId"
+					: "/editor/$projectId/sfx/$resourceUid/$sectionId") &&
+			location.params.sectionId === "edit" &&
+			location.params.projectId === project.projectId &&
+			location.params.resourceUid === resource.uid,
 		saveFn: persistFn,
 	});
 	return {

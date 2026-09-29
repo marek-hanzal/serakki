@@ -370,10 +370,13 @@ export const useEditorPngEditController = ({
 					}),
 				),
 			),
-		ownsPathnameFn: (pathname) =>
-			pathname.startsWith(
-				`/editor/${project.projectId}/${type === "artwork" ? "artwork" : "images"}/${resourceUid}/edit`,
-			),
+		ownsRouteFn: (location) =>
+			location.routeId ===
+				(type === "artwork"
+					? "/editor/$projectId/artwork/$resourceUid/edit"
+					: "/editor/$projectId/images/$resourceUid/edit") &&
+			location.params.projectId === project.projectId &&
+			location.params.resourceUid === resourceUid,
 		saveFn: persistFn,
 	});
 	const settledError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(result));

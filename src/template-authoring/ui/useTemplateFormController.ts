@@ -143,10 +143,11 @@ export const useTemplateFormController = ({
 		discardFn,
 		isDirtyFn: () => dirtyRef.current,
 		isValidFn: () => validation.success,
-		ownsPathnameFn: (pathname) =>
-			pathname.startsWith(
-				`/editor/${project.projectId}/templates/${template === undefined ? "new" : value.uid}/form/`,
-			),
+		ownsRouteFn: (location) =>
+			(location.routeId === "/editor/$projectId/templates/$templateUid/form" ||
+				location.routeId === "/editor/$projectId/templates/$templateUid/form/$sectionId") &&
+			location.params.projectId === project.projectId &&
+			location.params.templateUid === (template === undefined ? "new" : value.uid),
 		saveFn: saveDraftFn,
 	});
 	return {

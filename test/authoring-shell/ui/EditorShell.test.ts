@@ -111,7 +111,10 @@ const DirtyDraft = () => {
 		id: "test-draft",
 		isDirtyFn: () => true,
 		isValidFn: () => true,
-		ownsPathnameFn: (pathname) => pathname.includes("/editor/items/test/form/"),
+		ownsRouteFn: (location) =>
+			location.routeId === "/editor/$projectId/editor/items/$itemUid/form/$sectionId" &&
+			location.params.projectId === "editor-test" &&
+			location.params.itemUid === "test",
 		saveFn: async () => true,
 	});
 	return createElement("p", {

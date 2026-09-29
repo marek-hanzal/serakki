@@ -92,12 +92,7 @@ export const useProjectIdentityRenameController = ({
 	const renameFn = useCallback(
 		async (newProjectId: string) => {
 			if (!confirming || result.waiting) return;
-			if (
-				!(await unsavedOwner.requestLeaveFn(
-					`/editor/${encodeURIComponent(newProjectId)}/project/detail/general`,
-				))
-			)
-				return;
+			if (!(await unsavedOwner.requestLeaveFn())) return;
 			try {
 				await runRenameFn({
 					config: serializeGameConfigFn(project.config),

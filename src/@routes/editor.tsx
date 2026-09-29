@@ -6,7 +6,7 @@ import { refreshEditorServiceStatusFx } from "~/project-authoring/fx/refreshEdit
 
 /** Joins installed ownership; active Games still leave through their final-save route. */
 export const Route = createFileRoute("/editor")({
-	beforeLoad: async ({ abortController, context, location, preload }) => {
+	beforeLoad: async ({ abortController, context, preload }) => {
 		if (preload) return;
 		const resource = await context.rendererRuntime.runPromise(
 			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.prepareEditorHandoffFx)),
@@ -35,12 +35,6 @@ export const Route = createFileRoute("/editor")({
 		if (editorStatus.type === "unavailable") {
 			throw redirect({
 				to: "/main-menu",
-				replace: true,
-			});
-		}
-		if (location.pathname === "/editor" || location.pathname === "/editor/") {
-			throw redirect({
-				to: "/serapacks",
 				replace: true,
 			});
 		}

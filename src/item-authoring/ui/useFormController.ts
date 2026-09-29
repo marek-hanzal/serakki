@@ -337,10 +337,11 @@ export const useFormController = ({
 		id: `item:${project.projectId}:${initialItem.uid}`,
 		isDirtyFn: () => form.state.isDirty,
 		isValidFn: () => !missingRef.current && schema.safeParse(form.state.values).success,
-		ownsPathnameFn: (pathname) =>
-			pathname.startsWith(
-				`/editor/${project.projectId}/editor/items/${initialItem.uid}/form`,
-			),
+		ownsRouteFn: (location) =>
+			(location.routeId === "/editor/$projectId/editor/items/$itemUid/form" ||
+				location.routeId === "/editor/$projectId/editor/items/$itemUid/form/$sectionId") &&
+			location.params.projectId === project.projectId &&
+			location.params.itemUid === initialItem.uid,
 		saveFn: saveDraftFn,
 	});
 	const persistenceError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(saveItemResult));

@@ -1,6 +1,6 @@
 import { EditorGraphProvider } from "~/graph/ui/EditorGraphProvider";
 import { Tx } from "~/translation/ui/Tx";
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
@@ -28,15 +28,6 @@ const syncRoutedEditorBoardGameFx = Effect.fn("syncRoutedEditorBoardGameFx")(
 
 /** Loads the canonical project before any editor tool mounts. */
 export const Route = createFileRoute("/editor/$projectId")({
-	beforeLoad: ({ location, params }) => {
-		const projectRoot = `/editor/${params.projectId}`;
-		if (location.pathname !== projectRoot && location.pathname !== `${projectRoot}/`) return;
-		throw redirect({
-			to: "/editor/$projectId/editor/items/list",
-			params,
-			replace: true,
-		});
-	},
 	loader: {
 		handler: ({ abortController, context, params }) =>
 			context.rendererRuntime.runPromise(

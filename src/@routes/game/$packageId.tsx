@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { PackageGameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
+import type { PackageGameEngine, InstalledGameEngineResource } from "~/installed-game/type/Game";
 
 /**
  * Publishes one exact Game resource to all descendants and rejects stale package
@@ -12,8 +13,17 @@ import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCritical
  * reachable after normal scene use has been intentionally forbidden.
  */
 export const Route = createFileRoute("/game/$packageId")({
-	beforeLoad: ({ context, location, params }) => {
-		const controlledClose = location.pathname.endsWith("/action/exit");
+	beforeLoad: ({
+		context,
+		matches,
+		params,
+	}): {
+		readonly gameEngine: PackageGameEngine;
+		readonly gameEngineResource: InstalledGameEngineResource;
+	} => {
+		const controlledClose = matches.some(
+			(route) => route.routeId === "/game/$packageId/action/exit",
+		);
 		const resource = context.rendererRuntime.runSync(
 			GameEngineResourceFx.pipe(
 				Effect.flatMap((service) =>

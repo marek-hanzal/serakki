@@ -72,10 +72,30 @@ it("guards an unsaved Image title when leaving Edit for Project and preserves th
 			),
 		);
 		await act(async () => controller.setTitleFn("New hero"));
-		expect(await unsaved.requestLeaveFn("/editor/project/images/hero/edit")).toBe(true);
+		expect(
+			await unsaved.requestLeaveFn({
+				routeId: "/editor/$projectId/images/$resourceUid/edit",
+				fullPath: "/editor/$projectId/images/$resourceUid/edit",
+				params: {
+					projectId: "project",
+					resourceUid: "hero",
+				},
+				pathname: "/editor/project/images/hero/edit",
+				search: {},
+			}),
+		).toBe(true);
 		let leaving!: Promise<boolean>;
 		await act(async () => {
-			leaving = unsaved.requestLeaveFn("/editor/project/project/form/images");
+			leaving = unsaved.requestLeaveFn({
+				routeId: "/editor/$projectId/project/form/$sectionId",
+				fullPath: "/editor/$projectId/project/form/$sectionId",
+				params: {
+					projectId: "project",
+					sectionId: "images",
+				},
+				pathname: "/editor/project/project/form/images",
+				search: {},
+			});
 		});
 		expect(unsaved.getSnapshotFn().promptOpen).toBe(true);
 		await act(async () => {

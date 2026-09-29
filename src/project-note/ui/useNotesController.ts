@@ -174,17 +174,39 @@ export const useNotesController = ({
 			return false;
 		}
 	};
-	const projectPath = `/editor/${encodeURIComponent(project.projectId)}`;
-	let notesPath = `${projectPath}/notes`;
-	if (requiredCurrentItemUid !== undefined)
-		notesPath = `${projectPath}/editor/items/${encodeURIComponent(requiredCurrentItemUid)}/detail/notes`;
-	else if (requiredCurrentResourceUid !== undefined)
-		notesPath = `${projectPath}/${resourceType === "image" ? "images" : "artwork"}/${encodeURIComponent(requiredCurrentResourceUid)}/detail/notes`;
 	useEditorUnsavedChangesRegistration({
-		id: `notes:${notesPath}`,
+		id: JSON.stringify([
+			"notes",
+			project.projectId,
+			requiredCurrentItemUid,
+			requiredCurrentResourceUid,
+			resourceType,
+		]),
 		isDirtyFn: () => dirtyRef.current,
 		isValidFn: () => (!newDirty || canCreate) && (!editDirty || canSaveEdit),
-		ownsPathnameFn: (pathname) => pathname === notesPath,
+		ownsRouteFn: (location) => {
+			if (requiredCurrentItemUid !== undefined)
+				return (
+					location.routeId ===
+						"/editor/$projectId/editor/items/$itemUid/detail/$sectionId" &&
+					location.params.projectId === project.projectId &&
+					location.params.itemUid === requiredCurrentItemUid &&
+					location.params.sectionId === "notes"
+				);
+			if (requiredCurrentResourceUid !== undefined)
+				return (
+					location.routeId ===
+						(resourceType === "image"
+							? "/editor/$projectId/images/$resourceUid/detail/notes"
+							: "/editor/$projectId/artwork/$resourceUid/detail/notes") &&
+					location.params.projectId === project.projectId &&
+					location.params.resourceUid === requiredCurrentResourceUid
+				);
+			return (
+				location.routeId === "/editor/$projectId/notes" &&
+				location.params.projectId === project.projectId
+			);
+		},
 		discardFn: () => {
 			dirtyRef.current = false;
 			setNewContentFn("");

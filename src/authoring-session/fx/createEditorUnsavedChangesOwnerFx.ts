@@ -30,13 +30,15 @@ export const createEditorUnsavedChangesOwnerFx = Effect.fn("createEditorUnsavedC
 				  }
 				| undefined;
 
-			const dirtySessionsFn = (pathname?: string) =>
+			const dirtySessionsFn = (
+				location?: Parameters<EditorUnsavedChangesService["requestLeaveFn"]>[0],
+			) =>
 				[
 					...sessions.values(),
 				].filter(
 					(session) =>
 						session.isDirtyFn() &&
-						(pathname === undefined || !session.ownsPathnameFn(pathname)),
+						(location === undefined || !session.ownsRouteFn(location)),
 				);
 			const publishFn = (next: EditorUnsavedChangesSnapshot) => {
 				// biome-ignore-start lint/plugin/review-long-condition: Every published snapshot field participates in notification equality, including error identity.
@@ -129,9 +131,9 @@ export const createEditorUnsavedChangesOwnerFx = Effect.fn("createEditorUnsavedC
 						else refreshFn();
 					};
 				},
-				requestLeaveFn: (pathname) => {
+				requestLeaveFn: (location) => {
 					if (activeRequest !== undefined) return activeRequest.decision;
-					const leaving = dirtySessionsFn(pathname);
+					const leaving = dirtySessionsFn(location);
 					if (leaving.length === 0) return Promise.resolve(true);
 					let resolveLeaveFn: (allow: boolean) => void = () => undefined;
 					const decision = new Promise<boolean>((resolveFn) => {
