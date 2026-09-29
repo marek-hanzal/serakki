@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { Effect, Random } from "effect";
 import { describe, expect, it } from "vitest";
@@ -232,7 +233,7 @@ describe("Inventory", () => {
 		expect(result.second.currentSpace).not.toBe(result.first.currentSpace);
 		expect(
 			readBoardSizeFn({
-				config,
+				config: prepareGameConfigFn(config),
 				runtime: result.second,
 				space: result.second.currentSpace,
 			}),

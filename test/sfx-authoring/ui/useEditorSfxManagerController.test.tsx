@@ -1,3 +1,5 @@
+import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -61,6 +63,7 @@ vi.mock("~/resource-authoring/atom/EditorResourceOptimizationAtom", () => ({
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => ({
 		config: {
+			...prepareGameConfigFn(editorTestConfig),
 			sfx: {
 				events: {
 					"job:started": "old-start",
@@ -156,6 +159,7 @@ describe("useEditorSfxManagerController", () => {
 
 		expect(state.assignSfxFn).toHaveBeenCalledWith({
 			config: {
+				...editorTestConfig,
 				sfx: {
 					events: {
 						"job:started": "shared-sfx",
@@ -173,6 +177,7 @@ describe("useEditorSfxManagerController", () => {
 
 		expect(state.assignSfxFn).toHaveBeenCalledWith({
 			config: {
+				...editorTestConfig,
 				sfx: {
 					events: {
 						"job:started": "old-start",
@@ -256,6 +261,7 @@ describe("useEditorSfxManagerController", () => {
 			expect(state.assignSfxFn).toHaveBeenCalledWith(
 				expect.objectContaining({
 					config: {
+						...editorTestConfig,
 						sfx: {
 							events: {
 								"job:started": "unused-sfx",

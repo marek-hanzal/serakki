@@ -1,3 +1,5 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -16,14 +18,14 @@ afterEach(async () => {
 it("serves audits, frozen pages and mixed graph batches through the registered MCP boundary", async () => {
 	const harness = await createMcpHarness();
 	const project = auditProjectFn();
-	project.config.items.factory.lines[0].enable = false;
+	requireConfigItem(project.config, "factory").lines[0].enable = false;
 	await Effect.runPromise(
 		harness.repository.createProjectFx({
 			version: {
 				major: 1,
 				minor: 0,
 			},
-			config: project.config,
+			config: serializeGameConfigFn(project.config),
 			resources: [],
 		}),
 	);

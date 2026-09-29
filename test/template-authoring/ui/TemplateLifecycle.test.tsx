@@ -1,3 +1,5 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createProducerItem } from "~test/game-config-validation/support/gameValidationTestSource";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 // @vitest-environment jsdom
@@ -206,10 +208,10 @@ const projectFn = (
 ) => ({
 	projectId: "project",
 	revision,
-	config: {
+	config: prepareGameConfigFn({
 		...editorTestConfig,
 		templates,
-	},
+	}),
 });
 let root: Root;
 let container: HTMLDivElement;
@@ -576,10 +578,10 @@ it("blocks template deletion while an authored outcome references its UID", asyn
 	const project = projectFn(1);
 	state.project.current = {
 		...project,
-		config: {
-			...project.config,
+		config: prepareGameConfigFn({
+			...serializeGameConfigFn(project.config),
 			items: {
-				...project.config.items,
+				...Object.fromEntries(project.config.itemById),
 				portal: createProducerItem({
 					id: "portal",
 					outcome: OutcomeTableSchema.parse([
@@ -601,7 +603,7 @@ it("blocks template deletion while an authored outcome references its UID", asyn
 					]),
 				}),
 			},
-		},
+		}),
 	};
 	await act(async () =>
 		root.render(

@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { Deferred, Effect, SubscriptionRef } from "effect";
@@ -43,7 +44,7 @@ describe("game load editor handoff", () => {
 			createdAtMs: 1,
 			updatedAtMs: 1,
 			revision: 1,
-			config: editorTestPayload.config,
+			config: prepareGameConfigFn(editorTestPayload.config),
 			resources: editorTestResources,
 		};
 		const installedGame = createGame();

@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createItemBase } from "~test/game-config-validation/support/gameValidationTestSource";
 import { Effect } from "effect";
 
@@ -325,5 +326,5 @@ export const readSources = (
 		readItemDetailSourcesFx({
 			target,
 			runtime: currentRuntime,
-		}).pipe(Effect.provideService(GameConfigFx, config)),
+		}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(config))),
 	);

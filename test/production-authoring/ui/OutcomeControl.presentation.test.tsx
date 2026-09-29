@@ -1,3 +1,4 @@
+import { createSimpleItem } from "~test/game-config-validation/support/gameValidationTestSource";
 // @vitest-environment jsdom
 import { act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -19,22 +20,26 @@ vi.mock("~/translation/ui/useTranslator", () => ({
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => ({
 		config: {
-			items: {
-				first: {
-					artwork: {
-						default: [
-							"first-art",
-						],
+			itemById: new Map(
+				Object.entries({
+					first: {
+						...createSimpleItem("first"),
+						artwork: {
+							default: [
+								"first-art",
+							],
+						},
 					},
-				},
-				second: {
-					artwork: {
-						default: [
-							"second-art",
-						],
+					second: {
+						...createSimpleItem("second"),
+						artwork: {
+							default: [
+								"second-art",
+							],
+						},
 					},
-				},
-			},
+				}),
+			),
 			templates: [
 				{
 					uid: "room",

@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { z } from "zod";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -107,7 +108,9 @@ describe("editor MCP project configuration", () => {
 			},
 		});
 		expect(project?.config.start).toEqual(editorTestPayload.config.start);
-		expect(project?.config.items).toEqual(editorTestPayload.config.items);
+		expect(project?.config.itemById).toEqual(
+			new Map(Object.entries(editorTestPayload.config.items)),
+		);
 		expect(notifyProjectChanged).toHaveBeenCalledExactlyOnceWith("project-json");
 
 		const stale = await client.callTool({
@@ -205,7 +208,7 @@ describe("editor MCP project configuration", () => {
 			repository.replaceConfigFx({
 				projectId: "project-json",
 				expectedRevision: project.revision,
-				config: {
+				config: serializeGameConfigFn({
 					...project.config,
 					start: {
 						...project.config.start,
@@ -216,7 +219,7 @@ describe("editor MCP project configuration", () => {
 							},
 						],
 					},
-				},
+				}),
 			}),
 		);
 		const unrelatedEdit = await client.callTool({

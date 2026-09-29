@@ -1,3 +1,5 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -51,7 +53,7 @@ describe("filesystem Editor project build", () => {
 			repository.replaceConfigFx({
 				projectId: project.projectId,
 				expectedRevision: project.revision,
-				config: {
+				config: serializeGameConfigFn({
 					...project.config,
 					templates: [
 						{
@@ -71,7 +73,7 @@ describe("filesystem Editor project build", () => {
 							},
 						],
 					},
-				},
+				}),
 			}),
 		);
 		await expect(
@@ -108,13 +110,13 @@ describe("filesystem Editor project build", () => {
 			repository.replaceConfigFx({
 				projectId: project.projectId,
 				expectedRevision: project.revision,
-				config: {
+				config: serializeGameConfigFn({
 					...project.config,
 					meta: {
 						...project.config.meta,
 						title: "Dirty title",
 					},
-				},
+				}),
 			}),
 		);
 
@@ -133,7 +135,7 @@ describe("filesystem Editor project build", () => {
 	it("builds an item edit without refreshing the Editor project", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository, "project-item-edit");
-		const water = project.config.items.water;
+		const water = requireConfigItem(project.config, "water");
 		const commit = await Effect.runPromise(
 			repository.upsertItemFx({
 				projectId: project.projectId,

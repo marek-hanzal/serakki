@@ -1,3 +1,5 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
@@ -27,7 +29,7 @@ it("rejects cross-item line UID collisions before item and config writes change 
 			projectId: project.projectId,
 			expectedRevision: project.revision,
 			item: {
-				...project.config.items.water!,
+				...project.config.itemById.get("water")!,
 				lines: [
 					line,
 				],
@@ -35,7 +37,7 @@ it("rejects cross-item line UID collisions before item and config writes change 
 		}),
 	);
 	const second = ItemSchema.parse({
-		...first.config.items.water,
+		...requireConfigItem(first.config, "water"),
 		uid: "other",
 		title: "Other",
 	});
@@ -60,9 +62,9 @@ it("rejects cross-item line UID collisions before item and config writes change 
 				projectId: project.projectId,
 				expectedRevision: first.revision,
 				config: {
-					...first.config,
+					...serializeGameConfigFn(first.config),
 					items: {
-						...first.config.items,
+						...Object.fromEntries(first.config.itemById),
 						other: second,
 					},
 				},
@@ -134,7 +136,7 @@ it("rejects duplicate UIDs before creating a managed project while allowing each
 			},
 		}),
 	);
-	expect(created.config.items.other?.lines[0]?.uid).toBe("other-line");
+	expect(created.config.itemById.get("other")?.lines[0]?.uid).toBe("other-line");
 });
 
 it("refuses externally authored duplicate line UIDs when opening a project", async () => {

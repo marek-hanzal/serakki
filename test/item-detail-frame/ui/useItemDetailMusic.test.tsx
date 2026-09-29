@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -25,7 +26,7 @@ it("replaces detail requests directly and releases them for missing music, vanis
 		scheduleTask,
 	});
 	const session = await createTestGameSession({
-		config: testSerapackConfig,
+		config: prepareGameConfigFn(testSerapackConfig),
 		tickIntervalMs: 60_000,
 	});
 	const runtime = {
@@ -65,7 +66,7 @@ it("replaces detail requests directly and releases them for missing music, vanis
 	const base = Effect.runSync(
 		createGameEngineResourceFx({
 			...session,
-			config: testSerapackConfig,
+			config: prepareGameConfigFn(testSerapackConfig),
 			resources: [],
 			getResourceUrlFn: (id: string) => id,
 		}),
@@ -84,7 +85,7 @@ it("replaces detail requests directly and releases them for missing music, vanis
 	const game = {
 		...base,
 		committedTransitionAtom: transition,
-		config: {
+		config: prepareGameConfigFn({
 			...testSerapackConfig,
 			items: {
 				...testSerapackConfig.items,
@@ -99,7 +100,7 @@ it("replaces detail requests directly and releases them for missing music, vanis
 					music: undefined,
 				},
 			},
-		},
+		}),
 	};
 	const requestDetailMusicFn = vi.fn();
 	const control = {

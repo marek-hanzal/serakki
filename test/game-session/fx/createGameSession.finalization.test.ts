@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
@@ -13,7 +14,7 @@ describe("createGameSessionFx / final save lifecycle", () => {
 		let writes = 0;
 		const savedItemIds: string[][] = [];
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 			save: {
 				intervalMs: 60_000,
@@ -73,7 +74,7 @@ describe("createGameSessionFx / final save lifecycle", () => {
 	it("permits explicit discard cleanup after a failed final save", async () => {
 		const failure = new Error("save target unavailable");
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 			save: {
 				intervalMs: 60_000,
@@ -92,7 +93,7 @@ describe("createGameSessionFx / final save lifecycle", () => {
 		const forge = config.items.forge;
 		forge.lines[0]!.runtimeMs = 25;
 		const session = await createTestGameSession({
-			config,
+			config: prepareGameConfigFn(config),
 			tickIntervalMs: 5,
 		});
 

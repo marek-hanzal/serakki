@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
@@ -144,7 +145,7 @@ it("does not save a detached reservation or its contents after destructive Move 
 	);
 	const saves: StateSchema.Type[] = [];
 	const session = await createTestGameSession({
-		config,
+		config: prepareGameConfigFn(config),
 		state: prepared.state,
 		tickIntervalMs: 60000,
 		save: {

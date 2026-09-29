@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -71,7 +72,7 @@ const makeGame = (session: GameSession, suffix: string): Game => ({
 		} as const,
 		source: "user",
 	},
-	config: createJobTestConfig(),
+	config: prepareGameConfigFn(createJobTestConfig()),
 	saveKey: {
 		packageId: `package:spawn-${suffix}`,
 	},
@@ -132,7 +133,7 @@ const renderProvider = ({
 describe("CheatItemSpawnProvider lifecycle", () => {
 	it("interrupts the actual session command when the Provider unmounts", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		sessions.push(session);
@@ -166,7 +167,7 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 
 	it("interrupts the actual session command when its Atom registry is disposed", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		sessions.push(session);
@@ -201,11 +202,11 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 
 	it("interrupts Game A and exposes a fresh result when the Provider moves to Game B", async () => {
 		const firstSession = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		const secondSession = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		sessions.push(firstSession, secondSession);
@@ -255,7 +256,7 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 
 	it("admits a second spawn while the first engine command is still running", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		sessions.push(session);

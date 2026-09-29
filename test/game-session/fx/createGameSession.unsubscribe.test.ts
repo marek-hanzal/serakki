@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -9,7 +10,7 @@ import { emitCompletedEventFx, waitFor } from "./createGameSession.test/fixture"
 describe("createGameSessionFx / unsubscribe and async delivery", () => {
 	it("stops subscriptions synchronously before later commits", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		let notifications = 0;
@@ -33,7 +34,7 @@ describe("createGameSessionFx / unsubscribe and async delivery", () => {
 	});
 	it("does not let pending async listeners block the remaining delivery", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		let releasePending: (() => void) | undefined;

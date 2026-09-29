@@ -18,7 +18,7 @@ const state = vi.hoisted(
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => ({
 		config: {
-			items: state.items,
+			itemById: new Map(Object.entries(state.items)),
 		},
 	}),
 }));

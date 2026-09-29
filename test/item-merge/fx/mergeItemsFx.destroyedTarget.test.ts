@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -94,7 +95,7 @@ it("keeps a hydrated session alive when its queued Move destroys its own Invento
 		),
 	);
 	const session = await createTestGameSession({
-		config,
+		config: prepareGameConfigFn(config),
 		state,
 		tickIntervalMs: 5,
 	});

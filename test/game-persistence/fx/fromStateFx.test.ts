@@ -1,3 +1,5 @@
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -221,17 +223,15 @@ describe("fromStateFx", () => {
 	});
 });
 
-it("builds every runtime item with the original canonical game object", () => {
+it("hydrates every runtime item with its session catalog definition", () => {
+	const prepared = prepareGameConfigFn(config);
 	const runtime = Effect.runSync(
 		fromStateFx({
 			state,
-		}).pipe(
-			useGameFx({
-				config,
-			}),
-		),
+		}).pipe(Effect.provideService(GameConfigFx, prepared)),
 	);
-	const canonicalTree = config.items.tree;
+	const canonicalTree = prepared.itemById.get("tree");
+	expect(canonicalTree).not.toBe(config.items.tree);
 	const boardTree = runtime.items.find((item) => item.id === "runtime:board:tree");
 	const secondTree = runtime.items.find((item) => item.id === "runtime:second-tree");
 
@@ -290,7 +290,7 @@ it("round-trips the active template identity independently of startup mappings a
 	).toEqual(saved);
 	expect(
 		readBoardSizeFn({
-			config: loadedConfig,
+			config: prepareGameConfigFn(loadedConfig),
 			runtime,
 			space: 0,
 		}),
@@ -300,7 +300,7 @@ it("round-trips the active template identity independently of startup mappings a
 	});
 	expect(
 		readBoardSizeFn({
-			config: loadedConfig,
+			config: prepareGameConfigFn(loadedConfig),
 			runtime,
 			space: 9,
 		}),

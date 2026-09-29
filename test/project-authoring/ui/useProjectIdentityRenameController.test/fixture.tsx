@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { RegistryContext } from "@effect/atom-react";
 import {
@@ -32,13 +33,13 @@ const project: Project = {
 	createdAtMs: 1,
 	updatedAtMs: 2,
 	revision: 2,
-	config: {
+	config: prepareGameConfigFn({
 		...editorTestPayload.config,
 		meta: {
 			...editorTestPayload.config.meta,
 			id: "project-one",
 		},
-	},
+	}),
 	resources: editorTestResources,
 };
 

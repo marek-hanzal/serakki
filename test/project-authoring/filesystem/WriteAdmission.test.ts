@@ -1,3 +1,5 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
@@ -31,8 +33,8 @@ describe("incremental write admission", () => {
 				"items/water.json",
 			];
 			const before = await Promise.all(files.map((file) => readFile(join(root, file))));
-			const water = project.config.items.water;
-			const items: typeof project.config.items =
+			const water = requireConfigItem(project.config, "water");
+			const items: Record<string, typeof water> =
 				failure === "key mismatch"
 					? {
 							wrong: water,
@@ -49,7 +51,7 @@ describe("incremental write admission", () => {
 						projectId: project.projectId,
 						expectedRevision: project.revision,
 						config: {
-							...project.config,
+							...serializeGameConfigFn(project.config),
 							items,
 						},
 					}),
@@ -122,15 +124,16 @@ describe("incremental write admission", () => {
 				projectId: project.projectId,
 				expectedRevision: project.revision,
 				item: {
-					...project.config.items.water,
+					...requireConfigItem(project.config, "water"),
 					title: "Clean water",
 				},
 			}),
 		);
-		commit.config.items.water.title = "Mutated response";
+		requireConfigItem(commit.config, "water").title = "Mutated response";
 		commit.version.major += 1;
 		const current = await Effect.runPromise(repository.readProjectFx(project.projectId));
-		expect(current?.config.items.water.title).toBe("Clean water");
+		if (current === null) throw new Error("Project missing after commit.");
+		expect(requireConfigItem(current.config, "water").title).toBe("Clean water");
 		expect(current?.version).toEqual(project.version);
 	});
 });

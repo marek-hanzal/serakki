@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { Project } from "~/project-authoring/type/Project";
 import {
 	editorTestResources,
@@ -15,6 +16,6 @@ export const failedCreationProject: Project = {
 	createdAtMs: 1,
 	updatedAtMs: 1,
 	revision: 1,
-	config: editorTestPayload.config,
+	config: prepareGameConfigFn(editorTestPayload.config),
 	resources: editorTestResources,
 };

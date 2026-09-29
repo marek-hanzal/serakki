@@ -85,11 +85,11 @@ describe("editor MCP optional item capabilities", {
 		});
 		expect(edited.isError).not.toBe(true);
 		const project = await Effect.runPromise(repository.readProjectFx(projectId));
-		expect(project?.config.items[itemUid]).toMatchObject({
+		expect(project?.config.itemById.get(itemUid)).toMatchObject({
 			lines: [],
 			maxQueueSize: 4,
 		});
-		expect(project?.config.items[itemUid]).toHaveProperty("interval.intervalMs", 1000);
+		expect(project?.config.itemById.get(itemUid)).toHaveProperty("interval.intervalMs", 1000);
 		const once = await client.callTool({
 			name: "edit_item",
 			arguments: jsonToolInputFn({
@@ -104,9 +104,9 @@ describe("editor MCP optional item capabilities", {
 			}),
 		});
 		expect(once.isError).not.toBe(true);
-		const saved = (await Effect.runPromise(repository.readProjectFx(projectId)))?.config.items[
-			itemUid
-		];
+		const saved = (
+			await Effect.runPromise(repository.readProjectFx(projectId))
+		)?.config.itemById.get(itemUid);
 		expect(saved).toMatchObject({
 			lines: [],
 			lifetime: {
@@ -161,9 +161,9 @@ describe("editor MCP optional item capabilities", {
 			}),
 		});
 		expect(changed.isError).not.toBe(true);
-		const saved = (await Effect.runPromise(repository.readProjectFx(projectId)))?.config.items[
-			itemUid
-		];
+		const saved = (
+			await Effect.runPromise(repository.readProjectFx(projectId))
+		)?.config.itemById.get(itemUid);
 		expect(saved?.lines).toEqual(lines);
 		expect(saved?.interval).toMatchObject({
 			intervalMs: 1000,

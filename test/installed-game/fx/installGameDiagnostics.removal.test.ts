@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Exit } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -84,7 +85,7 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 	let listenerFn: ((value: GameTransition) => void) | undefined;
 	const diagnostics = Effect.runSync(
 		installGameDiagnosticsFx({
-			config,
+			config: prepareGameConfigFn(config),
 			projectId: "project:test",
 			projectRevision: 1,
 			restored: false,
@@ -133,7 +134,7 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 		},
 	});
 	const entry = readGameDiagnosticHistoryEntryFn({
-		config,
+		config: prepareGameConfigFn(config),
 		transition,
 		elapsedSincePreviousMs: 100,
 		observedAt: "2026-09-14T10:00:00.000Z",

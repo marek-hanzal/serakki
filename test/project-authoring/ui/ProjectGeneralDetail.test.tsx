@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
@@ -88,7 +89,7 @@ describe("ProjectGeneralDetail", () => {
 			createdAtMs: 1,
 			updatedAtMs: 2,
 			revision: 3,
-			config: editorTestPayload.config,
+			config: prepareGameConfigFn(editorTestPayload.config),
 			resources: editorTestResources,
 		} satisfies Project;
 

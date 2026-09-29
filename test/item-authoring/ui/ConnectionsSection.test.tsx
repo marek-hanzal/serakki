@@ -1,3 +1,5 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 // @vitest-environment jsdom
 import { act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -140,45 +142,48 @@ import { LineSchema } from "~/production-line/schema/LineSchema";
 
 const project = {
 	projectId: "project",
-	config: {
-		start: {
-			currentSpace: 0,
-			spaces: [
+	config: prepareGameConfigFn({
+		...editorTestConfig,
+		...{
+			start: {
+				currentSpace: 0,
+				spaces: [
+					{
+						space: 3,
+						templateUid: "layout",
+					},
+				],
+			},
+			templates: [
 				{
-					space: 3,
-					templateUid: "layout",
+					uid: "layout",
+					title: "Layout",
+					width: 4,
+					height: 4,
+					board: [],
 				},
 			],
-		},
-		templates: [
-			{
-				uid: "layout",
-				title: "Layout",
-				width: 4,
-				height: 4,
-				board: [],
-			},
-		],
-		items: Object.fromEntries(
-			[
-				"A",
-				"B",
-				"C",
-			].map((uid) => [
-				uid,
-				ItemSchema.parse({
+			items: Object.fromEntries(
+				[
+					"A",
+					"B",
+					"C",
+				].map((uid) => [
 					uid,
-					title: uid,
-					artwork: {
-						default: [
-							"art",
-						],
-						scale: 1,
-					},
-				}),
-			]),
-		),
-	},
+					ItemSchema.parse({
+						uid,
+						title: uid,
+						artwork: {
+							default: [
+								"art",
+							],
+							scale: 1,
+						},
+					}),
+				]),
+			),
+		},
+	}),
 };
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -632,19 +637,21 @@ it.each([
 );
 
 it("navigates a real own prototype-named item normally", async () => {
-	Object.defineProperty(project.config.items, "constructor", {
-		value: ItemSchema.parse({
-			uid: "constructor",
-			title: "Real item",
-			artwork: {
-				default: [
-					"art",
-				],
-				scale: 1,
-			},
-		}),
-		configurable: true,
+	const previous = project.config;
+	const item = ItemSchema.parse({
+		uid: "constructor",
+		title: "Real item",
+		artwork: {
+			default: [
+				"art",
+			],
+			scale: 1,
+		},
 	});
+	project.config = {
+		...previous,
+		itemById: new Map(previous.itemById).set("constructor", item),
+	};
 	try {
 		const container = await mountFn(<GraphNodeReference id="item:constructor" />);
 		expect(
@@ -652,7 +659,7 @@ it("navigates a real own prototype-named item normally", async () => {
 				.itemUid,
 		).toBe("constructor");
 	} finally {
-		Reflect.deleteProperty(project.config.items, "constructor");
+		project.config = previous;
 	}
 });
 

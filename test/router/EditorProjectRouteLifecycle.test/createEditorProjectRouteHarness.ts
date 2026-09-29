@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Deferred, Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -57,7 +58,7 @@ const createProject = (projectId: string, revision = 1): Project => ({
 	createdAtMs: 1,
 	updatedAtMs: revision,
 	revision,
-	config: editorTestPayload.config,
+	config: prepareGameConfigFn(editorTestPayload.config),
 	resources: editorTestResources,
 });
 

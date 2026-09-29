@@ -1,3 +1,5 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import type { Project } from "~/project-authoring/type/Project";
 // @vitest-environment jsdom
 
 import { detectPlatform } from "@tanstack/react-hotkeys";
@@ -69,18 +71,10 @@ vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
 		createElement("span", null, children),
 }));
 
-type TestProjectState = {
-	[key: string]: unknown;
-	config: {
-		[key: string]: unknown;
-		items: Record<string, ItemSchema.Type>;
-	};
-};
-
 const state = vi.hoisted(() => {
-	let canonical: TestProjectState | undefined;
+	let canonical: Pick<Project, "config"> | undefined;
 	let persisted: unknown;
-	let project: TestProjectState | undefined;
+	let project: Project | undefined;
 	let unsavedSession:
 		| {
 				readonly saveFn: () => Promise<boolean>;
@@ -180,14 +174,30 @@ import {
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-const projectFn = (): TestProjectState => {
+const projectFn = (): Project => {
 	if (state.project === undefined) throw new Error("Expected project fixture.");
 	return state.project;
 };
 
-const canonicalFn = (): TestProjectState => {
+const canonicalFn = (): Pick<Project, "config"> => {
 	if (state.canonical === undefined) throw new Error("Expected canonical fixture.");
 	return state.canonical;
+};
+
+const setFixtureItem = (item: ItemSchema.Type) => {
+	const project = projectFn();
+	const config = {
+		...project.config,
+		itemById: new Map(project.config.itemById).set(item.uid, item),
+	};
+	state.project = {
+		...project,
+		config,
+	};
+	if (canonicalFn().config === project.config)
+		state.canonical = {
+			config,
+		};
 };
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -211,7 +221,7 @@ const item: ItemSchema.Type = {
 beforeEach(() => {
 	vi.clearAllMocks();
 	state.canonical = {
-		config: {
+		config: prepareGameConfigFn({
 			meta: {
 				id: "editor-test",
 				title: "Editor test",
@@ -230,11 +240,14 @@ beforeEach(() => {
 			items: {
 				[item.uid]: item,
 			},
-		},
+		}),
 	};
 	state.project = {
 		projectId: "editor-test",
-		revision: "revision-1",
+		revision: 1,
+		title: "Editor test",
+		createdAtMs: 1,
+		updatedAtMs: 1,
 		version: {
 			major: 1,
 			minor: 0,
@@ -357,7 +370,7 @@ describe("item section form session", () => {
 			],
 		});
 		state.persisted = configured;
-		projectFn().config.items[item.uid] = configured;
+		setFixtureItem(configured);
 		const { container } = await render(<Probe />);
 		const title = container.querySelector<HTMLInputElement>('input[name="lines[0].title"]')!;
 		await changeInput(title, "Changed before save");
@@ -568,7 +581,7 @@ describe("item section form session", () => {
 			},
 		});
 		state.persisted = configured;
-		projectFn().config.items[item.uid] = configured;
+		setFixtureItem(configured);
 		const { container, renderSection } = await render(<UnitsSection />);
 		await renderSection(<UnitsSection />, "units");
 		const units = container.querySelector<HTMLInputElement>('input[name="units.amount"]');
@@ -601,7 +614,7 @@ describe("item section form session", () => {
 			lines: [],
 		});
 		state.persisted = configured;
-		projectFn().config.items[item.uid] = configured;
+		setFixtureItem(configured);
 		const { container, renderSection } = await render(<IdentitySection />, false, capability);
 		expect(state.saveItem).not.toHaveBeenCalled();
 		if (capability === "production") {
@@ -823,7 +836,7 @@ describe("item section form session", () => {
 			revision: 2,
 			config: {
 				...projectFn().config,
-				items: {},
+				itemById: new Map(),
 			},
 		};
 		await renderSection(<IdentitySection />);
@@ -928,7 +941,7 @@ describe("item section form session", () => {
 			],
 		};
 		state.persisted = itemWithMerges;
-		canonicalFn().config.items[item.uid] = itemWithMerges;
+		setFixtureItem(itemWithMerges);
 		const InvalidMergeProbe = () => {
 			const { form } = useFormSession();
 			return (
@@ -1019,11 +1032,8 @@ describe("item section form session", () => {
 			})),
 		} satisfies ItemSchema.Type;
 		state.persisted = producer;
-		const config = projectFn().config;
-		config.items = {
-			[item.uid]: item,
-			[producer.uid]: producer,
-		};
+		setFixtureItem(item);
+		setFixtureItem(producer);
 		const { container } = await render(<ProductionSection />);
 		const addOutputSet = container.querySelector<HTMLButtonElement>(
 			'[data-ui="EditorOutcomeSetsCollection"] [data-ui="EditorCollectionAdd"]',
@@ -1138,7 +1148,7 @@ describe("item section form session", () => {
 				],
 			});
 			state.persisted = configured;
-			projectFn().config.items[item.uid] = configured;
+			setFixtureItem(configured);
 			const section = {
 				merges: <MergesSection />,
 				production: <ProductionSection />,
@@ -1225,7 +1235,7 @@ describe("item section form session", () => {
 			uid: item.uid,
 		};
 		state.persisted = common;
-		projectFn().config.items[item.uid] = common;
+		setFixtureItem(common);
 		const { container } = await render(<ProductionSection />);
 		const removeLine = container.querySelector<HTMLButtonElement>(
 			'[data-ui="EditorProductionLinesCollection"] [data-ui="EditorCollectionRemove"]',
@@ -1247,7 +1257,7 @@ describe("item section form session", () => {
 	it("saves and clears optional line artwork without changing the owning item's artwork", async () => {
 		state.saveItem.mockImplementation(async ({ item }: { item: ItemSchema.Type }) => {
 			state.persisted = item;
-			projectFn().config.items[item.uid] = item;
+			setFixtureItem(item);
 			return item;
 		});
 		const common = {
@@ -1257,7 +1267,7 @@ describe("item section form session", () => {
 			uid: item.uid,
 		};
 		state.persisted = common;
-		projectFn().config.items[item.uid] = common;
+		setFixtureItem(common);
 		const { container, renderSection } = await render(<ProductionSection />);
 		const artwork = container.querySelector<HTMLInputElement>(
 			'input[data-resource-label="Artwork"]',
@@ -1305,7 +1315,7 @@ describe("item section form session", () => {
 			uid: item.uid,
 		};
 		state.persisted = common;
-		projectFn().config.items[item.uid] = common;
+		setFixtureItem(common);
 		const { container } = await render(<ProductionSection />, false, undefined, {
 			uid: "second-line",
 		});
@@ -1335,7 +1345,7 @@ describe("item section form session", () => {
 			uid: item.uid,
 		};
 		state.persisted = common;
-		projectFn().config.items[item.uid] = common;
+		setFixtureItem(common);
 		const { container } = await render(<ProductionSection />);
 		const title = container.querySelector<HTMLInputElement>('input[name="lines[0].title"]');
 		if (title === null) throw new Error("Missing line title field.");
@@ -1355,7 +1365,7 @@ describe("item section form session", () => {
 	it("separates manual and automatic line editing without changing their shared form order", async () => {
 		state.saveItem.mockImplementation(async ({ item }: { item: ItemSchema.Type }) => {
 			state.persisted = item;
-			projectFn().config.items[item.uid] = item;
+			setFixtureItem(item);
 			return item;
 		});
 		const common = ItemSchema.parse({
@@ -1384,7 +1394,7 @@ describe("item section form session", () => {
 			],
 		});
 		state.persisted = common;
-		projectFn().config.items[item.uid] = common;
+		setFixtureItem(common);
 		const { container, renderSection } = await render(<ProductionSection />);
 		expect(container.querySelector('input[name="lines[0].title"]')).not.toBeNull();
 		expect(container.querySelector('input[name="lines[1].title"]')).toBeNull();
@@ -1447,7 +1457,7 @@ describe("item section form session", () => {
 			},
 		});
 		state.persisted = scheduled;
-		projectFn().config.items[item.uid] = scheduled;
+		setFixtureItem(scheduled);
 		const { container } = await render(<Probe />);
 		const add = container.querySelector<HTMLButtonElement>(
 			'[data-ui="EditorIntervalLinesCollection"] [data-ui="EditorCollectionAdd"]',
@@ -1484,7 +1494,7 @@ describe("item section form session", () => {
 			},
 		});
 		state.persisted = scheduled;
-		projectFn().config.items[item.uid] = scheduled;
+		setFixtureItem(scheduled);
 		const { container } = await render(<Probe />);
 		const add = container.querySelector<HTMLButtonElement>(
 			'[data-ui="EditorLifetimeLinesCollection"] [data-ui="EditorCollectionAdd"]',
@@ -1519,9 +1529,12 @@ describe("item section form session", () => {
 					revision: project.revision + 1,
 					config: {
 						...project.config,
-						items: {
-							[canonical.uid]: canonical,
-						},
+						itemById: new Map([
+							[
+								canonical.uid,
+								canonical,
+							],
+						]),
 					},
 				};
 				state.project = project;
@@ -1617,7 +1630,7 @@ it("generates a fresh UID when duplicating a production line", async () => {
 		],
 	});
 	state.persisted = configured;
-	projectFn().config.items[item.uid] = configured;
+	setFixtureItem(configured);
 	const { container } = await render(<Probe />);
 	const duplicate = container.querySelector<HTMLButtonElement>(
 		'[data-ui="EditorProductionLinesCollection"] [data-ui="EditorCollectionDuplicate"]',

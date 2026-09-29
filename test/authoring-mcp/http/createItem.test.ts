@@ -56,7 +56,7 @@ describe("editor MCP item creation", () => {
 				},
 			],
 		});
-		const item = Object.values(project.config.items).find(
+		const item = Array.from(project.config.itemById.values()).find(
 			(item) => item.title === "MCP Simple",
 		);
 		if (item === undefined) throw new Error("Missing created item");
@@ -142,8 +142,8 @@ describe("editor MCP item creation", () => {
 		expect(created.isError, JSON.stringify(created.content)).not.toBe(true);
 		const project = await Effect.runPromise(repository.readProjectFx(projectId));
 		expect(
-			Object.values(project!.config.items).find((item) => item.title === "Bag")!.lines[0]
-				?.outcome?.[0]?.roll[0]?.outcome,
+			Array.from(project!.config.itemById.values()).find((item) => item.title === "Bag")!
+				.lines[0]?.outcome?.[0]?.roll[0]?.outcome,
 		).toEqual([
 			{
 				type: "space",
@@ -154,8 +154,9 @@ describe("editor MCP item creation", () => {
 		const rejected = await client.callTool({
 			name: "edit_item",
 			arguments: jsonToolInputFn({
-				itemUid: Object.values(project!.config.items).find((item) => item.title === "Bag")!
-					.uid,
+				itemUid: Array.from(project!.config.itemById.values()).find(
+					(item) => item.title === "Bag",
+				)!.uid,
 				patch: {
 					lifetime: {
 						enable: true,
@@ -211,9 +212,10 @@ describe("editor MCP item creation", () => {
 			},
 		]);
 		expect(
-			Object.values(
-				(await Effect.runPromise(repository.readProjectFx("notification-project")))!.config
-					.items,
+			Array.from(
+				(await Effect.runPromise(
+					repository.readProjectFx("notification-project"),
+				))!.config.itemById.values(),
 			).find((item) => item.title === "Committed"),
 		).toBeDefined();
 		expect(consoleError).toHaveBeenCalledWith(
@@ -261,7 +263,7 @@ it("generates fresh project-wide line UIDs when the same authoring lines create 
 		itemUids.push(content.text.match(/^UID: (.+)$/m)![1]!);
 	}
 	const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	const createdLines = itemUids.map((uid) => saved!.config.items[uid]!.lines[0]!);
+	const createdLines = itemUids.map((uid) => saved!.config.itemById.get(uid)!.lines[0]!);
 	expect(createdLines.map((line) => line.title)).toEqual([
 		"Same line title",
 		"Same line title",

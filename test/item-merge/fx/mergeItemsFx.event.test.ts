@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
@@ -39,17 +40,19 @@ const captureNextPublication = (session: GameSession) => {
 
 it("publishes one committed item:merged event with pre-merge identities", async () => {
 	const session = await createTestGameSession({
-		config: createMergeTestConfig({
-			rule: {
-				target: {
-					type: "item",
-					itemUid: "target",
+		config: prepareGameConfigFn(
+			createMergeTestConfig({
+				rule: {
+					target: {
+						type: "item",
+						itemUid: "target",
+					},
+					action: "consume",
+					effect: "replace",
+					result: "result",
 				},
-				action: "consume",
-				effect: "replace",
-				result: "result",
-			},
-		}),
+			}),
+		),
 		state: {
 			cheats: {
 				enabled: false,
@@ -138,17 +141,19 @@ it("publishes one committed item:merged event with pre-merge identities", async 
 
 it("publishes exact merge output placement facts after the merge outcome", async () => {
 	const session = await createTestGameSession({
-		config: createMergeTestConfig({
-			rule: {
-				target: {
-					type: "item",
-					itemUid: "target",
+		config: prepareGameConfigFn(
+			createMergeTestConfig({
+				rule: {
+					target: {
+						type: "item",
+						itemUid: "target",
+					},
+					action: "consume",
+					effect: "keep",
+					outcome: guaranteedMergeOutput(),
 				},
-				action: "consume",
-				effect: "keep",
-				outcome: guaranteedMergeOutput(),
-			},
-		}),
+			}),
+		),
 		state: {
 			cheats: {
 				enabled: false,

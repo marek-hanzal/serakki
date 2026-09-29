@@ -1,3 +1,4 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -8,17 +9,17 @@ import { searchProjectFn } from "./graphOperationIndex.test/fixtures";
 it("discovers and filters termination lines by their authored cause", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = searchProjectFn();
-	project.config.items.A.units = {
+	requireConfigItem(project.config, "A").units = {
 		amount: 2,
 	};
-	project.config.items.A.lines = [
+	requireConfigItem(project.config, "A").lines = [
 		LineSchema.parse({
-			...project.config.items.A.lines[0],
+			...requireConfigItem(project.config, "A").lines[0],
 			trigger: "item-termination",
 			terminationCause: "expired",
 		}),
 		LineSchema.parse({
-			...project.config.items.A.lines[1],
+			...requireConfigItem(project.config, "A").lines[1],
 			trigger: "item-termination",
 			terminationCause: "depleted",
 		}),
@@ -78,7 +79,7 @@ it("discovers and filters termination lines by their authored cause", async () =
 it("uses canonical Editor relevance for each operation search scope and pins search continuations", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = searchProjectFn();
-	const lines = project.config.items.A.lines!;
+	const lines = requireConfigItem(project.config, "A").lines!;
 	const searchFn = createFuzzySearchFn({
 		candidates: lines.map((line) => ({
 			terms: [
@@ -169,7 +170,7 @@ it("uses canonical Editor relevance for each operation search scope and pins sea
 	);
 	expect(all.operations[0].title).toBe("Plague Exposure");
 	const refreshed = structuredClone(project);
-	refreshed.config.items.A.lines![2].title = "Rest";
+	requireConfigItem(refreshed.config, "A").lines![2].title = "Rest";
 	const changed = await Effect.runPromise(
 		graph.discoveryFx(refreshed, {
 			kind: "operations",

@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -46,18 +47,20 @@ describe("filesystem audio metadata", () => {
 				seeding.replaceConfigFx({
 					projectId: project.projectId,
 					expectedRevision: imported.revision,
-					config: {
+					config: serializeGameConfigFn({
 						...imported.config,
 						...(type === "music"
 							? {
 									items: Object.fromEntries(
-										Object.entries(imported.config.items).map(([id, item]) => [
-											id,
-											{
-												...item,
-												music: "stable-audio",
-											},
-										]),
+										Array.from(imported.config.itemById.entries()).map(
+											([id, item]) => [
+												id,
+												{
+													...item,
+													music: "stable-audio",
+												},
+											],
+										),
 									),
 									music: {
 										playlist: [
@@ -72,7 +75,7 @@ describe("filesystem audio metadata", () => {
 										},
 									},
 								}),
-					},
+					}),
 				}),
 			);
 			const note = await Effect.runPromise(
@@ -222,7 +225,9 @@ describe("filesystem audio metadata", () => {
 				}),
 			);
 			expect(
-				Object.values(deleted.config.items).every((item) => item.music === undefined),
+				Array.from(deleted.config.itemById.values()).every(
+					(item) => item.music === undefined,
+				),
 			).toBe(true);
 			expect(deleted.resources.some(({ uid }) => uid === "stable-audio")).toBe(false);
 			for (const extension of [

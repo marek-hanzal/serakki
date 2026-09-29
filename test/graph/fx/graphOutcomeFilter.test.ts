@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -9,9 +10,9 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = {
 		...projectFn([]),
-		config: adversarialConfigFn(),
+		config: prepareGameConfigFn(adversarialConfigFn()),
 	};
-	project.config.items.A!.lines.push(
+	project.config.itemById.get("A")!.lines.push(
 		LineSchema.parse(
 			lineFn("A-move", {
 				outcome: [

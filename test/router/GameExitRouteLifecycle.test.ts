@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
@@ -51,7 +52,7 @@ const createGame = (disposeFx: Game["disposeFx"]): Game => ({
 		} as const,
 		source: "user",
 	},
-	config: testSerapackConfig,
+	config: prepareGameConfigFn(testSerapackConfig),
 	disposeFx,
 	disposeWithoutSaveFx: Effect.void,
 	manualSaveFx: Effect.void,

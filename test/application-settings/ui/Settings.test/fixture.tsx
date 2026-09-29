@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -211,7 +212,7 @@ export const renderSettings = async (
 	if (activeGame) {
 		const config = createJobTestConfig();
 		const session = await createTestGameSession({
-			config,
+			config: prepareGameConfigFn(config),
 			tickIntervalMs: 60_000,
 		});
 		const createdGame: Game = {
@@ -231,7 +232,7 @@ export const renderSettings = async (
 				} as const,
 				source: "user",
 			},
-			config,
+			config: prepareGameConfigFn(config),
 			resources: [],
 			getResourceUrlFn: () => "blob:test",
 			saveKey: {

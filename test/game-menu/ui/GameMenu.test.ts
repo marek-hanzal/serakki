@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { RegistryContext } from "@effect/atom-react";
@@ -84,7 +85,7 @@ const createGame = (
 		} as const,
 		source: "user",
 	},
-	config: testSerapackConfig,
+	config: prepareGameConfigFn(testSerapackConfig),
 	saveKey: {
 		packageId: "package:menu",
 	},

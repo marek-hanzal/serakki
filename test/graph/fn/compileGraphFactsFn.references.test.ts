@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import {
@@ -15,7 +16,7 @@ it("retains independent current and assigned Start space provenance", () => {
 		A: itemFn("A"),
 	});
 	const readFn = () =>
-		compileGraphFactsFn(config)
+		compileGraphFactsFn(prepareGameConfigFn(config))
 			.edges.filter((edge) => edge.kind === "start-space")
 			.map(({ to, source, annotations }) => ({
 				to,
@@ -55,7 +56,7 @@ it("retains independent current and assigned Start space provenance", () => {
 });
 
 it("retains absence, veto, presentation and runtime rule references with their exact conjuncts", () => {
-	const facts = compileGraphFactsFn(adversarialConfigFn());
+	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
 	const rules = facts.edges.filter(
 		(edge) =>
 			edge.kind === "rule-reference" &&
@@ -205,59 +206,61 @@ it("retains absence, veto, presentation and runtime rule references with their e
 
 it("retains unresolved authoring references and self output without importing runtime feasibility", () => {
 	const facts = compileGraphFactsFn(
-		configFn(
-			{
-				A: itemFn("A", {
-					lines: [
-						expiryLineFn("A-expiry", outputFn("missing")),
-						lineFn("L", {
-							trigger: "clock-interval",
-							enable: false,
-							outcome: outputFn("A"),
-							rules: [
-								{
-									type: "enable",
-									when: [
-										{
-											type: "exists",
-											query: queryFn("missing"),
-										},
-									],
+		prepareGameConfigFn(
+			configFn(
+				{
+					A: itemFn("A", {
+						lines: [
+							expiryLineFn("A-expiry", outputFn("missing")),
+							lineFn("L", {
+								trigger: "clock-interval",
+								enable: false,
+								outcome: outputFn("A"),
+								rules: [
+									{
+										type: "enable",
+										when: [
+											{
+												type: "exists",
+												query: queryFn("missing"),
+											},
+										],
+									},
+								],
+							}),
+						],
+						lifetime: {
+							enable: true,
+							rules: [],
+							durationMs: 100,
+						},
+						interval: {
+							intervalMs: 100,
+						},
+						merge: [
+							{
+								action: "use",
+								effect: "keep",
+								target: {
+									type: "item",
+									itemUid: "A",
 								},
-							],
-						}),
-					],
-					lifetime: {
-						enable: true,
-						rules: [],
-						durationMs: 100,
-					},
-					interval: {
-						intervalMs: 100,
-					},
-					merge: [
-						{
-							action: "use",
-							effect: "keep",
-							target: {
-								type: "item",
-								itemUid: "A",
 							},
-						},
-					],
-				}),
-			},
-			{
-				start: {
-					currentSpace: 99,
-					spaces: [
-						{
-							space: 7,
-							templateUid: "missing",
-						},
-					],
+						],
+					}),
 				},
-			},
+				{
+					start: {
+						currentSpace: 99,
+						spaces: [
+							{
+								space: 7,
+								templateUid: "missing",
+							},
+						],
+					},
+				},
+			),
 		),
 	);
 	expect(facts.nodes.filter((node) => node.missing).map((node) => node.id)).toEqual([
@@ -312,7 +315,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			],
 		}),
 	});
-	const before = compileGraphFactsFn(config);
+	const before = compileGraphFactsFn(prepareGameConfigFn(config));
 	const reordered = configFn({
 		...config.items,
 		[a]: {
@@ -322,7 +325,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			].reverse(),
 		},
 	});
-	const after = compileGraphFactsFn(reordered);
+	const after = compileGraphFactsFn(prepareGameConfigFn(reordered));
 	expect(new Set(before.operations.map((operation) => operation.id)).size).toBe(
 		before.operations.length,
 	);
@@ -370,11 +373,11 @@ it("changing one selector retargets only its occurrence and leaves the earlier s
 		B: itemFn("B"),
 		C: itemFn("C"),
 	});
-	const before = compileGraphFactsFn(config);
+	const before = compileGraphFactsFn(prepareGameConfigFn(config));
 	const edited = structuredClone(config);
 	const input = edited.items.A!.lines[0]!.input[0];
 	input.query.selector.itemUid = "C";
-	const after = compileGraphFactsFn(edited);
+	const after = compileGraphFactsFn(prepareGameConfigFn(edited));
 	const changed = before.edges.filter(
 		(edge) =>
 			JSON.stringify(edge) !==

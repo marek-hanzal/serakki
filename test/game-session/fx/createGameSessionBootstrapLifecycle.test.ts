@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Deferred, Effect, Exit, Fiber, Layer, Option } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { beforeEach, vi } from "vitest";
@@ -98,7 +99,7 @@ describe("createGameSessionFx bootstrap lifecycle", () => {
 
 				const exit = yield* Effect.exit(
 					createGameSessionFx({
-						config: createJobTestConfig(),
+						config: prepareGameConfigFn(createJobTestConfig()),
 						tickIntervalMs: 60_000,
 					}),
 				);
@@ -122,7 +123,7 @@ describe("createGameSessionFx bootstrap lifecycle", () => {
 				const config = createJobTestConfig(2, 60_000);
 				let preparedState: StateSchema.Type | undefined;
 				const preparation = yield* createGameSessionFx({
-					config,
+					config: prepareGameConfigFn(config),
 					tickIntervalMs: 60_000,
 					save: {
 						intervalMs: 60_000,
@@ -153,7 +154,7 @@ describe("createGameSessionFx bootstrap lifecycle", () => {
 				);
 				bootstrap.probeRuntime = true;
 				const creating = yield* createGameSessionFx({
-					config,
+					config: prepareGameConfigFn(config),
 					state: preparedState,
 					tickIntervalMs: 2,
 					save: {

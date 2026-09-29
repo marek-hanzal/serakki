@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { detectPlatform } from "@tanstack/react-hotkeys";
@@ -38,13 +39,13 @@ describe("ProjectIdentityRenameDialog", () => {
 			createdAtMs: 1,
 			updatedAtMs: 2,
 			revision: 3,
-			config: {
+			config: prepareGameConfigFn({
 				...editorTestPayload.config,
 				meta: {
 					...editorTestPayload.config.meta,
 					id: "project-old",
 				},
-			},
+			}),
 			resources: editorTestResources,
 		} satisfies Project;
 		const controller = {

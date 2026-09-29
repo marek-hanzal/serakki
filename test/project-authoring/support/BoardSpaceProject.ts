@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { Project } from "~/project-authoring/type/Project";
 import {
 	editorTestResources,
@@ -14,7 +15,7 @@ export const boardSpaceProject = {
 	createdAtMs: 1,
 	updatedAtMs: 2,
 	revision: 0,
-	config: {
+	config: prepareGameConfigFn({
 		...editorTestPayload.config,
 		templates: [
 			{
@@ -57,6 +58,6 @@ export const boardSpaceProject = {
 				},
 			],
 		},
-	},
+	}),
 	resources: editorTestResources,
 } satisfies Project;

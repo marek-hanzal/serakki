@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Effect, Option } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -11,12 +12,12 @@ import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 const createResourceHarness = async () => {
 	const config = createJobTestConfig();
 	const session = await createTestGameSession({
-		config,
+		config: prepareGameConfigFn(config),
 		tickIntervalMs: 60_000,
 	});
 	const game = {
 		...session,
-		config,
+		config: prepareGameConfigFn(config),
 		resources: [],
 		getResourceUrlFn: () => "blob:test",
 	} satisfies PlayableGame;

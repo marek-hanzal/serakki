@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { Effect, SubscriptionRef } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -44,7 +45,7 @@ export const createGame = ({
 		} as const,
 		source: "user",
 	},
-	config: testSerapackConfig,
+	config: prepareGameConfigFn(testSerapackConfig),
 	disposeFx: Effect.void,
 	disposeWithoutSaveFx,
 	manualSaveFx: Effect.void,

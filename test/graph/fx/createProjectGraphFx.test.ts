@@ -1,3 +1,4 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Clock, Effect, Exit, Fiber } from "effect";
 import { expect, it, vi } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -65,7 +66,7 @@ it("isolates captured revisions during overlapping requests and detaches result 
 		],
 	]);
 	const changed = structuredClone(first);
-	changed.config.items.A.merge![0] = {
+	requireConfigItem(changed.config, "A").merge![0] = {
 		action: "use",
 		effect: "keep",
 		target: {
@@ -120,7 +121,7 @@ it("caches rematerialized unchanged revisions but invalidates same-marker file r
 		"A",
 	);
 	expect(init).toHaveBeenCalledTimes(1);
-	rematerialized.config.items.A.title = "Refreshed from disk";
+	requireConfigItem(rematerialized.config, "A").title = "Refreshed from disk";
 	expect((await Effect.runPromise(graph.queryFx(rematerialized, query))).nodes[0].title).toBe(
 		"Refreshed from disk",
 	);

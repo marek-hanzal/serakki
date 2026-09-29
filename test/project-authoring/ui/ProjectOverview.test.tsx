@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 // @vitest-environment jsdom
 
@@ -59,7 +60,7 @@ const project = {
 	createdAtMs: 1,
 	updatedAtMs: 2,
 	revision: 3,
-	config: editorTestPayload.config,
+	config: prepareGameConfigFn(editorTestPayload.config),
 	resources: editorTestResources,
 } satisfies Project;
 

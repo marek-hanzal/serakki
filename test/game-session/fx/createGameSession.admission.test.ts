@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -11,7 +12,7 @@ import { waitFor } from "./createGameSession.test/fixture";
 describe("createGameSessionFx / synchronous admission", () => {
 	it("closes a subscription when disposal starts reentrantly during its replay", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		let replayedTransitions = 0;
@@ -35,7 +36,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 	});
 	it("opens runtime subscriptions synchronously while a mutation is still planning", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		let markPlanningEntered: (() => void) | undefined;
@@ -84,7 +85,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 	});
 	it("opens event subscriptions synchronously while a mutation is still planning", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		let markPlanningEntered: (() => void) | undefined;
@@ -152,7 +153,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 	});
 	it("exposes a committed command runtime synchronously when run resolves", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		const initial = session.getSnapshotFn();

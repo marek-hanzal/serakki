@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 
@@ -92,7 +93,7 @@ it("rejects insufficient board capacity before allocating identities, including 
 			]);
 			expect(identities).toBe(4);
 		}).pipe(
-			Effect.provideService(GameConfigFx, placementTestConfig),
+			Effect.provideService(GameConfigFx, prepareGameConfigFn(placementTestConfig)),
 			Effect.provideService(
 				RuntimeIdentityFx,
 				Effect.sync(() => `identity-${++identities}`),

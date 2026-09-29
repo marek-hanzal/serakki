@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { planDropPlacementFx } from "~/item-placement/fx/planDropPlacementFx";
@@ -242,7 +243,7 @@ it("hydrates saved items while the loaded template remains dimension authority",
 	expect(
 		readBoardSizeFn({
 			runtime: hydrated,
-			config: changedConfig,
+			config: prepareGameConfigFn(changedConfig),
 			space: 0,
 		}),
 	).toEqual({
@@ -263,7 +264,7 @@ it("hydrates saved items while the loaded template remains dimension authority",
 	expect(
 		readBoardSizeFn({
 			runtime: hydrated,
-			config: changedConfig,
+			config: prepareGameConfigFn(changedConfig),
 			space: 99,
 		}),
 	).toEqual({

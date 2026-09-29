@@ -1,3 +1,9 @@
+import { z } from "zod";
+import {
+	ProjectPayloadSchema,
+	ProjectCommitPayloadSchema,
+} from "~/project-authoring/schema/ProjectPayloadSchema";
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import type { IpcMainInvokeEvent } from "electron";
 import { Effect, Semaphore } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -195,6 +201,50 @@ describe("registerEditorProjectIpcFx", () => {
 		expect(repository.createProjectFx).not.toHaveBeenCalled();
 	});
 
+	it("transports the prepared catalog as canonical JSON and rematerializes reads and commits", async () => {
+		register({
+			type: "ready",
+			repository: createEditorProjectIpcRepository(),
+		});
+		const readWire = JSON.parse(
+			JSON.stringify(
+				await invoke(SerakkiElectronApi.channels.editorProjectRead, "project-one"),
+			),
+		);
+		expect(readWire).not.toHaveProperty("value.config.itemById");
+		expect(readWire).toHaveProperty("value.config.items.water.uid", "water");
+		const read = z
+			.object({
+				type: z.literal("success"),
+				value: ProjectPayloadSchema,
+			})
+			.parse(readWire).value;
+		expect(read.config.itemById.get("water")).toEqual(editorTestPayload.config.items.water);
+		expect(read.config.itemById.get("water")).not.toBe(
+			editorProjectIpcProject.config.itemById.get("water"),
+		);
+		const commitWire = JSON.parse(
+			JSON.stringify(
+				await invoke(SerakkiElectronApi.channels.editorProjectUpsertItem, {
+					projectId: "project-one",
+					expectedRevision: 0,
+					item: editorTestPayload.config.items.water,
+				}),
+			),
+		);
+		expect(commitWire).not.toHaveProperty("value.config.itemById");
+		expect(commitWire).toHaveProperty("value.config.items.water.uid", "water");
+		const commit = z
+			.object({
+				type: z.literal("success"),
+				value: ProjectCommitPayloadSchema,
+			})
+			.parse(commitWire).value;
+		expect(commit.config.itemById.get("water")).toEqual(read.config.itemById.get("water"));
+		expect(commit.previousRevision).toBe(0);
+		expect(commit.revision).toBe(1);
+	});
+
 	it("validates and forwards every ready project operation", async () => {
 		const repository = createEditorProjectIpcRepository();
 		register({
@@ -310,19 +360,19 @@ describe("registerEditorProjectIpcFx", () => {
 			invoke(SerakkiElectronApi.channels.editorProjectRead, "project-one"),
 		).resolves.toEqual({
 			type: "success",
-			value: editorProjectIpcProject,
+			value: serializeProjectFn(editorProjectIpcProject),
 		});
 		await expect(
 			invoke(SerakkiElectronApi.channels.editorProjectRefresh, "project-one"),
 		).resolves.toEqual({
 			type: "success",
-			value: editorProjectIpcProject,
+			value: serializeProjectFn(editorProjectIpcProject),
 		});
 		await expect(
 			invoke(SerakkiElectronApi.channels.editorProjectCreate, "project-one"),
 		).resolves.toEqual({
 			type: "success",
-			value: editorProjectIpcProject,
+			value: serializeProjectFn(editorProjectIpcProject),
 		});
 		await expect(
 			invoke(SerakkiElectronApi.channels.editorProjectDelete, "project-one"),
@@ -340,7 +390,7 @@ describe("registerEditorProjectIpcFx", () => {
 			invoke(SerakkiElectronApi.channels.editorProjectReplaceConfig, replaceConfigRequest),
 		).resolves.toEqual({
 			type: "success",
-			value: editorProjectIpcCommit,
+			value: serializeProjectFn(editorProjectIpcCommit),
 		});
 		await invoke(
 			SerakkiElectronApi.channels.editorProjectReplaceResource,

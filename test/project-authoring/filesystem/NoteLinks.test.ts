@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
@@ -35,7 +36,7 @@ describe("repository note item relationships", () => {
 				projectId: project.projectId,
 				expectedRevision: project.revision,
 				config: {
-					...project.config,
+					...serializeGameConfigFn(project.config),
 					start: {
 						...project.config.start,
 						spaces: [],
@@ -43,7 +44,7 @@ describe("repository note item relationships", () => {
 					templates: [],
 					items: {
 						water: {
-							...project.config.items.water!,
+							...project.config.itemById.get("water")!,
 							title: "Renamed",
 						},
 					},
@@ -136,16 +137,16 @@ describe("repository note item relationships", () => {
 				projectId: project.projectId,
 				expectedRevision: project.revision,
 				config: {
-					...project.config,
+					...serializeGameConfigFn(project.config),
 					start: {
 						...project.config.start,
 						spaces: [],
 					},
 					templates: [],
 					items: {
-						...project.config.items,
+						...Object.fromEntries(project.config.itemById),
 						oil: {
-							...project.config.items.water!,
+							...project.config.itemById.get("water")!,
 							uid: "oil",
 						},
 					},

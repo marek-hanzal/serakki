@@ -1,3 +1,5 @@
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
@@ -67,7 +69,7 @@ const createFixture = async ({ force = false, history = true } = {}) => {
 		createdAtMs: 1,
 		updatedAtMs: 1,
 		revision: 0,
-		config: {
+		config: prepareGameConfigFn({
 			...editorTestPayload.config,
 			items: {
 				...editorTestPayload.config.items,
@@ -82,10 +84,11 @@ const createFixture = async ({ force = false, history = true } = {}) => {
 					board: force ? editorTestPayload.config.templates![0]!.board : [],
 				},
 			],
-		},
+		}),
 		resources: [],
 	};
-	const { water: _water, ...items } = project.config.items;
+	const items = new Map(project.config.itemById);
+	items.delete("water");
 	const commit: ProjectCommit = {
 		projectId,
 		title: project.title,
@@ -96,7 +99,7 @@ const createFixture = async ({ force = false, history = true } = {}) => {
 		revision: 1,
 		config: {
 			...project.config,
-			items,
+			itemById: items,
 			templates: [
 				{
 					...project.config.templates![0]!,
@@ -134,7 +137,9 @@ const createFixture = async ({ force = false, history = true } = {}) => {
 	};
 	const ListRoute = () => {
 		const current = useEditorProject();
-		return <div data-ui="TestItemList">{Object.keys(current.config.items).join(",")}</div>;
+		return (
+			<div data-ui="TestItemList">{Array.from(current.config.itemById.keys()).join(",")}</div>
+		);
 	};
 	const rootRoute = createRootRoute();
 	const listLoader = vi.fn(() => navigation.promise);
@@ -258,13 +263,15 @@ describe("DeleteSection", () => {
 				fixture.navigation.resolve();
 				fixture.deletion.resolve({
 					type: "success",
-					value: fixture.commit,
+					value: serializeProjectFn(fixture.commit),
 				});
 				await vi.waitFor(() =>
 					expect(RendererAtomRegistry.get(projectAtom)?.revision).toBe(1),
 				);
 			});
-			expect(RendererAtomRegistry.get(projectAtom)?.config.items.water).toBeUndefined();
+			expect(
+				RendererAtomRegistry.get(projectAtom)?.config.itemById.get("water"),
+			).toBeUndefined();
 			expect(fixture.router.state.location.pathname).toBe(successorPath);
 			expect(fixture.listLoader).not.toHaveBeenCalled();
 		},
@@ -291,7 +298,7 @@ describe("DeleteSection", () => {
 		await act(async () => {
 			fixture.deletion.resolve({
 				type: "success",
-				value: fixture.commit,
+				value: serializeProjectFn(fixture.commit),
 			});
 			await vi.waitFor(() => expect(fixture.listLoader).toHaveBeenCalledOnce());
 		});
@@ -305,7 +312,7 @@ describe("DeleteSection", () => {
 		expect(fixture.router.history.length).toBe(options.history ? 2 : 1);
 		expect(fixture.container.querySelector('[data-ui="TestItemList"]')).not.toBeNull();
 		expect(RendererAtomRegistry.get(projectAtom)?.revision).toBe(1);
-		expect(RendererAtomRegistry.get(projectAtom)?.config.items.water).toBeUndefined();
+		expect(RendererAtomRegistry.get(projectAtom)?.config.itemById.get("water")).toBeUndefined();
 		expect(fixture.missingFrames).toEqual([]);
 	});
 

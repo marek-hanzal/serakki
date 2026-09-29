@@ -1,3 +1,4 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -120,7 +121,7 @@ describe("editor MCP item line replacement", () => {
 				},
 			],
 		});
-		expect(project.config.items.forge.lines).toEqual([
+		expect(requireConfigItem(project.config, "forge").lines).toEqual([
 			replacement,
 			secondLine,
 		]);

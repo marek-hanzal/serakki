@@ -1,3 +1,4 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -264,7 +265,7 @@ it("keeps shared templates, receiver transport and disconnected spaces distinct"
 			templateUid: "isolated",
 		},
 	];
-	project.config.items.portal.merge = [
+	requireConfigItem(project.config, "portal").merge = [
 		{
 			action: "space",
 			space: 7,

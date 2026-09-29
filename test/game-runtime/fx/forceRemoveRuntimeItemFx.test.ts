@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -76,7 +77,7 @@ describe("forceRemoveRuntimeItemFx", () => {
 				).toEqual([]);
 				expect(runtime).toEqual(original);
 			}).pipe(
-				Effect.provideService(GameConfigFx, config),
+				Effect.provideService(GameConfigFx, prepareGameConfigFn(config)),
 				Effect.provideService(MergeRuntimeFx, {
 					applyFx: applyMergeRuntimeFx,
 				}),
@@ -106,7 +107,7 @@ describe("forceRemoveRuntimeItemFx", () => {
 					})).issues,
 				).toEqual([]);
 			}).pipe(
-				Effect.provideService(GameConfigFx, config),
+				Effect.provideService(GameConfigFx, prepareGameConfigFn(config)),
 				Effect.provideService(MergeRuntimeFx, {
 					applyFx: applyMergeRuntimeFx,
 				}),
@@ -157,7 +158,7 @@ describe("forceRemoveRuntimeItemFx", () => {
 					})).issues,
 				).toEqual([]);
 			}).pipe(
-				Effect.provideService(GameConfigFx, config),
+				Effect.provideService(GameConfigFx, prepareGameConfigFn(config)),
 				Effect.provideService(MergeRuntimeFx, {
 					applyFx: applyMergeRuntimeFx,
 				}),
@@ -217,7 +218,7 @@ describe("forceRemoveRuntimeItemFx", () => {
 					})).issues,
 				).toEqual([]);
 			}).pipe(
-				Effect.provideService(GameConfigFx, config),
+				Effect.provideService(GameConfigFx, prepareGameConfigFn(config)),
 				Effect.provideService(MergeRuntimeFx, {
 					applyFx: applyMergeRuntimeFx,
 				}),
@@ -234,7 +235,7 @@ describe("forceRemoveRuntimeItemFx", () => {
 				origin: boardFn(0),
 				runtime,
 			}).pipe(
-				Effect.provideService(GameConfigFx, config),
+				Effect.provideService(GameConfigFx, prepareGameConfigFn(config)),
 				Effect.provideService(MergeRuntimeFx, {
 					applyFx: applyMergeRuntimeFx,
 				}),

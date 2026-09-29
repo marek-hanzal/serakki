@@ -1,3 +1,5 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 // @vitest-environment jsdom
 
@@ -241,7 +243,7 @@ describe("project section form session", () => {
 		expect(state.navigate).not.toHaveBeenCalled();
 		state.project = {
 			...boardSpaceProject,
-			config: state.saveConfig.mock.calls[0]?.[0].config,
+			config: prepareGameConfigFn(state.saveConfig.mock.calls[0]?.[0].config),
 			revision: boardSpaceProject.revision + 1,
 		};
 		await act(async () =>
@@ -268,7 +270,7 @@ describe("project section form session", () => {
 			createdAtMs: 1,
 			updatedAtMs: 2,
 			revision: 0,
-			config: editorTestPayload.config,
+			config: prepareGameConfigFn(editorTestPayload.config),
 			resources: editorTestResources,
 		} satisfies Project;
 		const container = document.createElement("div");
@@ -331,8 +333,8 @@ describe("project section form session", () => {
 					version: "1",
 				},
 			],
-			config: {
-				...boardSpaceProject.config,
+			config: prepareGameConfigFn({
+				...serializeGameConfigFn(boardSpaceProject.config),
 				meta: {
 					...boardSpaceProject.config.meta,
 				},
@@ -343,7 +345,7 @@ describe("project section form session", () => {
 				start: {
 					...boardSpaceProject.config.start,
 				},
-			},
+			}),
 		} satisfies Project;
 		state.project = project;
 		state.section = <ProjectGeneralSection />;
@@ -378,7 +380,7 @@ describe("project section form session", () => {
 			...project.config.meta,
 			title: "Updated project",
 		});
-		expect(config.items).toEqual(project.config.items);
+		expect(config.items).toEqual(Object.fromEntries(project.config.itemById));
 		expect(config.resources).toEqual({
 			hero: "hero",
 			"avatar-03": "avatar-three",
@@ -414,13 +416,13 @@ describe("project section form session", () => {
 					version: "1",
 				},
 			],
-			config: {
-				...boardSpaceProject.config,
+			config: prepareGameConfigFn({
+				...serializeGameConfigFn(boardSpaceProject.config),
 				resources: {
 					hero: "hero",
 					"avatar-03": "avatar-three",
 				},
-			},
+			}),
 		} satisfies Project;
 		state.project = project;
 		state.sectionId = "images";
@@ -505,14 +507,14 @@ describe("project section form session", () => {
 	it("opens the exact invalid avatar in Images after cross-section validation", async () => {
 		const project = {
 			...boardSpaceProject,
-			config: {
-				...boardSpaceProject.config,
+			config: prepareGameConfigFn({
+				...serializeGameConfigFn(boardSpaceProject.config),
 				resources: {
 					hero: "hero",
 					"avatar-01": "hero",
 					"avatar-02": "hero",
 				},
-			},
+			}),
 		} satisfies Project;
 		state.project = project;
 		state.section = <ProjectGeneralSection />;
@@ -649,8 +651,8 @@ describe("project section form session", () => {
 	it("edits one shared template through multiple spaces and saves it with the project", async () => {
 		state.project = {
 			...boardSpaceProject,
-			config: {
-				...boardSpaceProject.config,
+			config: prepareGameConfigFn({
+				...serializeGameConfigFn(boardSpaceProject.config),
 				start: {
 					...boardSpaceProject.config.start,
 					spaces: [
@@ -661,7 +663,7 @@ describe("project section form session", () => {
 						},
 					],
 				},
-			},
+			}),
 		};
 		const container = document.createElement("div");
 		document.body.append(container);
@@ -816,7 +818,7 @@ describe("project section form session", () => {
 			}
 			state.saveConfig.mockImplementation(async ({ config, expectedRevision }) => {
 				if (expectedRevision !== project.revision) throw new Error("Stale draft");
-				await publishConfig(config);
+				await publishConfig(prepareGameConfigFn(config));
 			});
 			await act(async () => {
 				await expect(state.unsavedSession?.saveFn()).rejects.toThrow("Stale draft");

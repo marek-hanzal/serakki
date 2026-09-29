@@ -1,3 +1,4 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { projectFn } from "../createProjectGraphFx.test/fixtures";
@@ -10,9 +11,9 @@ export const searchProjectFn = () => {
 			"B",
 		],
 	]);
-	project.config.items.A.title = "Beagle Puppy";
-	project.config.items.B.title = "Bio-Waste";
-	project.config.items.A.lines = [
+	requireConfigItem(project.config, "A").title = "Beagle Puppy";
+	requireConfigItem(project.config, "B").title = "Bio-Waste";
+	requireConfigItem(project.config, "A").lines = [
 		LineSchema.parse(
 			lineFn("a", {
 				title: "Digest Food",
@@ -51,14 +52,14 @@ export const searchProjectFn = () => {
 			}),
 		),
 	];
-	project.config.items.A.interval = IntervalSchema.parse({
+	requireConfigItem(project.config, "A").interval = IntervalSchema.parse({
 		intervalMs: 1000,
 	});
-	project.config.items.A.lifetime = {
+	requireConfigItem(project.config, "A").lifetime = {
 		durationMs: 5000,
 		enable: false,
 		rules: [],
 	};
-	project.config.items.A.merge![0].action = "spend";
+	requireConfigItem(project.config, "A").merge![0].action = "spend";
 	return project;
 };
