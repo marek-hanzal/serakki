@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -166,7 +167,7 @@ it("keeps mutually exclusive branches grouped through a portal and a template ra
 				"A",
 			],
 		),
-		config,
+		config: prepareGameConfigFn(config),
 	};
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const result = await Effect.runPromise(

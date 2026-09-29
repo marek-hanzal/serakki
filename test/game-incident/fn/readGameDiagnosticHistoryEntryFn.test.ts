@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 
 import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticSessionTextFn";
@@ -64,7 +65,7 @@ describe("readGameDiagnosticHistoryEntryFn", () => {
 		} as unknown as GameTransition;
 
 		const entry = readGameDiagnosticHistoryEntryFn({
-			config,
+			config: prepareGameConfigFn(config),
 			elapsedSincePreviousMs: null,
 			observedAt: "2026-09-01T10:00:00.000Z",
 			transition,

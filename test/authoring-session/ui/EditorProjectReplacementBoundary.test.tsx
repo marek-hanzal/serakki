@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -56,7 +57,7 @@ const createProject = (revision: number): Project => ({
 	createdAtMs: 1,
 	updatedAtMs: 1,
 	revision,
-	config: editorTestPayload.config,
+	config: prepareGameConfigFn(editorTestPayload.config),
 	resources: editorTestResources,
 });
 

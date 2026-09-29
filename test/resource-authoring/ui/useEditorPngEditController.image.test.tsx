@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 import { RegistryContext } from "@effect/atom-react";
 import { act } from "react";
@@ -46,7 +47,7 @@ it("guards an unsaved Image title when leaving Edit for Project and preserves th
 		createdAtMs: 1,
 		updatedAtMs: 2,
 		revision: 3,
-		config: editorTestConfig,
+		config: prepareGameConfigFn(editorTestConfig),
 		resources: editorTestResources,
 	};
 	const unsaved = RendererRuntime.runSync(EditorUnsavedChanges);

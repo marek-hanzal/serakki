@@ -21,7 +21,7 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 			projectId: initial.projectId,
 			expectedRevision: initial.revision,
 			item: {
-				...initial.config.items.water!,
+				...initial.config.itemById.get("water")!,
 				music: "music:assigned",
 				terminationMode: "kill-switch",
 				maxQueueSize: 7,
@@ -60,13 +60,13 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 		music: _music,
 		terminationMode: _terminationMode,
 		...expected
-	} = project.config.items.water!;
-	expect(saved.config.items.water).toEqual({
+	} = project.config.itemById.get("water")!;
+	expect(saved.config.itemById.get("water")).toEqual({
 		...expected,
 		title: "Renamed",
 	});
-	expect(Object.hasOwn(saved.config.items.water!, "music")).toBe(false);
-	expect(Object.hasOwn(saved.config.items.water!, "terminationMode")).toBe(false);
+	expect(Object.hasOwn(saved.config.itemById.get("water")!, "music")).toBe(false);
+	expect(Object.hasOwn(saved.config.itemById.get("water")!, "terminationMode")).toBe(false);
 	expect(notifyProjectChangedFn).toHaveBeenCalledExactlyOnceWith(project.projectId);
 	await expect(
 		Effect.runPromise(

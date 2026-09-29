@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { act } from "react";
@@ -49,7 +50,7 @@ it("filters by live resource note links rather than matching item links and pres
 	state.project = {
 		projectId: "sample",
 		revision: 1,
-		config: editorTestConfig,
+		config: prepareGameConfigFn(editorTestConfig),
 		resources: [
 			"forge",
 			"forge-overlay",

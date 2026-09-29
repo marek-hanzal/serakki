@@ -1,3 +1,4 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Effect, Result } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -67,8 +68,8 @@ it("publishes an ordered commit through MCP and protects a snapshot overtaken by
 	expect(response.isError).not.toBe(true);
 	const saved = await Effect.runPromise(repository.readProjectFx(projectId));
 	if (saved === null) throw new Error("Missing saved project");
-	expect(saved.config.items.forge).toEqual({
-		...snapshot.config.items.forge,
+	expect(saved.config.itemById.get("forge")).toEqual({
+		...requireConfigItem(snapshot.config, "forge"),
 		lines: [
 			second,
 			first,

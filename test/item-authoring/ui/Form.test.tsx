@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { act, createElement } from "react";
@@ -46,7 +47,7 @@ const project: Project = {
 	createdAtMs: 1,
 	updatedAtMs: 1,
 	revision: 0,
-	config: editorTestConfig,
+	config: prepareGameConfigFn(editorTestConfig),
 	resources: editorTestResources,
 };
 

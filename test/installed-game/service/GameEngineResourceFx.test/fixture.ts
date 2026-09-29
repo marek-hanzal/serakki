@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect, Exit, Fiber, ManagedRuntime, Scope } from "effect";
 
@@ -50,7 +51,7 @@ export const makeResource = ({
 				},
 				source: "user",
 			},
-			config: testSerapackConfig,
+			config: prepareGameConfigFn(testSerapackConfig),
 			disposeFx,
 			disposeWithoutSaveFx,
 			flushSaveFx: Effect.void,

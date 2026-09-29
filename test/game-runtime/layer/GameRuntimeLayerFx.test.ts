@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -30,7 +31,7 @@ describe("GameRuntimeLayerFx", () => {
 			readRuntimeFx().pipe(
 				Effect.provide(
 					GameRuntimeLayerFx({
-						config,
+						config: prepareGameConfigFn(config),
 					}),
 				),
 			),

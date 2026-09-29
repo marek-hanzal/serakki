@@ -1,3 +1,4 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
@@ -84,7 +85,7 @@ describe("editor MCP item lifecycle", () => {
 		]);
 		let project = await Effect.runPromise(repository.readProjectFx("item-lifecycle"));
 		if (project === null) throw new Error("Expected the renamed project.");
-		expect(project?.config.items["water"]).toMatchObject({
+		expect(project?.config.itemById.get("water")).toMatchObject({
 			uid: "water",
 			title: "Fresh Water",
 			artwork: {
@@ -145,7 +146,7 @@ describe("editor MCP item lifecycle", () => {
 		]);
 		project = await Effect.runPromise(repository.readProjectFx("item-lifecycle"));
 		expect(project?.revision).toBeGreaterThan(renamedRevision);
-		expect(project?.config.items["water"]).toBeUndefined();
+		expect(project?.config.itemById.get("water")).toBeUndefined();
 		expect(project?.config.templates![0]!.board).toEqual([]);
 		expect(notifyProjectChanged).toHaveBeenCalledTimes(2);
 		const notes = await Effect.runPromise(repository.listNotesFx("item-lifecycle"));
@@ -230,8 +231,8 @@ describe("editor MCP item lifecycle", () => {
 		});
 		expect(titleOnly.isError).not.toBe(true);
 		const project = await Effect.runPromise(repository.readProjectFx(created.projectId));
-		expect(project?.config.items.water).toEqual({
-			...created.config.items.water,
+		expect(project?.config.itemById.get("water")).toEqual({
+			...requireConfigItem(created.config, "water"),
 			title: "Fresh Water",
 		});
 		expect(project?.resources).toEqual(created.resources);

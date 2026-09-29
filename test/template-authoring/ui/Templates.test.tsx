@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -13,7 +14,7 @@ const state = vi.hoisted(() => {
 			| {
 					projectId: string;
 					revision: number;
-					config: typeof editorTestConfig;
+					config: ReturnType<typeof prepareGameConfigFn>;
 			  }
 			| undefined;
 	} = {
@@ -129,14 +130,14 @@ beforeEach(() => {
 	state.project.current = {
 		projectId: "project",
 		revision: 3,
-		config: {
+		config: prepareGameConfigFn({
 			...editorTestConfig,
 			templates: [
 				...editorTestConfig.templates!,
 				templateFn("zeta", "Zeta"),
 				templateFn("alpha", "Alpha"),
 			],
-		},
+		}),
 	};
 	state.save.mockClear();
 	state.navigate.mockClear();

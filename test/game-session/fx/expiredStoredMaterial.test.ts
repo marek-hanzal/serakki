@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
@@ -32,7 +33,7 @@ it("keeps a loaded session alive while a queued input's terminal output is block
 		),
 	);
 	const session = await createTestGameSession({
-		config,
+		config: prepareGameConfigFn(config),
 		state: ready,
 		tickIntervalMs: 5,
 	});

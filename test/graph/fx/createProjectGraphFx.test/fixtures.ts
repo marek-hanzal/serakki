@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { Project } from "~/project-authoring/type/Project";
 
@@ -74,6 +75,6 @@ export const projectFn = (
 		createdAtMs: 0,
 		updatedAtMs: 0,
 		resources: [],
-		config,
+		config: prepareGameConfigFn(config),
 	};
 };

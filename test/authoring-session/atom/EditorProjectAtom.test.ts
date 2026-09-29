@@ -1,3 +1,6 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { scheduleTask } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it } from "vitest";
@@ -32,7 +35,7 @@ const createProject = (revision: number): Project => ({
 	createdAtMs: 1,
 	updatedAtMs: 1,
 	revision,
-	config: editorTestPayload.config,
+	config: prepareGameConfigFn(editorTestPayload.config),
 	resources: editorTestResources,
 });
 
@@ -117,16 +120,16 @@ describe("EditorProjectAtom", () => {
 			commit: {
 				...commit,
 				previousRevision: 250,
-				config: {
-					...commit.config,
+				config: prepareGameConfigFn({
+					...serializeGameConfigFn(commit.config),
 					items: {
-						...commit.config.items,
+						...Object.fromEntries(commit.config.itemById),
 						water: {
-							...commit.config.items.water,
+							...requireConfigItem(commit.config, "water"),
 							title: "Committed after asset",
 						},
 					},
-				},
+				}),
 			},
 		});
 		expect(registry.get(atom)?.revision).toBe(100);
@@ -140,7 +143,7 @@ describe("EditorProjectAtom", () => {
 
 		const projected = registry.get(atom);
 		expect(projected?.revision).toBe(900);
-		expect(projected?.config.items.water?.title).toBe("Committed after asset");
+		expect(projected?.config.itemById.get("water")?.title).toBe("Committed after asset");
 		expect(projected?.resources).toBe(changedResources);
 	});
 

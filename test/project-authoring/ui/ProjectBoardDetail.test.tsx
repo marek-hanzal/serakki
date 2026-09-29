@@ -1,3 +1,5 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
@@ -81,8 +83,8 @@ describe("project Board detail", () => {
 		async (initialSpace) => {
 			const project = {
 				...boardSpaceProject,
-				config: {
-					...boardSpaceProject.config,
+				config: prepareGameConfigFn({
+					...serializeGameConfigFn(boardSpaceProject.config),
 					start: {
 						...boardSpaceProject.config.start,
 						spaces: boardSpaceProject.config.start.spaces.map((entry) => ({
@@ -90,7 +92,7 @@ describe("project Board detail", () => {
 							space: entry.space === 1 ? 4 : entry.space,
 						})),
 					},
-				},
+				}),
 			} satisfies Project;
 			const container = document.createElement("div");
 			document.body.append(container);

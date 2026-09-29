@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { scheduleTask } from "@effect/atom-react";
@@ -111,7 +112,10 @@ describe("native resource import settlement", () => {
 			const interruption = Effect.runPromise(Fiber.interrupt(fiber));
 			finishNative(response);
 			await interruption;
-			expect(registry.get(EditorProjectAtom("project"))).toEqual(project);
+			expect(registry.get(EditorProjectAtom("project"))).toEqual({
+				...project,
+				config: prepareGameConfigFn(project.config),
+			});
 		} finally {
 			finishNative(response);
 			await Effect.runPromise(Fiber.interrupt(fiber));

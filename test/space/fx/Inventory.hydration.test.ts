@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inventoryTestConfig";
@@ -42,7 +43,7 @@ it.each([
 	const result = Effect.runSync(
 		fromStateFx({
 			state,
-		}).pipe(Effect.provideService(GameConfigFx, config), Effect.result),
+		}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(config)), Effect.result),
 	);
 	expect(Result.isFailure(result)).toBe(true);
 	if (Result.isFailure(result)) {

@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { createTestGameSession } from "~test/support/createTestGameSession";
@@ -11,7 +12,7 @@ import { emitCompletedEventFx } from "./createGameSession.test/fixture";
 describe("createGameSessionFx / fail-stop", () => {
 	it("freezes the session when a runtime listener throws", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		let runtimeNotifications = 0;
@@ -71,7 +72,7 @@ describe("createGameSessionFx / fail-stop", () => {
 	});
 	it("freezes the session when an event listener rejects", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		let markFatalDelivered: (() => void) | undefined;
@@ -96,7 +97,13 @@ describe("createGameSessionFx / fail-stop", () => {
 		}
 	});
 	it("freezes the session exactly once when Tick fails", async () => {
-		const config = createTickFailureTestConfig();
+		const prepared = prepareGameConfigFn(createTickFailureTestConfig());
+		// Deliberate corruption of this test-owned catalog exercises the fatal Tick boundary.
+		const catalog = new Map(prepared.itemById);
+		const config = {
+			...prepared,
+			itemById: catalog,
+		};
 		const session = await createTestGameSession({
 			config,
 			tickIntervalMs: 5,
@@ -132,7 +139,7 @@ describe("createGameSessionFx / fail-stop", () => {
 					lineUid: "line:forge:run",
 				}),
 			);
-			Reflect.deleteProperty(config.items, "completionOutput");
+			catalog.delete("completionOutput");
 
 			await fatalDelivered;
 			const fatal = session.getFatalErrorFn();

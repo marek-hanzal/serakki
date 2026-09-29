@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIndexFn";
@@ -5,55 +6,57 @@ import { configFn, itemFn, lineFn, outputFn, queryFn } from "./compileGraphFacts
 
 it("indexes owner-only operations, exact targets, real outputs and guard references as separate roles", () => {
 	const facts = compileGraphFactsFn(
-		configFn({
-			A: itemFn("A", {
-				units: {
-					amount: 3,
-				},
-				lines: [
-					lineFn("line", {
-						input: [
-							{
-								type: "materials",
-								query: queryFn("provider"),
-								quantity: {
-									min: 1,
-									max: 1,
-								},
-							},
-						],
-						rules: [
-							{
-								type: "enable",
-								when: [
-									{
-										type: "exists",
-										query: queryFn("guard"),
+		prepareGameConfigFn(
+			configFn({
+				A: itemFn("A", {
+					units: {
+						amount: 3,
+					},
+					lines: [
+						lineFn("line", {
+							input: [
+								{
+									type: "materials",
+									query: queryFn("provider"),
+									quantity: {
+										min: 1,
+										max: 1,
 									},
-								],
+								},
+							],
+							rules: [
+								{
+									type: "enable",
+									when: [
+										{
+											type: "exists",
+											query: queryFn("guard"),
+										},
+									],
+								},
+							],
+							outcome: outputFn("product"),
+						}),
+					],
+					merge: [
+						{
+							action: "consume",
+							effect: "replace",
+							target: {
+								type: "item",
+								itemUid: "target",
 							},
-						],
-						outcome: outputFn("product"),
-					}),
-				],
-				merge: [
-					{
-						action: "consume",
-						effect: "replace",
-						target: {
-							type: "item",
-							itemUid: "target",
+							result: "replacement",
 						},
-						result: "replacement",
-					},
-					{
-						action: "space",
-						space: 9,
-						effect: "keep",
-					},
-				],
+						{
+							action: "space",
+							space: 9,
+							effect: "keep",
+						},
+					],
+				}),
 			}),
-		}),
+		),
 	);
 	const participants = compileGraphOperationIndexFn(facts).participants;
 	const rolesFn = (operationId: string) =>
@@ -125,26 +128,28 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 	};
 	const index = compileGraphOperationIndexFn(
 		compileGraphFactsFn(
-			configFn({
-				owner: itemFn("owner", {
-					lines: [
-						lineFn("active", {
-							input: [
-								input,
-								input,
-							],
-							outcome: outputFn("product"),
-						}),
-						lineFn("disabled", {
-							enable: false,
-							outcome: outputFn("product"),
-						}),
-						lineFn("outputless"),
-					],
+			prepareGameConfigFn(
+				configFn({
+					owner: itemFn("owner", {
+						lines: [
+							lineFn("active", {
+								input: [
+									input,
+									input,
+								],
+								outcome: outputFn("product"),
+							}),
+							lineFn("disabled", {
+								enable: false,
+								outcome: outputFn("product"),
+							}),
+							lineFn("outputless"),
+						],
+					}),
+					provider: itemFn("provider"),
+					product: itemFn("product"),
 				}),
-				provider: itemFn("provider"),
-				product: itemFn("product"),
-			}),
+			),
 		),
 	);
 	const active = index.operations.find(

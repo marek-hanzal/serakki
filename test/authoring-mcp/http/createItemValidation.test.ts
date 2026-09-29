@@ -231,14 +231,14 @@ it("explains invalid create_item lines without persisting a candidate or changin
 	const after = await Effect.runPromise(repository.readProjectFx(projectId));
 	expect(after?.revision).toBeGreaterThan(before?.revision ?? 0);
 	expect(writeSpy).toHaveBeenCalledTimes(3);
-	expect(Object.values(after!.config.items).map((item) => item.title)).toEqual(
+	expect(Array.from(after!.config.itemById.values()).map((item) => item.title)).toEqual(
 		expect.arrayContaining([
 			"Valid manual default",
 			"Valid omitted trigger",
 			"Valid passive",
 		]),
 	);
-	const implicitManualItem = Object.values(after!.config.items).find(
+	const implicitManualItem = Array.from(after!.config.itemById.values()).find(
 		(item) => item.title === "Valid omitted trigger",
 	);
 	expect(implicitManualItem?.lines[0]?.trigger).toBe("manual");

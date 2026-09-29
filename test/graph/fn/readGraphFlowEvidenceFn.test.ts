@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import { readGraphFlowEvidenceFn } from "~/graph/fn/readGraphFlowEvidenceFn";
@@ -5,114 +6,119 @@ import { configFn, itemFn, lineFn, outputFn, queryFn } from "./compileGraphFacts
 
 it("preserves selected branch provenance, disabled and zero-chance facts, and exact scoped rules without evaluating them", () => {
 	const facts = compileGraphFactsFn(
-		configFn({
-			owner: itemFn("owner", {
-				lines: [
-					lineFn("digest", {
-						enable: false,
-						input: [
-							{
-								type: "materials",
-								query: queryFn("input", "close"),
-								quantity: {
-									min: 2,
-									max: 4,
+		prepareGameConfigFn(
+			configFn({
+				owner: itemFn("owner", {
+					lines: [
+						lineFn("digest", {
+							enable: false,
+							input: [
+								{
+									type: "materials",
+									query: queryFn("input", "close"),
+									quantity: {
+										min: 2,
+										max: 4,
+									},
+									mode: "reserve",
+									units: {
+										cost: 3,
+										from: "self",
+									},
 								},
-								mode: "reserve",
-								units: {
-									cost: 3,
-									from: "self",
+							],
+							rules: [
+								{
+									type: "runtime:adjust",
+									adjustMs: -200,
+									when: [
+										{
+											type: "count",
+											count: 0,
+											query: queryFn("plague", "self"),
+										},
+										{
+											type: "range",
+											min: 1,
+											max: 3,
+											query: queryFn("input", "near"),
+										},
+									],
 								},
-							},
-						],
-						rules: [
-							{
-								type: "runtime:adjust",
-								adjustMs: -200,
-								when: [
-									{
-										type: "count",
-										count: 0,
-										query: queryFn("plague", "self"),
-									},
-									{
-										type: "range",
-										min: 1,
-										max: 3,
-										query: queryFn("input", "near"),
-									},
-								],
-							},
-						],
-						outcome: [
-							{
-								weight: 7,
-								rules: [
-									{
-										type: "enable",
-										when: [
-											{
-												type: "exists",
-												query: queryFn("plague"),
-											},
-										],
-									},
-								],
-								roll: [
-									{
-										type: "chance",
-										chance: 0,
-										outcome: [
-											{
-												type: "item",
-												itemUid: "result",
-												quantity: {
-													min: 1,
-													max: 2,
+							],
+							outcome: [
+								{
+									weight: 7,
+									rules: [
+										{
+											type: "enable",
+											when: [
+												{
+													type: "exists",
+													query: queryFn("plague"),
 												},
-												rules: [
-													{
-														type: "disable",
-														when: [
-															{
-																type: "count",
-																count: 4,
-																query: queryFn("plague", "close"),
-															},
-														],
+											],
+										},
+									],
+									roll: [
+										{
+											type: "chance",
+											chance: 0,
+											outcome: [
+												{
+													type: "item",
+													itemUid: "result",
+													quantity: {
+														min: 1,
+														max: 2,
 													},
-												],
-											},
-										],
-									},
-								],
-							},
-							{
-								...outputFn("other")[0],
-								rules: [
-									{
-										type: "disable",
-										when: [
-											{
-												type: "exists",
-												query: queryFn("unrelated"),
-											},
-										],
-									},
-								],
-							},
-						],
-					}),
-				],
+													rules: [
+														{
+															type: "disable",
+															when: [
+																{
+																	type: "count",
+																	count: 4,
+																	query: queryFn(
+																		"plague",
+																		"close",
+																	),
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+								{
+									...outputFn("other")[0],
+									rules: [
+										{
+											type: "disable",
+											when: [
+												{
+													type: "exists",
+													query: queryFn("unrelated"),
+												},
+											],
+										},
+									],
+								},
+							],
+						}),
+					],
+				}),
+				input: itemFn("input"),
+				plague: itemFn("plague", {
+					title: "Plague",
+				}),
+				result: itemFn("result"),
+				other: itemFn("other"),
+				unrelated: itemFn("unrelated"),
 			}),
-			input: itemFn("input"),
-			plague: itemFn("plague", {
-				title: "Plague",
-			}),
-			result: itemFn("result"),
-			other: itemFn("other"),
-			unrelated: itemFn("unrelated"),
-		}),
+		),
 	);
 	const operation = facts.operations[0]!;
 	const output = facts.edges.find(

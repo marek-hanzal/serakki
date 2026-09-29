@@ -623,9 +623,11 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			"templates",
 			index,
 		]);
-	for (const [key, item] of Array.from(config.itemById.entries()).sort(([left], [right]) =>
-		left < right ? -1 : left > right ? 1 : 0,
-	)) {
+	for (const [key, item] of Array.from(config.itemById.entries()).sort(([left], [right]) => {
+		if (left < right) return -1;
+		if (left > right) return 1;
+		return 0;
+	})) {
 		const owner = `item:${key}`;
 		const base = [
 			"items",

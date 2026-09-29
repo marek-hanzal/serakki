@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import {
@@ -10,7 +11,7 @@ import {
 } from "./compileGraphFactsFn.test/fixtures";
 
 it("does not collapse repeated drops or lose rules inside zero-chance Space and Template outcomes", () => {
-	const facts = compileGraphFactsFn(adversarialConfigFn());
+	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
 	const outputs = facts.edges.filter((edge) => edge.kind === "line-item-outcome");
 	expect(
 		outputs.map(({ from, to, annotations }) => [
@@ -161,7 +162,7 @@ it("does not collapse repeated drops or lose rules inside zero-chance Space and 
 });
 
 it("keeps shared template assignments and repeated placements without binding templates to a space", () => {
-	const facts = compileGraphFactsFn(adversarialConfigFn());
+	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
 	expect(
 		facts.edges
 			.filter((edge) => edge.kind === "start-template")
@@ -236,46 +237,48 @@ it("keeps shared template assignments and repeated placements without binding te
 
 it("does not invent a template destination from an earlier Space outcome", () => {
 	const facts = compileGraphFactsFn(
-		configFn({
-			A: itemFn("A", {
-				lines: [
-					lineFn("L", {
-						outcome: [
-							{
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "space",
-												space: 7,
-												rules: [],
-											},
-											{
-												type: "template",
-												templateUid: "T",
-												rules: [],
-											},
-											{
-												type: "space",
-												space: 8,
-												rules: [],
-											},
-											{
-												type: "template",
-												templateUid: "T",
-												rules: [],
-											},
-										],
-									},
-								],
-							},
-						],
-					}),
-				],
+		prepareGameConfigFn(
+			configFn({
+				A: itemFn("A", {
+					lines: [
+						lineFn("L", {
+							outcome: [
+								{
+									rules: [],
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "space",
+													space: 7,
+													rules: [],
+												},
+												{
+													type: "template",
+													templateUid: "T",
+													rules: [],
+												},
+												{
+													type: "space",
+													space: 8,
+													rules: [],
+												},
+												{
+													type: "template",
+													templateUid: "T",
+													rules: [],
+												},
+											],
+										},
+									],
+								},
+							],
+						}),
+					],
+				}),
 			}),
-		}),
+		),
 	);
 	const outputs = facts.edges.filter(
 		(edge) => edge.kind === "space-outcome" || edge.kind === "template-outcome",
@@ -316,32 +319,34 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 
 it("retains an explicit Template target space without treating it as board-local", () => {
 	const facts = compileGraphFactsFn(
-		configFn({
-			A: itemFn("A", {
-				lines: [
-					lineFn("L", {
-						outcome: [
-							{
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											{
-												type: "template",
-												templateUid: "T",
-												space: 12,
-												rules: [],
-											},
-										],
-									},
-								],
-							},
-						],
-					}),
-				],
+		prepareGameConfigFn(
+			configFn({
+				A: itemFn("A", {
+					lines: [
+						lineFn("L", {
+							outcome: [
+								{
+									rules: [],
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												{
+													type: "template",
+													templateUid: "T",
+													space: 12,
+													rules: [],
+												},
+											],
+										},
+									],
+								},
+							],
+						}),
+					],
+				}),
 			}),
-		}),
+		),
 	);
 	expect(facts.edges).toEqual(
 		expect.arrayContaining([
@@ -362,33 +367,35 @@ it("retains an explicit Template target space without treating it as board-local
 
 it("retains authored interval and termination line outcomes", () => {
 	const facts = compileGraphFactsFn(
-		configFn({
-			A: itemFn("A", {
-				interval: {
-					intervalMs: 100,
-				},
-				lines: [
-					lineFn("L", {
-						trigger: "clock-interval",
-						weight: 3,
-						outcome: outputFn("B"),
-					}),
-				],
+		prepareGameConfigFn(
+			configFn({
+				A: itemFn("A", {
+					interval: {
+						intervalMs: 100,
+					},
+					lines: [
+						lineFn("L", {
+							trigger: "clock-interval",
+							weight: 3,
+							outcome: outputFn("B"),
+						}),
+					],
+				}),
+				B: itemFn("B", {
+					lines: [
+						expiryLineFn("B-expiry", outputFn("A")),
+					],
+					lifetime: {
+						rules: [],
+						durationMs: 100,
+						enable: false,
+					},
+					interval: {
+						intervalMs: 100,
+					},
+				}),
 			}),
-			B: itemFn("B", {
-				lines: [
-					expiryLineFn("B-expiry", outputFn("A")),
-				],
-				lifetime: {
-					rules: [],
-					durationMs: 100,
-					enable: false,
-				},
-				interval: {
-					intervalMs: 100,
-				},
-			}),
-		}),
+		),
 	);
 	expect(facts.operations).toEqual(
 		expect.arrayContaining([
@@ -458,7 +465,7 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 			],
 		}),
 	});
-	const facts = compileGraphFactsFn(config);
+	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
 	expect(facts.nodes.find(({ id }) => id === "space:previous")).toMatchObject({
 		kind: "space",
 		missing: false,

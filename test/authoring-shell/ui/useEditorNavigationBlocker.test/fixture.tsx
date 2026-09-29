@@ -1,3 +1,5 @@
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 // @vitest-environment jsdom
 
@@ -60,7 +62,7 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 		createdAtMs: 1,
 		updatedAtMs: 2,
 		revision: 2,
-		config: editorTestPayload.config,
+		config: prepareGameConfigFn(editorTestPayload.config),
 		resources: editorTestResources,
 	};
 	const releaseGate = Effect.runSync(Deferred.make<void>());
@@ -88,7 +90,7 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 		await rendererRuntime.runPromise(writeFx);
 		return {
 			type: "success" as const,
-			value: project,
+			value: serializeProjectFn(project),
 		};
 	});
 	Object.defineProperty(window, "serakki", {

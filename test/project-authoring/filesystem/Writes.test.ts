@@ -1,3 +1,5 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { readFile, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";
@@ -26,7 +28,7 @@ describe("filesystem Editor project writes", () => {
 	it("persists item search keywords through config edits and reopen, then clears only that field", async () => {
 		const repository = await harness.openRepository();
 		const created = await harness.createProject(repository);
-		const water = created.config.items.water;
+		const water = requireConfigItem(created.config, "water");
 		const keywords = "river spring\ndrinking water";
 		const saved = await Effect.runPromise(
 			repository.upsertItemFx({
@@ -38,7 +40,7 @@ describe("filesystem Editor project writes", () => {
 				},
 			}),
 		);
-		expect(saved.config.items.water).toEqual({
+		expect(saved.config.itemById.get("water")).toEqual({
 			...water,
 			keywords,
 		});
@@ -46,13 +48,13 @@ describe("filesystem Editor project writes", () => {
 			repository.replaceConfigFx({
 				projectId: created.projectId,
 				expectedRevision: saved.revision,
-				config: {
+				config: serializeGameConfigFn({
 					...saved.config,
 					meta: {
 						...saved.config.meta,
 						title: "Updated project",
 					},
-				},
+				}),
 			}),
 		);
 		await harness.closeRepository(repository);
@@ -62,9 +64,12 @@ describe("filesystem Editor project writes", () => {
 		);
 		if (reopened === null) throw new Error("Reopened project missing.");
 		expect(reopened.config).toEqual(changed.config);
-		expect(reopened.config.items.water.keywords).toBe(keywords);
+		expect(requireConfigItem(reopened.config, "water").keywords).toBe(keywords);
 
-		const { keywords: _keywords, ...withoutKeywords } = reopened.config.items.water;
+		const { keywords: _keywords, ...withoutKeywords } = requireConfigItem(
+			reopened.config,
+			"water",
+		);
 		const cleared = await Effect.runPromise(
 			reopenedRepository.upsertItemFx({
 				projectId: created.projectId,
@@ -72,10 +77,10 @@ describe("filesystem Editor project writes", () => {
 				item: withoutKeywords,
 			}),
 		);
-		expect(cleared.config).toEqual({
-			...changed.config,
+		expect(serializeGameConfigFn(cleared.config)).toEqual({
+			...serializeGameConfigFn(changed.config),
 			items: {
-				...changed.config.items,
+				...Object.fromEntries(changed.config.itemById),
 				water,
 			},
 		});
@@ -105,13 +110,13 @@ describe("filesystem Editor project writes", () => {
 			repository.replaceConfigFx({
 				projectId: created.projectId,
 				expectedRevision: created.revision,
-				config: {
+				config: serializeGameConfigFn({
 					...created.config,
 					meta: {
 						...created.config.meta,
 						id: "project-renamed",
 					},
-				},
+				}),
 			}),
 		);
 
@@ -148,13 +153,13 @@ describe("filesystem Editor project writes", () => {
 				repository.replaceConfigFx({
 					projectId: created.projectId,
 					expectedRevision: created.revision,
-					config: {
+					config: serializeGameConfigFn({
 						...created.config,
 						meta: {
 							...created.config.meta,
 							id: "project-taken",
 						},
-					},
+					}),
 				}),
 			),
 		).rejects.toThrow("Editor project ID project-taken is already open");
@@ -204,7 +209,7 @@ describe("filesystem Editor project writes", () => {
 		publishedTargets.clear();
 		pngOperations.length = 0;
 		jsonReads.clear();
-		const water = created.config.items.water;
+		const water = requireConfigItem(created.config, "water");
 		const itemCommit = await Effect.runPromise(
 			repository.upsertItemFx({
 				projectId: created.projectId,
@@ -249,13 +254,13 @@ describe("filesystem Editor project writes", () => {
 			repository.replaceConfigFx({
 				projectId: created.projectId,
 				expectedRevision: itemCommit.revision,
-				config: {
+				config: serializeGameConfigFn({
 					...itemCommit.config,
 					meta: {
 						...itemCommit.config.meta,
 						title: "Renamed project",
 					},
-				},
+				}),
 			}),
 		);
 		expect(pngOperations).toEqual([]);
@@ -277,7 +282,7 @@ describe("filesystem Editor project writes", () => {
 		await harness.closeRepository(repository);
 		const reopened = await harness.openRepository();
 		const project = await Effect.runPromise(reopened.readProjectFx(created.projectId));
-		expect(project?.config.items.water?.artwork.scale).toBe(0.65);
+		expect(project?.config.itemById.get("water")?.artwork.scale).toBe(0.65);
 	});
 
 	it("pins config, item, and resource writes while preserving the selected build version", async () => {
@@ -287,14 +292,14 @@ describe("filesystem Editor project writes", () => {
 			repository.replaceConfigFx({
 				projectId: created.projectId,
 				expectedRevision: created.revision,
-				config: {
+				config: serializeGameConfigFn({
 					...created.config,
 					$schema: "../schema.json",
 					meta: {
 						...created.config.meta,
 						title: "Compatible title",
 					},
-				},
+				}),
 			}),
 		);
 		expect(compatible.version).toEqual({
@@ -398,7 +403,7 @@ describe("filesystem Editor project writes", () => {
 		).rejects.toThrow("Replacement must preserve its resource UID and type.");
 
 		const canonical = await Effect.runPromise(repository.readProjectFx(created.projectId));
-		expect(canonical?.config.items.water?.title).toBe("Fresh Water");
+		expect(canonical?.config.itemById.get("water")?.title).toBe("Fresh Water");
 		const root = await Effect.runPromise(repository.readProjectRootFx(created.projectId));
 		if (root === null) throw new Error("Managed project root missing.");
 		expect(
@@ -510,13 +515,13 @@ describe("filesystem Editor project writes", () => {
 			repository.replaceConfigFx({
 				projectId: project.projectId,
 				expectedRevision: backup.revision,
-				config: {
+				config: serializeGameConfigFn({
 					...backup.config,
 					resources: {
 						...backup.config.resources,
 						hero: "backup",
 					},
-				},
+				}),
 			}),
 		);
 		const deleted = await Effect.runPromise(
@@ -600,14 +605,14 @@ describe("filesystem Editor project writes", () => {
 			repository.replaceConfigFx({
 				projectId: project.projectId,
 				expectedRevision: imported.revision,
-				config: {
+				config: serializeGameConfigFn({
 					...imported.config,
 					music: {
 						playlist: [
 							"playlist-theme",
 						],
 					},
-				},
+				}),
 			}),
 		);
 		const deleted = await Effect.runPromise(
@@ -650,7 +655,7 @@ describe("filesystem Editor project writes", () => {
 			repository.replaceConfigFx({
 				projectId: project.projectId,
 				expectedRevision: imported.revision,
-				config: {
+				config: serializeGameConfigFn({
 					...imported.config,
 					sfx: {
 						events: {
@@ -658,7 +663,7 @@ describe("filesystem Editor project writes", () => {
 							"item:spawned": "shared-sfx",
 						},
 					},
-				},
+				}),
 			}),
 		);
 		const deleted = await Effect.runPromise(

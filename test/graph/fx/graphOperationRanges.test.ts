@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -8,32 +9,34 @@ it("applies inclusive and exclusive bounds at 30 to every numeric operation filt
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = {
 		...projectFn([]),
-		config: configFn(
-			Object.fromEntries(
-				[
-					29,
-					30,
-					31,
-				].map((value) => [
-					String(value),
-					itemFn(String(value), {
-						lifetime: {
-							enable: true,
-							rules: [],
-							durationMs: value * 1000,
-						},
-						interval: {
-							intervalMs: value * 1000,
-						},
-						lines: [
-							lineFn(`line-${value}`, {
-								runtimeMs: value * 1000,
-								trigger: "clock-interval",
-								weight: value,
-							}),
-						],
-					}),
-				]),
+		config: prepareGameConfigFn(
+			configFn(
+				Object.fromEntries(
+					[
+						29,
+						30,
+						31,
+					].map((value) => [
+						String(value),
+						itemFn(String(value), {
+							lifetime: {
+								enable: true,
+								rules: [],
+								durationMs: value * 1000,
+							},
+							interval: {
+								intervalMs: value * 1000,
+							},
+							lines: [
+								lineFn(`line-${value}`, {
+									runtimeMs: value * 1000,
+									trigger: "clock-interval",
+									weight: value,
+								}),
+							],
+						}),
+					]),
+				),
 			),
 		),
 	};

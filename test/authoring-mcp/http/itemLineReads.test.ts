@@ -133,11 +133,11 @@ it("reads canonical line pairs once from one snapshot, retaining request order a
 					lines: [
 						{
 							itemUid: "forge",
-							line: snapshot.config.items.forge!.lines[1],
+							line: snapshot.config.itemById.get("forge")!.lines[1],
 						},
 						{
 							itemUid: "forge",
-							line: snapshot.config.items.forge!.lines[0],
+							line: snapshot.config.itemById.get("forge")!.lines[0],
 						},
 					],
 					issues: [
@@ -236,7 +236,9 @@ it("discovers authored lines in order and accepts a lightweight detail revision 
 	const lineUids = [
 		...listing.text.matchAll(/\[line:("(?:[^"\\]|\\.)*")\]/g),
 	].map((match) => JSON.parse(match[1]));
-	expect(lineUids).toEqual(snapshot.config.items.forge!.lines.map((entry) => entry.uid));
+	expect(lineUids).toEqual(
+		snapshot.config.itemById.get("forge")!.lines.map((entry) => entry.uid),
+	);
 	const listedRevision = Number(listing.text.match(/^Revision: (\d+)$/m)?.[1]);
 	expect(listedRevision).toBe(snapshot.revision);
 	const hydrated = await client.callTool({
@@ -252,7 +254,7 @@ it("discovers authored lines in order and accepts a lightweight detail revision 
 	expect(JSON.parse(hydratedContent.text)).toEqual({
 		revision: listedRevision,
 		itemUid: "forge",
-		line: snapshot.config.items.forge!.lines[0],
+		line: snapshot.config.itemById.get("forge")!.lines[0],
 	});
 
 	const detail = await client.callTool({
@@ -278,7 +280,7 @@ it("discovers authored lines in order and accepts a lightweight detail revision 
 	});
 	expect(created.isError).not.toBe(true);
 	const updated = await Effect.runPromise(repository.readProjectFx(projectId));
-	const saved = updated!.config.items.tool!.lines[0]!;
+	const saved = updated!.config.itemById.get("tool")!.lines[0]!;
 	expect(saved.title).toBe("New line");
 	expect(saved.uid).not.toBe(line.uid);
 	expect(created.content[0]).toMatchObject({

@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
 
 import { createDraftFn } from "~/item-authoring/fn/createDraftFn";
@@ -41,7 +42,7 @@ it("keeps nested production edits incomplete until canonical Save accepts the co
 	};
 	const schema = createFormSchema(
 		{
-			config: editorTestConfig,
+			config: prepareGameConfigFn(editorTestConfig),
 		},
 		item.uid,
 	);
@@ -105,7 +106,7 @@ it("keeps nested production edits incomplete until canonical Save accepts the co
 	const canonical = schema.parse(draft);
 	const saved = prepareItemForSaveFn({
 		candidate: canonical,
-		config: editorTestConfig,
+		config: prepareGameConfigFn(editorTestConfig),
 	});
 	expect(saved.success).toBe(true);
 	if (!saved.success) throw new Error("Completed production draft was rejected by Save.");

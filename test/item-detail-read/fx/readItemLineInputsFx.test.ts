@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -22,7 +23,7 @@ const readFn = (runtime: RuntimeSchema.Type) =>
 			ownerItemId: owner.id,
 			line,
 			runtime,
-		}).pipe(Effect.provideService(GameConfigFx, lineRunTestConfig)),
+		}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig))),
 	);
 
 it("separates obtainable material from the exact slot's stored fill and does not count other owners or lines", () => {
@@ -283,7 +284,7 @@ it("projects authored slots without runtime ownership for definition details", (
 		readItemLineInputsFx({
 			line: lineRunTestConfig.items.workshop.lines[0],
 			runtime: base,
-		}).pipe(Effect.provideService(GameConfigFx, lineRunTestConfig)),
+		}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig))),
 	);
 	expect(rows).toHaveLength(1);
 	expect(rows[0]).toMatchObject({
@@ -634,7 +635,7 @@ it("reports the selected external target's remaining units, including during an 
 							]
 						: [],
 				},
-			}).pipe(Effect.provideService(GameConfigFx, lineRunTestConfig)),
+			}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig))),
 		);
 		expect(inputs[0]).toMatchObject({
 			availableQuantity: 7,

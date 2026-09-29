@@ -1,3 +1,5 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
@@ -36,7 +38,7 @@ const fixtureFn = () => {
 		updatedAtMs: 0,
 		revision: 7,
 		resources: [],
-		config: {
+		config: prepareGameConfigFn({
 			...config,
 			items: {
 				...config.items,
@@ -45,7 +47,7 @@ const fixtureFn = () => {
 					lines,
 				},
 			},
-		},
+		}),
 	};
 	const { resources: _resources, ...commit } = project;
 	const upsertItemFx = vi.fn<ProjectRepositoryService["upsertItemFx"]>(({ item }) =>
@@ -56,7 +58,7 @@ const fixtureFn = () => {
 			config: {
 				...project.config,
 				items: {
-					...project.config.items,
+					...Object.fromEntries(project.config.itemById),
 					[item.uid]: item,
 				},
 			},
@@ -98,14 +100,14 @@ describe("exact item line ordering", () => {
 			}),
 		);
 		expect(result.item).toEqual({
-			...project.config.items.forge,
+			...requireConfigItem(project.config, "forge"),
 			lines: [
 				lines[2],
 				lines[0],
 				lines[1],
 			],
 		});
-		expect(project.config.items.forge.lines).toEqual(lines);
+		expect(requireConfigItem(project.config, "forge").lines).toEqual(lines);
 		expect(upsertItemFx).toHaveBeenCalledExactlyOnceWith({
 			projectId: project.projectId,
 			expectedRevision: 7,
@@ -182,7 +184,7 @@ describe("exact item line ordering", () => {
 
 	it("accepts the empty permutation only for an item with no lines", () => {
 		const { project, repository } = fixtureFn();
-		expect(project.config.items.tool.lines).toEqual([]);
+		expect(requireConfigItem(project.config, "tool").lines).toEqual([]);
 		const result = Effect.runSync(
 			orderLinesFx({
 				project,
@@ -192,6 +194,6 @@ describe("exact item line ordering", () => {
 				lineUids: [],
 			}),
 		);
-		expect(result.item).toEqual(project.config.items.tool);
+		expect(result.item).toEqual(project.config.itemById.get("tool"));
 	});
 });

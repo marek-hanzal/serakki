@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { expect } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -198,7 +199,7 @@ export const readCheckedFx = Effect.gen(function* () {
 export const setupFx = Effect.gen(function* () {
 	const config = yield* GameConfigFx;
 	const diagnostics = yield* validateGameConfigFx({
-		config,
+		config: serializeGameConfigFn(config),
 		provenance: {
 			items: {},
 		},

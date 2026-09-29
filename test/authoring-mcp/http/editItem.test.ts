@@ -110,7 +110,7 @@ describe("editor MCP item editing", () => {
 				},
 			],
 		});
-		expect(project.config.items.water).toEqual({
+		expect(project.config.itemById.get("water")).toEqual({
 			...water,
 			description: undefined,
 			keywords: undefined,

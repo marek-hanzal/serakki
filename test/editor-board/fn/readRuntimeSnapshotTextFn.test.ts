@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 
@@ -13,7 +14,7 @@ describe("readRuntimeSnapshotTextFn", () => {
 		() =>
 			Effect.gen(function* () {
 				const session = yield* createGameSessionFx({
-					config: editorTestConfig,
+					config: prepareGameConfigFn(editorTestConfig),
 					startPaused: true,
 				});
 				yield* session.runFx(startFx());

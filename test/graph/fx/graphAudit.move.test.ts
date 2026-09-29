@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -25,81 +26,83 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 	];
 	const project = {
 		...projectFn([]),
-		config: configFn({
-			mover: itemFn("mover", {
-				interval: {
-					intervalMs: 1000,
-				},
-				lines: [
-					lineFn("wander", {
-						trigger: "clock-interval",
-						outcome: move,
-					}),
-				],
+		config: prepareGameConfigFn(
+			configFn({
+				mover: itemFn("mover", {
+					interval: {
+						intervalMs: 1000,
+					},
+					lines: [
+						lineFn("wander", {
+							trigger: "clock-interval",
+							outcome: move,
+						}),
+					],
+				}),
+				disabled: itemFn("disabled", {
+					interval: {
+						intervalMs: 1000,
+					},
+					lines: [
+						lineFn("wander-disabled", {
+							trigger: "clock-interval",
+							enable: false,
+							outcome: move,
+						}),
+					],
+				}),
+				chanceZero: itemFn("chanceZero", {
+					interval: {
+						intervalMs: 1000,
+					},
+					lines: [
+						lineFn("wander-chance", {
+							trigger: "clock-interval",
+							outcome: [
+								{
+									weight: 1,
+									rules: [],
+									roll: [
+										{
+											...move[0]!.roll[0],
+											type: "chance",
+											chance: 0,
+										},
+									],
+								},
+							],
+						}),
+					],
+				}),
+				mixed: itemFn("mixed", {
+					lines: [
+						lineFn("wander-and-create", {
+							outcome: [
+								{
+									weight: 1,
+									rules: [],
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: [
+												...move[0]!.roll[0]!.outcome,
+												...outputFn("product")[0]!.roll[0]!.outcome,
+											],
+										},
+									],
+								},
+							],
+						}),
+					],
+				}),
+				passive: itemFn("passive", {
+					lines: [
+						lineFn("empty"),
+					],
+				}),
+				product: itemFn("product"),
 			}),
-			disabled: itemFn("disabled", {
-				interval: {
-					intervalMs: 1000,
-				},
-				lines: [
-					lineFn("wander-disabled", {
-						trigger: "clock-interval",
-						enable: false,
-						outcome: move,
-					}),
-				],
-			}),
-			chanceZero: itemFn("chanceZero", {
-				interval: {
-					intervalMs: 1000,
-				},
-				lines: [
-					lineFn("wander-chance", {
-						trigger: "clock-interval",
-						outcome: [
-							{
-								weight: 1,
-								rules: [],
-								roll: [
-									{
-										...move[0]!.roll[0],
-										type: "chance",
-										chance: 0,
-									},
-								],
-							},
-						],
-					}),
-				],
-			}),
-			mixed: itemFn("mixed", {
-				lines: [
-					lineFn("wander-and-create", {
-						outcome: [
-							{
-								weight: 1,
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: [
-											...move[0]!.roll[0]!.outcome,
-											...outputFn("product")[0]!.roll[0]!.outcome,
-										],
-									},
-								],
-							},
-						],
-					}),
-				],
-			}),
-			passive: itemFn("passive", {
-				lines: [
-					lineFn("empty"),
-				],
-			}),
-			product: itemFn("product"),
-		}),
+		),
 	};
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const outputParticipation = await Effect.runPromise(

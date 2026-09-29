@@ -1,3 +1,5 @@
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
@@ -46,7 +48,7 @@ const createFixture = async (kind: "item" | "project") => {
 		createdAtMs: 1,
 		updatedAtMs: 1,
 		revision: 0,
-		config: {
+		config: prepareGameConfigFn({
 			...editorTestConfig,
 			items: {
 				...editorTestConfig.items,
@@ -55,7 +57,7 @@ const createFixture = async (kind: "item" | "project") => {
 					uid: "stone",
 				},
 			},
-		},
+		}),
 		resources: editorTestResources,
 	};
 	const successor = {
@@ -82,7 +84,7 @@ const createFixture = async (kind: "item" | "project") => {
 		editor: {
 			readProjectFn: async () => ({
 				type: "success",
-				value: project,
+				value: serializeProjectFn(project),
 			}),
 			upsertItemFn: write,
 			replaceConfigFn: write,
@@ -96,7 +98,7 @@ const createFixture = async (kind: "item" | "project") => {
 	const ItemProbe = ({ itemId }: { readonly itemId: string }) => {
 		const current = useEditorProject();
 		const form = useFormController({
-			initialItem: current.config.items[itemId]!,
+			initialItem: current.config.itemById.get(itemId)!,
 			isNew: false,
 			onInvalidSectionFn: () => undefined,
 			onSavedFn,
@@ -157,9 +159,9 @@ const createFixture = async (kind: "item" | "project") => {
 			? {
 					...project.config,
 					items: {
-						...project.config.items,
+						...Object.fromEntries(project.config.itemById),
 						water: {
-							...project.config.items.water!,
+							...project.config.itemById.get("water")!,
 							title: "Saved title",
 						},
 					},
@@ -188,7 +190,7 @@ const createFixture = async (kind: "item" | "project") => {
 			await act(async () => {
 				finishSave({
 					type: "success",
-					value: commit,
+					value: serializeProjectFn(commit),
 				});
 				await saving;
 			});

@@ -1,3 +1,5 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { z } from "zod";
 import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import { Effect } from "effect";
@@ -130,18 +132,18 @@ it("commits mixed edits across items from one snapshot with one revision and one
 	expect(writeSpy).toHaveBeenCalledOnce();
 	expect(notifyFn).toHaveBeenCalledExactlyOnceWith(before.projectId);
 	const after = await readFn();
-	const canonicalAdded = after.config.items.forge.lines[2]!;
+	const canonicalAdded = requireConfigItem(after.config, "forge").lines[2]!;
 	expect(canonicalAdded).toEqual({
 		...added,
 		uid: expect.any(String),
 	});
 	expect(canonicalAdded.uid).not.toBe(first.uid);
-	expect(after.config).toEqual({
-		...before.config,
+	expect(serializeGameConfigFn(after.config)).toEqual({
+		...serializeGameConfigFn(before.config),
 		items: {
-			...before.config.items,
+			...Object.fromEntries(before.config.itemById),
 			forge: {
-				...before.config.items.forge,
+				...requireConfigItem(before.config, "forge"),
 				lines: [
 					replacement,
 					sibling,
@@ -149,7 +151,7 @@ it("commits mixed edits across items from one snapshot with one revision and one
 				],
 			},
 			other: {
-				...before.config.items.other,
+				...requireConfigItem(before.config, "other"),
 				lines: [],
 			},
 		},
@@ -267,7 +269,7 @@ it.each([
 	);
 	expect(response.isError).not.toBe(true);
 	const after = await readFn();
-	expect(after.config.items.forge.lines.map((line) => line.default)).toEqual([
+	expect(requireConfigItem(after.config, "forge").lines.map((line) => line.default)).toEqual([
 		false,
 		true,
 	]);
@@ -417,7 +419,7 @@ it("accepts 20 edits in one commit but rejects larger batches without writes", a
 	expect((await callFn(before.revision, operations.slice(0, 20))).isError).not.toBe(true);
 	expect(writeSpy).toHaveBeenCalledOnce();
 	expect(notifyFn).toHaveBeenCalledOnce();
-	const createdLines = (await readFn()).config.items.forge.lines.slice(2);
+	const createdLines = requireConfigItem((await readFn()).config, "forge").lines.slice(2);
 	expect(createdLines.map(readLineAuthoringFn)).toEqual(
 		operations.slice(0, 20).map((operation) => operation.line),
 	);
@@ -433,7 +435,7 @@ it("rejects all batch edits when a concurrent save overtakes its snapshot", asyn
 				projectId: before.projectId,
 				expectedRevision: before.revision,
 				item: {
-					...before.config.items.other,
+					...requireConfigItem(before.config, "other"),
 					title: "Concurrent change",
 				},
 			});
@@ -458,12 +460,12 @@ it("rejects all batch edits when a concurrent save overtakes its snapshot", asyn
 	expect(response.isError).toBe(true);
 	expect(notifyFn).not.toHaveBeenCalled();
 	const winner = await readFn();
-	expect(winner.config).toEqual({
-		...before.config,
+	expect(serializeGameConfigFn(winner.config)).toEqual({
+		...serializeGameConfigFn(before.config),
 		items: {
-			...before.config.items,
+			...Object.fromEntries(before.config.itemById),
 			other: {
-				...before.config.items.other,
+				...requireConfigItem(before.config, "other"),
 				title: "Concurrent change",
 			},
 		},

@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { expect } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -178,7 +179,7 @@ export const state = StateSchema.parse({
 export const expireStoredMaterialFx = Effect.gen(function* () {
 	expect(
 		(yield* validateGameConfigFx({
-			config: yield* GameConfigFx,
+			config: serializeGameConfigFn(yield* GameConfigFx),
 			provenance: {
 				items: {},
 			},

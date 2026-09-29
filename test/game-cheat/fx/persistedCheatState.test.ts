@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -13,7 +14,7 @@ describe("persisted cheat state", () => {
 	it("defaults explicitly, survives save/load and preserves options while Cheat mode is disabled", async () => {
 		let saved: StateSchema.Type | undefined;
 		const session = await createTestGameSession({
-			config,
+			config: prepareGameConfigFn(config),
 			tickIntervalMs: 60_000,
 			save: {
 				intervalMs: 0,
@@ -52,7 +53,7 @@ describe("persisted cheat state", () => {
 			speedUpGameplay: true,
 		});
 		const restored = await createTestGameSession({
-			config,
+			config: prepareGameConfigFn(config),
 			state: saved,
 			tickIntervalMs: 60_000,
 		});

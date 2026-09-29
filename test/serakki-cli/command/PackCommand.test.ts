@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { execFile } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -75,13 +76,13 @@ describe("game pack CLI", () => {
 
 		await Effect.runPromise(
 			repository.replaceConfigFx({
-				config: {
+				config: serializeGameConfigFn({
 					...project.config,
 					meta: {
 						...project.config.meta,
 						title: "Dirty",
 					},
-				},
+				}),
 				expectedRevision: project.revision,
 				projectId: project.projectId,
 			}),

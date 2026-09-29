@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -67,7 +68,7 @@ it("keeps a queued final-unit payer intact without freezing the session, then re
 		),
 	);
 	const session = await createTestGameSession({
-		config,
+		config: prepareGameConfigFn(config),
 		state,
 		tickIntervalMs: 5,
 	});

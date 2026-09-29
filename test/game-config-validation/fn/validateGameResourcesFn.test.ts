@@ -1,3 +1,5 @@
+import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -47,8 +49,8 @@ describe("validateGameResourcesFn", () => {
 			"artwork",
 		] as const) {
 			const diagnostics = validateGameResourcesFn({
-				config,
-				provenance,
+				config: prepareGameConfigFn(config),
+				provenance: prepareGameSourceProvenanceFn(provenance),
 				resources:
 					type === undefined
 						? []
@@ -107,8 +109,8 @@ describe("validateGameResourcesFn", () => {
 			],
 		]) {
 			const diagnostics = validateGameResourcesFn({
-				config,
-				provenance,
+				config: prepareGameConfigFn(config),
+				provenance: prepareGameSourceProvenanceFn(provenance),
 				resources,
 			});
 			expect(diagnostics).toContainEqual(
@@ -129,8 +131,8 @@ describe("validateGameResourcesFn", () => {
 		}
 		expect(
 			validateGameResourcesFn({
-				config,
-				provenance,
+				config: prepareGameConfigFn(config),
+				provenance: prepareGameSourceProvenanceFn(provenance),
 				resources: [
 					{
 						uid: "detail-track",
@@ -153,8 +155,8 @@ describe("validateGameResourcesFn", () => {
 			item.artwork.default.forEach((id) => ids.add(id));
 		}
 		const diagnostics = validateGameResourcesFn({
-			config: startTestConfig,
-			provenance,
+			config: prepareGameConfigFn(startTestConfig),
+			provenance: prepareGameSourceProvenanceFn(provenance),
 			resources: [
 				...ids,
 			].map((id) => ({
@@ -176,8 +178,8 @@ describe("validateGameResourcesFn", () => {
 			},
 		});
 		const diagnostics = validateGameResourcesFn({
-			config,
-			provenance,
+			config: prepareGameConfigFn(config),
+			provenance: prepareGameSourceProvenanceFn(provenance),
 			resources: [
 				{
 					uid: "hero",
@@ -225,11 +227,11 @@ describe("validateGameResourcesFn", () => {
 			},
 		});
 		const diagnostics = validateGameResourcesFn({
-			config,
-			provenance: {
+			config: prepareGameConfigFn(config),
+			provenance: prepareGameSourceProvenanceFn({
 				...provenance,
 				music: "game.json",
-			},
+			}),
 			resources: [
 				{
 					uid: "wrong-theme",
@@ -273,11 +275,11 @@ describe("validateGameResourcesFn", () => {
 			},
 		});
 		const diagnostics = validateGameResourcesFn({
-			config,
-			provenance: {
+			config: prepareGameConfigFn(config),
+			provenance: prepareGameSourceProvenanceFn({
 				...provenance,
 				sfx: "game.json",
-			},
+			}),
 			resources: [
 				{
 					uid: "wrong-detail-close",
@@ -312,8 +314,8 @@ describe("validateGameResourcesFn", () => {
 
 	it("reports duplicate and missing exact resource UIDs", () => {
 		const diagnostics = validateGameResourcesFn({
-			config: startTestConfig,
-			provenance,
+			config: prepareGameConfigFn(startTestConfig),
+			provenance: prepareGameSourceProvenanceFn(provenance),
 			resources: [
 				{
 					uid: "hero",
@@ -361,8 +363,8 @@ describe("validateGameResourcesFn", () => {
 			},
 		});
 		const diagnostics = validateGameResourcesFn({
-			config,
-			provenance,
+			config: prepareGameConfigFn(config),
+			provenance: prepareGameSourceProvenanceFn(provenance),
 			resources: [],
 		});
 
@@ -467,8 +469,8 @@ describe("validateGameResourcesFn", () => {
 			},
 		});
 		const diagnostics = validateGameResourcesFn({
-			config,
-			provenance: {
+			config: prepareGameConfigFn(config),
+			provenance: prepareGameSourceProvenanceFn({
 				...provenance,
 				items: Object.fromEntries(
 					Object.keys(config.items).map((id) => [
@@ -476,7 +478,7 @@ describe("validateGameResourcesFn", () => {
 						`${id}.json`,
 					]),
 				),
-			},
+			}),
 			resources: [
 				"hero",
 				"artwork:tree",

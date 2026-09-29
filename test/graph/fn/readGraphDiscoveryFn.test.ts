@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { readGraphDiscoveryTextFn } from "~/authoring-mcp/tool/fn/readGraphDiscoveryTextFn";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -70,79 +71,81 @@ const resultFn = (facts: GraphFacts): GraphResult => ({
 
 const factsFn = (count: number) =>
 	compileGraphFactsFn(
-		configFn({
-			A: itemFn("A", {
-				title: "Puppy",
-				lines: [
-					lineFn("line", {
-						description: "large authored prose ".repeat(count),
-						input: [
-							{
-								type: "materials",
-								query: queryFn("B"),
-								mode: "reserve",
-								quantity: {
-									min: 1,
-									max: 2,
-								},
-								units: {
-									from: "self",
-									cost: 3,
-								},
-							},
-						],
-						rules: Array.from(
-							{
-								length: count,
-							},
-							() => ({
-								type: "enable",
-								when: [
-									{
-										type: "exists",
-										query: queryFn("B"),
+		prepareGameConfigFn(
+			configFn({
+				A: itemFn("A", {
+					title: "Puppy",
+					lines: [
+						lineFn("line", {
+							description: "large authored prose ".repeat(count),
+							input: [
+								{
+									type: "materials",
+									query: queryFn("B"),
+									mode: "reserve",
+									quantity: {
+										min: 1,
+										max: 2,
 									},
-								],
-							}),
-						),
-					}),
-				],
-				merge: [
-					{
-						action: "consume",
-						effect: "replace",
-						target: {
-							type: "item",
-							itemUid: "B",
+									units: {
+										from: "self",
+										cost: 3,
+									},
+								},
+							],
+							rules: Array.from(
+								{
+									length: count,
+								},
+								() => ({
+									type: "enable",
+									when: [
+										{
+											type: "exists",
+											query: queryFn("B"),
+										},
+									],
+								}),
+							),
+						}),
+					],
+					merge: [
+						{
+							action: "consume",
+							effect: "replace",
+							target: {
+								type: "item",
+								itemUid: "B",
+							},
+							result: "C",
+							outcome: [
+								{
+									rules: [],
+									roll: [
+										{
+											type: "guaranteed",
+											outcome: Array.from(
+												{
+													length: count,
+												},
+												() => outputFn("D")[0].roll[0].outcome[0],
+											),
+										},
+									],
+								},
+							],
 						},
-						result: "C",
-						outcome: [
-							{
-								rules: [],
-								roll: [
-									{
-										type: "guaranteed",
-										outcome: Array.from(
-											{
-												length: count,
-											},
-											() => outputFn("D")[0].roll[0].outcome[0],
-										),
-									},
-								],
-							},
-						],
-					},
-				],
+					],
+				}),
+				B: itemFn("B", {
+					title: "Fawn",
+				}),
+				C: itemFn("C", {
+					title: "Puppy with Fawn",
+				}),
+				D: itemFn("D"),
 			}),
-			B: itemFn("B", {
-				title: "Fawn",
-			}),
-			C: itemFn("C", {
-				title: "Puppy with Fawn",
-			}),
-			D: itemFn("D"),
-		}),
+		),
 	);
 
 describe("compact graph discovery", () => {
@@ -194,19 +197,21 @@ describe("compact graph discovery", () => {
 
 	it("includes reference titles for receiver transport and missing replacement without selecting edges", () => {
 		const facts = compileGraphFactsFn(
-			configFn({
-				A: itemFn("A", {
-					title: "Portal",
-					merge: [
-						{
-							action: "space",
-							space: 9,
-							effect: "replace",
-							result: "missing",
-						},
-					],
+			prepareGameConfigFn(
+				configFn({
+					A: itemFn("A", {
+						title: "Portal",
+						merge: [
+							{
+								action: "space",
+								space: 9,
+								effect: "replace",
+								result: "missing",
+							},
+						],
+					}),
 				}),
-			}),
+			),
 		);
 		const result = readGraphDiscoveryFn(
 			{
@@ -256,7 +261,7 @@ describe("compact graph discovery", () => {
 });
 
 it("retains relationship meaning while leaving outcome bookkeeping to hydration", () => {
-	const facts = compileGraphFactsFn(adversarialConfigFn());
+	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
 	const selected = facts.edges.find(
 		(edge) =>
 			edge.kind === "line-item-outcome" &&
@@ -308,7 +313,7 @@ it("retains relationship meaning while leaving outcome bookkeeping to hydration"
 });
 
 it("keeps matching participant occurrences and their quantities separate without hydrating authored data", () => {
-	const facts = compileGraphFactsFn(adversarialConfigFn());
+	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
 	const operations = facts.operations.filter((operation) => operation.kind === "line");
 	const participants = compileGraphOperationIndexFn(facts).participants.filter(
 		(participant) =>
@@ -415,7 +420,7 @@ it("attributes material quantity and selection distance to providers instead of 
 });
 
 it("retains target-paid unit selection distance without leaking enclosing outcome quantities into guard references", () => {
-	const facts = compileGraphFactsFn(adversarialConfigFn());
+	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
 	const result = readGraphDiscoveryFn(
 		{
 			...resultFn(facts),

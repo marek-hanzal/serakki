@@ -1,3 +1,4 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { readFile, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
@@ -102,7 +103,7 @@ describe("filesystem build version metadata", () => {
 				projectId: project.projectId,
 				expectedRevision: project.revision,
 				item: {
-					...project.config.items.water,
+					...requireConfigItem(project.config, "water"),
 					title: "Edited before Build",
 				},
 			}),

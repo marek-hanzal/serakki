@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -83,14 +84,14 @@ const GameMenuProbe = ({
 
 const renderShell = async () => {
 	const session = await createTestGameSession({
-		config: testSerapackConfig,
+		config: prepareGameConfigFn(testSerapackConfig),
 		tickIntervalMs: 60_000,
 	});
 	sessions.push(session);
 	const game = Effect.runSync(
 		createGameEngineResourceFx({
 			...session,
-			config: testSerapackConfig,
+			config: prepareGameConfigFn(testSerapackConfig),
 			resources: [],
 			getResourceUrlFn: (id: string) => id,
 		}),

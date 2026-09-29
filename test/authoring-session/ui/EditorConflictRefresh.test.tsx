@@ -1,3 +1,6 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
@@ -56,7 +59,7 @@ it.each([
 			createdAtMs: 1,
 			updatedAtMs: 1,
 			revision: 1,
-			config: editorTestConfig,
+			config: prepareGameConfigFn(editorTestConfig),
 			resources: editorTestResources,
 		};
 		const fresh = {
@@ -70,7 +73,10 @@ it.each([
 		});
 		const { resources: _resources, ...freshCommit } = fresh;
 		const writeFn = vi.fn(
-			async (request: { expectedRevision: number; config?: Project["config"] }) =>
+			async (request: {
+				expectedRevision: number;
+				config?: ReturnType<typeof serializeGameConfigFn>;
+			}) =>
 				request.expectedRevision !== 2
 					? {
 							type: "failure",
@@ -87,7 +93,7 @@ it.each([
 								...freshCommit,
 								revision: 3,
 								previousRevision: 2,
-								config: request.config ?? fresh.config,
+								config: request.config ?? serializeGameConfigFn(fresh.config),
 								title: request.config?.meta.title ?? fresh.title,
 							},
 						},
@@ -95,7 +101,7 @@ it.each([
 		const refreshFn = vi.fn(
 			async (): Promise<EditorProjectTransport.Result<EditorProjectTransport.Project>> => ({
 				type: "success",
-				value: fresh,
+				value: serializeProjectFn(fresh),
 			}),
 		);
 		if (kind === "item")
@@ -114,7 +120,7 @@ it.each([
 			editor: {
 				readProjectFn: async () => ({
 					type: "success",
-					value: RendererAtomRegistry.get(projectAtom) ?? project,
+					value: serializeProjectFn(RendererAtomRegistry.get(projectAtom) ?? project),
 				}),
 				replaceConfigFn: writeFn,
 				upsertItemFn: writeFn,
@@ -150,7 +156,7 @@ it.each([
 		const ItemProbe = () => {
 			const current = useEditorProject();
 			const form = useFormController({
-				initialItem: current.config.items.water!,
+				initialItem: current.config.itemById.get("water")!,
 				isNew: false,
 				onInvalidSectionFn: () => undefined,
 			});

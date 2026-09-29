@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -108,13 +109,13 @@ const sessions: GameSession[] = [];
 export const createGame = async (): Promise<PlayableGame> => {
 	const config = createJobTestConfig();
 	const session = await createTestGameSession({
-		config,
+		config: prepareGameConfigFn(config),
 		tickIntervalMs: 60_000,
 	});
 	sessions.push(session);
 	return {
 		...session,
-		config,
+		config: prepareGameConfigFn(config),
 		resources: [],
 		getResourceUrlFn: (resourceUid: string) => `blob:${resourceUid}`,
 	};

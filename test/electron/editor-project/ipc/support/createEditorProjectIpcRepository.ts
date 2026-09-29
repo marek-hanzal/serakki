@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { Effect } from "effect";
 import { vi } from "vitest";
@@ -21,7 +22,7 @@ export const editorProjectIpcCommit = {
 	...editorProjectIpcDescriptor,
 	previousRevision: 0,
 	revision: 1,
-	config: editorTestPayload.config,
+	config: prepareGameConfigFn(editorTestPayload.config),
 };
 
 export const editorProjectIpcProject = {

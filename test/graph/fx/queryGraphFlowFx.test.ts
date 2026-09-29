@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Clock, Effect } from "effect";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -75,7 +76,7 @@ it("keeps each production input bound to its own outputs and never follows owner
 		product: itemFn("product"),
 		marker: itemFn("marker"),
 	});
-	const index = compileGraphOperationIndexFn(compileGraphFactsFn(config));
+	const index = compileGraphOperationIndexFn(compileGraphFactsFn(prepareGameConfigFn(config)));
 	for (const [from, to] of [
 		[
 			"raw",
@@ -167,7 +168,7 @@ it("follows merge replacement, expiry and depletion through exact operations", a
 			],
 		}),
 	});
-	const index = compileGraphOperationIndexFn(compileGraphFactsFn(config));
+	const index = compileGraphOperationIndexFn(compileGraphFactsFn(prepareGameConfigFn(config)));
 	const result = await readFn(index, "item:unlit", "item:ash");
 	expect(result.flows[0].nodes).toEqual([
 		"item:unlit",
@@ -231,7 +232,7 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 		}),
 		B: itemFn("B"),
 	});
-	const index = compileGraphOperationIndexFn(compileGraphFactsFn(config));
+	const index = compileGraphOperationIndexFn(compileGraphFactsFn(prepareGameConfigFn(config)));
 	expect((await readFn(index, "item:A", "item:missing")).status).toBe("yes");
 	const result = await readFn(index, "item:A", "item:B");
 	expect(result.flows).toHaveLength(3);
@@ -271,7 +272,7 @@ it("reports incomplete absence and omitted alternatives under operation depth, e
 		}),
 		C: itemFn("C"),
 	});
-	const index = compileGraphOperationIndexFn(compileGraphFactsFn(config));
+	const index = compileGraphOperationIndexFn(compileGraphFactsFn(prepareGameConfigFn(config)));
 	expect(
 		await readFn(index, "item:A", "item:C", {
 			maxDepth: 1,

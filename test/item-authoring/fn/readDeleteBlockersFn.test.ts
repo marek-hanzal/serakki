@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
@@ -7,7 +8,7 @@ import { editorTestConfig } from "~test/project-authoring/support/editorTestPayl
 describe("readDeleteBlockersFn", () => {
 	it("reports the exact project path that still references the item", () => {
 		const blockers = readDeleteBlockersFn({
-			config: editorTestConfig,
+			config: prepareGameConfigFn(editorTestConfig),
 			itemUid: "water",
 		});
 
@@ -61,7 +62,7 @@ describe("readDeleteBlockersFn", () => {
 
 		expect(
 			readDeleteBlockersFn({
-				config,
+				config: prepareGameConfigFn(config),
 				itemUid: "water",
 			}),
 		).toEqual([

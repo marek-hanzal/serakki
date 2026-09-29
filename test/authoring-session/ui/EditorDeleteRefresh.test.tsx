@@ -1,3 +1,6 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
@@ -54,14 +57,14 @@ it.each([
 		createdAtMs: 1,
 		updatedAtMs: 1,
 		revision: 0,
-		config: {
+		config: prepareGameConfigFn({
 			...editorTestPayload.config,
 			templates: [],
 			start: {
 				...editorTestPayload.config.start,
 				spaces: [],
 			},
-		},
+		}),
 		resources: [
 			...editorTestResources,
 			{
@@ -79,10 +82,10 @@ it.each([
 		updatedAtMs: 2,
 		config:
 			kind === "item"
-				? {
-						...project.config,
+				? prepareGameConfigFn({
+						...serializeGameConfigFn(project.config),
 						items: {},
-					}
+					})
 				: project.config,
 		resources: kind === "artwork" ? editorTestResources : project.resources,
 	};
@@ -103,7 +106,7 @@ it.each([
 		publishedAtRefresh = RendererAtomRegistry.get(projectAtom);
 		return {
 			type: "success",
-			value: saved,
+			value: serializeProjectFn(saved),
 		};
 	});
 	vi.stubGlobal("serakki", {
@@ -157,7 +160,7 @@ it.each([
 					uid="water"
 					sectionId="delete"
 				>
-					<DeleteSection item={project.config.items.water!} />
+					<DeleteSection item={project.config.itemById.get("water")!} />
 				</Detail>
 			),
 	});
@@ -218,7 +221,7 @@ it.each([
 				type: "success",
 				value:
 					kind === "artwork"
-						? saved
+						? serializeProjectFn(saved)
 						: {
 								projectId,
 								title: saved.title,
@@ -227,7 +230,7 @@ it.each([
 								updatedAtMs: 2,
 								previousRevision: 0,
 								revision: 1,
-								config: saved.config,
+								config: serializeGameConfigFn(saved.config),
 							},
 			}),
 		);

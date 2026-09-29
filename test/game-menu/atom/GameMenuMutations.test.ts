@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { scheduleTask } from "@effect/atom-react";
 import { Cause, Deferred, Effect, Exit, Option, Result } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -45,7 +46,7 @@ const createGame = (explicitSaveFx: Effect.Effect<void, unknown> = Effect.void):
 		} as const,
 		source: "user",
 	},
-	config: testSerapackConfig,
+	config: prepareGameConfigFn(testSerapackConfig),
 	saveKey: {
 		packageId: "package:menu",
 	},

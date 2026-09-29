@@ -1,3 +1,5 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { editLinesFx } from "~/item-authoring/fx/editLinesFx";
@@ -26,7 +28,7 @@ it("generates distinct batch create UIDs and preserves replacement identity thro
 		updatedAtMs: 0,
 		revision: 7,
 		resources: [],
-		config: {
+		config: prepareGameConfigFn({
 			...editorTestConfig,
 			items: {
 				producer: createProducerItem({
@@ -36,12 +38,12 @@ it("generates distinct batch create UIDs and preserves replacement identity thro
 					],
 				}),
 			},
-		},
+		}),
 	};
 	const replaceConfigFx = vi.fn<ProjectRepositoryService["replaceConfigFx"]>(({ config }) =>
 		Effect.succeed({
 			...project,
-			config,
+			config: prepareGameConfigFn(config),
 			previousRevision: 7,
 			revision: 8,
 		}),
@@ -91,7 +93,7 @@ it("generates distinct batch create UIDs and preserves replacement identity thro
 		}),
 	);
 	expect(replaceConfigFx).toHaveBeenCalledTimes(1);
-	const saved = output.commit.config.items.producer.lines;
+	const saved = requireConfigItem(output.commit.config, "producer").lines;
 	expect(saved[0]).toEqual({
 		...original,
 		title: "Renamed",
@@ -115,7 +117,7 @@ it("generates distinct batch create UIDs and preserves replacement identity thro
 			line: saved[2],
 		},
 	]);
-	expect(project.config.items.producer.lines).toEqual([
+	expect(requireConfigItem(project.config, "producer").lines).toEqual([
 		original,
 	]);
 	expect(output.commit.revision).toBe(8);

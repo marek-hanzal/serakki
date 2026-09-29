@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { scheduleTask } from "@effect/atom-react";
@@ -31,7 +32,7 @@ const createProject = (revision = 0): Project => ({
 	createdAtMs: 1,
 	updatedAtMs: revision + 1,
 	revision,
-	config: editorTestPayload.config,
+	config: prepareGameConfigFn(editorTestPayload.config),
 	resources: editorTestResources,
 });
 
@@ -64,7 +65,7 @@ describe("saveProjectConfigFx", () => {
 					...commit,
 					previousRevision: 0,
 					title: committed.meta.title,
-					config: committed,
+					config: prepareGameConfigFn(committed),
 				});
 			},
 		);

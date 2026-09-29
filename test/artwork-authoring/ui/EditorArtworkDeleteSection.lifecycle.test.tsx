@@ -1,3 +1,5 @@
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
@@ -48,7 +50,7 @@ it.each([
 		createdAtMs: 1,
 		updatedAtMs: 1,
 		revision: 0,
-		config: editorTestPayload.config,
+		config: prepareGameConfigFn(editorTestPayload.config),
 		resources: [
 			...editorTestResources,
 			{
@@ -182,7 +184,7 @@ it.each([
 			finishFn({
 				type: "success",
 				value: {
-					...project,
+					...serializeProjectFn(project),
 					revision: 1,
 					updatedAtMs: 2,
 					resources: editorTestResources,

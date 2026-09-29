@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";
 import { describe, expect, it } from "@effect/vitest";
@@ -30,7 +31,7 @@ const createGame = ({
 		} as const,
 		source: "user",
 	},
-	config: testSerapackConfig,
+	config: prepareGameConfigFn(testSerapackConfig),
 	disposeFx: Effect.void,
 	disposeWithoutSaveFx,
 	flushSaveFx: Effect.void,

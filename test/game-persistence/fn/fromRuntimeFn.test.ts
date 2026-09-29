@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
@@ -8,7 +9,7 @@ import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack
 
 it("creates a detached complete state that constructs one fresh session", async () => {
 	const first = await createTestGameSession({
-		config: testSerapackConfig,
+		config: prepareGameConfigFn(testSerapackConfig),
 		tickIntervalMs: 60_000,
 	});
 	try {
@@ -35,7 +36,7 @@ it("creates a detached complete state that constructs one fresh session", async 
 		expect(state.items.some(({ id }) => id === "runtime:later")).toBe(false);
 
 		const restored = await createTestGameSession({
-			config: testSerapackConfig,
+			config: prepareGameConfigFn(testSerapackConfig),
 			state,
 			tickIntervalMs: 60_000,
 		});

@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
 import { attemptQueuedLineStartFx } from "~/production-job/fx/attemptQueuedLineStartFx";
@@ -101,7 +102,7 @@ it("does not fail-stop a live session loaded with the same capacity-blocked queu
 		),
 	);
 	const session = await createTestGameSession({
-		config,
+		config: prepareGameConfigFn(config),
 		state,
 		tickIntervalMs: 5,
 	});

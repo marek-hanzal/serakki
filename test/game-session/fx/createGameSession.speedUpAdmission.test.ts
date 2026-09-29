@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -79,7 +80,7 @@ const prepareOwnerFx = Effect.fn("prepareOwnerFx")(function* ({
 describe("GameSession Speed up admission", () => {
 	it("admits independent owner jobs before one shared Tick settles them", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 
@@ -147,7 +148,7 @@ describe("GameSession Speed up admission", () => {
 
 	it("wakes five rapidly enqueued requests after later sources reach the head without presentation settlement", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(5),
+			config: prepareGameConfigFn(createJobTestConfig(5)),
 			tickIntervalMs: 1,
 			speedUpMultiplier: 20,
 		});

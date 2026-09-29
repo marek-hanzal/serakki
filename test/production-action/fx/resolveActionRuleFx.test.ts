@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 
@@ -45,7 +46,7 @@ it("keeps rules inactive when a Board condition has no physical origin in either
 					rule,
 				}),
 			).pipe(
-				Effect.provideService(GameConfigFx, lineRunTestConfig),
+				Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig)),
 				Effect.provideService(RuntimeFx, {
 					read: Effect.succeed(lineRunRuntime({})),
 				}),

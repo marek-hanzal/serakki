@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { expect } from "vitest";
 import { tableFn, spaceFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
@@ -291,7 +292,7 @@ export const savedStateFx = Effect.gen(function* () {
 /** Build the completed job through real navigation, Autofill, and reservation admission. */
 export const prepareFx = Effect.gen(function* () {
 	const diagnostics = yield* validateGameConfigFx({
-		config: yield* GameConfigFx,
+		config: serializeGameConfigFn(yield* GameConfigFx),
 		provenance: {
 			items: {},
 		},

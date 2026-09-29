@@ -1,3 +1,9 @@
+import {
+	createSimpleItem,
+	createLine,
+} from "~test/game-config-validation/support/gameValidationTestSource";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -242,9 +248,12 @@ beforeEach(() => {
 	state.project = {
 		projectId: "editor-test",
 		title: "Editor test",
-		config: {
-			items: {},
-		},
+		config: prepareGameConfigFn({
+			...editorTestConfig,
+			...{
+				items: {},
+			},
+		}),
 		resources: [],
 		revision: 0,
 		version: {
@@ -357,23 +366,31 @@ describe("EditorBuild", () => {
 		] satisfies GameDiagnosticsSchema.Type;
 		state.project = {
 			...state.project,
-			config: {
-				items: {
-					"producer:academy": {
-						uid: "academy-uid",
-						title: "Academy",
-						lines: [
-							{
-								trigger: "clock-interval",
+			config: prepareGameConfigFn({
+				...editorTestConfig,
+				...{
+					items: {
+						"producer:academy": {
+							...createSimpleItem("academy-uid"),
+							interval: {
+								intervalMs: 1000,
 							},
-						],
-					},
-					"producer:library": {
-						uid: "library-uid",
-						title: "Library",
+							uid: "academy-uid",
+							title: "Academy",
+							lines: [
+								createLine({
+									trigger: "clock-interval",
+								}),
+							],
+						},
+						"producer:library": {
+							...createSimpleItem("library-uid"),
+							uid: "library-uid",
+							title: "Library",
+						},
 					},
 				},
-			},
+			}),
 			resources: [
 				{
 					uid: "unused-asset",

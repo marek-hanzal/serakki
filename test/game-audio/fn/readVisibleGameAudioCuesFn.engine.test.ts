@@ -157,7 +157,7 @@ it.each([
 						currentSpace: 0,
 					},
 				},
-				config.items,
+				new Map(Object.entries(config.items)),
 			).filter((cue) => cue.event === "job:completed"),
 		).toEqual([
 			{
@@ -168,7 +168,7 @@ it.each([
 		for (const event of result.after.events)
 			expect(GameEventSchema.safeParse(event).error).toBeUndefined();
 		expect(
-			readVisibleGameAudioCuesFn(result.after, config.items).some(
+			readVisibleGameAudioCuesFn(result.after, new Map(Object.entries(config.items))).some(
 				(cue) => cue.event === "job:completed",
 			),
 		).toBe(afterTransport);

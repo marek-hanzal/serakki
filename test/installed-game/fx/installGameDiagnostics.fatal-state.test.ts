@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Effect, Exit } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -152,7 +153,7 @@ describe("Game fatal-state diagnostics", () => {
 						type: "official",
 					},
 				} satisfies SerapackDescriptor,
-				config,
+				config: prepareGameConfigFn(config),
 				restored: true,
 				runRendererEffectFn: Effect.runSync,
 				session: {

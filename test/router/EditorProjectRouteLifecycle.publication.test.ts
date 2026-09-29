@@ -1,3 +1,4 @@
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 // @vitest-environment jsdom
 
 import { Deferred, Effect, SubscriptionRef } from "effect";
@@ -115,7 +116,7 @@ it("keeps the refreshed Board when cached route data has a higher revision", asy
 	Object.assign(window.serakki.editor, {
 		refreshProjectFn: async () => ({
 			type: "success",
-			value: fresh,
+			value: serializeProjectFn(fresh),
 		}),
 	});
 	await harness.rendererRuntime.runPromise(

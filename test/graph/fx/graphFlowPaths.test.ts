@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -15,7 +16,7 @@ import {
 const readFn = (items: Record<string, unknown>, from: string, to: string, options = {}) =>
 	Effect.runPromise(
 		queryGraphFlowFx(
-			compileGraphOperationIndexFn(compileGraphFactsFn(configFn(items))),
+			compileGraphOperationIndexFn(compileGraphFactsFn(prepareGameConfigFn(configFn(items)))),
 			GraphFlowQuerySchema.parse({
 				from: `item:${from}`,
 				to: `item:${to}`,
