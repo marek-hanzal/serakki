@@ -3,31 +3,28 @@ import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import type { ArtworkCollectionFilterSchema } from "~/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 
-export namespace readArtworkCollectionFn {
+export namespace createArtworkSearchFn {
 	export interface Props {
 		readonly config: Project["config"];
 		readonly filter: ArtworkCollectionFilterSchema.Type;
-		readonly query: string;
 		readonly resources: Project["resources"];
 	}
 }
 
-/** Applies the canonical usage filter and exact-first fuzzy search in catalog order. */
-export const readArtworkCollectionFn = ({
+/** Prepares one usage-filtered catalog and its reusable canonical exact-first search. */
+export const createArtworkSearchFn = ({
 	config,
 	filter,
-	query,
 	resources,
-}: readArtworkCollectionFn.Props): ReadonlyArray<Project.Resource> => {
-	const usedResourceUids = new Set(
-		readGameResourceUsagesFn(config).map(({ resourceUid }) => resourceUid),
-	);
+}: createArtworkSearchFn.Props): ((query: string) => ReadonlyArray<Project.Resource>) => {
+	const usedResourceUids =
+		filter === "unused"
+			? new Set(readGameResourceUsagesFn(config).map(({ resourceUid }) => resourceUid))
+			: undefined;
 	const filteredResources = resources.filter(
-		(resource) =>
-			resource.type === "artwork" &&
-			(filter === "all" || !usedResourceUids.has(resource.uid)),
+		(resource) => resource.type === "artwork" && !usedResourceUids?.has(resource.uid),
 	);
-	const fuzzyFn = createFuzzySearchFn({
+	return createFuzzySearchFn({
 		candidates: filteredResources.map((resource) => ({
 			terms: [
 				resource.uid,
@@ -39,5 +36,4 @@ export const readArtworkCollectionFn = ({
 			value: resource,
 		})),
 	});
-	return fuzzyFn(query);
 };

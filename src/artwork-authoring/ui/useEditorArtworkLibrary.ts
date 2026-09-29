@@ -3,8 +3,10 @@ import { useMemo } from "react";
 
 import type { Project } from "~/project-authoring/type/Project";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { readArtworkCollectionFn } from "~/artwork-authoring/fn/readArtworkCollectionFn";
+import { createArtworkSearchFn } from "~/artwork-authoring/fn/createArtworkSearchFn";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
+
+const emptyResources = [] as const;
 
 interface UseEditorArtworkLibraryProps {
 	readonly filter: ArtworkCatalogFilterSchema.Type;
@@ -33,30 +35,45 @@ export const useEditorArtworkLibrary = ({
 			notes.notes,
 		],
 	);
-	const resources = useMemo(
+	// Notes affect only the with-note corpus, not the All/Unused search index.
+	const candidates = useMemo(() => {
+		if (filter !== "with-note") return project.resources;
+		if (notedResourceUids.size === 0) return emptyResources;
+		return project.resources.filter((resource) => notedResourceUids.has(resource.uid));
+	}, [
+		filter,
+		project.resources,
+		notedResourceUids,
+	]);
+	const searchFn = useMemo(
 		() =>
-			readArtworkCollectionFn({
+			createArtworkSearchFn({
 				config: project.config,
 				filter: filter === "with-note" ? "all" : filter,
-				query,
-				resources:
-					filter === "with-note"
-						? project.resources.filter((resource) =>
-								notedResourceUids.has(resource.uid),
-							)
-						: project.resources,
+				resources: candidates,
 			}),
 		[
-			notedResourceUids,
-			filter,
 			project.config,
-			project.resources,
+			filter,
+			candidates,
+		],
+	);
+	const resources = useMemo(
+		() => searchFn(query),
+		[
+			searchFn,
 			query,
+		],
+	);
+	const empty = useMemo(
+		() => !project.resources.some(({ type }) => type === "artwork"),
+		[
+			project.resources,
 		],
 	);
 
 	return {
-		empty: !project.resources.some(({ type }) => type === "artwork"),
+		empty,
 		notesLoading: filter === "with-note" && notes.loading,
 		notesError: filter === "with-note" ? notes.error : undefined,
 		projectId: project.projectId,
