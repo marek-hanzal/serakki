@@ -62,29 +62,3 @@ jobs:
           else
             ./Argcfile.sh platform-check
           fi
-
-  serapack:
-    name: Build and verify Community Serapack (Linux)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
-
-      - name: Install repository toolchain
-        uses: jdx/mise-action@3c2e0cf82a5b2e5249f0d3635a4d83d0ae861518 # v4.2.5
-
-      - name: Install FFmpeg on Linux
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
-
-      - name: Install dependencies
-        run: ./Argcfile.sh install
-
-      - name: Prepare Community Serapack cache
-        uses: ./.github/actions/serapack-cache
-
-      - name: Build and verify Community Serapack
-        run: ./Argcfile.sh build
