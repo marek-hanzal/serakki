@@ -1,0 +1,168 @@
+import { Effect } from "effect";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import { readTileActorsFx } from "~/tile-presentation/fx/readTileActorsFx";
+
+export const queueConfig = prepareGameConfigFn(
+	GameConfigSchema.parse({
+		meta: {
+			id: "queue-actors",
+			title: "Queue actors",
+			board: {
+				width: 6,
+				height: 2,
+			},
+		},
+		resources: {
+			hero: "hero",
+		},
+		start: {
+			currentSpace: 0,
+			spaces: [],
+		},
+		items: {
+			producer: {
+				uid: "producer",
+				title: "Producer",
+				maxQueueSize: 3,
+				units: {
+					amount: 1,
+				},
+				artwork: {
+					default: [
+						"art",
+					],
+					scale: 1,
+				},
+				lines: [
+					{
+						uid: "timed",
+						title: "Timed",
+						default: true,
+						runtimeMs: 1000,
+						input: [],
+						rules: [
+							{
+								type: "disable",
+								when: [
+									{
+										type: "exists",
+										query: {
+											distance: "far",
+											selector: {
+												type: "item",
+												itemUid: "blocker",
+											},
+										},
+									},
+								],
+							},
+						],
+					},
+					{
+						uid: "instant",
+						title: "Instant",
+						runtimeMs: 0,
+						input: [],
+						rules: [],
+					},
+					{
+						uid: "material",
+						title: "Material",
+						runtimeMs: 0,
+						input: [
+							{
+								type: "materials",
+								quantity: {
+									min: 1,
+									max: 1,
+								},
+								query: {
+									distance: "far",
+									selector: {
+										type: "item",
+										itemUid: "supply",
+									},
+								},
+							},
+						],
+						rules: [],
+					},
+				],
+			},
+			supply: {
+				uid: "supply",
+				title: "Supply",
+				lines: [],
+				artwork: {
+					default: [
+						"art",
+					],
+					scale: 1,
+				},
+			},
+			blocker: {
+				uid: "blocker",
+				title: "Blocker",
+				lines: [],
+				artwork: {
+					default: [
+						"art",
+					],
+					scale: 1,
+				},
+			},
+		},
+	}),
+);
+
+export const runtimeItemFn = (id: string, uid = "producer", space = 0, x = 0) =>
+	RuntimeItemSchema.parse({
+		id,
+		revision: `revision:${id}`,
+		item: queueConfig.itemById.get(uid),
+		location: {
+			scope: "board",
+			space,
+			position: {
+				x,
+				y: 0,
+			},
+		},
+	});
+
+export const queueRuntimeFn = () =>
+	RuntimeSchema.parse({
+		cheats: {
+			enabled: false,
+			everEnabled: false,
+			speedUpGameplay: false,
+		},
+		currentSpace: 0,
+		templateUidBySpace: {},
+		defaultLineByOwnerItemId: {},
+		items: [
+			runtimeItemFn("a"),
+			runtimeItemFn("b", "producer", 1),
+			runtimeItemFn("c", "producer", 0, 2),
+		],
+		jobs: [],
+		jobQueue: [],
+	});
+
+export const readActorsFx = (runtime: RuntimeSchema.Type) =>
+	readTileActorsFx({
+		game: {
+			getResourceUrlFn: (uid: string) => `resource:${uid}`,
+		},
+		runtime,
+	}).pipe(Effect.provideService(GameConfigFx, queueConfig));
+
+export const readActorFn = (runtime: RuntimeSchema.Type, id = "a") => {
+	const actor = Effect.runSync(readActorsFx(runtime)).find((a) => a.id === id);
+	if (actor === undefined) throw new Error(`Missing actor ${id}`);
+	return actor;
+};
