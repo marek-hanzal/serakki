@@ -4,6 +4,7 @@ import { checkRuntimeItemSchedulesFn } from "~/item-schedule/fn/checkRuntimeItem
 import { Effect } from "effect";
 
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { DuplicateItemIdIssueSchema } from "~/game-runtime/schema/DuplicateItemIdIssueSchema";
 import { ItemUnitsIssueReasonEnumSchema } from "~/game-runtime/schema/ItemUnitsIssueReasonEnumSchema";
 import type { ItemUnitsIssueSchema } from "~/game-runtime/schema/ItemUnitsIssueSchema";
@@ -62,16 +63,19 @@ const checkRuntimeItemUnitsFn = (runtime: RuntimeSchema.Type) => {
 };
 
 const checkRuntimeItemIdsFn = (runtime: RuntimeSchema.Type) => {
-	const issues: DuplicateItemIdIssueSchema.Type[] = [];
+	const occurrences = new Map<IdSchema.Type, number>();
+	for (const item of runtime.items) {
+		occurrences.set(item.id, (occurrences.get(item.id) ?? 0) + 1);
+	}
 
-	for (const [index, item] of runtime.items.entries()) {
-		if (issues.some((issue) => issue.itemId === item.id)) continue;
-		if (runtime.items.slice(index + 1).some((candidate) => candidate.id === item.id)) {
-			issues.push({
-				itemId: item.id,
-				type: RuntimeCheckIssueEnumSchema.enum.DuplicateItemId,
-			});
-		}
+	// Map insertion order preserves the first occurrence, not the first repeated occurrence.
+	const issues: DuplicateItemIdIssueSchema.Type[] = [];
+	for (const [itemId, count] of occurrences) {
+		if (count < 2) continue;
+		issues.push({
+			itemId,
+			type: RuntimeCheckIssueEnumSchema.enum.DuplicateItemId,
+		});
 	}
 
 	return issues;
