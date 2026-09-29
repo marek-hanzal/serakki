@@ -111,6 +111,7 @@ it("publishes one committed item:merged event with pre-merge identities", async 
 
 		expect(event).toEqual({
 			type: GameEventEnumSchema.enum.ItemMerged,
+			space: 0,
 			sourceItemId: "runtime:source",
 			sourceItemUid: "source",
 			targetItemId: "runtime:target",

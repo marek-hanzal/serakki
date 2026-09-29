@@ -1,3 +1,4 @@
+import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { Effect } from "effect";
 
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
@@ -58,6 +59,10 @@ export const applyInputMaterialConsumeRunPlanFx = Effect.fn("applyInputMaterialC
 						inputIndex,
 					} satisfies JobLocationSchema.Type;
 
+					const { origin } = yield* readItemPhysicalContextFx({
+						item,
+						runtime: state.runtime,
+					});
 					const discardedRuntime = yield* discardRuntimeItemOwnedStateFx({
 						ownerItemId: item.id,
 						runtime: state.runtime,
@@ -86,6 +91,7 @@ export const applyInputMaterialConsumeRunPlanFx = Effect.fn("applyInputMaterialC
 							...discardedRuntime.events,
 							{
 								type: GameEventEnumSchema.enum.ItemConsumed,
+								space: origin.space,
 								sourceItemId: item.id,
 								itemUid: item.item.uid,
 								sourceLocation: item.location,

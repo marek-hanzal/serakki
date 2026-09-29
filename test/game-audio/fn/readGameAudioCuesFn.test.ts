@@ -48,7 +48,7 @@ const items = {
 };
 
 describe("readGameAudioCuesFn", () => {
-	it("plays only the presented Space, resolving removed job owners from the previous commit", () => {
+	it("plays only the presented Space using captured origins even after owners are removed", () => {
 		const visibleLocation = {
 			...boardLocation,
 			space: 1,
@@ -82,6 +82,7 @@ describe("readGameAudioCuesFn", () => {
 				},
 				{
 					type: "job:completed",
+					space: 0,
 					jobId: "job:hidden",
 					ownerItemId: "runtime:hidden",
 					itemUid: "producer",
@@ -89,6 +90,7 @@ describe("readGameAudioCuesFn", () => {
 				},
 				{
 					type: "job:completed",
+					space: 1,
 					jobId: "job:visible",
 					ownerItemId: "runtime:visible",
 					itemUid: "producer",
@@ -110,6 +112,7 @@ describe("readGameAudioCuesFn", () => {
 				},
 				{
 					type: "item:discarded",
+					space: 0,
 					ownerItemId: "runtime:hidden",
 					itemUid: "producer",
 					quantity: 1,
@@ -170,6 +173,7 @@ describe("readGameAudioCuesFn", () => {
 				},
 				{
 					type: GameEventEnumSchema.enum.ItemMerged,
+					space: 0,
 					sourceItemId: "runtime:mover",
 					sourceItemUid: "producer",
 					targetItemId: "runtime:target",
@@ -202,6 +206,7 @@ describe("readGameAudioCuesFn", () => {
 					events: [
 						{
 							type: "job:queued",
+							space: 0,
 							requestId: "request:1",
 							itemUid: "producer",
 							ownerItemId: "runtime:producer",
@@ -209,6 +214,7 @@ describe("readGameAudioCuesFn", () => {
 						},
 						{
 							type: "job-queue:cleared",
+							space: 0,
 							itemUid: "producer",
 							ownerItemId: "runtime:producer",
 							clearedRequestCount: 4,
@@ -244,31 +250,37 @@ describe("readGameAudioCuesFn", () => {
 				{
 					...owner,
 					type: "job:queued",
+					space: 0,
 					requestId: "request:1",
 					lineUid: "line:1",
 				},
 				{
 					...job,
 					type: "job:started",
+					space: 0,
 				},
 				{
 					...owner,
 					type: "line-input:autofill-started",
+					space: 0,
 					lineUid: "line:1",
 					scheduledQuantity: 2,
 				},
 				{
 					...job,
 					type: "job:completed",
+					space: 0,
 				},
 				{
 					...job,
 					type: "job:aborted",
+					space: 0,
 					reason: "owner-removed",
 				},
 				{
 					...owner,
 					type: "job-queue:cleared",
+					space: 0,
 					clearedRequestCount: 2,
 				},
 			],
@@ -333,6 +345,7 @@ describe("readGameAudioCuesFn", () => {
 					events: [
 						{
 							type: "job:aborted",
+							space: 0,
 							itemUid: "producer",
 							jobId: "job:1",
 							ownerItemId: "runtime:producer",
@@ -341,6 +354,7 @@ describe("readGameAudioCuesFn", () => {
 						},
 						{
 							type: "item:discarded",
+							space: 0,
 							ownerItemId: "runtime:producer",
 							itemUid: "item:output",
 							quantity: 2,
@@ -367,6 +381,7 @@ describe("readGameAudioCuesFn", () => {
 			events: [
 				{
 					type: GameEventEnumSchema.enum.JobCompleted,
+					space: 0,
 					itemUid: "producer",
 					jobId: "job:1",
 					ownerItemId: "runtime:producer",
@@ -411,6 +426,7 @@ describe("readGameAudioCuesFn", () => {
 				},
 				{
 					type: GameEventEnumSchema.enum.JobStarted,
+					space: 0,
 					itemUid: "producer",
 					jobId: "job:1",
 					ownerItemId: "runtime:producer",
@@ -434,12 +450,14 @@ describe("readGameAudioCuesFn", () => {
 
 				{
 					type: GameEventEnumSchema.enum.ItemConsumed,
+					space: 0,
 					sourceItemId: "runtime:source",
 					itemUid: "item:source",
 					sourceLocation: inputLocation,
 				},
 				{
 					type: GameEventEnumSchema.enum.JobCompleted,
+					space: 0,
 					itemUid: "producer",
 					jobId: "job:1",
 					ownerItemId: "runtime:producer",
@@ -453,6 +471,7 @@ describe("readGameAudioCuesFn", () => {
 				},
 				{
 					type: GameEventEnumSchema.enum.ItemDisappeared,
+					space: 0,
 					itemId: "runtime:spent",
 					itemUid: "item:spent",
 					location: boardLocation,

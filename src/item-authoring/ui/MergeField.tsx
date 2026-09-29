@@ -1,3 +1,4 @@
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { SpaceDestinationControl } from "~/authoring-form/ui/SpaceDestinationControl";
 import {
 	MousePointer2,
@@ -12,7 +13,6 @@ import {
 } from "lucide-react";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
-import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
@@ -34,8 +34,8 @@ export const MergeField = ({
 	sourceUnitsEnabled,
 	targetUnitsEnabled,
 }: {
-	readonly merge: MergeSchema.Type;
-	readonly onChangeFn: (merge: MergeSchema.Type) => void;
+	readonly merge: ProductionDraft.Merge;
+	readonly onChangeFn: (merge: ProductionDraft.Merge) => void;
 	readonly sourceUnitsEnabled: boolean;
 	readonly targetUnitsEnabled: boolean;
 }) => {

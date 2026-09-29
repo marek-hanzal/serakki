@@ -1,3 +1,4 @@
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { match } from "ts-pattern";
@@ -6,12 +7,11 @@ import { ArrowRight, PanelsTopLeft } from "lucide-react";
 import { EditorCollectionOption } from "~/editor-control/ui/EditorCollectionOption";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProductionLineBadges } from "~/production-authoring/ui/ProductionLineBadges";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 /** Keeps authored order and deduplicates references independently on each side. */
-const readItemSidesFn = (line: LineSchema.Type) => {
+const readItemSidesFn = (line: ProductionDraft.Line) => {
 	const inputs = new Set<string>();
 	const outputs = new Set<string>();
 	const spaces = new Map<string, SpaceDestinationSchema.Type>();
@@ -118,7 +118,7 @@ export const ProductionLineOption = ({
 	label,
 	items,
 }: {
-	readonly line: LineSchema.Type;
+	readonly line: ProductionDraft.Line;
 	readonly label: string;
 	readonly items: GameConfigSchema.Type["items"];
 }) => {

@@ -1,3 +1,4 @@
+import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNavigationFn";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { isLineAdmissionOpenFn } from "~/production-line/fn/isLineAdmissionOpenFn";
@@ -66,6 +67,10 @@ const dispatchQueueRequestFx = Effect.fn("dispatchQueueRequestFx")(function* (
 		facts: [
 			{
 				type: "job:admitted",
+				space: (yield* readItemPhysicalContextFx({
+					item: owner,
+					runtime,
+				})).origin.space,
 				jobId: attempt.job.id,
 				ownerItemId: attempt.job.ownerItemId,
 				itemUid: owner.item.uid,
@@ -177,9 +182,14 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 			itemId: liveJob.ownerItemId,
 			runtime: draft,
 		});
+		const { origin } = yield* readItemPhysicalContextFx({
+			item: completedOwner,
+			runtime: draft,
+		});
 		draft = completion.runtime;
 		facts.push({
 			type: GameEventEnumSchema.enum.JobCompleted,
+			space: origin.space,
 			jobId: liveJob.id,
 			ownerItemId: liveJob.ownerItemId,
 			itemUid: completedOwner.item.uid,

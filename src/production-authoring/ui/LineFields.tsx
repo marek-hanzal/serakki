@@ -1,10 +1,10 @@
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { Star, Eye, Power, Trash2 } from "lucide-react";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { useFormSession } from "~/item-authoring/ui/FormContext";
 import { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
 import { readEditorFieldErrorFn } from "~/editor-control/fn/readEditorFieldErrorFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
 import { withFieldGroupFn } from "~/authoring-form/ui/EditorForm";
 import { EditorValueField } from "~/editor-control/ui/EditorValueField";
@@ -18,7 +18,7 @@ import { EditorBooleanToggleGroup } from "~/editor-control/ui/EditorBooleanToggl
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceAutocompleteField";
 import { EditorIconButton } from "~/editor-control/ui/EditorIconButton";
 
-const defaultLine: LineSchema.Type = {
+const defaultLine: ProductionDraft.Line = {
 	uid: "",
 	title: "",
 	description: "",
@@ -222,9 +222,7 @@ export const LineFields = withFieldGroupFn({
 									"runtime:adjust",
 									"runtime:multiplier",
 								]}
-								onChangeFn={(next) =>
-									group.setFieldValue("rules", next as LineSchema.Type["rules"])
-								}
+								onChangeFn={(next) => group.setFieldValue("rules", next)}
 							/>
 						)}
 					</group.Subscribe>
@@ -241,12 +239,7 @@ export const LineFields = withFieldGroupFn({
 							{(input) => (
 								<InputsControl
 									value={input}
-									onChangeFn={(next) =>
-										group.setFieldValue(
-											"input",
-											next as LineSchema.Type["input"],
-										)
-									}
+									onChangeFn={(next) => group.setFieldValue("input", next)}
 								/>
 							)}
 						</group.Subscribe>

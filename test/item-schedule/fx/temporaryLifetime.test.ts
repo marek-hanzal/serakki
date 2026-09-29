@@ -149,6 +149,7 @@ describe("temporary item lifetime", () => {
 			},
 			{
 				type: GameEventEnumSchema.enum.ItemDisappeared,
+				space: 0,
 				itemId: "runtime:temporary",
 				itemUid: "temporaryPlain",
 				location: {

@@ -309,6 +309,7 @@ it("preserves one impure buffered root and its passive subtree", () => {
 	expect(result.events).toEqual([
 		{
 			type: GameEventEnumSchema.enum.ItemDisappeared,
+			space: boardOwner.location.space,
 			itemId: boardOwner.id,
 			itemUid: boardOwner.itemUid,
 			location: boardOwner.location,

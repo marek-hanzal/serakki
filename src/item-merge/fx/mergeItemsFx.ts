@@ -138,6 +138,7 @@ export const mergeItemsFx = Effect.fn("mergeItemsFx")(function* ({
 			const nextRuntime = mergeTransition.runtime;
 			const event = {
 				type: GameEventEnumSchema.enum.ItemMerged,
+				space: source.location.space,
 				sourceItemId: source.id,
 				sourceItemUid: source.item.uid,
 				targetItemId: target.id,

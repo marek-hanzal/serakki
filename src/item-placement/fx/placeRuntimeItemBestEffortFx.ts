@@ -61,6 +61,7 @@ export const placeRuntimeItemBestEffortFx = Effect.fn("placeRuntimeItemBestEffor
 			discardRuntimeItemTreeFx({
 				item,
 				ownerItemId: originItemId,
+				space: origin.space,
 				source,
 				reason: error.reason,
 				runtime,

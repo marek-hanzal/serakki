@@ -150,6 +150,7 @@ it("clears one owner's selected line atomically while retaining other lines, own
 	expect(result.transition.sequence).toBe(result.previousSequence + 1);
 	expect(result.transition.events).toContainEqual({
 		type: "job-queue:cleared",
+		space: 0,
 		ownerItemId,
 		itemUid: "forge",
 		clearedRequestCount: 2,

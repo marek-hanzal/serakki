@@ -1,12 +1,12 @@
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { match } from "ts-pattern";
 
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 
 export interface OutcomePresentation {
-	readonly outcome: OutcomeSchema.Type;
+	readonly outcome: ProductionDraft.Outcome;
 	readonly label: string;
 	readonly searchTerms: readonly string[];
 	readonly summary: string;
@@ -19,7 +19,7 @@ export const readOutcomePresentationFn = ({
 	readItemLabelFn,
 	translator,
 }: {
-	readonly outcome: OutcomeSchema.Type;
+	readonly outcome: ProductionDraft.Outcome;
 	readonly templates: readonly TemplateSchema.Type[] | undefined;
 	readonly readItemLabelFn: (itemUid: string, fallback: string) => string;
 	readonly translator: createTranslatorFn.Translator;

@@ -1,7 +1,6 @@
 import { Clock, Hourglass } from "lucide-react";
 import { EditorChoiceControl } from "~/editor-control/ui/EditorValueControls";
 import { useFormSession } from "~/item-authoring/ui/FormContext";
-import type { RuleSchema } from "~/production-action/schema/RuleSchema";
 import { RulesControl } from "~/production-authoring/ui/RulesControl";
 import { ProductionLinesSection } from "~/item-authoring/ui/ProductionLinesSection";
 import { EditorCapabilityStatus } from "~/editor-control/ui/EditorCapabilityStatus";
@@ -131,10 +130,7 @@ export const TimerSection = ({ kind }: { readonly kind: "lifetime" | "interval" 
 													]}
 													description={rulesDescription}
 													onChangeFn={(next) =>
-														form.setFieldValue(
-															"lifetime.rules",
-															next as RuleSchema.Type[],
-														)
+														form.setFieldValue("lifetime.rules", next)
 													}
 												/>
 											)}

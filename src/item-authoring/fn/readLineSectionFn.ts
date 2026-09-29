@@ -3,7 +3,7 @@ import { match } from "ts-pattern";
 
 /** The line's authored trigger and terminal cause own its Editor section. */
 export const readLineSectionFn = (
-	line: LineSchema.Type,
+	line: Pick<LineSchema.Type, "trigger" | "terminationCause">,
 ): "production" | "interval" | "lifetime" | "units" => {
 	return match(line)
 		.with(

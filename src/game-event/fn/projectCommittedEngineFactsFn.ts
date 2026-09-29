@@ -117,6 +117,7 @@ export const projectCommittedEngineFactsFn = ({
 					if (quantity > 0)
 						candidates.push({
 							type: GameEventEnumSchema.enum.LineInputAutofillStarted,
+							space: fact.space,
 							ownerItemId: fact.ownerItemId,
 							itemUid: fact.itemUid,
 							lineUid: fact.lineUid,
@@ -131,6 +132,7 @@ export const projectCommittedEngineFactsFn = ({
 				(fact) => {
 					candidates.push({
 						type: GameEventEnumSchema.enum.JobStarted,
+						space: fact.space,
 						jobId: fact.jobId,
 						ownerItemId: fact.ownerItemId,
 						itemUid: fact.itemUid,
@@ -222,6 +224,7 @@ export const projectCommittedEngineFactsFn = ({
 		)
 			events.push({
 				type: GameEventEnumSchema.enum.ItemDisappeared,
+				space: candidate.location.space,
 				itemId: candidate.itemId,
 				itemUid: candidate.itemUid,
 				location: candidate.location,
