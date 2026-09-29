@@ -1,11 +1,12 @@
 import type { Project } from "~/project-authoring/type/Project";
-import { readItemAuthoringIssuesFn } from "~/item-authoring/fn/readItemAuthoringIssuesFn";
+import { createItemAuthoringValidatorFn } from "~/item-authoring/fn/createItemAuthoringValidatorFn";
 import { FormSchema } from "./FormSchema";
 
 /** Gives the Editor field-level feedback from the same decision used for saving. */
-export const createFormSchema = (project: Pick<Project, "config">, _itemUid: string) =>
-	FormSchema.superRefine((item, context) => {
-		for (const issue of readItemAuthoringIssuesFn(item, project.config))
+export const createFormSchema = (project: Pick<Project, "config">, _itemUid: string) => {
+	const validateItemFn = createItemAuthoringValidatorFn(project.config);
+	return FormSchema.superRefine((item, context) => {
+		for (const issue of validateItemFn(item))
 			context.addIssue({
 				code: "custom",
 				message: issue.message,
@@ -14,3 +15,4 @@ export const createFormSchema = (project: Pick<Project, "config">, _itemUid: str
 				],
 			});
 	});
+};

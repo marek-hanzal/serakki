@@ -1,4 +1,5 @@
 import { match } from "ts-pattern";
+import { readEditorFormIssuesFn } from "~/editor-control/fn/readEditorFormIssuesFn";
 import { createId } from "@paralleldrive/cuid2";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { createLineFn } from "~/production-authoring/fn/createLineFn";
@@ -8,7 +9,6 @@ import { revalidateLogic, useStore } from "@tanstack/react-form";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
-import type { z } from "zod";
 
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
@@ -86,9 +86,13 @@ const readFormValuesFn = (item: ItemSchema.Type): FormValues => ({
 				],
 });
 
-const readFormValidationMessageFn = (issue: z.core.$ZodIssue, textFn: (key: string) => string) => {
-	if (issue.path.at(-1) === "itemUid" && issue.code === "too_small")
-		return textFn("Select an item.");
+const readFormValidationMessageFn = (
+	issue: readSharedValidationMessageFn.Issue,
+	textFn: (key: string) => string,
+) => {
+	const last = issue.path?.at(-1);
+	const field = typeof last === "object" ? last.key : last;
+	if (field === "itemUid" && issue.code === "too_small") return textFn("Select an item.");
 	return match(issue.message)
 		.with("Enable Units on this item before selecting Spend.", () => {
 			return textFn("Enable Units on this item before selecting Spend.");
@@ -137,10 +141,16 @@ export const useFormController = ({
 		],
 	);
 	const schema = useMemo(
-		() => createFormSchema(project, initialItem.uid),
+		() =>
+			createFormSchema(
+				{
+					config: project.config,
+				},
+				initialItem.uid,
+			),
 		[
 			initialItem.uid,
-			project,
+			project.config,
 		],
 	);
 	// A replacement form owns fresh command state; durable writes keep their own lifetime.
@@ -181,6 +191,13 @@ export const useFormController = ({
 			if (notifyOnSaved.current) await onSavedFn?.(saved);
 		},
 	});
+	// Published config changes invalidate project-relative errors even without a field edit.
+	useLayoutEffect(() => {
+		void form.validate("change");
+	}, [
+		form,
+		schema,
+	]);
 	const enableLifetimeFn = useCallback(() => {
 		if (form.state.values.lifetime !== undefined) return;
 		form.setFieldValue("lifetime", {
@@ -254,18 +271,18 @@ export const useFormController = ({
 	const itemUid = useStore(form.store, (state) => state.values.uid);
 	const submitting = useStore(form.store, (state) => state.isSubmitting);
 	const submissionAttempts = useStore(form.store, (state) => state.submissionAttempts);
-	const currentValues = useStore(form.store, (state) => state.values);
+	const validationErrors = useStore(form.store, (state) => state.errorMap.onDynamic);
 	const readValidationMessageFn = useCallback(
-		(issue: z.core.$ZodIssue) => readFormValidationMessageFn(issue, translator.textFn),
+		(issue: readSharedValidationMessageFn.Issue) =>
+			readFormValidationMessageFn(issue, translator.textFn),
 		[
 			translator.textFn,
 		],
 	);
 	const validationIssues = useAuthoringFormValidation({
 		readMessageFn: readValidationMessageFn,
-		schema,
+		errors: validationErrors,
 		submissionAttempts,
-		values: currentValues,
 	});
 	const runSaveFn = useCallback(
 		async (notify: boolean) => {
@@ -281,9 +298,9 @@ export const useFormController = ({
 			if (sessionGeneration.current !== submittedSession) return false;
 			if (submitSucceeded.current) return true;
 
-			const result = schema.safeParse(form.state.values);
-			if (result.success) return false;
-			const issue = result.error.issues[0];
+			const issue = readEditorFormIssuesFn({
+				errors: form.state.errorMap.onDynamic,
+			})[0];
 			if (issue === undefined) return false;
 
 			await onInvalidSectionFn(
@@ -296,7 +313,6 @@ export const useFormController = ({
 						"input[data-ui-invalid='true'], textarea[data-ui-invalid='true'], [data-ui-invalid='true'] input, [data-ui-invalid='true'] textarea, [data-ui-invalid='true'] button",
 					)
 					?.focus();
-			// biome-ignore lint/plugin/review-if-heavy-block: Save admission, stale-session rejection, validation failure, and focus scheduling are ordered steps with distinct outcomes.
 			if (typeof requestAnimationFrame === "function") {
 				requestAnimationFrame(focusInvalidFieldFn);
 			} else {
@@ -309,7 +325,6 @@ export const useFormController = ({
 			form,
 			isNew,
 			onInvalidSectionFn,
-			schema,
 			submitting,
 		],
 	);

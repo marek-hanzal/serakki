@@ -1,16 +1,19 @@
 import { match, P } from "ts-pattern";
-interface EditorFormSchemaIssue {
-	readonly code: string;
-	readonly expected?: string;
-	readonly maximum?: number | bigint;
-	readonly message: string;
-	readonly minimum?: number | bigint;
-	readonly origin?: string;
+import type { StandardSchemaV1Issue } from "@tanstack/react-form";
+export namespace readEditorFormValidationMessageFn {
+	/** Standard Schema preserves diagnostics; Zod adds these optional message details. */
+	export interface Issue extends StandardSchemaV1Issue {
+		readonly code?: string;
+		readonly expected?: string;
+		readonly maximum?: number | bigint;
+		readonly minimum?: number | bigint;
+		readonly origin?: string;
+	}
 }
 
 /** Rewrites generic schema diagnostics into translated, concise correction instructions. */
 export const readEditorFormValidationMessageFn = (
-	issue: EditorFormSchemaIssue,
+	issue: readEditorFormValidationMessageFn.Issue,
 	textFn: (key: string) => string,
 ) => {
 	return match(issue)

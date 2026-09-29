@@ -157,6 +157,8 @@ Validation extends beyond Zod shape parsing. It owns source/path identity, dupli
 
 The compiler must reject an invalid project without producing a usable artifact.
 
+Item and Project forms keep submit-first validation: after the first attempt, field and section feedback projects the same current TanStack validation result rather than parsing the draft again. Published validation inputs trigger revalidation without discarding local values or advancing the draft's save revision. Item form validation prepares line ownership once per config snapshot; field edits reuse it, while a new config invalidates it even when the revision marker is unchanged. Save and repository admission remain separate validation boundaries.
+
 ## Editor sidecars
 
 Notes are stored once in `notes/<noteId>.json` with Markdown content, ordering/freshness timestamps, and optional unique `itemUids` and `resourceUids` arrays. Missing link arrays normalize to `[]`; a note is globally unlinked only when both arrays are empty. Item links use immutable UIDs, while Resource links use immutable resource UIDs. The global Notes route and every Item, Artwork or Image detail Notes tab share one composer/list; authoring forms do not expose Notes. Unsaved note text and link edits participate in the shared Save / Discard / Cancel navigation decision; a failed save keeps the draft open. Create/edit validates both relationship sets against the open project and guards updates by `expectedUpdatedAtMs`. Item deletion strips absent UIDs, and resource deletion removes affected resource UIDs in the same ordered best-effort file plan while preserving the note and advancing its freshness.
