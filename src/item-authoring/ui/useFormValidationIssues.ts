@@ -2,6 +2,7 @@ import { useStore } from "@tanstack/react-form";
 import { useMemo } from "react";
 
 import { readEditorFormValidationIssuesFn } from "~/editor-control/fn/readEditorFormValidationIssuesFn";
+import type { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
 import { useFormSession } from "~/item-authoring/ui/FormContext";
 
 const readValuePathFn = (root: object, target: object): ReadonlyArray<PropertyKey> | undefined => {
@@ -42,12 +43,13 @@ export const useFormValidationIssues = (value: object | undefined) => {
 };
 
 /** Selects a collection item only when it contains the form's current validation target. */
-export const useFormValidationFocusIndex = (
+export const useFormValidationFocus = (
 	value: unknown,
 	...collectionPath: ReadonlyArray<PropertyKey>
-) => {
+): EditorCollectionSelector.FocusRequest | undefined => {
 	const { form, validationIssues } = useFormSession();
 	const values = useStore(form.store, (state) => state.values);
+	const attempt = useStore(form.store, (state) => state.submissionAttempts);
 	return useMemo(() => {
 		if (typeof value !== "object" || value === null) return undefined;
 		const valuePath = readValuePathFn(values, value);
@@ -59,8 +61,14 @@ export const useFormValidationFocusIndex = (
 		];
 		if (!prefix.every((segment, index) => issue.path[index] === segment)) return undefined;
 		const index = issue.path[prefix.length];
-		return typeof index === "number" ? index : undefined;
+		return typeof index === "number"
+			? {
+					index,
+					attempt,
+				}
+			: undefined;
 	}, [
+		attempt,
 		collectionPath,
 		validationIssues,
 		value,

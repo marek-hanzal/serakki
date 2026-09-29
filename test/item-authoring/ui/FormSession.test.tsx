@@ -46,9 +46,23 @@ vi.mock("~/ui/ui/LinkButton", async (importOriginal) => ({
 
 vi.mock("~/ui/ui/Button", () => ({
 	Button: ({ children, cursorIntent: _cursorIntent, ...props }: MockButtonProps) =>
-		createElement("button", props, children),
+		createElement(
+			"button",
+			{
+				type: "button",
+				...props,
+			},
+			children,
+		),
 	PrimaryButton: ({ children, cursorIntent: _cursorIntent, ...props }: MockButtonProps) =>
-		createElement("button", props, children),
+		createElement(
+			"button",
+			{
+				type: "button",
+				...props,
+			},
+			children,
+		),
 }));
 
 vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
@@ -306,6 +320,86 @@ const completeFirstProductionLine = async (container: HTMLElement) => {
 };
 
 describe("item section form session", () => {
+	it("freezes an open input Add portal during Save and accepts its selection after a failed save", async () => {
+		let session: ReturnType<typeof useFormSession> | undefined;
+		const Probe = () => {
+			session = useFormSession();
+			return <ProductionSection />;
+		};
+		const configured = ItemSchema.parse({
+			...item,
+			units: {
+				amount: 2,
+			},
+			lines: [
+				{
+					uid: "line",
+					title: "Existing",
+					runtimeMs: 0,
+					input: [],
+					rules: [],
+				},
+			],
+		});
+		state.persisted = configured;
+		(state.project as Project).config.items[item.uid] = configured;
+		const { container } = await render(<Probe />);
+		const title = container.querySelector<HTMLInputElement>('input[name="lines[0].title"]')!;
+		await changeInput(title, "Changed before save");
+		const add = container.querySelector<HTMLButtonElement>(
+			'[data-ui="EditorInputsCollection"] [data-ui="EditorCollectionAdd"]',
+		)!;
+		await act(async () => add.click());
+		const option = document.querySelector<HTMLButtonElement>(
+			'[data-ui="ActionMenuOption"][data-ui-id="units-self"]',
+		)!;
+		expect(option).not.toBeNull();
+		expect(container.contains(option)).toBe(false);
+		let rejectSave!: (cause: Error) => void;
+		const pending = new Promise<ItemSchema.Type>((_resolve, reject) => {
+			rejectSave = reject;
+		});
+		state.saveItem.mockImplementation(() => pending);
+		await act(async () => {
+			add.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "s",
+					code: "KeyS",
+					bubbles: true,
+					cancelable: true,
+					metaKey: detectPlatform() === "mac",
+					ctrlKey: detectPlatform() !== "mac",
+				}),
+			);
+		});
+		expect(state.saveItem).toHaveBeenCalledTimes(1);
+		expect(container.querySelector("fieldset")?.disabled).toBe(true);
+		await act(async () => option.click());
+		expect(session!.form.state.values.lines![0]!.input).toEqual([]);
+		expect(state.saveItem.mock.lastCall![0].item.lines[0].input).toEqual([]);
+		await act(async () => {
+			rejectSave(new Error("Save failed"));
+			await pending.catch(() => undefined);
+		});
+		expect(container.querySelector("fieldset")?.disabled).toBe(false);
+		await act(async () => option.click());
+		expect(session!.form.state.values.lines![0]!.input).toEqual([
+			expect.objectContaining({
+				type: "units",
+				units: {
+					cost: 1,
+					from: "self",
+				},
+			}),
+		]);
+		state.saveItem.mockImplementation(async ({ item: saved }) => saved);
+		await act(async () => {
+			await state.unsavedSession?.saveFn();
+		});
+		expect(state.saveItem).toHaveBeenCalledTimes(2);
+		expect(state.saveItem.mock.lastCall![0].item.lines[0].input).toHaveLength(1);
+	});
+
 	it("saves multiline keyword edits and clears them without changing Description", async () => {
 		state.saveItem.mockImplementation(async ({ item: saved }) => {
 			state.persisted = saved;

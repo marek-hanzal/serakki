@@ -7,7 +7,7 @@ import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 const readChancePercentFn = (chance: number) => Number((chance * 100).toFixed(6));
-const readChanceFn = (chancePercent: number) => Math.round(chancePercent) / 100;
+const readChanceFn = (chancePercent: number) => chancePercent / 100;
 
 export const RollControl = ({
 	initialRuleIndex,
@@ -34,7 +34,7 @@ export const RollControl = ({
 					value={readChancePercentFn(roll.chance)}
 					min={0}
 					max={100}
-					step={5}
+					step={0.1}
 					onChangeFn={(chancePercent) =>
 						onChangeFn({
 							...roll,

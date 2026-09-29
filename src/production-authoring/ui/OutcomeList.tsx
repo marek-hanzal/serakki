@@ -18,7 +18,7 @@ import { readRequiredEditorCollectionErrorFn } from "~/editor-control/fn/readReq
 import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
 import {
-	useFormValidationFocusIndex,
+	useFormValidationFocus,
 	useFormValidationIssues,
 } from "~/item-authoring/ui/useFormValidationIssues";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
@@ -143,7 +143,7 @@ export const OutcomeList = ({
 	const items = project.config.items ?? {};
 	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
-	const invalidOutcomeIndex = useFormValidationFocusIndex(value);
+	const invalidOutcomeFocus = useFormValidationFocus(value);
 	const presentations = value.map((outcome) =>
 		readOutcomePresentationFn({
 			outcome,
@@ -222,7 +222,7 @@ export const OutcomeList = ({
 						index,
 					})
 				}
-				selectedIndex={invalidOutcomeIndex}
+				focusRequest={invalidOutcomeFocus}
 			>
 				{(index) => (
 					<OutcomeFields

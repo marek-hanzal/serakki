@@ -1,11 +1,18 @@
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { CopyPlus, Plus, Trash2 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
 import { EditorIconButton } from "~/editor-control/ui/EditorIconButton";
 import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
 import { ActionMenu, type ActionMenuOption } from "~/ui/ui/ActionMenu";
+
+export namespace EditorCollectionSelector {
+	export interface FocusRequest {
+		readonly index: number;
+		readonly attempt: number;
+	}
+}
 
 interface EditorCollectionSelectorProps {
 	readonly children: (activeIndex: number) => ReactNode;
@@ -28,7 +35,7 @@ interface EditorCollectionSelectorProps {
 	readonly renderItemContentFn?: (index: number, label: string) => ReactNode;
 	readonly renderItemPreviewFn?: (index: number) => ReactNode;
 	readonly renderSelectedItemPreviewFn?: (index: number | undefined) => ReactNode;
-	readonly selectedIndex?: number;
+	readonly focusRequest?: EditorCollectionSelector.FocusRequest;
 }
 
 /** Shows exactly one selected collection item when the collection is nonempty. */
@@ -53,12 +60,18 @@ export const EditorCollectionSelector = ({
 	renderItemContentFn,
 	renderItemPreviewFn,
 	renderSelectedItemPreviewFn,
-	selectedIndex,
+	focusRequest,
 }: EditorCollectionSelectorProps) => {
 	const translator = useTranslator();
-	const [internalSelectedIndex, selectIndexFn] = useState(initialSelectedIndex);
-	const requestedIndex = selectedIndex === undefined ? internalSelectedIndex : selectedIndex;
-	const activeIndex = count === 0 ? undefined : Math.min(requestedIndex, count - 1);
+	const [selectedIndex, selectIndexFn] = useState(initialSelectedIndex);
+	// Validation requests focus once; subsequent user selection still owns the edited entry.
+	useLayoutEffect(() => {
+		if (focusRequest !== undefined) selectIndexFn(focusRequest.index);
+	}, [
+		focusRequest?.index,
+		focusRequest?.attempt,
+	]);
+	const activeIndex = count === 0 ? undefined : Math.min(selectedIndex, count - 1);
 	const navigation = (
 		<>
 			{navigationHeader}

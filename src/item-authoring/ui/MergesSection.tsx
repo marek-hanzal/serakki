@@ -17,12 +17,12 @@ import { MergeField } from "~/item-authoring/ui/MergeField";
 import { useFormSession } from "~/item-authoring/ui/FormContext";
 import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemSearchOptions";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { useFormValidationFocusIndex } from "~/item-authoring/ui/useFormValidationIssues";
+import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationIssues";
 
 const MergeFields = ({
 	currentItemUid,
 	initialSelectedIndex,
-	invalidMergeIndex,
+	invalidMergeFocus,
 	onChangeFn,
 	sourceUnitsEnabled,
 	targetItems,
@@ -30,7 +30,7 @@ const MergeFields = ({
 }: {
 	readonly currentItemUid: string;
 	readonly initialSelectedIndex: number;
-	readonly invalidMergeIndex?: number;
+	readonly invalidMergeFocus?: EditorCollectionSelector.FocusRequest;
 	readonly onChangeFn: (value: ProductionDraft.Merge[] | undefined) => void;
 	readonly sourceUnitsEnabled: boolean;
 	readonly targetItems: GameConfigSchema.Type["items"];
@@ -118,7 +118,7 @@ const MergeFields = ({
 							const next = merges.filter((_merge, candidate) => candidate !== index);
 							onChangeFn(next.length === 0 ? undefined : next);
 						}}
-						selectedIndex={invalidMergeIndex}
+						focusRequest={invalidMergeFocus}
 					>
 						{(index) => (
 							<MergeField
@@ -157,14 +157,14 @@ export const MergesSection = () => {
 	const { canonicalItem, form, mergeIndex, project } = useFormSession();
 	const sourceUnitsEnabled = useStore(form.store, (state) => state.values.units !== undefined);
 	const merges = useStore(form.store, (state) => state.values.merge);
-	const invalidMergeIndex = useFormValidationFocusIndex(merges);
+	const invalidMergeFocus = useFormValidationFocus(merges);
 	return (
 		<form.Subscribe selector={(state) => state.values.merge}>
 			{(merge) => (
 				<MergeFields
 					currentItemUid={canonicalItem.uid}
 					initialSelectedIndex={mergeIndex ?? 0}
-					invalidMergeIndex={invalidMergeIndex}
+					invalidMergeFocus={invalidMergeFocus}
 					sourceUnitsEnabled={sourceUnitsEnabled}
 					targetItems={project.config.items}
 					value={merge}

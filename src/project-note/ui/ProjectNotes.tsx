@@ -55,7 +55,6 @@ const noteMotion = {
 interface ProjectNotesProps extends useNotesController.Props {
 	readonly artworkFilter?: ArtworkCatalogFilterSchema.Type;
 	readonly artworkQuery?: string;
-	readonly resourceType?: "artwork" | "image";
 }
 
 /** Shared two-column Notes workspace; the list and composer own independent scroll areas. */

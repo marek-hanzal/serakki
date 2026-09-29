@@ -9,7 +9,7 @@ import { readRequiredEditorCollectionErrorFn } from "~/editor-control/fn/readReq
 import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
 import {
-	useFormValidationFocusIndex,
+	useFormValidationFocus,
 	useFormValidationIssues,
 } from "~/item-authoring/ui/useFormValidationIssues";
 import { readOutcomeCollectionSummaryFn } from "~/production-authoring/fn/readOutcomeCollectionSummaryFn";
@@ -66,7 +66,7 @@ export const RollList = ({
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
-	const invalidRollIndex = useFormValidationFocusIndex(value, "roll");
+	const invalidRollFocus = useFormValidationFocus(value, "roll");
 	const rollSummaries = value.roll.map((roll) =>
 		readOutcomeCollectionSummaryFn({
 			outcomes: roll.outcome,
@@ -134,7 +134,7 @@ export const RollList = ({
 						index: rollIndex,
 					})
 				}
-				selectedIndex={invalidRollIndex}
+				focusRequest={invalidRollFocus}
 			>
 				{(rollIndex) => (
 					<RollControl

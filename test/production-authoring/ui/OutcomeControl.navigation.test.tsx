@@ -19,7 +19,7 @@ vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
 	EditorItemSearchThumbnail: () => null,
 }));
 vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
-	useFormValidationFocusIndex: () => undefined,
+	useFormValidationFocus: () => undefined,
 	useFormValidationIssues: () => [],
 }));
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({

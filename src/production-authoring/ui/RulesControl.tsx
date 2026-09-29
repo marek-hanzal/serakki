@@ -28,7 +28,7 @@ import {
 	EditorTextControl,
 } from "~/editor-control/ui/EditorValueControls";
 import {
-	useFormValidationFocusIndex,
+	useFormValidationFocus,
 	useFormValidationIssues,
 } from "~/item-authoring/ui/useFormValidationIssues";
 import { readEditorFormValidationErrorFn } from "~/editor-control/fn/readEditorFormValidationErrorFn";
@@ -423,7 +423,7 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 	readonly showBranchEnd: boolean;
 }) => {
 	const validationIssues = useFormValidationIssues(rule);
-	const invalidWhenIndex = useFormValidationFocusIndex(rule, "when");
+	const invalidWhenFocus = useFormValidationFocus(rule, "when");
 	const readItemLabelFn = useEditorItemOptionLabel();
 	const translator = useTranslator();
 	const onEditWhenFn = (edit: editEditorCollectionFn.Edit<WhenSchema.Type>) =>
@@ -526,7 +526,7 @@ const RuleControl = <Rule extends ProductionDraft.Rule>({
 						when={rule.when[whenIndex]}
 					/>
 				)}
-				selectedIndex={invalidWhenIndex}
+				focusRequest={invalidWhenFocus}
 			>
 				{(whenIndex) => (
 					<WhenControl
@@ -569,7 +569,7 @@ export const RulesControl = <Type extends RuleTypeSchema.Type>({
 	readonly showBranchEnd?: boolean;
 }) => {
 	const draftRules = rules;
-	const invalidRuleIndex = useFormValidationFocusIndex(rules);
+	const invalidRuleFocus = useFormValidationFocus(rules);
 	const readItemLabelFn = useEditorItemOptionLabel();
 	const translator = useTranslator();
 	const collectionLabel = label ?? translator.textFn("Rules");
@@ -625,7 +625,7 @@ export const RulesControl = <Type extends RuleTypeSchema.Type>({
 						rule={draftRules[ruleIndex]}
 					/>
 				)}
-				selectedIndex={invalidRuleIndex}
+				focusRequest={invalidRuleFocus}
 			>
 				{(ruleIndex) => (
 					<RuleControl
