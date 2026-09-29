@@ -1,3 +1,4 @@
+import type { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
 import { Effect, Option, Result } from "effect";
 
 import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
@@ -28,12 +29,13 @@ export namespace readRuntimeItemPrimaryActionFx {
 	export interface Props {
 		readonly item: RuntimeItemSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
+		readonly queueIndex?: readJobQueueIndexFn.Output;
 	}
 }
 
 /** Resolves the canonical single-click interaction of one exact live item. */
 export const readRuntimeItemPrimaryActionFx = Effect.fn("readRuntimeItemPrimaryActionFx")(
-	function* ({ item, runtime }: readRuntimeItemPrimaryActionFx.Props) {
+	function* ({ item, runtime, queueIndex }: readRuntimeItemPrimaryActionFx.Props) {
 		const lineOwnerItem = Option.getOrUndefined(narrowLineOwnerItemFn(item.item));
 		if (lineOwnerItem === undefined) {
 			return {
@@ -47,6 +49,7 @@ export const readRuntimeItemPrimaryActionFx = Effect.fn("readRuntimeItemPrimaryA
 		});
 		if (defaultLine !== undefined) {
 			const queue = yield* resolveJobQueueFx({
+				queueIndex,
 				owner: item,
 				runtime,
 			});
@@ -59,6 +62,7 @@ export const readRuntimeItemPrimaryActionFx = Effect.fn("readRuntimeItemPrimaryA
 				})
 			) {
 				const resolution = yield* resolveLineStartFx({
+					queueIndex,
 					ownerItemId: item.id,
 					lineUid: defaultLine.uid,
 					runtime,

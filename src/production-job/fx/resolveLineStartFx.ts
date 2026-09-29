@@ -1,3 +1,4 @@
+import type { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
 import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -14,6 +15,7 @@ export namespace resolveLineStartFx {
 		ownerItemId: IdSchema.Type;
 		lineUid: IdSchema.Type;
 		runtime: RuntimeSchema.Type;
+		readonly queueIndex?: readJobQueueIndexFn.Output;
 	}
 
 	export interface Result {
@@ -30,6 +32,7 @@ export const resolveLineStartFx = Effect.fn("resolveLineStartFx")(function* ({
 	ownerItemId,
 	lineUid,
 	runtime,
+	queueIndex,
 }: resolveLineStartFx.Props) {
 	const run = yield* resolveLineRunFx({
 		ownerItemId,
@@ -41,6 +44,7 @@ export const resolveLineStartFx = Effect.fn("resolveLineStartFx")(function* ({
 		runtime,
 	});
 	const queue = yield* resolveJobQueueFx({
+		queueIndex,
 		runtime,
 		owner,
 	});
