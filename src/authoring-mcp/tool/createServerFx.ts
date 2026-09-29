@@ -2,7 +2,7 @@ import { EditorToolAnnotations } from "./EditorToolAnnotations";
 import { registerGraphToolsFn } from "./registerGraphToolsFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import { McpServer } from "@modelcontextprotocol/server";
-import { Effect } from "effect";
+import { Effect, Semaphore } from "effect";
 import { z } from "zod";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -20,7 +20,7 @@ import { importEditorRemoteArtworkFx } from "~/resource-authoring/fx/importEdito
 import { downloadEditorArtworkFileFx } from "~/resource-authoring/fx/downloadEditorArtworkFileFx";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
-import type { ProjectGraph } from "~/graph/type/ProjectGraph";
+import type { ProjectGraphSnapshot } from "~/graph/type/ProjectGraphSnapshot";
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
 import { CreateItemInputSchema } from "./CreateItemInputSchema";
@@ -413,22 +413,25 @@ const readItemsJsonFn = (project: Project, itemUids: ReadonlyArray<string>) => {
 	);
 };
 
+const readCurrentProjectIdFx = (readProjectContextFn: () => string | undefined) =>
+	Effect.try({
+		try: () => {
+			const current = readProjectContextFn();
+			if (current === undefined)
+				throw new Error(
+					"No editor project is currently open. Open a project in Serakki before using editor tools.",
+				);
+			return current;
+		},
+		catch: (cause) => cause,
+	});
+
 const readCurrentProjectFx = (
 	repository: OwnedEditorProjectRepository,
 	readProjectContextFn: () => string | undefined,
 ) =>
 	Effect.gen(function* () {
-		const projectId = yield* Effect.try({
-			try: () => {
-				const current = readProjectContextFn();
-				if (current === undefined)
-					throw new Error(
-						"No editor project is currently open. Open a project in Serakki before using editor tools.",
-					);
-				return current;
-			},
-			catch: (cause) => cause,
-		});
+		const projectId = yield* readCurrentProjectIdFx(readProjectContextFn);
 		const project = yield* repository.readProjectFx(projectId);
 		if (project === null)
 			return yield* Effect.fail(
@@ -438,7 +441,7 @@ const readCurrentProjectFx = (
 	});
 
 const createServerFn = (
-	graph: ProjectGraph,
+	readGraphFx: () => Effect.Effect<ProjectGraphSnapshot, unknown>,
 	schemas: Readonly<Record<string, unknown>>,
 	notifyProjectChangedFn: (projectId: string) => void,
 	repository: OwnedEditorProjectRepository,
@@ -1144,8 +1147,7 @@ const createServerFn = (
 	);
 	registerGraphToolsFn({
 		server,
-		graph,
-		readProjectFx,
+		readGraphFx,
 		runToolFn,
 	});
 	return server;
@@ -1273,10 +1275,46 @@ export const createServerFx = Effect.fn("createServerFx")(
 				catch: (cause) => cause,
 			});
 			const graph = yield* createProjectGraphFx();
+			const admission = yield* Semaphore.make(1);
+			let accepted:
+				| {
+						readonly token: symbol;
+						readonly snapshot: ProjectGraphSnapshot;
+				  }
+				| undefined;
+			const readGraphFx = () =>
+				admission.withPermits(1)(
+					Effect.gen(function* () {
+						const projectId = yield* readCurrentProjectIdFx(readProjectContextFn);
+						const previous =
+							accepted?.snapshot.projectId === projectId ? accepted : undefined;
+						const next = yield* repository.readProjectSnapshotFx(
+							projectId,
+							previous?.token,
+						);
+						if (next === null)
+							return yield* Effect.fail(
+								new Error(`The open editor project ${projectId} no longer exists.`),
+							);
+						if (next.status === "unchanged") {
+							if (previous !== undefined && next.token === previous.token)
+								return previous.snapshot;
+							return yield* Effect.die(
+								"An unchanged repository snapshot requires its known publication token.",
+							);
+						}
+						const snapshot = yield* graph.publishFx(next.project);
+						accepted = {
+							token: next.token,
+							snapshot,
+						};
+						return snapshot;
+					}),
+				);
 			return {
 				create: ({ requestInfo }: { readonly requestInfo?: Request }) =>
 					createServerFn(
-						graph,
+						readGraphFx,
 						schemas,
 						notifyProjectChangedFn,
 						repository,

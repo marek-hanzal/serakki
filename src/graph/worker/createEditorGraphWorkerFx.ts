@@ -6,14 +6,17 @@ import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 import type { GraphWorkerRequest, GraphWorkerResponse } from "./GraphWorkerProtocol";
 import type { Project } from "~/project-authoring/type/Project";
 
-export interface EditorGraphWorker {
+export interface EditorGraphSnapshot {
 	readonly queryFx: (
-		project: Project,
 		query: GraphQuerySchema.Type,
 	) => Effect.Effect<GraphResult, GraphWorkerError>;
 }
 
-/** One scoped Worker per open project; cancellation removes only its own pending request. */
+export interface EditorGraphWorker {
+	readonly publishFx: (project: Project) => Effect.Effect<EditorGraphSnapshot, GraphWorkerError>;
+}
+
+/** One scoped Worker; project publication and independently cancellable queries have separate messages. */
 export const createEditorGraphWorkerFx = Effect.fn("createEditorGraphWorkerFx")(function* (
 	spawnFn: () => Worker = () => new ProjectGraphWorker(),
 ) {
@@ -56,75 +59,113 @@ export const createEditorGraphWorkerFx = Effect.fn("createEditorGraphWorkerFx")(
 			worker.terminate();
 		}),
 	);
-	const queryFx = Effect.fn("EditorGraphWorker.queryFx")(
-		(project: Project, query: GraphQuerySchema.Type) =>
-			Effect.tryPromise({
-				try: (signal) =>
-					new Promise<GraphResult>((resolveFn, rejectFn) => {
-						if (failure !== undefined) {
-							rejectFn(new Error(failure));
-							return;
+	const sendFx = (requestFn: (requestId: number) => GraphWorkerRequest) =>
+		Effect.tryPromise({
+			try: (signal) =>
+				new Promise<
+					Exclude<
+						GraphWorkerResponse,
+						{
+							status: "error";
 						}
-						const requestId = ++nextRequestId;
-						const cleanUpFn = () => {
-							pending.delete(requestId);
-							signal.removeEventListener("abort", abortFn);
-						};
-						const abortFn = () => {
-							cleanUpFn();
+					>
+				>((resolveFn, rejectFn) => {
+					if (failure !== undefined) {
+						rejectFn(new Error(failure));
+						return;
+					}
+					const requestId = ++nextRequestId;
+					const cleanUpFn = () => {
+						pending.delete(requestId);
+						signal.removeEventListener("abort", abortFn);
+					};
+					const abortFn = () => {
+						cleanUpFn();
+						try {
 							worker.postMessage({
 								kind: "cancel",
 								requestId,
 							} satisfies GraphWorkerRequest);
-							rejectFn(new Error("Graph query cancelled."));
-						};
-						pending.set(requestId, {
-							completeFn: (response) => {
-								cleanUpFn();
-								if (response.status === "error")
-									rejectFn(new Error(response.message));
-								else if (
-									response.result.projectId !== project.projectId ||
-									response.result.revision !== project.revision
-								)
-									rejectFn(
-										new Error(
-											"Graph worker returned another project revision.",
-										),
-									);
-								else resolveFn(response.result);
-							},
-							failFn: (message) => {
-								cleanUpFn();
-								rejectFn(new Error(message));
-							},
-						});
-						signal.addEventListener("abort", abortFn, {
-							once: true,
-						});
-						if (signal.aborted) {
-							abortFn();
-							return;
-						}
-						try {
-							worker.postMessage({
-								kind: "query",
-								requestId,
-								project,
-								query,
-							} satisfies GraphWorkerRequest);
 						} catch (cause) {
-							cleanUpFn();
-							rejectFn(cause);
+							failAllFn(cause instanceof Error ? cause.message : String(cause));
 						}
-					}),
-				catch: (cause) =>
+						rejectFn(new Error("Graph request cancelled."));
+					};
+					pending.set(requestId, {
+						completeFn: (response) => {
+							cleanUpFn();
+							if (response.status === "error") rejectFn(new Error(response.message));
+							else resolveFn(response);
+						},
+						failFn: (message) => {
+							cleanUpFn();
+							rejectFn(new Error(message));
+						},
+					});
+					signal.addEventListener("abort", abortFn, {
+						once: true,
+					});
+					if (signal.aborted) {
+						abortFn();
+						return;
+					}
+					try {
+						worker.postMessage(requestFn(requestId));
+					} catch (cause) {
+						cleanUpFn();
+						rejectFn(cause);
+					}
+				}),
+			catch: (cause) =>
+				new GraphWorkerError({
+					message: cause instanceof Error ? cause.message : String(cause),
+				}),
+		});
+	const publishFx = Effect.fn("EditorGraphWorker.publishFx")(function* (project: Project) {
+		const { projectId, revision } = project;
+		const published = yield* sendFx((requestId) => ({
+			kind: "publish",
+			requestId,
+			project,
+		}));
+		if (
+			published.status !== "published" ||
+			published.projectId !== projectId ||
+			published.revision !== revision
+		)
+			return yield* Effect.fail(
+				new GraphWorkerError({
+					message: "Graph worker acknowledged another project revision.",
+				}),
+			);
+		const publicationId = published.requestId;
+		const queryFx = Effect.fn("EditorGraphSnapshot.queryFx")(function* (
+			query: GraphQuerySchema.Type,
+		) {
+			const response = yield* sendFx((requestId) => ({
+				kind: "query",
+				requestId,
+				publicationId,
+				query,
+			}));
+			if (
+				response.status !== "success" ||
+				response.publicationId !== publicationId ||
+				response.result.projectId !== projectId ||
+				response.result.revision !== revision
+			)
+				return yield* Effect.fail(
 					new GraphWorkerError({
-						message: cause instanceof Error ? cause.message : String(cause),
+						message: "Graph worker returned another project revision or publication.",
 					}),
-			}),
-	);
+				);
+			return response.result;
+		});
+		return {
+			queryFx,
+		} satisfies EditorGraphSnapshot;
+	});
 	return {
-		queryFx,
+		publishFx,
 	} satisfies EditorGraphWorker;
 });

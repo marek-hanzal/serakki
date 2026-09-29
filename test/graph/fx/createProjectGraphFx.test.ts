@@ -1,28 +1,33 @@
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Clock, Effect, Exit, Fiber } from "effect";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
+import * as serialization from "~/game-config/fn/serializeGameConfigFn";
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
 import datascript from "datascript";
+
+afterEach(() => vi.restoreAllMocks());
 
 it("uses the injected clock for timeout, leaving later queries and the snapshot usable", async () => {
 	await Effect.runPromise(
 		Effect.gen(function* () {
 			const graph = yield* createProjectGraphFx();
-			const project = projectFn([
-				[
-					"A",
-					"B",
-				],
-				[
-					"B",
-					"C",
-				],
-			]);
+			const snapshot = yield* graph.publishFx(
+				projectFn([
+					[
+						"A",
+						"B",
+					],
+					[
+						"B",
+						"C",
+					],
+				]),
+			);
 			const live = yield* Clock.Clock;
 			let reads = 0;
-			const result = yield* graph
-				.queryFx(project, {
+			const result = yield* snapshot
+				.queryFx({
 					kind: "path",
 					from: "item:A",
 					to: "item:C",
@@ -44,7 +49,7 @@ it("uses the injected clock for timeout, leaving later queries and the snapshot 
 				"timeout",
 			]);
 			expect(
-				(yield* graph.queryFx(project, {
+				(yield* snapshot.queryFx({
 					kind: "path",
 					from: "item:A",
 					to: "item:C",
@@ -65,6 +70,7 @@ it("isolates captured revisions during overlapping requests and detaches result 
 			"C",
 		],
 	]);
+	const original = await Effect.runPromise(graph.publishFx(first));
 	const changed = structuredClone(first);
 	requireConfigItem(changed.config, "A").merge![0] = {
 		action: "use",
@@ -82,19 +88,22 @@ it("isolates captured revisions during overlapping requests and detaches result 
 		kind: "connections",
 		from: "item:A",
 	};
+	const inFlight = Effect.runPromise(original.queryFx(query));
+	const current = await Effect.runPromise(graph.publishFx(second));
 	const [old, next] = await Promise.all([
-		Effect.runPromise(graph.queryFx(first, query)),
-		Effect.runPromise(graph.queryFx(second, query)),
+		inFlight,
+		Effect.runPromise(current.queryFx(query)),
 	]);
 	expect(old.revision).toBe(1);
 	expect(old.edges[0].to).toBe("item:B");
 	expect(next.revision).toBe(2);
 	expect(next.edges[0].to).toBe("item:C");
 	Reflect.set(next.edges[0], "to", "corrupted");
-	expect((await Effect.runPromise(graph.queryFx(second, query))).edges[0].to).toBe("item:C");
+	expect((await Effect.runPromise(current.queryFx(query))).edges[0].to).toBe("item:C");
+	expect((await Effect.runPromise(original.queryFx(query))).edges[0].to).toBe("item:B");
 	const stale = await Effect.runPromise(
-		graph
-			.queryFx(second, {
+		current
+			.queryFx({
 				...query,
 				revision: 1,
 			})
@@ -102,8 +111,9 @@ it("isolates captured revisions during overlapping requests and detaches result 
 	);
 	expect(stale.reason).toBe("stale-revision");
 });
-it("caches rematerialized unchanged revisions but invalidates same-marker file replacements", async () => {
+it("admits content once for bound reads, reuses rematerializations and detects same-marker replacements", async () => {
 	const init = vi.spyOn(datascript, "init_db");
+	const serialize = vi.spyOn(serialization, "serializeGameConfigFn");
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const first = projectFn([
 		[
@@ -111,31 +121,80 @@ it("caches rematerialized unchanged revisions but invalidates same-marker file r
 			"B",
 		],
 	]);
+	const snapshot = await Effect.runPromise(graph.publishFx(first));
 	const query = {
 		kind: "node",
 		from: "item:A",
 	};
-	expect((await Effect.runPromise(graph.queryFx(first, query))).nodes[0].title).toBe("A");
-	const rematerialized = structuredClone(first);
-	expect((await Effect.runPromise(graph.queryFx(rematerialized, query))).nodes[0].title).toBe(
-		"A",
+	expect((await Effect.runPromise(snapshot.queryFx(query))).nodes[0].title).toBe("A");
+	const discovered = await Effect.runPromise(
+		snapshot.discoveryFx({
+			kind: "connections",
+			from: "item:A",
+		}),
 	);
+	const operationIds = discovered.operations.map(({ id }) => id);
+	expect(operationIds.length).toBeGreaterThan(0);
+	const hydrated = await Effect.runPromise(
+		snapshot.readOperationsFx({
+			revision: snapshot.revision,
+			snapshotId: snapshot.snapshotId,
+			operationIds,
+		}),
+	);
+	expect(hydrated.operations).toHaveLength(operationIds.length);
+	expect(hydrated.issues).toEqual([]);
+	const batch = await Effect.runPromise(
+		snapshot.batchFx({
+			queries: [
+				{
+					id: "a",
+					query: {
+						kind: "connections",
+						from: "item:A",
+					},
+				},
+			],
+		}),
+	);
+	expect(batch.snapshotId).toBe(snapshot.snapshotId);
+	// Delegating spies retain real serialization and DataScript; only publication may repeat them.
+	expect(serialize).toHaveBeenCalledTimes(1);
+	expect(init).toHaveBeenCalledTimes(1);
+	const rematerialized = structuredClone(first);
+	const unchanged = await Effect.runPromise(graph.publishFx(rematerialized));
+	expect(unchanged.snapshotId).toBe(snapshot.snapshotId);
 	expect(init).toHaveBeenCalledTimes(1);
 	requireConfigItem(rematerialized.config, "A").title = "Refreshed from disk";
-	expect((await Effect.runPromise(graph.queryFx(rematerialized, query))).nodes[0].title).toBe(
+	expect((await Effect.runPromise(unchanged.queryFx(query))).nodes[0].title).toBe("A");
+	const replacement = await Effect.runPromise(graph.publishFx(rematerialized));
+	expect(replacement.revision).toBe(snapshot.revision);
+	expect(replacement.snapshotId).not.toBe(snapshot.snapshotId);
+	expect((await Effect.runPromise(replacement.queryFx(query))).nodes[0].title).toBe(
 		"Refreshed from disk",
 	);
+	expect(
+		(
+			await Effect.runPromise(
+				replacement
+					.readOperationsFx({
+						revision: snapshot.revision,
+						snapshotId: snapshot.snapshotId,
+						operationIds,
+					})
+					.pipe(Effect.flip),
+			)
+		).reason,
+	).toBe("stale-snapshot");
 	expect(init).toHaveBeenCalledTimes(2);
 	await Effect.runPromise(
-		graph.queryFx(
-			{
-				...rematerialized,
-				revision: 2,
-			},
-			query,
-		),
+		graph.publishFx({
+			...rematerialized,
+			revision: 2,
+		}),
 	);
 	expect(init).toHaveBeenCalledTimes(3);
+	expect(serialize).toHaveBeenCalledTimes(4);
 });
 it("interrupts exploration without poisoning the reusable revision snapshot", async () => {
 	await Effect.runPromise(
@@ -153,8 +212,9 @@ it("interrupts exploration without poisoning the reusable revision snapshot", as
 						] as const,
 				),
 			);
-			const fiber = yield* graph
-				.queryFx(project, {
+			const snapshot = yield* graph.publishFx(project);
+			const fiber = yield* snapshot
+				.queryFx({
 					kind: "traverse",
 					from: "item:A",
 				})
@@ -163,7 +223,7 @@ it("interrupts exploration without poisoning the reusable revision snapshot", as
 			yield* Fiber.interrupt(fiber);
 			const exit = yield* Fiber.await(fiber);
 			expect(Exit.isFailure(exit)).toBe(true);
-			const next = yield* graph.queryFx(project, {
+			const next = yield* snapshot.queryFx({
 				kind: "connections",
 				from: "item:A",
 				limit: 1000,

@@ -62,7 +62,11 @@ it("exposes fractional authored seconds without evaluating timing rules or leaki
 		kind: "operations",
 		owner: "item:A",
 	};
-	const result = await Effect.runPromise(graph.discoveryFx(project, query));
+	const result = await Effect.runPromise(
+		graph
+			.publishFx(project)
+			.pipe(Effect.flatMap((publishedGraph) => publishedGraph.discoveryFx(query))),
+	);
 	expect(
 		result.operations.find((op) => op.kind === "line" && op.lineUid === "line"),
 	).toMatchObject({
@@ -85,54 +89,74 @@ it("exposes fractional authored seconds without evaluating timing rules or leaki
 		lifetimeSeconds: 1.25,
 	});
 	const filtered = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			filter: {
-				runtimeSeconds: {
-					gt: 1,
-					lt: 2,
-				},
-			},
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					filter: {
+						runtimeSeconds: {
+							gt: 1,
+							lt: 2,
+						},
+					},
+				}),
+			),
+		),
 	);
 	expect(filtered.operations.map((op) => op.title)).toEqual([
 		"line",
 	]);
 	const timers = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			filter: {
-				durationSeconds: {
-					gte: 1.25,
-				},
-			},
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					filter: {
+						durationSeconds: {
+							gte: 1.25,
+						},
+					},
+				}),
+			),
+		),
 	);
 	expect(timers.operations.map((op) => op.owner)).toEqual([
 		"item:A",
 	]);
 	const connections = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "connections",
-			from: "item:A",
-			kinds: [
-				"rule-reference",
-			],
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "connections",
+					from: "item:A",
+					kinds: [
+						"rule-reference",
+					],
+				}),
+			),
+		),
 	);
 	expect(connections.edges[0].metadata.adjustSeconds).toBe(-0.25);
 	const search = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "search",
-			query: "B",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "search",
+					query: "B",
+				}),
+			),
+		),
 	);
 	expect(search.nodes.find((node) => node.id === "item:B")?.lifetimeSeconds).toBe(0.5);
 	const untimed = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "search",
-			query: "C",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "search",
+					query: "C",
+				}),
+			),
+		),
 	);
 	expect(untimed.nodes.find((node) => node.id === "item:C")).not.toHaveProperty(
 		"lifetimeSeconds",
@@ -147,7 +171,11 @@ it("exposes fractional authored seconds without evaluating timing rules or leaki
 	Object.assign(search.nodes.find((node) => node.id === "item:B")!, {
 		lifetimeSeconds: 999,
 	});
-	const again = await Effect.runPromise(graph.discoveryFx(project, query));
+	const again = await Effect.runPromise(
+		graph
+			.publishFx(project)
+			.pipe(Effect.flatMap((publishedGraph) => publishedGraph.discoveryFx(query))),
+	);
 	expect(
 		again.operations.find((op) => op.kind === "line" && op.lineUid === "line"),
 	).toMatchObject({
@@ -155,10 +183,14 @@ it("exposes fractional authored seconds without evaluating timing rules or leaki
 	});
 	expect(again.nodes.find((node) => node.id === "item:A")?.lifetimeSeconds).toBe(1.25);
 	const searchAgain = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "search",
-			query: "B",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "search",
+					query: "B",
+				}),
+			),
+		),
 	);
 	expect(searchAgain.nodes.find((node) => node.id === "item:B")?.lifetimeSeconds).toBe(0.5);
 });

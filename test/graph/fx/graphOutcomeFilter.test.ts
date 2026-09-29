@@ -38,12 +38,16 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 	);
 	const listFn = async (outcomeType: "item" | "move" | "space" | "template") =>
 		Effect.runPromise(
-			graph.discoveryFx(project, {
-				kind: "operations",
-				filter: {
-					outcomeType,
-				},
-			}),
+			graph.publishFx(project).pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						kind: "operations",
+						filter: {
+							outcomeType,
+						},
+					}),
+				),
+			),
 		);
 	const item = await listFn("item");
 	expect(item.operations.map((operation) => operation.title)).toContain("A-L");
@@ -65,71 +69,92 @@ it("filters authored Outcome objects across alternatives without treating Merge 
 		"A-L",
 	]);
 	const counted = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			filter: {
-				outcomeType: "item",
-			},
-			aggregate: {
-				mode: "count",
-			},
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					filter: {
+						outcomeType: "item",
+					},
+					aggregate: {
+						mode: "count",
+					},
+				}),
+			),
+		),
 	);
 	expect(counted.aggregation).toMatchObject({
 		count: item.operations.length,
 		complete: true,
 	});
 	const grouped = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			filter: {
-				outcomeType: "item",
-			},
-			aggregate: {
-				mode: "group",
-				by: "owner",
-			},
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					filter: {
+						outcomeType: "item",
+					},
+					aggregate: {
+						mode: "group",
+						by: "owner",
+					},
+				}),
+			),
+		),
 	);
 	expect(grouped.aggregation).toMatchObject({
 		count: item.operations.length,
 		complete: true,
 	});
 	const first = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			filter: {
-				outcomeType: "item",
-			},
-			limit: 1,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					filter: {
+						outcomeType: "item",
+					},
+					limit: 1,
+				}),
+			),
+		),
 	);
 	expect(first.nextCursor).toBeDefined();
 	const changed = await Effect.runPromise(
 		graph
-			.discoveryFx(project, {
-				kind: "operations",
-				filter: {
-					outcomeType: "move",
-				},
-				cursor: first.nextCursor,
-			})
+			.publishFx(project)
+			.pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						kind: "operations",
+						filter: {
+							outcomeType: "move",
+						},
+						cursor: first.nextCursor,
+					}),
+				),
+			)
 			.pipe(Effect.flip),
 	);
 	expect(changed.reason).toBe("invalid-query");
 	const filtered = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			owner: "item:A",
-			operationKinds: [
-				"line",
-			],
-			filter: {
-				outcomeType: "template",
-				trigger: "clock-interval",
-				enable: false,
-			},
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					owner: "item:A",
+					operationKinds: [
+						"line",
+					],
+					filter: {
+						outcomeType: "template",
+						trigger: "clock-interval",
+						enable: false,
+					},
+				}),
+			),
+		),
 	);
 	expect(filtered.operations.map((operation) => operation.title)).toEqual([
 		"A-L",
