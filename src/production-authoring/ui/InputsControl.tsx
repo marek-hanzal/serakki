@@ -200,8 +200,8 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 									size="md"
 									className="rounded-md"
 									resourceUids={
-										project.config.items[input.query.selector.itemUid]?.artwork
-											.default ?? [
+										project.config.itemById.get(input.query.selector.itemUid)
+											?.artwork.default ?? [
 											"",
 										]
 									}
@@ -232,7 +232,8 @@ export const InputsControl = ({ allowMaterials = true, onChangeFn, value }: Inpu
 									<EditorItemThumbnail
 										className="rounded-md"
 										resourceUids={
-											project.config.items[itemUid]?.artwork.default ?? [
+											project.config.itemById.get(itemUid)?.artwork
+												.default ?? [
 												"",
 											]
 										}

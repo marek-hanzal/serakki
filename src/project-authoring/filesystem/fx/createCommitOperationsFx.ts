@@ -1,3 +1,6 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { match } from "ts-pattern";
 import { isDeepStrictEqual } from "node:util";
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
@@ -56,16 +59,16 @@ const errorFn = (operation: ProjectRepositoryOperation, message: string, cause?:
 
 /** Validate edited items and references broken by template removal; unrelated drafts remain editable. */
 const assertTemplateReferencesFx = Effect.fn("assertEditorTemplateReferencesFx")(function* (
-	config: GameConfigSchema.Type,
-	previous: GameConfigSchema.Type,
+	config: GameConfig,
+	previous: GameConfig,
 	operation: "upsert-item" | "replace-config",
 ) {
 	const removedTemplate =
 		previous.templates?.some(
 			({ uid }) => !config.templates?.some((template) => template.uid === uid),
 		) ?? false;
-	for (const [itemUid, item] of Object.entries(config.items)) {
-		const changed = !isDeepStrictEqual(previous.items[itemUid], item);
+	for (const [itemUid, item] of config.itemById) {
+		const changed = !isDeepStrictEqual(previous.itemById.get(itemUid), item);
 		if (!changed && !removedTemplate) continue;
 		for (const issue of readTemplateReferenceIssuesFn(item, config.templates)) {
 			if (!changed && !previous.templates?.some(({ uid }) => uid === issue.templateUid))
@@ -143,7 +146,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 	}: {
 		readonly allowProjectIdChange?: boolean;
 		readonly state: ProjectState;
-		readonly config: GameConfigSchema.Type;
+		readonly config: GameConfig;
 		readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
 		readonly resourceFileWrites?: ReadonlyArray<{
 			readonly uid: string;
@@ -154,7 +157,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 	}) {
 		// Entry operations have already validated the candidate. Rewriting the fixed
 		// file-schema reference does not introduce another untrusted input boundary.
-		const canonicalConfig: GameConfigSchema.Type = {
+		const canonicalConfig: GameConfig = {
 			...config,
 			$schema: GameProjectGameSchemaReference,
 		};
@@ -186,7 +189,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 		// Reconcile against the completed config: force cleanup may remove additional owners.
 		// Notes and the item tree are published from the same completed project projection.
 		const remainingItemUids = new Set(
-			Object.values(canonicalConfig.items).map((item) => item.uid),
+			Array.from(canonicalConfig.itemById.values()).map((item) => item.uid),
 		);
 		const noteUpdatedAtMs = state.notes.reduce(
 			(latest, note) => Math.max(latest, note.updatedAtMs + 1),
@@ -266,13 +269,15 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 					const state = yield* readStateFx(projectId);
 					if (expectedRevision !== undefined)
 						yield* assertExpectedRevisionFx(state, expectedRevision, "upsert-item");
-					const config = GameConfigSchema.parse({
-						...state.project.config,
-						items: {
-							...state.project.config.items,
-							[item.uid]: item,
-						},
-					});
+					const config = prepareGameConfigFn(
+						GameConfigSchema.parse({
+							...serializeGameConfigFn(state.project.config),
+							items: {
+								...Object.fromEntries(state.project.config.itemById),
+								[item.uid]: item,
+							},
+						}),
+					);
 					yield* assertTemplateReferencesFx(config, state.project.config, "upsert-item");
 					yield* assertUniqueLineUidsFx(config, "upsert-item");
 					return asCommitFn(
@@ -308,7 +313,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 				Effect.gen(function* () {
 					const state = yield* readStateFx(projectId);
 					yield* assertExpectedRevisionFx(state, expectedRevision, "delete-item");
-					const entry = Object.entries(state.project.config.items).find(
+					const entry = Array.from(state.project.config.itemById.entries()).find(
 						([, item]) => item.uid === itemUid,
 					);
 					if (entry === undefined)
@@ -331,14 +336,16 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 								config: state.project.config,
 								itemUid,
 							})).config
-						: GameConfigSchema.parse({
-								...state.project.config,
-								items: Object.fromEntries(
-									Object.entries(state.project.config.items).filter(
-										([uid]) => uid !== itemUid,
+						: prepareGameConfigFn(
+								GameConfigSchema.parse({
+									...serializeGameConfigFn(state.project.config),
+									items: Object.fromEntries(
+										Array.from(state.project.config.itemById.entries()).filter(
+											([uid]) => uid !== itemUid,
+										),
 									),
-								),
-							});
+								}),
+							);
 					return asCommitFn(
 						yield* commitFx({
 							state,
@@ -367,7 +374,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 	}) =>
 		Effect.gen(function* () {
 			const config = yield* Effect.try({
-				try: () => GameConfigSchema.parse(candidate),
+				try: () => prepareGameConfigFn(GameConfigSchema.parse(candidate)),
 				catch: (cause) =>
 					errorFn("replace-config", "The Editor project config is invalid.", cause),
 			});
@@ -410,7 +417,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 		expectedRevision: number | undefined,
 		changeFx: (state: ProjectState) => Effect.Effect<
 			{
-				readonly config: GameConfigSchema.Type;
+				readonly config: GameConfig;
 				readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
 				readonly resourceFileWrites?: ReadonlyArray<{
 					readonly uid: string;
@@ -783,50 +790,54 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 					);
 				const withoutMusicReference =
 					resource.type === "music"
-						? GameConfigSchema.parse({
-								...state.project.config,
-								items: Object.fromEntries(
-									Object.entries(state.project.config.items).map(
-										([uid, item]) => {
-											if (item.music !== resourceUid)
+						? prepareGameConfigFn(
+								GameConfigSchema.parse({
+									...serializeGameConfigFn(state.project.config),
+									items: Object.fromEntries(
+										Array.from(state.project.config.itemById.entries()).map(
+											([uid, item]) => {
+												if (item.music !== resourceUid)
+													return [
+														uid,
+														item,
+													];
+												const { music: _music, ...withoutMusic } = item;
 												return [
 													uid,
-													item,
+													withoutMusic,
 												];
-											const { music: _music, ...withoutMusic } = item;
-											return [
-												uid,
-												withoutMusic,
-											];
-										},
-									),
-								),
-								...(state.project.config.music === undefined
-									? {}
-									: {
-											music: {
-												...state.project.config.music,
-												playlist:
-													state.project.config.music.playlist.filter(
-														(uid) => uid !== resourceUid,
-													),
 											},
-										}),
-							})
+										),
+									),
+									...(state.project.config.music === undefined
+										? {}
+										: {
+												music: {
+													...state.project.config.music,
+													playlist:
+														state.project.config.music.playlist.filter(
+															(uid) => uid !== resourceUid,
+														),
+												},
+											}),
+								}),
+							)
 						: state.project.config;
 				const config =
 					resource.type === "sfx" && withoutMusicReference.sfx !== undefined
-						? GameConfigSchema.parse({
-								...withoutMusicReference,
-								sfx: {
-									...withoutMusicReference.sfx,
-									events: Object.fromEntries(
-										Object.entries(withoutMusicReference.sfx.events).filter(
-											([, uid]) => uid !== resourceUid,
+						? prepareGameConfigFn(
+								GameConfigSchema.parse({
+									...serializeGameConfigFn(withoutMusicReference),
+									sfx: {
+										...withoutMusicReference.sfx,
+										events: Object.fromEntries(
+											Object.entries(withoutMusicReference.sfx.events).filter(
+												([, uid]) => uid !== resourceUid,
+											),
 										),
-									),
-								},
-							})
+									},
+								}),
+							)
 						: withoutMusicReference;
 				const blockers = readGameResourceUsagesFn(config).filter(
 					(usage) => usage.resourceUid === resourceUid,

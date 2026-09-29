@@ -271,7 +271,7 @@ export const readItemDetailSourcesFx = Effect.fn("readItemDetailSourcesFx")(func
 	if (target.kind === "runtime" && targetItem === undefined) return unavailable;
 	const config = yield* GameConfigFx;
 	let targetItemUid =
-		target.kind === "runtime" ? targetItem?.item.uid : config.items[target.itemUid]?.uid;
+		target.kind === "runtime" ? targetItem?.item.uid : config.itemById.get(target.itemUid)?.uid;
 	if (targetItemUid === undefined) return unavailable;
 	const requestedItemUid = targetItemUid;
 
@@ -280,7 +280,7 @@ export const readItemDetailSourcesFx = Effect.fn("readItemDetailSourcesFx")(func
 		targetItemUid,
 	});
 	if (source.length === 0) {
-		for (const candidate of Object.values(config.items)) {
+		for (const candidate of config.itemById.values()) {
 			const owner = Option.getOrUndefined(narrowLineOwnerItemFn(candidate));
 			if (owner === undefined || owner.uid === targetItemUid) continue;
 			const lines = owner.lines;

@@ -29,12 +29,12 @@ import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import { GameSessionLayerFx } from "~/game-session/layer/GameSessionLayerFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 
 export namespace createGameSessionFx {
 	export interface Props<SaveError = unknown> {
-		config: GameConfigSchema.Type;
+		config: GameConfig;
 		state?: StateSchema.Type;
 		tickIntervalMs?: number;
 		startPaused?: boolean;

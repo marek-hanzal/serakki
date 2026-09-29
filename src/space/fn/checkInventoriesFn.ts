@@ -1,4 +1,4 @@
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { InventoryIssueSchema } from "~/space/schema/InventoryIssueSchema";
 import { readAuthoredSpaceIdsFn } from "~/space/fn/readAuthoredSpaceIdsFn";
@@ -10,7 +10,7 @@ export const checkInventoriesFn = ({
 	config,
 }: {
 	readonly runtime: RuntimeSchema.Type;
-	readonly config: GameConfigSchema.Type;
+	readonly config: GameConfig;
 }): readonly InventoryIssueSchema.Type[] => {
 	const reserved = readAuthoredSpaceIdsFn(config);
 	const templateUids = new Set(config.templates?.map(({ uid }) => uid) ?? []);

@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Effect } from "effect";
@@ -132,7 +133,7 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 		else events[event] = resourceUid;
 		assignSfxFn({
 			config: {
-				...project.config,
+				...serializeGameConfigFn(project.config),
 				sfx: {
 					events,
 				},

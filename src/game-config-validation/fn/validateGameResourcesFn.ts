@@ -1,6 +1,6 @@
 import { match, P } from "ts-pattern";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { GameSourceProvenanceSchema } from "~/game-config-source/schema/GameSourceProvenanceSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
@@ -13,8 +13,8 @@ export const validateGameResourcesFn = ({
 	provenance,
 	resources,
 }: {
-	config: GameConfigSchema.Type;
-	provenance: GameSourceProvenanceSchema.Type;
+	config: GameConfig;
+	provenance: GameSourceProvenance;
 	resources: ReadonlyArray<Pick<ResourceDescriptorSchema.Type, "uid" | "path" | "type">>;
 }) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
@@ -52,7 +52,7 @@ export const validateGameResourcesFn = ({
 				{
 					owner: "item",
 				},
-				({ ownerId }) => provenance.items[ownerId],
+				({ ownerId }) => provenance.itemSourceById.get(ownerId),
 			)
 			.with(
 				{

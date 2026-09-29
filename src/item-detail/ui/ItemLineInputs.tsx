@@ -1,3 +1,4 @@
+import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { match, P } from "ts-pattern";
 import { X } from "lucide-react";
 import { useItemLineInputController } from "~/item-detail/ui/useItemLineInputController";
@@ -70,7 +71,11 @@ export const ItemLineInputs = ({
 			})}
 		>
 			{inputs.map((input) => {
-				const item = game.config.items[input.itemUid];
+				const item = game.config.itemById.get(input.itemUid);
+				if (item === undefined)
+					throw new ItemNotFoundError({
+						itemUid: input.itemUid,
+					});
 				const total = input.quantity.max;
 				const showDistance =
 					input.type === "materials"

@@ -20,12 +20,11 @@ const DeleteBlockerLink = ({
 	readonly project: Project;
 }) => {
 	const translator = useTranslator();
-	if (
-		blocker.path[0] === "items" &&
-		typeof blocker.path[1] === "string" &&
-		project.config.items[blocker.path[1]] !== undefined
-	) {
-		const owner = project.config.items[blocker.path[1]];
+	const owner =
+		blocker.path[0] === "items" && typeof blocker.path[1] === "string"
+			? project.config.itemById.get(blocker.path[1])
+			: undefined;
+	if (owner !== undefined) {
 		return (
 			<ButtonLink
 				to="/editor/$projectId/editor/items/$itemUid/detail/$sectionId"

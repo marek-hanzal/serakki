@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { prepareItemForSaveFn } from "~/item-authoring/fn/prepareItemForSaveFn";
 
 const readIssuePathFn = (path: readonly PropertyKey[]): string =>
@@ -23,7 +23,7 @@ export const saveWithRepositoryFx = Effect.fn("saveEditorItemWithRepositoryFx")(
 	projectId,
 	repository,
 }: {
-	readonly config: GameConfigSchema.Type;
+	readonly config: GameConfig;
 	readonly expectedRevision?: number;
 	readonly item: Pick<ItemSchema.Type, "uid"> & Record<string, unknown>;
 	readonly projectId: string;

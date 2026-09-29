@@ -82,7 +82,7 @@ export const OutcomeControl = ({ onChangeFn, value }: OutcomeControlProps) => {
 					<OutcomeOption
 						label={label}
 						entries={collections[index].entries}
-						items={project.config.items}
+						items={project.config.itemById}
 					/>
 				)}
 				label={translator.textFn("Outcome sets")}

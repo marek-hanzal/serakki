@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match } from "ts-pattern";
 import { createId } from "@paralleldrive/cuid2";
 import { Effect } from "effect";
@@ -37,9 +38,7 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 				message: "A line batch requires 1–20 operations.",
 			}),
 		);
-	const items = {
-		...project.config.items,
-	};
+	const items = new Map(project.config.itemById);
 	const targets = new Set<string>();
 	const touched = new Map<string, number[]>();
 	const applied: editLinesFx.AppliedOperation[] = [];
@@ -53,9 +52,8 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 					message: `Operation ${index + 1} (${operation.operation}, item ${itemUid}, line ${lineUid}): ${message}`,
 				}),
 			);
-		const item = items[itemUid];
-		if (!Object.hasOwn(items, itemUid) || item === undefined)
-			return yield* failFx(`Item ${itemUid} does not exist.`);
+		const item = items.get(itemUid);
+		if (item === undefined) return yield* failFx(`Item ${itemUid} does not exist.`);
 		if (revision !== project.revision)
 			return yield* Effect.fail(
 				new ProjectRepositoryError({
@@ -111,10 +109,10 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 					),
 			)
 			.exhaustive();
-		items[itemUid] = {
+		items.set(itemUid, {
 			...item,
 			lines,
-		};
+		});
 		const indices = touched.get(itemUid) ?? [];
 		indices.push(index + 1);
 		touched.set(itemUid, indices);
@@ -122,15 +120,15 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 	// Validate completed items, not intermediate states between edits on the same owner.
 	for (const [itemUid, indices] of touched) {
 		const result = prepareItemForSaveFn({
-			candidate: items[itemUid],
+			candidate: items.get(itemUid),
 			config: {
 				...project.config,
-				items,
+				itemById: items,
 			},
 		});
 		if (!result.success) {
 			const originalLineUids = new Set(
-				project.config.items[itemUid]?.lines.map((line) => line.uid) ?? [],
+				project.config.itemById.get(itemUid)?.lines.map((line) => line.uid) ?? [],
 			);
 			const details = result.issues.slice(0, 3).map((issue) => {
 				const lineIndex =
@@ -138,7 +136,7 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 						? issue.path[1]
 						: undefined;
 				const lineUid =
-					lineIndex === undefined ? undefined : items[itemUid]?.lines[lineIndex]?.uid;
+					lineIndex === undefined ? undefined : items.get(itemUid)?.lines[lineIndex]?.uid;
 				const existingLineUid =
 					lineUid !== undefined && originalLineUids.has(lineUid) ? lineUid : undefined;
 				const operationIndex = applied.findIndex(
@@ -157,26 +155,38 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 				}),
 			);
 		}
-		items[itemUid] = result.item;
+		items.set(itemUid, result.item);
+	}
+
+	const committedOperations: editLinesFx.AppliedOperation[] = [];
+	for (const operation of applied) {
+		if (operation.operation === "delete") {
+			committedOperations.push(operation);
+			continue;
+		}
+		const line = items
+			.get(operation.itemUid)
+			?.lines.find((line) => line.uid === operation.line.uid);
+		if (line === undefined)
+			return yield* Effect.fail(
+				new ProjectOperationError({
+					reason: "invalid-item",
+					message: `Canonical line ${operation.line.uid} is missing after preparation.`,
+				}),
+			);
+		committedOperations.push({
+			...operation,
+			line,
+		});
 	}
 	const commit = yield* repository.replaceConfigFx({
 		projectId: project.projectId,
 		expectedRevision: revision,
-		config: {
+		config: serializeGameConfigFn({
 			...project.config,
-			items,
-		},
+			itemById: items,
+		}),
 	});
-	const committedOperations = applied.map((operation) =>
-		operation.operation === "delete"
-			? operation
-			: {
-					...operation,
-					line: items[operation.itemUid]!.lines.find(
-						(line) => line.uid === operation.line.uid,
-					)!,
-				},
-	);
 	return {
 		commit,
 		operations: committedOperations,

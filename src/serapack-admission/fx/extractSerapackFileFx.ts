@@ -1,3 +1,5 @@
+import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { match } from "ts-pattern";
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -95,8 +97,8 @@ export const extractSerapackFileFx = Effect.fn("extractSerapackFileFx")(function
 			provenance: sourceProvenance,
 		})),
 		...validateGameResourcesFn({
-			config,
-			provenance: sourceProvenance,
+			config: prepareGameConfigFn(config),
+			provenance: prepareGameSourceProvenanceFn(sourceProvenance),
 			resources,
 		}),
 	];

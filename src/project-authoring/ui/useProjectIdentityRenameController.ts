@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
@@ -99,7 +100,7 @@ export const useProjectIdentityRenameController = ({
 				return;
 			try {
 				await runRenameFn({
-					config: project.config,
+					config: serializeGameConfigFn(project.config),
 					expectedRevision: project.revision,
 					newProjectId,
 					isNavigationPendingFn: () => router.state.status === "pending",

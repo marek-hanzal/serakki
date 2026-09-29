@@ -43,13 +43,13 @@ export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Typ
 								project.config.templates,
 							);
 						const targetId = merge.target.itemUid;
-						return `${translator.textFn("Merge")} ${index + 1} — ${project.config.items[targetId]?.title || targetId}`;
+						return `${translator.textFn("Merge")} ${index + 1} — ${project.config.itemById.get(targetId)?.title || targetId}`;
 					}}
 					renderItemContentFn={(index, label) => (
 						<MergeOption
 							label={label}
 							merge={merges[index]}
-							items={project.config.items}
+							items={project.config.itemById}
 						/>
 					)}
 					itemSearchTermsFn={(index) => [
@@ -60,7 +60,7 @@ export const MergesCollectionDetail = ({ item }: { readonly item: ItemSchema.Typ
 						merges[index].effect,
 					]}
 					itemRelatedSearchTermsFn={(index) =>
-						readCapabilityRelatedTermsFn(merges[index], project.config.items)
+						readCapabilityRelatedTermsFn(merges[index], project.config.itemById)
 					}
 					label={translator.textFn("Merges")}
 					navigationCard

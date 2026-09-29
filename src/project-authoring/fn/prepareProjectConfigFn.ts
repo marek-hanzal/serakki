@@ -148,7 +148,7 @@ export const prepareProjectConfigFn = ({
 			if (!checkAll && equalProjectValueFn(template, previousTemplates.get(template.uid)))
 				return;
 			template.board.forEach((cell, cellIndex) => {
-				if (project.config.items[cell.itemUid] === undefined)
+				if (project.config.itemById.get(cell.itemUid) === undefined)
 					issues.push({
 						path: [
 							"templates",

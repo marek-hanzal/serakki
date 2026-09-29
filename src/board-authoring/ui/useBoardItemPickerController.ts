@@ -1,5 +1,5 @@
 import { useEditorItemSearchOptions } from "~/authoring-form/ui/useEditorItemSearchOptions";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { EditorSearchOption } from "~/editor-control/ui/EditorSearchCombobox";
 
 export namespace useBoardItemPickerController {
@@ -9,7 +9,7 @@ export namespace useBoardItemPickerController {
 	}
 
 	export interface Output {
-		readonly items: GameConfigSchema.Type["items"];
+		readonly items: GameConfig["itemById"];
 		readonly options: ReadonlyArray<EditorSearchOption>;
 		readonly selectItemFn: (itemUid: string) => void;
 	}

@@ -1,6 +1,10 @@
+import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
+import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 
 import type { GameSourceProvenanceSchema } from "~/game-config-source/schema/GameSourceProvenanceSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
@@ -18,12 +22,12 @@ const validateCanonicalIdsFn = ({
 	config,
 	provenance,
 }: {
-	readonly config: GameConfigSchema.Type;
-	readonly provenance: GameSourceProvenanceSchema.Type;
+	readonly config: GameConfig;
+	readonly provenance: GameSourceProvenance;
 }) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 
-	for (const [key, item] of Object.entries(config.items)) {
+	for (const [key, item] of config.itemById) {
 		if (item.uid === key) continue;
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.ConfigKeyUidMismatch,
@@ -33,7 +37,7 @@ const validateCanonicalIdsFn = ({
 				key,
 				"uid",
 			],
-			source: provenance.items[key],
+			source: provenance.itemSourceById.get(key),
 			message: `Item record key ${key} differs from embedded UID ${item.uid}.`,
 			entity: DiagnosticRecordEntityEnumSchema.enum.Item,
 			key,
@@ -53,9 +57,11 @@ export namespace validateGameConfigFx {
 
 /** Runs every semantic rule owned by the completed-game validation boundary. */
 export const validateGameConfigFx = Effect.fn("validateGameConfigFx")(function* ({
-	config,
-	provenance,
+	config: canonicalConfig,
+	provenance: canonicalProvenance,
 }: validateGameConfigFx.Props) {
+	const config = prepareGameConfigFn(canonicalConfig);
+	const provenance = prepareGameSourceProvenanceFn(canonicalProvenance);
 	const diagnostics = [
 		validateCanonicalIdsFn({
 			config,

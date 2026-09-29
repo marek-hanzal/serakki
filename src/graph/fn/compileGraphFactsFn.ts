@@ -1,6 +1,6 @@
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
 import { match, P } from "ts-pattern";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GraphEdge, GraphFacts, GraphNode, GraphOperation } from "~/graph/type/GraphFacts";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
@@ -22,7 +22,7 @@ const orderFn = (
 };
 
 /** Compiles occurrences, never availability: even impossible guards and zero-chance rolls are facts. */
-export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts => {
+export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	const nodes = new Map<string, GraphNode>();
 	const templates = new Map(
 		(config.templates ?? []).map((template) => [
@@ -48,7 +48,7 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 		const node = match(kind)
 			.returnType<GraphNode>()
 			.with("item", () => {
-				const item = Object.hasOwn(config.items, key) ? config.items[key] : undefined;
+				const item = config.itemById.get(key);
 				return {
 					...base,
 					title: item?.title ?? key,
@@ -613,7 +613,7 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 			});
 		}
 	};
-	for (const key of Object.keys(config.items).sort())
+	for (const key of Array.from(config.itemById.keys()).sort())
 		nodeFn("item", key, [
 			"items",
 			key,
@@ -623,8 +623,9 @@ export const compileGraphFactsFn = (config: GameConfigSchema.Type): GraphFacts =
 			"templates",
 			index,
 		]);
-	for (const key of Object.keys(config.items).sort()) {
-		const item = config.items[key]!;
+	for (const [key, item] of Array.from(config.itemById.entries()).sort(([left], [right]) =>
+		left < right ? -1 : left > right ? 1 : 0,
+	)) {
 		const owner = `item:${key}`;
 		const base = [
 			"items",

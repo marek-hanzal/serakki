@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { z } from "zod";
 
 import type { ProjectCommit } from "~/project-authoring/type/Project";
@@ -50,7 +51,7 @@ const materializeProjectRecordFn = (transport: z.infer<typeof projectTransportSc
 		createdAtMs: record.createdAtMs,
 		updatedAtMs: record.updatedAtMs,
 		revision: record.revision,
-		config: record.config,
+		config: prepareGameConfigFn(record.config),
 	};
 };
 

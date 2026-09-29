@@ -19,9 +19,7 @@ export const editItemFx = Effect.fn("editItemFx")(function* ({
 	readonly project: Project;
 	readonly repository: ProjectRepositoryService;
 }) {
-	const current = Object.hasOwn(project.config.items, input.itemUid)
-		? project.config.items[input.itemUid]
-		: undefined;
+	const current = project.config.itemById.get(input.itemUid);
 	if (current === undefined)
 		return yield* Effect.fail(new Error(`Item ${input.itemUid} does not exist.`));
 	if (input.revision !== undefined && input.revision !== project.revision)

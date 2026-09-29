@@ -25,7 +25,7 @@ export const NotFound = ({ uid }: { readonly uid: string }) => {
 					projectId: project.projectId,
 					itemUid: uid,
 					visibleRevision: project.revision,
-					itemCount: Object.keys(project.config.items).length,
+					itemCount: project.config.itemById.size,
 					pathname: window.location.pathname,
 				},
 			}),

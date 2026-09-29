@@ -1,5 +1,5 @@
 import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readGameDiagnosticItemReferenceFn } from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
 import type { GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistorySchema";
 import type { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticReferenceSchema";
@@ -55,7 +55,7 @@ export const readGameDiagnosticRelatedItemsResultFn = ({
 	transition,
 	value,
 }: {
-	readonly config: GameConfigSchema.Type;
+	readonly config: GameConfig;
 	readonly transition: GameTransition;
 	readonly value: unknown;
 }): {
@@ -124,7 +124,7 @@ const omitResolvedItemIdsFn = (
 		: details;
 
 const readJobsFn = (
-	config: GameConfigSchema.Type,
+	config: GameConfig,
 	runtime: RuntimeSchema.Type,
 	runtimes: readonly RuntimeSchema.Type[],
 ) =>
@@ -139,7 +139,7 @@ const readJobsFn = (
 	}));
 
 const readQueueFn = (
-	config: GameConfigSchema.Type,
+	config: GameConfig,
 	runtime: RuntimeSchema.Type,
 	runtimes: readonly RuntimeSchema.Type[],
 ) =>
@@ -188,7 +188,7 @@ export const readGameDiagnosticHistoryEntryFn = ({
 	observedAt,
 	transition,
 }: {
-	readonly config: GameConfigSchema.Type;
+	readonly config: GameConfig;
 	readonly elapsedSincePreviousMs: number | null;
 	readonly observedAt: string;
 	readonly transition: GameTransition;

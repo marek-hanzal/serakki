@@ -5,13 +5,11 @@ import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
 
-type ItemTitles = Readonly<
-	Record<
-		string,
-		{
-			readonly title: string;
-		}
-	>
+type ItemTitles = ReadonlyMap<
+	string,
+	{
+		readonly title: string;
+	}
 >;
 
 const projectOutcomeFn = (
@@ -87,7 +85,7 @@ const projectOutcomeFn = (
 				placement: outcome.placement,
 				quantity: outcome.quantity,
 				rules: outcome.rules,
-				title: items[outcome.itemUid]?.title ?? outcome.itemUid,
+				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
 			}),
 		)
 		.exhaustive();

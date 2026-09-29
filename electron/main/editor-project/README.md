@@ -22,6 +22,8 @@ One GUI Electron main or Node CLI process owns the physical Editor project repos
 
 The filesystem repository implements product capabilities; it does not own their schemas or renderer presentation. Renderer code sees no managed project path, file handle, native object or mutable repository state. A browser-selected Resource contributes only its native source path so Electron main can stream or copy it without an IPC byte payload.
 
+Internal `Project` and `ProjectCommit` values carry a prepared `GameConfig` with `itemById`. Native IPC dispatch uses [`serializeProjectFn`](../../../src/project-authoring/fn/serializeProjectFn.ts) to publish the unchanged canonical transport shape; renderer [`ProjectPayloadSchema`](../../../src/project-authoring/schema/ProjectPayloadSchema.ts) validates and prepares that payload again. Raw config write requests remain canonical, while repository readers and authoring projections use the map. Resource bytes, revision policy and the portable file set are unchanged.
+
 ## Dependency shape
 
 This island has deliberate cross-process and lifecycle coupling:

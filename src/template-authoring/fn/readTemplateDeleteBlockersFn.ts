@@ -1,15 +1,15 @@
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
 
 /** Editor and MCP use the canonical reference traversal, including every outcome owner. */
-export const readTemplateDeleteBlockersFn = (config: GameConfigSchema.Type, templateUid: string) =>
+export const readTemplateDeleteBlockersFn = (config: GameConfig, templateUid: string) =>
 	validateConfigReferencesFn({
 		config: {
 			...config,
 			templates: config.templates?.filter((entry) => entry.uid !== templateUid),
 		},
 		provenance: {
-			items: {},
+			itemSourceById: new Map(),
 		},
 	})
 		.filter(

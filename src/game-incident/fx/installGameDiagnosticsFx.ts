@@ -11,7 +11,7 @@ import {
 import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { GAME_DIAGNOSTIC_HISTORY_LIMIT } from "~/game-incident/constant/GameDiagnosticHistoryLimit";
 import {
 	readGameDiagnosticHistoryEntryFn,
@@ -36,7 +36,7 @@ type GameDiagnosticsSession = Pick<
 
 export namespace installGameDiagnosticsFx {
 	export type Props = {
-		readonly config: GameConfigSchema.Type;
+		readonly config: GameConfig;
 		readonly restored: boolean;
 		readonly runRendererEffectFn: <Value>(effect: Effect.Effect<Value, never, never>) => Value;
 		readonly session: GameDiagnosticsSession;

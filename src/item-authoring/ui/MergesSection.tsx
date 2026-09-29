@@ -16,7 +16,7 @@ import { MergeDraftDefault } from "~/item-authoring/ui/MergeDraftDefault";
 import { MergeField } from "~/item-authoring/ui/MergeField";
 import { useFormSession } from "~/item-authoring/ui/FormContext";
 import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemSearchOptions";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationIssues";
 
 const MergeFields = ({
@@ -33,7 +33,7 @@ const MergeFields = ({
 	readonly invalidMergeFocus?: EditorCollectionSelector.FocusRequest;
 	readonly onChangeFn: (value: ProductionDraft.Merge[] | undefined) => void;
 	readonly sourceUnitsEnabled: boolean;
-	readonly targetItems: GameConfigSchema.Type["items"];
+	readonly targetItems: GameConfig["itemById"];
 	readonly value: ProductionDraft.Merge[] | undefined;
 }) => {
 	const translator = useTranslator();
@@ -137,7 +137,7 @@ const MergeFields = ({
 											action: P.union("use", "consume", "spend"),
 										},
 										({ target }) => {
-											const item = targetItems[target.itemUid];
+											const item = targetItems.get(target.itemUid);
 											return item?.uid === currentItemUid
 												? sourceUnitsEnabled
 												: item?.units !== undefined;
@@ -166,7 +166,7 @@ export const MergesSection = () => {
 					initialSelectedIndex={mergeIndex ?? 0}
 					invalidMergeFocus={invalidMergeFocus}
 					sourceUnitsEnabled={sourceUnitsEnabled}
-					targetItems={project.config.items}
+					targetItems={project.config.itemById}
 					value={merge}
 					onChangeFn={(next) => form.setFieldValue("merge", next)}
 				/>

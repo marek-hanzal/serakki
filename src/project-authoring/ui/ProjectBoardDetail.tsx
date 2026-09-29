@@ -85,7 +85,7 @@ export const ProjectBoardDetail = ({
 					cells={template?.board ?? []}
 					height={size.height}
 					width={size.width}
-					items={project.config.items}
+					items={project.config.itemById}
 					mode="detail"
 					projectId={project.projectId}
 				/>

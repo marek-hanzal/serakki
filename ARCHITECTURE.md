@@ -70,10 +70,12 @@ Each live Game owns one child Game Session runtime and Scope. HMR may restart ap
 Serakki has three game forms:
 
 ```text
-GameConfig → validated static definition
+GameConfig → prepared static definition with a read-only Item catalog
 Runtime    → canonical live gameplay snapshot
 State      → serializable gameplay state
 ```
+
+`GameConfigSchema` is the canonical JSON/IPC shape. At admission, `prepareGameConfigFn` creates the detached `GameConfig` snapshot with `itemById`; runtime, hydration and presentation read that catalog rather than arbitrary properties of a record. `serializeGameConfigFn` produces the canonical DTO at write/transport boundaries. The two representations have one-way preparation and explicit publication, not synchronized mutable stores.
 
 Game Runtime owns one `SubscriptionRef<CommittedTransition>`:
 

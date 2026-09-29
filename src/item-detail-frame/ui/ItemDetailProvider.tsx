@@ -138,7 +138,7 @@ export const ItemDetailProvider = ({
 			origin = null,
 		}: Parameters<ItemDetailControl["openItemDefinitionDetailFx"]>[0]) =>
 			Effect.suspend(() => {
-				const item = game.config.items[itemUid];
+				const item = game.config.itemById.get(itemUid);
 				if (item === undefined) return Effect.succeed(false);
 				return openTargetFx({
 					kind: "definition",

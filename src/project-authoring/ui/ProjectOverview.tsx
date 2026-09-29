@@ -9,7 +9,7 @@ import { LinkButtonLink } from "~/ui/ui/LinkButton";
 /** Presents project-wide content and artwork summaries. */
 export const ProjectOverview = ({ project }: { readonly project: Project }) => {
 	const translator = useTranslator();
-	const items = Object.values(project.config.items);
+	const items = Array.from(project.config.itemById.values());
 	const itemCount = items.length;
 	const artworkCount = project.resources.filter(({ type }) => type === "artwork").length;
 

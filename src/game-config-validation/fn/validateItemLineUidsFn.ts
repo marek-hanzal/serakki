@@ -1,7 +1,7 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
-import type { GameSourceProvenanceSchema } from "~/game-config-source/schema/GameSourceProvenanceSchema";
+import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
 import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
@@ -10,8 +10,8 @@ import { readItemDefaultLineConflictsFn } from "./readItemDefaultLineConflictsFn
 
 export namespace validateItemLineUidsFn {
 	export interface Props {
-		config: GameConfigSchema.Type;
-		provenance: GameSourceProvenanceSchema.Type;
+		config: GameConfig;
+		provenance: GameSourceProvenance;
 	}
 }
 
@@ -19,7 +19,7 @@ export namespace validateItemLineUidsFn {
 export const validateItemLineUidsFn = ({ config, provenance }: validateItemLineUidsFn.Props) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	const firstByUid = new Map<IdSchema.Type, DiagnosticPathSchema.Type>();
-	for (const [ownerItemUid, item] of Object.entries(config.items)) {
+	for (const [ownerItemUid, item] of config.itemById) {
 		const defaultConflicts = new Map(
 			readItemDefaultLineConflictsFn(ownerItemUid, item).map((conflict) => [
 				conflict.path[3],
@@ -41,7 +41,7 @@ export const validateItemLineUidsFn = ({ config, provenance }: validateItemLineU
 					code: DiagnosticCodeEnumSchema.enum.LineMultipleSelections,
 					severity: DiagnosticSeverityEnumSchema.enum.Error,
 					...conflict,
-					source: provenance.items[ownerItemUid],
+					source: provenance.itemSourceById.get(ownerItemUid),
 					selection: "default",
 					ownerItemUid,
 				});
@@ -51,7 +51,7 @@ export const validateItemLineUidsFn = ({ config, provenance }: validateItemLineU
 					code: DiagnosticCodeEnumSchema.enum.LineDuplicateUid,
 					severity: DiagnosticSeverityEnumSchema.enum.Error,
 					path: lineUidPath,
-					source: provenance.items[ownerItemUid],
+					source: provenance.itemSourceById.get(ownerItemUid),
 					message: `Line UID ${entry.line.uid} is duplicated at ${JSON.stringify(previousPath)} and ${JSON.stringify(lineUidPath)}. Line UIDs must be unique across the project.`,
 					ownerItemUid,
 					lineUid: entry.line.uid,

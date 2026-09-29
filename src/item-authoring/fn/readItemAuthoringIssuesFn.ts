@@ -1,5 +1,5 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readItemDefaultLineConflictsFn } from "~/game-config-validation/fn/readItemDefaultLineConflictsFn";
 import { readTemplateReferenceIssuesFn } from "./readTemplateReferenceIssuesFn";
 
@@ -14,7 +14,7 @@ export namespace readItemAuthoringIssuesFn {
 // biome-ignore-start lint/complexity/noExcessiveCognitiveComplexity: Independent line, template, merge, and input checks append field-local issues in form order.
 export const readItemAuthoringIssuesFn = (
 	item: ItemSchema.Type,
-	config: GameConfigSchema.Type,
+	config: GameConfig,
 ): readItemAuthoringIssuesFn.Issue[] => {
 	const issues: readItemAuthoringIssuesFn.Issue[] = [];
 	for (const conflict of readItemDefaultLineConflictsFn(item.uid, item))
@@ -23,7 +23,7 @@ export const readItemAuthoringIssuesFn = (
 			message: conflict.message,
 		});
 	const otherLineUids = new Set(
-		Object.values(config.items)
+		Array.from(config.itemById.values())
 			.filter((owner) => owner.uid !== item.uid)
 			.flatMap((owner) => owner.lines.map((line) => line.uid)),
 	);
@@ -56,7 +56,7 @@ export const readItemAuthoringIssuesFn = (
 		const target =
 			merge.action === "space" || merge.target.itemUid === item.uid
 				? item
-				: config.items[merge.target.itemUid];
+				: config.itemById.get(merge.target.itemUid);
 		if (target === undefined || target.units !== undefined) continue;
 		issues.push({
 			path: [
@@ -89,7 +89,7 @@ export const readItemAuthoringIssuesFn = (
 			const target =
 				input.query.selector.itemUid === item.uid
 					? item
-					: config.items[input.query.selector.itemUid];
+					: config.itemById.get(input.query.selector.itemUid);
 			if (target === undefined || target.units !== undefined) continue;
 			issues.push({
 				path: [

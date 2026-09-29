@@ -26,7 +26,7 @@ export const EditorItemSpotlight = ({
 			onCloseFn={closeFn}
 			onSelectItemFn={selectItemFn}
 			options={options.map((option) => ({
-				artwork: <EditorItemSearchThumbnail item={items[option.id]} />,
+				artwork: <EditorItemSearchThumbnail item={items.get(option.id)} />,
 				itemUid: option.id,
 				label: option.label,
 				terms: option.terms,

@@ -1,8 +1,8 @@
 import { readItemTemplateReferencesFn } from "~/game-config-validation/fn/readItemTemplateReferencesFn";
 import { match } from "ts-pattern";
 
-import type { GameSourceProvenanceSchema } from "~/game-config-source/schema/GameSourceProvenanceSchema";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
@@ -27,12 +27,12 @@ const validateSelectorReferenceFn = ({
 	path,
 	source,
 }: {
-	config: GameConfigSchema.Type;
+	config: GameConfig;
 	selector: SelectorSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }): GameDiagnosticsSchema.Type => {
-	if (config.items[selector.itemUid] !== undefined) return [];
+	if (config.itemById.get(selector.itemUid) !== undefined) return [];
 	return [
 		{
 			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
@@ -55,7 +55,7 @@ const validateWhenReferenceFn = ({
 	path,
 	source,
 }: {
-	config: GameConfigSchema.Type;
+	config: GameConfig;
 	when: WhenSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
@@ -79,7 +79,7 @@ const validateActionReferencesFn = ({
 	rules,
 	source,
 }: {
-	config: GameConfigSchema.Type;
+	config: GameConfig;
 	inputs: ReadonlyArray<{
 		input: UnitsSchema.Type;
 		index: number;
@@ -135,7 +135,7 @@ const validateLineReferencesFn = ({
 	path,
 	source,
 }: {
-	config: GameConfigSchema.Type;
+	config: GameConfig;
 	line: LineSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
@@ -187,13 +187,13 @@ const validateOutcomeFn = ({
 	path,
 	source,
 }: {
-	config: GameConfigSchema.Type;
+	config: GameConfig;
 	drop: OutcomeSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
-	if (drop.type === "item" && config.items[drop.itemUid] === undefined) {
+	if (drop.type === "item" && config.itemById.get(drop.itemUid) === undefined) {
 		diagnostics.push({
 			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 			severity: DiagnosticSeverityEnumSchema.enum.Error,
@@ -237,7 +237,7 @@ const validateOutcomeReferencesFn = ({
 	path,
 	source,
 }: {
-	config: GameConfigSchema.Type;
+	config: GameConfig;
 	outcome: OutcomeTableSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
@@ -290,8 +290,8 @@ const validateOutcomeReferencesFn = ({
 
 export namespace validateConfigReferencesFn {
 	export interface Props {
-		config: GameConfigSchema.Type;
-		provenance: GameSourceProvenanceSchema.Type;
+		config: GameConfig;
+		provenance: GameSourceProvenance;
 	}
 }
 
@@ -317,7 +317,7 @@ export const validateConfigReferencesFn = ({
 
 	for (const [templateIndex, template] of (config.templates ?? []).entries()) {
 		for (const [cellIndex, cell] of template.board.entries()) {
-			if (config.items[cell.itemUid] !== undefined) continue;
+			if (config.itemById.get(cell.itemUid) !== undefined) continue;
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
@@ -354,8 +354,8 @@ export const validateConfigReferencesFn = ({
 		});
 	}
 
-	for (const [itemUid, item] of Object.entries(config.items)) {
-		const source = provenance.items[itemUid];
+	for (const [itemUid, item] of config.itemById) {
+		const source = provenance.itemSourceById.get(itemUid);
 		if (item.lifetime !== undefined) {
 			diagnostics.push(
 				...validateActionReferencesFn({
@@ -419,7 +419,7 @@ export const validateConfigReferencesFn = ({
 						effect: TargetEffectSchema.enum.Replace,
 					},
 					({ result }) => {
-						if (config.items[result] !== undefined) {
+						if (config.itemById.get(result) !== undefined) {
 							return;
 						}
 						diagnostics.push({

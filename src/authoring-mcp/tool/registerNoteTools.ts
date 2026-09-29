@@ -109,9 +109,7 @@ const readExcerptFn = (content: string) => {
 
 const readNoteLinksFn = (note: NoteSchema.Type, project: Project) => [
 	...note.itemUids.map((uid) => {
-		const item = Object.hasOwn(project.config.items, uid)
-			? project.config.items[uid]
-			: undefined;
+		const item = project.config.itemById.get(uid);
 		return `Item: ${item?.title ?? "Missing item"} [${uid}]`;
 	}),
 	...note.resourceUids.map((uid) => {

@@ -3,7 +3,7 @@ import { match } from "ts-pattern";
 
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
 import { EditorCollectionOption } from "~/editor-control/ui/EditorCollectionOption";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { OutcomePresentation } from "~/production-authoring/fn/readOutcomePresentationFn";
 
@@ -66,7 +66,7 @@ export const OutcomeOption = ({
 }: {
 	readonly label: string;
 	readonly entries: readonly OutcomePresentation[];
-	readonly items: GameConfigSchema.Type["items"];
+	readonly items: GameConfig["itemById"];
 	readonly summary?: string;
 }) => {
 	const previews = readOutcomePreviewsFn(entries);
@@ -85,7 +85,7 @@ export const OutcomeOption = ({
 					size="md"
 					className="rounded-md"
 					resourceUids={
-						items[id]?.artwork.default ?? [
+						items.get(id)?.artwork.default ?? [
 							"",
 						]
 					}

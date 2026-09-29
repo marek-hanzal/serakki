@@ -1,7 +1,7 @@
 import { Effect, Layer } from "effect";
 
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -14,7 +14,7 @@ import { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
 import { applyMergeRuntimeFx } from "~/item-merge/fx/applyMergeRuntimeFx";
 
 interface GameRuntimeLayerProps {
-	config: GameConfigSchema.Type;
+	config: GameConfig;
 	initialRuntime?: RuntimeSchema.Type;
 }
 

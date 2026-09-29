@@ -2,7 +2,7 @@ import { match } from "ts-pattern";
 
 import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 
@@ -54,14 +54,14 @@ const readJobAudioCueFn = (
 		readonly type: AudibleGameEvent;
 		readonly itemUid: string;
 	},
-	items: GameConfigSchema.Type["items"],
+	items: GameConfig["itemById"],
 	strength: number,
 ): GameEventAudioCue | undefined =>
-	items[event.itemUid]?.ui === "simple" ? undefined : cueFn(event.type, strength);
+	items.get(event.itemUid)?.ui === "simple" ? undefined : cueFn(event.type, strength);
 
 const readGameAudioCueFn = (
 	event: GameEvent,
-	items: GameConfigSchema.Type["items"],
+	items: GameConfig["itemById"],
 ): GameEventAudioCue | undefined =>
 	match(event)
 		.with(
@@ -204,7 +204,7 @@ const readGameAudioCueFn = (
 
 const coalesceCuesFn = (
 	events: ReadonlyArray<GameEvent>,
-	items: GameConfigSchema.Type["items"],
+	items: GameConfig["itemById"],
 ): ReadonlyArray<GameEventAudioCue> => {
 	const cues: Array<GameEventAudioCue> = [];
 	const indexByEvent = new Map<GameEventEnumSchema.Type, number>();
@@ -232,7 +232,7 @@ const coalesceCuesFn = (
 /** Projects one committed event batch into a small, readable set of audio intentions. */
 export const readGameAudioCuesFn = (
 	batch: GameEventBatchSchema.Type,
-	items: GameConfigSchema.Type["items"],
+	items: GameConfig["itemById"],
 ): ReadonlyArray<GameAudioCue> => {
 	const cues = coalesceCuesFn(batch.events, items);
 	if (cues.length <= maximumBatchCues) return cues;
@@ -257,7 +257,7 @@ export const readGameAudioCuesFn = (
 /** Filters by the captured event-time Space; endpoint snapshots cannot reconstruct earlier movement or ancestry. */
 export const readVisibleGameAudioCuesFn = (
 	transition: CommittedTransitionSchema.Type,
-	items: GameConfigSchema.Type["items"],
+	items: GameConfig["itemById"],
 ): ReadonlyArray<GameAudioCue> => {
 	const visibleEvents = transition.events.filter((event) => {
 		const space = match(event)

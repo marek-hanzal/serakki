@@ -1,5 +1,5 @@
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { bindSelfPaidUnitsInputsToOwnerFn } from "./bindSelfPaidUnitsInputsToOwnerFn";
 import { readItemAuthoringIssuesFn } from "./readItemAuthoringIssuesFn";
 
@@ -17,7 +17,7 @@ export namespace prepareItemForSaveFn {
 
 	export interface Props {
 		readonly candidate: unknown;
-		readonly config: GameConfigSchema.Type;
+		readonly config: GameConfig;
 	}
 }
 
