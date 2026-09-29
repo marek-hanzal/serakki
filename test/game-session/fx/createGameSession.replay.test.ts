@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -10,7 +11,7 @@ import { emitCompletedEventFx } from "./createGameSession.test/fixture";
 describe("createGameSessionFx / transition replay", () => {
 	it("exposes its authoritative committed transition source as truly read-only", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 
@@ -22,7 +23,7 @@ describe("createGameSessionFx / transition replay", () => {
 	});
 	it("replays one exact current committed transition and then every later commit in order", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		type ObservedTransition = {
@@ -120,7 +121,7 @@ describe("createGameSessionFx / transition replay", () => {
 	});
 	it("does not replay the initial committed transition to React subscribers", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		const initial = session.getSnapshotFn();

@@ -1,3 +1,4 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { selectItemCollectionFn } from "~/item-authoring/fn/selectItemCollectionFn";
 import { describe, expect, it } from "vitest";
 
@@ -7,10 +8,10 @@ import { createGraphProject } from "./support/createToolProject";
 describe("readItemCollectionTextFn", () => {
 	it("finds keyword-only aliases with the same fuzzy query in Editor and MCP", () => {
 		const project = createGraphProject();
-		project.config.items.forge.keywords = "currency\ncoins money";
+		requireConfigItem(project.config, "forge").keywords = "currency\ncoins money";
 		const query = "currncy";
 		const items = selectItemCollectionFn({
-			items: Object.values(project.config.items),
+			items: Array.from(project.config.itemById.values()),
 			notedItemUids: new Set(),
 			query,
 			view: "name",

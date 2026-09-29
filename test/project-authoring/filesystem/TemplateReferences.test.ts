@@ -1,3 +1,5 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -109,7 +111,7 @@ it.each([
 		];
 		for (const patch of patches) {
 			const item = ItemSchema.parse({
-				...project.config.items.water,
+				...requireConfigItem(project.config, "water"),
 				...patch,
 			});
 			await expect(
@@ -127,9 +129,9 @@ it.each([
 						projectId: project.projectId,
 						expectedRevision: project.revision,
 						config: {
-							...project.config,
+							...serializeGameConfigFn(project.config),
 							items: {
-								...project.config.items,
+								...Object.fromEntries(project.config.itemById),
 								water: item,
 							},
 						},
@@ -184,7 +186,7 @@ it.each([
 				projectId: project.projectId,
 				expectedRevision: project.revision,
 				item: {
-					...project.config.items.water!,
+					...project.config.itemById.get("water")!,
 					units: {
 						amount: 1,
 					},
@@ -212,14 +214,14 @@ it.each([
 				repository.replaceConfigFx({
 					projectId: project.projectId,
 					expectedRevision: saved.revision,
-					config: {
+					config: serializeGameConfigFn({
 						...saved.config,
 						templates: [],
 						start: {
 							currentSpace: 0,
 							spaces: [],
 						},
-					},
+					}),
 				}),
 			),
 		).rejects.toThrow("template initial does not exist");
@@ -231,20 +233,20 @@ it.each([
 				projectId: project.projectId,
 				expectedRevision: saved.revision,
 				config: {
-					...saved.config,
+					...serializeGameConfigFn(saved.config),
 					templates: [],
 					start: {
 						currentSpace: 0,
 						spaces: [],
 					},
 					items: {
-						...saved.config.items,
-						water: project.config.items.water!,
+						...Object.fromEntries(saved.config.itemById),
+						water: project.config.itemById.get("water")!,
 					},
 				},
 			}),
 		);
 		expect(repaired.config.templates).toEqual([]);
-		expect(repaired.config.items.unfinished).toEqual(broken);
+		expect(repaired.config.itemById.get("unfinished")).toEqual(broken);
 	},
 );

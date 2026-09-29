@@ -1,3 +1,5 @@
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -68,7 +70,7 @@ const createProject = (revision: number, projectId = "project"): Project => ({
 	createdAtMs: 1,
 	updatedAtMs: 1,
 	revision,
-	config: editorTestPayload.config,
+	config: prepareGameConfigFn(editorTestPayload.config),
 	resources: editorTestResources,
 });
 
@@ -186,7 +188,7 @@ describe("EditorProjectProvider", () => {
 			pendingReads[1]?.({
 				type: "success",
 				value: {
-					...createProject(3, projectId),
+					...serializeProjectFn(createProject(3, projectId)),
 					title: editorTestPayload.config.meta.title,
 				},
 			});
@@ -196,7 +198,7 @@ describe("EditorProjectProvider", () => {
 			pendingReads[0]?.({
 				type: "success",
 				value: {
-					...createProject(2, projectId),
+					...serializeProjectFn(createProject(2, projectId)),
 					title: editorTestPayload.config.meta.title,
 				},
 			});

@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -16,7 +17,7 @@ const readMainActor = (runtime: RuntimeSchema.Type) =>
 		readTileActorsFx({
 			game: tileActorGame,
 			runtime,
-		}).pipe(Effect.provideService(GameConfigFx, tileActorTestConfig)),
+		}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(tileActorTestConfig))),
 	)[0];
 
 describe("readTileActorsFx", () => {

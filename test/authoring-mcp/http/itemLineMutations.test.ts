@@ -1,3 +1,4 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { z } from "zod";
 import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import { Effect, Result } from "effect";
@@ -61,7 +62,7 @@ it("rejects a missing Template outcome through HTTP without persisting the line 
 			itemUid: "forge",
 			revision: before.revision,
 			line: {
-				...readLineAuthoringFn(before.config.items.forge.lines[0]!),
+				...readLineAuthoringFn(requireConfigItem(before.config, "forge").lines[0]!),
 				outcome: [
 					{
 						weight: 1,
@@ -94,7 +95,7 @@ it("rejects a missing Template outcome through HTTP without persisting the line 
 it("rejects unknown Line fields through focused creation, replacement, and item editing", async () => {
 	const { client, repository, readFn } = await setupFn();
 	const before = await readFn();
-	const first = before.config.items.forge.lines[0]!;
+	const first = requireConfigItem(before.config, "forge").lines[0]!;
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
 	for (const { name, arguments: input, path } of [
 		{
@@ -155,7 +156,7 @@ it("rejects unknown Line fields through focused creation, replacement, and item 
 it("appends and deletes exact lines without losing other item fields, rejecting invalid identity and incomplete input", async () => {
 	const { client, notifyFn, readFn } = await setupFn();
 	const before = await readFn();
-	const first = before.config.items.forge.lines[0]!;
+	const first = requireConfigItem(before.config, "forge").lines[0]!;
 	const added = {
 		...readLineAuthoringFn(first),
 		title: "Second line",
@@ -172,7 +173,7 @@ it("appends and deletes exact lines without losing other item fields, rejecting 
 	});
 	expect(created.isError).not.toBe(true);
 	const afterCreate = await readFn();
-	const canonicalAdded = afterCreate.config.items.forge.lines[1]!;
+	const canonicalAdded = requireConfigItem(afterCreate.config, "forge").lines[1]!;
 	expect(canonicalAdded).toEqual({
 		...added,
 		uid: expect.any(String),
@@ -181,10 +182,10 @@ it("appends and deletes exact lines without losing other item fields, rejecting 
 	expect(created.content[0]).toMatchObject({
 		text: expect.stringContaining(`Line UID: ${canonicalAdded.uid}`),
 	});
-	expect(afterCreate.config.items).toEqual({
-		...before.config.items,
+	expect(Object.fromEntries(afterCreate.config.itemById)).toEqual({
+		...Object.fromEntries(before.config.itemById),
 		forge: {
-			...before.config.items.forge,
+			...requireConfigItem(before.config, "forge"),
 			lines: [
 				first,
 				canonicalAdded,
@@ -248,10 +249,10 @@ it("appends and deletes exact lines without losing other item fields, rejecting 
 	});
 	expect(deleted.isError).not.toBe(true);
 	const afterDelete = await readFn();
-	expect(afterDelete.config.items).toEqual({
-		...before.config.items,
+	expect(Object.fromEntries(afterDelete.config.itemById)).toEqual({
+		...Object.fromEntries(before.config.itemById),
 		forge: {
-			...before.config.items.forge,
+			...requireConfigItem(before.config, "forge"),
 			lines: [
 				canonicalAdded,
 			],
@@ -265,7 +266,7 @@ it("appends and deletes exact lines without losing other item fields, rejecting 
 
 it("selects a newly created manual Default Line and reports the previous selection", async () => {
 	const { client, repository, readFn } = await setupFn();
-	const first = (await readFn()).config.items.forge.lines[0]!;
+	const first = requireConfigItem((await readFn()).config, "forge").lines[0]!;
 	const createDefaultFn = async (revision: number, title: string) =>
 		client.callTool({
 			name: "create_item_line",
@@ -283,14 +284,14 @@ it("selects a newly created manual Default Line and reports the previous selecti
 	const firstCreated = await createDefaultFn(initial.revision, "First Default");
 	expect(firstCreated.isError).not.toBe(true);
 	const selected = await readFn();
-	const selectedUid = selected.config.items.forge.lines[1]!.uid;
+	const selectedUid = requireConfigItem(selected.config, "forge").lines[1]!.uid;
 	const secondCreated = await createDefaultFn(selected.revision, "Second Default");
 	expect(secondCreated.isError).not.toBe(true);
 	expect(secondCreated.content[0]).toMatchObject({
 		text: expect.stringContaining(`Disabled previous Default Line UID: ${selectedUid}`),
 	});
 	const after = await readFn();
-	expect(after.config.items.forge.lines.map((line) => line.default)).toEqual([
+	expect(requireConfigItem(after.config, "forge").lines.map((line) => line.default)).toEqual([
 		false,
 		false,
 		true,
@@ -323,7 +324,7 @@ it("selects a newly created manual Default Line and reports the previous selecti
 			line.default,
 		]),
 	).toEqual(
-		after.config.items.forge.lines.map((line) => [
+		requireConfigItem(after.config, "forge").lines.map((line) => [
 			line.uid,
 			line.default,
 		]),
@@ -344,7 +345,7 @@ it("selects a newly created manual Default Line and reports the previous selecti
 			revision: after.revision,
 			lineUid: selectedUid,
 			line: {
-				...readLineAuthoringFn(after.config.items.forge.lines[1]!),
+				...readLineAuthoringFn(requireConfigItem(after.config, "forge").lines[1]!),
 				default: true,
 			},
 		}),
@@ -361,7 +362,7 @@ it("selects a newly created manual Default Line and reports the previous selecti
 			itemUid: "forge",
 			revision: after.revision,
 			patch: {
-				lines: after.config.items.forge.lines.map((line, index) =>
+				lines: requireConfigItem(after.config, "forge").lines.map((line, index) =>
 					index === 1
 						? {
 								...line,
@@ -382,13 +383,13 @@ it("selects a newly created manual Default Line and reports the previous selecti
 it("rejects all line writes when another save wins after the MCP snapshot was read", async () => {
 	const { repository, notifyFn, readFn, projectId } = await setupFn();
 	const snapshot = await readFn();
-	const first = snapshot.config.items.forge.lines[0]!;
+	const first = requireConfigItem(snapshot.config, "forge").lines[0]!;
 	await Effect.runPromise(
 		repository.upsertItemFx({
 			projectId,
 			expectedRevision: snapshot.revision,
 			item: {
-				...snapshot.config.items.forge,
+				...requireConfigItem(snapshot.config, "forge"),
 				title: "Concurrent author edit",
 			},
 		}),
@@ -449,7 +450,7 @@ it("defaults omitted line weights through create and replace", async () => {
 		"replace_item_line",
 	] as const) {
 		const before = await readFn();
-		const first = before.config.items.forge.lines[0]!;
+		const first = requireConfigItem(before.config, "forge").lines[0]!;
 		const line = {
 			...readLineAuthoringFn(first),
 			title: `Weighted ${name}`,
@@ -471,7 +472,7 @@ it("defaults omitted line weights through create and replace", async () => {
 			}),
 		});
 		expect(result.isError).not.toBe(true);
-		const saved = (await readFn()).config.items.forge.lines.find(
+		const saved = requireConfigItem((await readFn()).config, "forge").lines.find(
 			(candidate) => candidate.title === line.title,
 		);
 		expect(saved).toMatchObject({

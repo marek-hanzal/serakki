@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TickLayerFx } from "~/game-tick/layer/TickLayerFx";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
@@ -51,7 +52,7 @@ describe("GameLoopLayerFx", () => {
 		}).pipe(
 			Effect.provide(
 				GameRuntimeLayerFx({
-					config: createTickFailureTestConfig(),
+					config: prepareGameConfigFn(createTickFailureTestConfig()),
 				}),
 			),
 		),
@@ -85,7 +86,7 @@ describe("GameLoopLayerFx", () => {
 				}),
 				Effect.provide(
 					GameRuntimeLayerFx({
-						config: createTickFailureTestConfig(),
+						config: prepareGameConfigFn(createTickFailureTestConfig()),
 					}),
 				),
 			);
@@ -138,7 +139,7 @@ describe("GameLoopLayerFx", () => {
 		}).pipe(
 			Effect.provide(
 				GameRuntimeLayerFx({
-					config: createTickFailureTestConfig(),
+					config: prepareGameConfigFn(createTickFailureTestConfig()),
 				}),
 			),
 		),
@@ -188,7 +189,7 @@ describe("GameLoopLayerFx", () => {
 		}).pipe(
 			Effect.provide(
 				GameSessionLayerFx({
-					config: createTickFailureTestConfig(),
+					config: prepareGameConfigFn(createTickFailureTestConfig()),
 				}),
 			),
 		),

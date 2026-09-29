@@ -1,3 +1,6 @@
+import { createSimpleItem } from "~test/game-config-validation/support/gameValidationTestSource";
+import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -41,21 +44,22 @@ vi.mock("@effect/atom-react", async (importOriginal) => ({
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => ({
 		config: {
-			resources: {},
-			items:
+			...prepareGameConfigFn(editorTestConfig),
+			itemById:
 				state.detailMusic === undefined
-					? {}
-					: {
-							tavern: {
-								uid: "tavern-uid",
-								title: "Tavern",
-								music: state.detailMusic,
-								lines: [],
-								artwork: {
-									default: [],
+					? new Map()
+					: new Map([
+							[
+								"tavern-uid",
+								{
+									...createSimpleItem("tavern-uid"),
+									uid: "tavern-uid",
+									title: "Tavern",
+									music: state.detailMusic,
+									lines: [],
 								},
-							},
-						},
+							],
+						]),
 			music: {
 				playlist: [
 					"opening-theme",
@@ -234,7 +238,7 @@ describe("useEditorMusicManagerController", () => {
 		await act(async () => controller?.togglePlaylistFn("battle-march"));
 		expect(state.playlistMusicFn).toHaveBeenCalledWith({
 			config: {
-				resources: {},
+				...editorTestConfig,
 				items: {},
 				music: {
 					playlist: [

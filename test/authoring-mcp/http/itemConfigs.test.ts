@@ -60,8 +60,8 @@ it("returns ordered canonical batch configs and missing IDs from one revision, w
 				{
 					revision: snapshot!.revision,
 					items: [
-						snapshot!.config.items.tool,
-						snapshot!.config.items.forge,
+						snapshot!.config.itemById.get("tool"),
+						snapshot!.config.itemById.get("forge"),
 					],
 					missingItemUids: [
 						"missing",

@@ -13,13 +13,7 @@ vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
 
 vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
 	useEditorItemSearchOptions: () => ({
-		items: {
-			water: {
-				artwork: {
-					default: [],
-				},
-			},
-		},
+		items: boardSpaceProject.config.itemById,
 	}),
 }));
 
@@ -78,7 +72,7 @@ describe("BoardGrid", () => {
 						},
 					]}
 					height={2}
-					items={boardSpaceProject.config.items}
+					items={boardSpaceProject.config.itemById}
 					mode="detail"
 					projectId={boardSpaceProject.projectId}
 					width={2}
@@ -98,7 +92,7 @@ describe("BoardGrid", () => {
 			"/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
 		);
 		expect(JSON.parse(itemLink?.dataset.params ?? "null")).toEqual({
-			itemUid: boardSpaceProject.config.items.water?.uid,
+			itemUid: boardSpaceProject.config.itemById.get("water")?.uid,
 			projectId: boardSpaceProject.projectId,
 			sectionId: "identity",
 		});

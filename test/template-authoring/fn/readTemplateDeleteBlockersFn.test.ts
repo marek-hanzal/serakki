@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { expect, it } from "vitest";
 import { readTemplateDeleteBlockersFn } from "~/template-authoring/fn/readTemplateDeleteBlockersFn";
@@ -77,7 +78,7 @@ it("blocks deleting a generated-room template referenced by every outcome owner 
 			spaces: [],
 		},
 	});
-	const blockers = readTemplateDeleteBlockersFn(config, "interior");
+	const blockers = readTemplateDeleteBlockersFn(prepareGameConfigFn(config), "interior");
 	const tail = [
 		0,
 		"roll",

@@ -84,11 +84,16 @@ describe("projectAuthoredOutcomeFn", () => {
 				],
 			},
 		]);
-		const result = projectAuthoredOutcomeFn(table, {
-			"item:known": {
-				title: "Known item",
-			},
-		});
+		const result = projectAuthoredOutcomeFn(
+			table,
+			new Map(
+				Object.entries({
+					"item:known": {
+						title: "Known item",
+					},
+				}),
+			),
+		);
 		expect(result).toMatchObject([
 			{
 				weight: 2,
@@ -186,11 +191,13 @@ it("preserves mixed outcome ordering and Space-only sets in the authored project
 				],
 			},
 		]),
-		{
-			reward: {
-				title: "Reward",
-			},
-		},
+		new Map(
+			Object.entries({
+				reward: {
+					title: "Reward",
+				},
+			}),
+		),
 	);
 	expect(result[0]?.roll[0]?.outcome.map((entry) => entry.type)).toEqual([
 		"space",

@@ -1,3 +1,4 @@
+import { createSimpleItem } from "~test/game-config-validation/support/gameValidationTestSource";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -36,11 +37,14 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 
 vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
 	useEditorItemSearchOptions: () => ({
-		items: {
-			"item:beta": {
-				uid: "item:beta",
-			},
-		},
+		items: new Map(
+			Object.entries({
+				"item:beta": {
+					...createSimpleItem("item:beta"),
+					uid: "item:beta",
+				},
+			}),
+		),
 		options: [
 			{
 				id: "item:beta",

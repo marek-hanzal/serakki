@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -46,7 +47,7 @@ describe("createFreshProjectFx", () => {
 					createdAtMs: 100,
 					updatedAtMs: 100,
 					revision: 0,
-					config,
+					config: prepareGameConfigFn(config),
 					resources: resources.map(({ uid, type, bytes }) => ({
 						uid,
 						title: uid,
@@ -92,7 +93,7 @@ describe("createFreshProjectFx", () => {
 					currentSpace: 0,
 					spaces: [],
 				},
-				items: {},
+				itemById: new Map(),
 			},
 		});
 		expect(project.resources).toHaveLength(1);

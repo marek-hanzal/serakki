@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Deferred, Effect, Exit, Fiber, Option, Scope, Stream } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 
@@ -7,7 +8,7 @@ import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedT
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 const RuntimeStoreTestLayer = GameRuntimeLayerFx({
-	config: createJobTestConfig(),
+	config: prepareGameConfigFn(createJobTestConfig()),
 });
 
 const advanceTransitionFx = Effect.fn("advanceTransitionFx")(function* (

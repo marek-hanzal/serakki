@@ -146,7 +146,7 @@ it("finds inputs, rule dependencies and every authored outcome alternative witho
 			],
 		},
 	};
-	expect(readCapabilityRelatedTermsFn(line, items)).toEqual([
+	expect(readCapabilityRelatedTermsFn(line, new Map(Object.entries(items)))).toEqual([
 		"water",
 		"Water",
 		"fuel",
@@ -185,7 +185,7 @@ it("finds merge targets, replacement items and extra outcome by ID and title", (
 					},
 				],
 			},
-			editorTestConfig.items,
+			new Map(Object.entries(editorTestConfig.items)),
 		),
 	).toEqual([
 		"target",

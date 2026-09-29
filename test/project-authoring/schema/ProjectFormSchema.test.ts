@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 
 import type { Project } from "~/project-authoring/type/Project";
@@ -18,7 +19,7 @@ const createProject = (overrides?: Partial<Project>): Project => ({
 	createdAtMs: 1,
 	updatedAtMs: 2,
 	revision: 0,
-	config: editorTestPayload.config,
+	config: prepareGameConfigFn(editorTestPayload.config),
 	resources: editorTestResources,
 	...overrides,
 });

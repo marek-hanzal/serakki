@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -11,7 +12,7 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 describe("createGameSessionTransitionSubscriptionsFx / event delivery", () => {
 	it("does not publish events for a candidate runtime that fails validation", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		const batchesBeforeBarrier: GameEventBatchSchema.Type[] = [];
@@ -100,7 +101,7 @@ describe("createGameSessionTransitionSubscriptionsFx / event delivery", () => {
 
 	it("delivers concurrent event metadata in committed transition order", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		const jobIds: string[] = [];

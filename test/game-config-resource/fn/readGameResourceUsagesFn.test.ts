@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -25,7 +26,7 @@ describe("readGameResourceUsagesFn", () => {
 				},
 			},
 		});
-		expect(readGameResourceUsagesFn(config)).toContainEqual(
+		expect(readGameResourceUsagesFn(prepareGameConfigFn(config))).toContainEqual(
 			expect.objectContaining({
 				resourceUid: "line-art",
 				resourceType: "artwork",
@@ -44,7 +45,7 @@ describe("readGameResourceUsagesFn", () => {
 	});
 
 	it("projects project and item references with stable owner facts", () => {
-		expect(readGameResourceUsagesFn(editorTestConfig)).toEqual([
+		expect(readGameResourceUsagesFn(prepareGameConfigFn(editorTestConfig))).toEqual([
 			{
 				resourceUid: "hero",
 				resourceType: "image",
@@ -77,14 +78,16 @@ describe("readGameResourceUsagesFn", () => {
 
 	it("projects random playlist Music as an explicit project resource usage", () => {
 		expect(
-			readGameResourceUsagesFn({
-				...editorTestConfig,
-				music: {
-					playlist: [
-						"theme",
-					],
-				},
-			}),
+			readGameResourceUsagesFn(
+				prepareGameConfigFn({
+					...editorTestConfig,
+					music: {
+						playlist: [
+							"theme",
+						],
+					},
+				}),
+			),
 		).toContainEqual({
 			owner: "project",
 			ownerLabel: "Project",
@@ -100,15 +103,17 @@ describe("readGameResourceUsagesFn", () => {
 	});
 
 	it("projects gameplay and presentation SFX assignments as explicit project resource usages", () => {
-		const usages = readGameResourceUsagesFn({
-			...editorTestConfig,
-			sfx: {
-				events: {
-					"item-detail:opened": "detail-open",
-					"job:started": "job-start",
+		const usages = readGameResourceUsagesFn(
+			prepareGameConfigFn({
+				...editorTestConfig,
+				sfx: {
+					events: {
+						"item-detail:opened": "detail-open",
+						"job:started": "job-start",
+					},
 				},
-			},
-		});
+			}),
+		);
 
 		expect(usages).toContainEqual({
 			owner: "project",

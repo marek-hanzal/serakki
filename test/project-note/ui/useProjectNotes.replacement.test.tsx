@@ -1,3 +1,4 @@
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -56,7 +57,7 @@ it("rereads retained Notes after hard Refresh without an authoring revision chan
 			onProjectChangedFn: () => () => undefined,
 			refreshProjectFn: async () => ({
 				type: "success",
-				value: project,
+				value: serializeProjectFn(project),
 			}),
 		},
 		editorMcp: {

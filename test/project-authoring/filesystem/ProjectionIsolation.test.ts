@@ -1,3 +1,5 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 import { createProjectTestHarness } from "./support/createProjectTestHarness";
@@ -30,13 +32,13 @@ it("detaches nested committed and read projections without weakening schema or r
 		repository.replaceConfigFx({
 			projectId: project.projectId,
 			expectedRevision: project.revision,
-			config: candidate,
+			config: serializeGameConfigFn(candidate),
 		}),
 	);
 	const expected = structuredClone(saved.config);
 	candidate.music.playlist.push("music:external");
 	saved.config.music!.playlist.push("music:returned");
-	saved.config.items.water.artwork.default[0] = "artwork:external";
+	requireConfigItem(saved.config, "water").artwork.default[0] = "artwork:external";
 	saved.version.major++;
 	const read = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	expect(read?.config).toEqual(expected);
@@ -49,20 +51,20 @@ it("detaches nested committed and read projections without weakening schema or r
 			projectId: project.projectId,
 			expectedRevision: saved.revision,
 			item: {
-				...expected.items.water,
+				...requireConfigItem(expected, "water"),
 				title: "Renamed",
 			},
 		}),
 	);
 	const persisted = structuredClone(renamed.config);
-	renamed.config.items.water.artwork.default[0] = "artwork:returned";
+	requireConfigItem(renamed.config, "water").artwork.default[0] = "artwork:returned";
 	await expect(
 		Effect.runPromise(
 			repository.upsertItemFx({
 				projectId: project.projectId,
 				expectedRevision: saved.revision,
 				item: {
-					...expected.items.water,
+					...requireConfigItem(expected, "water"),
 					title: "Stale",
 				},
 			}),
@@ -74,7 +76,7 @@ it("detaches nested committed and read projections without weakening schema or r
 				projectId: project.projectId,
 				expectedRevision: renamed.revision,
 				item: {
-					...expected.items.water,
+					...requireConfigItem(expected, "water"),
 					maxQueueSize: 0,
 				},
 			}),

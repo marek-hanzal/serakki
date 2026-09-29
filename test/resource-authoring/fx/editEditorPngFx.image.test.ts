@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -28,7 +29,7 @@ it("commits an Image title and native-aspect PNG together while preserving the c
 		createdAtMs: 1,
 		updatedAtMs: 2,
 		revision: 3,
-		config: editorTestConfig,
+		config: prepareGameConfigFn(editorTestConfig),
 		resources: editorTestResources,
 	};
 	const registry = AtomRegistry.make({

@@ -38,7 +38,7 @@ const eventState = vi.hoisted(() => {
 		game: {
 			id: "game:first",
 			config: {
-				items: {},
+				itemById: new Map(),
 			},
 			subscribeTransitionsFn:
 				(
@@ -265,7 +265,7 @@ afterEach(async () => {
 		...eventState.game,
 		id: "game:first",
 		config: {
-			items: {},
+			itemById: new Map(),
 		},
 	};
 	eventState.listener = null;
@@ -394,7 +394,7 @@ describe("GameAudio", () => {
 			...eventState.game,
 			id: "game:second",
 			config: {
-				items: {},
+				itemById: new Map(),
 			},
 		};
 		await act(async () => render());
@@ -428,7 +428,7 @@ describe("GameAudio", () => {
 			...eventState.game,
 			id: "game:second",
 			config: {
-				items: {},
+				itemById: new Map(),
 			},
 		};
 		await act(async () => render());
@@ -493,7 +493,7 @@ describe("GameAudio", () => {
 			...eventState.game,
 			id: "game:abandoned",
 			config: {
-				items: {},
+				itemById: new Map(),
 			},
 		};
 		await act(async () => {
@@ -652,7 +652,7 @@ describe("GameAudio", () => {
 			...eventState.game,
 			id: "game:second",
 			config: {
-				items: {},
+				itemById: new Map(),
 			},
 		};
 		await act(async () => render());

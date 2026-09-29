@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -18,7 +19,7 @@ it("answers who produces B separately from merges into B and rule mentions of B"
 				"A",
 			],
 		),
-		config: adversarialConfigFn(),
+		config: prepareGameConfigFn(adversarialConfigFn()),
 	};
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const productions = await Effect.runPromise(
@@ -132,20 +133,22 @@ it("keeps distinct line UIDs in separate operations and bounds node-owned operat
 				"A",
 			],
 		),
-		config: configFn({
-			A: itemFn("A", {
-				lines: [
-					lineFn("first-line", {
-						outcome: outputFn("B"),
-					}),
-					lineFn("second-line", {
-						outcome: outputFn("C"),
-					}),
-				],
+		config: prepareGameConfigFn(
+			configFn({
+				A: itemFn("A", {
+					lines: [
+						lineFn("first-line", {
+							outcome: outputFn("B"),
+						}),
+						lineFn("second-line", {
+							outcome: outputFn("C"),
+						}),
+					],
+				}),
+				B: itemFn("B"),
+				C: itemFn("C"),
 			}),
-			B: itemFn("B"),
-			C: itemFn("C"),
-		}),
+		),
 	};
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const result = await Effect.runPromise(

@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 
@@ -25,12 +26,12 @@ describe("readBoardSnapshotTextFn", () => {
 				},
 			};
 			const session = yield* createGameSessionFx({
-				config,
+				config: prepareGameConfigFn(config),
 				startPaused: true,
 			});
 			yield* session.runFx(startFx());
 			const text = readBoardSnapshotTextFn({
-				config,
+				config: prepareGameConfigFn(config),
 				runtime: session.getSnapshotFn(),
 				space: 1,
 			});
@@ -62,14 +63,14 @@ describe("readBoardSnapshotTextFn", () => {
 					},
 				});
 				const session = yield* createGameSessionFx({
-					config,
+					config: prepareGameConfigFn(config),
 					startPaused: true,
 				});
 				yield* session.runFx(startFx());
 				const runtime = session.getSnapshotFn();
 				expect(
 					readBoardSnapshotTextFn({
-						config,
+						config: prepareGameConfigFn(config),
 						runtime,
 						space: 2,
 					}),
@@ -78,13 +79,13 @@ describe("readBoardSnapshotTextFn", () => {
 				);
 				expect(
 					readBoardSnapshotTextFn({
-						config,
+						config: prepareGameConfigFn(config),
 						runtime,
 						space: 9,
 					}),
 				).toBe("Space 9 does not exist in the project or this Board runtime.");
 				const active = readBoardSnapshotTextFn({
-					config,
+					config: prepareGameConfigFn(config),
 					runtime,
 					space: 0,
 				});

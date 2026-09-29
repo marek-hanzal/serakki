@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -283,7 +284,7 @@ it("keeps a hydrated live session running when an accepted expiry line self-depl
 		),
 	);
 	const session = await createTestGameSession({
-		config,
+		config: prepareGameConfigFn(config),
 		state,
 		tickIntervalMs: 5,
 	});

@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { scheduleTask } from "@effect/atom-react";
@@ -44,7 +45,7 @@ const createProject = (revision = 0): Project => ({
 	createdAtMs: 1,
 	updatedAtMs: revision + 1,
 	revision,
-	config: editorTestPayload.config,
+	config: prepareGameConfigFn(editorTestPayload.config),
 	resources: editorTestResources,
 });
 
@@ -58,13 +59,13 @@ const createFixture = () => {
 		return Effect.succeed({
 			...commit,
 			previousRevision: 0,
-			config: {
+			config: prepareGameConfigFn({
 				...editorTestPayload.config,
 				items: {
 					...editorTestPayload.config.items,
 					[item.uid]: item,
 				},
-			},
+			}),
 		});
 	});
 	const replaceConfigFx = vi.fn<ProjectRepositoryService["replaceConfigFx"]>(({ config }) => {
@@ -72,7 +73,7 @@ const createFixture = () => {
 		return Effect.succeed({
 			...commit,
 			previousRevision: 0,
-			config,
+			config: prepareGameConfigFn(config),
 		});
 	});
 	const repository: ProjectRepositoryService = {
@@ -116,18 +117,18 @@ describe("saveFx", () => {
 			return Effect.succeed({
 				...commit,
 				previousRevision: 1,
-				config: {
+				config: prepareGameConfigFn({
 					...commit.config,
 					items: {
-						...commit.config.items,
+						...Object.fromEntries(commit.config.itemById),
 						[item.uid]: item,
 					},
-				},
+				}),
 			});
 		});
 		const saved = await Effect.runPromise(
 			saveFx({
-				config: editorTestPayload.config,
+				config: prepareGameConfigFn(editorTestPayload.config),
 				expectedRevision: 1,
 				projectId: "project",
 				item,
@@ -177,7 +178,7 @@ describe("saveFx", () => {
 		};
 		const saved = await Effect.runPromise(
 			saveFx({
-				config: editorTestPayload.config,
+				config: prepareGameConfigFn(editorTestPayload.config),
 				expectedRevision: 0,
 				projectId: "project",
 				item,
@@ -210,7 +211,7 @@ describe("saveFx", () => {
 		});
 		const saved = await Effect.runPromise(
 			saveFx({
-				config: editorTestPayload.config,
+				config: prepareGameConfigFn(editorTestPayload.config),
 				expectedRevision: 0,
 				projectId: "project",
 				item: {
@@ -247,7 +248,7 @@ describe("saveFx", () => {
 		await expect(
 			Effect.runPromise(
 				saveFx({
-					config: editorTestPayload.config,
+					config: prepareGameConfigFn(editorTestPayload.config),
 					expectedRevision: 0,
 					projectId: "project",
 					item: {

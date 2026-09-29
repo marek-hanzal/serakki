@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Cause, Effect, Exit, Option } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -177,7 +178,7 @@ describe("createGameFx", () => {
 		);
 
 		expect(first.serapack.packageId).toBe(storages.packageId);
-		expect(first.config).toEqual(testSerapackConfig);
+		expect(serializeGameConfigFn(first.config)).toEqual(testSerapackConfig);
 		expect(first.getSnapshotFn().items).toEqual([
 			expect.objectContaining({
 				item: testSerapackConfig.items.water,

@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Deferred, Effect, Fiber, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { afterEach, vi } from "vitest";
@@ -26,7 +27,7 @@ const createProject = (revision: number): Project => ({
 	createdAtMs: 1,
 	updatedAtMs: revision + 1,
 	revision,
-	config: editorTestPayload.config,
+	config: prepareGameConfigFn(editorTestPayload.config),
 	resources: editorTestResources,
 });
 
@@ -483,7 +484,7 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			if (water === undefined) throw new Error("Missing water fixture.");
 			const project = {
 				...createProject(2),
-				config: {
+				config: prepareGameConfigFn({
 					...editorTestPayload.config,
 					items: {
 						...editorTestPayload.config.items,
@@ -492,7 +493,7 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 							description: "Updated author notes",
 						},
 					},
-				},
+				}),
 			};
 
 			yield* owner.advanceNoopFx(project, 1);
@@ -504,7 +505,7 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			]);
 			expect(released).toEqual([]);
 			expect(after.resource.game.projectRevision).toBe(2);
-			expect(after.resource.game.config.items.water?.description).toBe(
+			expect(after.resource.game.config.itemById.get("water")?.description).toBe(
 				"Updated author notes",
 			);
 			expect(after.resource.game.runFx).toBe(before.resource.game.runFx);

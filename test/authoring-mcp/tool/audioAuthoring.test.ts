@@ -1,3 +1,4 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport, McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
@@ -227,7 +228,7 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 			}),
 		);
 		const assigned = await Effect.runPromise(readFx());
-		expect(assigned.config.items.water.music).toBe("music-ambient");
+		expect(requireConfigItem(assigned.config, "water").music).toBe("music-ambient");
 		expect(
 			(
 				await callFn("edit_project", {
@@ -243,7 +244,7 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 		const clearedMusic = await Effect.runPromise(readFx());
 		expect(clearedMusic.config).not.toHaveProperty("music");
 		expect(clearedMusic.config.sfx).toEqual(patch.sfx);
-		expect(clearedMusic.config.items.water.music).toBe("music-ambient");
+		expect(requireConfigItem(clearedMusic.config, "water").music).toBe("music-ambient");
 		expect(
 			(
 				await callFn("edit_project", {

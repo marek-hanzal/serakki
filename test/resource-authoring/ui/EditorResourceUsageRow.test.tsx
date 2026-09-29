@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { act, createElement, type ReactNode } from "react";
@@ -46,13 +47,13 @@ const project = {
 	createdAtMs: 1,
 	updatedAtMs: 2,
 	revision: 3,
-	config: {
+	config: prepareGameConfigFn({
 		...editorTestPayload.config,
 		resources: {
 			hero: "hero",
 			"avatar-03": "avatar-three",
 		},
-	},
+	}),
 	resources: editorTestResources,
 } satisfies Project;
 

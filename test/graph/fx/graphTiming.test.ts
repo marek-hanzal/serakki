@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -14,46 +15,48 @@ it("exposes fractional authored seconds without evaluating timing rules or leaki
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = {
 		...projectFn([]),
-		config: configFn({
-			A: itemFn("A", {
-				lifetime: {
-					rules: [],
-					durationMs: 1250,
-					enable: false,
-				},
-				interval: {
-					intervalMs: 250,
-				},
-				lines: [
-					lineFn("line", {
-						runtimeMs: 1500,
+		config: prepareGameConfigFn(
+			configFn({
+				A: itemFn("A", {
+					lifetime: {
+						rules: [],
+						durationMs: 1250,
 						enable: false,
-						outcome: outputFn("B"),
-						rules: [
-							{
-								type: "runtime:adjust",
-								adjustMs: -250,
-								when: [
-									{
-										type: "exists",
-										query: queryFn("B"),
-									},
-								],
-							},
-						],
-					}),
-					lineFn("instant"),
-				],
+					},
+					interval: {
+						intervalMs: 250,
+					},
+					lines: [
+						lineFn("line", {
+							runtimeMs: 1500,
+							enable: false,
+							outcome: outputFn("B"),
+							rules: [
+								{
+									type: "runtime:adjust",
+									adjustMs: -250,
+									when: [
+										{
+											type: "exists",
+											query: queryFn("B"),
+										},
+									],
+								},
+							],
+						}),
+						lineFn("instant"),
+					],
+				}),
+				B: itemFn("B", {
+					lifetime: {
+						enable: true,
+						rules: [],
+						durationMs: 500,
+					},
+				}),
+				C: itemFn("C"),
 			}),
-			B: itemFn("B", {
-				lifetime: {
-					enable: true,
-					rules: [],
-					durationMs: 500,
-				},
-			}),
-			C: itemFn("C"),
-		}),
+		),
 	};
 	const query = {
 		kind: "operations",

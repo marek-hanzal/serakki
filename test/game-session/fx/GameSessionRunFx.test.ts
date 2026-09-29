@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Deferred, Effect, Exit, Fiber, Option, Result } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 
@@ -9,7 +10,7 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 describe("GameSession.runFx", () => {
 	it.effect("returns success and provides the existing session services", () =>
 		Effect.gen(function* () {
-			const config = createJobTestConfig();
+			const config = prepareGameConfigFn(createJobTestConfig());
 			const session = yield* createGameSessionFx({
 				config,
 				tickIntervalMs: 60_000,
@@ -33,7 +34,7 @@ describe("GameSession.runFx", () => {
 	it.effect("preserves a command's exact typed failure", () =>
 		Effect.gen(function* () {
 			const session = yield* createGameSessionFx({
-				config: createJobTestConfig(),
+				config: prepareGameConfigFn(createJobTestConfig()),
 				tickIntervalMs: 60_000,
 			});
 			yield* Effect.addFinalizer(() => session.disposeFx.pipe(Effect.orDie));
@@ -50,7 +51,7 @@ describe("GameSession.runFx", () => {
 	it.effect("preserves a command defect in the Cause", () =>
 		Effect.gen(function* () {
 			const session = yield* createGameSessionFx({
-				config: createJobTestConfig(),
+				config: prepareGameConfigFn(createJobTestConfig()),
 				tickIntervalMs: 60_000,
 			});
 			yield* Effect.addFinalizer(() => session.disposeFx.pipe(Effect.orDie));
@@ -72,7 +73,7 @@ describe("GameSession.runFx", () => {
 	it.effect("interrupts the underlying command when its caller is interrupted", () =>
 		Effect.gen(function* () {
 			const session = yield* createGameSessionFx({
-				config: createJobTestConfig(),
+				config: prepareGameConfigFn(createJobTestConfig()),
 				tickIntervalMs: 60_000,
 			});
 			yield* Effect.addFinalizer(() => session.disposeFx.pipe(Effect.orDie));
@@ -105,7 +106,7 @@ describe("GameSession.runFx", () => {
 	it.effect("interrupts every running command when the session is disposed", () =>
 		Effect.gen(function* () {
 			const session = yield* createGameSessionFx({
-				config: createJobTestConfig(),
+				config: prepareGameConfigFn(createJobTestConfig()),
 				tickIntervalMs: 60_000,
 			});
 			const entered = yield* Deferred.make<void>();
@@ -138,7 +139,7 @@ describe("GameSession.runFx", () => {
 			const saveEntered = yield* Deferred.make<void>();
 			const releaseSave = yield* Deferred.make<void>();
 			const session = yield* createGameSessionFx({
-				config: createJobTestConfig(),
+				config: prepareGameConfigFn(createJobTestConfig()),
 				tickIntervalMs: 60_000,
 				save: {
 					intervalMs: 60_000,

@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -14,7 +15,7 @@ const resolveFx = (runtime: ReturnType<typeof lineRunRuntime>) => {
 		ownerItemId: "runtime:workshop",
 		lineUid: "line:workshop:build",
 		runtime,
-	}).pipe(Effect.provideService(GameConfigFx, lineRunTestConfig));
+	}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig)));
 };
 
 describe("resolveLineRunFx", () => {

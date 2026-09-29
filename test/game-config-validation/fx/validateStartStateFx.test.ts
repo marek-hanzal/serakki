@@ -1,3 +1,5 @@
+import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -14,8 +16,8 @@ describe("validateStartStateFx", () => {
 	it("accepts a start state that the runtime builder can materialize", () => {
 		const diagnostics = Effect.runSync(
 			validateStartStateFx({
-				config: startTestConfig,
-				provenance,
+				config: prepareGameConfigFn(startTestConfig),
+				provenance: prepareGameSourceProvenanceFn(provenance),
 			}),
 		);
 
@@ -57,8 +59,8 @@ describe("validateStartStateFx", () => {
 		};
 		const diagnostics = Effect.runSync(
 			validateStartStateFx({
-				config,
-				provenance,
+				config: prepareGameConfigFn(config),
+				provenance: prepareGameSourceProvenanceFn(provenance),
 			}),
 		);
 

@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -8,7 +9,7 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 describe("createGameSessionFx / planner disposal", () => {
 	it("disposes an in-flight planner without committing runtime or events", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		const planningEntered = await Effect.runPromise(Deferred.make<void>());

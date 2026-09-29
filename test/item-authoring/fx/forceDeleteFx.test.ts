@@ -1,3 +1,5 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -35,12 +37,12 @@ describe("forceDeleteFx", () => {
 		};
 		const result = Effect.runSync(
 			forceDeleteFx({
-				config: {
+				config: prepareGameConfigFn({
 					...editorTestConfig,
 					templates: [
 						template,
 					],
-				},
+				}),
 				itemUid: "water",
 			}),
 		);
@@ -109,11 +111,11 @@ describe("forceDeleteFx", () => {
 		});
 		const result = Effect.runSync(
 			forceDeleteFx({
-				config,
+				config: prepareGameConfigFn(config),
 				itemUid: "water",
 			}),
 		);
-		expect(result.config.items.clock).toMatchObject({
+		expect(result.config.itemById.get("clock")).toMatchObject({
 			lifetime: expect.objectContaining({
 				rules: [],
 			}),
@@ -122,8 +124,8 @@ describe("forceDeleteFx", () => {
 			},
 			lines: [],
 		});
-		expect(result.config.items.clock?.lines).toEqual([]);
-		expect(result.config.items["clock-with-line"]).toMatchObject({
+		expect(result.config.itemById.get("clock")?.lines).toEqual([]);
+		expect(result.config.itemById.get("clock-with-line")).toMatchObject({
 			lines: [],
 			interval: {
 				intervalMs: 1000,
@@ -186,21 +188,23 @@ describe("forceDeleteFx", () => {
 
 		const result = Effect.runSync(
 			forceDeleteFx({
-				config,
+				config: prepareGameConfigFn(config),
 				itemUid: "water",
 			}),
 		);
 
-		expect(GameConfigSchema.parse(result.config)).toEqual(result.config);
-		expect(result.config.items.water).toBeUndefined();
+		expect(GameConfigSchema.parse(serializeGameConfigFn(result.config))).toEqual(
+			serializeGameConfigFn(result.config),
+		);
+		expect(result.config.itemById.get("water")).toBeUndefined();
 		expect(result.config.templates![0]!.board).toEqual([]);
-		expect(result.config.items.oil).toMatchObject({
+		expect(result.config.itemById.get("oil")).toMatchObject({
 			units: {
 				amount: 1,
 			},
 		});
-		expect(result.config.items.oil?.merge).toBeUndefined();
-		expect(result.config.items.producer).toMatchObject({
+		expect(result.config.itemById.get("oil")?.merge).toBeUndefined();
+		expect(result.config.itemById.get("producer")).toMatchObject({
 			lines: [
 				{
 					uid: "oil-line",
@@ -261,15 +265,17 @@ describe("forceDeleteFx", () => {
 
 		const result = Effect.runSync(
 			forceDeleteFx({
-				config,
+				config: prepareGameConfigFn(config),
 				itemUid: "water",
 			}),
 		);
 
-		expect(result.config.items.producer).toMatchObject({
+		expect(result.config.itemById.get("producer")).toMatchObject({
 			lines: [],
 		});
 		expect(result.config.templates![0]!.board).toEqual(config.templates![0]!.board);
-		expect(GameConfigSchema.parse(result.config)).toEqual(result.config);
+		expect(GameConfigSchema.parse(serializeGameConfigFn(result.config))).toEqual(
+			serializeGameConfigFn(result.config),
+		);
 	});
 });

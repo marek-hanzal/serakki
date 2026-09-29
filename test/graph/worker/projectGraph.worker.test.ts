@@ -1,3 +1,5 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { once } from "node:events";
 import { resolve } from "node:path";
 import { Worker } from "node:worker_threads";
@@ -82,7 +84,7 @@ it("runs the browser-bundled DataScript worker with the same canonical answers a
 			createdAtMs: 0,
 			updatedAtMs: 0,
 			resources: [],
-			config: adversarialConfigFn(),
+			config: prepareGameConfigFn(adversarialConfigFn()),
 		};
 		let requestId = 0;
 		const requestFn = async (project: Project, query: GraphQuerySchema.Type) => {
@@ -130,13 +132,13 @@ it("runs the browser-bundled DataScript worker with the same canonical answers a
 			revision: 2,
 			config: structuredClone(project.config),
 		};
-		changed.config.items.A.title = "New revision";
+		requireConfigItem(changed.config, "A").title = "New revision";
 		const nodeQuery = GraphQuerySchema.parse({
 			kind: "node",
 			from: "item:A",
 		});
 		expect(firstNodeTitleFn(await requestFn(changed, nodeQuery))).toBe("New revision");
-		changed.config.items.A.title = "Same-marker replacement";
+		requireConfigItem(changed.config, "A").title = "Same-marker replacement";
 		expect(firstNodeTitleFn(await requestFn(changed, nodeQuery))).toBe(
 			"Same-marker replacement",
 		);
@@ -173,7 +175,7 @@ it("runs the browser-bundled DataScript worker with the same canonical answers a
 		const large = {
 			...project,
 			projectId: "large",
-			config,
+			config: prepareGameConfigFn(config),
 		};
 		const query = GraphQuerySchema.parse({
 			kind: "traverse",

@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -44,7 +45,7 @@ const makeTestGameFx = Effect.fn("makeRuntimeSelectorTestGameFx")(
 					} as const,
 					source: "user" as const,
 				},
-				config: testSerapackConfig,
+				config: prepareGameConfigFn(testSerapackConfig),
 				saveKey: {
 					packageId,
 				},

@@ -148,7 +148,9 @@ it("captures nested input ancestry before removal without requiring that identit
 		"outer-live",
 		"inner-live",
 	]);
-	expect(readVisibleGameAudioCuesFn(result.transition, config.items)).toEqual([
+	expect(
+		readVisibleGameAudioCuesFn(result.transition, new Map(Object.entries(config.items))),
+	).toEqual([
 		{
 			event: "item:disappeared",
 			strength: 1,
@@ -163,7 +165,7 @@ it("captures nested input ancestry before removal without requiring that identit
 					currentSpace: 0,
 				},
 			},
-			config.items,
+			new Map(Object.entries(config.items)),
 		),
 	).toEqual([]);
 });

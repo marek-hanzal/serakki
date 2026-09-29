@@ -1,4 +1,8 @@
-import { Effect, Result } from "effect";
+import { TickTestClockLayer } from "~test/game-tick/support/runTickRuntimeByFx";
+import { TickLayerFx } from "~/game-tick/layer/TickLayerFx";
+import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { Effect, Layer, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
@@ -81,10 +85,23 @@ describe("blocked job completion", () => {
 		expect(result.recovered.items.filter((item) => item.item.uid === "ingot").length).toBe(1);
 	});
 	it("consumes the attempted budget when outcome completion fatally fails", () => {
-		const config = createTickFailureTestConfig();
+		const prepared = prepareGameConfigFn(createTickFailureTestConfig());
+		// Test-owned mutable backing intentionally injects a fatal completion failure.
+		const catalog = new Map(prepared.itemById);
+		const config = {
+			...prepared,
+			itemById: catalog,
+		};
+		const core = Layer.merge(
+			GameRuntimeLayerFx({
+				config,
+			}),
+			TickTestClockLayer,
+		);
+		const tick = TickLayerFx({}).pipe(Layer.provide(core));
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				const outcome = config.items.completionOutput;
+				const outcome = catalog.get("completionOutput");
 				if (outcome === undefined) throw new Error("Expected failure outcome fixture.");
 				const owner = yield* spawnItemFx({
 					id: "runtime:invalid-outcome-forge",
@@ -102,7 +119,7 @@ describe("blocked job completion", () => {
 					ownerItemId: owner.id,
 					lineUid: "line:forge:run",
 				});
-				Reflect.deleteProperty(config.items, "completionOutput");
+				catalog.delete("completionOutput");
 				const before = yield* readRuntimeFx();
 				const attempt = yield* Effect.result(
 					runTickRuntimeByFx({
@@ -110,7 +127,7 @@ describe("blocked job completion", () => {
 					}),
 				);
 				const afterFailure = yield* readRuntimeFx();
-				Reflect.set(config.items, "completionOutput", outcome);
+				catalog.set("completionOutput", outcome);
 				yield* runTickRuntimeByFx({
 					elapsedMs: 0,
 				});
@@ -125,11 +142,7 @@ describe("blocked job completion", () => {
 					before,
 					recovered: yield* readRuntimeFx(),
 				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
+			}).pipe(Effect.provide(Layer.merge(core, tick))),
 		);
 
 		expect(Result.isFailure(result.attempt)).toBe(true);

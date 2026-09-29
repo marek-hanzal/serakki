@@ -11,11 +11,11 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", async () => {
 	const { startTestConfig } = await import("~test/game-start/support/startTestConfig");
-	const items = startTestConfig.items;
+	const items = new Map(Object.entries(startTestConfig.items));
 	return {
 		useEditorItemSearchOptions: () => ({
 			items,
-			options: Object.values(items).map((item) => ({
+			options: Array.from(items.values()).map((item) => ({
 				id: item.uid,
 				label: item.title,
 				meta: item.uid,

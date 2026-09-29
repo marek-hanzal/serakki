@@ -1,3 +1,4 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Clock, Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -112,7 +113,7 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 			"A",
 		],
 	]);
-	project.config.items.B.title = "Compost";
+	requireConfigItem(project.config, "B").title = "Compost";
 	const query = {
 		kind: "operations",
 		operationKinds: [
@@ -206,7 +207,7 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 		expect(failure.reason).toBe("invalid-query");
 	}
 	const changed = structuredClone(project);
-	changed.config.items.B.title = "New title";
+	requireConfigItem(changed.config, "B").title = "New title";
 	const stale = await Effect.runPromise(graph.discoveryFx(changed, nextQuery).pipe(Effect.flip));
 	expect(stale.reason).toBe("stale-snapshot");
 });
@@ -214,7 +215,7 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 it("groups repeated line titles and keeps inapplicable properties distinct without dropping authored operations", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = searchProjectFn();
-	project.config.items.B.lines = [
+	requireConfigItem(project.config, "B").lines = [
 		LineSchema.parse(
 			lineFn("digest-b", {
 				title: "Digest",

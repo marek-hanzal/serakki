@@ -1,3 +1,5 @@
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Effect, Exit, Option, SubscriptionRef } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -33,7 +35,7 @@ const project = {
 	createdAtMs: 1,
 	updatedAtMs: 9,
 	revision: 9,
-	config: editorTestPayload.config,
+	config: prepareGameConfigFn(editorTestPayload.config),
 	resources: editorTestResources,
 };
 
@@ -93,7 +95,7 @@ const runRefresh = async (
 					return {
 						type: "success",
 						value: {
-							...project,
+							...serializeProjectFn(project),
 							projectId: mode === "renamed" ? "project-two" : project.projectId,
 							updatedAtMs: 7,
 							revision: 7,

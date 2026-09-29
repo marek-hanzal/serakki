@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { scheduleTask } from "@effect/atom-react";
@@ -31,7 +32,7 @@ const createProject = (revision = 3): Project => ({
 	createdAtMs: 1,
 	updatedAtMs: revision + 1,
 	revision,
-	config: editorTestPayload.config,
+	config: prepareGameConfigFn(editorTestPayload.config),
 	resources: editorTestResources,
 });
 
@@ -156,7 +157,7 @@ describe("Resource Authoring editEditorPngFx: artwork", () => {
 			),
 		).rejects.toThrow("stale revision");
 		expect(registry.get(projectAtom)?.revision).toBe(project.revision);
-		expect(registry.get(projectAtom)?.config.items.water?.artwork.default[0]).toBe(
+		expect(registry.get(projectAtom)?.config.itemById.get("water")?.artwork.default[0]).toBe(
 			"item-water",
 		);
 	});

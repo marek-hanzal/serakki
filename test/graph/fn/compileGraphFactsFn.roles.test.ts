@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { expect, it } from "vitest";
@@ -15,7 +16,7 @@ it("preserves independent item roles in a compiler-valid cyclic authored world",
 		}),
 	);
 	expect(diagnostics.filter((diagnostic) => diagnostic.severity === "error")).toEqual([]);
-	const facts = compileGraphFactsFn(config);
+	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
 	const inputs = facts.edges.filter(
 		(edge) => edge.kind.startsWith("line-") && edge.kind !== "line-item-outcome",
 	);
@@ -220,7 +221,7 @@ it("preserves independent item roles in a compiler-valid cyclic authored world",
 });
 
 it("keeps shadowed directional merges and receiver transport ownership distinct", () => {
-	const facts = compileGraphFactsFn(adversarialConfigFn());
+	const facts = compileGraphFactsFn(prepareGameConfigFn(adversarialConfigFn()));
 	const merges = facts.edges.filter((edge) => edge.kind.startsWith("merge-"));
 	expect(
 		merges.map(({ from, to, kind, source, annotations }) => [
@@ -328,7 +329,7 @@ it("keeps shadowed directional merges and receiver transport ownership distinct"
 		}),
 	});
 	expect(
-		compileGraphFactsFn(receiverSpend).edges.filter(
+		compileGraphFactsFn(prepareGameConfigFn(receiverSpend)).edges.filter(
 			(edge) => edge.kind === "merge-target-spend",
 		),
 	).toEqual([

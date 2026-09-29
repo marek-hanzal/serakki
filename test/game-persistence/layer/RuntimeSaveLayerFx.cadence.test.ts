@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Deferred, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { expect, it } from "@effect/vitest";
@@ -13,7 +14,7 @@ import { startLineFx } from "~test/production-job/support/startLineTestFx";
 it.effect("autosaves while an ordinary long-running job keeps the runtime changing", () => {
 	const saves: StateSchema.Type[] = [];
 	const core = GameSessionLayerFx({
-		config: createJobTestConfig(2, 60_000),
+		config: prepareGameConfigFn(createJobTestConfig(2, 60_000)),
 	});
 	const save = RuntimeSaveLayerFx({
 		saveFx: (state) =>
@@ -41,7 +42,7 @@ it.effect(
 	() => {
 		const savedRemainingMs: number[] = [];
 		const core = GameSessionLayerFx({
-			config: createJobTestConfig(2, 60_000),
+			config: prepareGameConfigFn(createJobTestConfig(2, 60_000)),
 		});
 		return Effect.gen(function* () {
 			const releaseFirstWrite = yield* Deferred.make<void>();

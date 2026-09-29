@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
@@ -13,7 +14,7 @@ import { emitCompletedEventFx } from "./createGameSession.test/fixture";
 describe("createGameSessionFx / callback ordering", () => {
 	it("updates the canonical runtime before delivering transition events", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		let publishObservedStartedJob: ((observed: boolean) => void) | undefined;
@@ -48,7 +49,7 @@ describe("createGameSessionFx / callback ordering", () => {
 	});
 	it("exposes the canonical runtime to every callback for a combined transition", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		let runtimeNotifications = 0;
@@ -109,7 +110,7 @@ describe("createGameSessionFx / callback ordering", () => {
 	});
 	it("does not deliver the current transition to listeners registered during its callbacks", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		const nestedJobIds: string[] = [];
@@ -177,7 +178,7 @@ describe("createGameSessionFx / callback ordering", () => {
 	});
 	it("publishes ordered committed job event batches to the session event source", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		const batches: Array<ReadonlyArray<string>> = [];

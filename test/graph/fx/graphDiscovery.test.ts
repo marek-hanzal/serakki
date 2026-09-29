@@ -1,3 +1,4 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Clock, Effect, Exit, Fiber } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -17,7 +18,7 @@ it("discovers indexed operations without a root, including owners with no relati
 			"B",
 		],
 	]);
-	project.config.items.A.lines = [
+	requireConfigItem(project.config, "A").lines = [
 		LineSchema.parse({
 			uid: "idle",
 			title: "Idle",
@@ -27,10 +28,10 @@ it("discovers indexed operations without a root, including owners with no relati
 			rules: [],
 		}),
 	];
-	project.config.items.A.interval = IntervalSchema.parse({
+	requireConfigItem(project.config, "A").interval = IntervalSchema.parse({
 		intervalMs: 1000,
 	});
-	project.config.items.A.units = {
+	requireConfigItem(project.config, "A").units = {
 		amount: 3,
 	};
 	const operations = await Effect.runPromise(
@@ -143,7 +144,7 @@ it("continues operation listings without duplicates and binds cursors to filters
 	);
 	expect(malformed.reason).toBe("invalid-query");
 	const refreshed = structuredClone(project);
-	refreshed.config.items.A.title = "Fresh";
+	requireConfigItem(refreshed.config, "A").title = "Fresh";
 	const stale = await Effect.runPromise(
 		graph
 			.discoveryFx(refreshed, {
@@ -188,7 +189,7 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 		second.id,
 		first.id,
 	]);
-	expect(hydrated.operations[0].data).toEqual(project.config.items.A.merge![1]);
+	expect(hydrated.operations[0].data).toEqual(requireConfigItem(project.config, "A").merge![1]);
 	expect(hydrated.issues).toEqual([
 		{
 			operationId: "missing",
@@ -216,7 +217,7 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 		(await Effect.runPromise(graph.readOperationsFx(revised, input).pipe(Effect.flip))).reason,
 	).toBe("stale-revision");
 	const changed = structuredClone(project);
-	changed.config.items.A.merge!.reverse();
+	requireConfigItem(changed.config, "A").merge!.reverse();
 	expect(
 		(await Effect.runPromise(graph.readOperationsFx(changed, input).pipe(Effect.flip))).reason,
 	).toBe("stale-snapshot");
@@ -238,7 +239,7 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 		...structuredClone(project),
 		revision: 2,
 	};
-	next.config.items.A.merge![0] = {
+	requireConfigItem(next.config, "A").merge![0] = {
 		target: {
 			type: "item",
 			itemUid: "C",

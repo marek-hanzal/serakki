@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -50,13 +51,13 @@ describe("Game diagnostics fail-stop", () => {
 		});
 		const config = createJobTestConfig();
 		const session = await createTestGameSession({
-			config,
+			config: prepareGameConfigFn(config),
 			tickIntervalMs: 60_000,
 		});
 		const diagnostics = Effect.runSync(
 			installGameDiagnosticsFx({
 				serapack: testSerapack,
-				config,
+				config: prepareGameConfigFn(config),
 				restored: false,
 				runRendererEffectFn,
 				session,

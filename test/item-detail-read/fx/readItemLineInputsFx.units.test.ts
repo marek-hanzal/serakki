@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -67,7 +68,7 @@ const readFn = (runtime: RuntimeSchema.Type) =>
 			ownerItemId: owner.id,
 			line,
 			runtime,
-		}).pipe(Effect.provideService(GameConfigFx, lineRunTestConfig)),
+		}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig))),
 	);
 
 it("shows unit payers and excludes missing, reserved, exhausted, and out-of-reach identities", () => {

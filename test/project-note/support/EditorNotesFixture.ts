@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import type { Project } from "~/project-authoring/type/Project";
@@ -28,7 +29,7 @@ export const editorNotesTestProject: Project = {
 			version: "1",
 		},
 	],
-	config: {
+	config: prepareGameConfigFn({
 		...editorTestConfig,
 		items: {
 			wood: {
@@ -41,7 +42,7 @@ export const editorNotesTestProject: Project = {
 				title: "Renamed Water",
 			},
 		},
-	},
+	}),
 };
 
 import { createNoteCommandAtomsFx } from "~/project-note/fx/createNoteCommandAtomsFx";

@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
@@ -23,7 +24,7 @@ const project: Project = {
 	createdAtMs: 123,
 	updatedAtMs: 124,
 	revision: 2,
-	config: editorTestPayload.config,
+	config: prepareGameConfigFn(editorTestPayload.config),
 	resources: editorTestResources,
 };
 

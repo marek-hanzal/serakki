@@ -1,3 +1,5 @@
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
@@ -59,7 +61,7 @@ it.each([
 			createdAtMs: 1,
 			updatedAtMs: 1,
 			revision: 0,
-			config: {
+			config: prepareGameConfigFn({
 				...editorTestPayload.config,
 				...(type === "music"
 					? {
@@ -76,7 +78,7 @@ it.each([
 								},
 							},
 						}),
-			},
+			}),
 			resources: [
 				{
 					uid: "first",
@@ -121,7 +123,7 @@ it.each([
 				};
 				return {
 					type: "success",
-					value: project,
+					value: serializeProjectFn(project),
 				};
 			},
 		);
@@ -147,7 +149,7 @@ it.each([
 			};
 			return {
 				type: "success",
-				value: project,
+				value: serializeProjectFn(project),
 			};
 		});
 		const audioConstructor = vi.fn();

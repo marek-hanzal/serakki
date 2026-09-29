@@ -143,7 +143,7 @@ describe("readGameAudioCuesFn", () => {
 			],
 		} satisfies CommittedTransitionSchema.Type;
 
-		expect(readVisibleGameAudioCuesFn(transition, items)).toEqual([
+		expect(readVisibleGameAudioCuesFn(transition, new Map(Object.entries(items)))).toEqual([
 			{
 				event: GameEventEnumSchema.enum.CurrentSpaceChanged,
 				strength: 1,
@@ -202,7 +202,7 @@ describe("readGameAudioCuesFn", () => {
 			],
 		} satisfies CommittedTransitionSchema.Type;
 
-		expect(readVisibleGameAudioCuesFn(transition, items)).toEqual([
+		expect(readVisibleGameAudioCuesFn(transition, new Map(Object.entries(items)))).toEqual([
 			{
 				event: GameEventEnumSchema.enum.ItemMoved,
 				strength: 1,
@@ -236,7 +236,7 @@ describe("readGameAudioCuesFn", () => {
 						},
 					],
 				},
-				items,
+				new Map(Object.entries(items)),
 			),
 		).toEqual([
 			{
@@ -331,13 +331,13 @@ describe("readGameAudioCuesFn", () => {
 				strength: 2,
 			},
 		];
-		expect(readGameAudioCuesFn(batch, items)).toEqual(expected);
+		expect(readGameAudioCuesFn(batch, new Map(Object.entries(items)))).toEqual(expected);
 		expect(
 			readGameAudioCuesFn(
 				{
 					events: simpleEvents,
 				},
-				items,
+				new Map(Object.entries(items)),
 			),
 		).toEqual([]);
 		expect(
@@ -348,7 +348,7 @@ describe("readGameAudioCuesFn", () => {
 						...batch.events,
 					],
 				},
-				items,
+				new Map(Object.entries(items)),
 			),
 		).toEqual(expected);
 	});
@@ -378,7 +378,7 @@ describe("readGameAudioCuesFn", () => {
 						},
 					],
 				},
-				{},
+				new Map(),
 			),
 		).toEqual([
 			{
@@ -419,7 +419,7 @@ describe("readGameAudioCuesFn", () => {
 			],
 		} satisfies GameEventBatchSchema.Type;
 
-		expect(readGameAudioCuesFn(batch, {})).toEqual([
+		expect(readGameAudioCuesFn(batch, new Map())).toEqual([
 			{
 				event: GameEventEnumSchema.enum.JobCompleted,
 				strength: 2,
@@ -494,7 +494,7 @@ describe("readGameAudioCuesFn", () => {
 			],
 		} satisfies GameEventBatchSchema.Type;
 
-		expect(readGameAudioCuesFn(batch, {}).map(({ event }) => event)).toEqual([
+		expect(readGameAudioCuesFn(batch, new Map()).map(({ event }) => event)).toEqual([
 			GameEventEnumSchema.enum.JobStarted,
 			GameEventEnumSchema.enum.ItemSpawned,
 			GameEventEnumSchema.enum.ItemPlaced,

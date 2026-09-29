@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -10,7 +11,7 @@ import { emitCompletedEventFx } from "./createGameSession.test/fixture";
 describe("createGameSessionFx / subscription visibility", () => {
 	it("does not replay transitions committed before event subscription", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		const jobIds: string[] = [];
@@ -50,7 +51,7 @@ describe("createGameSessionFx / subscription visibility", () => {
 	});
 	it("does not invalidate runtime subscribers for commits completed before registration", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		let notifications = 0;
@@ -113,7 +114,7 @@ describe("createGameSessionFx / subscription visibility", () => {
 	});
 	it("does not notify runtime subscribers for event-only transitions", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		let runtimeNotifications = 0;
@@ -145,7 +146,7 @@ describe("createGameSessionFx / subscription visibility", () => {
 	});
 	it("does not notify React subscribers for a no-op Tick commit", async () => {
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		let notifications = 0;

@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Deferred, Effect, Fiber, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { describe, expect, it } from "@effect/vitest";
@@ -37,7 +38,7 @@ describe("RuntimeSaveLayerFx", () => {
 		() => {
 			const writes: string[] = [];
 			const core = GameRuntimeLayerFx({
-				config: createJobTestConfig(),
+				config: prepareGameConfigFn(createJobTestConfig()),
 			});
 			return Effect.gen(function* () {
 				const entered = yield* Deferred.make<void>();
@@ -94,7 +95,7 @@ describe("RuntimeSaveLayerFx", () => {
 		);
 		const releaseWrite = Effect.runSync(Deferred.make<void>());
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 			save: {
 				intervalMs: 0,
@@ -129,7 +130,7 @@ describe("RuntimeSaveLayerFx", () => {
 	it("preserves the full autosave Cause when the writer defects", async () => {
 		const releaseWrite = Effect.runSync(Deferred.make<void>());
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 			save: {
 				intervalMs: 0,
@@ -167,7 +168,7 @@ describe("RuntimeSaveLayerFx", () => {
 		let writes = 0;
 		const releaseWrite = Effect.runSync(Deferred.make<void>());
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 			save: {
 				intervalMs: 0,
@@ -214,7 +215,7 @@ describe("RuntimeSaveLayerFx", () => {
 		});
 		const completions: string[] = [];
 		const session = await createTestGameSession({
-			config: createJobTestConfig(),
+			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 			save: {
 				intervalMs: 60_000,
@@ -254,7 +255,7 @@ it.effect("does not deduplicate a snapshot skipped while saving is disabled", ()
 	let enabled = false;
 	const saves: StateSchema.Type[] = [];
 	const core = GameRuntimeLayerFx({
-		config: createJobTestConfig(),
+		config: prepareGameConfigFn(createJobTestConfig()),
 	});
 	const save = RuntimeSaveLayerFx({
 		intervalMs: 15,
@@ -295,7 +296,7 @@ it.effect("does not deduplicate a snapshot skipped while saving is disabled", ()
 it.effect("coalesces committed snapshots and ignores failed mutations", () => {
 	const saves: StateSchema.Type[] = [];
 	const core = GameRuntimeLayerFx({
-		config: createJobTestConfig(),
+		config: prepareGameConfigFn(createJobTestConfig()),
 	});
 	const save = RuntimeSaveLayerFx({
 		intervalMs: 15,
@@ -352,7 +353,7 @@ it.effect("coalesces committed snapshots and ignores failed mutations", () => {
 it.effect("does not let event-only traffic wake or postpone runtime autosave", () => {
 	const savedItemCounts: number[] = [];
 	const core = GameRuntimeLayerFx({
-		config: createJobTestConfig(),
+		config: prepareGameConfigFn(createJobTestConfig()),
 	});
 	const save = RuntimeSaveLayerFx({
 		intervalMs: 40,
@@ -418,7 +419,7 @@ it("serializes autosave and explicit flush so an older write cannot win", async 
 		releaseFirstSave = resolve;
 	});
 	const session = await createTestGameSession({
-		config: createJobTestConfig(),
+		config: prepareGameConfigFn(createJobTestConfig()),
 		tickIntervalMs: 60_000,
 		save: {
 			intervalMs: 0,
@@ -491,7 +492,7 @@ it("closes command admission before starting a slow final save", async () => {
 		releaseSave = resolve;
 	});
 	const session = await createTestGameSession({
-		config: createJobTestConfig(),
+		config: prepareGameConfigFn(createJobTestConfig()),
 		tickIntervalMs: 60_000,
 		save: {
 			intervalMs: 60_000,
@@ -545,7 +546,7 @@ it("closes command admission before starting a slow final save", async () => {
 it("flushes the latest committed runtime when the session is disposed", async () => {
 	const saves: StateSchema.Type[] = [];
 	const session = await createTestGameSession({
-		config: createJobTestConfig(),
+		config: prepareGameConfigFn(createJobTestConfig()),
 		tickIntervalMs: 60_000,
 		save: {
 			intervalMs: 60_000,

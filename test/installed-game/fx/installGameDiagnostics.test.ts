@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TickFx } from "~/game-tick/service/TickFx";
 import type { TickPerformance } from "~/game-tick/type/TickPerformance";
 import { Cause, Effect } from "effect";
@@ -136,7 +137,7 @@ describe("Game diagnostics", () => {
 		const diagnostics = Effect.runSync(
 			installGameDiagnosticsFx({
 				serapack: testSerapack,
-				config: createJobTestConfig(),
+				config: prepareGameConfigFn(createJobTestConfig()),
 				restored: true,
 				runRendererEffectFn,
 				session,

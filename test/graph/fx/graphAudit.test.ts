@@ -1,3 +1,4 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -100,7 +101,7 @@ it("pins stable audit pages and detached counts to their mode and exact snapshot
 		);
 		expect(failure.reason).toBe("invalid-query");
 	}
-	project.config.items.forgotten.title = "Renamed orphan";
+	requireConfigItem(project.config, "forgotten").title = "Renamed orphan";
 	const stale = await Effect.runPromise(
 		graph
 			.discoveryFx(project, {
@@ -212,7 +213,12 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 		);
 		expect(failure.reason).toBe(itemUids.length === 0 ? "invalid-query" : "missing-node");
 	}
-	delete project.config.items.forgotten;
+	const remaining = new Map(project.config.itemById);
+	remaining.delete("forgotten");
+	project.config = {
+		...project.config,
+		itemById: remaining,
+	};
 	const stale = await Effect.runPromise(
 		graph
 			.discoveryFx(project, {

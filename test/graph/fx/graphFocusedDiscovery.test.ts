@@ -1,3 +1,5 @@
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
@@ -8,35 +10,37 @@ it("searches canonical node names and identities across kinds and rebuilds after
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = {
 		...projectFn([]),
-		config: configFn(
-			{
-				A: itemFn("A", {
-					title: "Candle",
-				}),
-				B: itemFn("B", {
-					title: "Candle Wick",
-				}),
-			},
-			{
-				templates: [
-					{
-						uid: "farmland",
-						title: "Farmland",
-						width: 4,
-						height: 2,
-						board: [],
-					},
-				],
-				start: {
-					currentSpace: 0,
-					spaces: [
+		config: prepareGameConfigFn(
+			configFn(
+				{
+					A: itemFn("A", {
+						title: "Candle",
+					}),
+					B: itemFn("B", {
+						title: "Candle Wick",
+					}),
+				},
+				{
+					templates: [
 						{
-							space: 0,
-							templateUid: "farmland",
+							uid: "farmland",
+							title: "Farmland",
+							width: 4,
+							height: 2,
+							board: [],
 						},
 					],
+					start: {
+						currentSpace: 0,
+						spaces: [
+							{
+								space: 0,
+								templateUid: "farmland",
+							},
+						],
+					},
 				},
-			},
+			),
 		),
 	};
 	const candle = await Effect.runPromise(
@@ -98,7 +102,7 @@ it("searches canonical node names and identities across kinds and rebuilds after
 		}),
 	);
 	expect(wrongKind.status).toBe("no");
-	project.config.items.A.title = "Lantern";
+	requireConfigItem(project.config, "A").title = "Lantern";
 	const refreshed = await Effect.runPromise(
 		graph.discoveryFx(project, {
 			kind: "search",

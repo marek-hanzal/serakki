@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -82,7 +83,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 			],
 		},
 	);
-	const facts = compileGraphFactsFn(config);
+	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
 	const recipeId = "space:inventory:T";
 	expect(facts.nodes.find(({ id }) => id === recipeId)).toMatchObject({
 		kind: "space",
@@ -170,7 +171,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = {
 		...projectFn([]),
-		config,
+		config: prepareGameConfigFn(config),
 	};
 	const operations = await Effect.runPromise(
 		graph.discoveryFx(project, {

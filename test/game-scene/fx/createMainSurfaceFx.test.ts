@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { Application, Container } from "pixi.js";
 import { describe, expect, it, vi } from "vitest";
@@ -170,7 +171,7 @@ const transition = (
 });
 
 const game = {
-	config,
+	config: prepareGameConfigFn(config),
 	getTransitionSnapshotFn: () => transition(0),
 } satisfies Pick<GameEngine, "config" | "getTransitionSnapshotFn">;
 

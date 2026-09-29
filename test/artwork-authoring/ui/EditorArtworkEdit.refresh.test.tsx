@@ -1,3 +1,6 @@
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
@@ -43,19 +46,19 @@ it("drains admitted artwork validation, commit and publication before hard Refre
 		createdAtMs: 1,
 		updatedAtMs: 1,
 		revision: 0,
-		config: editorTestPayload.config,
+		config: prepareGameConfigFn(editorTestPayload.config),
 		resources: editorTestResources,
 	};
 	const fresh = {
 		...project,
 		title: "Externally refreshed title",
-		config: {
-			...project.config,
+		config: prepareGameConfigFn({
+			...serializeGameConfigFn(project.config),
 			meta: {
 				...project.config.meta,
 				title: "Externally refreshed title",
 			},
-		},
+		}),
 	};
 	const atom = EditorProjectAtom(project.projectId);
 	const releaseFn = RendererAtomRegistry.mount(atom);
@@ -81,7 +84,7 @@ it("drains admitted artwork validation, commit and publication before hard Refre
 	const replaceResourceFn = vi.fn(async ({ resourceUid, resource }) => ({
 		type: "success",
 		value: {
-			...project,
+			...serializeProjectFn(project),
 			revision: 1,
 			updatedAtMs: 2,
 			resources: project.resources.map((r) =>
@@ -106,11 +109,11 @@ it("drains admitted artwork validation, commit and publication before hard Refre
 			}),
 			refreshProjectFn: async () => ({
 				type: "success",
-				value: fresh,
+				value: serializeProjectFn(fresh),
 			}),
 			readProjectFn: async () => ({
 				type: "success",
-				value: project,
+				value: serializeProjectFn(project),
 			}),
 			replaceResourceFn,
 		},

@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { Deferred, Effect, Exit, Scope } from "effect";
@@ -24,13 +25,13 @@ const sessions: GameSession[] = [];
 
 const createResource = async (packageId: string): Promise<InstalledGameEngineResource> => {
 	const session = await createTestGameSession({
-		config: testSerapackConfig,
+		config: prepareGameConfigFn(testSerapackConfig),
 		tickIntervalMs: 60_000,
 	});
 	sessions.push(session);
 	const game = {
 		...session,
-		config: testSerapackConfig,
+		config: prepareGameConfigFn(testSerapackConfig),
 		resources: [],
 		getResourceUrlFn: (id: string) => id,
 		manualSaveFx: Effect.void,

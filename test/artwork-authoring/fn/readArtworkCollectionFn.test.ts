@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 
 import { readArtworkCollectionFn } from "~/artwork-authoring/fn/readArtworkCollectionFn";
@@ -21,7 +22,7 @@ describe("readArtworkCollectionFn", () => {
 
 		expect(
 			readArtworkCollectionFn({
-				config: editorTestConfig,
+				config: prepareGameConfigFn(editorTestConfig),
 				filter: "unused",
 				query: "frge",
 				resources,
@@ -31,7 +32,7 @@ describe("readArtworkCollectionFn", () => {
 		]);
 		expect(
 			readArtworkCollectionFn({
-				config: editorTestConfig,
+				config: prepareGameConfigFn(editorTestConfig),
 				filter: "unused",
 				query: "hero",
 				resources,

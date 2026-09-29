@@ -445,7 +445,7 @@ it("roundtrips a canonical Material self cost through complete replacement", asy
 	});
 	expect(replaced.isError).not.toBe(true);
 	project = await readFn();
-	expect(project?.config.items.owner?.lines[0]?.input).toEqual([
+	expect(project?.config.itemById.get("owner")?.lines[0]?.input).toEqual([
 		selfPaidMaterial,
 	]);
 });
@@ -496,7 +496,7 @@ it("binds self payment to the saved owner and rejects owners without Units", asy
 	const uid = createdText.text.match(/UID: (\S+)/)?.[1];
 	if (uid === undefined) throw new Error("Missing created UID.");
 	let project = await readFn();
-	expect(project?.config.items[uid]?.lines[0]?.input[0]).toMatchObject({
+	expect(project?.config.itemById.get(uid)?.lines[0]?.input[0]).toMatchObject({
 		query: {
 			distance: "self",
 			selector: {
@@ -524,7 +524,7 @@ it("binds self payment to the saved owner and rejects owners without Units", asy
 	});
 	expect(batch.isError).not.toBe(true);
 	project = await readFn();
-	expect(project?.config.items.owner?.lines[0]?.input[0]).toMatchObject({
+	expect(project?.config.itemById.get("owner")?.lines[0]?.input[0]).toMatchObject({
 		query: {
 			distance: "self",
 			selector: {

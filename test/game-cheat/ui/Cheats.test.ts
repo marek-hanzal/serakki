@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -86,7 +87,7 @@ describe("Cheats", () => {
 	it("renders and mutates the authoritative save-scoped Speed up option", async () => {
 		const config = createJobTestConfig();
 		const session = await createTestGameSession({
-			config,
+			config: prepareGameConfigFn(config),
 			tickIntervalMs: 60_000,
 		});
 		const game: Game = {
@@ -106,7 +107,7 @@ describe("Cheats", () => {
 				} as const,
 				source: "user",
 			},
-			config,
+			config: prepareGameConfigFn(config),
 			resources: [],
 			getResourceUrlFn: () => "blob:test",
 			saveKey: {
@@ -168,7 +169,7 @@ describe("Cheats", () => {
 	it("blocks same-tick Back admission after a Cheat command claims the surface", async () => {
 		const config = createJobTestConfig();
 		const session = await createTestGameSession({
-			config,
+			config: prepareGameConfigFn(config),
 			tickIntervalMs: 60_000,
 		});
 		const game: Game = {
@@ -188,7 +189,7 @@ describe("Cheats", () => {
 				} as const,
 				source: "user",
 			},
-			config,
+			config: prepareGameConfigFn(config),
 			resources: [],
 			getResourceUrlFn: () => "blob:test",
 			saveKey: {

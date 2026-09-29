@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { expect } from "vitest";
 import { configFn, tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
@@ -93,7 +94,7 @@ export const spawnFx = (id: string, itemUid: string, x: number, space = 0) =>
 	});
 export const validateFx = Effect.gen(function* () {
 	const diagnostics = yield* validateGameConfigFx({
-		config: GameConfigSchema.parse(yield* GameConfigFx),
+		config: GameConfigSchema.parse(serializeGameConfigFn(yield* GameConfigFx)),
 		provenance: {
 			items: {},
 		},

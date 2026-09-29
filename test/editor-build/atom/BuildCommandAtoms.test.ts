@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { scheduleTask } from "@effect/atom-react";
 import { Cause, Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -86,7 +87,7 @@ describe("BuildCommandAtoms", () => {
 				},
 				createdAtMs: 1,
 				updatedAtMs: 1,
-				config: editorTestPayload.config,
+				config: prepareGameConfigFn(editorTestPayload.config),
 				resources: editorTestResources,
 			},
 		});

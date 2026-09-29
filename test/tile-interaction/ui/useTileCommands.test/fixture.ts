@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Deferred, Effect } from "effect";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -101,7 +102,7 @@ export const mountCommands = async (game: Pick<PlayableGame, "runFx">) => {
 
 export const createSessionFixture = async () => {
 	const session = await createTestGameSession({
-		config,
+		config: prepareGameConfigFn(config),
 		tickIntervalMs: 60_000,
 	});
 	const mounted = await mountCommands(session);

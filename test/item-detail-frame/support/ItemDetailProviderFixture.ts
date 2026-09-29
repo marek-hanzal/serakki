@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -70,14 +71,14 @@ const Probe = ({ onControl }: { readonly onControl: (control: ItemDetailControl)
 
 export const renderProvider = async (initialGame: Partial<GameEngine> = {}) => {
 	const session = await createTestGameSession({
-		config: testSerapackConfig,
+		config: prepareGameConfigFn(testSerapackConfig),
 		tickIntervalMs: 60_000,
 	});
 	sessions.push(session);
 	const providerGame = Effect.runSync(
 		createGameEngineResourceFx({
 			...session,
-			config: testSerapackConfig,
+			config: prepareGameConfigFn(testSerapackConfig),
 			resources: [],
 			getResourceUrlFn: (id: string) => id,
 		}),
