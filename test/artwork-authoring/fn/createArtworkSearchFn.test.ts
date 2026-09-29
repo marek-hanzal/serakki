@@ -1,13 +1,13 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 
-import { readArtworkCollectionFn } from "~/artwork-authoring/fn/readArtworkCollectionFn";
+import { createArtworkSearchFn } from "~/artwork-authoring/fn/createArtworkSearchFn";
 import {
 	editorTestResources,
 	editorTestConfig,
 } from "~test/project-authoring/support/editorTestPayload";
 
-describe("readArtworkCollectionFn", () => {
+describe("createArtworkSearchFn", () => {
 	it("applies the canonical usage filter before fuzzy search", () => {
 		const resources = [
 			...editorTestResources,
@@ -20,23 +20,17 @@ describe("readArtworkCollectionFn", () => {
 			},
 		];
 
-		expect(
-			readArtworkCollectionFn({
-				config: prepareGameConfigFn(editorTestConfig),
-				filter: "unused",
-				query: "frge",
-				resources,
-			}).map(({ uid }) => uid),
-		).toEqual([
+		const searchFn = createArtworkSearchFn({
+			config: prepareGameConfigFn(editorTestConfig),
+			filter: "unused",
+			resources,
+		});
+		expect(searchFn("frge").map(({ uid }) => uid)).toEqual([
 			"forge-image",
 		]);
-		expect(
-			readArtworkCollectionFn({
-				config: prepareGameConfigFn(editorTestConfig),
-				filter: "unused",
-				query: "hero",
-				resources,
-			}),
-		).toEqual([]);
+		expect(searchFn("hero")).toEqual([]);
+		expect(searchFn("forge-image").map(({ uid }) => uid)).toEqual([
+			"forge-image",
+		]);
 	});
 });
