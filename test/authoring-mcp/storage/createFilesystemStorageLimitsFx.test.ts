@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it } from "vitest";
+import { OAuthClientInformationFullSchema } from "mcp-oauth-server";
 
 import { createFilesystemEditorMcpStorageFx } from "~/authoring-mcp/storage/createFilesystemEditorMcpStorageFx";
 
@@ -74,12 +75,14 @@ describe("filesystem MCP storage limits", () => {
 		if (register === undefined) throw new Error("Expected dynamic client registration.");
 
 		await expect(
-			register({
-				client_id: "client-over-limit",
-				redirect_uris: [
-					"https://client-over-limit.example.com/callback",
-				],
-			} as never),
+			register(
+				OAuthClientInformationFullSchema.parse({
+					client_id: "client-over-limit",
+					redirect_uris: [
+						"https://client-over-limit.example.com/callback",
+					],
+				}),
+			),
 		).rejects.toThrow("client limit reached");
 	});
 });

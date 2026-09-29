@@ -12,10 +12,15 @@ import {
 import type { Project } from "~/project-authoring/type/Project";
 import { readProjectResourceUrlFn } from "~/project-authoring/fn/readProjectResourceUrlFn";
 
-const state = vi.hoisted(() => ({
-	projectId: "project-one",
-	resources: [] as Project["resources"],
-}));
+const state = vi.hoisted(
+	(): {
+		projectId: string;
+		resources: Project["resources"];
+	} => ({
+		projectId: "project-one",
+		resources: [],
+	}),
+);
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => ({
@@ -24,11 +29,7 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	}),
 }));
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

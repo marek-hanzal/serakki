@@ -67,6 +67,7 @@ export const createDragActor = (actorItem: TileActorItem): PixiTileActor => {
 		textureState: "ready",
 		unitsFadeFilter: {
 			destroy: () => {},
+			// biome-ignore lint/nursery/noUnsafeTypeAssertion: A real Pixi Filter initializes a browser shader context, unavailable in this headless actor test; only destroy() is observed.
 		} as ActorVisual["unitsFadeFilter"],
 		unitsFadeUniforms: new UniformGroup({
 			uColorFraction: {

@@ -1,3 +1,4 @@
+import { GameFileSchema } from "~/game-config-source/schema/GameFileSchema";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { access, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -392,12 +393,7 @@ describe("filesystem Editor project lifecycle", () => {
 			}),
 		);
 		const gamePath = join(root, "game.json");
-		const game = JSON.parse(await readFile(gamePath, "utf8")) as {
-			meta: {
-				id: string;
-				title: string;
-			};
-		};
+		const game = GameFileSchema.parse(JSON.parse(await readFile(gamePath, "utf8")));
 		game.meta.id = "renamed-project";
 		game.meta.title = "Changed outside the Editor";
 		await writeFile(gamePath, `${JSON.stringify(game, null, "\t")}\n`);

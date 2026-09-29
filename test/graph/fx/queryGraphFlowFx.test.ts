@@ -239,7 +239,9 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 		result.flows.filter((flow) => flow.steps[0].operationId === '["line","parallel"]'),
 	).toHaveLength(2);
 	// Returned projections must not retain aliases into the reusable snapshot.
-	(result.flows[0].steps[0].evidence.participants as string[]).push("corrupted");
+	Reflect.apply(Array.prototype.push, result.flows[0].steps[0].evidence.participants, [
+		"corrupted",
+	]);
 	expect(
 		(await readFn(index, "item:A", "item:B")).flows[0].steps[0].evidence.participants,
 	).not.toContain("corrupted");

@@ -102,11 +102,7 @@ vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
 
 import { useEditorSfxManagerController } from "~/sfx-authoring/ui/useEditorSfxManagerController";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 let root: ReturnType<typeof createRoot> | undefined;
 let controller: ReturnType<typeof useEditorSfxManagerController> | undefined;
@@ -282,13 +278,12 @@ describe("useEditorSfxManagerController", () => {
 			await act(async () => assigned.click());
 			expect(document.querySelectorAll('[data-ui="EditorSfxSlot"]')).toHaveLength(2);
 			expect(document.querySelector('[data-event="item:discarded"]')).toBeNull();
-			await act(async () =>
-				(
-					document.querySelector(
-						'[data-event="job:started"] [data-ui="EditorSfxReveal"]',
-					) as HTMLButtonElement
-				).click(),
+			const reveal = document.querySelector(
+				'[data-event="job:started"] [data-ui="EditorSfxReveal"]',
 			);
+			if (!(reveal instanceof HTMLButtonElement))
+				throw new Error("Expected SFX reveal button.");
+			await act(async () => reveal.click());
 			expect(document.querySelector('[data-event="item:discarded"]')).not.toBeNull();
 			expect(
 				document.querySelector('[data-ui="EditorSfxRow"][data-ui-selected="true"]')

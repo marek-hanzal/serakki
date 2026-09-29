@@ -132,7 +132,7 @@ describe("createGameSessionFx / fail-stop", () => {
 					lineUid: "line:forge:run",
 				}),
 			);
-			delete (config.items as Record<string, unknown>).completionOutput;
+			Reflect.deleteProperty(config.items, "completionOutput");
 
 			await fatalDelivered;
 			const fatal = session.getFatalErrorFn();

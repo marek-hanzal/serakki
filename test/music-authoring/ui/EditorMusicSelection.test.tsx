@@ -33,11 +33,7 @@ vi.mock("~/audio-authoring/ui/useEditorAudioPreview", () => ({
 		playbackProgress: 0,
 	}),
 }));
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("previews a candidate without assigning it, then assigns its exact resource ID", async () => {
 	const host = document.createElement("div");
@@ -52,17 +48,20 @@ it("previews a candidate without assigning it, then assigns its exact resource I
 				</TranslationTestProvider>,
 			),
 		);
-		await act(async () => (host.querySelector("input") as HTMLInputElement).click());
+		const input = host.querySelector("input");
+		if (!(input instanceof HTMLInputElement)) throw new Error("Expected music input.");
+		await act(async () => input.click());
 		const options = document.querySelectorAll('[data-ui="EditorSearchComboboxOption"]');
 		expect(options).toHaveLength(2);
-		await act(async () =>
-			(
-				options[1]!.querySelector('[data-ui="EditorMusicOptionPlayback"]') as HTMLElement
-			).click(),
-		);
+		const playbackButton = options[1]?.querySelector('[data-ui="EditorMusicOptionPlayback"]');
+		if (!(playbackButton instanceof HTMLElement)) throw new Error("Expected playback button.");
+		await act(async () => playbackButton.click());
 		expect(playback.togglePlaybackFn).toHaveBeenCalledWith("track-b");
 		expect(changeFn).not.toHaveBeenCalled();
-		await act(async () => (options[1] as HTMLButtonElement).click());
+		const selectedOption = options[1];
+		if (!(selectedOption instanceof HTMLButtonElement))
+			throw new Error("Expected music option.");
+		await act(async () => selectedOption.click());
 		expect(changeFn).toHaveBeenCalledWith("track-b");
 	} finally {
 		await act(async () => root.unmount());

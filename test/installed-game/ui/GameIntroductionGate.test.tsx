@@ -33,7 +33,7 @@ it("admits the scene only after Continue completes, and does not repeat the welc
 			continueFx: Effect.promise(startFn),
 		},
 		reportCriticalFailureFn: vi.fn(),
-	} as unknown as PackageGameEngine;
+	} satisfies Pick<PackageGameEngine, "introduction" | "reportCriticalFailureFn">;
 	const Scene = () => {
 		useEffect(mountedFn, []);
 		return <div data-ui="TestScene" />;

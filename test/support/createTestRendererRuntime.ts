@@ -43,7 +43,7 @@ const unavailableEditorProjectRepositoryFx = (operation: ProjectRepositoryOperat
 	);
 
 /** Fail-fast default for tests which do not exercise editor persistence. */
-const UnavailableEditorProjectRepository: ProjectRepositoryService = {
+export const UnavailableEditorProjectRepository: ProjectRepositoryService = {
 	...UnusedEditorProjectRepository,
 	awaitIdleFx: Effect.void,
 	createProjectFx: () => unavailableEditorProjectRepositoryFx("create-project"),

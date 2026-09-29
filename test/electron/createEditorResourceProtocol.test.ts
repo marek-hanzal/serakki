@@ -78,13 +78,12 @@ beforeEach(async () => {
 						},
 					});
 		nativeBodies.push(body);
-		return {
-			body,
-			headers: new Headers({
+		return new Response(body, {
+			headers: {
 				"Content-Length": String(bytes.byteLength),
-			}),
+			},
 			status: 200,
-		} as unknown as Response;
+		});
 	});
 	protocol = await Effect.runPromise(
 		createEditorResourceProtocolFx({

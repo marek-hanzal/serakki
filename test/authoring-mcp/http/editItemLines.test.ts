@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
@@ -278,13 +279,17 @@ it.each([
 	});
 	const content = canonical.content[0];
 	if (content?.type !== "text") throw new Error("Missing canonical item.");
-	const canonicalItem = JSON.parse(content.text) as {
-		item: {
-			lines: {
-				default: boolean;
-			}[];
-		};
-	};
+	const canonicalItem = z
+		.object({
+			item: z.object({
+				lines: z.array(
+					z.object({
+						default: z.boolean(),
+					}),
+				),
+			}),
+		})
+		.parse(JSON.parse(content.text));
 	expect(canonicalItem.item.lines.map((line) => line.default)).toEqual([
 		false,
 		true,
@@ -358,11 +363,9 @@ it("explains the invalid line path and reason without committing the batch", asy
 		},
 	]);
 	expect(response.isError).toBe(true);
-	const message = (
-		response.content[0] as {
-			text: string;
-		}
-	).text;
+	const responseContent = response.content[0];
+	if (responseContent?.type !== "text") throw new Error("Expected MCP error text.");
+	const message = responseContent.text;
 	expect(message).toContain("operation 2");
 	expect(message).toContain("item forge");
 	expect(message).toContain(`line ${first.uid}`);
@@ -382,11 +385,9 @@ it("explains the invalid line path and reason without committing the batch", asy
 		},
 	]);
 	expect(created.isError).toBe(true);
-	const createdMessage = (
-		created.content[0] as {
-			text: string;
-		}
-	).text;
+	const createdContent = created.content[0];
+	if (createdContent?.type !== "text") throw new Error("Expected MCP error text.");
+	const createdMessage = createdContent.text;
 	expect(createdMessage).toContain("operation 1");
 	expect(createdMessage).toContain("Only a manual line can be Default.");
 	expect(createdMessage).not.toMatch(/line [a-z0-9]{24};/);

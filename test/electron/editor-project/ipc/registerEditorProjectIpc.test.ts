@@ -25,9 +25,13 @@ vi.mock("~electron/main/editor-project/importEditorResourceFilesFx", () => ({
 	importEditorResourceFilesFx: (props: unknown) => sourceImport.runFn(props),
 }));
 
-const sourceExport = vi.hoisted(() => ({
-	effect: undefined as unknown,
-}));
+const sourceExport = vi.hoisted(
+	(): {
+		effect: unknown;
+	} => ({
+		effect: undefined,
+	}),
+);
 
 const completedSourceExport = {
 	json: 9,
@@ -104,6 +108,7 @@ const event = {
 	senderFrame: {
 		url: "serakki://app/serapacks",
 	},
+	// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked trust guard consumes only senderFrame URL; no native IPC event exists in this headless test.
 } as IpcMainInvokeEvent;
 const createTrustedRenderer = (trusted = true): TrustedRenderer => ({
 	isTrustedUrlFn: () => trusted,

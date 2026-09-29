@@ -1,21 +1,39 @@
-import type { BrowserWindow, WebContents } from "electron";
+import type { BrowserWindow } from "electron";
 import { ipcMain, Menu } from "electron";
-import { EventEmitter } from "node:events";
 import { Cause, Effect, Exit, Option } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SerakkiWindowTitle } from "~shared/SerakkiAppMetadata";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { createMainWindowFx } from "~electron/main/createMainWindowFx";
 import { ElectronMainError } from "~electron/main/ElectronMainError";
-import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
 import { createWindowModeControllerOwnershipFx } from "~electron/main/window/createWindowModeControllerOwnershipFx";
 import type { WindowPreferences } from "~electron/main/window/createFilesystemWindowPreferencesFx";
 
-const electronState = vi.hoisted(() => ({
-	loadFailure: new Error("renderer unavailable"),
-	loadSucceeds: false,
-	windows: [] as Array<unknown>,
-}));
+type TestWindow = {
+	readonly options: Electron.BrowserWindowConstructorOptions;
+	readonly loadURL: ReturnType<typeof vi.fn>;
+	readonly destroy: ReturnType<typeof vi.fn>;
+	readonly maximize: ReturnType<typeof vi.fn>;
+	readonly show: ReturnType<typeof vi.fn>;
+	readonly webContents: {
+		readonly send: ReturnType<typeof vi.fn>;
+	};
+	readonly isDestroyed: () => boolean;
+	readonly listenerCount: (event: string) => number;
+	readonly emit: (event: string, ...args: unknown[]) => boolean;
+};
+
+const electronState = vi.hoisted(
+	(): {
+		loadFailure: Error;
+		loadSucceeds: boolean;
+		windows: TestWindow[];
+	} => ({
+		loadFailure: new Error("renderer unavailable"),
+		loadSucceeds: false,
+		windows: [],
+	}),
+);
 
 vi.mock("electron", async () => {
 	const { EventEmitter } = await import("node:events");
@@ -69,7 +87,7 @@ vi.mock("electron", async () => {
 		readonly unmaximize = vi.fn();
 		readonly webContents = new TestWebContents();
 
-		constructor(readonly options: unknown) {
+		constructor(readonly options: Electron.BrowserWindowConstructorOptions) {
 			super();
 			electronState.windows.push(this);
 		}
@@ -116,8 +134,14 @@ vi.mock("electron", async () => {
 beforeEach(() => {
 	electronState.loadSucceeds = false;
 	electronState.windows.length = 0;
-	(ipcMain as unknown as EventEmitter).removeAllListeners();
+	ipcMain.removeAllListeners();
 });
+
+const getWindowFn = (): TestWindow => {
+	const window = electronState.windows[0];
+	if (!window) throw new Error("Missing test window.");
+	return window;
+};
 
 const createTestMainWindowFx = Effect.fn("createTestMainWindowFx")(
 	(props: Omit<createMainWindowFx.Props, "windowModeControllerOwnership">) =>
@@ -137,7 +161,7 @@ describe("createMainWindowFx", () => {
 			packagedRendererUrl: "http://127.0.0.1:32310/",
 			isTrustedIpcSenderFn: () => false,
 			registerWindowFx: () => Effect.void,
-		} as unknown as TrustedRenderer;
+		} satisfies createMainWindowFx.Props["trustedRenderer"];
 		await Effect.runPromise(
 			createTestMainWindowFx({
 				trustedRenderer,
@@ -148,9 +172,7 @@ describe("createMainWindowFx", () => {
 				},
 			}),
 		);
-		const window = electronState.windows[0] as BrowserWindow & {
-			readonly loadURL: ReturnType<typeof vi.fn>;
-		};
+		const window = getWindowFn();
 		expect(window.loadURL).toHaveBeenCalledWith("http://127.0.0.1:32310/");
 	});
 
@@ -163,7 +185,7 @@ describe("createMainWindowFx", () => {
 				Effect.sync(() => {
 					window.once("closed", trustedWindowRemoved);
 				}),
-		} as unknown as TrustedRenderer;
+		} satisfies createMainWindowFx.Props["trustedRenderer"];
 		const windowPreferences: WindowPreferences = {
 			readModeFx: Effect.succeed("bordered"),
 			writeModeFx: () => Effect.void,
@@ -183,18 +205,7 @@ describe("createMainWindowFx", () => {
 			Option.some(expect.any(ElectronMainError)),
 		);
 
-		const window = electronState.windows[0] as BrowserWindow & {
-			readonly destroy: ReturnType<typeof vi.fn>;
-			readonly options: {
-				readonly backgroundColor?: string;
-				readonly fullscreen?: boolean;
-				readonly fullscreenable?: boolean;
-				readonly title?: string;
-			};
-			readonly maximize: ReturnType<typeof vi.fn>;
-			readonly show: ReturnType<typeof vi.fn>;
-			readonly webContents: WebContents;
-		};
+		const window = getWindowFn();
 		expect(window.options.title).toBe(SerakkiWindowTitle);
 		expect(window.options.backgroundColor).toBe("#000000");
 		expect(window.options.fullscreen).toBe(false);
@@ -205,16 +216,8 @@ describe("createMainWindowFx", () => {
 		expect(window.isDestroyed()).toBe(true);
 		expect(window.show).not.toHaveBeenCalled();
 		expect(trustedWindowRemoved).toHaveBeenCalledOnce();
-		expect(
-			(ipcMain as unknown as EventEmitter).listenerCount(
-				SerakkiElectronApi.channels.requestClose,
-			),
-		).toBe(0);
-		expect(
-			(ipcMain as unknown as EventEmitter).listenerCount(
-				SerakkiElectronApi.channels.forceClose,
-			),
-		).toBe(0);
+		expect(ipcMain.listenerCount(SerakkiElectronApi.channels.requestClose)).toBe(0);
+		expect(ipcMain.listenerCount(SerakkiElectronApi.channels.forceClose)).toBe(0);
 		expect(window.listenerCount("ready-to-show")).toBe(0);
 	});
 
@@ -223,7 +226,7 @@ describe("createMainWindowFx", () => {
 			developmentRendererUrl: undefined,
 			isTrustedIpcSenderFn: () => false,
 			registerWindowFx: () => Effect.void,
-		} as unknown as TrustedRenderer;
+		} satisfies createMainWindowFx.Props["trustedRenderer"];
 		const windowPreferences: WindowPreferences = {
 			readModeFx: Effect.succeed("fullscreen"),
 			writeModeFx: () => Effect.void,
@@ -237,12 +240,7 @@ describe("createMainWindowFx", () => {
 			}),
 		);
 
-		const window = electronState.windows[0] as BrowserWindow & {
-			readonly options: {
-				readonly fullscreen?: boolean;
-			};
-			readonly maximize: ReturnType<typeof vi.fn>;
-		};
+		const window = getWindowFn();
 		expect(window.options.fullscreen).toBe(true);
 		expect(window.maximize).not.toHaveBeenCalled();
 	});
@@ -253,7 +251,7 @@ describe("createMainWindowFx", () => {
 			developmentRendererUrl: undefined,
 			isTrustedIpcSenderFn: () => false,
 			registerWindowFx: () => Effect.void,
-		} as unknown as TrustedRenderer;
+		} satisfies createMainWindowFx.Props["trustedRenderer"];
 		const windowPreferences: WindowPreferences = {
 			readModeFx: Effect.succeed("default"),
 			writeModeFx: () => Effect.void,
@@ -267,16 +265,7 @@ describe("createMainWindowFx", () => {
 			}),
 		);
 
-		const window = electronState.windows[0] as BrowserWindow & {
-			readonly emit: (event: string) => boolean;
-			readonly maximize: ReturnType<typeof vi.fn>;
-			readonly show: ReturnType<typeof vi.fn>;
-			readonly options: {
-				readonly fullscreen?: boolean;
-				readonly height?: number;
-				readonly width?: number;
-			};
-		};
+		const window = getWindowFn();
 		window.emit("ready-to-show");
 		expect(window.options).toMatchObject({
 			fullscreen: false,
@@ -296,7 +285,7 @@ describe("createMainWindowFx", () => {
 			SerakkiElectronApi.channels.windowVisible,
 		);
 		expect(window.show.mock.invocationCallOrder[0]).toBeLessThan(
-			(window.webContents.send as ReturnType<typeof vi.fn>).mock.invocationCallOrder[0] ?? 0,
+			window.webContents.send.mock.invocationCallOrder[0] ?? 0,
 		);
 	});
 });

@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import { createDropSubmissionFx } from "~/tile-interaction/fx/createDropSubmissionFx";
 import {
@@ -42,7 +41,7 @@ describe("main reconciliation / drop settlement", () => {
 				},
 				game: {
 					reportCriticalFailureFn,
-				} as unknown as GameEngine,
+				},
 				onSettledDropFn: () =>
 					Effect.runSync(harness.reconciler.reconcileFx(transition(1))),
 				onDropFn: () => drop,

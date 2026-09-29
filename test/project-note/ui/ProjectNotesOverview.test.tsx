@@ -15,7 +15,16 @@ vi.mock("~/project-note/atom/NoteCommandAtoms", async () => {
 	};
 });
 vi.mock("~/ui/ui/LinkButton", () => ({
-	LinkButtonLink: ({ children, params, to, ...props }: Record<string, unknown>) =>
+	LinkButtonLink: ({
+		children,
+		params,
+		to,
+		...props
+	}: {
+		children: ReactNode;
+		params: unknown;
+		to: string;
+	} & Record<string, unknown>) =>
 		createElement(
 			"a",
 			{
@@ -23,7 +32,7 @@ vi.mock("~/ui/ui/LinkButton", () => ({
 				"data-params": JSON.stringify(params),
 				"data-to": to,
 			},
-			children as ReactNode,
+			children,
 		),
 }));
 
@@ -31,11 +40,7 @@ import { ProjectNotesOverview } from "~/project-note/ui/ProjectNotesOverview";
 import { editorNotesTestState as state } from "~test/project-note/support/EditorNotesFixture";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: Array<AtomRegistry.AtomRegistry> = [];

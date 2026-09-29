@@ -24,7 +24,16 @@ vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
 }));
 
 vi.mock("~/ui/ui/Button", () => ({
-	ButtonLink: ({ children, params, to, ...props }: Record<string, unknown>) =>
+	ButtonLink: ({
+		children,
+		params,
+		to,
+		...props
+	}: {
+		children?: ReactNode;
+		params?: unknown;
+		to?: unknown;
+	} & Record<string, unknown>) =>
 		createElement(
 			"a",
 			{
@@ -32,18 +41,14 @@ vi.mock("~/ui/ui/Button", () => ({
 				"data-params": JSON.stringify(params),
 				"data-to": to,
 			},
-			children as ReactNode,
+			children,
 		),
 }));
 
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

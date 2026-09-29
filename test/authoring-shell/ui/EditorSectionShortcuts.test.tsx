@@ -9,11 +9,7 @@ import { useEditorSaveShortcut } from "~/editor-control/ui/useEditorSaveShortcut
 import { Overlay } from "~/ui/ui/Overlay";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const selectFn = vi.fn();
 const saveFn = vi.fn();

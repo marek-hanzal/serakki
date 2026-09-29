@@ -8,11 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 
@@ -311,7 +307,9 @@ it("virtualizes a large picker and scrolls keyboard selection to an unmounted la
 		.spyOn(HTMLElement.prototype, "scrollHeight", "get")
 		.mockImplementation(function (this: HTMLElement) {
 			return Number.parseFloat(
-				(this.firstElementChild as HTMLElement | null)?.style.height ?? "0",
+				this.firstElementChild instanceof HTMLElement
+					? this.firstElementChild.style.height
+					: "0",
 			);
 		});
 	const previousScrollTo = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollTo");

@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
 import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
@@ -46,7 +45,7 @@ describe("Game diagnostics fail-stop", () => {
 					incident: {
 						writeFn: () => Promise.resolve(),
 					},
-				} as Pick<SerakkiElectronApi.Api, "diagnostics">,
+				},
 			},
 		});
 		const config = createJobTestConfig();

@@ -8,7 +8,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { routeTree } from "~/_route";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
@@ -19,12 +18,9 @@ import {
 	createTestRendererRuntime,
 } from "~test/support/createTestRendererRuntime";
 import { testGameRead } from "~test/support/testGameRead";
+import { testGameRuntime } from "~test/support/testGameRuntime";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const packageId = "package-critical";
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -58,9 +54,9 @@ const createGame = ({
 	flushSaveFx: Effect.void,
 	resources: [],
 	getResourceUrlFn: () => "blob:test",
-	...Effect.runSync(makeTestGameTransitionFieldsFx({} as ReturnType<Game["getSnapshotFn"]>)),
+	...Effect.runSync(makeTestGameTransitionFieldsFx(testGameRuntime)),
 	readFn: testGameRead,
-	runFn: (() => Promise.reject(new Error("Not used by this test."))) as Game["runFn"],
+	runFn: () => Promise.reject(new Error("Not used by this test.")),
 	saveKey: {
 		packageId,
 	},
@@ -81,7 +77,7 @@ const installElectronApi = (clear: () => Promise<void> = () => Promise.resolve()
 			lifecycle: {
 				forceCloseFn: forceClose,
 			},
-		} as unknown as SerakkiElectronApi.Api,
+		},
 	});
 	return forceClose;
 };

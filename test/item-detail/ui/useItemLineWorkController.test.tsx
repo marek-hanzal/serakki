@@ -9,13 +9,9 @@ import { expect, it, vi } from "vitest";
 
 import { useItemLineWorkController } from "~/item-detail/ui/useItemLineWorkController";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const state = vi.hoisted(() => ({
-	game: {} as unknown,
+	game: {},
 	clearFx: vi.fn(),
 	cancelFx: vi.fn(),
 }));

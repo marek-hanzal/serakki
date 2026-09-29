@@ -19,12 +19,7 @@ const createFakeFrames = () => {
 			return handle;
 		},
 		runNext: (timestampMs: number) => {
-			const entry = callbacks.entries().next().value as
-				| readonly [
-						number,
-						FrameRequestCallback,
-				  ]
-				| undefined;
+			const entry = callbacks.entries().next().value;
 			if (entry === undefined) throw new Error("No frame is queued.");
 			callbacks.delete(entry[0]);
 			entry[1](timestampMs);

@@ -20,11 +20,7 @@ import {
 } from "~test/support/makeTestGameTransitionFieldsFx";
 import { testGameRead } from "~test/support/testGameRead";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 interface TestGame {
 	readonly game: Game;
@@ -58,7 +54,7 @@ const makeTestGameFx = Effect.fn("makeRuntimeSelectorTestGameFx")(
 				subscribeFn: () => () => undefined,
 				subscribeEventsFn: () => () => undefined,
 				readFn: testGameRead,
-				runFn: (() => Promise.reject(new Error("Not used by this test."))) as Game["runFn"],
+				runFn: () => Promise.reject(new Error("Not used by this test.")),
 				disposeFx: Effect.void,
 				disposeWithoutSaveFx: Effect.void,
 				manualSaveFx: Effect.void,

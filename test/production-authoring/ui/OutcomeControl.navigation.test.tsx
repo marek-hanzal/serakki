@@ -65,11 +65,7 @@ import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
 import { RollSetControl } from "~/production-authoring/ui/RollSetControl";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const changeInput = async (input: HTMLInputElement, value: string) => {
 	const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
@@ -160,7 +156,7 @@ it("adds independent outcome drafts without replacing existing outcomes", async 
 			);
 			if (option === null) throw new Error(`Missing ${id} outcome option.`);
 			await act(async () => option.click());
-			current = onChangeFn.mock.lastCall?.[0] as ProductionDraft.OutcomeTable;
+			current = onChangeFn.mock.lastCall?.[0];
 			expect(current[0].roll[0].outcome[0]).toEqual(initial[0].roll[0].outcome[0]);
 			expect(current[0].roll[0].outcome.at(-1)?.type).toBe(expectedType);
 		}
@@ -272,7 +268,7 @@ it("edits and clears the optional target space on a Template outcome", async () 
 		expect(spaceInput.value).toBe("4");
 
 		await changeInput(spaceInput, "9");
-		const edited = onChangeFn.mock.lastCall?.[0] as typeof initial;
+		const edited = onChangeFn.mock.lastCall?.[0];
 		expect(edited.roll[0].outcome[0]).toEqual({
 			type: "template",
 			templateUid: "default-template",
@@ -284,7 +280,7 @@ it("edits and clears the optional target space on a Template outcome", async () 
 		const clear = container.querySelector<HTMLButtonElement>('button[title="Clear"]');
 		if (clear === null) throw new Error("Missing Template target Space clear button.");
 		await act(async () => clear.click());
-		const cleared = onChangeFn.mock.lastCall?.[0] as typeof initial;
+		const cleared = onChangeFn.mock.lastCall?.[0];
 		expect(cleared.roll[0].outcome[0]).toEqual({
 			type: "template",
 			templateUid: "default-template",

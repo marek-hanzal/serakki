@@ -7,10 +7,23 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const routeMocks = vi.hoisted(() => ({
-	pathname: "/game/package-critical/board",
-	resource: null as InstalledGameEngineResource | null,
-}));
+type CriticalResource = Pick<
+	InstalledGameEngineResource,
+	| "assertUsableFn"
+	| "getCriticalFailureFn"
+	| "markCriticalFailureFn"
+	| "subscribeCriticalFailureFn"
+>;
+
+const routeMocks = vi.hoisted(
+	(): {
+		pathname: string;
+		resource: CriticalResource | null;
+	} => ({
+		pathname: "/game/package-critical/board",
+		resource: null,
+	}),
+);
 
 vi.mock("@tanstack/react-router", () => ({
 	getRouteApi: () => ({
@@ -18,12 +31,14 @@ vi.mock("@tanstack/react-router", () => ({
 			select,
 		}: {
 			readonly select: (context: {
-				readonly gameEngineResource: InstalledGameEngineResource;
-			}) => InstalledGameEngineResource;
-		}) =>
-			select({
-				gameEngineResource: routeMocks.resource as InstalledGameEngineResource,
-			}),
+				readonly gameEngineResource: CriticalResource;
+			}) => CriticalResource;
+		}) => {
+			if (routeMocks.resource === null) throw new Error("Missing critical resource fixture.");
+			return select({
+				gameEngineResource: routeMocks.resource,
+			});
+		},
 	}),
 	useLocation: ({
 		select,
@@ -37,11 +52,7 @@ vi.mock("@tanstack/react-router", () => ({
 
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 class TestErrorBoundary extends Component<
 	PropsWithChildren,
@@ -89,11 +100,16 @@ describe("GameCriticalFailureBoundary", () => {
 		let failure: CriticalGameLifecycleError | null = null;
 		const listeners = new Set<() => void>();
 		routeMocks.resource = {
-			game: {} as InstalledGameEngineResource["game"],
 			assertUsableFn: () => undefined,
 			getCriticalFailureFn: () => failure,
 			markCriticalFailureFn: (_operation, cause) => {
-				failure = cause as CriticalGameLifecycleError;
+				failure =
+					cause instanceof CriticalGameLifecycleError
+						? cause
+						: new CriticalGameLifecycleError({
+								operation: "game-runtime",
+								cause,
+							});
 				for (const listener of listeners) listener();
 				return failure;
 			},
@@ -144,7 +160,6 @@ describe("GameCriticalFailureBoundary", () => {
 			cause: new Error("best-effort final save failed"),
 		});
 		routeMocks.resource = {
-			game: {} as InstalledGameEngineResource["game"],
 			assertUsableFn: () => {
 				throw failure;
 			},

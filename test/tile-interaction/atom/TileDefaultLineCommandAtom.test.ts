@@ -36,7 +36,8 @@ const createRegistry = () => {
 
 const game = {
 	failStopFn: failStop,
-	runFx: ((effect: Effect.Effect<unknown, unknown>) => effect) as Game["runFx"],
+	runFx: (effect: Effect.Effect<unknown, unknown>) => effect,
+	// biome-ignore lint/nursery/noUnsafeTypeAssertion: Only failStopFn and runFx are consumed by this Atom test; constructing a live Game would add session lifecycle unrelated to command coalescing.
 } as unknown as Game;
 
 const runCommand = async () => {

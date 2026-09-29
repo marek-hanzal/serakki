@@ -47,11 +47,7 @@ vi.mock("~/artwork-authoring/ui/useEditorArtworkLibrary", () => ({
 
 import { useEditorArtworkManagerController } from "~/artwork-authoring/ui/useEditorArtworkManagerController";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 let root: ReturnType<typeof createRoot> | undefined;
 let controller: ReturnType<typeof useEditorArtworkManagerController> | undefined;
@@ -70,9 +66,24 @@ const changeEvent = (files: ReadonlyArray<File>) => {
 		configurable: true,
 		value: files,
 	});
+	const nativeEvent = new Event("change");
 	return {
+		bubbles: nativeEvent.bubbles,
+		cancelable: nativeEvent.cancelable,
 		currentTarget: input,
-	} as ChangeEvent<HTMLInputElement>;
+		defaultPrevented: nativeEvent.defaultPrevented,
+		eventPhase: nativeEvent.eventPhase,
+		isTrusted: nativeEvent.isTrusted,
+		nativeEvent,
+		preventDefault: () => nativeEvent.preventDefault(),
+		isDefaultPrevented: () => nativeEvent.defaultPrevented,
+		stopPropagation: () => nativeEvent.stopPropagation(),
+		isPropagationStopped: () => false,
+		persist: () => undefined,
+		target: input,
+		timeStamp: nativeEvent.timeStamp,
+		type: nativeEvent.type,
+	} satisfies ChangeEvent<HTMLInputElement>;
 };
 
 beforeEach(async () => {

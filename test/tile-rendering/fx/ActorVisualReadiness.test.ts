@@ -49,8 +49,13 @@ const palette = {
 
 const animator = {
 	animateFx: () => Effect.void,
+	cancelActorFx: () => Effect.void,
 	cancelChannelFx: () => Effect.void,
-} as unknown as ActorAnimator;
+	cancelFx: () => Effect.void,
+	isChannelActiveFx: () => Effect.succeed(false),
+	setFx: () => Effect.void,
+	closeFx: Effect.void,
+} satisfies ActorAnimator;
 
 const createItem = ({
 	compositeUrl,

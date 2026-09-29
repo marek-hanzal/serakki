@@ -6,18 +6,6 @@ import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchem
 import { createWindowModeControllerFx } from "~electron/main/window/createWindowModeControllerFx";
 import type { WindowPreferences } from "~electron/main/window/createFilesystemWindowPreferencesFx";
 
-type BeforeInputListener = (
-	event: {
-		preventDefault(): void;
-	},
-	input: {
-		readonly type: string;
-		readonly key: string;
-		readonly alt: boolean;
-		readonly isAutoRepeat: boolean;
-	},
-) => void;
-
 export const createHarness = (
 	initialMode: WindowModeSchema.Type,
 	{
@@ -46,6 +34,11 @@ export const createHarness = (
 	});
 	const setBounds = vi.fn();
 	const send = vi.fn();
+	const setFullScreen = vi.fn((next: boolean) => {
+		if (!deferFullscreenStateUntilEvent) isFullscreen = next;
+		if (synchronousFullscreenEvent)
+			windowEvents.emit(next ? "enter-full-screen" : "leave-full-screen");
+	});
 	const writes: WindowModeSchema.Type[] = [];
 	const windowPreferences: WindowPreferences = {
 		readModeFx: Effect.succeed(initialMode),
@@ -67,16 +60,13 @@ export const createHarness = (
 		isMaximized: () => isMaximized,
 		maximize,
 		setBounds,
-		setFullScreen: vi.fn((next: boolean) => {
-			if (!deferFullscreenStateUntilEvent) isFullscreen = next;
-			if (synchronousFullscreenEvent)
-				windowEvents.emit(next ? "enter-full-screen" : "leave-full-screen");
-		}),
+		setFullScreen,
 		unmaximize,
 		webContents: Object.assign(webContentsEvents, {
 			isDestroyed: () => false,
 			send,
 		}),
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: This headless EventEmitter models only the native window operations exercised by mode transitions; Electron cannot create a real BrowserWindow in this test process.
 	}) as unknown as BrowserWindow;
 	const controller = Effect.runSync(
 		createWindowModeControllerFx({
@@ -96,17 +86,22 @@ export const createHarness = (
 			return windowEvents.emit(event);
 		},
 		emitWithoutStateChange: (event: string) => windowEvents.emit(event),
-		getShortcutListener: () =>
-			webContentsEvents.listeners("before-input-event")[0] as BeforeInputListener | undefined,
+		emitShortcut: (
+			event: {
+				preventDefault(): void;
+			},
+			input: {
+				readonly type: string;
+				readonly key: string;
+				readonly alt: boolean;
+				readonly isAutoRepeat: boolean;
+			},
+		) => webContentsEvents.emit("before-input-event", event, input),
 		isMaximized: () => isMaximized,
 		maximize,
 		send,
 		setBounds,
-		setFullScreen: (
-			window as unknown as {
-				readonly setFullScreen: ReturnType<typeof vi.fn>;
-			}
-		).setFullScreen,
+		setFullScreen,
 		unmaximize,
 		writes,
 	};

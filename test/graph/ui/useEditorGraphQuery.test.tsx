@@ -2,39 +2,46 @@
 import { Effect } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Project } from "~/project-authoring/type/Project";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 import type { EditorGraphWorker } from "~/graph/worker/createEditorGraphWorkerFx";
 
-const state = vi.hoisted(() => ({
-	project: {
-		projectId: "project",
-		revision: 1,
-	} as Project,
-	worker: undefined as unknown as EditorGraphWorker,
+const state = vi.hoisted<{
+	project: Project | undefined;
+	worker: EditorGraphWorker | undefined;
+}>(() => ({
+	project: undefined,
+	worker: undefined,
 }));
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => state.project,
+	useEditorProject: () => {
+		if (state.project === undefined) throw new Error("Missing test project.");
+		return state.project;
+	},
 }));
 vi.mock("~/graph/ui/EditorGraphProvider", () => ({
 	useEditorGraphSession: () => session,
 }));
 import { useEditorGraphQuery } from "~/graph/ui/useEditorGraphQuery";
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
+import { projectFn } from "../fx/createProjectGraphFx.test/fixtures";
 
 const session = {
 	status: "ready",
 	get worker() {
+		if (state.worker === undefined) throw new Error("Missing test worker.");
 		return state.worker;
 	},
 };
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+beforeEach(() => {
+	state.project = {
+		...projectFn([]),
+		projectId: "project",
+	};
+});
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const roots: Array<ReturnType<typeof createRoot>> = [];
 afterEach(async () => {
 	await act(async () => {
@@ -74,10 +81,6 @@ it("hides a settled old revision immediately, aborts obsolete queries, and rejec
 					}),
 			),
 	};
-	state.project = {
-		projectId: "project",
-		revision: 1,
-	} as Project;
 	const resultFn = (revision: number): GraphResult => ({
 		projectId: "project",
 		revision,
@@ -98,8 +101,10 @@ it("hides a settled old revision immediately, aborts obsolete queries, and rejec
 	await act(async () => root.render(<Harness query={first} />));
 	await act(async () => pending[0].resolveFn(resultFn(1)));
 	expect(container.firstElementChild?.getAttribute("data-revision")).toBe("1");
+	const currentProject = state.project;
+	if (currentProject === undefined) throw new Error("Missing test project.");
 	state.project = {
-		...state.project,
+		...currentProject,
 		revision: 2,
 	};
 	await act(async () => root.render(<Harness query={first} />));

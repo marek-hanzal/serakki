@@ -1,3 +1,4 @@
+import { ProjectCatalogSchema } from "~/project-authoring/schema/ProjectCatalogSchema";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -69,11 +70,7 @@ describe("filesystem Editor project catalog", () => {
 			),
 		]);
 
-		const stored = JSON.parse(await readFile(catalogPath, "utf8")) as {
-			readonly projects: ReadonlyArray<{
-				readonly root: string;
-			}>;
-		};
+		const stored = ProjectCatalogSchema.parse(JSON.parse(await readFile(catalogPath, "utf8")));
 		expect(stored.projects.map(({ root }) => root).sort()).toEqual([
 			join(dirname(catalogPath), "left"),
 			join(dirname(catalogPath), "right"),

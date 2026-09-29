@@ -19,6 +19,7 @@ import {
 	createTestRendererRuntime,
 } from "~test/support/createTestRendererRuntime";
 import { testGameRead } from "~test/support/testGameRead";
+import { testGameRuntime } from "~test/support/testGameRuntime";
 
 const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRuntime"]> = [];
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -48,9 +49,9 @@ const createGame = (
 	flushSaveFx: Effect.void,
 	resources: [],
 	getResourceUrlFn: () => "blob:test",
-	...Effect.runSync(makeTestGameTransitionFieldsFx({} as ReturnType<Game["getSnapshotFn"]>)),
+	...Effect.runSync(makeTestGameTransitionFieldsFx(testGameRuntime)),
 	readFn: testGameRead,
-	runFn: (() => Promise.reject(new Error("Not used by this test."))) as Game["runFn"],
+	runFn: () => Promise.reject(new Error("Not used by this test.")),
 	saveKey: {
 		packageId: "package-route",
 	},

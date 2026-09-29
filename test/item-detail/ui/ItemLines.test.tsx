@@ -7,15 +7,15 @@ import { ItemLines } from "~/item-detail/ui/ItemLines";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { lineRunRuntime } from "~test/production-line/support/lineRunTestRuntime";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-const state = vi.hoisted(() => ({
-	runtime: {} as RuntimeSchema.Type,
-}));
+const state = vi.hoisted(
+	(): {
+		runtime: RuntimeSchema.Type | null;
+	} => ({
+		runtime: null,
+	}),
+);
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => ({
 		getResourceUrlFn: (id: string) => id,
@@ -23,7 +23,12 @@ vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 }));
 vi.mock("~/game-presentation/ui/useRuntimeSelector", () => ({
 	useRuntimeSelector: (_game: unknown, selectorFn: (runtime: RuntimeSchema.Type) => unknown) =>
-		selectorFn(state.runtime),
+		selectorFn(
+			state.runtime ??
+				(() => {
+					throw new Error("Missing runtime fixture.");
+				})(),
+		),
 }));
 vi.mock("~/item-detail/ui/useItemLinesStatus", () => ({
 	useItemLinesStatus: () => [],

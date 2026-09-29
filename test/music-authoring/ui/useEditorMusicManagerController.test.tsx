@@ -5,13 +5,21 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({
-	importMusicFn: vi.fn(),
-	playlistMusicFn: vi.fn(),
-	setCall: 0,
-	valueCall: 0,
-	detailMusic: undefined as string | undefined,
-}));
+const state = vi.hoisted(
+	(): {
+		importMusicFn: ReturnType<typeof vi.fn>;
+		playlistMusicFn: ReturnType<typeof vi.fn>;
+		setCall: number;
+		valueCall: number;
+		detailMusic: string | undefined;
+	} => ({
+		importMusicFn: vi.fn(),
+		playlistMusicFn: vi.fn(),
+		setCall: 0,
+		valueCall: 0,
+		detailMusic: undefined,
+	}),
+);
 
 vi.mock("@effect/atom-react", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@effect/atom-react")>()),
@@ -91,11 +99,7 @@ vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
 
 import { useEditorMusicManagerController } from "~/music-authoring/ui/useEditorMusicManagerController";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 class AudioStub extends EventTarget {
 	static instances: AudioStub[] = [];

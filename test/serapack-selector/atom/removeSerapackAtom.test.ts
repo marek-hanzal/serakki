@@ -11,11 +11,7 @@ import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalo
 import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
 import { removeSerapackAtom } from "~/serapack-selector/atom/removeSerapackAtom";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const registries: AtomRegistry.AtomRegistry[] = [];
 const roots: Array<ReturnType<typeof createRoot>> = [];

@@ -1,14 +1,29 @@
 import { ipcMain, type WebContents } from "electron";
 import { Effect } from "effect";
 import { randomUUID } from "node:crypto";
+import { z } from "zod";
 
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
 
+const BoardResponseSchema: z.ZodType<BoardCommandBatchResult> = z.object({
+	text: z.string(),
+	screenshots: z
+		.array(
+			z.object({
+				id: z.string(),
+				dataUrl: z.string().max(24 * 1024 * 1024),
+			}),
+		)
+		.max(4),
+});
+
+type BoardSender = Pick<WebContents, "send" | "isDestroyed">;
+
 export interface EditorBoardMcpBridge {
-	readonly setOwnerFn: (sender: WebContents, projectId: string) => void;
-	readonly clearOwnerFn: (sender: WebContents, projectId: string) => void;
+	readonly setOwnerFn: (sender: BoardSender, projectId: string) => void;
+	readonly clearOwnerFn: (sender: BoardSender, projectId: string) => void;
 	readonly runFx: (
 		projectId: string,
 		commands: BoardCommandSchema.Type["commands"],
@@ -20,14 +35,14 @@ export interface EditorBoardMcpBridge {
 export const createEditorBoardMcpBridgeFx = Effect.sync((): EditorBoardMcpBridge => {
 	let owner:
 		| {
-				sender: WebContents;
+				sender: BoardSender;
 				projectId: string;
 		  }
 		| undefined;
 	const pending = new Map<
 		string,
 		{
-			sender: WebContents;
+			sender: BoardSender;
 			projectId: string;
 			resolveFn: (result: BoardCommandBatchResult) => void;
 			rejectFn: (error: Error) => void;
@@ -43,7 +58,7 @@ export const createEditorBoardMcpBridgeFx = Effect.sync((): EditorBoardMcpBridge
 			request.sender.send(SerakkiElectronApi.channels.editorMcpBoardCancel, id);
 		request.rejectFn(error);
 	};
-	const clearOwnerFn = (sender: WebContents, projectId: string) => {
+	const clearOwnerFn = (sender: BoardSender, projectId: string) => {
 		if (owner?.sender === sender && owner.projectId === projectId) owner = undefined;
 		for (const [id, request] of pending) {
 			if (request.sender !== sender || request.projectId !== projectId) continue;
@@ -67,27 +82,13 @@ export const createEditorBoardMcpBridgeFx = Effect.sync((): EditorBoardMcpBridge
 		request.cleanupFn();
 		if ("error" in candidate && typeof candidate.error === "string")
 			request.rejectFn(new Error(candidate.error));
-		else if (
-			// biome-ignore lint/plugin/review-long-condition: The complete result shape and per-image size limits must hold before resolving a pending IPC request.
-			"result" in candidate &&
-			typeof candidate.result === "object" &&
-			candidate.result !== null &&
-			"text" in candidate.result &&
-			typeof candidate.result.text === "string" &&
-			"screenshots" in candidate.result &&
-			Array.isArray(candidate.result.screenshots) &&
-			candidate.result.screenshots.length <= 4 &&
-			candidate.result.screenshots.every(
-				(entry) =>
-					typeof entry === "object" &&
-					entry !== null &&
-					typeof entry.id === "string" &&
-					typeof entry.dataUrl === "string" &&
-					entry.dataUrl.length <= 24 * 1024 * 1024,
-			)
-		)
-			request.resolveFn(candidate.result as BoardCommandBatchResult);
-		else request.rejectFn(new Error("Invalid Editor Board response."));
+		else {
+			const result = BoardResponseSchema.safeParse(
+				"result" in candidate ? candidate.result : undefined,
+			);
+			if (result.success) request.resolveFn(result.data);
+			else request.rejectFn(new Error("Invalid Editor Board response."));
+		}
 	};
 	ipcMain.on(SerakkiElectronApi.channels.editorMcpBoardResponse, onResponseFn);
 	return {

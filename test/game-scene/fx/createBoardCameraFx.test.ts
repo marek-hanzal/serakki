@@ -32,12 +32,7 @@ const mountFn = (
 	canvas.releasePointerCapture = () => {
 		captured = null;
 	};
-	vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({
-		left: 20,
-		top: 40,
-		width: 1000,
-		height: 800,
-	} as DOMRect);
+	vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 40, 1000, 800));
 	const stage = new Container();
 	const cancelFn = vi.fn();
 	const refreshHoverAtFn = vi.fn();
@@ -54,6 +49,11 @@ const mountFn = (
 	const camera = Effect.runSync(
 		createBoardCameraFx({
 			animationDriver: {
+				createSpringFx: () =>
+					Effect.succeed({
+						closeFx: Effect.void,
+						setTargetFx: () => Effect.void,
+					}),
 				startTweenFx: (props) =>
 					Effect.sync(() => {
 						tweens.push(props);
@@ -61,7 +61,8 @@ const mountFn = (
 							stopFx: Effect.sync(stopTweenFn),
 						};
 					}),
-			} as AnimationDriver,
+				closeFx: Effect.void,
+			} satisfies AnimationDriver,
 			dragThreshold: 5,
 			application: {
 				app: {
@@ -86,6 +87,7 @@ const mountFn = (
 							resizeFn = () => {};
 						};
 					}),
+				// biome-ignore lint/nursery/noUnsafeTypeAssertion: Camera exercises canvas geometry and frame scheduling only; constructing a real Pixi Application requires a renderer unavailable in jsdom.
 			} as unknown as PixiApplicationOwner,
 			drag: {
 				cancelInteractionFx: Effect.sync(cancelFn),

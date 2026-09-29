@@ -11,6 +11,7 @@ import {
 	ProjectRepository,
 	type ProjectRepositoryService,
 } from "~/project-authoring/service/ProjectRepository";
+import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import {
 	editorTestResources,
@@ -166,8 +167,9 @@ describe("saveProjectConfigFx", () => {
 		registries.push(registry);
 		const replaceConfigFx = vi.fn<ProjectRepositoryService["replaceConfigFx"]>();
 		const repository = {
+			...UnavailableEditorProjectRepository,
 			replaceConfigFx,
-		} as unknown as ProjectRepositoryService;
+		} satisfies ProjectRepositoryService;
 		await expect(
 			Effect.runPromise(
 				saveProjectConfigFx({

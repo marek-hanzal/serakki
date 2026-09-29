@@ -97,14 +97,14 @@ export const createMergeTestConfig = ({
 				terminationOutcome: sourceTerminationOutcome,
 				id: "source",
 
-				merge: Array.isArray(rule)
-					? (rule as [
-							MergeSchema.Type,
-							...MergeSchema.Type[],
-						])
-					: [
-							rule as MergeSchema.Type,
-						],
+				merge:
+					"effect" in rule
+						? [
+								rule,
+							]
+						: [
+								...rule,
+							],
 			}),
 			target: simpleItem({
 				units: targetUnits,

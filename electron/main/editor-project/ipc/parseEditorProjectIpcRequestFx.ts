@@ -9,15 +9,14 @@ export const parseEditorProjectIpcRequestFx = <Value>(
 	schema: z.ZodType<Value>,
 	candidate: unknown,
 ): Effect.Effect<Value, ProjectRepositoryError, never> =>
-	Effect.try({
-		try: () => {
-			const result = schema.safeParse(candidate);
-			if (result.success) return result.data;
-			throw new ProjectRepositoryError({
+	Effect.suspend(() => {
+		const result = schema.safeParse(candidate);
+		if (result.success) return Effect.succeed(result.data);
+		return Effect.fail(
+			new ProjectRepositoryError({
 				operation,
 				message: "The editor project request is invalid.",
 				cause: result.error,
-			});
-		},
-		catch: (error) => error as ProjectRepositoryError,
+			}),
+		);
 	});

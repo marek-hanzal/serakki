@@ -79,6 +79,7 @@ export const createMcpHost = async (
 	});
 	// Keep the Web route boundary; srvx otherwise unwraps its own Node adapter.
 	const nodeHandlerFn = toNodeHandler((request) => fetchHandlerFn(request));
+	// biome-ignore lint/nursery/noUnsafeTypeAssertion: srvx declares a Node/HTTP2 intersection, but this server only supplies Node HTTP requests.
 	const server = createServer(nodeHandlerFn as RequestListener);
 	const port = await new Promise<number>((resolve, reject) => {
 		server.once("error", reject);

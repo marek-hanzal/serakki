@@ -4,11 +4,14 @@ import { Deferred, Effect, Exit, Scope } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
-import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
-import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
+import type { InstalledGameEngineResource, Game } from "~/installed-game/type/Game";
+import type { GameSession } from "~/game-session/type/GameSession";
+import { createTestGameSession } from "~test/support/createTestGameSession";
+import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
+import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { bootstrapRendererControlledCloseFx } from "~/application-runtime/fx/bootstrapRendererControlledCloseFx";
-import type { SerakkiRouter } from "~/createSerakkiRouterFx";
 import {
 	adoptTestGameEngineResourceFx,
 	createTestRendererRuntime,
@@ -17,25 +20,40 @@ import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProject
 
 type CloseListener = () => Promise<void>;
 
-const createResource = (packageId: string): InstalledGameEngineResource => ({
-	game: {
+const sessions: GameSession[] = [];
+
+const createResource = async (packageId: string): Promise<InstalledGameEngineResource> => {
+	const session = await createTestGameSession({
+		config: testSerapackConfig,
+		tickIntervalMs: 60_000,
+	});
+	sessions.push(session);
+	const game = {
+		...session,
+		config: testSerapackConfig,
+		resources: [],
+		getResourceUrlFn: (id: string) => id,
+		manualSaveFx: Effect.void,
+		listSavesFx: Effect.succeed([]),
+		prepareRestoreFx: () => Effect.succeed(Effect.void),
 		serapack: {
 			packageId,
+			contentHash: `content:${packageId}`,
+			title: testSerapackConfig.meta.title,
+			version: "1.0",
+			serakki: SerakkiAppVersion,
+			projectRevision: 1,
+			provenance: {
+				type: "community" as const,
+			},
+			source: "user" as const,
 		},
-		disposeFx: Effect.void,
-		disposeWithoutSaveFx: Effect.void,
-	} as unknown as InstalledGameEngineResource["game"],
-	assertUsableFn: () => undefined,
-	getCriticalFailureFn: () => null,
-	markCriticalFailureFn: (operation, cause) =>
-		cause instanceof CriticalGameLifecycleError
-			? cause
-			: new CriticalGameLifecycleError({
-					operation,
-					cause,
-				}),
-	subscribeCriticalFailureFn: () => () => undefined,
-});
+		saveKey: {
+			packageId,
+		},
+	} satisfies Game;
+	return Effect.runSync(createGameEngineResourceFx(game));
+};
 
 const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRuntime"]> = [];
 
@@ -75,7 +93,7 @@ const createRouter = () => {
 	return {
 		navigate,
 		router: {
-			navigate: navigate as SerakkiRouter["navigate"],
+			navigate,
 		},
 	};
 };
@@ -101,12 +119,13 @@ beforeEach(() => {
 afterEach(async () => {
 	vi.useRealTimers();
 	for (const runtime of runtimes.splice(0)) await runtime.dispose();
+	for (const session of sessions.splice(0)) await Effect.runPromise(session.disposeWithoutSaveFx);
 	vi.restoreAllMocks();
 });
 
 describe("bootstrapRendererControlledCloseFx", () => {
 	it("replace-navigates an active Game and waits for its painted completion hold", async () => {
-		const resource = createResource("package:close");
+		const resource = await createResource("package:close");
 		const { rendererRuntime } = createTestRendererRuntime({
 			createResourceFx: () => Effect.succeed(resource),
 		});
@@ -207,7 +226,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 
 	it("waits for admitted editor operations before selecting an active Game exit route", async () => {
 		const idle = Effect.runSync(Deferred.make<void>());
-		const resource = createResource("package:editor-idle");
+		const resource = await createResource("package:editor-idle");
 		const repository: ProjectRepositoryService = {
 			...UnusedEditorProjectRepository,
 			awaitIdleFx: Deferred.await(idle),
@@ -261,7 +280,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 
 	it("joins pending singleton creation before selecting the exact exit route", async () => {
 		vi.useRealTimers();
-		const resource = createResource("package:pending");
+		const resource = await createResource("package:pending");
 		const creation = Effect.runSync(Deferred.make<InstalledGameEngineResource>());
 		const createResourceFx = vi.fn(() => Deferred.await(creation));
 		const { rendererRuntime } = createTestRendererRuntime({

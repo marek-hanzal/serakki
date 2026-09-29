@@ -6,7 +6,6 @@ import {
 	type RequestOptions,
 } from "node:http";
 import { once } from "node:events";
-import type { AddressInfo } from "node:net";
 import { Effect, Exit } from "effect";
 import { PngResourceLimits } from "~/game-config-resource/constant/PngResourceLimits";
 import { afterEach, expect, it, vi } from "vitest";
@@ -30,21 +29,17 @@ it("allows the public IPv4 address returned by the ChatGPT file host", async () 
 		Effect.runPromise(downloadEditorArtworkFileFx("https://20.209.105.193/artwork.png")),
 	).rejects.toThrow("HTTPS request reached");
 	expect(requestMock).toHaveBeenCalledOnce();
-	const options = requestMock.mock.calls[0]?.[1] as {
-		readonly lookup: (
-			hostname: string,
-			options: {
-				readonly all?: boolean;
-			},
-			callbackFn: (error: Error | null, address: unknown, family?: number) => void,
-		) => void;
-	};
-	options.lookup(
+	const options: unknown = requestMock.mock.calls[0]?.[1];
+	if (options === null || typeof options !== "object")
+		throw new Error("Expected HTTPS request options.");
+	const lookup: unknown = Reflect.get(options, "lookup");
+	if (typeof lookup !== "function") throw new Error("Expected DNS lookup callback.");
+	lookup(
 		"oaisdmntprnortheu.blob.core.windows.net",
 		{
 			all: true,
 		},
-		(error, addresses) => {
+		(error: Error | null, addresses: unknown) => {
 			expect(error).toBeNull();
 			expect(addresses).toEqual([
 				{
@@ -54,11 +49,15 @@ it("allows the public IPv4 address returned by the ChatGPT file host", async () 
 			]);
 		},
 	);
-	options.lookup("oaisdmntprnortheu.blob.core.windows.net", {}, (error, address, family) => {
-		expect(error).toBeNull();
-		expect(address).toBe("20.209.105.193");
-		expect(family).toBe(4);
-	});
+	lookup(
+		"oaisdmntprnortheu.blob.core.windows.net",
+		{},
+		(error: Error | null, address: unknown, family?: number) => {
+			expect(error).toBeNull();
+			expect(address).toBe("20.209.105.193");
+			expect(family).toBe(4);
+		},
+	);
 });
 
 it("still rejects loopback and IPv4-mapped IPv6 before an HTTPS request", async () => {
@@ -82,7 +81,10 @@ const withDownloadServerFn = async (
 	const server = createServer(handlerFn);
 	server.listen(0, "127.0.0.1");
 	await once(server, "listening");
-	const port = (server.address() as AddressInfo).port;
+	const address = server.address();
+	if (address === null || typeof address === "string")
+		throw new Error("Expected an ephemeral TCP address.");
+	const port = address.port;
 	requestMock.mockImplementation(
 		(url: URL, options: RequestOptions, onResponseFn: (response: IncomingMessage) => void) =>
 			httpRequest(

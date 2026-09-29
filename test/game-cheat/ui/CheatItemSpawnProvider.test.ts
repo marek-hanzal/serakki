@@ -17,11 +17,18 @@ import { CheatItemSpawnProvider } from "~/game-cheat/ui/CheatItemSpawnProvider";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+const commandState = vi.hoisted(() => ({
+	byItemUid: new Map<string, Effect.Effect<unknown, unknown>>(),
+}));
+vi.mock("~/game-cheat/fx/spawnCheatItemFx", () => ({
+	spawnCheatItemFx: ({ itemUid }: { readonly itemUid: string }) => {
+		const commandFx = commandState.byItemUid.get(itemUid);
+		if (commandFx === undefined) throw new Error(`Missing spawn command for ${itemUid}.`);
+		return commandFx;
+	},
+}));
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
@@ -35,6 +42,7 @@ afterEach(async () => {
 	for (const session of sessions.splice(0)) {
 		await Effect.runPromise(session.disposeWithoutSaveFx);
 	}
+	commandState.byItemUid.clear();
 	document.body.replaceChildren();
 });
 
@@ -46,11 +54,7 @@ const makeRegistry = () => {
 	return registry;
 };
 
-const makeGame = (
-	session: GameSession,
-	commandFx: Effect.Effect<unknown, unknown>,
-	suffix: string,
-): Game => ({
+const makeGame = (session: GameSession, suffix: string): Game => ({
 	...session,
 	manualSaveFx: Effect.void,
 	listSavesFx: Effect.succeed([]),
@@ -73,7 +77,6 @@ const makeGame = (
 	},
 	resources: [],
 	getResourceUrlFn: () => "blob:test",
-	runFx: ((_effect) => session.runFx(commandFx)) as Game["runFx"],
 });
 
 const makePendingCommand = () => {
@@ -134,7 +137,8 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		});
 		sessions.push(session);
 		const pending = makePendingCommand();
-		const game = makeGame(session, pending.commandFx, "a");
+		commandState.byItemUid.set("item:test", pending.commandFx);
+		const game = makeGame(session, "a");
 		const registry = makeRegistry();
 		const container = document.createElement("div");
 		document.body.append(container);
@@ -167,7 +171,8 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		});
 		sessions.push(session);
 		const pending = makePendingCommand();
-		const game = makeGame(session, pending.commandFx, "b");
+		commandState.byItemUid.set("item:test", pending.commandFx);
+		const game = makeGame(session, "b");
 		const registry = makeRegistry();
 		const container = document.createElement("div");
 		document.body.append(container);
@@ -205,8 +210,10 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		});
 		sessions.push(firstSession, secondSession);
 		const first = makePendingCommand();
-		const gameA = makeGame(firstSession, first.commandFx, "c");
-		const gameB = makeGame(secondSession, Effect.succeed("game-b"), "d");
+		commandState.byItemUid.set("item:a", first.commandFx);
+		const gameA = makeGame(firstSession, "c");
+		commandState.byItemUid.set("item:b", Effect.succeed("game-b"));
+		const gameB = makeGame(secondSession, "d");
 		const registry = makeRegistry();
 		const container = document.createElement("div");
 		document.body.append(container);
@@ -260,7 +267,9 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 			if (invocation === 2) yield* Deferred.succeed(bothEntered, undefined);
 			yield* Deferred.await(releaseBoth);
 		});
-		const game = makeGame(session, commandFx, "overlap");
+		commandState.byItemUid.set("item:first", commandFx);
+		commandState.byItemUid.set("item:second", commandFx);
+		const game = makeGame(session, "overlap");
 		const registry = makeRegistry();
 		const container = document.createElement("div");
 		document.body.append(container);

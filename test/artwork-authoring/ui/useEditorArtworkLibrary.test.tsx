@@ -6,11 +6,15 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 import type { Project } from "~/project-authoring/type/Project";
 
-const state = vi.hoisted(() => ({
-	project: undefined as unknown,
-	notes: [] as NoteSchema.Type[],
-	loading: false,
-}));
+const state = vi.hoisted(() => {
+	let project: unknown;
+	const notes: NoteSchema.Type[] = [];
+	return {
+		project,
+		notes,
+		loading: false,
+	};
+});
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project,
 }));
@@ -24,11 +28,7 @@ vi.mock("~/project-note/ui/useProjectNotes", () => ({
 import { useEditorArtworkLibrary } from "~/artwork-authoring/ui/useEditorArtworkLibrary";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 let root: ReturnType<typeof createRoot> | undefined;
 let library: ReturnType<typeof useEditorArtworkLibrary> | undefined;
 

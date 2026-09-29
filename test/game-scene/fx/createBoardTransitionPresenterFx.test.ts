@@ -40,6 +40,15 @@ const harness = () => {
 	let exits = 0;
 	let cancellations = 0;
 	const presentation = {
+		arriveFromFx: () => Effect.void,
+		appearFx: () => Effect.void,
+		disappearFx: () => Effect.void,
+		crossfadeFx: () => Effect.void,
+		crossfadeArtworkFx: () => Effect.void,
+		travelFx: () => Effect.void,
+		cancelActorFx: () => Effect.void,
+		isTravelingFx: () => Effect.succeed(false),
+		closeFx: Effect.void,
 		cancelAllFx: Effect.sync(() => {
 			cancellations += 1;
 		}),
@@ -51,7 +60,7 @@ const harness = () => {
 			Effect.sync(() => {
 				finishEnterFn = onCompleteFn;
 			}),
-	} as unknown as PresentationRuntime;
+	} satisfies PresentationRuntime;
 	const presenter = Effect.runSync(
 		createBoardTransitionPresenterFx({
 			applyTransitionFn: (snapshot, mode) =>

@@ -32,7 +32,7 @@ interface Props {
 	readonly animator: ActorAnimator;
 	readonly cursorGrab: CursorGrabMotion;
 	readonly dropPresentation: DropPresentation;
-	readonly game: GameEngine;
+	readonly game: Pick<GameEngine, "reportCriticalFailureFn">;
 	readonly onSettledDropFn: () => void;
 	readonly onRejectedDropFn?: () => void;
 	readonly onDropFn: (command: DropItemCommand) => PromiseLike<DropItemResult>;

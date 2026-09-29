@@ -3,16 +3,17 @@ import { expect, it, vi } from "vitest";
 import { createEditorGraphWorkerFx } from "~/graph/worker/createEditorGraphWorkerFx";
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
 import type { GraphResult } from "~/graph/type/GraphResult";
-import type { GraphWorkerRequest, GraphWorkerResponse } from "~/graph/worker/GraphWorkerProtocol";
-import type { Project } from "~/project-authoring/type/Project";
+import type { GraphWorkerResponse } from "~/graph/worker/GraphWorkerProtocol";
+import { projectFn } from "../fx/createProjectGraphFx.test/fixtures";
 
 vi.mock("~/graph/worker/projectGraph.worker.ts?worker", () => ({
 	default: vi.fn(),
 }));
 const project = {
+	...projectFn([]),
 	projectId: "project",
 	revision: 3,
-} as Project;
+};
 const resultFn = (revision = 3): GraphResult => ({
 	projectId: "project",
 	revision,
@@ -26,13 +27,20 @@ const resultFn = (revision = 3): GraphResult => ({
 	expansions: 0,
 });
 const harnessFn = async () => {
-	const target = new EventTarget();
-	const sent: GraphWorkerRequest[] = [];
+	const sent: unknown[] = [];
 	const terminateFn = vi.fn();
-	const worker = Object.assign(target, {
-		postMessage: (request: GraphWorkerRequest) => sent.push(request),
-		terminate: terminateFn,
-	}) as unknown as Worker;
+	class TestWorker extends EventTarget implements Worker {
+		onerror = null;
+		onmessage = null;
+		onmessageerror = null;
+		postMessage(message: unknown) {
+			sent.push(message);
+		}
+		terminate() {
+			terminateFn();
+		}
+	}
+	const worker = new TestWorker();
 	const scope = Effect.runSync(Scope.make());
 	const graph = await Effect.runPromise(
 		createEditorGraphWorkerFx(() => worker).pipe(Effect.provideService(Scope.Scope, scope)),
@@ -42,12 +50,12 @@ const harnessFn = async () => {
 		sent,
 		terminateFn,
 		replyFn: (response: GraphWorkerResponse) =>
-			target.dispatchEvent(
+			worker.dispatchEvent(
 				new MessageEvent("message", {
 					data: response,
 				}),
 			),
-		failFn: () => target.dispatchEvent(new Event("messageerror")),
+		failFn: () => worker.dispatchEvent(new Event("messageerror")),
 		closeFn: () => Effect.runPromise(Scope.close(scope, Exit.void)),
 	};
 };

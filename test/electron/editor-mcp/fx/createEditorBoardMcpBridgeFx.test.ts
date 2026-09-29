@@ -1,4 +1,3 @@
-import type { WebContents } from "electron";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -45,11 +44,10 @@ afterEach(() => {
 	electron.listeners.clear();
 });
 
-const makeSenderFn = () =>
-	({
-		send: vi.fn(),
-		isDestroyed: () => false,
-	}) as unknown as WebContents;
+const makeSenderFn = () => ({
+	send: vi.fn(),
+	isDestroyed: () => false,
+});
 
 it("does not cancel project B when project A clears the same renderer later", async () => {
 	const bridge = Effect.runSync(createEditorBoardMcpBridgeFx);
@@ -58,9 +56,14 @@ it("does not cancel project B when project A clears the same renderer later", as
 	bridge.setOwnerFn(sender, "B");
 	const result = Effect.runPromise(bridge.runFx("B", []));
 	await vi.waitFor(() => expect(sender.send).toHaveBeenCalledOnce());
-	const request = vi.mocked(sender.send).mock.calls[0]?.[1] as {
-		id: string;
-	};
+	const request: unknown = vi.mocked(sender.send).mock.calls[0]?.[1];
+	if (
+		typeof request !== "object" ||
+		request === null ||
+		!("id" in request) ||
+		typeof request.id !== "string"
+	)
+		throw new Error("Missing board request ID.");
 	bridge.clearOwnerFn(sender, "A");
 	electron.listeners.get(SerakkiElectronApi.channels.editorMcpBoardResponse)?.(
 		{

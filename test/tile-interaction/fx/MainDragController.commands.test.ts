@@ -49,7 +49,7 @@ describe("main drag controller: commands", () => {
 				},
 			},
 		};
-		mounted.onDrop.mockResolvedValueOnce(result as never);
+		mounted.onDrop.mockResolvedValueOnce(result);
 		mounted.onSettledDrop.mockImplementationOnce(() => {
 			expect(mounted.animations.some((animation) => animation.channel === "pose")).toBe(true);
 		});

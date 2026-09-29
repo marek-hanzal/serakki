@@ -8,6 +8,9 @@ interface TickTestClock extends Clock.Clock {
 	readonly [TickTestClockAdvance]: (elapsedMs: number) => Effect.Effect<void>;
 }
 
+const isTickTestClock = (clock: Clock.Clock): clock is TickTestClock =>
+	TickTestClockAdvance in clock && typeof clock[TickTestClockAdvance] === "function";
+
 const makeTickTestClockFx = Effect.fn("makeTickTestClockFx")(function* () {
 	const liveClock = yield* Clock.Clock;
 	let nowMs = 0;
@@ -38,9 +41,9 @@ export const runTickRuntimeByFx = Effect.fn("runTickRuntimeByFx")(function* ({
 	elapsedMs,
 }: RunTickRuntimeByProps) {
 	const clock = yield* Clock.Clock;
-	if (!(TickTestClockAdvance in clock)) {
+	if (!isTickTestClock(clock)) {
 		throw new Error("runTickRuntimeByFx requires the test-owned Tick clock.");
 	}
-	yield* (clock as TickTestClock)[TickTestClockAdvance](elapsedMs);
+	yield* clock[TickTestClockAdvance](elapsedMs);
 	yield* (yield* TickFx).advanceRuntime;
 });

@@ -11,7 +11,10 @@ vi.mock("electron", () => ({
 }));
 
 const createWindowHarness = (mainFrameUrl: string) => {
-	const listeners = new Map<string, Set<(event: never) => void>>();
+	const listeners = new Map<
+		string,
+		Set<(event: { url: string; isMainFrame: boolean; preventDefault(): void }) => void>
+	>();
 	const windowListeners = new Map<string, () => void>();
 	const permissionCheckHandlers: Array<unknown> = [];
 	const permissionRequestHandlers: Array<unknown> = [];
@@ -23,10 +26,12 @@ const createWindowHarness = (mainFrameUrl: string) => {
 	const mainFrameState = {
 		url: mainFrameUrl,
 	};
+	// biome-ignore lint/nursery/noUnsafeTypeAssertion: Security tests need stable frame identity and URL without a native Electron frame in the test process.
 	const mainFrame = mainFrameState as WebFrameMain;
 	const session = {
 		setPermissionCheckHandler: (handler: unknown) => permissionCheckHandlers.push(handler),
 		setPermissionRequestHandler: (handler: unknown) => permissionRequestHandlers.push(handler),
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The headless session exposes only the permission handlers exercised by this policy.
 	} as unknown as Session;
 	const webContents = {
 		id: 17,
@@ -40,16 +45,31 @@ const createWindowHarness = (mainFrameUrl: string) => {
 		) => {
 			openHandler = handler;
 		},
-		on: (event: string, listener: (event: never) => void) => {
+		on: (
+			event: string,
+			listener: (event: {
+				url: string;
+				isMainFrame: boolean;
+				preventDefault(): void;
+			}) => void,
+		) => {
 			const current = listeners.get(event) ?? new Set();
 			current.add(listener);
 			listeners.set(event, current);
 			return webContents;
 		},
-		removeListener: (event: string, listener: (event: never) => void) => {
+		removeListener: (
+			event: string,
+			listener: (event: {
+				url: string;
+				isMainFrame: boolean;
+				preventDefault(): void;
+			}) => void,
+		) => {
 			listeners.get(event)?.delete(listener);
 			return webContents;
 		},
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: Native WebContents cannot be constructed headlessly; this event source implements the security policy's observed surface.
 	} as unknown as WebContents;
 	const window = {
 		webContents,
@@ -57,6 +77,7 @@ const createWindowHarness = (mainFrameUrl: string) => {
 			windowListeners.set(event, listener);
 			return window;
 		},
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The policy only registers webContents and a closed listener on this headless window.
 	} as unknown as BrowserWindow;
 	const emitNavigation = (eventName: string, url: string, isMainFrame: boolean) => {
 		const preventDefault = vi.fn();
@@ -66,7 +87,7 @@ const createWindowHarness = (mainFrameUrl: string) => {
 			preventDefault,
 		};
 		for (const listener of listeners.get(eventName) ?? []) {
-			listener(event as never);
+			listener(event);
 		}
 		return preventDefault;
 	};
@@ -90,6 +111,7 @@ const createIpcEvent = (webContents: WebContents, senderFrame: WebFrameMain | nu
 	({
 		sender: webContents,
 		senderFrame,
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The policy consumes only sender and senderFrame from this synthetic IPC event.
 	}) as IpcMainEvent;
 
 describe("trusted Electron renderer policy", () => {
@@ -210,15 +232,19 @@ describe("trusted Electron renderer policy", () => {
 			action: "deny",
 		});
 
-		const permissionCheck = harness.permissionCheckHandlers[0] as () => boolean;
-		expect(permissionCheck()).toBe(false);
+		const permissionCheck = harness.permissionCheckHandlers[0];
+		if (typeof permissionCheck !== "function")
+			throw new Error("Missing permission check handler.");
+		expect(Reflect.apply(permissionCheck, undefined, [])).toBe(false);
 		const permissionCallback = vi.fn();
-		const permissionRequest = harness.permissionRequestHandlers[0] as (
-			contents: WebContents,
-			permission: string,
-			callback: (allowed: boolean) => void,
-		) => void;
-		permissionRequest(harness.webContents, "media", permissionCallback);
+		const permissionRequest = harness.permissionRequestHandlers[0];
+		if (typeof permissionRequest !== "function")
+			throw new Error("Missing permission request handler.");
+		Reflect.apply(permissionRequest, undefined, [
+			harness.webContents,
+			"media",
+			permissionCallback,
+		]);
 		expect(permissionCallback).toHaveBeenCalledWith(false);
 	});
 
@@ -279,20 +305,15 @@ describe("trusted Electron renderer policy", () => {
 			policy.isTrustedIpcSenderFn(
 				createIpcEvent(harness.webContents, {
 					url: "serakki://app/",
+					// biome-ignore lint/nursery/noUnsafeTypeAssertion: A distinct frame identity is required to verify forged-frame rejection in this headless Electron test.
 				} as WebFrameMain),
 			),
 		).toBe(false);
+		Reflect.set(harness.webContents, "id", 99);
 		expect(
-			policy.isTrustedIpcSenderFn(
-				createIpcEvent(
-					{
-						...harness.webContents,
-						id: 99,
-					} as WebContents,
-					harness.mainFrame,
-				),
-			),
+			policy.isTrustedIpcSenderFn(createIpcEvent(harness.webContents, harness.mainFrame)),
 		).toBe(false);
+		Reflect.set(harness.webContents, "id", 17);
 
 		harness.setMainFrameUrl("https://example.com/");
 		expect(

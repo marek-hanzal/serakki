@@ -57,6 +57,7 @@ describe("saveEditorProjectBuildFx", () => {
 				saveEditorProjectBuildFx({
 					repository,
 					request,
+					// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked save dialog only receives its parent identity; a real BrowserWindow is unavailable in this headless test.
 					window: {} as BrowserWindow,
 				}),
 			),

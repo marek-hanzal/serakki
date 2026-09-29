@@ -7,11 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { mountIdentityRenameFn } from "./useProjectIdentityRenameController.test/fixture";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 describe("useProjectIdentityRenameController", () => {
 	it("excludes project refresh and unrelated navigation until the committed identity reaches its new route", async () => {

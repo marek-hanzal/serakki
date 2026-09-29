@@ -6,11 +6,9 @@ import { expect, it, vi } from "vitest";
 
 import { ItemSpotlight } from "~/ui/ui/ItemSpotlight";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Object.assign(globalThis, {
+	IS_REACT_ACT_ENVIRONMENT: true,
+});
 
 it("keeps keyboard-selected results visible without moving focus or the outer page", async () => {
 	const container = document.createElement("div");
@@ -50,16 +48,10 @@ it("keeps keyboard-selected results visible without moving focus or the outer pa
 		Object.defineProperty(menu, "clientHeight", {
 			value: 100,
 		});
-		menu.getBoundingClientRect = () =>
-			({
-				top: 200,
-			}) as DOMRect;
+		menu.getBoundingClientRect = () => new DOMRect(0, 200, 0, 0);
 		rows.forEach((row, index) => {
 			row.getBoundingClientRect = () =>
-				({
-					top: 200 + index * 80 - menu.scrollTop,
-					bottom: 280 + index * 80 - menu.scrollTop,
-				}) as DOMRect;
+				new DOMRect(0, 200 + index * 80 - menu.scrollTop, 0, 80);
 		});
 		container.scrollTop = 37;
 		const pressFn = async (key: string) => {

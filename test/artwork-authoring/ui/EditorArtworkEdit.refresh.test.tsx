@@ -31,11 +31,7 @@ vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
 vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
 	EditorItemThumbnail: () => null,
 }));
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 it("drains admitted artwork validation, commit and publication before hard Refresh", async () => {
 	const project = {
 		projectId: "artwork-refresh-session",
@@ -71,7 +67,7 @@ it("drains admitted artwork validation, commit and publication before hard Refre
 		width: 1,
 		height: 1,
 		close: vi.fn(),
-	} as unknown as ImageBitmap;
+	} satisfies ImageBitmap;
 	const decodeFn = vi
 		.fn()
 		.mockResolvedValueOnce(bitmap)

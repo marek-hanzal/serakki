@@ -17,6 +17,7 @@ Serakki is an offline, data-driven economy game and Editor. Work as a senior eng
 - Accessibility is not a Serakki concern. Do not add or preserve ARIA, screen-reader semantics, accessibility-only focus presentation, keyboard-only paths, tests, or review. Pointer, keyboard, and focus behavior is valid only when it is deliberate product UX, never for accessibility compliance.
 - Gameplay motion is intentional; do not add reduced-motion branches.
 - Comments explain ownership, invariants, temporal boundaries, or why a simpler-looking design is wrong. Do not narrate syntax or preserve dead history.
+- Keep types truthful: search for an existing type before defining one, and place a new shared type with the domain that owns its meaning. Prefer inference, narrowing, `satisfies`, or validation over assertions; suppress `noUnsafeTypeAssertion` only for a rare, concrete boundary with a written justification.
 
 ## Architecture defaults
 

@@ -4,11 +4,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { useItemSimpleDefaultController } from "~/item-detail/ui/useItemSimpleDefaultController";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const state = vi.hoisted(() => ({
 	enqueueFn: vi.fn(),

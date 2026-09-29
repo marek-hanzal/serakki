@@ -3,12 +3,16 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-const applicationState = vi.hoisted(() => ({
-	instances: [] as Array<{
-		readonly canvas: HTMLCanvasElement;
-		readonly resolveInit: () => void;
-	}>,
-}));
+const applicationState = vi.hoisted(
+	(): {
+		instances: Array<{
+			readonly canvas: HTMLCanvasElement;
+			readonly resolveInit: () => void;
+		}>;
+	} => ({
+		instances: [],
+	}),
+);
 
 vi.mock("pixi.js", () => {
 	class Application {

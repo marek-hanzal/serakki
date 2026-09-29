@@ -1,7 +1,6 @@
 import { Cause, Effect, Exit } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import {
 	type DiagnosticRecord,
 	DiagnosticRecordSchema,
@@ -55,7 +54,7 @@ describe("Game fatal-state diagnostics", () => {
 					incident: {
 						writeFn: writeIncident,
 					},
-				} as Pick<SerakkiElectronApi.Api, "diagnostics" | "incident">,
+				},
 			},
 		});
 		let fatalListener: (() => void) | undefined;
@@ -128,7 +127,7 @@ describe("Game fatal-state diagnostics", () => {
 					[ownerItemId]: "line:finite:work",
 				},
 			},
-		} as unknown as GameTransition;
+		} satisfies GameTransition;
 		const fatal = new GameSessionFatalError({
 			source: "tick",
 			cause: Cause.fail(

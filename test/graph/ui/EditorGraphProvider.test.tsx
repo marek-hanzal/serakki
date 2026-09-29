@@ -37,11 +37,7 @@ vi.mock("~/graph/worker/createEditorGraphWorkerFx", () => ({
 }));
 import { EditorGraphProvider, useEditorGraphSession } from "~/graph/ui/EditorGraphProvider";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const observed: EditorGraphWorker[] = [];
 const Surface = () => {
 	const session = useEditorGraphSession();

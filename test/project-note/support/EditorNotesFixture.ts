@@ -47,9 +47,25 @@ export const editorNotesTestProject: Project = {
 import { createNoteCommandAtomsFx } from "~/project-note/fx/createNoteCommandAtomsFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 
-export const editorNotesTestState = {
-	beforeCreateFn: undefined as (() => Promise<void>) | undefined,
+export const routeParamFn = (params: unknown, key: string): string => {
+	if (typeof params !== "object" || params === null) throw new Error("Missing route params.");
+	const value: unknown = Reflect.get(params, key);
+	if (typeof value !== "string") throw new Error(`Missing route param: ${key}`);
+	return value;
+};
+
+type EditorNotesTestState = {
+	beforeCreateFn: (() => Promise<void>) | undefined;
+	createFailures: number;
+	listFailures: number;
+	nextNote: number;
+	notes: NoteSchema.Type[];
+};
+
+export const editorNotesTestState: EditorNotesTestState = {
+	beforeCreateFn: undefined,
 	createFailures: 0,
 	listFailures: 0,
 	nextNote: 2,
@@ -58,8 +74,8 @@ export const editorNotesTestState = {
 			noteId: "note-one",
 			projectId: "project-one",
 			content: "Existing note",
-			itemUids: [] as string[],
-			resourceUids: [] as string[],
+			itemUids: [],
+			resourceUids: [],
 			createdAtMs: 1,
 			updatedAtMs: 1,
 		},

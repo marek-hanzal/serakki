@@ -58,7 +58,7 @@ it("pins stable audit pages and detached counts to their mode and exact snapshot
 	expect(first.audit!.matches).toHaveLength(1);
 	expect(first.nextCursor).toBeDefined();
 	// A caller cannot mutate the frozen analysis retained by its continuation.
-	(first.audit!.matches as unknown[]).length = 0;
+	Reflect.set(first.audit!.matches, "length", 0);
 	const second = await Effect.runPromise(
 		graph.discoveryFx(project, {
 			...query,

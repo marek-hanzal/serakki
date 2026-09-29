@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { toFetchHandler, toNodeHandler } from "srvx/node";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 import type { RemoteHandler } from "~/authoring-mcp/auth/createRemoteHandlerFx";
 import { createRemoteHandlerFx } from "~/authoring-mcp/auth/createRemoteHandlerFx";
@@ -30,6 +31,7 @@ const startRemoteHandler = async () => {
 	});
 	// Keep the Web route boundary; srvx otherwise unwraps its own Node adapter.
 	const nodeHandlerFn = toNodeHandler((request) => fetchHandlerFn(request));
+	// biome-ignore lint/nursery/noUnsafeTypeAssertion: srvx declares a Node/HTTP2 intersection, but this server only supplies Node HTTP requests.
 	const server = createServer(nodeHandlerFn as RequestListener);
 	await new Promise<void>((resolve, reject) => {
 		server.once("error", reject);
@@ -112,10 +114,12 @@ describe("createRemoteHandlerFx", () => {
 			throw new Error("Expected OAuth resource metadata challenge.");
 		const resourceMetadata = await fetch(resourceMetadataUrl);
 		expect(resourceMetadata.status).toBe(200);
-		const protectedResource = (await resourceMetadata.json()) as {
-			readonly resource: string;
-			readonly authorization_servers: readonly string[];
-		};
+		const protectedResource = z
+			.object({
+				resource: z.string(),
+				authorization_servers: z.array(z.string()),
+			})
+			.parse(await resourceMetadata.json());
 		expect(protectedResource.resource).toBe(resource);
 		const issuer = protectedResource.authorization_servers[0];
 		if (issuer === undefined) throw new Error("Expected an OAuth authorization server.");
@@ -154,9 +158,11 @@ describe("createRemoteHandlerFx", () => {
 			}),
 		});
 		expect(registration.status).toBe(201);
-		const registered = (await registration.json()) as {
-			readonly client_id: string;
-		};
+		const registered = z
+			.object({
+				client_id: z.string(),
+			})
+			.parse(await registration.json());
 		const verifier = "serakki-editor-mcp-pkce-verifier-abcdefghijklmnopqrstuvwxyz0123456789";
 		const codeChallenge = createHash("sha256").update(verifier).digest("base64url");
 		const authorize = new URL("/api/oauth/authorize", origin);
@@ -230,9 +236,11 @@ describe("createRemoteHandlerFx", () => {
 			}),
 		});
 		expect(token.status).toBe(200);
-		const tokens = (await token.json()) as {
-			readonly access_token: string;
-		};
+		const tokens = z
+			.object({
+				access_token: z.string(),
+			})
+			.parse(await token.json());
 		const protectedMcp = await fetch(resource, {
 			headers: {
 				authorization: `Bearer ${tokens.access_token}`,

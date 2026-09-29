@@ -29,21 +29,34 @@ import { createDropPresentationFx } from "~/tile-interaction/fx/createDropPresen
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { GameTransition } from "~/game-session/type/GameSession";
+import { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
 import { createMainReconcilerFx } from "~/game-scene/fx/createMainReconcilerFx";
 import type { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
+import type { TextureStore } from "~/tile-rendering/fx/createTextureStoreFx";
+import { createDragActor } from "~test/tile-interaction/fx/MainDragController.test/actors";
 
-const projectionState = vi.hoisted(() => ({
-	main: [] as unknown[],
-}));
+const projectionState = vi.hoisted(
+	(): {
+		main: unknown[];
+	} => ({
+		main: [],
+	}),
+);
 
 export const projectionProbeState = projectionState;
 
-const createdVisualState = vi.hoisted(() => ({
-	created: [] as unknown[],
-}));
+const createdVisualState = vi.hoisted(
+	(): {
+		created: unknown[];
+	} => ({
+		created: [],
+	}),
+);
 
 export const __fixture_createdVisualState = createdVisualState;
 
@@ -132,25 +145,35 @@ export const createItem = (
 	...overrides,
 });
 
+export const createRuntimeItem = (
+	item: TileActorItem,
+	location: RuntimeItemSchema.Type["location"] = item.location,
+): RuntimeItemSchema.Type => ({
+	id: item.id,
+	item: ItemSchema.parse({
+		uid: item.itemUid,
+		title: item.itemUid,
+		artwork: {
+			scale: item.artworkScale,
+			default: [
+				item.sourceUrl,
+			],
+		},
+	}),
+	location,
+	revision: item.revision,
+});
+
 export const createVisual = (
 	item: TileActorItem,
 	textureState: ActorVisual["textureState"] = "ready",
-) =>
-	({
-		container: new Container({
-			eventMode: "none",
-			label: `CurrentVisual:${item.revision}`,
-		}),
-		item,
-		readyListeners: new Set(),
-		releaseTexturesFn: () => {},
-		unitsFadeFilter: {
-			destroy: () => {},
-		},
-		size: 80,
-		textureGeneration: 1,
-		textureState,
-	}) as unknown as ActorVisual;
+) => {
+	const visual = createDragActor(item).currentVisual;
+	visual.container.label = `CurrentVisual:${item.revision}`;
+	visual.textureGeneration = 1;
+	visual.textureState = textureState;
+	return visual;
+};
 
 export const createActor = (item: TileActorItem): PixiTileActor => {
 	const container = new Container({
@@ -290,7 +313,7 @@ export const createAnimator = () => {
 							clearChannel(animation.actor, animation.channel, token);
 							animation.onCompleteFn?.();
 						},
-					} as ActorAnimation);
+					});
 				}),
 			cancelActorFx: (actor) =>
 				Effect.sync(() => {
@@ -462,6 +485,8 @@ export const createReconcilerHarness = ({
 	const layer = new Container();
 	const transientActorLayer = new Container();
 	const surface = {
+		boardPresentationLayer: layer,
+		closeFx: Effect.void,
 		readBoardPoseFx: () =>
 			Effect.succeed(
 				readPose
@@ -480,17 +505,26 @@ export const createReconcilerHarness = ({
 						}
 					: null,
 			),
+		readTargetFactsFx: () => Effect.die("Unexpected drop target read."),
+		renderDropFeedbackFx: () => Effect.void,
+		redrawFx: Effect.void,
+		setPaletteFx: () => Effect.void,
+		setTransitionFx: () => Effect.void,
 		transientActorLayer,
-	} as unknown as MainSurface;
+	} satisfies MainSurface;
 	const dropPresentation = Effect.runSync(createDropPresentationFx());
 	const game = {
 		readOrThrowFn: (query: unknown) => {
-			const projection = query as {
-				readonly kind: "tile-actors";
-			};
-			if (projection.kind !== "tile-actors") throw new Error("Unexpected game read.");
+			if (
+				typeof query !== "object" ||
+				query === null ||
+				!("kind" in query) ||
+				query.kind !== "tile-actors"
+			)
+				throw new Error("Unexpected game read.");
 			return projectionState.main;
 		},
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The projection module is mocked to isolate scene reconciliation; a live GameEngine owns an unrelated session lifecycle.
 	} as unknown as GameEngine;
 	const reconciler = Effect.runSync(
 		createMainReconcilerFx({
@@ -505,18 +539,31 @@ export const createReconcilerHarness = ({
 				frames: {
 					invalidateFx: Effect.sync(invalidate),
 				},
+				// biome-ignore lint/nursery/noUnsafeTypeAssertion: This reconciler test only reads stage scale and invalidates frames; a live Pixi Application requires renderer initialization.
 			} as unknown as PixiApplicationOwner,
 			drag: dragHarness.drag,
 			game,
 			presentation: presentationHarness.presentation,
-			readPaletteFn: () =>
-				({
-					foreground: 0xf7f2fc,
-					overlay: 0x231c2d,
-					success: 0x57d7b2,
-				}) as never,
+			readPaletteFn: (): PixiScenePalette => ({
+				accent: 0,
+				danger: 0,
+				foreground: 0xf7f2fc,
+				gridA: 0,
+				gridB: 0,
+				line: 0,
+				overlay: 0x231c2d,
+				overlayForeground: 0,
+				success: 0x57d7b2,
+				surface: 0,
+			}),
 			surface,
-			textures: {} as never,
+			textures: {
+				acquireFn: () => ({
+					releaseFn: () => {},
+					textureFx: Effect.die("Unexpected texture load."),
+				}),
+				closeFx: Effect.void,
+			} satisfies TextureStore,
 		}),
 	);
 	return {
@@ -546,13 +593,33 @@ export const transition = (
 	({
 		events,
 		previousRuntime: {
+			cheats: {
+				enabled: false,
+				everEnabled: false,
+				speedUpGameplay: false,
+			},
+			currentSpace: 0,
+			defaultLineByOwnerItemId: {},
 			items: runtimes?.previousItems ?? [],
+			jobs: [],
+			jobQueue: [],
+			templateUidBySpace: {},
 		},
 		runtime: {
+			cheats: {
+				enabled: false,
+				everEnabled: false,
+				speedUpGameplay: false,
+			},
+			currentSpace: 0,
+			defaultLineByOwnerItemId: {},
 			items: runtimes?.items ?? [],
+			jobs: [],
+			jobQueue: [],
+			templateUidBySpace: {},
 		},
 		sequence,
-	}) as unknown as ReturnType<GameEngine["getTransitionSnapshotFn"]>;
+	}) satisfies GameTransition;
 
 beforeEach(() => {
 	projectionState.main = [];

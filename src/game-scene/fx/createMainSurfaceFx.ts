@@ -30,7 +30,7 @@ interface CreateMainSurfaceProps {
 	readonly actorStore: MainActorStore;
 	readonly application: PixiApplicationOwner;
 	readonly dropFeedback: DropFeedback;
-	readonly game: GameEngine;
+	readonly game: Pick<GameEngine, "config" | "getTransitionSnapshotFn">;
 	readonly palette: PixiScenePalette;
 }
 

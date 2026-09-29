@@ -96,6 +96,7 @@ describe("Editor Build createElectronEditorBuildRepositoryFx", () => {
 					"not-a-diagnostic",
 				],
 			},
+			// biome-ignore lint/nursery/noUnsafeTypeAssertion: This test intentionally injects malformed IPC diagnostics to verify the transport rejects an invalid response.
 		} as EditorProjectTransport.Result<never>);
 		const repository = createRepository();
 

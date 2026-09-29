@@ -8,12 +8,9 @@ import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProjectCatalogCommandAtom } from "~/project-authoring/atom/ProjectCatalogCommandAtom";
 import { useProjectCatalogActions } from "~/project-authoring/ui/useProjectCatalogActions";
+import type { ProjectRepository as ProjectRepositoryContext } from "~/project-authoring/service/ProjectRepository";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const navigation = vi.hoisted(() => ({
 	invalidate: vi.fn(async () => undefined),
@@ -31,17 +28,17 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { Effect } = await import("effect");
 	const { ProjectRepository } = await import("~/project-authoring/service/ProjectRepository");
+	const { UnavailableEditorProjectRepository } = await import(
+		"~test/support/createTestRendererRuntime"
+	);
 	const repository = {
+		...UnavailableEditorProjectRepository,
 		deleteProjectFx: () => Effect.void,
 	};
 	return {
 		RendererRuntime: {
-			runSync: (effect: EffectModule.Effect<unknown, unknown, unknown>) =>
-				Effect.runSync(
-					effect.pipe(
-						Effect.provideService(ProjectRepository, repository as never),
-					) as EffectModule.Effect<unknown, unknown, never>,
-				),
+			runSync: (effect: EffectModule.Effect<unknown, unknown, ProjectRepositoryContext>) =>
+				Effect.runSync(effect.pipe(Effect.provideService(ProjectRepository, repository))),
 		},
 	};
 });

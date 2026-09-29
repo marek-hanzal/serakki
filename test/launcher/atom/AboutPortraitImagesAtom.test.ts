@@ -10,16 +10,17 @@ import { SerakkiDefaultPackageId } from "~shared/SerakkiAppMetadata";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { AboutPortraitImagesAtom } from "~/launcher/atom/AboutPortraitImagesAtom";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-const harness = vi.hoisted(() => ({
-	loadFailure: undefined as Error | undefined,
-	loadedPackageIds: [] as string[],
-}));
+const harness = vi.hoisted(
+	(): {
+		loadFailure: Error | undefined;
+		loadedPackageIds: string[];
+	} => ({
+		loadFailure: undefined,
+		loadedPackageIds: [],
+	}),
+);
 
 const payload = {
 	config: GameConfigSchema.parse({

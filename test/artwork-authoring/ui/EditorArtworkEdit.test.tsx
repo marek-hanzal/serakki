@@ -4,11 +4,16 @@ import { act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({
-	titleError: undefined as string | undefined,
-	file: undefined as File | undefined,
-	fileError: undefined as string | undefined,
-}));
+const state = vi.hoisted(() => {
+	let titleError: string | undefined;
+	let file: File | undefined;
+	let fileError: string | undefined;
+	return {
+		titleError,
+		file,
+		fileError,
+	};
+});
 
 vi.mock("~/resource-authoring/ui/useEditorPngEditController", () => ({
 	useEditorPngEditController: () => ({
@@ -55,11 +60,7 @@ vi.mock("~/editor-control/ui/EditorFormContent", () => ({
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { EditorPngEdit } from "~/resource-authoring/ui/EditorPngEdit";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { act, type ChangeEvent } from "react";
+import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -63,11 +63,7 @@ vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
 
 import { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/useEditorAudioResourceManagerController";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 class AudioStub extends EventTarget {
 	static instances: AudioStub[] = [];
@@ -103,7 +99,12 @@ const Probe = () => {
 	controller = useEditorAudioResourceManagerController({
 		type: "sfx",
 	});
-	return null;
+	return (
+		<input
+			type="file"
+			onChange={controller.onFilesChangeFn}
+		/>
+	);
 };
 
 beforeEach(async () => {
@@ -143,16 +144,25 @@ describe("useEditorAudioResourceManagerController", () => {
 				type: "audio/mpeg",
 			},
 		);
-		const input = {
-			files: [
+		const input = document.querySelector("input");
+		if (!(input instanceof HTMLInputElement)) throw new Error("Expected SFX file input.");
+		Object.defineProperty(input, "files", {
+			configurable: true,
+			value: [
 				file,
 			],
+		});
+		Object.defineProperty(input, "value", {
+			configurable: true,
+			writable: true,
 			value: "coin.mp3",
-		};
+		});
 		await act(async () =>
-			controller?.onFilesChangeFn({
-				currentTarget: input,
-			} as unknown as ChangeEvent<HTMLInputElement>),
+			input.dispatchEvent(
+				new Event("change", {
+					bubbles: true,
+				}),
+			),
 		);
 		expect(state.importResourcesFn).toHaveBeenCalledWith({
 			files: [

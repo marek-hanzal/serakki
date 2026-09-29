@@ -1,3 +1,4 @@
+import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect, Exit, Fiber, ManagedRuntime, Scope } from "effect";
 
 import { afterEach } from "vitest";
@@ -59,10 +60,24 @@ export const makeResource = ({
 			resources: [],
 			getResourceUrlFn: () => "blob:test",
 			...Effect.runSync(
-				makeTestGameTransitionFieldsFx({} as ReturnType<Game["getSnapshotFn"]>),
+				makeTestGameTransitionFieldsFx(
+					RuntimeSchema.parse({
+						cheats: {
+							enabled: false,
+							everEnabled: false,
+							speedUpGameplay: false,
+						},
+						currentSpace: 0,
+						templateUidBySpace: {},
+						items: [],
+						jobs: [],
+						jobQueue: [],
+						defaultLineByOwnerItemId: {},
+					}),
+				),
 			),
 			readFn: testGameRead,
-			runFn: (() => Promise.reject(new Error("Not used by this test."))) as Game["runFn"],
+			runFn: () => Promise.reject(new Error("Not used by this test.")),
 			saveKey: {
 				packageId,
 			},

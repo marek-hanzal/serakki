@@ -81,21 +81,26 @@ vi.mock("~/ui/ui/Button", () => ({
 		),
 }));
 
-const state = vi.hoisted(() => ({
-	navigate: vi.fn().mockResolvedValue(undefined),
-	project: undefined as unknown,
-	requestLeave: vi.fn().mockResolvedValue(true),
-	saveConfig: vi.fn().mockResolvedValue(undefined),
-	section: undefined as ReactNode,
-	sectionId: "general",
-	unsavedSession: undefined as
+const state = vi.hoisted(() => {
+	let project: unknown;
+	let section: ReactNode;
+	let unsavedSession:
 		| {
 				readonly saveFn: () => Promise<boolean>;
 				readonly discardFn: () => void;
 				readonly isDirtyFn: () => boolean;
 		  }
-		| undefined,
-}));
+		| undefined;
+	return {
+		navigate: vi.fn().mockResolvedValue(undefined),
+		project,
+		requestLeave: vi.fn().mockResolvedValue(true),
+		saveConfig: vi.fn().mockResolvedValue(undefined),
+		section,
+		sectionId: "general",
+		unsavedSession,
+	};
+});
 
 interface TestStartGridCell {
 	readonly itemUid: string;
@@ -169,11 +174,7 @@ import {
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const EditorProjectForm = EditorProjectFormRouteDefinition.options.component;

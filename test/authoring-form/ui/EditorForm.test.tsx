@@ -6,11 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { useAppForm } from "~/authoring-form/ui/EditorForm";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 
@@ -21,13 +17,19 @@ afterEach(async () => {
 	document.body.replaceChildren();
 });
 
+const formDefaults: {
+	optional: number | undefined;
+	required: number;
+	runtimeMs: number;
+} = {
+	optional: 2,
+	required: 3,
+	runtimeMs: 2_500,
+};
+
 const EditorFormHarness = () => {
 	const form = useAppForm({
-		defaultValues: {
-			optional: 2 as number | undefined,
-			required: 3,
-			runtimeMs: 2_500,
-		},
+		defaultValues: formDefaults,
 	});
 	return (
 		<>

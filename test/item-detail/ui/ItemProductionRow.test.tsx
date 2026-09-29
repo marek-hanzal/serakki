@@ -4,13 +4,9 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { ItemProductionRow } from "~/item-detail/ui/ItemProductionRow";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import { LineSchema } from "~/production-line/schema/LineSchema";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("activates the row without stealing nested controls or activating an unavailable row", async () => {
 	const host = document.createElement("div");
@@ -18,11 +14,13 @@ it("activates the row without stealing nested controls or activating an unavaila
 	const root = createRoot(host);
 	const activateFn = vi.fn();
 	const controlFn = vi.fn();
-	const line = {
+	const line = LineSchema.parse({
 		uid: "line",
 		title: "Production",
 		runtimeMs: 1000,
-	} as LineSchema.Type;
+		input: [],
+		rules: [],
+	});
 	const renderFn = (enabled: boolean) =>
 		root.render(
 			<ItemProductionRow

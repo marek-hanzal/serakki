@@ -14,9 +14,22 @@ vi.mock("~/project-note/ui/ProjectNotesOverview", () => ({
 }));
 
 vi.mock("~/ui/ui/LinkButton", () => ({
-	LinkButton: ({ children, cursorIntent: _cursorIntent, ...props }: Record<string, unknown>) =>
-		createElement("button", props, children as ReactNode),
-	LinkButtonLink: ({ children, params, search, to, ...props }: Record<string, unknown>) =>
+	LinkButton: ({
+		children,
+		cursorIntent: _cursorIntent,
+		...props
+	}: Record<string, unknown> & {
+		children?: ReactNode;
+	}) => createElement("button", props, children),
+	LinkButtonLink: ({
+		children,
+		params,
+		search,
+		to,
+		...props
+	}: Record<string, unknown> & {
+		children?: ReactNode;
+	}) =>
 		createElement(
 			"a",
 			{
@@ -25,7 +38,7 @@ vi.mock("~/ui/ui/LinkButton", () => ({
 				"data-search": JSON.stringify(search),
 				"data-to": to,
 			},
-			children as ReactNode,
+			children,
 		),
 }));
 
@@ -37,11 +50,7 @@ import {
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const project = {
 	projectId: "project-one",

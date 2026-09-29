@@ -24,7 +24,7 @@ describe("main drag controller: ownership", () => {
 		mounted.onDrop.mockReturnValueOnce(
 			new Promise<DropItemResult>((resolve) => {
 				resolveDrop = resolve;
-			}) as never,
+			}),
 		);
 
 		releaseOrdinaryDrag(mounted);
@@ -36,7 +36,9 @@ describe("main drag controller: ownership", () => {
 		mounted.actors.set(item.id, replacement);
 		resolveDrop({
 			kind: "reject",
-		} as DropItemResult);
+			itemId: item.id,
+			reason: "invalid-source",
+		});
 		await flushMicrotasks();
 
 		expect(replacement.dragging).toBe(true);

@@ -25,14 +25,11 @@ import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack
 import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
 import { motionTestRuntime } from "~test/ui/support/motionReactMock";
 import { testGameRead } from "~test/support/testGameRead";
+import { testGameRuntime } from "~test/support/testGameRuntime";
 
 vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const fromPromiseFx = (run: () => Promise<void>) =>
 	Effect.tryPromise({
@@ -100,15 +97,13 @@ const createGame = (
 	resources: [],
 	getResourceUrlFn: () => "blob:test",
 	...Effect.runSync(
-		makeTestGameTransitionFieldsFx(
-			(cheatEnabled ? gameSnapshots.enabled : gameSnapshots.disabled) as ReturnType<
-				Game["getSnapshotFn"]
-			>,
-		),
+		makeTestGameTransitionFieldsFx({
+			...testGameRuntime,
+			cheats: cheatEnabled ? gameSnapshots.enabled.cheats : gameSnapshots.disabled.cheats,
+		}),
 	),
 	readFn: testGameRead,
-	runFx: ((_effect) => flushSaveFx) as Game["runFx"],
-	runFn: (() => Promise.reject(new Error("Not used by this test."))) as Game["runFn"],
+	runFn: () => Promise.reject(new Error("Not used by this test.")),
 	subscribeFn: () => () => undefined,
 	subscribeEventsFn: () => () => undefined,
 });
@@ -132,14 +127,14 @@ beforeEach(() => {
 				document.querySelector<HTMLElement>('[data-ui="GameMenu"]')?.parentElement?.dataset
 					.phase ?? null,
 			);
-			const update =
-				typeof options === "function"
-					? options
-					: (
-							options as {
-								readonly update: () => Promise<void> | void;
-							}
-						).update;
+			if (
+				typeof options !== "function" &&
+				(typeof options !== "object" || options === null)
+			) {
+				throw new Error("Expected a view transition update callback.");
+			}
+			const update = typeof options === "function" ? options : Reflect.get(options, "update");
+			if (typeof update !== "function") throw new Error("Expected update function.");
 			const updateCallbackDone = Promise.resolve().then(() => update());
 			return {
 				finished: updateCallbackDone,

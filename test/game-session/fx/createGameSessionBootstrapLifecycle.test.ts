@@ -7,11 +7,17 @@ import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 
-const bootstrap = vi.hoisted(() => ({
-	controlledFx: undefined as Effect.Effect<void, unknown> | undefined,
-	events: [] as string[],
-	probeRuntime: false,
-}));
+const bootstrap = vi.hoisted(
+	(): {
+		controlledFx: Effect.Effect<void, unknown> | undefined;
+		events: string[];
+		probeRuntime: boolean;
+	} => ({
+		controlledFx: undefined,
+		events: [],
+		probeRuntime: false,
+	}),
+);
 
 vi.mock("~/game-session/layer/GameSessionLayerFx", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("~/game-session/layer/GameSessionLayerFx")>();

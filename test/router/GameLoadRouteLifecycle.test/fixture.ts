@@ -7,7 +7,6 @@ import { expect, vi } from "vitest";
 
 import { routeTree } from "~/_route";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import type { Game } from "~/installed-game/type/Game";
@@ -17,12 +16,13 @@ import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
 import { testGameRead } from "~test/support/testGameRead";
+import { testGameRuntime } from "~test/support/testGameRuntime";
 
 export const packageId = "package-route-load";
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRuntime"]> = [];
-export const createGameFxMock = vi.fn();
+export const createGameFxMock = vi.fn<(packageId: string) => Effect.Effect<Game, unknown>>();
 export const clearSaveMock = vi.fn((_key: GameSaveStorage.Key) => Promise.resolve());
 
 export const createGame = ({
@@ -53,9 +53,9 @@ export const createGame = ({
 	flushSaveFx: Effect.void,
 	resources: [],
 	getResourceUrlFn: () => "blob:test",
-	...Effect.runSync(makeTestGameTransitionFieldsFx({} as ReturnType<Game["getSnapshotFn"]>)),
+	...Effect.runSync(makeTestGameTransitionFieldsFx(testGameRuntime)),
 	readFn: testGameRead,
-	runFn: (() => Promise.reject(new Error("Not used by this test."))) as Game["runFn"],
+	runFn: () => Promise.reject(new Error("Not used by this test.")),
 	saveKey: {
 		packageId,
 	},
@@ -71,7 +71,7 @@ export const createHarness = (initialPath: string) => {
 				catch: (cause) => cause,
 			}),
 		createResourceFx: (selectedPackageId) =>
-			(createGameFxMock(selectedPackageId) as Effect.Effect<Game, unknown>).pipe(
+			createGameFxMock(selectedPackageId).pipe(
 				Effect.flatMap((game) => createGameEngineResourceFx(game)),
 			),
 	});
@@ -191,7 +191,7 @@ export const setUpGameLoadRouteTest = () => {
 				readFn: vi.fn(() => Promise.resolve(null)),
 				writeFn: vi.fn(() => Promise.resolve()),
 			},
-		} as unknown as SerakkiElectronApi.Api,
+		},
 	});
 };
 

@@ -65,11 +65,12 @@ describe("Settings", () => {
 		expect(writeWindowMode).toHaveBeenCalledOnce();
 		expect(writeWindowMode).toHaveBeenCalledWith("fullscreen");
 		const fieldset = fullscreen.closest("fieldset");
-		expect(fieldset).toBeInstanceOf(HTMLFieldSetElement);
-		expect((fieldset as HTMLFieldSetElement).disabled).toBe(true);
+		if (!(fieldset instanceof HTMLFieldSetElement))
+			throw new Error("Expected settings fieldset.");
+		expect(fieldset.disabled).toBe(true);
 		await act(async () => deferred.resolve());
 		await act(async () => {
-			await vi.waitFor(() => expect((fieldset as HTMLFieldSetElement).disabled).toBe(false));
+			await vi.waitFor(() => expect(fieldset.disabled).toBe(false));
 		});
 		await act(async () => {
 			window.dispatchEvent(

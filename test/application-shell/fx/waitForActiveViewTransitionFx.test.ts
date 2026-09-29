@@ -18,13 +18,20 @@ afterEach(() => {
 		Object.defineProperty(document, "activeViewTransition", originalActiveViewTransition);
 	}
 	window.requestAnimationFrame = originalRequestAnimationFrame;
-	document.startViewTransition = originalStartViewTransition;
+	Object.defineProperty(document, "startViewTransition", {
+		configurable: true,
+		writable: true,
+		value: originalStartViewTransition,
+	});
 	vi.restoreAllMocks();
 });
 
 describe("waitForActiveViewTransition", () => {
 	const enableViewTransitions = () => {
-		document.startViewTransition = vi.fn() as typeof document.startViewTransition;
+		Object.defineProperty(document, "startViewTransition", {
+			configurable: true,
+			value: vi.fn(),
+		});
 	};
 
 	it("waits for the native route transition before releasing heavy action work", async () => {

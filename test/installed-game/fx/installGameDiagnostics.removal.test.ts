@@ -80,7 +80,7 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 			jobQueue: [],
 			defaultLineByOwnerItemId: {},
 		},
-	} as unknown as GameTransition;
+	} satisfies GameTransition;
 	let listenerFn: ((value: GameTransition) => void) | undefined;
 	const diagnostics = Effect.runSync(
 		installGameDiagnosticsFx({

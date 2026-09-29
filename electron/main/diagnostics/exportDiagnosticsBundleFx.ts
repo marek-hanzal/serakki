@@ -19,9 +19,9 @@ export namespace exportDiagnosticsBundleFx {
 	}
 
 	export interface Props {
-		readonly diagnostics: DiagnosticLog;
+		readonly diagnostics: Pick<DiagnosticLog, "readLastGameFx" | "snapshotFx">;
 		readonly display: Display;
-		readonly saves: FilesystemGameSaveFiles;
+		readonly saves: Pick<FilesystemGameSaveFiles, "snapshotFx">;
 		readonly window: BrowserWindow;
 	}
 }

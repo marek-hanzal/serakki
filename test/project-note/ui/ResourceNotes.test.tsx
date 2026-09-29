@@ -8,6 +8,7 @@ import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/create
 import { act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { routeParamFn } from "~test/project-note/support/EditorNotesFixture";
 
 vi.mock("~/authoring-session/ui/useEditorProject", async () => {
 	const { editorNotesTestProject } = await import(
@@ -33,17 +34,28 @@ vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
 }));
 vi.mock("~/ui/ui/Button", async (importOriginalFn) => ({
 	...(await importOriginalFn<typeof import("~/ui/ui/Button")>()),
-	ButtonLink: ({ children, params, search, to, ...props }: Record<string, unknown>) =>
+	ButtonLink: ({
+		children,
+		params,
+		search,
+		to,
+		...props
+	}: {
+		children: ReactNode;
+		params: unknown;
+		search: unknown;
+		to: string;
+	} & Record<string, unknown>) =>
 		createElement(
 			"a",
 			{
 				...props,
-				href: String(to)
-					.replace("$projectId", (params as Record<string, string>).projectId)
-					.replace("$resourceUid", (params as Record<string, string>).resourceUid),
+				href: to
+					.replace("$projectId", routeParamFn(params, "projectId"))
+					.replace("$resourceUid", routeParamFn(params, "resourceUid")),
 				"data-search": JSON.stringify(search),
 			},
-			children as ReactNode,
+			children,
 		),
 }));
 vi.mock("@tanstack/react-router", async (importOriginalFn) => ({
@@ -60,11 +72,7 @@ import { Route as GlobalNotesRoute } from "~/@routes/editor/$projectId/notes";
 import { editorNotesTestState as state } from "~test/project-note/support/EditorNotesFixture";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: Array<AtomRegistry.AtomRegistry> = [];
 

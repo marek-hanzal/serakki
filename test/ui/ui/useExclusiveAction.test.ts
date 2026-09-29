@@ -6,11 +6,9 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Object.assign(globalThis, {
+	IS_REACT_ACT_ENVIRONMENT: true,
+});
 
 type Control = ReturnType<typeof useExclusiveAction<"first" | "second">>;
 

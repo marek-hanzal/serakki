@@ -40,7 +40,9 @@ const openProjectFn = async (config = editorTestPayload.config) => {
 const textFn = (result: { content: unknown }) => {
 	if (!Array.isArray(result.content) || result.content[0]?.type !== "text")
 		throw new Error("Expected MCP text content.");
-	return result.content[0].text as string;
+	const text = result.content[0].text;
+	if (typeof text !== "string") throw new Error("Expected MCP text.");
+	return text;
 };
 
 it("authors one template through HTTP without replacing other templates or start assignments", async () => {

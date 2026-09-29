@@ -4,15 +4,19 @@ import { basename, dirname, join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const renameInterception = vi.hoisted(() => ({
-	before: undefined as
-		| undefined
-		| ((
-				from: string,
-				to: string,
-				rename: (from: string, to: string) => Promise<void>,
-		  ) => Promise<void>),
-}));
+const renameInterception = vi.hoisted(
+	(): {
+		before:
+			| undefined
+			| ((
+					from: string,
+					to: string,
+					rename: (from: string, to: string) => Promise<void>,
+			  ) => Promise<void>);
+	} => ({
+		before: undefined,
+	}),
+);
 
 vi.mock("node:fs/promises", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("node:fs/promises")>();

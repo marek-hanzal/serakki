@@ -6,11 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EditorSelect } from "~/editor-control/ui/EditorSelect";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

@@ -7,11 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

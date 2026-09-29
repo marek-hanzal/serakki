@@ -58,11 +58,14 @@ describe("createGameEngineResourceFx", () => {
 			} catch (cause) {
 				critical = cause;
 			}
-			expect(critical).toBeInstanceOf(CriticalGameLifecycleError);
-			const criticalError = critical as CriticalGameLifecycleError;
+			if (!(critical instanceof CriticalGameLifecycleError))
+				throw new Error("Expected critical game failure.");
+			const criticalError = critical;
 			expect(criticalError.operation).toBe("game-read");
 			expect(criticalError.cause).toBeInstanceOf(GameSessionFatalError);
-			const sessionFatal = criticalError.cause as GameSessionFatalError;
+			const sessionFatal = criticalError.cause;
+			if (!(sessionFatal instanceof GameSessionFatalError))
+				throw new Error("Expected session fatal error.");
 			expect(sessionFatal.source).toBe("runtime");
 			expect(sessionFatal.cause).toBe(failure);
 		} finally {
@@ -87,11 +90,14 @@ describe("createGameEngineResourceFx", () => {
 				critical = cause;
 			}
 			expect(critical).toBeInstanceOf(CriticalGameLifecycleError);
-			expect((critical as CriticalGameLifecycleError).operation).toBe("game-read");
-			const sessionFatal = (critical as CriticalGameLifecycleError).cause;
-			expect(sessionFatal).toBeInstanceOf(GameSessionFatalError);
-			expect((sessionFatal as GameSessionFatalError).source).toBe("runtime");
-			const preservedCause = (sessionFatal as GameSessionFatalError).cause;
+			if (!(critical instanceof CriticalGameLifecycleError))
+				throw new Error("Expected critical game failure.");
+			expect(critical.operation).toBe("game-read");
+			const sessionFatal = critical.cause;
+			if (!(sessionFatal instanceof GameSessionFatalError))
+				throw new Error("Expected session fatal error.");
+			expect(sessionFatal.source).toBe("runtime");
+			const preservedCause = sessionFatal.cause;
 			expect(preservedCause).toBe(readCause);
 			expect(Cause.isCause(preservedCause)).toBe(true);
 			if (Cause.isCause(preservedCause)) {

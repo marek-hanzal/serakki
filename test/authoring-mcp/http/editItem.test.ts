@@ -69,7 +69,7 @@ describe("editor MCP item editing", () => {
 			});
 			const content = result.content[0];
 			if (content?.type !== "text") throw new Error(`Missing item_json text for ${itemUid}.`);
-			return JSON.parse(content.text) as unknown;
+			return JSON.parse(content.text);
 		};
 		const waterConfig = {
 			revision: created.revision,

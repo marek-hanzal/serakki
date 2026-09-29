@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
+import { z } from "zod";
 import { graphTextFn } from "./graphQuery.test/fixture";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import {
@@ -120,24 +121,38 @@ it("admits only bounded graph requests and exposes discovery without project con
 		arguments: {},
 	});
 	expect(schema.isError).not.toBe(true);
-	const discovery = JSON.parse(
-		(
-			schema.content as {
-				text: string;
-			}[]
-		)[0]!.text,
-	);
-	const variants = discovery.querySchema.oneOf as {
-		properties: Record<string, unknown>;
-	}[];
+	const content = schema.content[0];
+	if (content?.type !== "text") throw new Error("Expected graph schema JSON.");
+	const discovery = z
+		.object({
+			querySchema: z.object({
+				oneOf: z.array(
+					z.object({
+						properties: z.record(z.string(), z.unknown()),
+					}),
+				),
+			}),
+			batchSchema: z.object({
+				properties: z.object({
+					queries: z.object({
+						maxItems: z.number(),
+					}),
+				}),
+			}),
+			operationReadSchema: z.object({
+				required: z.array(z.string()),
+			}),
+		})
+		.parse(JSON.parse(content.text));
+	const variants = discovery.querySchema.oneOf;
 	expect(variants).toHaveLength(7);
 	const operations = variants.find(
 		({ properties }) =>
-			(
-				properties.kind as {
-					const: string;
-				}
-			).const === "operations",
+			z
+				.object({
+					const: z.string(),
+				})
+				.parse(properties.kind).const === "operations",
 	)!;
 	expect(operations.properties).toHaveProperty("maxExpansions");
 	expect(operations.properties).not.toHaveProperty("detail");

@@ -4,6 +4,8 @@ import { vi } from "vitest";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
+import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
+import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type {
 	ActorAnimation,
@@ -27,12 +29,19 @@ import {
 export const item: TileActorItem = testItem;
 export const createItem = (id: string, x: number) => createTestItem(id, x);
 
-const previewState = vi.hoisted(() => ({
-	actorKinds: new Map<string, "merge" | "move" | "reject" | "swap">(),
-	kind: "move" as "ignored" | "move" | "reject" | "swap",
-	reads: 0,
-	readsByActorId: new Map<string, number>(),
-}));
+const previewState = vi.hoisted(
+	(): {
+		actorKinds: Map<string, "merge" | "move" | "reject" | "swap">;
+		kind: "ignored" | "move" | "reject" | "swap";
+		reads: number;
+		readsByActorId: Map<string, number>;
+	} => ({
+		actorKinds: new Map<string, "merge" | "move" | "reject" | "swap">(),
+		kind: "move",
+		reads: 0,
+		readsByActorId: new Map<string, number>(),
+	}),
+);
 
 export const previewTestState = previewState;
 
@@ -219,10 +228,20 @@ export const mountController = ({
 	const isTraveling = vi.fn(() => false);
 	const releasePointerCapture = vi.fn();
 	const dropPresentation = Effect.runSync(createDropPresentationFx());
-	const onDrop = vi.fn(() =>
-		Promise.resolve({
-			kind: "move" as const,
-		}),
+	const onDrop = vi.fn<(command: DropItemCommand) => Promise<DropItemResult>>(async (command) =>
+		command.target.kind === "slot"
+			? {
+					kind: "move",
+					itemId: command.sourceItemId,
+					revision: command.sourceRevision,
+					previousLocation: command.sourceLocation,
+					location: command.target.location,
+				}
+			: {
+					kind: "reject",
+					itemId: command.sourceItemId,
+					reason: "unsupported-target",
+				},
 	);
 	const keyboardTarget = new FakeKeyboardTarget();
 	const hadWindow = Object.hasOwn(globalThis, "window");
@@ -307,7 +326,8 @@ export const mountController = ({
 		}),
 		reportCriticalFailureFn,
 		runFx: (effect: Effect.Effect<unknown, unknown>) => effect,
-	} as never;
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: This synchronous gesture harness only exercises cheat state, fail-stop, and the mocked cheat Effect; a live GameEngine requires an asynchronously owned session.
+	} as unknown as GameEngine;
 	const surface = {
 		readActorPoseFx: (actorItem: TileActorItem) =>
 			Effect.succeed(actorPoses.get(actorItem.id) ?? currentActorPose),
@@ -354,7 +374,7 @@ export const mountController = ({
 			dropPresentation,
 			game,
 			onSettledDropFn: onSettledDrop,
-			onDropFn: onDrop as never,
+			onDropFn: onDrop,
 			onRejectedDropFn: onRejectedDrop,
 			surface,
 		}),

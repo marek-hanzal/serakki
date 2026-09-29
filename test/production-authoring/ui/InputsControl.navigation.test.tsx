@@ -71,11 +71,7 @@ vi.mock("~/editor-control/ui/EditorSearchCombobox", () => ({
 }));
 import { InputsControl } from "~/production-authoring/ui/InputsControl";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

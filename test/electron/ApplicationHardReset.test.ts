@@ -4,12 +4,19 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const harness = vi.hoisted(() => ({
-	home: "",
-	removalFailure: undefined as Error | undefined,
-	relaunch: vi.fn(),
-	exit: vi.fn(),
-}));
+const harness = vi.hoisted(
+	(): {
+		home: string;
+		removalFailure: Error | undefined;
+		relaunch: ReturnType<typeof vi.fn>;
+		exit: ReturnType<typeof vi.fn>;
+	} => ({
+		home: "",
+		removalFailure: undefined,
+		relaunch: vi.fn(),
+		exit: vi.fn(),
+	}),
+);
 vi.mock("electron", () => ({
 	app: {
 		relaunch: harness.relaunch,

@@ -4,7 +4,6 @@ import { Deferred, Effect, Exit, Scope } from "effect";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Route as EditorRoute } from "~/@routes/editor";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import {
 	createGame,
@@ -119,7 +118,7 @@ describe("Editor entry Game handoff", () => {
 		});
 		createGameFxMock.mockReturnValue(Effect.succeed(game));
 		const editorApis = installEditorApis();
-		const { rendererRuntime } = createHarness("/main-menu");
+		const { rendererRuntime, router } = createHarness("/main-menu");
 		const scope = Effect.runSync(Scope.make());
 
 		try {
@@ -136,11 +135,9 @@ describe("Editor entry Game handoff", () => {
 			await vi.waitFor(() => expect(createGameFxMock).toHaveBeenCalledOnce());
 			const lease = await leasePromise;
 
-			const preloadEditor = EditorRoute.options.beforeLoad;
-			if (preloadEditor === undefined) throw new Error("Editor beforeLoad missing.");
-			await preloadEditor({
-				preload: true,
-			} as Parameters<typeof preloadEditor>[0]);
+			await router.preloadRoute({
+				to: "/editor",
+			});
 
 			expect(discard).not.toHaveBeenCalled();
 			expect(editorApis.status).not.toHaveBeenCalled();

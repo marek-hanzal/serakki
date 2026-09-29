@@ -36,11 +36,20 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(
 				}
 				const origin = `http://127.0.0.1:${port}`;
 				const uiToken = randomBytes(32).toString("hex");
-				const middleware: RequestListener = (
-					(await import(pathToFileURL(join(root, "server/index.mjs")).href)) as {
-						middleware: RequestListener;
-					}
-				).middleware;
+				const module: unknown = await import(
+					pathToFileURL(join(root, "server/index.mjs")).href
+				);
+				if (
+					typeof module !== "object" ||
+					module === null ||
+					!("middleware" in module) ||
+					typeof module.middleware !== "function"
+				)
+					throw new Error("The packaged server middleware is unavailable.");
+				const moduleMiddlewareFn = module.middleware;
+				const middleware: RequestListener = (request, response) => {
+					moduleMiddlewareFn(request, response);
+				};
 				const server = createServer((request, response) => {
 					let pathname: string;
 					try {

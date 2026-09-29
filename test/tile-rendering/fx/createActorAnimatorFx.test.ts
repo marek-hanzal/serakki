@@ -1,12 +1,13 @@
 import { Effect } from "effect";
-import { Container } from "pixi.js";
 import { describe, expect, it, vi } from "vitest";
 
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
-import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import type { AnimationDriver, AnimationSpring } from "~/tile-rendering/service/AnimationDriver";
 import { createActorAnimatorFx } from "~/tile-rendering/fx/createActorAnimatorFx";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
+import {
+	createDragActor,
+	createItem,
+} from "~test/tile-interaction/fx/MainDragController.test/actors";
 
 type TweenProps = Parameters<AnimationDriver["startTweenFx"]>[0];
 
@@ -78,35 +79,15 @@ const createFrames = () => {
 	};
 };
 
-const createActor = (id = "runtime:actor", instanceId = `instance:${id}`) =>
-	({
-		container: {
-			alpha: 0.82,
-			destroyed: false,
-			scale: {
-				set(value: number) {
-					this.x = value;
-				},
-				x: 0.75,
-			},
-			x: 10,
-			y: 20,
-		},
-		visualLayer: new Container(),
-		hoverLayer: new Container(),
-		lifecycleLayer: {
-			scale: {
-				set(value: number) {
-					this.x = value;
-				},
-				x: 1,
-			},
-		},
+const createActor = (id = "runtime:actor", instanceId = `instance:${id}`) => {
+	const actor = createDragActor(createItem(id, 0));
+	actor.container.alpha = 0.82;
+	actor.container.scale.set(0.75);
+	return {
+		...actor,
 		instanceId,
-		item: {
-			id,
-		},
-	}) as unknown as PixiTileActor;
+	};
+};
 
 const createAnimator = () => {
 	const { animationDriver, tweens } = createAnimationDriver();
@@ -157,20 +138,8 @@ describe("actor animator", () => {
 	it("retargets unit color from its displayed value and settles a full-color filter", () => {
 		const actor = createActor();
 		const { animator, tweens } = createAnimator();
-		const visual = {
-			container: {
-				destroyed: false,
-			},
-			unitsFadeFilter: {
-				enabled: false,
-			},
-			unitsFadeUniforms: {
-				uniforms: {
-					uColorFraction: 1,
-				},
-			},
-		} as unknown as ActorVisual;
-		actor.currentVisual = visual;
+		const visual = actor.currentVisual;
+		visual.unitsFadeFilter.enabled = false;
 
 		Effect.runSync(
 			animator.animateFx({

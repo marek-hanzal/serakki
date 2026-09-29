@@ -3,7 +3,6 @@ import type { TickPerformance } from "~/game-tick/type/TickPerformance";
 import { Cause, Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import {
 	type DiagnosticRecord,
 	DiagnosticRecordSchema,
@@ -60,7 +59,7 @@ const createTransition = (sequence: number): GameTransition =>
 			jobQueue: [],
 			defaultLineByOwnerItemId: {},
 		},
-	}) as unknown as GameTransition;
+	}) satisfies GameTransition;
 
 describe("Game diagnostics", () => {
 	it("keeps tick-only commits quiet while preserving semantic, delivery, and fatal context", () => {
@@ -81,7 +80,7 @@ describe("Game diagnostics", () => {
 					incident: {
 						writeFn: () => Promise.resolve(),
 					},
-				} as Pick<SerakkiElectronApi.Api, "diagnostics">,
+				},
 			},
 		});
 		let transitionListener: ((transition: GameTransition) => void) | undefined;
@@ -108,21 +107,22 @@ describe("Game diagnostics", () => {
 			},
 			readFn: <Value, Error, Requirements extends GameSessionServices>(
 				effect: Effect.Effect<Value, Error, Requirements>,
-			) =>
-				Effect.runSyncExit(
-					effect.pipe(
-						Effect.provideService(TickFx, {
-							rebaseWallClock: Effect.void,
-							advanceRuntime: Effect.succeed(100),
-							subscribePerformanceFn: (listenerFn) => {
-								performanceListener = listenerFn;
-								return () => {
-									performanceListener = undefined;
-								};
-							},
-						}),
-					) as Effect.Effect<Value, Error>,
-				),
+			) => {
+				const withTick = effect.pipe(
+					Effect.provideService(TickFx, {
+						rebaseWallClock: Effect.void,
+						advanceRuntime: Effect.succeed(100),
+						subscribePerformanceFn: (listenerFn) => {
+							performanceListener = listenerFn;
+							return () => {
+								performanceListener = undefined;
+							};
+						},
+					}),
+				);
+				// biome-ignore lint/nursery/noUnsafeTypeAssertion: This fixture executes only the Tick read used by diagnostics; the GameSession signature also permits unrelated services.
+				return Effect.runSyncExit(withTick as Effect.Effect<Value, Error>);
+			},
 			getFatalErrorFn: () => fatal,
 			getTransitionSnapshotFn: () => createTransition(5),
 		} satisfies Pick<
@@ -163,7 +163,7 @@ describe("Game diagnostics", () => {
 					},
 				],
 			},
-		} as unknown as GameTransition;
+		} satisfies GameTransition;
 		transitionListener?.(queuedTransition);
 		expect(write.mock.calls.at(-1)?.[0]).toMatchObject({
 			event: "runtime-committed",
@@ -193,7 +193,7 @@ describe("Game diagnostics", () => {
 					"runtime:item:well": "line:water",
 				},
 			},
-		} as unknown as GameTransition;
+		} satisfies GameTransition;
 		transitionListener?.(defaultLineTransition);
 		expect(write.mock.calls.at(-1)?.[0]).toMatchObject({
 			event: "runtime-committed",
@@ -222,15 +222,17 @@ describe("Game diagnostics", () => {
 			sequence: 5,
 			events: [
 				{
-					type: "test-semantic-event",
+					type: "current-space:changed",
+					previousSpace: 0,
+					currentSpace: 1,
 				},
 			],
-		} as unknown as GameTransition);
+		} satisfies GameTransition);
 		expect(write.mock.calls.at(-1)?.[0]).toMatchObject({
 			event: "runtime-committed",
 			data: {
 				eventTypes: [
-					"test-semantic-event",
+					"current-space:changed",
 				],
 				sequence: 5,
 			},

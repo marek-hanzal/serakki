@@ -2,12 +2,26 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
-import type { AccessToken, AuthorizationCode, RefreshToken } from "mcp-oauth-server";
+import {
+	OAuthClientInformationFullSchema,
+	type AccessToken,
+	type AuthorizationCode,
+	type RefreshToken,
+} from "mcp-oauth-server";
 import { afterEach, describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import { createFilesystemEditorMcpStorageFx } from "~/authoring-mcp/storage/createFilesystemEditorMcpStorageFx";
 
 const directories: string[] = [];
+
+const clientFn = (clientId: string, redirectUri = "http://127.0.0.1/callback") =>
+	OAuthClientInformationFullSchema.parse({
+		client_id: clientId,
+		redirect_uris: [
+			redirectUri,
+		],
+	});
 
 afterEach(() => {
 	for (const directory of directories.splice(0))
@@ -65,12 +79,9 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 			return Effect.runPromise(effect);
 		});
 
-		await storage.model.registerClient?.({
-			client_id: "runtime-client",
-			redirect_uris: [
-				"http://127.0.0.1/callback",
-			],
-		} as never);
+		await storage.model.registerClient?.(
+			clientFn("runtime-client", "http://127.0.0.1/callback"),
+		);
 		expect(runtimeCalls).toBe(1);
 	});
 
@@ -84,25 +95,19 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 			}),
 		);
 		await Promise.all([
-			first.storage.model.registerClient?.({
-				client_id: "client-left",
-				redirect_uris: [
-					"http://127.0.0.1/left",
-				],
-			} as never),
-			second.model.registerClient?.({
-				client_id: "client-right",
-				redirect_uris: [
-					"http://127.0.0.1/right",
-				],
-			} as never),
+			first.storage.model.registerClient?.(clientFn("client-left", "http://127.0.0.1/left")),
+			second.model.registerClient?.(clientFn("client-right", "http://127.0.0.1/right")),
 		]);
 
-		const stored = JSON.parse(readFileSync(join(first.root, "mcp.json"), "utf8")) as {
-			readonly clients: ReadonlyArray<{
-				readonly client_id: string;
-			}>;
-		};
+		const stored = z
+			.object({
+				clients: z.array(
+					z.object({
+						client_id: z.string(),
+					}),
+				),
+			})
+			.parse(JSON.parse(readFileSync(join(first.root, "mcp.json"), "utf8")));
 		expect(stored.clients.map(({ client_id }) => client_id).sort()).toEqual([
 			"client-left",
 			"client-right",
@@ -119,12 +124,9 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 			}),
 		);
 		const password = await Effect.runPromise(configured.ensureSecretFx);
-		await configured.model.registerClient?.({
-			client_id: "client-one",
-			redirect_uris: [
-				"http://127.0.0.1/callback",
-			],
-		} as never);
+		await configured.model.registerClient?.(
+			clientFn("client-one", "http://127.0.0.1/callback"),
+		);
 		const accessToken: AccessToken = {
 			token: "access-token",
 			expiresAt: new Date(Date.now() + 60_000),
@@ -133,7 +135,7 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 			],
 			clientId: "client-one",
 		};
-		await configured.model.saveAccessToken(accessToken, {} as never);
+		await configured.model.saveAccessToken(accessToken, clientFn("client-one"));
 
 		const reopened = await Effect.runPromise(
 			createFilesystemEditorMcpStorageFx({
@@ -171,13 +173,8 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 			}),
 		);
 		const original = await Effect.runPromise(storage.ensureSecretFx);
-		await storage.model.registerClient?.({
-			client_id: "client-one",
-			redirect_uris: [
-				"http://127.0.0.1/callback",
-			],
-		} as never);
-		await storage.model.saveRefreshToken(refreshToken(), {} as never);
+		await storage.model.registerClient?.(clientFn("client-one", "http://127.0.0.1/callback"));
+		await storage.model.saveRefreshToken(refreshToken(), clientFn("client-one"));
 
 		const replacement = await Effect.runPromise(storage.resetFx);
 		expect(replacement).not.toBe(original);
@@ -222,7 +219,7 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 
 	it("consumes authorization codes and refresh tokens once without cross-client invalidation", async () => {
 		const { storage } = await createStorage();
-		await storage.model.saveAuthorizationCode?.(authorizationCode(), {} as never);
+		await storage.model.saveAuthorizationCode?.(authorizationCode(), clientFn("client-one"));
 		expect(
 			await storage.model.consumeAuthorizationCode?.("authorization-code", "client-two"),
 		).toBeUndefined();
@@ -232,7 +229,7 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 		]);
 		expect(authorizationResults.filter((result) => result !== undefined)).toHaveLength(1);
 
-		await storage.model.saveRefreshToken(refreshToken(), {} as never);
+		await storage.model.saveRefreshToken(refreshToken(), clientFn("client-one"));
 		expect(
 			await storage.model.consumeRefreshToken?.("refresh-token", "client-two"),
 		).toBeUndefined();
@@ -256,16 +253,19 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 		});
 		await storage.model.saveAccessToken(
 			createAccessToken("removed-access", "removed"),
-			{} as never,
+			clientFn("client-one"),
 		);
-		await storage.model.saveAccessToken(createAccessToken("kept-access", "kept"), {} as never);
+		await storage.model.saveAccessToken(
+			createAccessToken("kept-access", "kept"),
+			clientFn("client-one"),
+		);
 		await storage.model.saveRefreshToken(
 			{
 				...refreshToken(),
 				token: "removed-refresh",
 				grantId: "removed",
 			},
-			{} as never,
+			clientFn("client-one"),
 		);
 
 		await storage.model.revokeGrant("removed");

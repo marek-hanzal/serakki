@@ -16,11 +16,7 @@ vi.mock("@tanstack/react-router", () => ({
 import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
 import { useItemSectionShortcuts } from "~/item-authoring/ui/useItemSectionShortcuts";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

@@ -1,37 +1,57 @@
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { Assets, type Texture } from "pixi.js";
+import { Texture, TextureSource } from "pixi.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
 
 const createTexture = (pixelWidth: number, pixelHeight: number, resolution = 1) =>
-	({
-		source: {
+	new Texture({
+		source: new TextureSource({
 			height: pixelHeight / resolution,
-			pixelHeight,
-			pixelWidth,
+			resolution,
 			width: pixelWidth / resolution,
-		},
-	}) as Texture;
+		}),
+	});
 
-const readUrlFn = (source: unknown) =>
-	(
-		source as {
-			readonly src: string;
-		}
-	).src;
+const readUrlFn = (source: unknown) => {
+	if (
+		typeof source !== "object" ||
+		source === null ||
+		!("src" in source) ||
+		typeof source.src !== "string"
+	)
+		throw new Error("Expected an asset URL.");
+	return source.src;
+};
+
+const assets = vi.hoisted(() => ({
+	load: vi.fn<(source: string) => Promise<Texture>>(),
+	unload: vi.fn<(source: string) => Promise<void>>(),
+}));
+
+vi.mock("pixi.js", async (importOriginal) => {
+	const original = await importOriginal<typeof import("pixi.js")>();
+	return {
+		...original,
+		Assets: {
+			load: assets.load,
+			unload: assets.unload,
+		},
+	};
+});
 
 afterEach(() => {
-	vi.restoreAllMocks();
+	assets.load.mockReset();
+	assets.unload.mockReset();
 });
 
 describe("TextureStore", () => {
 	it("shares one load while independent leases keep the texture pinned", async () => {
 		const texture = createTexture(2, 2);
-		const load = vi.spyOn(Assets, "load").mockResolvedValue(texture as never);
-		const unload = vi.spyOn(Assets, "unload").mockResolvedValue(undefined);
+		const load = assets.load.mockResolvedValue(texture);
+		const unload = assets.unload.mockResolvedValue(undefined);
 		const store = Effect.runSync(createTextureStoreFx(16));
 		const first = store.acquireFn("resource:a");
 		const second = store.acquireFn("resource:a");
@@ -59,12 +79,12 @@ describe("TextureStore", () => {
 				createTexture(2, 2),
 			],
 		]);
-		vi.spyOn(Assets, "load").mockImplementation((async (source: unknown) => {
+		assets.load.mockImplementation(async (source) => {
 			const texture = textures.get(readUrlFn(source));
 			if (texture === undefined) throw new Error("Missing test texture.");
 			return texture;
-		}) as never);
-		const unload = vi.spyOn(Assets, "unload").mockResolvedValue(undefined);
+		});
+		const unload = assets.unload.mockResolvedValue(undefined);
 		const store = Effect.runSync(createTextureStoreFx(16));
 
 		const first = store.acquireFn("resource:a");
@@ -80,8 +100,8 @@ describe("TextureStore", () => {
 	});
 
 	it("unloads an oversized texture after its final lease", async () => {
-		vi.spyOn(Assets, "load").mockResolvedValue(createTexture(4, 4, 2) as never);
-		const unload = vi.spyOn(Assets, "unload").mockResolvedValue(undefined);
+		assets.load.mockResolvedValue(createTexture(4, 4, 2));
+		const unload = assets.unload.mockResolvedValue(undefined);
 		const store = Effect.runSync(createTextureStoreFx(16));
 		const lease = store.acquireFn("resource:large");
 
@@ -96,17 +116,17 @@ describe("TextureStore", () => {
 		let resolveFirstFn: ((texture: Texture) => void) | undefined;
 		const firstTexture = createTexture(2, 2);
 		const secondTexture = createTexture(2, 2);
-		const load = vi.spyOn(Assets, "load").mockImplementation(
-			(() =>
+		const load = assets.load.mockImplementation(
+			() =>
 				new Promise<Texture>((resolve) => {
 					if (resolveFirstFn === undefined) {
 						resolveFirstFn = resolve;
 						return;
 					}
 					resolve(secondTexture);
-				})) as never,
+				}),
 		);
-		const unload = vi.spyOn(Assets, "unload").mockResolvedValue(undefined);
+		const unload = assets.unload.mockResolvedValue(undefined);
 		const store = Effect.runSync(createTextureStoreFx(16));
 		const abandoned = store.acquireFn("resource:a");
 		abandoned.releaseFn();
@@ -125,13 +145,13 @@ describe("TextureStore", () => {
 
 	it("closes admission and clears pending loads after they settle", async () => {
 		let resolveFn: ((texture: Texture) => void) | undefined;
-		vi.spyOn(Assets, "load").mockImplementation(
-			(() =>
+		assets.load.mockImplementation(
+			() =>
 				new Promise<Texture>((resolve) => {
 					resolveFn = resolve;
-				})) as never,
+				}),
 		);
-		const unload = vi.spyOn(Assets, "unload").mockResolvedValue(undefined);
+		const unload = assets.unload.mockResolvedValue(undefined);
 		const store = Effect.runSync(createTextureStoreFx(16));
 		store.acquireFn("resource:pending");
 		const close = Effect.runPromise(store.closeFx);
