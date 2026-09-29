@@ -14,11 +14,7 @@ import {
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

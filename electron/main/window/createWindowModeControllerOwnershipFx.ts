@@ -2,13 +2,15 @@ import type { BrowserWindow } from "electron";
 import { Effect } from "effect";
 import type { WindowModeController } from "./createWindowModeControllerFx";
 
+type WindowModeWindow = Pick<BrowserWindow, "once">;
+
 export interface WindowModeControllerOwnership {
 	readonly attachControllerFx: (
-		window: BrowserWindow,
+		window: WindowModeWindow,
 		controller: WindowModeController,
 	) => Effect.Effect<void, never, never>;
 	readonly readControllerFx: (
-		window: BrowserWindow,
+		window: WindowModeWindow,
 	) => Effect.Effect<WindowModeController, unknown, never>;
 }
 
@@ -17,14 +19,14 @@ export const createWindowModeControllerOwnershipFx = Effect.fn(
 	"createWindowModeControllerOwnershipFx",
 )(() =>
 	Effect.sync((): WindowModeControllerOwnership => {
-		const controllersByWindow = new WeakMap<BrowserWindow, WindowModeController>();
+		const controllersByWindow = new WeakMap<WindowModeWindow, WindowModeController>();
 		return Object.freeze({
-			attachControllerFx: (window: BrowserWindow, controller: WindowModeController) =>
+			attachControllerFx: (window: WindowModeWindow, controller: WindowModeController) =>
 				Effect.sync(() => {
 					controllersByWindow.set(window, controller);
 					window.once("closed", () => controllersByWindow.delete(window));
 				}),
-			readControllerFx: (window: BrowserWindow) =>
+			readControllerFx: (window: WindowModeWindow) =>
 				Effect.try({
 					try: () => {
 						const controller = controllersByWindow.get(window);

@@ -28,9 +28,20 @@ vi.mock("~/project-authoring/ui/ProjectIdentityRenameDialog", () => ({
 }));
 
 vi.mock("~/ui/ui/LinkButton", () => ({
-	LinkButton: ({ children, ...props }: Record<string, unknown>) =>
-		createElement("button", props, children as ReactNode),
-	LinkButtonLink: ({ children, params, to, ...props }: Record<string, unknown>) =>
+	LinkButton: ({
+		children,
+		...props
+	}: Record<string, unknown> & {
+		children?: ReactNode;
+	}) => createElement("button", props, children),
+	LinkButtonLink: ({
+		children,
+		params,
+		to,
+		...props
+	}: Record<string, unknown> & {
+		children?: ReactNode;
+	}) =>
 		createElement(
 			"a",
 			{
@@ -38,7 +49,7 @@ vi.mock("~/ui/ui/LinkButton", () => ({
 				"data-params": JSON.stringify(params),
 				"data-to": to,
 			},
-			children as ReactNode,
+			children,
 		),
 }));
 
@@ -49,11 +60,7 @@ import {
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

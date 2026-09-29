@@ -1,16 +1,11 @@
 // @vitest-environment jsdom
 import { Effect } from "effect";
 import { beforeAll, expect, it, vi } from "vitest";
-import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { config, createSessionFixture, mountCommands } from "./useTileCommands.test/fixture";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeAll(async () => {
 	const diagnostics = await Effect.runPromise(
 		validateGameConfigFx({
@@ -125,7 +120,7 @@ it("keeps command rejections recoverable without swallowing defects", async () =
 		.mockReturnValueOnce(Effect.die(defect));
 	const mounted = await mountCommands({
 		runFx,
-	} as unknown as PlayableGame);
+	});
 	try {
 		await expect(
 			mounted.getCommands().runDropFn({

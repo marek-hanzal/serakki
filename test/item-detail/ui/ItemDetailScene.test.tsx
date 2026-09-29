@@ -9,16 +9,18 @@ import type { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineS
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { lineRunRuntime } from "~test/production-line/support/lineRunTestRuntime";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
-const state = vi.hoisted(() => ({
-	runtime: {} as RuntimeSchema.Type,
-	statuses: [] as readItemLineStatusesFn.Status[],
-	clearFn: vi.fn(),
-}));
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+const state = vi.hoisted(
+	(): {
+		runtime: RuntimeSchema.Type | null;
+		statuses: readItemLineStatusesFn.Status[];
+		clearFn: ReturnType<typeof vi.fn<(ownerItemId: string, lineUid: string) => void>>;
+	} => ({
+		runtime: null,
+		statuses: [],
+		clearFn: vi.fn<(ownerItemId: string, lineUid: string) => void>(),
+	}),
+);
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => ({
 		readFn: Effect.runSyncExit,
@@ -28,7 +30,12 @@ vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 }));
 vi.mock("~/game-presentation/ui/useRuntimeSelector", () => ({
 	useRuntimeSelector: (_game: unknown, selectorFn: (runtime: RuntimeSchema.Type) => unknown) =>
-		selectorFn(state.runtime),
+		selectorFn(
+			state.runtime ??
+				(() => {
+					throw new Error("Missing runtime fixture.");
+				})(),
+		),
 }));
 vi.mock("~/item-detail-frame/ui/useCloseItemDetail", () => ({
 	useCloseItemDetail: () => () => {},

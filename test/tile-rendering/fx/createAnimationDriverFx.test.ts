@@ -16,30 +16,42 @@ interface FakeMotionValue {
 	readonly startAnimation: () => void;
 }
 
-const motionState = vi.hoisted(() => ({
-	postRenderQueue: [] as Array<() => void>,
-	springs: [] as FakeMotionValue[],
-	targets: [] as FakeMotionValue[],
-	throwOnSubscribe: false,
-	throwOnSpring: false,
-	throwOnTween: false,
-	tweens: [] as Array<{
-		readonly ease?: string;
-		readonly from: number;
-		readonly onComplete: () => void;
-		readonly onUpdate: (value: number) => void;
-		readonly options: {
-			readonly bounce?: number;
-			readonly delay: number;
-			readonly duration?: number;
-			readonly repeat?: number;
-			readonly type?: string;
-			readonly visualDuration?: number;
-		};
-		readonly stop: ReturnType<typeof vi.fn>;
-		readonly to: number;
-	}>,
-}));
+interface FakeTween {
+	readonly ease?: string;
+	readonly from: number;
+	readonly onComplete: () => void;
+	readonly onUpdate: (value: number) => void;
+	readonly options: {
+		readonly bounce?: number;
+		readonly delay: number;
+		readonly duration?: number;
+		readonly repeat?: number;
+		readonly type?: string;
+		readonly visualDuration?: number;
+	};
+	readonly stop: ReturnType<typeof vi.fn>;
+	readonly to: number;
+}
+
+const motionState = vi.hoisted(
+	(): {
+		postRenderQueue: Array<() => void>;
+		springs: FakeMotionValue[];
+		targets: FakeMotionValue[];
+		throwOnSubscribe: boolean;
+		throwOnSpring: boolean;
+		throwOnTween: boolean;
+		tweens: FakeTween[];
+	} => ({
+		postRenderQueue: [],
+		springs: [],
+		targets: [],
+		throwOnSubscribe: false,
+		throwOnSpring: false,
+		throwOnTween: false,
+		tweens: [],
+	}),
+);
 
 vi.mock("motion", () => {
 	const createValue = (initialValue: number): FakeMotionValue => {
@@ -143,7 +155,11 @@ const createDriver = () => {
 			frames: {
 				invalidateFx: Effect.sync(invalidate),
 				reportCriticalFailureFn,
-			} as unknown as DemandFrameLoop,
+				addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
+				scheduleFx: () => Effect.succeed(() => {}),
+				scheduleAfterRenderFx: () => Effect.succeed(() => {}),
+				closeFx: Effect.void,
+			} satisfies DemandFrameLoop,
 			requestFrameFn: (callback) => {
 				nextFrameId += 1;
 				frameCallbacks.set(nextFrameId, callback);

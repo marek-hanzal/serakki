@@ -14,10 +14,13 @@ import {
 	editorTestResources,
 } from "~test/project-authoring/support/editorTestPayload";
 
-const state = vi.hoisted(() => ({
-	project: undefined as unknown as Project,
-	navigate: vi.fn(),
-}));
+const state = vi.hoisted(() => {
+	let project: Project | undefined;
+	return {
+		project,
+		navigate: vi.fn(),
+	};
+});
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@tanstack/react-router")>()),
 	useNavigate: () => state.navigate,
@@ -30,11 +33,7 @@ vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
 }));
 import { useEditorPngEditController } from "~/resource-authoring/ui/useEditorPngEditController";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("guards an unsaved Image title when leaving Edit for Project and preserves the draft on cancel", async () => {
 	state.project = {

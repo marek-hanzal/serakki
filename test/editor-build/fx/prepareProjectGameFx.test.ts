@@ -9,6 +9,7 @@ import type { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProje
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import type { Project } from "~/project-authoring/type/Project";
+import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
 import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
@@ -23,7 +24,7 @@ const project: Project = {
 	revision: 7,
 	createdAtMs: 1,
 	updatedAtMs: 2,
-	config: {} as Project["config"],
+	config: editorTestConfig,
 	resources: [],
 };
 

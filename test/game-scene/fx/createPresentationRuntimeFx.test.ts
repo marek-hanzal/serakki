@@ -12,6 +12,10 @@ import type { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
+import {
+	createDragActor,
+	createItem,
+} from "~test/tile-interaction/fx/MainDragController.test/actors";
 
 const harness = () => {
 	const tweens: Array<{
@@ -21,8 +25,18 @@ const harness = () => {
 	}> = [];
 	const frames = {
 		invalidateFx: Effect.void,
-	} as DemandFrameLoop;
+		addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
+		scheduleFx: () => Effect.succeed(() => {}),
+		scheduleAfterRenderFx: () => Effect.succeed(() => {}),
+		closeFx: Effect.void,
+		reportCriticalFailureFn: vi.fn(),
+	} satisfies DemandFrameLoop;
 	const animationDriver = {
+		createSpringFx: () =>
+			Effect.succeed({
+				closeFx: Effect.void,
+				setTargetFx: () => Effect.void,
+			}),
 		startTweenFx: (props: Parameters<AnimationDriver["startTweenFx"]>[0]) =>
 			Effect.sync(() => {
 				let active = true;
@@ -44,7 +58,8 @@ const harness = () => {
 					stopFx: Effect.sync(stopped),
 				};
 			}),
-	} as AnimationDriver;
+		closeFx: Effect.void,
+	} satisfies AnimationDriver;
 	const animator = Effect.runSync(
 		createActorAnimatorFx({
 			animationDriver,
@@ -54,7 +69,16 @@ const harness = () => {
 	const boardPresentationLayer = new Container();
 	const surface = {
 		boardPresentationLayer,
-	} as MainSurface;
+		transientActorLayer: new Container(),
+		readBoardPoseFx: () => Effect.succeed(null),
+		readActorPoseFx: () => Effect.succeed(null),
+		readTargetFactsFx: () => Effect.die("Unexpected target read."),
+		renderDropFeedbackFx: () => Effect.void,
+		redrawFx: Effect.void,
+		setPaletteFx: () => Effect.void,
+		setTransitionFx: () => Effect.void,
+		closeFx: Effect.void,
+	} satisfies MainSurface;
 	const presentation = Effect.runSync(
 		createPresentationRuntimeFx({
 			animator,
@@ -64,36 +88,11 @@ const harness = () => {
 		}),
 	);
 	const createActor = (id: string, ready = true): PixiTileActor => {
-		const container = new Container();
-		container.position.set(0, 0);
-		const lifecycleLayer = new Container();
-		const hoverLayer = new Container();
-		const visualLayer = new Container();
-		container.addChild(lifecycleLayer);
-		lifecycleLayer.addChild(hoverLayer);
-		hoverLayer.addChild(visualLayer);
-		const currentVisual = {
-			container: new Container(),
-			readyListeners: new Set(),
-			textureGeneration: 0,
-			textureState: ready ? "ready" : "loading",
-		} as ActorVisual;
-		return {
-			container,
-			currentVisual,
-			visuals: new Set([
-				currentVisual,
-			]),
-			pendingVisual: null,
-			lifecycleLayer,
-			hoverLayer,
-			visualLayer,
-			instanceId: id,
-			item: {
-				id,
-			},
-			size: 100,
-		} as PixiTileActor;
+		const actor = createDragActor(createItem(id, 0));
+		actor.container.position.set(0, 0);
+		actor.size = 100;
+		actor.currentVisual.textureState = ready ? "ready" : "loading";
+		return actor;
 	};
 	return {
 		boardPresentationLayer,
@@ -112,7 +111,7 @@ describe("scene presentation requests", () => {
 			const incoming = {
 				...first,
 				container: new Container(),
-			} as ActorVisual;
+			} satisfies ActorVisual;
 			incoming.container.alpha = 0;
 			actor.visuals.add(incoming);
 			actor.currentVisual = incoming;
@@ -154,7 +153,7 @@ describe("scene presentation requests", () => {
 		const pending = {
 			...first,
 			container: new Container(),
-		} as ActorVisual;
+		} satisfies ActorVisual;
 		actor.pendingVisual = pending;
 		actor.visuals.add(pending);
 		Effect.runSync(scene.presentation.cancelAllFx);
@@ -181,7 +180,7 @@ describe("scene presentation requests", () => {
 			...oldVisual,
 			readyListeners: new Set(),
 			textureState: "loading",
-		} as ActorVisual;
+		} satisfies ActorVisual;
 		actor.pendingVisual = replacement;
 		Effect.runSync(
 			runVisualReadinessFx({
@@ -223,7 +222,7 @@ describe("scene presentation requests", () => {
 			...oldVisual,
 			readyListeners: new Set(),
 			textureState: "ready",
-		} as ActorVisual;
+		} satisfies ActorVisual;
 		incoming.currentVisual = replacement;
 		Effect.runSync(
 			runVisualReadinessFx({

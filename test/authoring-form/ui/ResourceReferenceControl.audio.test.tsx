@@ -34,11 +34,7 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	}),
 }));
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("selects the exact audio identity among duplicate names without requesting audio bodies", async () => {
 	const container = document.createElement("div");

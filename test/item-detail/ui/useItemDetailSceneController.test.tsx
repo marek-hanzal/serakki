@@ -9,21 +9,27 @@ import { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransi
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { lineRunRuntime } from "~test/production-line/support/lineRunTestRuntime";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
-const state = vi.hoisted(() => ({
-	game: {} as object,
-	runtime: {} as RuntimeSchema.Type,
-}));
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+const state = vi.hoisted(
+	(): {
+		game: object;
+		runtime: RuntimeSchema.Type | null;
+	} => ({
+		game: {},
+		runtime: null,
+	}),
+);
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => state.game,
 }));
 vi.mock("~/game-presentation/ui/useRuntimeSelector", () => ({
 	useRuntimeSelector: (_game: unknown, selectorFn: (runtime: RuntimeSchema.Type) => unknown) =>
-		selectorFn(state.runtime),
+		selectorFn(
+			state.runtime ??
+				(() => {
+					throw new Error("Missing runtime fixture.");
+				})(),
+		),
 }));
 
 it("disables Make across all lines when the owner's queue fills and enables it when capacity returns", async () => {

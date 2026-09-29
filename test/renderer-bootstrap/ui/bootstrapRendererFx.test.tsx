@@ -4,7 +4,6 @@ import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { GraphicsUnavailablePage } from "~/application-shell/ui/GraphicsUnavailablePage";
 import { bootstrapRendererFx } from "~/renderer-bootstrap/ui/bootstrapRendererFx";
@@ -40,7 +39,7 @@ const installLifecycleFn = (forceCloseFn: () => void) => {
 			localization: {
 				readPreferredLanguagesFn: vi.fn(),
 			},
-		} as unknown as SerakkiElectronApi.Api,
+		},
 	});
 };
 

@@ -5,7 +5,15 @@ import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("~/ui/ui/Button", () => ({
-	ButtonLink: ({ children, params, search, to, ...props }: Record<string, unknown>) =>
+	ButtonLink: ({
+		children,
+		params,
+		search,
+		to,
+		...props
+	}: Record<string, unknown> & {
+		children?: ReactNode;
+	}) =>
 		createElement(
 			"a",
 			{
@@ -14,7 +22,7 @@ vi.mock("~/ui/ui/Button", () => ({
 				"data-search": JSON.stringify(search),
 				"data-to": to,
 			},
-			children as ReactNode,
+			children,
 		),
 }));
 
@@ -26,11 +34,7 @@ import {
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const project = {
 	projectId: "project-one",

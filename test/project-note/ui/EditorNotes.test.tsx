@@ -7,6 +7,7 @@ import { Effect } from "effect";
 import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
 import { act, createElement, type ReactNode } from "react";
+import { routeParamFn } from "~test/project-note/support/EditorNotesFixture";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -23,17 +24,26 @@ vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
 }));
 vi.mock("@tanstack/react-router", async (importOriginalFn) => ({
 	...(await importOriginalFn<typeof import("@tanstack/react-router")>()),
-	Link: ({ children, params, to, ...props }: Record<string, unknown>) =>
+	Link: ({
+		children,
+		params,
+		to,
+		...props
+	}: {
+		children: ReactNode;
+		params: unknown;
+		to: string;
+	} & Record<string, unknown>) =>
 		createElement(
 			"a",
 			{
 				...props,
-				href: String(to)
-					.replace("$projectId", (params as Record<string, string>).projectId)
-					.replace("$itemUid", (params as Record<string, string>).itemUid)
-					.replace("$sectionId", (params as Record<string, string>).sectionId),
+				href: to
+					.replace("$projectId", routeParamFn(params, "projectId"))
+					.replace("$itemUid", routeParamFn(params, "itemUid"))
+					.replace("$sectionId", routeParamFn(params, "sectionId")),
 			},
-			children as ReactNode,
+			children,
 		),
 }));
 vi.mock("~/project-note/atom/NoteCommandAtoms", async () => {
@@ -76,11 +86,7 @@ import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 const EditorNotes = EditorNotesRouteDefinition.options.component;
 if (EditorNotes === undefined) throw new Error("Editor Notes route component is missing.");
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: Array<AtomRegistry.AtomRegistry> = [];

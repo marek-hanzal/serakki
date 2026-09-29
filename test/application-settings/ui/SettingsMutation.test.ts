@@ -26,10 +26,12 @@ describe("Settings mutation authority", () => {
 			'[data-ui="SoundLevelControl"][data-ui-label="Master"]',
 		);
 		if (master === null) throw new Error("Expected Master sound control.");
-		vi.spyOn(master, "getBoundingClientRect").mockReturnValue({
-			left: 0,
-			width: 100,
-		} as DOMRect);
+		vi.spyOn(master, "getBoundingClientRect").mockReturnValue(
+			DOMRect.fromRect({
+				x: 0,
+				width: 100,
+			}),
+		);
 		await act(async () => {
 			master.dispatchEvent(
 				new MouseEvent("mousedown", {

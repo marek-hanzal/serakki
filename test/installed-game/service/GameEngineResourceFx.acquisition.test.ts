@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { Deferred, Effect } from "effect";
 import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
-import type { GameEngineLease } from "~/installed-game/service/GameEngineResourceFx";
+import { makeGameEngineLeaseFn } from "~/installed-game/service/GameEngineResourceFx";
 
 import { createHarness, makeResource, runtimes } from "./GameEngineResourceFx.test/fixture";
 
@@ -24,11 +24,9 @@ describe("GameEngineResourceFx / acquisition and scopes", () => {
 		expect(secondLease.resource).toBe(resource);
 		expect(await harness.current()).toBeNull();
 
-		await expect(
-			harness.adopt({
-				resource,
-			} as GameEngineLease),
-		).rejects.toThrow("Unknown Game Engine lease");
+		await expect(harness.adopt(makeGameEngineLeaseFn(resource))).rejects.toThrow(
+			"Unknown Game Engine lease",
+		);
 		await expect(harness.adopt(firstLease)).resolves.toBe(resource);
 		await expect(harness.adopt(secondLease)).resolves.toBe(resource);
 		expect(await harness.current()).toBe(resource);

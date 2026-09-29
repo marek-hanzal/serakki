@@ -8,6 +8,8 @@ import {
 	readVisibleGameAudioCuesFn,
 } from "~/game-audio/fn/readGameAudioCuesFn";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { LocationSchema } from "~/item-location/schema/LocationSchema";
 
 const boardLocation = {
 	scope: "board" as const,
@@ -47,29 +49,48 @@ const items = {
 	simple: simpleProducer,
 };
 
+const makeAudioRuntime = (
+	currentSpace: number,
+	locations: ReadonlyArray<{
+		readonly id: string;
+		readonly location: LocationSchema.Type;
+	}>,
+): RuntimeSchema.Type => ({
+	cheats: {
+		enabled: false,
+		everEnabled: false,
+		speedUpGameplay: false,
+	},
+	currentSpace,
+	templateUidBySpace: {},
+	items: locations.map(({ id, location }) => ({
+		id,
+		location,
+		item: producer,
+		revision: `revision:${id}`,
+	})),
+	jobs: [],
+	jobQueue: [],
+	defaultLineByOwnerItemId: {},
+});
+
 describe("readGameAudioCuesFn", () => {
 	it("plays only the presented Space using captured origins even after owners are removed", () => {
 		const visibleLocation = {
 			...boardLocation,
 			space: 1,
 		};
-		const previousRuntime = {
-			currentSpace: 0,
-			items: [
-				{
-					id: "runtime:hidden",
-					location: boardLocation,
-				},
-				{
-					id: "runtime:visible",
-					location: visibleLocation,
-				},
-			],
-		} as unknown as CommittedTransitionSchema.Type["runtime"];
-		const runtime = {
-			currentSpace: 1,
-			items: [],
-		} as unknown as CommittedTransitionSchema.Type["runtime"];
+		const previousRuntime = makeAudioRuntime(0, [
+			{
+				id: "runtime:hidden",
+				location: boardLocation,
+			},
+			{
+				id: "runtime:visible",
+				location: visibleLocation,
+			},
+		]);
+		const runtime = makeAudioRuntime(1, []);
 		const transition = {
 			sequence: 1,
 			previousRuntime,
@@ -146,19 +167,13 @@ describe("readGameAudioCuesFn", () => {
 				y: 0,
 			},
 		};
-		const previousRuntime = {
-			currentSpace: 0,
-			items: [
-				{
-					id: "runtime:mover",
-					location: boardLocation,
-				},
-			],
-		} as unknown as CommittedTransitionSchema.Type["runtime"];
-		const runtime = {
-			currentSpace: 0,
-			items: [],
-		} as unknown as CommittedTransitionSchema.Type["runtime"];
+		const previousRuntime = makeAudioRuntime(0, [
+			{
+				id: "runtime:mover",
+				location: boardLocation,
+			},
+		]);
+		const runtime = makeAudioRuntime(0, []);
 		const transition = {
 			sequence: 1,
 			previousRuntime,

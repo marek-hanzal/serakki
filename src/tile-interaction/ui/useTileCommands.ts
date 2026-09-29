@@ -10,7 +10,7 @@ import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
  * The Game owns admitted command lifetime; scene teardown only suppresses stale presentation.
  * Shared concurrent Atom results cannot correlate overlapping commands with their own callers.
  */
-export const useTileCommands = (game: PlayableGame) =>
+export const useTileCommands = (game: Pick<PlayableGame, "runFx">) =>
 	useMemo(
 		() => ({
 			runDropFn: (command: DropItemCommand) =>

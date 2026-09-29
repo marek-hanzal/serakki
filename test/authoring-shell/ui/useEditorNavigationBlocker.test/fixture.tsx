@@ -30,9 +30,13 @@ import {
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 
-const state = vi.hoisted(() => ({
-	writeAdmission: undefined as ProjectWriteAdmissionService | undefined,
-}));
+const state = vi.hoisted(
+	(): {
+		writeAdmission: ProjectWriteAdmissionService | undefined;
+	} => ({
+		writeAdmission: undefined,
+	}),
+);
 
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	RendererRuntime: {
@@ -40,11 +44,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	},
 }));
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {

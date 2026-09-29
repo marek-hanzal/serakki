@@ -1,22 +1,21 @@
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import * as Atom from "effect/reactivity/Atom";
 import { act, createElement, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
+import type { GameSession } from "~/game-session/type/GameSession";
+import { createTestGameSession } from "~test/support/createTestGameSession";
+import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
+import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 vi.mock("~/item-detail-read/fn/resolveItemDetailTargetFn", () => ({
 	resolveItemDetailTargetFn: ({ itemId }: { readonly itemId: string }) =>
@@ -31,22 +30,7 @@ vi.mock("~/item-detail-read/fn/resolveItemDetailTargetFn", () => ({
 }));
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
-const providerGame = {
-	committedTransitionAtom: Atom.make({
-		runtime: {
-			items: [],
-		},
-	}),
-	config: {
-		items: {},
-	},
-	getSnapshotFn: () => ({
-		currentSpace: 0,
-	}),
-	subscribeTransitionsFn: () => () => {},
-	id: "game:item-detail-provider",
-	readOrThrowFn: <Value>(request: Value) => request,
-} as unknown as GameEngine;
+const sessions: GameSession[] = [];
 
 export const openItemDetail = (
 	control: ItemDetailControl,
@@ -68,6 +52,7 @@ afterEach(async () => {
 	await act(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
+	for (const session of sessions.splice(0)) await Effect.runPromise(session.disposeWithoutSaveFx);
 	document.body.replaceChildren();
 });
 
@@ -83,7 +68,20 @@ const Probe = ({ onControl }: { readonly onControl: (control: ItemDetailControl)
 	return null;
 };
 
-export const renderProvider = async (initialGame: Partial<GameEngine> = providerGame) => {
+export const renderProvider = async (initialGame: Partial<GameEngine> = {}) => {
+	const session = await createTestGameSession({
+		config: testSerapackConfig,
+		tickIntervalMs: 60_000,
+	});
+	sessions.push(session);
+	const providerGame = Effect.runSync(
+		createGameEngineResourceFx({
+			...session,
+			config: testSerapackConfig,
+			resources: [],
+			getResourceUrlFn: (id: string) => id,
+		}),
+	).game;
 	let control: ItemDetailControl | undefined;
 	const playSfxEventFn = vi.fn();
 	const requestDetailMusicFn = vi.fn();

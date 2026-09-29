@@ -72,11 +72,7 @@ vi.mock("~/editor-control/ui/EditorCollectionSelector", () => ({
 
 import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("keeps later-roll identities searchable and visible when only the first roll supplies the set heading", async () => {
 	const first = {

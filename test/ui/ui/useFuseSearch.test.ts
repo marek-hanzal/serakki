@@ -9,11 +9,9 @@ import type { IFuseOptions } from "fuse.js";
 import type { FuseSearchCandidate } from "~/ui/ui/useFuseSearch";
 import { useFuseSearch } from "~/ui/ui/useFuseSearch";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Object.assign(globalThis, {
+	IS_REACT_ACT_ENVIRONMENT: true,
+});
 
 const fuseState = vi.hoisted(() => ({
 	constructionCount: 0,

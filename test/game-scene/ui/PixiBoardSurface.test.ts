@@ -11,33 +11,41 @@ import type { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
 
 type CreateMainRuntimeProps = Parameters<typeof createMainRuntimeFx>[0];
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-const boardState = vi.hoisted(() => ({
-	close: vi.fn(),
-	createProps: null as CreateMainRuntimeProps | null,
-	navigate: vi.fn(() => Promise.resolve()),
-	openItemDetail: vi.fn(),
-	runDrop: vi.fn(),
-	registerInteraction: vi.fn(),
-	enqueueLine: vi.fn(),
-	enqueueLineState: {
-		kind: "idle",
-	} as
-		| {
-				readonly kind: "idle";
-		  }
-		| {
-				readonly kind: "error";
-				readonly error: unknown;
-				readonly ownerItemId: string;
-		  },
-	unregisterInteraction: vi.fn(),
-}));
+const boardState = vi.hoisted(
+	(): {
+		close: ReturnType<typeof vi.fn<() => void>>;
+		createProps: CreateMainRuntimeProps | null;
+		navigate: ReturnType<typeof vi.fn<() => Promise<void>>>;
+		openItemDetail: ReturnType<typeof vi.fn<(props: unknown) => void>>;
+		runDrop: ReturnType<typeof vi.fn<() => void>>;
+		registerInteraction: ReturnType<typeof vi.fn<(cancel: () => void) => void>>;
+		enqueueLine: ReturnType<typeof vi.fn<() => void>>;
+		enqueueLineState:
+			| {
+					readonly kind: "idle";
+			  }
+			| {
+					readonly kind: "error";
+					readonly error: unknown;
+					readonly ownerItemId: string;
+			  };
+		unregisterInteraction: ReturnType<typeof vi.fn<() => void>>;
+	} => ({
+		close: vi.fn(),
+		createProps: null,
+		navigate: vi.fn(() => Promise.resolve()),
+		openItemDetail: vi.fn(),
+		runDrop: vi.fn(),
+		registerInteraction: vi.fn(),
+		enqueueLine: vi.fn(),
+		enqueueLineState: {
+			kind: "idle",
+		},
+		unregisterInteraction: vi.fn(),
+	}),
+);
 
 vi.mock("~/game-audio/ui/useGameAudioControl", () => {
 	const control = {

@@ -11,9 +11,12 @@ import {
 	editorTestConfig,
 } from "~test/project-authoring/support/editorTestPayload";
 
-const state = vi.hoisted(() => ({
-	project: undefined as unknown as Project,
-}));
+const state = vi.hoisted(() => {
+	let project: Project | undefined;
+	return {
+		project,
+	};
+});
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project,
@@ -30,11 +33,7 @@ vi.mock("~/item-authoring/ui/FormSession", () => ({
 
 import { Form } from "~/item-authoring/ui/Form";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const project: Project = {
@@ -74,9 +73,9 @@ describe("Form", () => {
 				}),
 			);
 		});
-		const draft = JSON.parse(
+		const draft: unknown = JSON.parse(
 			container.querySelector("outcome")?.textContent ?? "null",
-		) as ItemSchema.Type;
+		);
 		expect(draft).toMatchObject({
 			maxQueueSize: 1,
 			lines: [],
@@ -108,9 +107,9 @@ describe("Form", () => {
 				}),
 			);
 		});
-		const draft = JSON.parse(
+		const draft: unknown = JSON.parse(
 			container.querySelector("outcome")?.textContent ?? "null",
-		) as ItemSchema.Type;
+		);
 		expect(draft).toMatchObject({
 			artwork: {
 				scale: 1,

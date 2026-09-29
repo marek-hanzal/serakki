@@ -38,6 +38,7 @@ const event = {
 	senderFrame: {
 		url: "serakki://app/editor/project-one/notes",
 	},
+	// biome-ignore lint/nursery/noUnsafeTypeAssertion: The test invokes a mocked Electron IPC handler and supplies only the sender frame consumed at this boundary.
 } as IpcMainInvokeEvent;
 const trustedRenderer: TrustedRenderer = {
 	isTrustedUrlFn: () => true,

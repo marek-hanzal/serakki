@@ -76,7 +76,7 @@ export const mountCommands = async (game: Pick<PlayableGame, "runFx">) => {
 	const root = createRoot(host);
 	let commands!: ReturnType<typeof useTileCommands>;
 	const Probe = ({ game }: { readonly game: Pick<PlayableGame, "runFx"> }) => {
-		commands = useTileCommands(game as PlayableGame);
+		commands = useTileCommands(game);
 		return null;
 	};
 	const render = async (game: Pick<PlayableGame, "runFx">) => {

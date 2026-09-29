@@ -32,11 +32,7 @@ import {
 } from "~test/project-note/support/EditorNotesFixture";
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("rereads retained Notes after hard Refresh without an authoring revision change", async () => {
 	const project = {

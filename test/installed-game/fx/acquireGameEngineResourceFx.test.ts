@@ -1,3 +1,4 @@
+import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { vi } from "vitest";
@@ -38,9 +39,25 @@ const createGame = ({
 	prepareRestoreFx: () => Effect.succeed(Effect.void),
 	resources: [],
 	getResourceUrlFn: () => "blob:test",
-	...Effect.runSync(makeTestGameTransitionFieldsFx({} as ReturnType<Game["getSnapshotFn"]>)),
+	...Effect.runSync(
+		makeTestGameTransitionFieldsFx(
+			RuntimeSchema.parse({
+				cheats: {
+					enabled: false,
+					everEnabled: false,
+					speedUpGameplay: false,
+				},
+				currentSpace: 0,
+				templateUidBySpace: {},
+				items: [],
+				jobs: [],
+				jobQueue: [],
+				defaultLineByOwnerItemId: {},
+			}),
+		),
+	),
 	readFn: testGameRead,
-	runFn: (() => Promise.reject(new Error("Not used by this test."))) as Game["runFn"],
+	runFn: () => Promise.reject(new Error("Not used by this test.")),
 	saveKey: {
 		packageId,
 	},
@@ -157,7 +174,9 @@ describe("acquireGameEngineResourceFx", () => {
 			expect(failure.value).toMatchObject({
 				operation: "engine-ownership",
 			});
-			const preservedCause = (failure.value as CriticalGameLifecycleError).cause;
+			if (!(failure.value instanceof CriticalGameLifecycleError))
+				throw new Error("Expected critical lifecycle failure.");
+			const preservedCause = failure.value.cause;
 			expect(Cause.isCause(preservedCause)).toBe(true);
 			if (Cause.isCause(preservedCause)) {
 				expect(Cause.hasDies(preservedCause)).toBe(true);

@@ -60,6 +60,7 @@ describe("readGameDiagnosticHistoryEntryFn", () => {
 				jobQueue: [],
 				defaultLineByOwnerItemId: {},
 			},
+			// biome-ignore lint/nursery/noUnsafeTypeAssertion: Diagnostics must safely bound malformed event payloads that violate the canonical transition type.
 		} as unknown as GameTransition;
 
 		const entry = readGameDiagnosticHistoryEntryFn({

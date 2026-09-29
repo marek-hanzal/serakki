@@ -43,7 +43,7 @@ it("commits an Image title and native-aspect PNG together while preserving the c
 		width: 1200,
 		height: 600,
 		close: vi.fn(),
-	} as unknown as ImageBitmap;
+	} satisfies ImageBitmap;
 	vi.stubGlobal(
 		"createImageBitmap",
 		vi.fn(async () => bitmap),

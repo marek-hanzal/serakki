@@ -112,6 +112,7 @@ describe("CLI installation IPC", () => {
 		]) {
 			const handler = electron.handlers.get(channel);
 			if (handler === undefined) throw new Error(`Missing ${channel}.`);
+			// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked trust guard rejects before reading the Electron event; a native IPC event cannot be constructed here.
 			await expect(handler({} as IpcMainInvokeEvent)).rejects.toThrow(
 				"authorize CLI test renderer",
 			);

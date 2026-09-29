@@ -5,14 +5,9 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { renderRendererFx } from "~/application-shell/ui/renderRendererFx";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const writeApplicationLog = vi.fn(() => Promise.resolve());
@@ -28,7 +23,7 @@ beforeEach(() => {
 				writeFn: () => Promise.resolve(),
 				writeApplicationFn: writeApplicationLog,
 			},
-		} as unknown as SerakkiElectronApi.Api,
+		},
 	});
 });
 

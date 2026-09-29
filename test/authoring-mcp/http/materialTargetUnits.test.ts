@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -426,9 +427,15 @@ it("roundtrips a canonical Material self cost through complete replacement", asy
 	});
 	const content = canonical.content[0];
 	if (content?.type !== "text") throw new Error("Missing canonical Line.");
-	const read = JSON.parse(content.text) as {
-		line: typeof first;
-	};
+	const read = z
+		.object({
+			line: z
+				.object({
+					uid: z.string(),
+				})
+				.passthrough(),
+		})
+		.parse(JSON.parse(content.text));
 	const { uid: _uid, ...line } = read.line;
 	const replaced = await callFn("replace_item_line", {
 		itemUid: "owner",
@@ -589,13 +596,17 @@ it("keeps separate Material, self Units and target Units inputs readable and pro
 	const canonicalText = canonical.content[0];
 	// biome-ignore lint/plugin/review-if-heavy-block: This scenario verifies ordered MCP writes, then validates each returned document before reading its payload.
 	if (canonicalText?.type !== "text") throw new Error("Missing canonical Item.");
-	const item = JSON.parse(canonicalText.text) as {
-		item: {
-			lines: {
-				input: unknown[];
-			}[];
-		};
-	};
+	const item = z
+		.object({
+			item: z.object({
+				lines: z.array(
+					z.object({
+						input: z.array(z.unknown()),
+					}),
+				),
+			}),
+		})
+		.parse(JSON.parse(canonicalText.text));
 	expect(item.item.lines.map((entry) => entry.input)).toEqual([
 		[
 			material,

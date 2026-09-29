@@ -9,14 +9,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Project } from "~/project-authoring/type/Project";
 
-const state = vi.hoisted(() => ({
-	navigate: vi.fn().mockResolvedValue(undefined),
-	project: undefined as Project | undefined,
-	remove: vi.fn(async ({ onDeletedFn }: { readonly onDeletedFn: () => Promise<void> }) =>
-		onDeletedFn(),
-	),
-	result: undefined as unknown,
-}));
+const state = vi.hoisted(() => {
+	let project: Project | undefined;
+	let result: unknown;
+	return {
+		navigate: vi.fn().mockResolvedValue(undefined),
+		project,
+		remove: vi.fn(async ({ onDeletedFn }: { readonly onDeletedFn: () => Promise<void> }) =>
+			onDeletedFn(),
+		),
+		result,
+	};
+});
 
 vi.mock("@effect/atom-react", () => ({
 	scheduleTask: vi.fn(),
@@ -44,12 +48,25 @@ vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
 }));
 
 vi.mock("~/ui/ui/Button", () => {
-	const Button = ({ children, cursorIntent: _cursorIntent, ...props }: Record<string, unknown>) =>
-		createElement("button", props, children as ReactNode);
+	const Button = ({
+		children,
+		cursorIntent: _cursorIntent,
+		...props
+	}: Record<string, unknown> & {
+		children?: ReactNode;
+	}) => createElement("button", props, children);
 	return {
 		Button,
 		DangerButton: Button,
-		ButtonLink: ({ children, params, search, to, ...props }: Record<string, unknown>) =>
+		ButtonLink: ({
+			children,
+			params,
+			search,
+			to,
+			...props
+		}: Record<string, unknown> & {
+			children?: ReactNode;
+		}) =>
 			createElement(
 				"a",
 				{
@@ -58,7 +75,7 @@ vi.mock("~/ui/ui/Button", () => {
 					"data-search": JSON.stringify(search),
 					"data-to": to,
 				},
-				children as ReactNode,
+				children,
 			),
 	};
 });
@@ -69,11 +86,7 @@ import {
 } from "~test/project-authoring/support/editorTestPayload";
 import { EditorArtworkDeleteSection } from "~/artwork-authoring/ui/EditorArtworkDeleteSection";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

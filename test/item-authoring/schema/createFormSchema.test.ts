@@ -84,10 +84,11 @@ describe("createFormSchema", () => {
 		const source = createSimpleItem("portal");
 		const project = {
 			config: {
+				...editorTestConfig,
 				items: {
 					[source.uid]: source,
 				},
-			} as GameConfigSchema.Type,
+			} satisfies GameConfigSchema.Type,
 		};
 		const form = readFormValues(source);
 		const result = createFormSchema(project, source.uid).safeParse({
@@ -135,11 +136,12 @@ describe("createFormSchema", () => {
 		} satisfies ItemSchema.Type;
 		const project = {
 			config: {
+				...editorTestConfig,
 				items: {
 					[source.uid]: source,
 					[target.uid]: target,
 				},
-			} as GameConfigSchema.Type,
+			} satisfies GameConfigSchema.Type,
 		};
 		const result = createFormSchema(project, source.uid).safeParse(readFormValues(source));
 
@@ -174,11 +176,12 @@ describe("createFormSchema", () => {
 		} satisfies ItemSchema.Type;
 		const project = {
 			config: {
+				...editorTestConfig,
 				items: {
 					[source.uid]: source,
 					[target.uid]: target,
 				},
-			} as GameConfigSchema.Type,
+			} satisfies GameConfigSchema.Type,
 		};
 
 		const result = createFormSchema(project, source.uid).safeParse(readFormValues(source));
@@ -219,11 +222,12 @@ describe("createFormSchema", () => {
 		} satisfies ItemSchema.Type;
 		const project = {
 			config: {
+				...editorTestConfig,
 				items: {
 					[source.uid]: source,
 					[target.uid]: target,
 				},
-			} as GameConfigSchema.Type,
+			} satisfies GameConfigSchema.Type,
 		};
 
 		expect(
@@ -241,11 +245,12 @@ describe("createFormSchema", () => {
 		});
 		const project = {
 			config: {
+				...editorTestConfig,
 				items: {
 					[target.uid]: target,
 					[producer.uid]: producer,
 				},
-			} as GameConfigSchema.Type,
+			} satisfies GameConfigSchema.Type,
 		};
 
 		const result = createFormSchema(project, producer.uid).safeParse(readFormValues(producer));
@@ -282,11 +287,12 @@ describe("createFormSchema", () => {
 		});
 		const project = {
 			config: {
+				...editorTestConfig,
 				items: {
 					[target.uid]: target,
 					[producer.uid]: producer,
 				},
-			} as GameConfigSchema.Type,
+			} satisfies GameConfigSchema.Type,
 		};
 
 		expect(
@@ -321,10 +327,11 @@ describe("createFormSchema", () => {
 		};
 		const project = {
 			config: {
+				...editorTestConfig,
 				items: {
 					[producer.uid]: producer,
 				},
-			} as GameConfigSchema.Type,
+			} satisfies GameConfigSchema.Type,
 		};
 
 		expect(
@@ -354,10 +361,11 @@ describe("createFormSchema", () => {
 		});
 		const project = {
 			config: {
+				...editorTestConfig,
 				items: {
 					[producer.uid]: producer,
 				},
-			} as GameConfigSchema.Type,
+			} satisfies GameConfigSchema.Type,
 		};
 
 		const result = createFormSchema(project, producer.uid).safeParse(readFormValues(producer));
@@ -406,8 +414,9 @@ describe("createFormSchema", () => {
 		};
 		const project = {
 			config: {
+				...editorTestConfig,
 				items: {},
-			} as GameConfigSchema.Type,
+			} satisfies GameConfigSchema.Type,
 		};
 		const formValues = readFormValues(producer);
 		const line = formValues.lines?.[0];
@@ -509,7 +518,7 @@ it.each([
 					board: [],
 				},
 			],
-		} as GameConfigSchema.Type;
+		} satisfies GameConfigSchema.Type;
 		const parsed = createFormSchema(
 			{
 				config,

@@ -5,22 +5,38 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { Templates } from "~/template-authoring/ui/Templates";
+import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 
-const state = vi.hoisted(() => ({
-	project: undefined as unknown,
-	save: vi.fn().mockResolvedValue(undefined),
-	navigate: vi.fn().mockResolvedValue(undefined),
-}));
+const state = vi.hoisted(() => {
+	const project: {
+		current:
+			| {
+					projectId: string;
+					revision: number;
+					config: typeof editorTestConfig;
+			  }
+			| undefined;
+	} = {
+		current: undefined,
+	};
+	return {
+		project,
+		save: vi
+			.fn<(input: saveProjectConfigFx.Props) => Promise<void>>()
+			.mockResolvedValue(undefined),
+		navigate: vi.fn().mockResolvedValue(undefined),
+	};
+});
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => state.project,
+	useEditorProject: () => state.project.current,
 }));
 vi.mock("@tanstack/react-router", () => ({
 	useNavigate: () => state.navigate,
 }));
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	RendererRuntime: {
-		runPromise: (input: unknown) => state.save(input),
+		runPromise: (input: saveProjectConfigFx.Props) => state.save(input),
 	},
 }));
 vi.mock("~/project-authoring/fx/saveProjectConfigFx", () => ({
@@ -109,12 +125,8 @@ let container: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
-	(
-		globalThis as {
-			IS_REACT_ACT_ENVIRONMENT?: boolean;
-		}
-	).IS_REACT_ACT_ENVIRONMENT = true;
-	state.project = {
+	Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+	state.project.current = {
 		projectId: "project",
 		revision: 3,
 		config: {
@@ -169,12 +181,9 @@ it("sorts templates by title, filters actual references, and copies without open
 	await act(async () => {
 		container.querySelector<HTMLButtonElement>('[data-ui="TemplateListCopy"]')!.click();
 	});
-	const saved = state.save.mock.lastCall?.[0] as {
-		expectedRevision: number;
-		config: {
-			templates: TemplateSchema.Type[];
-		};
-	};
+	const saved = state.save.mock.lastCall?.[0];
+	if (!saved) throw new Error("Template was not saved.");
+	if (!saved.config.templates) throw new Error("Saved templates are missing.");
 	expect(saved.expectedRevision).toBe(3);
 	expect(saved.config.templates.at(-1)).toEqual(
 		expect.objectContaining({

@@ -13,11 +13,9 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { ButtonLink, PrimaryButtonLink } from "~/ui/ui/Button";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Object.assign(globalThis, {
+	IS_REACT_ACT_ENVIRONMENT: true,
+});
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

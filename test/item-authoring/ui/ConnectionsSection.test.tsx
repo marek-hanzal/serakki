@@ -5,17 +5,40 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 
-const state = vi.hoisted(() => ({
-	result: undefined as unknown as GraphResult,
-	queries: [] as GraphQuerySchema.Type[],
-	countResult: undefined as GraphResult | undefined,
-	countStatus: "ready" as "ready" | "loading" | "error",
-	searchPlaceholder: "",
-	filterOptions: [] as {
+const state = vi.hoisted<{
+	result: GraphResult | undefined;
+	queries: GraphQuerySchema.Type[];
+	countResult: GraphResult | undefined;
+	countStatus: "ready" | "loading" | "error";
+	searchPlaceholder: string;
+	filterOptions: {
 		value: string;
 		trailingLabel?: string;
-	}[],
-}));
+	}[];
+}>(() => {
+	let result: GraphResult | undefined;
+	const queries: GraphQuerySchema.Type[] = [];
+	let countResult: GraphResult | undefined;
+	const countStatus = "ready";
+	const filterOptions: {
+		value: string;
+		trailingLabel?: string;
+	}[] = [];
+	return {
+		result,
+		queries,
+		countResult,
+		countStatus,
+		searchPlaceholder: "",
+		filterOptions,
+	};
+});
+
+const resultFn = (): GraphResult => {
+	if (state.result === undefined) throw new Error("Expected graph query result.");
+	return state.result;
+};
+
 vi.mock("~/graph/ui/useEditorGraphQuery", () => ({
 	useEditorGraphQuery: (query: GraphQuerySchema.Type) => {
 		state.queries.push(query);
@@ -25,7 +48,7 @@ vi.mock("~/graph/ui/useEditorGraphQuery", () => ({
 			};
 		return {
 			status: "ready",
-			result: query.detail === "summary" ? (state.countResult ?? state.result) : state.result,
+			result: query.detail === "summary" ? (state.countResult ?? resultFn()) : resultFn(),
 		};
 	},
 }));
@@ -82,7 +105,15 @@ vi.mock("~/editor-control/ui/EditorSelect", () => ({
 	},
 }));
 vi.mock("~/ui/ui/Button", () => ({
-	ButtonLink: ({ children, params, search, to, ...props }: Record<string, unknown>) =>
+	ButtonLink: ({
+		children,
+		params,
+		search,
+		to,
+		...props
+	}: Record<string, unknown> & {
+		children?: ReactNode;
+	}) =>
 		createElement(
 			"a",
 			{
@@ -91,7 +122,7 @@ vi.mock("~/ui/ui/Button", () => ({
 				"data-search": JSON.stringify(search),
 				"data-to": to,
 			},
-			children as ReactNode,
+			children,
 		),
 }));
 vi.mock("~/ui/ui/LinkButton", async () => ({
@@ -149,11 +180,7 @@ const project = {
 		),
 	},
 };
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const roots: Array<ReturnType<typeof createRoot>> = [];
 afterEach(async () => {
 	await act(async () => {

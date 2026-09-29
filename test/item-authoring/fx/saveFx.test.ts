@@ -18,10 +18,10 @@ import {
 } from "~test/project-authoring/support/editorTestPayload";
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 
-const diagnostics = vi.hoisted(() => ({
-	records: [] as Array<
-		import("~electron/contract/diagnostics/DiagnosticRecord").DiagnosticRecord
-	>,
+const diagnostics = vi.hoisted<{
+	records: Array<import("~electron/contract/diagnostics/DiagnosticRecord").DiagnosticRecord>;
+}>(() => ({
+	records: [],
 }));
 vi.mock("~/application-diagnostics/fx/writeDiagnosticRecordFx", () => ({
 	writeDiagnosticRecordFx: (

@@ -164,8 +164,10 @@ describe("GameEngineResourceFx / finalization", () => {
 			(cause: unknown) => cause,
 		);
 		expect(releaseFailure).toBeInstanceOf(CriticalGameLifecycleError);
-		expect((releaseFailure as CriticalGameLifecycleError).operation).toBe("game-leave");
-		const preservedCause = (releaseFailure as CriticalGameLifecycleError).cause;
+		if (!(releaseFailure instanceof CriticalGameLifecycleError))
+			throw new Error("Expected critical lifecycle failure.");
+		expect(releaseFailure.operation).toBe("game-leave");
+		const preservedCause = releaseFailure.cause;
 		expect(Cause.isCause(preservedCause)).toBe(true);
 		if (Cause.isCause(preservedCause)) {
 			expect(Cause.hasDies(preservedCause)).toBe(true);
@@ -257,7 +259,9 @@ describe("GameEngineResourceFx / finalization", () => {
 			expect(closeResult.cause).toMatchObject({
 				operation: "game-leave",
 			});
-			const criticalCause = (closeResult.cause as CriticalGameLifecycleError).cause;
+			if (!(closeResult.cause instanceof CriticalGameLifecycleError))
+				throw new Error("Expected critical lifecycle failure.");
+			const criticalCause = closeResult.cause.cause;
 			expect(Cause.isCause(criticalCause)).toBe(true);
 			if (Cause.isCause(criticalCause)) {
 				expect(Cause.squash(criticalCause)).toBe(disposeDefect);

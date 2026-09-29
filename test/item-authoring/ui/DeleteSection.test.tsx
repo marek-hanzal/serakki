@@ -37,11 +37,7 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	},
 }));
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {

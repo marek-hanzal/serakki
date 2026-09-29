@@ -1,23 +1,25 @@
 import { Effect } from "effect";
-import { Container } from "pixi.js";
+import { Application, Container } from "pixi.js";
 import { describe, expect, it, vi } from "vitest";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameTransition } from "~/game-session/type/GameSession";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import type { DropFeedback } from "~/game-scene/service/DropFeedback";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import { createMainSurfaceFx } from "~/game-scene/fx/createMainSurfaceFx";
 
-interface FakeDisplayObject {
-	readonly children: FakeDisplayObject[];
-	readonly destroyCalls: number;
-	readonly destroyed: boolean;
-	addChild: (...children: FakeDisplayObject[]) => void;
-	destroy: (options?: { readonly children?: boolean }) => void;
-}
-
 vi.mock("pixi.js", () => {
+	class Application {
+		readonly screen = {
+			height: 720,
+			width: 1280,
+		};
+		readonly stage = new Container();
+	}
+
 	class Container {
 		readonly children: Container[] = [];
 		destroyCalls = 0;
@@ -85,6 +87,7 @@ vi.mock("pixi.js", () => {
 	}
 
 	return {
+		Application,
 		Container,
 		Graphics,
 		Rectangle,
@@ -104,46 +107,94 @@ const palette = {
 	surface: 0x555555,
 };
 
-const game = {
-	config: {
-		start: {
-			spaces: [
-				{
-					space: 1,
-					templateUid: "small",
-				},
-			],
-		},
-		templates: [
-			{
-				uid: "wide",
-				width: 4,
-				height: 2,
-			},
-			{
-				uid: "small",
-				width: 2,
-				height: 1,
-			},
-		],
-		meta: {
-			board: {
-				height: 7,
-				width: 11,
-			},
+const config = GameConfigSchema.parse({
+	resources: {
+		hero: "tile",
+	},
+	meta: {
+		id: "main-surface",
+		title: "Main Surface",
+		board: {
+			height: 7,
+			width: 11,
 		},
 	},
-	getTransitionSnapshotFn: () => ({
-		runtime: {
-			currentSpace: 0,
-			templateUidBySpace: {},
+	start: {
+		currentSpace: 0,
+		spaces: [
+			{
+				space: 1,
+				templateUid: "small",
+			},
+		],
+	},
+	items: {},
+	templates: [
+		{
+			uid: "wide",
+			title: "Wide",
+			width: 4,
+			height: 2,
+			board: [],
 		},
-	}),
-} as unknown as GameEngine;
+		{
+			uid: "small",
+			title: "Small",
+			width: 2,
+			height: 1,
+			board: [],
+		},
+	],
+});
 
-const readTree = (root: FakeDisplayObject): readonly FakeDisplayObject[] => [
+const transition = (
+	space: number,
+	templateUidBySpace: Record<number, string> = {},
+): GameTransition => ({
+	sequence: 0,
+	events: [],
+	previousRuntime: null,
+	runtime: {
+		cheats: {
+			enabled: false,
+			everEnabled: false,
+			speedUpGameplay: false,
+		},
+		currentSpace: space,
+		defaultLineByOwnerItemId: {},
+		items: [],
+		jobs: [],
+		jobQueue: [],
+		templateUidBySpace,
+	},
+});
+
+const game = {
+	config,
+	getTransitionSnapshotFn: () => transition(0),
+} satisfies Pick<GameEngine, "config" | "getTransitionSnapshotFn">;
+
+const createApplication = () => {
+	const app = new Application();
+	return {
+		app,
+		stage: app.stage,
+		frames: {
+			invalidateFx: Effect.void,
+			addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
+			scheduleFx: () => Effect.succeed(() => {}),
+			scheduleAfterRenderFx: () => Effect.succeed(() => {}),
+			closeFx: Effect.void,
+			reportCriticalFailureFn: vi.fn(),
+		},
+		addResizeListenerFx: () => Effect.succeed(() => {}),
+		closeFx: Effect.void,
+	} satisfies PixiApplicationOwner;
+};
+
+const readTree = (root: Container): readonly Container[] => [
 	root,
-	...root.children.flatMap(readTree),
+	...root.children.flatMap((child) => (child instanceof Container ? readTree(child) : [])),
 ];
 
 const item = (
@@ -198,21 +249,8 @@ describe("main surface", () => {
 				boardFirst,
 			]),
 		);
-		const stage = new Container();
-		const screen = {
-			height: 720,
-			width: 1280,
-		};
-		const application = {
-			app: {
-				screen,
-				stage,
-			},
-			frames: {
-				invalidateFx: Effect.void,
-			},
-			stage,
-		} as unknown as PixiApplicationOwner;
+		const application = createApplication();
+		const screen = application.app.screen;
 		const surface = Effect.runSync(
 			createMainSurfaceFx({
 				actorStore,
@@ -293,14 +331,11 @@ describe("main surface", () => {
 			},
 		});
 		Effect.runSync(
-			surface.setTransitionFx({
-				runtime: {
-					currentSpace: 1,
-					templateUidBySpace: {
-						1: "small",
-					},
-				},
-			} as unknown as ReturnType<GameEngine["getTransitionSnapshotFn"]>),
+			surface.setTransitionFx(
+				transition(1, {
+					1: "small",
+				}),
+			),
 		);
 		Effect.runSync(surface.redrawFx);
 		expect(Effect.runSync(surface.readTargetFactsFx(2 * 512 + 1, 1)).target).toBeNull();
@@ -318,41 +353,26 @@ describe("main surface", () => {
 			).occupant,
 		).toBe(nextSpaceItem);
 		Effect.runSync(
-			surface.setTransitionFx({
-				runtime: {
-					currentSpace: 1,
-					templateUidBySpace: {
-						1: "wide",
-					},
-				},
-			} as unknown as ReturnType<GameEngine["getTransitionSnapshotFn"]>),
+			surface.setTransitionFx(
+				transition(1, {
+					1: "wide",
+				}),
+			),
 		);
 		Effect.runSync(surface.redrawFx);
 		expect(Effect.runSync(surface.readTargetFactsFx(2 * 512 + 1, 1)).target).not.toBeNull();
 	});
 
 	it("destroys its owned display tree without closing borrowed drop feedback", () => {
-		const stage = new Container() as unknown as FakeDisplayObject;
+		const application = createApplication();
+		const stage = application.stage;
 		const dropFeedbackContainer = new Container();
-		const dropFeedbackDisplayObject = dropFeedbackContainer as unknown as FakeDisplayObject;
+		const dropFeedbackDisplayObject = dropFeedbackContainer;
 		const dropFeedback = {
 			closeFx: Effect.void,
 			container: dropFeedbackContainer,
 			renderFx: () => Effect.void,
 		} satisfies DropFeedback;
-		const application = {
-			app: {
-				screen: {
-					height: 720,
-					width: 1280,
-				},
-				stage,
-			},
-			frames: {
-				invalidateFx: Effect.void,
-			},
-			stage,
-		} as unknown as PixiApplicationOwner;
 		const surface = Effect.runSync(
 			createMainSurfaceFx({
 				actorStore: Effect.runSync(createMainActorStoreFx()),
@@ -370,11 +390,11 @@ describe("main surface", () => {
 		for (const displayObject of owned) {
 			if (displayObject === dropFeedbackDisplayObject) {
 				expect(displayObject.destroyed).toBe(false);
-				expect(displayObject.destroyCalls).toBe(0);
+				expect(Reflect.get(displayObject, "destroyCalls")).toBe(0);
 				continue;
 			}
 			expect(displayObject.destroyed).toBe(true);
-			expect(displayObject.destroyCalls).toBe(1);
+			expect(Reflect.get(displayObject, "destroyCalls")).toBe(1);
 		}
 		expect(stage.destroyed).toBe(false);
 	});

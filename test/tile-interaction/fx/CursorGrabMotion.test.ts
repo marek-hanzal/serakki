@@ -1,10 +1,10 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import type { AnimationDriver, AnimationSpring } from "~/tile-rendering/service/AnimationDriver";
 import type { ActorAnimator, PresentationWrite } from "~/tile-rendering/service/ActorAnimator";
 import { createCursorGrabMotionFx } from "~/tile-interaction/fx/createCursorGrabMotionFx";
+import { createDragActor, item } from "~test/tile-interaction/fx/MainDragController.test/actors";
 
 type SpringProps = Parameters<AnimationDriver["createSpringFx"]>[0];
 
@@ -64,36 +64,7 @@ const createFixture = (failSpringAt: number | null = null) => {
 			animator,
 		}),
 	);
-	const actor = {
-		container: {
-			destroyed: false,
-			pivot: {
-				set(x: number, y = x) {
-					this.x = x;
-					this.y = y;
-				},
-				x: 0,
-				y: 0,
-			},
-			position: {
-				set(x: number, y: number) {
-					actor.container.x = x;
-					actor.container.y = y;
-				},
-			},
-			scale: {
-				set(value: number) {
-					this.x = value;
-					this.y = value;
-				},
-				x: 1,
-				y: 1,
-			},
-			x: 10,
-			y: 20,
-		},
-		size: 80,
-	} as unknown as PixiTileActor;
+	const actor = createDragActor(item);
 	return {
 		actor,
 		motion,

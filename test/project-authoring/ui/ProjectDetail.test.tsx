@@ -64,11 +64,7 @@ vi.mock("~/ui/ui/Button", () => ({
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { ProjectDetail } from "~/project-authoring/ui/ProjectDetail";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

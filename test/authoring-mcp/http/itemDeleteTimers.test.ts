@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 
@@ -102,10 +103,12 @@ it("previews exact Lifetime rule removal through public MCP reads and delete", a
 		});
 		const content = result.content[0];
 		if (content?.type !== "text") throw new Error(`Missing item_json for ${itemUid}.`);
-		return JSON.parse(content.text) as {
-			revision: number;
-			item: unknown;
-		};
+		return z
+			.object({
+				revision: z.number(),
+				item: z.unknown(),
+			})
+			.parse(JSON.parse(content.text));
 	};
 	const before = await readItemFn("owner");
 	expect(before).toEqual({

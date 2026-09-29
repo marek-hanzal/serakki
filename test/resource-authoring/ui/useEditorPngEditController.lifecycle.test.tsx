@@ -9,6 +9,12 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { Project } from "~/project-authoring/type/Project";
+import type {
+	ProjectRepository as ProjectRepositoryContext,
+	ProjectRepositoryService,
+} from "~/project-authoring/service/ProjectRepository";
+import type { ProjectWriteAdmission as ProjectWriteAdmissionContext } from "~/project-authoring/service/ProjectWriteAdmission";
+import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import type { EditorUnsavedChangesSession } from "~/authoring-session/service/EditorUnsavedChanges";
 import {
 	createTestPngBytes,
@@ -19,12 +25,16 @@ import {
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
 
-const state = vi.hoisted(() => ({
-	navigate: vi.fn(async () => undefined),
-	project: undefined as unknown as Project,
-	replaceResource: vi.fn(),
-	session: undefined as unknown as EditorUnsavedChangesSession,
-}));
+const state = vi.hoisted(() => {
+	let project: Project | undefined;
+	let session: EditorUnsavedChangesSession | undefined;
+	return {
+		project,
+		navigate: vi.fn(async () => undefined),
+		replaceResource: vi.fn(),
+		session,
+	};
+});
 
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@tanstack/react-router")>()),
@@ -37,7 +47,7 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 
 vi.mock("~/artwork-authoring/ui/useEditorArtworkByUid", () => ({
 	useEditorArtworkByUid: (resourceUid: string) =>
-		state.project.resources.find(({ uid }) => uid === resourceUid),
+		projectFn().resources.find(({ uid }) => uid === resourceUid),
 }));
 
 vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
@@ -61,33 +71,61 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	);
 	const admission = Effect.runSync(createProjectWriteAdmissionFx);
 	const repository = {
-		readProjectFx: () => Effect.succeed(state.project),
+		...UnavailableEditorProjectRepository,
+		readProjectFx: () => Effect.succeed(projectFn()),
 		replaceResourceFx: (...args: ReadonlyArray<unknown>) => state.replaceResource(...args),
-	};
-	const provideRepositoryFn = (effect: EffectModule.Effect<unknown, unknown, unknown>) =>
+	} satisfies ProjectRepositoryService;
+	const provideRepositoryFn = (
+		effect: EffectModule.Effect<
+			unknown,
+			unknown,
+			ProjectRepositoryContext | ProjectWriteAdmissionContext
+		>,
+	) =>
 		effect.pipe(
-			Effect.provideService(ProjectRepository, repository as never),
+			Effect.provideService(ProjectRepository, repository),
 			Effect.provideService(ProjectWriteAdmission, admission),
-		) as EffectModule.Effect<unknown, unknown, never>;
+		);
 	return {
 		RendererRuntime: {
-			runPromise: (effect: EffectModule.Effect<unknown, unknown, unknown>) =>
-				Effect.runPromise(provideRepositoryFn(effect)),
-			runPromiseExit: (effect: EffectModule.Effect<unknown, unknown, unknown>) =>
-				Effect.runPromiseExit(provideRepositoryFn(effect)),
-			runSync: (effect: EffectModule.Effect<unknown, unknown, unknown>) =>
-				Effect.runSync(provideRepositoryFn(effect)),
+			runPromise: (
+				effect: EffectModule.Effect<
+					unknown,
+					unknown,
+					ProjectRepositoryContext | ProjectWriteAdmissionContext
+				>,
+			) => Effect.runPromise(provideRepositoryFn(effect)),
+			runPromiseExit: (
+				effect: EffectModule.Effect<
+					unknown,
+					unknown,
+					ProjectRepositoryContext | ProjectWriteAdmissionContext
+				>,
+			) => Effect.runPromiseExit(provideRepositoryFn(effect)),
+			runSync: (
+				effect: EffectModule.Effect<
+					unknown,
+					unknown,
+					ProjectRepositoryContext | ProjectWriteAdmissionContext
+				>,
+			) => Effect.runSync(provideRepositoryFn(effect)),
 		},
 	};
 });
 
 import { useEditorPngEditController } from "~/resource-authoring/ui/useEditorPngEditController";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+const projectFn = (): Project => {
+	if (state.project === undefined) throw new Error("Expected a mounted project.");
+	return state.project;
+};
+
+const sessionFn = (): EditorUnsavedChangesSession => {
+	if (state.session === undefined) throw new Error("Expected an unsaved session.");
+	return state.session;
+};
 
 const registries: AtomRegistry.AtomRegistry[] = [];
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -117,7 +155,7 @@ const mountEditor = async () => {
 		config: editorTestPayload.config,
 		resources: editorTestResources,
 	};
-	state.replaceResource.mockImplementation(() => EffectModule.succeed(state.project));
+	state.replaceResource.mockImplementation(() => EffectModule.succeed(projectFn()));
 	installTestPngDecoder();
 	const registry = AtomRegistry.make({
 		scheduleTask,
@@ -198,10 +236,10 @@ it.each([
 		expect(await editor.read().saveFn()).toBe(false);
 		expect(decode).toHaveBeenCalledOnce();
 		await act(async () => {
-			if (boundary === "discard") state.session.discardFn();
+			if (boundary === "discard") sessionFn().discardFn();
 			else editor.unmount();
 			state.project = {
-				...state.project,
+				...projectFn(),
 				revision: 4,
 			};
 		});
@@ -209,7 +247,7 @@ it.each([
 			width: 1,
 			height: 1,
 			close: vi.fn(),
-		} as unknown as ImageBitmap);
+		} satisfies ImageBitmap);
 		await act(async () => expect(await saving).toBe(false));
 		expect(state.replaceResource).not.toHaveBeenCalled();
 		expect(state.navigate).not.toHaveBeenCalled();
@@ -229,13 +267,13 @@ it("keeps an admitted title edit fixed while preserving identity", async () => {
 				new Promise<Project>((resolve) => {
 					finish = () => {
 						state.project = {
-							...state.project,
+							...projectFn(),
 							revision: 4,
-							resources: state.project.resources.map((candidate) =>
+							resources: projectFn().resources.map((candidate) =>
 								candidate.uid === resourceUid ? resource : candidate,
 							),
 						};
-						resolve(state.project);
+						resolve(projectFn());
 					};
 				}),
 		),
@@ -252,7 +290,7 @@ it("keeps an admitted title edit fixed while preserving identity", async () => {
 		finish();
 		expect(await saving).toBe(true);
 	});
-	expect(state.project.resources.some(({ uid }) => uid === "item-water")).toBe(true);
+	expect(projectFn().resources.some(({ uid }) => uid === "item-water")).toBe(true);
 	expect(state.navigate).toHaveBeenCalledWith(
 		expect.objectContaining({
 			params: {
@@ -285,7 +323,10 @@ it.each([
 		kind === "typed"
 			? EffectModule.tryPromise({
 					try: failWrite,
-					catch: (cause) => cause as ProjectRepositoryError,
+					catch: (cause) => {
+						if (!(cause instanceof ProjectRepositoryError)) throw cause;
+						return cause;
+					},
 				})
 			: EffectModule.promise(failWrite),
 	);
@@ -295,7 +336,7 @@ it.each([
 		saving = editor.read().saveFn();
 	});
 	await vi.waitFor(() => expect(state.replaceResource).toHaveBeenCalledOnce());
-	await act(async () => state.session.discardFn());
+	await act(async () => sessionFn().discardFn());
 	const completion = act(async () => {
 		fail();
 		expect(await saving).toBe(false);
@@ -326,7 +367,7 @@ it("discards the artwork draft before navigating without persisting a rename or 
 	expect(editor.read().dirty).toBe(false);
 	expect(editor.read().title).toBe("item-water");
 	expect(editor.read().file).toBeUndefined();
-	expect(state.session.isDirtyFn()).toBe(false);
+	expect(sessionFn().isDirtyFn()).toBe(false);
 	expect(state.replaceResource).not.toHaveBeenCalled();
 	expect(state.navigate).toHaveBeenCalledWith({
 		to: "/editor/$projectId/artwork/$resourceUid/detail/overview",
@@ -346,8 +387,8 @@ it("follows refreshed titles while pristine and discards a draft to the latest c
 	const editor = await mountEditor();
 	const refreshTitle = (title: string) => {
 		state.project = {
-			...state.project,
-			resources: state.project.resources.map((resource) =>
+			...projectFn(),
+			resources: projectFn().resources.map((resource) =>
 				resource.uid === "item-water"
 					? {
 							...resource,

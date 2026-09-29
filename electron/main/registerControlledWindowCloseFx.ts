@@ -9,7 +9,7 @@ export namespace registerControlledWindowCloseFx {
 	export interface Props {
 		readonly window: BrowserWindow;
 		readonly ipc: ControlledCloseIpc;
-		readonly trustedRenderer: TrustedRenderer;
+		readonly trustedRenderer: Pick<TrustedRenderer, "isTrustedIpcSenderFn">;
 	}
 }
 

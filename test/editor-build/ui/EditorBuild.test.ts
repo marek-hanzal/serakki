@@ -40,15 +40,20 @@ const unusedResourceDiagnostic = {
 	resourceUid: "unused-asset",
 };
 
-const state = vi.hoisted(() => ({
-	buildResult: undefined as unknown,
-	catalogState: undefined as unknown,
-	commandSetters: new Map<string, ReturnType<typeof vi.fn>>(),
-	dismissedValidations: new Map<string, unknown>(),
-	exportResults: new Map<string, unknown>(),
-	installResults: new Map<string, unknown>(),
-	project: undefined as unknown,
-}));
+const state = vi.hoisted(() => {
+	const buildResult: unknown = undefined;
+	const catalogState: unknown = undefined;
+	const project: Record<string, unknown> = {};
+	return {
+		buildResult,
+		catalogState,
+		commandSetters: new Map<string, ReturnType<typeof vi.fn>>(),
+		dismissedValidations: new Map<string, unknown>(),
+		exportResults: new Map<string, unknown>(),
+		installResults: new Map<string, unknown>(),
+		project,
+	};
+});
 
 type MockButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 	readonly cursorIntent?: string;
@@ -212,11 +217,7 @@ import { TranslationContext } from "~/translation/ui/TranslationContext";
 const EditorBuild = EditorBuildRouteDefinition.options.component;
 if (EditorBuild === undefined) throw new Error("Editor Build route component is missing.");
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const testTranslator = createTranslatorFn({
@@ -355,7 +356,7 @@ describe("EditorBuild", () => {
 			},
 		] satisfies GameDiagnosticsSchema.Type;
 		state.project = {
-			...(state.project as Record<string, unknown>),
+			...state.project,
 			config: {
 				items: {
 					"producer:academy": {
@@ -424,7 +425,7 @@ describe("EditorBuild", () => {
 		expect(controller?.artifact).toBeDefined();
 
 		state.project = {
-			...(state.project as Record<string, unknown>),
+			...state.project,
 			revision: 1,
 		};
 		await render();
@@ -440,7 +441,7 @@ describe("EditorBuild", () => {
 		expect(controller?.buildStatus).toBe("valid");
 
 		state.project = {
-			...(state.project as Record<string, unknown>),
+			...state.project,
 			revision: 2,
 		};
 		await render();
@@ -450,7 +451,7 @@ describe("EditorBuild", () => {
 
 	it("presents the artifact version independently of saved output settings", async () => {
 		state.project = {
-			...(state.project as Record<string, unknown>),
+			...state.project,
 			revision: 1_788_449_167_035,
 			version: {
 				major: 9,

@@ -1,28 +1,40 @@
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Effect, Exit } from "effect";
+import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { vi } from "vitest";
 
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
-import type { Game } from "~/installed-game/type/Game";
+import type { PlayableGame } from "~/playable-game/type/PlayableGame";
+import type { GameSession } from "~/game-session/type/GameSession";
+import { createTestGameSession } from "~test/support/createTestGameSession";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { CheatItemSpotlight } from "~/game-cheat/ui/CheatItemSpotlight";
 import { CheatItemSpawnProvider } from "~/game-cheat/ui/CheatItemSpawnProvider";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-const state = vi.hoisted(() => ({
-	complete: undefined as (() => void) | undefined,
-	interrupted: vi.fn(),
-	mode: "success" as "pending" | "success",
-	run: vi.fn(),
-	spawn: vi.fn(),
-}));
+const state = vi.hoisted(() => {
+	let complete: (() => void) | undefined;
+	let mode: "pending" | "success" = "success";
+	return {
+		get complete() {
+			return complete;
+		},
+		set complete(next: (() => void) | undefined) {
+			complete = next;
+		},
+		get mode() {
+			return mode;
+		},
+		set mode(next: "pending" | "success") {
+			mode = next;
+		},
+		interrupted: vi.fn(),
+		spawn: vi.fn(),
+	};
+});
 
 export const spotlightState = state;
 
@@ -36,10 +48,42 @@ vi.mock("~/game-cheat/ui/useGameCheats", () => ({
 vi.mock("~/game-cheat/fx/spawnCheatItemFx", async () => {
 	const { Effect } = await import("effect");
 	return {
-		spawnCheatItemFx: ({ itemUid }: { readonly itemUid: string }) => {
-			state.spawn(itemUid);
-			return Effect.void;
-		},
+		spawnCheatItemFx: ({ itemUid }: { readonly itemUid: string }) =>
+			Effect.suspend(() => {
+				state.spawn(itemUid);
+				if (state.mode === "success") return Effect.void;
+				return Effect.callback<void>((resume) => {
+					state.complete = () => {
+						state.complete = undefined;
+						state.mode = "success";
+						resume(Effect.void);
+					};
+					return Effect.sync(state.interrupted);
+				});
+			}),
+	};
+});
+vi.mock("~/game-cheat/fx/readCheatItemCatalogFx", async () => {
+	const { Effect } = await import("effect");
+	return {
+		readCheatItemCatalogFx: () =>
+			Effect.succeed([
+				{
+					itemUid: "item:alpha",
+					sourceResourceUids: [
+						"alpha",
+					],
+					title: "Alpha",
+				},
+				{
+					itemUid: "item:beta",
+					sourceResourceUids: [
+						"beta",
+						"beta-overlay",
+					],
+					title: "Beta",
+				},
+			]),
 	};
 });
 vi.mock("~/game-menu/ui/GameMenuProvider", () => ({
@@ -59,40 +103,22 @@ const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
 let registry: AtomRegistry.AtomRegistry;
 
-export const createGame = (): Game =>
-	({
+const sessions: GameSession[] = [];
+
+export const createGame = async (): Promise<PlayableGame> => {
+	const config = createJobTestConfig();
+	const session = await createTestGameSession({
+		config,
+		tickIntervalMs: 60_000,
+	});
+	sessions.push(session);
+	return {
+		...session,
+		config,
+		resources: [],
 		getResourceUrlFn: (resourceUid: string) => `blob:${resourceUid}`,
-		readFn: () =>
-			Exit.succeed([
-				{
-					itemUid: "item:alpha",
-					sourceResourceUids: [
-						"alpha",
-					],
-					title: "Alpha",
-				},
-				{
-					itemUid: "item:beta",
-					sourceResourceUids: [
-						"beta",
-						"beta-overlay",
-					],
-					title: "Beta",
-				},
-			]),
-		runFx: ((effect: Effect.Effect<unknown, unknown>) => {
-			state.run(effect);
-			if (state.mode === "success") return effect;
-			return Effect.callback<void>((resume) => {
-				state.complete = () => {
-					state.complete = undefined;
-					state.mode = "success";
-					resume(Effect.void);
-				};
-				return Effect.sync(state.interrupted);
-			}).pipe(Effect.andThen(effect));
-		}) as Game["runFx"],
-	}) as unknown as Game;
+	};
+};
 
 export const beforeEachSpotlightTest = () => {
 	registry = AtomRegistry.make({
@@ -103,7 +129,6 @@ export const beforeEachSpotlightTest = () => {
 	state.complete = undefined;
 	state.interrupted.mockReset();
 	state.mode = "success";
-	state.run.mockReset();
 	state.spawn.mockReset();
 };
 
@@ -112,6 +137,7 @@ export const afterEachSpotlightTest = async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
 	for (const current of registries.splice(0)) current.dispose();
+	for (const session of sessions.splice(0)) await Effect.runPromise(session.disposeWithoutSaveFx);
 	document.body.replaceChildren();
 };
 
@@ -121,15 +147,16 @@ export const setCheatAvailability = (available: boolean) => {
 
 export interface RenderSpotlightProps {
 	readonly alwaysAvailable?: boolean;
-	readonly game?: Game;
+	readonly game?: PlayableGame;
 	readonly onBeforeOpenFn?: () => void;
 }
 
 export const renderSpotlight = async ({
 	alwaysAvailable,
-	game = createGame(),
+	game,
 	onBeforeOpenFn,
 }: RenderSpotlightProps = {}) => {
+	const mountedGame = game ?? (await createGame());
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
@@ -145,12 +172,12 @@ export const renderSpotlight = async ({
 					createElement(
 						CheatItemSpawnProvider,
 						{
-							game,
+							game: mountedGame,
 						},
 						showSpotlight
 							? createElement(CheatItemSpotlight, {
 									alwaysAvailable,
-									game,
+									game: mountedGame,
 									onBeforeOpenFn,
 								})
 							: null,
@@ -162,7 +189,7 @@ export const renderSpotlight = async ({
 	await render();
 	return {
 		container,
-		game,
+		game: mountedGame,
 		render,
 	};
 };

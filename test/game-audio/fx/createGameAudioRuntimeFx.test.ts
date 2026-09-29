@@ -72,7 +72,7 @@ const createHarness = () => {
 		})),
 		resume,
 		close,
-	} as unknown as AudioContext;
+	};
 	const createContext = vi.fn(() => context);
 	vi.stubGlobal(
 		"Audio",

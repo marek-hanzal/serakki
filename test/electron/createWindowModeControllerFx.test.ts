@@ -349,13 +349,13 @@ describe("createWindowModeControllerFx", () => {
 			alt: false,
 			isAutoRepeat: false,
 		};
-		harness.getShortcutListener()?.(event, input);
+		harness.emitShortcut(event, input);
 		await vi.waitFor(() =>
 			expect(harness.writes).toEqual([
 				"fullscreen",
 			]),
 		);
-		harness.getShortcutListener()?.(event, input);
+		harness.emitShortcut(event, input);
 		await vi.waitFor(() =>
 			expect(harness.writes).toEqual([
 				"fullscreen",

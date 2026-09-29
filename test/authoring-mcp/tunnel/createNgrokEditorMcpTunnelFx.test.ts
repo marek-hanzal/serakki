@@ -1,4 +1,4 @@
-import ngrok from "@ngrok/ngrok";
+import ngrok, { type Listener } from "@ngrok/ngrok";
 import { Effect, Fiber, Result } from "effect";
 import { TestClock } from "effect/testing";
 import { describe, expect, it } from "@effect/vitest";
@@ -8,6 +8,18 @@ import { createNgrokEditorMcpTunnelFx } from "~/authoring-mcp/tunnel/createNgrok
 
 const ReconnectGraceMs = 10_000;
 
+const createListener = (methods: Pick<Listener, "url" | "join" | "close">): Listener => ({
+	url: methods.url,
+	join: methods.join,
+	close: methods.close,
+	proto: () => "https",
+	labels: () => ({}),
+	id: () => "test-listener",
+	forwardsTo: () => "127.0.0.1:32310",
+	metadata: () => "",
+	forward: async () => undefined,
+});
+
 vi.mock("@ngrok/ngrok", () => ({
 	default: {
 		forward: vi.fn(),
@@ -16,11 +28,13 @@ vi.mock("@ngrok/ngrok", () => ({
 
 describe("createNgrokEditorMcpTunnelFx", () => {
 	it("forwards the application's existing loopback port", async () => {
-		vi.mocked(ngrok.forward).mockResolvedValue({
-			url: () => "https://stable-example.ngrok-free.app",
-			join: vi.fn(() => new Promise<void>(() => undefined)),
-			close: vi.fn(),
-		} as never);
+		vi.mocked(ngrok.forward).mockResolvedValue(
+			createListener({
+				url: () => "https://stable-example.ngrok-free.app",
+				join: vi.fn(() => new Promise<void>(() => undefined)),
+				close: vi.fn(async () => undefined),
+			}),
+		);
 		const tunnel = Effect.runSync(createNgrokEditorMcpTunnelFx);
 
 		const session = await Effect.runPromise(
@@ -65,11 +79,15 @@ describe("createNgrokEditorMcpTunnelFx", () => {
 		Effect.gen(function* () {
 			const join = vi.fn(() => Promise.reject(new Error("Listener is not joinable")));
 			const close = vi.fn();
-			vi.mocked(ngrok.forward).mockResolvedValue({
-				url: () => "https://stable-example.ngrok-free.app",
-				join,
-				close,
-			} as never);
+			vi.mocked(ngrok.forward).mockResolvedValue(
+				createListener({
+					url: () => "https://stable-example.ngrok-free.app",
+					join,
+					close: async () => {
+						close();
+					},
+				}),
+			);
 			const tunnel = yield* createNgrokEditorMcpTunnelFx;
 			const session = yield* tunnel.openFx({
 				authtoken: "ngrok-token",
@@ -95,11 +113,15 @@ describe("createNgrokEditorMcpTunnelFx", () => {
 	it.effect("interrupts the stale grace period when ngrok reconnects", () =>
 		Effect.gen(function* () {
 			const close = vi.fn();
-			vi.mocked(ngrok.forward).mockResolvedValue({
-				url: () => "https://stable-example.ngrok-free.app",
-				join: vi.fn(() => Promise.reject(new Error("Listener is not joinable"))),
-				close,
-			} as never);
+			vi.mocked(ngrok.forward).mockResolvedValue(
+				createListener({
+					url: () => "https://stable-example.ngrok-free.app",
+					join: vi.fn(() => Promise.reject(new Error("Listener is not joinable"))),
+					close: async () => {
+						close();
+					},
+				}),
+			);
 			const tunnel = yield* createNgrokEditorMcpTunnelFx;
 			const session = yield* tunnel.openFx({
 				authtoken: "ngrok-token",
@@ -136,11 +158,13 @@ describe("createNgrokEditorMcpTunnelFx", () => {
 			const closeError = Object.assign(new Error("secret native close failure"), {
 				errorCode: "ERR_NGROK_999",
 			});
-			vi.mocked(ngrok.forward).mockResolvedValue({
-				url: () => "https://stable-example.ngrok-free.app",
-				join: vi.fn(() => Promise.reject(new Error("Listener is not joinable"))),
-				close: vi.fn(() => Promise.reject(closeError)),
-			} as never);
+			vi.mocked(ngrok.forward).mockResolvedValue(
+				createListener({
+					url: () => "https://stable-example.ngrok-free.app",
+					join: vi.fn(() => Promise.reject(new Error("Listener is not joinable"))),
+					close: vi.fn(() => Promise.reject(closeError)),
+				}),
+			);
 			const tunnel = yield* createNgrokEditorMcpTunnelFx;
 			const session = yield* tunnel.openFx({
 				authtoken: "ngrok-token",

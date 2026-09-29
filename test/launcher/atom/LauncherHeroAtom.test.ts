@@ -17,14 +17,23 @@ import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfig
 import { retryLauncherStartupAtom } from "~/launcher/atom/retryLauncherStartupAtom";
 import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
 
-const harness = vi.hoisted(() => ({
-	lastPackageId: "package:last" as string | null,
-	loadFailure: undefined as Error | undefined,
-	loadedPackageIds: [] as string[],
-	preloadInterruptions: 0,
-	preloadPromise: undefined as Promise<void> | undefined,
-	preloadedUrls: [] as string[],
-}));
+const harness = vi.hoisted(
+	(): {
+		lastPackageId: string | null;
+		loadFailure: Error | undefined;
+		loadedPackageIds: string[];
+		preloadInterruptions: number;
+		preloadPromise: Promise<void> | undefined;
+		preloadedUrls: string[];
+	} => ({
+		lastPackageId: "package:last",
+		loadFailure: undefined,
+		loadedPackageIds: [],
+		preloadInterruptions: 0,
+		preloadPromise: undefined,
+		preloadedUrls: [],
+	}),
+);
 
 vi.mock("~/application-settings/fx/readAppearanceAccentFx", () => ({
 	readAppearanceAccentFx: () => Effect.succeed("rose"),

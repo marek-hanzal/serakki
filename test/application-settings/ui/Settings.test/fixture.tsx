@@ -45,11 +45,7 @@ if (DevSection === undefined) throw new Error("Dev Settings route component is m
 if (GameSection === undefined) throw new Error("Game Settings route component is missing.");
 if (SoundSection === undefined) throw new Error("Sound Settings route component is missing.");
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 export const roots: Array<ReturnType<typeof createRoot>> = [];
 export const registries: Array<ReturnType<typeof AtomRegistry.make>> = [];

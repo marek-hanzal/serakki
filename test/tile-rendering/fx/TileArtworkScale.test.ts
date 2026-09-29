@@ -48,8 +48,13 @@ const createHarnessFn = (item: TileActorItem) => {
 	const animateFx = vi.fn(() => Effect.void);
 	const animator = {
 		animateFx,
+		cancelActorFx: () => Effect.void,
 		cancelChannelFx: () => Effect.void,
-	} as unknown as ActorAnimator;
+		cancelFx: () => Effect.void,
+		isChannelActiveFx: () => Effect.succeed(false),
+		setFx: () => Effect.void,
+		closeFx: Effect.void,
+	} satisfies ActorAnimator;
 	const frames = {
 		addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
 		closeFx: Effect.void,

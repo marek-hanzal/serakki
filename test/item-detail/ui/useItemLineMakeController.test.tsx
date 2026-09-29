@@ -7,11 +7,7 @@ import { expect, it, vi } from "vitest";
 import { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
 import { useItemLineMakeController } from "~/item-detail/ui/useItemLineMakeController";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const state = vi.hoisted(() => ({
 	enqueueFx: vi.fn(),
 	game: {

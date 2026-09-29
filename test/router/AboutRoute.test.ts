@@ -15,15 +15,15 @@ import { Route as AboutRouteDefinition } from "~/@routes/_launcher/about";
 const AboutScene = AboutRouteDefinition.options.component;
 if (AboutScene === undefined) throw new Error("About route component is missing.");
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-const portraitState = vi.hoisted(() => ({
-	urls: [] as string[],
-}));
+const portraitState = vi.hoisted(
+	(): {
+		urls: string[];
+	} => ({
+		urls: [],
+	}),
+);
 
 vi.mock("~/launcher/atom/AboutPortraitImagesAtom", async () => {
 	const [Atom, AsyncResult] = await Promise.all([

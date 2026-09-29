@@ -55,6 +55,7 @@ export const makeTestGameTransitionFieldsFx = Effect.fn("makeTestGameTransitionF
 				getSnapshotFn: () => getTransitionSnapshot().runtime,
 				getTransitionSnapshotFn: getTransitionSnapshot,
 				runFx: ((effect: Effect.Effect<unknown, unknown>) =>
+					// biome-ignore lint/nursery/noUnsafeTypeAssertion: This lightweight transition fixture runs only service-free renderer commands; serviceful commands use a real GameSession fixture.
 					effect) as GameSession["runFx"],
 				subscribeFatalErrorFn: () => () => undefined,
 				subscribeTransitionsFn: (listener) => {

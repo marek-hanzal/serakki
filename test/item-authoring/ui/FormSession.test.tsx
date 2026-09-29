@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
 import { detectPlatform } from "@tanstack/react-hotkeys";
-import type { Project } from "~/project-authoring/type/Project";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -70,22 +69,36 @@ vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
 		createElement("span", null, children),
 }));
 
-const state = vi.hoisted(() => ({
-	canonical: undefined as unknown,
-	navigate: vi.fn().mockResolvedValue(undefined),
-	persisted: undefined as unknown,
-	project: undefined as unknown,
-	requestLeave: vi.fn().mockResolvedValue(true),
-	saveItem: vi.fn(),
-	unsavedSession: undefined as
+type TestProjectState = {
+	[key: string]: unknown;
+	config: {
+		[key: string]: unknown;
+		items: Record<string, ItemSchema.Type>;
+	};
+};
+
+const state = vi.hoisted(() => {
+	let canonical: TestProjectState | undefined;
+	let persisted: unknown;
+	let project: TestProjectState | undefined;
+	let unsavedSession:
 		| {
 				readonly saveFn: () => Promise<boolean>;
 				readonly discardFn: () => void;
 				readonly isDirtyFn: () => boolean;
 				readonly isValidFn: () => boolean | Promise<boolean>;
 		  }
-		| undefined,
-}));
+		| undefined;
+	return {
+		canonical,
+		navigate: vi.fn().mockResolvedValue(undefined),
+		persisted,
+		project,
+		requestLeave: vi.fn().mockResolvedValue(true),
+		saveItem: vi.fn(),
+		unsavedSession,
+	};
+});
 
 vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
 	useEditorUnsavedChangesRegistration: (session: typeof state.unsavedSession) => {
@@ -165,11 +178,17 @@ import {
 	createProducerItem,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+const projectFn = (): TestProjectState => {
+	if (state.project === undefined) throw new Error("Expected project fixture.");
+	return state.project;
+};
+
+const canonicalFn = (): TestProjectState => {
+	if (state.canonical === undefined) throw new Error("Expected canonical fixture.");
+	return state.canonical;
+};
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const item: ItemSchema.Type = {
@@ -221,11 +240,7 @@ beforeEach(() => {
 			minor: 0,
 		},
 		resources: [],
-		config: (
-			state.canonical as {
-				config: unknown;
-			}
-		).config,
+		config: canonicalFn().config,
 	};
 	state.persisted = item;
 	state.saveItem.mockResolvedValue(item);
@@ -342,7 +357,7 @@ describe("item section form session", () => {
 			],
 		});
 		state.persisted = configured;
-		(state.project as Project).config.items[item.uid] = configured;
+		projectFn().config.items[item.uid] = configured;
 		const { container } = await render(<Probe />);
 		const title = container.querySelector<HTMLInputElement>('input[name="lines[0].title"]')!;
 		await changeInput(title, "Changed before save");
@@ -428,7 +443,7 @@ describe("item section form session", () => {
 
 	it("renders artwork on direct Clock entry and follows unsaved overlay changes", async () => {
 		state.project = {
-			...(state.project as Project),
+			...projectFn(),
 			resources: [
 				"artwork:water",
 				"artwork:overlay",
@@ -553,7 +568,7 @@ describe("item section form session", () => {
 			},
 		});
 		state.persisted = configured;
-		(state.project as Project).config.items[item.uid] = configured;
+		projectFn().config.items[item.uid] = configured;
 		const { container, renderSection } = await render(<UnitsSection />);
 		await renderSection(<UnitsSection />, "units");
 		const units = container.querySelector<HTMLInputElement>('input[name="units.amount"]');
@@ -586,7 +601,7 @@ describe("item section form session", () => {
 			lines: [],
 		});
 		state.persisted = configured;
-		(state.project as Project).config.items[item.uid] = configured;
+		projectFn().config.items[item.uid] = configured;
 		const { container, renderSection } = await render(<IdentitySection />, false, capability);
 		expect(state.saveItem).not.toHaveBeenCalled();
 		if (capability === "production") {
@@ -804,10 +819,10 @@ describe("item section form session", () => {
 
 		state.persisted = undefined;
 		state.project = {
-			...(state.project as Project),
+			...projectFn(),
 			revision: 2,
 			config: {
-				...(state.project as Project).config,
+				...projectFn().config,
 				items: {},
 			},
 		};
@@ -913,13 +928,7 @@ describe("item section form session", () => {
 			],
 		};
 		state.persisted = itemWithMerges;
-		(
-			state.canonical as {
-				config: {
-					items: Record<string, ItemSchema.Type>;
-				};
-			}
-		).config.items[item.uid] = itemWithMerges;
+		canonicalFn().config.items[item.uid] = itemWithMerges;
 		const InvalidMergeProbe = () => {
 			const { form } = useFormSession();
 			return (
@@ -973,7 +982,7 @@ describe("item section form session", () => {
 		});
 		const producer = {
 			...producerBase,
-			lines: producerBase.lines?.map((line) => ({
+			lines: producerBase.lines.map((line) => ({
 				...line,
 				rules: [
 					{
@@ -1008,15 +1017,9 @@ describe("item section form session", () => {
 					},
 				],
 			})),
-		} as ItemSchema.Type;
+		} satisfies ItemSchema.Type;
 		state.persisted = producer;
-		const config = (
-			state.project as {
-				config: {
-					items: Record<string, ItemSchema.Type>;
-				};
-			}
-		).config;
+		const config = projectFn().config;
 		config.items = {
 			[item.uid]: item,
 			[producer.uid]: producer,
@@ -1135,7 +1138,7 @@ describe("item section form session", () => {
 				],
 			});
 			state.persisted = configured;
-			(state.project as Project).config.items[item.uid] = configured;
+			projectFn().config.items[item.uid] = configured;
 			const section = {
 				merges: <MergesSection />,
 				production: <ProductionSection />,
@@ -1222,7 +1225,7 @@ describe("item section form session", () => {
 			uid: item.uid,
 		};
 		state.persisted = common;
-		(state.project as Project).config.items[item.uid] = common;
+		projectFn().config.items[item.uid] = common;
 		const { container } = await render(<ProductionSection />);
 		const removeLine = container.querySelector<HTMLButtonElement>(
 			'[data-ui="EditorProductionLinesCollection"] [data-ui="EditorCollectionRemove"]',
@@ -1244,7 +1247,7 @@ describe("item section form session", () => {
 	it("saves and clears optional line artwork without changing the owning item's artwork", async () => {
 		state.saveItem.mockImplementation(async ({ item }: { item: ItemSchema.Type }) => {
 			state.persisted = item;
-			(state.project as Project).config.items[item.uid] = item;
+			projectFn().config.items[item.uid] = item;
 			return item;
 		});
 		const common = {
@@ -1254,7 +1257,7 @@ describe("item section form session", () => {
 			uid: item.uid,
 		};
 		state.persisted = common;
-		(state.project as Project).config.items[item.uid] = common;
+		projectFn().config.items[item.uid] = common;
 		const { container, renderSection } = await render(<ProductionSection />);
 		const artwork = container.querySelector<HTMLInputElement>(
 			'input[data-resource-label="Artwork"]',
@@ -1302,7 +1305,7 @@ describe("item section form session", () => {
 			uid: item.uid,
 		};
 		state.persisted = common;
-		(state.project as Project).config.items[item.uid] = common;
+		projectFn().config.items[item.uid] = common;
 		const { container } = await render(<ProductionSection />, false, undefined, {
 			uid: "second-line",
 		});
@@ -1332,7 +1335,7 @@ describe("item section form session", () => {
 			uid: item.uid,
 		};
 		state.persisted = common;
-		(state.project as Project).config.items[item.uid] = common;
+		projectFn().config.items[item.uid] = common;
 		const { container } = await render(<ProductionSection />);
 		const title = container.querySelector<HTMLInputElement>('input[name="lines[0].title"]');
 		if (title === null) throw new Error("Missing line title field.");
@@ -1352,7 +1355,7 @@ describe("item section form session", () => {
 	it("separates manual and automatic line editing without changing their shared form order", async () => {
 		state.saveItem.mockImplementation(async ({ item }: { item: ItemSchema.Type }) => {
 			state.persisted = item;
-			(state.project as Project).config.items[item.uid] = item;
+			projectFn().config.items[item.uid] = item;
 			return item;
 		});
 		const common = ItemSchema.parse({
@@ -1381,7 +1384,7 @@ describe("item section form session", () => {
 			],
 		});
 		state.persisted = common;
-		(state.project as Project).config.items[item.uid] = common;
+		projectFn().config.items[item.uid] = common;
 		const { container, renderSection } = await render(<ProductionSection />);
 		expect(container.querySelector('input[name="lines[0].title"]')).not.toBeNull();
 		expect(container.querySelector('input[name="lines[1].title"]')).toBeNull();
@@ -1444,7 +1447,7 @@ describe("item section form session", () => {
 			},
 		});
 		state.persisted = scheduled;
-		(state.project as Project).config.items[item.uid] = scheduled;
+		projectFn().config.items[item.uid] = scheduled;
 		const { container } = await render(<Probe />);
 		const add = container.querySelector<HTMLButtonElement>(
 			'[data-ui="EditorIntervalLinesCollection"] [data-ui="EditorCollectionAdd"]',
@@ -1481,7 +1484,7 @@ describe("item section form session", () => {
 			},
 		});
 		state.persisted = scheduled;
-		(state.project as Project).config.items[item.uid] = scheduled;
+		projectFn().config.items[item.uid] = scheduled;
 		const { container } = await render(<Probe />);
 		const add = container.querySelector<HTMLButtonElement>(
 			'[data-ui="EditorLifetimeLinesCollection"] [data-ui="EditorCollectionAdd"]',
@@ -1505,7 +1508,7 @@ describe("item section form session", () => {
 		"pins %s item values through MCP refresh and renews the revision after discard and save",
 		async (interaction) => {
 			let project = {
-				...(state.project as Project),
+				...projectFn(),
 				revision: 1,
 			};
 			state.project = project;
@@ -1614,7 +1617,7 @@ it("generates a fresh UID when duplicating a production line", async () => {
 		],
 	});
 	state.persisted = configured;
-	(state.project as Project).config.items[item.uid] = configured;
+	projectFn().config.items[item.uid] = configured;
 	const { container } = await render(<Probe />);
 	const duplicate = container.querySelector<HTMLButtonElement>(
 		'[data-ui="EditorProductionLinesCollection"] [data-ui="EditorCollectionDuplicate"]',

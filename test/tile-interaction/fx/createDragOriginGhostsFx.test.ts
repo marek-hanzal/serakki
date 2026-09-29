@@ -56,6 +56,7 @@ describe("drag origin ghosts", () => {
 								return () => beforeRenderListeners.delete(listenerFn);
 							}),
 					},
+					// biome-ignore lint/nursery/noUnsafeTypeAssertion: The ghost test observes renderer calls without initializing a Pixi renderer; only resolution, render(), and frame listeners are exercised.
 				} as unknown as PixiApplicationOwner,
 				surface,
 			}),

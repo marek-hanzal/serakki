@@ -139,7 +139,9 @@ const readTypedFailure = async <Value>(effect: Effect.Effect<Value, ProjectRepos
 	expect(Option.isSome(failure)).toBe(true);
 	if (Option.isNone(failure)) throw new Error("Expected typed editor repository failure.");
 	expect(failure.value).toBeInstanceOf(ProjectRepositoryError);
-	return failure.value as ProjectRepositoryError;
+	if (!(failure.value instanceof ProjectRepositoryError))
+		throw new Error("Expected a project repository error.");
+	return failure.value;
 };
 
 const createRepository = () => {
@@ -238,9 +240,11 @@ describe("createElectronProjectRepositoryFx", () => {
 
 	it("rejects malformed result envelopes as typed boundary failures", async () => {
 		const editor = installEditorApi();
-		vi.mocked(editor.listProjectsFn).mockResolvedValueOnce({
+		const invalidEnvelope = {
 			type: "invalid-envelope",
-		} as never);
+			// biome-ignore lint/nursery/noUnsafeTypeAssertion: This intentionally malformed IPC envelope tests the boundary's runtime rejection.
+		} as never;
+		vi.mocked(editor.listProjectsFn).mockResolvedValueOnce(invalidEnvelope);
 		const { repository } = createRepository();
 
 		const envelopeFailure = await readTypedFailure(repository.listProjectsFx);

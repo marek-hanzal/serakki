@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import { Effect, Result } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
@@ -302,15 +303,19 @@ it("selects a newly created manual Default Line and reports the previous selecti
 	});
 	const canonicalContent = canonical.content[0];
 	if (canonicalContent?.type !== "text") throw new Error("Missing canonical item.");
-	const canonicalItem = JSON.parse(canonicalContent.text) as {
-		revision: number;
-		item: {
-			lines: {
-				uid: string;
-				default: boolean;
-			}[];
-		};
-	};
+	const canonicalItem = z
+		.object({
+			revision: z.number(),
+			item: z.object({
+				lines: z.array(
+					z.object({
+						uid: z.string(),
+						default: z.boolean(),
+					}),
+				),
+			}),
+		})
+		.parse(JSON.parse(canonicalContent.text));
 	expect(canonicalItem.revision).toBe(after.revision);
 	expect(
 		canonicalItem.item.lines.map((line) => [

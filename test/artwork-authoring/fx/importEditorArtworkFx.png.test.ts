@@ -54,7 +54,7 @@ describe("Artwork Authoring importEditorArtworkFx from PNG files", () => {
 				editor: {
 					importResourcesFn,
 				},
-			} as unknown as SerakkiElectronApi.Api,
+			},
 		});
 		const registry = AtomRegistry.make({
 			scheduleTask,

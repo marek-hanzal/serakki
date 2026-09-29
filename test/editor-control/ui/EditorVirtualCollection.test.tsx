@@ -6,11 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EditorVirtualCollection } from "~/editor-control/ui/EditorVirtualCollection";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
@@ -59,7 +55,7 @@ beforeEach(() => {
 	resizeCallbacks.clear();
 	vi.stubGlobal(
 		"ResizeObserver",
-		class {
+		class implements ResizeObserver {
 			private readonly callback: ResizeObserverCallback;
 			private readonly elements = new Set<Element>();
 			constructor(callback: ResizeObserverCallback) {
@@ -79,20 +75,27 @@ beforeEach(() => {
 				this.callback(
 					[
 						...this.elements,
-					].map((target) => ({
-						target,
-						borderBoxSize: [
-							{
-								inlineSize: width,
-								blockSize:
-									target.getAttribute("data-ui") === "EditorSectionPage"
-										? 400
-										: 100,
-							},
-						],
-						contentRect: target.getBoundingClientRect(),
-					})) as unknown as ResizeObserverEntry[],
-					this as unknown as ResizeObserver,
+					].map((target) => {
+						const size: ResizeObserverSize = {
+							inlineSize: width,
+							blockSize:
+								target.getAttribute("data-ui") === "EditorSectionPage" ? 400 : 100,
+						};
+						return {
+							target,
+							borderBoxSize: [
+								size,
+							],
+							contentBoxSize: [
+								size,
+							],
+							devicePixelContentBoxSize: [
+								size,
+							],
+							contentRect: target.getBoundingClientRect(),
+						} satisfies ResizeObserverEntry;
+					}),
+					this,
 				);
 		},
 	);

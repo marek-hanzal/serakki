@@ -61,11 +61,7 @@ import type { Project } from "~/project-authoring/type/Project";
 import { ProjectBoardDetail } from "~/project-authoring/ui/ProjectBoardDetail";
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

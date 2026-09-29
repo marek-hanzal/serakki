@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { Effect } from "effect";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import type { GameTransition } from "~/game-session/type/GameSession";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
 import {
 	boardLocation,
 	createActor,
 	createItem,
+	createRuntimeItem,
 	createReconcilerHarness,
 	__fixture_createdVisualState as createdVisualState,
 	projectionProbeState as projectionState,
@@ -35,15 +36,7 @@ describe("main reconciliation / snapshot ownership", () => {
 				itemUid: "eaten",
 			}),
 		];
-		const runtimeItem = (item: typeof source) =>
-			({
-				id: item.id,
-				item: {
-					uid: item.itemUid,
-				},
-				location: item.location,
-				revision: item.revision,
-			}) as GameTransition["runtime"]["items"][number];
+		const runtimeItem = createRuntimeItem;
 		Effect.runSync(
 			harness.reconciler.reconcileFx(
 				transition(
@@ -105,22 +98,8 @@ describe("main reconciliation / snapshot ownership", () => {
 				itemUid: "result",
 			}),
 		];
-		const sourceRuntime = {
-			id: source.id,
-			item: {
-				uid: source.itemUid,
-			},
-			location: source.location,
-			revision: source.revision,
-		} as GameTransition["runtime"]["items"][number];
-		const targetRuntime = {
-			id: target.id,
-			item: {
-				uid: target.itemUid,
-			},
-			location: target.location,
-			revision: target.revision,
-		} as GameTransition["runtime"]["items"][number];
+		const sourceRuntime = createRuntimeItem(source);
+		const targetRuntime = createRuntimeItem(target);
 		Effect.runSync(
 			harness.reconciler.reconcileFx(
 				transition(
@@ -180,14 +159,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		const items = [
 			source,
 			target,
-		].map((item) => ({
-			id: item.id,
-			item: {
-				uid: item.itemUid,
-			},
-			location: item.location,
-			revision: item.revision,
-		})) as GameTransition["runtime"]["items"];
+		].map((item) => createRuntimeItem(item));
 		Effect.runSync(
 			harness.reconciler.reconcileFx(
 				transition(
@@ -248,14 +220,7 @@ describe("main reconciliation / snapshot ownership", () => {
 			source,
 			first,
 			second,
-		].map((item) => ({
-			id: item.id,
-			item: {
-				uid: item.itemUid,
-			},
-			location: item.location,
-			revision: item.revision,
-		})) as GameTransition["runtime"]["items"];
+		].map((item) => createRuntimeItem(item));
 		const merged = (target: typeof first) => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
 			space: 0,
@@ -337,14 +302,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		const items = [
 			source,
 			target,
-		].map((item) => ({
-			id: item.id,
-			item: {
-				uid: item.itemUid,
-			},
-			location: item.location,
-			revision: item.revision,
-		})) as GameTransition["runtime"]["items"];
+		].map((item) => createRuntimeItem(item));
 		Effect.runSync(
 			harness.reconciler.reconcileFx(
 				transition(
@@ -423,14 +381,7 @@ describe("main reconciliation / snapshot ownership", () => {
 			source,
 			first,
 			second,
-		].map((item) => ({
-			id: item.id,
-			item: {
-				uid: item.itemUid,
-			},
-			location: item.location,
-			revision: item.revision,
-		})) as GameTransition["runtime"]["items"];
+		].map((item) => createRuntimeItem(item));
 		const merged = (target: typeof first, action: "use" | "consume") => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
 			space: 0,
@@ -496,14 +447,7 @@ describe("main reconciliation / snapshot ownership", () => {
 			a,
 			b,
 			c,
-		].map((item) => ({
-			id: item.id,
-			item: {
-				uid: item.itemUid,
-			},
-			location: item.location,
-			revision: item.revision,
-		})) as GameTransition["runtime"]["items"];
+		].map((item) => createRuntimeItem(item));
 		const merged = (source: typeof a, target: typeof a) => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
 			space: 0,
@@ -566,14 +510,7 @@ describe("main reconciliation / snapshot ownership", () => {
 			a,
 			b,
 			c,
-		].map((item) => ({
-			id: item.id,
-			item: {
-				uid: item.itemUid,
-			},
-			location: item.location,
-			revision: item.revision,
-		})) as GameTransition["runtime"]["items"];
+		].map((item) => createRuntimeItem(item));
 		const merged = (source: typeof a, target: typeof a) => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
 			space: 0,
@@ -659,14 +596,7 @@ describe("main reconciliation / snapshot ownership", () => {
 			a,
 			b,
 			c,
-		].map((item) => ({
-			id: item.id,
-			item: {
-				uid: item.itemUid,
-			},
-			location: item.location,
-			revision: item.revision,
-		})) as GameTransition["runtime"]["items"];
+		].map((item) => createRuntimeItem(item));
 		const merged = (source: typeof a, target: typeof a) => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
 			space: 0,
@@ -749,14 +679,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		const items = [
 			a,
 			b,
-		].map((item) => ({
-			id: item.id,
-			item: {
-				uid: item.itemUid,
-			},
-			location: item.location,
-			revision: item.revision,
-		})) as GameTransition["runtime"]["items"];
+		].map((item) => createRuntimeItem(item));
 		const merged = (source: typeof a, target: typeof a) => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
 			space: 0,
@@ -823,14 +746,7 @@ describe("main reconciliation / snapshot ownership", () => {
 			a,
 			b,
 			target,
-		].map((item) => ({
-			id: item.id,
-			item: {
-				uid: item.itemUid,
-			},
-			location: item.location,
-			revision: item.revision,
-		})) as GameTransition["runtime"]["items"];
+		].map((item) => createRuntimeItem(item));
 		const merged = (source: typeof a) => ({
 			type: GameEventEnumSchema.enum.ItemMerged,
 			space: 0,
@@ -1112,16 +1028,10 @@ describe("main reconciliation / snapshot ownership", () => {
 			other,
 			output,
 		];
-		const departedOwner = {
-			id: "runtime:producer",
-			item: {
-				uid: "water",
-			},
-			location: {
-				scope: "terminal",
-				origin: boardLocation,
-			},
-		} as GameTransition["runtime"]["items"][number];
+		const departedOwner = createRuntimeItem(createItem("runtime:producer", boardLocation), {
+			scope: "terminal",
+			origin: boardLocation,
+		});
 
 		Effect.runSync(
 			harness.reconciler.reconcileFx(
@@ -1303,15 +1213,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		projectionState.main = [
 			owner,
 		];
-		const runtimeItem = (item: typeof source, location: unknown) =>
-			({
-				id: item.id,
-				item: {
-					uid: item.itemUid,
-				},
-				location,
-				revision: item.revision,
-			}) as GameTransition["runtime"]["items"][number];
+		const runtimeItem = createRuntimeItem;
 		const previousItems = [
 			runtimeItem(source, source.location),
 			runtimeItem(owner, owner.location),
@@ -1319,6 +1221,8 @@ describe("main reconciliation / snapshot ownership", () => {
 		const items = [
 			runtimeItem(source, {
 				scope: "delivery",
+				generation: 0,
+				remainingDurationMs: 100,
 				phase: "outbound",
 				origin: boardLocation,
 				target: {
@@ -1376,15 +1280,8 @@ describe("main reconciliation / snapshot ownership", () => {
 		projectionState.main = [
 			owner,
 		];
-		const runtimeItem = (location: unknown) =>
-			({
-				id: source.id,
-				item: {
-					uid: source.itemUid,
-				},
-				location,
-				revision: source.revision,
-			}) as GameTransition["runtime"]["items"][number];
+		const runtimeItem = (location: RuntimeItemSchema.Type["location"]) =>
+			createRuntimeItem(source, location);
 		Effect.runSync(
 			harness.reconciler.reconcileFx(
 				transition(2, [], {
@@ -1394,20 +1291,18 @@ describe("main reconciliation / snapshot ownership", () => {
 					items: [
 						runtimeItem({
 							scope: "delivery",
+							generation: 0,
+							remainingDurationMs: 100,
 							phase: "outbound",
 							origin: boardLocation,
 							target: {
 								kind: "line-input",
 								ownerItemId: owner.id,
+								lineUid: "line:input",
+								inputIndex: 0,
 							},
 						}),
-						{
-							id: owner.id,
-							item: {
-								uid: owner.itemUid,
-							},
-							location: owner.location,
-						} as GameTransition["runtime"]["items"][number],
+						createRuntimeItem(owner),
 					],
 				}),
 			),

@@ -8,11 +8,7 @@ import { expect, it, vi } from "vitest";
 
 import { EditorCapabilityStatus } from "~/editor-control/ui/EditorCapabilityStatus";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("enables the mounted capability with e without stealing text input", async () => {
 	const host = document.createElement("div");

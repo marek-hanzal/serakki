@@ -12,6 +12,7 @@ import { gameMenuCommandAtom } from "~/game-menu/atom/gameMenuCommandAtom";
 import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
 import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
 import { testGameRead } from "~test/support/testGameRead";
+import { testGameRuntime } from "~test/support/testGameRuntime";
 
 const registries: AtomRegistry.AtomRegistry[] = [];
 const failStop = vi.fn<Game["failStopFn"]>();
@@ -56,11 +57,10 @@ const createGame = (explicitSaveFx: Effect.Effect<void, unknown> = Effect.void):
 	flushSaveFx: Effect.die("Lifecycle flushSaveFx must not own an explicit UI save."),
 	resources: [],
 	getResourceUrlFn: () => "blob:test",
-	...Effect.runSync(makeTestGameTransitionFieldsFx({} as ReturnType<Game["getSnapshotFn"]>)),
+	...Effect.runSync(makeTestGameTransitionFieldsFx(testGameRuntime)),
 	failStopFn: failStop,
 	readFn: testGameRead,
-	runFx: ((_effect) => explicitSaveFx) as Game["runFx"],
-	runFn: (() => Promise.reject(new Error("Not used by this test."))) as Game["runFn"],
+	runFn: () => Promise.reject(new Error("Not used by this test.")),
 	subscribeFn: () => () => undefined,
 	subscribeEventsFn: () => () => undefined,
 });

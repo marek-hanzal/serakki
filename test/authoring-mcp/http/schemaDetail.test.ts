@@ -6,6 +6,7 @@ import {
 	createSimpleItem,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 import { afterEach, describe, expect, it } from "vitest";
+import { z } from "zod";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 import {
@@ -34,7 +35,7 @@ describe("editor MCP authoring schema registry", () => {
 			expect(result.isError, id).not.toBe(true);
 			const content = result.content[0];
 			if (content?.type !== "text") throw new Error(`Missing schema detail for ${id}.`);
-			const schema = JSON.parse(content.text) as Record<string, unknown>;
+			const schema = z.record(z.string(), z.unknown()).parse(JSON.parse(content.text));
 			schemasById.set(id, schema);
 			return schema;
 		};

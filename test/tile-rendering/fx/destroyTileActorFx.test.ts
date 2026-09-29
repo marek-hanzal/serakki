@@ -1,34 +1,23 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
-import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
+import {
+	createDragActor,
+	createItem,
+	item,
+} from "~test/tile-interaction/fx/MainDragController.test/actors";
 
 const createVisual = () => {
-	const destroy = vi.fn();
-	const container = {
-		destroyed: false,
-		destroy: (options: unknown) => {
-			destroy(options);
-			container.destroyed = true;
-		},
-	};
+	const visual = createDragActor(item).currentVisual;
+	visual.textureGeneration = 4;
+	visual.textureState = "loading";
+	const destroy = vi.spyOn(visual.container, "destroy");
 	return {
 		destroy,
-		visual: {
-			container,
-			readyListeners: new Set(),
-			releaseTexturesFn: () => {},
-			textureGeneration: 4,
-			textureState: "loading",
-			unitsFadeFilter: {
-				destroy: vi.fn(),
-			},
-		} as unknown as ActorVisual,
+		visual,
 	};
 };
 
@@ -46,27 +35,14 @@ describe("tile actor destruction", () => {
 			onCancelFn: cancelPending,
 			onReadyFn: vi.fn(),
 		});
-		const destroy = vi.fn();
-		const container = {
-			destroyed: false,
-			destroy: (options: unknown) => {
-				destroy(options);
-				container.destroyed = true;
-			},
-		};
-		const actor = {
-			container,
-			currentVisual: current.visual,
-			item: {
-				id: "runtime:tile",
-			} as TileActorItem,
-			pendingVisual: pending.visual,
-			visuals: new Set([
-				current.visual,
-				pending.visual,
-			]),
-			visualTransitionGeneration: 7,
-		} as unknown as PixiTileActor;
+		const actor = createDragActor(createItem("runtime:tile", 0));
+		const destroy = vi.spyOn(actor.container, "destroy");
+		actor.currentVisual = current.visual;
+		actor.pendingVisual = pending.visual;
+		actor.visuals.clear();
+		actor.visuals.add(current.visual);
+		actor.visuals.add(pending.visual);
+		actor.visualTransitionGeneration = 7;
 
 		Effect.runSync(destroyTileActorFx(actor));
 		Effect.runSync(destroyTileActorFx(actor));
@@ -97,25 +73,10 @@ describe("tile actor destruction", () => {
 		visual.readyListeners.add({
 			onReadyFn: ready,
 		});
-		const actorContainer = {
-			cursor: "grab",
-			destroyed: false,
-			eventMode: "static",
-			off: vi.fn(),
-			destroy: () => {
-				actorContainer.destroyed = true;
-			},
-		};
-		const actor = {
-			container: actorContainer,
-			currentVisual: visual,
-			lifecycleIntentGeneration: 0,
-			pendingVisual: null,
-			visuals: new Set([
-				visual,
-			]),
-			visualTransitionGeneration: 0,
-		} as unknown as PixiTileActor;
+		const actor = createDragActor(item);
+		actor.currentVisual = visual;
+		actor.visuals.clear();
+		actor.visuals.add(visual);
 		const staleGeneration = visual.textureGeneration;
 
 		Effect.runSync(destroyTileActorFx(actor));
@@ -140,31 +101,14 @@ describe("tile actor destruction", () => {
 			onCancelFn: canceled,
 			onReadyFn: ready,
 		});
-		const actorContainer = {
-			cursor: "grab",
-			destroyed: false,
-			eventMode: "static",
-			off: vi.fn(),
-			destroy: () => {
-				actorContainer.destroyed = true;
-			},
-		};
+		const actor = createDragActor(createItem("runtime:exiting", 0));
+		const actorContainer = actor.container;
+		vi.spyOn(actorContainer, "off");
 		const onPointerDown = vi.fn();
-		const actor = {
-			container: actorContainer,
-			currentVisual: visual,
-			dragging: false,
-			item: {
-				id: "runtime:exiting",
-			} as TileActorItem,
-			lifecycleIntentGeneration: 0,
-			onPointerDownFn: onPointerDown,
-			pendingVisual: null,
-			visuals: new Set([
-				visual,
-			]),
-			visualTransitionGeneration: 0,
-		} as unknown as PixiTileActor;
+		actor.currentVisual = visual;
+		actor.visuals.clear();
+		actor.visuals.add(visual);
+		actor.onPointerDownFn = onPointerDown;
 		const store = Effect.runSync(createMainActorStoreFx());
 		const staleGeneration = visual.textureGeneration;
 

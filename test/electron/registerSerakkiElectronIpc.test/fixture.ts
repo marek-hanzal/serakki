@@ -2,7 +2,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { BrowserWindow, IpcMainInvokeEvent, WebContents, WebFrameMain } from "electron";
+import type { IpcMainInvokeEvent, WebContents, WebFrameMain } from "electron";
 import { Effect } from "effect";
 import { vi } from "vitest";
 import { ElectronMainError } from "~electron/main/ElectronMainError";
@@ -26,15 +26,18 @@ const electronHarness = readElectronHarness();
 const createInvokeEvent = (url: string): IpcMainInvokeEvent => {
 	const mainFrame = {
 		url,
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The IPC test needs frame URL and identity without constructing a native Electron frame.
 	} as WebFrameMain;
 	const sender = {
 		id: 17,
 		isDestroyed: () => false,
 		mainFrame,
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The synthetic sender supplies only the fields consumed by the IPC trust guard.
 	} as WebContents;
 	return {
 		sender,
 		senderFrame: mainFrame,
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: Native IPC events cannot be instantiated headlessly; this fixture provides the consumed sender fields.
 	} as IpcMainInvokeEvent;
 };
 
@@ -91,19 +94,16 @@ export const createRegisteredIpcHarness = async () => {
 				root: userDataPaths.game.preferences,
 			});
 			const windowModeControllerOwnership = yield* createWindowModeControllerOwnershipFx();
-			yield* windowModeControllerOwnership.attachControllerFx(
-				electronHarness.browserWindow as unknown as BrowserWindow,
-				{
-					requestModeFx: (mode) =>
-						windowPreferences
-							.writeModeFx(mode)
-							.pipe(
-								Effect.tap(() =>
-									Effect.sync(() => electronHarness.requestWindowMode(mode)),
-								),
+			yield* windowModeControllerOwnership.attachControllerFx(electronHarness.browserWindow, {
+				requestModeFx: (mode) =>
+					windowPreferences
+						.writeModeFx(mode)
+						.pipe(
+							Effect.tap(() =>
+								Effect.sync(() => electronHarness.requestWindowMode(mode)),
 							),
-				},
-			);
+						),
+			});
 			yield* registerSerakkiElectronIpcFx({
 				bundledSerapacksRoot: join(userDataPath, "bundled-serapacks"),
 				editorProjectServiceOwnership: {

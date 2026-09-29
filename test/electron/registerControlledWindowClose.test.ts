@@ -1,4 +1,10 @@
-import type { BrowserWindow, IpcMain, IpcMainEvent, WebFrameMain } from "electron";
+import type {
+	BrowserWindow,
+	IpcMain,
+	IpcMainEvent,
+	IpcMainInvokeEvent,
+	WebFrameMain,
+} from "electron";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
@@ -9,13 +15,14 @@ type CloseListener = (event: { preventDefault(): void }) => void;
 type IpcListener = (event: IpcMainEvent, ...args: unknown[]) => void;
 
 const createHarness = () => {
-	const windowListeners = new Map<string, (...args: never[]) => void>();
+	const windowListeners = new Map<string, CloseListener>();
 	const webContentsListeners = new Map<string, (...args: never[]) => void>();
 	const ipcListeners = new Map<string, Set<IpcListener>>();
 	const send = vi.fn();
 	const mainFrameState = {
 		url: "serakki://app/",
 	};
+	// biome-ignore lint/nursery/noUnsafeTypeAssertion: The close protocol only reads frame identity and URL; no native frame exists in this headless test.
 	const mainFrame = mainFrameState as WebFrameMain;
 	const close = vi.fn();
 	const destroy = vi.fn();
@@ -23,11 +30,11 @@ const createHarness = () => {
 		close,
 		destroy,
 		isDestroyed: () => false,
-		on: (event: string, listener: (...args: never[]) => void) => {
+		on: (event: string, listener: CloseListener) => {
 			windowListeners.set(event, listener);
 			return window;
 		},
-		once: (event: string, listener: (...args: never[]) => void) => {
+		once: (event: string, listener: CloseListener) => {
 			windowListeners.set(event, listener);
 			return window;
 		},
@@ -40,6 +47,7 @@ const createHarness = () => {
 			},
 			send,
 		},
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: This headless window models the native close and webContents events exercised by the protocol.
 	} as unknown as BrowserWindow;
 	const ipc = {
 		on: (channel: string, listener: IpcListener) => {
@@ -52,14 +60,15 @@ const createHarness = () => {
 			ipcListeners.get(channel)?.delete(listener);
 			return ipc;
 		},
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The in-memory IPC emitter models only listener registration and removal used by controlled close.
 	} as unknown as Pick<IpcMain, "on" | "removeListener">;
 
 	const trustedRenderer = {
-		isTrustedIpcSenderFn: (event: IpcMainEvent) =>
+		isTrustedIpcSenderFn: (event: IpcMainEvent | IpcMainInvokeEvent) =>
 			event.sender.id === 17 &&
 			event.senderFrame === mainFrame &&
 			mainFrame.url.startsWith("serakki://app/"),
-	} as TrustedRenderer;
+	} satisfies Pick<TrustedRenderer, "isTrustedIpcSenderFn">;
 	Effect.runSync(
 		registerControlledWindowCloseFx({
 			window,
@@ -71,12 +80,13 @@ const createHarness = () => {
 		const event = {
 			sender: window.webContents,
 			senderFrame: mainFrame,
+			// biome-ignore lint/nursery/noUnsafeTypeAssertion: This synthetic event supplies the sender and frame used by the close trust check.
 		} as IpcMainEvent;
 		for (const listener of ipcListeners.get(channel) ?? []) listener(event, ...args);
 	};
 	const requestClose = () => {
 		const preventDefault = vi.fn();
-		(windowListeners.get("close") as CloseListener | undefined)?.({
+		windowListeners.get("close")?.({
 			preventDefault,
 		});
 		return preventDefault;

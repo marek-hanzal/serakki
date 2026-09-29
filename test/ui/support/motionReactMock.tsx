@@ -28,9 +28,11 @@ interface MotionTestCompletion {
 	readonly complete: () => void;
 }
 
+const completions: MotionTestCompletion[] = [];
+
 export const motionTestRuntime = {
 	autoComplete: true,
-	completions: [] as Array<MotionTestCompletion>,
+	completions,
 	reset() {
 		this.autoComplete = true;
 		this.completions.splice(0);
@@ -100,6 +102,12 @@ interface MotionOnlyProps {
 	readonly onDragEnd?: (event: PointerEvent, info: PanInfoLike) => void;
 	readonly onHoverStart?: (event: MouseEvent) => void;
 	readonly onHoverEnd?: (event: MouseEvent) => void;
+	readonly onPointerDown?: (event: ReactPointerEvent<HTMLElement>) => void;
+	readonly onPointerMove?: (event: ReactPointerEvent<HTMLElement>) => void;
+	readonly onPointerUp?: (event: ReactPointerEvent<HTMLElement>) => void;
+	readonly onPointerCancel?: (event: ReactPointerEvent<HTMLElement>) => void;
+	readonly onMouseEnter?: (event: ReactMouseEvent<HTMLElement>) => void;
+	readonly onMouseLeave?: (event: ReactMouseEvent<HTMLElement>) => void;
 }
 
 type MockMotionProps<TElement extends ElementType> = ComponentPropsWithoutRef<TElement> &
@@ -109,21 +117,25 @@ type MockMotionProps<TElement extends ElementType> = ComponentPropsWithoutRef<TE
 
 const readStyle = (style: CSSProperties | undefined): CSSProperties | undefined => {
 	if (style === undefined) return undefined;
-	const next: Record<string, unknown> = {};
+	const next: CSSProperties = {
+		...style,
+	};
 	for (const [key, value] of Object.entries(style)) {
-		if (key === "x" || key === "y") continue;
+		if (key === "x" || key === "y") {
+			Reflect.deleteProperty(next, key);
+			continue;
+		}
 		if (
 			value !== null &&
 			typeof value === "object" &&
 			"get" in value &&
 			typeof value.get === "function"
 		) {
-			next[key] = value.get();
+			Reflect.set(next, key, value.get());
 			continue;
 		}
-		next[key] = value;
 	}
-	return next as CSSProperties;
+	return next;
 };
 
 const panInfo = (
@@ -228,9 +240,9 @@ const createMotionComponent = <TElement extends ElementType>(element: TElement) 
 					"bind" in dragControls &&
 					typeof dragControls.bind === "function"
 				) {
-					(dragControls as MockDragControls).bind();
+					dragControls.bind();
 				}
-				onPointerDown?.(event as never);
+				onPointerDown?.(event);
 				gesture.current = {
 					start: {
 						x: event.clientX,
@@ -244,7 +256,7 @@ const createMotionComponent = <TElement extends ElementType>(element: TElement) 
 				};
 			},
 			onPointerMove: (event: ReactPointerEvent<HTMLElement>) => {
-				onPointerMove?.(event as never);
+				onPointerMove?.(event);
 				const current = gesture.current;
 				if (current === null) return;
 				const info = panInfo(event, current.start, current.previous);
@@ -264,18 +276,18 @@ const createMotionComponent = <TElement extends ElementType>(element: TElement) 
 					onDragEnd?.(event.nativeEvent, panInfo(event, current.start, current.previous));
 				}
 				gesture.current = null;
-				onPointerUp?.(event as never);
+				onPointerUp?.(event);
 			},
 			onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => {
 				gesture.current = null;
-				onPointerCancel?.(event as never);
+				onPointerCancel?.(event);
 			},
 			onMouseEnter: (event: ReactMouseEvent<HTMLElement>) => {
-				onMouseEnter?.(event as never);
+				onMouseEnter?.(event);
 				onHoverStart?.(event.nativeEvent);
 			},
 			onMouseLeave: (event: ReactMouseEvent<HTMLElement>) => {
-				onMouseLeave?.(event as never);
+				onMouseLeave?.(event);
 				onHoverEnd?.(event.nativeEvent);
 			},
 		});

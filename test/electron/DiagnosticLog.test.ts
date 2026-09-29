@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const electron = vi.hoisted(() => ({
@@ -238,7 +239,7 @@ describe("Diagnostic log", () => {
 		)
 			.trim()
 			.split("\n")
-			.map((line) => JSON.parse(line) as Record<string, unknown>);
+			.map((line) => z.record(z.string(), z.unknown()).parse(JSON.parse(line)));
 		expect(currentRecords.at(-1)).toMatchObject({
 			level: "FATAL",
 			logger: "serakki.game.session",

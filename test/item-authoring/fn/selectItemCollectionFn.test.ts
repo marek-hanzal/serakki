@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { selectItemCollectionFn } from "~/item-authoring/fn/selectItemCollectionFn";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { createSimpleItem } from "~test/game-config-validation/support/gameValidationTestSource";
 
-const itemFn = (id: string, title: string) =>
-	({
-		uid: id,
-		title,
-	}) as ItemSchema.Type;
+const itemFn = (id: string, title: string) => ({
+	...createSimpleItem(id),
+	title,
+});
 const alpha = itemFn("alpha", "Alpha ore");
 const beta = itemFn("beta", "Beta ore");
 const gamma = itemFn("gamma", "Gamma ore");

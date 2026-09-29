@@ -51,11 +51,7 @@ vi.mock("~/production-authoring/ui/OutcomeControl", () => ({
 
 import { MergeField } from "~/item-authoring/ui/MergeField";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 vi.mock("~/translation/ui/useTranslator", () => ({
 	useTranslator: () => ({

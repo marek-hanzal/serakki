@@ -15,7 +15,13 @@ import type { WindowModeSchema } from "../contract/window/WindowModeSchema";
 
 export namespace createMainWindowFx {
 	export interface Props {
-		readonly trustedRenderer: TrustedRenderer;
+		readonly trustedRenderer: Pick<
+			TrustedRenderer,
+			| "registerWindowFx"
+			| "isTrustedIpcSenderFn"
+			| "packagedRendererUrl"
+			| "developmentRendererUrl"
+		>;
 		readonly windowMode: WindowModeSchema.Type;
 		readonly windowModeControllerOwnership: WindowModeControllerOwnership;
 		readonly windowPreferences: WindowPreferences;

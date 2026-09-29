@@ -18,13 +18,23 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
 import type { GameAudioControl } from "~/game-audio/context/GameAudioContext";
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
 
 const eventState = vi.hoisted(() => {
+	let listener: ((batch: GameEventBatchSchema.Type) => void | PromiseLike<void>) | null = null;
 	const state = {
-		listener: null as ((batch: GameEventBatchSchema.Type) => void | PromiseLike<void>) | null,
+		get listener(): ((batch: GameEventBatchSchema.Type) => void | PromiseLike<void>) | null {
+			return listener;
+		},
+		set listener(next:
+			| ((batch: GameEventBatchSchema.Type) => void | PromiseLike<void>)
+			| null) {
+			listener = next;
+		},
 		game: {
 			id: "game:first",
 			config: {
@@ -41,18 +51,42 @@ const eventState = vi.hoisted(() => {
 		},
 	};
 	state.game.subscribeTransitionsFn = (listenerFn) => {
-		const runtime = {
+		const runtime = RuntimeSchema.parse({
+			cheats: {
+				enabled: false,
+				everEnabled: false,
+				speedUpGameplay: false,
+			},
 			currentSpace: 0,
+			templateUidBySpace: {},
 			items: [
 				{
 					id: "runtime:producer",
+					item: ItemSchema.parse({
+						uid: "producer",
+						title: "Producer",
+						artwork: {
+							scale: 1,
+							default: [
+								"artwork:producer",
+							],
+						},
+					}),
 					location: {
 						scope: "board",
 						space: 0,
+						position: {
+							x: 0,
+							y: 0,
+						},
 					},
+					revision: "revision:producer",
 				},
 			],
-		} as unknown as CommittedTransitionSchema.Type["runtime"];
+			jobs: [],
+			jobQueue: [],
+			defaultLineByOwnerItemId: {},
+		});
 		listenerFn({
 			sequence: 0,
 			previousRuntime: null,
@@ -95,11 +129,7 @@ vi.mock("~/game-audio/fx/createGameAudioRuntimeFx", () => ({
 import { GameAudio } from "~/game-audio/ui/GameAudio";
 import { useGameAudioControl } from "~/game-audio/ui/useGameAudioControl";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: AtomRegistry.AtomRegistry[] = [];

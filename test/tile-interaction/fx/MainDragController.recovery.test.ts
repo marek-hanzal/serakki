@@ -57,7 +57,9 @@ describe("main drag controller: recovery", () => {
 
 		mounted.onDrop.mockResolvedValueOnce({
 			kind: "reject",
-		} as never);
+			itemId: mounted.actor.item.id,
+			reason: "invalid-source",
+		});
 		mounted.stage.emit("pointerup", pointer(45, 20));
 		await flushMicrotasks();
 		expect(mounted.onRejectedDrop).toHaveBeenCalledOnce();
@@ -93,7 +95,9 @@ describe("main drag controller: recovery", () => {
 		mounted.stage.emit("globalpointermove", pointer(45, 20));
 		mounted.onDrop.mockResolvedValueOnce({
 			kind: "reject",
-		} as never);
+			itemId: mounted.actor.item.id,
+			reason: "invalid-source",
+		});
 		mounted.stage.emit("pointerup", pointer(45, 20));
 		await flushMicrotasks();
 

@@ -59,6 +59,8 @@ describe("GameEngineResourceFx / provisional cleanup", () => {
 			(cause: unknown) => cause,
 		);
 		expect(successorFailure).toBeInstanceOf(CriticalGameLifecycleError);
+		if (!(successorFailure instanceof CriticalGameLifecycleError))
+			throw new Error("Expected critical lifecycle failure.");
 		expect(currentFailure).toBe(successorFailure);
 		expect(successorFailure).toMatchObject({
 			operation: "engine-ownership",
@@ -85,8 +87,10 @@ describe("GameEngineResourceFx / provisional cleanup", () => {
 			(cause: unknown) => cause,
 		);
 		expect(successorFailure).toBeInstanceOf(CriticalGameLifecycleError);
-		expect((successorFailure as CriticalGameLifecycleError).operation).toBe("engine-ownership");
-		const preservedCause = (successorFailure as CriticalGameLifecycleError).cause;
+		if (!(successorFailure instanceof CriticalGameLifecycleError))
+			throw new Error("Expected critical lifecycle failure.");
+		expect(successorFailure.operation).toBe("engine-ownership");
+		const preservedCause = successorFailure.cause;
 		expect(Cause.isCause(preservedCause)).toBe(true);
 		if (Cause.isCause(preservedCause)) {
 			expect(Cause.hasDies(preservedCause)).toBe(true);
@@ -111,8 +115,10 @@ describe("GameEngineResourceFx / provisional cleanup", () => {
 		);
 
 		expect(mismatchFailure).toBeInstanceOf(CriticalGameLifecycleError);
-		expect((mismatchFailure as CriticalGameLifecycleError).operation).toBe("engine-ownership");
-		const preservedCause = (mismatchFailure as CriticalGameLifecycleError).cause;
+		if (!(mismatchFailure instanceof CriticalGameLifecycleError))
+			throw new Error("Expected critical lifecycle failure.");
+		expect(mismatchFailure.operation).toBe("engine-ownership");
+		const preservedCause = mismatchFailure.cause;
 		expect(Cause.isCause(preservedCause)).toBe(true);
 		if (Cause.isCause(preservedCause)) {
 			expect(Cause.hasDies(preservedCause)).toBe(true);

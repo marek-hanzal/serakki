@@ -15,23 +15,68 @@ import { editorTestConfig } from "~test/project-authoring/support/editorTestPayl
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { useTemplateFormController } from "~/template-authoring/ui/useTemplateFormController";
 import { TemplateDetail } from "~/template-authoring/ui/TemplateDetail";
+import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 
-const state = vi.hoisted(() => ({
-	project: undefined as unknown,
-	owner: undefined as unknown as EditorUnsavedChangesService,
-	page: undefined as unknown as {
-		discardFn: () => Promise<void>;
-		saveFn: () => Promise<boolean>;
-	},
-	changeWidth: undefined as unknown as (value: number) => void,
-	titleControl: undefined as unknown as {
-		readonly error?: string;
-		readonly onChangeFn: (value: string) => void;
-	},
-	save: vi.fn(),
-	unsaved: undefined as EditorUnsavedChangesSession | undefined,
-	navigate: vi.fn().mockResolvedValue(undefined),
-}));
+const state = vi.hoisted(() => {
+	const project: {
+		current: ReturnType<typeof projectFn> | undefined;
+	} = {
+		current: undefined,
+	};
+	const unsaved: {
+		current: EditorUnsavedChangesSession | undefined;
+	} = {
+		current: undefined,
+	};
+	let owner: EditorUnsavedChangesService | undefined;
+	let page:
+		| {
+				discardFn: () => Promise<void>;
+				saveFn: () => Promise<boolean>;
+		  }
+		| undefined;
+	let changeWidth: ((value: number) => void) | undefined;
+	let titleControl:
+		| {
+				readonly error?: string;
+				readonly onChangeFn: (value: string) => void;
+		  }
+		| undefined;
+	return {
+		project,
+		get owner() {
+			if (!owner) throw new Error("Missing unsaved changes owner.");
+			return owner;
+		},
+		set owner(value: EditorUnsavedChangesService) {
+			owner = value;
+		},
+		get page() {
+			if (!page) throw new Error("Missing form page.");
+			return page;
+		},
+		set page(value: NonNullable<typeof page>) {
+			page = value;
+		},
+		get changeWidth() {
+			if (!changeWidth) throw new Error("Missing width control.");
+			return changeWidth;
+		},
+		set changeWidth(value: (value: number) => void) {
+			changeWidth = value;
+		},
+		get titleControl() {
+			if (!titleControl) throw new Error("Missing title control.");
+			return titleControl;
+		},
+		set titleControl(value: NonNullable<typeof titleControl>) {
+			titleControl = value;
+		},
+		save: vi.fn<(input: saveProjectConfigFx.Props) => Promise<void>>(),
+		unsaved,
+		navigate: vi.fn().mockResolvedValue(undefined),
+	};
+});
 vi.mock("~/ui/ui/LinkButton", () => ({
 	LinkButton: (props: ButtonHTMLAttributes<HTMLButtonElement>) => createElement("button", props),
 	LinkButtonLink: ({ children }: { children: ReactNode }) =>
@@ -42,12 +87,12 @@ vi.mock("~/template-authoring/ui/TemplateSectionBar", () => ({
 }));
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => state.project,
+	useEditorProject: () => state.project.current,
 }));
 vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
 	useEditorUnsavedChangesOwner: () => state.owner,
-	useEditorUnsavedChangesRegistration: (session: typeof state.unsaved) => {
-		state.unsaved = session;
+	useEditorUnsavedChangesRegistration: (session: EditorUnsavedChangesSession | undefined) => {
+		state.unsaved.current = session;
 		if (session) state.owner.registerFn("template", session);
 	},
 }));
@@ -57,7 +102,7 @@ vi.mock("~/project-authoring/fx/saveProjectConfigFx", () => ({
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	RendererRuntime: {
 		runSync: () => "template:new",
-		runPromise: (input: unknown) => state.save(input),
+		runPromise: (input: saveProjectConfigFx.Props) => state.save(input),
 	},
 }));
 vi.mock("@tanstack/react-router", () => ({
@@ -179,17 +224,13 @@ const Form = ({ value }: { value: TemplateSchema.Type }) => {
 };
 
 beforeEach(() => {
-	(
-		globalThis as {
-			IS_REACT_ACT_ENVIRONMENT?: boolean;
-		}
-	).IS_REACT_ACT_ENVIRONMENT = true;
-	state.project = projectFn(1);
+	Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+	state.project.current = projectFn(1);
 	state.owner = Effect.runSync(createEditorUnsavedChangesOwnerFx());
 	state.save.mockReset().mockResolvedValue(undefined);
 	state.navigate.mockClear();
 	savedFn.mockReset();
-	state.unsaved = undefined;
+	state.unsaved.current = undefined;
 	container = document.createElement("div");
 	document.body.append(container);
 	root = createRoot(container);
@@ -218,7 +259,7 @@ const beginDeleteFn = async () => {
 
 describe("template draft and deletion settlement", () => {
 	it("keeps a new template quiet until its title is edited or saving is attempted", async () => {
-		state.project = projectFn(1, []);
+		state.project.current = projectFn(1, []);
 		await act(async () => root.render(<TemplateForm section="general" />));
 		expect(state.titleControl.error).toBeUndefined();
 
@@ -244,12 +285,9 @@ describe("template draft and deletion settlement", () => {
 			'[data-ui="TemplateDuplicate"]',
 		);
 		await act(async () => duplicate!.click());
-		const saved = state.save.mock.lastCall?.[0] as {
-			expectedRevision: number;
-			config: {
-				templates: TemplateSchema.Type[];
-			};
-		};
+		const saved = state.save.mock.lastCall?.[0];
+		if (!saved) throw new Error("Template was not saved.");
+		if (!saved.config.templates) throw new Error("Saved templates are missing.");
 		expect(saved.expectedRevision).toBe(1);
 		expect(saved.config.templates[0]).toEqual(template);
 		const copy = saved.config.templates[1]!;
@@ -328,7 +366,7 @@ describe("template draft and deletion settlement", () => {
 			),
 		);
 		await act(async () => state.changeWidth(4));
-		expect(state.unsaved?.isDirtyFn()).toBe(true);
+		expect(state.unsaved.current?.isDirtyFn()).toBe(true);
 		expect(
 			await state.owner.requestLeaveFn("/editor/project/templates/template/form/board"),
 		).toBe(true);
@@ -340,7 +378,7 @@ describe("template draft and deletion settlement", () => {
 				/>,
 			),
 		);
-		expect(state.unsaved?.isDirtyFn()).toBe(true);
+		expect(state.unsaved.current?.isDirtyFn()).toBe(true);
 		let leaving: Promise<void>;
 		await act(async () => {
 			leaving = state.page.discardFn();
@@ -351,7 +389,7 @@ describe("template draft and deletion settlement", () => {
 			await leaving;
 		});
 		expect(state.navigate).not.toHaveBeenCalled();
-		expect(state.unsaved?.isDirtyFn()).toBe(true);
+		expect(state.unsaved.current?.isDirtyFn()).toBe(true);
 		await act(async () => {
 			leaving = state.page.discardFn();
 		});
@@ -359,7 +397,7 @@ describe("template draft and deletion settlement", () => {
 			await state.owner.decideFn("discard");
 			await leaving;
 		});
-		expect(state.unsaved?.isDirtyFn()).toBe(false);
+		expect(state.unsaved.current?.isDirtyFn()).toBe(false);
 		expect(state.navigate).toHaveBeenCalledWith(
 			expect.objectContaining({
 				params: {
@@ -380,12 +418,13 @@ describe("template draft and deletion settlement", () => {
 			}),
 		);
 		expect(controller.dirty).toBe(true);
-		expect(state.unsaved?.isDirtyFn()).toBe(true);
+		expect(state.unsaved.current?.isDirtyFn()).toBe(true);
 		savedFn.mockImplementation(() => {
-			expect(state.unsaved?.isDirtyFn()).toBe(false);
+			expect(state.unsaved.current?.isDirtyFn()).toBe(false);
 		});
 		state.save.mockImplementation(async (input) => {
-			state.project = projectFn(2, input.config.templates);
+			if (!input.config.templates?.[0]) throw new Error("Saved template is missing.");
+			state.project.current = projectFn(2, input.config.templates);
 			root.render(<Form value={input.config.templates[0]} />);
 		});
 		await act(async () => controller.saveFn());
@@ -418,7 +457,7 @@ describe("template draft and deletion settlement", () => {
 				},
 			],
 		};
-		state.project = projectFn(2, [
+		state.project.current = projectFn(2, [
 			changed,
 		]);
 		await act(async () => root.render(<Form value={changed} />));
@@ -462,7 +501,7 @@ describe("template draft and deletion settlement", () => {
 				},
 			],
 		};
-		state.project = projectFn(2, [
+		state.project.current = projectFn(2, [
 			changed,
 		]);
 		await act(async () => root.render(<Form value={changed} />));
@@ -499,7 +538,7 @@ describe("template draft and deletion settlement", () => {
 				}),
 			}),
 		);
-		state.project = projectFn(2, []);
+		state.project.current = projectFn(2, []);
 		await act(async () =>
 			root.render(
 				<TemplateDetail
@@ -535,7 +574,7 @@ describe("template draft and deletion settlement", () => {
 
 it("blocks template deletion while an authored outcome references its UID", async () => {
 	const project = projectFn(1);
-	state.project = {
+	state.project.current = {
 		...project,
 		config: {
 			...project.config,

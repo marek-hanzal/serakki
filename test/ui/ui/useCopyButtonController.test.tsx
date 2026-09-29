@@ -6,11 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useCopyButtonController } from "~/ui/ui/useCopyButtonController";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Object.assign(globalThis, {
+	IS_REACT_ACT_ENVIRONMENT: true,
+});
 
 let root: Root;
 let container: HTMLDivElement;

@@ -94,7 +94,7 @@ describe("toDiagnosticValueFn", () => {
 	});
 
 	it("preserves hostile object keys without changing the normalized record prototype", () => {
-		const hostile = Object.create(null) as Record<string, unknown>;
+		const hostile = Object.create(null);
 		Object.defineProperty(hostile, "__proto__", {
 			value: "owned",
 			enumerable: true,
@@ -142,8 +142,8 @@ describe("toDiagnosticValueFn", () => {
 			},
 		};
 
-		expect(typeof scalar).toBe("string");
-		expect((scalar as string).length).toBeLessThanOrEqual(8_192);
+		if (typeof scalar !== "string") throw new Error("Expected a string scalar.");
+		expect(scalar.length).toBeLessThanOrEqual(8_192);
 		expect(JSON.stringify(record).length).toBeLessThan(65_536);
 		expect(() => DiagnosticRecordSchema.parse(record)).not.toThrow();
 	});

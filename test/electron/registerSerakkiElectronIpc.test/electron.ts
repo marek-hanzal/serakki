@@ -8,11 +8,13 @@ const electronHarness = vi.hoisted(() => {
 	const requestWindowMode = vi.fn();
 	const openPath = vi.fn(() => Promise.resolve(""));
 	const writeClipboardText = vi.fn(() => Promise.resolve());
-	const preferredSystemLanguages = {
+	const preferredSystemLanguages: {
+		value: ReadonlyArray<string>;
+	} = {
 		value: [
 			"cs-CZ",
 			"en-GB",
-		] as ReadonlyArray<string>,
+		],
 	};
 	const browserWindow = {
 		once: vi.fn(),

@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
+import { z } from "zod";
 import { GraphBatchQuerySchema } from "~/graph/schema/GraphBatchQuerySchema";
 import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySchema";
 import { GraphOperationReadSchema } from "~/graph/schema/GraphOperationReadSchema";
@@ -330,11 +331,11 @@ it("publishes the same focused input contract in tools/list and graph_schema_jso
 		const kind = tool.name.slice("graph_".length);
 		const variant = discovery.querySchema.oneOf.find(
 			(variant) =>
-				(
-					variant.properties.kind as {
-						const: string;
-					}
-				).const === kind,
+				z
+					.object({
+						const: z.string(),
+					})
+					.parse(variant.properties.kind).const === kind,
 		)!;
 		const { kind: _kind, ...properties } = variant.properties;
 		expect(tool.inputSchema.properties).toEqual(properties);
@@ -348,14 +349,11 @@ it("publishes the same focused input contract in tools/list and graph_schema_jso
 		maximum: 200,
 	});
 	const operations = tools.find((tool) => tool.name === "graph_operations")!;
-	const filter = operations.inputSchema.properties?.filter as {
-		properties: Record<
-			string,
-			{
-				properties: Record<string, unknown>;
-			}
-		>;
-	};
+	const filter = z
+		.object({
+			properties: z.record(z.string(), z.unknown()),
+		})
+		.parse(operations.inputSchema.properties?.filter);
 	for (const key of [
 		"runtimeMs",
 		"durationMs",
@@ -368,7 +366,15 @@ it("publishes the same focused input contract in tools/list and graph_schema_jso
 		"intervalSeconds",
 		"weight",
 	]) {
-		expect(Object.keys(filter.properties[key].properties).sort()).toEqual([
+		expect(
+			Object.keys(
+				z
+					.object({
+						properties: z.record(z.string(), z.unknown()),
+					})
+					.parse(filter.properties[key]).properties,
+			).sort(),
+		).toEqual([
 			"gt",
 			"gte",
 			"lt",

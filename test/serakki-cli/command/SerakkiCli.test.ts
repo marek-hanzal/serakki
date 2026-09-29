@@ -10,6 +10,33 @@ import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { createTestSerapack } from "~test/serapack-support/fx/createTestSerapack";
 
+const readRejectedOutputFn = (
+	cause: unknown,
+): {
+	readonly stderr: string;
+	readonly stdout: string;
+} => {
+	if (typeof cause !== "object" || cause === null) {
+		throw new Error("Expected CLI rejection with captured output.", {
+			cause,
+		});
+	}
+	if (!("stderr" in cause) || typeof cause.stderr !== "string") {
+		throw new Error("Expected CLI rejection stderr.", {
+			cause,
+		});
+	}
+	if (!("stdout" in cause) || typeof cause.stdout !== "string") {
+		throw new Error("Expected CLI rejection stdout.", {
+			cause,
+		});
+	}
+	return {
+		stderr: cause.stderr,
+		stdout: cause.stdout,
+	};
+};
+
 const execFileAsync = promisify(execFile);
 let root = "";
 
@@ -174,13 +201,7 @@ describe("game incident CLI", () => {
 				{
 					env: process.env,
 				},
-			).catch(
-				(cause: unknown) =>
-					cause as {
-						readonly stderr: string;
-						readonly stdout: string;
-					},
-			);
+			).catch(readRejectedOutputFn);
 		const invalidTimeout = await runRejectedReplayFn([
 			"--incident",
 			missingIncident,
@@ -268,13 +289,7 @@ describe("game incident CLI", () => {
 			{
 				env: process.env,
 			},
-		).catch(
-			(cause: unknown) =>
-				cause as {
-					readonly stderr: string;
-					readonly stdout: string;
-				},
-		);
+		).catch(readRejectedOutputFn);
 		const rejectionOutput = `${rejectedSession.stdout}${rejectedSession.stderr}`;
 		expect(rejectionOutput).toContain("--session-id applies only to diagnostic JSONL");
 		expect(rejectionOutput).not.toContain(root);

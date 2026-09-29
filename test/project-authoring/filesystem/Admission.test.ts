@@ -1,3 +1,4 @@
+import { ProjectCatalogSchema } from "~/project-authoring/schema/ProjectCatalogSchema";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -105,13 +106,9 @@ describe("filesystem Editor project admission", () => {
 		const [listedRoot, unlistedRoot, brokenRoot] = roots;
 		if (listedRoot === null || unlistedRoot === null || brokenRoot === null)
 			throw new Error("Managed root missing.");
-		const stored = JSON.parse(await readFile(harness.catalogPath, "utf8")) as {
-			readonly projects: ReadonlyArray<{
-				readonly root: string;
-				readonly ownership: "external" | "managed";
-				readonly createdAtMs: number;
-			}>;
-		};
+		const stored = ProjectCatalogSchema.parse(
+			JSON.parse(await readFile(harness.catalogPath, "utf8")),
+		);
 		await harness.closeRepository(repository);
 		const brokenFile = join(brokenRoot, "game.json");
 		await writeFile(brokenFile, "{broken");
@@ -149,9 +146,9 @@ describe("filesystem Editor project admission", () => {
 			validationError: expect.stringContaining(brokenFile),
 		});
 		expect(
-			(JSON.parse(await readFile(harness.catalogPath, "utf8")) as typeof stored).projects.map(
-				(entry) => entry.root,
-			),
+			ProjectCatalogSchema.parse(
+				JSON.parse(await readFile(harness.catalogPath, "utf8")),
+			).projects.map((entry) => entry.root),
 		).toEqual([
 			...[
 				listedRoot,

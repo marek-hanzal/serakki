@@ -1,4 +1,4 @@
-import { Clock, FileSystem } from "effect";
+import { Clock, FileSystem, PlatformError } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Deferred, Effect, Fiber, Option } from "effect";
 import { access, mkdtemp, readFile, rm } from "node:fs/promises";
@@ -335,9 +335,14 @@ it("preserves failed checkpoint bytes and timestamp and retries the due slot", a
 		...fs,
 		rename: (from, to) =>
 			fail && to.endsWith("5-min.serasave")
-				? Effect.fail({
-						message: "rename failed",
-					} as never)
+				? Effect.fail(
+						PlatformError.systemError({
+							_tag: "Unknown",
+							module: "FileSystem",
+							method: "rename",
+							description: "rename failed",
+						}),
+					)
 				: fs.rename(from, to),
 	});
 	await at(1000, saves.writeFx(first, Uint8Array.of(1)));
@@ -364,9 +369,14 @@ it("a partial temporary write cannot damage the current save", async () => {
 			fail
 				? fs.writeFile(path, Uint8Array.of(9)).pipe(
 						Effect.andThen(
-							Effect.fail({
-								message: "disk full",
-							} as never),
+							Effect.fail(
+								PlatformError.systemError({
+									_tag: "Unknown",
+									module: "FileSystem",
+									method: "writeFile",
+									description: "disk full",
+								}),
+							),
 						),
 					)
 				: fs.writeFile(path, bytes, options),

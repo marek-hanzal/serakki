@@ -10,17 +10,22 @@ import {
 	type LocalStartServer,
 } from "~electron/main/startLocalStartServerFx";
 
-const electronState = vi.hoisted(() => ({
-	cookie: undefined as
-		| {
-				readonly name: string;
-				readonly value: string;
-				readonly httpOnly: boolean;
-				readonly sameSite: string;
-		  }
-		| undefined,
-	exit: vi.fn(),
-}));
+const electronState = vi.hoisted(
+	(): {
+		cookie:
+			| {
+					readonly name: string;
+					readonly value: string;
+					readonly httpOnly: boolean;
+					readonly sameSite: string;
+			  }
+			| undefined;
+		exit: ReturnType<typeof vi.fn>;
+	} => ({
+		cookie: undefined,
+		exit: vi.fn(),
+	}),
+);
 
 vi.mock("electron", () => ({
 	app: {

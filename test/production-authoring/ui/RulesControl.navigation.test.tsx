@@ -34,11 +34,7 @@ vi.mock("~/production-authoring/ui/SelectorControl", () => ({
 import { RulesControl } from "~/production-authoring/ui/RulesControl";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("creates only allowed rule kinds and typed conditions from the collection menus", async () => {
 	const container = document.createElement("div");

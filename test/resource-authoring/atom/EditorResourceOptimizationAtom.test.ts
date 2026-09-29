@@ -8,28 +8,22 @@ import {
 	editorTestResources,
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
-import type {
-	ProjectRepository as ProjectRepositoryContext,
-	ProjectRepositoryService,
-} from "~/project-authoring/service/ProjectRepository";
+import type { ProjectRepository as ProjectRepositoryContext } from "~/project-authoring/service/ProjectRepository";
+import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 
-const state = vi.hoisted(() => ({
-	gate: undefined as Deferred.Deferred<void> | undefined,
-	optimize: vi.fn(),
-	request: undefined as
-		| {
-				readonly expectedRevision: number;
-				readonly onProgressFn?: (progress: {
-					readonly completedResourceCount: number;
-					readonly phase: "optimizing" | "saving";
-					readonly totalResourceCount: number;
-				}) => void;
-				readonly projectId: string;
-				readonly resourceUids: ReadonlyArray<string>;
-				readonly type: "artwork" | "sfx";
-		  }
-		| undefined,
-}));
+const state = vi.hoisted(() => {
+	let gate: Deferred.Deferred<void> | undefined;
+	let request:
+		| Parameters<
+				typeof import("~/resource-authoring/fx/optimizeEditorResourcesFx").optimizeEditorResourcesFx
+		  >[0]
+		| undefined;
+	return {
+		gate,
+		optimize: vi.fn(),
+		request,
+	};
+});
 
 vi.mock("~/resource-authoring/fx/optimizeEditorResourcesFx", () => ({
 	optimizeEditorResourcesFx: state.optimize,
@@ -52,7 +46,10 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 			) =>
 				Effect.runSync(
 					effect.pipe(
-						Effect.provideService(ProjectRepository, {} as ProjectRepositoryService),
+						Effect.provideService(
+							ProjectRepository,
+							UnavailableEditorProjectRepository,
+						),
 						Effect.provideService(ProjectWriteAdmission, admission),
 					),
 				),

@@ -9,13 +9,9 @@ import { expect, it, vi } from "vitest";
 
 import { useItemLineDefaultController } from "~/item-detail/ui/useItemLineDefaultController";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const state = vi.hoisted(() => ({
-	game: {} as unknown,
+	game: {},
 	selectFx: vi.fn(),
 }));
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
@@ -65,7 +61,7 @@ it("toggles the exact owner's effective default independently of a full queue an
 				id: "full",
 			},
 		],
-		defaultLineByOwnerItemId: {} as Record<string, string | null>,
+		defaultLineByOwnerItemId: {},
 	};
 	const transition = Atom.make({
 		runtime,

@@ -7,11 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BoardItemPicker } from "~/board-authoring/ui/BoardItemPicker";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", async () => {
 	const { startTestConfig } = await import("~test/game-start/support/startTestConfig");

@@ -7,9 +7,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 
-const state = vi.hoisted(() => ({
-	items: {} as Record<string, ItemSchema.Type>,
-}));
+const state = vi.hoisted(
+	(): {
+		items: Record<string, ItemSchema.Type>;
+	} => ({
+		items: {},
+	}),
+);
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => ({
@@ -25,11 +29,7 @@ vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
 
 import { InputControl } from "~/production-authoring/ui/InputControl";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 vi.mock("~/translation/ui/useTranslator", () => ({
 	useTranslator: () => ({

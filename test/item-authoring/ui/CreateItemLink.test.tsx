@@ -14,11 +14,7 @@ import { expect, it } from "vitest";
 
 import { CreateItemLink } from "~/item-authoring/ui/CreateItemLink";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it.each([
 	"c",

@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -44,10 +45,21 @@ describe("editor MCP project configuration", () => {
 		});
 		const content = read.content[0];
 		if (content?.type !== "text") throw new Error("Missing project_json text.");
-		const config = JSON.parse(content.text) as {
-			revision: number;
-			config: typeof editorTestPayload.config;
-		};
+		const config = z
+			.object({
+				revision: z.number(),
+				config: z
+					.object({
+						meta: z
+							.object({
+								id: z.string(),
+							})
+							.passthrough(),
+					})
+					.passthrough(),
+			})
+			.passthrough()
+			.parse(JSON.parse(content.text));
 		expect(config).toMatchObject({
 			projectId: "project-json",
 			revision: created.revision,

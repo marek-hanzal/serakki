@@ -8,11 +8,7 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 import { ProjectCreateDialog } from "~/project-authoring/ui/ProjectCreateDialog";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

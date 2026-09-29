@@ -8,6 +8,7 @@ import type { ServerOwnership } from "~/authoring-mcp/http/createEditorMcpOwners
 import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
 
 export const createEvent = () => {
+	// biome-ignore lint/nursery/noUnsafeTypeAssertion: This headless IPC fixture needs an EventEmitter sender; native WebContents cannot be constructed in this test process.
 	const sender = new EventEmitter() as WebContents;
 	Object.assign(sender, {
 		isDestroyed: vi.fn(() => false),
@@ -15,6 +16,7 @@ export const createEvent = () => {
 	return {
 		event: {
 			sender,
+			// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked handler reads only the synthetic sender from this native event boundary.
 		} as IpcMainInvokeEvent,
 		sender,
 	};

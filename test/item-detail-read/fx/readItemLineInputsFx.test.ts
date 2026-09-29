@@ -204,7 +204,7 @@ it.each([
 					mode,
 				},
 			],
-		} as typeof line;
+		};
 		const activeOwner = {
 			...owner,
 			item: {

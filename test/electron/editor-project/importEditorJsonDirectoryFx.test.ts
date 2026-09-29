@@ -18,6 +18,7 @@ vi.mock("electron", () => ({
 	},
 }));
 
+// biome-ignore lint/nursery/noUnsafeTypeAssertion: The dialog is mocked and only receives this parent identity; a real BrowserWindow cannot be constructed in the headless test process.
 const window = {} as BrowserWindow;
 let directory = "";
 

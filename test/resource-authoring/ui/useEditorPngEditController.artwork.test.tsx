@@ -8,17 +8,26 @@ import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Project } from "~/project-authoring/type/Project";
+import type {
+	ProjectRepository as ProjectRepositoryContext,
+	ProjectRepositoryService,
+} from "~/project-authoring/service/ProjectRepository";
+import type { ProjectWriteAdmission as ProjectWriteAdmissionContext } from "~/project-authoring/service/ProjectWriteAdmission";
+import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
 import {
 	editorTestResources,
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
 
-const state = vi.hoisted(() => ({
-	navigate: vi.fn(async () => undefined),
-	project: undefined as unknown as Project,
-	replaceResource: vi.fn(),
-}));
+const state = vi.hoisted(() => {
+	let project: Project | undefined;
+	return {
+		project,
+		navigate: vi.fn(async () => undefined),
+		replaceResource: vi.fn(),
+	};
+});
 
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@tanstack/react-router")>()),
@@ -31,7 +40,7 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 
 vi.mock("~/artwork-authoring/ui/useEditorArtworkByUid", () => ({
 	useEditorArtworkByUid: (resourceUid: string) =>
-		state.project.resources.find(({ uid }) => uid === resourceUid),
+		state.project?.resources.find(({ uid }) => uid === resourceUid),
 }));
 
 vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
@@ -53,32 +62,50 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	);
 	const admission = Effect.runSync(createProjectWriteAdmissionFx);
 	const repository = {
+		...UnavailableEditorProjectRepository,
 		replaceResourceFx: (...args: ReadonlyArray<unknown>) => state.replaceResource(...args),
-	};
-	const provideRepositoryFn = (effect: EffectModule.Effect<unknown, unknown, unknown>) =>
+	} satisfies ProjectRepositoryService;
+	const provideRepositoryFn = (
+		effect: EffectModule.Effect<
+			unknown,
+			unknown,
+			ProjectRepositoryContext | ProjectWriteAdmissionContext
+		>,
+	) =>
 		effect.pipe(
-			Effect.provideService(ProjectRepository, repository as never),
+			Effect.provideService(ProjectRepository, repository),
 			Effect.provideService(ProjectWriteAdmission, admission),
-		) as EffectModule.Effect<unknown, unknown, never>;
+		);
 	return {
 		RendererRuntime: {
-			runPromise: (effect: EffectModule.Effect<unknown, unknown, unknown>) =>
-				Effect.runPromise(provideRepositoryFn(effect)),
-			runPromiseExit: (effect: EffectModule.Effect<unknown, unknown, unknown>) =>
-				Effect.runPromiseExit(provideRepositoryFn(effect)),
-			runSync: (effect: EffectModule.Effect<unknown, unknown, unknown>) =>
-				Effect.runSync(provideRepositoryFn(effect)),
+			runPromise: (
+				effect: EffectModule.Effect<
+					unknown,
+					unknown,
+					ProjectRepositoryContext | ProjectWriteAdmissionContext
+				>,
+			) => Effect.runPromise(provideRepositoryFn(effect)),
+			runPromiseExit: (
+				effect: EffectModule.Effect<
+					unknown,
+					unknown,
+					ProjectRepositoryContext | ProjectWriteAdmissionContext
+				>,
+			) => Effect.runPromiseExit(provideRepositoryFn(effect)),
+			runSync: (
+				effect: EffectModule.Effect<
+					unknown,
+					unknown,
+					ProjectRepositoryContext | ProjectWriteAdmissionContext
+				>,
+			) => Effect.runSync(provideRepositoryFn(effect)),
 		},
 	};
 });
 
 import { useEditorPngEditController } from "~/resource-authoring/ui/useEditorPngEditController";
 
-(
-	globalThis as {
-		IS_REACT_ACT_ENVIRONMENT?: boolean;
-	}
-).IS_REACT_ACT_ENVIRONMENT = true;
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const registries: AtomRegistry.AtomRegistry[] = [];
 const roots: Array<ReturnType<typeof createRoot>> = [];

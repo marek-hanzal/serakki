@@ -5,7 +5,7 @@ import type { PackageGameEngine } from "~/installed-game/type/Game";
 
 export namespace useGameIntroductionController {
 	export interface Props {
-		readonly game: PackageGameEngine;
+		readonly game: Pick<PackageGameEngine, "introduction" | "reportCriticalFailureFn">;
 	}
 	export interface Output {
 		readonly content: string | undefined;

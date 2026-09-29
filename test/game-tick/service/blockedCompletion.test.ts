@@ -102,7 +102,7 @@ describe("blocked job completion", () => {
 					ownerItemId: owner.id,
 					lineUid: "line:forge:run",
 				});
-				delete (config.items as Record<string, unknown>).completionOutput;
+				Reflect.deleteProperty(config.items, "completionOutput");
 				const before = yield* readRuntimeFx();
 				const attempt = yield* Effect.result(
 					runTickRuntimeByFx({
@@ -110,7 +110,7 @@ describe("blocked job completion", () => {
 					}),
 				);
 				const afterFailure = yield* readRuntimeFx();
-				(config.items as Record<string, unknown>).completionOutput = outcome;
+				Reflect.set(config.items, "completionOutput", outcome);
 				yield* runTickRuntimeByFx({
 					elapsedMs: 0,
 				});

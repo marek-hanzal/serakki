@@ -111,9 +111,12 @@ const sanitizeDiagnosticRecordFn = (record: DiagnosticRecord): DiagnosticRecord 
 	...(record.data === undefined
 		? {}
 		: {
-				data: redactDiagnosticValueFn(record.data) as Readonly<
-					Record<string, DiagnosticValue>
-				>,
+				data: Object.fromEntries(
+					Object.entries(record.data).map(([key, value]) => [
+						key,
+						redactDiagnosticValueFn(value, key),
+					]),
+				),
 			}),
 });
 

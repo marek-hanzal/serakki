@@ -10,7 +10,6 @@ import { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 import { readItemChainQueryFn } from "~/graph/fn/readItemChainQueryFn";
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
 import type { Project } from "~/project-authoring/type/Project";
-import type { GraphWorkerResponse } from "~/graph/worker/GraphWorkerProtocol";
 import {
 	adversarialConfigFn,
 	configFn,
@@ -18,6 +17,17 @@ import {
 	lineFn,
 	outputFn,
 } from "../fn/compileGraphFactsFn.test/fixtures";
+
+const propertyFn = (value: unknown, key: string): unknown => {
+	if (typeof value !== "object" || value === null) throw new Error("Expected an object.");
+	return Reflect.get(value, key);
+};
+
+const firstNodeTitleFn = (value: unknown): unknown => {
+	const nodes = propertyFn(value, "nodes");
+	if (!Array.isArray(nodes)) throw new Error("Expected graph nodes.");
+	return propertyFn(nodes[0], "title");
+};
 
 it("runs the browser-bundled DataScript worker with the same canonical answers as Node and bounded large graphs", async () => {
 	const built = await build({
@@ -83,11 +93,10 @@ it("runs the browser-bundled DataScript worker with the same canonical answers a
 				project,
 				query,
 			});
-			const [message] = (await response) as [
-				GraphWorkerResponse,
-			];
-			if (message.status !== "success") throw new Error(message.message);
-			return message.result;
+			const message: unknown = (await response)[0];
+			const status = propertyFn(message, "status");
+			if (status !== "success") throw new Error(String(propertyFn(message, "message")));
+			return propertyFn(message, "result");
 		};
 		for (const query of [
 			readItemConnectionQueryFn("A", "all"),
@@ -126,9 +135,9 @@ it("runs the browser-bundled DataScript worker with the same canonical answers a
 			kind: "node",
 			from: "item:A",
 		});
-		expect((await requestFn(changed, nodeQuery)).nodes[0].title).toBe("New revision");
+		expect(firstNodeTitleFn(await requestFn(changed, nodeQuery))).toBe("New revision");
 		changed.config.items.A.title = "Same-marker replacement";
-		expect((await requestFn(changed, nodeQuery)).nodes[0].title).toBe(
+		expect(firstNodeTitleFn(await requestFn(changed, nodeQuery))).toBe(
 			"Same-marker replacement",
 		);
 
@@ -177,9 +186,9 @@ it("runs the browser-bundled DataScript worker with the same canonical answers a
 		const result = await requestFn(large, query);
 		expect(Buffer.byteLength(chunk.code)).toBeLessThan(1024 * 1024);
 		expect(gzipSync(chunk.code).byteLength).toBeLessThan(256 * 1024);
-		expect(result.edges).toHaveLength(10);
-		expect(result.expansions).toBeLessThanOrEqual(20);
-		expect(result.truncated).toBe(true);
+		expect(propertyFn(result, "edges")).toHaveLength(10);
+		expect(propertyFn(result, "expansions")).toBeLessThanOrEqual(20);
+		expect(propertyFn(result, "truncated")).toBe(true);
 		expect(result).toEqual(await Effect.runPromise(graph.queryFx(large, query)));
 		expect(await requestFn(large, query)).toEqual(result);
 	} finally {

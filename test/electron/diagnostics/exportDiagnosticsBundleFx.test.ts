@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BrowserWindow } from "electron";
+import { z } from "zod";
 
 const electron = vi.hoisted(() => ({
 	showSaveDialog: vi.fn(),
@@ -74,7 +75,7 @@ describe("exportDiagnosticsBundleFx", () => {
 					bytes: new TextEncoder().encode("support-ready log"),
 				},
 			]),
-		} as unknown as DiagnosticLog;
+		} satisfies Pick<DiagnosticLog, "readLastGameFx" | "snapshotFx">;
 
 		await expect(
 			Effect.runPromise(
@@ -86,6 +87,7 @@ describe("exportDiagnosticsBundleFx", () => {
 						scaleFactor: 2,
 					},
 					saves,
+					// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked native dialog only receives its parent identity; a real BrowserWindow is unavailable in this headless test.
 					window: {} as BrowserWindow,
 				}),
 			),
@@ -101,11 +103,13 @@ describe("exportDiagnosticsBundleFx", () => {
 		expect(snapshotSave).toHaveBeenCalledWith({
 			packageId: "official-game",
 		});
-		const manifest = JSON.parse(new TextDecoder().decode(archive["manifest.json"])) as {
-			readonly lastPlayed: unknown;
-			readonly saves: ReadonlyArray<unknown>;
-			readonly serapackBytesIncluded: boolean;
-		};
+		const manifest = z
+			.object({
+				lastPlayed: z.unknown(),
+				saves: z.array(z.unknown()),
+				serapackBytesIncluded: z.boolean(),
+			})
+			.parse(JSON.parse(new TextDecoder().decode(archive["manifest.json"])));
 		expect(manifest.lastPlayed).toMatchObject({
 			provenance: "official",
 		});
@@ -134,7 +138,7 @@ describe("exportDiagnosticsBundleFx", () => {
 						provenance: "community",
 					}),
 					snapshotFx: Effect.succeed([]),
-				} as unknown as DiagnosticLog,
+				} satisfies Pick<DiagnosticLog, "readLastGameFx" | "snapshotFx">,
 				display: {
 					width: 1,
 					height: 1,
@@ -142,7 +146,8 @@ describe("exportDiagnosticsBundleFx", () => {
 				},
 				saves: {
 					snapshotFx: snapshotSave,
-				} as unknown as FilesystemGameSaveFiles,
+				} satisfies Pick<FilesystemGameSaveFiles, "snapshotFx">,
+				// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked native dialog only receives its parent identity; a real BrowserWindow is unavailable in this headless test.
 				window: {} as BrowserWindow,
 			}),
 		);
@@ -162,13 +167,16 @@ describe("exportDiagnosticsBundleFx", () => {
 					diagnostics: {
 						readLastGameFx: Effect.suspend(readLastGameFx),
 						snapshotFx: Effect.suspend(snapshotFx),
-					} as unknown as DiagnosticLog,
+					} satisfies Pick<DiagnosticLog, "readLastGameFx" | "snapshotFx">,
 					display: {
 						width: 1,
 						height: 1,
 						scaleFactor: 1,
 					},
-					saves: {} as FilesystemGameSaveFiles,
+					saves: {
+						snapshotFx,
+					},
+					// biome-ignore lint/nursery/noUnsafeTypeAssertion: The canceled mocked dialog never uses its parent; a real BrowserWindow is unavailable in this headless test.
 					window: {} as BrowserWindow,
 				}),
 			),

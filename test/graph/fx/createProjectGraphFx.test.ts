@@ -89,11 +89,7 @@ it("isolates captured revisions during overlapping requests and detaches result 
 	expect(old.edges[0].to).toBe("item:B");
 	expect(next.revision).toBe(2);
 	expect(next.edges[0].to).toBe("item:C");
-	(
-		next.edges[0] as {
-			to: string;
-		}
-	).to = "corrupted";
+	Reflect.set(next.edges[0], "to", "corrupted");
 	expect((await Effect.runPromise(graph.queryFx(second, query))).edges[0].to).toBe("item:C");
 	const stale = await Effect.runPromise(
 		graph

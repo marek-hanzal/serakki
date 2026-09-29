@@ -46,7 +46,7 @@ describe("Artwork Authoring importEditorArtworkFx from Serapack", () => {
 				editor: {
 					importResourcesFn,
 				},
-			} as unknown as SerakkiElectronApi.Api,
+			},
 		});
 		const registry = AtomRegistry.make({
 			scheduleTask,
