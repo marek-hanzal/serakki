@@ -49,6 +49,32 @@ const RootShell = ({ children }: { readonly children: ReactNode }) => {
 					content="width=device-width, initial-scale=1.0"
 				/>
 				<title>Serakki</title>
+				{/* This must paint before the renderer bundle and its CSS load. */}
+				<style>{`
+					[data-ui="StartupLoading"] {
+						position: fixed;
+						inset: 0;
+						display: grid;
+						place-items: center;
+						background: #000;
+						cursor: wait;
+					}
+
+					[data-ui="StartupLoading"]::after {
+						content: "";
+						width: 36px;
+						height: 36px;
+						box-sizing: border-box;
+						border: 3px solid #f05bb830;
+						border-top-color: #f05bb8;
+						border-radius: 50%;
+						animation: startup-loading-spin 900ms linear infinite;
+					}
+
+					@keyframes startup-loading-spin {
+						to { transform: rotate(360deg); }
+					}
+				`}</style>
 				<HeadContent />
 			</head>
 			<body
