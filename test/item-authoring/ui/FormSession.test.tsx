@@ -68,6 +68,7 @@ const state = vi.hoisted(() => ({
 				readonly saveFn: () => Promise<boolean>;
 				readonly discardFn: () => void;
 				readonly isDirtyFn: () => boolean;
+				readonly isValidFn: () => boolean | Promise<boolean>;
 		  }
 		| undefined,
 }));
@@ -698,6 +699,65 @@ describe("item section form session", () => {
 		);
 		expect(title.value).toBe("Keep this title");
 		expect(state.navigate).not.toHaveBeenCalled();
+	});
+
+	it("preserves an edited item deleted by MCP until the leave decision, without saving it", async () => {
+		const { container, renderSection } = await render(<IdentitySection />);
+		const title = container.querySelector<HTMLInputElement>('input[name="title"]');
+		if (title === null) throw new Error("Missing item title input.");
+		await changeInput(title, "Unpublished water title");
+		expect(state.unsavedSession?.isDirtyFn()).toBe(true);
+
+		state.persisted = undefined;
+		state.project = {
+			...(state.project as Project),
+			revision: 2,
+			config: {
+				...(state.project as Project).config,
+				items: {},
+			},
+		};
+		await renderSection(<IdentitySection />);
+
+		expect(container.querySelector<HTMLInputElement>('input[name="title"]')?.value).toBe(
+			"Unpublished water title",
+		);
+		expect(
+			container.querySelector('[data-ui="EditorItemDeletedNotice"]')?.textContent,
+		).toContain("deleted");
+		expect(container.querySelector('[data-ui="EditorItemNotFound"]')).toBeNull();
+		const buttonFn = (label: string) =>
+			[
+				...container.querySelectorAll<HTMLButtonElement>("button"),
+			].find((button) => button.textContent === label);
+		expect(buttonFn("Save")?.disabled).toBe(true);
+		expect(await state.unsavedSession?.isValidFn()).toBe(false);
+		await act(async () => {
+			expect(await state.unsavedSession?.saveFn()).toBe(false);
+		});
+		expect(state.saveItem).not.toHaveBeenCalled();
+
+		state.requestLeave.mockResolvedValueOnce(false);
+		await act(async () => {
+			buttonFn("Discard")?.click();
+			await Promise.resolve();
+		});
+		expect(state.navigate).not.toHaveBeenCalled();
+		expect(container.querySelector<HTMLInputElement>('input[name="title"]')?.value).toBe(
+			"Unpublished water title",
+		);
+
+		await act(async () => {
+			buttonFn("Discard")?.click();
+			await Promise.resolve();
+		});
+		expect(state.navigate).toHaveBeenCalledWith(
+			expect.objectContaining({
+				to: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
+			}),
+		);
+		expect(container.querySelector('[data-ui="EditorItemNotFound"]')).not.toBeNull();
+		expect(state.saveItem).not.toHaveBeenCalled();
 	});
 
 	it("retains the local draft across routed section replacement", async () => {

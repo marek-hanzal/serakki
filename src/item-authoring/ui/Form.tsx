@@ -1,5 +1,5 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { useMemo, type PropsWithChildren } from "react";
+import { useMemo, useRef, type PropsWithChildren } from "react";
 import { createDraftFn } from "~/item-authoring/fn/createDraftFn";
 import { FormSession } from "~/item-authoring/ui/FormSession";
 import { NotFound } from "~/item-authoring/ui/NotFound";
@@ -72,11 +72,31 @@ export const Form = ({
 	sectionId = "identity",
 	uid,
 }: FormProps) => {
+	const project = useEditorProject();
 	const draft = useDraft(defaultTitle, uid, resourceUid);
 	const persistedItem = useItemByUid(uid);
-	if (persistedItem === undefined && create !== true) return <NotFound uid={uid} />;
-	const initialItem = persistedItem ?? draft;
-	const isNew = persistedItem === undefined;
+	// Only the already mounted form retains a seed after an MCP deletion; project replacement remounts it.
+	const lastPersistedItem = useRef<
+		| {
+				readonly projectId: string;
+				readonly item: ItemSchema.Type;
+		  }
+		| undefined
+	>(undefined);
+	if (persistedItem !== undefined)
+		lastPersistedItem.current = {
+			projectId: project.projectId,
+			item: persistedItem,
+		};
+	const previous = lastPersistedItem.current;
+	const existingItem =
+		persistedItem ??
+		(previous?.projectId === project.projectId && previous.item.uid === uid
+			? previous.item
+			: undefined);
+	if (existingItem === undefined && create !== true) return <NotFound uid={uid} />;
+	const initialItem = existingItem ?? draft;
+	const isNew = existingItem === undefined;
 	return (
 		<FormSession
 			key={initialItem.uid}
