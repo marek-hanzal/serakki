@@ -1,3 +1,5 @@
+import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
+import type { Project } from "~/project-authoring/type/Project";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Path, Semaphore } from "effect";
 
@@ -30,6 +32,9 @@ const createRepositoryFx = Effect.fn("createFilesystemEditorProjectRepositoryFx"
 	const operations = yield* Semaphore.make(1);
 	const filesystemWrite = yield* createFilesystemWriteFx();
 	const states = new Map<string, ProjectState>();
+	// Accepted Project objects are replaced on writes/Refresh, never mutated in place.
+	// Weak keys retain neither unloaded projects nor an independently updated revision counter.
+	const publicationTokens = new WeakMap<Project, symbol>();
 	const catalog = yield* createProjectCatalogFx({
 		catalogPath,
 		projectsRoot,
@@ -69,8 +74,31 @@ const createRepositoryFx = Effect.fn("createFilesystemEditorProjectRepositoryFx"
 		readStateFx,
 		states,
 	});
+	const readProjectSnapshotFx: OwnedEditorProjectRepository["readProjectSnapshotFx"] = (
+		projectId,
+		knownToken,
+	) =>
+		operations.withPermits(1)(
+			Effect.sync(() => {
+				const project = states.get(projectId)?.project;
+				if (project === undefined) return null;
+				const token = publicationTokens.get(project) ?? Symbol();
+				publicationTokens.set(project, token);
+				if (token === knownToken)
+					return {
+						status: "unchanged",
+						token,
+					};
+				return {
+					status: "changed",
+					token,
+					project: cloneProjectFn(project),
+				};
+			}),
+		);
 	const repository = {
 		awaitIdleFx: operations.withPermits(1)(Effect.void),
+		readProjectSnapshotFx,
 		readResourceLocationFx: ({
 			projectId,
 			resourceUid,
@@ -150,6 +178,8 @@ const createRepositoryFx = Effect.fn("createFilesystemEditorProjectRepositoryFx"
 
 	return {
 		awaitIdleFx: provideFx(repository.awaitIdleFx),
+		readProjectSnapshotFx: (projectId, token) =>
+			provideFx(repository.readProjectSnapshotFx(projectId, token)),
 		readResourceLocationFx: (props) => provideFx(repository.readResourceLocationFx(props)),
 		saveBuildVersionFx: (props) => provideFx(repository.saveBuildVersionFx(props)),
 		buildProjectFx: (props) => provideFx(repository.buildProjectFx(props)),
