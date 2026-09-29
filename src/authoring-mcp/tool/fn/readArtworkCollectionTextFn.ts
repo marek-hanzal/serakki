@@ -1,16 +1,15 @@
 import type { Project } from "~/project-authoring/type/Project";
-import { readArtworkCollectionFn } from "~/artwork-authoring/fn/readArtworkCollectionFn";
+import { createArtworkSearchFn } from "~/artwork-authoring/fn/createArtworkSearchFn";
 import type { ArtworkCollectionInput } from "../ArtworkCollectionInputSchema";
 
 /** Filters, pages, and formats one artwork_collection response. */
 export const readArtworkCollectionTextFn = (project: Project, input: ArtworkCollectionInput) => {
 	const artwork = project.resources.filter(({ type }) => type === "artwork");
-	const matches = readArtworkCollectionFn({
+	const matches = createArtworkSearchFn({
 		config: project.config,
 		filter: input.filter,
-		query: input.query ?? "",
 		resources: artwork,
-	});
+	})(input.query ?? "");
 	const totalPages = Math.ceil(matches.length / input.limit);
 	const pageArtwork = matches.slice((input.page - 1) * input.limit, input.page * input.limit);
 	const hasPreviousPage = input.page > 1;
