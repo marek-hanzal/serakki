@@ -753,6 +753,7 @@ platform-check() {
 		test/project-authoring/filesystem \
 		test/serapack-artifact \
 		test/scripts/serapackBuild.test.ts \
+		test/serakki-cli/command/PackCommand.test.ts \
 		test/serakki-cli/command/SerakkiCli.test.ts \
 		test/game-config-source \
 		test/game-config-compiler/fx/readGameSourceFilesFx.test.ts

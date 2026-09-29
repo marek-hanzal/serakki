@@ -17,15 +17,18 @@ namespace runPackCommandFx {
 	export interface Props {
 		readonly input: string;
 		readonly silent: boolean;
+		readonly skipValidation: boolean;
 	}
 }
 
 const runPackCommandFx = Effect.fn("runPackCommandFx")(function* ({
 	input,
 	silent,
+	skipValidation,
 }: runPackCommandFx.Props) {
 	const result = yield* packDirectoryFx({
 		input,
+		skipValidation,
 	}).pipe(
 		Effect.catch((error) =>
 			error instanceof GameValidationError
@@ -66,10 +69,17 @@ export const PackCommand = ({ input, name = "pack" }: PackCommand.Props) =>
 					"Suppress warning diagnostics; errors and command results are still printed.",
 				),
 			),
+			skipValidation: Flag.Boolean("skip-validation").pipe(
+				Flag.withDefault(false),
+				Flag.withDescription(
+					"Trust a prior validation of these exact sources and skip semantic and media checks.",
+				),
+			),
 		},
-		({ input, silent }) =>
+		({ input, silent, skipValidation }) =>
 			runPackCommandFx({
 				input,
 				silent,
+				skipValidation,
 			}),
 	).pipe(Command.withDescription("Pack one portable game project into an `.serapack` file."));

@@ -1,6 +1,6 @@
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { execFile } from "node:child_process";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { Effect } from "effect";
@@ -21,7 +21,7 @@ beforeEach(async () => {
 
 afterEach(async () => harness.close());
 
-const runPack = (root: string, silent = false) =>
+const runPack = (root: string, silent = false, skipValidation = false) =>
 	execFileAsync(
 		process.execPath,
 		[
@@ -33,6 +33,11 @@ const runPack = (root: string, silent = false) =>
 			...(silent
 				? [
 						"--silent",
+					]
+				: []),
+			...(skipValidation
+				? [
+						"--skip-validation",
 					]
 				: []),
 		],
@@ -111,5 +116,39 @@ describe("game pack CLI", () => {
 		const packed = await runPack(root, true);
 		expect(packed.stderr).not.toContain("WARNING resource:unused");
 		expect(packed.stdout).toContain("Building Serapack");
+	}, 30_000);
+
+	it("rejects corrupt resource bytes in validate and pack, while the trusted pack flag skips that check", async () => {
+		const root = await harness.createExternalProject("cli-media-admission");
+		await writeFile(join(root, "image", "broken.png"), "not a PNG");
+		await writeFile(join(root, "image", "broken.json"), '{"title":"Broken"}');
+
+		await expect(runValidate(root)).rejects.toBeDefined();
+		await expect(runPack(root)).rejects.toBeDefined();
+		await expect(runPack(root, false, true)).resolves.toMatchObject({
+			stdout: expect.stringContaining("Building Serapack"),
+		});
+	}, 30_000);
+
+	it("skips semantic checks only when pack is explicitly trusted", async () => {
+		const root = await harness.createExternalProject("cli-semantic-admission");
+		const gamePath = join(root, "game.json");
+		const game = JSON.parse(await readFile(gamePath, "utf8"));
+		await writeFile(
+			gamePath,
+			JSON.stringify({
+				...game,
+				start: {
+					...game.start,
+					spaces: [],
+				},
+			}),
+		);
+
+		await expect(runValidate(root)).rejects.toBeDefined();
+		await expect(runPack(root)).rejects.toBeDefined();
+		await expect(runPack(root, false, true)).resolves.toMatchObject({
+			stdout: expect.stringContaining("Building Serapack"),
+		});
 	}, 30_000);
 });

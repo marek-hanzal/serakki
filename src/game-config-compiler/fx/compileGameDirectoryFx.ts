@@ -10,6 +10,7 @@ import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGam
 export namespace compileGameDirectoryFx {
 	export interface Props {
 		input: string;
+		skipValidation?: boolean;
 	}
 }
 
@@ -23,6 +24,7 @@ export namespace compileGameDirectoryFx {
  */
 export const compileGameDirectoryFx = Effect.fn("compileGameDirectoryFx")(function* ({
 	input,
+	skipValidation = false,
 }: compileGameDirectoryFx.Props) {
 	const sourceFiles = yield* readGameSourceFilesFx({
 		input,
@@ -30,7 +32,7 @@ export const compileGameDirectoryFx = Effect.fn("compileGameDirectoryFx")(functi
 	const resources = yield* readResourceDescriptorsFx({
 		input,
 	});
-	const compilation = yield* compileGameSourcesFx(sourceFiles.sources);
+	const compilation = yield* compileGameSourcesFx(sourceFiles.sources, skipValidation);
 	const diagnostics = [
 		...sourceFiles.diagnostics,
 		...compilation.diagnostics,
@@ -44,11 +46,13 @@ export const compileGameDirectoryFx = Effect.fn("compileGameDirectoryFx")(functi
 			json: sourceFiles.sources.length,
 		};
 	}
-	const resourceDiagnostics = validateGameResourcesFn({
-		config: prepareGameConfigFn(compilation.config),
-		provenance: prepareGameSourceProvenanceFn(compilation.provenance),
-		resources,
-	});
+	const resourceDiagnostics = skipValidation
+		? []
+		: validateGameResourcesFn({
+				config: prepareGameConfigFn(compilation.config),
+				provenance: prepareGameSourceProvenanceFn(compilation.provenance),
+				resources,
+			});
 
 	return {
 		...compilation,
