@@ -40,22 +40,26 @@ const harnessFn = async () => {
 			terminateFn();
 		}
 	}
-	const worker = new TestWorker();
+	const workers: TestWorker[] = [];
 	const scope = Effect.runSync(Scope.make());
 	const graph = await Effect.runPromise(
-		createEditorGraphWorkerFx(() => worker).pipe(Effect.provideService(Scope.Scope, scope)),
+		createEditorGraphWorkerFx(() => {
+			const worker = new TestWorker();
+			workers.push(worker);
+			return worker;
+		}).pipe(Effect.provideService(Scope.Scope, scope)),
 	);
 	return {
 		graph,
 		sent,
 		terminateFn,
-		replyFn: (response: GraphWorkerResponse) =>
-			worker.dispatchEvent(
+		replyFn: (response: GraphWorkerResponse, index = workers.length - 1) =>
+			workers[index]?.dispatchEvent(
 				new MessageEvent("message", {
 					data: response,
 				}),
 			),
-		failFn: () => worker.dispatchEvent(new Event("messageerror")),
+		failFn: () => workers.at(-1)?.dispatchEvent(new Event("messageerror")),
 		closeFn: () => Effect.runPromise(Scope.close(scope, Exit.void)),
 	};
 };
@@ -198,18 +202,22 @@ it("cancels a publication without allowing its late acknowledgement to bind the 
 		await vi.waitFor(() => expect(harness.sent).toHaveLength(1));
 		controller.abort();
 		await expect(obsolete).resolves.toBe("cancelled");
+		expect(harness.terminateFn).toHaveBeenCalledTimes(1);
 		const current = Effect.runPromise(
 			harness.graph.publishFx({
 				...project,
 			}),
 		);
-		await vi.waitFor(() => expect(harness.sent).toHaveLength(3));
-		harness.replyFn({
-			status: "published",
-			requestId: 1,
-			projectId: project.projectId,
-			revision: project.revision,
-		});
+		await vi.waitFor(() => expect(harness.sent).toHaveLength(2));
+		harness.replyFn(
+			{
+				status: "published",
+				requestId: 1,
+				projectId: project.projectId,
+				revision: project.revision,
+			},
+			0,
+		);
 		harness.replyFn({
 			status: "published",
 			requestId: 2,
@@ -219,8 +227,8 @@ it("cancels a publication without allowing its late acknowledgement to bind the 
 		const snapshot = await current;
 		const query = readItemConnectionQueryFn("A", "all");
 		const reply = Effect.runPromise(snapshot.queryFx(query));
-		await vi.waitFor(() => expect(harness.sent).toHaveLength(4));
-		expect(harness.sent[3]).toEqual({
+		await vi.waitFor(() => expect(harness.sent).toHaveLength(3));
+		expect(harness.sent[2]).toEqual({
 			kind: "query",
 			requestId: 3,
 			publicationId: 2,
@@ -234,7 +242,7 @@ it("cancels a publication without allowing its late acknowledgement to bind the 
 		});
 		await expect(reply).resolves.toEqual(resultFn());
 		const wrong = Effect.runPromise(harness.graph.publishFx(project).pipe(Effect.flip));
-		await vi.waitFor(() => expect(harness.sent).toHaveLength(5));
+		await vi.waitFor(() => expect(harness.sent).toHaveLength(4));
 		harness.replyFn({
 			status: "published",
 			requestId: 4,
@@ -245,4 +253,9 @@ it("cancels a publication without allowing its late acknowledgement to bind the 
 	} finally {
 		await harness.closeFn();
 	}
+	expect(harness.terminateFn).toHaveBeenCalledTimes(2);
+	await expect(Effect.runPromise(harness.graph.publishFx(project))).rejects.toThrow(
+		"session closed",
+	);
+	expect(harness.terminateFn).toHaveBeenCalledTimes(2);
 });
