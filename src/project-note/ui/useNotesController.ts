@@ -27,6 +27,7 @@ export namespace useNotesController {
 		readonly editItemUids: ReadonlyArray<string>;
 		readonly editResourceUids: ReadonlyArray<string>;
 		readonly editingNoteId?: string;
+		readonly editingNoteUnavailable: boolean;
 		readonly error?: unknown;
 		readonly loaded: boolean;
 		readonly loading: boolean;
@@ -70,16 +71,6 @@ export const useNotesController = ({
 	const [newContent, setNewContentFn] = useState("");
 	const editingNoteId = editingNote?.noteId;
 
-	useEffect(() => {
-		if (editingNoteId === undefined || notes.some((note) => note.noteId === editingNoteId))
-			return;
-		setEditingNoteFn(undefined);
-		setEditContentFn("");
-	}, [
-		editingNoteId,
-		notes,
-	]);
-
 	const newContentLength = newContent.trim().length;
 	const editContentLength = editContent.trim().length;
 	const canCreate =
@@ -95,6 +86,22 @@ export const useNotesController = ({
 		(editContent !== editingNote.content ||
 			!sameUidsFn(editItemUids, editingNote.itemUids) ||
 			!sameUidsFn(editResourceUids, editingNote.resourceUids));
+	const editingNoteUnavailable =
+		editingNote !== undefined && !notes.some((note) => note.noteId === editingNote.noteId);
+
+	useEffect(() => {
+		// A refreshed list can lose an edit's source without owning its local draft.
+		// Only pristine, settled edits may close implicitly; Save retains the original timestamp.
+		if (!loaded || pending || editDirty || !editingNoteUnavailable) return;
+		setEditingNoteFn(undefined);
+		setEditContentFn("");
+	}, [
+		editDirty,
+		editingNoteUnavailable,
+		loaded,
+		pending,
+	]);
+
 	const dirtyRef = useRef(newDirty || editDirty);
 	dirtyRef.current = newDirty || editDirty;
 	const persistNewFn = async () => {
@@ -239,6 +246,7 @@ export const useNotesController = ({
 		editContent,
 		editItemUids,
 		editResourceUids,
+		editingNoteUnavailable,
 		...(editingNoteId === undefined
 			? {}
 			: {
@@ -254,7 +262,14 @@ export const useNotesController = ({
 		newContent,
 		newItemUids,
 		newResourceUids,
-		notes,
+		// This is a presentation row, not a recreated entry in the canonical Notes stream.
+		notes:
+			editingNote !== undefined && editingNoteUnavailable
+				? [
+						editingNote,
+						...notes,
+					]
+				: notes,
 		pending,
 		removeFn,
 		retryFn,
