@@ -243,6 +243,25 @@ describe("registerEditorProjectIpcFx", () => {
 		expect(commit.config.itemById.get("water")).toEqual(read.config.itemById.get("water"));
 		expect(commit.previousRevision).toBe(0);
 		expect(commit.revision).toBe(1);
+		expect(read.version).toEqual(editorProjectIpcProject.version);
+		expect(read.createdAtMs).toBe(editorProjectIpcProject.createdAtMs);
+		expect(read.updatedAtMs).toBe(editorProjectIpcProject.updatedAtMs);
+		expect(read.resources.map((resource) => resource.uid)).toEqual([
+			"hero",
+			"item-water",
+		]);
+		const readItem = read.config.itemById.get("water");
+		const commitItem = commit.config.itemById.get("water");
+		if (readItem === undefined || commitItem === undefined)
+			throw new Error("Missing admitted Item.");
+		readItem.title = "Read caller edit";
+		commitItem.title = "Commit caller edit";
+		read.version.minor += 1;
+		expect(readWire.value.config.items.water.title).toBe("Water");
+		expect(commitWire.value.config.items.water.title).toBe("Water");
+		expect(editorProjectIpcProject.config.itemById.get("water")?.title).toBe("Water");
+		expect(editorProjectIpcCommit.config.itemById.get("water")?.title).toBe("Water");
+		expect(readWire.value.version).toEqual(editorProjectIpcProject.version);
 	});
 
 	it("validates and forwards every ready project operation", async () => {
