@@ -119,8 +119,12 @@ describe("repository Serapack build cache", () => {
 		const cached = join(root, ".ci-cache/serakki.serapack");
 		await mkdir(join(root, ".ci-cache"));
 		await writeFile(cached, "cached pack");
-		await rm(join(root, "game/serakki"), { recursive: true });
-		await runFn("game:pack", { SERAKKI_PREBUILT_SERAPACK: cached });
+		await rm(join(root, "game/serakki"), {
+			recursive: true,
+		});
+		await runFn("game:pack", {
+			SERAKKI_PREBUILT_SERAPACK: cached,
+		});
 		expect(await readFile(join(root, artifact), "utf8")).toBe("cached pack");
 		await expect(
 			runFn("game:pack", {
