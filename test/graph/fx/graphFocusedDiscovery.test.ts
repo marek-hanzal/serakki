@@ -44,11 +44,15 @@ it("searches canonical node names and identities across kinds and rebuilds after
 		),
 	};
 	const candle = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "search",
-			query: "Candle",
-			limit: 1,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "search",
+					query: "Candle",
+					limit: 1,
+				}),
+			),
+		),
 	);
 	expect(candle.nodes).toEqual([
 		{
@@ -81,33 +85,45 @@ it("searches canonical node names and identities across kinds and rebuilds after
 		],
 	]) {
 		const result = await Effect.runPromise(
-			graph.discoveryFx(project, {
-				kind: "search",
-				query,
-				nodeKinds: [
-					kind,
-				],
-			}),
+			graph.publishFx(project).pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						kind: "search",
+						query,
+						nodeKinds: [
+							kind,
+						],
+					}),
+				),
+			),
 		);
 		expect(result.nodes[0].id).toBe(id);
 		expect(result.operations).toEqual([]);
 	}
 	const wrongKind = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "search",
-			query: "Candle",
-			nodeKinds: [
-				"template",
-			],
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "search",
+					query: "Candle",
+					nodeKinds: [
+						"template",
+					],
+				}),
+			),
+		),
 	);
 	expect(wrongKind.status).toBe("no");
 	requireConfigItem(project.config, "A").title = "Lantern";
 	const refreshed = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "search",
-			query: "Lantern",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "search",
+					query: "Lantern",
+				}),
+			),
+		),
 	);
 	expect(refreshed.nodes[0].id).toBe("item:A");
 	expect(refreshed.snapshotId).not.toBe(candle.snapshotId);
@@ -139,22 +155,34 @@ it("pages direct occurrences without duplicates and binds connections cursors to
 		limit: 1,
 	};
 	const complete = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			...query,
-			limit: 50,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					...query,
+					limit: 50,
+				}),
+			),
+		),
 	);
-	const first = await Effect.runPromise(graph.discoveryFx(project, query));
+	const first = await Effect.runPromise(
+		graph
+			.publishFx(project)
+			.pipe(Effect.flatMap((publishedGraph) => publishedGraph.discoveryFx(query))),
+	);
 	const ids = first.edges.map((edge) => edge.id);
 	let cursor = first.nextCursor;
 	while (cursor !== undefined) {
 		const page = await Effect.runPromise(
-			graph.discoveryFx(project, {
-				...query,
-				revision: first.revision,
-				snapshotId: first.snapshotId,
-				cursor,
-			}),
+			graph.publishFx(project).pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						...query,
+						revision: first.revision,
+						snapshotId: first.snapshotId,
+						cursor,
+					}),
+				),
+			),
 		);
 		ids.push(...page.edges.map((edge) => edge.id));
 		cursor = page.nextCursor;
@@ -177,28 +205,41 @@ it("pages direct occurrences without duplicates and binds connections cursors to
 	]) {
 		const error = await Effect.runPromise(
 			graph
-				.discoveryFx(project, {
-					...changed,
-					cursor: first.nextCursor,
-				})
+				.publishFx(project)
+				.pipe(
+					Effect.flatMap((publishedGraph) =>
+						publishedGraph.discoveryFx({
+							...changed,
+							cursor: first.nextCursor,
+						}),
+					),
+				)
 				.pipe(Effect.flip),
 		);
 		expect(error.reason).toBe("invalid-query");
 	}
 	const bounded = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			...query,
-			limit: 50,
-			maxExpansions: 1,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					...query,
+					limit: 50,
+					maxExpansions: 1,
+				}),
+			),
+		),
 	);
 	expect(bounded.reasons).toContain("expansions");
 	expect(bounded.nextCursor).toBeDefined();
 	const counterpart = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			...query,
-			to: "item:B",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					...query,
+					to: "item:B",
+				}),
+			),
+		),
 	);
 	expect(counterpart.edges.map((edge) => edge.to)).toEqual([
 		"item:B",
@@ -212,10 +253,15 @@ it("pages direct occurrences without duplicates and binds connections cursors to
 		(
 			await Effect.runPromise(
 				graph
-					.discoveryFx(revised, {
-						...query,
-						cursor: first.nextCursor,
-					})
+					.publishFx(revised)
+					.pipe(
+						Effect.flatMap((publishedGraph) =>
+							publishedGraph.discoveryFx({
+								...query,
+								cursor: first.nextCursor,
+							}),
+						),
+					)
 					.pipe(Effect.flip),
 			)
 		).reason,
@@ -240,18 +286,37 @@ it("requires explicit edge scope for deep discovery without restricting the inte
 		maxDepth: 2,
 	};
 	expect(
-		(await Effect.runPromise(graph.discoveryFx(project, query).pipe(Effect.flip))).reason,
+		(
+			await Effect.runPromise(
+				graph
+					.publishFx(project)
+					.pipe(Effect.flatMap((publishedGraph) => publishedGraph.discoveryFx(query)))
+					.pipe(Effect.flip),
+			)
+		).reason,
 	).toBe("invalid-query");
-	expect((await Effect.runPromise(graph.queryFx(project, query))).status).toBe("yes");
 	expect(
 		(
 			await Effect.runPromise(
-				graph.discoveryFx(project, {
-					...query,
-					kinds: [
-						"merge-target",
-					],
-				}),
+				graph
+					.publishFx(project)
+					.pipe(Effect.flatMap((publishedGraph) => publishedGraph.queryFx(query))),
+			)
+		).status,
+	).toBe("yes");
+	expect(
+		(
+			await Effect.runPromise(
+				graph.publishFx(project).pipe(
+					Effect.flatMap((publishedGraph) =>
+						publishedGraph.discoveryFx({
+							...query,
+							kinds: [
+								"merge-target",
+							],
+						}),
+					),
+				),
 			)
 		).nodes.map((node) => node.id),
 	).toContain("item:C");

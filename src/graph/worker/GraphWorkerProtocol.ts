@@ -4,9 +4,14 @@ import type { GraphResult } from "~/graph/type/GraphResult";
 
 export type GraphWorkerRequest =
 	| {
-			readonly kind: "query";
+			readonly kind: "publish";
 			readonly requestId: number;
 			readonly project: Project;
+	  }
+	| {
+			readonly kind: "query";
+			readonly requestId: number;
+			readonly publicationId: number;
 			readonly query: GraphQuerySchema.Type;
 	  }
 	| {
@@ -17,7 +22,14 @@ export type GraphWorkerRequest =
 export type GraphWorkerResponse =
 	| {
 			readonly requestId: number;
+			readonly status: "published";
+			readonly projectId: string;
+			readonly revision: number;
+	  }
+	| {
+			readonly requestId: number;
 			readonly status: "success";
+			readonly publicationId: number;
 			readonly result: GraphResult;
 	  }
 	| {

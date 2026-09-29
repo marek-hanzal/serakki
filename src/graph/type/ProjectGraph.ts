@@ -1,29 +1,8 @@
 import type { Effect } from "effect";
 import type { Project } from "~/project-authoring/type/Project";
-import type { GraphResult } from "~/graph/type/GraphResult";
-import type { GraphQueryError } from "~/graph/error/GraphQueryError";
-import type {
-	GraphDiscoveryResult,
-	GraphBatchResult,
-	GraphOperationReadResult,
-} from "~/graph/type/GraphDiscoveryResult";
+import type { ProjectGraphSnapshot } from "~/graph/type/ProjectGraphSnapshot";
 
-/** One session-local revision cache; no project data or database escapes this capability. */
+/** Accepts explicit project publications; no caller-owned data escapes into query readers. */
 export interface ProjectGraph {
-	readonly queryFx: (
-		project: Project,
-		input: unknown,
-	) => Effect.Effect<GraphResult, GraphQueryError>;
-	readonly discoveryFx: (
-		project: Project,
-		input: unknown,
-	) => Effect.Effect<GraphDiscoveryResult, GraphQueryError>;
-	readonly batchFx: (
-		project: Project,
-		input: unknown,
-	) => Effect.Effect<GraphBatchResult, GraphQueryError>;
-	readonly readOperationsFx: (
-		project: Project,
-		input: unknown,
-	) => Effect.Effect<GraphOperationReadResult, GraphQueryError>;
+	readonly publishFx: (project: Project) => Effect.Effect<ProjectGraphSnapshot>;
 }

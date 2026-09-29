@@ -35,10 +35,14 @@ it("discovers indexed operations without a root, including owners with no relati
 		amount: 3,
 	};
 	const operations = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			owner: "item:A",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					owner: "item:A",
+				}),
+			),
+		),
 	);
 	expect(operations.operations.map((operation) => operation.kind).sort()).toEqual([
 		"depletion",
@@ -47,33 +51,45 @@ it("discovers indexed operations without a root, including owners with no relati
 		"merge",
 	]);
 	const targets = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			operationKinds: [
-				"merge",
-			],
-			participant: "item:B",
-			role: "target",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					operationKinds: [
+						"merge",
+					],
+					participant: "item:B",
+					role: "target",
+				}),
+			),
+		),
 	);
 	expect(targets.operations.map((operation) => operation.owner).sort()).toEqual([
 		"item:A",
 		"item:C",
 	]);
 	const owners = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			participant: "item:B",
-			role: "owner",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					participant: "item:B",
+					role: "owner",
+				}),
+			),
+		),
 	);
 	expect(owners.status).toBe("no");
 	expect(owners.truncated).toBe(false);
 	const both = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "connections",
-			from: "item:B",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "connections",
+					from: "item:B",
+				}),
+			),
+		),
 	);
 	expect(both.operations.map((operation) => operation.owner).sort()).toEqual([
 		"item:A",
@@ -105,16 +121,24 @@ it("continues operation listings without duplicates and binds cursors to filters
 		],
 		limit: 1,
 	};
-	const first = await Effect.runPromise(graph.discoveryFx(project, query));
+	const first = await Effect.runPromise(
+		graph
+			.publishFx(project)
+			.pipe(Effect.flatMap((publishedGraph) => publishedGraph.discoveryFx(query))),
+	);
 	expect(first.reasons).toEqual([
 		"limit",
 	]);
 	const second = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			...query,
-			cursor: first.nextCursor,
-			limit: 2,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					...query,
+					cursor: first.nextCursor,
+					limit: 2,
+				}),
+			),
+		),
 	);
 	expect(second.truncated).toBe(false);
 	expect(second.nextCursor).toBeUndefined();
@@ -126,20 +150,30 @@ it("continues operation listings without duplicates and binds cursors to filters
 	expect(second.snapshotId).toBe(first.snapshotId);
 	const changedFilter = await Effect.runPromise(
 		graph
-			.discoveryFx(project, {
-				...query,
-				owner: "item:A",
-				cursor: first.nextCursor,
-			})
+			.publishFx(project)
+			.pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						...query,
+						owner: "item:A",
+						cursor: first.nextCursor,
+					}),
+				),
+			)
 			.pipe(Effect.flip),
 	);
 	expect(changedFilter.reason).toBe("invalid-query");
 	const malformed = await Effect.runPromise(
 		graph
-			.discoveryFx(project, {
-				...query,
-				cursor: "garbage",
-			})
+			.publishFx(project)
+			.pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						...query,
+						cursor: "garbage",
+					}),
+				),
+			)
 			.pipe(Effect.flip),
 	);
 	expect(malformed.reason).toBe("invalid-query");
@@ -147,10 +181,15 @@ it("continues operation listings without duplicates and binds cursors to filters
 	requireConfigItem(refreshed.config, "A").title = "Fresh";
 	const stale = await Effect.runPromise(
 		graph
-			.discoveryFx(refreshed, {
-				...query,
-				cursor: first.nextCursor,
-			})
+			.publishFx(refreshed)
+			.pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						...query,
+						cursor: first.nextCursor,
+					}),
+				),
+			)
 			.pipe(Effect.flip),
 	);
 	expect(stale.reason).toBe("stale-snapshot");
@@ -169,9 +208,13 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 		],
 	]);
 	const discovery = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+				}),
+			),
+		),
 	);
 	const [first, second] = discovery.operations;
 	const input = {
@@ -184,7 +227,11 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 			"missing",
 		],
 	};
-	const hydrated = await Effect.runPromise(graph.readOperationsFx(project, input));
+	const hydrated = await Effect.runPromise(
+		graph
+			.publishFx(project)
+			.pipe(Effect.flatMap((publishedGraph) => publishedGraph.readOperationsFx(input))),
+	);
 	expect(hydrated.operations.map((operation) => operation.id)).toEqual([
 		second.id,
 		first.id,
@@ -200,13 +247,21 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 	const selected = hydrated.operations[0];
 	if (selected.kind !== "merge") throw new Error("Expected a hydrated merge.");
 	selected.data.action = "consume";
-	const reread = await Effect.runPromise(graph.readOperationsFx(structuredClone(project), input));
+	const reread = await Effect.runPromise(
+		graph
+			.publishFx(structuredClone(project))
+			.pipe(Effect.flatMap((publishedGraph) => publishedGraph.readOperationsFx(input))),
+	);
 	expect(reread.operations[0]).toEqual(original);
 	const unchanged = await Effect.runPromise(
-		graph.discoveryFx(structuredClone(project), {
-			kind: "connections",
-			from: "item:A",
-		}),
+		graph.publishFx(structuredClone(project)).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "connections",
+					from: "item:A",
+				}),
+			),
+		),
 	);
 	expect(unchanged.snapshotId).toBe(discovery.snapshotId);
 	const revised = {
@@ -214,12 +269,30 @@ it("hydrates only selected canonical operations, deduplicates requests and rejec
 		revision: 2,
 	};
 	expect(
-		(await Effect.runPromise(graph.readOperationsFx(revised, input).pipe(Effect.flip))).reason,
+		(
+			await Effect.runPromise(
+				graph
+					.publishFx(revised)
+					.pipe(
+						Effect.flatMap((publishedGraph) => publishedGraph.readOperationsFx(input)),
+					)
+					.pipe(Effect.flip),
+			)
+		).reason,
 	).toBe("stale-revision");
 	const changed = structuredClone(project);
 	requireConfigItem(changed.config, "A").merge!.reverse();
 	expect(
-		(await Effect.runPromise(graph.readOperationsFx(changed, input).pipe(Effect.flip))).reason,
+		(
+			await Effect.runPromise(
+				graph
+					.publishFx(changed)
+					.pipe(
+						Effect.flatMap((publishedGraph) => publishedGraph.readOperationsFx(input)),
+					)
+					.pipe(Effect.flip),
+			)
+		).reason,
 	).toBe("stale-snapshot");
 });
 
@@ -249,44 +322,52 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 	};
 	const [batch, latest] = await Promise.all([
 		Effect.runPromise(
-			graph.batchFx(project, {
-				queries: [
-					{
-						id: "first",
-						query: {
-							kind: "connections",
-							from: "item:A",
-						},
-					},
-					{
-						id: "repeat",
-						query: {
-							kind: "connections",
-							from: "item:A",
-						},
-					},
-					{
-						id: "missing",
-						query: {
-							kind: "connections",
-							from: "item:absent",
-						},
-					},
-					{
-						id: "invalid",
-						query: {
-							kind: "path",
-							from: "item:A",
-						},
-					},
-				],
-			}),
+			graph.publishFx(project).pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.batchFx({
+						queries: [
+							{
+								id: "first",
+								query: {
+									kind: "connections",
+									from: "item:A",
+								},
+							},
+							{
+								id: "repeat",
+								query: {
+									kind: "connections",
+									from: "item:A",
+								},
+							},
+							{
+								id: "missing",
+								query: {
+									kind: "connections",
+									from: "item:absent",
+								},
+							},
+							{
+								id: "invalid",
+								query: {
+									kind: "path",
+									from: "item:A",
+								},
+							},
+						],
+					}),
+				),
+			),
 		),
 		Effect.runPromise(
-			graph.discoveryFx(next, {
-				kind: "connections",
-				from: "item:A",
-			}),
+			graph.publishFx(next).pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						kind: "connections",
+						from: "item:A",
+					}),
+				),
+			),
 		),
 	]);
 	expect(batch.revision).toBe(1);
@@ -301,17 +382,22 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 	expect(batch.queries[3].error?.reason).toBe("invalid-query");
 	const failed = await Effect.runPromise(
 		graph
-			.batchFx(next, {
-				snapshotId: batch.snapshotId,
-				queries: [
-					{
-						id: "q",
-						query: {
-							kind: "operations",
-						},
-					},
-				],
-			})
+			.publishFx(next)
+			.pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.batchFx({
+						snapshotId: batch.snapshotId,
+						queries: [
+							{
+								id: "q",
+								query: {
+									kind: "operations",
+								},
+							},
+						],
+					}),
+				),
+			)
 			.pipe(Effect.flip),
 	);
 	expect(failed.reason).toBe("stale-snapshot");
@@ -330,20 +416,28 @@ it("returns resumable partial operation discovery when the expansion budget is e
 		],
 	]);
 	const first = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			maxExpansions: 1,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					maxExpansions: 1,
+				}),
+			),
+		),
 	);
 	expect(first.status).toBe("yes");
 	expect(first.reasons).toEqual([
 		"expansions",
 	]);
 	const second = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			cursor: first.nextCursor,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					cursor: first.nextCursor,
+				}),
+			),
+		),
 	);
 	expect(second.truncated).toBe(false);
 	expect(second.operations).toHaveLength(1);
@@ -367,25 +461,34 @@ it("interrupts a batch without publishing partial results or poisoning the captu
 				),
 			);
 			const batch = yield* graph
-				.batchFx(project, {
-					queries: [
-						{
-							id: "operations",
-							query: {
-								kind: "operations",
-								limit: 200,
-							},
-						},
-					],
-				})
+				.publishFx(project)
+				.pipe(
+					Effect.flatMap((publishedGraph) =>
+						publishedGraph.batchFx({
+							queries: [
+								{
+									id: "operations",
+									query: {
+										kind: "operations",
+										limit: 200,
+									},
+								},
+							],
+						}),
+					),
+				)
 				.pipe(Effect.forkChild);
 			yield* Effect.yieldNow;
 			yield* Fiber.interrupt(batch);
 			expect(Exit.isFailure(yield* Fiber.await(batch))).toBe(true);
-			const next = yield* graph.discoveryFx(project, {
-				kind: "operations",
-				limit: 200,
-			});
+			const next = yield* graph.publishFx(project).pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						kind: "operations",
+						limit: 200,
+					}),
+				),
+			);
 			expect(next.operations).toHaveLength(130);
 			expect(next.truncated).toBe(false);
 		}),
@@ -405,10 +508,15 @@ it("marks an operation timeout before any result as unknown and allows continuat
 			const clock = yield* Clock.Clock;
 			let reads = 0;
 			const timed = yield* graph
-				.discoveryFx(project, {
-					kind: "operations",
-					timeoutMs: 1,
-				})
+				.publishFx(project)
+				.pipe(
+					Effect.flatMap((publishedGraph) =>
+						publishedGraph.discoveryFx({
+							kind: "operations",
+							timeoutMs: 1,
+						}),
+					),
+				)
 				.pipe(
 					Effect.provideService(Clock.Clock, {
 						currentTimeMillis: Effect.sync(() => reads++ * 2),
@@ -424,10 +532,14 @@ it("marks an operation timeout before any result as unknown and allows continuat
 			expect(timed.reasons).toEqual([
 				"timeout",
 			]);
-			const resumed = yield* graph.discoveryFx(project, {
-				kind: "operations",
-				cursor: timed.nextCursor,
-			});
+			const resumed = yield* graph.publishFx(project).pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						kind: "operations",
+						cursor: timed.nextCursor,
+					}),
+				),
+			);
 			expect(resumed.status).toBe("yes");
 			expect(resumed.operations).toHaveLength(1);
 		}),

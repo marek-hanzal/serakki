@@ -82,8 +82,11 @@ const createRepositoryFx = Effect.fn("createFilesystemEditorProjectRepositoryFx"
 			Effect.sync(() => {
 				const project = states.get(projectId)?.project;
 				if (project === undefined) return null;
-				const token = publicationTokens.get(project) ?? Symbol();
-				publicationTokens.set(project, token);
+				let token = publicationTokens.get(project);
+				if (token === undefined) {
+					token = Symbol();
+					publicationTokens.set(project, token);
+				}
 				if (token === knownToken)
 					return {
 						status: "unchanged",

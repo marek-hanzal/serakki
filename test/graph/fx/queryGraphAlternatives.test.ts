@@ -171,11 +171,15 @@ it("keeps mutually exclusive branches grouped through a portal and a template ra
 	};
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const result = await Effect.runPromise(
-		graph.queryFx(project, {
-			kind: "traverse",
-			from: "space:0",
-			maxDepth: 8,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					kind: "traverse",
+					from: "space:0",
+					maxDepth: 8,
+				}),
+			),
+		),
 	);
 	expect(result.nodes.map((node) => node.id)).toEqual(
 		expect.arrayContaining([
@@ -213,12 +217,16 @@ it("keeps mutually exclusive branches grouped through a portal and a template ra
 	]);
 	expect(new Set(branchEdges.map((edge) => edge.annotations.setId)).size).toBe(2);
 	const portalPath = await Effect.runPromise(
-		graph.queryFx(project, {
-			kind: "path",
-			from: "item:A",
-			to: "item:C",
-			maxDepth: 5,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					kind: "path",
+					from: "item:A",
+					to: "item:C",
+					maxDepth: 5,
+				}),
+			),
+		),
 	);
 	expect(portalPath.paths[0].nodes).toEqual([
 		"item:A",

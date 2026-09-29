@@ -6,11 +6,11 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Project } from "~/project-authoring/type/Project";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
-import type { EditorGraphWorker } from "~/graph/worker/createEditorGraphWorkerFx";
+import type { EditorGraphSnapshot } from "~/graph/worker/createEditorGraphWorkerFx";
 
 const state = vi.hoisted<{
 	project: Project | undefined;
-	worker: EditorGraphWorker | undefined;
+	worker: EditorGraphSnapshot | undefined;
 }>(() => ({
 	project: undefined,
 	worker: undefined,
@@ -64,18 +64,16 @@ it("hides a settled old revision immediately, aborts obsolete queries, and rejec
 	const pending: Array<{
 		readonly signal: AbortSignal;
 		readonly resolveFn: (result: GraphResult) => void;
-		readonly project: Project;
 		readonly query: GraphQuerySchema.Type;
 	}> = [];
 	state.worker = {
-		queryFx: (project, query) =>
+		queryFx: (query) =>
 			Effect.promise(
 				(signal) =>
 					new Promise((resolveFn) => {
 						pending.push({
 							signal,
 							resolveFn,
-							project,
 							query,
 						});
 					}),

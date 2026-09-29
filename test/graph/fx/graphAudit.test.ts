@@ -10,10 +10,14 @@ it("distinguishes disconnected items, rule references, authored sources, usage a
 	const audited = async (audit: string) =>
 		(
 			await Effect.runPromise(
-				graph.discoveryFx(project, {
-					kind: "audit",
-					audit,
-				}),
+				graph.publishFx(project).pipe(
+					Effect.flatMap((publishedGraph) =>
+						publishedGraph.discoveryFx({
+							kind: "audit",
+							audit,
+						}),
+					),
+				),
 			)
 		).audit!.matches.map((m) => m.nodeId);
 	expect(await audited("dangling")).toEqual([
@@ -51,7 +55,11 @@ it("pins stable audit pages and detached counts to their mode and exact snapshot
 		audit: "dangling",
 		limit: 1,
 	};
-	const first = await Effect.runPromise(graph.discoveryFx(project, query));
+	const first = await Effect.runPromise(
+		graph
+			.publishFx(project)
+			.pipe(Effect.flatMap((publishedGraph) => publishedGraph.discoveryFx(query))),
+	);
 	expect(first.audit).toMatchObject({
 		count: 2,
 		complete: true,
@@ -61,20 +69,28 @@ it("pins stable audit pages and detached counts to their mode and exact snapshot
 	// A caller cannot mutate the frozen analysis retained by its continuation.
 	Reflect.set(first.audit!.matches, "length", 0);
 	const second = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			...query,
-			cursor: first.nextCursor,
-			snapshotId: first.snapshotId,
-			revision: first.revision,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					...query,
+					cursor: first.nextCursor,
+					snapshotId: first.snapshotId,
+					revision: first.revision,
+				}),
+			),
+		),
 	);
 	expect(second.audit?.matches[0].nodeId).toBe("item:forgottenOther");
 	expect(second.truncated).toBe(false);
 	const count = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			...query,
-			mode: "count",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					...query,
+					mode: "count",
+				}),
+			),
+		),
 	);
 	expect(count.audit).toEqual({
 		matches: [],
@@ -92,11 +108,16 @@ it("pins stable audit pages and detached counts to their mode and exact snapshot
 	]) {
 		const failure = await Effect.runPromise(
 			graph
-				.discoveryFx(project, {
-					...query,
-					...change,
-					cursor: first.nextCursor,
-				})
+				.publishFx(project)
+				.pipe(
+					Effect.flatMap((publishedGraph) =>
+						publishedGraph.discoveryFx({
+							...query,
+							...change,
+							cursor: first.nextCursor,
+						}),
+					),
+				)
 				.pipe(Effect.flip),
 		);
 		expect(failure.reason).toBe("invalid-query");
@@ -104,10 +125,15 @@ it("pins stable audit pages and detached counts to their mode and exact snapshot
 	requireConfigItem(project.config, "forgotten").title = "Renamed orphan";
 	const stale = await Effect.runPromise(
 		graph
-			.discoveryFx(project, {
-				...query,
-				cursor: first.nextCursor,
-			})
+			.publishFx(project)
+			.pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						...query,
+						cursor: first.nextCursor,
+					}),
+				),
+			)
 			.pipe(Effect.flip),
 	);
 	expect(stale.reason).toBe("stale-snapshot");
@@ -126,7 +152,11 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 		],
 		limit: 1,
 	};
-	const first = await Effect.runPromise(graph.discoveryFx(project, scoped));
+	const first = await Effect.runPromise(
+		graph
+			.publishFx(project)
+			.pipe(Effect.flatMap((publishedGraph) => publishedGraph.discoveryFx(scoped))),
+	);
 	expect(first.audit).toMatchObject({
 		count: 2,
 		complete: true,
@@ -135,25 +165,33 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 		"item:forgotten",
 	]);
 	const next = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			...scoped,
-			itemUids: [
-				"forgotten",
-				"forgottenOther",
-			],
-			cursor: first.nextCursor,
-			revision: first.revision,
-			snapshotId: first.snapshotId,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					...scoped,
+					itemUids: [
+						"forgotten",
+						"forgottenOther",
+					],
+					cursor: first.nextCursor,
+					revision: first.revision,
+					snapshotId: first.snapshotId,
+				}),
+			),
+		),
 	);
 	expect(next.audit!.matches.map(({ nodeId }) => nodeId)).toEqual([
 		"item:forgottenOther",
 	]);
 	const count = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			...scoped,
-			mode: "count",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					...scoped,
+					mode: "count",
+				}),
+			),
+		),
 	);
 	expect(count.audit).toEqual({
 		matches: [],
@@ -162,24 +200,33 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 	});
 	const changed = await Effect.runPromise(
 		graph
-			.discoveryFx(project, {
-				...scoped,
-				itemUids: [
-					"forgotten",
-				],
-				cursor: first.nextCursor,
-			})
+			.publishFx(project)
+			.pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						...scoped,
+						itemUids: [
+							"forgotten",
+						],
+						cursor: first.nextCursor,
+					}),
+				),
+			)
 			.pipe(Effect.flip),
 	);
 	expect(changed.reason).toBe("invalid-query");
 	const produced = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "audit",
-			audit: "no-producer",
-			itemUids: [
-				"finished",
-			],
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "audit",
+					audit: "no-producer",
+					itemUids: [
+						"finished",
+					],
+				}),
+			),
+		),
 	);
 	expect(produced.audit).toEqual({
 		matches: [],
@@ -187,11 +234,15 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 		complete: true,
 	});
 	const interrupted = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			...scoped,
-			mode: "count",
-			maxExpansions: 1,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					...scoped,
+					mode: "count",
+					maxExpansions: 1,
+				}),
+			),
+		),
 	);
 	expect(interrupted.audit?.complete).toBe(false);
 	expect(interrupted.reasons).toContain("expansions");
@@ -204,11 +255,16 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 	]) {
 		const failure = await Effect.runPromise(
 			graph
-				.discoveryFx(project, {
-					kind: "audit",
-					audit: "dangling",
-					itemUids,
-				})
+				.publishFx(project)
+				.pipe(
+					Effect.flatMap((publishedGraph) =>
+						publishedGraph.discoveryFx({
+							kind: "audit",
+							audit: "dangling",
+							itemUids,
+						}),
+					),
+				)
 				.pipe(Effect.flip),
 		);
 		expect(failure.reason).toBe(itemUids.length === 0 ? "invalid-query" : "missing-node");
@@ -221,10 +277,15 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 	};
 	const stale = await Effect.runPromise(
 		graph
-			.discoveryFx(project, {
-				...scoped,
-				cursor: first.nextCursor,
-			})
+			.publishFx(project)
+			.pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.discoveryFx({
+						...scoped,
+						cursor: first.nextCursor,
+					}),
+				),
+			)
 			.pipe(Effect.flip),
 	);
 	expect(stale.reason).toBe("stale-snapshot");
@@ -233,12 +294,16 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 it("never presents a safety-interrupted audit count as a complete total", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const result = await Effect.runPromise(
-		graph.discoveryFx(auditProjectFn(), {
-			kind: "audit",
-			audit: "no-behavior",
-			mode: "count",
-			maxExpansions: 1,
-		}),
+		graph.publishFx(auditProjectFn()).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "audit",
+					audit: "no-behavior",
+					mode: "count",
+					maxExpansions: 1,
+				}),
+			),
+		),
 	);
 	expect(result.audit?.complete).toBe(false);
 	expect(result.reasons).toContain("expansions");
@@ -251,11 +316,15 @@ it("keeps configuration-only items visible while separating production, usage an
 	const inspectFn = async (audit: string) =>
 		(
 			await Effect.runPromise(
-				graph.discoveryFx(project, {
-					kind: "audit",
-					audit,
-					limit: 100,
-				}),
+				graph.publishFx(project).pipe(
+					Effect.flatMap((publishedGraph) =>
+						publishedGraph.discoveryFx({
+							kind: "audit",
+							audit,
+							limit: 100,
+						}),
+					),
+				),
 			)
 		).audit!;
 	const dangling = await inspectFn("dangling");
@@ -307,11 +376,15 @@ it("counts explicit unit payers and merge participants without counting mere ope
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = factualAuditProjectFn();
 	const result = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "audit",
-			audit: "no-usage",
-			limit: 100,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "audit",
+					audit: "no-usage",
+					limit: 100,
+				}),
+			),
+		),
 	);
 	const unused = result.audit!.matches.map(({ nodeId }) => nodeId);
 	for (const item of [

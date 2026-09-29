@@ -91,7 +91,7 @@ it("serves audits, frozen pages and mixed graph batches through the registered M
 	);
 	expect(next.text).toContain("forgottenOther [item:forgottenOther]");
 	expect(next.nextCursor).toBeUndefined();
-	const readSpy = vi.spyOn(harness.repository, "readProjectFx");
+	const readSpy = vi.spyOn(harness.repository, "readProjectSnapshotFx");
 	const batch = graphTextFn(
 		await client.callTool({
 			name: "graph_batch",
