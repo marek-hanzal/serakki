@@ -317,3 +317,35 @@ it("round-trips the active template identity independently of startup mappings a
 		})),
 	);
 });
+
+it("rejects a saved duplicate identity across distinct board cells during hydration", () => {
+	const invalid = StateSchema.parse({
+		...state,
+		items: state.items.map((item) => ({
+			...item,
+			id: "runtime:duplicate",
+		})),
+	});
+	const before = structuredClone(invalid);
+	const result = Effect.runSync(
+		fromStateFx({
+			state: invalid,
+		}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(config)), Effect.result),
+	);
+
+	expect(Result.isFailure(result)).toBe(true);
+	if (Result.isFailure(result)) {
+		expect(result.failure).toMatchObject({
+			_tag: "RuntimeInvalidError",
+			result: {
+				issues: [
+					{
+						type: "item:id:duplicate",
+						itemId: "runtime:duplicate",
+					},
+				],
+			},
+		});
+	}
+	expect(invalid).toEqual(before);
+});
