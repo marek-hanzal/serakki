@@ -589,10 +589,20 @@ mcp-inspect() {
 		--transport http
 }
 
+# @cmd Build the desktop application without game data
+desktop:build() {
+	build_desktop
+}
+
+# @cmd Build or verify the game Serapack using the compiled CLI
+game:pack() {
+	install_game_serapack
+}
+
 # @cmd Build Electron and verify the bundled game Serapack
 build() {
-	build_desktop
-	install_game_serapack
+	desktop:build
+	game:pack
 }
 
 # @cmd Open the unpacked macOS arm64 application
