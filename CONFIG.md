@@ -26,7 +26,7 @@ sfx/<uid>.json
 notes/<noteId>.json
 ```
 
-Only `game.json`, `items/<uid>.json`, `artwork/*.png`, `image/*.png`, `music/*.ogg`, and `sfx/*.ogg` are game sources. Every binary resource has a paired `<uid>.json` file containing validated Editor metadata, not gameplay config or packed resources. Project metadata, resource titles, Notes, locks, temporary files, and ignored `build/` artifacts never enter Serapacks. Editor Build and `serakki-cli game pack` validate and build the current saved sources directly.
+Only `game.json`, `items/<uid>.json`, `artwork/*.png`, `image/*.png`, `music/*.ogg`, and `sfx/*.ogg` are game sources. Every binary resource has a paired `<uid>.json` file containing validated Editor metadata, not gameplay config or packed resources. Project metadata, resource titles, Notes, locks, temporary files, and ignored `build/` artifacts never enter Serapacks. `game validate` and default Editor/CLI Build use the same compilation and staged-resource admission; validation discards its staged files, while Build writes the Serapack from them.
 
 Portable projects support ordinary files and directories only. Symlinks anywhere in a project, including a linked project root, are unsupported.
 
@@ -69,7 +69,7 @@ Product commands are:
 ```bash
 serakki-cli game schema [--output path]
 serakki-cli game validate [project] [--silent]
-serakki-cli game pack [project] [--silent]
+serakki-cli game pack [project] [--silent] [--skip-validation]
 serakki-cli game replay --incident <latest-directory> --until-fatal [--timeout-ms 10000]
 serakki-cli game replay --serapack <file> --save <file> --until-fatal [--timeout-ms 10000]
 serakki-cli diagnostics slice <incident-or-jsonl-path> [--session-id <jsonl-session-id>] [--section all|summary|failure|history|runtime]
@@ -84,7 +84,7 @@ Replay assumes the supplied Serapack has already passed the canonical build path
 
 The repository wrappers are `argc game:schema`, `argc build`, and `argc check`. Regenerate the schema after a source-schema change. The canonical `argc build` checks that the committed schema matches the current generator, validates game sources and resource bytes, packs `<project>/build/<encoded projectId>.serapack`, and verifies the result; ordinary local and Editor builds are Community. Item Artwork from `artwork/` is compiled to square RGBA no larger than 384 × 384 pixels without enlarging smaller artwork. General PNGs from `image/` retain their exact source bytes and dimensions.
 
-`game validate` and `game pack` accept `--silent` to hide warning diagnostics while preserving errors and normal command results. `argc check --silent` forwards that policy to the bundled game pack; every other repository check remains unchanged.
+`game validate` checks the completed config and the same selected, staged PNG/Ogg bytes that default `game pack` admits, without publishing a Serapack. Both commands accept `--silent` to hide warning diagnostics while preserving errors and normal command results. `game pack --skip-validation` is for a caller that already validated these exact source bytes with the same builder; it skips semantic and media checks, but still parses the files and performs required Artwork normalization. The flag does not prove that earlier validation occurred and must not be used after sources change. Editor Build and ordinary CLI packing validate by default. `argc check --silent` forwards the warning policy to the bundled game pack; every other repository check remains unchanged.
 
 Repository builds and previews skip packing an unchanged official game through `Argcfile.sh`. `argc serapack-fingerprint` uses the mise-pinned Coreutils SHA-256 implementation to hash sorted relative paths and raw file bytes: game JSON and PNG sources, project/schema markers, the conservative `src`, `shared`, `electron` and `scripts` source trees, dependency manifests, TypeScript/build configuration and toolchain pins. The generated route tree, Notes and build output are excluded; platform and architecture are included. The project manifest revision is part of the Serapack manifest, so its bytes are included in the fingerprint and a revision change rebuilds the package. The conservative source trees still allow harmless rebuilds after unrelated code changes instead of maintaining an import graph. Images are read for hashing but are not decoded or normalized on a cache hit.
 

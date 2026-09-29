@@ -248,6 +248,7 @@ const readSourcePathFn = (
  */
 export const compileGameSourcesFx = Effect.fn("compileGameSourcesFx")(function* (
 	sources: ReadonlyArray<GameSourceFileSchema.Type>,
+	skipValidation = false,
 ) {
 	const assembly = assembleGameSourcesFn(sources);
 	const parsed = GameConfigSchema.safeParse(assembly.value);
@@ -279,12 +280,13 @@ export const compileGameSourcesFx = Effect.fn("compileGameSourcesFx")(function* 
 		} satisfies GameCompilationResultSchema.Type;
 	}
 
-	diagnostics.push(
-		...(yield* validateGameConfigFx({
-			config: parsed.data,
-			provenance: assembly.provenance,
-		})),
-	);
+	if (!skipValidation)
+		diagnostics.push(
+			...(yield* validateGameConfigFx({
+				config: parsed.data,
+				provenance: assembly.provenance,
+			})),
+		);
 
 	return {
 		config: parsed.data,
