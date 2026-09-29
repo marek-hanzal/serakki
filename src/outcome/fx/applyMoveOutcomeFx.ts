@@ -24,6 +24,7 @@ import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
 import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
@@ -38,11 +39,6 @@ import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 // A finite board does not bound cascades that keep spawning fresh identities.
 const MaxMoveCascadeSteps = 128;
-
-interface MoveOutcomeResult {
-	readonly runtime: RuntimeSchema.Type;
-	readonly facts: readonly EngineFact[];
-}
 
 type MoveOutcomeError =
 	| ItemJobScopedError
@@ -68,7 +64,7 @@ export const applyMoveOutcomeFx: (props: {
 	readonly runtime: RuntimeSchema.Type;
 	readonly visitedMerges?: ReadonlySet<string>;
 }) => Effect.Effect<
-	MoveOutcomeResult,
+	RuntimeFactResult,
 	MoveOutcomeError,
 	GameConfigFx | RuntimeFx | MergeRuntimeFx
 > = Effect.fn("applyMoveOutcomeFx")(function* ({
@@ -103,7 +99,7 @@ export const applyMoveOutcomeFx: (props: {
 	if (!(yield* admitMoveFx))
 		return {
 			runtime,
-			facts: [] as readonly EngineFact[],
+			facts: [],
 		};
 	const source = runtime.items.find(
 		(item): item is BoardRuntimeItemSchema.Type =>
@@ -112,7 +108,7 @@ export const applyMoveOutcomeFx: (props: {
 	if (source === undefined)
 		return {
 			runtime,
-			facts: [] as readonly EngineFact[],
+			facts: [],
 		};
 	const size = readBoardSizeFn({
 		config: yield* GameConfigFx,
@@ -120,16 +116,11 @@ export const applyMoveOutcomeFx: (props: {
 		space: source.location.space,
 	});
 	const occupied = new Map<string, BoardRuntimeItemSchema.Type>(
-		runtime.items.flatMap((item) =>
-			item.location.scope === "board"
-				? [
-						[
-							readGridLocationKeyFn(item.location),
-							item as BoardRuntimeItemSchema.Type,
-						] as const,
-					]
-				: [],
-		),
+		runtime.items
+			.filter(
+				(item): item is BoardRuntimeItemSchema.Type => item.location.scope === "board",
+			)
+			.map((item) => [readGridLocationKeyFn(item.location), item] as const),
 	);
 	const claimed = new Set(
 		readGridLocationClaimsFn({
@@ -203,7 +194,7 @@ export const applyMoveOutcomeFx: (props: {
 	if (candidates.length === 0)
 		return {
 			runtime,
-			facts: [] as readonly EngineFact[],
+			facts: [],
 		};
 	// Draw without replacement. A selector match can still fail canonical Merge
 	// admission (busy owner, spent Units); retry the remaining
@@ -312,6 +303,6 @@ export const applyMoveOutcomeFx: (props: {
 	}
 	return {
 		runtime,
-		facts: [] as readonly EngineFact[],
+		facts: [],
 	};
 });

@@ -12,6 +12,7 @@ import { discardRuntimeItemOwnedStateFx } from "~/game-runtime/fx/discardRuntime
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import type { JobRuntimeItemSchema } from "~/game-runtime/schema/JobRuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { RuntimeEventResult } from "~/game-runtime/type/RuntimeEventResult";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 
 export namespace applyInputMaterialConsumeRunPlanFx {
@@ -37,8 +38,8 @@ export const applyInputMaterialConsumeRunPlanFx = Effect.fn("applyInputMaterialC
 	}: applyInputMaterialConsumeRunPlanFx.Props) {
 		return yield* Effect.reduce(
 			plan.item,
-			() => ({
-				events: [] as GameEventSchema.Type[],
+			(): RuntimeEventResult => ({
+				events: [],
 				runtime,
 			}),
 			(state, allocation) =>

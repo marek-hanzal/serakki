@@ -80,8 +80,8 @@ export const settleTerminalItemRuntimeFx = Effect.fn("settleTerminalItemRuntimeF
 			if (resolved.roll.length === 0)
 				return {
 					runtime: draft,
-					effects: [] as readonly AppliedOutcome[],
-					discarded: [] as readonly GameEventSchema.Type[],
+					effects: [],
+					discarded: [],
 				};
 			const [placement, withOutcome] = yield* applyOutcomeTableFx({
 				ownershipRuntime: runtime,

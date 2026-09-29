@@ -17,6 +17,12 @@ export namespace applyItemOutcomeFx {
 	}
 }
 
+type ItemPlacementState = {
+	draft: RuntimeSchema.Type;
+	results: PlacementPlan[];
+	discarded: planBestEffortDropPlacementFx.Discarded[];
+};
+
 /** Item settlement owns placement and its explicit overflow policy. */
 export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 	drop,
@@ -41,10 +47,10 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 				];
 	const placement = yield* Effect.reduce(
 		drops,
-		() => ({
+		(): ItemPlacementState => ({
 			draft: runtime,
-			results: [] as PlacementPlan[],
-			discarded: [] as planBestEffortDropPlacementFx.Discarded[],
+			results: [],
+			discarded: [],
 		}),
 		(state, resolvedDrop) =>
 			Effect.gen(function* () {

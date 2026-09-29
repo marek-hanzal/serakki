@@ -5,11 +5,11 @@ import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItem
 import { isSpaceRetainedFn } from "~/space/fn/isSpaceRetainedFn";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { placeRuntimeItemFx } from "~/item-placement/fx/placeRuntimeItemFx";
 import type { ReservedRuntimeItemSchema } from "~/game-runtime/schema/ReservedRuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { RuntimeEventResult } from "~/game-runtime/type/RuntimeEventResult";
 
 export namespace releaseJobReservationsFx {
 	export interface Props {
@@ -34,8 +34,8 @@ export const releaseJobReservationsFx = Effect.fn("releaseJobReservationsFx")(fu
 }: releaseJobReservationsFx.Props) {
 	return yield* Effect.reduce(
 		reservations,
-		() => ({
-			events: [] as GameEventSchema.Type[],
+		(): RuntimeEventResult => ({
+			events: [],
 			runtime,
 		}),
 		(state, reservation) =>

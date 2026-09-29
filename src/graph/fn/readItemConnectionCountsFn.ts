@@ -7,7 +7,17 @@ export const readItemConnectionCountsFn = (
 	itemUid: string,
 	edges: readonly GraphEdge[],
 ): Readonly<Record<ItemConnectionFilterSchema.Type, number>> => {
-	const counts = {} as Record<ItemConnectionFilterSchema.Type, number>;
+	const counts: Record<ItemConnectionFilterSchema.Type, number> = {
+		all: 0,
+		"merges-into": 0,
+		"accepts-merge": 0,
+		"required-by": 0,
+		inputs: 0,
+		produces: 0,
+		"produced-by": 0,
+		references: 0,
+		"referenced-by": 0,
+	};
 	for (const filter of ItemConnectionFilterSchema.options) {
 		const query = readItemConnectionQueryFn(itemUid, filter);
 		counts[filter] = edges.filter(
