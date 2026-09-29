@@ -42,7 +42,7 @@ describe("RuntimeSaveLayerFx", () => {
 				const entered = yield* Deferred.make<void>();
 				const release = yield* Deferred.make<void>();
 				const save = RuntimeSaveLayerFx({
-					debounceMs: 60_000,
+					intervalMs: 60_000,
 					saveFx: () =>
 						Effect.sync(() => {
 							writes.push("auto");
@@ -96,7 +96,7 @@ describe("RuntimeSaveLayerFx", () => {
 			config: createJobTestConfig(),
 			tickIntervalMs: 60_000,
 			save: {
-				debounceMs: 0,
+				intervalMs: 0,
 				writeFx: () =>
 					Deferred.await(releaseWrite).pipe(Effect.andThen(Effect.failCause(mixedCause))),
 			},
@@ -131,7 +131,7 @@ describe("RuntimeSaveLayerFx", () => {
 			config: createJobTestConfig(),
 			tickIntervalMs: 60_000,
 			save: {
-				debounceMs: 0,
+				intervalMs: 0,
 				writeFx: () =>
 					Deferred.await(releaseWrite).pipe(
 						Effect.andThen(Effect.die(new Error("save defect"))),
@@ -169,7 +169,7 @@ describe("RuntimeSaveLayerFx", () => {
 			config: createJobTestConfig(),
 			tickIntervalMs: 60_000,
 			save: {
-				debounceMs: 0,
+				intervalMs: 0,
 				writeFx: () =>
 					Effect.sync(() => {
 						writes += 1;
@@ -216,7 +216,7 @@ describe("RuntimeSaveLayerFx", () => {
 			config: createJobTestConfig(),
 			tickIntervalMs: 60_000,
 			save: {
-				debounceMs: 60_000,
+				intervalMs: 60_000,
 				writeFx: () =>
 					Effect.promise(async () => {
 						writes += 1;
@@ -256,7 +256,7 @@ it.effect("does not deduplicate a snapshot skipped while saving is disabled", ()
 		config: createJobTestConfig(),
 	});
 	const save = RuntimeSaveLayerFx({
-		debounceMs: 15,
+		intervalMs: 15,
 		isEnabledFn: () => enabled,
 		saveFx: (state) =>
 			Effect.sync(() => {
@@ -291,13 +291,13 @@ it.effect("does not deduplicate a snapshot skipped while saving is disabled", ()
 		yield* runtimeSave.discard;
 	}).pipe(Effect.provide(Layer.merge(core, save)));
 });
-it.effect("debounces committed snapshots and ignores failed mutations", () => {
+it.effect("coalesces committed snapshots and ignores failed mutations", () => {
 	const saves: StateSchema.Type[] = [];
 	const core = GameRuntimeLayerFx({
 		config: createJobTestConfig(),
 	});
 	const save = RuntimeSaveLayerFx({
-		debounceMs: 15,
+		intervalMs: 15,
 		saveFx: (state) =>
 			Effect.sync(() => {
 				saves.push(state);
@@ -354,7 +354,7 @@ it.effect("does not let event-only traffic wake or postpone runtime autosave", (
 		config: createJobTestConfig(),
 	});
 	const save = RuntimeSaveLayerFx({
-		debounceMs: 40,
+		intervalMs: 40,
 		saveFx: (state) =>
 			Effect.sync(() => {
 				savedItemCounts.push(state.items.length);
@@ -420,7 +420,7 @@ it("serializes autosave and explicit flush so an older write cannot win", async 
 		config: createJobTestConfig(),
 		tickIntervalMs: 60_000,
 		save: {
-			debounceMs: 0,
+			intervalMs: 0,
 			writeFx: (state) =>
 				Effect.promise(async () => {
 					if (state.items.length === 1) {
@@ -493,7 +493,7 @@ it("closes command admission before starting a slow final save", async () => {
 		config: createJobTestConfig(),
 		tickIntervalMs: 60_000,
 		save: {
-			debounceMs: 60_000,
+			intervalMs: 60_000,
 			writeFx: (state) =>
 				Effect.promise(async () => {
 					saves.push(state);
@@ -547,7 +547,7 @@ it("flushes the latest committed runtime when the session is disposed", async ()
 		config: createJobTestConfig(),
 		tickIntervalMs: 60_000,
 		save: {
-			debounceMs: 60_000,
+			intervalMs: 60_000,
 			writeFx: (state) =>
 				Effect.sync(() => {
 					saves.push(state);

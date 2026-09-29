@@ -148,7 +148,7 @@ Serakki-owned data is resolved independently from Electron below the effective s
 
 `src/application-data` is the only owner of that root and complete path tree. Electron's `userData` remains private Chromium storage and is never an Serakki persistence root.
 
-Game Persistence observes changed Runtime root identity, debounces and always flushes the latest canonical snapshot. Event-only transitions do not wake it. Persistence is an observer, not gameplay truth.
+Game Persistence observes changed Runtime root identity, coalesces save requests within bounded time windows and always flushes the latest canonical snapshot. Continuous gameplay never postpones autosave indefinitely. Event-only transitions do not request a save. Persistence is an observer, not gameplay truth.
 
 The Editor's portable current tree is canonical. The GUI Electron main and Node CLI alternatively compose the same filesystem Project Repository; renderer project state, forms, versioned Resource URLs, Build descriptors and Editor Board are projections. Project writes validate expected revision and apply one ordered best-effort file plan while preserving `.git` and unrelated files; there is no journal or aggregate rollback.
 

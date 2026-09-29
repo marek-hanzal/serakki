@@ -36,7 +36,6 @@ export const cancelItemTerminationWorkFx = Effect.fn("cancelItemTerminationWorkF
 		const aborted = yield* abortJobRuntimeFx({
 			jobId: job.id,
 			reason: "owner-removed",
-			overflow: "discard",
 			runtime: draft,
 		}).pipe(
 			Effect.provideService(RuntimeFx, {

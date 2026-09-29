@@ -141,7 +141,7 @@ describe("GameSession.runFx", () => {
 				config: createJobTestConfig(),
 				tickIntervalMs: 60_000,
 				save: {
-					debounceMs: 60_000,
+					intervalMs: 60_000,
 					writeFx: () =>
 						Deferred.succeed(saveEntered, undefined).pipe(
 							Effect.andThen(Deferred.await(releaseSave)),

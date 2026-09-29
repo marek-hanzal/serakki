@@ -16,7 +16,7 @@ describe("createGameSessionFx / final save lifecycle", () => {
 			config: createJobTestConfig(),
 			tickIntervalMs: 60_000,
 			save: {
-				debounceMs: 60_000,
+				intervalMs: 60_000,
 				writeFx: (state) =>
 					Effect.suspend(() => {
 						writes += 1;
@@ -76,7 +76,7 @@ describe("createGameSessionFx / final save lifecycle", () => {
 			config: createJobTestConfig(),
 			tickIntervalMs: 60_000,
 			save: {
-				debounceMs: 60_000,
+				intervalMs: 60_000,
 				writeFx: () => Effect.fail(failure),
 			},
 		});

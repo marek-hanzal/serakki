@@ -148,7 +148,7 @@ it("does not save a detached reservation or its contents after destructive Move 
 		state: prepared.state,
 		tickIntervalMs: 60000,
 		save: {
-			debounceMs: 60000,
+			intervalMs: 60000,
 			writeFx: (state) =>
 				Effect.sync(() => {
 					saves.push(state);
