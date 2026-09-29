@@ -159,6 +159,7 @@ The filesystem Project Repository and Electron IPC composition are mapped in [`e
 | `translation` | Locale catalogs, negotiation, translator and Markdown | [`src/translation/fx/bootstrapTranslationFx.ts`](src/translation/fx/bootstrapTranslationFx.ts) |
 | `fuzzy-search` | App-wide exact-first Fuse search over explicit domain terms | [`src/fuzzy-search/fn/createFuzzySearchFn.ts`](src/fuzzy-search/fn/createFuzzySearchFn.ts) |
 | `ui` | Cross-product presentation primitives only | [`src/ui/ui`](src/ui/ui) |
+| `tss` | Documented TanStack Router/Start API gaps and missing public types | [`src/tss/README.md`](src/tss/README.md) |
 | `@routes` | Route registration, loaders, actions and leaf composition | [`src/@routes`](src/@routes) |
 | `electron/contract` | Pure typed renderer/main transport seam | [`electron/contract/SerakkiElectronApi.ts`](electron/contract/SerakkiElectronApi.ts) |
 | `electron/main` | Native window, protocol, GUI composition and privileged IPC authority | [`electron/main/electronMainFx.ts`](electron/main/electronMainFx.ts) |
