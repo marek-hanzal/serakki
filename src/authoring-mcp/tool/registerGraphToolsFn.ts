@@ -2,8 +2,7 @@ import { EditorToolAnnotations } from "./EditorToolAnnotations";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { z } from "zod";
-import type { Project } from "~/project-authoring/type/Project";
-import type { ProjectGraph } from "~/graph/type/ProjectGraph";
+import type { ProjectGraphSnapshot } from "~/graph/type/ProjectGraphSnapshot";
 import { GraphAuditQuerySchema } from "~/graph/schema/GraphAuditQuerySchema";
 import { GraphSearchQuerySchema } from "~/graph/schema/GraphSearchQuerySchema";
 import { GraphConnectionsQuerySchema } from "~/graph/schema/GraphConnectionsQuerySchema";
@@ -19,13 +18,11 @@ import { readGraphSchemaTextFn } from "./fn/readGraphSchemaTextFn";
 /** MCP exposes compact discovery and selective hydration over one graph capability. */
 export const registerGraphToolsFn = ({
 	server,
-	graph,
-	readProjectFx,
+	readGraphFx,
 	runToolFn,
 }: {
 	readonly server: McpServer;
-	readonly graph: ProjectGraph;
-	readonly readProjectFx: () => Effect.Effect<Project, unknown>;
+	readonly readGraphFx: () => Effect.Effect<ProjectGraphSnapshot, unknown>;
 	readonly runToolFn: (effect: Effect.Effect<string, unknown>) => Promise<CallToolResult>;
 }) => {
 	server.registerTool(
@@ -56,8 +53,8 @@ export const registerGraphToolsFn = ({
 				kind: "audit" as const,
 			};
 			return runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) => graph.discoveryFx(project, query)),
+				readGraphFx().pipe(
+					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
 					Effect.map((result) => readGraphDiscoveryTextFn(result, query)),
 				),
 			);
@@ -77,8 +74,8 @@ export const registerGraphToolsFn = ({
 				kind: "search" as const,
 			};
 			return runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) => graph.discoveryFx(project, query)),
+				readGraphFx().pipe(
+					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
 					Effect.map((result) => readGraphDiscoveryTextFn(result, query)),
 				),
 			);
@@ -98,8 +95,8 @@ export const registerGraphToolsFn = ({
 				kind: "connections" as const,
 			};
 			return runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) => graph.discoveryFx(project, query)),
+				readGraphFx().pipe(
+					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
 					Effect.map((result) => readGraphDiscoveryTextFn(result, query)),
 				),
 			);
@@ -119,8 +116,8 @@ export const registerGraphToolsFn = ({
 				kind: "operations" as const,
 			};
 			return runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) => graph.discoveryFx(project, query)),
+				readGraphFx().pipe(
+					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
 					Effect.map((result) => readGraphDiscoveryTextFn(result, query)),
 				),
 			);
@@ -140,8 +137,8 @@ export const registerGraphToolsFn = ({
 				kind: "path" as const,
 			};
 			return runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) => graph.discoveryFx(project, query)),
+				readGraphFx().pipe(
+					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
 					Effect.map((result) => readGraphDiscoveryTextFn(result, query)),
 				),
 			);
@@ -161,8 +158,8 @@ export const registerGraphToolsFn = ({
 				kind: "flow" as const,
 			};
 			return runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) => graph.discoveryFx(project, query)),
+				readGraphFx().pipe(
+					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
 					Effect.map((result) => readGraphDiscoveryTextFn(result, query)),
 				),
 			);
@@ -182,8 +179,8 @@ export const registerGraphToolsFn = ({
 				kind: "traverse" as const,
 			};
 			return runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) => graph.discoveryFx(project, query)),
+				readGraphFx().pipe(
+					Effect.flatMap((snapshot) => snapshot.discoveryFx(query)),
 					Effect.map((result) => readGraphDiscoveryTextFn(result, query)),
 				),
 			);
@@ -199,8 +196,8 @@ export const registerGraphToolsFn = ({
 		},
 		async (input) =>
 			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) => graph.batchFx(project, input)),
+				readGraphFx().pipe(
+					Effect.flatMap((snapshot) => snapshot.batchFx(input)),
 					Effect.map((result) => readGraphBatchTextFn(result, input.queries)),
 				),
 			),
@@ -215,8 +212,8 @@ export const registerGraphToolsFn = ({
 		},
 		async (input) =>
 			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) => graph.readOperationsFx(project, input)),
+				readGraphFx().pipe(
+					Effect.flatMap((snapshot) => snapshot.readOperationsFx(input)),
 					Effect.map((result) => JSON.stringify(result)),
 				),
 			),

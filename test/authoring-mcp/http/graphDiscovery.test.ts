@@ -105,7 +105,7 @@ it("renders per-query batch results over one project read while preserving reusa
 			arguments: query,
 		}),
 	);
-	const readSpy = vi.spyOn(repository, "readProjectFx");
+	const readSpy = vi.spyOn(repository, "readProjectSnapshotFx");
 	const batch = graphTextFn(
 		await client.callTool({
 			name: "graph_batch",

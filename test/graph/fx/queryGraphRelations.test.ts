@@ -23,14 +23,18 @@ it("answers who produces B separately from merges into B and rule mentions of B"
 	};
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const productions = await Effect.runPromise(
-		graph.queryFx(project, {
-			kind: "connections",
-			from: "item:B",
-			direction: "in",
-			kinds: [
-				"line-item-outcome",
-			],
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					kind: "connections",
+					from: "item:B",
+					direction: "in",
+					kinds: [
+						"line-item-outcome",
+					],
+				}),
+			),
+		),
 	);
 	expect(
 		productions.edges.map((edge) => [
@@ -79,28 +83,36 @@ it("answers who produces B separately from merges into B and rule mentions of B"
 	]);
 	expect(productions.edges[0].annotations.chance).toBe(0);
 	const accepts = await Effect.runPromise(
-		graph.queryFx(project, {
-			kind: "connections",
-			from: "item:B",
-			direction: "in",
-			kinds: [
-				"merge-target",
-			],
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					kind: "connections",
+					from: "item:B",
+					direction: "in",
+					kinds: [
+						"merge-target",
+					],
+				}),
+			),
+		),
 	);
 	expect(accepts.edges).toHaveLength(2);
 	expect(accepts.edges.every((edge) => edge.from === "item:A" && edge.to === "item:B")).toBe(
 		true,
 	);
 	const rules = await Effect.runPromise(
-		graph.queryFx(project, {
-			kind: "connections",
-			from: "item:B",
-			direction: "in",
-			kinds: [
-				"rule-reference",
-			],
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					kind: "connections",
+					from: "item:B",
+					direction: "in",
+					kinds: [
+						"rule-reference",
+					],
+				}),
+			),
+		),
 	);
 	expect(rules.edges).toHaveLength(16);
 	expect(
@@ -113,14 +125,18 @@ it("answers who produces B separately from merges into B and rule mentions of B"
 	expect(
 		(
 			await Effect.runPromise(
-				graph.queryFx(project, {
-					kind: "connections",
-					from: "item:B",
-					to: "item:A",
-					kinds: [
-						"line-item-outcome",
-					],
-				}),
+				graph.publishFx(project).pipe(
+					Effect.flatMap((publishedGraph) =>
+						publishedGraph.queryFx({
+							kind: "connections",
+							from: "item:B",
+							to: "item:A",
+							kinds: [
+								"line-item-outcome",
+							],
+						}),
+					),
+				),
 			)
 		).status,
 	).toBe("no");
@@ -152,10 +168,14 @@ it("keeps distinct line UIDs in separate operations and bounds node-owned operat
 	};
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const result = await Effect.runPromise(
-		graph.queryFx(project, {
-			kind: "connections",
-			from: "item:A",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					kind: "connections",
+					from: "item:A",
+				}),
+			),
+		),
 	);
 	expect(result.edges).toHaveLength(2);
 	expect(new Set(result.edges.map((edge) => edge.id)).size).toBe(2);
@@ -177,11 +197,15 @@ it("keeps distinct line UIDs in separate operations and bounds node-owned operat
 		],
 	]);
 	const capped = await Effect.runPromise(
-		graph.queryFx(project, {
-			kind: "node",
-			from: "item:A",
-			limit: 1,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					kind: "node",
+					from: "item:A",
+					limit: 1,
+				}),
+			),
+		),
 	);
 	expect(capped.operations).toHaveLength(1);
 	expect(capped.truncated).toBe(true);
@@ -207,7 +231,11 @@ it("explains distinct directed occurrences and reverse traversal without inventi
 		from: "item:A",
 		to: "item:B",
 	};
-	const direct = await Effect.runPromise(graph.queryFx(project, query));
+	const direct = await Effect.runPromise(
+		graph
+			.publishFx(project)
+			.pipe(Effect.flatMap((publishedGraph) => publishedGraph.queryFx(query))),
+	);
 	expect(direct.edges).toHaveLength(2);
 	expect(direct.operations.map((op) => op.source)).toEqual([
 		[
@@ -242,20 +270,28 @@ it("explains distinct directed occurrences and reverse traversal without inventi
 		],
 	]);
 	const reverse = await Effect.runPromise(
-		graph.queryFx(project, {
-			...query,
-			from: "item:B",
-			to: "item:A",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					...query,
+					from: "item:B",
+					to: "item:A",
+				}),
+			),
+		),
 	);
 	expect(reverse.status).toBe("no");
 	const inbound = await Effect.runPromise(
-		graph.queryFx(project, {
-			...query,
-			from: "item:B",
-			to: "item:A",
-			direction: "in",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					...query,
+					from: "item:B",
+					to: "item:A",
+					direction: "in",
+				}),
+			),
+		),
 	);
 	expect(inbound.edges).toEqual(direct.edges);
 });

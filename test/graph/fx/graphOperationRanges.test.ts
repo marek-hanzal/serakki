@@ -92,12 +92,16 @@ it("applies inclusive and exclusive bounds at 30 to every numeric operation filt
 			],
 		] as const) {
 			const result = await Effect.runPromise(
-				graph.discoveryFx(project, {
-					kind: "operations",
-					filter: {
-						[field]: bounds,
-					},
-				}),
+				graph.publishFx(project).pipe(
+					Effect.flatMap((publishedGraph) =>
+						publishedGraph.discoveryFx({
+							kind: "operations",
+							filter: {
+								[field]: bounds,
+							},
+						}),
+					),
+				),
 			);
 			expect(
 				result.operations.map((operation) => operation.owner).sort(),
