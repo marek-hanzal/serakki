@@ -2,6 +2,7 @@ import { match } from "ts-pattern";
 import { Effect } from "effect";
 
 import type {
+	EditorUnsavedChangesLocation,
 	EditorUnsavedChangesService,
 	EditorUnsavedChangesSession,
 	EditorUnsavedChangesSnapshot,
@@ -30,9 +31,7 @@ export const createEditorUnsavedChangesOwnerFx = Effect.fn("createEditorUnsavedC
 				  }
 				| undefined;
 
-			const dirtySessionsFn = (
-				location?: Parameters<EditorUnsavedChangesService["requestLeaveFn"]>[0],
-			) =>
+			const dirtySessionsFn = (location?: EditorUnsavedChangesLocation) =>
 				[
 					...sessions.values(),
 				].filter(
