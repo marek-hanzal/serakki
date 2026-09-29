@@ -1,3 +1,4 @@
+import { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
 import { Array, Effect, Result } from "effect";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
@@ -18,12 +19,14 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 const readQueueBadgeCountFx = Effect.fn("readTileActorsFx.readQueueBadgeCountFx")(function* ({
 	item,
 	runtime,
+	jobs,
+	requests,
 }: {
 	readonly item: RuntimeItemSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
+	readonly jobs: readJobQueueIndexFn.Work["jobs"];
+	readonly requests: readJobQueueIndexFn.Work["requests"];
 }) {
-	const jobs = runtime.jobs.filter((job) => job.ownerItemId === item.id);
-	const requests = runtime.jobQueue.filter((request) => request.ownerItemId === item.id);
 	let count = jobs.filter((job) => job.durationMs > 0).length;
 	for (const [index, request] of requests.entries()) {
 		// Only the immediately startable instant request is a one-frame x1 artifact.
@@ -84,19 +87,22 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 	readonly game: Pick<GameEngine, "getResourceUrlFn">;
 	readonly runtime: RuntimeSchema.Type;
 }) {
-	const activeJobs = new Map(
-		runtime.jobs.map((job) => [
-			job.ownerItemId,
-			job,
-		]),
-	);
 	const gridItems = Array.getSomes(runtime.items.map(narrowBoardRuntimeItemFn)).filter(
 		(item) => item.location.space === runtime.currentSpace,
 	);
 
+	const queueIndex = readJobQueueIndexFn({
+		runtime,
+		ownerItemIds: gridItems.map((item) => item.id),
+	});
+
 	return yield* Effect.forEach(gridItems, (item) =>
 		Effect.gen(function* () {
-			const activeJob = activeJobs.get(item.id);
+			const { jobs, requests } = queueIndex.get(item.id) ?? {
+				jobs: [],
+				requests: [],
+			};
+			const activeJob = jobs.at(-1);
 			const activeJobStatus =
 				activeJob === undefined
 					? undefined
@@ -110,6 +116,8 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 			});
 			const running = activeJobStatus === JobStatusEnumSchema.enum.Running;
 			const queueBadgeCount = yield* readQueueBadgeCountFx({
+				jobs,
+				requests,
 				item,
 				runtime,
 			});
@@ -165,6 +173,7 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 							progressRatio,
 						}),
 				primaryAction: yield* readRuntimeItemPrimaryActionFx({
+					queueIndex,
 					item,
 					runtime,
 				}),

@@ -67,6 +67,8 @@ available, and Ctrl+left click fills its queue; both fall back to Detail when th
 be admitted or no Default line exists. Right drag remains camera pan.
 Queue playback owns Autofill and job start after admission.
 
+Actor projection groups visible owners' jobs and requests once with [`readJobQueueIndexFn`](../production-job/fn/readJobQueueIndexFn.ts) for its exact immutable Runtime. Activity, badges and primary-action queue reads share that pass-local index; it is not retained across commits or Space changes. Rule and input resolution still reads the complete current Runtime, and production commands retain their ordinary authoritative admission path.
+
 The scene owns one actor per visible runtime identity. A transported identity receives a fresh
 Pixi actor in its destination Space. Animation requests can be replaced or cancelled without
 changing Engine truth. A lifecycle replacement continues from the current frame; cancelling an

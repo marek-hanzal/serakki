@@ -1,3 +1,4 @@
+import type { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
 import { Effect } from "effect";
 import type { JobQueueResolutionSchema } from "~/production-job/schema/JobQueueResolutionSchema";
 import { readItemQueueSizeFn } from "~/production-job/fn/readItemQueueSizeFn";
@@ -7,11 +8,14 @@ export namespace resolveJobQueueFx {
 	export interface Props {
 		runtime: RuntimeSchema.Type;
 		owner: RuntimeItemSchema.Type;
+		/** Optional work index prepared from this exact runtime for a multi-owner read. */
+		readonly queueIndex?: readJobQueueIndexFn.Output;
 	}
 }
 export const resolveJobQueueFx = Effect.fn("resolveJobQueueFx")(function* ({
 	runtime,
 	owner,
+	queueIndex,
 }: resolveJobQueueFx.Props) {
 	const capacity = readItemQueueSizeFn({
 		item: owner.item,
@@ -22,8 +26,10 @@ export const resolveJobQueueFx = Effect.fn("resolveJobQueueFx")(function* ({
 				`Runtime item ${owner.id} owns a line but does not define job queue capacity.`,
 			),
 		);
-	const jobs = runtime.jobs.filter((job) => job.ownerItemId === owner.id);
-	const requests = runtime.jobQueue.filter((request) => request.ownerItemId === owner.id);
+	const { jobs, requests } = queueIndex?.get(owner.id) ?? {
+		jobs: runtime.jobs.filter((job) => job.ownerItemId === owner.id),
+		requests: runtime.jobQueue.filter((request) => request.ownerItemId === owner.id),
+	};
 	const used = jobs.length + requests.length;
 	return {
 		jobs,
