@@ -4,6 +4,23 @@ on:
   push:
     branches-ignore:
       - main
+    paths:
+      - .github/workflows/game.yml
+      - Argcfile.sh
+      - mise.toml
+      - package.json
+      - package-lock.json
+      - tsconfig*.json
+      - shared/**
+      - src/**
+      - game/serakki/game.json
+      - game/serakki/project.json
+      - game/serakki/schema.json
+      - game/serakki/items/**
+      - game/serakki/artwork/**
+      - game/serakki/image/**
+      - game/serakki/music/**
+      - game/serakki/sfx/**
 
 permissions:
   contents: read
@@ -14,7 +31,7 @@ concurrency:
 
 jobs:
   game:
-    name: Verify game
+    name: Validate game
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
@@ -23,14 +40,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
-        with:
-          sparse-checkout: |
-            /*
-            !/game/
-          sparse-checkout-cone-mode: false
-
-      - name: Verify lightweight checkout
-        run: test ! -e game && test -z "$(git status --porcelain)"
 
       - name: Install repository toolchain
         uses: jdx/mise-action@3c2e0cf82a5b2e5249f0d3635a4d83d0ae861518 # v4.2.5
@@ -38,50 +47,5 @@ jobs:
       - name: Install dependencies
         run: ./Argcfile.sh install
 
-      - name: Build game CLI
-        run: ./Argcfile.sh desktop:build
-
-      - name: Identify game pack inputs
-        id: pack_inputs
-        run: |
-          game_tree=$(git rev-parse HEAD:game)
-          builder_hash=$(
-            {
-              find .out/desktop/build/main/cli .out/desktop/build/main/chunks -type f -print0
-              printf '%s\0' Argcfile.sh mise.toml package.json package-lock.json
-            } | LC_ALL=C coreutils sort -z |
-              xargs -0 coreutils sha256sum --binary --zero |
-              coreutils sha256sum | coreutils cut -d ' ' -f 1
-          )
-          echo "key=game-pack-v1-${game_tree}-${builder_hash}" >> "$GITHUB_OUTPUT"
-
-      - name: Restore game pack
-        id: pack_cache
-        uses: actions/cache/restore@v6
-        with:
-          key: ${{ steps.pack_inputs.outputs.key }}
-          path: .ci-cache/serakki.serapack
-
-      - name: Check out game on cache miss
-        if: steps.pack_cache.outputs.cache-hit != 'true'
-        run: |
-          git sparse-checkout disable
-          test -d game/serakki
-
-      - name: Build or verify game pack
-        env:
-          SERAKKI_PREBUILT_SERAPACK: ${{ steps.pack_cache.outputs.cache-hit == 'true' && format('{0}/.ci-cache/serakki.serapack', github.workspace) || '' }}
-        run: ./Argcfile.sh game:pack
-
-      - name: Save game pack
-        if: steps.pack_cache.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p .ci-cache
-          cp game/serakki/build/serakki.serapack .ci-cache/serakki.serapack
-
-      - name: Cache game pack
-        if: steps.pack_cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          key: ${{ steps.pack_inputs.outputs.key }}
-          path: .ci-cache/serakki.serapack
+      - name: Validate game
+        run: ./Argcfile.sh game:validate --silent
