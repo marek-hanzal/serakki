@@ -33,7 +33,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: repository gate (Linux)
+          - name: full source and platform gate (Linux)
             os: ubuntu-24.04
             command: check
           - name: platform boundary gate (macOS)
@@ -93,6 +93,8 @@ jobs:
         run: ./Argcfile.sh install
       - name: Use tag version for release artifacts
         run: ./Argcfile.sh version "${SERAKKI_RELEASE_TAG#v}"
+      - name: Validate authored game and current schema
+        run: ./Argcfile.sh game:validate
       - name: Build, sign, and verify canonical Serapack
         env:
           SERAKKI_EXPECTED_PROVENANCE: official
