@@ -174,11 +174,15 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 		config: prepareGameConfigFn(config),
 	};
 	const operations = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			participant: recipeId,
-			role: "output",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					participant: recipeId,
+					role: "output",
+				}),
+			),
+		),
 	);
 	expect(operations.operations.map(({ owner }) => owner).sort()).toEqual([
 		"item:A",
@@ -193,22 +197,30 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 		templateUid: "T",
 	});
 	const search = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "search",
-			query: recipeId,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "search",
+					query: recipeId,
+				}),
+			),
+		),
 	);
 	expect(search.nodes.find(({ id }) => id === recipeId)).toMatchObject({
 		templateUid: "T",
 	});
 	const path = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "path",
-			from: "item:A",
-			to: "item:Source",
-			direction: "out",
-			maxDepth: 5,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "path",
+					from: "item:A",
+					to: "item:Source",
+					direction: "out",
+					maxDepth: 5,
+				}),
+			),
+		),
 	);
 	expect(path.status).toBe("yes");
 	expect(path.paths).toHaveLength(4);
@@ -262,26 +274,38 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 		]),
 	);
 	const flow = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "flow",
-			from: "item:A",
-			to: "template:T",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "flow",
+					from: "item:A",
+					to: "template:T",
+				}),
+			),
+		),
 	);
 	expect(flow.status).toBe("no");
 	const audit = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "audit",
-			audit: "no-producer",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "audit",
+					audit: "no-producer",
+				}),
+			),
+		),
 	);
 	expect(audit.audit?.matches.map(({ nodeId }) => nodeId)).toContain("item:Source");
 	const produced = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "operations",
-			participant: "item:Source",
-			role: "output",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "operations",
+					participant: "item:Source",
+					role: "output",
+				}),
+			),
+		),
 	);
 	expect(produced.operations).toEqual([]);
 	project.config.templates![0]!.board.push({
@@ -290,18 +314,22 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 		y: 1,
 	});
 	const recursive = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "traverse",
-			from: "item:A",
-			direction: "out",
-			kinds: [
-				"space-outcome",
-				"inventory-template",
-				"template-item",
-			],
-			maxDepth: 5,
-			maxExpansions: 50,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "traverse",
+					from: "item:A",
+					direction: "out",
+					kinds: [
+						"space-outcome",
+						"inventory-template",
+						"template-item",
+					],
+					maxDepth: 5,
+					maxExpansions: 50,
+				}),
+			),
+		),
 	);
 	expect(recursive.status).toBe("yes");
 	expect(recursive.expansions).toBeLessThan(50);

@@ -59,16 +59,30 @@ it("bounds chains at depths 1/2/3 while retaining cycles and stable ordering", a
 			from: "item:A",
 			maxDepth,
 		};
-		const result = await Effect.runPromise(graph.queryFx(project, query));
+		const result = await Effect.runPromise(
+			graph
+				.publishFx(project)
+				.pipe(Effect.flatMap((publishedGraph) => publishedGraph.queryFx(query))),
+		);
 		expect(result.nodes.map((node) => node.id)).toEqual(expected);
-		expect(await Effect.runPromise(graph.queryFx(project, query))).toEqual(result);
+		expect(
+			await Effect.runPromise(
+				graph
+					.publishFx(project)
+					.pipe(Effect.flatMap((publishedGraph) => publishedGraph.queryFx(query))),
+			),
+		).toEqual(result);
 	}
 	const complete = await Effect.runPromise(
-		graph.queryFx(project, {
-			kind: "traverse",
-			from: "item:A",
-			maxDepth: 12,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					kind: "traverse",
+					from: "item:A",
+					maxDepth: 12,
+				}),
+			),
+		),
 	);
 	expect(complete.edges).toHaveLength(5);
 	expect(complete.truncated).toBe(false);
@@ -107,7 +121,11 @@ it("returns every simple path with its own operation rather than losing diamond 
 		from: "item:A",
 		to: "item:D",
 	};
-	const result = await Effect.runPromise(graph.queryFx(project, query));
+	const result = await Effect.runPromise(
+		graph
+			.publishFx(project)
+			.pipe(Effect.flatMap((publishedGraph) => publishedGraph.queryFx(query))),
+	);
 	expect(result.paths.map((path) => path.nodes)).toEqual([
 		[
 			"item:A",
@@ -123,27 +141,39 @@ it("returns every simple path with its own operation rather than losing diamond 
 	expect(result.operations).toHaveLength(4);
 	expect(result.status).toBe("yes");
 	const limited = await Effect.runPromise(
-		graph.queryFx(project, {
-			...query,
-			limit: 1,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					...query,
+					limit: 1,
+				}),
+			),
+		),
 	);
 	expect(limited.status).toBe("yes");
 	expect(limited.reasons).toContain("limit");
 	const compact = await Effect.runPromise(
-		graph.queryFx(project, {
-			...query,
-			detail: "summary",
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					...query,
+					detail: "summary",
+				}),
+			),
+		),
 	);
 	expect(compact.status).toBe("yes");
 	expect(compact.paths).toEqual([]);
 	const absent = await Effect.runPromise(
-		graph.queryFx(project, {
-			...query,
-			to: "item:Z",
-			maxDepth: 12,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					...query,
+					to: "item:Z",
+					maxDepth: 12,
+				}),
+			),
+		),
 	);
 	expect(absent.status).toBe("no");
 	expect(absent.truncated).toBe(false);
@@ -178,12 +208,16 @@ it("never reports absence after a depth/expansion budget cut and distinguishes a
 		},
 	]) {
 		const result = await Effect.runPromise(
-			graph.queryFx(project, {
-				kind: "path",
-				from: "item:A",
-				to: "item:D",
-				...limits,
-			}),
+			graph.publishFx(project).pipe(
+				Effect.flatMap((publishedGraph) =>
+					publishedGraph.queryFx({
+						kind: "path",
+						from: "item:A",
+						to: "item:D",
+						...limits,
+					}),
+				),
+			),
 		);
 		expect(result.status).toBe("unknown");
 		expect(result.truncated).toBe(true);
@@ -191,12 +225,16 @@ it("never reports absence after a depth/expansion budget cut and distinguishes a
 	expect(
 		(
 			await Effect.runPromise(
-				graph.queryFx(project, {
-					kind: "path",
-					from: "item:A",
-					to: "item:Z",
-					maxDepth: 3,
-				}),
+				graph.publishFx(project).pipe(
+					Effect.flatMap((publishedGraph) =>
+						publishedGraph.queryFx({
+							kind: "path",
+							from: "item:A",
+							to: "item:Z",
+							maxDepth: 3,
+						}),
+					),
+				),
 			)
 		).status,
 	).toBe("no");
@@ -274,12 +312,16 @@ it("keeps shared templates, receiver transport and disconnected spaces distinct"
 	];
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const connected = await Effect.runPromise(
-		graph.queryFx(project, {
-			kind: "path",
-			from: "space:0",
-			to: "item:B",
-			maxDepth: 6,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.queryFx({
+					kind: "path",
+					from: "space:0",
+					to: "item:B",
+					maxDepth: 6,
+				}),
+			),
+		),
 	);
 	expect(connected.paths[0].nodes).toEqual([
 		"space:0",
@@ -299,24 +341,32 @@ it("keeps shared templates, receiver transport and disconnected spaces distinct"
 	expect(
 		(
 			await Effect.runPromise(
-				graph.queryFx(project, {
-					kind: "path",
-					from: "space:0",
-					to: "item:C",
-					maxDepth: 12,
-				}),
+				graph.publishFx(project).pipe(
+					Effect.flatMap((publishedGraph) =>
+						publishedGraph.queryFx({
+							kind: "path",
+							from: "space:0",
+							to: "item:C",
+							maxDepth: 12,
+						}),
+					),
+				),
 			)
 		).status,
 	).toBe("no");
 	expect(
 		(
 			await Effect.runPromise(
-				graph.queryFx(project, {
-					kind: "path",
-					from: "start",
-					to: "item:C",
-					maxDepth: 12,
-				}),
+				graph.publishFx(project).pipe(
+					Effect.flatMap((publishedGraph) =>
+						publishedGraph.queryFx({
+							kind: "path",
+							from: "start",
+							to: "item:C",
+							maxDepth: 12,
+						}),
+					),
+				),
 			)
 		).status,
 	).toBe("yes");
@@ -335,14 +385,18 @@ it("completes a structural identity without enumerating self edges or reversed r
 		],
 	]);
 	const result = await Effect.runPromise(
-		graph.discoveryFx(project, {
-			kind: "path",
-			from: "item:A",
-			to: "item:A",
-			direction: "both",
-			limit: 1,
-			maxExpansions: 1,
-		}),
+		graph.publishFx(project).pipe(
+			Effect.flatMap((publishedGraph) =>
+				publishedGraph.discoveryFx({
+					kind: "path",
+					from: "item:A",
+					to: "item:A",
+					direction: "both",
+					limit: 1,
+					maxExpansions: 1,
+				}),
+			),
+		),
 	);
 	expect(result).toMatchObject({
 		status: "yes",
