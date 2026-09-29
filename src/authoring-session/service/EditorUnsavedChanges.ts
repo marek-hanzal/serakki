@@ -1,3 +1,4 @@
+import type { ShouldBlockFn } from "@tanstack/react-router";
 import { Context } from "effect";
 
 type EditorUnsavedChangesDecision = "cancel" | "discard" | "save";
@@ -6,7 +7,7 @@ export interface EditorUnsavedChangesSession {
 	readonly discardFn: () => void;
 	readonly isDirtyFn: () => boolean;
 	readonly isValidFn: () => boolean | Promise<boolean>;
-	readonly ownsPathnameFn: (pathname: string) => boolean;
+	readonly ownsRouteFn: (location: Parameters<ShouldBlockFn>[0]["next"]) => boolean;
 	readonly saveFn: () => Promise<boolean>;
 }
 
@@ -24,7 +25,7 @@ export interface EditorUnsavedChangesService {
 	readonly getSnapshotFn: () => EditorUnsavedChangesSnapshot;
 	readonly refreshFn: () => void;
 	readonly registerFn: (id: string, session: EditorUnsavedChangesSession) => () => void;
-	readonly requestLeaveFn: (pathname?: string) => Promise<boolean>;
+	readonly requestLeaveFn: (location?: Parameters<ShouldBlockFn>[0]["next"]) => Promise<boolean>;
 	readonly subscribeFn: (listenerFn: () => void) => () => void;
 }
 

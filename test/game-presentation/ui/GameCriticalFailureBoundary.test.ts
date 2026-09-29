@@ -17,10 +17,10 @@ type CriticalResource = Pick<
 
 const routeMocks = vi.hoisted(
 	(): {
-		pathname: string;
+		controlledClose: boolean;
 		resource: CriticalResource | null;
 	} => ({
-		pathname: "/game/package-critical/board",
+		controlledClose: false,
 		resource: null,
 	}),
 );
@@ -40,14 +40,9 @@ vi.mock("@tanstack/react-router", () => ({
 			});
 		},
 	}),
-	useLocation: ({
-		select,
-	}: {
-		readonly select: (location: { readonly pathname: string }) => boolean;
-	}) =>
-		select({
-			pathname: routeMocks.pathname,
-		}),
+	useMatch: ({ select }: { readonly select: () => boolean }) => {
+		return routeMocks.controlledClose ? select() : undefined;
+	},
 }));
 
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
@@ -82,7 +77,7 @@ class TestErrorBoundary extends Component<
 const roots: Array<ReturnType<typeof createRoot>> = [];
 
 beforeEach(() => {
-	routeMocks.pathname = "/game/package-critical/board";
+	routeMocks.controlledClose = false;
 	routeMocks.resource = null;
 	vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
@@ -154,7 +149,7 @@ describe("GameCriticalFailureBoundary", () => {
 	});
 
 	it("does not interrupt the terminal controlled-close route", async () => {
-		routeMocks.pathname = "/game/package-critical/action/exit";
+		routeMocks.controlledClose = true;
 		const failure = new CriticalGameLifecycleError({
 			operation: "game-save",
 			cause: new Error("best-effort final save failed"),

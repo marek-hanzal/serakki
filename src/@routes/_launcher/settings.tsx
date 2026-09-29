@@ -13,19 +13,19 @@ const errorMessageFn = (error: unknown) => (error instanceof Error ? error.messa
 
 const sections = [
 	{
-		id: "common",
+		to: "/settings/common",
 		label: "Common",
 	},
 	{
-		id: "game",
+		to: "/settings/game",
 		label: "Game",
 	},
 	{
-		id: "sound",
+		to: "/settings/sound",
 		label: "Sound",
 	},
 	{
-		id: "dev",
+		to: "/settings/dev",
 		label: "Dev",
 	},
 ] as const;
@@ -81,8 +81,8 @@ export const Route = createFileRoute("/_launcher/settings")({
 							<div className="flex min-w-max items-center gap-2 py-1">
 								{sections.map((section) => (
 									<ButtonLink
-										key={section.id}
-										to={`/settings/${section.id}`}
+										key={section.to}
+										to={section.to}
 										replace
 										activeOptions={{
 											exact: true,

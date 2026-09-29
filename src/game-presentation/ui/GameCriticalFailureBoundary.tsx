@@ -1,4 +1,4 @@
-import { getRouteApi, useLocation } from "@tanstack/react-router";
+import { getRouteApi, useMatch } from "@tanstack/react-router";
 import { type PropsWithChildren, useSyncExternalStore } from "react";
 
 const gameRouteApi = getRouteApi("/game/$packageId");
@@ -12,9 +12,12 @@ export const GameCriticalFailureBoundary = ({ children }: PropsWithChildren) => 
 	const resource = gameRouteApi.useRouteContext({
 		select: (context) => context.gameEngineResource,
 	});
-	const controlledClose = useLocation({
-		select: (location) => location.pathname.endsWith("/action/exit"),
-	});
+	const controlledClose =
+		useMatch({
+			from: "/game/$packageId/action/exit",
+			shouldThrow: false,
+			select: () => true,
+		}) ?? false;
 	const failure = useSyncExternalStore(
 		resource.subscribeCriticalFailureFn,
 		resource.getCriticalFailureFn,

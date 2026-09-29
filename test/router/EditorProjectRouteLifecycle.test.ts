@@ -14,6 +14,42 @@ beforeEach(setUpEditorProjectRouteTest);
 afterEach(tearDownEditorProjectRouteTest);
 
 describe("editor project route lifecycle", () => {
+	it("redirects an encoded project root without swallowing an unknown descendant", async () => {
+		const harness = await createEditorProjectRouteHarness();
+		Effect.runSync(Deferred.succeed(harness.releaseProjectA, undefined));
+		const projectId = "project:water/žluťoučký svět";
+		harness.setProject({
+			...harness.projectA,
+			projectId,
+		});
+		await harness.router.navigate({
+			to: "/editor/$projectId",
+			params: {
+				projectId,
+			},
+		});
+		expect(harness.router.state.matches.at(-1)).toMatchObject({
+			routeId: "/editor/$projectId/editor/items/list",
+			params: {
+				projectId,
+			},
+		});
+		const projectRoot = harness.router.buildLocation({
+			to: "/editor/$projectId",
+			params: {
+				projectId,
+			},
+		});
+		const unknownHref = `${projectRoot.href}/missing`;
+		await harness.router.navigate({
+			href: unknownHref,
+		});
+		expect(harness.router.state.location.href).toBe(unknownHref);
+		expect(harness.router.state.matches.at(-1)?.routeId).not.toBe(
+			"/editor/$projectId/editor/items/list",
+		);
+	});
+
 	it("discards project A before publishing project B and releases B on leave", async () => {
 		const harness = await createEditorProjectRouteHarness();
 		await harness.router.load();

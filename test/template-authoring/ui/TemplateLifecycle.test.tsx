@@ -370,7 +370,17 @@ describe("template draft and deletion settlement", () => {
 		await act(async () => state.changeWidth(4));
 		expect(state.unsaved.current?.isDirtyFn()).toBe(true);
 		expect(
-			await state.owner.requestLeaveFn("/editor/project/templates/template/form/board"),
+			await state.owner.requestLeaveFn({
+				routeId: "/editor/$projectId/templates/$templateUid/form/$sectionId",
+				fullPath: "/editor/$projectId/templates/$templateUid/form/$sectionId",
+				params: {
+					projectId: "project",
+					templateUid: "template",
+					sectionId: "board",
+				},
+				pathname: "/editor/project/templates/template/form/board",
+				search: {},
+			}),
 		).toBe(true);
 		await act(async () =>
 			root.render(

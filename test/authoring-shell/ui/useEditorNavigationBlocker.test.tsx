@@ -106,7 +106,7 @@ describe("useEditorNavigationBlocker", () => {
 				},
 				isDirtyFn: () => dirty,
 				isValidFn: () => true,
-				ownsPathnameFn: () => false,
+				ownsRouteFn: () => false,
 				saveFn: async () => true,
 			});
 		});

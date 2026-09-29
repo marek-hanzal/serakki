@@ -1,35 +1,32 @@
-import { createFileRoute, Outlet, useMatchRoute, useSearch } from "@tanstack/react-router";
+import { match } from "ts-pattern";
+import { createFileRoute, Outlet, useChildMatches, useSearch } from "@tanstack/react-router";
 
 import { EditorImageSectionHelp } from "~/image-authoring/ui/EditorImageSectionHelp";
 import { EditorPngDetail } from "~/resource-authoring/ui/EditorPngDetail";
 
 export const Route = createFileRoute("/editor/$projectId/images/$resourceUid/detail")({
 	component: () => {
-		const { projectId, resourceUid } = Route.useParams();
-		const matchRouteFn = useMatchRoute();
+		const { resourceUid } = Route.useParams();
 		const search = useSearch({
 			from: "/editor/$projectId/images",
 		});
-		const detailParams = {
-			projectId,
-			resourceUid,
-		};
-		const section =
-			(
-				[
-					"usage",
-					"notes",
-					"delete",
-				] as const
-			).find(
-				(section) =>
-					matchRouteFn({
-						to: `/editor/$projectId/images/$resourceUid/detail/${section}`,
-						params: detailParams,
-						pending: false,
-						includeSearch: false,
-					}) !== false,
-			) ?? "overview";
+		const section = useChildMatches({
+			select: (matches) =>
+				match(matches.at(-1)?.routeId)
+					.with(
+						"/editor/$projectId/images/$resourceUid/detail/usage",
+						() => "usage" as const,
+					)
+					.with(
+						"/editor/$projectId/images/$resourceUid/detail/notes",
+						() => "notes" as const,
+					)
+					.with(
+						"/editor/$projectId/images/$resourceUid/detail/delete",
+						() => "delete" as const,
+					)
+					.otherwise(() => "overview" as const),
+		});
 		return (
 			<EditorPngDetail
 				type="image"

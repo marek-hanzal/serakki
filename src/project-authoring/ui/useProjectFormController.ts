@@ -263,8 +263,11 @@ export const useProjectFormController = ({
 		id: `project:${project.projectId}`,
 		isDirtyFn: () => form.state.isDirty,
 		isValidFn: () => schema.safeParse(form.state.values).success,
-		ownsPathnameFn: (pathname) =>
-			pathname.startsWith(`/editor/${project.projectId}/project/form`),
+		ownsRouteFn: (location) =>
+			(location.routeId === "/editor/$projectId/project/form" ||
+				location.routeId === "/editor/$projectId/project/form/" ||
+				location.routeId === "/editor/$projectId/project/form/$sectionId") &&
+			location.params.projectId === project.projectId,
 		saveFn: saveDraftFn,
 	});
 	const firstValidationIssue = validationIssues[0];

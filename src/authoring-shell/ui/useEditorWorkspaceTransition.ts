@@ -7,15 +7,6 @@ import {
 	type EditorWorkspaceId,
 } from "~/authoring-shell/ui/useEditorActiveWorkspace";
 
-const readWorkspaceFromPathnameFn = (
-	pathname: string,
-	projectId: string,
-): EditorWorkspaceId | undefined =>
-	EditorWorkspaceRoutes.find(({ matchTo }) => {
-		const workspacePath = matchTo.replace("$projectId", projectId);
-		return pathname === workspacePath || pathname.startsWith(`${workspacePath}/`);
-	})?.id;
-
 export namespace useEditorWorkspaceTransition {
 	export interface Props {
 		readonly projectId: string;
@@ -34,10 +25,20 @@ export const useEditorWorkspaceTransition = ({
 	const [workspace, setWorkspaceFn] = useState<EditorWorkspaceId>();
 
 	useEffect(() => {
-		const unsubscribeBeforeNavigateFn = router.subscribe("onBeforeNavigate", ({ toLocation }) =>
-			flushSync(() =>
-				setWorkspaceFn(readWorkspaceFromPathnameFn(toLocation.pathname, projectId)),
-			),
+		const unsubscribeBeforeNavigateFn = router.subscribe(
+			"onBeforeNavigate",
+			({ toLocation }) => {
+				const matches = router.matchRoutes(toLocation.pathname, toLocation.search);
+				const destination = EditorWorkspaceRoutes.find(({ matchTo }) =>
+					matches.some(
+						(route) =>
+							route.routeId === matchTo &&
+							"projectId" in route.params &&
+							route.params.projectId === projectId,
+					),
+				)?.id;
+				flushSync(() => setWorkspaceFn(destination));
+			},
 		);
 		const unsubscribeResolvedFn = router.subscribe("onResolved", () =>
 			setWorkspaceFn(undefined),

@@ -115,6 +115,8 @@ The Editor owns a separate revision-pinned `EditorBoardGameResource`. It uses th
 
 React owns routes, screen composition, forms, menus, modal state, command presentation and disposable projections. Feature Atoms own renderer commands whose admission/result must survive remounts. Route loaders and process services own lifecycle work; component effects do not.
 
+TanStack Router owns application route recognition, parameter decoding and URL construction. UI reads typed route hooks; loader, blocker and transition boundaries consume native route matches and params. Navigation uses typed destinations and params, including identity replacement. Draft ownership compares matched route identities and decoded params, never pathname prefixes or application-owned URL parsing. Native resource protocols and HTTP endpoint dispatch remain separate transport boundaries.
+
 React never owns gameplay, package/catalog, persistence or Game lifecycle truth. Native controls keep native state; other semantic visual state uses typed `data-ui-*` projection. Accessibility-only semantics and reduced-motion branches are outside Serakki's product contract.
 
 Retained gameplay rendering is downstream:
