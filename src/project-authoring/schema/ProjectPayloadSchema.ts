@@ -5,18 +5,19 @@ import type { ProjectCommit } from "~/project-authoring/type/Project";
 import { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import { ProjectRecordSchema } from "~/project-authoring/schema/ProjectRecordSchema";
 import { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-const projectTransportSchema = z
-	.object({
-		...ProjectDescriptorSchema.shape,
-		revision: z.number().int().nonnegative(),
-		config: GameConfigSchema,
-	})
-	.strict();
+// Preserve canonical record checks while adding transport-only display metadata.
+const projectTransportSchema = ProjectRecordSchema.safeExtend({
+	title: ProjectDescriptorSchema.shape.title,
+}).refine(({ title, config }) => title === config.meta.title, {
+	message: "Editor IPC metadata does not match the canonical project record.",
+	path: [
+		"title",
+	],
+});
 
 const commitTransportSchema = projectTransportSchema
-	.extend({
+	.safeExtend({
 		previousRevision: z.number().int().nonnegative(),
 	})
 	.refine(({ previousRevision, revision }) => previousRevision < revision, {
@@ -26,22 +27,7 @@ const commitTransportSchema = projectTransportSchema
 		],
 	});
 
-const materializeProjectRecordFn = (transport: z.infer<typeof projectTransportSchema>) => {
-	const record = ProjectRecordSchema.parse({
-		projectId: transport.projectId,
-		config: transport.config,
-		version: transport.version,
-		revision: transport.revision,
-		createdAtMs: transport.createdAtMs,
-		updatedAtMs: transport.updatedAtMs,
-	});
-	if (
-		transport.title !== record.config.meta.title ||
-		transport.version.major !== record.version.major ||
-		transport.version.minor !== record.version.minor ||
-		transport.version.suffix !== record.version.suffix
-	)
-		throw new Error("Editor IPC metadata does not match the canonical project record.");
+const materializeProjectRecordFn = (record: ProjectRecordSchema.Type) => {
 	return {
 		projectId: record.projectId,
 		title: record.config.meta.title,
@@ -65,7 +51,7 @@ const materializeCommitFn = (transport: z.infer<typeof commitTransportSchema>): 
 export const ProjectCommitPayloadSchema = commitTransportSchema.transform(materializeCommitFn);
 
 export const ProjectPayloadSchema = projectTransportSchema
-	.extend({
+	.safeExtend({
 		resources: ProjectResourceSchema.array(),
 	})
 	.transform((project) => ({
