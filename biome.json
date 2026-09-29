@@ -46,6 +46,9 @@
 					}
 				}
 			},
+			"nursery": {
+				"noUnsafeTypeAssertion": "warn"
+			},
 			"style": {
 				"useConst": "warn"
 			},

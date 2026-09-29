@@ -2,11 +2,11 @@ import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
-import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { InputRun } from "~/production-input/type/InputRun";
 import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemainingUnitsFn";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import { spendActionUnitsFx } from "./spendActionUnitsFx";
 
 interface UnitSpend {
@@ -53,7 +53,7 @@ export const settleActionUnitsFx = Effect.fn("settleActionUnitsFx")(function* ({
 			);
 		}
 		spends.push({
-			cost: cost as PositiveIntegerSchema.Type,
+			cost,
 			depletesIdleItem:
 				remainingUnits === cost && !runtime.jobs.some((job) => job.ownerItemId === itemId),
 			itemId,
@@ -66,8 +66,8 @@ export const settleActionUnitsFx = Effect.fn("settleActionUnitsFx")(function* ({
 	];
 	return yield* Effect.reduce(
 		orderedSpends,
-		() => ({
-			facts: [] as EngineFact[],
+		(): RuntimeFactResult => ({
+			facts: [],
 			runtime,
 		}),
 		(state, spend) =>

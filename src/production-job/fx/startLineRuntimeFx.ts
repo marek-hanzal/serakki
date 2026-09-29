@@ -2,9 +2,7 @@ import { Effect } from "effect";
 
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import type { TimeSchema } from "~/game-value/schema/TimeSchema";
-import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { reconcileOutboundDeliveriesRuntimeFx } from "~/production-delivery/fx/reconcileOutboundDeliveriesRuntimeFx";
 import { settleActionUnitsFx } from "~/production-action/fx/settleActionUnitsFx";
 import { applyInputRunPlanFx } from "~/production-input/fx/applyInputRunPlanFx";
@@ -15,6 +13,7 @@ import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { LineRunUnavailableError } from "~/production-line/error/LineRunUnavailableError";
 import type { LineRun } from "~/production-line/type/LineRun";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { RuntimeEventResult } from "~/game-runtime/type/RuntimeEventResult";
 import type { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
 
 const assertLineStartReadyFx = Effect.fn("assertLineStartReadyFx")(function* ({
@@ -36,7 +35,7 @@ const assertLineStartReadyFx = Effect.fn("assertLineStartReadyFx")(function* ({
 			new JobQueueFullError({
 				ownerItemId: resolution.ownerItemId,
 				maxQueueSize: resolution.queue.capacity,
-				queueSize: resolution.queue.used as PositiveIntegerSchema.Type,
+				queueSize: resolution.queue.used,
 			}),
 		);
 	}
@@ -88,8 +87,8 @@ const applyLineRunPlanFx = Effect.fn("applyLineRunPlanFx")(function* ({
 }) {
 	return yield* Effect.reduce(
 		plan.input,
-		() => ({
-			events: [] as GameEventSchema.Type[],
+		(): RuntimeEventResult => ({
+			events: [],
 			runtime,
 		}),
 		(state, input, inputIndex) =>

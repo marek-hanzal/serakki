@@ -4,7 +4,6 @@ import { LineRunUnavailableError } from "~/production-line/error/LineRunUnavaila
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import { createJobIdFx } from "~/production-job/fx/createJobIdFx";
@@ -87,7 +86,7 @@ export const enqueueLineRuntimeFx = Effect.fn("enqueueLineRuntimeFx")(function* 
 			new JobQueueFullError({
 				ownerItemId,
 				maxQueueSize: resolution.queue.capacity,
-				queueSize: resolution.queue.used as PositiveIntegerSchema.Type,
+			queueSize: resolution.queue.used,
 			}),
 		);
 	}
