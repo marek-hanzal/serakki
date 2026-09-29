@@ -1,85 +1,7 @@
-import { Effect, Exit, Scope } from "effect";
+import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
-import { createEditorGraphWorkerFx } from "~/graph/worker/createEditorGraphWorkerFx";
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
-import type { GraphResult } from "~/graph/type/GraphResult";
-import type { GraphWorkerResponse } from "~/graph/worker/GraphWorkerProtocol";
-import { projectFn } from "../fx/createProjectGraphFx.test/fixtures";
-
-vi.mock("~/graph/worker/projectGraph.worker.ts?worker", () => ({
-	default: vi.fn(),
-}));
-const project = {
-	...projectFn([]),
-	projectId: "project",
-	revision: 3,
-};
-const resultFn = (revision = 3): GraphResult => ({
-	projectId: "project",
-	revision,
-	status: "no",
-	truncated: false,
-	reasons: [],
-	nodes: [],
-	edges: [],
-	operations: [],
-	paths: [],
-	expansions: 0,
-});
-const harnessFn = async () => {
-	const sent: unknown[] = [];
-	const terminateFn = vi.fn();
-	class TestWorker extends EventTarget implements Worker {
-		onerror = null;
-		onmessage = null;
-		onmessageerror = null;
-		postMessage(message: unknown) {
-			sent.push(message);
-		}
-		terminate() {
-			terminateFn();
-		}
-	}
-	const workers: TestWorker[] = [];
-	const scope = Effect.runSync(Scope.make());
-	const graph = await Effect.runPromise(
-		createEditorGraphWorkerFx(() => {
-			const worker = new TestWorker();
-			workers.push(worker);
-			return worker;
-		}).pipe(Effect.provideService(Scope.Scope, scope)),
-	);
-	return {
-		graph,
-		sent,
-		terminateFn,
-		replyFn: (response: GraphWorkerResponse, index = workers.length - 1) =>
-			workers[index]?.dispatchEvent(
-				new MessageEvent("message", {
-					data: response,
-				}),
-			),
-		failFn: () => workers.at(-1)?.dispatchEvent(new Event("messageerror")),
-		closeFn: () => Effect.runPromise(Scope.close(scope, Exit.void)),
-	};
-};
-
-const publishFn = async (harness: Awaited<ReturnType<typeof harnessFn>>) => {
-	const pending = Effect.runPromise(harness.graph.publishFx(project));
-	await vi.waitFor(() => expect(harness.sent).toHaveLength(1));
-	expect(harness.sent[0]).toEqual({
-		kind: "publish",
-		requestId: 1,
-		project,
-	});
-	harness.replyFn({
-		status: "published",
-		requestId: 1,
-		projectId: project.projectId,
-		revision: project.revision,
-	});
-	return await pending;
-};
+import { harnessFn, publishFn, project, resultFn } from "./createEditorGraphWorkerFx.test/fixtures";
 
 it("multiplexes out-of-order replies and cancels only the superseded request", async () => {
 	const harness = await harnessFn();
@@ -180,16 +102,48 @@ it("rejects wrong revisions and closes all pending and future requests after a t
 	}
 });
 
-it("settles pending callers when the owning project scope closes", async () => {
+it("rejects work bound to a retired generation and closes the replacement with its scope", async () => {
 	const harness = await harnessFn();
-	const snapshot = await publishFn(harness);
-	const pending = Effect.runPromise(
-		snapshot.queryFx(readItemConnectionQueryFn("A", "all")),
-	).catch((error: unknown) => String(error));
-	await vi.waitFor(() => expect(harness.sent).toHaveLength(2));
-	await harness.closeFn();
-	expect(await pending).toContain("session closed");
-	expect(harness.terminateFn).toHaveBeenCalledTimes(1);
+	try {
+		const snapshot = await publishFn(harness);
+		const query = readItemConnectionQueryFn("A", "all");
+		const pending = Effect.runPromise(snapshot.queryFx(query).pipe(Effect.flip));
+		const controller = new AbortController();
+		const publication = Effect.runPromise(harness.graph.publishFx(project), {
+			signal: controller.signal,
+		}).catch(() => "cancelled");
+		await vi.waitFor(() => expect(harness.sent).toHaveLength(3));
+		controller.abort();
+		expect(await publication).toBe("cancelled");
+		expect((await pending)._tag).toBe("GraphWorkerError");
+		expect(harness.terminateFn).toHaveBeenCalledTimes(1);
+		const stale = await Effect.runPromise(snapshot.queryFx(query).pipe(Effect.flip));
+		expect(stale._tag).toBe("GraphWorkerError");
+		expect(stale.message).toContain("no longer current");
+		expect(harness.sent).toHaveLength(3);
+		const replacement = Effect.runPromise(harness.graph.publishFx(project));
+		await vi.waitFor(() => expect(harness.sent).toHaveLength(4));
+		harness.replyFn({
+			status: "published",
+			requestId: 4,
+			projectId: project.projectId,
+			revision: project.revision,
+		});
+		const current = await replacement;
+		const latest = Effect.runPromise(current.queryFx(query).pipe(Effect.flip));
+		await vi.waitFor(() => expect(harness.sent).toHaveLength(5));
+		await harness.closeFn();
+		const closed = await latest;
+		expect(closed._tag).toBe("GraphWorkerError");
+		expect(closed.message).toContain("session closed");
+		expect(harness.terminateFn).toHaveBeenCalledTimes(2);
+		await expect(Effect.runPromise(harness.graph.publishFx(project))).rejects.toThrow(
+			"session closed",
+		);
+		expect(harness.sent).toHaveLength(5);
+	} finally {
+		await harness.closeFn();
+	}
 });
 
 it("cancels a publication without allowing its late acknowledgement to bind the next reader", async () => {
@@ -253,9 +207,5 @@ it("cancels a publication without allowing its late acknowledgement to bind the 
 	} finally {
 		await harness.closeFn();
 	}
-	expect(harness.terminateFn).toHaveBeenCalledTimes(2);
-	await expect(Effect.runPromise(harness.graph.publishFx(project))).rejects.toThrow(
-		"session closed",
-	);
 	expect(harness.terminateFn).toHaveBeenCalledTimes(2);
 });

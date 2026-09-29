@@ -16,17 +16,11 @@ export interface EditorGraphWorker {
 	readonly publishFx: (project: Project) => Effect.Effect<EditorGraphSnapshot, GraphWorkerError>;
 }
 
-/** One scoped Worker; project publication and independently cancellable queries have separate messages. */
+/** Scoped worker owner; cancelling compilation retires its generation, cancelling a query does not. */
 export const createEditorGraphWorkerFx = Effect.fn("createEditorGraphWorkerFx")(function* (
 	spawnFn: () => Worker = () => new ProjectGraphWorker(),
 ) {
-	const worker = yield* Effect.try({
-		try: spawnFn,
-		catch: (cause) =>
-			new GraphWorkerError({
-				message: String(cause),
-			}),
-	});
+	let worker: Worker | undefined;
 	let nextRequestId = 0;
 	let failure: string | undefined;
 	const pending = new Map<
@@ -36,30 +30,49 @@ export const createEditorGraphWorkerFx = Effect.fn("createEditorGraphWorkerFx")(
 			readonly failFn: (message: string) => void;
 		}
 	>();
-	const failAllFn = (message: string) => {
-		failure = message;
+	const failPendingFn = (message: string) => {
 		for (const request of [
 			...pending.values(),
 		])
 			request.failFn(message);
 	};
+	const failAllFn = (message: string) => {
+		failure = message;
+		failPendingFn(message);
+	};
 	const onMessageFn = ({ data }: MessageEvent<GraphWorkerResponse>) =>
 		pending.get(data.requestId)?.completeFn(data);
 	const onErrorFn = (event: ErrorEvent) => failAllFn(event.message || "Graph worker failed.");
 	const onMessageErrorFn = () => failAllFn("Graph worker response could not be decoded.");
-	worker.addEventListener("message", onMessageFn);
-	worker.addEventListener("error", onErrorFn);
-	worker.addEventListener("messageerror", onMessageErrorFn);
+	const retireWorkerFn = (target: Worker) => {
+		target.removeEventListener("message", onMessageFn);
+		target.removeEventListener("error", onErrorFn);
+		target.removeEventListener("messageerror", onMessageErrorFn);
+		target.terminate();
+		if (worker === target) worker = undefined;
+	};
+	const spawnWorkerFx = Effect.try({
+		try: () => {
+			const target = spawnFn();
+			target.addEventListener("message", onMessageFn);
+			target.addEventListener("error", onErrorFn);
+			target.addEventListener("messageerror", onMessageErrorFn);
+			worker = target;
+			return target;
+		},
+		catch: (cause) =>
+			new GraphWorkerError({
+				message: String(cause),
+			}),
+	});
 	yield* Effect.addFinalizer(() =>
 		Effect.sync(() => {
 			failAllFn("Graph worker session closed.");
-			worker.removeEventListener("message", onMessageFn);
-			worker.removeEventListener("error", onErrorFn);
-			worker.removeEventListener("messageerror", onMessageErrorFn);
-			worker.terminate();
+			if (worker !== undefined) retireWorkerFn(worker);
 		}),
 	);
-	const sendFx = (requestFn: (requestId: number) => GraphWorkerRequest) =>
+	yield* spawnWorkerFx;
+	const sendFx = (target: Worker, requestFn: (requestId: number) => GraphWorkerRequest) =>
 		Effect.tryPromise({
 			try: (signal) =>
 				new Promise<
@@ -74,15 +87,28 @@ export const createEditorGraphWorkerFx = Effect.fn("createEditorGraphWorkerFx")(
 						rejectFn(new Error(failure));
 						return;
 					}
+					if (worker !== target) {
+						rejectFn(new Error("Graph publication is no longer current."));
+						return;
+					}
 					const requestId = ++nextRequestId;
+					const request = requestFn(requestId);
 					const cleanUpFn = () => {
 						pending.delete(requestId);
 						signal.removeEventListener("abort", abortFn);
 					};
 					const abortFn = () => {
 						cleanUpFn();
+						// A busy synchronous compiler cannot receive a cancel message. Retire its
+						// native thread; the next publication lazily gets a fresh generation.
+						if (request.kind === "publish") {
+							retireWorkerFn(target);
+							failPendingFn("Graph publication compilation cancelled.");
+							rejectFn(new Error("Graph request cancelled."));
+							return;
+						}
 						try {
-							worker.postMessage({
+							target.postMessage({
 								kind: "cancel",
 								requestId,
 							} satisfies GraphWorkerRequest);
@@ -110,7 +136,7 @@ export const createEditorGraphWorkerFx = Effect.fn("createEditorGraphWorkerFx")(
 						return;
 					}
 					try {
-						worker.postMessage(requestFn(requestId));
+						target.postMessage(request);
 					} catch (cause) {
 						cleanUpFn();
 						rejectFn(cause);
@@ -122,8 +148,15 @@ export const createEditorGraphWorkerFx = Effect.fn("createEditorGraphWorkerFx")(
 				}),
 		});
 	const publishFx = Effect.fn("EditorGraphWorker.publishFx")(function* (project: Project) {
+		if (failure !== undefined)
+			return yield* Effect.fail(
+				new GraphWorkerError({
+					message: failure,
+				}),
+			);
+		const target = worker ?? (yield* spawnWorkerFx);
 		const { projectId, revision } = project;
-		const published = yield* sendFx((requestId) => ({
+		const published = yield* sendFx(target, (requestId) => ({
 			kind: "publish",
 			requestId,
 			project,
@@ -142,7 +175,7 @@ export const createEditorGraphWorkerFx = Effect.fn("createEditorGraphWorkerFx")(
 		const queryFx = Effect.fn("EditorGraphSnapshot.queryFx")(function* (
 			query: GraphQuerySchema.Type,
 		) {
-			const response = yield* sendFx((requestId) => ({
+			const response = yield* sendFx(target, (requestId) => ({
 				kind: "query",
 				requestId,
 				publicationId,
