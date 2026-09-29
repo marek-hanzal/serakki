@@ -273,19 +273,137 @@ describe("createElectronProjectRepositoryFx", () => {
 		expect(editor.readProjectFn).toHaveBeenCalledWith("");
 	});
 
-	it("rejects invalid project responses at the renderer boundary", async () => {
+	it.each([
+		{
+			reason: "display metadata drift",
+			patch: {
+				title: "Metadata drift",
+			},
+		},
+		{
+			reason: "reversed timestamps",
+			patch: {
+				updatedAtMs: descriptor.createdAtMs - 1,
+			},
+		},
+		{
+			reason: "unknown envelope data",
+			patch: {
+				unexpected: "must not be stripped",
+			},
+		},
+		{
+			reason: "invalid revision",
+			patch: {
+				revision: -1,
+			},
+		},
+		{
+			reason: "invalid version",
+			patch: {
+				version: {
+					major: -1,
+					minor: 0,
+				},
+			},
+		},
+		{
+			reason: "invalid nested Item",
+			patch: {
+				config: {
+					...editorTestPayload.config,
+					items: {
+						water: {
+							...editorTestPayload.config.items.water,
+							title: "",
+						},
+					},
+				},
+			},
+		},
+		{
+			reason: "unknown config data",
+			patch: {
+				config: {
+					...editorTestPayload.config,
+					unexpected: true,
+				},
+			},
+		},
+	])("rejects $reason in both project reads and commits as typed failures", async ({ patch }) => {
 		const editor = installEditorApi();
 		vi.mocked(editor.readProjectFn).mockResolvedValueOnce(
 			success({
 				...project,
-				title: "Metadata drift",
+				...patch,
+			}),
+		);
+		vi.mocked(editor.upsertItemFn).mockResolvedValueOnce(
+			success({
+				...commit,
+				...patch,
 			}),
 		);
 		const { repository } = createRepository();
 
-		const projectFailure = await readTypedFailure(repository.readProjectFx("project-one"));
+		const projectFailure = await readTypedFailure(repository.readProjectFx(project.projectId));
+		const commitFailure = await readTypedFailure(
+			repository.upsertItemFx({
+				projectId: project.projectId,
+				expectedRevision: commit.previousRevision,
+				item: editorTestPayload.config.items.water,
+			}),
+		);
 
-		expect(projectFailure.message).toBe("The editor IPC response is invalid.");
+		expect(projectFailure).toMatchObject({
+			operation: "read-project",
+			message: "The editor IPC response is invalid.",
+		});
+		expect(commitFailure).toMatchObject({
+			operation: "upsert-item",
+			message: "The editor IPC response is invalid.",
+		});
+	});
+
+	it("rejects commits that do not advance their previous revision", async () => {
+		const editor = installEditorApi();
+		vi.mocked(editor.upsertItemFn).mockResolvedValueOnce(
+			success({
+				...commit,
+				previousRevision: commit.revision,
+			}),
+		);
+		const { repository } = createRepository();
+		const failure = await readTypedFailure(
+			repository.upsertItemFx({
+				projectId: project.projectId,
+				expectedRevision: commit.previousRevision,
+				item: editorTestPayload.config.items.water,
+			}),
+		);
+		expect(failure).toMatchObject({
+			operation: "upsert-item",
+			message: "The editor IPC response is invalid.",
+		});
+	});
+
+	it("rejects malformed resource metadata before exposing the project", async () => {
+		const editor = installEditorApi();
+		vi.mocked(editor.readProjectFn).mockResolvedValueOnce(
+			success({
+				...project,
+				resources: editorTestResources.map((resource) => ({
+					...resource,
+					size: -1,
+				})),
+			}),
+		);
+		const { repository } = createRepository();
+		const failure = await readTypedFailure(repository.readProjectFx(project.projectId));
+		expect(failure).toMatchObject({
+			operation: "read-project",
+			message: "The editor IPC response is invalid.",
+		});
 	});
 
 	it("rejects note responses that escape the requested project or note identity", async () => {

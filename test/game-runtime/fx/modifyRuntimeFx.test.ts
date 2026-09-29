@@ -1,10 +1,18 @@
-import { Effect } from "effect";
+import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startTestConfig } from "~test/game-start/support/startTestConfig";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { modifyRuntimeWithTransitionFx } from "~/game-runtime/fx/modifyRuntimeWithTransitionFx";
+import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
+import type { GameTransition } from "~/game-session/type/GameSession";
+import { startFx } from "~/game-start/fx/startFx";
 
 describe("modifyRuntimeFx", () => {
 	it("pins nested runtime reads to the serialized transaction snapshot", () => {
@@ -30,4 +38,146 @@ describe("modifyRuntimeFx", () => {
 
 		expect(result.nestedRead).toBe(result.runtime);
 	});
+});
+
+it("rejects a duplicate candidate without publishing its facts or changing the saved snapshot", async () => {
+	const writes: StateSchema.Type[] = [];
+	const session = await Effect.runPromise(
+		createGameSessionFx({
+			config: prepareGameConfigFn(startTestConfig),
+			startPaused: true,
+			save: {
+				intervalMs: 60_000,
+				writeFx: (state) =>
+					Effect.sync(() => {
+						writes.push(state);
+					}),
+			},
+		}),
+	);
+	try {
+		await session.runFn(startFx());
+		await Effect.runPromise(session.flushSaveFx);
+		const before = session.getTransitionSnapshotFn();
+		const saved = structuredClone(writes);
+		const item = before.runtime.items[0];
+		const destination = {
+			scope: "board" as const,
+			space: 1,
+			position: {
+				x: 0,
+				y: 0,
+			},
+		};
+		const event = GameEventSchema.parse({
+			type: "item:moved",
+			itemId: item.id,
+			itemUid: item.item.uid,
+			previousLocation: item.location,
+			location: destination,
+		});
+		const received: GameTransition[] = [];
+		const published = new Promise<void>((resolve) => {
+			session.subscribeTransitionsFn((transition) => {
+				received.push(transition);
+				if (transition.sequence === before.sequence + 1) resolve();
+			});
+		});
+
+		const rejected = await Effect.runPromise(
+			session
+				.runFx(
+					modifyRuntimeWithTransitionFx((runtime) =>
+						Effect.succeed([
+							undefined,
+							{
+								...runtime,
+								items: [
+									...runtime.items,
+									{
+										...item,
+										location: destination,
+									},
+								],
+							},
+							[
+								event,
+							],
+						] as const),
+					),
+				)
+				.pipe(Effect.result),
+		);
+		expect(Result.isFailure(rejected)).toBe(true);
+		if (Result.isFailure(rejected)) {
+			expect(rejected.failure).toMatchObject({
+				_tag: "RuntimeInvalidError",
+				result: {
+					issues: [
+						{
+							type: "item:id:duplicate",
+							itemId: item.id,
+						},
+					],
+				},
+			});
+		}
+		expect(session.getTransitionSnapshotFn()).toBe(before);
+		expect(
+			fromRuntimeFn({
+				runtime: session.getSnapshotFn(),
+			}),
+		).toEqual(saved.at(-1));
+		await Effect.runPromise(session.flushSaveFx);
+		expect(writes).toEqual(saved);
+
+		const noop = await session.runFn(
+			modifyRuntimeWithTransitionFx((runtime) =>
+				Effect.succeed([
+					"unchanged",
+					runtime,
+				] as const),
+			),
+		);
+		expect(noop).toEqual({
+			result: "unchanged",
+			transition: null,
+		});
+		expect(session.getTransitionSnapshotFn()).toBe(before);
+
+		const accepted = await session.runFn(
+			modifyRuntimeWithTransitionFx((runtime) =>
+				Effect.succeed([
+					"accepted",
+					{
+						...runtime,
+						currentSpace: 1,
+					},
+				] as const),
+			),
+		);
+		await published;
+		expect(received).toEqual([
+			before,
+			accepted.transition,
+		]);
+		expect(accepted.transition?.sequence).toBe(before.sequence + 1);
+		expect(accepted.transition?.events).toEqual([
+			{
+				type: "current-space:changed",
+				previousSpace: 0,
+				currentSpace: 1,
+			},
+		]);
+		await Effect.runPromise(session.flushSaveFx);
+		expect(writes).toHaveLength(saved.length + 1);
+		expect(writes.at(-1)).toEqual(
+			fromRuntimeFn({
+				runtime: session.getSnapshotFn(),
+			}),
+		);
+		expect(session.getFatalErrorFn()).toBeNull();
+	} finally {
+		await Effect.runPromise(session.disposeWithoutSaveFx);
+	}
 });
