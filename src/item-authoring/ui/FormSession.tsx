@@ -132,10 +132,7 @@ export const FormSession = ({
 		},
 	});
 	const discardFn = useCallback(async () => {
-		const targetPathname = isNew
-			? `/editor/${project.projectId}/editor/items/list`
-			: `/editor/${project.projectId}/editor/items/${initialItem.uid}/detail/${sectionId}`;
-		if (!(await unsavedChanges.requestLeaveFn(targetPathname))) return;
+		if (!(await unsavedChanges.requestLeaveFn())) return;
 		if (isNew) {
 			await navigateFn({
 				to: "/editor/$projectId/editor/items/list",

@@ -1,0 +1,162 @@
+// @vitest-environment jsdom
+
+import { RegistryContext } from "@effect/atom-react";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRoute,
+	createRouter,
+	Outlet,
+	redirect,
+	RouterProvider,
+} from "@tanstack/react-router";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, it, vi } from "vitest";
+
+import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
+import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import type { Project } from "~/project-authoring/type/Project";
+import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
+import {
+	editorTestConfig,
+	editorTestResources,
+} from "~test/project-authoring/support/editorTestPayload";
+import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
+const state = vi.hoisted(
+	(): {
+		project: Project | undefined;
+	} => ({
+		project: undefined,
+	}),
+);
+vi.mock("~/authoring-session/ui/useEditorProject", () => ({
+	useEditorProject: () => {
+		if (state.project === undefined) throw new Error("Missing project navigation fixture.");
+		return state.project;
+	},
+}));
+
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+it("retains an encoded project's dirty draft when its form index redirects to General", async () => {
+	const project: Project = {
+		projectId: "project:one/žluťoučký svět",
+		title: editorTestConfig.meta.title,
+		version: {
+			major: 1,
+			minor: 0,
+		},
+		createdAtMs: 1,
+		updatedAtMs: 1,
+		revision: 1,
+		config: prepareGameConfigFn(editorTestConfig),
+		resources: editorTestResources,
+	};
+	state.project = project;
+	const owner = RendererRuntime.runSync(EditorUnsavedChanges);
+	let controller: useProjectFormController.Output | undefined;
+	const rootRoute = createRootRoute({
+		component: () => {
+			useEditorNavigationBlocker();
+			return <Outlet />;
+		},
+	});
+	const formRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		path: "/editor/$projectId/project/form",
+		component: () => {
+			controller = useProjectFormController({
+				onInvalidDestinationFn: () => undefined,
+			});
+			return <Outlet />;
+		},
+	});
+	const sectionRoute = createRoute({
+		getParentRoute: () => formRoute,
+		path: "$sectionId",
+		component: () => <span>{sectionRoute.useParams().sectionId}</span>,
+	});
+	const indexRoute = createRoute({
+		getParentRoute: () => formRoute,
+		path: "/",
+		beforeLoad: ({ params }) => {
+			throw redirect({
+				to: "/editor/$projectId/project/form/$sectionId",
+				params: {
+					...params,
+					sectionId: "general",
+				},
+				replace: true,
+			});
+		},
+	});
+	const router = createRouter({
+		routeTree: rootRoute.addChildren([
+			formRoute.addChildren([
+				sectionRoute,
+				indexRoute,
+			]),
+		]),
+		history: createMemoryHistory(),
+	});
+	const params = {
+		projectId: project.projectId,
+		sectionId: "images",
+	};
+	await router.navigate({
+		to: sectionRoute.fullPath,
+		params,
+	});
+	const host = document.createElement("div");
+	document.body.append(host);
+	const root = createRoot(host);
+	const readFormFn = () => {
+		if (controller === undefined) throw new Error("Project form did not mount.");
+		return controller.form;
+	};
+	try {
+		await act(async () => {
+			root.render(
+				<RegistryContext.Provider value={RendererAtomRegistry}>
+					<TranslationTestProvider>
+						<RouterProvider router={router} />
+					</TranslationTestProvider>
+				</RegistryContext.Provider>,
+			);
+		});
+		const initialForm = readFormFn();
+		await act(async () => initialForm.setFieldValue("title", "Unsaved project title"));
+		expect(owner.getSnapshotFn().hasDirtySession).toBe(true);
+		await act(async () => {
+			void router.navigate({
+				to: formRoute.fullPath,
+				params: {
+					projectId: project.projectId,
+				},
+			});
+		});
+		await vi.waitFor(() => {
+			expect(router.state.matches.at(-1)?.params).toEqual({
+				...params,
+				sectionId: "general",
+			});
+		});
+		expect(router.state.matches.at(-1)?.routeId).toBe(sectionRoute.id);
+		expect(owner.getSnapshotFn().promptOpen).toBe(false);
+		expect(readFormFn()).toBe(initialForm);
+		expect(initialForm.state.isDirty).toBe(true);
+		expect(initialForm.state.values.title).toBe("Unsaved project title");
+	} finally {
+		await act(async () => {
+			await owner.decideFn("cancel");
+			root.unmount();
+		});
+		host.remove();
+		state.project = undefined;
+	}
+});

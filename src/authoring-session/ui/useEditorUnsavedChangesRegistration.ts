@@ -27,7 +27,7 @@ export const useEditorUnsavedChangesRegistration = (
 				discardFn: () => sessionRef.current.discardFn(),
 				isDirtyFn: () => sessionRef.current.isDirtyFn(),
 				isValidFn: () => sessionRef.current.isValidFn(),
-				ownsPathnameFn: (pathname) => sessionRef.current.ownsPathnameFn(pathname),
+				ownsRouteFn: (location) => sessionRef.current.ownsRouteFn(location),
 				saveFn: () => sessionRef.current.saveFn(),
 			}),
 		[

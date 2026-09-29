@@ -77,12 +77,29 @@ export const useEditorProjectRefreshController = ({
 		})
 			.then((fresh) => {
 				if (fresh.projectId === projectId) return;
-				const currentRoot = `/editor/${encodeURIComponent(projectId)}`;
-				const href = router.state.location.href;
-				if (!href.startsWith(currentRoot))
+				if (
+					!router.matchRoute(
+						{
+							to: "/editor/$projectId",
+							params: {
+								projectId,
+							},
+						},
+						{
+							fuzzy: true,
+							includeSearch: false,
+						},
+					)
+				)
 					throw new Error("The refreshed Editor project is no longer routed.");
 				return router.navigate({
-					href: `/editor/${encodeURIComponent(fresh.projectId)}${href.slice(currentRoot.length)}`,
+					to: ".",
+					params: (params) => ({
+						...params,
+						projectId: fresh.projectId,
+					}),
+					search: true,
+					hash: true,
 					ignoreBlocker: true,
 					replace: true,
 				});

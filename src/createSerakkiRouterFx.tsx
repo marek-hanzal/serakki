@@ -32,8 +32,23 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")((context
 			defaultPreload: "intent",
 			defaultViewTransition: supportsTypedViewTransitions
 				? {
-						types: (locations) =>
-							Effect.runSync(resolveRouteViewTransitionTypesFx(locations)),
+						types: ({ fromLocation, toLocation, pathChanged }): Array<string> | false =>
+							Effect.runSync(
+								resolveRouteViewTransitionTypesFx({
+									fromMatches:
+										fromLocation === undefined
+											? undefined
+											: router.matchRoutes(
+													fromLocation.pathname,
+													fromLocation.search,
+												),
+									toMatches: router.matchRoutes(
+										toLocation.pathname,
+										toLocation.search,
+									),
+									pathChanged,
+								}),
+							),
 					}
 				: false,
 			scrollRestoration: true,

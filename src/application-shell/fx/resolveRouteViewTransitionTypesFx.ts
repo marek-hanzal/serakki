@@ -1,3 +1,4 @@
+import type { MakeRouteMatchUnion } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 
@@ -12,54 +13,55 @@ type VisualRouteId =
 	| "settings"
 	| "startup";
 
-const gameBoardPattern = /^\/game\/[^/]+\/board\/?$/;
-const gameActionPattern = /^\/game\/[^/]+\/action\/[^/]+\/?$/;
-const gameCheatsPattern = /^\/game\/[^/]+\/cheats\/?$/;
-const editorProjectPattern = /^\/editor\/[^/]+(?:\/.*)?$/;
-const editorArtworkDetailLeafPattern =
-	/^\/editor\/([^/]+)\/artwork\/([^/]+)\/detail\/(?:overview|usage|notes|delete)\/?$/;
-const settingsPattern = /^\/settings(?:\/(?:common|game|sound|dev))?\/?$/;
-
-const isSameEditorArtworkDetailTransitionFn = (from: string, to: string) => {
-	const fromDetail = editorArtworkDetailLeafPattern.exec(from);
-	const toDetail = editorArtworkDetailLeafPattern.exec(to);
-	return (
-		fromDetail !== null &&
-		toDetail !== null &&
-		fromDetail[1] === toDetail[1] &&
-		fromDetail[2] === toDetail[2]
-	);
-};
-
-const resolveVisualRouteIdFn = (pathname: string): VisualRouteId =>
-	match(pathname)
+const resolveVisualRouteIdFn = (
+	routeId: MakeRouteMatchUnion["routeId"],
+): VisualRouteId | undefined =>
+	match(routeId)
 		.with("/", () => "startup" as const)
-		.with("/main-menu", () => "main-menu" as const)
-		.when(
-			(pathname) => settingsPattern.test(pathname),
-			() => "settings" as const,
-		)
-		.with("/about", () => "about" as const)
-		.with("/serapacks", "/editor", "/editor/", () => "serapacks" as const)
-		.when(
-			(pathname) => editorProjectPattern.test(pathname),
-			() => "editor" as const,
-		)
-		.when(
-			(pathname) => gameBoardPattern.test(pathname),
-			() => "board" as const,
-		)
-		.when(
-			(pathname) => gameCheatsPattern.test(pathname),
-			() => "cheats" as const,
-		)
-		.when(
-			(pathname) => pathname.startsWith("/action/") || gameActionPattern.test(pathname),
+		.with("/_launcher/main-menu", () => "main-menu" as const)
+		.with("/_launcher/settings", () => "settings" as const)
+		.with("/_launcher/about", () => "about" as const)
+		.with("/_launcher/serapacks", "/editor", () => "serapacks" as const)
+		.with("/editor/$projectId", () => "editor" as const)
+		.with("/game/$packageId/_scene/board", () => "board" as const)
+		.with("/game/$packageId/cheats", () => "cheats" as const)
+		.with(
+			"/action/discard-failed-game",
+			"/action/load-game/$packageId",
+			"/action/recover-game-save",
+			"/game/$packageId/action/exit",
+			"/game/$packageId/action/leave",
+			"/game/$packageId/action/load",
+			"/game/$packageId/action/reset",
 			() => "action" as const,
 		)
-		.otherwise(() => {
-			throw new Error(`Missing View Transition classification for route: ${pathname}`);
-		});
+		.otherwise(() => undefined);
+
+const readVisualRouteIdFn = (matches: ReadonlyArray<MakeRouteMatchUnion>) => {
+	for (const route of matches.slice().reverse()) {
+		const visualRoute = resolveVisualRouteIdFn(route.routeId);
+		if (visualRoute !== undefined) return visualRoute;
+	}
+	return undefined;
+};
+
+const isSameEditorArtworkDetailTransitionFn = (
+	from: ReadonlyArray<MakeRouteMatchUnion>,
+	to: ReadonlyArray<MakeRouteMatchUnion>,
+) => {
+	const fromDetail = from.find(
+		(route) => route.routeId === "/editor/$projectId/artwork/$resourceUid/detail",
+	);
+	const toDetail = to.find(
+		(route) => route.routeId === "/editor/$projectId/artwork/$resourceUid/detail",
+	);
+	return (
+		fromDetail !== undefined &&
+		toDetail !== undefined &&
+		fromDetail.params.projectId === toDetail.params.projectId &&
+		fromDetail.params.resourceUid === toDetail.params.resourceUid
+	);
+};
 
 const isHeroRouteFn = (route: VisualRouteId) =>
 	route !== "board" && route !== "cheats" && route !== "editor";
@@ -67,23 +69,22 @@ const isHeroRouteFn = (route: VisualRouteId) =>
 /** Selects one explicit pair plus one broad scene relationship for every visible route change. */
 export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTransitionTypesFx")(
 	({
-		fromLocation,
-		toLocation,
+		fromMatches,
+		toMatches,
+		pathChanged,
 	}: {
-		readonly fromLocation?: {
-			readonly pathname: string;
-		};
-		readonly toLocation: {
-			readonly pathname: string;
-		};
+		readonly fromMatches?: ReadonlyArray<MakeRouteMatchUnion>;
+		readonly toMatches: ReadonlyArray<MakeRouteMatchUnion>;
+		readonly pathChanged: boolean;
 	}) =>
 		Effect.sync(() => {
-			if (fromLocation === undefined || fromLocation.pathname === toLocation.pathname)
-				return false;
-			if (isSameEditorArtworkDetailTransitionFn(fromLocation.pathname, toLocation.pathname))
-				return false;
-			const from = resolveVisualRouteIdFn(fromLocation.pathname);
-			const to = resolveVisualRouteIdFn(toLocation.pathname);
+			if (fromMatches === undefined || !pathChanged) return false;
+			if (isSameEditorArtworkDetailTransitionFn(fromMatches, toMatches)) return false;
+			const from = readVisualRouteIdFn(fromMatches);
+			const to = readVisualRouteIdFn(toMatches);
+			if (from === undefined || to === undefined) {
+				throw new Error("Missing View Transition classification for matched route.");
+			}
 			const sceneRelationship = match({
 				fromHero: isHeroRouteFn(from),
 				toHero: isHeroRouteFn(to),

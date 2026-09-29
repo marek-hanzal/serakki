@@ -22,20 +22,16 @@ const createRouter = () => {
 	);
 };
 
-const resolveTypes = (fromPathname: string | undefined, toPathname: string) =>
-	Effect.runSync(
+const resolveTypes = (fromPathname: string | undefined, toPathname: string) => {
+	const router = createRouter();
+	return Effect.runSync(
 		resolveRouteViewTransitionTypesFx({
-			fromLocation:
-				fromPathname === undefined
-					? undefined
-					: {
-							pathname: fromPathname,
-						},
-			toLocation: {
-				pathname: toPathname,
-			},
+			fromMatches: fromPathname === undefined ? undefined : router.matchRoutes(fromPathname),
+			toMatches: router.matchRoutes(toPathname),
+			pathChanged: fromPathname !== toPathname,
 		}),
 	);
+};
 
 afterEach(async () => {
 	for (const runtime of runtimes.splice(0)) await runtime.dispose();
@@ -73,6 +69,18 @@ describe("createSerakkiRouterFx", () => {
 				"/editor/project/artwork/second/detail/overview",
 			),
 		).not.toBe(false);
+		expect(
+			resolveTypes(
+				"/editor/project/artwork/first/detail/overview",
+				"/editor/other-project/artwork/first/detail/overview",
+			),
+		).not.toBe(false);
+		expect(
+			resolveTypes(
+				"/editor/project/artwork/fi%72st/detail/overview",
+				"/editor/project/artwork/first/detail/notes",
+			),
+		).toBe(false);
 	});
 
 	it("uses the typed TanStack policy only when the renderer supports transition types", () => {

@@ -105,7 +105,9 @@ describe("useProjectIdentityRenameController", () => {
 					discardFn,
 					isDirtyFn: () => dirty,
 					isValidFn: () => true,
-					ownsPathnameFn: (pathname) => pathname.startsWith("/editor/project-one/"),
+					ownsRouteFn: (location) =>
+						"projectId" in location.params &&
+						location.params.projectId === "project-one",
 					saveFn: async () => true,
 				});
 				rename = fixture.readControllerFn().renameFn("project-two");

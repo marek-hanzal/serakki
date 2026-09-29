@@ -21,7 +21,7 @@ export const useEditorNavigationBlocker = (): useEditorNavigationBlocker.Output 
 		enableBeforeUnload: false,
 		shouldBlockFn: async ({ next }) => {
 			if (writeAdmission.isNavigationBlockedFn()) return true;
-			const allowed = await owner.requestLeaveFn(next.pathname);
+			const allowed = await owner.requestLeaveFn(next);
 			// A project operation may start while the earlier leave decision is pending.
 			return writeAdmission.isNavigationBlockedFn() || !allowed;
 		},

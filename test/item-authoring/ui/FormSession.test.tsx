@@ -23,6 +23,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 	const original = await importOriginal<typeof import("@tanstack/react-router")>();
 	return {
 		...original,
+		useLocation: () => "/editor/editor-test/editor/items/item/detail/identity",
 		useNavigate: () => state.navigate,
 	};
 });
@@ -99,8 +100,8 @@ vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
 		state.unsavedSession = session;
 	},
 	useEditorUnsavedChangesOwner: () => ({
-		requestLeaveFn: async (pathname: string) => {
-			const allowed = await state.requestLeave(pathname);
+		requestLeaveFn: async () => {
+			const allowed = await state.requestLeave();
 			if (allowed && state.unsavedSession?.isDirtyFn()) state.unsavedSession.discardFn();
 			return allowed;
 		},
@@ -816,9 +817,7 @@ describe("item section form session", () => {
 			await Promise.resolve();
 		});
 
-		expect(state.requestLeave).toHaveBeenCalledWith(
-			`/editor/editor-test/editor/items/${item.uid}/detail/identity`,
-		);
+		expect(state.requestLeave).toHaveBeenCalledWith();
 		expect(title.value).toBe("Keep this title");
 		expect(state.navigate).not.toHaveBeenCalled();
 	});

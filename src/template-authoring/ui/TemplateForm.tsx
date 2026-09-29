@@ -1,4 +1,3 @@
-import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { TemplateSectionBar } from "~/template-authoring/ui/TemplateSectionBar";
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
 import { useNavigate } from "@tanstack/react-router";
@@ -66,11 +65,7 @@ export const TemplateForm = ({
 				</h1>
 			}
 			discardFn={async () => {
-				const pathname =
-					template === undefined
-						? `/editor/${project.projectId}/templates`
-						: `/editor/${project.projectId}/templates/${template.uid}/detail/${section}`;
-				if (!(await unsavedChanges.requestLeaveFn(pathname))) return;
+				if (!(await unsavedChanges.requestLeaveFn())) return;
 				if (template === undefined) {
 					await navigateFn({
 						to: "/editor/$projectId/templates",
@@ -183,3 +178,4 @@ export const TemplateForm = ({
 		</EditorFormSectionPage>
 	);
 };
+import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";

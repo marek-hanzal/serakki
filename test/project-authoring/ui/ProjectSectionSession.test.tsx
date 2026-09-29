@@ -22,8 +22,8 @@ vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
 		state.unsavedSession = session;
 	},
 	useEditorUnsavedChangesOwner: () => ({
-		requestLeaveFn: async (pathname: string) => {
-			const allowed = await state.requestLeave(pathname);
+		requestLeaveFn: async () => {
+			const allowed = await state.requestLeave();
 			if (allowed && state.unsavedSession?.isDirtyFn()) state.unsavedSession.discardFn();
 			return allowed;
 		},
@@ -641,9 +641,7 @@ describe("project section form session", () => {
 			await Promise.resolve();
 		});
 
-		expect(state.requestLeave).toHaveBeenCalledWith(
-			`/editor/${boardSpaceProject.projectId}/project/detail/general`,
-		);
+		expect(state.requestLeave).toHaveBeenCalledWith();
 		expect(title.value).toBe("Keep this project title");
 		expect(state.navigate).not.toHaveBeenCalled();
 	});
