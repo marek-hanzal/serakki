@@ -516,22 +516,27 @@ translations:check() {
 }
 
 # @cmd Set the repository package version without creating a Git tag
+# @flag --skip-project Leave the game project unchanged when it is absent from a lightweight checkout
 # @arg version! Version to write
 version() {
 	local version_backup
 	version_backup=$(mktemp -d)
 	cp -p package.json "$version_backup/package.json"
 	cp -p package-lock.json "$version_backup/package-lock.json"
-	cp -p game/serakki/project.json "$version_backup/project.json"
+	if [[ "${argc_skip_project:-0}" != 1 ]]; then
+		cp -p game/serakki/project.json "$version_backup/project.json"
+	fi
 	if ! npm version --allow-same-version --no-git-tag-version "$argc_version"; then
 		cp -p "$version_backup/package.json" package.json
 		cp -p "$version_backup/package-lock.json" package-lock.json
-		cp -p "$version_backup/project.json" game/serakki/project.json
-		rm -f game/serakki/project.json.version.pending
+		if [[ "${argc_skip_project:-0}" != 1 ]]; then
+			cp -p "$version_backup/project.json" game/serakki/project.json
+			rm -f game/serakki/project.json.version.pending
+		fi
 		rm -R "$version_backup"
 		return 1
 	fi
-	if ! node --input-type=module -e '
+	if ! SERAKKI_VERSION_SKIP_PROJECT="${argc_skip_project:-0}" node --input-type=module -e '
 		import { readFile, rename, writeFile } from "node:fs/promises";
 		const packageManifest = JSON.parse(await readFile("package.json", "utf8"));
 		const packageLock = JSON.parse(await readFile("package-lock.json", "utf8"));
@@ -539,6 +544,7 @@ version() {
 			packageLock.version !== packageManifest.version ||
 			packageLock.packages?.[""]?.version !== packageManifest.version
 		) throw new Error("package-lock.json does not match package.json after versioning.");
+		if (process.env.SERAKKI_VERSION_SKIP_PROJECT === "1") process.exit(0);
 		const path = "game/serakki/project.json";
 		const pending = `${path}.version.pending`;
 		const project = JSON.parse(await readFile(path, "utf8"));
@@ -548,8 +554,10 @@ version() {
 	'; then
 		cp -p "$version_backup/package.json" package.json
 		cp -p "$version_backup/package-lock.json" package-lock.json
-		cp -p "$version_backup/project.json" game/serakki/project.json
-		rm -f game/serakki/project.json.version.pending
+		if [[ "${argc_skip_project:-0}" != 1 ]]; then
+			cp -p "$version_backup/project.json" game/serakki/project.json
+			rm -f game/serakki/project.json.version.pending
+		fi
 		rm -R "$version_backup"
 		return 1
 	fi
@@ -581,10 +589,20 @@ mcp-inspect() {
 		--transport http
 }
 
+# @cmd Build the desktop application without game data
+desktop:build() {
+	build_desktop
+}
+
+# @cmd Build or verify the game Serapack using the compiled CLI
+game:pack() {
+	install_game_serapack
+}
+
 # @cmd Build Electron and verify the bundled game Serapack
 build() {
-	build_desktop
-	install_game_serapack
+	desktop:build
+	game:pack
 }
 
 # @cmd Open the unpacked macOS arm64 application
@@ -703,21 +721,32 @@ run_tests() {
 }
 
 # @cmd Run the permanent test suite, optionally filtered by paths
+# @option --shard Vitest file shard in index/count form
 # @arg filters~ Vitest file or directory filters
 test() {
+	local -a test_arguments
+	test_arguments=()
+	if [[ -n "${argc_shard:-}" ]]; then
+		test_arguments+=(--shard "$argc_shard")
+	fi
 	if [[ -n "${argc_filters+x}" ]]; then
-		run_tests "${argc_filters[@]}"
+		run_tests "${test_arguments[@]}" "${argc_filters[@]}"
 		return
 	fi
-	run_tests
+	run_tests "${test_arguments[@]}"
 }
 
 # @cmd Build and test operating-system boundaries
 platform-check() {
-	build
+	build_desktop
 	run_tests \
 		test/application-data \
-		test/authoring-mcp \
+		test/authoring-mcp/auth/createRemoteHandlerFx.test.ts \
+		test/authoring-mcp/fx/createFilesystemEditorMcpOwnershipFx.test.ts \
+		test/authoring-mcp/http/checkRemoteEndpointFx.test.ts \
+		test/authoring-mcp/http/createEditorMcpOwnershipFx.test.ts \
+		test/authoring-mcp/http/createRemoteOwnershipFx.test.ts \
+		test/authoring-mcp/storage \
 		test/filesystem-write \
 		test/game-persistence/fx/createFilesystemGameSaveFilesFx.test.ts \
 		test/electron \
@@ -731,6 +760,7 @@ platform-check() {
 
 # @cmd Run the complete repository gate
 # @flag --skip-serapack Skip bundled game Serapack packing and verification
+# @flag --skip-tests Run source and build checks without the test suite
 # @flag --silent Suppress bundled game warning diagnostics during Serapack packing
 check() {
 	format_check
@@ -747,7 +777,9 @@ check() {
 	fi
 	dependency_check
 	copy_paste_check
-	test
+	if [[ "${argc_skip_tests:-0}" != 1 ]]; then
+		test
+	fi
 }
 
 eval "$(argc --argc-eval "$0" "$@")"

@@ -262,8 +262,8 @@ describe("packDirectoryFx game-project contract", () => {
 				}),
 			);
 			expect(normalized.info).toMatchObject({
-				width: 512,
-				height: 512,
+				width: 384,
+				height: 384,
 				channels: 4,
 				hasAlpha: true,
 			});

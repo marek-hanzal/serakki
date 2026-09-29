@@ -1,4 +1,5 @@
-/** Packed Artwork and MCP previews share the same maximum image dimension. */
+/** Packed Artwork and MCP previews have separate output bounds. */
 export const ArtworkPngLimits = {
+	packedMaxDimension: 384,
 	maxDimension: 512,
 } as const;
