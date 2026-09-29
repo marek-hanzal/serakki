@@ -8,9 +8,7 @@ export const readItemDeleteImpactFx = Effect.fn("readItemDeleteImpactFx")(functi
 	project: Project,
 	itemUid: string,
 ) {
-	const item = Object.hasOwn(project.config.items, itemUid)
-		? project.config.items[itemUid]
-		: undefined;
+	const item = project.config.itemById.get(itemUid);
 	if (item === undefined) return yield* Effect.fail(new Error(`Item ${itemUid} does not exist.`));
 	const blockers = readDeleteBlockersFn({
 		config: project.config,

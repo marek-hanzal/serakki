@@ -6,6 +6,7 @@ import { DiagnosticProviderEnumSchema } from "~/game-config-diagnostic/schema/Di
 import { DiagnosticRecordEntityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameSourceSchema } from "~/game-config-source/schema/GameSourceSchema";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
@@ -69,6 +70,8 @@ const assembleGameSourcesFn = (sources: ReadonlyArray<GameSourceFileSchema.Type>
 	const provenance: GameSourceProvenanceSchema.Type = {
 		items: {},
 	};
+	const itemById = new Map<string, ItemSchema.Type>();
+	const itemSourceById = new Map<string, string>();
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 
 	for (const source of sources) {
@@ -191,9 +194,8 @@ const assembleGameSourcesFn = (sources: ReadonlyArray<GameSourceFileSchema.Type>
 
 		const sourceItems = source.value.items;
 		if (sourceItems === undefined) continue;
-		value.items ??= {};
 		for (const [key, item] of Object.entries(sourceItems)) {
-			const previousPath = provenance.items[key];
+			const previousPath = itemSourceById.get(key);
 			if (previousPath !== undefined) {
 				diagnostics.push({
 					code: DiagnosticCodeEnumSchema.enum.SourceDuplicateRecord,
@@ -214,11 +216,13 @@ const assembleGameSourcesFn = (sources: ReadonlyArray<GameSourceFileSchema.Type>
 				continue;
 			}
 
-			provenance.items[key] = source.path;
-			value.items[key] = item;
+			itemSourceById.set(key, source.path);
+			itemById.set(key, item);
 		}
 	}
 
+	value.items = Object.fromEntries(itemById);
+	provenance.items = Object.fromEntries(itemSourceById);
 	return {
 		value,
 		diagnostics,
@@ -229,9 +233,10 @@ const assembleGameSourcesFn = (sources: ReadonlyArray<GameSourceFileSchema.Type>
 const readSourcePathFn = (
 	path: DiagnosticPathSchema.Type,
 	provenance: GameSourceProvenanceSchema.Type,
+	itemSources: ReadonlyMap<string, string>,
 ) => {
 	const [root, key] = path;
-	if (root === "items") return typeof key === "string" ? provenance.items[key] : undefined;
+	if (root === "items") return typeof key === "string" ? itemSources.get(key) : undefined;
 	if (root === "$schema") return provenance.schema?.path;
 	const provider = DiagnosticProviderEnumSchema.safeParse(root);
 	return provider.success ? provenance[provider.data] : undefined;
@@ -246,6 +251,7 @@ export const compileGameSourcesFx = Effect.fn("compileGameSourcesFx")(function* 
 ) {
 	const assembly = assembleGameSourcesFn(sources);
 	const parsed = GameConfigSchema.safeParse(assembly.value);
+	const itemSources = new Map(Object.entries(assembly.provenance.items));
 	const diagnostics: GameDiagnosticsSchema.Type = [
 		...assembly.diagnostics,
 	];
@@ -261,7 +267,7 @@ export const compileGameSourcesFx = Effect.fn("compileGameSourcesFx")(function* 
 				code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
 				path,
-				source: readSourcePathFn(path, assembly.provenance),
+				source: readSourcePathFn(path, assembly.provenance, itemSources),
 				message: issue.message,
 				issueCode: issue.code,
 			});

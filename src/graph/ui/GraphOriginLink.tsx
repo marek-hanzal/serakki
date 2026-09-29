@@ -21,9 +21,7 @@ export const GraphOriginLink = ({
 		"min-h-0 min-w-0 justify-start border-0 bg-transparent p-0 text-left text-xs text-muted shadow-none hover:bg-transparent hover:text-accent";
 	if (operation !== undefined) {
 		const ownerUid = operation.owner.slice(5);
-		const owner = Object.hasOwn(project.config.items, ownerUid)
-			? project.config.items[ownerUid]
-			: undefined;
+		const owner = project.config.itemById.get(ownerUid);
 		if (owner === undefined) return null;
 		const sectionId = match(operation)
 			.with(

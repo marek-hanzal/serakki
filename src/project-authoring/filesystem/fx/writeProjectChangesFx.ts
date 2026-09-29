@@ -60,10 +60,10 @@ export const writeProjectChangesFx = Effect.fn("writeProjectChangesFx")(function
 				});
 			const {
 				$schema: _previousSchema,
-				items: previousItems,
+				itemById: previousItems,
 				...previousGame
 			} = previous.config;
-			const { $schema: _nextSchema, items: nextItems, ...nextGame } = next.config;
+			const { $schema: _nextSchema, itemById: nextItems, ...nextGame } = next.config;
 			if (
 				!isDeepStrictEqual(previousGame, nextGame) ||
 				!isDeepStrictEqual(previous.version, next.version)
@@ -78,13 +78,13 @@ export const writeProjectChangesFx = Effect.fn("writeProjectChangesFx")(function
 				});
 			}
 			const previousByUid = new Map(
-				Object.values(previousItems).map((item) => [
+				Array.from(previousItems.values()).map((item) => [
 					item.uid,
 					item,
 				]),
 			);
 			const itemUids = new Set<string>();
-			for (const [itemUid, item] of Object.entries(nextItems)) {
+			for (const [itemUid, item] of nextItems) {
 				if (item.uid !== itemUid)
 					return yield* Effect.fail(
 						new Error(

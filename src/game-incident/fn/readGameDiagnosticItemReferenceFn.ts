@@ -1,10 +1,10 @@
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticReferenceSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 export namespace readGameDiagnosticItemReferenceFn {
 	export interface Props {
-		readonly config: GameConfigSchema.Type;
+		readonly config: GameConfig;
 		readonly runtimeItemId: string | null;
 		readonly itemUid?: string;
 		readonly runtimes: readonly RuntimeSchema.Type[];
@@ -28,7 +28,7 @@ export const readGameDiagnosticItemReferenceFn = ({
 	const definition =
 		definitionUid === undefined
 			? undefined
-			: (config.items[definitionUid] ?? runtimeItem?.item);
+			: (config.itemById.get(definitionUid) ?? runtimeItem?.item);
 	return {
 		runtimeItemId,
 		definition:

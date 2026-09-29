@@ -1,3 +1,4 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUpMultiplier";
 import { Effect, Semaphore } from "effect";
 import { TickFx } from "~/game-tick/service/TickFx";
@@ -89,9 +90,10 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 	const introduction = state === undefined ? loaded.payload.config.meta.introduction : undefined;
 	let introductionPending = (introduction?.trim().length ?? 0) > 0;
 	const introductionMutex = yield* Semaphore.make(1);
+	const config = prepareGameConfigFn(loaded.payload.config);
 	const session = yield* createGameSessionFx({
 		speedUpMultiplier: GameplaySpeedUpMultiplier,
-		config: loaded.payload.config,
+		config,
 		...(state === undefined
 			? {}
 			: {
@@ -149,7 +151,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 
 		const diagnostics = yield* installGameDiagnosticsFx({
 			serapack: loaded.descriptor,
-			config: loaded.payload.config,
+			config,
 			restored: state !== undefined,
 			runRendererEffectFn,
 			session,
@@ -159,7 +161,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 		return {
 			...session,
 			serapack: loaded.descriptor,
-			config: loaded.payload.config,
+			config,
 			resources: loaded.payload.resources.map(({ uid, type }) => ({
 				uid,
 				type,
@@ -212,7 +214,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 					}
 					yield* fromStateFx({
 						state: saved.state,
-					}).pipe(Effect.provideService(GameConfigFx, loaded.payload.config));
+					}).pipe(Effect.provideService(GameConfigFx, config));
 					return saveStorage.restoreFx(saveKey, bytes);
 				}),
 			saveKey,

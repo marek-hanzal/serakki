@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { createId } from "@paralleldrive/cuid2";
@@ -56,7 +57,7 @@ export const Templates = () => {
 	);
 	const allTemplates = project.config.templates ?? [];
 	const usedTemplateUids = new Set(project.config.start.spaces.map((entry) => entry.templateUid));
-	for (const item of Object.values(project.config.items))
+	for (const item of project.config.itemById.values())
 		for (const reference of readItemTemplateReferencesFn(item))
 			usedTemplateUids.add(reference.templateUid);
 	const templates = allTemplates
@@ -86,7 +87,7 @@ export const Templates = () => {
 					projectId: project.projectId,
 					expectedRevision: project.revision,
 					config: {
-						...project.config,
+						...serializeGameConfigFn(project.config),
 						templates: [
 							...allTemplates,
 							copy,

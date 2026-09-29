@@ -8,11 +8,11 @@ import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagn
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
 import { saveWithRepositoryFx } from "~/item-authoring/fx/saveWithRepositoryFx";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 
 export namespace saveFx {
 	export interface Props {
-		readonly config: GameConfigSchema.Type;
+		readonly config: GameConfig;
 		readonly expectedRevision: number;
 		readonly item: ItemSchema.Type;
 		readonly projectId: string;
@@ -46,7 +46,7 @@ export const saveFx = Effect.fn("saveEditorItemFx")(function* ({
 		data: {
 			...context,
 			visibleRevision: before?.revision ?? null,
-			previousItemUid: config.items[candidate.uid]?.uid ?? null,
+			previousItemUid: config.itemById.get(candidate.uid)?.uid ?? null,
 			lineCount: candidate.lines.length,
 		},
 	});
@@ -75,7 +75,7 @@ export const saveFx = Effect.fn("saveEditorItemFx")(function* ({
 							commitProjectId: commit.projectId,
 							previousRevision: commit.previousRevision,
 							committedRevision: commit.revision,
-							committedItemUid: commit.config.items[item.uid]?.uid ?? null,
+							committedItemUid: commit.config.itemById.get(item.uid)?.uid ?? null,
 						},
 					});
 					yield* publishEditorProjectFx(projectId, {
@@ -83,7 +83,9 @@ export const saveFx = Effect.fn("saveEditorItemFx")(function* ({
 					});
 					const published = yield* Atom.get(EditorProjectAtom(projectId));
 					const publishedItem =
-						published === undefined ? undefined : published.config.items[item.uid];
+						published === undefined
+							? undefined
+							: published.config.itemById.get(item.uid);
 					yield* writeDiagnosticRecordFx({
 						level: publishedItem === undefined ? "warning" : "info",
 						category: [

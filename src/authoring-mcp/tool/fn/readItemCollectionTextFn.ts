@@ -12,7 +12,7 @@ const indentTextFn = (value: string) =>
 
 /** Filters, pages, and formats one item_collection response. */
 export const readItemCollectionTextFn = (project: Project, input: ItemCollectionInput) => {
-	const items = Object.values(project.config.items).sort((left, right) =>
+	const items = Array.from(project.config.itemById.values()).sort((left, right) =>
 		Order.String(left.title, right.title),
 	);
 	const matches = input.query === undefined ? items : searchFn(items, input.query);

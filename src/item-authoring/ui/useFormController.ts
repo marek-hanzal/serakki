@@ -116,7 +116,7 @@ export const useFormController = ({
 	onSavedFn,
 }: useFormController.Props) => {
 	const project = useEditorProject();
-	const missing = !isNew && project.config.items[initialItem.uid] === undefined;
+	const missing = !isNew && project.config.itemById.get(initialItem.uid) === undefined;
 	const missingRef = useRef(missing);
 	missingRef.current = missing;
 	const sessionGeneration = useRef(0);

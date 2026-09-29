@@ -1,8 +1,8 @@
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 
 /** Every literal navigation or Template target reserves its address even when its rule never runs. */
-export const readAuthoredSpaceIdsFn = (config: GameConfigSchema.Type): ReadonlySet<number> => {
+export const readAuthoredSpaceIdsFn = (config: GameConfig): ReadonlySet<number> => {
 	const spaces = new Set([
 		config.start.currentSpace,
 		...config.start.spaces.map(({ space }) => space),
@@ -17,7 +17,7 @@ export const readAuthoredSpaceIdsFn = (config: GameConfigSchema.Type): ReadonlyS
 						spaces.add(outcome.space);
 				}
 	};
-	for (const item of Object.values(config.items)) {
+	for (const item of config.itemById.values()) {
 		for (const line of item.lines) collectOutcomeFn(line.outcome);
 		for (const merge of item.merge ?? []) {
 			if (merge.action === "space" && typeof merge.space === "number")

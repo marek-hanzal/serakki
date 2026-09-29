@@ -250,7 +250,7 @@ const readProjectTextFn = (project: Project) => {
 			: [
 					`About avatars: ${avatarResourceUids.join(", ")}`,
 				]),
-		`Items: ${Object.keys(project.config.items).length}`,
+		`Items: ${project.config.itemById.size}`,
 		`Resources: ${project.resources.length}`,
 		`Templates: ${project.config.templates?.length ?? 0} (template_collection)`,
 	].join("\n");
@@ -258,9 +258,10 @@ const readProjectTextFn = (project: Project) => {
 
 /** Admit exact stored identities before any single-item projection. */
 const readItemFx = Effect.fn("readMcpItemFx")(function* (project: Project, itemUid: string) {
-	if (!Object.hasOwn(project.config.items, itemUid))
+	const item = project.config.itemById.get(itemUid);
+	if (item === undefined)
 		return yield* Effect.fail(new Error(`Item ${itemUid} does not exist in the open project.`));
-	return project.config.items[itemUid]!;
+	return item;
 });
 
 const readItemDetailTextFx = Effect.fn("readItemDetailTextFx")(
@@ -356,9 +357,7 @@ const readItemLinesJsonFn = (project: Project, references: ReadonlyArray<ItemLin
 		const key = lineReferenceKeyFn(reference);
 		if (seen.has(key)) continue;
 		seen.add(key);
-		const item = Object.hasOwn(project.config.items, reference.itemUid)
-			? project.config.items[reference.itemUid]
-			: undefined;
+		const item = project.config.itemById.get(reference.itemUid);
 		if (item === undefined) {
 			issues.push({
 				...reference,
@@ -398,9 +397,7 @@ const readItemsJsonFn = (project: Project, itemUids: ReadonlyArray<string>) => {
 		{
 			revision: project.revision,
 			items: uniqueItemUids.flatMap((itemUid) => {
-				const item = Object.hasOwn(project.config.items, itemUid)
-					? project.config.items[itemUid]
-					: undefined;
+				const item = project.config.itemById.get(itemUid);
 				return item === undefined
 					? []
 					: [
@@ -408,7 +405,7 @@ const readItemsJsonFn = (project: Project, itemUids: ReadonlyArray<string>) => {
 						];
 			}),
 			missingItemUids: uniqueItemUids.filter(
-				(itemUid) => !Object.hasOwn(project.config.items, itemUid),
+				(itemUid) => !project.config.itemById.has(itemUid),
 			),
 		},
 		null,

@@ -85,7 +85,7 @@ const EditorArtworkDeleteBlockerLink = ({
 }) => {
 	const translator = useTranslator();
 	if (blocker.owner === "item") {
-		const owner = project.config.items[blocker.ownerId];
+		const owner = project.config.itemById.get(blocker.ownerId);
 		if (owner !== undefined)
 			return (
 				<EditorResourceUsageRow

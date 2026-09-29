@@ -25,9 +25,7 @@ export const renameItemFx = Effect.fn("renameItemFx")(function* ({
 				`Revision ${revision} is stale; the open project is at revision ${project.revision}. Read item_json again before renaming the item.`,
 			),
 		);
-	const original = Object.hasOwn(project.config.items, itemUid)
-		? project.config.items[itemUid]
-		: undefined;
+	const original = project.config.itemById.get(itemUid);
 	if (original === undefined)
 		return yield* Effect.fail(new Error(`Item ${itemUid} does not exist.`));
 	const commit = yield* repository.upsertItemFx({

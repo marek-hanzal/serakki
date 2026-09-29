@@ -1,6 +1,6 @@
 import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { GameSourceProvenanceSchema } from "~/game-config-source/schema/GameSourceProvenanceSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
@@ -9,8 +9,8 @@ import { SourceActionSchema } from "~/item-merge/schema/SourceActionSchema";
 
 export namespace validateMergeViabilityFn {
 	export interface Props {
-		config: GameConfigSchema.Type;
-		provenance: GameSourceProvenanceSchema.Type;
+		config: GameConfig;
+		provenance: GameSourceProvenance;
 	}
 }
 
@@ -21,7 +21,7 @@ export const validateMergeViabilityFn = ({
 }: validateMergeViabilityFn.Props) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 
-	for (const [ownerItemUid, owner] of Object.entries(config.items)) {
+	for (const [ownerItemUid, owner] of config.itemById) {
 		for (const [mergeIndex, merge] of (owner.merge ?? []).entries()) {
 			if (merge.action === SourceActionSchema.enum.Spend && owner.units === undefined) {
 				diagnostics.push({
@@ -34,7 +34,7 @@ export const validateMergeViabilityFn = ({
 						mergeIndex,
 						"action",
 					],
-					source: provenance.items[ownerItemUid],
+					source: provenance.itemSourceById.get(ownerItemUid),
 					message: `Merge ${mergeIndex} of item ${ownerItemUid} spends a source unit, but the item has no units.`,
 					ownerItemUid,
 					mergeIndex,
@@ -42,7 +42,7 @@ export const validateMergeViabilityFn = ({
 				});
 			}
 			const targetId = merge.action === "space" ? ownerItemUid : merge.target.itemUid;
-			const exactTarget = config.items[targetId];
+			const exactTarget = config.itemById.get(targetId);
 			if (
 				merge.effect === TargetEffectSchema.enum.Spend &&
 				exactTarget !== undefined &&
@@ -58,7 +58,7 @@ export const validateMergeViabilityFn = ({
 						mergeIndex,
 						"effect",
 					],
-					source: provenance.items[ownerItemUid],
+					source: provenance.itemSourceById.get(ownerItemUid),
 					message: `Merge ${mergeIndex} of item ${ownerItemUid} spends a target unit, but selected target ${targetId} has no units.`,
 					ownerItemUid,
 					mergeIndex,

@@ -128,7 +128,7 @@ const RemoveStartSpaceInputSchema = z
 	});
 
 const readProjectConfigTextFn = (project: Project) => {
-	const { items: _items, $schema: _schema, ...config } = project.config;
+	const { itemById: _items, $schema: _schema, ...config } = project.config;
 	return JSON.stringify(
 		{
 			projectId: project.projectId,
@@ -165,7 +165,7 @@ const readItemDeleteImpactTextFx = Effect.fn("readItemDeleteImpactTextFx")(funct
 		"Force cleanup:",
 		`- Lines removed: ${formatListFn(impact.removedLines.map(({ ownerItemUid, lineUid }) => `${ownerItemUid}/${lineUid}`))}`,
 		`- Merge rules removed: ${formatListFn(impact.removedMergeRules.map(({ ownerItemUid, ruleNumber }) => `${ownerItemUid}#${ruleNumber}`))}`,
-		`- Lifetime rules removed (timer retained): ${formatListFn(impact.removedLifetimeRules.map(({ ownerItemUid, ruleNumber }) => `lifetime rule items.${ownerItemUid}.lifetime.rules.${ruleNumber - 1} from ${project.config.items[ownerItemUid]?.title ?? ownerItemUid} (${ownerItemUid})`))}`,
+		`- Lifetime rules removed (timer retained): ${formatListFn(impact.removedLifetimeRules.map(({ ownerItemUid, ruleNumber }) => `lifetime rule items.${ownerItemUid}.lifetime.rules.${ruleNumber - 1} from ${project.config.itemById.get(ownerItemUid)?.title ?? ownerItemUid} (${ownerItemUid})`))}`,
 		...impact.removedTemplateEntries.map(
 			(template) =>
 				`- Template ${template.title} (${template.templateUid}): ${template.count} placements removed`,

@@ -26,7 +26,7 @@ export const OutcomeDetail = ({
 }) => {
 	const project = useEditorProject();
 	const translator = useTranslator();
-	const items = project.config.items;
+	const items = project.config.itemById;
 	return (
 		<section
 			className="min-w-0"

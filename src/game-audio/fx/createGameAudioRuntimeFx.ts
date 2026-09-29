@@ -2,7 +2,7 @@ import { Effect, Random } from "effect";
 
 import type { SoundSettings } from "~electron/contract/sound/SoundSettings";
 import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 
 interface MusicSlot {
@@ -19,7 +19,7 @@ interface SfxSlot extends MusicSlot {
 export namespace createGameAudioRuntimeFx {
 	export interface Props {
 		readonly game: Pick<PlayableGame, "getResourceUrlFn" | "resources"> & {
-			readonly config: Pick<GameConfigSchema.Type, "music" | "sfx">;
+			readonly config: Pick<GameConfig, "music" | "sfx">;
 		};
 		readonly sound: SoundSettings;
 		readonly crossfadeSeconds?: number;

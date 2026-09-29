@@ -1,3 +1,4 @@
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { app, BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent } from "electron";
 import { Effect, Semaphore } from "effect";
 
@@ -175,7 +176,14 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 						ownership,
 						diagnostics,
 						requestParser.parseProjectIdFx(candidate),
-						(repository, projectId) => repository.readProjectFx(projectId),
+						(repository, projectId) =>
+							repository
+								.readProjectFx(projectId)
+								.pipe(
+									Effect.map((project) =>
+										project === null ? null : serializeProjectFn(project),
+									),
+								),
 					),
 				);
 				handleFn(SerakkiElectronApi.channels.editorProjectRefresh, (_event, candidate) =>
@@ -184,7 +192,10 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 						ownership,
 						diagnostics,
 						requestParser.parseProjectIdFx(candidate),
-						(repository, projectId) => repository.refreshProjectFx(projectId),
+						(repository, projectId) =>
+							repository
+								.refreshProjectFx(projectId)
+								.pipe(Effect.map(serializeProjectFn)),
 					),
 				);
 				handleFn(SerakkiElectronApi.channels.editorProjectCreate, (_event, candidate) =>
@@ -196,6 +207,7 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 						(repository, projectId) =>
 							createFreshProjectFx(projectId).pipe(
 								Effect.provideService(ProjectRepository, repository),
+								Effect.map(serializeProjectFn),
 								Effect.mapError((cause) =>
 									cause instanceof ProjectRepositoryError
 										? cause
@@ -376,21 +388,28 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 								window: readEditorWindowFx(event, "optimize-resources"),
 							}),
 							(repository, { request, window }) =>
-								repository.optimizeResourcesFx({
-									...request,
-									onProgressFn: (progress) => {
-										if (window.isDestroyed()) return;
-										window.webContents.send(
-											SerakkiElectronApi.channels
-												.editorProjectOptimizeResourcesProgress,
-											{
-												expectedRevision: request.expectedRevision,
-												...progress,
-												projectId: request.projectId,
-											},
-										);
-									},
-								}),
+								repository
+									.optimizeResourcesFx({
+										...request,
+										onProgressFn: (progress) => {
+											if (window.isDestroyed()) return;
+											window.webContents.send(
+												SerakkiElectronApi.channels
+													.editorProjectOptimizeResourcesProgress,
+												{
+													expectedRevision: request.expectedRevision,
+													...progress,
+													projectId: request.projectId,
+												},
+											);
+										},
+									})
+									.pipe(
+										Effect.map((result) => ({
+											...result,
+											project: serializeProjectFn(result.project),
+										})),
+									),
 						),
 				);
 				handleFn(
@@ -401,7 +420,10 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 							ownership,
 							diagnostics,
 							requestParser.parseReplaceConfigFx(candidate),
-							(repository, request) => repository.replaceConfigFx(request),
+							(repository, request) =>
+								repository
+									.replaceConfigFx(request)
+									.pipe(Effect.map(serializeProjectFn)),
 						),
 				);
 				handleFn(
@@ -412,7 +434,10 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 							ownership,
 							diagnostics,
 							requestParser.parseReplaceResourceFx(candidate),
-							(repository, request) => repository.replaceResourceFx(request),
+							(repository, request) =>
+								repository
+									.replaceResourceFx(request)
+									.pipe(Effect.map(serializeProjectFn)),
 						),
 				);
 				handleFn(SerakkiElectronApi.channels.editorProjectUpsertItem, (_event, candidate) =>
@@ -421,7 +446,8 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 						ownership,
 						diagnostics,
 						requestParser.parseUpsertItemFx(candidate),
-						(repository, request) => repository.upsertItemFx(request),
+						(repository, request) =>
+							repository.upsertItemFx(request).pipe(Effect.map(serializeProjectFn)),
 					),
 				);
 				handleFn(SerakkiElectronApi.channels.editorProjectDeleteItem, (_event, candidate) =>
@@ -430,7 +456,8 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 						ownership,
 						diagnostics,
 						requestParser.parseDeleteItemFx(candidate),
-						(repository, request) => repository.deleteItemFx(request),
+						(repository, request) =>
+							repository.deleteItemFx(request).pipe(Effect.map(serializeProjectFn)),
 					),
 				);
 				handleFn(
@@ -441,7 +468,10 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 							ownership,
 							diagnostics,
 							requestParser.parseSaveResourceMetadataFx(candidate),
-							(repository, request) => repository.saveResourceMetadataFx(request),
+							(repository, request) =>
+								repository
+									.saveResourceMetadataFx(request)
+									.pipe(Effect.map(serializeProjectFn)),
 						),
 				);
 				handleFn(
@@ -452,7 +482,10 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 							ownership,
 							diagnostics,
 							requestParser.parseDeleteResourceFx(candidate),
-							(repository, request) => repository.deleteResourceFx(request),
+							(repository, request) =>
+								repository
+									.deleteResourceFx(request)
+									.pipe(Effect.map(serializeProjectFn)),
 						),
 				);
 				handleFn(
@@ -468,7 +501,12 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 									importEditorResourceFilesFx({
 										repository,
 										request,
-									}),
+									}).pipe(
+										Effect.map((result) => ({
+											...result,
+											project: serializeProjectFn(result.project),
+										})),
+									),
 								),
 						),
 				);

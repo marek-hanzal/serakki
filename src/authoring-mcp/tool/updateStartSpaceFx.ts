@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import type { Project } from "~/project-authoring/type/Project";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
@@ -50,7 +51,7 @@ export const updateStartSpaceFx = Effect.fn("updateStartSpaceFx")(function* ({
 		});
 	const commit = yield* commitProjectConfigFx({
 		config: {
-			...project.config,
+			...serializeGameConfigFn(project.config),
 			start: {
 				...project.config.start,
 				spaces,

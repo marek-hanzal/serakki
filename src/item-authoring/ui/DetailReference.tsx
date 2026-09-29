@@ -25,7 +25,7 @@ export const DetailReference = ({
 	readonly stretched?: boolean;
 }) => {
 	const project = useEditorProject();
-	const item = project.config.items[itemUid];
+	const item = project.config.itemById.get(itemUid);
 	if (item === undefined)
 		return (
 			<span className="min-w-0 break-all font-mono text-sm font-medium text-muted">

@@ -1,5 +1,5 @@
-import type { GameSourceProvenanceSchema } from "~/game-config-source/schema/GameSourceProvenanceSchema";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
@@ -9,8 +9,8 @@ import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
 
 export namespace validateInputAcceptanceCyclesFn {
 	export interface Props {
-		config: GameConfigSchema.Type;
-		provenance: GameSourceProvenanceSchema.Type;
+		config: GameConfig;
+		provenance: GameSourceProvenance;
 	}
 }
 
@@ -20,7 +20,7 @@ const collectMaterialInputEdgesFn = ({
 }: validateInputAcceptanceCyclesFn.Props) => {
 	const edges: MaterialInputEdgeSchema.Type[] = [];
 
-	for (const [ownerItemUid, item] of Object.entries(config.items)) {
+	for (const [ownerItemUid, item] of config.itemById) {
 		for (const { line, path } of readItemLineEntriesFn({
 			itemUid: ownerItemUid,
 			item,
@@ -28,7 +28,7 @@ const collectMaterialInputEdgesFn = ({
 			for (const [inputIndex, input] of line.input.entries()) {
 				if (
 					input.type !== TypeSchema.enum.Materials ||
-					config.items[input.query.selector.itemUid] === undefined
+					config.itemById.get(input.query.selector.itemUid) === undefined
 				)
 					continue;
 				edges.push({
@@ -40,7 +40,7 @@ const collectMaterialInputEdgesFn = ({
 						inputIndex,
 						"selector",
 					],
-					source: provenance.items[ownerItemUid],
+					source: provenance.itemSourceById.get(ownerItemUid),
 				});
 			}
 		}

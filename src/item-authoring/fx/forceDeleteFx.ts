@@ -1,8 +1,10 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match } from "ts-pattern";
 import { Effect } from "effect";
 
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { GameConfigSchema as GameConfig } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 
 interface ItemCleanup {
@@ -34,12 +36,12 @@ export namespace forceDeleteFx {
 	}
 
 	export interface Props {
-		readonly config: GameConfigSchema.Type;
+		readonly config: GameConfig;
 		readonly itemUid: string;
 	}
 
 	export interface Result {
-		readonly config: GameConfigSchema.Type;
+		readonly config: GameConfig;
 		readonly impact: Impact;
 	}
 }
@@ -103,13 +105,11 @@ export const forceDeleteFx = Effect.fn("forceDeleteEditorItemFx")(function* ({
 		ownerItemUid: string;
 		ruleNumber: number;
 	}> = [];
-	const items: Record<string, unknown> = {
-		...config.items,
-	};
-	delete items[itemUid];
+	const items = new Map<string, unknown>(config.itemById);
+	items.delete(itemUid);
 
 	for (const [ownerItemUid, cleanup] of itemCleanups) {
-		const owner = config.items[ownerItemUid];
+		const owner = config.itemById.get(ownerItemUid);
 		if (owner === undefined) continue;
 		const candidate: Record<string, unknown> = {
 			...owner,
@@ -153,18 +153,20 @@ export const forceDeleteFx = Effect.fn("forceDeleteEditorItemFx")(function* ({
 					});
 			}
 		}
-		items[ownerItemUid] = candidate;
+		items.set(ownerItemUid, candidate);
 	}
 
 	return {
-		config: GameConfig.parse({
-			...config,
-			templates: config.templates?.map((template) => ({
-				...template,
-				board: template.board.filter((cell) => cell.itemUid !== itemUid),
-			})),
-			items,
-		}),
+		config: prepareGameConfigFn(
+			GameConfigSchema.parse({
+				...serializeGameConfigFn(config),
+				templates: config.templates?.map((template) => ({
+					...template,
+					board: template.board.filter((cell) => cell.itemUid !== itemUid),
+				})),
+				items: Object.fromEntries(items),
+			}),
+		),
 		impact: {
 			removedTemplateEntries: (config.templates ?? []).flatMap((template) => {
 				const count = template.board.filter((cell) => cell.itemUid === itemUid).length;

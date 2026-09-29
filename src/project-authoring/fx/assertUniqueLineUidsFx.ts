@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { validateItemLineUidsFn } from "~/game-config-validation/fn/validateItemLineUidsFn";
 import {
@@ -9,13 +9,13 @@ import {
 
 /** Identity collisions cannot enter a live Editor project, even while other gameplay facts are unfinished. */
 export const assertUniqueLineUidsFx = Effect.fn("assertUniqueLineUidsFx")(function* (
-	config: GameConfigSchema.Type,
+	config: GameConfig,
 	operation: ProjectRepositoryOperation,
 ) {
 	const diagnostics = validateItemLineUidsFn({
 		config,
 		provenance: {
-			items: {},
+			itemSourceById: new Map(),
 		},
 	}).filter(({ code }) => code === DiagnosticCodeEnumSchema.enum.LineDuplicateUid);
 	if (diagnostics.length > 0)

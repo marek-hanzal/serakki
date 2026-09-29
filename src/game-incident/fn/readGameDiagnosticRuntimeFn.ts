@@ -1,5 +1,5 @@
 import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readGameDiagnosticItemReferenceFn } from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
 import type { GameDiagnosticRuntime } from "~/game-incident/type/GameDiagnosticRuntime";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -8,7 +8,7 @@ export const readGameDiagnosticRuntimeFn = ({
 	config,
 	runtime,
 }: {
-	readonly config: GameConfigSchema.Type;
+	readonly config: GameConfig;
 	readonly runtime: RuntimeSchema.Type;
 }): GameDiagnosticRuntime => {
 	const readOwnerFn = (runtimeItemId: string) =>

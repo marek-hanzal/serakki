@@ -53,6 +53,16 @@ project.json + schema.json + game.json + items + typed visual/Music resources
 
 Source, validation, Editor Build, CLI and packing must not create variants of this flow. Conflicts remain diagnostics with exact source provenance and never silently overwrite another provider.
 
+## Prepared catalog boundary
+
+[`GameConfigSchema`](schema/GameConfigSchema.ts) remains the canonical JSON/IPC value with an `items` record. [`GameConfig`](type/GameConfig.ts) is the independently reusable prepared interface: it derives the same fields but exposes only `itemById: ReadonlyMap` for definition lookup. The key is the definition UID, not a runtime instance ID.
+
+[`prepareGameConfigFn`](fn/prepareGameConfigFn.ts) detaches an admitted canonical value once and builds its catalog. Session startup and save hydration share that same prepared snapshot; pure runtime, presentation, graph and Editor readers use `get`/`has` without constructing Effects or rebuilding indexes. [`resolveItemFx`](../item-resolution/fx/resolveItemFx.ts) is the required-item boundary and retains `ItemNotFoundError`. Absence must not become a non-null assertion, dummy Item or prototype property.
+
+[`serializeGameConfigFn`](fn/serializeGameConfigFn.ts) creates a detached canonical DTO only at a JSON/IPC/write boundary. No record mirror is retained alongside the map. A changed configuration creates a replacement snapshot through existing ownership; no-op Editor revision advancement keeps its existing session lifecycle. Map values are owned snapshot definitions, not aliases to a mutable form or wire input. The read-only interface is an ownership contract, not a JavaScript deep-freeze mechanism.
+
+Compiler assembly keeps Item and provider membership in local maps, then publishes the existing source/provenance DTO. Semantic validation prepares that provenance for exact source lookups. Source and Game Config schemas, generated JSON Schema, Serapack and State formats do not change.
+
 ## Important invariants
 
 - `game-config` owns values only; it imports no source, validation, compiler, Editor, renderer, route or Electron behavior.

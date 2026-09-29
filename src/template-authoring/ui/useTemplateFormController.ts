@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { TemplateSchema } from "~/board-template/schema/TemplateSchema";
@@ -81,7 +82,7 @@ export const useTemplateFormController = ({
 					projectId: project.projectId,
 					expectedRevision: revision.current,
 					config: {
-						...project.config,
+						...serializeGameConfigFn(project.config),
 						templates: (project.config.templates ?? []).some(
 							(entry) => entry.uid === value.uid,
 						)

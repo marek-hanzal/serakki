@@ -5,12 +5,12 @@ import { GameLoopLayerFx } from "~/game-tick/layer/GameLoopLayerFx";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { TickLayerFx } from "~/game-tick/layer/TickLayerFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 interface GameSessionLayerProps {
-	config: GameConfigSchema.Type;
+	config: GameConfig;
 	state?: StateSchema.Type;
 	intervalMs?: number;
 	startPaused?: boolean;

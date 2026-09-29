@@ -13,7 +13,7 @@ interface CheatItemCatalogEntry {
 /** Reads the immutable Board-spawnable item catalog for Cheat Spotlight. */
 export const readCheatItemCatalogFx = Effect.fn("readCheatItemCatalogFx")(function* () {
 	const config = yield* GameConfigFx;
-	return Object.values(config.items)
+	return Array.from(config.itemById.values())
 		.map(
 			(item): CheatItemCatalogEntry => ({
 				itemUid: item.uid,

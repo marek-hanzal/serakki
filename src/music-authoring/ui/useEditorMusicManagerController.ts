@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -100,7 +101,7 @@ export const useEditorMusicManagerController = (): useEditorMusicManagerControll
 				];
 		togglePlaylistCommandFn({
 			config: {
-				...project.config,
+				...serializeGameConfigFn(project.config),
 				music: {
 					playlist,
 				},

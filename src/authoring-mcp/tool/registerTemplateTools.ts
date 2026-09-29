@@ -159,9 +159,7 @@ const readBoardTextFn = (template: TemplateSchema.Type, project: Project): strin
 	}
 	text.push("Legend: . = empty");
 	for (const cell of placements) {
-		const item = Object.hasOwn(project.config.items, cell.itemUid)
-			? project.config.items[cell.itemUid]
-			: undefined;
+		const item = project.config.itemById.get(cell.itemUid);
 		text.push(
 			`- ${cell.symbol} = ${item?.title ?? "Missing item"} [item:${cell.itemUid}] @ (${cell.x},${cell.y})`,
 		);

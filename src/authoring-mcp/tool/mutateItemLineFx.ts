@@ -23,7 +23,9 @@ export const mutateItemLineFx = Effect.fn("mutateItemLineFx")(function* ({
 }) {
 	const previousDefaults =
 		input.operation === "create" && input.line.default
-			? (project.config.items[input.itemUid]?.lines ?? []).filter((line) => line.default)
+			? (project.config.itemById.get(input.itemUid)?.lines ?? []).filter(
+					(line) => line.default,
+				)
 			: [];
 	const operations: editLinesFx.Operation[] = previousDefaults.map((line) => {
 		const { uid, ...authoringLine } = line;

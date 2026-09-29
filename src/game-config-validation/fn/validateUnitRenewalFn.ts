@@ -3,8 +3,8 @@ import { match, P } from "ts-pattern";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { GameSourceProvenanceSchema } from "~/game-config-source/schema/GameSourceProvenanceSchema";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
@@ -16,8 +16,8 @@ type OutcomeRecreationCertainty = "guaranteed" | "stochastic" | "none";
 
 export namespace validateUnitRenewalFn {
 	export interface Props {
-		config: GameConfigSchema.Type;
-		provenance: GameSourceProvenanceSchema.Type;
+		config: GameConfig;
+		provenance: GameSourceProvenance;
 	}
 }
 
@@ -115,7 +115,7 @@ const strongerCertaintyFn = (
 /** Warns when a item with units lacks a deterministic configured recreation path. */
 export const validateUnitRenewalFn = ({ config, provenance }: validateUnitRenewalFn.Props) => {
 	const certainty = new Map<IdSchema.Type, OutcomeRecreationCertainty>();
-	for (const [itemUid, item] of Object.entries(config.items)) {
+	for (const [itemUid, item] of config.itemById) {
 		for (const merge of item.merge ?? []) {
 			if (merge.effect === TargetEffectSchema.enum.Replace) {
 				certainty.set(merge.result, "guaranteed");
@@ -126,8 +126,8 @@ export const validateUnitRenewalFn = ({ config, provenance }: validateUnitRenewa
 			item,
 		});
 		for (const { outcome } of outputs) {
-			for (const unitOwnerItemUid of Object.keys(config.items)) {
-				if (config.items[unitOwnerItemUid]?.units === undefined) continue;
+			for (const unitOwnerItemUid of config.itemById.keys()) {
+				if (config.itemById.get(unitOwnerItemUid)?.units === undefined) continue;
 				const outcomeCertainty = readOutcomeRecreationCertaintyFn(
 					outcome,
 					unitOwnerItemUid,
@@ -144,7 +144,7 @@ export const validateUnitRenewalFn = ({ config, provenance }: validateUnitRenewa
 	}
 
 	const diagnostics: GameDiagnosticsSchema.Type = [];
-	for (const [itemUid, item] of Object.entries(config.items)) {
+	for (const [itemUid, item] of config.itemById) {
 		if (item.units === undefined) continue;
 		const itemCertainty = certainty.get(itemUid) ?? "none";
 		if (itemCertainty === "guaranteed") continue;
@@ -156,7 +156,7 @@ export const validateUnitRenewalFn = ({ config, provenance }: validateUnitRenewa
 					"items",
 					itemUid,
 				],
-				source: provenance.items[itemUid],
+				source: provenance.itemSourceById.get(itemUid),
 				message: `Finite item ${itemUid} is recreated only through probabilistic, weighted, or conditional outcome paths.`,
 				itemUid,
 			});
@@ -169,7 +169,7 @@ export const validateUnitRenewalFn = ({ config, provenance }: validateUnitRenewa
 				"items",
 				itemUid,
 			],
-			source: provenance.items[itemUid],
+			source: provenance.itemSourceById.get(itemUid),
 			message: `Finite item ${itemUid} has no configured outcome or merge path that recreates it.`,
 			itemUid,
 		});

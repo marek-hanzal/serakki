@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 
 import type { SizeSchema } from "~/item-location/schema/SizeSchema";
@@ -35,7 +36,7 @@ export const editProjectLayoutFx = Effect.fn("editProjectLayoutFx")(function* ({
 	};
 	const commit = yield* commitProjectConfigFx({
 		config: {
-			...project.config,
+			...serializeGameConfigFn(project.config),
 			meta,
 		},
 		notifyProjectChangedFn,

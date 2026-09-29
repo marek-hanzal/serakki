@@ -116,7 +116,7 @@ export const RollList = ({
 					<OutcomeOption
 						label={label}
 						entries={rollSummaries[rollIndex].entries}
-						items={project.config.items}
+						items={project.config.itemById}
 					/>
 				)}
 				label={`${translator.textFn("Outcome set")} ${index + 1} ${translator.textFn("rolls")}`}

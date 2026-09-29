@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { compileGraphAuditFn } from "~/graph/fn/compileGraphAuditFn";
 import { queryGraphAuditFx } from "~/graph/fx/queryGraphAuditFx";
 import type { GraphAuditIndex } from "~/graph/type/GraphAudit";
@@ -310,7 +311,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			Effect.sync(() => {
 				// Hard Refresh can rematerialize edited files without changing the persisted marker.
 				// Comparing serialized authoring data is much cheaper than rebuilding DataScript.
-				const configKey = JSON.stringify(project.config);
+				const configKey = JSON.stringify(serializeGameConfigFn(project.config));
 				if (
 					snapshot?.projectId !== project.projectId ||
 					snapshot.revision !== project.revision ||
@@ -471,7 +472,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 								const identity = node.id.slice(node.id.indexOf(":") + 1);
 								const item =
 									node.kind === "item" && !node.missing
-										? config.items[identity]
+										? config.itemById.get(identity)
 										: undefined;
 								if (item === undefined)
 									return {

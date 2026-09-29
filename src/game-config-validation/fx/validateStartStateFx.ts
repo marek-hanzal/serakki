@@ -1,8 +1,8 @@
 import { Effect, Result } from "effect";
 
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { GameSourceProvenanceSchema } from "~/game-config-source/schema/GameSourceProvenanceSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
 import { planStartFx } from "~/game-start/fx/planStartFx";
 import type { StartInvalidDiagnosticSchema } from "~/game-config-diagnostic/schema/StartInvalidDiagnosticSchema";
 
@@ -10,8 +10,8 @@ import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/Diagno
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 export namespace validateStartStateFx {
 	export interface Props {
-		config: GameConfigSchema.Type;
-		provenance: GameSourceProvenanceSchema.Type;
+		config: GameConfig;
+		provenance: GameSourceProvenance;
 	}
 }
 

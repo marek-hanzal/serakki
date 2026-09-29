@@ -1,3 +1,5 @@
+import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 
 import type { Project } from "~/project-authoring/type/Project";
@@ -16,7 +18,7 @@ export const readProjectValidationTextFx = Effect.fn("readProjectValidationTextF
 		templates: source,
 		start: source,
 		items: Object.fromEntries(
-			Object.keys(project.config.items).map((uid) => [
+			Array.from(project.config.itemById.keys()).map((uid) => [
 				uid,
 				source,
 			]),
@@ -24,12 +26,12 @@ export const readProjectValidationTextFx = Effect.fn("readProjectValidationTextF
 	};
 	const diagnostics = [
 		...(yield* validateGameConfigFx({
-			config: project.config,
+			config: serializeGameConfigFn(project.config),
 			provenance,
 		})),
 		...validateGameResourcesFn({
 			config: project.config,
-			provenance,
+			provenance: prepareGameSourceProvenanceFn(provenance),
 			resources: project.resources.map(({ uid, type }) => ({
 				uid,
 				path: `${source}/${type}/${uid}.png`,

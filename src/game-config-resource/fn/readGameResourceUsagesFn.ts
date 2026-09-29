@@ -1,6 +1,6 @@
 import { Order } from "effect";
 
-import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
 import { SfxEventEnumSchema } from "~/sfx-event/schema/SfxEventEnumSchema";
 
@@ -66,9 +66,7 @@ const projectRoles = [
 ] as const;
 
 /** Projects every canonical config-to-resource reference in deterministic presentation order. */
-export const readGameResourceUsagesFn = (
-	config: GameConfigSchema.Type,
-): readGameResourceUsagesFn.Usage[] => {
+export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUsagesFn.Usage[] => {
 	const usages: readGameResourceUsagesFn.Usage[] = [];
 	for (const role of projectRoles) {
 		const resourceUid = config.resources[role.id];
@@ -115,7 +113,7 @@ export const readGameResourceUsagesFn = (
 			],
 		});
 	}
-	for (const [itemUid, item] of Object.entries(config.items).sort(([left], [right]) =>
+	for (const [itemUid, item] of Array.from(config.itemById.entries()).sort(([left], [right]) =>
 		Order.String(left, right),
 	)) {
 		if (item.music !== undefined) {

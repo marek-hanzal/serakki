@@ -1,3 +1,4 @@
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match } from "ts-pattern";
 import { readTemplateDeleteBlockersFn } from "~/template-authoring/fn/readTemplateDeleteBlockersFn";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
@@ -78,7 +79,7 @@ const TemplateDeleteBlockerLink = ({
 			);
 	}
 	if (path[0] !== "items" || typeof path[1] !== "string") return null;
-	const item = project.config.items[path[1]];
+	const item = project.config.itemById.get(path[1]);
 	if (item === undefined) return null;
 	const lineIndex = path[2] === "lines" && typeof path[3] === "number" ? path[3] : undefined;
 	const mergeIndex = path[2] === "merge" && typeof path[3] === "number" ? path[3] : undefined;
@@ -198,7 +199,7 @@ export const TemplateDetail = ({
 					projectId: project.projectId,
 					expectedRevision: project.revision,
 					config: {
-						...project.config,
+						...serializeGameConfigFn(project.config),
 						templates: [
 							...(project.config.templates ?? []),
 							copy,
@@ -234,7 +235,7 @@ export const TemplateDetail = ({
 					projectId: project.projectId,
 					expectedRevision: project.revision,
 					config: {
-						...project.config,
+						...serializeGameConfigFn(project.config),
 						templates: (project.config.templates ?? []).filter(
 							(entry) => entry.uid !== templateUid,
 						),
@@ -405,7 +406,7 @@ export const TemplateDetail = ({
 								cells={template.board}
 								width={template.width}
 								height={template.height}
-								items={project.config.items}
+								items={project.config.itemById}
 								projectId={project.projectId}
 							/>
 						</EditorRootCard>
