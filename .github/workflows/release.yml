@@ -1,4 +1,4 @@
-name: Release Artifacts
+name: Release
 run-name: Release ${{ inputs.release_tag || github.ref_name }}
 
 on:
@@ -23,7 +23,7 @@ env:
 
 jobs:
   prepare_serapack:
-    name: Build and sign the canonical Serapack once
+    name: Sign Serapack
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -54,7 +54,7 @@ jobs:
           retention-days: ${{ contains(inputs.release_tag || github.ref_name, '-') && 14 || 30 }}
 
   package:
-    name: Package ${{ matrix.name }}
+    name: ${{ matrix.name }}
     needs: prepare_serapack
     if: ${{ !cancelled() && needs.prepare_serapack.result == 'success' }}
     runs-on: ${{ matrix.os }}
@@ -131,7 +131,7 @@ jobs:
   publish_release:
     needs: package
     if: ${{ !cancelled() && needs.package.result == 'success' }}
-    name: Publish complete release
+    name: Publish
     runs-on: ubuntu-24.04
     permissions:
       contents: write

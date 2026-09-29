@@ -1,4 +1,4 @@
-name: Repository Checks
+name: Checks
 
 on:
   push:
@@ -21,13 +21,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Source and build gate (Linux)
+          - name: App
             os: ubuntu-24.04
             command: check
-          - name: Platform boundary gate (macOS)
+          - name: macOS
             os: macos-15
             command: platform-check
-          - name: Platform boundary gate (Windows)
+          - name: Windows
             os: windows-2025
             command: platform-check
     defaults:
@@ -64,7 +64,7 @@ jobs:
           fi
 
   tests:
-    name: Complete test suite (Linux ${{ matrix.shard }}/4)
+    name: Tests ${{ matrix.shard }}/4
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -99,7 +99,7 @@ jobs:
         run: ./Argcfile.sh test --shard "${{ matrix.shard }}/4"
 
   game:
-    name: Build and verify authored game (Linux)
+    name: Verify game
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
