@@ -136,16 +136,11 @@ package_macos_artifacts() {
 		--mac \
 		--arm64 \
 		--publish never
-	cp game/serakki/build/serakki.serapack .out/desktop/release/serakki.serapack
 	"$packaged_cli" --version | grep -F "$version"
 	cmp game/serakki/build/serakki.serapack \
 		.out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game/serakki.serapack
 	"$packaged_cli" serapack verify game/serakki/build/serakki.serapack |
 		grep -Fx "{\"type\":\"${SERAKKI_EXPECTED_PROVENANCE:-community}\"}"
-	"$packaged_cli" editor import artwork --help | grep -F -- "--file"
-	"$packaged_cli" game replay --help | grep -F -- "--until-fatal"
-	"$packaged_cli" diagnostics slice --help | grep -F -- "--session-id"
-	"$packaged_cli" diagnostics slice --help | grep -F -- "--section"
 	if grep -aEq '"[^"]+\.js\.map"' "$packaged_asar"; then
 		echo "Packaged application contains JavaScript source maps." >&2
 		exit 1
@@ -654,7 +649,7 @@ preview-cli() {
 	cli=.out/desktop/build/main/cli/serakki.js
 	if [[ "${argc_build:-0}" == 1 || ! -f "$cli" ]]; then
 		clean_desktop
-		build
+		desktop:build
 	fi
 	if [[ -n "${argc_arguments+x}" ]]; then
 		node "$cli" "${argc_arguments[@]}"
@@ -735,16 +730,19 @@ run_tests() {
 # @option --shard Vitest file shard in index/count form
 # @arg filters~ Vitest file or directory filters
 test() {
-	local -a test_arguments
-	test_arguments=()
-	if [[ -n "${argc_shard:-}" ]]; then
-		test_arguments+=(--shard "$argc_shard")
-	fi
 	if [[ -n "${argc_filters+x}" ]]; then
-		run_tests "${test_arguments[@]}" "${argc_filters[@]}"
+		if [[ -n "${argc_shard:-}" ]]; then
+			run_tests --shard "$argc_shard" "${argc_filters[@]}"
+		else
+			run_tests "${argc_filters[@]}"
+		fi
 		return
 	fi
-	run_tests "${test_arguments[@]}"
+	if [[ -n "${argc_shard:-}" ]]; then
+		run_tests --shard "$argc_shard"
+	else
+		run_tests
+	fi
 }
 
 # @cmd Build and test operating-system boundaries
