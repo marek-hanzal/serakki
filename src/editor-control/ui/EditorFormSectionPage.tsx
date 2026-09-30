@@ -1,3 +1,5 @@
+import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
+import type { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
 import { useEditorSaveShortcut } from "~/editor-control/ui/useEditorSaveShortcut";
 import { useEditorDiscardShortcut } from "~/editor-control/ui/useEditorDiscardShortcut";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -52,6 +54,7 @@ const EditorFormActions = ({
 /** Keeps routed form chrome mounted while only the active form section changes. */
 export const EditorFormSectionPage = ({
 	children,
+	confirmation,
 	contentMode = "scroll",
 	discardFn,
 	error,
@@ -66,6 +69,7 @@ export const EditorFormSectionPage = ({
 	tabs,
 	title,
 }: PropsWithChildren<{
+	readonly confirmation?: useEditorDraftSession.Confirmation;
 	readonly contentMode?: "scroll" | "viewport";
 	readonly discardFn: () => Promise<void>;
 	readonly error: unknown;
@@ -122,6 +126,8 @@ export const EditorFormSectionPage = ({
 				/>
 			}
 		>
+			{/* This decision settles the pending Save, so it must stay outside the locked body. */}
+			<EditorDraftConflictDialog confirmation={confirmation} />
 			<div
 				className="min-w-0 data-[ui-content-mode=viewport]:h-full data-[ui-content-mode=viewport]:min-h-0 data-[ui-content-mode=viewport]:overflow-y-auto data-[ui-content-mode=viewport]:p-3"
 				{...readDataUiFn({

@@ -1,4 +1,3 @@
-import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import { useItemSectionShortcuts } from "~/item-authoring/ui/useItemSectionShortcuts";
 import { ItemSectionDisableControl } from "~/item-authoring/ui/ItemSectionDisableControl";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
@@ -203,8 +202,8 @@ export const FormSession = ({
 				className="h-full min-h-0"
 				data-ui="EditorItemForm"
 			>
-				<EditorDraftConflictDialog confirmation={controller.confirmation} />
 				<EditorFormSectionPage
+					confirmation={controller.confirmation}
 					contentMode={sectionId === "artwork" ? "viewport" : "scroll"}
 					discardFn={discardFn}
 					error={controller.error}

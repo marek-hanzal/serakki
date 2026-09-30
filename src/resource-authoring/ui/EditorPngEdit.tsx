@@ -1,4 +1,3 @@
-import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import { FileQuestion } from "lucide-react";
 
 import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
@@ -79,6 +78,7 @@ export const EditorPngEdit = ({
 		);
 	return (
 		<EditorFormSectionPage
+			confirmation={controller.confirmation}
 			discardFn={controller.discardFn}
 			error={controller.error}
 			help={artwork ? EditorArtworkSectionHelp.edit : EditorImageSectionHelp.edit}
@@ -112,7 +112,6 @@ export const EditorPngEdit = ({
 				/>
 			}
 		>
-			<EditorDraftConflictDialog confirmation={controller.confirmation} />
 			<div className="grid w-full max-w-3xl gap-6">
 				{controller.missing ? <EditorDraftUnavailableNotice /> : null}
 				<EditorTextControl

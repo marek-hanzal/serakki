@@ -1,4 +1,3 @@
-import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import { useProjectSectionShortcuts } from "~/project-authoring/ui/useProjectSectionShortcuts";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, type PropsWithChildren } from "react";
@@ -84,8 +83,8 @@ export const ProjectFormSession = ({
 				className="h-full min-h-0"
 				data-ui="EditorProjectForm"
 			>
-				<EditorDraftConflictDialog confirmation={controller.confirmation} />
 				<EditorFormSectionPage
+					confirmation={controller.confirmation}
 					discardFn={discardFn}
 					error={controller.error}
 					leading={

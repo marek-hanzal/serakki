@@ -1,4 +1,3 @@
-import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
 import { TemplateSectionBar } from "~/template-authoring/ui/TemplateSectionBar";
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
@@ -41,6 +40,7 @@ export const TemplateForm = ({
 		return <p>{translator.textFn("Template not found.")}</p>;
 	return (
 		<EditorFormSectionPage
+			confirmation={controller.confirmation}
 			secondaryNavigation={
 				<TemplateSectionBar
 					section={section}
@@ -102,7 +102,6 @@ export const TemplateForm = ({
 			}
 			rootCard={false}
 		>
-			<EditorDraftConflictDialog confirmation={controller.confirmation} />
 			<div
 				className="grid w-full gap-6"
 				data-ui="TemplateForm"
