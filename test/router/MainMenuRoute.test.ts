@@ -22,6 +22,17 @@ import { Route as MainMenuRouteDefinition } from "~/@routes/_launcher/main-menu"
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 
+const build = vi.hoisted(
+	(): {
+		SERAKKI_MODE: "game" | "campaign";
+	} => ({
+		SERAKKI_MODE: "game",
+	}),
+);
+vi.mock("~/application-build/constant/SerakkiBuild", () => ({
+	SerakkiBuild: build,
+}));
+
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -40,9 +51,20 @@ afterEach(async () => {
 
 describe("MainMenu", () => {
 	it.each([
-		false,
-		true,
-	])("uses the effective default package and guards new game (saved=%s)", async (saved) => {
+		{
+			saved: false,
+			mode: "game" as const,
+		},
+		{
+			saved: true,
+			mode: "game" as const,
+		},
+		{
+			saved: false,
+			mode: "campaign" as const,
+		},
+	])("admits $mode menu actions (saved=$saved)", async ({ saved, mode }) => {
+		build.SERAKKI_MODE = mode;
 		let resolveExportFn: ((saved: boolean) => void) | undefined;
 		const exportFn = vi.fn(
 			() =>
@@ -226,13 +248,24 @@ describe("MainMenu", () => {
 		const games = Array.from(container.querySelectorAll("a")).find(
 			(link) => link.textContent === "Your games",
 		);
-		expect(games?.getAttribute("href")).toBe("/serapacks");
+		if (mode === "game") expect(games?.getAttribute("href")).toBe("/serapacks");
+		else {
+			expect(games).toBeUndefined();
+			const shortcut = new KeyboardEvent("keydown", {
+				key: "g",
+				cancelable: true,
+			});
+			await act(async () => {
+				window.dispatchEvent(shortcut);
+			});
+			expect(shortcut.defaultPrevented).toBe(false);
+			expect(router.state.location.pathname).toBe("/main-menu");
+		}
 		expect(
 			Array.from(container.querySelectorAll("a")).some(
 				(link) => link.textContent?.trim() === (saved ? "Continue" : "New Game"),
 			),
 		).toBe(true);
-		expect(container.textContent).toContain("Your games");
 		expect(container.textContent).toContain("Settings");
 		expect(container.textContent).toContain("About");
 		expect(

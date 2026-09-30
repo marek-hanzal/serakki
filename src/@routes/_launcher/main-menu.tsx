@@ -16,6 +16,7 @@ import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
 import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiagnosticsAtom";
+import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 
 export const Route = createFileRoute("/_launcher/main-menu")({
 	staleTime: 0,
@@ -87,6 +88,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 						});
 					})
 					.with("g", () => {
+						if (SerakkiBuild.SERAKKI_MODE === "campaign") return;
 						event.preventDefault();
 						void navigateFn({
 							to: "/serapacks",
@@ -265,12 +267,14 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 							{playUnavailable ? "Play unavailable" : "Preparing Play…"}
 						</PrimaryButton>
 					)}
-					<ButtonLink
-						to="/serapacks"
-						className="main-menu-tinted-action rounded-xl"
-					>
-						Your games
-					</ButtonLink>
+					{SerakkiBuild.SERAKKI_MODE === "game" && (
+						<ButtonLink
+							to="/serapacks"
+							className="main-menu-tinted-action rounded-xl"
+						>
+							Your games
+						</ButtonLink>
+					)}
 					<ButtonLink
 						to="/settings"
 						className="main-menu-tinted-action rounded-xl"
