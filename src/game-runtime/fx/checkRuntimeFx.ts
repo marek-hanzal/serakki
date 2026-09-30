@@ -2,10 +2,12 @@ import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { checkInventoriesFn } from "~/space/fn/checkInventoriesFn";
 import { checkRuntimeItemSchedulesFn } from "~/item-schedule/fn/checkRuntimeItemSchedulesFn";
 import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { DuplicateItemIdIssueSchema } from "~/game-runtime/schema/DuplicateItemIdIssueSchema";
+import type { ItemOwnershipCycleIssueSchema } from "~/game-runtime/schema/ItemOwnershipCycleIssueSchema";
 import { ItemUnitsIssueReasonEnumSchema } from "~/game-runtime/schema/ItemUnitsIssueReasonEnumSchema";
 import type { ItemUnitsIssueSchema } from "~/game-runtime/schema/ItemUnitsIssueSchema";
 import type { LocationOccupiedIssueSchema } from "~/game-runtime/schema/LocationOccupiedIssueSchema";
@@ -81,6 +83,64 @@ const checkRuntimeItemIdsFn = (runtime: RuntimeSchema.Type) => {
 	return issues;
 };
 
+const checkRuntimeOwnershipCyclesFn = (runtime: RuntimeSchema.Type) => {
+	const issues: ItemOwnershipCycleIssueSchema.Type[] = [];
+	const jobOwners = new Map<IdSchema.Type, IdSchema.Type>();
+	for (const job of runtime.jobs) {
+		if (!jobOwners.has(job.id)) jobOwners.set(job.id, job.ownerItemId);
+	}
+	const parents = new Map<IdSchema.Type, IdSchema.Type | undefined>();
+	for (const item of runtime.items) {
+		// Other checkers report duplicate and missing identities; follow their first-owner resolution.
+		if (parents.has(item.id)) continue;
+		parents.set(
+			item.id,
+			match(item.location)
+				.with(
+					{
+						scope: "input",
+					},
+					(location) => location.ownerItemId,
+				)
+				.with(
+					{
+						scope: P.union("job", "reserved"),
+					},
+					(location) => jobOwners.get(location.jobId),
+				)
+				.with(
+					{
+						scope: P.union("board", "delivery", "terminal"),
+					},
+					() => undefined,
+				)
+				.exhaustive(),
+		);
+	}
+	const settled = new Set<IdSchema.Type>();
+	for (const itemId of parents.keys()) {
+		const path: IdSchema.Type[] = [];
+		const positions = new Map<IdSchema.Type, number>();
+		let current: IdSchema.Type | undefined = itemId;
+		while (current !== undefined && parents.has(current) && !settled.has(current)) {
+			const position = positions.get(current);
+			if (position !== undefined) {
+				issues.push({
+					type: RuntimeCheckIssueEnumSchema.enum.ItemOwnershipCycle,
+					itemIds: path.slice(position),
+				});
+				break;
+			}
+			positions.set(current, path.length);
+			path.push(current);
+			current = parents.get(current);
+		}
+		// Each ancestry is visited once, including trees feeding an already reported cycle.
+		for (const visited of path) settled.add(visited);
+	}
+	return issues;
+};
+
 /** Existing saved coordinates need not fit the current authored dimensions; occupancy remains invariant. */
 const checkRuntimeLocationsFn = (runtime: RuntimeSchema.Type) => {
 	const occupancyIssues: LocationOccupiedIssueSchema.Type[] = [];
@@ -131,6 +191,7 @@ export const checkRuntimeFx = Effect.fn("checkRuntimeFx")(function* ({
 			}),
 			...itemUnitIssues,
 			...itemIdIssues,
+			...checkRuntimeOwnershipCyclesFn(runtime),
 			...checkRuntimeItemSchedulesFn(runtime),
 			...defaultLineIssues,
 			...inputLocationIssues,

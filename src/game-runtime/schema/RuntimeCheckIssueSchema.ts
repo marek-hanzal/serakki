@@ -21,6 +21,7 @@ import { InputOwnerMissingIssueSchema } from "~/production-input/schema/InputOwn
 import { InputSelectorMismatchIssueSchema } from "~/production-input/schema/InputSelectorMismatchIssueSchema";
 import { InputSlotInvalidIssueSchema } from "~/production-input/schema/InputSlotInvalidIssueSchema";
 import { DuplicateItemIdIssueSchema } from "./DuplicateItemIdIssueSchema";
+import { ItemOwnershipCycleIssueSchema } from "./ItemOwnershipCycleIssueSchema";
 import { ItemUnitsIssueSchema } from "./ItemUnitsIssueSchema";
 import { LocationOccupiedIssueSchema } from "./LocationOccupiedIssueSchema";
 import { DefaultLineIssueSchema } from "~/production-line/schema/DefaultLineIssueSchema";
@@ -45,6 +46,7 @@ export const RuntimeCheckIssueSchema = z
 		JobMaterialInputIssueSchema,
 		JobConsumedMaterialStateIssueSchema,
 		DuplicateItemIdIssueSchema,
+		ItemOwnershipCycleIssueSchema,
 		ItemUnitsIssueSchema,
 		ItemScheduleIssueSchema,
 		InputOwnerMissingIssueSchema,
