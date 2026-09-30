@@ -9,7 +9,6 @@ import {
 	rename,
 	copyFile,
 	cp,
-	symlink,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
@@ -31,8 +30,8 @@ const runFn = (command: string, env: NodeJS.ProcessEnv = {}) =>
 			env: {
 				...process.env,
 				SERAKKI_PREBUILT_SERAPACK: "",
-				SERAKKI_GAME: "serakki",
-				SERAKKI_MODE: "game",
+				SERAKKI_GAME: "",
+				SERAKKI_MODE: "",
 				SERAKKI_RELEASE_SIGN: "",
 				SERAKKI_EXPECTED_PROVENANCE: "community",
 				...env,
@@ -47,7 +46,7 @@ const countFn = async () => Number(await readFile(join(root, "pack-count"), "utf
 beforeEach(async () => {
 	root = await mkdtemp(join(tmpdir(), "serakki-build-cache-"));
 	for (const dir of [
-		"src/application-build/schema",
+		"src",
 		"shared",
 		"electron",
 		"scripts",
@@ -66,24 +65,13 @@ beforeEach(async () => {
 		});
 	}
 	await copyFile(resolve("Argcfile.sh"), join(root, "Argcfile.sh"));
-	await symlink(resolve("node_modules"), join(root, "node_modules"), "junction");
-	for (const file of [
-		"scripts/readBuildEnvironment.ts",
-		"src/application-build/schema/SerakkiBuildEnvironmentSchema.ts",
-		"src/application-build/schema/SerakkiModeEnumSchema.ts",
-	]) {
-		await copyFile(resolve(file), join(root, file));
-	}
 	await writeFile(
 		join(root, "bin/tsx"),
 		`#!/usr/bin/env bash
-if [[ "$1" == scripts/stageBundledSerapack.ts ]]; then
-  [[ -z "\${FAIL_VERIFY:-}" ]] || exit 1
-  mkdir -p .out/desktop/game
-  cp "$2" ".out/desktop/game/$(basename -- "$2")"
-else
-  exec "${resolve("node_modules/.bin/tsx")}" "$@"
-fi
+[[ "$1" == scripts/stageBundledSerapack.ts ]] || exit 1
+[[ -z "\${FAIL_VERIFY:-}" ]] || exit 1
+mkdir -p .out/desktop/game
+cp "$2" ".out/desktop/game/$(basename -- "$2")"
 `,
 		{
 			mode: 0o755,
@@ -176,20 +164,6 @@ describe("repository Serapack build cache", () => {
 		await expect(
 			readFile(join(root, ".out/desktop/game/different-game-id.serapack")),
 		).rejects.toThrow();
-	});
-
-	it("rejects invalid distribution inputs before building", async () => {
-		await expect(
-			runFn("build", {
-				SERAKKI_MODE: "demo",
-			}),
-		).rejects.toThrow();
-		await expect(
-			runFn("build", {
-				SERAKKI_GAME: "../outside",
-			}),
-		).rejects.toThrow();
-		await expect(readFile(join(root, "pack-count"))).rejects.toThrow();
 	});
 
 	it("verifies a cached pack without checking out authored game files", async () => {

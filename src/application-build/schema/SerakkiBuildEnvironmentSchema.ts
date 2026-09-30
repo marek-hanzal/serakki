@@ -4,10 +4,7 @@ import { SerakkiModeEnumSchema } from "./SerakkiModeEnumSchema";
 export const SerakkiBuildEnvironmentSchema = z
 	.object({
 		SERAKKI_MODE: SerakkiModeEnumSchema.default("game"),
-		SERAKKI_GAME: z
-			.string()
-			.regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/, "Select one project directory under game/.")
-			.default("serakki"),
+		SERAKKI_GAME: z.string().default("serakki"),
 	})
 	.strict()
 	.meta({

@@ -13,16 +13,8 @@ fi
 
 # @describe Serakki repository commands
 
-resolve_build_environment() {
-	if [[ "${serakki_build_environment_resolved:-}" == 1 ]]; then
-		return
-	fi
-	local values
-	values=$(tsx scripts/readBuildEnvironment.ts) || return $?
-	read -r SERAKKI_MODE SERAKKI_GAME <<< "$values"
-	export SERAKKI_MODE SERAKKI_GAME
-	serakki_build_environment_resolved=1
-}
+export SERAKKI_MODE="${SERAKKI_MODE:-game}"
+export SERAKKI_GAME="${SERAKKI_GAME:-serakki}"
 
 selected_serapack() {
 	local -a artifacts
@@ -45,7 +37,6 @@ bundled_serapack() {
 }
 
 desktop_version() {
-	resolve_build_environment || return $?
 	node -p "require('./package.json').version"
 }
 
@@ -54,7 +45,6 @@ clean_desktop() {
 }
 
 build_desktop() {
-	resolve_build_environment || return $?
 	start:build
 	electron-vite build
 	cp .out/desktop/build/renderer/electron-renderer.html .out/desktop/build/renderer/index.html
@@ -63,7 +53,6 @@ build_desktop() {
 
 # @cmd Print the canonical SHA-256 key for the repository game build
 serapack-fingerprint() {
-	resolve_build_environment || return $?
 	local project
 	project=game/$SERAKKI_GAME
 	# Hash paths as well as bytes; Notes, Git state and generated builds are excluded.
@@ -84,7 +73,6 @@ serapack-fingerprint() {
 }
 
 install_game_serapack() {
-	resolve_build_environment || return $?
 	local source target fingerprint cache record project
 	local -a pack_arguments
 	project=game/$SERAKKI_GAME
@@ -514,7 +502,6 @@ EOF
 
 # @cmd Regenerate the portable game-project JSON Schema
 game:schema() {
-	resolve_build_environment || return $?
 	tsx src/serakki-cli/serakki.ts game schema --output "game/$SERAKKI_GAME/schema.json"
 }
 
@@ -548,7 +535,6 @@ translations:check() {
 # @flag --skip-project Leave the game project unchanged when it is absent from a lightweight checkout
 # @arg version! Version to write
 version() {
-	resolve_build_environment || return $?
 	local version_backup
 	version_backup=$(mktemp -d)
 	cp -p package.json "$version_backup/package.json"
@@ -560,7 +546,7 @@ version() {
 		cp -p "$version_backup/package.json" package.json
 		cp -p "$version_backup/package-lock.json" package-lock.json
 		if [[ "${argc_skip_project:-0}" != 1 ]]; then
-			cp -p "$version_backup/project.json" game/$SERAKKI_GAME/project.json
+			cp -p "$version_backup/project.json" "game/$SERAKKI_GAME/project.json"
 			rm -f "game/$SERAKKI_GAME/project.json.version.pending"
 		fi
 		rm -R "$version_backup"
@@ -585,7 +571,7 @@ version() {
 		cp -p "$version_backup/package.json" package.json
 		cp -p "$version_backup/package-lock.json" package-lock.json
 		if [[ "${argc_skip_project:-0}" != 1 ]]; then
-			cp -p "$version_backup/project.json" game/$SERAKKI_GAME/project.json
+			cp -p "$version_backup/project.json" "game/$SERAKKI_GAME/project.json"
 			rm -f "game/$SERAKKI_GAME/project.json.version.pending"
 		fi
 		rm -R "$version_backup"
@@ -627,7 +613,6 @@ desktop:build() {
 # @cmd Validate the authored game without building a Serapack
 # @flag --silent Suppress warning diagnostics
 game:validate() {
-	resolve_build_environment || return $?
 	local -a validate_arguments
 	validate_arguments=(game validate "game/$SERAKKI_GAME")
 	if [[ "${argc_silent:-0}" == 1 ]]; then
