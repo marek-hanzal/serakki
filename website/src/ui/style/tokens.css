@@ -5,10 +5,12 @@
 	--color-canvas: #1c1223;
 	--color-ink: #28192e;
 	--color-paper: #f7f0e4;
+	--color-paper-tint: color-mix(in srgb, var(--color-paper) 85%, var(--color-accent));
 	--color-accent: #f3a0cc;
 	--color-accent-hover: #ffd0e8;
 	--color-accent-paper: #a54277;
 	--color-accent-soft: #f3a0cc45;
+	--color-portal-glow: #ffe1a4;
 	--color-muted: #c9bacb;
 	--color-muted-paper: #685969;
 	--color-link-hover: #b95087;
@@ -35,6 +37,9 @@
 	--font-display: Georgia, "Times New Roman", serif;
 	--container-page: 1200px;
 	--text-hero: 69px;
+	--text-home-hero: 92px;
+	--text-home-question: 76px;
+	--radius-home-scene: 20px;
 	--text-heading: 56px;
 	--text-story-heading: 34px;
 	--radius-media: 8px;

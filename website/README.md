@@ -35,7 +35,7 @@ The original home-page fragment IDs remain available.
 `site-shell/ui/SiteShell.tsx` owns shared navigation and footer;
 `site-head/fn/readPageHeadFn.ts` owns per-document SEO projection.
 `ui/style/tokens.css` owns semantic colors, fonts, type sizes, spacing, and media
-radius through Tailwind's `@theme`; `site.css` owns the fixed desktop layout.
+radius through Tailwind's `@theme`; `site.css` owns the shared fixed desktop layout; `home/style/home.css` owns the landing composition.
 System serif and sans-serif stacks need no font downloads. Future custom fonts
 should be licensed local WOFF2 files and declared with local `@font-face` URLs.
 The generated route tree is committed but excluded from formatting. The build
@@ -44,7 +44,17 @@ for slashless paths and fragments. The native sitemap uses the correct protocol
 namespace; this Start version generates an incorrect namespace. Add each new public route to `pages` in
 `vite.config.ts` and `public/sitemap.xml`.
 
-The port retains the original English content and selected local media. Editor
+The landing page is a single illustrated “What if?” journey owned by `home/ui/Home.tsx`
+and `home/style/home.css`: a portal invitation, playable experiments, production,
+Editor authoring and an invitation to play. Its chrome overrides are scoped to
+`body:has(.home)`; the other documents retain their own layouts. Decorative motion
+uses CSS only, with optional native view timelines and no hidden-on-entry content.
+The experiment scene stops wheel propagation to the canonical canvas camera,
+without preventing the browser’s default scroll; `/game/` keeps its camera zoom.
+No scroll position is read or rewritten. Without timeline support,
+artwork stays in its composed position. There is no video on the landing page.
+
+The dedicated pages retain their English content and selected local media. Editor
 Connections copy reflects authored relationships rather than claiming acquisition
 estimates. Downloads link to the current GitHub release, where players select the
 installer for their platform; there is no browser fetch to GitHub's Releases API.
@@ -55,7 +65,13 @@ No versioned installer filename is embedded in the static build.
 `assets/` is a candidate inbox and is never automatically published. Selected,
 web-ready resources live in `public/media/`; everything in `public/` is public.
 Published artwork, screenshots, portraits and demo posters use local WebP renditions.
-Transparent artwork retains alpha. Highlight illustrations are 384 px for their
+Transparent artwork retains alpha. Full-resolution illustrated landing props under
+`public/media/world/` are copied from the official game artwork: Forest Portal,
+Tree, Lit Base Camp, Amethyst Cow, Workshop Portal, House - Tier 1 and Homeland
+Portal, plus Sunflower, Amethyst and Beagle Puppy With Fawn for the illustrated
+experiment scene. Decorative artwork never receives pointer input. These PNG
+candidates deliberately defer size optimization until the design
+settles. Highlight illustrations are 384 px for their
 190 px display size; Board textures are 512 px; Board posters are 1400 px wide.
 The hero retains its source dimensions, and the starting-board screenshot is 1600 px
 wide. A separate 1200 × 785 JPEG composited over the canvas color serves social
@@ -72,8 +88,7 @@ permission for this website has not been established.
 The long gameplay sample remains the complete recording and loads on demand.
 All four short examples are interactive Boards: `board-demo/ui/BoardDemo.tsx` keeps
 a prerendered poster and lazily loads `LiveBoard` after “Try it yourself”.
-The landing page shows only the fire and tools examples, starting with copy beside
-the Board. `/game/` retains all four examples and its original alternating order.
+The landing page composes only the fire and tools examples into a curiosity scene. `/game/` retains all four examples and its original alternating order.
 `demo-game/fx/createDemoGameFx.ts` owns a canonical in-memory Game Session and
 explicit local artwork URLs. `board-demo/fx/createDemoBoardFx.ts` adds the shared Pixi scene
 and local textures in one scope, released in reverse dependency order.
@@ -96,9 +111,12 @@ reuse those owners directly; every import into `website/` from outside it is
 forbidden, including type-only references and resources. Website tokens map onto
 the shared scene's `--ak-*` palette at the Board host. The mini Boards omit desktop scene bindings such as Item Detail, menus and audio.
 
-`production-demo/ui/ProductionDemo.tsx` keeps the production poster on the landing
-page until “Try it yourself” is clicked; only then does it load the real Item Detail
-production section and Engine. `/game/` starts it automatically after hydration.
+`production-demo/ui/ProductionDemo.tsx` starts the real Item Detail production
+section and Engine automatically after hydration on the landing page. There is
+no poster or activation gate there; the native document keeps a short loading
+message until JavaScript starts the session. The landing frame grows with the
+production content and has no inner scrolling container. `/game/` retains its
+poster, automatic start and fixed-height scrollable production detail.
 Its native poster remains readable without JavaScript. `LiveProductionDetail` composes the
 application's `ItemLines` and `useItemDetailSceneController` over an independent
 in-memory session, with no Pixi renderer, desktop runtime, audio or save capability.
@@ -108,8 +126,8 @@ shared controls load and withdraw ingredients, enqueue jobs, clear waiting jobs
 and abort active work. Restocking closes the old session and creates fresh supplies.
 Selected production artwork uses small local WebP images under
 `public/media/production-demo`, preserving alpha and avoiding full game PNG downloads.
-This branch loads only the production UI and shared gameplay engine; graphical
-Boards remain behind their explicit start controls.
+The production demo loads only the production UI and shared gameplay engine;
+graphical Boards remain behind their explicit start controls.
 
 The website has no automated tests or content checkers. The owner verifies public
 content, appearance, native navigation, and media before publication.

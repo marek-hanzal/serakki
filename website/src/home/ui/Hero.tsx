@@ -2,45 +2,56 @@ export function Hero() {
 	return (
 		<section
 			data-ui="Hero"
-			className="hero wrap"
+			className="home-hero"
 		>
-			<div className="hero-copy">
+			<div className="hero-atmosphere" />
+			<img
+				className="hero-tree"
+				src="/media/world/tree.png"
+				width="1254"
+				height="1254"
+				alt=""
+			/>
+			<img
+				className="hero-portal"
+				src="/media/world/forest-portal.png"
+				width="1254"
+				height="1254"
+				alt="A stone portal opening onto a bright, unfamiliar forest."
+			/>
+			<div className="hero-invitation">
 				<h1>
-					What happens
+					What if
 					<br />
-					if I try <em>this?</em>
+					you tried <em>this?</em>
 				</h1>
-				<p>
-					Settle into a cozy little room and build a world at your own pace. Try curious
-					combinations, discover new recipes, and see where a slightly ridiculous idea
-					takes you.
+				<p className="hero-description">
+					A cozy offline game about following your curiosity. Put things together. See
+					what happens. Make a little world of your own.
 				</p>
-				<p>
-					Play the world I’m making, or create your own. The Editor is part of Serakki, so
-					anyone can make new games and share them with other players.
+				<a
+					className="button"
+					href="/download/"
+				>
+					Step into Serakki <span>↗</span>
+				</a>
+				<p className="hero-availability">
+					Free during the playtest · Mac, Windows &amp; Linux
 				</p>
-				<div className="hero-actions">
-					<a
-						className="button"
-						href="/download/"
-					>
-						Download &amp; play <span>↓</span>
-					</a>
-					<a
-						className="text-link"
-						href="/game/#gameplay"
-					>
-						Watch a gameplay sample ↗
-					</a>
-				</div>
-				<p className="platforms">An offline game for Mac, Windows &amp; Linux.</p>
 			</div>
 			<img
-				className="hero-art"
-				src="/media/hero.webp"
-				width="1518"
-				height="993"
-				alt="Serakki, with pink-maned unicorns, golden machinery, and a slightly excessive amount of magic."
+				className="hero-camp"
+				src="/media/world/lit-base-camp.png"
+				width="1254"
+				height="1254"
+				alt="A tiny welcoming camp, lit up for the evening."
+			/>
+			<img
+				className="hero-cow"
+				src="/media/world/amethyst-cow.png"
+				width="1254"
+				height="1254"
+				alt="A rather improbable purple crystal cow."
 			/>
 		</section>
 	);

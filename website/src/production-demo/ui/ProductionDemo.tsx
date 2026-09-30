@@ -1,9 +1,16 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import { RotateCcw } from "lucide-react";
 
 const LiveProductionDetail = lazy(() => import("./LiveProductionDetail"));
 
-/** Native documents keep their preview; each page chooses when to load the production UI and Engine. */
-export function ProductionDemo({ autoStart = true }: { readonly autoStart?: boolean }) {
+/** Each page chooses activation and fallback; the landing starts without a poster. */
+export function ProductionDemo({
+	autoStart = true,
+	showPreview = true,
+}: {
+	readonly autoStart?: boolean;
+	readonly showPreview?: boolean;
+}) {
 	const [started, setStarted] = useState(false);
 	const [generation, setGeneration] = useState(0);
 	useEffect(() => {
@@ -11,7 +18,7 @@ export function ProductionDemo({ autoStart = true }: { readonly autoStart?: bool
 	}, [
 		autoStart,
 	]);
-	const preview = (
+	const preview = showPreview ? (
 		<img
 			src="/media/production-demo/poster.webp"
 			width="1200"
@@ -19,6 +26,8 @@ export function ProductionDemo({ autoStart = true }: { readonly autoStart?: bool
 			loading="lazy"
 			alt="A small camp with three production recipes, their materials and short crafting times."
 		/>
+	) : (
+		<p className="production-demo-status">Opening the workshop…</p>
 	);
 	return (
 		<div
@@ -34,7 +43,7 @@ export function ProductionDemo({ autoStart = true }: { readonly autoStart?: bool
 					preview
 				)}
 			</div>
-			<div className="demo-board-controls">
+			<div className="demo-board-controls pr-6">
 				<p>
 					Click an ingredient to bring it over. Right-click to put it back. Click a recipe
 					to plan a batch — up to three at a time.
@@ -46,6 +55,7 @@ export function ProductionDemo({ autoStart = true }: { readonly autoStart?: bool
 						setGeneration((current) => current + 1);
 					}}
 				>
+					{!showPreview && <RotateCcw size={14} />}
 					{autoStart || started ? "Restock & restart" : "Try it yourself"}
 				</button>
 			</div>

@@ -63,10 +63,7 @@ export function GameOverview({
 						demo="campfire"
 						poster="/media/board-demo/poster.webp"
 						alt="Firewood, flint and steel, a campfire, and paper in Serakki."
-					>
-						Add firewood to the campfire, light it with flint and steel, then try
-						burning the paper.
-					</BoardDemo>
+					/>
 					<figcaption className="clip-copy">
 						<span className="highlight-label">01 / A little common sense</span>
 						<h3>Just as you’d expect.</h3>
@@ -89,10 +86,7 @@ export function GameOverview({
 						demo="tools"
 						poster="/media/board-demo/tools-poster.webp"
 						alt="Scissors, a dirty scrubbing brush, and boar bristles arranged side by side in Serakki."
-					>
-						Trim the dirty brush and watch the dirt spread to the scissors. Add fresh
-						bristles to restore the brush.
-					</BoardDemo>
+					/>
 					<figcaption className="clip-copy">
 						<span className="highlight-label">02 / A less respectable idea</span>
 						<h3>Less obvious. Still works.</h3>
@@ -118,10 +112,7 @@ export function GameOverview({
 								demo="water"
 								poster="/media/board-demo/water-poster.webp"
 								alt="A bucket of water and an empty well in Serakki."
-							>
-								Drop the bucket of water onto the empty well. See where the water
-								ends up.
-							</BoardDemo>
+							/>
 							<figcaption className="clip-copy">
 								<span className="highlight-label">03 / Take it literally</span>
 								<h3>Exactly what you asked for.</h3>
@@ -146,9 +137,7 @@ export function GameOverview({
 								demo="animals"
 								poster="/media/board-demo/animals-poster.webp"
 								alt="A beagle puppy and a fawn side by side in Serakki."
-							>
-								Bring the puppy and the fawn together. They can stay like this.
-							</BoardDemo>
+							/>
 							<figcaption className="clip-copy">
 								<span className="highlight-label">04 / Make a little company</span>
 								<h3>Two little lives. One happy accident.</h3>

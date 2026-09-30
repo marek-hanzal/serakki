@@ -52,17 +52,6 @@ nav {
 	gap: 36px;
 	font-size: 14px;
 }
-.hero {
-	display: flex;
-	align-items: center;
-	padding-block: 56px 75px;
-	gap: 18px;
-}
-.hero-copy {
-	flex: 1 1 340px;
-	position: relative;
-	z-index: 1;
-}
 .release-strip {
 	background: var(--color-accent);
 	color: var(--color-ink);
@@ -91,11 +80,6 @@ em {
 	color: var(--color-accent);
 	font-weight: normal;
 }
-.hero-copy > p:not(.platforms) {
-	max-width: 380px;
-	color: var(--color-muted);
-	margin-block: 28px;
-}
 .button {
 	display: inline-flex;
 	gap: 40px;
@@ -118,14 +102,6 @@ em {
 	margin-top: 18px;
 	font-size: 12px;
 	color: var(--color-muted);
-}
-.hero-art {
-	flex: 1.7 1 480px;
-	min-width: 0;
-	width: 58%;
-	height: auto;
-	object-fit: contain;
-	border-radius: var(--radius-media);
 }
 .paper {
 	background: var(--color-paper);
@@ -324,28 +300,6 @@ figcaption p {
 	border-bottom: 1px solid currentColor;
 	font-size: 14px;
 }
-.author {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	gap: 48px 70px;
-}
-.author img {
-	width: 230px;
-	height: 285px;
-	object-fit: cover;
-	object-position: 50% 38%;
-	border-radius: 115px 115px 12px 12px;
-}
-.author > div {
-	flex: 0 1 620px;
-}
-.author h2 {
-	margin-bottom: 25px;
-}
-.author p {
-	color: var(--color-muted);
-}
 footer {
 	display: flex;
 	align-items: center;
@@ -366,36 +320,6 @@ footer p {
 	height: auto;
 	border-radius: 6px;
 	margin-bottom: 30px;
-}
-
-.credits {
-	padding-block: 0 70px;
-}
-.credits h2 {
-	font-size: 32px;
-	margin-bottom: 20px;
-}
-.credits > p {
-	max-width: 740px;
-	color: var(--color-muted);
-	font-size: 15px;
-}
-.credits dl {
-	display: flex;
-	gap: 24px 60px;
-	margin: 30px 0 0;
-	font-size: 14px;
-}
-.credits dt {
-	color: var(--color-muted);
-	margin-bottom: 5px;
-}
-.credits dd {
-	margin: 0;
-}
-.credits a {
-	text-decoration: underline;
-	text-underline-offset: 4px;
 }
 
 .game-screenshot {
@@ -537,12 +461,6 @@ footer p {
 	font-weight: normal;
 }
 
-.hero-actions {
-	display: flex;
-	align-items: center;
-	gap: 18px 24px;
-}
-
 .editor-journey {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
@@ -643,6 +561,19 @@ footer p {
 	place-content: center;
 	color: var(--color-paper);
 	background: var(--color-media);
+}
+.board-demo-controls button {
+	border: 0;
+	padding: 4px 0;
+	background: transparent;
+	color: var(--color-accent-paper);
+	font-size: 13px;
+	line-height: 1.5;
+	cursor: pointer;
+	transition: color 0.2s;
+}
+.board-demo-controls button:hover {
+	color: var(--color-link-hover);
 }
 .demo-board-controls {
 	display: flex;
