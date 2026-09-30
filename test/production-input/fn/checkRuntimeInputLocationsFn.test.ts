@@ -104,14 +104,12 @@ describe("checkRuntimeInputLocationsFn", () => {
 			}),
 		);
 
-		expect(result.issues.map((issue) => issue.type)).toEqual(
-			expect.arrayContaining([
-				RuntimeCheckIssueEnumSchema.enum.InputOwnerMissing,
-				RuntimeCheckIssueEnumSchema.enum.InputLineMissing,
-				RuntimeCheckIssueEnumSchema.enum.InputSlotInvalid,
-				RuntimeCheckIssueEnumSchema.enum.InputSelectorMismatch,
-				RuntimeCheckIssueEnumSchema.enum.InputCapacityExceeded,
-			]),
-		);
+		expect(result.issues.map((issue) => issue.type)).toEqual([
+			RuntimeCheckIssueEnumSchema.enum.InputOwnerMissing,
+			RuntimeCheckIssueEnumSchema.enum.InputLineMissing,
+			RuntimeCheckIssueEnumSchema.enum.InputSlotInvalid,
+			RuntimeCheckIssueEnumSchema.enum.InputSelectorMismatch,
+			RuntimeCheckIssueEnumSchema.enum.InputCapacityExceeded,
+		]);
 	});
 });
