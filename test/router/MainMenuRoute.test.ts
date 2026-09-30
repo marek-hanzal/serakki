@@ -8,7 +8,6 @@ import {
 	RouterProvider,
 } from "@tanstack/react-router";
 import { Effect, SubscriptionRef } from "effect";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -19,8 +18,18 @@ import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalo
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { Route as MainMenuRouteDefinition } from "~/@routes/_launcher/main-menu";
-import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
+
+const build = vi.hoisted(
+	(): {
+		SERAKKI_MODE: "game" | "campaign";
+	} => ({
+		SERAKKI_MODE: "game",
+	}),
+);
+vi.mock("~/application-build/constant/SerakkiBuild", () => ({
+	SerakkiBuild: build,
+}));
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -40,9 +49,20 @@ afterEach(async () => {
 
 describe("MainMenu", () => {
 	it.each([
-		false,
-		true,
-	])("uses the effective default package and guards new game (saved=%s)", async (saved) => {
+		{
+			saved: false,
+			mode: "game" as const,
+		},
+		{
+			saved: true,
+			mode: "game" as const,
+		},
+		{
+			saved: false,
+			mode: "campaign" as const,
+		},
+	])("admits $mode menu actions (saved=$saved)", async ({ saved, mode }) => {
+		build.SERAKKI_MODE = mode;
 		let resolveExportFn: ((saved: boolean) => void) | undefined;
 		const exportFn = vi.fn(
 			() =>
@@ -58,8 +78,9 @@ describe("MainMenu", () => {
 				},
 			},
 		});
-		vi.spyOn(MainMenuRouteDefinition, "useLoaderData").mockReturnValue(
-			saved
+		vi.spyOn(MainMenuRouteDefinition, "useLoaderData").mockReturnValue({
+			packageId: "selected-metadata-id",
+			saves: saved
 				? [
 						{
 							slot: "current",
@@ -67,7 +88,7 @@ describe("MainMenu", () => {
 						},
 					]
 				: [],
-		);
+		});
 		let resolveClose: (() => void) | undefined;
 		const requestClose = vi.fn(
 			() =>
@@ -91,7 +112,7 @@ describe("MainMenu", () => {
 					source: "bundled" as const,
 				},
 				{
-					packageId: "serakki",
+					packageId: "selected-metadata-id",
 					contentHash: "a".repeat(64),
 					title: "Serakki",
 					version: "1.0",
@@ -133,22 +154,7 @@ describe("MainMenu", () => {
 		);
 		registry.set(LauncherStartupConfigAtom, {
 			heroUrl: "/hero.png",
-			bootstrapFx: Effect.succeed({
-				accent: "rose" as const,
-				defaultPackageId: "serakki",
-				cheatsAvailable: false,
-				sound: {
-					master: 100,
-					music: 100,
-					sfx: 100,
-				},
-				windowMode: "bordered" as const,
-			}),
-		});
-		registry.mount(LauncherStartupAtom);
-		await vi.waitFor(() => {
-			const startup = registry.get(LauncherStartupAtom);
-			expect(AsyncResult.isSuccess(startup) && !startup.waiting).toBe(true);
+			bootstrapFx: Effect.die("Menu must consume its admitted loader result."),
 		});
 		const App = () =>
 			createElement(
@@ -185,7 +191,7 @@ describe("MainMenu", () => {
 		const play = Array.from(container.querySelectorAll("a")).find(
 			(link) => link.textContent?.trim() === (saved ? "Continue" : "New Game"),
 		);
-		expect(play?.getAttribute("href")).toContain("/action/load-game/serakki");
+		expect(play?.getAttribute("href")).toContain("/action/load-game/selected-metadata-id");
 		if (saved) {
 			const newGame = Array.from(container.querySelectorAll("button")).find(
 				(button) => button.textContent === "New Game",
@@ -225,15 +231,46 @@ describe("MainMenu", () => {
 		const games = Array.from(container.querySelectorAll("a")).find(
 			(link) => link.textContent === "Your games",
 		);
-		expect(games?.getAttribute("href")).toBe("/serapacks");
+		if (mode === "game") expect(games?.getAttribute("href")).toBe("/serapacks");
+		else {
+			expect(games).toBeUndefined();
+			const shortcut = new KeyboardEvent("keydown", {
+				key: "g",
+				cancelable: true,
+			});
+			await act(async () => {
+				window.dispatchEvent(shortcut);
+			});
+			expect(shortcut.defaultPrevented).toBe(false);
+			expect(router.state.location.pathname).toBe("/main-menu");
+		}
 		expect(
 			Array.from(container.querySelectorAll("a")).some(
 				(link) => link.textContent?.trim() === (saved ? "Continue" : "New Game"),
 			),
 		).toBe(true);
-		expect(container.textContent).toContain("Your games");
 		expect(container.textContent).toContain("Settings");
 		expect(container.textContent).toContain("About");
+		await act(async () => {
+			await Effect.runPromise(
+				SubscriptionRef.set(catalogStateRef, {
+					type: "ready",
+					serapacks: [],
+				}),
+			);
+		});
+		await vi.waitFor(() => {
+			expect(container.querySelector('a[href*="/action/load-game/"]')).toBeNull();
+		});
+		if (mode === "game") expect(container.querySelector('a[href="/serapacks"]')).not.toBeNull();
+		const continueShortcut = new KeyboardEvent("keydown", {
+			key: "c",
+			cancelable: true,
+		});
+		await act(async () => {
+			window.dispatchEvent(continueShortcut);
+		});
+		expect(continueShortcut.defaultPrevented).toBe(false);
 		expect(
 			container.querySelector<HTMLElement>('[data-ui="ExportDiagnostics"]')?.textContent,
 		).toContain("Export diagnostics");

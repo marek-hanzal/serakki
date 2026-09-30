@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 
-import { scheduleTask } from "@effect/atom-react";
+import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SerakkiDefaultPackageId } from "~shared/SerakkiAppMetadata";
 import { CatalogAtom } from "~/serapack-catalog/atom/CatalogAtom";
 import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
 import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
@@ -14,6 +13,33 @@ import { createRendererLifecycleFx } from "~/application-runtime/fx/createRender
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
+import { AboutPortraitImagesAtom } from "~/launcher/atom/AboutPortraitImagesAtom";
+import { routeTree } from "~/_route";
+import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
+
+const packageLoad = vi.hoisted(() => vi.fn());
+vi.mock("~/serapack-catalog/fx/loadSerapackFx", () => ({
+	loadSerapackFx: ({ packageId }: { readonly packageId: string }) =>
+		Effect.sync(() => {
+			packageLoad(packageId);
+			return {
+				payload: {
+					config: {
+						resources: {
+							"avatar-01": "portrait",
+						},
+					},
+					resources: [
+						{
+							uid: "portrait",
+							type: "image",
+							url: "/portrait.png",
+						},
+					],
+				},
+			};
+		}),
+}));
 
 vi.mock("~/application-settings/fx/readAppearanceAccentFx", () => ({
 	readAppearanceAccentFx: () => Effect.succeed("rose"),
@@ -40,24 +66,69 @@ vi.mock("~/launcher/atom/LauncherHeroAtom", () => ({
 	),
 }));
 
-const registries: AtomRegistry.AtomRegistry[] = [];
-afterEach(() => {
-	for (const registry of registries.splice(0)) registry.dispose();
+const runtimes: Array<ReturnType<typeof createTestRendererRuntime>> = [];
+const serakkiDescriptor = Object.getOwnPropertyDescriptor(window, "serakki");
+afterEach(async () => {
+	for (const { rendererRuntime, atomRegistry } of runtimes.splice(0)) {
+		await rendererRuntime.dispose();
+		atomRegistry.dispose();
+	}
+	packageLoad.mockClear();
+	if (serakkiDescriptor === undefined) Reflect.deleteProperty(window, "serakki");
+	else Object.defineProperty(window, "serakki", serakkiDescriptor);
 });
 
 describe("Launcher catalog integration", () => {
-	it("reaches the launcher with an empty catalog so the user can repair it", async () => {
-		const list = vi.fn(() => []);
+	it.each([
+		{
+			name: "an empty catalog remains repairable",
+			candidates: [],
+			expectedId: null,
+		},
+		{
+			name: "default identity comes from bundled metadata",
+			candidates: [
+				{
+					packageId: "metadata-owned-game",
+					filename: "metadata-owned-game.serapack",
+					contentHash: "a".repeat(64),
+					title: "Selected campaign",
+					version: "1.0",
+					serakki: "0.5.2",
+					projectRevision: 1,
+					provenance: {
+						type: "community" as const,
+					},
+					source: "bundled" as const,
+					overridesBundled: false,
+				},
+			],
+			expectedId: "metadata-owned-game",
+		},
+	])("$name", async ({ candidates, expectedId }) => {
+		const list = vi.fn(() => candidates);
 		const catalog = Effect.runSync(
 			createSerapackCatalogFx({
 				listFx: Effect.sync(list),
 			}),
 		);
-		const registry = AtomRegistry.make({
-			defaultIdleTTL: 400,
-			scheduleTask,
+		const runtime = createTestRendererRuntime({
+			createResourceFx: () => Effect.die("Unexpected Game acquisition."),
 		});
-		registries.push(registry);
+		runtimes.push(runtime);
+		const registry = runtime.atomRegistry;
+		const saveList = vi.fn(async () => []);
+		Object.defineProperty(window, "serakki", {
+			configurable: true,
+			value: {
+				serapack: {
+					listFn: list,
+				},
+				save: {
+					listFn: saveList,
+				},
+			},
+		});
 		registry.set(SerapackCatalogOwnerAtom, catalog);
 		registry.set(
 			RendererLifecycleOwnerAtom,
@@ -83,12 +154,75 @@ describe("Launcher catalog integration", () => {
 
 		const startup = registry.get(LauncherStartupAtom);
 		if (!AsyncResult.isSuccess(startup)) throw new Error("Expected successful startup.");
-		expect(startup.value.defaultPackageId).toBe(SerakkiDefaultPackageId);
+		expect(startup.value.defaultPackageId).toBe(expectedId);
 		expect(registry.get(SerapackCatalogOwnerAtom)).toBe(catalog);
 		expect(registry.get(CatalogAtom)).toEqual({
 			type: "ready",
-			serapacks: [],
+			serapacks: candidates,
 		});
 		expect(list).toHaveBeenCalledOnce();
+
+		const router = createRouter({
+			routeTree,
+			isServer: false,
+			context: {
+				rendererRuntime: runtime.rendererRuntime,
+			},
+			history: createMemoryHistory({
+				initialEntries: [
+					"/main-menu",
+				],
+			}),
+		});
+		await router.load();
+		const menu = router.state.matches.find((route) => route.routeId === "/_launcher/main-menu");
+		expect(menu?.status).toBe("success");
+		expect(menu?.loaderData).toEqual({
+			packageId: expectedId,
+			saves: [],
+		});
+		await router.navigate({
+			to: "/about",
+		});
+		expect(
+			await Effect.runPromise(
+				AtomRegistry.getResult(registry, AboutPortraitImagesAtom, {
+					suspendOnWaiting: true,
+				}),
+			),
+		).toEqual(
+			expectedId === null
+				? []
+				: [
+						"/portrait.png",
+					],
+		);
+		await router.navigate({
+			to: "/main-menu",
+		});
+		expect(list).toHaveBeenCalledOnce();
+		expect(packageLoad.mock.calls).toEqual(
+			expectedId === null
+				? []
+				: [
+						[
+							expectedId,
+						],
+					],
+		);
+		if (expectedId === null) expect(saveList).not.toHaveBeenCalled();
+		else
+			expect(saveList.mock.calls).toEqual([
+				[
+					{
+						packageId: expectedId,
+					},
+				],
+				[
+					{
+						packageId: expectedId,
+					},
+				],
+			]);
 	});
 });

@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";
+import { signSerapackFileFx } from "~/serapack-artifact/fx/signSerapackFileFx";
 import { decodeTestSerapackEnvelopeFx } from "~test/serapack-support/fx/testSerapackCodecFx";
 import { encodeTestSerapackEnvelopeFx } from "~test/serapack-support/fx/testSerapackCodecFx";
 import { installTestPngDecoder } from "~test/serapack-support/fn/createTestPngBytes";
@@ -27,6 +28,23 @@ afterEach(async () => {
 });
 
 describe("local Serapack build", () => {
+	it("rejects signing without configured release trust before filesystem or network access", async () => {
+		const result = await Effect.runPromise(
+			Effect.result(
+				signSerapackFileFx({
+					serapackPath: join(root, "missing.serapack"),
+				}),
+			).pipe(Effect.provide(NodeServices.layer)),
+		);
+		expect(result).toMatchObject({
+			_tag: "Failure",
+			failure: {
+				_tag: "SerapackSigningError",
+				reason: "release-signing",
+				message: "Release signing requires a configured release channel.",
+			},
+		});
+	});
 	it("always republishes one unsigned artifact without retaining an embedded proof", async () => {
 		const gameDirectory = await writeSigningGame(root);
 		const first = await Effect.runPromise(

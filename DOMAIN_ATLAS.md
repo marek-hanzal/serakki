@@ -149,6 +149,9 @@ The filesystem Project Repository and Electron IPC composition are mapped in [`e
 | Domain | Role | First read |
 | --- | --- | --- |
 | `application-data` | Canonical system-user Serakki data root and complete path tree | [`src/application-data/fn/createSerakkiUserDataPathsFn.ts`](src/application-data/fn/createSerakkiUserDataPathsFn.ts) |
+| `serakki-utils` | Repository-only Effect CLI for build, authoring and maintenance utilities | [`src/serakki-utils/serakki-utils.ts`](src/serakki-utils/serakki-utils.ts) |
+| `translation-tooling` | Source discovery and offline catalog check/synchronization | [`src/translation-tooling/fx/syncTranslationCatalogsFx.ts`](src/translation-tooling/fx/syncTranslationCatalogsFx.ts) |
+| `application-build` | Validated distribution inputs, immutable compiled metadata and exact bundled Serapack staging | [`src/application-build/schema/SerakkiBuildEnvironmentSchema.ts`](src/application-build/schema/SerakkiBuildEnvironmentSchema.ts) |
 | `application-diagnostics` | Shared failure extraction, bounded formatting and transport | [`src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts`](src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts) |
 | `application-runtime` | Renderer ManagedRuntime, Atom bridge and native lifecycle | [`src/application-runtime/service/RendererRuntime.ts`](src/application-runtime/service/RendererRuntime.ts) |
 | `application-settings` | Accent, Cheat availability and Settings | [`src/application-settings/atom/SettingsCommandAtom.ts`](src/application-settings/atom/SettingsCommandAtom.ts) |

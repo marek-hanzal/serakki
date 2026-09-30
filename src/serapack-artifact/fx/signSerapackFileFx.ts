@@ -4,6 +4,7 @@ import { sign } from "sigstore";
 
 import { SerapackLimits } from "~shared/SerapackLimits";
 import { SerapackSigningError } from "~/serapack-artifact/error/SerapackSigningError";
+import { SerapackDistributionChannel } from "~/serapack-artifact/constant/SerapackDistributionChannel";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import { readSerapackFileLayoutFx } from "./readSerapackFileLayoutFx";
 import { verifySerapackFileProvenanceFx } from "./verifySerapackFileProvenanceFx";
@@ -66,6 +67,13 @@ export namespace signSerapackFileFx {
 export const signSerapackFileFx = Effect.fn("signSerapackFileFx")(function* ({
 	serapackPath,
 }: signSerapackFileFx.Props) {
+	if (SerapackDistributionChannel === null)
+		return yield* Effect.fail(
+			new SerapackSigningError({
+				reason: "release-signing",
+				message: "Release signing requires a configured release channel.",
+			}),
+		);
 	const path = yield* Path.Path;
 	const filesystemWrite = yield* createFilesystemWriteFx();
 	const lock = path.join(path.dirname(serapackPath), `.${path.basename(serapackPath)}.lock`);

@@ -1,60 +1,62 @@
 import { match } from "ts-pattern";
-import { useAtom, useAtomValue } from "@effect/atom-react";
+import { useAtom } from "@effect/atom-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createElectronGameSaveStorageFx } from "~/game-persistence/fx/createElectronGameSaveStorageFx";
-import { Cause, Effect } from "effect";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { Effect } from "effect";
+import * as Atom from "effect/reactivity/Atom";
 
-import { SerakkiAppVersion, SerakkiDefaultPackageId } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { useSerapacks } from "~/serapack-selector/ui/useSerapacks";
 import { Button, ButtonLink, PrimaryButton, PrimaryButtonLink } from "~/ui/ui/Button";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
 import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiagnosticsAtom";
+import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 
 export const Route = createFileRoute("/_launcher/main-menu")({
 	staleTime: 0,
 	loader: ({ context, abortController }) =>
 		context.rendererRuntime.runPromise(
-			createElectronGameSaveStorageFx().pipe(
-				Effect.flatMap((storage) =>
-					storage.listFx({
-						packageId: SerakkiDefaultPackageId,
-					}),
-				),
-			),
+			Effect.gen(function* () {
+				const { defaultPackageId: packageId } = yield* Atom.getResult(LauncherStartupAtom, {
+					suspendOnWaiting: true,
+				});
+				const storage = yield* createElectronGameSaveStorageFx();
+				const saves =
+					packageId === null
+						? []
+						: yield* storage.listFx({
+								packageId,
+							});
+				return {
+					packageId,
+					saves,
+				};
+			}),
 			{
 				signal: abortController.signal,
 			},
 		),
 	component: () => {
 		const navigateFn = useNavigate();
-		const saves = Route.useLoaderData();
+		const { packageId, saves } = Route.useLoaderData();
 		const hasSave = saves.some((save) => save.savedAt !== null);
 		const canContinue = saves.some((save) => save.slot === "current" && save.savedAt !== null);
 		const [confirmingNewGame, setConfirmingNewGameFn] = useState(false);
 		const { state: catalogState } = useSerapacks();
-		const startup = useAtomValue(LauncherStartupAtom);
 		const [exitState, requestExitFn] = useAtom(MainMenuExitCommandAtom);
 		const [diagnosticsExportState, exportDiagnosticsFn] = useAtom(ExportDiagnosticsAtom);
 		const exitPending = exitState.kind === "pending";
 		const diagnosticsExportPending = diagnosticsExportState.kind === "pending";
 		const defaultPackageAvailable =
-			AsyncResult.isSuccess(startup) &&
-			!startup.waiting &&
-			startup.value.defaultPackageId === SerakkiDefaultPackageId &&
+			packageId !== null &&
 			catalogState.type === "ready" &&
-			catalogState.serapacks.some(
-				(serapack) => serapack.packageId === SerakkiDefaultPackageId,
-			);
-		const playUnavailable =
-			catalogState.type === "failed" ||
-			(AsyncResult.isFailure(startup) && !startup.waiting) ||
-			(catalogState.type === "ready" && AsyncResult.isSuccess(startup) && !startup.waiting);
+			catalogState.serapacks.some((serapack) => serapack.packageId === packageId);
+		const playUnavailable = catalogState.type !== "loading";
 
 		useEffect(() => {
 			const onKeyDownFn = (event: KeyboardEvent) => {
@@ -69,16 +71,17 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 
 				match(event.key)
 					.with("c", () => {
-						if (!defaultPackageAvailable || !canContinue) return;
+						if (packageId === null || !defaultPackageAvailable || !canContinue) return;
 						event.preventDefault();
 						void navigateFn({
 							to: "/action/load-game/$packageId",
 							params: {
-								packageId: SerakkiDefaultPackageId,
+								packageId,
 							},
 						});
 					})
 					.with("g", () => {
+						if (SerakkiBuild.SERAKKI_MODE === "campaign") return;
 						event.preventDefault();
 						void navigateFn({
 							to: "/serapacks",
@@ -108,6 +111,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 		}, [
 			canContinue,
 			defaultPackageAvailable,
+			packageId,
 			exitPending,
 			navigateFn,
 			requestExitFn,
@@ -160,14 +164,14 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 					className="grid w-full gap-4 [&_button]:border-line/30 [&_a]:border-line/30"
 					data-ui="MainMenu"
 				>
-					{defaultPackageAvailable ? (
+					{defaultPackageAvailable && packageId !== null ? (
 						<>
 							{canContinue && (
 								<PrimaryButtonLink
 									to="/action/load-game/$packageId"
 									preload={false}
 									params={{
-										packageId: SerakkiDefaultPackageId,
+										packageId,
 									}}
 									className="main-menu-continue rounded-xl"
 								>
@@ -181,7 +185,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 											className="main-menu-tinted-action w-full rounded-xl"
 											to="/action/load-game/$packageId"
 											params={{
-												packageId: SerakkiDefaultPackageId,
+												packageId,
 											}}
 											search={{
 												newGame: true,
@@ -238,7 +242,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 								<PrimaryButtonLink
 									to="/action/load-game/$packageId"
 									params={{
-										packageId: SerakkiDefaultPackageId,
+										packageId,
 									}}
 									preload={false}
 									className="rounded-xl"
@@ -256,12 +260,14 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 							{playUnavailable ? "Play unavailable" : "Preparing Play…"}
 						</PrimaryButton>
 					)}
-					<ButtonLink
-						to="/serapacks"
-						className="main-menu-tinted-action rounded-xl"
-					>
-						Your games
-					</ButtonLink>
+					{SerakkiBuild.SERAKKI_MODE === "game" && (
+						<ButtonLink
+							to="/serapacks"
+							className="main-menu-tinted-action rounded-xl"
+						>
+							Your games
+						</ButtonLink>
+					)}
 					<ButtonLink
 						to="/settings"
 						className="main-menu-tinted-action rounded-xl"
@@ -304,7 +310,6 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 					</div>
 					{match({
 						catalogState,
-						startup,
 						exitState,
 						diagnosticsExportState,
 					})
@@ -317,19 +322,6 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 							({ catalogState }) => (
 								<p className="text-center text-sm text-danger">
 									Catalog failed: {String(catalogState.error)}
-								</p>
-							),
-						)
-						.with(
-							{
-								startup: {
-									_tag: "Failure",
-									waiting: false,
-								},
-							},
-							({ startup }) => (
-								<p className="text-center text-sm text-danger">
-									Startup failed: {String(Cause.squash(startup.cause))}
 								</p>
 							),
 						)

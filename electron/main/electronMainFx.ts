@@ -349,7 +349,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	yield* registerSerakkiElectronIpcFx({
 		bundledSerapacksRoot: app.isPackaged
 			? join(process.resourcesPath, "game")
-			: resolve("game/serakki/build"),
+			: resolve(".out/desktop/game"),
 		trustedRenderer,
 		appearancePreferences,
 		cheatPreferences,
@@ -364,7 +364,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	yield* registerEditorProjectIpcFx({
 		bundledSerapacksRoot: app.isPackaged
 			? join(process.resourcesPath, "game")
-			: resolve("game/serakki/build"),
+			: resolve(".out/desktop/game"),
 		diagnostics,
 		trustedRenderer,
 		ownership: editorProjectServiceOwnership,

@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
-import { viteYamlPluginFn } from "./scripts/viteYamlPluginFn.ts";
+import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
 
 export default defineConfig({
 	plugins: [
@@ -8,7 +8,6 @@ export default defineConfig({
 	],
 	resolve: {
 		alias: {
-			"~scripts": fileURLToPath(new URL("./scripts", import.meta.url)),
 			"~": fileURLToPath(new URL("./src", import.meta.url)),
 			"~electron": fileURLToPath(new URL("./electron", import.meta.url)),
 			"~shared": fileURLToPath(new URL("./shared", import.meta.url)),

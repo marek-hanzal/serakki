@@ -1,30 +1,36 @@
+import { SerakkiBuildEnvironmentSchema } from "./src/application-build/schema/SerakkiBuildEnvironmentSchema.ts";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "electron-vite";
-import { viteYamlPluginFn } from "./scripts/viteYamlPluginFn.ts";
+import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
 import { RendererDevelopmentServer } from "./electron/security/RendererDevelopmentUrl";
-import { SerapackDistributionChannelDefaults } from "./src/serapack-artifact/constant/SerapackDistributionChannel";
+import { SerapackReleaseChannelInputSchema } from "./src/serapack-artifact/schema/SerapackReleaseChannelInputSchema";
 
 const sourceAlias = {
 	"~": fileURLToPath(new URL("./src", import.meta.url)),
 	"~electron": fileURLToPath(new URL("./electron", import.meta.url)),
 	"~shared": fileURLToPath(new URL("./shared", import.meta.url)),
 };
-const releaseIssuer =
-	process.env.SERAKKI_RELEASE_ISSUER ?? SerapackDistributionChannelDefaults.issuer;
-const releaseIdentity =
-	process.env.SERAKKI_RELEASE_IDENTITY ?? SerapackDistributionChannelDefaults.workflow;
-new URL(releaseIssuer);
-new URL(releaseIdentity);
+const releaseChannel = SerapackReleaseChannelInputSchema.parse({
+	issuer: process.env.SERAKKI_RELEASE_ISSUER,
+	workflow: process.env.SERAKKI_RELEASE_IDENTITY,
+});
+if (process.env.SERAKKI_RELEASE_SIGN === "1" && releaseChannel === null)
+	throw new Error("Release signing requires a configured release channel.");
+
+const serakkiBuild = SerakkiBuildEnvironmentSchema.parse({
+	SERAKKI_MODE: process.env.SERAKKI_MODE,
+	SERAKKI_GAME: process.env.SERAKKI_GAME,
+});
 
 export default defineConfig({
 	main: {
 		define: {
-			__SERAKKI_RELEASE_ISSUER__: JSON.stringify(releaseIssuer),
-			__SERAKKI_RELEASE_IDENTITY__: JSON.stringify(releaseIdentity),
+			__SERAKKI_BUILD__: JSON.stringify(serakkiBuild),
+			__SERAKKI_RELEASE_CHANNEL__: JSON.stringify(releaseChannel),
 		},
 		resolve: {
 			alias: sourceAlias,
@@ -64,6 +70,10 @@ export default defineConfig({
 		},
 	},
 	renderer: {
+		define: {
+			__SERAKKI_BUILD__: JSON.stringify(serakkiBuild),
+			__SERAKKI_RELEASE_CHANNEL__: JSON.stringify(releaseChannel),
+		},
 		root: ".",
 		publicDir: "public",
 		base: process.env.VITE_BASE ?? "/",

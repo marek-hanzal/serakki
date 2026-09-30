@@ -8,6 +8,17 @@ on:
         description: Existing immutable release tag to build
         required: true
         type: string
+      serakki_mode:
+        description: Application mode (campaign hides Your games and Editor)
+        required: true
+        default: game
+        type: choice
+        options: [game, campaign]
+      serakki_game:
+        description: Project directory under game/ (independent of package ID)
+        required: true
+        default: serakki
+        type: string
   push:
     tags:
       - "v[0-9]*.[0-9]*.[0-9]*"
@@ -17,6 +28,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  SERAKKI_MODE: ${{ inputs.serakki_mode || 'game' }}
+  SERAKKI_GAME: ${{ inputs.serakki_game || 'serakki' }}
   SERAKKI_RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
   SERAKKI_RELEASE_ISSUER: https://token.actions.githubusercontent.com
   SERAKKI_RELEASE_IDENTITY: ${{ github.server_url }}/${{ github.repository }}/.github/workflows/release.yml
@@ -49,7 +62,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: serakki-canonical-${{ env.SERAKKI_RELEASE_TAG }}
-          path: game/serakki/build/serakki.serapack
+          path: .out/desktop/game/*.serapack
           if-no-files-found: error
           retention-days: ${{ contains(inputs.release_tag || github.ref_name, '-') && 14 || 30 }}
 
@@ -96,7 +109,6 @@ jobs:
         shell: bash
     env:
       SERAKKI_EXPECTED_PROVENANCE: official
-      SERAKKI_PREBUILT_SERAPACK: ${{ github.workspace }}/.release/serakki.serapack
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
     steps:
       - name: Check out release commit
@@ -118,6 +130,11 @@ jobs:
         with:
           name: serakki-canonical-${{ env.SERAKKI_RELEASE_TAG }}
           path: .release
+      - name: Select the canonical Serapack
+        run: |
+          artifacts=("$GITHUB_WORKSPACE"/.release/*.serapack)
+          test "${#artifacts[@]}" = 1 && test -f "${artifacts[0]}"
+          printf 'SERAKKI_PREBUILT_SERAPACK=%s\n' "${artifacts[0]}" >> "$GITHUB_ENV"
       - name: Package release artifacts
         run: ./Argcfile.sh "${{ matrix.command }}"
       - name: Upload release artifacts
@@ -181,7 +198,7 @@ jobs:
           gh release create "$SERAKKI_RELEASE_TAG" \
             release/macos/*.dmg \
             release/macos/*.zip \
-            release/serapack/serakki.serapack \
+            release/serapack/*.serapack \
             release/windows/*.exe \
             release/windows/*.zip \
             release/linux-x64/*.AppImage \
