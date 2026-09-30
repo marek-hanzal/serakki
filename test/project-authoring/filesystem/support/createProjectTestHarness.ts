@@ -21,16 +21,15 @@ export const createProjectTestHarness = async (temporaryPrefix: string) => {
 	let externalSequence = 0;
 
 	const openRepository = async (fileSystem?: FileSystem.FileSystem) => {
+		const createRepositoryFx = createFilesystemEditorProjectRepositoryFx({
+			catalogPath,
+			projectsRoot,
+		});
 		const repository = await Effect.runPromise(
-			createFilesystemEditorProjectRepositoryFx({
-				catalogPath,
-				...(fileSystem === undefined
-					? {}
-					: {
-							fileSystem,
-						}),
-				projectsRoot,
-			}),
+			(fileSystem === undefined
+				? createRepositoryFx
+				: createRepositoryFx.pipe(Effect.provideService(FileSystem.FileSystem, fileSystem))
+			).pipe(Effect.provide(NodeServices.layer)),
 		);
 		openRepositories.add(repository);
 		return repository;

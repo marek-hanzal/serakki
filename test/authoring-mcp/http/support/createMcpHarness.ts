@@ -123,7 +123,7 @@ export const createTestStorage = async (ngrok?: {
 		createFilesystemEditorMcpStorageFx({
 			root: join(directory, "editor"),
 			runPromiseFn: Effect.runPromise,
-		}),
+		}).pipe(Effect.provide(NodeServices.layer)),
 	);
 	if (ngrok !== undefined) await Effect.runPromise(storage.writeNgrokFx(ngrok));
 	return storage;

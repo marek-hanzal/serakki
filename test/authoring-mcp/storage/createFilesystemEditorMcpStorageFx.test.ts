@@ -1,3 +1,4 @@
+import * as NodeServices from "@effect/platform-node/NodeServices";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -41,7 +42,7 @@ const createStorage = (
 		createFilesystemEditorMcpStorageFx({
 			root,
 			runPromiseFn,
-		}),
+		}).pipe(Effect.provide(NodeServices.layer)),
 	).then((storage) => ({
 		directory,
 		root,
@@ -92,7 +93,7 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 			createFilesystemEditorMcpStorageFx({
 				root: first.root,
 				runPromiseFn: Effect.runPromise,
-			}),
+			}).pipe(Effect.provide(NodeServices.layer)),
 		);
 		await Promise.all([
 			first.storage.model.registerClient?.(clientFn("client-left", "http://127.0.0.1/left")),
@@ -141,7 +142,7 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 			createFilesystemEditorMcpStorageFx({
 				root: first.root,
 				runPromiseFn: Effect.runPromise,
-			}),
+			}).pipe(Effect.provide(NodeServices.layer)),
 		);
 		expect(await Effect.runPromise(reopened.readNgrokFx)).toEqual({
 			authtoken: "ngrok-secret-token",
@@ -210,7 +211,7 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 			createFilesystemEditorMcpStorageFx({
 				root: first.root,
 				runPromiseFn: Effect.runPromise,
-			}),
+			}).pipe(Effect.provide(NodeServices.layer)),
 		);
 
 		expect(await reopened.model.getAccessToken("undefined")).toBeUndefined();

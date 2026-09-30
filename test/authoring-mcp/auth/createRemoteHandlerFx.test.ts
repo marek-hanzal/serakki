@@ -1,3 +1,4 @@
+import * as NodeServices from "@effect/platform-node/NodeServices";
 import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import {
@@ -58,7 +59,7 @@ const startRemoteHandler = async () => {
 		createFilesystemEditorMcpStorageFx({
 			root: join(storageRoot, "editor"),
 			runPromiseFn: Effect.runPromise,
-		}),
+		}).pipe(Effect.provide(NodeServices.layer)),
 	);
 	const secret = await Effect.runPromise(storage.ensureSecretFx);
 	if (secret === undefined) throw new Error("Expected the initial Remote password.");

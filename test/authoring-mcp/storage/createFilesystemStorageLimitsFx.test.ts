@@ -1,3 +1,4 @@
+import * as NodeServices from "@effect/platform-node/NodeServices";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -31,7 +32,7 @@ const createStorage = (root: string) =>
 		createFilesystemEditorMcpStorageFx({
 			root,
 			runPromiseFn: Effect.runPromise,
-		}),
+		}).pipe(Effect.provide(NodeServices.layer)),
 	);
 
 describe("filesystem MCP storage limits", () => {

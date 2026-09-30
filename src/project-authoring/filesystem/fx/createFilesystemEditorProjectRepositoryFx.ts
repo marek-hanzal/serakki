@@ -1,6 +1,5 @@
 import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
 import type { Project } from "~/project-authoring/type/Project";
-import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Path, Semaphore } from "effect";
 
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
@@ -18,15 +17,14 @@ import { randomUUID } from "node:crypto";
 export namespace createFilesystemEditorProjectRepositoryFx {
 	export interface Props {
 		readonly catalogPath: string;
-		readonly fileSystem?: FileSystem.FileSystem;
 		readonly projectsRoot: string;
 	}
 }
 
-const createRepositoryFx = Effect.fn("createFilesystemEditorProjectRepositoryFx")(function* ({
-	catalogPath,
-	projectsRoot,
-}: createFilesystemEditorProjectRepositoryFx.Props) {
+/** Captures the host platform once for one physical Editor repository. */
+export const createFilesystemEditorProjectRepositoryFx = Effect.fn(
+	"createFilesystemEditorProjectRepositoryFx",
+)(function* ({ catalogPath, projectsRoot }: createFilesystemEditorProjectRepositoryFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
 	const operations = yield* Semaphore.make(1);
@@ -99,7 +97,7 @@ const createRepositoryFx = Effect.fn("createFilesystemEditorProjectRepositoryFx"
 				};
 			}),
 		);
-	const repository = {
+	const repository: OwnedEditorProjectRepository = {
 		awaitIdleFx: operations.withPermits(1)(Effect.void),
 		readProjectSnapshotFx,
 		readResourceLocationFx: ({
@@ -173,54 +171,5 @@ const createRepositoryFx = Effect.fn("createFilesystemEditorProjectRepositoryFx"
 			}),
 		closeFx: operations.withPermits(1)(Effect.void),
 	} satisfies OwnedEditorProjectRepository;
-	const provideFx = <Value, Failure>(effect: Effect.Effect<Value, Failure, never>) =>
-		effect.pipe(
-			Effect.provideService(FileSystem.FileSystem, fileSystem),
-			Effect.provideService(Path.Path, path),
-		);
-
-	return {
-		awaitIdleFx: provideFx(repository.awaitIdleFx),
-		readProjectSnapshotFx: (projectId, token) =>
-			provideFx(repository.readProjectSnapshotFx(projectId, token)),
-		readResourceLocationFx: (props) => provideFx(repository.readResourceLocationFx(props)),
-		saveBuildVersionFx: (props) => provideFx(repository.saveBuildVersionFx(props)),
-		buildProjectFx: (props) => provideFx(repository.buildProjectFx(props)),
-		createProjectFx: (props) => provideFx(repository.createProjectFx(props)),
-		importSerapackFileFx: (serapackPath) =>
-			provideFx(repository.importSerapackFileFx(serapackPath)),
-		dismissInvalidProjectFx: (root) => provideFx(repository.dismissInvalidProjectFx(root)),
-		deleteProjectFx: (projectId) => provideFx(repository.deleteProjectFx(projectId)),
-		openProjectFx: (props) => provideFx(repository.openProjectFx(props)),
-		readProjectFx: (projectId) => provideFx(repository.readProjectFx(projectId)),
-		withProjectBuildPathFx: (props, useFx) =>
-			provideFx(repository.withProjectBuildPathFx(props, useFx)),
-		readProjectRootFx: (projectId) => provideFx(repository.readProjectRootFx(projectId)),
-		refreshProjectFx: (projectId) => provideFx(repository.refreshProjectFx(projectId)),
-		listProjectsFx: provideFx(repository.listProjectsFx),
-		deleteItemFx: (props) => provideFx(repository.deleteItemFx(props)),
-		saveResourceMetadataFx: (props) => provideFx(repository.saveResourceMetadataFx(props)),
-		deleteResourceFx: (props) => provideFx(repository.deleteResourceFx(props)),
-		optimizeResourcesFx: (props) => provideFx(repository.optimizeResourcesFx(props)),
-		replaceConfigFx: (props) => provideFx(repository.replaceConfigFx(props)),
-		replaceResourceFx: (props) => provideFx(repository.replaceResourceFx(props)),
-		upsertItemFx: (props) => provideFx(repository.upsertItemFx(props)),
-		upsertResourceFilesFx: (props) => provideFx(repository.upsertResourceFilesFx(props)),
-		listNotesFx: (projectId) => provideFx(repository.listNotesFx(projectId)),
-		createNoteFx: (props) => provideFx(repository.createNoteFx(props)),
-		updateNoteFx: (props) => provideFx(repository.updateNoteFx(props)),
-		deleteNoteFx: (key) => provideFx(repository.deleteNoteFx(key)),
-		closeFx: provideFx(repository.closeFx),
-	} satisfies OwnedEditorProjectRepository;
+	return repository;
 });
-
-/** Composes one filesystem-backed Editor repository with its Node platform services. */
-export const createFilesystemEditorProjectRepositoryFx = (
-	props: createFilesystemEditorProjectRepositoryFx.Props,
-) =>
-	Effect.gen(function* () {
-		const fileSystem = props.fileSystem ?? (yield* FileSystem.FileSystem);
-		return yield* createRepositoryFx(props).pipe(
-			Effect.provideService(FileSystem.FileSystem, fileSystem),
-		);
-	}).pipe(Effect.provide(NodeServices.layer));
