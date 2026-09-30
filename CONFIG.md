@@ -195,6 +195,8 @@ General resource lifecycle operations, image catalogs, and Build are outside MCP
 
 The Editor Board `board_command` also accepts an ordered `screenshot` step while the Board page is open. It captures the rendered Pixi Board canvas without Editor chrome and returns a command-ID-paired PNG image block and public `GET /api/board/screenshots/{token}.png` URL. Up to four screenshots may be requested per batch. The MCP handler retains a bounded set of snapshots in memory; URLs work only while Local or Remote MCP is enabled and the originating project remains open. Local and remote image GET routes require no OAuth. A Board reset in the same batch captures the newly rendered scene.
 
+The `board_command` input schema in MCP `tools/list` publishes the screenshot limit and whole 100 ms Tick steps as standard JSON Schema constraints. `x-serakki-canonical-validation: ["unique-command-ids"]` marks command-ID uniqueness across all command types, which canonical parsing checks before dispatch. Structural JSON Schema alone cannot enforce this partial-key uniqueness.
+
 Canonical JSON reads retain saved audio references when they are part of the requested entity; general entity round-tripping preserves them. The focused audio catalogs expose resource identities and titles, never audio bodies.
 
 ### MCP Board Template authoring
