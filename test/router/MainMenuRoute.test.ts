@@ -8,7 +8,6 @@ import {
 	RouterProvider,
 } from "@tanstack/react-router";
 import { Effect, SubscriptionRef } from "effect";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -19,7 +18,6 @@ import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalo
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { Route as MainMenuRouteDefinition } from "~/@routes/_launcher/main-menu";
-import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 
 const build = vi.hoisted(
@@ -156,22 +154,7 @@ describe("MainMenu", () => {
 		);
 		registry.set(LauncherStartupConfigAtom, {
 			heroUrl: "/hero.png",
-			bootstrapFx: Effect.succeed({
-				accent: "rose" as const,
-				defaultPackageId: "selected-metadata-id",
-				cheatsAvailable: false,
-				sound: {
-					master: 100,
-					music: 100,
-					sfx: 100,
-				},
-				windowMode: "bordered" as const,
-			}),
-		});
-		registry.mount(LauncherStartupAtom);
-		await vi.waitFor(() => {
-			const startup = registry.get(LauncherStartupAtom);
-			expect(AsyncResult.isSuccess(startup) && !startup.waiting).toBe(true);
+			bootstrapFx: Effect.die("Menu must consume its admitted loader result."),
 		});
 		const App = () =>
 			createElement(
@@ -268,6 +251,26 @@ describe("MainMenu", () => {
 		).toBe(true);
 		expect(container.textContent).toContain("Settings");
 		expect(container.textContent).toContain("About");
+		await act(async () => {
+			await Effect.runPromise(
+				SubscriptionRef.set(catalogStateRef, {
+					type: "ready",
+					serapacks: [],
+				}),
+			);
+		});
+		await vi.waitFor(() => {
+			expect(container.querySelector('a[href*="/action/load-game/"]')).toBeNull();
+		});
+		if (mode === "game") expect(container.querySelector('a[href="/serapacks"]')).not.toBeNull();
+		const continueShortcut = new KeyboardEvent("keydown", {
+			key: "c",
+			cancelable: true,
+		});
+		await act(async () => {
+			window.dispatchEvent(continueShortcut);
+		});
+		expect(continueShortcut.defaultPrevented).toBe(false);
 		expect(
 			container.querySelector<HTMLElement>('[data-ui="ExportDiagnostics"]')?.textContent,
 		).toContain("Export diagnostics");

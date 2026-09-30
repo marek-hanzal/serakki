@@ -78,7 +78,12 @@ serapack-fingerprint() {
 
 install_game_serapack() {
 	local source target fingerprint cache record project
-	local -a pack_arguments
+	local -a pack_arguments pack_command
+	pack_command=(node .out/desktop/build/main/cli/serakki.js)
+	if [[ "${1:-}" == "--source-cli" ]]; then
+		pack_command=(tsx src/serakki-cli/serakki.ts)
+		shift
+	fi
 	project=game/$SERAKKI_GAME
 	# Failed selection/build must not leave another distribution ready for packaging.
 	rm -rf .out/desktop/game
@@ -98,7 +103,7 @@ install_game_serapack() {
 			! -e "$project/editor.lock" && "$record" == "$(cat "$cache")" ]]; then
 			echo "Serapack unchanged; reusing $target."
 		else
-			node .out/desktop/build/main/cli/serakki.js "${pack_arguments[@]}" || return $?
+			"${pack_command[@]}" "${pack_arguments[@]}" || return $?
 			target=$(selected_serapack) || return $?
 			cache=$target.cache
 		fi
@@ -115,7 +120,7 @@ install_game_serapack() {
 
 install_preview_game_serapack() {
 	local serapack_exit_code target
-	if install_game_serapack; then
+	if install_game_serapack "$@"; then
 		return
 	else
 		serapack_exit_code=$?
@@ -128,6 +133,15 @@ install_preview_game_serapack() {
 	fi
 	mkdir -p .out/desktop/game
 	echo "No previously built Serapack is available; continuing without a bundled game." >&2
+}
+
+prepare_development() {
+	if [[ "${SERAKKI_RELEASE_SIGN:-}" == 1 ]]; then
+		echo "Development uses the unsigned source CLI; release signing requires a compiled build." >&2
+		return 1
+	fi
+	start:build
+	install_preview_game_serapack --source-cli
 }
 
 format_check() {
@@ -576,15 +590,13 @@ version() {
 
 # @cmd Start the Electron application in development mode
 dev() {
-	build_desktop
-	install_preview_game_serapack
+	prepare_development
 	electron-vite dev
 }
 
 # @cmd Start development with the loopback Chromium control endpoint
 dev-control() {
-	build_desktop
-	install_preview_game_serapack
+	prepare_development
 	SERAKKI_DEV_CONTROL=1 electron-vite dev
 }
 
@@ -632,8 +644,26 @@ build() {
 # @flag --build Force a rebuild before opening the application
 # @flag --skip-serapack Skip bundled game Serapack packing and verification
 # @option --port Port for the local app server (defaults to 32310)
-preview-macos() {
-	local application
+# @option --campaign <FILE> Preview Campaign mode with this Serapack (always rebuilds)
+preview-macos() (
+	local application campaign_directory
+	if [[ -n "${argc_campaign:-}" ]]; then
+		if [[ "${argc_skip_serapack:-0}" == 1 ]]; then
+			echo "Campaign preview requires its Serapack; --skip-serapack cannot be combined with --campaign." >&2
+			return 1
+		fi
+		if [[ ! -f "$argc_campaign" ]]; then
+			echo "Campaign Serapack does not exist: $argc_campaign" >&2
+			return 1
+		fi
+		# Snapshot before clean_desktop: the chosen artifact may live in that output tree.
+		campaign_directory=$(mktemp -d)
+		trap 'rm -rf "$campaign_directory"' EXIT
+		cp -- "$argc_campaign" "$campaign_directory/input.serapack"
+		export SERAKKI_MODE=campaign
+		export SERAKKI_PREBUILT_SERAPACK="$campaign_directory/input.serapack"
+		argc_build=1
+	fi
 	application=.out/desktop/release/mac-arm64/Serakki.app
 	if [[ "${argc_build:-0}" == 1 || ! -d "$application" ]]; then
 		clean_desktop
@@ -641,6 +671,8 @@ preview-macos() {
 		if [[ "${argc_skip_serapack:-0}" == 1 ]]; then
 			echo "Skipping bundled game Serapack packing and verification (--skip-serapack)."
 			mkdir -p .out/desktop/game
+		elif [[ -n "${SERAKKI_PREBUILT_SERAPACK:-}" ]]; then
+			install_game_serapack
 		else
 			install_preview_game_serapack
 		fi
@@ -653,10 +685,12 @@ preview-macos() {
 	fi
 	if [[ -n "${argc_port:-}" ]]; then
 		open -n "$application" --args --port "$argc_port" --serakki-parallel-preview
+	elif [[ -n "${argc_campaign:-}" ]]; then
+		open -n "$application" --args --serakki-parallel-preview
 	else
 		open "$application"
 	fi
-}
+)
 
 # @cmd Run the compiled Serakki CLI
 # @flag --build Force a rebuild before running the CLI

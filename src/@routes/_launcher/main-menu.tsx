@@ -1,12 +1,11 @@
 import { match } from "ts-pattern";
-import { useAtom, useAtomValue } from "@effect/atom-react";
+import { useAtom } from "@effect/atom-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createElectronGameSaveStorageFx } from "~/game-persistence/fx/createElectronGameSaveStorageFx";
-import { Cause, Effect } from "effect";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -49,21 +48,15 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 		const canContinue = saves.some((save) => save.slot === "current" && save.savedAt !== null);
 		const [confirmingNewGame, setConfirmingNewGameFn] = useState(false);
 		const { state: catalogState } = useSerapacks();
-		const startup = useAtomValue(LauncherStartupAtom);
 		const [exitState, requestExitFn] = useAtom(MainMenuExitCommandAtom);
 		const [diagnosticsExportState, exportDiagnosticsFn] = useAtom(ExportDiagnosticsAtom);
 		const exitPending = exitState.kind === "pending";
 		const diagnosticsExportPending = diagnosticsExportState.kind === "pending";
 		const defaultPackageAvailable =
-			AsyncResult.isSuccess(startup) &&
-			!startup.waiting &&
 			packageId !== null &&
 			catalogState.type === "ready" &&
 			catalogState.serapacks.some((serapack) => serapack.packageId === packageId);
-		const playUnavailable =
-			catalogState.type === "failed" ||
-			(AsyncResult.isFailure(startup) && !startup.waiting) ||
-			(catalogState.type === "ready" && AsyncResult.isSuccess(startup) && !startup.waiting);
+		const playUnavailable = catalogState.type !== "loading";
 
 		useEffect(() => {
 			const onKeyDownFn = (event: KeyboardEvent) => {
@@ -317,7 +310,6 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 					</div>
 					{match({
 						catalogState,
-						startup,
 						exitState,
 						diagnosticsExportState,
 					})
@@ -330,19 +322,6 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 							({ catalogState }) => (
 								<p className="text-center text-sm text-danger">
 									Catalog failed: {String(catalogState.error)}
-								</p>
-							),
-						)
-						.with(
-							{
-								startup: {
-									_tag: "Failure",
-									waiting: false,
-								},
-							},
-							({ startup }) => (
-								<p className="text-center text-sm text-danger">
-									Startup failed: {String(Cause.squash(startup.cause))}
 								</p>
 							),
 						)
