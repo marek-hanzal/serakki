@@ -61,6 +61,8 @@ The hero retains its source dimensions, and the starting-board screenshot is 160
 wide. A separate 1200 × 785 JPEG composited over the canvas color serves social
 previews; icon PNGs remain native. Replaced full-size PNG/JPEG files are removed
 from `public/`, with their sources retained in Git history or the official game.
+The favicon ICO contains only the original 16, 32 and 48 px frames; larger icons
+are separate PNGs for touch and installation surfaces.
 The long gameplay sample remains the complete recording and loads on demand.
 All four short examples are interactive Boards: `board-demo/ui/BoardDemo.tsx` keeps
 a prerendered poster and lazily loads `LiveBoard` after “Try it yourself”.
