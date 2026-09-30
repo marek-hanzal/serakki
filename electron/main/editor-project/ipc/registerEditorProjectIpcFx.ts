@@ -1,6 +1,7 @@
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { app, BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent } from "electron";
 import { Effect, Semaphore } from "effect";
+import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
@@ -82,7 +83,7 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 			yield* Effect.sync(() => {
 				const runAuthorizedFn = <Value>(
 					event: IpcMainInvokeEvent,
-					operation: Effect.Effect<Value, never, never>,
+					operation: Effect.Effect<Value, never, ChildProcessSpawner>,
 				) =>
 					ElectronMainRuntime.runPromise(
 						trustedRenderer
@@ -94,7 +95,7 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 					runFx: (
 						event: IpcMainInvokeEvent,
 						candidate: unknown,
-					) => Effect.Effect<Value, never, never>,
+					) => Effect.Effect<Value, never, ChildProcessSpawner>,
 				) =>
 					ipcMain.handle(channel, (event, candidate) =>
 						runAuthorizedFn(event, runFx(event, candidate)),

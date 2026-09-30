@@ -10,6 +10,7 @@ import {
 	ProjectResourceReplacementSchema,
 } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
+import { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 import { Clock, FileSystem, Path } from "effect";
 import { Effect, type Semaphore } from "effect";
 
@@ -129,6 +130,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 }: createCommitOperationsFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
+	const childProcessSpawner = yield* ChildProcessSpawner;
 	const writeProjectFx = (props: Parameters<typeof writeProjectChangesFx>[0]) =>
 		writeProjectChangesFx(props).pipe(
 			Effect.provideService(FileSystem.FileSystem, fileSystem),
@@ -721,6 +723,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 			.pipe(
 				Effect.provideService(FileSystem.FileSystem, fileSystem),
 				Effect.provideService(Path.Path, path),
+				Effect.provideService(ChildProcessSpawner, childProcessSpawner),
 				Effect.mapError((cause) =>
 					errorFn(
 						"optimize-resources",

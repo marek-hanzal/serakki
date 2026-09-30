@@ -1,3 +1,4 @@
+import * as NodeServices from "@effect/platform-node/NodeServices";
 import { access, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -66,7 +67,7 @@ describe("importEditorResourceFilesFx", () => {
 						source: "files",
 						type: "music",
 					},
-				}),
+				}).pipe(Effect.provide(NodeServices.layer)),
 			),
 		).resolves.toMatchObject({
 			resourceUids: [
@@ -103,7 +104,7 @@ describe("importEditorResourceFilesFx", () => {
 						source: "files",
 						type: "sfx",
 					},
-				}),
+				}).pipe(Effect.provide(NodeServices.layer)),
 			),
 		).resolves.toMatchObject({
 			resourceUids: [
@@ -136,7 +137,7 @@ describe("importEditorResourceFilesFx", () => {
 					source: "files",
 					type: "music",
 				},
-			}),
+			}).pipe(Effect.provide(NodeServices.layer)),
 		);
 		expect(optimizeOggOpusResourceFileFxMock).toHaveBeenCalledTimes(3);
 		const importedIds = vi
@@ -181,7 +182,7 @@ describe("importEditorResourceFilesFx", () => {
 						source: "files",
 						type: "image",
 					},
-				}),
+				}).pipe(Effect.provide(NodeServices.layer)),
 			),
 		).resolves.toMatchObject({
 			resourceUids: [
@@ -213,7 +214,7 @@ describe("importEditorResourceFilesFx", () => {
 						},
 					],
 				},
-			}),
+			}).pipe(Effect.provide(NodeServices.layer)),
 		);
 		const imported = vi
 			.mocked(repository.upsertResourceFilesFx)
@@ -239,7 +240,7 @@ describe("importEditorResourceFilesFx", () => {
 						source: "files",
 						type: "artwork",
 					},
-				}),
+				}).pipe(Effect.provide(NodeServices.layer)),
 			),
 		).rejects.toMatchObject({
 			message: expect.stringContaining("square PNG"),
@@ -278,7 +279,7 @@ describe("importEditorResourceFilesFx", () => {
 					source: "serapack",
 					type: "artwork",
 				},
-			}),
+			}).pipe(Effect.provide(NodeServices.layer)),
 		);
 
 		expect(result.resourceUids).toEqual([

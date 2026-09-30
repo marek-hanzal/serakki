@@ -791,6 +791,7 @@ platform-check() {
 		test/serakki-cli/command/PackCommand.test.ts \
 		test/serakki-cli/command/SerakkiCli.test.ts \
 		test/game-config-source \
+		test/game-config-resource/fx/transcodeAudioResourceFileFx.test.ts \
 		test/game-config-compiler/fx/readGameSourceFilesFx.test.ts
 }
 

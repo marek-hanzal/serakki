@@ -85,7 +85,7 @@ it("creates nonempty metadata for separator-only IDs through project creation an
 						},
 					],
 				},
-			}),
+			}).pipe(Effect.provide(NodeServices.layer)),
 		);
 		expect(importedResource.resourceUids).toEqual([
 			"---",

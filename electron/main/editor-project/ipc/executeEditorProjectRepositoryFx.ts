@@ -126,7 +126,7 @@ const reportSuccessFx = (
 };
 
 /** Admits and runs one editor-project operation, then exposes its stable transport envelope. */
-export const executeEditorProjectRepositoryFx = <Request, Value>(
+export const executeEditorProjectRepositoryFx = <Request, Value, Requirements>(
 	operation: EditorProjectTransport.Operation,
 	ownership: EditorProjectServiceOwnership,
 	diagnostics: DiagnosticLog,
@@ -134,8 +134,8 @@ export const executeEditorProjectRepositoryFx = <Request, Value>(
 	runFx: (
 		repository: OwnedEditorProjectRepository,
 		request: Request,
-	) => Effect.Effect<Value, ProjectRepositoryError, never>,
-): Effect.Effect<EditorProjectTransport.Result<Value>, never, never> =>
+	) => Effect.Effect<Value, ProjectRepositoryError, Requirements>,
+): Effect.Effect<EditorProjectTransport.Result<Value>, never, Requirements> =>
 	requestFx.pipe(
 		Effect.matchEffect({
 			onFailure: (error) => reportFailureFx(diagnostics, "request validation", error),
