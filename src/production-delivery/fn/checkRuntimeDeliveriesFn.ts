@@ -8,7 +8,10 @@ import { isLineInputClosedFn } from "~/production-line/fn/isLineInputClosedFn";
 import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { narrowDeliveryRuntimeItemFn } from "~/game-runtime/fn/narrowDeliveryRuntimeItemFn";
-import type { DeliveryRuntimeItemSchema } from "~/game-runtime/schema/DeliveryRuntimeItemSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { LineInputDeliveryTargetSchema } from "~/production-delivery/schema/LineInputDeliveryTargetSchema";
+import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
@@ -19,15 +22,37 @@ export namespace checkRuntimeDeliveriesFn {
 	}
 }
 
-interface ValidClaim {
-	readonly delivery: DeliveryRuntimeItemSchema.Type;
-	readonly inputIndex: number;
+interface ValidClaims {
+	readonly target: LineInputDeliveryTargetSchema.Type;
+	readonly input: MaterialSchema.Type;
+	readonly itemIds: IdSchema.Type[];
 }
+
+// Tuple encoding preserves exact IDs even when they contain separators.
+const readInputSlotKeyFn = (
+	target: Pick<LineInputDeliveryTargetSchema.Type, "ownerItemId" | "lineUid" | "inputIndex">,
+) =>
+	JSON.stringify([
+		target.ownerItemId,
+		target.lineUid,
+		target.inputIndex,
+	]);
 
 /** Reports invalid targets and claims beyond one slot's authored required maximum. */
 export const checkRuntimeDeliveriesFn = ({ runtime }: checkRuntimeDeliveriesFn.Props) => {
 	const issues: DeliveryTargetIssueSchema.Type[] = [];
-	const validClaims: ValidClaim[] = [];
+	const itemsById = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
+	const storedQuantityBySlot = new Map<string, number>();
+	const claimsBySlot = new Map<string, ValidClaims>();
+
+	for (const item of runtime.items) {
+		// Invalid duplicate IDs retain the same first-owner resolution as Array.find.
+		if (!itemsById.has(item.id)) itemsById.set(item.id, item);
+		if (item.location.scope !== LocationScopeEnumSchema.enum.Input) continue;
+		const key = readInputSlotKeyFn(item.location);
+		// Every stored root occupies capacity, including a separately diagnosed selector mismatch.
+		storedQuantityBySlot.set(key, (storedQuantityBySlot.get(key) ?? 0) + 1);
+	}
 
 	for (const item of runtime.items) {
 		const delivery = narrowDeliveryRuntimeItemFn(item);
@@ -46,7 +71,7 @@ export const checkRuntimeDeliveriesFn = ({ runtime }: checkRuntimeDeliveriesFn.P
 			type: RuntimeCheckIssueEnumSchema.enum.DeliveryTarget,
 		});
 
-		const owner = runtime.items.find((candidate) => candidate.id === target.ownerItemId);
+		const owner = itemsById.get(target.ownerItemId);
 		if (owner === undefined) {
 			issues.push(issueFn(DeliveryTargetIssueReasonEnumSchema.enum.OwnerMissing));
 			continue;
@@ -64,89 +89,58 @@ export const checkRuntimeDeliveriesFn = ({ runtime }: checkRuntimeDeliveriesFn.P
 			continue;
 		}
 
-		{
-			const input = line.input[target.inputIndex];
-			if (input === undefined || input.type !== TypeSchema.enum.Materials) {
-				issues.push(issueFn(DeliveryTargetIssueReasonEnumSchema.enum.SlotInvalid));
-				continue;
-			}
-			if (
-				!matchesItemSelectorFn({
-					item: current.item,
-					selector: input.query.selector,
-				})
-			) {
-				issues.push(issueFn(DeliveryTargetIssueReasonEnumSchema.enum.SelectorMismatch));
-				continue;
-			}
-			if (
-				isLineInputClosedFn({
-					ownerItemId: owner.id,
-					lineUid: line.uid,
-					runtime,
-				})
-			) {
-				issues.push(issueFn(DeliveryTargetIssueReasonEnumSchema.enum.SlotClosed));
-				continue;
-			}
-			validClaims.push({
-				delivery: current,
-				inputIndex: target.inputIndex,
-			});
+		const input = line.input[target.inputIndex];
+		// biome-ignore lint/plugin/review-if-heavy-block: Owner, line, slot, selector, and closure are independent ordered admission guards; grouping follows only after all pass.
+		if (input === undefined || input.type !== TypeSchema.enum.Materials) {
+			issues.push(issueFn(DeliveryTargetIssueReasonEnumSchema.enum.SlotInvalid));
+			continue;
 		}
+		if (
+			!matchesItemSelectorFn({
+				item: current.item,
+				selector: input.query.selector,
+			})
+		) {
+			issues.push(issueFn(DeliveryTargetIssueReasonEnumSchema.enum.SelectorMismatch));
+			continue;
+		}
+		if (
+			isLineInputClosedFn({
+				ownerItemId: owner.id,
+				lineUid: line.uid,
+				runtime,
+			})
+		) {
+			issues.push(issueFn(DeliveryTargetIssueReasonEnumSchema.enum.SlotClosed));
+			continue;
+		}
+		const key = readInputSlotKeyFn(target);
+		const claims = claimsBySlot.get(key);
+		if (claims === undefined)
+			claimsBySlot.set(key, {
+				target,
+				input,
+				itemIds: [
+					current.id,
+				],
+			});
+		else claims.itemIds.push(current.id);
 	}
 
-	const checkedSlots = new Set<string>();
-	for (const current of validClaims) {
-		const target = current.delivery.location;
-		if (target.phase !== "outbound") continue;
-		const key = JSON.stringify([
-			target.target.ownerItemId,
-			target.target.lineUid,
-			current.inputIndex,
-		]);
-		if (checkedSlots.has(key)) continue;
-		checkedSlots.add(key);
-
-		const claims = validClaims.filter((candidate) => {
-			const location = candidate.delivery.location;
-			return (
-				location.phase === "outbound" &&
-				location.target.ownerItemId === target.target.ownerItemId &&
-				location.target.lineUid === target.target.lineUid &&
-				candidate.inputIndex === current.inputIndex
-			);
-		});
-		const owner = runtime.items.find((candidate) => candidate.id === target.target.ownerItemId);
-		if (owner === undefined) continue;
-		const line = readItemLineFn({
-			item: owner.item,
-			lineUid: target.target.lineUid,
-		});
-		if (line === undefined) continue;
-		const input = line.input[current.inputIndex];
-		if (input === undefined || input.type !== TypeSchema.enum.Materials) continue;
-
-		const storedQuantity = runtime.items.reduce((total, candidate) => {
-			return candidate.location.scope === LocationScopeEnumSchema.enum.Input &&
-				candidate.location.ownerItemId === owner.id &&
-				candidate.location.lineUid === line.uid &&
-				candidate.location.inputIndex === current.inputIndex
-				? total + 1
-				: total;
-		}, 0);
+	// Map insertion order retains the first valid claim's target and diagnostic position.
+	for (const [key, claims] of claimsBySlot) {
+		const storedQuantity = storedQuantityBySlot.get(key) ?? 0;
 		const resolution = resolveInputMaterialFn({
-			input,
+			input: claims.input,
 			storedQuantity,
 		});
-		const claimedQuantity = claims.length;
+		const claimedQuantity = claims.itemIds.length;
 		const remainingTargetQuantity = Math.max(0, resolution.required.max - storedQuantity);
-		// biome-ignore lint/plugin/review-if-heavy-block: Target identity, authored slot, selector, closure, and capacity are independent ordered delivery diagnostics.
 		if (claimedQuantity > remainingTargetQuantity) {
 			issues.push({
-				itemIds: claims.map(({ delivery }) => delivery.id),
+				itemIds: claims.itemIds,
 				reason: DeliveryTargetIssueReasonEnumSchema.enum.ClaimsExceedTarget,
-				target: target.target,
+				target: claims.target,
 				type: RuntimeCheckIssueEnumSchema.enum.DeliveryTarget,
 			});
 		}
