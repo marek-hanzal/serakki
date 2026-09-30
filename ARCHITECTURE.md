@@ -6,7 +6,7 @@ Gameplay meaning belongs to [`GAME.MD`](GAME.MD), portable authoring to [`CONFIG
 
 ## Reading the architecture
 
-Serakki's concrete module graph is acyclic and checked by [Dependency Cruiser](.dependency-cruiser.cjs). Its top-level domain graph is not a DAG: two domains may import different modules from each other without forming a module cycle.
+Serakki's authored module graph is acyclic and checked by [Dependency Cruiser](.dependency-cruiser.cjs). Its top-level domain graph is not a DAG: two domains may import different modules from each other without forming a module cycle.
 
 Use exact edge language:
 
@@ -175,3 +175,19 @@ Editor Build, CLI validate, and CLI pack compile the current saved source tree u
 [`Argcfile.sh`](Argcfile.sh) owns every repository and packaging command. Branch pushes changing game sources or CLI/compiler inputs run the game validation workflow. Source, test, build-input, package-asset, and workflow changes run the source workflow. Changes confined to game data, website content, changelog, OBS, agent snapshots, or root documentation skip the source workflow. Unrelated documentation changes do not start game validation. The source workflow splits the Linux source/build gate (`argc check --skip-serapack --skip-tests`) from four shards of the complete test suite; macOS and Windows run `argc platform-check` for production build and real filesystem, Electron, Serapack, source and schema-writer portability. Those jobs exclude `game/` from checkout. The game workflow validates the current source tree and resource bytes through the source CLI without building the desktop app or a Serapack. Release signs one fresh canonical Official Serapack shared by all platform packages.
 
 Development branches own source, test, game, and platform validation; `main` does not rerun them. Release trusts the operator's tag without waiting for validation, then builds and signs one canonical Serapack, byte-compares it across native packages, and publishes the same standalone artifact. Both prerelease and stable tags follow that flow. Production packages omit source maps; incident diagnostics and exact replay are the supported debugging surface.
+
+## Public website
+
+[`website/README.md`](website/README.md) owns the standalone public website.
+TanStack Start prerenders native HTML documents with SPA mode disabled. React
+composes shallow website domains; the site uses the repository's dependencies
+and Tailwind 4 semantic tokens but imports no gameplay, Editor, or Electron code.
+Only `.out/website/client` is published. `website/assets` holds candidate media;
+`website/public` holds selected public resources.
+The Website workflow validates branches and publishes the static build on main.
+
+The website uses the same Biome, TypeScript, Dependency Cruiser, and jscpd rules
+as the application, with no website tests. Start's generated `_route.ts` registers
+a router type imported from `router.tsx`, which imports the generated route tree.
+Only that two-file recursive type metadata is exempt from cycle rejection;
+runtime cycles and cycles involving another owner remain forbidden.

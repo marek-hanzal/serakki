@@ -117,7 +117,7 @@ lint_check() {
 
 dependency_check() {
 	depcruise \
-		src electron shared scripts test \
+		src electron shared scripts test website/src \
 		electron.vite.config.ts vite.config.ts vitest.config.ts \
 		--output-type err-long
 }
@@ -690,9 +690,30 @@ package-linux-arm64() {
 	package_linux_artifacts arm64
 }
 
-# @cmd Serve the standalone landing page locally
+# @cmd Develop the website from current source
+website:dev() {
+	(cd website && vite --host 127.0.0.1 --port 4173 --strictPort)
+}
+
+# @cmd Prerender and typecheck the static website
+website:build() {
+	(cd website && vite build)
+	tsc -p website/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
+}
+
+# @cmd Check and build the static website
+website:check() {
+	biome format website
+	biome lint website
+	website:build
+	depcruise website/src website/vite.config.ts --ts-config "$PWD/website/tsconfig.json" --output-type err-long
+	jscpd --config jscpd.json website/src
+}
+
+# @cmd Build current website source and serve the static documents
 website:preview() {
-	python3 -m http.server 4173 --bind 127.0.0.1 --directory website
+	website:build
+	python3 -m http.server 4173 --bind 127.0.0.1 --directory .out/website/client
 }
 
 # @cmd Format the repository
@@ -715,6 +736,7 @@ typecheck() {
 	tsc -p tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p tsconfig.test.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p tsconfig.electron.json --noEmit --noUnusedLocals --noUnusedParameters
+	tsc -p website/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
 }
 
 # @cmd Validate the complete active dependency graph
@@ -779,6 +801,7 @@ platform-check() {
 check() {
 	format_check
 	lint_check
+	website:build
 	translations:check
 	typecheck
 	build_desktop

@@ -4,7 +4,8 @@
 	"minTokens": 80,
 	"mode": "mild",
 	"path": [
-		"src"
+		"src",
+		"website/src"
 	],
 	"ignore": [
 		"**/*.test.ts",

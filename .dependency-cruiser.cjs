@@ -1,12 +1,13 @@
-const activeCodePattern = "^(?:src|electron|shared|scripts)(?:/|$)";
-const activeCodeAndTestsPattern = "^(?:src|electron|shared|scripts|test)(?:/|$)";
-const productionCodePattern = "^(?:src|electron|shared)(?:/|$)";
+const activeCodePattern = "^(?:src|electron|shared|scripts|website/src)(?:/|$)";
+const activeCodeAndTestsPattern = "^(?:src|electron|shared|scripts|test|website/src)(?:/|$)";
+const productionCodePattern = "^(?:src|electron|shared|website/src)(?:/|$)";
 const applicationEntrypointPattern = "^src/(?:main|createSerakkiRouterFx|_route)[.]tsx?$";
-const fnOperationPattern = "^src/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
-const fxOperationPattern = "^src/[^\\n]*(?:/fx/|Fx[.]tsx?$)";
-const uiModulePattern = "^src/(?:ui|[^\\n]*/ui)(?:/|$)";
-const routeModulePattern = "^src/@routes(?:/|$)";
-const routeCompositionPattern = "^(?:src/@routes(?:/|$)|src/_route[.]ts$)";
+const fnOperationPattern = "^(?:website/)?src/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
+const fxOperationPattern = "^(?:website/)?src/[^\\n]*(?:/fx/|Fx[.]tsx?$)";
+const uiModulePattern = "^(?:website/)?src/(?:ui|[^\\n]*/ui)(?:/|$)";
+const routeModulePattern = "^(?:website/)?src/@routes(?:/|$)";
+const routeCompositionPattern =
+	"^(?:(?:website/)?src/@routes(?:/|$)|(?:website/)?src/_route[.]ts$)";
 const electronContractPattern = "^electron/contract(?:/|$)";
 const electronPreloadPattern = "^electron/preload(?:/|$)";
 const authoringMcpTransportSchemaPattern =
@@ -15,6 +16,7 @@ const filesystemWritePattern = "^src/filesystem-write(?:/|$)";
 const gameValuePattern = "^src/game-value(?:/|$)";
 const itemRevisionPattern = "^src/item-revision(?:/|$)";
 const rendererBootstrapPattern = "^src/renderer-bootstrap(?:/|$)";
+const websiteRouterRegistrationPattern = "^website/src/(?:_route[.]ts|router[.]tsx)$";
 
 /**
  * Dependency rules state the forbidden import directly: `from` must not import `to`.
@@ -35,6 +37,7 @@ module.exports = {
 				orphan: true,
 				pathNot: [
 					applicationEntrypointPattern,
+					"^website/src/router[.]tsx$",
 					"^src/serakki-cli/serakki[.]ts$",
 					"^electron/(?:main|preload)/index[.]ts$",
 					"^electron/builder/beforeBuild[.]mjs$",
@@ -51,9 +54,29 @@ module.exports = {
 			name: "no-circular",
 			comment: "Module cycles hide ownership and make change impact harder to reason about.",
 			severity: "error",
-			from: {},
+			from: {
+				// Start generates a recursive router type registration between these two files.
+				pathNot: websiteRouterRegistrationPattern,
+			},
 			to: {
 				circular: true,
+			},
+		},
+		{
+			name: "website-router-has-no-runtime-cycle",
+			comment:
+				"Only Start's two-file recursive type registration is exempt; runtime cycles and any cycle through another owner remain forbidden.",
+			severity: "error",
+			from: {
+				path: websiteRouterRegistrationPattern,
+			},
+			to: {
+				circular: true,
+				viaOnly: {
+					dependencyTypesNot: [
+						"type-only",
+					],
+				},
 			},
 		},
 		{
@@ -156,7 +179,7 @@ module.exports = {
 				path: filesystemWritePattern,
 			},
 			to: {
-				path: "^(?:src|electron|shared)(?:/|$)",
+				path: "^(?:src|electron|shared|website/src)(?:/|$)",
 				pathNot: [
 					filesystemWritePattern,
 				],

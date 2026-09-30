@@ -19,7 +19,8 @@
 			"!**/coverage",
 			"!**/results",
 			"!**/node_modules",
-			"!src/_route.ts"
+			"!src/_route.ts",
+			"!website/src/_route.ts"
 		]
 	},
 	"formatter": {
