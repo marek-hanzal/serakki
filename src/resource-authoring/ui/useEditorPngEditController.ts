@@ -1,6 +1,5 @@
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
-import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
@@ -11,10 +10,10 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { editEditorPngFx } from "~/resource-authoring/fx/editEditorPngFx";
 import { validateEditorImageFileFx } from "~/image-authoring/fx/validateEditorImageFileFx";
 import { validateEditorArtworkFileFx } from "~/artwork-authoring/fx/validateEditorArtworkFileFx";
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
@@ -57,34 +56,20 @@ const validateEditorPngDraftFx = Effect.fn("validateEditorPngDraftFx")(function*
 	}
 });
 
-const editEditorPngCommandAtom = RendererRuntime.runSync(
-	Effect.map(
-		Effect.all([
-			ProjectRepository,
-			ProjectWriteAdmission,
-			EditorResourceFiles,
-		]),
-		([repository, admission, files]) =>
-			Atom.family((projectId: string) => {
-				const commandFn = (type: "artwork" | "image") =>
-					Atom.fn((props: EditEditorPngCommandProps) =>
-						editEditorPngFx({
-							...props,
-							projectId,
-							type,
-						}).pipe(
-							Effect.provideService(ProjectRepository, repository),
-							Effect.provideService(ProjectWriteAdmission, admission),
-							Effect.provideService(EditorResourceFiles, files),
-						),
-					).pipe(Atom.setIdleTTL(0));
-				return {
-					artwork: commandFn("artwork"),
-					image: commandFn("image"),
-				};
+const editEditorPngCommandAtom = Atom.family((projectId: string) => {
+	const commandFn = (type: "artwork" | "image") =>
+		RendererCommandRuntime.fn((props: EditEditorPngCommandProps) =>
+			editEditorPngFx({
+				...props,
+				projectId,
+				type,
 			}),
-	),
-);
+		).pipe(Atom.setIdleTTL(0));
+	return {
+		artwork: commandFn("artwork"),
+		image: commandFn("image"),
+	};
+});
 
 export namespace useEditorPngEditController {
 	export interface Props {

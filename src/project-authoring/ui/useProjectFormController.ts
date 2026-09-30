@@ -1,15 +1,13 @@
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
 import { readEditorFormIssuesFn } from "~/editor-control/fn/readEditorFormIssuesFn";
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { revalidateLogic, useStore } from "@tanstack/react-form";
-import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { createProjectFormSchema } from "~/project-authoring/schema/createProjectFormSchema";
 import { type ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
@@ -66,25 +64,13 @@ const readProjectFormValidationLocationFn = (
 	return labels.length === 0 ? textFn("Project") : labels.join(" → ");
 };
 
-const createSaveProjectConfigCommandAtomFn = RendererRuntime.runSync(
-	Effect.map(
-		Effect.all([
-			ProjectRepository,
-			ProjectWriteAdmission,
-		]),
-		([repository, admission]) =>
-			(projectId: string) =>
-				Atom.fn((props: Omit<saveProjectConfigFx.Props, "projectId">) =>
-					saveProjectConfigFx({
-						...props,
-						projectId,
-					}).pipe(
-						Effect.provideService(ProjectRepository, repository),
-						Effect.provideService(ProjectWriteAdmission, admission),
-					),
-				).pipe(Atom.setIdleTTL(0)),
-	),
-);
+const createSaveProjectConfigCommandAtomFn = (projectId: string) =>
+	RendererCommandRuntime.fn((props: Omit<saveProjectConfigFx.Props, "projectId">) =>
+		saveProjectConfigFx({
+			...props,
+			projectId,
+		}),
+	).pipe(Atom.setIdleTTL(0));
 
 export namespace useProjectFormController {
 	export interface Props {

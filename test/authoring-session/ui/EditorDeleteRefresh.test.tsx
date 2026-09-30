@@ -13,10 +13,12 @@ import {
 	RouterProvider,
 } from "@tanstack/react-router";
 import { act } from "react";
+import { Effect } from "effect";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
@@ -124,6 +126,7 @@ it.each([
 		},
 	});
 	vi.stubGlobal("scrollTo", vi.fn());
+	await RendererRuntime.runPromise(Effect.void);
 	const rootRoute = createRootRoute();
 	const editor = createRoute({
 		getParentRoute: () => rootRoute,

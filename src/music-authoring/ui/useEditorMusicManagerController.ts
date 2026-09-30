@@ -1,34 +1,20 @@
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useMemo, useState } from "react";
 
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/useEditorAudioResourceManagerController";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { Project } from "~/project-authoring/type/Project";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
-const toggleEditorMusicPlaylistAtom = RendererRuntime.runSync(
-	Effect.map(
-		Effect.all([
-			ProjectRepository,
-			ProjectWriteAdmission,
-		]),
-		([repository, admission]) =>
-			Atom.fn((props: saveProjectConfigFx.Props) =>
-				saveProjectConfigFx(props).pipe(
-					Effect.provideService(ProjectRepository, repository),
-					Effect.provideService(ProjectWriteAdmission, admission),
-				),
-			).pipe(Atom.withLabel("EditorMusicPlaylistToggle"), Atom.setIdleTTL(0)),
-	),
-);
+const toggleEditorMusicPlaylistAtom = RendererCommandRuntime.fn(
+	(props: saveProjectConfigFx.Props) => saveProjectConfigFx(props),
+).pipe(Atom.withLabel("EditorMusicPlaylistToggle"), Atom.setIdleTTL(0));
 
 export namespace useEditorMusicManagerController {
 	export type View = "all" | "playlist" | "unused";

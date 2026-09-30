@@ -1,5 +1,6 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { Effect } from "effect";
+import { Effect, Layer } from "effect";
+import * as Atom from "effect/reactivity/Atom";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import type { Project } from "~/project-authoring/type/Project";
 
@@ -47,6 +48,8 @@ export const editorNotesTestProject: Project = {
 
 import { createNoteCommandAtomsFx } from "~/project-note/fx/createNoteCommandAtomsFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 
@@ -207,4 +210,13 @@ const repository: Pick<
 		}),
 };
 
-export const EditorNotesTestCommandAtoms = Effect.runSync(createNoteCommandAtomsFx(repository));
+export const EditorNotesTestCommandAtoms = Effect.runSync(
+	createNoteCommandAtomsFx(
+		Atom.runtime(
+			Layer.succeed(ProjectRepository, {
+				...UnavailableEditorProjectRepository,
+				...repository,
+			}),
+		),
+	),
+);

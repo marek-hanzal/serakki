@@ -12,10 +12,12 @@ import {
 	RouterProvider,
 } from "@tanstack/react-router";
 import { act } from "react";
+import { Effect } from "effect";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
 import { EditorArtworkDeleteSection } from "~/artwork-authoring/ui/EditorArtworkDeleteSection";
@@ -135,6 +137,7 @@ it.each([
 		defaultPendingMs: 60000,
 	});
 	await router.load();
+	await RendererRuntime.runPromise(Effect.void);
 	const host = document.createElement("div");
 	document.body.append(host);
 	const root = createRoot(host);

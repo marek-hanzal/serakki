@@ -16,6 +16,8 @@ import { createRoot } from "react-dom/client";
 import { match } from "ts-pattern";
 import { expect, it, vi } from "vitest";
 
+import { Effect } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
@@ -211,6 +213,8 @@ it.each([
 			}),
 			defaultPendingMs: 60_000,
 		});
+		// Match renderer bootstrap before mounting process-owned Editor projections.
+		await RendererRuntime.runPromise(Effect.void);
 		await router.load();
 		const host = document.createElement("div");
 		document.body.append(host);

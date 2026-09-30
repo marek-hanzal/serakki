@@ -1,3 +1,4 @@
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
@@ -7,48 +8,43 @@ import { useCallback, useState } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { renameProjectIdentityFx } from "~/project-authoring/fx/renameProjectIdentityFx";
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import type { Project } from "~/project-authoring/type/Project";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
-const renameProjectIdentityCommandAtom = RendererRuntime.runSync(
-	Effect.gen(function* () {
-		const repository = yield* ProjectRepository;
-		const admission = yield* ProjectWriteAdmission;
-		return Atom.family((projectId: string) =>
-			Atom.fn(
-				({
-					isNavigationPendingFn,
-					onRenamedFn,
-					...props
-				}: Omit<renameProjectIdentityFx.Props, "projectId"> & {
-					readonly isNavigationPendingFn: () => boolean;
-					readonly onRenamedFn: (projectId: string) => Promise<void>;
-				}) =>
-					Effect.acquireUseRelease(
-						admission.acquireIdentityRenameFx(isNavigationPendingFn),
-						() =>
-							renameProjectIdentityFx({
-								...props,
-								projectId,
-							}).pipe(
-								Effect.provideService(ProjectRepository, repository),
-								Effect.tap((commit) =>
-									Effect.tryPromise({
-										try: () => onRenamedFn(commit.projectId),
-										catch: (cause) => cause,
-									}),
-								),
-								// A committed namespace must reach its route before another replacement can start.
-								Effect.uninterruptible,
+const renameProjectIdentityCommandAtom = Atom.family((projectId: string) =>
+	RendererCommandRuntime.fn(
+		({
+			isNavigationPendingFn,
+			onRenamedFn,
+			...props
+		}: Omit<renameProjectIdentityFx.Props, "projectId"> & {
+			readonly isNavigationPendingFn: () => boolean;
+			readonly onRenamedFn: (projectId: string) => Promise<void>;
+		}) =>
+			Effect.gen(function* () {
+				const admission = yield* ProjectWriteAdmission;
+				return yield* Effect.acquireUseRelease(
+					admission.acquireIdentityRenameFx(isNavigationPendingFn),
+					() =>
+						renameProjectIdentityFx({
+							...props,
+							projectId,
+						}).pipe(
+							Effect.tap((commit) =>
+								Effect.tryPromise({
+									try: () => onRenamedFn(commit.projectId),
+									catch: (cause) => cause,
+								}),
 							),
-						(releaseFx) => releaseFx,
-					),
-			).pipe(Atom.setIdleTTL(0)),
-		);
-	}),
+							// A committed namespace must reach its route before another replacement can start.
+							Effect.uninterruptible,
+						),
+					(releaseFx) => releaseFx,
+				);
+			}),
+	).pipe(Atom.setIdleTTL(0)),
 );
 
 export namespace useProjectIdentityRenameController {

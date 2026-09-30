@@ -1,18 +1,16 @@
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
 import { match } from "ts-pattern";
 import { readEditorFormIssuesFn } from "~/editor-control/fn/readEditorFormIssuesFn";
 import { createId } from "@paralleldrive/cuid2";
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { createLineFn } from "~/production-authoring/fn/createLineFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { revalidateLogic, useStore } from "@tanstack/react-form";
-import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { type FormValues } from "~/item-authoring/schema/FormSchema";
 import { createFormSchema } from "~/item-authoring/schema/createFormSchema";
@@ -30,25 +28,13 @@ import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useE
 import { readEditorFormValidationMessageFn as readSharedValidationMessageFn } from "~/editor-control/fn/readEditorFormValidationMessageFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
-const createSaveCommandAtomFn = RendererRuntime.runSync(
-	Effect.map(
-		Effect.all([
-			ProjectRepository,
-			ProjectWriteAdmission,
-		]),
-		([repository, admission]) =>
-			(projectId: string) =>
-				Atom.fn((props: Omit<saveFx.Props, "projectId">) =>
-					saveFx({
-						...props,
-						projectId,
-					}).pipe(
-						Effect.provideService(ProjectRepository, repository),
-						Effect.provideService(ProjectWriteAdmission, admission),
-					),
-				).pipe(Atom.setIdleTTL(0)),
-	),
-);
+const createSaveCommandAtomFn = (projectId: string) =>
+	RendererCommandRuntime.fn((props: Omit<saveFx.Props, "projectId">) =>
+		saveFx({
+			...props,
+			projectId,
+		}),
+	).pipe(Atom.setIdleTTL(0));
 
 export namespace useFormController {
 	export interface Props {

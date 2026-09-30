@@ -1,13 +1,9 @@
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
-import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
-import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { refreshEditorProjectFx } from "~/authoring-session/fx/refreshEditorProjectFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
@@ -15,32 +11,17 @@ import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErr
 const readErrorMessageFn = (error: unknown) =>
 	error instanceof Error ? error.message : String(error);
 
-const refreshEditorProjectCommandAtom = RendererRuntime.runSync(
-	Effect.gen(function* () {
-		const repository = yield* ProjectRepository;
-		const host = yield* EditorProjectHost;
-		const writeAdmission = yield* ProjectWriteAdmission;
-		const unsavedChanges = yield* EditorUnsavedChanges;
-		return Atom.family((projectId: string) =>
-			Atom.fn(
-				({
-					isNavigationPendingFn,
-				}: Pick<refreshEditorProjectFx.Props, "isNavigationPendingFn">) =>
-					refreshEditorProjectFx({
-						isNavigationPendingFn,
-						projectId,
-					}).pipe(
-						Effect.provideService(ProjectRepository, repository),
-						Effect.provideService(EditorProjectHost, host),
-						Effect.provideService(ProjectWriteAdmission, writeAdmission),
-						Effect.provideService(EditorUnsavedChanges, unsavedChanges),
-					),
-				{
-					concurrent: false,
-				},
-			).pipe(Atom.setIdleTTL(0)),
-		);
-	}),
+const refreshEditorProjectCommandAtom = Atom.family((projectId: string) =>
+	RendererCommandRuntime.fn(
+		({ isNavigationPendingFn }: Pick<refreshEditorProjectFx.Props, "isNavigationPendingFn">) =>
+			refreshEditorProjectFx({
+				isNavigationPendingFn,
+				projectId,
+			}),
+		{
+			concurrent: false,
+		},
+	).pipe(Atom.setIdleTTL(0)),
 );
 
 export namespace useEditorProjectRefreshController {

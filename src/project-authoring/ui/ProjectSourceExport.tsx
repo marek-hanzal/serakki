@@ -1,5 +1,7 @@
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { Tx } from "~/translation/ui/Tx";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { FolderOutput } from "lucide-react";
 import { useCallback } from "react";
@@ -9,9 +11,10 @@ import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
-const editorProjectHost = RendererRuntime.runSync(EditorProjectHost);
 const exportProjectSourceAtom = Atom.family((projectId: string) =>
-	Atom.fn(() => editorProjectHost.exportJsonDirectoryFx(projectId)).pipe(Atom.setIdleTTL(0)),
+	RendererCommandRuntime.fn(() =>
+		Effect.flatMap(EditorProjectHost, (host) => host.exportJsonDirectoryFx(projectId)),
+	).pipe(Atom.setIdleTTL(0)),
 );
 
 /** Owns portable project export independently from Editor Build artifact publication. */

@@ -1,6 +1,5 @@
 import { match } from "ts-pattern";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { type ChangeEventHandler, type RefObject, useRef } from "react";
@@ -8,8 +7,7 @@ import { type ChangeEventHandler, type RefObject, useRef } from "react";
 import { importEditorArtworkFx } from "~/artwork-authoring/fx/importEditorArtworkFx";
 import { EditorResourceOptimizationAtom } from "~/resource-authoring/atom/EditorResourceOptimizationAtom";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { useEditorArtworkLibrary } from "~/artwork-authoring/ui/useEditorArtworkLibrary";
@@ -60,21 +58,9 @@ type ImportEditorArtworkProps =
 			readonly source: "files";
 	  };
 
-const importEditorArtworkCommandAtom = RendererRuntime.runSync(
-	Effect.map(
-		Effect.all([
-			ProjectWriteAdmission,
-			EditorResourceFiles,
-		]),
-		([admission, resourceFiles]) =>
-			Atom.fn((variables: ImportEditorArtworkProps) =>
-				importEditorArtworkFx(variables).pipe(
-					Effect.provideService(ProjectWriteAdmission, admission),
-					Effect.provideService(EditorResourceFiles, resourceFiles),
-				),
-			).pipe(Atom.withLabel("EditorArtworkImport"), Atom.setIdleTTL(0)),
-	),
-);
+const importEditorArtworkCommandAtom = RendererCommandRuntime.fn(
+	(variables: ImportEditorArtworkProps) => importEditorArtworkFx(variables),
+).pipe(Atom.withLabel("EditorArtworkImport"), Atom.setIdleTTL(0));
 
 export const useEditorArtworkManagerController = ({
 	filter,

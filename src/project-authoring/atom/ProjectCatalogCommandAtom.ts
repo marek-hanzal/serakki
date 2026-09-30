@@ -6,7 +6,7 @@ import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectF
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { ProjectDescriptor } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 export namespace ProjectCatalogCommandAtom {
@@ -88,9 +88,6 @@ const ProjectCatalogCommandStateAtom = Atom.make<ProjectCatalogCommandAtom.State
 	kind: "idle",
 }).pipe(Atom.keepAlive);
 
-const editorProjectRepository = RendererRuntime.runSync(ProjectRepository);
-const editorProjectHost = RendererRuntime.runSync(EditorProjectHost);
-
 const publishCommandFailureFx = (cause: Cause.Cause<unknown>) =>
 	Cause.hasInterruptsOnly(cause)
 		? Effect.failCause(cause)
@@ -99,9 +96,11 @@ const publishCommandFailureFx = (cause: Cause.Cause<unknown>) =>
 				error: Option.getOrElse(readExactCauseFailureFn(cause), () => cause),
 			});
 
-const ProjectCatalogCommandRunnerAtom = Atom.fn(
+const ProjectCatalogCommandRunnerAtom = RendererCommandRuntime.fn(
 	(command: ProjectCatalogCommandAtom.Command) =>
 		Effect.gen(function* () {
+			const editorProjectRepository = yield* ProjectRepository;
+			const editorProjectHost = yield* EditorProjectHost;
 			if (command.action === "delete-project") {
 				const result = yield* Effect.exit(
 					editorProjectRepository.deleteProjectFx(command.projectId),
@@ -138,9 +137,7 @@ const ProjectCatalogCommandRunnerAtom = Atom.fn(
 			}
 			const operation =
 				command.action === "create"
-					? createFreshProjectFx(command.projectId).pipe(
-							Effect.provideService(ProjectRepository, editorProjectRepository),
-						)
+					? createFreshProjectFx(command.projectId)
 					: editorProjectHost.importJsonDirectoryFx;
 			const result = yield* Effect.exit(operation);
 			if (Exit.isFailure(result)) return yield* publishCommandFailureFx(result.cause);

@@ -8,7 +8,6 @@ import {
 	editorTestResources,
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
-import type { ProjectRepository as ProjectRepositoryContext } from "~/project-authoring/service/ProjectRepository";
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 
 const state = vi.hoisted(() => {
@@ -30,7 +29,7 @@ vi.mock("~/resource-authoring/fx/optimizeEditorResourcesFx", () => ({
 }));
 
 vi.mock("~/application-runtime/service/RendererRuntime", async () => {
-	const { Effect } = await import("effect");
+	const { Layer, ManagedRuntime } = await import("effect");
 	const { ProjectRepository } = await import("~/project-authoring/service/ProjectRepository");
 	const { ProjectWriteAdmission } = await import(
 		"~/project-authoring/service/ProjectWriteAdmission"
@@ -38,22 +37,13 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { createProjectWriteAdmissionFx } = await import(
 		"~/project-authoring/fx/createProjectWriteAdmissionFx"
 	);
-	const admission = Effect.runSync(createProjectWriteAdmissionFx);
 	return {
-		RendererRuntime: {
-			runSync: <Value, Failure>(
-				effect: Effect.Effect<Value, Failure, ProjectRepositoryContext>,
-			) =>
-				Effect.runSync(
-					effect.pipe(
-						Effect.provideService(
-							ProjectRepository,
-							UnavailableEditorProjectRepository,
-						),
-						Effect.provideService(ProjectWriteAdmission, admission),
-					),
-				),
-		},
+		RendererRuntime: ManagedRuntime.make(
+			Layer.mergeAll(
+				Layer.succeed(ProjectRepository, UnavailableEditorProjectRepository),
+				Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx),
+			),
+		),
 	};
 });
 

@@ -10,31 +10,22 @@ const state = vi.hoisted(() => ({
 	saveBuildVersionFx: vi.fn(),
 }));
 
-vi.mock("~/editor-build/service/EditorBuildExport", async () => {
-	const { Effect } = await import("effect");
-	return {
-		EditorBuildExport: Effect.succeed({
-			saveArtifactFx: () => Effect.die("Unexpected Build export."),
-		}),
-	};
-});
-
-vi.mock("~/editor-build/service/EditorBuildRepository", async () => {
-	const { Effect } = await import("effect");
-	return {
-		EditorBuildRepository: Effect.succeed({
-			buildProjectFx: state.buildProjectFx,
-			saveBuildVersionFx: state.saveBuildVersionFx,
-		}),
-	};
-});
-
 vi.mock("~/application-runtime/service/RendererRuntime", async () => {
-	const { Effect } = await import("effect");
+	const { Effect, Layer, ManagedRuntime } = await import("effect");
+	const { EditorBuildRepository } = await import("~/editor-build/service/EditorBuildRepository");
+	const { EditorBuildExport } = await import("~/editor-build/service/EditorBuildExport");
 	return {
-		RendererRuntime: {
-			runSync: Effect.runSync,
-		},
+		RendererRuntime: ManagedRuntime.make(
+			Layer.mergeAll(
+				Layer.succeed(EditorBuildRepository, {
+					buildProjectFx: state.buildProjectFx,
+					saveBuildVersionFx: state.saveBuildVersionFx,
+				}),
+				Layer.succeed(EditorBuildExport, {
+					saveArtifactFx: () => Effect.die("Unexpected Build export."),
+				}),
+			),
+		),
 	};
 });
 

@@ -1,9 +1,7 @@
 import { Effect } from "effect";
 
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createNoteCommandAtomsFx } from "~/project-note/fx/createNoteCommandAtomsFx";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 
-export const NoteCommandAtoms = RendererRuntime.runSync(
-	Effect.flatMap(ProjectRepository, createNoteCommandAtomsFx),
-);
+/** Allocates project-scoped commands without acquiring the renderer process capabilities. */
+export const NoteCommandAtoms = Effect.runSync(createNoteCommandAtomsFx(RendererCommandRuntime));

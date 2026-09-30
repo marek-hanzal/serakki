@@ -1,11 +1,9 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { type ChangeEventHandler, type RefObject, useMemo, useRef, useState } from "react";
 
 import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
-import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import type { Project } from "~/project-authoring/type/Project";
@@ -13,35 +11,23 @@ import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorRes
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { useFuseSearch } from "~/ui/ui/useFuseSearch";
 
-const importEditorAudioAtom = RendererRuntime.runSync(
-	Effect.map(
-		Effect.all([
-			ProjectWriteAdmission,
-			EditorResourceFiles,
-		]),
-		([admission, resourceFiles]) =>
-			Atom.fn(
-				({
-					files,
-					projectId,
-					type,
-				}: {
-					readonly files: ReadonlyArray<File>;
-					readonly projectId: string;
-					readonly type: useEditorAudioResourceManagerController.ResourceType;
-				}) =>
-					importEditorResourcesFx({
-						files,
-						projectId,
-						source: "files",
-						type,
-					}).pipe(
-						Effect.provideService(ProjectWriteAdmission, admission),
-						Effect.provideService(EditorResourceFiles, resourceFiles),
-					),
-			).pipe(Atom.withLabel("EditorAudioImport"), Atom.setIdleTTL(0)),
-	),
-);
+const importEditorAudioAtom = RendererCommandRuntime.fn(
+	({
+		files,
+		projectId,
+		type,
+	}: {
+		readonly files: ReadonlyArray<File>;
+		readonly projectId: string;
+		readonly type: useEditorAudioResourceManagerController.ResourceType;
+	}) =>
+		importEditorResourcesFx({
+			files,
+			projectId,
+			source: "files",
+			type,
+		}),
+).pipe(Atom.withLabel("EditorAudioImport"), Atom.setIdleTTL(0));
 
 export namespace useEditorAudioResourceManagerController {
 	export type ResourceType = "music" | "sfx";

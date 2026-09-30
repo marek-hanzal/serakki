@@ -9,6 +9,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
@@ -20,49 +21,42 @@ interface DeleteEditorArtworkCommandProps {
 	readonly onDeletedFn: () => Promise<void>;
 }
 
-const deleteEditorArtworkCommandAtom = RendererRuntime.runSync(
-	Effect.map(
-		Effect.all([
-			ProjectRepository,
-			ProjectWriteAdmission,
-		]),
-		([repository, admission]) =>
-			Atom.family((projectId: string) =>
-				Atom.fn(({ onDeletedFn, ...props }: DeleteEditorArtworkCommandProps) =>
+const deleteEditorArtworkCommandAtom = Atom.family((projectId: string) =>
+	RendererCommandRuntime.fn(({ onDeletedFn, ...props }: DeleteEditorArtworkCommandProps) =>
+		Effect.gen(function* () {
+			const repository = yield* ProjectRepository;
+			const admission = yield* ProjectWriteAdmission;
+			yield* Effect.yieldNow;
+			return yield* admission.admitWriteFx(
+				"delete-resource",
+				Effect.uninterruptible(
 					Effect.gen(function* () {
-						yield* Effect.yieldNow;
-						return yield* admission.admitWriteFx(
-							"delete-resource",
-							Effect.uninterruptible(
-								Effect.gen(function* () {
-									const project = yield* repository.deleteResourceFx({
-										...props,
-										projectId,
-									});
-									// Leave before publication removes the detail's mounted readers.
-									// Canonical publication survives route departure and navigation failure.
-									yield* Effect.tryPromise({
-										// Refresh owns the route while it waits for this command to publish.
-										try: () =>
-											admission.isNavigationBlockedFn()
-												? Promise.resolve()
-												: onDeletedFn(),
-										catch: (cause) => cause,
-									}).pipe(
-										Effect.ensuring(
-											publishEditorProjectFx(projectId, {
-												project,
-											}),
-										),
-									);
-									return project;
+						const project = yield* repository.deleteResourceFx({
+							...props,
+							projectId,
+						});
+						// Leave before publication removes the detail's mounted readers.
+						// Canonical publication survives route departure and navigation failure.
+						yield* Effect.tryPromise({
+							// Refresh owns the route while it waits for this command to publish.
+							try: () =>
+								admission.isNavigationBlockedFn()
+									? Promise.resolve()
+									: onDeletedFn(),
+							catch: (cause) => cause,
+						}).pipe(
+							Effect.ensuring(
+								publishEditorProjectFx(projectId, {
+									project,
 								}),
 							),
 						);
+						return project;
 					}),
-				).pipe(Atom.setIdleTTL(0)),
-			),
-	),
+				),
+			);
+		}),
+	).pipe(Atom.setIdleTTL(0)),
 );
 
 export namespace useEditorArtworkDeleteController {

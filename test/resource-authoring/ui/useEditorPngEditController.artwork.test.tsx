@@ -88,6 +88,13 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 		);
 	return {
 		RendererRuntime: {
+			contextEffect: provideRepositoryFn(
+				Effect.context<
+					| ProjectRepositoryContext
+					| ProjectWriteAdmissionContext
+					| EditorResourceFilesContext
+				>(),
+			),
 			runPromise: (
 				effect: EffectModule.Effect<
 					unknown,

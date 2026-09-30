@@ -2,7 +2,7 @@ import { Cause, Effect, Exit, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { match } from "ts-pattern";
 import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 
 import type { EditorMcpCommandSchema } from "~/authoring-mcp/schema/EditorMcpCommandSchema";
 import type { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
@@ -60,10 +60,10 @@ const StateAtom = Atom.make<EditorMcpCommandAtom.State>({
 	kind: "uninitialized",
 }).pipe(Atom.keepAlive);
 
-const RunnerAtom = Atom.fn(
+const RunnerAtom = RendererCommandRuntime.fn(
 	(command: RunnerCommand) =>
 		Effect.gen(function* () {
-			const mcp = yield* Effect.sync(() => RendererRuntime.runSync(EditorMcp));
+			const mcp = yield* EditorMcp;
 			const operation = match(command)
 				.with(
 					{

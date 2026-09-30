@@ -1,3 +1,4 @@
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { useAtomSet } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
 import { Effect, Fiber } from "effect";
@@ -12,17 +13,16 @@ import { ProjectRepository } from "~/project-authoring/service/ProjectRepository
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { readRendererLifecycleFx } from "~/application-runtime/fx/readRendererLifecycleFx";
 
-const waitForEditorProjectWritesCommandAtom = RendererRuntime.runSync(
-	Effect.map(ProjectRepository, (repository) =>
-		Atom.fn((_, get) => {
-			const catalog = get(SerapackCatalogOwnerAtom);
-			return Effect.all([
-				repository.awaitIdleFx,
-				catalog?.awaitIdleFx ?? Effect.void,
-			]).pipe(Effect.asVoid);
-		}).pipe(Atom.setIdleTTL(0)),
-	),
-);
+const waitForEditorProjectWritesCommandAtom = RendererCommandRuntime.fn((_, get) =>
+	Effect.gen(function* () {
+		const repository = yield* ProjectRepository;
+		const catalog = get(SerapackCatalogOwnerAtom);
+		yield* Effect.all([
+			repository.awaitIdleFx,
+			catalog?.awaitIdleFx ?? Effect.void,
+		]);
+	}),
+).pipe(Atom.setIdleTTL(0));
 
 export namespace useEditorShellCommands {
 	export interface Props {

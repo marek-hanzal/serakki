@@ -1,3 +1,4 @@
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -22,49 +23,42 @@ interface DeleteCommandProps {
 	readonly onDeletedFn: () => Promise<void>;
 }
 
-const deleteCommandAtom = RendererRuntime.runSync(
-	Effect.map(
-		Effect.all([
-			ProjectRepository,
-			ProjectWriteAdmission,
-		]),
-		([repository, admission]) =>
-			Atom.family((projectId: string) =>
-				Atom.fn(({ onDeletedFn, ...props }: DeleteCommandProps) =>
+const deleteCommandAtom = Atom.family((projectId: string) =>
+	RendererCommandRuntime.fn(({ onDeletedFn, ...props }: DeleteCommandProps) =>
+		Effect.gen(function* () {
+			const repository = yield* ProjectRepository;
+			const admission = yield* ProjectWriteAdmission;
+			yield* Effect.yieldNow;
+			return yield* admission.admitWriteFx(
+				"delete-item",
+				Effect.uninterruptible(
 					Effect.gen(function* () {
-						yield* Effect.yieldNow;
-						return yield* admission.admitWriteFx(
-							"delete-item",
-							Effect.uninterruptible(
-								Effect.gen(function* () {
-									const commit = yield* repository.deleteItemFx({
-										...props,
-										projectId,
-									});
-									// Leave the item route before its mounted readers can observe the deletion.
-									// Publication must survive both route unmount and navigation failure.
-									yield* Effect.tryPromise({
-										// Refresh owns the route while it waits for this command to publish.
-										try: () =>
-											admission.isNavigationBlockedFn()
-												? Promise.resolve()
-												: onDeletedFn(),
-										catch: (cause) => cause,
-									}).pipe(
-										Effect.ensuring(
-											publishEditorProjectFx(projectId, {
-												commit,
-											}),
-										),
-									);
-									return commit;
+						const commit = yield* repository.deleteItemFx({
+							...props,
+							projectId,
+						});
+						// Leave the item route before its mounted readers can observe the deletion.
+						// Publication must survive both route unmount and navigation failure.
+						yield* Effect.tryPromise({
+							// Refresh owns the route while it waits for this command to publish.
+							try: () =>
+								admission.isNavigationBlockedFn()
+									? Promise.resolve()
+									: onDeletedFn(),
+							catch: (cause) => cause,
+						}).pipe(
+							Effect.ensuring(
+								publishEditorProjectFx(projectId, {
+									commit,
 								}),
 							),
 						);
+						return commit;
 					}),
-				).pipe(Atom.setIdleTTL(0)),
-			),
-	),
+				),
+			);
+		}),
+	).pipe(Atom.setIdleTTL(0)),
 );
 
 export namespace useDeleteController {

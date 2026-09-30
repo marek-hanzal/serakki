@@ -43,6 +43,12 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	};
 	return {
 		RendererRuntime: {
+			contextEffect: Effect.context<
+				ProjectRepositoryContext | EditorProjectHostContext
+			>().pipe(
+				Effect.provideService(ProjectRepository, repository),
+				Effect.provideService(EditorProjectHost, host),
+			),
 			runSync: (
 				effect: EffectModule.Effect<
 					unknown,

@@ -14,6 +14,8 @@ import {
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
+import { Effect } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
@@ -167,6 +169,8 @@ it("drains admitted artwork validation, commit and publication before hard Refre
 		}),
 		defaultPendingMs: 60000,
 	});
+	// Match renderer bootstrap: process owners exist before Editor presentation mounts.
+	await RendererRuntime.runPromise(Effect.void);
 	await router.load();
 	const host = document.createElement("div");
 	document.body.append(host);
