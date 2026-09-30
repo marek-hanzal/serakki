@@ -1,5 +1,6 @@
 import { match, P } from "ts-pattern";
 import {
+	Clock,
 	Deferred,
 	Effect,
 	Exit,
@@ -31,6 +32,7 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 export namespace createGameSessionFx {
 	export interface Props<SaveError = unknown> {
@@ -164,6 +166,12 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 	}: createGameSessionFx.Props<SaveError>) =>
 		Effect.uninterruptibleMask((restoreFx) =>
 			Effect.gen(function* () {
+				const clock = yield* Clock.Clock;
+				const identityFx = yield* RuntimeIdentityFx;
+				const hostLayer = Layer.merge(
+					Layer.succeed(Clock.Clock, clock),
+					Layer.succeed(RuntimeIdentityFx, identityFx),
+				);
 				const ownerScope = yield* Scope.make();
 				const lifecycle = MutableRef.make<SessionLifecycle>({
 					type: "running",
@@ -203,7 +211,11 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 								onFatalErrorFn: (cause) => failStopFn("autosave", cause),
 								saveFx: save.writeFx,
 							}).pipe(Layer.provide(sessionLayer));
-				const managed = ManagedRuntime.make(Layer.merge(sessionLayer, saveLayer));
+				// The child owns its Scope; only these host capabilities cross construction,
+				// so hydration, later commands and background fibers share their exact instances.
+				const managed = ManagedRuntime.make(
+					Layer.merge(sessionLayer, saveLayer).pipe(Layer.provideMerge(hostLayer)),
+				);
 				yield* Scope.addFinalizer(ownerScope, managed.disposeEffect);
 
 				const initializeFx = Effect.gen(function* () {

@@ -118,6 +118,8 @@ Game and Editor inject the fixed `GameplaySpeedUpMultiplier` from `game-cheat` i
 
 Runtime item IDs, revisions, and job IDs use the injectable [`RuntimeIdentityFx`](../runtime-identity/context/RuntimeIdentityFx.ts) entropy source, backed by host UUIDs. Identity entropy stays separate from seeded gameplay Random so retries cannot reuse identities merely by replaying the same roll seed. Tokens remain opaque; saved identities are not rewritten.
 
+`createGameSessionFx` captures the host's exact Effect Clock and Runtime Identity capability at construction and provides them through the child runtime's bootstrap and retained Context. Hydration, later commands, synchronous reads, Tick and autosave therefore use the same selected host capabilities. The session still owns its child runtime and Scope; other host services and registries are not inherited.
+
 Merge owns the persisted per-item `mergeSequence` random-stream cursor. Successful source merges advance it atomically, including nested participant depletion rolls; blocked retries and hydration retain it. It is history for the surviving identity, not input/production ownership, and does not restrict merge reuse. Runtime and State item schemas carry it; `fromRuntimeFn` and `fromStateFx` preserve it while session revisions remain transient.
 
 ### Performance diagnostics

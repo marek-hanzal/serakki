@@ -1,11 +1,13 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "@effect/vitest";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { Effect } from "effect";
+import { Deferred, Effect } from "effect";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
+import { TestClock } from "effect/testing";
 
 import { emitCompletedEventFx } from "./createGameSession.test/fixture";
 
@@ -96,64 +98,68 @@ describe("createGameSessionFx / fail-stop", () => {
 			await Effect.runPromise(session.disposeFx);
 		}
 	});
-	it("freezes the session exactly once when Tick fails", async () => {
-		const prepared = prepareGameConfigFn(createTickFailureTestConfig());
-		// Deliberate corruption of this test-owned catalog exercises the fatal Tick boundary.
-		const catalog = new Map(prepared.itemById);
-		const config = {
-			...prepared,
-			itemById: catalog,
-		};
-		const session = await createTestGameSession({
-			config,
-			tickIntervalMs: 5,
-		});
-		let notifications = 0;
-		let markFatalDelivered: (() => void) | undefined;
-		const fatalDelivered = new Promise<void>((resolve) => {
-			markFatalDelivered = resolve;
-		});
-		const unsubscribe = session.subscribeFatalErrorFn(() => {
-			notifications += 1;
-			markFatalDelivered?.();
-		});
-
-		try {
-			const owner = await session.runFn(
-				spawnItemFx({
-					id: "runtime:tick-reporter-forge",
-					itemUid: "forge",
-					location: {
-						scope: "board",
-						space: 0,
-						position: {
-							x: 0,
-							y: 0,
-						},
-					},
-				}),
-			);
-			await session.runFn(
-				startLineFx({
-					ownerItemId: owner.id,
-					lineUid: "line:forge:run",
-				}),
-			);
-			catalog.delete("completionOutput");
-
-			await fatalDelivered;
-			const fatal = session.getFatalErrorFn();
-			expect(fatal?.source).toBe("tick");
-			session.failStopFn("presentation", new Error("later failure"));
-			expect(session.getFatalErrorFn()).toBe(fatal);
-			expect(notifications).toBe(1);
-			await expect(session.runFn(Effect.void)).rejects.toMatchObject({
-				_tag: "GameSessionNotRunningError",
-				state: "frozen",
+	it.effect("freezes the session exactly once when Tick fails", () =>
+		Effect.gen(function* () {
+			const prepared = prepareGameConfigFn(createTickFailureTestConfig());
+			// Deliberate corruption of this test-owned catalog exercises the fatal Tick boundary.
+			const catalog = new Map(prepared.itemById);
+			const config = {
+				...prepared,
+				itemById: catalog,
+			};
+			const session = yield* createGameSessionFx({
+				config,
+				tickIntervalMs: 100,
 			});
-		} finally {
-			unsubscribe();
-			await Effect.runPromise(session.disposeFx);
-		}
-	});
+			let notifications = 0;
+			const fatalDelivered = yield* Deferred.make<void>();
+			const unsubscribe = session.subscribeFatalErrorFn(() => {
+				notifications += 1;
+				Effect.runSync(Deferred.succeed(fatalDelivered, undefined));
+			});
+
+			try {
+				const owner = yield* session.runFx(
+					spawnItemFx({
+						id: "runtime:tick-reporter-forge",
+						itemUid: "forge",
+						location: {
+							scope: "board",
+							space: 0,
+							position: {
+								x: 0,
+								y: 0,
+							},
+						},
+					}),
+				);
+				yield* session.runFx(
+					startLineFx({
+						ownerItemId: owner.id,
+						lineUid: "line:forge:run",
+					}),
+				);
+				catalog.delete("completionOutput");
+
+				yield* TestClock.adjust(200);
+				yield* Deferred.await(fatalDelivered);
+				const fatal = session.getFatalErrorFn();
+				expect(fatal?.source).toBe("tick");
+				session.failStopFn("presentation", new Error("later failure"));
+				expect(session.getFatalErrorFn()).toBe(fatal);
+				expect(notifications).toBe(1);
+				expect(yield* session.runFx(Effect.void).pipe(Effect.flip)).toMatchObject({
+					_tag: "GameSessionNotRunningError",
+					state: "frozen",
+				});
+				const transition = session.getTransitionSnapshotFn();
+				yield* TestClock.adjust(1_000);
+				expect(session.getTransitionSnapshotFn()).toBe(transition);
+				expect(notifications).toBe(1);
+			} finally {
+				unsubscribe();
+				yield* session.disposeFx;
+			}
+		}),
+	);
 });

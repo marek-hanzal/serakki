@@ -2,6 +2,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Deferred, Effect, Exit, Fiber, Layer, Option } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { beforeEach, vi } from "vitest";
+import { TestClock } from "effect/testing";
 
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
@@ -171,6 +172,7 @@ describe("createGameSessionFx bootstrap lifecycle", () => {
 
 				yield* Effect.gen(function* () {
 					yield* Deferred.await(bootstrapEntered);
+					yield* TestClock.adjust(100);
 					yield* Deferred.await(secondWriteStarted);
 					yield* Fiber.interrupt(creating);
 					const interrupted = yield* Fiber.await(creating);
