@@ -52,8 +52,13 @@ export const GameConfigSchema = z
 			)
 			.optional()
 			.describe(
-				"Reusable board templates with independent dimensions and no space identity.",
-			),
+				"Reusable board templates with independent dimensions and no space identity. Canonical validation requires unique template UIDs.",
+			)
+			.meta({
+				"x-serakki-canonical-validation": [
+					"unique-template-uids",
+				],
+			}),
 		start: StartSchema.describe("The initial Board contents created for a new game."),
 		/**
 		 * Canonical game items keyed by their unique identifier.

@@ -9,7 +9,10 @@ export const MusicSchema = z
 			.refine((ids) => new Set(ids).size === ids.length, {
 				message: "Music playlist resource IDs must be unique.",
 			})
-			.describe("Music resource IDs included in the global random playlist."),
+			.describe("Unique Music resource IDs included in the global random playlist.")
+			.meta({
+				uniqueItems: true,
+			}),
 	})
 	.strict()
 	.meta({
