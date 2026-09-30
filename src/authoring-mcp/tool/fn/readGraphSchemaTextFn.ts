@@ -38,7 +38,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 		"Initial configuration → current initial space (role=current) and every configured initial space (role=assignment); distinct authored occurrences remain separate.",
 };
 
-/** The advertised request schemas are the exact compact discovery and hydration contracts. */
+/** Publishes structural schemas and the canonical admission boundary for nonrepresentable refinements. */
 export const readGraphSchemaTextFn = () =>
 	JSON.stringify({
 		nodes: {
@@ -57,6 +57,18 @@ export const readGraphSchemaTextFn = () =>
 			interval: "The owner's recurring interval period; interval lines own enable and rules.",
 			depletion:
 				"The owner's authored unit/depletion operation, independent of current live state.",
+		},
+		admission: {
+			jsonSchemaComplete: false,
+			canonicalValidationKeyword: "x-serakki-canonical-validation",
+			canonicalValidation: {
+				focusedTools: "tool-input-parser",
+				batch: {
+					tool: "graph_batch",
+					queryPath: "queries[].query",
+					errors: "per-entry",
+				},
+			},
 		},
 		querySchema: z.toJSONSchema(GraphDiscoveryQuerySchema, {
 			io: "input",
@@ -84,7 +96,7 @@ export const readGraphSchemaTextFn = () =>
 				"Hydrate only selected operation references at the discovered revision and snapshot.",
 		},
 		semantics: {
-			inputs: "querySchema is the discriminated union for graph_batch entries and backend dispatch. Each focused tool accepts only its matching variant fields with kind omitted. Batch entries are {id, query:{kind, ...focusedFields}}. Unknown fields are rejected; no generic graph_query tool or compatibility aliases exist.",
+			inputs: "querySchema is the discriminated union for graph_batch entries and backend dispatch. Each focused tool accepts only its matching variant fields with kind omitted. Batch entries are {id, query:{kind, ...focusedFields}}. Unknown fields are rejected. JSON Schema enforces structural and representable conditions; x-serakki-canonical-validation annotations require canonical tool admission. A structural match alone is not proof of valid bound ordering or unique batch query IDs. No generic graph_query tool or compatibility aliases exist.",
 			purpose:
 				"Unsuffixed discovery tools return compact formatted text. graph_schema_json and graph_operations_json return one JSON document. Discovery never returns authored configuration bodies; hydrate selected operations only after discovering their references.",
 			audit: {

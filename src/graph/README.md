@@ -64,7 +64,7 @@ Tools without a format suffix return readable text. `graph_search` presents titl
 
 Every result carries project, revision and snapshot, plus status and truncation semantics. Continuation is preserved exactly; no-match after a truncated search remains unknown. Text formatting does not reinterpret graph direction, evaluate runtime state or alter the query engine. `graph_batch` renders separate named query sections from its deduplicated internal payload.
 
-`graph_schema_json` is the structured vocabulary/query contract and `schema_json` reads registered JSON Schemas. `graph_operations_json` is one structured batch document, not JSONL. The workflow is **text discovery → exact identities → selective JSON hydration**.
+`graph_schema_json` is the structured vocabulary/query contract and `schema_json` reads registered JSON Schemas. `graph_schema_json` exports schema-owned structural constraints, including nonempty kinds for deep traversal and at least one numeric bound. Standard JSON Schema cannot compare numeric sibling bounds or project unique query IDs from batch entries: `x-serakki-canonical-validation` marks those remaining checks, and `graph_schema_json.admission` explicitly requires canonical tool admission. Focused tools use their canonical input parser; `graph_batch` admits each query through the same discovery schema and reports invalid queries independently. A structural schema match alone is not complete admission. `graph_operations_json` is one structured batch document, not JSONL. The workflow is **text discovery → exact identities → selective JSON hydration**.
 
 ## Queries
 

@@ -7,6 +7,9 @@ import { GraphPathQuerySchema } from "./GraphPathQuerySchema";
 import { GraphFlowQuerySchema } from "./GraphFlowQuerySchema";
 import { GraphTraverseQuerySchema } from "./GraphTraverseQuerySchema";
 
+// safeExtend retains refinements but drops metadata; derived dispatch must retain exported admission.
+const { id: _id, $id: _schemaId, ...traverseMetadata } = GraphTraverseQuerySchema.meta() ?? {};
+
 /** Batch admission and shared backend dispatch; focused MCP tools expose only their own fields. */
 export const GraphDiscoveryQuerySchema = z
 	.discriminatedUnion("kind", [
@@ -30,7 +33,7 @@ export const GraphDiscoveryQuerySchema = z
 		}),
 		GraphTraverseQuerySchema.safeExtend({
 			kind: z.literal("traverse"),
-		}),
+		}).meta(traverseMetadata),
 	])
 	.meta({
 		$id: "urn:serakki:schema:graph:discovery-query-input",
