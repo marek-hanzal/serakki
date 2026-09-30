@@ -214,5 +214,17 @@ export const useResourceUrls = (resourceUids: ReadonlyArray<string>) => {
 		requestedIds,
 		store,
 	]);
-	return snapshot.ids === requestedIds ? snapshot.urls : emptyResourceUrls;
+	// Retained requests keep their published version while the subscription set changes.
+	return useMemo(() => {
+		if (snapshot.ids === requestedIds) return snapshot.urls;
+		const urls = new Map<string, string>();
+		for (const resourceUid of requestedIds) {
+			const url = snapshot.urls.get(resourceUid);
+			if (url !== undefined) urls.set(resourceUid, url);
+		}
+		return urls;
+	}, [
+		requestedIds,
+		snapshot,
+	]);
 };

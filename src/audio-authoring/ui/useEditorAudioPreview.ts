@@ -8,6 +8,7 @@ interface ActiveAudio {
 	readonly audio: HTMLAudioElement;
 	readonly disposeFn: () => void;
 	readonly resourceUid: string;
+	readonly url: string;
 }
 
 export namespace useEditorAudioPreview {
@@ -60,6 +61,20 @@ export const useEditorAudioPreview = ({
 			disposeActiveFn,
 		],
 	);
+
+	useEffect(() => {
+		const active = activeAudioRef.current;
+		if (active === undefined || urls.get(active.resourceUid) === active.url) return;
+		disposeActiveFn();
+		setActiveResourceUidFn(undefined);
+		setPlaybackDurationFn(0);
+		setPlaybackTimeFn(0);
+		setPlayingFn(false);
+		setPlaybackErrorFn(undefined);
+	}, [
+		disposeActiveFn,
+		urls,
+	]);
 
 	const setVolumeFn = (nextVolume: number) => {
 		const boundedVolume = Math.min(100, Math.max(0, nextVolume));
@@ -125,6 +140,7 @@ export const useEditorAudioPreview = ({
 		activeAudioRef.current = {
 			audio,
 			resourceUid,
+			url,
 			disposeFn: () => {
 				audio.removeEventListener("play", onPlayFn);
 				audio.removeEventListener("pause", onPauseFn);
@@ -151,6 +167,7 @@ export const useEditorAudioPreview = ({
 		}
 		if (active.audio.paused) {
 			void active.audio.play().catch((cause) => {
+				if (activeAudioRef.current !== active) return;
 				setPlayingFn(false);
 				setPlaybackErrorFn(String(cause));
 			});
