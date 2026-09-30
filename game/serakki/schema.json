@@ -39,7 +39,10 @@
 					"$ref": "urn:serakki:schema:project#/$defs/sfx.SfxSchema"
 				},
 				"templates": {
-					"description": "Reusable board templates with independent dimensions and no space identity.",
+					"description": "Reusable board templates with independent dimensions and no space identity. Canonical validation requires unique template UIDs.",
+					"x-serakki-canonical-validation": [
+						"unique-template-uids"
+					],
 					"type": "array",
 					"items": {
 						"$ref": "urn:serakki:schema:project#/$defs/TemplateSchema"
@@ -174,7 +177,8 @@
 					"items": {
 						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 					},
-					"description": "Music resource IDs included in the global random playlist."
+					"description": "Unique Music resource IDs included in the global random playlist.",
+					"uniqueItems": true
 				}
 			},
 			"required": [
@@ -319,7 +323,11 @@
 							"templateUid"
 						],
 						"additionalProperties": false
-					}
+					},
+					"description": "Initial template assignments; canonical validation requires unique space values.",
+					"x-serakki-canonical-validation": [
+						"unique-initial-spaces"
+					]
 				}
 			},
 			"required": [
@@ -1024,7 +1032,10 @@
 				"max"
 			],
 			"additionalProperties": false,
-			"description": "The inclusive positive bounds resolved by one quantity contract."
+			"description": "The inclusive positive bounds resolved by one quantity contract. Canonical validation requires max >= min.",
+			"x-serakki-canonical-validation": [
+				"quantity-bound-ordering"
+			]
 		},
 		"PlacementSchema": {
 			"type": "string",

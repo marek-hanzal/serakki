@@ -45,6 +45,8 @@ An open Editor project has one writer. Changing its files outside the Editor whi
 
 There is no free-form recursive JSON-fragment grammar. JSON outside the exact root and item paths is excluded from gameplay assembly; resource sidecars have their own strict metadata validation, and a missing/invalid marker, schema, root, path identity, or reference is a diagnostic.
 
+Generated `schema.json` and MCP `schema_json` publish representable Config admission rules, including `uniqueItems` for Music playlist IDs. `x-serakki-canonical-validation` marks local checks that standard JSON Schema cannot express: unique initial Space assignments, unique Template UIDs and Quantity `max >= min`. These checks remain in their owning schemas and run during canonical parsing; a structural JSON Schema match alone does not prove complete admission.
+
 ## Compile and pack
 
 Every consumer uses one pipeline:

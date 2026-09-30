@@ -20,7 +20,15 @@ export const StartSchema = z
 			.refine(
 				(spaces) => new Set(spaces.map((entry) => entry.space)).size === spaces.length,
 				"Each initial space must have only one template.",
-			),
+			)
+			.describe(
+				"Initial template assignments; canonical validation requires unique space values.",
+			)
+			.meta({
+				"x-serakki-canonical-validation": [
+					"unique-initial-spaces",
+				],
+			}),
 	})
 	.strict()
 	.meta({

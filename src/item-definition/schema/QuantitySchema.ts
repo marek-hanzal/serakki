@@ -16,7 +16,11 @@ export const QuantitySchema = z
 	})
 	.meta({
 		id: "QuantitySchema",
-		description: "The inclusive positive bounds resolved by one quantity contract.",
+		description:
+			"The inclusive positive bounds resolved by one quantity contract. Canonical validation requires max >= min.",
+		"x-serakki-canonical-validation": [
+			"quantity-bound-ordering",
+		],
 	});
 
 export type QuantitySchema = typeof QuantitySchema;
