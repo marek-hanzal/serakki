@@ -1,6 +1,6 @@
 import type { EditorGraphSnapshot } from "~/graph/worker/createEditorGraphWorkerFx";
-import { Effect } from "effect";
 import { useEffect, useState } from "react";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorGraphSession } from "~/graph/ui/EditorGraphProvider";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
@@ -33,7 +33,7 @@ export const useEditorGraphQuery = (query: GraphQuerySchema.Type): EditorGraphQu
 	useEffect(() => {
 		if (session.status !== "ready") return;
 		const controller = new AbortController();
-		void Effect.runPromise(session.worker.queryFx(query), {
+		void RendererRuntime.runPromise(session.worker.queryFx(query), {
 			signal: controller.signal,
 		})
 			.then((result) => {

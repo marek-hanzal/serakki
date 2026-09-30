@@ -1,5 +1,6 @@
 import { Effect, Fiber, Scope } from "effect";
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from "react";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import type { Project } from "~/project-authoring/type/Project";
 import {
@@ -25,7 +26,7 @@ const LoadingSession: GraphSession = {
 };
 const EditorGraphContext = createContext<GraphSession>(LoadingSession);
 
-/** One route-owned worker; an immutable Project is published only when a graph view needs it. */
+/** One route-owned worker under the renderer root; Project publication stays lazy and scoped. */
 export const EditorGraphProvider = ({ children }: PropsWithChildren) => {
 	const project = useEditorProject();
 	const [owner, setOwnerFn] = useState<EditorGraphWorker>();
@@ -37,7 +38,7 @@ export const EditorGraphProvider = ({ children }: PropsWithChildren) => {
 	}>();
 	useEffect(() => {
 		const controller = new AbortController();
-		void Effect.runPromise(
+		void RendererRuntime.runPromise(
 			Effect.gen(function* () {
 				const worker = yield* createEditorGraphWorkerFx();
 				setOwnerFn(worker);
@@ -58,7 +59,7 @@ export const EditorGraphProvider = ({ children }: PropsWithChildren) => {
 	useEffect(() => {
 		if (owner === undefined) return;
 		const controller = new AbortController();
-		void Effect.runPromise(
+		void RendererRuntime.runPromise(
 			Effect.gen(function* () {
 				const scope = yield* Scope.Scope;
 				// Cache the scope-owned fiber, not the first query's interruptible wait.
