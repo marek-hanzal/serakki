@@ -27,6 +27,27 @@ export const GraphTraverseQuerySchema = GraphDiscoveryBoundsSchema.extend({
 			});
 	})
 	.meta({
+		// Zod owns admission; export the same representable condition for machine clients.
+		if: {
+			properties: {
+				maxDepth: {
+					minimum: 2,
+				},
+			},
+			required: [
+				"maxDepth",
+			],
+		},
+		then: {
+			properties: {
+				kinds: {
+					minItems: 1,
+				},
+			},
+			required: [
+				"kinds",
+			],
+		},
 		$id: "urn:serakki:schema:mcp:graph-traverse-input",
 		title: "Graph traverse",
 		description:

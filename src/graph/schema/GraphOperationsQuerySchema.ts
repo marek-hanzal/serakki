@@ -28,6 +28,15 @@ const NumericRangeSchema = z
 				message: "Provide bounds defining a nonempty numeric range.",
 			});
 		// biome-ignore-end lint/plugin/review-long-condition: Numeric range admission ends here.
+	})
+	.meta({
+		minProperties: 1,
+		// Standard JSON Schema cannot compare sibling bound values. This annotation requires tool admission.
+		"x-serakki-canonical-validation": [
+			"nonempty-numeric-range",
+		],
+		description:
+			"At least one bound; effective lower must be below effective upper, or equal with both inclusive. Canonical tool admission validates cross-bound ordering.",
 	});
 
 export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({

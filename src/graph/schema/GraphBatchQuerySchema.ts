@@ -41,6 +41,9 @@ export const GraphBatchQuerySchema = z
 		}
 	})
 	.meta({
+		"x-serakki-canonical-validation": [
+			"unique-query-ids",
+		],
 		$id: "urn:serakki:schema:mcp:graph-batch-input",
 		title: "Graph discovery batch",
 		description:
