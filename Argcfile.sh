@@ -750,6 +750,10 @@ platform-check() {
 	build_desktop
 	run_tests \
 		test/application-data \
+		test/application-runtime/fx/bootstrapRendererControlledCloseFx.test.ts \
+		test/application-runtime/fx/bootstrapRendererControlledCloseFx.visibility.test.ts \
+		test/application-shell/fx/waitForActiveViewTransitionFx.test.ts \
+		test/@routes/action/runActionRouteFx.test.ts \
 		test/authoring-mcp/auth/createRemoteHandlerFx.test.ts \
 		test/authoring-mcp/fx/createFilesystemEditorMcpOwnershipFx.test.ts \
 		test/authoring-mcp/http/checkRemoteEndpointFx.test.ts \

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 
 const originalActiveViewTransition = Object.getOwnPropertyDescriptor(
@@ -10,6 +10,10 @@ const originalActiveViewTransition = Object.getOwnPropertyDescriptor(
 );
 const originalRequestAnimationFrame = window.requestAnimationFrame;
 const originalStartViewTransition = document.startViewTransition;
+
+beforeEach(() => {
+	vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+});
 
 afterEach(() => {
 	if (originalActiveViewTransition === undefined) {
@@ -33,6 +37,67 @@ describe("waitForActiveViewTransition", () => {
 			value: vi.fn(),
 		});
 	};
+
+	it("skips native transition discovery when the route is already hidden", async () => {
+		enableViewTransitions();
+		Object.defineProperty(document, "activeViewTransition", {
+			configurable: true,
+			value: null,
+		});
+		vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+		const requestFrameFn = vi.spyOn(window, "requestAnimationFrame");
+		let completed = false;
+		const waiting = Effect.runPromise(waitForActiveViewTransitionFx()).then(() => {
+			completed = true;
+		});
+		await vi.waitFor(() => expect(completed).toBe(true));
+		expect(requestFrameFn).not.toHaveBeenCalled();
+		await waiting;
+	});
+
+	it.each([
+		false,
+		true,
+	])(
+		"releases hidden route work during discovery or an unfinished transition (%s)",
+		async (transitionFound) => {
+			enableViewTransitions();
+			let finishFn!: () => void;
+			const finished = new Promise<void>((resolveFn) => {
+				finishFn = resolveFn;
+			});
+			Object.defineProperty(document, "activeViewTransition", {
+				configurable: true,
+				value: {
+					finished,
+				},
+			});
+			const callbacks: FrameRequestCallback[] = [];
+			window.requestAnimationFrame = vi.fn((callback) => {
+				callbacks.push(callback);
+				return 1;
+			});
+			const cancelFrameFn = vi.spyOn(window, "cancelAnimationFrame");
+			const removeListenerFn = vi.spyOn(document, "removeEventListener");
+			let completed = false;
+			const waiting = Effect.runPromise(waitForActiveViewTransitionFx()).then(() => {
+				completed = true;
+			});
+			expect(callbacks).toHaveLength(1);
+			if (transitionFound) callbacks.shift()?.(0);
+			await Promise.resolve();
+			expect(completed).toBe(false);
+			vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+			document.dispatchEvent(new Event("visibilitychange"));
+			await vi.waitFor(() => expect(completed).toBe(true));
+			await waiting;
+			expect(cancelFrameFn).toHaveBeenCalledTimes(transitionFound ? 0 : 1);
+			expect(removeListenerFn).toHaveBeenCalledTimes(1);
+			finishFn();
+			await Promise.resolve();
+			expect(removeListenerFn).toHaveBeenCalledTimes(1);
+		},
+	);
 
 	it("waits for the native route transition before releasing heavy action work", async () => {
 		enableViewTransitions();
