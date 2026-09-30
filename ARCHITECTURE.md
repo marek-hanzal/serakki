@@ -109,6 +109,10 @@ React mount state is never desired-Game state. Same-package acquisition shares o
 
 Ordinary shutdown stops Tick, stops command producers, flushes or discards the latest stable Runtime as requested, then releases the owner scope with its subscriptions and runtime. Fatal quiesce closes transition subscriptions earlier. Concurrent cleanup joins the same attempt. A failed final save leaves the underlying Game Session frozen and capable of retry or explicit discard. Installed Game finalization treats that failure as terminal: its renderer authority retains one critical error and rejects successor acquisition rather than retrying. Reset and Editor replacement use discard-only disposal.
 
+Native window close claims the exact active or provisional installed Game and delegates finalization to its exit route before acknowledging the trusted close handshake. A visible window waits for the completed route's painted frame and short presentation hold. A hidden/minimized window skips that paint wait; becoming hidden during either frame or the hold also completes it and cancels the pending presentation callbacks. Background frame scheduling never owns save or shutdown completion.
+
+Action-route entry follows the same visibility boundary: visible routes wait for the current native view transition before heavy work and retain the readable action hold, while hidden routes proceed without those presentation waits. Becoming hidden releases an in-flight transition or action-hold wait, including the exit route's wait before finalization. The exit route delegates its minimum duration to this visibility-aware hold instead of adding a second router timer.
+
 The Editor owns a separate revision-pinned `EditorBoardGameResource`. It uses the same gameplay surface without installed-package identity or autosave. Installed and Editor Games never share lifecycle ownership.
 
 ## Renderer

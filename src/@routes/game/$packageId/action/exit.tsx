@@ -9,7 +9,7 @@ import { ActionLoadingScreen } from "~/launcher/ui/ActionLoadingScreen";
  * Terminal renderer side of the native controlled-close handshake. This route
  * owns or joins one best-effort final save/disposal attempt and then exposes the
  * completed Hero frame. It never requests native close itself; the application
- * lifecycle owner waits for that frame and alone reports renderer readiness to
+ * lifecycle owner waits for that frame while visible and alone reports readiness to
  * Electron.
  */
 export const Route = createFileRoute("/game/$packageId/action/exit")({
@@ -29,7 +29,8 @@ export const Route = createFileRoute("/game/$packageId/action/exit")({
 		}
 	},
 	pendingMs: 0,
-	pendingMinMs: 2_500,
+	// runActionRouteFx owns the visible hold; a second router timer would delay hidden shutdown.
+	pendingMinMs: 0,
 	pendingComponent: () => <ActionLoadingScreen label="Saving and exiting Serakki…" />,
 	component: () => (
 		<ActionLoadingScreen

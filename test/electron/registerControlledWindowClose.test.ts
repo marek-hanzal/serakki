@@ -117,6 +117,9 @@ describe("registerControlledWindowCloseFx", () => {
 		expect(preventDefault).toHaveBeenCalledOnce();
 		expect(harness.send).toHaveBeenCalledWith(SerakkiElectronApi.channels.beforeClose);
 		expect(harness.close).not.toHaveBeenCalled();
+		const duplicateClose = harness.requestClose();
+		expect(duplicateClose).toHaveBeenCalledOnce();
+		expect(harness.send).toHaveBeenCalledOnce();
 
 		harness.emitIpc(SerakkiElectronApi.channels.closeReady);
 		expect(harness.close).toHaveBeenCalledOnce();
