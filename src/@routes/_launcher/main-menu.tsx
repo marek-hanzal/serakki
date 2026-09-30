@@ -1,4 +1,3 @@
-import { readDefaultPackageIdFx } from "~/serapack-catalog/fx/readDefaultPackageIdFx";
 import { match } from "ts-pattern";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -8,6 +7,7 @@ import { useEffect, useState } from "react";
 import { createElectronGameSaveStorageFx } from "~/game-persistence/fx/createElectronGameSaveStorageFx";
 import { Cause, Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { useSerapacks } from "~/serapack-selector/ui/useSerapacks";
@@ -22,7 +22,9 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 	loader: ({ context, abortController }) =>
 		context.rendererRuntime.runPromise(
 			Effect.gen(function* () {
-				const packageId = yield* readDefaultPackageIdFx();
+				const { defaultPackageId: packageId } = yield* Atom.getResult(LauncherStartupAtom, {
+					suspendOnWaiting: true,
+				});
 				const storage = yield* createElectronGameSaveStorageFx();
 				const saves =
 					packageId === null
@@ -55,7 +57,6 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 			AsyncResult.isSuccess(startup) &&
 			!startup.waiting &&
 			packageId !== null &&
-			startup.value.defaultPackageId === packageId &&
 			catalogState.type === "ready" &&
 			catalogState.serapacks.some((serapack) => serapack.packageId === packageId);
 		const playUnavailable =

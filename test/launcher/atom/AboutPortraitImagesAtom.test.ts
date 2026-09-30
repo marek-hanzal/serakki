@@ -17,9 +17,11 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const harness = vi.hoisted(
 	(): {
 		loadFailure: Error | undefined;
+		startupFailure: Error | undefined;
 		loadedPackageIds: string[];
 	} => ({
 		loadFailure: undefined,
+		startupFailure: undefined,
 		loadedPackageIds: [],
 	}),
 );
@@ -71,9 +73,20 @@ const payload = {
 	],
 };
 
-vi.mock("~/serapack-catalog/fx/readDefaultPackageIdFx", () => ({
-	readDefaultPackageIdFx: () => Effect.succeed("portrait-package"),
-}));
+vi.mock("~/launcher/atom/LauncherStartupAtom", async () => {
+	const Atom = await import("effect/reactivity/Atom");
+	return {
+		LauncherStartupAtom: Atom.make(
+			Effect.suspend(() =>
+				harness.startupFailure === undefined
+					? Effect.succeed({
+							defaultPackageId: "portrait-package",
+						})
+					: Effect.fail(harness.startupFailure),
+			),
+		),
+	};
+});
 
 vi.mock("~/serapack-catalog/fx/loadSerapackFx", async () => {
 	const { Effect } = await import("effect");
@@ -120,6 +133,7 @@ const mountProbe = async (registry: AtomRegistry.AtomRegistry) => {
 
 beforeEach(() => {
 	harness.loadFailure = undefined;
+	harness.startupFailure = undefined;
 	harness.loadedPackageIds.length = 0;
 });
 
@@ -132,6 +146,22 @@ afterEach(async () => {
 });
 
 describe("AboutPortraitImagesAtom", () => {
+	it("keeps About usable after failed startup without attempting a package load", async () => {
+		harness.startupFailure = new Error("default package admission failed");
+		const registry = AtomRegistry.make({
+			defaultIdleTTL: 400,
+			scheduleTask,
+		});
+		registries.push(registry);
+		const container = await mountProbe(registry);
+		await vi.waitFor(() => {
+			const result = registry.get(AboutPortraitImagesAtom);
+			expect(AsyncResult.isSuccess(result) && !result.waiting).toBe(true);
+		});
+		expect(container.textContent).toBe("[]");
+		expect(harness.loadedPackageIds).toEqual([]);
+	});
+
 	it("loads installed portrait URLs in stable role order", async () => {
 		const registry = AtomRegistry.make({
 			defaultIdleTTL: 400,

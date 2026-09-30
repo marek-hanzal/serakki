@@ -77,7 +77,6 @@ export default defineConfig({
 	},
 	renderer: {
 		define: {
-			__SERAKKI_BUILD__: JSON.stringify(serakkiBuild),
 			__SERAKKI_RELEASE_CHANNEL__: JSON.stringify(releaseChannel),
 		},
 		root: ".",

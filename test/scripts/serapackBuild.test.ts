@@ -33,6 +33,7 @@ const runFn = (command: string, env: NodeJS.ProcessEnv = {}) =>
 				SERAKKI_GAME: "",
 				SERAKKI_MODE: "",
 				SERAKKI_RELEASE_SIGN: "",
+				SERAKKI_DEV_CONTROL: "",
 				SERAKKI_EXPECTED_PROVENANCE: "community",
 				...env,
 				SERAKKI_MISE_ACTIVE: "1",
@@ -96,9 +97,23 @@ cp "$4" "$6/$(basename -- "$4")"
 	await writeFile(join(root, "game/serakki/music/theme.json"), '{"name":"Theme"}');
 	await writeFile(join(root, "game/serakki/sfx/click.ogg"), "sfx bytes");
 	await writeFile(join(root, "game/serakki/sfx/click.json"), '{"name":"Click"}');
-	await writeFile(join(root, "bin/electron-vite"), "#!/usr/bin/env bash\nexit 0\n", {
-		mode: 0o755,
-	});
+	await writeFile(
+		join(root, "bin/electron-vite"),
+		`#!/usr/bin/env bash
+if [[ "$1" == build ]]; then
+	mkdir -p .out/desktop/build/main/cli .out/desktop/build/renderer
+	cp bin/compiled-serakki.js .out/desktop/build/main/cli/serakki.js
+	touch .out/desktop/build/main/index.js .out/desktop/build/renderer/electron-renderer.html
+elif [[ "$1" == dev ]]; then
+	node -e 'const fs = require("node:fs"); const directory = ".out/desktop/game"; fs.writeFileSync("dev-launch.json", JSON.stringify({control: process.env.SERAKKI_DEV_CONTROL === "1", artifacts: fs.readdirSync(directory).map(name => ({name, bytes: fs.readFileSync(directory + "/" + name, "utf8")}))}));'
+else
+	exit 1
+fi
+`,
+		{
+			mode: 0o755,
+		},
+	);
 	await writeFile(join(root, "bin/vite"), "#!/usr/bin/env bash\nexit 0\n", {
 		mode: 0o755,
 	});
@@ -106,7 +121,7 @@ cp "$4" "$6/$(basename -- "$4")"
 	await writeFile(join(root, ".out/desktop/build/main/index.js"), "");
 	await writeFile(join(root, ".out/desktop/build/renderer/electron-renderer.html"), "");
 	await writeFile(
-		join(root, ".out/desktop/build/main/cli/serakki.js"),
+		join(root, "bin/compiled-serakki.js"),
 		`
 const fs = require("node:fs");
 if (process.argv.includes("pack")) {
@@ -132,6 +147,84 @@ afterEach(async () => {
 });
 
 describe("repository Serapack build cache", () => {
+	it.each([
+		"dev",
+		"dev-control",
+	])(
+		"prepares the selected game before %s launches from a clean root or after switching projects",
+		async (command) => {
+			await rm(join(root, ".out"), {
+				recursive: true,
+			});
+			await runFn(command);
+			expect(JSON.parse(await readFile(join(root, "dev-launch.json"), "utf8"))).toEqual({
+				control: command === "dev-control",
+				artifacts: [
+					{
+						name: "serakki.serapack",
+						bytes: "packed game 0",
+					},
+				],
+			});
+			await cp(join(root, "game/serakki"), join(root, "game/demo location"), {
+				recursive: true,
+			});
+			await rm(join(root, "game/demo location/build"), {
+				recursive: true,
+			});
+			await writeFile(
+				join(root, "game/demo location/game.json"),
+				JSON.stringify({
+					meta: {
+						id: "campaign-id",
+					},
+				}),
+			);
+			await runFn(command, {
+				SERAKKI_GAME: "demo location",
+				SERAKKI_MODE: "campaign",
+			});
+			expect(JSON.parse(await readFile(join(root, "dev-launch.json"), "utf8"))).toEqual({
+				control: command === "dev-control",
+				artifacts: [
+					{
+						name: "campaign-id.serapack",
+						bytes: "packed game 1",
+					},
+				],
+			});
+			await runFn(command, {
+				SERAKKI_GAME: "demo location",
+				SERAKKI_MODE: "campaign",
+			});
+			expect(await countFn()).toBe(2);
+		},
+	);
+
+	it("keeps development repairable after a failed pack without launching another selected game's bundle", async () => {
+		await runFn("dev");
+		await appendFile(join(root, "game/serakki/project.json"), "changed");
+		await runFn("dev", {
+			FAIL_PACK: "1",
+		});
+		expect(JSON.parse(await readFile(join(root, "dev-launch.json"), "utf8"))).toEqual({
+			control: false,
+			artifacts: [
+				{
+					name: "serakki.serapack",
+					bytes: "packed game 0",
+				},
+			],
+		});
+		await runFn("dev", {
+			SERAKKI_GAME: "missing-project",
+		});
+		expect(JSON.parse(await readFile(join(root, "dev-launch.json"), "utf8"))).toEqual({
+			control: false,
+			artifacts: [],
+		});
+	});
+
 	it("switches source directories without assigning their names as gameplay identity or retaining old bundles", async () => {
 		await runFn("build");
 		await cp(join(root, "game/serakki"), join(root, "game/demo location"), {

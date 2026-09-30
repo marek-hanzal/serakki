@@ -29,7 +29,14 @@ on:
       - electron/**
       - electron.vite.config.ts
       - vite.config.ts
-      - game/**
+      - game/serakki/game.json
+      - game/serakki/project.json
+      - game/serakki/schema.json
+      - game/serakki/items/**
+      - game/serakki/artwork/**
+      - game/serakki/image/**
+      - game/serakki/music/**
+      - game/serakki/sfx/**
 
 env:
   SERAKKI_MODE: ${{ inputs.serakki_mode || 'game' }}

@@ -61,7 +61,7 @@ jobs:
       - name: Upload canonical Serapack
         uses: actions/upload-artifact@v6
         with:
-          name: serakki-canonical-${{ env.SERAKKI_MODE }}-${{ env.SERAKKI_GAME }}-${{ env.SERAKKI_RELEASE_TAG }}
+          name: serakki-canonical-${{ env.SERAKKI_RELEASE_TAG }}
           path: .out/desktop/game/*.serapack
           if-no-files-found: error
           retention-days: ${{ contains(inputs.release_tag || github.ref_name, '-') && 14 || 30 }}
@@ -128,7 +128,7 @@ jobs:
       - name: Download canonical Serapack
         uses: actions/download-artifact@v8
         with:
-          name: serakki-canonical-${{ env.SERAKKI_MODE }}-${{ env.SERAKKI_GAME }}-${{ env.SERAKKI_RELEASE_TAG }}
+          name: serakki-canonical-${{ env.SERAKKI_RELEASE_TAG }}
           path: .release
       - name: Select the canonical Serapack
         run: |
@@ -140,7 +140,7 @@ jobs:
       - name: Upload release artifacts
         uses: actions/upload-artifact@v6
         with:
-          name: ${{ matrix.artifact }}-${{ env.SERAKKI_MODE }}-${{ env.SERAKKI_GAME }}-${{ env.SERAKKI_RELEASE_TAG }}
+          name: ${{ matrix.artifact }}-${{ env.SERAKKI_RELEASE_TAG }}
           path: ${{ matrix.paths }}
           if-no-files-found: error
           retention-days: ${{ contains(inputs.release_tag || github.ref_name, '-') && 14 || 30 }}
@@ -164,27 +164,27 @@ jobs:
       - name: Download macOS artifacts
         uses: actions/download-artifact@v8
         with:
-          name: serakki-macos-arm64-${{ env.SERAKKI_MODE }}-${{ env.SERAKKI_GAME }}-${{ env.SERAKKI_RELEASE_TAG }}
+          name: serakki-macos-arm64-${{ env.SERAKKI_RELEASE_TAG }}
           path: release/macos
       - name: Download canonical Serapack
         uses: actions/download-artifact@v8
         with:
-          name: serakki-canonical-${{ env.SERAKKI_MODE }}-${{ env.SERAKKI_GAME }}-${{ env.SERAKKI_RELEASE_TAG }}
+          name: serakki-canonical-${{ env.SERAKKI_RELEASE_TAG }}
           path: release/serapack
       - name: Download Windows artifacts
         uses: actions/download-artifact@v8
         with:
-          name: serakki-windows-x64-${{ env.SERAKKI_MODE }}-${{ env.SERAKKI_GAME }}-${{ env.SERAKKI_RELEASE_TAG }}
+          name: serakki-windows-x64-${{ env.SERAKKI_RELEASE_TAG }}
           path: release/windows
       - name: Download Linux x64 artifacts
         uses: actions/download-artifact@v8
         with:
-          name: serakki-linux-x64-${{ env.SERAKKI_MODE }}-${{ env.SERAKKI_GAME }}-${{ env.SERAKKI_RELEASE_TAG }}
+          name: serakki-linux-x64-${{ env.SERAKKI_RELEASE_TAG }}
           path: release/linux-x64
       - name: Download Linux arm64 artifacts
         uses: actions/download-artifact@v8
         with:
-          name: serakki-linux-arm64-${{ env.SERAKKI_MODE }}-${{ env.SERAKKI_GAME }}-${{ env.SERAKKI_RELEASE_TAG }}
+          name: serakki-linux-arm64-${{ env.SERAKKI_RELEASE_TAG }}
           path: release/linux-arm64
       - name: Publish GitHub release
         env:

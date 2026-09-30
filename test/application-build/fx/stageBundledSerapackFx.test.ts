@@ -31,6 +31,7 @@ describe("bundled Serapack publication", () => {
 						source: renamedSource,
 						outputDirectory: staging,
 						expectedProvenance: "community",
+						channel: null,
 					});
 					expect(path.basename(target)).toBe("project-game.serapack");
 					expect(yield* fs.readDirectory(staging)).toEqual([
