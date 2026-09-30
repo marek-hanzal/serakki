@@ -257,6 +257,16 @@ describe("checkRuntimeJobsFn", () => {
 
 					revision: "revision:tool:wrong-input",
 				},
+				{
+					id: "runtime:tool:missing-slot",
+					item: config.items.tool,
+					location: {
+						scope: "reserved",
+						jobId: "job:third",
+						inputIndex: 99,
+					},
+					revision: "revision:tool:missing-slot",
+				},
 			],
 			jobs: [
 				job("job:valid"),
@@ -277,29 +287,45 @@ describe("checkRuntimeJobsFn", () => {
 			jobQueue: [],
 			defaultLineByOwnerItemId: {},
 		} satisfies RuntimeSchema.Type;
-		const result = Effect.runSync(
-			checkRuntimeFx({
+		expect(
+			checkRuntimeJobsFn({
 				runtime,
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-
-		expect(result.issues.map((issue) => issue.type)).toEqual(
-			expect.arrayContaining([
-				RuntimeCheckIssueEnumSchema.enum.DuplicateJobId,
-				RuntimeCheckIssueEnumSchema.enum.JobOwnerMissing,
-				RuntimeCheckIssueEnumSchema.enum.JobOwnerMultipleActive,
-				RuntimeCheckIssueEnumSchema.enum.JobOwnerNotOnGrid,
-				RuntimeCheckIssueEnumSchema.enum.JobLineMissing,
-				RuntimeCheckIssueEnumSchema.enum.JobQueueExceeded,
-				RuntimeCheckIssueEnumSchema.enum.JobTimeInvalid,
-				RuntimeCheckIssueEnumSchema.enum.JobMaterialOrphan,
-				RuntimeCheckIssueEnumSchema.enum.JobMaterialInput,
-			]),
-		);
+			}).map((issue) => issue.type),
+		).toEqual([
+			RuntimeCheckIssueEnumSchema.enum.DuplicateJobId,
+			RuntimeCheckIssueEnumSchema.enum.JobOwnerMissing,
+			RuntimeCheckIssueEnumSchema.enum.JobOwnerMultipleActive,
+			RuntimeCheckIssueEnumSchema.enum.JobOwnerNotOnGrid,
+			RuntimeCheckIssueEnumSchema.enum.JobOwnerNotOnGrid,
+			RuntimeCheckIssueEnumSchema.enum.JobOwnerNotOnGrid,
+			RuntimeCheckIssueEnumSchema.enum.JobOwnerNotOnGrid,
+			RuntimeCheckIssueEnumSchema.enum.JobOwnerNotOnGrid,
+			RuntimeCheckIssueEnumSchema.enum.JobLineMissing,
+			RuntimeCheckIssueEnumSchema.enum.JobQueueExceeded,
+			RuntimeCheckIssueEnumSchema.enum.JobTimeInvalid,
+			RuntimeCheckIssueEnumSchema.enum.JobMaterialOrphan,
+			RuntimeCheckIssueEnumSchema.enum.JobMaterialInput,
+			RuntimeCheckIssueEnumSchema.enum.JobMaterialInput,
+		]);
+		expect(
+			checkRuntimeJobsFn({
+				runtime,
+			})
+				.filter((issue) => issue.type === RuntimeCheckIssueEnumSchema.enum.JobMaterialInput)
+				.map((issue) => ({
+					itemId: issue.itemId,
+					reason: issue.reason,
+				})),
+		).toEqual([
+			{
+				itemId: "runtime:tool:wrong-input",
+				reason: "selector-mismatch",
+			},
+			{
+				itemId: "runtime:tool:missing-slot",
+				reason: "slot-invalid",
+			},
+		]);
 	});
 
 	it("accepts a queue-only owner as a first-class runtime state", () => {
