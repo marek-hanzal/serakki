@@ -5,6 +5,8 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EditorServiceStatusAtom } from "~/project-authoring/atom/EditorServiceStatusAtom";
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
+import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
 import { refreshEditorServiceStatusFx } from "~/project-authoring/fx/refreshEditorServiceStatusFx";
 
 const EditorServiceReadinessTimeoutMs = 2_000;
@@ -33,6 +35,10 @@ describe("refreshEditorServiceStatusFx", () => {
 		await Effect.runPromise(
 			refreshEditorServiceStatusFx.pipe(
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
+				Effect.provideService(
+					EditorProjectHost,
+					Effect.runSync(createElectronEditorProjectHostFx(() => window.serakki.editor)),
+				),
 			),
 		);
 
@@ -56,6 +62,10 @@ describe("refreshEditorServiceStatusFx", () => {
 		const statusPromise = Effect.runPromise(
 			refreshEditorServiceStatusFx.pipe(
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
+				Effect.provideService(
+					EditorProjectHost,
+					Effect.runSync(createElectronEditorProjectHostFx(() => window.serakki.editor)),
+				),
 			),
 		);
 
@@ -83,6 +93,10 @@ describe("refreshEditorServiceStatusFx", () => {
 		const status = await Effect.runPromise(
 			refreshEditorServiceStatusFx.pipe(
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
+				Effect.provideService(
+					EditorProjectHost,
+					Effect.runSync(createElectronEditorProjectHostFx(() => window.serakki.editor)),
+				),
 			),
 		);
 		expect(status).toEqual({

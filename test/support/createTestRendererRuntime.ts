@@ -25,7 +25,26 @@ import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProject
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
+import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
+import { EditorMcp, type EditorMcpService } from "~/authoring-mcp/service/EditorMcp";
+import { createElectronEditorMcpFx } from "~/authoring-mcp/fx/createElectronEditorMcpFx";
+import {
+	EditorResourceFiles,
+	type EditorResourceFilesService,
+} from "~/resource-authoring/service/EditorResourceFiles";
+import { createElectronEditorResourceFilesFx } from "~/resource-authoring/fx/createElectronEditorResourceFilesFx";
+import {
+	EditorBuildExport,
+	type EditorBuildExportService,
+} from "~/editor-build/service/EditorBuildExport";
+import { createElectronEditorBuildExportFx } from "~/editor-build/fx/createElectronEditorBuildExportFx";
+
 export interface TestRendererRuntimeProps {
+	readonly editorProjectHost?: EditorProjectHost.Service;
+	readonly editorMcp?: EditorMcpService;
+	readonly editorResourceFiles?: EditorResourceFilesService;
+	readonly editorBuildExport?: EditorBuildExportService;
 	readonly clearSaveFx?: Parameters<typeof GameEngineResourceLayer>[0]["clearSaveFx"];
 	readonly createResourceFx: (
 		packageId: string,
@@ -65,6 +84,14 @@ const UnavailableEditorBuildRepository: EditorBuildRepositoryService = {
 export const createTestRendererRuntime = ({
 	clearSaveFx = () => Effect.void,
 	createResourceFx,
+	editorProjectHost = Effect.runSync(
+		createElectronEditorProjectHostFx(() => window.serakki.editor),
+	),
+	editorMcp = Effect.runSync(createElectronEditorMcpFx(() => window.serakki.editorMcp)),
+	editorResourceFiles = Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki)),
+	editorBuildExport = Effect.runSync(
+		createElectronEditorBuildExportFx(() => window.serakki.editor),
+	),
 	editorBuildRepository = UnavailableEditorBuildRepository,
 	editorProjectRepository = UnavailableEditorProjectRepository,
 }: TestRendererRuntimeProps) => {
@@ -75,6 +102,10 @@ export const createTestRendererRuntime = ({
 		Layer.mergeAll(
 			Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry),
 			Layer.succeed(EditorBuildRepository, editorBuildRepository),
+			Layer.succeed(EditorProjectHost, editorProjectHost),
+			Layer.succeed(EditorMcp, editorMcp),
+			Layer.succeed(EditorResourceFiles, editorResourceFiles),
+			Layer.succeed(EditorBuildExport, editorBuildExport),
 			Layer.succeed(ProjectRepository, editorProjectRepository),
 			Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx),
 			Layer.effect(

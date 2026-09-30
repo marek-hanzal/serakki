@@ -185,6 +185,7 @@ describe("game menu command atoms", () => {
 			RendererLifecycleOwnerAtom,
 			Effect.runSync(
 				createRendererLifecycleFx({
+					onCloseFailedFn: () => () => undefined,
 					forceCloseFn: () => undefined,
 					requestCloseFn: requestClose,
 					waitUntilVisibleFn: () => Promise.resolve(0),

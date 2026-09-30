@@ -1,21 +1,21 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
-import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { EditorServiceStatusAtom } from "~/project-authoring/atom/EditorServiceStatusAtom";
 
 const EditorServiceReadinessTimeoutMs = 2_000;
 
-const readEditorServiceDidNotRespondFn = (): EditorProjectTransport.ServiceStatus => ({
+const readEditorServiceDidNotRespondFn = (): EditorProjectHost.ServiceStatus => ({
 	type: "unavailable",
 	message: "The editor service did not respond.",
 });
 
 /** Reads and publishes editor readiness without ever failing the renderer root. */
-export const refreshEditorServiceStatusFx = Effect.tryPromise({
-	try: () => window.serakki.editor.statusFn(),
-	catch: (cause) => cause,
-}).pipe(
+export const refreshEditorServiceStatusFx = Effect.flatMap(
+	EditorProjectHost,
+	(host) => host.readServiceStatusFx,
+).pipe(
 	Effect.timeoutOrElse({
 		duration: EditorServiceReadinessTimeoutMs,
 		orElse: () => Effect.succeed(readEditorServiceDidNotRespondFn()),

@@ -4,6 +4,8 @@ import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
+import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { GraphicsUnavailablePage } from "~/application-shell/ui/GraphicsUnavailablePage";
 import { bootstrapRendererFx } from "~/renderer-bootstrap/ui/bootstrapRendererFx";
@@ -47,6 +49,10 @@ const runBootstrapFx = () =>
 	Effect.runPromise(
 		bootstrapRendererFx().pipe(
 			Effect.provideService(AtomRegistry.AtomRegistry, RendererAtomRegistry),
+			Effect.provideService(
+				EditorProjectHost,
+				Effect.runSync(createElectronEditorProjectHostFx(() => window.serakki.editor)),
+			),
 		),
 	);
 

@@ -3,8 +3,7 @@ import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
-import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
-import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
@@ -12,7 +11,6 @@ import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedC
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
 import { syncEditorBoardGameFx } from "~/editor-board/fx/syncEditorBoardGameFx";
-import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
 
 export namespace refreshEditorProjectFx {
@@ -21,17 +19,6 @@ export namespace refreshEditorProjectFx {
 		readonly projectId: string;
 	}
 }
-
-const requestRefreshFx = (projectId: string) =>
-	invokeProjectTransportFx({
-		callFn: () => window.serakki.editor.refreshProjectFn(projectId),
-		operation: "refresh-project",
-		parseFn: (candidate: EditorProjectTransport.Project) => {
-			return ProjectPayloadSchema.parse(candidate);
-		},
-		requestMessage: "The editor project refresh request failed.",
-		responseMessage: "The editor project refresh response is invalid.",
-	});
 
 const acquireProjectRefreshFx = (isNavigationPendingFn: () => boolean) =>
 	Effect.flatMap(ProjectWriteAdmission, (admission) =>
@@ -59,6 +46,7 @@ export const refreshEditorProjectFx = Effect.fn("refreshEditorProjectFx")(functi
 		() =>
 			Effect.gen(function* () {
 				const repository = yield* ProjectRepository;
+				const host = yield* EditorProjectHost;
 				const unsavedChanges = yield* EditorUnsavedChanges;
 				stage = "await-idle";
 				yield* repository.awaitIdleFx;
@@ -68,13 +56,15 @@ export const refreshEditorProjectFx = Effect.fn("refreshEditorProjectFx")(functi
 						stage = "release-board";
 						yield* releaseCurrentEditorBoardGameFx;
 						stage = "read-disk";
-						const fresh = yield* requestRefreshFx(projectId).pipe(
-							Effect.tapError(() =>
-								current === undefined
-									? Effect.void
-									: syncEditorBoardGameFx(current).pipe(Effect.ignore),
-							),
-						);
+						const fresh = yield* host
+							.refreshProjectFx(projectId)
+							.pipe(
+								Effect.tapError(() =>
+									current === undefined
+										? Effect.void
+										: syncEditorBoardGameFx(current).pipe(Effect.ignore),
+								),
+							);
 						refreshedRevision = fresh.revision;
 						stage = "replace-drafts";
 						yield* Effect.sync(() => unsavedChanges.discardAllFn());

@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 
@@ -26,11 +26,6 @@ export const openEditorSerapackFx = Effect.fn("openEditorSerapackFx")(function* 
 	const repository = yield* ProjectRepository;
 	const existing = yield* repository.readProjectFx(packageId);
 	if (existing !== null) return readProjectDescriptorFn(existing);
-	return yield* invokeProjectTransportFx({
-		callFn: () => window.serakki.editor.importInstalledSerapackFn(packageId),
-		operation: "import-serapack",
-		parseFn: (value) => ProjectDescriptorSchema.parse(value),
-		requestMessage: "The installed Serapack import request failed.",
-		responseMessage: "The installed Serapack import response is invalid.",
-	});
+	const host = yield* EditorProjectHost;
+	return yield* host.importInstalledSerapackFx(packageId);
 });

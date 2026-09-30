@@ -1,5 +1,5 @@
 import { scheduleTask } from "@effect/atom-react";
-import { Effect } from "effect";
+import { Effect, Exit, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -23,6 +23,27 @@ afterEach(() => {
 });
 
 describe("Renderer lifecycle", () => {
+	it("owns the native close-failure listener until its consumer scope closes", async () => {
+		const unsubscribeFn = vi.fn();
+		const listenerFn = vi.fn();
+		const onCloseFailedFn = vi.fn(() => unsubscribeFn);
+		const lifecycle = Effect.runSync(
+			createRendererLifecycleFx({
+				forceCloseFn: () => undefined,
+				requestCloseFn: async () => undefined,
+				waitUntilVisibleFn: async () => 0,
+				onCloseFailedFn,
+			}),
+		);
+		const scope = Effect.runSync(Scope.make());
+		await Effect.runPromise(
+			Scope.provide(scope)(lifecycle.subscribeCloseFailuresFx(listenerFn)),
+		);
+		expect(onCloseFailedFn).toHaveBeenCalledWith(listenerFn);
+		expect(unsubscribeFn).not.toHaveBeenCalled();
+		await Effect.runPromise(Scope.close(scope, Exit.succeed(undefined)));
+		expect(unsubscribeFn).toHaveBeenCalledOnce();
+	});
 	it("rejects reads before installation and then exposes the exact installed owner", async () => {
 		const registry = createRegistry();
 		const forceClose = vi.fn();
@@ -30,6 +51,7 @@ describe("Renderer lifecycle", () => {
 		const waitUntilVisible = vi.fn(() => Promise.resolve(42));
 		const lifecycle = Effect.runSync(
 			createRendererLifecycleFx({
+				onCloseFailedFn: () => () => undefined,
 				forceCloseFn: forceClose,
 				requestCloseFn: requestClose,
 				waitUntilVisibleFn: waitUntilVisible,
@@ -63,6 +85,7 @@ describe("Renderer lifecycle", () => {
 		};
 		const lifecycle = Effect.runSync(
 			createRendererLifecycleFx({
+				onCloseFailedFn: () => () => undefined,
 				forceCloseFn: () => {
 					throw causes.forceClose;
 				},

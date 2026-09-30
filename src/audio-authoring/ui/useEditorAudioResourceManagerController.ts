@@ -4,6 +4,7 @@ import * as Atom from "effect/reactivity/Atom";
 import { type ChangeEventHandler, type RefObject, useMemo, useRef, useState } from "react";
 
 import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
@@ -13,24 +14,32 @@ import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErr
 import { useFuseSearch } from "~/ui/ui/useFuseSearch";
 
 const importEditorAudioAtom = RendererRuntime.runSync(
-	Effect.map(ProjectWriteAdmission, (admission) =>
-		Atom.fn(
-			({
-				files,
-				projectId,
-				type,
-			}: {
-				readonly files: ReadonlyArray<File>;
-				readonly projectId: string;
-				readonly type: useEditorAudioResourceManagerController.ResourceType;
-			}) =>
-				importEditorResourcesFx({
+	Effect.map(
+		Effect.all([
+			ProjectWriteAdmission,
+			EditorResourceFiles,
+		]),
+		([admission, resourceFiles]) =>
+			Atom.fn(
+				({
 					files,
 					projectId,
-					source: "files",
 					type,
-				}).pipe(Effect.provideService(ProjectWriteAdmission, admission)),
-		).pipe(Atom.withLabel("EditorAudioImport"), Atom.setIdleTTL(0)),
+				}: {
+					readonly files: ReadonlyArray<File>;
+					readonly projectId: string;
+					readonly type: useEditorAudioResourceManagerController.ResourceType;
+				}) =>
+					importEditorResourcesFx({
+						files,
+						projectId,
+						source: "files",
+						type,
+					}).pipe(
+						Effect.provideService(ProjectWriteAdmission, admission),
+						Effect.provideService(EditorResourceFiles, resourceFiles),
+					),
+			).pipe(Atom.withLabel("EditorAudioImport"), Atom.setIdleTTL(0)),
 	),
 );
 

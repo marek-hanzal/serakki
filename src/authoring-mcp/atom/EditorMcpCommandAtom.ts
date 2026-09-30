@@ -1,51 +1,13 @@
 import { Cause, Effect, Exit, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { match } from "ts-pattern";
+import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
-import { EditorMcpCommandResultSchema } from "~/authoring-mcp/schema/EditorMcpCommandResultSchema";
-import { EditorMcpCommandSchema } from "~/authoring-mcp/schema/EditorMcpCommandSchema";
-import { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
-import { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
+import type { EditorMcpCommandSchema } from "~/authoring-mcp/schema/EditorMcpCommandSchema";
+import type { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
+import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-
-const readEditorMcpOverviewFx = Effect.tryPromise({
-	try: async () => EditorMcpOverviewSchema.parse(await window.serakki.editorMcp.readOverviewFn()),
-	catch: (cause) => cause,
-});
-
-const configureEditorMcpFx = Effect.fn("configureEditorMcpFx")((candidate: unknown) =>
-	Effect.try({
-		try: () => EditorMcpConfigurationSchema.parse(candidate),
-		catch: (cause) => cause,
-	}).pipe(
-		Effect.flatMap((configuration) =>
-			Effect.tryPromise({
-				try: async () =>
-					EditorMcpOverviewSchema.parse(
-						await window.serakki.editorMcp.configureFn(configuration),
-					),
-				catch: (cause) => cause,
-			}),
-		),
-	),
-);
-
-const executeEditorMcpCommandFx = Effect.fn("executeEditorMcpCommandFx")((candidate: unknown) =>
-	Effect.try({
-		try: () => EditorMcpCommandSchema.parse(candidate),
-		catch: (cause) => cause,
-	}).pipe(
-		Effect.flatMap((command) =>
-			Effect.tryPromise({
-				try: async () =>
-					EditorMcpCommandResultSchema.parse(
-						await window.serakki.editorMcp.commandFn(command),
-					),
-				catch: (cause) => cause,
-			}),
-		),
-	),
-);
 
 export namespace EditorMcpCommandAtom {
 	export type Action = EditorMcpCommandSchema.Type | "configure" | "read";
@@ -101,13 +63,14 @@ const StateAtom = Atom.make<EditorMcpCommandAtom.State>({
 const RunnerAtom = Atom.fn(
 	(command: RunnerCommand) =>
 		Effect.gen(function* () {
+			const mcp = yield* Effect.sync(() => RendererRuntime.runSync(EditorMcp));
 			const operation = match(command)
 				.with(
 					{
 						type: "read",
 					},
 					() =>
-						readEditorMcpOverviewFx.pipe(
+						mcp.readOverviewFx.pipe(
 							Effect.map((overview) => ({
 								overview,
 							})),
@@ -118,7 +81,7 @@ const RunnerAtom = Atom.fn(
 						type: "configure",
 					},
 					({ configuration }) =>
-						configureEditorMcpFx(configuration).pipe(
+						mcp.configureFx(configuration).pipe(
 							Effect.map((overview) => ({
 								overview,
 							})),
@@ -128,7 +91,7 @@ const RunnerAtom = Atom.fn(
 					{
 						type: "execute",
 					},
-					({ command: requestedCommand }) => executeEditorMcpCommandFx(requestedCommand),
+					({ command: requestedCommand }) => mcp.executeCommandFx(requestedCommand),
 				)
 				.exhaustive();
 			const result = yield* Effect.exit(operation);

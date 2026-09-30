@@ -1,4 +1,6 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { Effect, Fiber } from "effect";
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useEffect, useState } from "react";
@@ -70,17 +72,26 @@ export const useProjectNotes = (projectId: string): useProjectNotes.Output => {
 		refreshResult,
 		refreshRequested,
 	]);
-	useEffect(
-		() =>
-			window.serakki.editor.onProjectChangedFn((changedProjectId) => {
-				if (changedProjectId !== projectId) return;
-				// Publish the next read only after any pending write has settled.
-				setRefreshRequestedFn(true);
-			}),
-		[
-			projectId,
-		],
-	);
+	useEffect(() => {
+		const fiber = RendererRuntime.runFork(
+			Effect.scoped(
+				Effect.flatMap(EditorProjectHost, (host) =>
+					host
+						.subscribeProjectChangesFx((changedProjectId) => {
+							if (changedProjectId !== projectId) return;
+							// Publish the next read only after any pending write has settled.
+							setRefreshRequestedFn(true);
+						})
+						.pipe(Effect.andThen(Effect.never)),
+				),
+			),
+		);
+		return () => {
+			void RendererRuntime.runPromise(Fiber.interrupt(fiber));
+		};
+	}, [
+		projectId,
+	]);
 
 	const loaded = notes !== undefined;
 	const commandError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(commandResult));

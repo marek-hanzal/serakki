@@ -13,6 +13,8 @@ import {
 	type ProjectRepositoryService,
 } from "~/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
+import { createElectronEditorResourceFilesFx } from "~/resource-authoring/fx/createElectronEditorResourceFilesFx";
 import { editEditorPngFx } from "~/resource-authoring/fx/editEditorPngFx";
 import {
 	editorTestResources,
@@ -99,6 +101,10 @@ describe("Resource Authoring editEditorPngFx: artwork", () => {
 				Effect.provideService(ProjectRepository, createRepository(replaceResourceFx)),
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 				Effect.provideService(
+					EditorResourceFiles,
+					Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki)),
+				),
+				Effect.provideService(
 					ProjectWriteAdmission,
 					Effect.runSync(createProjectWriteAdmissionFx),
 				),
@@ -152,6 +158,10 @@ describe("Resource Authoring editEditorPngFx: artwork", () => {
 				}).pipe(
 					Effect.provideService(ProjectRepository, createRepository(replaceResourceFx)),
 					Effect.provideService(AtomRegistry.AtomRegistry, registry),
+					Effect.provideService(
+						EditorResourceFiles,
+						Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki)),
+					),
 					Effect.provideService(
 						ProjectWriteAdmission,
 						Effect.runSync(createProjectWriteAdmissionFx),

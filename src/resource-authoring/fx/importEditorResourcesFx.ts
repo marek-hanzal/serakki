@@ -1,11 +1,8 @@
 import { Effect } from "effect";
-import { z } from "zod";
 
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { IdSchema } from "~/game-value/schema/IdSchema";
-import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
-import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
 export namespace importEditorResourcesFx {
@@ -24,13 +21,6 @@ export namespace importEditorResourcesFx {
 		  };
 }
 
-const resultSchema = z
-	.object({
-		project: ProjectPayloadSchema,
-		resourceUids: IdSchema.array(),
-	})
-	.strict();
-
 /** Imports one semantic resource type by native path and publishes the resulting project. */
 export const importEditorResourcesFx = Effect.fn("importEditorResourcesFx")(function* (
 	props: importEditorResourcesFx.Props,
@@ -46,21 +36,12 @@ export const importEditorResourcesFx = Effect.fn("importEditorResourcesFx")(func
 		"upsert-resource",
 		Effect.uninterruptible(
 			Effect.gen(function* () {
-				const result = yield* invokeProjectTransportFx({
-					callFn: () =>
-						window.serakki.editor.importResourcesFn({
-							files: files.map((file) => ({
-								name: file.name,
-								path: window.serakki.file.readPathFn(file),
-							})),
-							projectId: props.projectId,
-							source: props.source,
-							type: props.type,
-						}),
-					operation: "upsert-resource",
-					parseFn: (value) => resultSchema.parse(value),
-					requestMessage: `The selected ${props.type} could not be imported.`,
-					responseMessage: `The imported ${props.type} response is invalid.`,
+				const resourceFiles = yield* EditorResourceFiles;
+				const result = yield* resourceFiles.importResourcesFx({
+					files,
+					projectId: props.projectId,
+					source: props.source,
+					type: props.type,
 				});
 				yield* publishEditorProjectFx(props.projectId, {
 					project: result.project,

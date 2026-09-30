@@ -21,6 +21,8 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
 import { refreshEditorProjectFx } from "~/authoring-session/fx/refreshEditorProjectFx";
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
+import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
@@ -102,6 +104,12 @@ it("rereads retained Notes after hard Refresh without an authoring revision chan
 					isNavigationPendingFn: () => false,
 				}).pipe(
 					Effect.provideService(AtomRegistry.AtomRegistry, registry),
+					Effect.provideService(
+						EditorProjectHost,
+						Effect.runSync(
+							createElectronEditorProjectHostFx(() => window.serakki.editor),
+						),
+					),
 					Effect.provideService(ProjectRepository, {
 						...UnusedEditorProjectRepository,
 						awaitIdleFx: Effect.void,

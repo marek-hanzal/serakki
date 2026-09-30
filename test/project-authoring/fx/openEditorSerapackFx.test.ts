@@ -3,6 +3,8 @@ import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { openEditorSerapackFx } from "~/project-authoring/fx/openEditorSerapackFx";
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
+import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
@@ -48,6 +50,12 @@ describe("openEditorSerapackFx", () => {
 			Effect.runPromise(
 				openEditorSerapackFx(project.projectId).pipe(
 					Effect.provideService(ProjectRepository, repository),
+					Effect.provideService(
+						EditorProjectHost,
+						Effect.runSync(
+							createElectronEditorProjectHostFx(() => window.serakki.editor),
+						),
+					),
 				),
 			),
 		).resolves.toMatchObject({
@@ -77,6 +85,12 @@ describe("openEditorSerapackFx", () => {
 			Effect.runPromise(
 				openEditorSerapackFx(project.projectId).pipe(
 					Effect.provideService(ProjectRepository, repository),
+					Effect.provideService(
+						EditorProjectHost,
+						Effect.runSync(
+							createElectronEditorProjectHostFx(() => window.serakki.editor),
+						),
+					),
 				),
 			),
 		).resolves.toMatchObject({

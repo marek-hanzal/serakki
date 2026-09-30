@@ -5,6 +5,8 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it, vi } from "vitest";
 
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
+import { createElectronEditorResourceFilesFx } from "~/resource-authoring/fx/createElectronEditorResourceFilesFx";
 import { editEditorPngFx } from "~/resource-authoring/fx/editEditorPngFx";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import {
@@ -94,6 +96,10 @@ it("commits an Image title and native-aspect PNG together while preserving the c
 			}).pipe(
 				Effect.provideService(ProjectRepository, repository),
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
+				Effect.provideService(
+					EditorResourceFiles,
+					Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki)),
+				),
 				Effect.provideService(
 					ProjectWriteAdmission,
 					Effect.runSync(createProjectWriteAdmissionFx),

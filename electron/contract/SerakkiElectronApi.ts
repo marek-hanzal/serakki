@@ -8,7 +8,7 @@ import type { DiagnosticRecord } from "./diagnostics/DiagnosticRecord";
 import type { ApplicationLogRecordSchema } from "./diagnostics/ApplicationLogRecord";
 import type { GameIncidentWrite } from "./incident/GameIncidentWrite";
 import type { EditorProjectTransport } from "./editor/EditorProjectTransport";
-import type { EditorSourceExportSchema } from "./editor/EditorSourceExportSchema";
+import type { EditorSourceExportSchema } from "~/project-authoring/schema/EditorSourceExportSchema";
 import type { EditorMcpCommandResultSchema } from "~/authoring-mcp/schema/EditorMcpCommandResultSchema";
 import type { EditorMcpCommandSchema } from "~/authoring-mcp/schema/EditorMcpCommandSchema";
 import type { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";

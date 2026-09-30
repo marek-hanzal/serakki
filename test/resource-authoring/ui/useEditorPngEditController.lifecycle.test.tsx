@@ -14,6 +14,7 @@ import type {
 	ProjectRepository as ProjectRepositoryContext,
 	ProjectRepositoryService,
 } from "~/project-authoring/service/ProjectRepository";
+import type { EditorResourceFiles as EditorResourceFilesContext } from "~/resource-authoring/service/EditorResourceFiles";
 import type { ProjectWriteAdmission as ProjectWriteAdmissionContext } from "~/project-authoring/service/ProjectWriteAdmission";
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import type { EditorUnsavedChangesSession } from "~/authoring-session/service/EditorUnsavedChanges";
@@ -70,6 +71,13 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { createProjectWriteAdmissionFx } = await import(
 		"~/project-authoring/fx/createProjectWriteAdmissionFx"
 	);
+	const { EditorResourceFiles } = await import(
+		"~/resource-authoring/service/EditorResourceFiles"
+	);
+	const { createElectronEditorResourceFilesFx } = await import(
+		"~/resource-authoring/fx/createElectronEditorResourceFilesFx"
+	);
+	const resourceFiles = Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki));
 	const admission = Effect.runSync(createProjectWriteAdmissionFx);
 	const repository = {
 		...UnavailableEditorProjectRepository,
@@ -80,12 +88,13 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 		effect: EffectModule.Effect<
 			unknown,
 			unknown,
-			ProjectRepositoryContext | ProjectWriteAdmissionContext
+			ProjectRepositoryContext | ProjectWriteAdmissionContext | EditorResourceFilesContext
 		>,
 	) =>
 		effect.pipe(
 			Effect.provideService(ProjectRepository, repository),
 			Effect.provideService(ProjectWriteAdmission, admission),
+			Effect.provideService(EditorResourceFiles, resourceFiles),
 		);
 	return {
 		RendererRuntime: {
@@ -93,21 +102,27 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 				effect: EffectModule.Effect<
 					unknown,
 					unknown,
-					ProjectRepositoryContext | ProjectWriteAdmissionContext
+					| ProjectRepositoryContext
+					| ProjectWriteAdmissionContext
+					| EditorResourceFilesContext
 				>,
 			) => Effect.runPromise(provideRepositoryFn(effect)),
 			runPromiseExit: (
 				effect: EffectModule.Effect<
 					unknown,
 					unknown,
-					ProjectRepositoryContext | ProjectWriteAdmissionContext
+					| ProjectRepositoryContext
+					| ProjectWriteAdmissionContext
+					| EditorResourceFilesContext
 				>,
 			) => Effect.runPromiseExit(provideRepositoryFn(effect)),
 			runSync: (
 				effect: EffectModule.Effect<
 					unknown,
 					unknown,
-					ProjectRepositoryContext | ProjectWriteAdmissionContext
+					| ProjectRepositoryContext
+					| ProjectWriteAdmissionContext
+					| EditorResourceFilesContext
 				>,
 			) => Effect.runSync(provideRepositoryFn(effect)),
 		},

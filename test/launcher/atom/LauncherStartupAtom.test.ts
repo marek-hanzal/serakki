@@ -67,6 +67,7 @@ const prepareDefaultStartupFn = () => {
 		),
 	});
 	registry.set(RendererLifecycleOwnerAtom, {
+		subscribeCloseFailuresFx: () => Effect.void,
 		forceCloseFx: Effect.void,
 		requestCloseFx: Effect.void,
 		waitUntilVisibleFx: Effect.succeed(0),

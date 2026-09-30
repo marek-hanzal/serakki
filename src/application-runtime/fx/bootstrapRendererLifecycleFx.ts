@@ -9,7 +9,7 @@ import { createRendererLifecycleFx } from "~/application-runtime/fx/createRender
 export const bootstrapRendererLifecycleFx = Effect.fn("bootstrapRendererLifecycleFx")(function* (
 	lifecycleApi: Pick<
 		SerakkiElectronApi.Api["lifecycle"],
-		"forceCloseFn" | "requestCloseFn" | "waitUntilVisibleFn"
+		"forceCloseFn" | "requestCloseFn" | "waitUntilVisibleFn" | "onCloseFailedFn"
 	>,
 ) {
 	const lifecycle = yield* createRendererLifecycleFx(lifecycleApi);

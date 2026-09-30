@@ -1,12 +1,12 @@
 import { useAtom } from "@effect/atom-react";
 import { useEffect } from "react";
+import { Effect } from "effect";
+import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
-import { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
+import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 
 import { EditorMcpCommandAtom } from "~/authoring-mcp/atom/EditorMcpCommandAtom";
-
-const parseEditorMcpOverviewFn = (candidate: unknown) =>
-	EditorMcpOverviewSchema.safeParse(candidate);
 
 export namespace useEditorMcpOverviewController {
 	export interface Output {
@@ -32,14 +32,28 @@ export const useEditorMcpOverviewController = (): useEditorMcpOverviewController
 		dispatchFn({
 			type: "read",
 		});
-		return window.serakki.editorMcp.onOverviewChangedFn((candidate) => {
-			const parsed = parseEditorMcpOverviewFn(candidate);
-			if (!parsed.success) return;
-			dispatchFn({
-				type: "synchronize",
-				overview: parsed.data,
-			});
+		const controller = new AbortController();
+		void RendererRuntime.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const mcp = yield* EditorMcp;
+					yield* mcp.subscribeOverviewFx((overview) =>
+						dispatchFn({
+							type: "synchronize",
+							overview,
+						}),
+					);
+					yield* Effect.never;
+				}),
+			),
+			{
+				signal: controller.signal,
+			},
+		).catch((cause) => {
+			if (!controller.signal.aborted)
+				console.error("Serakki editor MCP overview subscription failed.", cause);
 		});
+		return () => controller.abort();
 	}, [
 		dispatchFn,
 	]);

@@ -4,6 +4,7 @@ import { useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
@@ -17,6 +18,7 @@ const readErrorMessageFn = (error: unknown) =>
 const refreshEditorProjectCommandAtom = RendererRuntime.runSync(
 	Effect.gen(function* () {
 		const repository = yield* ProjectRepository;
+		const host = yield* EditorProjectHost;
 		const writeAdmission = yield* ProjectWriteAdmission;
 		const unsavedChanges = yield* EditorUnsavedChanges;
 		return Atom.family((projectId: string) =>
@@ -29,6 +31,7 @@ const refreshEditorProjectCommandAtom = RendererRuntime.runSync(
 						projectId,
 					}).pipe(
 						Effect.provideService(ProjectRepository, repository),
+						Effect.provideService(EditorProjectHost, host),
 						Effect.provideService(ProjectWriteAdmission, writeAdmission),
 						Effect.provideService(EditorUnsavedChanges, unsavedChanges),
 					),

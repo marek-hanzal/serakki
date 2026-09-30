@@ -125,6 +125,7 @@ describe("MainMenu", () => {
 			RendererLifecycleOwnerAtom,
 			Effect.runSync(
 				createRendererLifecycleFx({
+					onCloseFailedFn: () => () => undefined,
 					forceCloseFn: () => undefined,
 					requestCloseFn: requestClose,
 					waitUntilVisibleFn: () => Promise.resolve(performance.now()),

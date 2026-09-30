@@ -38,6 +38,26 @@ beforeEach(() => {
 	});
 });
 
+vi.mock("~/application-runtime/service/RendererRuntime", async () => {
+	const { Effect } = await import("effect");
+	const { EditorMcp } = await import("~/authoring-mcp/service/EditorMcp");
+	const { createElectronEditorMcpFx } = await import(
+		"~/authoring-mcp/fx/createElectronEditorMcpFx"
+	);
+	const service = Effect.runSync(createElectronEditorMcpFx(() => window.serakki.editorMcp));
+	return {
+		RendererRuntime: {
+			runSync: (
+				effect: import("effect").Effect.Effect<
+					unknown,
+					unknown,
+					import("~/authoring-mcp/service/EditorMcp").EditorMcp
+				>,
+			) => Effect.runSync(effect.pipe(Effect.provideService(EditorMcp, service))),
+		},
+	};
+});
+
 const registries: AtomRegistry.AtomRegistry[] = [];
 
 const createRegistry = () => {

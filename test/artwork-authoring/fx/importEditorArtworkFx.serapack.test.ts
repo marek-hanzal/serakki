@@ -6,6 +6,8 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { describe, expect, it, vi } from "vitest";
 
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
+import { createElectronEditorResourceFilesFx } from "~/resource-authoring/fx/createElectronEditorResourceFilesFx";
 import { importEditorArtworkFx } from "~/artwork-authoring/fx/importEditorArtworkFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
@@ -59,6 +61,10 @@ describe("Artwork Authoring importEditorArtworkFx from Serapack", () => {
 				source: "serapack",
 			}).pipe(
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
+				Effect.provideService(
+					EditorResourceFiles,
+					Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki)),
+				),
 				Effect.provideService(
 					ProjectWriteAdmission,
 					Effect.runSync(createProjectWriteAdmissionFx),

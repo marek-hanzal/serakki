@@ -1,5 +1,6 @@
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { Effect } from "effect";
+import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 
 import type { EditorBuildRepositoryService } from "~/editor-build/service/EditorBuildRepository";
 import { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
@@ -7,14 +8,21 @@ import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteA
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
 
 /** Creates the Electron-backed proxy for exact revision-pinned Editor Build operations. */
-export const createElectronEditorBuildRepositoryFx = Effect.gen(function* () {
+export const createElectronEditorBuildRepositoryFx = Effect.fn(
+	"createElectronEditorBuildRepositoryFx",
+)(function* (
+	readApiFn: () => Pick<
+		SerakkiElectronApi.Api["editor"],
+		"saveBuildVersionFn" | "buildProjectFn"
+	>,
+) {
 	const admission = yield* ProjectWriteAdmission;
 	return {
 		saveBuildVersionFx: (request) =>
 			admission.admitWriteFx(
 				"save-build-version",
 				invokeProjectTransportFx({
-					callFn: () => window.serakki.editor.saveBuildVersionFn(request),
+					callFn: () => readApiFn().saveBuildVersionFn(request),
 					operation: "save-build-version",
 					parseFn: (value) => VersionPartsSchema.parse(value),
 					requestMessage: "The editor IPC request failed.",
@@ -25,7 +33,7 @@ export const createElectronEditorBuildRepositoryFx = Effect.gen(function* () {
 			admission.admitWriteFx(
 				"build-project",
 				invokeProjectTransportFx({
-					callFn: () => window.serakki.editor.buildProjectFn(request),
+					callFn: () => readApiFn().buildProjectFn(request),
 					operation: "build-project",
 					parseFn: (value) => EditorProjectBuildSchema.parse(value),
 					requestMessage: "The editor IPC request failed.",

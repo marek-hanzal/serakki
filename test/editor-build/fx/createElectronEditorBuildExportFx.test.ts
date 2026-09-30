@@ -3,11 +3,11 @@
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { saveEditorBuildFx } from "~/editor-build/fx/saveEditorBuildFx";
+import { createElectronEditorBuildExportFx } from "~/editor-build/fx/createElectronEditorBuildExportFx";
 
 afterEach(() => vi.restoreAllMocks());
 
-describe("Editor Build saveEditorBuildFx", () => {
+describe("Editor Build export transport", () => {
 	it("asks main to save the exact local Build identity", async () => {
 		const saveProjectBuild = vi.fn(async () => ({
 			type: "success" as const,
@@ -23,7 +23,9 @@ describe("Editor Build saveEditorBuildFx", () => {
 		});
 
 		await Effect.runPromise(
-			saveEditorBuildFx({
+			Effect.runSync(
+				createElectronEditorBuildExportFx(() => window.serakki.editor),
+			).saveArtifactFx({
 				projectId: "project",
 				version: "1.0",
 				size: 2,

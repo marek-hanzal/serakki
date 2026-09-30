@@ -63,6 +63,7 @@ describe("Launcher catalog integration", () => {
 			RendererLifecycleOwnerAtom,
 			Effect.runSync(
 				createRendererLifecycleFx({
+					onCloseFailedFn: () => () => undefined,
 					forceCloseFn: () => undefined,
 					requestCloseFn: () => Promise.resolve(),
 					waitUntilVisibleFn: () => Promise.resolve(performance.now()),

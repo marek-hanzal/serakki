@@ -9,6 +9,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
+import { createElectronEditorResourceFilesFx } from "~/resource-authoring/fx/createElectronEditorResourceFilesFx";
 import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorResourcesFx";
 import {
 	editorTestPayload,
@@ -66,6 +68,12 @@ describe("native resource import settlement", () => {
 				Effect.runPromise(
 					importEditorResourcesFx(props).pipe(
 						Effect.provideService(ProjectWriteAdmission, admission),
+						Effect.provideService(
+							EditorResourceFiles,
+							Effect.runSync(
+								createElectronEditorResourceFilesFx(() => window.serakki),
+							),
+						),
 						Effect.provideService(AtomRegistry.AtomRegistry, registry),
 					),
 				),
@@ -104,6 +112,10 @@ describe("native resource import settlement", () => {
 		const fiber = Effect.runFork(
 			importEditorResourcesFx(props).pipe(
 				Effect.provideService(ProjectWriteAdmission, admission),
+				Effect.provideService(
+					EditorResourceFiles,
+					Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki)),
+				),
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 			),
 		);

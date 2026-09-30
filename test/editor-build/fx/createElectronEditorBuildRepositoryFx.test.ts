@@ -35,7 +35,7 @@ const readTypedFailure = async <Value>(effect: Effect.Effect<Value, unknown>) =>
 const createRepository = () => {
 	const admission = Effect.runSync(createProjectWriteAdmissionFx);
 	return Effect.runSync(
-		createElectronEditorBuildRepositoryFx.pipe(
+		createElectronEditorBuildRepositoryFx(() => window.serakki.editor).pipe(
 			Effect.provideService(ProjectWriteAdmission, admission),
 		),
 	);

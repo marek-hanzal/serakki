@@ -4,11 +4,8 @@ import * as Atom from "effect/reactivity/Atom";
 
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import {
-	type ProjectDescriptor,
-	ProjectDescriptorSchema,
-} from "~/project-authoring/schema/ProjectDescriptorSchema";
-import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
+import type { ProjectDescriptor } from "~/project-authoring/schema/ProjectDescriptorSchema";
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
@@ -92,6 +89,7 @@ const ProjectCatalogCommandStateAtom = Atom.make<ProjectCatalogCommandAtom.State
 }).pipe(Atom.keepAlive);
 
 const editorProjectRepository = RendererRuntime.runSync(ProjectRepository);
+const editorProjectHost = RendererRuntime.runSync(EditorProjectHost);
 
 const publishCommandFailureFx = (cause: Cause.Cause<unknown>) =>
 	Cause.hasInterruptsOnly(cause)
@@ -118,14 +116,7 @@ const ProjectCatalogCommandRunnerAtom = Atom.fn(
 			}
 			if (command.action === "dismiss-invalid-project") {
 				const result = yield* Effect.exit(
-					invokeProjectTransportFx({
-						callFn: () => window.serakki.editor.dismissInvalidProjectFn(command.root),
-						operation: "dismiss-invalid-project",
-						parseFn: () => undefined,
-						requestMessage:
-							"The blocked Editor project could not be removed from Recent.",
-						responseMessage: "The Editor project dismissal response is invalid.",
-					}),
+					editorProjectHost.dismissInvalidProjectFx(command.root),
 				);
 				if (Exit.isFailure(result)) return yield* publishCommandFailureFx(result.cause);
 				yield* Atom.set(ProjectCatalogCommandStateAtom, {
@@ -137,13 +128,7 @@ const ProjectCatalogCommandRunnerAtom = Atom.fn(
 			}
 			if (command.action === "open-project-folder") {
 				const result = yield* Effect.exit(
-					invokeProjectTransportFx({
-						callFn: () => window.serakki.editor.openProjectDirectoryFn(command.root),
-						operation: "open-project-directory",
-						parseFn: () => undefined,
-						requestMessage: "The invalid Editor project folder request failed.",
-						responseMessage: "The invalid Editor project folder response is invalid.",
-					}),
+					editorProjectHost.openProjectDirectoryFx(command.root),
 				);
 				if (Exit.isFailure(result)) return yield* publishCommandFailureFx(result.cause);
 				yield* Atom.set(ProjectCatalogCommandStateAtom, {
@@ -156,14 +141,7 @@ const ProjectCatalogCommandRunnerAtom = Atom.fn(
 					? createFreshProjectFx(command.projectId).pipe(
 							Effect.provideService(ProjectRepository, editorProjectRepository),
 						)
-					: invokeProjectTransportFx({
-							callFn: () => window.serakki.editor.importJsonDirectoryFn(),
-							operation: "import-json-directory",
-							parseFn: (value) =>
-								value === null ? null : ProjectDescriptorSchema.parse(value),
-							requestMessage: "The editor JSON import request failed.",
-							responseMessage: "The editor JSON import response is invalid.",
-						});
+					: editorProjectHost.importJsonDirectoryFx;
 			const result = yield* Effect.exit(operation);
 			if (Exit.isFailure(result)) return yield* publishCommandFailureFx(result.cause);
 			if (result.value === null) {

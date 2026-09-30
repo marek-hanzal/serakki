@@ -103,6 +103,24 @@ vi.mock("effect/reactivity/Atom", async (importOriginal) => {
 	};
 });
 
+vi.mock("~/editor-build/service/EditorBuildExport", async () => {
+	const { Effect } = await import("effect");
+	return {
+		EditorBuildExport: Effect.succeed({
+			saveArtifactFx: () => Effect.die("Unexpected Build export."),
+		}),
+	};
+});
+
+vi.mock("~/project-authoring/service/EditorProjectHost", async () => {
+	const { Effect } = await import("effect");
+	return {
+		EditorProjectHost: Effect.succeed({
+			exportJsonDirectoryFx: () => Effect.die("Unexpected source export."),
+		}),
+	};
+});
+
 vi.mock("~/editor-build/service/EditorBuildRepository", async () => {
 	const { Effect } = await import("effect");
 	return {

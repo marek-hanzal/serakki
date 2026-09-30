@@ -12,8 +12,6 @@ import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProj
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
-import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
-import { readProjectFx } from "~/project-authoring/fx/readProjectFx";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
@@ -23,11 +21,45 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { createElectronGameSaveStorageFx } from "~/game-persistence/fx/createElectronGameSaveStorageFx";
 
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
+import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
+import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
+import { createElectronEditorMcpFx } from "~/authoring-mcp/fx/createElectronEditorMcpFx";
+import { createElectronEditorMcpBoardBridgeFx } from "~/authoring-mcp/fx/createElectronEditorMcpBoardBridgeFx";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
+import { createElectronEditorResourceFilesFx } from "~/resource-authoring/fx/createElectronEditorResourceFilesFx";
+import { EditorBuildExport } from "~/editor-build/service/EditorBuildExport";
+import { createElectronEditorBuildExportFx } from "~/editor-build/fx/createElectronEditorBuildExportFx";
+
 const RendererAtomRegistryLayer = Layer.succeed(AtomRegistry.AtomRegistry, RendererAtomRegistry);
 
-const EditorRepositoriesLayer = Layer.mergeAll(
-	Layer.effect(EditorBuildRepository, createElectronEditorBuildRepositoryFx),
-	Layer.effect(ProjectRepository, createElectronProjectRepositoryFx),
+// Native groups are resolved at invocation: command Atom construction must not
+// require a mounted preload bridge during SSR or renderer-module admission.
+const EditorCapabilitiesLayer = Layer.mergeAll(
+	Layer.effect(
+		EditorBuildRepository,
+		createElectronEditorBuildRepositoryFx(() => window.serakki.editor),
+	),
+	Layer.effect(
+		ProjectRepository,
+		createElectronProjectRepositoryFx(() => window.serakki.editor),
+	),
+	Layer.effect(
+		EditorProjectHost,
+		createElectronEditorProjectHostFx(() => window.serakki.editor),
+	),
+	Layer.effect(
+		EditorMcp,
+		createElectronEditorMcpFx(() => window.serakki.editorMcp),
+	),
+	Layer.effect(
+		EditorResourceFiles,
+		createElectronEditorResourceFilesFx(() => window.serakki),
+	),
+	Layer.effect(
+		EditorBuildExport,
+		createElectronEditorBuildExportFx(() => window.serakki.editor),
+	),
 ).pipe(Layer.provideMerge(Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx)));
 
 const EditorUnsavedChangesLayer = Layer.effect(
@@ -45,63 +77,31 @@ const EditorBoardGameLayer = Layer.effectDiscard(
 		Effect.gen(function* () {
 			const owner = yield* createEditorBoardGameResourceFx();
 			yield* Atom.set(EditorBoardGameResourceOwnerAtom, owner);
-			const activeCommands = new Map<string, AbortController>();
-			const unsubscribeFn =
-				(typeof window === "undefined"
+			const api = typeof window === "undefined" ? undefined : window.serakki?.editorMcp;
+			const bridge =
+				api?.onBoardCommandFn === undefined
 					? undefined
-					: window.serakki?.editorMcp?.onBoardCommandFn?.((request) => {
-							const controller = new AbortController();
-							activeCommands.set(request.id, controller);
-							void RendererRuntime.runPromise(
-								Effect.gen(function* () {
-									const input = BoardCommandSchema.parse({
-										commands: request.commands,
-									});
-									const project = yield* readProjectFx({
-										projectId: request.projectId,
-									});
-									return yield* owner.runCommandsFx(project, input.commands);
-								}),
-								{
-									signal: controller.signal,
-								},
-							)
-								.then(
-									(result) =>
-										window.serakki.editorMcp.respondBoardCommandFn({
-											id: request.id,
-											result,
-										}),
-									(cause) =>
-										window.serakki.editorMcp.respondBoardCommandFn({
-											id: request.id,
-											error:
-												cause instanceof Error
-													? cause.message
-													: String(cause),
-										}),
-								)
-								.finally(() => activeCommands.delete(request.id));
-						})) ?? (() => undefined);
-			const unsubscribeCancelFn =
-				(typeof window === "undefined"
-					? undefined
-					: window.serakki?.editorMcp?.onBoardCommandCancelFn?.((id) =>
-							activeCommands.get(id)?.abort(),
-						)) ?? (() => undefined);
+					: yield* createElectronEditorMcpBoardBridgeFx({
+							api,
+							owner,
+							runEffectFn: (effect, options) =>
+								RendererRuntime.runPromise(effect, options),
+						}).pipe(
+							Effect.onError(() =>
+								owner.shutdownFx.pipe(
+									Effect.ensuring(
+										Atom.set(EditorBoardGameResourceOwnerAtom, undefined),
+									),
+								),
+							),
+						);
 			return {
 				owner,
-				unsubscribeFn,
-				unsubscribeCancelFn,
-				activeCommands,
+				bridge,
 			};
 		}),
-		({ owner, unsubscribeFn, unsubscribeCancelFn, activeCommands }) =>
-			Effect.sync(() => {
-				unsubscribeFn();
-				unsubscribeCancelFn();
-				for (const command of activeCommands.values()) command.abort();
-			}).pipe(
+		({ owner, bridge }) =>
+			(bridge?.shutdownFx ?? Effect.void).pipe(
 				Effect.andThen(owner.shutdownFx),
 				Effect.ensuring(Atom.set(EditorBoardGameResourceOwnerAtom, undefined)),
 			),
@@ -116,6 +116,10 @@ const EditorBoardGameLayer = Layer.effectDiscard(
  */
 export const RendererRuntime: ManagedRuntime.ManagedRuntime<
 	| AtomRegistry.AtomRegistry
+	| EditorProjectHost
+	| EditorMcp
+	| EditorResourceFiles
+	| EditorBuildExport
 	| EditorBuildRepository
 	| ProjectRepository
 	| ProjectWriteAdmission
@@ -125,7 +129,7 @@ export const RendererRuntime: ManagedRuntime.ManagedRuntime<
 > = ManagedRuntime.make(
 	Layer.mergeAll(
 		RendererAtomRegistryLayer,
-		EditorRepositoriesLayer,
+		EditorCapabilitiesLayer,
 		EditorBoardGameLayer,
 		EditorUnsavedChangesLayer,
 		GameEngineResourceLayer({

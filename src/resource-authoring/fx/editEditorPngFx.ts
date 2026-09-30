@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
 import { validateEditorArtworkFileFx } from "~/artwork-authoring/fx/validateEditorArtworkFileFx";
@@ -72,7 +73,9 @@ export const editEditorPngFx = Effect.fn("editEditorPngFx")(function* ({
 								...(type === "artwork"
 									? yield* validateEditorArtworkFileFx(file, resourceUid)
 									: yield* validateEditorImageFileFx(file, resourceUid)),
-								path: window.serakki.file.readPathFn(file),
+								path: yield* Effect.flatMap(EditorResourceFiles, (files) =>
+									files.readSourcePathFx(file),
+								),
 								title,
 							};
 				const saved = yield* repository.replaceResourceFx({

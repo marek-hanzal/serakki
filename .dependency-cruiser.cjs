@@ -10,8 +10,11 @@ const routeCompositionPattern =
 	"^(?:(?:website/)?src/@routes(?:/|$)|(?:website/)?src/_route[.]ts$)";
 const electronContractPattern = "^electron/contract(?:/|$)";
 const electronPreloadPattern = "^electron/preload(?:/|$)";
-const authoringMcpTransportSchemaPattern =
-	"^src/authoring-mcp/schema/(?:BoardCommand|EditorMcp(?:CommandResult|Command|Configuration|Overview))Schema[.]ts$";
+const editorTransportPayloadSchemaPattern =
+	"^src/(?:authoring-mcp/schema/(?:BoardCommand|EditorMcp(?:CommandResult|Command|Configuration|Overview))Schema|project-authoring/schema/EditorSourceExportSchema)[.]ts$";
+const authoringMcpBackendPattern =
+	"^src/authoring-mcp/(?:auth|fx|http|schema|storage|tool|tunnel|type)(?:/|$)";
+const authoringMcpElectronFactoryPattern = "^src/authoring-mcp/fx/createElectron[^/]+Fx[.]ts$";
 const filesystemWritePattern = "^src/filesystem-write(?:/|$)";
 const gameValuePattern = "^src/game-value(?:/|$)";
 const itemRevisionPattern = "^src/item-revision(?:/|$)";
@@ -436,10 +439,24 @@ module.exports = {
 				"The Node-compatible MCP backend owns its semantic contracts without depending on the Electron transport seam.",
 			severity: "error",
 			from: {
-				path: "^src/authoring-mcp/(?:auth|fx|http|schema|storage|tool|tunnel|type)(?:/|$)",
+				path: authoringMcpBackendPattern,
+				pathNot: authoringMcpElectronFactoryPattern,
 			},
 			to: {
 				path: electronContractPattern,
+			},
+		},
+		{
+			name: "authoring-mcp-backend-does-not-import-electron-factories",
+			comment:
+				"Explicit renderer Electron factories may bind the preload contract; the Node-compatible MCP backend never consumes those bindings.",
+			severity: "error",
+			from: {
+				path: authoringMcpBackendPattern,
+				pathNot: authoringMcpElectronFactoryPattern,
+			},
+			to: {
+				path: authoringMcpElectronFactoryPattern,
 			},
 		},
 		{
@@ -454,20 +471,20 @@ module.exports = {
 				path: "^(?:src|electron)(?:/|$)|^node_modules/electron(?:/|$)",
 				pathNot: [
 					electronContractPattern,
-					authoringMcpTransportSchemaPattern,
+					editorTransportPayloadSchemaPattern,
 				],
 			},
 		},
 		{
-			name: "electron-contract-uses-authoring-mcp-schemas-as-types-only",
+			name: "electron-contract-uses-editor-payloads-as-types-only",
 			comment:
-				"Electron transport refers to MCP-owned payloads without executing or re-owning their schemas.",
+				"Electron transport refers to Editor-owned payloads without executing or re-owning their schemas.",
 			severity: "error",
 			from: {
 				path: electronContractPattern,
 			},
 			to: {
-				path: authoringMcpTransportSchemaPattern,
+				path: editorTransportPayloadSchemaPattern,
 				dependencyTypesNot: [
 					"type-only",
 				],

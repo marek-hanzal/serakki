@@ -8,6 +8,7 @@ import { type ChangeEventHandler, type RefObject, useRef } from "react";
 import { importEditorArtworkFx } from "~/artwork-authoring/fx/importEditorArtworkFx";
 import { EditorResourceOptimizationAtom } from "~/resource-authoring/atom/EditorResourceOptimizationAtom";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
@@ -60,12 +61,18 @@ type ImportEditorArtworkProps =
 	  };
 
 const importEditorArtworkCommandAtom = RendererRuntime.runSync(
-	Effect.map(ProjectWriteAdmission, (admission) =>
-		Atom.fn((variables: ImportEditorArtworkProps) =>
-			importEditorArtworkFx(variables).pipe(
-				Effect.provideService(ProjectWriteAdmission, admission),
-			),
-		).pipe(Atom.withLabel("EditorArtworkImport"), Atom.setIdleTTL(0)),
+	Effect.map(
+		Effect.all([
+			ProjectWriteAdmission,
+			EditorResourceFiles,
+		]),
+		([admission, resourceFiles]) =>
+			Atom.fn((variables: ImportEditorArtworkProps) =>
+				importEditorArtworkFx(variables).pipe(
+					Effect.provideService(ProjectWriteAdmission, admission),
+					Effect.provideService(EditorResourceFiles, resourceFiles),
+				),
+			).pipe(Atom.withLabel("EditorArtworkImport"), Atom.setIdleTTL(0)),
 	),
 );
 

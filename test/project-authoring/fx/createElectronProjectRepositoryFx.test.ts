@@ -1,9 +1,9 @@
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
-// @vitest-environment jsdom
 
 import { Cause, Effect, Exit, Option } from "effect";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
 import { createElectronProjectRepositoryFx } from "~/project-authoring/fx/createElectronProjectRepositoryFx";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
@@ -41,8 +41,8 @@ const project: EditorProjectTransport.Project = {
 	resources: editorTestResources,
 };
 
-const installEditorApi = () => {
-	const editor: Window["serakki"]["editor"] = {
+const createEditorApi = () => {
+	const editor: SerakkiElectronApi.Api["editor"] = {
 		saveBuildVersionFn: vi.fn(async ({ version }) => success(version)),
 		buildProjectFn: vi.fn(async () => {
 			throw new Error("Unexpected build.");
@@ -121,12 +121,6 @@ const installEditorApi = () => {
 			}),
 		),
 	};
-	Object.defineProperty(window, "serakki", {
-		configurable: true,
-		value: {
-			editor,
-		},
-	});
 	return editor;
 };
 
@@ -144,26 +138,22 @@ const readTypedFailure = async <Value>(effect: Effect.Effect<Value, ProjectRepos
 	return failure.value;
 };
 
-const createRepository = () => {
+const createRepository = (editor: SerakkiElectronApi.Api["editor"]) => {
 	const admission = Effect.runSync(createProjectWriteAdmissionFx);
 	return {
 		admission,
 		repository: Effect.runSync(
-			createElectronProjectRepositoryFx.pipe(
+			createElectronProjectRepositoryFx(() => editor).pipe(
 				Effect.provideService(ProjectWriteAdmission, admission),
 			),
 		),
 	};
 };
 
-afterEach(() => {
-	Reflect.deleteProperty(window, "serakki");
-});
-
 describe("createElectronProjectRepositoryFx", () => {
 	it("admits audio metadata saves only outside project replacement and preserves returned names", async () => {
-		const editor = installEditorApi();
-		const { repository, admission } = createRepository();
+		const editor = createEditorApi();
+		const { repository, admission } = createRepository(editor);
 		const request = {
 			projectId: project.projectId,
 			expectedRevision: project.revision,
@@ -201,8 +191,8 @@ describe("createElectronProjectRepositoryFx", () => {
 	});
 
 	it("creates a fresh project over IPC using only its ID", async () => {
-		const editor = installEditorApi();
-		const { repository } = createRepository();
+		const editor = createEditorApi();
+		const { repository } = createRepository(editor);
 
 		await Effect.runPromise(
 			repository.createProjectFx({
@@ -218,7 +208,7 @@ describe("createElectronProjectRepositoryFx", () => {
 	});
 
 	it("preserves a stable server failure envelope as one typed repository failure", async () => {
-		const editor = installEditorApi();
+		const editor = createEditorApi();
 		vi.mocked(editor.listProjectsFn).mockResolvedValueOnce({
 			type: "failure",
 			error: {
@@ -226,7 +216,7 @@ describe("createElectronProjectRepositoryFx", () => {
 				message: "The editor service is unavailable.",
 			},
 		});
-		const { repository } = createRepository();
+		const { repository } = createRepository(editor);
 
 		const failure = await readTypedFailure(repository.listProjectsFx);
 
@@ -239,13 +229,13 @@ describe("createElectronProjectRepositoryFx", () => {
 	});
 
 	it("rejects malformed result envelopes as typed boundary failures", async () => {
-		const editor = installEditorApi();
+		const editor = createEditorApi();
 		const invalidEnvelope = {
 			type: "invalid-envelope",
 			// biome-ignore lint/nursery/noUnsafeTypeAssertion: This intentionally malformed IPC envelope tests the boundary's runtime rejection.
 		} as never;
 		vi.mocked(editor.listProjectsFn).mockResolvedValueOnce(invalidEnvelope);
-		const { repository } = createRepository();
+		const { repository } = createRepository(editor);
 
 		const envelopeFailure = await readTypedFailure(repository.listProjectsFx);
 
@@ -256,7 +246,7 @@ describe("createElectronProjectRepositoryFx", () => {
 	});
 
 	it("preserves a main-process invalid request as a typed repository failure", async () => {
-		const editor = installEditorApi();
+		const editor = createEditorApi();
 		vi.mocked(editor.readProjectFn).mockResolvedValueOnce({
 			type: "failure",
 			error: {
@@ -264,7 +254,7 @@ describe("createElectronProjectRepositoryFx", () => {
 				message: "The editor project request is invalid.",
 			},
 		});
-		const { repository } = createRepository();
+		const { repository } = createRepository(editor);
 
 		const failure = await readTypedFailure(repository.readProjectFx(""));
 
@@ -331,7 +321,7 @@ describe("createElectronProjectRepositoryFx", () => {
 			},
 		},
 	])("rejects $reason in both project reads and commits as typed failures", async ({ patch }) => {
-		const editor = installEditorApi();
+		const editor = createEditorApi();
 		vi.mocked(editor.readProjectFn).mockResolvedValueOnce(
 			success({
 				...project,
@@ -344,7 +334,7 @@ describe("createElectronProjectRepositoryFx", () => {
 				...patch,
 			}),
 		);
-		const { repository } = createRepository();
+		const { repository } = createRepository(editor);
 
 		const projectFailure = await readTypedFailure(repository.readProjectFx(project.projectId));
 		const commitFailure = await readTypedFailure(
@@ -366,14 +356,14 @@ describe("createElectronProjectRepositoryFx", () => {
 	});
 
 	it("rejects commits that do not advance their previous revision", async () => {
-		const editor = installEditorApi();
+		const editor = createEditorApi();
 		vi.mocked(editor.upsertItemFn).mockResolvedValueOnce(
 			success({
 				...commit,
 				previousRevision: commit.revision,
 			}),
 		);
-		const { repository } = createRepository();
+		const { repository } = createRepository(editor);
 		const failure = await readTypedFailure(
 			repository.upsertItemFx({
 				projectId: project.projectId,
@@ -388,7 +378,7 @@ describe("createElectronProjectRepositoryFx", () => {
 	});
 
 	it("rejects malformed resource metadata before exposing the project", async () => {
-		const editor = installEditorApi();
+		const editor = createEditorApi();
 		vi.mocked(editor.readProjectFn).mockResolvedValueOnce(
 			success({
 				...project,
@@ -398,7 +388,7 @@ describe("createElectronProjectRepositoryFx", () => {
 				})),
 			}),
 		);
-		const { repository } = createRepository();
+		const { repository } = createRepository(editor);
 		const failure = await readTypedFailure(repository.readProjectFx(project.projectId));
 		expect(failure).toMatchObject({
 			operation: "read-project",
@@ -407,7 +397,7 @@ describe("createElectronProjectRepositoryFx", () => {
 	});
 
 	it("rejects note responses that escape the requested project or note identity", async () => {
-		const editor = installEditorApi();
+		const editor = createEditorApi();
 		vi.mocked(editor.listNotesFn).mockResolvedValueOnce(
 			success([
 				{
@@ -432,7 +422,7 @@ describe("createElectronProjectRepositoryFx", () => {
 				updatedAtMs: 2,
 			}),
 		);
-		const { repository } = createRepository();
+		const { repository } = createRepository(editor);
 
 		const listFailure = await readTypedFailure(repository.listNotesFx("project-one"));
 		const updateFailure = await readTypedFailure(
@@ -457,12 +447,12 @@ describe("createElectronProjectRepositoryFx", () => {
 	});
 
 	it("forwards matching resource optimization progress and releases the listener", async () => {
-		const editor = installEditorApi();
-		const { repository } = createRepository();
+		const editor = createEditorApi();
+		const { repository } = createRepository(editor);
 		const onProgressFn = vi.fn();
 		const unsubscribeFn = vi.fn();
 		let reportProgressFn:
-			| Parameters<Window["serakki"]["editor"]["onOptimizeResourcesProgressFn"]>[0]
+			| Parameters<SerakkiElectronApi.Api["editor"]["onOptimizeResourcesProgressFn"]>[0]
 			| undefined;
 		vi.mocked(editor.onOptimizeResourcesProgressFn).mockImplementation((listenerFn) => {
 			reportProgressFn = listenerFn;

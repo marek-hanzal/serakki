@@ -1,6 +1,6 @@
 import { writeApplicationLogFx } from "~/application-diagnostics/fx/writeApplicationLogFx";
 import { useAtom } from "@effect/atom-react";
-import { Effect } from "effect";
+import { Effect, Fiber } from "effect";
 import {
 	createContext,
 	createElement,
@@ -9,10 +9,11 @@ import {
 	type PropsWithChildren,
 } from "react";
 
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
 import type { Project } from "~/project-authoring/type/Project";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { readProjectFx } from "~/project-authoring/fx/readProjectFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
@@ -28,21 +29,15 @@ export const EditorProjectProvider = ({
 }>) => {
 	const [project, publishFn] = useAtom(EditorProjectAtom(loaded.projectId));
 	useLayoutEffect(() => {
-		const projectId = IdSchema.parse(loaded.projectId);
+		const projectId = loaded.projectId;
 		void RendererRuntime.runPromise(
-			Effect.tryPromise({
-				try: () => window.serakki.editorMcp.setProjectContextFn(projectId),
-				catch: (cause) => cause,
-			}),
+			Effect.flatMap(EditorMcp, (mcp) => mcp.setProjectContextFx(projectId)),
 		).catch((cause) =>
 			console.error("Serakki editor MCP project context could not be set.", cause),
 		);
 		return () => {
 			void RendererRuntime.runPromise(
-				Effect.tryPromise({
-					try: () => window.serakki.editorMcp.clearProjectContextFn(projectId),
-					catch: (cause) => cause,
-				}),
+				Effect.flatMap(EditorMcp, (mcp) => mcp.clearProjectContextFx(projectId)),
 			).catch((cause) =>
 				console.error("Serakki editor MCP project context could not be cleared.", cause),
 			);
@@ -60,7 +55,7 @@ export const EditorProjectProvider = ({
 	]);
 	useLayoutEffect(() => {
 		let mounted = true;
-		const unsubscribeFn = window.serakki.editor.onProjectChangedFn((projectId) => {
+		const onProjectChangedFn = (projectId: string) => {
 			if (projectId !== loaded.projectId) return;
 			void RendererRuntime.runPromise(
 				readProjectFx({
@@ -92,10 +87,17 @@ export const EditorProjectProvider = ({
 						cause,
 					),
 				);
-		});
+		};
+		const fiber = RendererRuntime.runFork(
+			Effect.scoped(
+				Effect.flatMap(EditorProjectHost, (host) =>
+					host.subscribeProjectChangesFx(onProjectChangedFn),
+				).pipe(Effect.andThen(Effect.never)),
+			),
+		);
 		return () => {
 			mounted = false;
-			unsubscribeFn();
+			void RendererRuntime.runPromise(Fiber.interrupt(fiber));
 		};
 	}, [
 		loaded.projectId,

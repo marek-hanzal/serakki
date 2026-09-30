@@ -1,6 +1,6 @@
 import { useAtomSet } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
-import { Effect } from "effect";
+import { Effect, Fiber } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useEffect, useState } from "react";
 
@@ -10,6 +10,7 @@ import { useEditorProjectRefreshController } from "~/authoring-session/ui/useEdi
 import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { readRendererLifecycleFx } from "~/application-runtime/fx/readRendererLifecycleFx";
 
 const waitForEditorProjectWritesCommandAtom = RendererRuntime.runSync(
 	Effect.map(ProjectRepository, (repository) =>
@@ -59,7 +60,20 @@ export const useEditorShellCommands = ({
 		projectId,
 	});
 
-	useEffect(() => window.serakki.lifecycle.onCloseFailedFn(() => setExitPendingFn(false)), []);
+	useEffect(() => {
+		const subscription = RendererRuntime.runFork(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const lifecycle = yield* readRendererLifecycleFx();
+					yield* lifecycle.subscribeCloseFailuresFx(() => setExitPendingFn(false));
+					yield* Effect.never;
+				}),
+			),
+		);
+		return () => {
+			RendererRuntime.runFork(Fiber.interrupt(subscription));
+		};
+	}, []);
 
 	const closeFn = async () => {
 		if (exitPending || refresh.pending || writeAdmission.isNavigationBlockedFn()) return;

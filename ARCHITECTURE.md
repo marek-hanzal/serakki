@@ -63,6 +63,8 @@ TanStack Start routes `/api` and OAuth metadata requests to the Editor MCP handl
 
 Application Runtime also owns the renderer's one process-lifetime Atom registry/runtime bridge. It installs exact lower capabilities and never becomes a second source of their state. Ordinary components, callbacks and IPC handlers do not create private runtimes or Promise schedulers.
 
+Editor operations consume domain-owned Effect capabilities: Project Repository for canonical CRUD, Editor Project Host for native source/catalog actions and external invalidation, Editor Resource Files for selected native sources, Editor Build Repository and Export for compilation and artifact export, and Editor MCP for its client operations. Their Electron factories receive explicit narrow transport getters from `RendererRuntime`; the getters are resolved only during operations or subscription admission, so constructing command Atoms never requires preload. Editor UI and authoring operations do not access `window.serakki`. Renderer Lifecycle owns native close-failure subscriptions. Scope owns invalidation/overview/close subscriptions; the process-owned MCP Board bridge stops producers and aborts requests before Board shutdown. These boundaries change neither the filesystem authority nor the one renderer runtime/registry. Shared application settings, clipboard and diagnostics retain their independent platform bindings.
+
 Each live Game owns one child Game Session runtime and Scope. HMR may restart application state; it is not an ownership handoff.
 
 ## Runtime

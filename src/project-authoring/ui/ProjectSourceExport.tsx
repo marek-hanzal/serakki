@@ -4,22 +4,14 @@ import * as Atom from "effect/reactivity/Atom";
 import { FolderOutput } from "lucide-react";
 import { useCallback } from "react";
 
-import { EditorSourceExportSchema } from "~electron/contract/editor/EditorSourceExportSchema";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
+const editorProjectHost = RendererRuntime.runSync(EditorProjectHost);
 const exportProjectSourceAtom = Atom.family((projectId: string) =>
-	Atom.fn(() =>
-		invokeProjectTransportFx({
-			callFn: () => window.serakki.editor.exportJsonDirectoryFn(projectId),
-			operation: "export-json-directory",
-			parseFn: (value) => (value === null ? null : EditorSourceExportSchema.parse(value)),
-			requestMessage: "The editor JSON export request failed.",
-			responseMessage: "The editor JSON export response is invalid.",
-		}),
-	).pipe(Atom.setIdleTTL(0)),
+	Atom.fn(() => editorProjectHost.exportJsonDirectoryFx(projectId)).pipe(Atom.setIdleTTL(0)),
 );
 
 /** Owns portable project export independently from Editor Build artifact publication. */

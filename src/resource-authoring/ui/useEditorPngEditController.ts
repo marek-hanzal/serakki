@@ -1,5 +1,6 @@
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
@@ -61,8 +62,9 @@ const editEditorPngCommandAtom = RendererRuntime.runSync(
 		Effect.all([
 			ProjectRepository,
 			ProjectWriteAdmission,
+			EditorResourceFiles,
 		]),
-		([repository, admission]) =>
+		([repository, admission, files]) =>
 			Atom.family((projectId: string) => {
 				const commandFn = (type: "artwork" | "image") =>
 					Atom.fn((props: EditEditorPngCommandProps) =>
@@ -73,6 +75,7 @@ const editEditorPngCommandAtom = RendererRuntime.runSync(
 						}).pipe(
 							Effect.provideService(ProjectRepository, repository),
 							Effect.provideService(ProjectWriteAdmission, admission),
+							Effect.provideService(EditorResourceFiles, files),
 						),
 					).pipe(Atom.setIdleTTL(0));
 				return {

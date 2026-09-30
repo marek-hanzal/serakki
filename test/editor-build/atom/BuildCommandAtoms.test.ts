@@ -10,6 +10,15 @@ const state = vi.hoisted(() => ({
 	saveBuildVersionFx: vi.fn(),
 }));
 
+vi.mock("~/editor-build/service/EditorBuildExport", async () => {
+	const { Effect } = await import("effect");
+	return {
+		EditorBuildExport: Effect.succeed({
+			saveArtifactFx: () => Effect.die("Unexpected Build export."),
+		}),
+	};
+});
+
 vi.mock("~/editor-build/service/EditorBuildRepository", async () => {
 	const { Effect } = await import("effect");
 	return {

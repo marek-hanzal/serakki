@@ -7,6 +7,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
+import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
@@ -141,6 +143,10 @@ const runRefresh = async (
 				projectId: project.projectId,
 			}).pipe(
 				Effect.provideService(ProjectRepository, repository),
+				Effect.provideService(
+					EditorProjectHost,
+					Effect.runSync(createElectronEditorProjectHostFx(() => window.serakki.editor)),
+				),
 				Effect.provideService(ProjectWriteAdmission, writeAdmission),
 				Effect.provideService(EditorUnsavedChanges, unsaved),
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),

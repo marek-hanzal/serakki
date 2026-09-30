@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { z } from "zod";
 
+import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
 import { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
@@ -55,182 +56,202 @@ const callFx = <Value, Parsed>(
 	});
 
 /** Creates an infallible renderer proxy; editor availability is queried separately. */
-export const createElectronProjectRepositoryFx = Effect.gen(function* () {
-	const admission = yield* ProjectWriteAdmission;
-	const writeFx = <Value>(
-		operation: ProjectRepositoryOperation,
-		effect: Effect.Effect<Value, ProjectRepositoryError, never>,
-	) => admission.admitWriteFx(operation, effect);
-	return {
-		awaitIdleFx: callFx(
-			"await-idle",
-			() => window.serakki.editor.awaitIdleFn(),
-			() => undefined,
-		),
-		createProjectFx: (request) =>
-			writeFx(
-				"create-project",
-				callFx(
+export const createElectronProjectRepositoryFx = (
+	readApiFn: () => Pick<
+		SerakkiElectronApi.Api["editor"],
+		| "awaitIdleFn"
+		| "createNoteFn"
+		| "createProjectFn"
+		| "deleteItemFn"
+		| "deleteNoteFn"
+		| "deleteProjectFn"
+		| "deleteResourceFn"
+		| "listNotesFn"
+		| "listProjectsFn"
+		| "onOptimizeResourcesProgressFn"
+		| "optimizeResourcesFn"
+		| "readProjectFn"
+		| "replaceConfigFn"
+		| "replaceResourceFn"
+		| "saveResourceMetadataFn"
+		| "updateNoteFn"
+		| "upsertItemFn"
+	>,
+) =>
+	Effect.gen(function* () {
+		const admission = yield* ProjectWriteAdmission;
+		const writeFx = <Value>(
+			operation: ProjectRepositoryOperation,
+			effect: Effect.Effect<Value, ProjectRepositoryError, never>,
+		) => admission.admitWriteFx(operation, effect);
+		return {
+			awaitIdleFx: callFx(
+				"await-idle",
+				() => readApiFn().awaitIdleFn(),
+				() => undefined,
+			),
+			createProjectFx: (request) =>
+				writeFx(
 					"create-project",
-					() => window.serakki.editor.createProjectFn(request.config.meta.id),
-					parseProjectFn,
-				),
-			),
-		deleteProjectFx: (projectId) =>
-			writeFx(
-				"delete-project",
-				callFx(
-					"delete-project",
-					() => window.serakki.editor.deleteProjectFn(projectId),
-					() => undefined,
-				),
-			),
-		createNoteFx: (request) =>
-			writeFx(
-				"create-note",
-				callFx(
-					"create-note",
-					() => window.serakki.editor.createNoteFn(request),
-					(value) => {
-						const note = NoteSchema.parse(value);
-						if (note.projectId !== request.projectId)
-							throw new Error(
-								"Editor note project identity does not match the request.",
-							);
-						return note;
-					},
-				),
-			),
-		deleteNoteFx: (request) =>
-			writeFx(
-				"delete-note",
-				callFx(
-					"delete-note",
-					() => window.serakki.editor.deleteNoteFn(request),
-					() => undefined,
-				),
-			),
-		deleteItemFx: (request) =>
-			writeFx(
-				"delete-item",
-				callFx(
-					"delete-item",
-					() => window.serakki.editor.deleteItemFn(request),
-					parseCommitFn,
-				),
-			),
-		saveResourceMetadataFx: (request) =>
-			writeFx(
-				"save-resource-metadata",
-				callFx(
-					"save-resource-metadata",
-					() => window.serakki.editor.saveResourceMetadataFn(request),
-					parseProjectFn,
-				),
-			),
-		deleteResourceFx: (request) =>
-			writeFx(
-				"delete-resource",
-				callFx(
-					"delete-resource",
-					() => window.serakki.editor.deleteResourceFn(request),
-					parseProjectFn,
-				),
-			),
-		listProjectsFx: callFx(
-			"list-projects",
-			() => window.serakki.editor.listProjectsFn(),
-			(value) => ProjectCandidateSchema.array().parse(value),
-		),
-		optimizeResourcesFx: ({ onProgressFn, ...request }) =>
-			writeFx(
-				"optimize-resources",
-				Effect.acquireUseRelease(
-					Effect.sync(() =>
-						onProgressFn === undefined
-							? undefined
-							: window.serakki.editor.onOptimizeResourcesProgressFn((progress) => {
-									const parsed =
-										optimizeResourcesProgressSchema.safeParse(progress);
-									if (!parsed.success) return;
-									if (
-										parsed.data.projectId === request.projectId &&
-										parsed.data.expectedRevision === request.expectedRevision
-									)
-										onProgressFn({
-											completedResourceCount:
-												parsed.data.completedResourceCount,
-											phase: parsed.data.phase,
-											totalResourceCount: parsed.data.totalResourceCount,
-										});
-								}),
+					callFx(
+						"create-project",
+						() => readApiFn().createProjectFn(request.config.meta.id),
+						parseProjectFn,
 					),
-					() =>
-						callFx(
-							"optimize-resources",
-							() => window.serakki.editor.optimizeResourcesFn(request),
-							(value) => optimizeResourcesResultSchema.parse(value),
+				),
+			deleteProjectFx: (projectId) =>
+				writeFx(
+					"delete-project",
+					callFx(
+						"delete-project",
+						() => readApiFn().deleteProjectFn(projectId),
+						() => undefined,
+					),
+				),
+			createNoteFx: (request) =>
+				writeFx(
+					"create-note",
+					callFx(
+						"create-note",
+						() => readApiFn().createNoteFn(request),
+						(value) => {
+							const note = NoteSchema.parse(value);
+							if (note.projectId !== request.projectId)
+								throw new Error(
+									"Editor note project identity does not match the request.",
+								);
+							return note;
+						},
+					),
+				),
+			deleteNoteFx: (request) =>
+				writeFx(
+					"delete-note",
+					callFx(
+						"delete-note",
+						() => readApiFn().deleteNoteFn(request),
+						() => undefined,
+					),
+				),
+			deleteItemFx: (request) =>
+				writeFx(
+					"delete-item",
+					callFx("delete-item", () => readApiFn().deleteItemFn(request), parseCommitFn),
+				),
+			saveResourceMetadataFx: (request) =>
+				writeFx(
+					"save-resource-metadata",
+					callFx(
+						"save-resource-metadata",
+						() => readApiFn().saveResourceMetadataFn(request),
+						parseProjectFn,
+					),
+				),
+			deleteResourceFx: (request) =>
+				writeFx(
+					"delete-resource",
+					callFx(
+						"delete-resource",
+						() => readApiFn().deleteResourceFn(request),
+						parseProjectFn,
+					),
+				),
+			listProjectsFx: callFx(
+				"list-projects",
+				() => readApiFn().listProjectsFn(),
+				(value) => ProjectCandidateSchema.array().parse(value),
+			),
+			optimizeResourcesFx: ({ onProgressFn, ...request }) =>
+				writeFx(
+					"optimize-resources",
+					Effect.acquireUseRelease(
+						Effect.sync(() =>
+							onProgressFn === undefined
+								? undefined
+								: readApiFn().onOptimizeResourcesProgressFn((progress) => {
+										const parsed =
+											optimizeResourcesProgressSchema.safeParse(progress);
+										if (!parsed.success) return;
+										if (
+											parsed.data.projectId === request.projectId &&
+											parsed.data.expectedRevision ===
+												request.expectedRevision
+										)
+											onProgressFn({
+												completedResourceCount:
+													parsed.data.completedResourceCount,
+												phase: parsed.data.phase,
+												totalResourceCount: parsed.data.totalResourceCount,
+											});
+									}),
 						),
-					(unsubscribeFn) => Effect.sync(() => unsubscribeFn?.()),
+						() =>
+							callFx(
+								"optimize-resources",
+								() => readApiFn().optimizeResourcesFn(request),
+								(value) => optimizeResourcesResultSchema.parse(value),
+							),
+						(unsubscribeFn) => Effect.sync(() => unsubscribeFn?.()),
+					),
 				),
-			),
-		listNotesFx: (projectId) =>
-			callFx(
-				"list-notes",
-				() => window.serakki.editor.listNotesFn(projectId),
-				(value) => {
-					const notes = NoteSchema.array().parse(value);
-					if (notes.some((note) => note.projectId !== projectId))
-						throw new Error("Editor note stream identity does not match the request.");
-					return notes;
-				},
-			),
-		readProjectFx: (projectId) =>
-			callFx(
-				"read-project",
-				() => window.serakki.editor.readProjectFn(projectId),
-				(value) => (value === null ? null : parseProjectFn(value)),
-			),
-		replaceConfigFx: (request) =>
-			writeFx(
-				"replace-config",
+			listNotesFx: (projectId) =>
 				callFx(
-					"replace-config",
-					() => window.serakki.editor.replaceConfigFn(request),
-					parseCommitFn,
-				),
-			),
-		replaceResourceFx: (request) =>
-			writeFx(
-				"replace-resource",
-				callFx(
-					"replace-resource",
-					() => window.serakki.editor.replaceResourceFn(request),
-					parseProjectFn,
-				),
-			),
-		upsertItemFx: (request) =>
-			writeFx(
-				"upsert-item",
-				callFx(
-					"upsert-item",
-					() => window.serakki.editor.upsertItemFn(request),
-					parseCommitFn,
-				),
-			),
-		updateNoteFx: (request) =>
-			writeFx(
-				"update-note",
-				callFx(
-					"update-note",
-					() => window.serakki.editor.updateNoteFn(request),
+					"list-notes",
+					() => readApiFn().listNotesFn(projectId),
 					(value) => {
-						const note = NoteSchema.parse(value);
-						if (note.projectId !== request.projectId || note.noteId !== request.noteId)
-							throw new Error("Editor note identity does not match the request.");
-						return note;
+						const notes = NoteSchema.array().parse(value);
+						if (notes.some((note) => note.projectId !== projectId))
+							throw new Error(
+								"Editor note stream identity does not match the request.",
+							);
+						return notes;
 					},
 				),
-			),
-	} satisfies ProjectRepositoryService;
-});
+			readProjectFx: (projectId) =>
+				callFx(
+					"read-project",
+					() => readApiFn().readProjectFn(projectId),
+					(value) => (value === null ? null : parseProjectFn(value)),
+				),
+			replaceConfigFx: (request) =>
+				writeFx(
+					"replace-config",
+					callFx(
+						"replace-config",
+						() => readApiFn().replaceConfigFn(request),
+						parseCommitFn,
+					),
+				),
+			replaceResourceFx: (request) =>
+				writeFx(
+					"replace-resource",
+					callFx(
+						"replace-resource",
+						() => readApiFn().replaceResourceFn(request),
+						parseProjectFn,
+					),
+				),
+			upsertItemFx: (request) =>
+				writeFx(
+					"upsert-item",
+					callFx("upsert-item", () => readApiFn().upsertItemFn(request), parseCommitFn),
+				),
+			updateNoteFx: (request) =>
+				writeFx(
+					"update-note",
+					callFx(
+						"update-note",
+						() => readApiFn().updateNoteFn(request),
+						(value) => {
+							const note = NoteSchema.parse(value);
+							if (
+								note.projectId !== request.projectId ||
+								note.noteId !== request.noteId
+							)
+								throw new Error("Editor note identity does not match the request.");
+							return note;
+						},
+					),
+				),
+		} satisfies ProjectRepositoryService;
+	});

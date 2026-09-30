@@ -8,6 +8,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProjectCatalogCommandAtom } from "~/project-authoring/atom/ProjectCatalogCommandAtom";
 import { useProjectCatalogActions } from "~/project-authoring/ui/useProjectCatalogActions";
+import type { EditorProjectHost as EditorProjectHostContext } from "~/project-authoring/service/EditorProjectHost";
 import type { ProjectRepository as ProjectRepositoryContext } from "~/project-authoring/service/ProjectRepository";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -28,6 +29,11 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { Effect } = await import("effect");
 	const { ProjectRepository } = await import("~/project-authoring/service/ProjectRepository");
+	const { EditorProjectHost } = await import("~/project-authoring/service/EditorProjectHost");
+	const { createElectronEditorProjectHostFx } = await import(
+		"~/project-authoring/fx/createElectronEditorProjectHostFx"
+	);
+	const host = Effect.runSync(createElectronEditorProjectHostFx(() => window.serakki.editor));
 	const { UnavailableEditorProjectRepository } = await import(
 		"~test/support/createTestRendererRuntime"
 	);
@@ -37,8 +43,19 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	};
 	return {
 		RendererRuntime: {
-			runSync: (effect: EffectModule.Effect<unknown, unknown, ProjectRepositoryContext>) =>
-				Effect.runSync(effect.pipe(Effect.provideService(ProjectRepository, repository))),
+			runSync: (
+				effect: EffectModule.Effect<
+					unknown,
+					unknown,
+					ProjectRepositoryContext | EditorProjectHostContext
+				>,
+			) =>
+				Effect.runSync(
+					effect.pipe(
+						Effect.provideService(ProjectRepository, repository),
+						Effect.provideService(EditorProjectHost, host),
+					),
+				),
 		},
 	};
 });

@@ -48,6 +48,7 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 				RendererLifecycleOwnerAtom,
 				Effect.runSync(
 					createRendererLifecycleFx({
+						onCloseFailedFn: () => () => undefined,
 						forceCloseFn: () => undefined,
 						requestCloseFn: () => Promise.resolve(),
 						waitUntilVisibleFn: () => visible,
