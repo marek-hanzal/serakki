@@ -24,7 +24,7 @@ function HomePage() {
 			<Hero />
 			<div className="paper">
 				<Downloads />
-				<GameOverview />
+				<GameOverview examples="intro" />
 				<EditorOverview />
 			</div>
 			<GameplaySample />

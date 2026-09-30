@@ -57,6 +57,8 @@ web-ready resources live in `public/media/`; everything in `public/` is public.
 The long gameplay sample remains the complete recording and loads on demand.
 All four short examples are interactive Boards: `board-demo/ui/BoardDemo.tsx` keeps
 a prerendered poster and lazily loads `LiveBoard` after “Try it yourself”.
+The landing page shows only the fire and tools examples, starting with copy beside
+the Board. `/game/` retains all four examples and its original alternating order.
 `demo-game/fx/createDemoGameFx.ts` owns a canonical in-memory Game Session and
 explicit local artwork URLs. `board-demo/fx/createDemoBoardFx.ts` adds the shared Pixi scene
 and local textures in one scope, released in reverse dependency order.

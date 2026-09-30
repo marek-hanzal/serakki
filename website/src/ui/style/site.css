@@ -178,6 +178,22 @@ p {
 	grid-column: 2;
 	grid-row: 1;
 }
+.clips[data-ui-layout="copy-first"] > figure:nth-child(odd) {
+	grid-template-columns: 420px 700px;
+}
+.clips[data-ui-layout="copy-first"] > figure:nth-child(even) {
+	grid-template-columns: 700px 420px;
+}
+.clips[data-ui-layout="copy-first"] > figure:nth-child(odd) .board-demo,
+.clips[data-ui-layout="copy-first"] > figure:nth-child(even) .clip-copy {
+	grid-column: 2;
+	grid-row: 1;
+}
+.clips[data-ui-layout="copy-first"] > figure:nth-child(odd) .clip-copy,
+.clips[data-ui-layout="copy-first"] > figure:nth-child(even) .board-demo {
+	grid-column: 1;
+	grid-row: 1;
+}
 .clips > figure:nth-child(even) .clip-copy {
 	grid-column: 1;
 	grid-row: 1;

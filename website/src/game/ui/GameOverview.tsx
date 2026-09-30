@@ -1,7 +1,13 @@
 import { ProductionDemo } from "../../production-demo/ui/ProductionDemo";
 import { BoardDemo } from "../../board-demo/ui/BoardDemo";
 
-export function GameOverview({ heading: Heading = "h2" }: { readonly heading?: "h1" | "h2" }) {
+export function GameOverview({
+	heading: Heading = "h2",
+	examples = "all",
+}: {
+	readonly heading?: "h1" | "h2";
+	readonly examples?: "all" | "intro";
+}) {
 	return (
 		<section
 			data-ui="GameOverview"
@@ -46,7 +52,10 @@ export function GameOverview({ heading: Heading = "h2" }: { readonly heading?: "
 					<p>You don’t have to get it right. Just stay curious.</p>
 				</div>
 			</div>
-			<div className="clips">
+			<div
+				className="clips"
+				data-ui-layout={examples === "intro" ? "copy-first" : undefined}
+			>
 				<figure>
 					<BoardDemo
 						demo="campfire"
@@ -100,56 +109,64 @@ export function GameOverview({ heading: Heading = "h2" }: { readonly heading?: "
 						</p>
 					</figcaption>
 				</figure>
-				<figure>
-					<BoardDemo
-						demo="water"
-						poster="/media/board-demo/water-poster.jpg"
-						alt="A bucket of water and an empty well in Serakki."
-					>
-						Drop the bucket of water onto the empty well. See where the water ends up.
-					</BoardDemo>
-					<figcaption className="clip-copy">
-						<span className="highlight-label">03 / Take it literally</span>
-						<h3>Exactly what you asked for.</h3>
-						<p className="clip-lead">
-							You have a bucket of water. You have a well. An excellent plan.
-						</p>
-						<p>
-							Bring them together and see what the world makes of your instructions.
-							The water ends up in the well, along with a small reminder that getting
-							what you asked for isn’t always getting what you meant.
-						</p>
-						<p className="clip-note">
-							<strong>Perfectly reasonable. Slightly ridiculous.</strong>
-							Serakki has a straight face and occasionally a very literal sense of
-							humour.
-						</p>
-					</figcaption>
-				</figure>
-				<figure>
-					<BoardDemo
-						demo="animals"
-						poster="/media/board-demo/animals-poster.jpg"
-						alt="A beagle puppy and a fawn side by side in Serakki."
-					>
-						Bring the puppy and the fawn together. They can stay like this.
-					</BoardDemo>
-					<figcaption className="clip-copy">
-						<span className="highlight-label">04 / Make a little company</span>
-						<h3>Two little lives. One happy accident.</h3>
-						<p className="clip-lead">A curious puppy meets an equally curious fawn.</p>
-						<p>
-							Bring them together and leave the busywork for a moment. The board is
-							home to more than resources and recipes. Sometimes the best thing you
-							can make is a little company.
-						</p>
-						<p className="clip-note">
-							<strong>Not every discovery needs a job.</strong>
-							There’s room for useful things, unlikely things, and things you simply
-							like having around.
-						</p>
-					</figcaption>
-				</figure>
+				{examples === "all" ? (
+					<>
+						<figure>
+							<BoardDemo
+								demo="water"
+								poster="/media/board-demo/water-poster.jpg"
+								alt="A bucket of water and an empty well in Serakki."
+							>
+								Drop the bucket of water onto the empty well. See where the water
+								ends up.
+							</BoardDemo>
+							<figcaption className="clip-copy">
+								<span className="highlight-label">03 / Take it literally</span>
+								<h3>Exactly what you asked for.</h3>
+								<p className="clip-lead">
+									You have a bucket of water. You have a well. An excellent plan.
+								</p>
+								<p>
+									Bring them together and see what the world makes of your
+									instructions. The water ends up in the well, along with a small
+									reminder that getting what you asked for isn’t always getting
+									what you meant.
+								</p>
+								<p className="clip-note">
+									<strong>Perfectly reasonable. Slightly ridiculous.</strong>
+									Serakki has a straight face and occasionally a very literal
+									sense of humour.
+								</p>
+							</figcaption>
+						</figure>
+						<figure>
+							<BoardDemo
+								demo="animals"
+								poster="/media/board-demo/animals-poster.jpg"
+								alt="A beagle puppy and a fawn side by side in Serakki."
+							>
+								Bring the puppy and the fawn together. They can stay like this.
+							</BoardDemo>
+							<figcaption className="clip-copy">
+								<span className="highlight-label">04 / Make a little company</span>
+								<h3>Two little lives. One happy accident.</h3>
+								<p className="clip-lead">
+									A curious puppy meets an equally curious fawn.
+								</p>
+								<p>
+									Bring them together and leave the busywork for a moment. The
+									board is home to more than resources and recipes. Sometimes the
+									best thing you can make is a little company.
+								</p>
+								<p className="clip-note">
+									<strong>Not every discovery needs a job.</strong>
+									There’s room for useful things, unlikely things, and things you
+									simply like having around.
+								</p>
+							</figcaption>
+						</figure>
+					</>
+				) : null}
 			</div>
 			<div className="game-highlights">
 				<article className="game-highlight">
