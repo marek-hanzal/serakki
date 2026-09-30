@@ -33,6 +33,7 @@ const buildSuccessFn = (
 	AsyncResult.success({
 		artifact,
 		mountedRevision,
+		mountedReplacementEpoch: 0,
 	});
 
 const unusedResourceDiagnostic = {
@@ -58,6 +59,7 @@ const state = vi.hoisted(() => {
 		exportResults: new Map<string, unknown>(),
 		installResults: new Map<string, unknown>(),
 		project,
+		replacementEpoch: 0,
 	};
 });
 
@@ -112,6 +114,13 @@ vi.mock("~/authoring-session/atom/EditorProjectAtom", () => ({
 	EditorProjectAtom: () => ({}),
 }));
 
+vi.mock("~/authoring-session/atom/EditorProjectReplacementEpochAtom", () => ({
+	EditorProjectReplacementEpochAtom: (key: string) => ({
+		kind: "replacement",
+		key,
+	}),
+}));
+
 vi.mock("@effect/atom-react", () => ({
 	useAtomSet: (atom: {
 		readonly kind:
@@ -136,6 +145,7 @@ vi.mock("@effect/atom-react", () => ({
 	},
 	useAtomValue: (atom: {
 		readonly kind:
+			| "replacement"
 			| "build"
 			| "catalog"
 			| "dismiss-validation"
@@ -146,6 +156,7 @@ vi.mock("@effect/atom-react", () => ({
 		readonly key: string;
 	}) =>
 		match(atom.kind)
+			.with("replacement", () => state.replacementEpoch)
 			.with("build", () => state.buildResult)
 			.with("dismiss-validation", () => state.dismissedValidations.get(atom.key))
 			.with("catalog", () => state.catalogState)
@@ -244,6 +255,7 @@ const testTranslator = createTranslatorFn({
 });
 let controller: ReturnType<typeof useEditorBuildController> | undefined;
 beforeEach(() => {
+	state.replacementEpoch = 0;
 	controller = undefined;
 	state.project = {
 		projectId: "editor-test",
@@ -321,6 +333,18 @@ const renderController = async () => {
 };
 
 describe("EditorBuild", () => {
+	it("invalidates a retained artifact after same-marker project replacement", async () => {
+		const artifact = createArtifact("a".repeat(64), 0);
+		state.buildResult = buildSuccessFn(artifact);
+		const render = await renderController();
+		expect(controller?.artifact).toEqual(artifact);
+		state.replacementEpoch = 1;
+		await render();
+		expect(controller?.project.revision).toBe(0);
+		expect(controller?.artifact).toBeUndefined();
+		expect(controller?.buildStatus).toBe("stale");
+		expect(controller?.installAvailable).toBe(false);
+	});
 	it("keeps structured validation diagnostics distinct from operational failures", async () => {
 		const diagnostics = [
 			{

@@ -12,6 +12,7 @@ import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErr
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { BuildCommandAtoms } from "~/editor-build/atom/BuildCommandAtoms";
+import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 
 export type EditorBuildFailure =
 	| {
@@ -77,7 +78,7 @@ export namespace useEditorBuildArtifactController {
 	}
 }
 
-/** Owns one project's build command and admission of its exact current-revision artifact. */
+/** Owns Build settlement and current revision/replacement admission of its artifact. */
 export const useEditorBuildArtifactController = ({
 	canBuild,
 	version,
@@ -91,7 +92,12 @@ export const useEditorBuildArtifactController = ({
 	const setDismissedValidationFn = useAtomSet(dismissedValidationAtom);
 	const built =
 		AsyncResult.isSuccess(buildResult) && !buildResult.waiting ? buildResult.value : undefined;
-	const artifact = built?.mountedRevision === project.revision ? built.artifact : undefined;
+	const replacementEpoch = useAtomValue(EditorProjectReplacementEpochAtom(project.projectId));
+	const artifact =
+		built?.mountedRevision === project.revision &&
+		built.mountedReplacementEpoch === replacementEpoch
+			? built.artifact
+			: undefined;
 	const artifactStale = built !== undefined && artifact === undefined;
 	const buildError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(buildResult));
 	const buildFailure = readEditorBuildFailureFn(buildError);

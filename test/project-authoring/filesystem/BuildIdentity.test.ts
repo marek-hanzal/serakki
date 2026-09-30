@@ -1,0 +1,230 @@
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { Effect, FileSystem, SubscriptionRef } from "effect";
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { GameFileSchema } from "~/game-config-source/schema/GameFileSchema";
+
+import { prepareProjectGameFx } from "~/editor-build/fx/prepareProjectGameFx";
+import { installBuiltEditorSerapackFx } from "~/editor-build/fx/installBuiltEditorSerapackFx";
+import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
+import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
+import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
+import {
+	createProjectTestHarness,
+	type ProjectTestHarness,
+} from "./support/createProjectTestHarness";
+
+let harness: ProjectTestHarness;
+beforeEach(async () => {
+	harness = await createProjectTestHarness("serakki-build-identity-");
+});
+afterEach(async () => harness.close());
+
+const setupFn = async (installedMajor?: number) => {
+	const fileSystem = Effect.runSync(
+		FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+	);
+	const sourceReadFn = vi.fn();
+	const repository = await harness.openRepository({
+		...fileSystem,
+		readFileString: (path, options) =>
+			fileSystem.readFileString(path, options).pipe(
+				Effect.tap(() =>
+					Effect.sync(() => {
+						if (path.endsWith("game.json")) sourceReadFn();
+					}),
+				),
+			),
+	});
+	const project = await harness.createProject(repository, "project-identity");
+	const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
+	if (root === null) throw new Error("Missing project root.");
+	let installed: ReadonlyArray<SerapackDescriptor> =
+		installedMajor === undefined
+			? []
+			: [
+					{
+						packageId: project.projectId,
+						title: "Installed",
+						version: `${installedMajor}.0`,
+						contentHash: "a".repeat(64),
+						projectRevision: project.revision,
+						serakki: SerakkiAppVersion,
+						source: "user",
+						provenance: {
+							type: "community",
+						},
+					},
+				];
+	const consumeFx = vi.fn((path: string) =>
+		readSerapackFileLayoutFx(path).pipe(
+			Effect.map((layout) => {
+				const descriptor: SerapackDescriptor = {
+					packageId: project.projectId,
+					title: "Installed",
+					version: layout.manifest.version,
+					contentHash: layout.contentHash,
+					projectRevision: layout.manifest.projectRevision,
+					serakki: layout.manifest.serakki,
+					source: "user",
+					provenance: {
+						type: "community",
+					},
+				};
+				installed = [
+					descriptor,
+				];
+				return descriptor;
+			}),
+			Effect.provide(NodeServices.layer),
+		),
+	);
+	const catalog = Effect.runSync(
+		createSerapackCatalogFx({
+			listFx: Effect.sync(() => installed),
+			installFx: (request) =>
+				repository.withProjectBuildPathFx(
+					{
+						projectId: request.packageId,
+						expectedRevision: request.expectedRevision,
+						contentHash: request.contentHash,
+						requireCurrentProject: true,
+					},
+					consumeFx,
+				),
+		}),
+	);
+	await Effect.runPromise(catalog.refreshFx);
+	const playFn = () =>
+		Effect.runPromise(
+			prepareProjectGameFx(project.projectId, catalog).pipe(
+				Effect.provideService(ProjectRepository, repository),
+				Effect.provideService(EditorBuildRepository, repository),
+			),
+		);
+	const replaceFromDiskFn = async () => {
+		const path = join(root, "game.json");
+		const config = GameFileSchema.parse(JSON.parse(await readFile(path, "utf8")));
+		config.meta.title = "Replaced content";
+		await writeFile(path, JSON.stringify(config));
+		return Effect.runPromise(repository.refreshProjectFx(project.projectId));
+	};
+	return {
+		repository,
+		project,
+		catalog,
+		playFn,
+		replaceFromDiskFn,
+		consumeFx,
+		sourceReadFn,
+	};
+};
+
+it("reuses unchanged native builds across detached reads and Notes, but Play rebuilds a same-marker replacement", async () => {
+	const { repository, project, catalog, playFn, replaceFromDiskFn, consumeFx, sourceReadFn } =
+		await setupFn();
+	await expect(playFn()).resolves.toEqual({
+		type: "ready",
+		packageId: project.projectId,
+	});
+	const first = Effect.runSync(SubscriptionRef.get(catalog.state));
+	if (first.type !== "ready") throw new Error("Missing installed package.");
+	const reads = sourceReadFn.mock.calls.length;
+	expect(reads).toBeGreaterThan(0);
+	await Effect.runPromise(repository.readProjectFx(project.projectId));
+	await Effect.runPromise(
+		repository.createNoteFx({
+			projectId: project.projectId,
+			content: "Note",
+			itemUids: [],
+			resourceUids: [],
+		}),
+	);
+	await playFn();
+	expect(sourceReadFn).toHaveBeenCalledTimes(reads);
+	expect(consumeFx).toHaveBeenCalledTimes(1);
+	const fresh = await replaceFromDiskFn();
+	expect(fresh.revision).toBe(project.revision);
+	await playFn();
+	expect(sourceReadFn.mock.calls.length).toBeGreaterThan(reads);
+	expect(consumeFx).toHaveBeenCalledTimes(2);
+	const next = Effect.runSync(SubscriptionRef.get(catalog.state));
+	if (next.type !== "ready") throw new Error("Missing installed replacement.");
+	expect(next.serapacks[0]?.contentHash).not.toBe(first.serapacks[0]?.contentHash);
+	expect(next.serapacks[0]?.projectRevision).toBe(project.revision);
+});
+
+it.each([
+	"refresh",
+	"commit",
+	"version",
+] as const)(
+	"rejects delayed major confirmation after %s before consuming the artifact",
+	async (change) => {
+		const { repository, project, catalog, playFn, replaceFromDiskFn, consumeFx } =
+			await setupFn(2);
+		const prepared = await playFn();
+		if (prepared.type !== "confirmation") throw new Error("Expected major confirmation.");
+		const before = Effect.runSync(SubscriptionRef.get(catalog.state));
+		if (change === "refresh") await replaceFromDiskFn();
+		if (change === "commit")
+			await Effect.runPromise(
+				repository.replaceConfigFx({
+					projectId: project.projectId,
+					expectedRevision: project.revision,
+					config: {
+						...serializeGameConfigFn(project.config),
+						meta: {
+							...project.config.meta,
+							title: "Changed",
+						},
+					},
+				}),
+			);
+		if (change === "version")
+			await Effect.runPromise(
+				repository.saveBuildVersionFx({
+					projectId: project.projectId,
+					version: {
+						major: 3,
+						minor: 0,
+					},
+				}),
+			);
+		await expect(
+			Effect.runPromise(
+				installBuiltEditorSerapackFx({
+					artifact: prepared.artifact,
+					confirmation: prepared.confirmation,
+					catalog,
+				}),
+			),
+		).rejects.toMatchObject({
+			operation: "read-project-build",
+			cause: expect.objectContaining({
+				message:
+					"The selected Editor build no longer matches the current project. Build again.",
+			}),
+		});
+		expect(consumeFx).not.toHaveBeenCalled();
+		expect(Effect.runSync(SubscriptionRef.get(catalog.state))).toEqual(before);
+		// Export still pins the exact old bytes; it does not admit installation into the current project.
+		await expect(
+			Effect.runPromise(
+				repository.withProjectBuildPathFx(
+					{
+						projectId: project.projectId,
+						contentHash: prepared.artifact.contentHash,
+						expectedRevision: prepared.artifact.revision,
+					},
+					() => Effect.succeed("export"),
+				),
+			),
+		).resolves.toBe("export");
+	},
+);

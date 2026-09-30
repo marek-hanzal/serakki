@@ -7,6 +7,7 @@ import { Effect } from "effect";
 import { vi } from "vitest";
 import { ElectronMainError } from "~electron/main/ElectronMainError";
 import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
+import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import { readElectronHarness } from "./electron";
 import { saveKey } from "./invokeArguments";
 
@@ -47,7 +48,12 @@ export const cleanupRegisteredIpcHarnesses = async () => {
 	for (const dispose of disposers.splice(0)) await dispose();
 };
 
-export const createRegisteredIpcHarness = async () => {
+export const createRegisteredIpcHarness = async (
+	editorProjectServiceOwnership: EditorProjectServiceOwnership = {
+		type: "unavailable",
+		message: "Editor storage is unavailable in this IPC harness.",
+	},
+) => {
 	vi.clearAllMocks();
 	electronHarness.handlers.clear();
 	electronHarness.appListeners.clear();
@@ -106,10 +112,7 @@ export const createRegisteredIpcHarness = async () => {
 			});
 			yield* registerSerakkiElectronIpcFx({
 				bundledSerapacksRoot: join(userDataPath, "bundled-serapacks"),
-				editorProjectServiceOwnership: {
-					type: "unavailable",
-					message: "Editor storage is unavailable in this IPC harness.",
-				},
+				editorProjectServiceOwnership,
 				trustedRenderer,
 				appearancePreferences,
 				cheatPreferences,
