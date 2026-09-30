@@ -1,0 +1,216 @@
+// @vitest-environment jsdom
+
+import { act, useMemo } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { AudioStub } from "./useEditorAudioPreview.test/AudioStub";
+import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
+import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSession";
+import { readProjectResourceUrlFn } from "~/project-authoring/fn/readProjectResourceUrlFn";
+import type { Project } from "~/project-authoring/type/Project";
+
+const state = vi.hoisted(
+	(): {
+		resources: Project.Resource[];
+		master: number;
+	} => ({
+		resources: [],
+		master: 80,
+	}),
+);
+vi.mock("@effect/atom-react", () => ({
+	useAtomValue: () => ({
+		master: state.master,
+	}),
+}));
+vi.mock("~/authoring-session/ui/useEditorProject", () => ({
+	useEditorProject: () => ({
+		resources: state.resources,
+		projectId: "preview-project",
+	}),
+}));
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+let root: Root | undefined;
+let preview: useEditorAudioPreview.Output;
+const resourceFn = (
+	uid: string,
+	version = "1",
+	type: "music" | "sfx" = "music",
+): Project.Resource => ({
+	uid,
+	version,
+	type,
+	title: uid,
+	size: 100,
+});
+const urlFn = (resourceUid: string, version = "1") =>
+	readProjectResourceUrlFn({
+		projectId: "preview-project",
+		resourceUid,
+		version,
+	});
+const Probe = ({ type }: { type: "music" | "sfx" }) => {
+	const resourceUids = useMemo(
+		() =>
+			state.resources
+				.filter((resource) => resource.type === type)
+				.map((resource) => resource.uid),
+		[
+			state.resources,
+			type,
+		],
+	);
+	preview = useEditorAudioPreview({
+		resourceUids,
+		type,
+	});
+	return null;
+};
+const renderFn = async (type: "music" | "sfx" = "music") =>
+	act(async () =>
+		root?.render(
+			<ProjectResourceUrlProvider>
+				<Probe type={type} />
+			</ProjectResourceUrlProvider>,
+		),
+	);
+const playFn = async (uid = "track") => {
+	await act(async () => preview.togglePlaybackFn(uid));
+	return AudioStub.instances.at(-1)!;
+};
+const expectDisposedFn = (audio: AudioStub) => {
+	expect(audio.pause).toHaveBeenCalledTimes(1);
+	expect(audio.removeAttribute).toHaveBeenCalledExactlyOnceWith("src");
+	expect(audio.load).toHaveBeenCalledTimes(1);
+};
+const expectResetFn = () => {
+	expect(preview.activeResourceUid).toBeUndefined();
+	expect(preview.playing).toBe(false);
+	expect(preview.playbackProgress).toBe(0);
+	expect(preview.playbackError).toBeUndefined();
+};
+beforeEach(() => {
+	state.master = 80;
+	state.resources = [
+		resourceFn("track"),
+		resourceFn("other"),
+	];
+	AudioStub.instances = [];
+	vi.stubGlobal("Audio", AudioStub);
+	const container = document.createElement("div");
+	document.body.append(container);
+	root = createRoot(container);
+});
+afterEach(async () => {
+	await act(async () => root?.unmount());
+	root = undefined;
+	document.body.replaceChildren();
+	vi.unstubAllGlobals();
+});
+
+describe("Editor audio preview resource ownership", () => {
+	it("retires deleted Music and clears its playback state through real URL publication", async () => {
+		await renderFn();
+		expect(AudioStub.instances).toHaveLength(0);
+		const audio = await playFn();
+		await act(async () => {
+			audio.currentTime = 5;
+			audio.dispatchEvent(new Event("loadedmetadata"));
+			audio.dispatchEvent(new Event("timeupdate"));
+		});
+		expect(preview.playing).toBe(true);
+		expect(preview.playbackProgress).toBe(0.5);
+		await act(async () => {
+			audio.dispatchEvent(new Event("error"));
+			audio.dispatchEvent(new Event("play"));
+		});
+		expect(preview.playbackError).toBeDefined();
+		state.resources = [];
+		await renderFn();
+		expectDisposedFn(audio);
+		expectResetFn();
+		await act(async () => {
+			audio.dispatchEvent(new Event("play"));
+			audio.dispatchEvent(new Event("error"));
+		});
+		expectResetFn();
+		await act(async () => root?.unmount());
+		root = undefined;
+		expectDisposedFn(audio);
+	});
+
+	it("retires a replaced SFX version and lazily uses the new URL on explicit play", async () => {
+		state.resources = [
+			resourceFn("track", "1", "sfx"),
+		];
+		await renderFn("sfx");
+		await act(async () => preview.setVolumeFn(30));
+		const first = await playFn();
+		expect(first.src).toBe(urlFn("track"));
+		state.resources = [
+			resourceFn("track", "2", "sfx"),
+		];
+		await renderFn("sfx");
+		expectDisposedFn(first);
+		expectResetFn();
+		expect(AudioStub.instances).toHaveLength(1);
+		const second = await playFn();
+		expect(second.src).toBe(urlFn("track", "2"));
+		expect(second.volume).toBeCloseTo(0.24);
+		expect(preview.playing).toBe(true);
+		await act(async () => {
+			first.dispatchEvent(new Event("pause"));
+			first.dispatchEvent(new Event("error"));
+		});
+		expect(preview.playing).toBe(true);
+		expect(preview.playbackError).toBeUndefined();
+	});
+
+	it("keeps an unchanged active URL across catalog publications and unrelated resource changes", async () => {
+		await renderFn();
+		const audio = await playFn();
+		state.resources = [
+			...state.resources.map((resource) => ({
+				...resource,
+				title: "Renamed",
+			})),
+			resourceFn("new"),
+		];
+		await renderFn();
+		state.resources = [
+			resourceFn("track"),
+		];
+		await renderFn();
+		expect(AudioStub.instances).toHaveLength(1);
+		expect(audio.pause).not.toHaveBeenCalled();
+		expect(audio.play).toHaveBeenCalledTimes(1);
+		expect(preview.activeResourceUid).toBe("track");
+		expect(preview.playing).toBe(true);
+	});
+
+	it("disposes switching and unmount once and ignores late failures from a retired resume", async () => {
+		await renderFn();
+		const first = await playFn();
+		await act(async () => preview.togglePlaybackFn("track"));
+		let rejectPlayFn!: (cause: Error) => void;
+		first.playResult = new Promise<void>((_resolveFn, rejectFn) => {
+			rejectPlayFn = rejectFn;
+		});
+		await act(async () => preview.togglePlaybackFn("track"));
+		const second = await playFn("other");
+		expect(first.pause).toHaveBeenCalledTimes(2);
+		expect(first.removeAttribute).toHaveBeenCalledExactlyOnceWith("src");
+		expect(first.load).toHaveBeenCalledTimes(1);
+		await act(async () => {
+			rejectPlayFn(new Error("Retired preview failed"));
+		});
+		expect(preview.playing).toBe(true);
+		expect(preview.playbackError).toBeUndefined();
+		await act(async () => root?.unmount());
+		root = undefined;
+		expectDisposedFn(second);
+		expect(first.load).toHaveBeenCalledTimes(1);
+	});
+});
