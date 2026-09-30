@@ -18,6 +18,10 @@ argc dev
 
 Run `argc --help` to discover commands and `argc check` for the complete repository gate. [`Argcfile.sh`](Argcfile.sh) owns their definitions; there are no repository npm scripts. The product CLI is exposed through `argc preview-cli --build -- --help`; its authoring commands and resource rules are covered in [`CONFIG.md`](CONFIG.md).
 
+Build inputs default to `SERAKKI_MODE=game` and `SERAKKI_GAME=serakki`. `SERAKKI_GAME` selects one project directory under `game/` (letters, digits, hyphens and underscores), not a gameplay ID or an archive path. For example, `SERAKKI_MODE=campaign SERAKKI_GAME=demo argc build` builds `game/demo/`; the archive's own metadata still determines its ID, title, version and filename. `game` and `campaign` currently expose the same features; the mode is prepared build metadata for later product restrictions.
+
+The selected project writes its normal `build/` artifact. Packaging stages one verified copy in `.out/desktop/game/` and embeds it under the application's `game/` resources. Release workflow dispatch accepts both build inputs, signs one canonical Official Serapack and shares those exact bytes across all platform packages. Tag-triggered releases use the defaults. Local builds remain Community; release staging rejects content that does not verify as Official. Custom application branding, installation/data isolation and Campaign feature restrictions are subsequent work.
+
 ## Find your way
 
 | Looking for | Read |

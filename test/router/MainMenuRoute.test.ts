@@ -58,8 +58,9 @@ describe("MainMenu", () => {
 				},
 			},
 		});
-		vi.spyOn(MainMenuRouteDefinition, "useLoaderData").mockReturnValue(
-			saved
+		vi.spyOn(MainMenuRouteDefinition, "useLoaderData").mockReturnValue({
+			packageId: "selected-metadata-id",
+			saves: saved
 				? [
 						{
 							slot: "current",
@@ -67,7 +68,7 @@ describe("MainMenu", () => {
 						},
 					]
 				: [],
-		);
+		});
 		let resolveClose: (() => void) | undefined;
 		const requestClose = vi.fn(
 			() =>
@@ -91,7 +92,7 @@ describe("MainMenu", () => {
 					source: "bundled" as const,
 				},
 				{
-					packageId: "serakki",
+					packageId: "selected-metadata-id",
 					contentHash: "a".repeat(64),
 					title: "Serakki",
 					version: "1.0",
@@ -135,7 +136,7 @@ describe("MainMenu", () => {
 			heroUrl: "/hero.png",
 			bootstrapFx: Effect.succeed({
 				accent: "rose" as const,
-				defaultPackageId: "serakki",
+				defaultPackageId: "selected-metadata-id",
 				cheatsAvailable: false,
 				sound: {
 					master: 100,
@@ -185,7 +186,7 @@ describe("MainMenu", () => {
 		const play = Array.from(container.querySelectorAll("a")).find(
 			(link) => link.textContent?.trim() === (saved ? "Continue" : "New Game"),
 		);
-		expect(play?.getAttribute("href")).toContain("/action/load-game/serakki");
+		expect(play?.getAttribute("href")).toContain("/action/load-game/selected-metadata-id");
 		if (saved) {
 			const newGame = Array.from(container.querySelectorAll("button")).find(
 				(button) => button.textContent === "New Game",

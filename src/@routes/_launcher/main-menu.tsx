@@ -1,3 +1,4 @@
+import { readDefaultPackageIdFx } from "~/serapack-catalog/fx/readDefaultPackageIdFx";
 import { match } from "ts-pattern";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -8,7 +9,7 @@ import { createElectronGameSaveStorageFx } from "~/game-persistence/fx/createEle
 import { Cause, Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
-import { SerakkiAppVersion, SerakkiDefaultPackageId } from "~shared/SerakkiAppMetadata";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { useSerapacks } from "~/serapack-selector/ui/useSerapacks";
 import { Button, ButtonLink, PrimaryButton, PrimaryButtonLink } from "~/ui/ui/Button";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
@@ -20,20 +21,27 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 	staleTime: 0,
 	loader: ({ context, abortController }) =>
 		context.rendererRuntime.runPromise(
-			createElectronGameSaveStorageFx().pipe(
-				Effect.flatMap((storage) =>
-					storage.listFx({
-						packageId: SerakkiDefaultPackageId,
-					}),
-				),
-			),
+			Effect.gen(function* () {
+				const packageId = yield* readDefaultPackageIdFx();
+				const storage = yield* createElectronGameSaveStorageFx();
+				const saves =
+					packageId === null
+						? []
+						: yield* storage.listFx({
+								packageId,
+							});
+				return {
+					packageId,
+					saves,
+				};
+			}),
 			{
 				signal: abortController.signal,
 			},
 		),
 	component: () => {
 		const navigateFn = useNavigate();
-		const saves = Route.useLoaderData();
+		const { packageId, saves } = Route.useLoaderData();
 		const hasSave = saves.some((save) => save.savedAt !== null);
 		const canContinue = saves.some((save) => save.slot === "current" && save.savedAt !== null);
 		const [confirmingNewGame, setConfirmingNewGameFn] = useState(false);
@@ -46,11 +54,10 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 		const defaultPackageAvailable =
 			AsyncResult.isSuccess(startup) &&
 			!startup.waiting &&
-			startup.value.defaultPackageId === SerakkiDefaultPackageId &&
+			packageId !== null &&
+			startup.value.defaultPackageId === packageId &&
 			catalogState.type === "ready" &&
-			catalogState.serapacks.some(
-				(serapack) => serapack.packageId === SerakkiDefaultPackageId,
-			);
+			catalogState.serapacks.some((serapack) => serapack.packageId === packageId);
 		const playUnavailable =
 			catalogState.type === "failed" ||
 			(AsyncResult.isFailure(startup) && !startup.waiting) ||
@@ -69,12 +76,12 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 
 				match(event.key)
 					.with("c", () => {
-						if (!defaultPackageAvailable || !canContinue) return;
+						if (packageId === null || !defaultPackageAvailable || !canContinue) return;
 						event.preventDefault();
 						void navigateFn({
 							to: "/action/load-game/$packageId",
 							params: {
-								packageId: SerakkiDefaultPackageId,
+								packageId,
 							},
 						});
 					})
@@ -108,6 +115,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 		}, [
 			canContinue,
 			defaultPackageAvailable,
+			packageId,
 			exitPending,
 			navigateFn,
 			requestExitFn,
@@ -160,14 +168,14 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 					className="grid w-full gap-4 [&_button]:border-line/30 [&_a]:border-line/30"
 					data-ui="MainMenu"
 				>
-					{defaultPackageAvailable ? (
+					{defaultPackageAvailable && packageId !== null ? (
 						<>
 							{canContinue && (
 								<PrimaryButtonLink
 									to="/action/load-game/$packageId"
 									preload={false}
 									params={{
-										packageId: SerakkiDefaultPackageId,
+										packageId,
 									}}
 									className="main-menu-continue rounded-xl"
 								>
@@ -181,7 +189,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 											className="main-menu-tinted-action w-full rounded-xl"
 											to="/action/load-game/$packageId"
 											params={{
-												packageId: SerakkiDefaultPackageId,
+												packageId,
 											}}
 											search={{
 												newGame: true,
@@ -238,7 +246,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 								<PrimaryButtonLink
 									to="/action/load-game/$packageId"
 									params={{
-										packageId: SerakkiDefaultPackageId,
+										packageId,
 									}}
 									preload={false}
 									className="rounded-xl"

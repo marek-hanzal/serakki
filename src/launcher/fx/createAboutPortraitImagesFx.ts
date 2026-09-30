@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { SerakkiDefaultPackageId } from "~shared/SerakkiAppMetadata";
+import { readDefaultPackageIdFx } from "~/serapack-catalog/fx/readDefaultPackageIdFx";
 import { loadSerapackFx } from "~/serapack-catalog/fx/loadSerapackFx";
 import type { LoadedSerapackResource } from "~/serapack-catalog/fx/readSerapackCandidatesFx";
 
@@ -41,8 +41,10 @@ const readAboutPortraitResourcesFn = (payload: {
 /** Resolves canonical Serakki About portraits to lazy installed-resource URLs. */
 export const createAboutPortraitImagesFx = Effect.fn("createAboutPortraitImagesFx")(() =>
 	Effect.gen(function* () {
+		const packageId = yield* readDefaultPackageIdFx();
+		if (packageId === null) return [];
 		const loaded = yield* loadSerapackFx({
-			packageId: SerakkiDefaultPackageId,
+			packageId,
 		});
 		return readAboutPortraitResourcesFn(loaded.payload).map(({ url }) => url);
 	}).pipe(Effect.catch(() => Effect.succeed([]))),

@@ -1,6 +1,19 @@
 name: Game
 
 on:
+  workflow_dispatch:
+    inputs:
+      serakki_mode:
+        description: Application mode
+        required: true
+        default: game
+        type: choice
+        options: [game, campaign]
+      serakki_game:
+        description: Project directory under game/ (independent of package ID)
+        required: true
+        default: serakki
+        type: string
   push:
     branches-ignore:
       - main
@@ -13,14 +26,15 @@ on:
       - tsconfig*.json
       - shared/**
       - src/**
-      - game/serakki/game.json
-      - game/serakki/project.json
-      - game/serakki/schema.json
-      - game/serakki/items/**
-      - game/serakki/artwork/**
-      - game/serakki/image/**
-      - game/serakki/music/**
-      - game/serakki/sfx/**
+      - electron/**
+      - scripts/**
+      - electron.vite.config.ts
+      - vite.config.ts
+      - game/**
+
+env:
+  SERAKKI_MODE: ${{ inputs.serakki_mode || 'game' }}
+  SERAKKI_GAME: ${{ inputs.serakki_game || 'serakki' }}
 
 permissions:
   contents: read

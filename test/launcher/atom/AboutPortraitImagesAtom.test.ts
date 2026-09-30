@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 
+import { Effect } from "effect";
+
 import { RegistryContext, scheduleTask, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SerakkiDefaultPackageId } from "~shared/SerakkiAppMetadata";
+
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { AboutPortraitImagesAtom } from "~/launcher/atom/AboutPortraitImagesAtom";
 
@@ -68,6 +70,10 @@ const payload = {
 		},
 	],
 };
+
+vi.mock("~/serapack-catalog/fx/readDefaultPackageIdFx", () => ({
+	readDefaultPackageIdFx: () => Effect.succeed("portrait-package"),
+}));
 
 vi.mock("~/serapack-catalog/fx/loadSerapackFx", async () => {
 	const { Effect } = await import("effect");
@@ -144,7 +150,7 @@ describe("AboutPortraitImagesAtom", () => {
 			),
 		);
 		expect(harness.loadedPackageIds).toEqual([
-			SerakkiDefaultPackageId,
+			"portrait-package",
 		]);
 	});
 
@@ -163,7 +169,7 @@ describe("AboutPortraitImagesAtom", () => {
 		});
 		expect(container.textContent).toBe("[]");
 		expect(harness.loadedPackageIds).toEqual([
-			SerakkiDefaultPackageId,
+			"portrait-package",
 		]);
 	});
 });

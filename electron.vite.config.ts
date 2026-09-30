@@ -1,3 +1,4 @@
+import { SerakkiBuildEnvironmentSchema } from "./src/application-build/schema/SerakkiBuildEnvironmentSchema.ts";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import viteReact from "@vitejs/plugin-react";
@@ -20,9 +21,15 @@ const releaseIdentity =
 new URL(releaseIssuer);
 new URL(releaseIdentity);
 
+const serakkiBuild = SerakkiBuildEnvironmentSchema.parse({
+	SERAKKI_MODE: process.env.SERAKKI_MODE,
+	SERAKKI_GAME: process.env.SERAKKI_GAME,
+});
+
 export default defineConfig({
 	main: {
 		define: {
+			__SERAKKI_BUILD__: JSON.stringify(serakkiBuild),
 			__SERAKKI_RELEASE_ISSUER__: JSON.stringify(releaseIssuer),
 			__SERAKKI_RELEASE_IDENTITY__: JSON.stringify(releaseIdentity),
 		},
@@ -64,6 +71,9 @@ export default defineConfig({
 		},
 	},
 	renderer: {
+		define: {
+			__SERAKKI_BUILD__: JSON.stringify(serakkiBuild),
+		},
 		root: ".",
 		publicDir: "public",
 		base: process.env.VITE_BASE ?? "/",
