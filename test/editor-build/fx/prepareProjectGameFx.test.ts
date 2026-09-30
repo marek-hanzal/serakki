@@ -107,7 +107,7 @@ const setup = async (initial: ReadonlyArray<SerapackDescriptor>) => {
 };
 
 describe("prepareProjectGameFx", () => {
-	it("plays a package with the current project revision without rebuilding", async () => {
+	it("plays exact current built bytes without reinstalling", async () => {
 		const { buildProject, install, run } = await setup([
 			descriptor("1.0", artifact.contentHash),
 		]);
@@ -115,11 +115,20 @@ describe("prepareProjectGameFx", () => {
 			type: "ready",
 			packageId: project.projectId,
 		});
-		expect(buildProject).not.toHaveBeenCalled();
+		expect(buildProject).toHaveBeenCalledExactlyOnceWith({
+			projectId: project.projectId,
+			reuseCurrent: true,
+		});
 		expect(install).not.toHaveBeenCalled();
 	});
 
 	it.each([
+		{
+			name: "same-marker replacement",
+			initial: [
+				descriptor("1.0", "a".repeat(64)),
+			],
+		},
 		{
 			name: "missing",
 			initial: [],

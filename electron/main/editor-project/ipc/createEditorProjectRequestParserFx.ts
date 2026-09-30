@@ -22,6 +22,7 @@ const saveBuildVersionSchema = z
 const buildProjectSchema = z
 	.object({
 		projectId: IdSchema,
+		reuseCurrent: z.boolean().optional(),
 	})
 	.strict();
 const readProjectBuildSchema = z

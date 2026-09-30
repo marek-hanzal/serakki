@@ -5,9 +5,8 @@ import { readEditorBuildInstallPlanFn } from "~/editor-build/fn/readEditorBuildI
 import { installBuiltEditorSerapackFx } from "~/editor-build/fx/installBuiltEditorSerapackFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
-import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 
-/** Rebuilds only when the installed package predates the saved project revision or version. */
+/** Reuses only a build admitted for the exact native Project, then selects its exact installed bytes. */
 export const prepareProjectGameFx = Effect.fn("prepareProjectGameFx")(
 	(projectId: string, catalog: SerapackCatalog) =>
 		Effect.gen(function* () {
@@ -23,17 +22,15 @@ export const prepareProjectGameFx = Effect.fn("prepareProjectGameFx")(
 			if (state.type !== "ready")
 				return yield* Effect.fail(new Error("Serapack catalog is not ready."));
 			const installed = state.serapacks.find((serapack) => serapack.packageId === projectId);
-			if (
-				installed?.projectRevision === project.revision &&
-				installed.version === formatVersionFn(project.version)
-			)
+			const artifact = yield* builds.buildProjectFx({
+				projectId,
+				reuseCurrent: true,
+			});
+			if (installed?.contentHash === artifact.contentHash)
 				return {
 					type: "ready" as const,
 					packageId: installed.packageId,
 				};
-			const artifact = yield* builds.buildProjectFx({
-				projectId,
-			});
 			const plan = readEditorBuildInstallPlanFn({
 				serapacks: state.serapacks,
 				artifact,

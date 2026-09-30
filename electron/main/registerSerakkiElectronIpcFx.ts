@@ -321,6 +321,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 										projectId: request.packageId,
 										expectedRevision: request.expectedRevision,
 										contentHash: request.contentHash,
+										requireCurrentProject: true,
 									},
 									serapacks.importFx,
 								);

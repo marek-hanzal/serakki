@@ -4,6 +4,7 @@ import { FileSystem, Path } from "effect";
 import { Data, Effect, type Semaphore } from "effect";
 
 import type { ProjectState } from "../ProjectState";
+import type { Project } from "~/project-authoring/type/Project";
 import type { EditorBuildRepositoryService } from "~/editor-build/service/EditorBuildRepository";
 import type { ReadEditorBuildProps } from "~/editor-build/service/EditorBuildRepository";
 import { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
@@ -91,6 +92,8 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 }: createBuildOperationsFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
+	// Native publication identity includes same-marker Refresh. Descriptors never become source truth.
+	const builtProjects = new WeakMap<Project, EditorProjectBuildSchema.Type>();
 	const providePlatformFx = <Value, Failure, Requirements>(
 		effect: Effect.Effect<Value, Failure, Requirements>,
 	) =>
@@ -174,10 +177,16 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 			),
 		);
 
-	const buildProjectFx: EditorBuildRepositoryService["buildProjectFx"] = ({ projectId }) =>
+	const buildProjectFx: EditorBuildRepositoryService["buildProjectFx"] = ({
+		projectId,
+		reuseCurrent,
+	}) =>
 		operations.withPermits(1)(
 			Effect.gen(function* () {
 				const state = yield* readStateFx(projectId);
+				const previousBuild = builtProjects.get(state.project);
+				if (reuseCurrent && previousBuild !== undefined)
+					return structuredClone(previousBuild);
 				const build = yield* providePlatformFx(
 					withProjectLockFx(
 						filesystemWrite,
@@ -211,7 +220,7 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 							message: `The built package identity ${build.packageId} does not match Editor project ${projectId}.`,
 						}),
 					);
-				return EditorProjectBuildSchema.parse({
+				const artifact = EditorProjectBuildSchema.parse({
 					projectId,
 					revision: build.projectRevision,
 					contentHash: build.contentHash,
@@ -223,6 +232,8 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 						),
 					),
 				});
+				builtProjects.set(state.project, structuredClone(artifact));
+				return artifact;
 			}).pipe(
 				Effect.mapError((cause) =>
 					createBuildErrorFn(
@@ -235,7 +246,7 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 		);
 
 	const withProjectBuildPathFx = <Value, Failure>(
-		{ contentHash, expectedRevision, projectId }: ReadEditorBuildProps,
+		{ contentHash, expectedRevision, projectId, requireCurrentProject }: ReadEditorBuildProps,
 		useFx: (path: string) => Effect.Effect<Value, Failure, never>,
 	) =>
 		operations.withPermits(1)(
@@ -245,6 +256,17 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 					filesystemWrite,
 					state.paths.root,
 					Effect.gen(function* () {
+						const currentBuild = builtProjects.get(state.project);
+						if (
+							requireCurrentProject &&
+							(currentBuild?.contentHash !== contentHash ||
+								currentBuild.revision !== expectedRevision)
+						)
+							return yield* Effect.fail(
+								new Error(
+									"The selected Editor build no longer matches the current project. Build again.",
+								),
+							);
 						const build = state.paths.build;
 						if (!(yield* fileSystem.exists(build)))
 							return yield* Effect.fail(new Error("No Editor project build exists."));

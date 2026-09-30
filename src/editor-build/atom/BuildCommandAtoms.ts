@@ -3,6 +3,7 @@ import * as Atom from "effect/reactivity/Atom";
 
 import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
 import type { EditorBuildMajorUpdateConfirmation } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
 import { installBuiltEditorSerapackFx } from "~/editor-build/fx/installBuiltEditorSerapackFx";
@@ -22,7 +23,7 @@ export const BuildCommandAtoms = RendererRuntime.runSync(
 			Atom.fn((request: BuildRequest) =>
 				Effect.gen(function* () {
 					// Remember output metadata even if compilation later fails, without publishing a Board revision.
-					const mountedRevision = yield* Effect.uninterruptible(
+					const mounted = yield* Effect.uninterruptible(
 						Effect.gen(function* () {
 							const version = yield* repository.saveBuildVersionFx({
 								projectId,
@@ -37,7 +38,12 @@ export const BuildCommandAtoms = RendererRuntime.runSync(
 										version,
 									},
 								});
-							return project?.revision;
+							return {
+								mountedRevision: project?.revision,
+								mountedReplacementEpoch: yield* Atom.get(
+									EditorProjectReplacementEpochAtom(projectId),
+								),
+							};
 						}),
 					);
 					const artifact = yield* repository.buildProjectFx({
@@ -45,7 +51,7 @@ export const BuildCommandAtoms = RendererRuntime.runSync(
 					});
 					return {
 						artifact,
-						mountedRevision,
+						...mounted,
 					};
 				}),
 			).pipe(Atom.keepAlive),

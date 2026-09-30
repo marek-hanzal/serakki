@@ -355,6 +355,14 @@ describe("registerEditorProjectIpcFx", () => {
 		expect(repository.buildProjectFx).toHaveBeenCalledWith({
 			projectId: "project-one",
 		});
+		await invoke(SerakkiElectronApi.channels.editorProjectBuild, {
+			projectId: "project-one",
+			reuseCurrent: true,
+		});
+		expect(repository.buildProjectFx).toHaveBeenLastCalledWith({
+			projectId: "project-one",
+			reuseCurrent: true,
+		});
 		await expect(
 			invoke(SerakkiElectronApi.channels.editorProjectBuildSave, {
 				projectId: "project-one",

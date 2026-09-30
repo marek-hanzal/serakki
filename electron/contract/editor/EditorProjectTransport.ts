@@ -113,6 +113,7 @@ export namespace EditorProjectTransport {
 
 	export interface BuildRequest {
 		readonly projectId: string;
+		readonly reuseCurrent?: boolean;
 	}
 
 	export interface SaveBuildVersionRequest {

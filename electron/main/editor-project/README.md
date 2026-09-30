@@ -132,6 +132,8 @@ Output version settings live as structured `game.json.version` fields. Ordinary 
 
 Build and CLI pack publish compiled JSON and validated staged resource bytes. Image and audio sources are copied before validation; Artwork is normalized into an owned staged file. Packing reads those same files, so external source edits cannot invalidate admitted resource lengths or bytes. Invalid staged resources leave the previous build intact. The build descriptor carries its actual formatted version, revision and content hash. Installation derives compatibility from that artifact, not from mutable output settings. There are no history, object-store or scenario operations.
 
+Explicit Build always compiles the saved tree. Play may reuse a successful build only for the exact accepted native Project object in this repository process; ordinary detached reads and Notes preserve that identity, while authored changes, output version changes and hard Refresh replace it, including Refresh with the same revision. Installation re-admits that current Project identity under the repository semaphore and project lock before verifying and consuming the exact artifact bytes. Export verifies the requested artifact hash and revision without requiring current Project identity. The renderer retains the replacement epoch alongside each Build result, so revision equality alone cannot revive a stale result across Refresh or route remount.
+
 ## IPC and MCP
 
 - Main validates the registered Serakki renderer, exact main frame, trusted URL and request schema before dispatch.
