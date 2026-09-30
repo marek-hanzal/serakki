@@ -5,6 +5,8 @@ import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";
 import { signSerapackFileFx } from "~/serapack-artifact/fx/signSerapackFileFx";
 import { printGameDiagnosticsForCliFx } from "~/serakki-cli/fx/printGameDiagnosticsForCliFx";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
+import { SerapackDistributionChannel } from "~/serapack-artifact/constant/SerapackDistributionChannel";
+import { SerapackSigningError } from "~/serapack-artifact/error/SerapackSigningError";
 
 export namespace PackCommand {
 	export interface Props {
@@ -26,6 +28,14 @@ const runPackCommandFx = Effect.fn("runPackCommandFx")(function* ({
 	silent,
 	skipValidation,
 }: runPackCommandFx.Props) {
+	const releaseSign = process.env.SERAKKI_RELEASE_SIGN === "1";
+	if (releaseSign && SerapackDistributionChannel === null)
+		return yield* Effect.fail(
+			new SerapackSigningError({
+				reason: "release-signing",
+				message: "Release signing requires a configured release channel.",
+			}),
+		);
 	const result = yield* packDirectoryFx({
 		input,
 		skipValidation,
@@ -47,7 +57,7 @@ const runPackCommandFx = Effect.fn("runPackCommandFx")(function* ({
 	yield* Console.log(`Building Serapack v${result.version}.`);
 	yield* Console.log(`Packed ${result.json} JSON sources and ${result.resources} resources.`);
 	yield* Console.log(`Wrote ${result.serapack} (${result.bytes} bytes).`);
-	if (process.env.SERAKKI_RELEASE_SIGN === "1") {
+	if (releaseSign) {
 		const signedBytes = yield* signSerapackFileFx({
 			serapackPath: result.serapack,
 		});

@@ -32,6 +32,11 @@ export const stageBundledSerapackFx = Effect.fn("stageBundledSerapackFx")(functi
 	yield* fileSystem.makeDirectory(outputDirectory, {
 		recursive: true,
 	});
+	if (expectedProvenance === "official" && channel === null) {
+		return yield* Effect.fail(
+			new Error("Official staging requires a configured release channel."),
+		);
+	}
 	const pending = join(outputDirectory, ".bundle.pending");
 	return yield* Effect.gen(function* () {
 		yield* fileSystem.copyFile(source, pending);

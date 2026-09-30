@@ -1,20 +1,34 @@
 import { SerakkiBuildEnvironmentSchema } from "./src/application-build/schema/SerakkiBuildEnvironmentSchema.ts";
+import { SerapackReleaseChannelSchema } from "./src/serapack-artifact/schema/SerapackReleaseChannelSchema";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
-import { viteYamlPluginFn } from "./scripts/viteYamlPluginFn.ts";
+import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
 
 const serakkiBuild = SerakkiBuildEnvironmentSchema.parse({
 	SERAKKI_MODE: process.env.SERAKKI_MODE,
 	SERAKKI_GAME: process.env.SERAKKI_GAME,
 });
+const releaseIssuer = process.env.SERAKKI_RELEASE_ISSUER;
+const releaseIdentity = process.env.SERAKKI_RELEASE_IDENTITY;
+const releaseChannel = SerapackReleaseChannelSchema.parse(
+	releaseIssuer === undefined && releaseIdentity === undefined
+		? null
+		: {
+				issuer: releaseIssuer,
+				workflow: releaseIdentity,
+			},
+);
+if (process.env.SERAKKI_RELEASE_SIGN === "1" && releaseChannel === null)
+	throw new Error("Release signing requires a configured release channel.");
 
 export default defineConfig({
 	define: {
 		__SERAKKI_BUILD__: JSON.stringify(serakkiBuild),
+		__SERAKKI_RELEASE_CHANNEL__: JSON.stringify(releaseChannel),
 	},
 	resolve: {
 		alias: {

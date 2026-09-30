@@ -3,12 +3,12 @@ import { Console, Effect, FileSystem } from "effect";
 import * as ts from "typescript";
 import { parse, stringify } from "yaml";
 
-import { TranslationOutOfSyncError } from "./error/TranslationOutOfSyncError";
-import { TranslationSyncError } from "./error/TranslationSyncError";
+import { TranslationOutOfSyncError } from "~/translation-tooling/error/TranslationOutOfSyncError";
+import { TranslationSyncError } from "~/translation-tooling/error/TranslationSyncError";
 import { TranslationListSchema } from "~/translation/schema/TranslationListSchema";
 import type { TranslationSource } from "~/translation/type/TranslationSource";
 
-export namespace tx {
+export namespace syncTranslationCatalogsFx {
 	export interface Props {
 		readonly mode: "check" | "sync";
 		readonly packages: readonly string[];
@@ -239,12 +239,12 @@ const writeFileFx = Effect.fn("writeFileFx")(function* (path: string, content: s
 });
 
 /** Extracts literal keys and reconciles locale catalogs without owning runtime loading. */
-export const tx = Effect.fn("tx")(function* ({
+export const syncTranslationCatalogsFx = Effect.fn("syncTranslationCatalogsFx")(function* ({
 	mode,
 	packages,
 	sourceDirectory,
 	sources,
-}: tx.Props) {
+}: syncTranslationCatalogsFx.Props) {
 	const locales = yield* readCatalogLocalesFx(sourceDirectory);
 	const packageFileNames = yield* Effect.forEach(packages, readSourceFileNamesFx);
 	const fileNames = Array.from(new Set(packageFileNames.flat())).sort();
@@ -304,5 +304,5 @@ export const tx = Effect.fn("tx")(function* ({
 		changed,
 		files: fileNames.length,
 		translations: liveKeys.size,
-	} satisfies tx.Result;
+	} satisfies syncTranslationCatalogsFx.Result;
 });

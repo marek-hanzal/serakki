@@ -16,6 +16,10 @@ fi
 export SERAKKI_MODE="${SERAKKI_MODE:-game}"
 export SERAKKI_GAME="${SERAKKI_GAME:-serakki}"
 
+run_repo_utils() {
+	tsx src/serakki-utils/serakki-utils.ts "$@"
+}
+
 selected_serapack() {
 	local -a artifacts
 	artifacts=("game/$SERAKKI_GAME/build/"*.serapack)
@@ -57,7 +61,7 @@ serapack-fingerprint() {
 	project=game/$SERAKKI_GAME
 	# Hash paths as well as bytes; Notes, Git state and generated builds are excluded.
 	{
-		find src shared electron scripts -type f ! -name _route.ts -print0 || return $?
+		find src shared electron -type f ! -name _route.ts -print0 || return $?
 		find "$project/items" -type f -name '*.json' -print0 || return $?
 		find "$project/artwork" "$project/image" -type f -name '*.png' -print0 || return $?
 		find "$project/music" "$project/sfx" -type f \( -name '*.ogg' -o -name '*.json' \) -print0 || return $?
@@ -102,7 +106,8 @@ install_game_serapack() {
 	else
 		source=$SERAKKI_PREBUILT_SERAPACK
 	fi
-	tsx scripts/stageBundledSerapack.ts "$source" || return $?
+	run_repo_utils serapack stage "$source" --output .out/desktop/game \
+		--expected-provenance "${SERAKKI_EXPECTED_PROVENANCE:-community}" || return $?
 	if [[ -z "${SERAKKI_PREBUILT_SERAPACK:-}" && "${SERAKKI_RELEASE_SIGN:-}" != 1 ]]; then
 		{ printf '%s\n' "$fingerprint"; coreutils sha256sum --binary "$target"; } > "$cache" || return $?
 	fi
@@ -116,7 +121,8 @@ install_preview_game_serapack() {
 		serapack_exit_code=$?
 	fi
 	echo "Serapack build failed with exit code $serapack_exit_code; continuing application preview." >&2
-	if target=$(selected_serapack 2>/dev/null) && tsx scripts/stageBundledSerapack.ts "$target"; then
+	if target=$(selected_serapack 2>/dev/null) && run_repo_utils serapack stage "$target" --output .out/desktop/game \
+		--expected-provenance "${SERAKKI_EXPECTED_PROVENANCE:-community}"; then
 		echo "Using the last successfully built Serapack: $target" >&2
 		return
 	fi
@@ -134,7 +140,7 @@ lint_check() {
 
 dependency_check() {
 	depcruise \
-		src electron shared scripts test \
+		src electron shared test \
 		electron.vite.config.ts vite.config.ts vitest.config.ts \
 		--output-type err-long
 }
@@ -223,9 +229,18 @@ remove() {
 	npm uninstall "${argc_packages[@]}"
 }
 
+# @cmd Run repository-only Serakki utilities
+# @arg arguments~ Arguments passed to serakki-utils
+utils() {
+	if [[ "${1:-}" == -- ]]; then
+		shift
+	fi
+	run_repo_utils "$@"
+}
+
 # @cmd Refresh the offline Sigstore trusted-root snapshot through TUF
 signing:update-trusted-root() {
-	tsx scripts/updateSerapackTrustedRoot.ts
+	run_repo_utils serapack trusted-root update --output src/serapack-artifact/constant/trusted-root.json
 }
 
 llm_lock_hash() {
@@ -507,28 +522,17 @@ game:schema() {
 
 # @cmd Synchronize application translations and remove dead static keys
 translations:sync() {
-	tsx scripts/translations.ts sync
+	run_repo_utils translations sync --repository . --source src/translation
 }
 
 # @cmd Regenerate the renderer route tree without building the application
 routes() {
-	node --input-type=module -e '
-		import { Generator, getConfig } from "@tanstack/router-generator";
-		const config = getConfig({
-			target: "react",
-			routesDirectory: "./src/@routes",
-			generatedRouteTree: "./src/_route.ts",
-			tmpDir: ".out/cache/tanstack",
-			autoCodeSplitting: false,
-			quoteStyle: "double",
-		});
-		await new Generator({ config, root: process.cwd() }).run();
-	'
+	run_repo_utils repository routes --repository .
 }
 
 # @cmd Check application translations without changing files
 translations:check() {
-	tsx scripts/translations.ts check
+	run_repo_utils translations check --repository . --source src/translation
 }
 
 # @cmd Set the repository package version without creating a Git tag
@@ -536,6 +540,7 @@ translations:check() {
 # @arg version! Version to write
 version() {
 	local version_backup
+	local -a version_arguments
 	version_backup=$(mktemp -d)
 	cp -p package.json "$version_backup/package.json"
 	cp -p package-lock.json "$version_backup/package-lock.json"
@@ -552,22 +557,11 @@ version() {
 		rm -R "$version_backup"
 		return 1
 	fi
-	if ! SERAKKI_VERSION_SKIP_PROJECT="${argc_skip_project:-0}" node --input-type=module -e '
-		import { readFile, rename, writeFile } from "node:fs/promises";
-		const packageManifest = JSON.parse(await readFile("package.json", "utf8"));
-		const packageLock = JSON.parse(await readFile("package-lock.json", "utf8"));
-		if (
-			packageLock.version !== packageManifest.version ||
-			packageLock.packages?.[""]?.version !== packageManifest.version
-		) throw new Error("package-lock.json does not match package.json after versioning.");
-		if (process.env.SERAKKI_VERSION_SKIP_PROJECT === "1") process.exit(0);
-		const path = `game/${process.env.SERAKKI_GAME}/project.json`;
-		const pending = `${path}.version.pending`;
-		const project = JSON.parse(await readFile(path, "utf8"));
-		project.serakki = packageManifest.version;
-		await writeFile(pending, `${JSON.stringify(project, undefined, "\t")}\n`);
-		await rename(pending, path);
-	'; then
+	version_arguments=(repository version --repository .)
+	if [[ "${argc_skip_project:-0}" != 1 ]]; then
+		version_arguments+=(--project "game/$SERAKKI_GAME/project.json")
+	fi
+	if ! run_repo_utils "${version_arguments[@]}"; then
 		cp -p "$version_backup/package.json" package.json
 		cp -p "$version_backup/package-lock.json" package-lock.json
 		if [[ "${argc_skip_project:-0}" != 1 ]]; then
@@ -788,6 +782,7 @@ platform-check() {
 		test/project-authoring/filesystem \
 		test/serapack-artifact \
 		test/scripts/serapackBuild.test.ts \
+		test/serakki-utils \
 		test/serakki-cli/command/PackCommand.test.ts \
 		test/serakki-cli/command/SerakkiCli.test.ts \
 		test/game-config-source \
