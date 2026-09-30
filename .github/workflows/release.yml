@@ -9,7 +9,7 @@ on:
         required: true
         type: string
       serakki_mode:
-        description: Application mode (feature restrictions are not enabled yet)
+        description: Application mode (campaign hides Your games and Editor)
         required: true
         default: game
         type: choice
