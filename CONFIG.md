@@ -211,7 +211,9 @@ Prefer the focused tools below over resending the project configuration. Templat
 | `edit_template_cells` | Apply 1–100 ordered `place`, `replace`, `move` or `remove` changes in one commit. |
 | `delete_template` | Delete one unreferenced template; start assignments, Template outcomes and Inventory destinations block deletion with exact reference paths. |
 
-All mutations require the latest project `revision`, returned by reads and successful writes. Create, edit and cell edits accept `{ input: "<serialized JSON>" }`; their descriptions link exact `schema_json` IDs. Delete accepts `{ templateUid, revision }` directly. For example, the decoded cell-edit input is:
+All mutations require the latest project `revision`, returned by reads and successful writes. Create, edit and cell edits accept `{ input: "<serialized JSON>" }`; their descriptions link exact `schema_json` IDs. Delete accepts `{ templateUid, revision }` directly.
+
+Template JSON Schemas describe structural admission. `x-serakki-canonical-validation` marks board bounds and distinct cell coordinates, which require canonical parsing beyond standard JSON Schema. Create inputs and edit patches share these checks with `TemplateSchema`: supplied placements are checked against each supplied dimension and must occupy distinct cells. Before writing, the complete candidate is checked again after omitted dimensions use project defaults (create) or omitted fields retain saved values (edit). Item existence remains project-relative. For example, the decoded cell-edit input is:
 
 ```json
 {
