@@ -163,6 +163,7 @@ The filesystem Project Repository and Electron IPC composition are mapped in [`e
 | `@routes` | Route registration, loaders, actions and leaf composition | [`src/@routes`](src/@routes) |
 | `electron/contract` | Pure typed renderer/main transport seam | [`electron/contract/SerakkiElectronApi.ts`](electron/contract/SerakkiElectronApi.ts) |
 | `electron/main` | Native window, protocol, GUI composition and privileged IPC authority | [`electron/main/electronMainFx.ts`](electron/main/electronMainFx.ts) |
+| `electron/main/serapack` | Native catalog, extraction, exact installation leases and bounded reclamation | [`electron/main/serapack/README.md`](electron/main/serapack/README.md) |
 | `electron/preload` | Transport-only context bridge | [`electron/preload/index.ts`](electron/preload/index.ts) |
 | `electron/security` | Trusted URL, frame and renderer admission | [`electron/security`](electron/security) |
 | `shared` | Immutable cross-process metadata and hard limits | [`shared`](shared) |

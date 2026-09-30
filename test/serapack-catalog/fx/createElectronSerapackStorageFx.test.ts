@@ -14,6 +14,7 @@ describe("createElectronSerapackStorageFx", () => {
 					listFn: vi.fn().mockRejectedValue(cause),
 					openUserDirectoryFn: vi.fn(),
 					readFn: vi.fn(),
+					releaseInstallationFn: vi.fn(),
 					removeFn: vi.fn(),
 				},
 			}),

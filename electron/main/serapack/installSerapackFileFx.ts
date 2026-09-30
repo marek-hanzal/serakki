@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { Effect } from "effect";
-import { z } from "zod";
 
 import { extractSerapackFileFx } from "~/serapack-admission/fx/extractSerapackFileFx";
 import type { ExtractedSerapack } from "~/serapack-admission/type/ExtractedSerapack";
@@ -10,29 +9,8 @@ import { readSerapackFileConfigFx } from "~/serapack-artifact/fx/readSerapackFil
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
 import { verifySerapackFileProvenanceFx } from "~/serapack-artifact/fx/verifySerapackFileProvenanceFx";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
-const InstallationSchema = z
-	.object({
-		serakki: z.string(),
-		config: GameConfigSchema,
-		contentHash: z.string().regex(/^[a-f0-9]{64}$/),
-		projectRevision: z.number().int().nonnegative(),
-		packageId: z.string().min(1),
-		resources: z.array(
-			z
-				.object({
-					uid: z.string().min(1),
-					type: ResourceTypeSchema,
-					path: z.string().min(1),
-					size: z.number().int().nonnegative(),
-				})
-				.strict(),
-		),
-		version: z.string(),
-	})
-	.strict();
+import { InstallationSchema } from "./schema/InstallationSchema";
 
 const readInstallationFx = Effect.fn("installSerapackFileFx.readInstallationFx")((root: string) =>
 	Effect.tryPromise({

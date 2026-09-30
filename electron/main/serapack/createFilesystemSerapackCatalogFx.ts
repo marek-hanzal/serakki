@@ -11,6 +11,11 @@ import { withSerapackFileLockFx } from "./withSerapackFileLockFx";
 import { removeUserSerapackFx } from "./removeUserSerapackFx";
 import { installSerapackFileFx } from "./installSerapackFileFx";
 import { importUserSerapackFx } from "./importUserSerapackFx";
+import {
+	createInstallationStorageFx,
+	type InstallationStorage,
+} from "./createInstallationStorageFx";
+import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
 
 interface SerapackCatalog {
 	readonly listFx: Effect.Effect<
@@ -20,11 +25,19 @@ interface SerapackCatalog {
 	>;
 	readonly readFx: (
 		packageId: string,
+		consumerId?: string,
 	) => Effect.Effect<
 		ReadonlyArray<SerakkiElectronApi.SerapackLoadedFile>,
 		ElectronMainError,
 		never
 	>;
+	readonly releaseInstallationsFx: (
+		consumerId: string,
+		leaseIds: ReadonlyArray<string>,
+	) => Effect.Effect<void, unknown>;
+	readonly releaseConsumerFx: (consumerId: string) => Effect.Effect<void, unknown>;
+	readonly startMaintenanceFx: Effect.Effect<void, unknown>;
+	readonly closeFx: Effect.Effect<void, unknown>;
 	readonly importFx: (
 		sourcePath: string,
 	) => Effect.Effect<SerakkiElectronApi.SerapackFile, ElectronMainError, never>;
@@ -34,6 +47,9 @@ interface SerapackCatalog {
 export namespace createFilesystemSerapackCatalogFx {
 	export interface Props {
 		readonly bundledRoot: string;
+		readonly reportMaintenanceFx?: (
+			stats: InstallationStorage.Diagnostics,
+		) => Effect.Effect<void, unknown>;
 		readonly installationsRoot?: string;
 		readonly maxCatalogBytes?: number;
 		readonly maxCatalogCandidates?: number;
@@ -47,6 +63,7 @@ export namespace createFilesystemSerapackCatalogFx {
 export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSerapackCatalogFx")(
 	function* ({
 		bundledRoot,
+		reportMaintenanceFx,
 		installationsRoot: requestedInstallationsRoot,
 		maxCatalogBytes = SerapackLimits.maxCatalogBytes,
 		maxCatalogCandidates = SerapackLimits.maxCatalogCandidates,
@@ -58,6 +75,50 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 			requestedInstallationsRoot ?? join(dirname(userRoot), "installed");
 		const fileSystem = providedFileSystem ?? (yield* FileSystem.FileSystem);
 		const operations = yield* Semaphore.make(1);
+		const installations = yield* createInstallationStorageFx({
+			installationsRoot,
+			catalogOperations: operations,
+			reportMaintenanceFx,
+			readCurrentHashesFx: (packageId) =>
+				Effect.gen(function* () {
+					const hashes = new Set<string>();
+					for (const root of [
+						bundledRoot,
+						userRoot,
+					]) {
+						const path = join(root, readSerapackArtifactNameFn(packageId));
+						if (!(yield* fileSystem.exists(path))) continue;
+						const readHashFx = readSerapackFileLayoutFx(path).pipe(
+							Effect.map((layout) => layout.contentHash),
+						);
+						hashes.add(
+							yield* root === userRoot
+								? withSerapackFileLockFx(
+										{
+											serapackPath: path,
+											fileSystem,
+										},
+										() => readHashFx,
+									)
+								: readHashFx,
+						);
+					}
+					return hashes;
+				}),
+		});
+		const withCatalogStorageFx = <Value, Failure>(effect: Effect.Effect<Value, Failure>) =>
+			operations
+				.withPermits(1)(installations.withStorageFx(effect))
+				.pipe(
+					Effect.mapError((cause) =>
+						cause instanceof ElectronMainError
+							? cause
+							: new ElectronMainError({
+									operation: "coordinate installed Serapack storage",
+									cause,
+								}),
+					),
+				);
 		const rootBudget = maxCatalogBytes / 2;
 		const rootCandidateLimit = maxCatalogCandidates / 2;
 		const scanFx = Effect.all(
@@ -109,7 +170,7 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 				})),
 			];
 		};
-		const listFx = operations.withPermits(1)(
+		const listFx = withCatalogStorageFx(
 			scanFx.pipe(
 				Effect.map(({ bundled, user }) => {
 					return publishScanFn({
@@ -164,8 +225,8 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 			);
 		};
 		const readFx: SerapackCatalog["readFx"] = Effect.fn("FilesystemSerapackCatalog.readFx")(
-			(packageId) =>
-				operations.withPermits(1)(
+			(packageId, consumerId) =>
+				withCatalogStorageFx(
 					Effect.gen(function* () {
 						if (eligibility === undefined) publishScanFn(yield* scanFx);
 						const eligible = eligibility;
@@ -183,7 +244,7 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 								concurrency: "unbounded",
 							},
 						);
-						return [
+						const files = [
 							...(bundled === null
 								? []
 								: [
@@ -198,14 +259,44 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 										},
 									]),
 						];
+						if (consumerId === undefined) return files;
+						const leaseIds: string[] = [];
+						return yield* Effect.forEach(files, (file) =>
+							Effect.gen(function* () {
+								const installationLeaseId = yield* installations.pinFx(
+									consumerId,
+									file.packageId,
+									file.contentHash,
+								);
+								leaseIds.push(installationLeaseId);
+								return {
+									...file,
+									installationLeaseId,
+								};
+							}),
+						).pipe(
+							Effect.onError(() =>
+								installations.releaseFx(consumerId, leaseIds).pipe(Effect.ignore),
+							),
+						);
 					}),
 				),
 		);
 		return {
 			listFx,
 			readFx,
+			releaseInstallationsFx: (consumerId, leaseIds) =>
+				withCatalogStorageFx(installations.releaseFx(consumerId, leaseIds)).pipe(
+					Effect.tap(() => installations.requestMaintenanceFx()),
+				),
+			releaseConsumerFx: (consumerId) =>
+				withCatalogStorageFx(installations.releaseConsumerFx(consumerId)).pipe(
+					Effect.tap(() => installations.requestMaintenanceFx()),
+				),
+			startMaintenanceFx: installations.startMaintenanceFx(),
+			closeFx: installations.closeFx(),
 			importFx: Effect.fn("FilesystemSerapackCatalog.importFx")((sourcePath) =>
-				operations.withPermits(1)(
+				withCatalogStorageFx(
 					importUserSerapackFx({
 						fileSystem,
 						sourcePath,
@@ -220,16 +311,20 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 								}),
 						),
 						Effect.tap(() => Effect.sync(() => (eligibility = undefined))),
+						Effect.tap(() => installations.requestMaintenanceFx()),
 					),
 				),
 			),
 			removeFx: Effect.fn("FilesystemSerapackCatalog.removeFx")((packageId) =>
-				operations.withPermits(1)(
+				withCatalogStorageFx(
 					removeUserSerapackFx({
 						root: userRoot,
 						fileSystem,
 						packageId,
-					}).pipe(Effect.tap(() => Effect.sync(() => (eligibility = undefined)))),
+					}).pipe(
+						Effect.tap(() => Effect.sync(() => (eligibility = undefined))),
+						Effect.tap(() => installations.requestMaintenanceFx()),
+					),
 				),
 			),
 		} satisfies SerapackCatalog;

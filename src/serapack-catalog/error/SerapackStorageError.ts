@@ -1,6 +1,12 @@
 import { Data } from "effect";
 
 export class SerapackStorageError extends Data.TaggedError("SerapackStorageError")<{
-	readonly operation: "install" | "list" | "open-user-directory" | "read" | "remove";
+	readonly operation:
+		| "install"
+		| "list"
+		| "open-user-directory"
+		| "read"
+		| "remove"
+		| "release-installations";
 	readonly cause: unknown;
 }> {}

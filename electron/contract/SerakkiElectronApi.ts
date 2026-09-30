@@ -22,6 +22,7 @@ export namespace SerakkiElectronApi {
 	export const channels = {
 		serapackList: "serakki:serapack:list",
 		serapackRead: "serakki:serapack:read",
+		serapackReleaseInstallations: "serakki:serapack:release-installations",
 		serapackImport: "serakki:serapack:import",
 		serapackInstallEditorBuild: "serakki:serapack:install-editor-build",
 		serapackRemove: "serakki:serapack:remove",
@@ -127,6 +128,7 @@ export namespace SerakkiElectronApi {
 	}
 
 	export interface SerapackLoadedFile extends SerapackFile {
+		readonly installationLeaseId?: string;
 		readonly config: unknown;
 		readonly resources: ReadonlyArray<{
 			readonly uid: string;
@@ -158,6 +160,7 @@ export namespace SerakkiElectronApi {
 		readonly serapack: {
 			readonly listFn: () => Promise<ReadonlyArray<SerapackFile>>;
 			readonly readFn: (packageId: string) => Promise<ReadonlyArray<SerapackLoadedFile>>;
+			readonly releaseInstallationFn: (leaseIds: ReadonlyArray<string>) => Promise<void>;
 			readonly importFn: () => Promise<SerapackFile | null>;
 			readonly installEditorBuildFn: (
 				record: SerapackEditorBuildInstall,
