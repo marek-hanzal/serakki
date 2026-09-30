@@ -1,6 +1,8 @@
 import { Effect } from "effect";
 
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { settleItemDeliveryRuntimeFx } from "~/production-delivery/fx/settleItemDeliveryRuntimeFx";
@@ -11,6 +13,14 @@ interface AdvanceDeliveriesRuntimeResult {
 	readonly runtime: RuntimeSchema.Type;
 }
 
+const indexItemsFn = (items: readonly RuntimeItemSchema.Type[]) => {
+	const itemsById = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
+	for (const item of items) {
+		if (!itemsById.has(item.id)) itemsById.set(item.id, item);
+	}
+	return itemsById;
+};
+
 /** Advances and settles the step-start delivery identities in stable id order. */
 export const advanceDeliveriesRuntimeFx = Effect.fn("advanceDeliveriesFx")(function* (
 	runtime: RuntimeSchema.Type,
@@ -19,30 +29,42 @@ export const advanceDeliveriesRuntimeFx = Effect.fn("advanceDeliveriesFx")(funct
 		.filter((item) => item.location.scope === LocationScopeEnumSchema.enum.Delivery)
 		.map((item) => item.id)
 		.sort((first, second) => first.localeCompare(second));
-	let draft = runtime;
-	for (const itemId of deliveryIds) {
-		const liveItem = draft.items.find((item) => item.id === itemId);
-		if (liveItem?.location.scope !== LocationScopeEnumSchema.enum.Delivery) continue;
-		if (liveItem.location.remainingDurationMs === 0) continue;
-		const advanced = {
-			...liveItem,
+	if (deliveryIds.length === 0)
+		return {
+			events: [],
+			runtime,
+		} satisfies AdvanceDeliveriesRuntimeResult;
+	let timersAdvanced = false;
+	// All step-start travel earns time before any contact can revise another delivery.
+	const items = runtime.items.map((item) => {
+		if (
+			item.location.scope !== LocationScopeEnumSchema.enum.Delivery ||
+			item.location.remainingDurationMs === 0
+		)
+			return item;
+		timersAdvanced = true;
+		return {
+			...item,
 			location: {
-				...liveItem.location,
+				...item.location,
 				remainingDurationMs: Math.max(
 					0,
-					liveItem.location.remainingDurationMs - SimulationStepMs,
+					item.location.remainingDurationMs - SimulationStepMs,
 				),
 			},
 		};
-		draft = {
-			...draft,
-			items: draft.items.map((item) => (item.id === itemId ? advanced : item)),
-		};
-	}
+	});
+	let draft = timersAdvanced
+		? {
+				...runtime,
+				items,
+			}
+		: runtime;
+	let itemsById = indexItemsFn(draft.items);
 
 	const events: GameEventSchema.Type[] = [];
 	for (const itemId of deliveryIds) {
-		const liveItem = draft.items.find((item) => item.id === itemId);
+		const liveItem = itemsById.get(itemId);
 		if (
 			liveItem?.location.scope !== LocationScopeEnumSchema.enum.Delivery ||
 			liveItem.location.remainingDurationMs !== 0
@@ -53,6 +75,8 @@ export const advanceDeliveriesRuntimeFx = Effect.fn("advanceDeliveriesFx")(funct
 			generation: liveItem.location.generation,
 			runtime: draft,
 		});
+		// Settlement may revise or remove other identities; re-index its exact current population.
+		if (settledRuntime.items !== draft.items) itemsById = indexItemsFn(settledRuntime.items);
 		draft = settledRuntime;
 		events.push(...settledEvents);
 	}
