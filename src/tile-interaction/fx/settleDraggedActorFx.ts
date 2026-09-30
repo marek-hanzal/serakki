@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
@@ -22,6 +21,8 @@ export const settleDraggedActorFx = Effect.fn("settleDraggedActorFx")(function* 
 	onCompleteFn,
 	surface,
 }: Props) {
+	const context = yield* Effect.context();
+	const runSyncFn = Effect.runSyncWith(context);
 	actor.dragging = false;
 	const pose = yield* surface.readActorPoseFx(actor.item);
 	if (pose === null || actor.container.destroyed) {
@@ -41,7 +42,7 @@ export const settleDraggedActorFx = Effect.fn("settleDraggedActorFx")(function* 
 		toX: pose.x,
 		toY: pose.y,
 	});
-	const readTargetFn = () => RendererRuntime.runSync(surface.readActorPoseFx(actor.item)) ?? pose;
+	const readTargetFn = () => runSyncFn(surface.readActorPoseFx(actor.item)) ?? pose;
 	yield* animateRetargetablePoseFx({
 		actor,
 		animator,
@@ -55,7 +56,7 @@ export const settleDraggedActorFx = Effect.fn("settleDraggedActorFx")(function* 
 		durationMs,
 		onCompleteFn: () => {
 			if (!actor.container.destroyed) {
-				const latest = RendererRuntime.runSync(surface.readActorPoseFx(actor.item)) ?? pose;
+				const latest = runSyncFn(surface.readActorPoseFx(actor.item)) ?? pose;
 				latest.layer.addChild(actor.container);
 			}
 			onCompleteFn?.();

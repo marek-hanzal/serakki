@@ -55,6 +55,21 @@ No versioned installer filename is embedded in the static build.
 `assets/` is a candidate inbox and is never automatically published. Selected,
 web-ready resources live in `public/media/`; everything in `public/` is public.
 The long gameplay sample remains the complete recording and loads on demand.
+The first short clip is an interactive Board: `board-demo/ui/BoardDemo.tsx` keeps
+a prerendered poster and lazily loads `LiveBoard` after “Try it yourself”.
+`board-demo/fx/createDemoBoardFx.ts` acquires a canonical Game Session, shared
+Pixi scene and local textures in one scope, released in reverse dependency order.
+Restart and navigation dispose the previous Board; no save capability is installed.
+`board-demo/config/campfire.json` owns the miniature authored scenario. Selected
+artwork in `public/media/board-demo` comes from the official game; it is public
+website media and is not read by the application. `WebsiteRuntime` is the browser
+execution root, independent of Electron's renderer runtime.
+
+The `~/*` alias resolves application owners under root `src/`. The website may
+reuse those owners directly; every import into `website/` from outside it is
+forbidden, including type-only references and resources. Website tokens map onto
+the shared scene's `--ak-*` palette at the Board host. Desktop scene bindings such
+as Item Detail, menus and audio are not loaded by this miniature.
 
 The website has no automated tests or content checkers. The owner verifies public
 content, appearance, native navigation, and media before publication.
@@ -62,7 +77,8 @@ content, appearance, native navigation, and media before publication.
 The active website shares root Biome, Dependency Cruiser, and jscpd rules. Root
 `argc dc`, `argc typecheck`, and `argc check` include the site, and root jscpd also
 checks duplication across application and website source. The dedicated website
-workflow checks only website source under the same rules. Start generates one
+workflow follows website imports into application source under the same rules.
+Changes to application source also trigger that workflow. Start generates one
 recursive type registration between `_route.ts` and `router.tsx`; DC permits
 only this two-file type cycle while rejecting runtime cycles and cycles through
 any other owner. The authored module graph remains acyclic.

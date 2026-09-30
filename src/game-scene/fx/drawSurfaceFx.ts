@@ -13,6 +13,7 @@ interface DrawSurfaceProps {
 	];
 	readonly surface: SurfaceLayout | null;
 	readonly surfaceColor: number;
+	readonly showGridLines?: boolean;
 }
 
 /** Paints one checkerboard grid without retaining layout or palette state. */
@@ -22,6 +23,7 @@ export const drawSurfaceFx = Effect.fn("drawSurfaceFx")(function* ({
 	slotColors,
 	surface,
 	surfaceColor,
+	showGridLines = true,
 }: DrawSurfaceProps) {
 	graphics.clear();
 	if (surface === null) {
@@ -46,16 +48,18 @@ export const drawSurfaceFx = Effect.fn("drawSurfaceFx")(function* ({
 				.fill({
 					alpha: 0.92,
 					color: slotColors[(x + y) % 2],
-				})
-				.stroke({
+				});
+			if (showGridLines)
+				graphics.stroke({
 					alpha: 0.55,
 					color: lineColor,
 					width: 1,
 				});
 		}
 	}
-	graphics.roundRect(surface.x, surface.y, surface.width, surface.height, radius).stroke({
-		color: lineColor,
-		width: 1,
-	});
+	if (showGridLines)
+		graphics.roundRect(surface.x, surface.y, surface.width, surface.height, radius).stroke({
+			color: lineColor,
+			width: 1,
+		});
 });

@@ -32,6 +32,7 @@ interface CreateMainSurfaceProps {
 	readonly dropFeedback: DropFeedback;
 	readonly game: Pick<GameEngine, "config" | "getTransitionSnapshotFn">;
 	readonly palette: PixiScenePalette;
+	readonly showGridLines?: boolean;
 }
 
 /** Owns main-scene geometry, layers, masks, hit testing and drop feedback paint. */
@@ -42,6 +43,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 		dropFeedback,
 		game,
 		palette: initialPalette,
+		showGridLines,
 	}: CreateMainSurfaceProps) =>
 		Effect.sync((): MainSurface => {
 			let palette = initialPalette;
@@ -222,6 +224,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					});
 
 					yield* drawSurfaceFx({
+						showGridLines,
 						graphics: boardGrid,
 						lineColor: palette.line,
 						slotColors: [

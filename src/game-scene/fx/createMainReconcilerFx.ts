@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { GameTransition } from "~/game-session/type/GameSession";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -92,6 +91,8 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	surface,
 	textures,
 }: CreateMainReconcilerProps) {
+	const context = yield* Effect.context();
+	const runSyncFn = Effect.runSyncWith(context);
 	let closed = false;
 	let latestItems: readonly TileActorItem[] = [];
 	// Engine commits can arrive during a flight; keep its visual impact pending across reconciles.
@@ -200,7 +201,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 
 	const destroyReleasedActorFn = (actor: PixiTileActor) => {
 		if (!actorStore.exitingActors.has(actor)) return;
-		RendererRuntime.runSync(actorStore.destroyExitingActorFx(actor));
+		runSyncFn(actorStore.destroyExitingActorFx(actor));
 	};
 	const destroyReleasedActorFx = Effect.fn("MainReconciler.destroyReleasedActorFx")(function* (
 		actor: PixiTileActor,
@@ -263,7 +264,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				}),
 				readTargetFn: () => {
 					if (actorStore.actors.get(item.id) !== actor) return null;
-					const latest = RendererRuntime.runSync(surface.readActorPoseFx(actor.item));
+					const latest = runSyncFn(surface.readActorPoseFx(actor.item));
 					if (latest === null) return null;
 					if (
 						flightTargetActor !== undefined &&
@@ -284,10 +285,10 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				onCompleteFn: () => {
 					if (actorStore.actors.get(item.id) !== actor || actor.container.destroyed)
 						return;
-					const latest = RendererRuntime.runSync(surface.readActorPoseFx(actor.item));
+					const latest = runSyncFn(surface.readActorPoseFx(actor.item));
 					if (latest !== null) latest.layer.addChild(actor.container);
-					RendererRuntime.runSync(drag.settleOriginGhostFx(actor));
-					RendererRuntime.runSync(drag.refreshHoverFx);
+					runSyncFn(drag.settleOriginGhostFx(actor));
+					runSyncFn(drag.refreshHoverFx);
 				},
 			});
 			return;
@@ -634,7 +635,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 							const latestPose =
 								current === undefined
 									? null
-									: RendererRuntime.runSync(surface.readActorPoseFx(current));
+									: runSyncFn(surface.readActorPoseFx(current));
 							return latestPose === null
 								? null
 								: readContactPoseFn({
@@ -644,12 +645,10 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 						},
 						onCompleteFn: () => {
 							if (actorStore.actors.get(actor.item.id) !== actor) return;
-							const latestPose = RendererRuntime.runSync(
-								surface.readActorPoseFx(actor.item),
-							);
+							const latestPose = runSyncFn(surface.readActorPoseFx(actor.item));
 							if (latestPose !== null) latestPose.layer.addChild(actor.container);
-							RendererRuntime.runSync(drag.settleOriginGhostFx(actor));
-							RendererRuntime.runSync(drag.refreshHoverFx);
+							runSyncFn(drag.settleOriginGhostFx(actor));
+							runSyncFn(drag.refreshHoverFx);
 						},
 					});
 					return;
@@ -687,7 +686,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 						});
 					},
 					onCompleteFn: () => {
-						RendererRuntime.runSync(
+						runSyncFn(
 							Effect.gen(function* () {
 								yield* settleMoveContactFx(contact);
 								const startFx = pendingMoveStarts.get(contact.targetId);
@@ -793,9 +792,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 								target: pose,
 								readTargetFn: () =>
 									actorStore.actors.get(item.id) === created
-										? RendererRuntime.runSync(
-												surface.readActorPoseFx(created.item),
-											)
+										? runSyncFn(surface.readActorPoseFx(created.item))
 										: null,
 								onCompleteFn: () => {
 									if (
@@ -803,11 +800,9 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 										created.container.destroyed
 									)
 										return;
-									const latest = RendererRuntime.runSync(
-										surface.readActorPoseFx(created.item),
-									);
+									const latest = runSyncFn(surface.readActorPoseFx(created.item));
 									if (latest !== null) latest.layer.addChild(created.container);
-									RendererRuntime.runSync(drag.refreshHoverFx);
+									runSyncFn(drag.refreshHoverFx);
 								},
 							});
 						} else
@@ -854,7 +849,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				readTargetFn: () => {
 					const live = actorStore.actors.get(targetId);
 					if (live === undefined || live.container.destroyed) return null;
-					const canonical = RendererRuntime.runSync(surface.readActorPoseFx(live.item));
+					const canonical = runSyncFn(surface.readActorPoseFx(live.item));
 					if (canonical === null) return null;
 					return readContactPoseFn({
 						moving: actor,
@@ -863,7 +858,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				},
 				onCompleteFn: () => {
 					if (!actorStore.exitingActors.has(actor)) return;
-					RendererRuntime.runSync(
+					runSyncFn(
 						presentation.disappearFx({
 							actor,
 							onCompleteFn: () => destroyReleasedActorFn(actor),

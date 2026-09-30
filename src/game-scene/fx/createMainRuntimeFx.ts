@@ -5,7 +5,6 @@ import { match } from "ts-pattern";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { GameTransition } from "~/game-session/type/GameSession";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
@@ -42,6 +41,7 @@ interface CreateMainRuntimeProps {
 	readonly onRejectedDropFn?: () => void;
 	readonly onDropFn: (command: DropItemCommand) => PromiseLike<DropItemResult>;
 	readonly textures: TextureStore;
+	readonly showGridLines?: boolean;
 }
 
 /**
@@ -59,7 +59,10 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	onDropFn,
 	onRejectedDropFn,
 	textures,
+	showGridLines,
 }: CreateMainRuntimeProps) {
+	const context = yield* Effect.context();
+	const runSyncFn = Effect.runSyncWith(context);
 	const reportCriticalFailureFn = (cause: unknown) =>
 		game.reportCriticalFailureFn("game-presentation", cause);
 	const application = yield* createApplicationOwnerFx({
@@ -99,6 +102,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		});
 		registerRollbackFn(dropFeedback.closeFx);
 		const surface = yield* createMainSurfaceFx({
+			showGridLines,
 			actorStore,
 			application,
 			dropFeedback,
@@ -208,18 +212,18 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			});
 			latestTransition = transition;
 			// Surface hit testing and actor reconciliation must observe one committed snapshot.
-			RendererRuntime.runSync(surface.setTransitionFx(transition));
+			runSyncFn(surface.setTransitionFx(transition));
 			if (
 				mode === "board-arrive" ||
 				previousSize.width !== nextSize.width ||
 				previousSize.height !== nextSize.height
 			) {
-				RendererRuntime.runSync(surface.redrawFx);
+				runSyncFn(surface.redrawFx);
 				const nextLayout = readMainLayoutFn({
 					boardHeight: nextSize.height,
 					boardWidth: nextSize.width,
 				});
-				RendererRuntime.runSync(
+				runSyncFn(
 					camera.setSurfacesFx(
 						[
 							nextLayout,
@@ -230,7 +234,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					),
 				);
 			}
-			RendererRuntime.runSync(
+			runSyncFn(
 				match(mode)
 					.with("hydrate", () => reconciler.hydrateFx(transition))
 					.with("board-arrive", () => reconciler.boardArriveFx(transition))
@@ -240,14 +244,14 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		};
 		const transitionPresenter = yield* createBoardTransitionPresenterFx({
 			applyTransitionFn,
-			exitVisibleItemsFn: () => RendererRuntime.runSync(reconciler.exitVisibleItemsFx),
+			exitVisibleItemsFn: () => runSyncFn(reconciler.exitVisibleItemsFx),
 			initialTransition: latestTransition,
 			presentation,
 			readLatestTransitionFn: game.getTransitionSnapshotFn,
 			scheduleAfterRenderFn: (workFn) =>
-				RendererRuntime.runSync(application.frames.scheduleAfterRenderFx(workFn)),
+				runSyncFn(application.frames.scheduleAfterRenderFx(workFn)),
 			setInteractionBlockedFn: (blocked) =>
-				RendererRuntime.runSync(camera.setInteractionBlockedFx(blocked)),
+				runSyncFn(camera.setInteractionBlockedFx(blocked)),
 		});
 		registerRollbackFn(transitionPresenter.closeFx);
 		replayCurrentTransitionFn = () =>
@@ -255,19 +259,19 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 
 		const redrawFn = () => {
 			if (closed) return;
-			RendererRuntime.runSync(surface.redrawFx);
-			RendererRuntime.runSync(reconciler.hydrateFx(latestTransition));
+			runSyncFn(surface.redrawFx);
+			runSyncFn(reconciler.hydrateFx(latestTransition));
 		};
 
-		RendererRuntime.runSync(surface.redrawFx);
+		runSyncFn(surface.redrawFx);
 		applyTransitionFn(latestTransition, "hydrate");
 		const removeResizeListenerFn = yield* application.addResizeListenerFx(redrawFn);
 		registerRollbackFn(Effect.sync(() => removeResizeListenerFn()));
 		const appearanceObserver = new MutationObserver(() => {
-			paletteState.current = RendererRuntime.runSync(readScenePaletteFx(host));
-			RendererRuntime.runSync(surface.setPaletteFx(paletteState.current));
-			RendererRuntime.runSync(surface.redrawFx);
-			RendererRuntime.runSync(reconciler.refreshVisualsFx);
+			paletteState.current = runSyncFn(readScenePaletteFx(host));
+			runSyncFn(surface.setPaletteFx(paletteState.current));
+			runSyncFn(surface.redrawFx);
+			runSyncFn(reconciler.refreshVisualsFx);
 		});
 		appearanceObserver.observe(document.documentElement, {
 			attributeFilter: [
@@ -292,7 +296,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					resumeFn(Effect.fail(new Error("The visible Board canvas is unavailable.")));
 					return;
 				}
-				const cancelFn = RendererRuntime.runSync(
+				const cancelFn = runSyncFn(
 					application.frames.scheduleAfterRenderFx(() => {
 						if (closed) {
 							resumeFn(
@@ -344,7 +348,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 						);
 					}),
 				);
-				RendererRuntime.runSync(application.frames.invalidateFx);
+				runSyncFn(application.frames.invalidateFx);
 				return Effect.sync(cancelFn);
 			}),
 			cancelInteractionFx: camera.cancelInteractionFx,

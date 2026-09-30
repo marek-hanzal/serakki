@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 import { Application, Ticker } from "pixi.js";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import { createDemandFrameLoopFx } from "~/tile-rendering/fx/createDemandFrameLoopFx";
 
@@ -52,6 +51,8 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(
 		};
 
 		return Effect.gen(function* () {
+			const context = yield* Effect.context();
+			const runSyncFn = Effect.runSyncWith(context);
 			yield* Effect.tryPromise({
 				try: () =>
 					app.init({
@@ -98,7 +99,7 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(
 					Math.min(maximumResolution, window.devicePixelRatio || 1),
 				);
 				for (const listenerFn of resizeListeners) listenerFn();
-				RendererRuntime.runSync(frames.invalidateFx);
+				runSyncFn(frames.invalidateFx);
 			};
 			const resizeObserver =
 				typeof ResizeObserver === "undefined" ? null : new ResizeObserver(resizeFn);

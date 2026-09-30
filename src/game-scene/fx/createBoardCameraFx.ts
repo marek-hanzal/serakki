@@ -2,7 +2,6 @@ import { Clock, Effect } from "effect";
 import { match } from "ts-pattern";
 import { Rectangle } from "pixi.js";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import type { SurfaceLayout } from "~/game-scene/type/SceneLayout";
 
@@ -55,6 +54,8 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	dragThreshold,
 	surfaces,
 }: Props) {
+	const context = yield* Effect.context();
+	const runSyncFn = Effect.runSyncWith(context);
 	const { app, stage, frames } = application;
 	const canvas = app.canvas;
 	const clock = yield* Clock.Clock;
@@ -72,7 +73,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	let fitGeneration = 0;
 	const stopFitFn = () => {
 		fitGeneration += 1;
-		if (fitAnimation !== null) RendererRuntime.runSync(fitAnimation.stopFx);
+		if (fitAnimation !== null) runSyncFn(fitAnimation.stopFx);
 		fitAnimation = null;
 	};
 	let closed = false;
@@ -103,7 +104,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			width / stage.scale.x,
 			height / stage.scale.y,
 		);
-		RendererRuntime.runSync(frames.invalidateFx);
+		runSyncFn(frames.invalidateFx);
 	};
 	const stopEdgePanFn = () => {
 		cancelEdgeFrameFn?.();
@@ -137,7 +138,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		stage.position.set(next.x, next.y);
 		if (edgePointer !== null && drag.refreshPointerFx !== undefined) {
 			const bounds = canvas.getBoundingClientRect();
-			RendererRuntime.runSync(
+			runSyncFn(
 				drag.refreshPointerFx({
 					pointerId: edgePointer.pointerId,
 					x: ((edgePointer.clientX - bounds.left) * width) / bounds.width,
@@ -146,7 +147,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			);
 		}
 		invalidateFn();
-		cancelEdgeFrameFn = RendererRuntime.runSync(frames.scheduleFx(edgeFrameFn));
+		cancelEdgeFrameFn = runSyncFn(frames.scheduleFx(edgeFrameFn));
 	};
 	const trackEdgePointerFn = (event: PointerEvent) => {
 		const interactionUnavailable = blocked || closed || pan !== null;
@@ -169,7 +170,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		}
 		if (cancelEdgeFrameFn !== null) return;
 		edgeFrameTime = clock.currentTimeMillisUnsafe();
-		cancelEdgeFrameFn = RendererRuntime.runSync(frames.scheduleFx(edgeFrameFn));
+		cancelEdgeFrameFn = runSyncFn(frames.scheduleFx(edgeFrameFn));
 	};
 	const fitFn = (animate = false) => {
 		stopFitFn();
@@ -188,7 +189,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			scale: stage.scale.x,
 		};
 		const generation = fitGeneration;
-		fitAnimation = RendererRuntime.runSync(
+		fitAnimation = runSyncFn(
 			animationDriver.startTweenFx({
 				from: 0,
 				to: 1,
@@ -215,7 +216,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		const panning = pan?.phase === "dragging";
 		canvas.style.setProperty("cursor", panning ? "grabbing" : "grab", "important");
 		if (!panning) canvas.style.removeProperty("cursor");
-		RendererRuntime.runSync(drag.setInteractionBlockedFx(blocked || panning));
+		runSyncFn(drag.setInteractionBlockedFx(blocked || panning));
 	};
 	const finishPanFn = () => {
 		const previous = pan;
@@ -229,7 +230,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		stopFitFn();
 		stopEdgePanFn();
 		finishPanFn();
-		RendererRuntime.runSync(drag.cancelInteractionFx);
+		runSyncFn(drag.cancelInteractionFx);
 	};
 	const resetKeyFn = (event: KeyboardEvent) => {
 		const isResetKey = event.key === "0" && !event.altKey && !event.ctrlKey && !event.metaKey;
@@ -290,7 +291,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		if (wasDragging && event.type === "pointerup") {
 			const bounds = canvas.getBoundingClientRect();
 			if (bounds.width > 0 && bounds.height > 0)
-				RendererRuntime.runSync(
+				runSyncFn(
 					drag.refreshHoverAtFx({
 						x: ((event.clientX - bounds.left) * width) / bounds.width,
 						y: ((event.clientY - bounds.top) * height) / bounds.height,
@@ -322,7 +323,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		stage.position.set(x - (x - stage.x) * ratio, y - (y - stage.y) * ratio);
 		stage.scale.set(nextScale);
 		if (drag.refreshPointerFx !== undefined) {
-			RendererRuntime.runSync(
+			runSyncFn(
 				drag.refreshPointerFx({
 					x,
 					y,

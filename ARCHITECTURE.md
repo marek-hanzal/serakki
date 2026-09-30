@@ -181,7 +181,11 @@ Development branches own source, test, game, and platform validation; `main` doe
 [`website/README.md`](website/README.md) owns the standalone public website.
 TanStack Start prerenders native HTML documents with SPA mode disabled. React
 composes shallow website domains; the site uses the repository's dependencies
-and Tailwind 4 semantic tokens but imports no gameplay, Editor, or Electron code.
+and Tailwind 4 semantic tokens. The website may directly reuse application owners;
+application code, tests, and tooling never import website code or resources,
+including type-only imports. Dependency Cruiser enforces that one-way boundary.
+Interactive mini Boards use the canonical Game Session and Pixi scene without
+desktop services or persistence; their browser code loads only on explicit start.
 Only `.out/website/client` is published. `website/assets` holds candidate media;
 `website/public` holds selected public resources.
 The Website workflow validates branches and publishes the static build on main.

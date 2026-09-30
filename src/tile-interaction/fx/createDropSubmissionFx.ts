@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
@@ -82,10 +81,12 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 	onRejectedDropFn,
 	surface,
 }: Props) {
+	const context = yield* Effect.context();
+	const runSyncFn = Effect.runSyncWith(context);
 	let closed = false;
 
 	const settleActorFn = (actor: PixiTileActor, onCompleteFn: () => void) => {
-		RendererRuntime.runSync(
+		runSyncFn(
 			settleDraggedActorFx({
 				actor,
 				animator,
@@ -101,13 +102,13 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 			({ actor, commandTarget, onReturnSettledFn, sourceItem }) =>
 				Effect.sync(() => {
 					if (closed) return;
-					RendererRuntime.runSync(cursorGrab.finishFx(actor));
-					RendererRuntime.runSync(surface.renderDropFeedbackFx(null, null));
+					runSyncFn(cursorGrab.finishFx(actor));
+					runSyncFn(surface.renderDropFeedbackFx(null, null));
 					actor.container.cursor = readActorCursorFn({
 						phase: "pending",
 						running: sourceItem.running,
 					});
-					const drop = RendererRuntime.runSync(
+					const drop = runSyncFn(
 						beginDropFx({
 							commandTarget,
 							dropPresentation,
@@ -126,7 +127,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 						}
 						finalized = true;
 						try {
-							RendererRuntime.runSync(dropPresentation.settleFx(drop.generation));
+							runSyncFn(dropPresentation.settleFx(drop.generation));
 							const retainedSource =
 								actorStore.actors.get(sourceItem.id) === actor ? actor : null;
 							if (retainedSource !== null) {
@@ -169,7 +170,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 					const failDropFn = (cause: unknown) => {
 						if (closed || finalized) return;
 						finalized = true;
-						RendererRuntime.runSync(dropPresentation.settleFx(drop.generation));
+						runSyncFn(dropPresentation.settleFx(drop.generation));
 						const retainedSource =
 							actorStore.actors.get(sourceItem.id) === actor ? actor : null;
 						if (retainedSource !== null) {

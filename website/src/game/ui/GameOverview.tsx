@@ -1,3 +1,5 @@
+import { BoardDemo } from "../../board-demo/ui/BoardDemo";
+
 export function GameOverview({ heading: Heading = "h2" }: { readonly heading?: "h1" | "h2" }) {
 	return (
 		<section
@@ -45,22 +47,7 @@ export function GameOverview({ heading: Heading = "h2" }: { readonly heading?: "
 			</div>
 			<div className="clips">
 				<figure>
-					<video
-						autoPlay
-						muted
-						loop
-						playsInline
-						controls
-						preload="metadata"
-						poster="/media/fire.jpg"
-						width="960"
-						height="620"
-					>
-						<source
-							src="/media/fire.mp4"
-							type="video/mp4"
-						/>
-					</video>
+					<BoardDemo />
 					<figcaption>
 						<h3>Just as you’d expect.</h3>
 						<p>

@@ -29,6 +29,18 @@ const websiteRouterRegistrationPattern = "^website/src/(?:_route[.]ts|router[.]t
 module.exports = {
 	forbidden: [
 		{
+			name: "application-does-not-import-website",
+			comment:
+				"The website may reuse application owners; application code and tooling never depend on website code or resources, including type-only imports.",
+			severity: "error",
+			from: {
+				pathNot: "^website(?:/|$)",
+			},
+			to: {
+				path: "^website(?:/|$)",
+			},
+		},
+		{
 			name: "no-orphans",
 			comment:
 				"Active modules participate in the graph unless they are explicit execution, worker, configuration, or declaration roots.",

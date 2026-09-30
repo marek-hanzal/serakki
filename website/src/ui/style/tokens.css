@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../../../../src";
 
 @theme {
 	--color-canvas: #1c1223;
@@ -17,6 +18,8 @@
 	--color-border-dark: #ffffff20;
 	--color-border-paper: #28192e30;
 	--color-border-accent: #a5427740;
+	--color-board-danger: #d75c73;
+	--color-board-success: #75ae91;
 	--color-scrollbar: #a5427760;
 	--font-body: Arial, Helvetica, sans-serif;
 	--font-display: Georgia, "Times New Roman", serif;

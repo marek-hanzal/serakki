@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 import { Container, Matrix, RenderTexture, Sprite } from "pixi.js";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { AnimationControl, AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
@@ -39,6 +38,8 @@ export const createDragOriginGhostsFx = Effect.fn("createDragOriginGhostsFx")(fu
 	application,
 	surface,
 }: Props) {
+	const context = yield* Effect.context();
+	const runSyncFn = Effect.runSyncWith(context);
 	const ghosts = new Map<PixiTileActor, Ghost>();
 	let closed = false;
 
@@ -138,7 +139,7 @@ export const createDragOriginGhostsFx = Effect.fn("createDragOriginGhostsFx")(fu
 					onCompleteFn: () => {
 						if (ghosts.get(actor) !== ghost) return;
 						ghosts.delete(actor);
-						RendererRuntime.runSync(destroyGhostFx(ghost));
+						runSyncFn(destroyGhostFx(ghost));
 					},
 					onUpdateFn: (progress) => {
 						if (ghost.container.destroyed) return;

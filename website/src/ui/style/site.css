@@ -514,3 +514,64 @@ footer p {
 .downloads h1 {
 	font-size: var(--text-heading);
 }
+
+.board-demo {
+	--ak-accent: var(--color-accent);
+	--ak-danger: var(--color-board-danger);
+	--ak-success: var(--color-board-success);
+	--ak-foreground: var(--color-paper);
+	--ak-tile-grid-slot-surface-a: var(--color-canvas);
+	--ak-tile-grid-slot-surface-b: var(--color-panel);
+	--ak-line: var(--color-muted);
+	--ak-overlay: var(--color-ink);
+	--ak-overlay-foreground: var(--color-paper);
+	--ak-surface: var(--color-media);
+}
+.demo-board-frame {
+	height: 380px;
+	overflow: hidden;
+	border-radius: var(--radius-media);
+	background: var(--color-media);
+}
+.demo-board-frame > img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.live-board {
+	height: 100%;
+	position: relative;
+}
+.demo-board-host {
+	width: 100%;
+	height: 100%;
+}
+.demo-board-status {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-content: center;
+	color: var(--color-paper);
+	background: var(--color-media);
+}
+.demo-board-controls {
+	display: flex;
+	gap: 16px;
+	align-items: center;
+	padding-top: 12px;
+}
+.demo-board-controls p {
+	flex: 1;
+	margin: 0;
+	font-size: 14px;
+	color: var(--color-muted-paper);
+}
+.demo-board-controls button {
+	flex: none;
+	border: 0;
+	border-radius: var(--radius-media);
+	padding: 10px 16px;
+	background: var(--color-accent-paper);
+	color: var(--color-paper);
+	cursor: pointer;
+}

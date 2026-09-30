@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
@@ -36,6 +35,8 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 	size,
 	textures,
 }: transitionActorVisualFx.Props) {
+	const context = yield* Effect.context();
+	const runSyncFn = Effect.runSyncWith(context);
 	const generation = ++actor.visualTransitionGeneration;
 
 	const superseded = actor.pendingVisual;
@@ -85,8 +86,8 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 			if (!ownsIncomingFn()) return;
 			actor.pendingVisual = null;
 			actor.visuals.delete(incoming);
-			RendererRuntime.runSync(destroyActorVisualFx(incoming));
-			RendererRuntime.runSync(frames.invalidateFx);
+			runSyncFn(destroyActorVisualFx(incoming));
+			runSyncFn(frames.invalidateFx);
 		},
 		onReadyFn: () => {
 			if (!ownsIncomingFn()) return;
@@ -95,17 +96,17 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 			const outgoing = [
 				...actor.visuals,
 			].filter((visual) => visual !== incoming);
-			RendererRuntime.runSync(
+			runSyncFn(
 				crossfadeArtworkFx({
 					actor,
 					onCompleteFn: () => {
 						if (actor.container.destroyed) return;
 						for (const visual of outgoing) {
 							actor.visuals.delete(visual);
-							RendererRuntime.runSync(destroyActorVisualFx(visual));
+							runSyncFn(destroyActorVisualFx(visual));
 						}
 						incoming.container.alpha = 1;
-						RendererRuntime.runSync(frames.invalidateFx);
+						runSyncFn(frames.invalidateFx);
 					},
 				}),
 			);

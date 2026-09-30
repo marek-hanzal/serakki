@@ -1,7 +1,6 @@
-import { Effect } from "effect";
+import { type Context, Effect } from "effect";
 import { Container, Filter, Graphics, Sprite, Text, Texture, UniformGroup } from "pixi.js";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
@@ -118,53 +117,57 @@ fn mainFragment(@location(0) uv: vec2<f32>, @location(1) faceUv: vec2<f32>) -> @
 /** Loads one complete visual revision before publishing any texture slot. */
 const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 	({ compositeTextureFx, frames, primaryTextureFx, visual }: LoadVisualTexturesProps) =>
-		Effect.sync(() => {
-			const generation = RendererRuntime.runSync(
-				runVisualReadinessFx({
-					kind: "begin",
-					visual,
-				}),
-			);
-			void Promise.all([
-				RendererRuntime.runPromise(primaryTextureFx),
-				RendererRuntime.runPromise(compositeTextureFx),
-			])
-				.then(([primary, composite]) => {
-					if (
-						visual.textureState === "destroyed" ||
-						visual.textureGeneration !== generation
-					) {
-						return;
-					}
-					visual.primary.texture = primary;
-					visual.composite.texture = composite;
-					RendererRuntime.runSync(
-						runVisualReadinessFx({
-							generation,
-							kind: "complete",
-							visual,
-						}),
-					);
-					RendererRuntime.runSync(frames.invalidateFx);
-				})
-				.catch((cause) => {
-					if (
-						visual.textureState === "destroyed" ||
-						visual.textureGeneration !== generation
-					) {
-						return;
-					}
-					RendererRuntime.runSync(
-						runVisualReadinessFx({
-							generation,
-							kind: "fail",
-							visual,
-						}),
-					);
-					visual.releaseTexturesFn();
-					frames.reportCriticalFailureFn(cause);
-				});
-		}),
+		Effect.contextWith((context: Context.Context<never>) =>
+			Effect.sync(() => {
+				const runSyncFn = Effect.runSyncWith(context);
+				const runPromiseFn = Effect.runPromiseWith(context);
+				const generation = runSyncFn(
+					runVisualReadinessFx({
+						kind: "begin",
+						visual,
+					}),
+				);
+				void Promise.all([
+					runPromiseFn(primaryTextureFx),
+					runPromiseFn(compositeTextureFx),
+				])
+					.then(([primary, composite]) => {
+						if (
+							visual.textureState === "destroyed" ||
+							visual.textureGeneration !== generation
+						) {
+							return;
+						}
+						visual.primary.texture = primary;
+						visual.composite.texture = composite;
+						runSyncFn(
+							runVisualReadinessFx({
+								generation,
+								kind: "complete",
+								visual,
+							}),
+						);
+						runSyncFn(frames.invalidateFx);
+					})
+					.catch((cause) => {
+						if (
+							visual.textureState === "destroyed" ||
+							visual.textureGeneration !== generation
+						) {
+							return;
+						}
+						runSyncFn(
+							runVisualReadinessFx({
+								generation,
+								kind: "fail",
+								visual,
+							}),
+						);
+						visual.releaseTexturesFn();
+						frames.reportCriticalFailureFn(cause);
+					});
+			}),
+		),
 );
 
 /** Creates one independently loadable, atomically publishable tile face revision. */

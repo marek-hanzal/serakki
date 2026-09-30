@@ -4,6 +4,12 @@ Game Scene owns the visible Pixi Board. The Engine publishes canonical Runtime a
 scene code projects them, never decides gameplay. [ARCHITECTURE.md](../../ARCHITECTURE.md)
 defines that direction.
 
+Scene, tile rendering, and pointer owners capture their acquisition Effect context
+for native callbacks. They do not import the desktop `RendererRuntime`; desktop
+and website callers supply their own execution root. The website uses the exact
+scene and canonical session with local artwork and no save capability. Desktop
+Item Detail, menu, audio and cheat bindings remain in their application owners.
+
 ## Owners
 
 | Concern | Public owner |
