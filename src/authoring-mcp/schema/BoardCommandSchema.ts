@@ -9,6 +9,7 @@ const ModeSchema = z.enum([
 	"default",
 	"speed_up",
 ]);
+const screenshotLimit = 4;
 
 export const BoardCommandSchema = z
 	.object({
@@ -153,10 +154,7 @@ export const BoardCommandSchema = z
 										.positive()
 										.safe()
 										.max(600_000)
-										.refine(
-											(value) => value % 100 === 0,
-											"Use whole 100 ms simulation steps.",
-										),
+										.multipleOf(100, "Use whole 100 ms simulation steps."),
 								})
 								.strict(),
 						})
@@ -204,7 +202,22 @@ export const BoardCommandSchema = z
 				]),
 			)
 			.min(1)
-			.max(64),
+			.max(64)
+			.meta({
+				contains: {
+					type: "object",
+					properties: {
+						type: {
+							const: "screenshot",
+						},
+					},
+					required: [
+						"type",
+					],
+				},
+				minContains: 0,
+				maxContains: screenshotLimit,
+			}),
 	})
 	.strict()
 	.superRefine(({ commands }, context) => {
@@ -224,7 +237,7 @@ export const BoardCommandSchema = z
 				});
 			ids.add(command.id);
 		});
-		if (screenshotCount > 4)
+		if (screenshotCount > screenshotLimit)
 			context.addIssue({
 				code: "custom",
 				path: [
@@ -234,9 +247,13 @@ export const BoardCommandSchema = z
 			});
 	})
 	.meta({
+		"x-serakki-canonical-validation": [
+			"unique-command-ids",
+		],
 		$id: "urn:serakki:schema:mcp:board-command-input",
 		title: "Editor Board command batch",
-		description: "Sequential commands for one ephemeral Editor Board simulation.",
+		description:
+			"Sequential commands for one ephemeral Editor Board simulation. JSON Schema enforces screenshot count and whole-step Tick duration; command IDs must also be unique across all command types, checked by canonical parsing.",
 	});
 
 export type BoardCommandSchema = typeof BoardCommandSchema;
