@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
 import { readSerapackFileConfigFx } from "~/serapack-artifact/fx/readSerapackFileConfigFx";
 import { verifySerapackFileProvenanceWithFx } from "~/serapack-artifact/fx/verifySerapackFileProvenanceFx";
-import { SerapackDistributionChannel } from "~/serapack-artifact/constant/SerapackDistributionChannel";
 import trustedRoot from "~/serapack-artifact/constant/trusted-root.json";
 import { readSerapackArtifactNameFn } from "~/serapack-artifact/fn/readSerapackArtifactNameFn";
 
@@ -13,7 +12,7 @@ export namespace stageBundledSerapackFx {
 		readonly source: string;
 		readonly outputDirectory: string;
 		readonly expectedProvenance: SerapackProvenanceSchema.Type["type"];
-		readonly channel?: verifySerapackFileProvenanceWithFx.Props["channel"];
+		readonly channel: verifySerapackFileProvenanceWithFx.Props["channel"];
 	}
 }
 
@@ -22,7 +21,7 @@ export const stageBundledSerapackFx = Effect.fn("stageBundledSerapackFx")(functi
 	source,
 	outputDirectory,
 	expectedProvenance,
-	channel = SerapackDistributionChannel,
+	channel,
 }: stageBundledSerapackFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	yield* fileSystem.remove(outputDirectory, {

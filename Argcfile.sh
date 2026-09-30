@@ -576,13 +576,15 @@ version() {
 
 # @cmd Start the Electron application in development mode
 dev() {
-	start:build
+	build_desktop
+	install_preview_game_serapack
 	electron-vite dev
 }
 
 # @cmd Start development with the loopback Chromium control endpoint
 dev-control() {
-	start:build
+	build_desktop
+	install_preview_game_serapack
 	SERAKKI_DEV_CONTROL=1 electron-vite dev
 }
 
