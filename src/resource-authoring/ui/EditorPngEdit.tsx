@@ -1,3 +1,4 @@
+import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import { FileQuestion } from "lucide-react";
 
 import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
@@ -15,6 +16,7 @@ import { useEditorPngEditController } from "~/resource-authoring/ui/useEditorPng
 import { Status } from "~/ui/ui/Status";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
 import { EditorPngDropZone } from "~/resource-authoring/ui/EditorPngDropZone";
+import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
 
 export const EditorPngEdit = ({
 	filter,
@@ -30,7 +32,7 @@ export const EditorPngEdit = ({
 		resourceUid,
 		type,
 	});
-	if (!controller.resourceFound)
+	if (!controller.resourceFound && !controller.retainDraft)
 		return (
 			<EditorSectionPage
 				header={
@@ -80,7 +82,7 @@ export const EditorPngEdit = ({
 			discardFn={controller.discardFn}
 			error={controller.error}
 			help={artwork ? EditorArtworkSectionHelp.edit : EditorImageSectionHelp.edit}
-			saveEnabled={controller.dirty}
+			saveEnabled={controller.dirty && controller.canSave}
 			saveFn={controller.saveFn}
 			saving={controller.saving}
 			tabs={undefined}
@@ -110,7 +112,9 @@ export const EditorPngEdit = ({
 				/>
 			}
 		>
+			<EditorDraftConflictDialog confirmation={controller.confirmation} />
 			<div className="grid w-full max-w-3xl gap-6">
+				{controller.missing ? <EditorDraftUnavailableNotice /> : null}
 				<EditorTextControl
 					autoFocus
 					error={controller.titleError}

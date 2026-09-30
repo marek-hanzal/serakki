@@ -1,3 +1,5 @@
+import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
+import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
 import { match } from "ts-pattern";
 import { readEditorFormIssuesFn } from "~/editor-control/fn/readEditorFormIssuesFn";
 import { createId } from "@paralleldrive/cuid2";
@@ -15,10 +17,11 @@ import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { type FormValues } from "~/item-authoring/schema/FormSchema";
 import { createFormSchema } from "~/item-authoring/schema/createFormSchema";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { saveFx } from "~/item-authoring/fx/saveFx";
 import { useAppForm } from "~/authoring-form/ui/EditorForm";
 import { useAuthoringFormValidation } from "~/authoring-form/ui/useAuthoringFormValidation";
-import { useAuthoringDraftRevision } from "~/authoring-form/ui/useAuthoringDraftRevision";
+import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
 import type { OptionalCapability, SectionId } from "~/item-authoring/type/Section";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
 import { MergeDraftDefault } from "~/item-authoring/ui/MergeDraftDefault";
@@ -123,16 +126,6 @@ export const useFormController = ({
 	const missing = !isNew && project.config.itemById.get(initialItem.uid) === undefined;
 	const missingRef = useRef(missing);
 	missingRef.current = missing;
-	const sessionGeneration = useRef(0);
-	useLayoutEffect(
-		() => () => {
-			sessionGeneration.current += 1;
-		},
-		[
-			project.projectId,
-			initialItem.uid,
-		],
-	);
 	const translator = useTranslator();
 	const formValues = useMemo<FormValues>(
 		() => readFormValuesFn(initialItem),
@@ -164,8 +157,6 @@ export const useFormController = ({
 	const saveItemFn = useAtomSet(saveItemAtom, {
 		mode: "promise",
 	});
-	const submitSucceeded = useRef(false);
-	const notifyOnSaved = useRef(true);
 	const form = useAppForm({
 		defaultValues: formValues,
 		validationLogic: revalidateLogic({
@@ -175,20 +166,50 @@ export const useFormController = ({
 		validators: {
 			onDynamic: schema,
 		},
-		onSubmit: async ({ formApi, value }) => {
-			if (missingRef.current) return;
-			const submittedSession = sessionGeneration.current;
+		// The initiating capture must survive TanStack's awaited validation before write admission.
+		onSubmitMeta: {
+			isCurrentFn: (): boolean => false,
+			notify: false,
+			succeeded: false,
+		},
+		onSubmit: async ({ formApi, value, meta: submission }) => {
+			if (missingRef.current || !submission.isCurrentFn()) return;
 			const item = schema.parse(value);
-			const saved = await saveItemFn({
-				config: project.config,
-				expectedRevision: draftRevision.current,
-				item,
+			const attempt = await session.saveWithConfirmationFn({
+				source: {
+					token: project.revision,
+					value: project,
+				},
+				readSourceFn: async () => {
+					const fresh = await RendererRuntime.runPromise(
+						readEditorProjectSourceFx(project.projectId),
+					);
+					if (!isNew && !fresh.config.itemById.has(item.uid))
+						throw new ProjectOperationError({
+							reason: "invalid-item",
+							message:
+								"This item was deleted while you were editing. Your draft has not been saved.",
+						});
+					return {
+						token: fresh.revision,
+						value: fresh,
+					};
+				},
+				writeFn: ({ token, value: fresh }) =>
+					saveItemFn({
+						config: fresh.config,
+						expectedRevision: token,
+						item,
+					}),
 			});
+			if (!attempt.saved) return;
+			const saved = attempt.value;
 			// Persistence survives the draft; completion UI belongs only to its original session.
-			if (sessionGeneration.current !== submittedSession) return;
-			submitSucceeded.current = true;
+			if (!submission.isCurrentFn()) return;
+			submission.succeeded = true;
+			session.settleFn(session.expectedTokenRef.current);
 			formApi.reset(readFormValuesFn(saved));
-			if (notifyOnSaved.current) await onSavedFn?.(saved);
+			if (submission.notify) await onSavedFn?.(saved);
 		},
 	});
 	// Published config changes invalidate project-relative errors even without a field edit.
@@ -266,10 +287,32 @@ export const useFormController = ({
 		form,
 	]);
 	const dirty = useStore(form.store, (state) => state.isDirty);
-	const touched = useStore(form.store, (state) => state.isTouched);
-	const draftRevision = useAuthoringDraftRevision(project.revision, touched);
 	const itemUid = useStore(form.store, (state) => state.values.uid);
 	const submitting = useStore(form.store, (state) => state.isSubmitting);
+	const session = useEditorDraftSession({
+		identity: JSON.stringify([
+			project.projectId,
+			"item",
+			initialItem.uid,
+		]),
+		token: project.revision,
+		dirty,
+		pending: submitting,
+		missing,
+	});
+	const adoptedSourceRef = useRef(formValues);
+	useLayoutEffect(() => {
+		if (session.retainDraft || adoptedSourceRef.current === formValues || missing) return;
+		// TanStack keeps touched defaults; pristine publication must adopt values and admission together.
+		adoptedSourceRef.current = formValues;
+		form.reset(formValues);
+	}, [
+		session.retainDraft,
+		formValues,
+		form,
+		missing,
+	]);
+
 	const submissionAttempts = useStore(form.store, (state) => state.submissionAttempts);
 	const validationErrors = useStore(form.store, (state) => state.errorMap.onDynamic);
 	const readValidationMessageFn = useCallback(
@@ -287,16 +330,14 @@ export const useFormController = ({
 	const runSaveFn = useCallback(
 		async (notify: boolean) => {
 			if (missingRef.current || submitting || (!dirty && !isNew)) return false;
-			const submittedSession = sessionGeneration.current;
-			notifyOnSaved.current = notify;
-			submitSucceeded.current = false;
-			try {
-				await form.handleSubmit();
-			} finally {
-				notifyOnSaved.current = true;
-			}
-			if (sessionGeneration.current !== submittedSession) return false;
-			if (submitSucceeded.current) return true;
+			const submission = {
+				isCurrentFn: session.captureFn(),
+				notify,
+				succeeded: false,
+			};
+			await form.handleSubmit(submission);
+			if (!submission.isCurrentFn()) return false;
+			if (submission.succeeded) return true;
 
 			const issue = readEditorFormIssuesFn({
 				errors: form.state.errorMap.onDynamic,
@@ -326,6 +367,7 @@ export const useFormController = ({
 			isNew,
 			onInvalidSectionFn,
 			submitting,
+			session.captureFn,
 		],
 	);
 	const saveFn = useCallback(
@@ -340,18 +382,20 @@ export const useFormController = ({
 			runSaveFn,
 		],
 	);
-	const discardFn = useCallback(
-		() => form.reset(formValues),
-		[
-			form,
-			formValues,
-		],
-	);
+	const discardFn = useCallback(() => {
+		session.resetFn();
+		adoptedSourceRef.current = formValues;
+		form.reset(formValues);
+	}, [
+		form,
+		formValues,
+		session.resetFn,
+	]);
 	useEditorUnsavedChangesRegistration({
 		discardFn,
 		id: `item:${project.projectId}:${initialItem.uid}`,
-		isDirtyFn: () => form.state.isDirty,
-		isValidFn: () => !missingRef.current && schema.safeParse(form.state.values).success,
+		isDirtyFn: session.isDirtyFn,
+		isValidFn: () => session.canSave && schema.safeParse(form.state.values).success,
 		ownsRouteFn: (location) =>
 			(location.routeId === "/editor/$projectId/editor/items/$itemUid/form" ||
 				location.routeId === "/editor/$projectId/editor/items/$itemUid/form/$sectionId") &&
@@ -359,15 +403,17 @@ export const useFormController = ({
 			location.params.itemUid === initialItem.uid,
 		saveFn: saveDraftFn,
 	});
-	const persistenceError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(saveItemResult));
+	const commandError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(saveItemResult));
+	const persistenceError = isEditorWriteConflictFn(commandError) ? undefined : commandError;
 	return useMemo(
 		() => ({
+			confirmation: session.confirmation,
 			canonicalItem: initialItem,
 			discardFn,
 			enableLifetimeFn,
 			enableIntervalFn,
 			enableProductionFn,
-			error: persistenceError,
+			error: session.error ?? persistenceError,
 			isDirty: dirty,
 			isSaving: submitting,
 			missing,
@@ -380,11 +426,13 @@ export const useFormController = ({
 		}),
 		[
 			discardFn,
+			session.confirmation,
 			enableLifetimeFn,
 			enableIntervalFn,
 			enableProductionFn,
 			dirty,
 			persistenceError,
+			session.error,
 			form,
 			initialItem,
 			itemUid,

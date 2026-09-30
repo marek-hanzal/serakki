@@ -1,0 +1,152 @@
+// @vitest-environment jsdom
+import { act, type ComponentProps } from "react";
+import { afterEach, expect, it, vi } from "vitest";
+
+import type { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
+import type { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
+import { mountResourceFn } from "./ResourceDraftPublication.test/fixture";
+
+const controls = vi.hoisted(() => {
+	const state: {
+		page?: ComponentProps<typeof EditorFormSectionPage>;
+		title?: ComponentProps<typeof EditorTextControl>;
+	} = {};
+	return state;
+});
+vi.mock("~/editor-control/ui/EditorFormSectionPage", () => ({
+	EditorFormSectionPage: (props: ComponentProps<typeof EditorFormSectionPage>) => {
+		controls.page = props;
+		return (
+			<>
+				{props.notice}
+				{props.children}
+			</>
+		);
+	},
+}));
+vi.mock("~/editor-control/ui/EditorValueControls", () => ({
+	EditorTextControl: (props: ComponentProps<typeof EditorTextControl>) => {
+		controls.title = props;
+		return (
+			<input
+				value={props.value}
+				readOnly
+			/>
+		);
+	},
+}));
+vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+	useResourceUrl: () => undefined,
+	useResourceUrls: () => new Map(),
+}));
+
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+let fixture: Awaited<ReturnType<typeof mountResourceFn>> | undefined;
+afterEach(async () => {
+	await fixture?.cleanupFn();
+	fixture = undefined;
+	controls.page = undefined;
+	controls.title = undefined;
+});
+const pageFn = () => {
+	if (controls.page === undefined) throw new Error("Missing resource edit actions.");
+	return controls.page;
+};
+const editTitleFn = async (title: string) => {
+	const control = controls.title;
+	if (control === undefined) throw new Error("Missing resource title.");
+	await act(async () => control.onChangeFn(title));
+};
+
+it.each([
+	"artwork",
+	"image",
+	"music",
+	"sfx",
+] as const)(
+	"keeps the %s draft and original write condition through canonical update and deletion until explicit discard",
+	async (type) => {
+		fixture = await mountResourceFn(type);
+		await fixture.publishFn("Pristine publication");
+		expect(controls.title?.value).toBe("Pristine publication");
+		expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
+		await editTitleFn("Local title");
+		await fixture.publishFn("Remote update");
+		expect(controls.title?.value).toBe("Local title");
+		let saving: Promise<boolean> | undefined;
+		await act(async () => {
+			saving = pageFn().saveFn();
+		});
+		const cancel = fixture.host.querySelector<HTMLButtonElement>(
+			'[data-ui="EditorDraftConflictDialog"] button',
+		);
+		if (cancel === null) throw new Error("Missing conflict confirmation.");
+		await act(async () => cancel.click());
+		expect(await saving).toBe(false);
+		expect(fixture.writeFn).not.toHaveBeenCalled();
+		const writes = fixture.writeFn.mock.calls.length;
+		await fixture.publishFn();
+		expect(controls.title?.value).toBe("Local title");
+		expect(fixture.host.querySelector('[data-ui="EditorDraftUnavailable"]')).not.toBeNull();
+		expect(pageFn().saveEnabled).toBe(false);
+		expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
+		await act(async () => expect(await pageFn().saveFn()).toBe(false));
+		expect(fixture.writeFn).toHaveBeenCalledTimes(writes);
+		expect(controls.title?.value).toBe("Local title");
+		const decision = fixture.owner.requestLeaveFn();
+		await vi.waitFor(() => {
+			expect(fixture?.owner.getSnapshotFn().promptOpen).toBe(true);
+			expect(fixture?.owner.getSnapshotFn().canSave).toBe(false);
+		});
+		await act(async () => fixture?.owner.decideFn("cancel"));
+		expect(await decision).toBe(false);
+		await act(async () => pageFn().discardFn());
+		expect(fixture.router.state.location.pathname).toBe(fixture.collectionPath);
+		expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
+	},
+);
+
+it.each([
+	"artwork",
+	"music",
+] as const)(
+	"allows a pristine externally deleted %s to disappear without a dirty session",
+	async (type) => {
+		fixture = await mountResourceFn(type);
+		await fixture.publishFn();
+		expect(fixture.host.querySelector("input")).toBeNull();
+		expect(fixture.host.querySelector('[data-ui="EditorDraftUnavailable"]')).toBeNull();
+		expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
+		expect(fixture.writeFn).not.toHaveBeenCalled();
+	},
+);
+
+it.each([
+	"artwork",
+	"image",
+	"music",
+	"sfx",
+] as const)("confirms a fresh %s save through the registered navigation session", async (type) => {
+	fixture = await mountResourceFn(type);
+	await editTitleFn("Confirmed local title");
+	await fixture.publishFn("Agent title");
+	const leaving = fixture.owner.requestLeaveFn();
+	await vi.waitFor(() => expect(fixture?.owner.getSnapshotFn().promptOpen).toBe(true));
+	await act(async () => {
+		void fixture?.owner.decideFn("save");
+	});
+	const save = Array.from(
+		fixture.host.querySelectorAll<HTMLButtonElement>(
+			'[data-ui="EditorDraftConflictDialog"] button',
+		),
+	).find((button) => button.textContent === "Save");
+	if (save === undefined) throw new Error("Missing conflict Save.");
+	await act(async () => save.click());
+	expect(await leaving).toBe(true);
+	expect(fixture.writeFn).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({
+			expectedRevision: 2,
+		}),
+	);
+	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
+});

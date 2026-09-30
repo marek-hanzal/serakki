@@ -1,3 +1,4 @@
+import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import { match, P } from "ts-pattern";
 import { Mx } from "~/translation/ui/Mx";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
@@ -7,6 +8,7 @@ import { AnimatePresence, motion } from "motion/react";
 
 import { Button } from "~/ui/ui/Button";
 import { useNotesController } from "~/project-note/ui/useNotesController";
+import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
 import { Status } from "~/ui/ui/Status";
 import { Tx } from "~/translation/ui/Tx";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -66,10 +68,12 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 			className="flex h-full min-h-0 min-w-0 flex-col gap-6 overflow-y-auto p-3 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden"
 			data-ui="EditorNotes"
 		>
+			<EditorDraftConflictDialog confirmation={controller.confirmation} />
 			<section
 				className="relative grid min-h-0 min-w-0 shrink-0 content-start gap-8 lg:overflow-y-auto lg:overscroll-contain"
 				data-ui="EditorNotesList"
 			>
+				{controller.scopeUnavailable ? <EditorDraftUnavailableNotice /> : null}
 				{match(controller)
 					.with(
 						{
@@ -211,12 +215,7 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 												)}
 											</header>
 											{editing && controller.editingNoteUnavailable ? (
-												<p
-													className="rounded-lg bg-warning/10 p-3 text-sm text-warning"
-													data-ui="EditorNoteUnavailable"
-												>
-													<Tx label="Edited note unavailable description" />
-												</p>
+												<EditorDraftUnavailableNotice dataUi="EditorNoteUnavailable" />
 											) : null}
 											{editing ? (
 												<NoteForm

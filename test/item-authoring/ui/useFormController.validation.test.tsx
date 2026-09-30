@@ -161,17 +161,15 @@ it("revalidates line ownership on same-marker config publication without losing 
 	});
 	expect(readFn().validationIssues).toEqual([]);
 	expect(readFn().form.state.isValid).toBe(true);
-	await act(async () =>
-		expect(readFn().saveFn()).rejects.toMatchObject({
-			_tag: "EditorProjectRepositoryError",
-			reason: "revision-conflict",
-		}),
-	);
-	expect(fixture.writeFn.mock.calls[0]?.[0].expectedRevision).toBe(1);
-	expect(readFn().error).toMatchObject({
-		_tag: "EditorProjectRepositoryError",
-		reason: "revision-conflict",
+	let saving: Promise<boolean> | undefined;
+	await act(async () => {
+		saving = readFn().saveFn();
 	});
+	expect(readFn().confirmation).toBeDefined();
+	expect(fixture.writeFn).not.toHaveBeenCalled();
+	await act(async () => readFn().confirmation?.cancelFn());
+	expect(await saving).toBe(false);
+
 	expect(readFn().form.state.values.title).toBe("Unsaved local title");
 	expect(fixture.unsaved.getSnapshotFn().hasDirtySession).toBe(true);
 });

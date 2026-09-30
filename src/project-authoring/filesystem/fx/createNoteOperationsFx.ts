@@ -243,10 +243,11 @@ export const createNoteOperationsFx = Effect.fn("createNoteOperationsFx")(functi
 						);
 					if (previous.updatedAtMs !== expectedUpdatedAtMs)
 						return yield* Effect.fail(
-							errorFn(
-								"update-note",
-								`Editor note ${noteId} changed after it was read.`,
-							),
+							new ProjectRepositoryError({
+								operation: "update-note",
+								reason: "revision-conflict",
+								message: `Editor note ${noteId} changed after it was read.`,
+							}),
 						);
 					yield* assertLinksFx(state, itemUids, resourceUids, "update-note");
 					const latest = notes[0]?.updatedAtMs ?? previous.updatedAtMs;

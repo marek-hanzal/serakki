@@ -1,11 +1,14 @@
+import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { saveEditorResourceMetadataFx } from "~/game-config-resource/fx/saveEditorResourceMetadataFx";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
+import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import type { Project } from "~/project-authoring/type/Project";
 
@@ -15,6 +18,7 @@ export namespace useEditorResourceMetadataEditController {
 		readonly type: "music" | "sfx";
 	}
 	export interface Output {
+		readonly confirmation?: useEditorDraftSession.Confirmation;
 		readonly title: string;
 		readonly setTitleFn: (title: string) => void;
 		readonly titleError?: string;
@@ -23,6 +27,9 @@ export namespace useEditorResourceMetadataEditController {
 		readonly saving: boolean;
 		readonly saveFn: () => Promise<boolean>;
 		readonly discardFn: () => Promise<void>;
+		readonly missing: boolean;
+		readonly retainDraft: boolean;
+		readonly canSave: boolean;
 	}
 }
 
@@ -34,71 +41,61 @@ export const useEditorResourceMetadataEditController = ({
 	const project = useEditorProject();
 	const navigateFn = useNavigate();
 	const admission = RendererRuntime.runSync(ProjectWriteAdmission);
-	const [baseline, setBaselineFn] = useState({
-		title: resource.title ?? "",
-		revision: project.revision,
-	});
-	const [title, setTitleStateFn] = useState(baseline.title);
+	const canonical = project.resources.find(
+		(candidate) => candidate.uid === resource.uid && candidate.type === type,
+	);
+	const [baselineTitle, setBaselineTitleFn] = useState(resource.title ?? "");
+	const [title, setTitleStateFn] = useState(baselineTitle);
 	const [titleError, setTitleErrorFn] = useState<string>();
 	const [error, setErrorFn] = useState<unknown>();
 	const [saving, setSavingFn] = useState(false);
 	const pendingRef = useRef(false);
-	const mountedRef = useRef(false);
-	const epochRef = useRef(0);
-	const dirty = title.trim() !== baseline.title;
-	const dirtyRef = useRef(dirty);
-	dirtyRef.current = dirty;
-	useLayoutEffect(() => {
-		mountedRef.current = true;
-		return () => {
-			mountedRef.current = false;
-			epochRef.current += 1;
-		};
-	}, [
-		project.projectId,
-		resource.uid,
-	]);
+	const dirty = title.trim() !== baselineTitle;
+	const session = useEditorDraftSession({
+		identity: `resource:${project.projectId}:${type}:${resource.uid}`,
+		token: project.revision,
+		dirty,
+		pending: saving,
+		missing: canonical === undefined,
+	});
+	const {
+		captureFn,
+		resetFn: resetSessionFn,
+		settleFn,
+		isDirtyFn,
+		saveWithConfirmationFn,
+		canSave,
+		retainDraft,
+	} = session;
 	// Pristine forms follow canonical metadata; an authored draft keeps its original CAS revision.
 	useLayoutEffect(() => {
-		const matchesCanonical =
-			baseline.title === (resource.title ?? "") && baseline.revision === project.revision;
-		if (dirty || pendingRef.current || matchesCanonical) return;
-		setTitleStateFn(resource.title ?? "");
-		setBaselineFn({
-			title: resource.title ?? "",
-			revision: project.revision,
-		});
+		if (retainDraft || canonical === undefined) return;
+		setTitleStateFn(canonical.title ?? "");
+		setBaselineTitleFn(canonical.title ?? "");
 	}, [
-		baseline.title,
-		baseline.revision,
-		dirty,
-		project.revision,
-		resource.title,
-		saving,
+		retainDraft,
+		canonical?.title,
 	]);
 	const setTitleFn = useCallback((value: string) => {
 		if (pendingRef.current) return;
-		epochRef.current += 1;
 		setTitleStateFn(value);
 		setTitleErrorFn(undefined);
 		setErrorFn(undefined);
 	}, []);
 	const resetFn = useCallback(() => {
-		epochRef.current += 1;
-		dirtyRef.current = false;
-		setTitleStateFn(resource.title ?? "");
-		setBaselineFn({
-			title: resource.title ?? "",
-			revision: project.revision,
-		});
+		resetSessionFn();
+		setSavingFn(false);
+		setTitleStateFn(canonical?.title ?? "");
+		setBaselineTitleFn(canonical?.title ?? "");
 		setTitleErrorFn(undefined);
 		setErrorFn(undefined);
 	}, [
-		project.revision,
-		resource.title,
+		resetSessionFn,
+		canonical?.title,
 	]);
 	const persistFn = useCallback(async () => {
-		if (!mountedRef.current || !dirtyRef.current || pendingRef.current) return false;
+		const isCurrentFn = captureFn();
+		if (!isCurrentFn() || !isDirtyFn() || !canSave || pendingRef.current) return false;
 		const parsed = ResourceMetadataSchema.safeParse({
 			title,
 		});
@@ -106,27 +103,48 @@ export const useEditorResourceMetadataEditController = ({
 			setTitleErrorFn(parsed.error.issues[0]?.message);
 			return false;
 		}
-		const epoch = epochRef.current;
-		const isCurrentFn = () => mountedRef.current && epochRef.current === epoch;
 		pendingRef.current = true;
 		setSavingFn(true);
 		setErrorFn(undefined);
 		setTitleErrorFn(undefined);
 		try {
-			const saved = await RendererRuntime.runPromise(
-				saveEditorResourceMetadataFx({
-					projectId: project.projectId,
-					expectedRevision: baseline.revision,
-					resourceUid: resource.uid,
-					title: parsed.data.title,
-				}),
-			);
-			if (!isCurrentFn()) return false;
-			dirtyRef.current = false;
-			setBaselineFn({
-				title: parsed.data.title,
-				revision: saved.revision,
+			const attempt = await saveWithConfirmationFn({
+				source: {
+					token: project.revision,
+					value: project,
+				},
+				readSourceFn: async () => {
+					const fresh = await RendererRuntime.runPromise(
+						readEditorProjectSourceFx(project.projectId),
+					);
+					if (
+						!fresh.resources.some(
+							(entry) => entry.uid === resource.uid && entry.type === type,
+						)
+					)
+						throw new ProjectOperationError({
+							reason: "invalid-resource-title",
+							message:
+								"This audio was deleted while you were editing. Your draft has not been saved.",
+						});
+					return {
+						token: fresh.revision,
+						value: fresh,
+					};
+				},
+				writeFn: ({ token }) =>
+					RendererRuntime.runPromise(
+						saveEditorResourceMetadataFx({
+							projectId: project.projectId,
+							expectedRevision: token,
+							resourceUid: resource.uid,
+							title: parsed.data.title,
+						}),
+					),
 			});
+			if (!attempt.saved || !isCurrentFn()) return false;
+			settleFn(attempt.value.revision);
+			setBaselineTitleFn(parsed.data.title);
 			setTitleStateFn(parsed.data.title);
 			return true;
 		} catch (cause) {
@@ -134,16 +152,32 @@ export const useEditorResourceMetadataEditController = ({
 			return false;
 		} finally {
 			pendingRef.current = false;
-			if (mountedRef.current) setSavingFn(false);
+			if (isCurrentFn()) setSavingFn(false);
 		}
 	}, [
-		baseline.revision,
+		captureFn,
+		isDirtyFn,
+		canSave,
+		saveWithConfirmationFn,
+		project,
+		type,
+		settleFn,
 		title,
 		project.projectId,
 		resource.uid,
 	]);
 	const leaveFn = useCallback(async () => {
 		if (admission.isNavigationBlockedFn()) return;
+		if (canonical === undefined) {
+			await navigateFn({
+				to: type === "music" ? "/editor/$projectId/music" : "/editor/$projectId/sfx",
+				params: {
+					projectId: project.projectId,
+				},
+				replace: true,
+			});
+			return;
+		}
 		await navigateFn({
 			to:
 				type === "music"
@@ -161,21 +195,18 @@ export const useEditorResourceMetadataEditController = ({
 		navigateFn,
 		project.projectId,
 		resource.uid,
+		canonical,
 		type,
 	]);
 	const saveFn = useCallback(async () => {
-		const epoch = epochRef.current;
-		if (
-			!(await persistFn()) ||
-			!mountedRef.current ||
-			epochRef.current !== epoch ||
-			admission.isNavigationBlockedFn()
-		)
+		const isCurrentFn = captureFn();
+		if (!(await persistFn()) || !isCurrentFn() || admission.isNavigationBlockedFn())
 			return false;
 		await leaveFn();
 		return true;
 	}, [
 		admission,
+		captureFn,
 		leaveFn,
 		persistFn,
 	]);
@@ -190,8 +221,9 @@ export const useEditorResourceMetadataEditController = ({
 	useEditorUnsavedChangesRegistration({
 		id: `resource:${project.projectId}:${resource.uid}`,
 		discardFn: resetFn,
-		isDirtyFn: () => dirtyRef.current,
+		isDirtyFn,
 		isValidFn: () =>
+			canSave &&
 			ResourceMetadataSchema.safeParse({
 				title,
 			}).success,
@@ -206,6 +238,7 @@ export const useEditorResourceMetadataEditController = ({
 		saveFn: persistFn,
 	});
 	return {
+		confirmation: session.confirmation,
 		title,
 		setTitleFn,
 		titleError,
@@ -214,5 +247,8 @@ export const useEditorResourceMetadataEditController = ({
 		saving,
 		saveFn,
 		discardFn,
+		missing: canonical === undefined,
+		retainDraft,
+		canSave,
 	};
 };

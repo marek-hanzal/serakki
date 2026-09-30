@@ -18,6 +18,7 @@ export namespace useProjectNotes {
 		readonly loading: boolean;
 		readonly notes: ReadonlyArray<NoteSchema.Type>;
 		readonly pending: boolean;
+		readonly readFn: () => Promise<ReadonlyArray<NoteSchema.Type>>;
 		readonly runFn: (command: createNoteCommandAtomsFx.Command) => Promise<void>;
 	}
 }
@@ -44,7 +45,7 @@ export const useProjectNotes = (projectId: string): useProjectNotes.Output => {
 	const runFn = (command: createNoteCommandAtomsFx.Command) => {
 		if (command.action !== "load") return mutateFn(command);
 		resetCommandFn(Atom.Reset);
-		return refreshFn(undefined);
+		return refreshFn(undefined).then(() => undefined);
 	};
 
 	useEffect(() => {
@@ -96,5 +97,6 @@ export const useProjectNotes = (projectId: string): useProjectNotes.Output => {
 		notes: notes ?? [],
 		pending,
 		runFn,
+		readFn: () => refreshFn(undefined),
 	};
 };

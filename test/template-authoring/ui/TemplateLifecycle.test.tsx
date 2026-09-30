@@ -495,44 +495,6 @@ describe("template draft and deletion settlement", () => {
 		);
 	});
 
-	it("pins a dirty draft to its original revision when canonical data changes", async () => {
-		await act(async () => root.render(<Form value={template} />));
-		await act(async () =>
-			controller.setValueFn({
-				...controller.value,
-				title: "Local title",
-			}),
-		);
-		const changed = {
-			...template,
-			board: [
-				{
-					itemUid: "water",
-					x: 2,
-					y: 1,
-				},
-			],
-		};
-		state.project.current = projectFn(2, [
-			changed,
-		]);
-		await act(async () => root.render(<Form value={changed} />));
-		await act(async () => controller.saveFn());
-		expect(state.save).toHaveBeenCalledWith(
-			expect.objectContaining({
-				expectedRevision: 1,
-				config: expect.objectContaining({
-					templates: [
-						{
-							...template,
-							title: "Local title",
-						},
-					],
-				}),
-			}),
-		);
-	});
-
 	it("navigates after deletion settles even when canonical publication removes the template first", async () => {
 		let resolveFn!: () => void;
 		state.save.mockImplementation(

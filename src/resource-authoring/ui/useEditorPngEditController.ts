@@ -1,3 +1,5 @@
+import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
+import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
@@ -16,8 +18,10 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
+import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
 
 interface EditEditorPngCommandProps {
+	readonly expectedRevision: number;
 	readonly title: string;
 	readonly file?: File;
 	readonly resourceUid: string;
@@ -88,6 +92,7 @@ export namespace useEditorPngEditController {
 	}
 
 	export interface Output {
+		readonly confirmation?: useEditorDraftSession.Confirmation;
 		readonly titleError?: string;
 		readonly currentUrl?: string;
 		readonly dirty: boolean;
@@ -98,6 +103,9 @@ export namespace useEditorPngEditController {
 		readonly title: string;
 		readonly projectId: string;
 		readonly resourceFound: boolean;
+		readonly retainDraft: boolean;
+		readonly missing: boolean;
+		readonly canSave: boolean;
 		readonly saveFn: () => Promise<boolean>;
 		readonly saving: boolean;
 		readonly setFileFn: (file: File | undefined) => void;
@@ -123,41 +131,44 @@ export const useEditorPngEditController = ({
 	const mutateFn = useAtomSet(commandAtom, {
 		mode: "promise",
 	});
-	const [title, setTitleStateFn] = useState(resource?.title ?? "");
+	const [baselineTitle, setBaselineTitleFn] = useState(resource?.title ?? "");
+	const [title, setTitleStateFn] = useState(baselineTitle);
 	const [file, setFileStateFn] = useState<File>();
 	const [saving, setSavingFn] = useState(false);
-	const mountedRef = useRef(false);
-	const draftEpochRef = useRef(0);
-	const pendingSaveRef = useRef<number | undefined>(undefined);
-	const commandEpochRef = useRef<number | undefined>(undefined);
-	const canonicalTitleRef = useRef(resource?.title ?? "");
+	const pendingSaveRef = useRef<(() => boolean) | undefined>(undefined);
+	const commandCurrentRef = useRef<(() => boolean) | undefined>(undefined);
+	const dirty = title.trim() !== baselineTitle || file !== undefined;
+	const session = useEditorDraftSession({
+		identity: `${type}:${project.projectId}:${resourceUid}`,
+		token: project.revision,
+		dirty,
+		pending: saving || result.waiting,
+		missing: resource === undefined,
+	});
+	const {
+		captureFn,
+		saveWithConfirmationFn,
+		resetFn: resetSessionFn,
+		settleFn,
+		isDirtyFn,
+		canSave,
+		retainDraft,
+	} = session;
 	useLayoutEffect(() => {
-		const previousTitle = canonicalTitleRef.current;
-		canonicalTitleRef.current = resource?.title ?? "";
-		if (pendingSaveRef.current === undefined && file === undefined && title === previousTitle) {
-			setTitleStateFn(canonicalTitleRef.current);
-		}
+		if (retainDraft || resource === undefined) return;
+		setBaselineTitleFn(resource.title ?? "");
+		setTitleStateFn(resource.title ?? "");
 	}, [
 		resource?.title,
-		title,
-		file,
-	]);
-	useLayoutEffect(() => {
-		mountedRef.current = true;
-		return () => {
-			mountedRef.current = false;
-			draftEpochRef.current += 1;
-			pendingSaveRef.current = undefined;
-		};
-	}, [
-		project.projectId,
-		resourceUid,
+		retainDraft,
 	]);
 	const invalidateSaveFn = useCallback(() => {
-		draftEpochRef.current += 1;
+		resetSessionFn();
 		pendingSaveRef.current = undefined;
 		setSavingFn(false);
-	}, []);
+	}, [
+		resetSessionFn,
+	]);
 	const [validationIssue, setValidationIssueFn] = useState<{
 		readonly field: "title" | "file";
 		readonly message: string;
@@ -165,25 +176,27 @@ export const useEditorPngEditController = ({
 	const setTitleFn = useCallback(
 		(value: string) => {
 			if (pendingSaveRef.current !== undefined || result.waiting) return;
-			invalidateSaveFn();
+			commandCurrentRef.current = undefined;
+			session.clearErrorFn();
 			setTitleStateFn(value);
 			setValidationIssueFn((current) => (current?.field === "title" ? undefined : current));
 		},
 		[
-			invalidateSaveFn,
 			result.waiting,
+			session.clearErrorFn,
 		],
 	);
 	const setFileFn = useCallback(
 		(value: File | undefined) => {
 			if (pendingSaveRef.current !== undefined || result.waiting) return;
-			invalidateSaveFn();
+			commandCurrentRef.current = undefined;
+			session.clearErrorFn();
 			setFileStateFn(value);
 			setValidationIssueFn((current) => (current?.field === "file" ? undefined : current));
 		},
 		[
-			invalidateSaveFn,
 			result.waiting,
+			session.clearErrorFn,
 		],
 	);
 	const showValidationIssueFn = useCallback(
@@ -203,20 +216,11 @@ export const useEditorPngEditController = ({
 		},
 		[],
 	);
-	const dirty = title.trim() !== resource?.title || file !== undefined;
-	const dirtyRef = useRef(dirty);
-	dirtyRef.current = dirty;
 	const persistFn = useCallback(async () => {
-		if (
-			!mountedRef.current ||
-			!dirtyRef.current ||
-			pendingSaveRef.current !== undefined ||
-			result.waiting
-		)
-			return false;
-		const epoch = draftEpochRef.current;
-		const isCurrentFn = () => mountedRef.current && draftEpochRef.current === epoch;
-		pendingSaveRef.current = epoch;
+		const isCurrentFn = captureFn();
+		if (!isCurrentFn() || !isDirtyFn() || !canSave) return false;
+		if (pendingSaveRef.current !== undefined || result.waiting) return false;
+		pendingSaveRef.current = isCurrentFn;
 		setSavingFn(true);
 		try {
 			const validation = await RendererRuntime.runPromise(
@@ -250,46 +254,73 @@ export const useEditorPngEditController = ({
 			setValidationIssueFn(undefined);
 			const nextTitle = title.trim();
 			try {
-				commandEpochRef.current = epoch;
-				await mutateFn({
-					file,
-					resourceUid,
-					title: nextTitle,
+				commandCurrentRef.current = isCurrentFn;
+				const attempt = await saveWithConfirmationFn({
+					source: {
+						token: project.revision,
+						value: project,
+					},
+					readSourceFn: async () => {
+						const fresh = await RendererRuntime.runPromise(
+							readEditorProjectSourceFx(project.projectId),
+						);
+						if (
+							!fresh.resources.some(
+								(entry) => entry.uid === resourceUid && entry.type === type,
+							)
+						)
+							throw new ProjectOperationError({
+								reason: type === "artwork" ? "invalid-artwork" : "invalid-image",
+								message: `This ${type} was deleted while you were editing. Your draft has not been saved.`,
+							});
+						return {
+							token: fresh.revision,
+							value: fresh,
+						};
+					},
+					writeFn: ({ token }) =>
+						mutateFn({
+							expectedRevision: token,
+							file,
+							resourceUid,
+							title: nextTitle,
+						}),
 				});
+				if (!attempt.saved || !isCurrentFn()) return false;
+				settleFn(attempt.value.revision);
 			} catch (error) {
 				if (!isCurrentFn()) return false;
-
 				return false;
 			}
 			if (!isCurrentFn()) return false;
-			dirtyRef.current = false;
+			setBaselineTitleFn(nextTitle);
 			setTitleStateFn(nextTitle);
 			setFileStateFn(undefined);
 			return true;
 		} finally {
-			if (pendingSaveRef.current === epoch) {
+			if (pendingSaveRef.current === isCurrentFn) {
 				pendingSaveRef.current = undefined;
-				if (mountedRef.current) setSavingFn(false);
+				if (isCurrentFn()) setSavingFn(false);
 			}
 		}
 	}, [
 		file,
 		mutateFn,
 		title,
-		resource?.title,
+		captureFn,
+		isDirtyFn,
+		canSave,
+		saveWithConfirmationFn,
+		project,
+		settleFn,
 		resourceUid,
 		result.waiting,
 		showValidationIssueFn,
 		type,
 	]);
 	const saveFn = useCallback(async () => {
-		const epoch = draftEpochRef.current;
-		if (
-			!(await persistFn()) ||
-			!mountedRef.current ||
-			draftEpochRef.current !== epoch ||
-			admission.isNavigationBlockedFn()
-		)
+		const isCurrentFn = captureFn();
+		if (!(await persistFn()) || !isCurrentFn() || admission.isNavigationBlockedFn())
 			return false;
 		await navigateFn({
 			to:
@@ -309,6 +340,7 @@ export const useEditorPngEditController = ({
 		return true;
 	}, [
 		admission,
+		captureFn,
 		filter,
 		navigateFn,
 		resourceUid,
@@ -319,7 +351,7 @@ export const useEditorPngEditController = ({
 	]);
 	const resetDraftFn = useCallback(() => {
 		invalidateSaveFn();
-		dirtyRef.current = false;
+		setBaselineTitleFn(resource?.title ?? "");
 		setTitleStateFn(resource?.title ?? "");
 		setFileStateFn(undefined);
 		setValidationIssueFn(undefined);
@@ -330,6 +362,20 @@ export const useEditorPngEditController = ({
 	const discardFn = useCallback(async () => {
 		if (pendingSaveRef.current !== undefined || result.waiting) return;
 		resetDraftFn();
+		if (resource === undefined) {
+			await navigateFn({
+				to: type === "artwork" ? "/editor/$projectId/artwork" : "/editor/$projectId/images",
+				params: {
+					projectId: project.projectId,
+				},
+				search: {
+					filter,
+					query,
+				},
+				replace: true,
+			});
+			return;
+		}
 		await navigateFn({
 			to:
 				type === "artwork"
@@ -352,14 +398,16 @@ export const useEditorPngEditController = ({
 		query,
 		resetDraftFn,
 		resourceUid,
+		resource,
 		result.waiting,
 		type,
 	]);
 	useEditorUnsavedChangesRegistration({
 		discardFn: resetDraftFn,
 		id: `${type}:${project.projectId}:${resourceUid}`,
-		isDirtyFn: () => dirtyRef.current,
+		isDirtyFn,
 		isValidFn: async () =>
+			canSave &&
 			Exit.isSuccess(
 				await RendererRuntime.runPromiseExit(
 					validateEditorPngDraftFx({
@@ -381,14 +429,17 @@ export const useEditorPngEditController = ({
 	});
 	const settledError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(result));
 	const persistenceError =
-		commandEpochRef.current === draftEpochRef.current ? settledError : undefined;
+		commandCurrentRef.current?.() === true && !isEditorWriteConflictFn(settledError)
+			? settledError
+			: undefined;
 	const error =
 		validationIssue === undefined
-			? persistenceError
+			? (session.error ?? persistenceError)
 			: `${validationIssue.field === "title" ? "Title" : "Image"}: ${validationIssue.message}`;
 	const resourceFound = resource !== undefined;
 
 	return {
+		confirmation: session.confirmation,
 		titleError: validationIssue?.field === "title" ? validationIssue.message : undefined,
 		currentUrl,
 		dirty,
@@ -399,6 +450,9 @@ export const useEditorPngEditController = ({
 		title,
 		projectId: project.projectId,
 		resourceFound,
+		retainDraft,
+		missing: resource === undefined,
+		canSave,
 		saveFn,
 		saving: saving || result.waiting,
 		setFileFn,

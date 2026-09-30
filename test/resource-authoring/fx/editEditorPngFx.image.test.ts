@@ -85,6 +85,7 @@ it("commits an Image title and native-aspect PNG together while preserving the c
 	try {
 		await Effect.runPromise(
 			editEditorPngFx({
+				expectedRevision: project.revision,
 				type: "image",
 				file,
 				projectId: project.projectId,

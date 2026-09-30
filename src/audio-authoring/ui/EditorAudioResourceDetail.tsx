@@ -1,3 +1,4 @@
+import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import { match, P } from "ts-pattern";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { EditorAudioPreviewPlayer } from "~/audio-authoring/ui/EditorAudioPreviewPlayer";
@@ -33,6 +34,8 @@ import { LinkButton, LinkButtonLink } from "~/ui/ui/LinkButton";
 import { Status } from "~/ui/ui/Status";
 import { Fact, FactList } from "~/ui/ui/FactList";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
+import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
+import { useEditorRetainedSource } from "~/authoring-session/ui/useEditorRetainedSource";
 
 interface EditorAudioResourceDetailProps {
 	readonly resourceUid: string;
@@ -163,11 +166,39 @@ const EditorAudioResourceEdit = ({
 		resource,
 		type,
 	});
+	if (controller.missing && !controller.retainDraft)
+		return (
+			<EditorSectionPage
+				header={
+					<EditorSectionNavigation
+						leading={
+							<EditorHistoryBackButton
+								to={
+									type === "music"
+										? "/editor/$projectId/music"
+										: "/editor/$projectId/sfx"
+								}
+								params={{
+									projectId: project.projectId,
+								}}
+							/>
+						}
+						title={<h1 className="truncate text-xl font-semibold">{resource.uid}</h1>}
+					/>
+				}
+			>
+				<Status
+					dataUi="EditorAudioResourceNotFound"
+					icon={FileQuestion}
+					title={translator.textFn("Audio not found")}
+				/>
+			</EditorSectionPage>
+		);
 	return (
 		<EditorFormSectionPage
 			discardFn={controller.discardFn}
 			error={controller.error}
-			saveEnabled={controller.dirty}
+			saveEnabled={controller.dirty && controller.canSave}
 			saveFn={controller.saveFn}
 			saving={controller.saving}
 			title={<h1 className="truncate text-xl font-semibold">{resource.title}</h1>}
@@ -186,10 +217,12 @@ const EditorAudioResourceEdit = ({
 				/>
 			}
 		>
+			<EditorDraftConflictDialog confirmation={controller.confirmation} />
 			<section
 				data-ui="EditorAudioResourceEdit"
 				className="grid w-full max-w-3xl gap-6"
 			>
+				{controller.missing ? <EditorDraftUnavailableNotice /> : null}
 				<EditorTextControl
 					autoFocus
 					label={translator.textFn("Name")}
@@ -312,6 +345,10 @@ export const EditorAudioResourceDetail = ({
 	const resource = project.resources.find(
 		(candidate) => candidate.uid === resourceUid && candidate.type === type,
 	);
+	const retainedResource = useEditorRetainedSource(
+		`${project.projectId}:${type}:${resourceUid}`,
+		resource,
+	);
 	const translator = useTranslator();
 	const editRef = useEditorEditShortcut();
 	const to =
@@ -333,11 +370,11 @@ export const EditorAudioResourceDetail = ({
 			});
 		},
 	});
-	if (resource !== undefined && section === "edit")
+	if (retainedResource !== undefined && section === "edit")
 		return (
 			<EditorAudioResourceEdit
-				key={`${project.projectId}:${type}:${resource.uid}`}
-				resource={resource}
+				key={`${project.projectId}:${type}:${resourceUid}`}
+				resource={retainedResource}
 				type={type}
 			/>
 		);

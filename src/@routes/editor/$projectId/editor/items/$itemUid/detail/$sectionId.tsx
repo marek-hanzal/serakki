@@ -64,8 +64,15 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/d
 			from: Route.fullPath,
 		});
 		const item = useItemByUid(itemUid);
-		if (item === undefined) return <NotFound uid={itemUid} />;
 		const section = readSectionIdFn(sectionId);
+		if (section === "notes")
+			return (
+				<ItemNotes
+					key={itemUid}
+					itemUid={itemUid}
+				/>
+			);
+		if (item === undefined) return <NotFound uid={itemUid} />;
 		return match(section)
 			.with("identity", () => {
 				return <IdentityDetail item={item} />;
@@ -113,14 +120,6 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/d
 								}),
 							})
 						}
-					/>
-				);
-			})
-			.with("notes", () => {
-				return (
-					<ItemNotes
-						key={item.uid}
-						itemUid={item.uid}
 					/>
 				);
 			})

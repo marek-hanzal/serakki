@@ -1,3 +1,5 @@
+import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
+import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
 import { readEditorFormIssuesFn } from "~/editor-control/fn/readEditorFormIssuesFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -10,14 +12,16 @@ import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { createProjectFormSchema } from "~/project-authoring/schema/createProjectFormSchema";
-import type { Project } from "~/project-authoring/type/Project";
 import { type ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
-import { createProjectConfigFn } from "~/project-authoring/fn/createProjectConfigFn";
+import { applyProjectFormDraftFn } from "~/project-authoring/fn/applyProjectFormDraftFn";
+import { readProjectFormValuesFn } from "~/project-authoring/fn/readProjectFormValuesFn";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import { useAppForm } from "~/authoring-form/ui/EditorForm";
 import { useAuthoringFormValidation } from "~/authoring-form/ui/useAuthoringFormValidation";
-import { useAuthoringDraftRevision } from "~/authoring-form/ui/useAuthoringDraftRevision";
+import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
 import {
 	readProjectFormDestinationForPathFn,
 	type ProjectFormDestination,
@@ -62,37 +66,6 @@ const readProjectFormValidationLocationFn = (
 	return labels.length === 0 ? textFn("Project") : labels.join(" → ");
 };
 
-const readProjectFormValuesFn = (project: Pick<Project, "config">): ProjectFormSchema.Type => ({
-	title: project.config.meta.title,
-	introduction: project.config.meta.introduction ?? "",
-	hero: project.config.resources.hero,
-	avatars: {
-		"avatar-01": project.config.resources["avatar-01"] ?? "",
-		"avatar-02": project.config.resources["avatar-02"] ?? "",
-		"avatar-03": project.config.resources["avatar-03"] ?? "",
-		"avatar-04": project.config.resources["avatar-04"] ?? "",
-		"avatar-05": project.config.resources["avatar-05"] ?? "",
-		"avatar-06": project.config.resources["avatar-06"] ?? "",
-		"avatar-07": project.config.resources["avatar-07"] ?? "",
-		"avatar-08": project.config.resources["avatar-08"] ?? "",
-	},
-	board: {
-		...project.config.meta.board,
-	},
-	templates: (project.config.templates ?? []).map((template) => ({
-		...template,
-		board: template.board.map((cell) => ({
-			...cell,
-		})),
-	})),
-	start: {
-		currentSpace: project.config.start.currentSpace,
-		spaces: project.config.start.spaces.map((entry) => ({
-			...entry,
-		})),
-	},
-});
-
 const createSaveProjectConfigCommandAtomFn = RendererRuntime.runSync(
 	Effect.map(
 		Effect.all([
@@ -131,25 +104,19 @@ export const useProjectFormController = ({
 }: useProjectFormController.Props) => {
 	const translator = useTranslator();
 	const project = useEditorProject();
-	const sessionGeneration = useRef(0);
-	useLayoutEffect(
-		() => () => {
-			sessionGeneration.current += 1;
-		},
-		[
-			project.projectId,
-		],
-	);
 	const canonicalValues = useMemo(
 		() => readProjectFormValuesFn(project),
 		[
 			project,
 		],
 	);
+	const adoptedSourceRef = useRef(canonicalValues);
+	const baseline = adoptedSourceRef.current;
 	const schema = useMemo(
-		() => createProjectFormSchema(project),
+		() => createProjectFormSchema(project, baseline),
 		[
 			project,
+			baseline,
 		],
 	);
 	// A replacement form owns fresh command state; durable writes keep their own lifetime.
@@ -163,8 +130,6 @@ export const useProjectFormController = ({
 	const saveConfigFn = useAtomSet(saveConfigAtom, {
 		mode: "promise",
 	});
-	const submitSucceeded = useRef(false);
-	const notifyOnSaved = useRef(true);
 	const form = useAppForm({
 		defaultValues: canonicalValues,
 		validationLogic: revalidateLogic({
@@ -174,19 +139,54 @@ export const useProjectFormController = ({
 		validators: {
 			onDynamic: schema,
 		},
-		onSubmit: async ({ formApi, value }) => {
-			const submittedSession = sessionGeneration.current;
+		// The initiating capture must survive TanStack's awaited validation before write admission.
+		onSubmitMeta: {
+			isCurrentFn: (): boolean => false,
+			notify: false,
+			succeeded: false,
+		},
+		onSubmit: async ({ formApi, value, meta: submission }) => {
+			if (!submission.isCurrentFn()) return;
 			const parsed = schema.parse(value);
-			const config = createProjectConfigFn(project, parsed);
-			await saveConfigFn({
-				config,
-				expectedRevision: draftRevision.current,
+			const attempt = await session.saveWithConfirmationFn({
+				source: {
+					token: project.revision,
+					value: project,
+				},
+				readSourceFn: async () => {
+					const fresh = await RendererRuntime.runPromise(
+						readEditorProjectSourceFx(project.projectId),
+					);
+					return {
+						token: fresh.revision,
+						value: fresh,
+					};
+				},
+				writeFn: ({ token, value: fresh }) => {
+					const draft = applyProjectFormDraftFn(fresh, parsed, baseline);
+					if (draft.missingTemplateUids.length > 0 || draft.missingStartSpaces.length > 0)
+						throw new ProjectOperationError({
+							reason: "invalid-config",
+							message:
+								"An edited template or initial space was deleted while you were editing. Your draft has not been saved.",
+						});
+					return saveConfigFn({
+						config: draft.config,
+						expectedRevision: token,
+					});
+				},
 			});
+			if (!attempt.saved) return;
 			// Persistence survives the draft; completion UI belongs only to its original session.
-			if (sessionGeneration.current !== submittedSession) return;
-			submitSucceeded.current = true;
-			formApi.reset(parsed);
-			if (notifyOnSaved.current) await onSavedFn?.();
+			if (!submission.isCurrentFn()) return;
+			submission.succeeded = true;
+			session.settleFn(session.expectedTokenRef.current);
+			const savedValues = readProjectFormValuesFn({
+				config: prepareGameConfigFn(attempt.value),
+			});
+			adoptedSourceRef.current = savedValues;
+			formApi.reset(savedValues);
+			if (submission.notify) await onSavedFn?.();
 		},
 	});
 	// Recheck a changed project snapshot through the same form-owned validator.
@@ -197,9 +197,27 @@ export const useProjectFormController = ({
 		schema,
 	]);
 	const dirty = useStore(form.store, (state) => state.isDirty);
-	const touched = useStore(form.store, (state) => state.isTouched);
-	const draftRevision = useAuthoringDraftRevision(project.revision, touched);
 	const submitting = useStore(form.store, (state) => state.isSubmitting);
+	const session = useEditorDraftSession({
+		identity: JSON.stringify([
+			project.projectId,
+			"project",
+		]),
+		token: project.revision,
+		dirty,
+		pending: submitting,
+	});
+	useLayoutEffect(() => {
+		if (session.retainDraft || adoptedSourceRef.current === canonicalValues) return;
+		// TanStack keeps touched defaults; pristine publication must adopt values and admission together.
+		adoptedSourceRef.current = canonicalValues;
+		form.reset(canonicalValues);
+	}, [
+		session.retainDraft,
+		canonicalValues,
+		form,
+	]);
+
 	const submissionAttempts = useStore(form.store, (state) => state.submissionAttempts);
 	const currentValues = useStore(form.store, (state) => state.values);
 	const validationErrors = useStore(form.store, (state) => state.errorMap.onDynamic);
@@ -210,16 +228,14 @@ export const useProjectFormController = ({
 	const runSaveFn = useCallback(
 		async (notify: boolean) => {
 			if (!dirty || submitting) return false;
-			const submittedSession = sessionGeneration.current;
-			submitSucceeded.current = false;
-			notifyOnSaved.current = notify;
-			try {
-				await form.handleSubmit();
-			} finally {
-				notifyOnSaved.current = true;
-			}
-			if (sessionGeneration.current !== submittedSession) return false;
-			if (!submitSucceeded.current) {
+			const submission = {
+				isCurrentFn: session.captureFn(),
+				notify,
+				succeeded: false,
+			};
+			await form.handleSubmit(submission);
+			if (!submission.isCurrentFn()) return false;
+			if (!submission.succeeded) {
 				const issue = readEditorFormIssuesFn({
 					errors: form.state.errorMap.onDynamic,
 				})[0];
@@ -238,13 +254,14 @@ export const useProjectFormController = ({
 					}
 				}
 			}
-			return submitSucceeded.current;
+			return submission.succeeded;
 		},
 		[
 			dirty,
 			form,
 			onInvalidDestinationFn,
 			submitting,
+			session.captureFn,
 		],
 	);
 	const saveFn = useCallback(
@@ -259,17 +276,19 @@ export const useProjectFormController = ({
 			runSaveFn,
 		],
 	);
-	const discardFn = useCallback(
-		() => form.reset(canonicalValues),
-		[
-			canonicalValues,
-			form,
-		],
-	);
+	const discardFn = useCallback(() => {
+		session.resetFn();
+		adoptedSourceRef.current = canonicalValues;
+		form.reset(canonicalValues);
+	}, [
+		canonicalValues,
+		form,
+		session.resetFn,
+	]);
 	useEditorUnsavedChangesRegistration({
 		discardFn,
 		id: `project:${project.projectId}`,
-		isDirtyFn: () => form.state.isDirty,
+		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => schema.safeParse(form.state.values).success,
 		ownsRouteFn: (location) =>
 			(location.routeId === "/editor/$projectId/project/form" ||
@@ -279,14 +298,17 @@ export const useProjectFormController = ({
 		saveFn: saveDraftFn,
 	});
 	const firstValidationIssue = validationIssues[0];
+	const commandError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(saveResult));
 	const error =
-		RendererRuntime.runSync(readSettledAsyncResultErrorFx(saveResult)) ??
+		session.error ??
+		(isEditorWriteConflictFn(commandError) ? undefined : commandError) ??
 		(firstValidationIssue === undefined
 			? undefined
 			: `${readProjectFormValidationLocationFn(firstValidationIssue.path, currentValues, translator.textFn)}: ${firstValidationIssue.message}`);
 	return useMemo(
 		() => ({
 			canonicalValues,
+			confirmation: session.confirmation,
 			discardFn,
 			error,
 			form,
@@ -298,6 +320,7 @@ export const useProjectFormController = ({
 		}),
 		[
 			canonicalValues,
+			session.confirmation,
 			discardFn,
 			dirty,
 			error,

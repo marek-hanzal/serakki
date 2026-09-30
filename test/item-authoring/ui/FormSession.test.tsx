@@ -1,3 +1,4 @@
+import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { Project } from "~/project-authoring/type/Project";
 // @vitest-environment jsdom
@@ -12,6 +13,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 type MockButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 	readonly cursorIntent?: string;
 };
+
+vi.mock("~/project-authoring/fx/readProjectFx", () => ({
+	readProjectFx: () => Effect.succeed(state.project),
+}));
 
 vi.mock("@effect/atom-react", () => ({
 	scheduleTask: vi.fn(),
@@ -1514,7 +1519,7 @@ describe("item section form session", () => {
 		"edited",
 		"blurred",
 	] as const)(
-		"pins %s item values through MCP refresh and renews the revision after discard and save",
+		"preserves %s item session freshness through MCP refresh, discard and save",
 		async (interaction) => {
 			let project = {
 				...projectFn(),
@@ -1558,7 +1563,7 @@ describe("item section form session", () => {
 				description: "Second MCP description",
 			});
 			if (interaction === "blurred") {
-				expect(title.value).toBe("First MCP title");
+				expect(title.value).toBe(item.title);
 				await changeInput(title, "Local title");
 			}
 			state.saveItem.mockImplementation(async ({ expectedRevision, item: candidate }) => {
@@ -1566,18 +1571,32 @@ describe("item section form session", () => {
 				await publishItem(candidate);
 				return candidate;
 			});
-			await act(async () => {
-				await expect(state.unsavedSession?.saveFn()).rejects.toThrow("Stale draft");
-			});
-			expect(state.saveItem).toHaveBeenLastCalledWith(
-				expect.objectContaining({
-					expectedRevision: 2,
-					item: expect.objectContaining({
-						title: "Local title",
-						description: item.description,
+			if (interaction === "edited") {
+				let saving: Promise<boolean> | undefined;
+				await act(async () => {
+					saving = state.unsavedSession?.saveFn();
+				});
+				const cancel = container.querySelector<HTMLButtonElement>(
+					'[data-ui="EditorDraftConflictDialog"] button',
+				);
+				if (cancel === null) throw new Error("Missing conflict confirmation.");
+				await act(async () => cancel.click());
+				expect(await saving).toBe(false);
+				expect(state.saveItem).not.toHaveBeenCalled();
+			} else
+				await act(async () => {
+					expect(await state.unsavedSession?.saveFn()).toBe(true);
+				});
+			if (interaction === "blurred")
+				expect(state.saveItem).toHaveBeenLastCalledWith(
+					expect.objectContaining({
+						expectedRevision: 3,
+						item: expect.objectContaining({
+							title: "Local title",
+							description: "Second MCP description",
+						}),
 					}),
-				}),
-			);
+				);
 			expect(title.value).toBe("Local title");
 			await act(async () => state.unsavedSession?.discardFn());
 			await changeInput(title, "Saved title");
@@ -1586,7 +1605,7 @@ describe("item section form session", () => {
 			});
 			expect(state.saveItem).toHaveBeenLastCalledWith(
 				expect.objectContaining({
-					expectedRevision: 3,
+					expectedRevision: interaction === "edited" ? 3 : 4,
 					item: expect.objectContaining({
 						description: "Second MCP description",
 					}),
@@ -1598,7 +1617,7 @@ describe("item section form session", () => {
 			});
 			expect(state.saveItem).toHaveBeenLastCalledWith(
 				expect.objectContaining({
-					expectedRevision: 4,
+					expectedRevision: interaction === "edited" ? 4 : 5,
 				}),
 			);
 		},
