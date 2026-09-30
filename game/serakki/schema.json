@@ -234,13 +234,6 @@
 		"TemplateSchema": {
 			"type": "object",
 			"properties": {
-				"uid": {
-					"description": "The immutable identity of this board template.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
 				"width": {
 					"description": "The positive number of grid cells arranged horizontally.",
 					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
@@ -273,17 +266,28 @@
 						],
 						"additionalProperties": false
 					}
+				},
+				"uid": {
+					"description": "The immutable identity of this board template.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
 				}
 			},
 			"required": [
-				"uid",
-				"title",
 				"width",
 				"height",
-				"board"
+				"board",
+				"uid",
+				"title"
 			],
 			"additionalProperties": false,
-			"description": "An authored space-less board template with its own dimensions."
+			"x-serakki-canonical-validation": [
+				"template-board-bounds",
+				"distinct-template-cells"
+			],
+			"description": "An authored space-less board template with its own dimensions. JSON Schema describes structure; canonical parsing also requires cells inside the dimensions and distinct cell coordinates."
 		},
 		"NonNegativeIntegerSchema": {
 			"type": "integer",

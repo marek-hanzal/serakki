@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import { TemplateLayoutSchema } from "~/board-template/schema/TemplateLayoutSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 
@@ -7,21 +8,22 @@ export const EditTemplateInputSchema = z
 	.object({
 		revision: NonNegativeIntegerSchema,
 		templateUid: IdSchema,
-		patch: z
-			.object({
-				title: TemplateSchema.shape.title.optional(),
-				width: TemplateSchema.shape.width.optional(),
-				height: TemplateSchema.shape.height.optional(),
-				board: TemplateSchema.shape.board
-					.optional()
-					.describe(
-						"Complete replacement placements; use edit_template_cells for local changes.",
-					),
-			})
-			.strict()
+		patch: TemplateLayoutSchema.safeExtend({
+			title: TemplateSchema.shape.title.optional(),
+			width: TemplateSchema.shape.width.optional(),
+			height: TemplateSchema.shape.height.optional(),
+			board: TemplateSchema.shape.board
+				.optional()
+				.describe(
+					"Complete replacement placements; use edit_template_cells for local changes.",
+				),
+		})
 			.refine((patch) => Object.keys(patch).length > 0, "Supply at least one template field.")
 			.meta({
+				...TemplateLayoutSchema.meta(),
 				minProperties: 1,
+				description:
+					"JSON Schema describes patch structure; canonical validation also requires distinct cells inside the completed dimensions. Omitted fields come from the saved template; item UIDs must exist in the project.",
 			}),
 	})
 	.strict()
