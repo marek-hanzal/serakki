@@ -46,5 +46,5 @@ export const createAboutPortraitImagesFx = Effect.fn("createAboutPortraitImagesF
 				packageId,
 			});
 			return readAboutPortraitResourcesFn(loaded.payload).map(({ url }) => url);
-		}).pipe(Effect.catch(() => Effect.succeed([]))),
+		}),
 );

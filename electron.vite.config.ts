@@ -7,23 +7,17 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "electron-vite";
 import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
 import { RendererDevelopmentServer } from "./electron/security/RendererDevelopmentUrl";
-import { SerapackReleaseChannelSchema } from "./src/serapack-artifact/schema/SerapackReleaseChannelSchema";
+import { SerapackReleaseChannelInputSchema } from "./src/serapack-artifact/schema/SerapackReleaseChannelInputSchema";
 
 const sourceAlias = {
 	"~": fileURLToPath(new URL("./src", import.meta.url)),
 	"~electron": fileURLToPath(new URL("./electron", import.meta.url)),
 	"~shared": fileURLToPath(new URL("./shared", import.meta.url)),
 };
-const releaseIssuer = process.env.SERAKKI_RELEASE_ISSUER;
-const releaseIdentity = process.env.SERAKKI_RELEASE_IDENTITY;
-const releaseChannel = SerapackReleaseChannelSchema.parse(
-	releaseIssuer === undefined && releaseIdentity === undefined
-		? null
-		: {
-				issuer: releaseIssuer,
-				workflow: releaseIdentity,
-			},
-);
+const releaseChannel = SerapackReleaseChannelInputSchema.parse({
+	issuer: process.env.SERAKKI_RELEASE_ISSUER,
+	workflow: process.env.SERAKKI_RELEASE_IDENTITY,
+});
 if (process.env.SERAKKI_RELEASE_SIGN === "1" && releaseChannel === null)
 	throw new Error("Release signing requires a configured release channel.");
 

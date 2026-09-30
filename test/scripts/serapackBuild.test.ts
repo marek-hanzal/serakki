@@ -18,12 +18,13 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 const execFileFn = promisify(execFile);
 let root: string;
 const artifact = "game/serakki/build/serakki.serapack";
-const runFn = (command: string, env: NodeJS.ProcessEnv = {}) =>
+const runFn = (command: string, env: NodeJS.ProcessEnv = {}, args: string[] = []) =>
 	execFileFn(
 		"bash",
 		[
 			"Argcfile.sh",
 			command,
+			...args,
 		],
 		{
 			cwd: root,
@@ -68,6 +69,11 @@ beforeEach(async () => {
 	await writeFile(
 		join(root, "bin/tsx"),
 		`#!/usr/bin/env bash
+if [[ "$1" == src/serakki-cli/serakki.ts ]]; then
+	shift
+	SERAKKI_TEST_CLI=source node bin/compiled-serakki.js "$@"
+	exit $?
+fi
 [[ "$1" == src/serakki-utils/serakki-utils.ts && "$2" == serapack && "$3" == stage ]] || exit 1
 [[ "$5" == --output && "$7" == --expected-provenance && "$8" == "$SERAKKI_EXPECTED_PROVENANCE" ]] || exit 1
 [[ -z "\${FAIL_VERIFY:-}" ]] || exit 1
@@ -100,7 +106,9 @@ cp "$4" "$6/$(basename -- "$4")"
 	await writeFile(
 		join(root, "bin/electron-vite"),
 		`#!/usr/bin/env bash
+echo "$1" >> electron-vite-invocations
 if [[ "$1" == build ]]; then
+	echo "$SERAKKI_MODE" > compiled-mode
 	mkdir -p .out/desktop/build/main/cli .out/desktop/build/renderer
 	cp bin/compiled-serakki.js .out/desktop/build/main/cli/serakki.js
 	touch .out/desktop/build/main/index.js .out/desktop/build/renderer/electron-renderer.html
@@ -114,9 +122,30 @@ fi
 			mode: 0o755,
 		},
 	);
-	await writeFile(join(root, "bin/vite"), "#!/usr/bin/env bash\nexit 0\n", {
-		mode: 0o755,
-	});
+	await writeFile(
+		join(root, "bin/vite"),
+		'#!/usr/bin/env bash\necho "$1" >> vite-invocations\n',
+		{
+			mode: 0o755,
+		},
+	);
+	await writeFile(
+		join(root, "bin/electron-builder"),
+		`#!/usr/bin/env bash
+mkdir -p .out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game
+cp .out/desktop/game/*.serapack .out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game/
+`,
+		{
+			mode: 0o755,
+		},
+	);
+	await writeFile(
+		join(root, "bin/open"),
+		'#!/usr/bin/env bash\nprintf "%s\\n" "$@" > preview-launch\n',
+		{
+			mode: 0o755,
+		},
+	);
 	// Isolate expensive compilation while exercising the real Argcfile control flow and hasher.
 	await writeFile(join(root, ".out/desktop/build/main/index.js"), "");
 	await writeFile(join(root, ".out/desktop/build/renderer/electron-renderer.html"), "");
@@ -125,10 +154,11 @@ fi
 		`
 const fs = require("node:fs");
 if (process.argv.includes("pack")) {
+	const project = process.argv[process.argv.indexOf("pack") + 1];
+	fs.appendFileSync("pack-invocations.jsonl", JSON.stringify({cli: process.env.SERAKKI_TEST_CLI ?? "compiled", project, signed: process.env.SERAKKI_RELEASE_SIGN === "1"}) + "\\n");
 	const count = fs.existsSync("pack-count") ? Number(fs.readFileSync("pack-count", "utf8")) : 0;
 	fs.writeFileSync("pack-count", String(count + 1));
 	if (process.env.FAIL_PACK) process.exit(1);
-	const project = process.argv[process.argv.indexOf("pack") + 1];
 	const id = JSON.parse(fs.readFileSync(project + "/game.json", "utf8")).meta?.id ?? "serakki";
 	fs.mkdirSync(project + "/build", { recursive: true });
 	fs.writeFileSync(project + "/build/" + encodeURIComponent(id) + ".serapack", "packed game " + count);
@@ -147,6 +177,95 @@ afterEach(async () => {
 });
 
 describe("repository Serapack build cache", () => {
+	it("rebuilds Campaign preview from the exact input even when cleanup removes its original path", async () => {
+		const application = ".out/desktop/release/mac-arm64/Serakki.app";
+		await mkdir(join(root, application), {
+			recursive: true,
+		});
+		await mkdir(join(root, ".out/desktop/game"));
+		const input = ".out/desktop/game/selected campaign.serapack";
+		await writeFile(join(root, input), "selected campaign bytes");
+		await runFn("preview-macos", {}, [
+			"--campaign",
+			input,
+			"--port",
+			"32311",
+		]);
+		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("campaign\n");
+		expect(
+			await readFile(
+				join(root, application, "Contents/Resources/game/input.serapack"),
+				"utf8",
+			),
+		).toBe("selected campaign bytes");
+		expect(await readFile(join(root, "preview-launch"), "utf8")).toBe(
+			`-n\n${application}\n--args\n--port\n32311\n--serakki-parallel-preview\n`,
+		);
+		await runFn("preview-macos", {}, [
+			"--campaign",
+			`${application}/Contents/Resources/game/input.serapack`,
+		]);
+		expect(await readFile(join(root, "electron-vite-invocations"), "utf8")).toBe("build\nbuild\n");
+		expect(await readFile(join(root, "preview-launch"), "utf8")).toBe(
+			`-n\n${application}\n--args\n--serakki-parallel-preview\n`,
+		);
+		await expect(readFile(join(root, "pack-invocations.jsonl"))).rejects.toThrow();
+		await runFn("preview-macos", {}, [
+			"--build",
+		]);
+		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("game\n");
+		expect(
+			await readFile(
+				join(root, application, "Contents/Resources/game/serakki.serapack"),
+				"utf8",
+			),
+		).toBe("packed game 0");
+	});
+
+	it("rejects Campaign input without launching or falling back to the source game's last pack", async () => {
+		await runFn("build");
+		const input = join(root, "invalid.serapack");
+		await writeFile(input, "invalid campaign bytes");
+		await expect(
+			runFn(
+				"preview-macos",
+				{
+					FAIL_VERIFY: "1",
+				},
+				[
+					"--build",
+					"--campaign",
+					input,
+				],
+			),
+		).rejects.toThrow();
+		expect(await countFn()).toBe(1);
+		await expect(readFile(join(root, "preview-launch"))).rejects.toThrow();
+		await expect(
+			readFile(
+				join(
+					root,
+					".out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game/serakki.serapack",
+				),
+			),
+		).rejects.toThrow();
+		await expect(
+			runFn("preview-macos", {}, [
+				"--build",
+				"--campaign",
+				input,
+				"--skip-serapack",
+			]),
+		).rejects.toThrow("--skip-serapack cannot be combined with --campaign");
+		await expect(
+			runFn("preview-macos", {}, [
+				"--build",
+				"--campaign",
+				"missing.serapack",
+			]),
+		).rejects.toThrow("Campaign Serapack does not exist");
+	});
+
 	it.each([
 		"dev",
 		"dev-control",
@@ -157,6 +276,9 @@ describe("repository Serapack build cache", () => {
 				recursive: true,
 			});
 			await runFn(command);
+			await expect(
+				readFile(join(root, ".out/desktop/build/main/cli/serakki.js")),
+			).rejects.toThrow();
 			expect(JSON.parse(await readFile(join(root, "dev-launch.json"), "utf8"))).toEqual({
 				control: command === "dev-control",
 				artifacts: [
@@ -198,8 +320,56 @@ describe("repository Serapack build cache", () => {
 				SERAKKI_MODE: "campaign",
 			});
 			expect(await countFn()).toBe(2);
+			expect(await readFile(join(root, "electron-vite-invocations"), "utf8")).toBe(
+				"dev\ndev\ndev\n",
+			);
+			expect(await readFile(join(root, "vite-invocations"), "utf8")).toBe(
+				"build\nbuild\nbuild\n",
+			);
+			expect(
+				(await readFile(join(root, "pack-invocations.jsonl"), "utf8"))
+					.trim()
+					.split("\n")
+					.map((line) => JSON.parse(line)),
+			).toEqual([
+				{
+					cli: "source",
+					project: "game/serakki",
+					signed: false,
+				},
+				{
+					cli: "source",
+					project: "game/demo location",
+					signed: false,
+				},
+			]);
 		},
 	);
+
+	it.each([
+		"dev",
+		"dev-control",
+	])("rejects signing before %s changes staging or starts compilation", async (command) => {
+		await mkdir(join(root, ".out/desktop/game"), {
+			recursive: true,
+		});
+		await writeFile(join(root, ".out/desktop/game/previous.serapack"), "previous bundle");
+		await expect(
+			runFn(command, {
+				SERAKKI_RELEASE_SIGN: "1",
+			}),
+		).rejects.toThrow("release signing requires a compiled build");
+		expect(await readFile(join(root, ".out/desktop/game/previous.serapack"), "utf8")).toBe(
+			"previous bundle",
+		);
+		for (const file of [
+			"vite-invocations",
+			"electron-vite-invocations",
+			"pack-invocations.jsonl",
+		]) {
+			await expect(readFile(join(root, file))).rejects.toThrow();
+		}
+	});
 
 	it("keeps development repairable after a failed pack without launching another selected game's bundle", async () => {
 		await runFn("dev");
@@ -404,5 +574,23 @@ describe("repository Serapack build cache", () => {
 			SERAKKI_EXPECTED_PROVENANCE: "official",
 		});
 		expect(await countFn()).toBe(4);
+		expect(
+			(await readFile(join(root, "pack-invocations.jsonl"), "utf8"))
+				.trim()
+				.split("\n")
+				.map((line) => JSON.parse(line))
+				.slice(-2),
+		).toEqual([
+			{
+				cli: "compiled",
+				project: "game/serakki",
+				signed: true,
+			},
+			{
+				cli: "compiled",
+				project: "game/serakki",
+				signed: true,
+			},
+		]);
 	});
 });

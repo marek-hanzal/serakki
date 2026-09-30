@@ -3,7 +3,7 @@ import { Argument, Command, Flag } from "effect/cli";
 
 import { stageBundledSerapackFx } from "~/application-build/fx/stageBundledSerapackFx";
 import { createSerapackDistributionChannelFn } from "~/serapack-artifact/fn/createSerapackDistributionChannelFn";
-import { SerapackReleaseChannelSchema } from "~/serapack-artifact/schema/SerapackReleaseChannelSchema";
+import { SerapackReleaseChannelInputSchema } from "~/serapack-artifact/schema/SerapackReleaseChannelInputSchema";
 import { updateSerapackTrustedRootFx } from "~/serakki-utils/fx/updateSerapackTrustedRootFx";
 
 const StageCommand = Command.make(
@@ -18,18 +18,12 @@ const StageCommand = Command.make(
 	},
 	({ source, outputDirectory, expectedProvenance }) =>
 		Effect.gen(function* () {
-			const configuration = yield* Effect.try(() => {
-				const issuer = process.env.SERAKKI_RELEASE_ISSUER;
-				const workflow = process.env.SERAKKI_RELEASE_IDENTITY;
-				return SerapackReleaseChannelSchema.parse(
-					issuer === undefined && workflow === undefined
-						? null
-						: {
-								issuer,
-								workflow,
-							},
-				);
-			});
+			const configuration = yield* Effect.try(() =>
+				SerapackReleaseChannelInputSchema.parse({
+					issuer: process.env.SERAKKI_RELEASE_ISSUER,
+					workflow: process.env.SERAKKI_RELEASE_IDENTITY,
+				}),
+			);
 			if (expectedProvenance === "official" && configuration === null) {
 				return yield* Effect.fail(
 					new Error("Official staging requires a configured release channel."),
