@@ -49,7 +49,6 @@ beforeEach(async () => {
 		"src",
 		"shared",
 		"electron",
-		"scripts",
 		"bin",
 		"game/serakki/items",
 		"game/serakki/artwork",
@@ -68,10 +67,11 @@ beforeEach(async () => {
 	await writeFile(
 		join(root, "bin/tsx"),
 		`#!/usr/bin/env bash
-[[ "$1" == scripts/stageBundledSerapack.ts ]] || exit 1
+[[ "$1" == src/serakki-utils/serakki-utils.ts && "$2" == serapack && "$3" == stage ]] || exit 1
+[[ "$5" == --output && "$7" == --expected-provenance && "$8" == "$SERAKKI_EXPECTED_PROVENANCE" ]] || exit 1
 [[ -z "\${FAIL_VERIFY:-}" ]] || exit 1
-mkdir -p .out/desktop/game
-cp "$2" ".out/desktop/game/$(basename -- "$2")"
+mkdir -p "$6"
+cp "$4" "$6/$(basename -- "$4")"
 `,
 		{
 			mode: 0o755,
@@ -134,14 +134,14 @@ afterEach(async () => {
 describe("repository Serapack build cache", () => {
 	it("switches source directories without assigning their names as gameplay identity or retaining old bundles", async () => {
 		await runFn("build");
-		await cp(join(root, "game/serakki"), join(root, "game/demo-location"), {
+		await cp(join(root, "game/serakki"), join(root, "game/demo location"), {
 			recursive: true,
 		});
-		await rm(join(root, "game/demo-location/build"), {
+		await rm(join(root, "game/demo location/build"), {
 			recursive: true,
 		});
 		await writeFile(
-			join(root, "game/demo-location/game.json"),
+			join(root, "game/demo location/game.json"),
 			JSON.stringify({
 				meta: {
 					id: "different-game-id",
@@ -149,7 +149,7 @@ describe("repository Serapack build cache", () => {
 			}),
 		);
 		await runFn("build", {
-			SERAKKI_GAME: "demo-location",
+			SERAKKI_GAME: "demo location",
 			SERAKKI_MODE: "campaign",
 		});
 		expect(

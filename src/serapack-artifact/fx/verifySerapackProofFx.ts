@@ -14,7 +14,7 @@ export namespace verifySerapackProofFx {
 		readonly channel: {
 			readonly issuer: string;
 			readonly subjectAlternativeName: RegExp;
-		};
+		} | null;
 		readonly trustedRoot: unknown;
 	}
 }
@@ -23,7 +23,7 @@ export namespace verifySerapackProofFx {
 export const verifySerapackProofFx = Effect.fn("verifySerapackProofFx")(
 	({ artifact, proof, channel, trustedRoot }: verifySerapackProofFx.Props) =>
 		Effect.sync((): SerapackProvenanceSchema.Type => {
-			if (proof === undefined)
+			if (proof === undefined || channel === null)
 				return {
 					type: "community",
 				};

@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { SerapackDistributionChannel } from "~/serapack-artifact/constant/SerapackDistributionChannel";
+import { createSerapackDistributionChannelFn } from "~/serapack-artifact/fn/createSerapackDistributionChannelFn";
 import { encodeTestSerapackEnvelopeFx } from "~test/serapack-support/fx/testSerapackCodecFx";
 import { verifySerapackProofFx } from "~/serapack-artifact/fx/verifySerapackProofFx";
 import { readTestSerapackContentHashFx } from "~test/serapack-support/fx/testSerapackCodecFx";
@@ -22,7 +23,7 @@ const payload = Uint8Array.from(Buffer.from(fixture.payloadBase64, "base64"));
 const proof = new TextEncoder().encode(JSON.stringify(fixture.proof));
 // The signed fixture has its own immutable channel; it does not track product renames.
 const fixtureChannel = {
-	issuer: SerapackDistributionChannel.issuer,
+	issuer: "https://token.actions.githubusercontent.com",
 	subjectAlternativeName:
 		/^https:\/\/github[.]com\/marek-hanzal\/arkini\/[.]github\/workflows\/release[.]yml@.+$/,
 };
@@ -55,21 +56,21 @@ describe("Serapack release provenance", () => {
 	}, 20_000);
 
 	it("keeps release versions outside the exact workflow channel identity", () => {
-		const workflow = "https://github.com/marek-hanzal/serakki/.github/workflows/release.yml";
+		const workflow = "https://github.com/example/game/.github/workflows/release.yml";
+		const channel = createSerapackDistributionChannelFn({
+			issuer: "https://issuer.example",
+			workflow,
+		});
+		expect(channel.subjectAlternativeName.test(`${workflow}@refs/tags/v0.4.9`)).toBe(true);
+		expect(channel.subjectAlternativeName.test(`${workflow}@refs/tags/v0.6.0-dev.1`)).toBe(
+			true,
+		);
 		expect(
-			SerapackDistributionChannel.subjectAlternativeName.test(`${workflow}@refs/tags/v0.4.9`),
-		).toBe(true);
-		expect(
-			SerapackDistributionChannel.subjectAlternativeName.test(
-				`${workflow}@refs/tags/v0.6.0-dev.1`,
-			),
-		).toBe(true);
-		expect(
-			SerapackDistributionChannel.subjectAlternativeName.test(
-				"https://github.com/pepa/serakki/.github/workflows/release.yml@refs/tags/v0.5.0",
+			channel.subjectAlternativeName.test(
+				"https://github.com/other/game/.github/workflows/release.yml@refs/tags/v0.5.0",
 			),
 		).toBe(false);
-		expect(SerapackDistributionChannel.subjectAlternativeName.test(workflow)).toBe(false);
+		expect(channel.subjectAlternativeName.test(workflow)).toBe(false);
 	});
 
 	it("offline-verifies the checked-in payload proof for its signed fixture channel", async () => {
@@ -78,7 +79,8 @@ describe("Serapack release provenance", () => {
 		});
 	});
 
-	it("does not trust the former repository proof after the Serakki channel rename", async () => {
+	it("keeps even a valid proof Community when this build has no configured channel", async () => {
+		expect(SerapackDistributionChannel).toBeNull();
 		await expect(
 			Effect.runPromise(
 				verifySerapackProofFx({
@@ -142,7 +144,7 @@ describe("Serapack release provenance", () => {
 
 	it("keeps the same proof Community for another channel or payload", async () => {
 		const foreignChannel = {
-			issuer: SerapackDistributionChannel.issuer,
+			issuer: "https://token.actions.githubusercontent.com",
 			subjectAlternativeName:
 				/^https:\/\/github[.]com\/pepa\/serakki\/[.]github\/workflows\/release[.]yml@.+$/,
 		};

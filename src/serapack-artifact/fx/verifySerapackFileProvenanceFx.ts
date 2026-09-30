@@ -9,10 +9,7 @@ import { verifySerapackProofFx } from "./verifySerapackProofFx";
 export namespace verifySerapackFileProvenanceWithFx {
 	export interface Props {
 		readonly layout: SerapackFileLayout;
-		readonly channel: {
-			readonly issuer: string;
-			readonly subjectAlternativeName: RegExp;
-		};
+		readonly channel: verifySerapackProofFx.Props["channel"];
 		readonly trustedRoot: unknown;
 	}
 }

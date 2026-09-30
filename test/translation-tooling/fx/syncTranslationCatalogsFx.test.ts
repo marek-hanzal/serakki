@@ -6,7 +6,7 @@ import { Effect } from "effect";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 
-import { tx } from "~scripts/translation/tx";
+import { syncTranslationCatalogsFx } from "~/translation-tooling/fx/syncTranslationCatalogsFx";
 import { TranslationListSchema } from "~/translation/schema/TranslationListSchema";
 
 const temporaryRoots: string[] = [];
@@ -22,7 +22,7 @@ afterEach(async () => {
 	);
 });
 
-describe("tx", () => {
+describe("syncTranslationCatalogsFx", () => {
 	it("reconciles exact live keys and reports catalog drift as typed failure", async () => {
 		const root = await mkdtemp(join(tmpdir(), "serakki-translations-"));
 		temporaryRoots.push(root);
@@ -63,7 +63,7 @@ Live label:
   value: Existing translation
 `,
 		);
-		const props: tx.Props = {
+		const props: syncTranslationCatalogsFx.Props = {
 			mode: "sync",
 			packages: [
 				root,
@@ -86,7 +86,9 @@ Live label:
 			},
 		};
 
-		await Effect.runPromise(tx(props).pipe(Effect.provide(NodeServices.layer)));
+		await Effect.runPromise(
+			syncTranslationCatalogsFx(props).pipe(Effect.provide(NodeServices.layer)),
+		);
 
 		const translations = TranslationListSchema.parse(parse(await readFile(sourcePath, "utf8")));
 		expect(translations).toEqual({
@@ -103,7 +105,7 @@ Live label:
 		});
 		await expect(
 			Effect.runPromise(
-				tx({
+				syncTranslationCatalogsFx({
 					...props,
 					mode: "check",
 				}).pipe(Effect.provide(NodeServices.layer)),
@@ -119,7 +121,7 @@ Live label:
 `,
 		);
 		const failure = await Effect.runPromise(
-			tx({
+			syncTranslationCatalogsFx({
 				...props,
 				mode: "check",
 			}).pipe(Effect.provide(NodeServices.layer), Effect.flip),

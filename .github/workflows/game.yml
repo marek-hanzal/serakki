@@ -27,7 +27,6 @@ on:
       - shared/**
       - src/**
       - electron/**
-      - scripts/**
       - electron.vite.config.ts
       - vite.config.ts
       - game/**
