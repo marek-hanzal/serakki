@@ -65,10 +65,10 @@ extraResources:
     to: licenses
     filter:
       - '**/*'
-  - from: game/serakki/build
+  - from: .out/desktop/game
     to: game
     filter:
-      - serakki.serapack
+      - "*.serapack"
 mac:
   category: public.app-category.games
   icon: icon.png

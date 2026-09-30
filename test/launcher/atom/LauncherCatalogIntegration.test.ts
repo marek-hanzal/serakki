@@ -6,7 +6,6 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SerakkiDefaultPackageId } from "~shared/SerakkiAppMetadata";
 import { CatalogAtom } from "~/serapack-catalog/atom/CatalogAtom";
 import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
 import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
@@ -46,8 +45,34 @@ afterEach(() => {
 });
 
 describe("Launcher catalog integration", () => {
-	it("reaches the launcher with an empty catalog so the user can repair it", async () => {
-		const list = vi.fn(() => []);
+	it.each([
+		{
+			name: "an empty catalog remains repairable",
+			candidates: [],
+			expectedId: null,
+		},
+		{
+			name: "default identity comes from bundled metadata",
+			candidates: [
+				{
+					packageId: "metadata-owned-game",
+					filename: "metadata-owned-game.serapack",
+					contentHash: "a".repeat(64),
+					title: "Selected campaign",
+					version: "1.0",
+					serakki: "0.5.2",
+					projectRevision: 1,
+					provenance: {
+						type: "community" as const,
+					},
+					source: "bundled" as const,
+					overridesBundled: false,
+				},
+			],
+			expectedId: "metadata-owned-game",
+		},
+	])("$name", async ({ candidates, expectedId }) => {
+		const list = vi.fn(() => candidates);
 		const catalog = Effect.runSync(
 			createSerapackCatalogFx({
 				listFx: Effect.sync(list),
@@ -83,11 +108,11 @@ describe("Launcher catalog integration", () => {
 
 		const startup = registry.get(LauncherStartupAtom);
 		if (!AsyncResult.isSuccess(startup)) throw new Error("Expected successful startup.");
-		expect(startup.value.defaultPackageId).toBe(SerakkiDefaultPackageId);
+		expect(startup.value.defaultPackageId).toBe(expectedId);
 		expect(registry.get(SerapackCatalogOwnerAtom)).toBe(catalog);
 		expect(registry.get(CatalogAtom)).toEqual({
 			type: "ready",
-			serapacks: [],
+			serapacks: candidates,
 		});
 		expect(list).toHaveBeenCalledOnce();
 	});

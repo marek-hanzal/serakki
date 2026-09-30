@@ -8,6 +8,8 @@ import {
 	appendFile,
 	rename,
 	copyFile,
+	cp,
+	symlink,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
@@ -29,6 +31,8 @@ const runFn = (command: string, env: NodeJS.ProcessEnv = {}) =>
 			env: {
 				...process.env,
 				SERAKKI_PREBUILT_SERAPACK: "",
+				SERAKKI_GAME: "serakki",
+				SERAKKI_MODE: "game",
 				SERAKKI_RELEASE_SIGN: "",
 				SERAKKI_EXPECTED_PROVENANCE: "community",
 				...env,
@@ -43,7 +47,7 @@ const countFn = async () => Number(await readFile(join(root, "pack-count"), "utf
 beforeEach(async () => {
 	root = await mkdtemp(join(tmpdir(), "serakki-build-cache-"));
 	for (const dir of [
-		"src",
+		"src/application-build/schema",
 		"shared",
 		"electron",
 		"scripts",
@@ -62,6 +66,29 @@ beforeEach(async () => {
 		});
 	}
 	await copyFile(resolve("Argcfile.sh"), join(root, "Argcfile.sh"));
+	await symlink(resolve("node_modules"), join(root, "node_modules"), "junction");
+	for (const file of [
+		"scripts/readBuildEnvironment.ts",
+		"src/application-build/schema/SerakkiBuildEnvironmentSchema.ts",
+		"src/application-build/schema/SerakkiModeEnumSchema.ts",
+	]) {
+		await copyFile(resolve(file), join(root, file));
+	}
+	await writeFile(
+		join(root, "bin/tsx"),
+		`#!/usr/bin/env bash
+if [[ "$1" == scripts/stageBundledSerapack.ts ]]; then
+  [[ -z "\${FAIL_VERIFY:-}" ]] || exit 1
+  mkdir -p .out/desktop/game
+  cp "$2" ".out/desktop/game/$(basename -- "$2")"
+else
+  exec "${resolve("node_modules/.bin/tsx")}" "$@"
+fi
+`,
+		{
+			mode: 0o755,
+		},
+	);
 	for (const file of [
 		"game/serakki/game.json",
 		"game/serakki/project.json",
@@ -98,8 +125,10 @@ if (process.argv.includes("pack")) {
 	const count = fs.existsSync("pack-count") ? Number(fs.readFileSync("pack-count", "utf8")) : 0;
 	fs.writeFileSync("pack-count", String(count + 1));
 	if (process.env.FAIL_PACK) process.exit(1);
-	fs.mkdirSync("game/serakki/build", { recursive: true });
-	fs.writeFileSync("${artifact}", "packed game " + count);
+	const project = process.argv[process.argv.indexOf("pack") + 1];
+	const id = JSON.parse(fs.readFileSync(project + "/game.json", "utf8")).meta?.id ?? "serakki";
+	fs.mkdirSync(project + "/build", { recursive: true });
+	fs.writeFileSync(project + "/build/" + encodeURIComponent(id) + ".serapack", "packed game " + count);
 } else if (process.argv.includes("verify")) {
 	if (process.env.FAIL_VERIFY) process.exit(1);
 	console.log(JSON.stringify({ type: process.env.SERAKKI_EXPECTED_PROVENANCE }));
@@ -115,6 +144,54 @@ afterEach(async () => {
 });
 
 describe("repository Serapack build cache", () => {
+	it("switches source directories without assigning their names as gameplay identity or retaining old bundles", async () => {
+		await runFn("build");
+		await cp(join(root, "game/serakki"), join(root, "game/demo-location"), {
+			recursive: true,
+		});
+		await rm(join(root, "game/demo-location/build"), {
+			recursive: true,
+		});
+		await writeFile(
+			join(root, "game/demo-location/game.json"),
+			JSON.stringify({
+				meta: {
+					id: "different-game-id",
+				},
+			}),
+		);
+		await runFn("build", {
+			SERAKKI_GAME: "demo-location",
+			SERAKKI_MODE: "campaign",
+		});
+		expect(
+			await readFile(join(root, ".out/desktop/game/different-game-id.serapack"), "utf8"),
+		).toContain("packed game");
+		await expect(readFile(join(root, ".out/desktop/game/serakki.serapack"))).rejects.toThrow();
+		await expect(
+			runFn("build", {
+				SERAKKI_GAME: "missing-project",
+			}),
+		).rejects.toThrow();
+		await expect(
+			readFile(join(root, ".out/desktop/game/different-game-id.serapack")),
+		).rejects.toThrow();
+	});
+
+	it("rejects invalid distribution inputs before building", async () => {
+		await expect(
+			runFn("build", {
+				SERAKKI_MODE: "demo",
+			}),
+		).rejects.toThrow();
+		await expect(
+			runFn("build", {
+				SERAKKI_GAME: "../outside",
+			}),
+		).rejects.toThrow();
+		await expect(readFile(join(root, "pack-count"))).rejects.toThrow();
+	});
+
 	it("verifies a cached pack without checking out authored game files", async () => {
 		const cached = join(root, ".ci-cache/serakki.serapack");
 		await mkdir(join(root, ".ci-cache"));
@@ -125,7 +202,9 @@ describe("repository Serapack build cache", () => {
 		await runFn("game:pack", {
 			SERAKKI_PREBUILT_SERAPACK: cached,
 		});
-		expect(await readFile(join(root, artifact), "utf8")).toBe("cached pack");
+		expect(await readFile(join(root, ".out/desktop/game/serakki.serapack"), "utf8")).toBe(
+			"cached pack",
+		);
 		await expect(
 			runFn("game:pack", {
 				SERAKKI_PREBUILT_SERAPACK: cached,

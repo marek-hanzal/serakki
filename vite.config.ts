@@ -1,3 +1,4 @@
+import { SerakkiBuildEnvironmentSchema } from "./src/application-build/schema/SerakkiBuildEnvironmentSchema.ts";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
@@ -6,7 +7,15 @@ import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import { viteYamlPluginFn } from "./scripts/viteYamlPluginFn.ts";
 
+const serakkiBuild = SerakkiBuildEnvironmentSchema.parse({
+	SERAKKI_MODE: process.env.SERAKKI_MODE,
+	SERAKKI_GAME: process.env.SERAKKI_GAME,
+});
+
 export default defineConfig({
+	define: {
+		__SERAKKI_BUILD__: JSON.stringify(serakkiBuild),
+	},
 	resolve: {
 		alias: {
 			"~": fileURLToPath(new URL("./src", import.meta.url)),
