@@ -2,6 +2,7 @@
 import { act, type ComponentProps } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 
+import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import type { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
 import type { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
 import { mountResourceFn } from "./ResourceDraftPublication.test/fixture";
@@ -18,6 +19,7 @@ vi.mock("~/editor-control/ui/EditorFormSectionPage", () => ({
 		controls.page = props;
 		return (
 			<>
+				<EditorDraftConflictDialog confirmation={props.confirmation} />
 				{props.notice}
 				{props.children}
 			</>

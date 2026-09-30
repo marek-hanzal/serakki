@@ -1,4 +1,3 @@
-import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import { match, P } from "ts-pattern";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { EditorAudioPreviewPlayer } from "~/audio-authoring/ui/EditorAudioPreviewPlayer";
@@ -196,6 +195,7 @@ const EditorAudioResourceEdit = ({
 		);
 	return (
 		<EditorFormSectionPage
+			confirmation={controller.confirmation}
 			discardFn={controller.discardFn}
 			error={controller.error}
 			saveEnabled={controller.dirty && controller.canSave}
@@ -217,7 +217,6 @@ const EditorAudioResourceEdit = ({
 				/>
 			}
 		>
-			<EditorDraftConflictDialog confirmation={controller.confirmation} />
 			<section
 				data-ui="EditorAudioResourceEdit"
 				className="grid w-full max-w-3xl gap-6"
