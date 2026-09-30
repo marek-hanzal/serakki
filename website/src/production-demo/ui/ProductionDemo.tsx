@@ -9,7 +9,7 @@ export function ProductionDemo() {
 	useEffect(() => setMounted(true), []);
 	const preview = (
 		<img
-			src="/media/production-demo/poster.jpg"
+			src="/media/production-demo/poster.webp"
 			width="1200"
 			height="720"
 			loading="lazy"

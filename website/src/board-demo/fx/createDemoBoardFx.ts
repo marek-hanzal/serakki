@@ -39,7 +39,7 @@ export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
 				const demoGame = yield* Effect.acquireRelease(
 					createDemoGameFx({
 						config: GameConfigSchema.parse(configurations[demo]),
-						getResourceUrlFn: (uid) => `/media/board-demo/${uid}.png`,
+						getResourceUrlFn: (uid) => `/media/board-demo/${uid}.webp`,
 						onFailureFn,
 					}),
 					(created) => created.closeFx,

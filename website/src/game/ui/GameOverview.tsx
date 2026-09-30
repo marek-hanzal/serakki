@@ -30,9 +30,9 @@ export function GameOverview({
 			<div className="starting-point">
 				<div className="board-preview">
 					<img
-						src="/media/starting-board.png"
-						width="2698"
-						height="1948"
+						src="/media/starting-board.webp"
+						width="1600"
+						height="1156"
 						loading="lazy"
 						alt="A starting board in Serakki: a small camp, trees, tools, a well, and portals, with plenty of space to build."
 					/>
@@ -59,7 +59,7 @@ export function GameOverview({
 				<figure>
 					<BoardDemo
 						demo="campfire"
-						poster="/media/board-demo/poster.jpg"
+						poster="/media/board-demo/poster.webp"
 						alt="Firewood, flint and steel, a campfire, and paper in Serakki."
 					>
 						Add firewood to the campfire, light it with flint and steel, then try
@@ -85,7 +85,7 @@ export function GameOverview({
 				<figure>
 					<BoardDemo
 						demo="tools"
-						poster="/media/board-demo/tools-poster.jpg"
+						poster="/media/board-demo/tools-poster.webp"
 						alt="Scissors, a dirty scrubbing brush, and boar bristles arranged side by side in Serakki."
 					>
 						Trim the dirty brush and watch the dirt spread to the scissors. Add fresh
@@ -114,7 +114,7 @@ export function GameOverview({
 						<figure>
 							<BoardDemo
 								demo="water"
-								poster="/media/board-demo/water-poster.jpg"
+								poster="/media/board-demo/water-poster.webp"
 								alt="A bucket of water and an empty well in Serakki."
 							>
 								Drop the bucket of water onto the empty well. See where the water
@@ -142,7 +142,7 @@ export function GameOverview({
 						<figure>
 							<BoardDemo
 								demo="animals"
-								poster="/media/board-demo/animals-poster.jpg"
+								poster="/media/board-demo/animals-poster.webp"
 								alt="A beagle puppy and a fawn side by side in Serakki."
 							>
 								Bring the puppy and the fawn together. They can stay like this.
@@ -171,9 +171,9 @@ export function GameOverview({
 			<div className="game-highlights">
 				<article className="game-highlight">
 					<img
-						src="/media/forest-portal.png"
-						width="240"
-						height="240"
+						src="/media/forest-portal.webp"
+						width="384"
+						height="384"
 						loading="lazy"
 						alt=""
 					/>
@@ -188,9 +188,9 @@ export function GameOverview({
 				</article>
 				<article className="game-highlight">
 					<img
-						src="/media/base-camp.png"
-						width="240"
-						height="240"
+						src="/media/base-camp.webp"
+						width="384"
+						height="384"
 						loading="lazy"
 						alt=""
 					/>
@@ -205,9 +205,9 @@ export function GameOverview({
 				</article>
 				<article className="game-highlight">
 					<img
-						src="/media/cow.png"
-						width="240"
-						height="240"
+						src="/media/cow.webp"
+						width="384"
+						height="384"
 						loading="lazy"
 						alt=""
 					/>

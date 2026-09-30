@@ -37,7 +37,7 @@ export function Hero() {
 			</div>
 			<img
 				className="hero-art"
-				src="/media/hero.png"
+				src="/media/hero.webp"
 				width="1518"
 				height="993"
 				alt="Serakki, with pink-maned unicorns, golden machinery, and a slightly excessive amount of magic."

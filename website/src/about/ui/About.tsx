@@ -7,9 +7,9 @@ export function About() {
 				id="about"
 			>
 				<img
-					src="/media/marek.jpeg"
-					width="1200"
-					height="1600"
+					src="/media/marek.webp"
+					width="480"
+					height="640"
 					loading="lazy"
 					alt="Marek Hanzal, creator of Serakki."
 				/>

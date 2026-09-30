@@ -17,7 +17,7 @@ export function GameplaySample() {
 					controls
 					playsInline
 					preload="none"
-					poster="/media/gameplay.jpg"
+					poster="/media/gameplay.webp"
 					width="1920"
 					height="1222"
 				>

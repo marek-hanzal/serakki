@@ -24,7 +24,7 @@ export function EditorOverview({ heading: Heading = "h2" }: { readonly heading?:
 			<div className="editor-preview">
 				<img
 					className="editor-screenshot"
-					src="/media/editor.png"
+					src="/media/editor.webp"
 					width="1225"
 					height="768"
 					loading="lazy"

@@ -2,7 +2,7 @@ const origin = "https://serakki.dev";
 
 export function readPageHeadFn(path: string, title: string, description: string) {
 	const url = `${origin}${path}`;
-	const image = `${origin}/media/hero.png`;
+	const image = `${origin}/media/hero-social.jpg`;
 	return {
 		meta: [
 			{
@@ -42,15 +42,15 @@ export function readPageHeadFn(path: string, title: string, description: string)
 			},
 			{
 				property: "og:image:type",
-				content: "image/png",
+				content: "image/jpeg",
 			},
 			{
 				property: "og:image:width",
-				content: "1518",
+				content: "1200",
 			},
 			{
 				property: "og:image:height",
-				content: "993",
+				content: "785",
 			},
 			{
 				property: "og:image:alt",

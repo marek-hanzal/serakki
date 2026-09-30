@@ -54,6 +54,13 @@ No versioned installer filename is embedded in the static build.
 
 `assets/` is a candidate inbox and is never automatically published. Selected,
 web-ready resources live in `public/media/`; everything in `public/` is public.
+Published artwork, screenshots, portraits and demo posters use local WebP renditions.
+Transparent artwork retains alpha. Highlight illustrations are 384 px for their
+190 px display size; Board textures are 512 px; Board posters are 1400 px wide.
+The hero retains its source dimensions, and the starting-board screenshot is 1600 px
+wide. A separate 1200 × 785 JPEG composited over the canvas color serves social
+previews; icon PNGs remain native. Replaced full-size PNG/JPEG files are removed
+from `public/`, with their sources retained in Git history or the official game.
 The long gameplay sample remains the complete recording and loads on demand.
 All four short examples are interactive Boards: `board-demo/ui/BoardDemo.tsx` keeps
 a prerendered poster and lazily loads `LiveBoard` after “Try it yourself”.

@@ -26,8 +26,8 @@ export function BoardDemo({
 				{generation === 0 ? (
 					<img
 						src={poster}
-						width="2348"
-						height="1520"
+						width="1400"
+						height="907"
 						loading="lazy"
 						alt={alt}
 					/>
