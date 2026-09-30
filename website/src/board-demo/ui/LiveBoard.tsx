@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { PointerDragThreshold } from "~/ui/constant/PointerDragThreshold";
-
-import { createDemoBoardFx, type DemoBoard } from "../fx/createDemoBoardFx";
+import { createDemoBoardFx, type DemoBoard, type DemoBoardKind } from "../fx/createDemoBoardFx";
 import { WebsiteRuntime } from "../../website-runtime/service/WebsiteRuntime";
 
-export default function LiveBoard() {
+export default function LiveBoard({ demo }: { readonly demo: DemoBoardKind }) {
 	const hostRef = useRef<HTMLDivElement>(null);
 	const [phase, setPhase] = useState<"loading" | "ready" | "failed">("loading");
 	useEffect(() => {
@@ -15,7 +14,14 @@ export default function LiveBoard() {
 		const failFn = () => {
 			if (!cancelled) setPhase("failed");
 		};
-		void WebsiteRuntime.runPromise(createDemoBoardFx(host, failFn, PointerDragThreshold))
+		void WebsiteRuntime.runPromise(
+			createDemoBoardFx({
+				host,
+				onFailureFn: failFn,
+				dragThreshold: PointerDragThreshold,
+				demo,
+			}),
+		)
 			.then((created) => {
 				if (cancelled) return WebsiteRuntime.runPromise(created.closeFx);
 				board = created;
@@ -29,7 +35,9 @@ export default function LiveBoard() {
 					console.error("Demo Board failed to close.", cause),
 				);
 		};
-	}, []);
+	}, [
+		demo,
+	]);
 	return (
 		<div
 			className="live-board"

@@ -21,11 +21,22 @@
 	--color-board-danger: #d75c73;
 	--color-board-success: #75ae91;
 	--color-scrollbar: #a5427760;
+	--color-surface: var(--color-media);
+	--color-surface-raised: var(--color-panel);
+	--color-foreground: var(--color-paper);
+	--color-line: var(--color-border-dark);
+	--color-line-strong: var(--color-muted);
+	--color-selection: var(--color-panel);
+	--color-subtle: var(--color-muted);
+	--color-danger: var(--color-board-danger);
+	--color-overlay: var(--color-canvas);
+	--color-overlay-foreground: var(--color-paper);
 	--font-body: Arial, Helvetica, sans-serif;
 	--font-display: Georgia, "Times New Roman", serif;
 	--container-page: 1200px;
 	--text-hero: 69px;
 	--text-heading: 56px;
+	--text-story-heading: 34px;
 	--radius-media: 8px;
 	--spacing-section: 90px;
 }

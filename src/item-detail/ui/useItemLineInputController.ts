@@ -3,7 +3,6 @@ import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useMemo } from "react";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
@@ -56,7 +55,7 @@ export const useItemLineInputController = ({
 	);
 	const [result, activateFn] = useAtom(commandAtom);
 	// A Tick may commit or expire the material before the click; typed rejection leaves it untouched.
-	RendererRuntime.runSync(readSettledAsyncResultErrorFx(result));
+	Effect.runSync(readSettledAsyncResultErrorFx(result));
 	return {
 		activateFn: (inputIndex, action) => {
 			if (disabled || result.waiting || ownerItemId === undefined) return;

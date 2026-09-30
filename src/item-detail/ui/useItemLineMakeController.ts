@@ -1,8 +1,8 @@
+import { Effect } from "effect";
 import { useAtom } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
 import { useMemo } from "react";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
@@ -37,7 +37,7 @@ export const useItemLineMakeController = ({
 	);
 	const [result, enqueueFn] = useAtom(commandAtom);
 	// Admission can race a Tick; typed rejection leaves the queue unchanged and shows no message.
-	RendererRuntime.runSync(readSettledAsyncResultErrorFx(result));
+	Effect.runSync(readSettledAsyncResultErrorFx(result));
 	return {
 		makeFn: () => {
 			if (disabled || result.waiting || ownerItemId === undefined) return;

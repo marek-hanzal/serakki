@@ -1,0 +1,176 @@
+{
+	"meta": {
+		"id": "website-tools",
+		"title": "A little trim",
+		"board": {
+			"width": 5,
+			"height": 3
+		}
+	},
+	"resources": {
+		"hero": "dirty-brush"
+	},
+	"start": {
+		"currentSpace": 0,
+		"spaces": [
+			{
+				"space": 0,
+				"templateUid": "tools-demo"
+			}
+		]
+	},
+	"templates": [
+		{
+			"uid": "tools-demo",
+			"title": "Tools",
+			"width": 5,
+			"height": 3,
+			"board": [
+				{
+					"x": 1,
+					"y": 1,
+					"itemUid": "scissors"
+				},
+				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "dirty-brush"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "bristles"
+				}
+			]
+		}
+	],
+	"items": {
+		"scissors": {
+			"uid": "scissors",
+			"title": "Scissors",
+			"description": "For wool, paper, bristles, and several things that absolutely did not ask for a haircut.",
+			"ui": "simple",
+			"artwork": {
+				"scale": 1,
+				"default": [
+					"scissors"
+				]
+			},
+			"merge": [
+				{
+					"target": {
+						"type": "item",
+						"itemUid": "dirty-brush"
+					},
+					"action": "consume",
+					"outcome": [
+						{
+							"weight": 1,
+							"rules": [],
+							"roll": [
+								{
+									"type": "guaranteed",
+									"outcome": [
+										{
+											"type": "item",
+											"itemUid": "dirty-scissors",
+											"quantity": {
+												"min": 1,
+												"max": 1
+											},
+											"placement": "drop",
+											"rules": []
+										}
+									]
+								}
+							]
+						}
+					],
+					"effect": "replace",
+					"result": "trimmed-dirty-brush"
+				}
+			],
+			"maxQueueSize": 1,
+			"lines": []
+		},
+		"dirty-brush": {
+			"uid": "dirty-brush",
+			"title": "Dirty Scrubbing Brush",
+			"description": "A dirty brush. It cannot clean anything, but it can absolutely make other brushes share the problem.",
+			"ui": "simple",
+			"artwork": {
+				"scale": 1,
+				"default": [
+					"dirty-brush"
+				]
+			},
+			"maxQueueSize": 1,
+			"lines": []
+		},
+		"trimmed-dirty-brush": {
+			"uid": "trimmed-dirty-brush",
+			"title": "Trimmed Dirty Scrubbing Brush",
+			"ui": "simple",
+			"artwork": {
+				"scale": 1,
+				"default": [
+					"trimmed-dirty-brush"
+				]
+			},
+			"maxQueueSize": 1,
+			"lines": []
+		},
+		"dirty-scissors": {
+			"uid": "dirty-scissors",
+			"title": "Dirty Scissors",
+			"ui": "simple",
+			"artwork": {
+				"scale": 1,
+				"default": [
+					"dirty-scissors"
+				]
+			},
+			"maxQueueSize": 1,
+			"lines": []
+		},
+		"bristles": {
+			"uid": "bristles",
+			"title": "Boar Bristles",
+			"ui": "simple",
+			"description": "Core item for making other things clean",
+			"artwork": {
+				"scale": 1,
+				"default": [
+					"bristles"
+				]
+			},
+			"merge": [
+				{
+					"target": {
+						"type": "item",
+						"itemUid": "trimmed-dirty-brush"
+					},
+					"action": "consume",
+					"effect": "replace",
+					"result": "brush"
+				}
+			],
+			"maxQueueSize": 1,
+			"lines": []
+		},
+		"brush": {
+			"uid": "brush",
+			"title": "Scrubbing Brush",
+			"description": "A sturdy brush waiting for some soapy water before it can do the serious cleaning.",
+			"ui": "simple",
+			"artwork": {
+				"scale": 1,
+				"default": [
+					"brush"
+				]
+			},
+			"maxQueueSize": 1,
+			"lines": []
+		}
+	}
+}

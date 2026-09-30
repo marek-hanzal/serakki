@@ -163,8 +163,53 @@ p {
 }
 .clips {
 	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 26px;
+	gap: var(--spacing-section);
+}
+.clips > figure {
+	display: grid;
+	grid-template-columns: 700px 420px;
+	align-items: center;
+	column-gap: 80px;
+}
+.clips > figure:nth-child(even) {
+	grid-template-columns: 420px 700px;
+}
+.clips > figure:nth-child(even) .board-demo {
+	grid-column: 2;
+	grid-row: 1;
+}
+.clips > figure:nth-child(even) .clip-copy {
+	grid-column: 1;
+	grid-row: 1;
+}
+.clip-copy {
+	padding: 0;
+}
+.clip-copy h3 {
+	font-family: var(--font-display);
+	font-size: var(--text-story-heading);
+	font-weight: normal;
+	line-height: 1.15;
+	margin-bottom: 24px;
+}
+.clip-copy p {
+	max-width: none;
+	font-size: 16px;
+}
+.clip-copy .clip-lead {
+	color: var(--color-ink);
+	font-size: 18px;
+}
+.clip-copy .clip-note {
+	border-left: 2px solid var(--color-border-accent);
+	padding-left: 20px;
+	margin: 28px 0 0;
+	font-size: 14px;
+}
+.clip-note strong {
+	display: block;
+	color: var(--color-accent-paper);
+	margin-bottom: 6px;
 }
 figure {
 	margin: 0;
@@ -528,7 +573,7 @@ footer p {
 	--ak-surface: var(--color-media);
 }
 .demo-board-frame {
-	height: 380px;
+	aspect-ratio: 2348 / 1520;
 	overflow: hidden;
 	border-radius: var(--radius-media);
 	background: var(--color-media);
@@ -574,4 +619,58 @@ footer p {
 	background: var(--color-accent-paper);
 	color: var(--color-paper);
 	cursor: pointer;
+}
+
+.production-demo {
+	--ak-control-min-height: 6rem;
+	--ak-overlay: var(--color-ink);
+	margin-top: 40px;
+}
+.production-demo-frame {
+	height: 720px;
+	overflow: hidden;
+	border-radius: var(--radius-media);
+	background: var(--color-media);
+	color: var(--color-paper);
+}
+.production-demo-frame > img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.live-production-detail {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	font-size: 16px;
+	line-height: 1.5;
+}
+.production-demo-heading {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	padding: 20px 24px;
+	border-bottom: 1px solid var(--color-border-dark);
+}
+.live-production-detail h3 {
+	margin: 0;
+	font-size: var(--text-xl);
+	line-height: 1.5;
+}
+.live-production-detail p {
+	margin: 0;
+}
+.production-demo-heading p {
+	color: var(--color-muted);
+	font-size: 14px;
+}
+.production-demo-lines {
+	min-height: 0;
+	flex: 1;
+	overflow: auto;
+	scrollbar-color: var(--color-scrollbar) transparent;
+}
+.production-demo-status {
+	padding: 36px;
+	color: var(--color-muted);
 }

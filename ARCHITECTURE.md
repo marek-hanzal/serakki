@@ -186,6 +186,8 @@ application code, tests, and tooling never import website code or resources,
 including type-only imports. Dependency Cruiser enforces that one-way boundary.
 Interactive mini Boards use the canonical Game Session and Pixi scene without
 desktop services or persistence; their browser code loads only on explicit start.
+The production example mounts the shared Item Detail production section after
+hydration, over its own in-memory session without a Pixi renderer.
 Only `.out/website/client` is published. `website/assets` holds candidate media;
 `website/public` holds selected public resources.
 The Website workflow validates branches and publishes the static build on main.

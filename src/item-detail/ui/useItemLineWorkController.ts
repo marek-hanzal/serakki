@@ -1,9 +1,8 @@
 import { useAtom } from "@effect/atom-react";
-import { Equal } from "effect";
+import { Effect, Equal } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useMemo } from "react";
 
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -68,7 +67,7 @@ export const useItemLineWorkController = ({
 		],
 	);
 	const [result, cancelJobFn] = useAtom(commandAtom);
-	RendererRuntime.runSync(readSettledAsyncResultErrorFx(result));
+	Effect.runSync(readSettledAsyncResultErrorFx(result));
 	const clearAtom = useMemo(
 		() => Atom.fn((props: clearItemJobQueueFx.Props) => game.runFx(clearItemJobQueueFx(props))),
 		[
@@ -78,7 +77,7 @@ export const useItemLineWorkController = ({
 		],
 	);
 	const [clearResult, clearQueueFn] = useAtom(clearAtom);
-	RendererRuntime.runSync(readSettledAsyncResultErrorFx(clearResult));
+	Effect.runSync(readSettledAsyncResultErrorFx(clearResult));
 	const unavailable = disabled || !state.controllable || result.waiting || clearResult.waiting;
 	const clearDisabled = unavailable || !state.queued;
 	const cancelJobDisabled = unavailable || !state.present;

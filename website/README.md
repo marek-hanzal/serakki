@@ -55,12 +55,21 @@ No versioned installer filename is embedded in the static build.
 `assets/` is a candidate inbox and is never automatically published. Selected,
 web-ready resources live in `public/media/`; everything in `public/` is public.
 The long gameplay sample remains the complete recording and loads on demand.
-The first short clip is an interactive Board: `board-demo/ui/BoardDemo.tsx` keeps
+All four short examples are interactive Boards: `board-demo/ui/BoardDemo.tsx` keeps
 a prerendered poster and lazily loads `LiveBoard` after “Try it yourself”.
-`board-demo/fx/createDemoBoardFx.ts` acquires a canonical Game Session, shared
-Pixi scene and local textures in one scope, released in reverse dependency order.
+`demo-game/fx/createDemoGameFx.ts` owns a canonical in-memory Game Session and
+explicit local artwork URLs. `board-demo/fx/createDemoBoardFx.ts` adds the shared Pixi scene
+and local textures in one scope, released in reverse dependency order.
 Restart and navigation dispose the previous Board; no save capability is installed.
-`board-demo/config/campfire.json` owns the miniature authored scenario. Selected
+`board-demo/config/campfire.json` owns the fire scenario with three-second burning
+durations. `board-demo/config/tools.json` places scissors, a dirty brush and bristles
+in one horizontal row. Cutting the dirty brush produces dirty scissors and a
+trimmed dirty brush; fresh bristles restore the brush. `board-demo/config/water.json`
+keeps the literal water-bucket-on-empty-well interaction.
+`board-demo/config/animals.json` combines a beagle puppy and a fawn; interval
+events, lifetimes and expiry outcomes are omitted from this website-only scenario
+so the animals remain in their displayed states. Each demo has its own session
+and a poster captured from its initial Board. Replaced recordings are removed. Selected
 artwork in `public/media/board-demo` comes from the official game; it is public
 website media and is not read by the application. `WebsiteRuntime` is the browser
 execution root, independent of Electron's renderer runtime.
@@ -68,8 +77,21 @@ execution root, independent of Electron's renderer runtime.
 The `~/*` alias resolves application owners under root `src/`. The website may
 reuse those owners directly; every import into `website/` from outside it is
 forbidden, including type-only references and resources. Website tokens map onto
-the shared scene's `--ak-*` palette at the Board host. Desktop scene bindings such
-as Item Detail, menus and audio are not loaded by this miniature.
+the shared scene's `--ak-*` palette at the Board host. The mini Boards omit desktop scene bindings such as Item Detail, menus and audio.
+
+`production-demo/ui/ProductionDemo.tsx` replaces the production screenshot with
+the real Item Detail production section after hydration, automatically. Its native
+poster remains readable without JavaScript. `LiveProductionDetail` composes the
+application's `ItemLines` and `useItemDetailSceneController` over an independent
+in-memory session, with no Pixi renderer, desktop runtime, audio or save capability.
+`production-demo/config/production.ts` defines three manual recipes lasting three,
+four and five seconds, a three-job queue and limited paper, wood and stone. The
+shared controls load and withdraw ingredients, enqueue jobs, clear waiting jobs
+and abort active work. Restocking closes the old session and creates fresh supplies.
+Selected production artwork uses small local WebP images under
+`public/media/production-demo`, preserving alpha and avoiding full game PNG downloads.
+This branch loads only the production UI and shared gameplay engine; graphical
+Boards remain behind their explicit start controls.
 
 The website has no automated tests or content checkers. The owner verifies public
 content, appearance, native navigation, and media before publication.

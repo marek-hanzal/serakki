@@ -1,15 +1,30 @@
 import { Effect, Exit, Scope } from "effect";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
-import { startFx } from "~/game-start/fx/startFx";
-import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
 import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
+import { createDemoGameFx } from "../../demo-game/fx/createDemoGameFx";
 import campfire from "../config/campfire.json";
+import tools from "../config/tools.json";
+import water from "../config/water.json";
+import animals from "../config/animals.json";
+
+export type DemoBoardKind = "campfire" | "tools" | "water" | "animals";
+
+interface Props {
+	readonly host: HTMLElement;
+	readonly onFailureFn: () => void;
+	readonly dragThreshold: number;
+	readonly demo: DemoBoardKind;
+}
+
+const configurations = {
+	campfire,
+	tools,
+	water,
+	animals,
+};
 
 export interface DemoBoard {
 	readonly closeFx: Effect.Effect<void>;
@@ -17,36 +32,18 @@ export interface DemoBoard {
 
 /** Acquires the real Engine and Pixi Board without desktop services or persistence. */
 export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
-	(host: HTMLElement, onFailureFn: () => void, dragThreshold: number) =>
+	({ host, onFailureFn, dragThreshold, demo }: Props) =>
 		Effect.gen(function* () {
 			const scope = yield* Scope.make();
 			const acquireFx = Effect.gen(function* () {
-				const config = prepareGameConfigFn(GameConfigSchema.parse(campfire));
-				const session = yield* Effect.acquireRelease(
-					createGameSessionFx({
-						config,
+				const demoGame = yield* Effect.acquireRelease(
+					createDemoGameFx({
+						config: GameConfigSchema.parse(configurations[demo]),
+						getResourceUrlFn: (uid) => `/media/board-demo/${uid}.png`,
+						onFailureFn,
 					}),
-					(game) => game.disposeWithoutSaveFx.pipe(Effect.orDie),
+					(created) => created.closeFx,
 				);
-				yield* session.runFx(startFx());
-				const playable = {
-					...session,
-					config,
-					resources: Array.from(
-						new Set(
-							Array.from(config.itemById.values()).flatMap(
-								(item) => item.artwork.default,
-							),
-						),
-					).map((uid) => ({
-						uid,
-						type: "artwork" as const,
-					})),
-					getResourceUrlFn: (uid: string) => `/media/board-demo/${uid}.png`,
-				} satisfies PlayableGame;
-				const resource = yield* createGameEngineResourceFx(playable);
-				const unsubscribeFn = resource.subscribeCriticalFailureFn(onFailureFn);
-				yield* Effect.addFinalizer(() => Effect.sync(unsubscribeFn));
 				const textures = yield* Effect.acquireRelease(createTextureStoreFx(), (store) =>
 					store.closeFx.pipe(Effect.orDie),
 				);
@@ -54,10 +51,10 @@ export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
 					createMainRuntimeFx({
 						dragThreshold,
 						showGridLines: false,
-						game: resource.game,
+						game: demoGame.game,
 						host,
 						onActivateFn: () => undefined,
-						onDropFn: (command) => resource.game.runFn(dropItemFx(command)),
+						onDropFn: (command) => demoGame.game.runFn(dropItemFx(command)),
 						textures,
 					}),
 					(runtime) => runtime.closeFx,

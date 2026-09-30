@@ -1,3 +1,4 @@
+import { ProductionDemo } from "../../production-demo/ui/ProductionDemo";
 import { BoardDemo } from "../../board-demo/ui/BoardDemo";
 
 export function GameOverview({ heading: Heading = "h2" }: { readonly heading?: "h1" | "h2" }) {
@@ -47,84 +48,105 @@ export function GameOverview({ heading: Heading = "h2" }: { readonly heading?: "
 			</div>
 			<div className="clips">
 				<figure>
-					<BoardDemo />
-					<figcaption>
+					<BoardDemo
+						demo="campfire"
+						poster="/media/board-demo/poster.jpg"
+						alt="Firewood, flint and steel, a campfire, and paper in Serakki."
+					>
+						Add firewood to the campfire, light it with flint and steel, then try
+						burning the paper.
+					</BoardDemo>
+					<figcaption className="clip-copy">
+						<span className="highlight-label">01 / A little common sense</span>
 						<h3>Just as you’d expect.</h3>
+						<p className="clip-lead">
+							A little kindling. A spark. You know how this goes.
+						</p>
 						<p>
-							Some combinations make perfect sense. You probably already know what to
-							try.
+							Feed the cold campfire, strike the flint and steel, and watch a useful
+							little fire come to life. Then bring the paper closer. Some discoveries
+							are warm. Others leave you with ash.
+						</p>
+						<p className="clip-note">
+							<strong>One thing leads to another.</strong>A recipe can be the
+							beginning of an experiment, rather than the end of it.
 						</p>
 					</figcaption>
 				</figure>
 				<figure>
-					<video
-						autoPlay
-						muted
-						loop
-						playsInline
-						controls
-						preload="metadata"
-						poster="/media/tools.jpg"
-						width="960"
-						height="620"
+					<BoardDemo
+						demo="tools"
+						poster="/media/board-demo/tools-poster.jpg"
+						alt="Scissors, a dirty scrubbing brush, and boar bristles arranged side by side in Serakki."
 					>
-						<source
-							src="/media/tools.mp4"
-							type="video/mp4"
-						/>
-					</video>
-					<figcaption>
+						Trim the dirty brush and watch the dirt spread to the scissors. Add fresh
+						bristles to restore the brush.
+					</BoardDemo>
+					<figcaption className="clip-copy">
+						<span className="highlight-label">02 / A less respectable idea</span>
 						<h3>Less obvious. Still works.</h3>
-						<p>Other combinations take a little imagination. Give them a try.</p>
-					</figcaption>
-				</figure>
-				<figure>
-					<video
-						autoPlay
-						muted
-						loop
-						playsInline
-						controls
-						preload="metadata"
-						poster="/media/water.jpg"
-						width="960"
-						height="620"
-					>
-						<source
-							src="/media/water.mp4"
-							type="video/mp4"
-						/>
-					</video>
-					<figcaption>
-						<h3>Exactly what you asked for.</h3>
+						<p className="clip-lead">
+							A dirty brush. Clean scissors. What could possibly go wrong?
+						</p>
 						<p>
-							You might get what you expected. Just a little more literally than you
-							meant.
+							Give the brush a trim and the scissors take some of the mess with them.
+							Fresh bristles can put the brush back together, but cleaning up one
+							thing doesn’t magically clean up everything else.
+						</p>
+						<p className="clip-note">
+							<strong>The dirt goes somewhere.</strong>
+							Tools change what they touch. Sometimes what they touch changes the
+							tools.
 						</p>
 					</figcaption>
 				</figure>
 				<figure>
-					<video
-						autoPlay
-						muted
-						loop
-						playsInline
-						controls
-						preload="metadata"
-						poster="/media/unexpected.jpg"
-						width="960"
-						height="620"
+					<BoardDemo
+						demo="water"
+						poster="/media/board-demo/water-poster.jpg"
+						alt="A bucket of water and an empty well in Serakki."
 					>
-						<source
-							src="/media/unexpected.mp4"
-							type="video/mp4"
-						/>
-					</video>
-					<figcaption>
-						<h3>Cute. Until it surprises you.</h3>
+						Drop the bucket of water onto the empty well. See where the water ends up.
+					</BoardDemo>
+					<figcaption className="clip-copy">
+						<span className="highlight-label">03 / Take it literally</span>
+						<h3>Exactly what you asked for.</h3>
+						<p className="clip-lead">
+							You have a bucket of water. You have a well. An excellent plan.
+						</p>
 						<p>
-							It’s a sweet little world. That doesn’t mean you’ll always see what’s
-							coming.
+							Bring them together and see what the world makes of your instructions.
+							The water ends up in the well, along with a small reminder that getting
+							what you asked for isn’t always getting what you meant.
+						</p>
+						<p className="clip-note">
+							<strong>Perfectly reasonable. Slightly ridiculous.</strong>
+							Serakki has a straight face and occasionally a very literal sense of
+							humour.
+						</p>
+					</figcaption>
+				</figure>
+				<figure>
+					<BoardDemo
+						demo="animals"
+						poster="/media/board-demo/animals-poster.jpg"
+						alt="A beagle puppy and a fawn side by side in Serakki."
+					>
+						Bring the puppy and the fawn together. They can stay like this.
+					</BoardDemo>
+					<figcaption className="clip-copy">
+						<span className="highlight-label">04 / Make a little company</span>
+						<h3>Two little lives. One happy accident.</h3>
+						<p className="clip-lead">A curious puppy meets an equally curious fawn.</p>
+						<p>
+							Bring them together and leave the busywork for a moment. The board is
+							home to more than resources and recipes. Sometimes the best thing you
+							can make is a little company.
+						</p>
+						<p className="clip-note">
+							<strong>Not every discovery needs a job.</strong>
+							There’s room for useful things, unlikely things, and things you simply
+							like having around.
 						</p>
 					</figcaption>
 				</figure>
@@ -245,15 +267,7 @@ export function GameOverview({ heading: Heading = "h2" }: { readonly heading?: "
 					</article>
 				</div>
 			</div>
-			<div className="game-screenshot">
-				<img
-					src="/media/game-production.png"
-					width="2984"
-					height="1736"
-					loading="lazy"
-					alt="Production in Serakki: Base Camp recipes for lumber camps, stonemason camps, and houses, with their materials and crafting times."
-				/>
-			</div>
+			<ProductionDemo />
 
 			<p className="game-note">
 				Play offline. Keep your progress. Come back to your little world.
