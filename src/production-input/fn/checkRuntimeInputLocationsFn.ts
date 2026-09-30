@@ -12,6 +12,7 @@ import type { LineInputClosedIssueSchema } from "~/production-line/schema/LineIn
 import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
@@ -44,10 +45,19 @@ export const checkRuntimeInputLocationsFn = ({ runtime }: checkRuntimeInputLocat
 	const selectorIssues: InputSelectorMismatchIssueSchema.Type[] = [];
 	const capacityIssues: InputCapacityExceededIssueSchema.Type[] = [];
 	const closedIssues: LineInputClosedIssueSchema.Type[] = [];
-	const validItems: ValidInputItem[] = [];
+	const itemsById = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
+	const itemsByLocation = new Map<
+		string,
+		[
+			ValidInputItem,
+			...ValidInputItem[],
+		]
+	>();
 
 	const locatedItems: LocatedInputItem[] = [];
 	for (const item of runtime.items) {
+		// Invalid duplicate IDs retain the same first-owner resolution as Array.find.
+		if (!itemsById.has(item.id)) itemsById.set(item.id, item);
 		if (item.location.scope !== LocationScopeEnumSchema.enum.Input) continue;
 		locatedItems.push({
 			item,
@@ -56,7 +66,7 @@ export const checkRuntimeInputLocationsFn = ({ runtime }: checkRuntimeInputLocat
 	}
 
 	for (const { item, location } of locatedItems) {
-		const owner = runtime.items.find((candidate) => candidate.id === location.ownerItemId);
+		const owner = itemsById.get(location.ownerItemId);
 		if (owner === undefined) {
 			ownerIssues.push({
 				itemId: item.id,
@@ -102,32 +112,28 @@ export const checkRuntimeInputLocationsFn = ({ runtime }: checkRuntimeInputLocat
 			continue;
 		}
 
-		validItems.push({
+		const current = {
 			input,
 			item,
 			location,
-		});
+		};
+		// Tuple encoding keeps exact IDs distinct even when they contain separators.
+		const key = JSON.stringify([
+			location.ownerItemId,
+			location.lineUid,
+			location.inputIndex,
+		]);
+		const items = itemsByLocation.get(key);
+		if (items === undefined)
+			itemsByLocation.set(key, [
+				current,
+			]);
+		else items.push(current);
 	}
 
-	const checkedLocations: InputLocationSchema.Type[] = [];
-	for (const current of validItems) {
-		const alreadyChecked = checkedLocations.some((location) => {
-			return (
-				location.ownerItemId === current.location.ownerItemId &&
-				location.lineUid === current.location.lineUid &&
-				location.inputIndex === current.location.inputIndex
-			);
-		});
-		if (alreadyChecked) continue;
-		checkedLocations.push(current.location);
-
-		const items = validItems.filter((candidate) => {
-			return (
-				candidate.location.ownerItemId === current.location.ownerItemId &&
-				candidate.location.lineUid === current.location.lineUid &&
-				candidate.location.inputIndex === current.location.inputIndex
-			);
-		});
+	// Map insertion order retains each valid location's first occurrence in the snapshot.
+	for (const items of itemsByLocation.values()) {
+		const current = items[0];
 		const storedQuantity = items.length;
 		const closed = isLineInputClosedFn({
 			ownerItemId: current.location.ownerItemId,
