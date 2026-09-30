@@ -1,6 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { EventEmitter } from "node:events";
 import { join } from "node:path";
 import type { IpcMainInvokeEvent, WebContents, WebFrameMain } from "electron";
 import { Effect } from "effect";
@@ -29,12 +30,12 @@ const createInvokeEvent = (url: string): IpcMainInvokeEvent => {
 		url,
 		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The IPC test needs frame URL and identity without constructing a native Electron frame.
 	} as WebFrameMain;
-	const sender = {
+	const sender = Object.assign(new EventEmitter(), {
 		id: 17,
 		isDestroyed: () => false,
 		mainFrame,
 		// biome-ignore lint/nursery/noUnsafeTypeAssertion: The synthetic sender supplies only the fields consumed by the IPC trust guard.
-	} as WebContents;
+	}) as unknown as WebContents;
 	return {
 		sender,
 		senderFrame: mainFrame,
@@ -139,7 +140,7 @@ export const createRegisteredIpcHarness = async (
 	const dispose = async () => {
 		if (disposed) return;
 		disposed = true;
-		electronHarness.appListeners.get("will-quit")?.();
+		await electronHarness.appListeners.get("will-quit")?.();
 		await rm(userDataPath, {
 			recursive: true,
 			force: true,

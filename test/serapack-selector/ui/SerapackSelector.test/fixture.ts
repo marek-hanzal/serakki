@@ -55,6 +55,7 @@ export const renderSerapackSelector = async ({
 				listFn: vi.fn(),
 				openUserDirectoryFn: openUserDirectory,
 				readFn: vi.fn(),
+				releaseInstallationFn: vi.fn(),
 				removeFn: vi.fn(),
 			},
 		} satisfies Pick<Window["serakki"], "serapack">,

@@ -30,6 +30,17 @@ export const createElectronSerapackStorageFx = Effect.fn("createElectronSerapack
 						}),
 				}),
 			),
+			releaseInstallationsFx: Effect.fn("SerapackStorage.releaseInstallationsFx")(
+				(leaseIds) =>
+					Effect.tryPromise({
+						try: () => api.releaseInstallationFn(leaseIds),
+						catch: (cause) =>
+							new SerapackStorageError({
+								operation: "release-installations",
+								cause,
+							}),
+					}),
+			),
 			removeFx: Effect.fn("SerapackStorage.removeFx")((packageId: string) =>
 				Effect.tryPromise({
 					try: () => api.removeFn(packageId),

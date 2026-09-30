@@ -235,6 +235,8 @@ const api: SerakkiElectronApi.Api = {
 		listFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.serapackList),
 		readFn: (packageId) =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.serapackRead, packageId),
+		releaseInstallationFn: (leaseIds) =>
+			ipcRenderer.invoke(SerakkiElectronApi.channels.serapackReleaseInstallations, leaseIds),
 		importFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.serapackImport),
 		installEditorBuildFn: (record) =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.serapackInstallEditorBuild, record),
