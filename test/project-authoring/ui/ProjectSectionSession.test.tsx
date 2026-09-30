@@ -1,6 +1,7 @@
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
+import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 // @vitest-environment jsdom
 
 import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
@@ -97,7 +98,14 @@ const state = vi.hoisted(() => {
 		navigate: vi.fn().mockResolvedValue(undefined),
 		project,
 		requestLeave: vi.fn().mockResolvedValue(true),
-		saveConfig: vi.fn().mockResolvedValue(undefined),
+		saveConfig: vi.fn(
+			async ({
+				config,
+			}: {
+				readonly config: GameConfigSchema.Type;
+				readonly expectedRevision: number;
+			}) => config,
+		),
 		section,
 		sectionId: "general",
 		unsavedSession,
@@ -116,6 +124,10 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 
 vi.mock("~/ui/fx/readSettledAsyncResultErrorFx", () => ({
 	readSettledAsyncResultErrorFx: () => Effect.succeed(undefined),
+}));
+
+vi.mock("~/project-authoring/fx/readProjectFx", () => ({
+	readProjectFx: () => Effect.succeed(state.project),
 }));
 
 vi.mock("~/authoring-form/ui/ResourceAutocompleteField", () => ({
@@ -190,7 +202,7 @@ afterEach(async () => {
 	document.body.replaceChildren();
 	state.navigate.mockClear();
 	state.requestLeave.mockReset().mockResolvedValue(true);
-	state.saveConfig.mockReset().mockResolvedValue(undefined);
+	state.saveConfig.mockReset().mockImplementation(async ({ config }) => config);
 	state.sectionId = "general";
 	state.unsavedSession = undefined;
 });
@@ -215,9 +227,9 @@ describe("project section form session", () => {
 		state.navigate.mockImplementationOnce(() => new Promise<void>(() => undefined));
 		let completeSave!: () => void;
 		state.saveConfig.mockImplementationOnce(
-			() =>
-				new Promise<void>((resolve) => {
-					completeSave = resolve;
+			({ config }) =>
+				new Promise<GameConfigSchema.Type>((resolve) => {
+					completeSave = () => resolve(config);
 				}),
 		);
 		const container = document.createElement("div");
@@ -785,7 +797,7 @@ describe("project section form session", () => {
 		expect(state.saveConfig).toHaveBeenCalledOnce();
 		const saved = state.saveConfig.mock.calls[0]![0].config;
 		expect(
-			saved.templates.find((entry: { uid: string }) => entry.uid === "second").board,
+			saved.templates?.find((entry: { uid: string }) => entry.uid === "second")?.board,
 		).toEqual([
 			{
 				itemUid: "water",
@@ -804,7 +816,7 @@ describe("project section form session", () => {
 		"edited",
 		"blurred",
 	] as const)(
-		"pins %s project values through MCP refresh until discard or successful save",
+		"saves a %s project session against the current source, requiring confirmation only for a stale draft",
 		async (interaction) => {
 			let project: Project = {
 				...boardSpaceProject,
@@ -874,18 +886,55 @@ describe("project section form session", () => {
 			state.saveConfig.mockImplementation(async ({ config, expectedRevision }) => {
 				if (expectedRevision !== project.revision) throw new Error("Stale draft");
 				await publishConfig(prepareGameConfigFn(config));
+				return config;
 			});
-			await act(async () => {
-				await expect(state.unsavedSession?.saveFn()).rejects.toThrow("Stale draft");
-			});
+			if (interaction === "edited") {
+				let pendingSave: Promise<boolean> | undefined;
+				await act(async () => {
+					pendingSave = state.unsavedSession?.saveFn();
+				});
+				const dialog = container.querySelector('[data-ui="EditorDraftConflictDialog"]');
+				if (dialog === null) throw new Error("Missing stale draft confirmation.");
+				expect(state.saveConfig).not.toHaveBeenCalled();
+				await act(async () => {
+					const cancel = [
+						...dialog.querySelectorAll("button"),
+					].find((button) => button.textContent === "Cancel");
+					if (cancel === undefined) throw new Error("Missing confirmation Cancel.");
+					cancel.click();
+					await expect(pendingSave).resolves.toBe(false);
+				});
+				expect(state.saveConfig).not.toHaveBeenCalled();
+				expect(title.value).toBe("Local project title");
+				expect(state.unsavedSession?.isDirtyFn()).toBe(true);
+				expect(container.querySelector('[data-ui="EditorDraftConflictDialog"]')).toBeNull();
+				await act(async () => {
+					pendingSave = state.unsavedSession?.saveFn();
+				});
+				await act(async () => {
+					const save = [
+						...container.querySelectorAll(
+							'[data-ui="EditorDraftConflictDialog"] button',
+						),
+					].find((button) => button.textContent === "Save");
+					if (!(save instanceof HTMLButtonElement))
+						throw new Error("Missing confirmation Save.");
+					save.click();
+					await expect(pendingSave).resolves.toBe(true);
+				});
+			} else
+				await act(async () => {
+					await expect(state.unsavedSession?.saveFn()).resolves.toBe(true);
+				});
+			expect(state.saveConfig).toHaveBeenCalledOnce();
 			expect(state.saveConfig).toHaveBeenLastCalledWith(
 				expect.objectContaining({
-					expectedRevision: 2,
+					expectedRevision: 3,
 					config: expect.objectContaining({
 						meta: expect.objectContaining({
 							board: {
-								width: 30,
-								height: 30,
+								width: 31,
+								height: 31,
 							},
 						}),
 					}),
@@ -899,7 +948,7 @@ describe("project section form session", () => {
 			});
 			expect(state.saveConfig).toHaveBeenLastCalledWith(
 				expect.objectContaining({
-					expectedRevision: 3,
+					expectedRevision: 4,
 					config: expect.objectContaining({
 						meta: expect.objectContaining({
 							board: {
@@ -916,7 +965,7 @@ describe("project section form session", () => {
 			});
 			expect(state.saveConfig).toHaveBeenLastCalledWith(
 				expect.objectContaining({
-					expectedRevision: 4,
+					expectedRevision: 5,
 				}),
 			);
 		},

@@ -90,6 +90,7 @@ describe("Resource Authoring editEditorPngFx: artwork", () => {
 
 		await Effect.runPromise(
 			editEditorPngFx({
+				expectedRevision: project.revision,
 				type: "artwork",
 				title: "New water",
 				projectId: project.projectId,
@@ -131,17 +132,19 @@ describe("Resource Authoring editEditorPngFx: artwork", () => {
 		registry.set(projectAtom, {
 			project,
 		});
-		const replaceResourceFx: ProjectRepositoryService["replaceResourceFx"] = () =>
+		const replaceResourceFx = vi.fn<ProjectRepositoryService["replaceResourceFx"]>(() =>
 			Effect.fail(
 				new ProjectRepositoryError({
 					operation: "replace-resource",
 					message: "stale revision",
 				}),
-			);
+			),
+		);
 
 		await expect(
 			Effect.runPromise(
 				editEditorPngFx({
+					expectedRevision: project.revision - 1,
 					type: "artwork",
 					title: "New water",
 					projectId: project.projectId,
@@ -155,7 +158,8 @@ describe("Resource Authoring editEditorPngFx: artwork", () => {
 					),
 				),
 			),
-		).rejects.toThrow("stale revision");
+		).rejects.toThrow("changed from revision 2 to 3");
+		expect(replaceResourceFx).not.toHaveBeenCalled();
 		expect(registry.get(projectAtom)?.revision).toBe(project.revision);
 		expect(registry.get(projectAtom)?.config.itemById.get("water")?.artwork.default[0]).toBe(
 			"item-water",

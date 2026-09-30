@@ -5,17 +5,20 @@ import { validateEditorArtworkFileFx } from "~/artwork-authoring/fx/validateEdit
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { validateEditorImageFileFx } from "~/image-authoring/fx/validateEditorImageFileFx";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 
 /** Saves PNG metadata and optional bytes as one canonical Artwork or Image revision. */
 export const editEditorPngFx = Effect.fn("editEditorPngFx")(function* ({
+	expectedRevision,
 	file,
 	projectId,
 	resourceUid,
 	title: candidateTitle,
 	type,
 }: {
+	readonly expectedRevision: number;
 	readonly file?: File;
 	readonly projectId: string;
 	readonly resourceUid: string;
@@ -42,6 +45,14 @@ export const editEditorPngFx = Effect.fn("editEditorPngFx")(function* ({
 		Effect.uninterruptible(
 			Effect.gen(function* () {
 				const project = yield* repository.readProjectFx(projectId);
+				if (project !== null && project.revision !== expectedRevision)
+					return yield* Effect.fail(
+						new ProjectRepositoryError({
+							operation: "replace-resource",
+							reason: "revision-conflict",
+							message: `Editor project ${projectId} changed from revision ${expectedRevision} to ${project.revision} before this write could commit.`,
+						}),
+					);
 				const existing = project?.resources.find(({ uid }) => uid === resourceUid);
 				if (project === null || existing?.type !== type)
 					return yield* Effect.fail(
@@ -66,7 +77,7 @@ export const editEditorPngFx = Effect.fn("editEditorPngFx")(function* ({
 							};
 				const saved = yield* repository.replaceResourceFx({
 					resourceUid,
-					expectedRevision: project.revision,
+					expectedRevision,
 					projectId,
 					resource,
 				});

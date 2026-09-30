@@ -1,3 +1,5 @@
+import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
+import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
 import { TemplateSectionBar } from "~/template-authoring/ui/TemplateSectionBar";
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
 import { useNavigate } from "@tanstack/react-router";
@@ -35,6 +37,8 @@ export const TemplateForm = ({
 	const { project, value, setValueFn, touchFieldFn, dirty, saving, saveFn, error, issues } =
 		controller;
 	const fieldErrorFn = (name: string) => issues.find((issue) => issue.path[0] === name)?.message;
+	if (controller.missing && !controller.retainDraft)
+		return <p>{translator.textFn("Template not found.")}</p>;
 	return (
 		<EditorFormSectionPage
 			secondaryNavigation={
@@ -66,7 +70,7 @@ export const TemplateForm = ({
 			}
 			discardFn={async () => {
 				if (!(await unsavedChanges.requestLeaveFn())) return;
-				if (template === undefined) {
+				if (template === undefined || controller.missing) {
 					await navigateFn({
 						to: "/editor/$projectId/templates",
 						params: {
@@ -87,12 +91,18 @@ export const TemplateForm = ({
 					});
 				}
 			}}
-			saveEnabled={dirty || template === undefined}
+			saveEnabled={controller.canSave && (dirty || template === undefined)}
 			saveFn={saveFn}
 			saving={saving}
 			error={error}
+			notice={
+				controller.missing ? (
+					<EditorDraftUnavailableNotice dataUi="TemplateDeletedNotice" />
+				) : undefined
+			}
 			rootCard={false}
 		>
+			<EditorDraftConflictDialog confirmation={controller.confirmation} />
 			<div
 				className="grid w-full gap-6"
 				data-ui="TemplateForm"

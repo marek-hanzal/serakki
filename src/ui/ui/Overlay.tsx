@@ -6,16 +6,19 @@ import { useOverlayFocus } from "~/ui/ui/useOverlayFocus";
 export const Overlay = ({
 	children,
 	onCloseFn,
+	layer = "modal",
 }: PropsWithChildren<{
 	readonly onCloseFn: () => void;
+	readonly layer?: "modal" | "confirmation";
 }>) => {
 	const focus = useOverlayFocus({
 		onCloseFn,
 	});
 	return (
 		<div
-			className="fixed inset-0 z-[100] grid place-items-center bg-overlay/95 p-[var(--ak-viewport-padding)]"
+			className="fixed inset-0 z-[100] data-[ui-layer=confirmation]:z-[110] grid place-items-center bg-overlay/95 p-[var(--ak-viewport-padding)]"
 			data-ui="Overlay"
+			data-ui-layer={layer}
 			tabIndex={-1}
 			ref={focus.overlayRef}
 			onKeyDown={focus.onKeyDownFn}

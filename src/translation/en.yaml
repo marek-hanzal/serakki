@@ -265,6 +265,8 @@ Chance percentage help:
     Chance that this roll creates all its drops.
 
     **0%** never does. **100%** always does. One percentage check covers the whole roll.
+Changes were saved while you were editing:
+  value: Changes were saved while you were editing
 Choose a counterpart to inspect its relationships…:
   value: Choose a counterpart to inspect its relationships…
 Choose a different Project ID.:
@@ -427,8 +429,6 @@ Edit artwork:
   value: Edit artwork
 Edit image:
   value: Edit image
-Edited note unavailable description:
-  value: This note was deleted or unlinked from this view. Your draft is still here. Copy any text you need before canceling. Saving will not recreate a deleted note or overwrite newer changes.
 Editor Board:
   value: Editor Board
 Editor Board help:
@@ -1546,6 +1546,8 @@ Save:
   value: Save
 Save as…:
   value: Save as…
+Save your draft over the current version? Changes to the same settings or entry may be overwritten. Other entries will be kept.:
+  value: Save your draft over the current version? Changes to the same settings or entry may be overwritten. Other entries will be kept.
 Saving…:
   value: Saving…
 Search:
@@ -1741,6 +1743,8 @@ This audio is still in use:
   value: This audio is still in use
 This audio is unused. Deleting it removes its file and metadata.:
   value: This audio is unused. Deleting it removes its file and metadata.
+This entry is no longer available here. Your unsaved changes are still here. Copy what you need before discarding. Saving will not recreate a deleted entry.:
+  value: This entry is no longer available here. Your unsaved changes are still here. Copy what you need before discarding. Saving will not recreate a deleted entry.
 This image can be deleted:
   value: This image can be deleted
 This image cannot be deleted yet:
@@ -1757,8 +1761,6 @@ This item has no inputs:
 This item produces nothing:
   value: This item produces nothing
   dynamic: true
-This item was deleted while you were editing. Copy your changes before discarding; this draft cannot be saved.:
-  value: This item was deleted while you were editing. Copy your changes before discarding; this draft cannot be saved.
 This template can be deleted:
   value: This template can be deleted
 This template cannot be deleted yet:

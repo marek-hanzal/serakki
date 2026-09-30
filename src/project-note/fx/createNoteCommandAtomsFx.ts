@@ -51,7 +51,7 @@ export const createNoteCommandAtomsFx = Effect.fn("createEditorNotesCommandAtoms
 				Atom.fn(() =>
 					repository
 						.listNotesFx(projectId)
-						.pipe(Effect.flatMap((notes) => Atom.set(streamFn(projectId), notes))),
+						.pipe(Effect.tap((notes) => Atom.set(streamFn(projectId), notes))),
 				).pipe(Atom.withLabel(`EditorNotesRefresh:${projectId}`), Atom.setIdleTTL(0)),
 			);
 			const commandFn = Atom.family((projectId: string) => {

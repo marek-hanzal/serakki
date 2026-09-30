@@ -157,3 +157,32 @@ describe("ProjectFormSchema", () => {
 		).toBe(true);
 	});
 });
+
+it("validates a title-only draft against fresh source without reviving an unchanged deleted template", () => {
+	const project = createProject();
+	const baseline = createValidFormValue(project);
+	const draft = {
+		...baseline,
+		title: "Local title",
+	};
+	const fresh = {
+		...project,
+		config: prepareGameConfigFn({
+			...editorTestPayload.config,
+			templates: [],
+			start: {
+				currentSpace: 0,
+				spaces: [],
+			},
+		}),
+	};
+	expect(createProjectFormSchema(fresh, baseline).safeParse(draft).success).toBe(true);
+	const changed = {
+		...draft,
+		templates: baseline.templates.map((template) => ({
+			...template,
+			title: "Local template",
+		})),
+	};
+	expect(createProjectFormSchema(fresh, baseline).safeParse(changed).success).toBe(false);
+});

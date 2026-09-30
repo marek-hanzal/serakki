@@ -1,3 +1,4 @@
+import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
@@ -7,6 +8,8 @@ import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useE
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
+import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
+import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 
 export namespace useTemplateFormController {
 	export interface Props {
@@ -22,7 +25,7 @@ export const useTemplateFormController = ({
 }: useTemplateFormController.Props) => {
 	const project = useEditorProject();
 	const [initial] = useState(() => ({
-		revision: project.revision,
+		isNew: template === undefined,
 		value: template ?? {
 			uid: RendererRuntime.runSync(
 				Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
@@ -39,29 +42,39 @@ export const useTemplateFormController = ({
 	const [touchedFields, setTouchedFieldsFn] = useState<ReadonlySet<string>>(() => new Set());
 	const [saving, setSavingFn] = useState(false);
 	const pending = useRef(false);
-	const generation = useRef(0);
-	const revision = useRef(initial.revision);
-	useLayoutEffect(
-		() => () => {
-			generation.current += 1;
-		},
-		[],
-	);
 	const dirty = JSON.stringify(value) !== JSON.stringify(savedValue);
-	const dirtyRef = useRef(dirty);
-	dirtyRef.current = dirty;
+	const missing =
+		!initial.isNew &&
+		!project.config.templates?.some((entry) => entry.uid === initial.value.uid);
+	const session = useEditorDraftSession({
+		identity: JSON.stringify([
+			project.projectId,
+			"template",
+			initial.value.uid,
+		]),
+		token: project.revision,
+		dirty,
+		pending: saving,
+		missing,
+	});
 	const validation = TemplateSchema.safeParse(value);
 	const touchFieldFn = useCallback((field: string) => {
 		setTouchedFieldsFn((current) => new Set(current).add(field));
 		setErrorFn(undefined);
 	}, []);
 	const discardFn = useCallback(() => {
-		dirtyRef.current = false;
-		setValueFn(savedValue);
+		session.resetFn();
+		const canonical =
+			project.config.templates?.find((entry) => entry.uid === value.uid) ?? savedValue;
+		setValueFn(canonical);
+		setSavedValueFn(canonical);
 		setErrorFn(undefined);
 		setAttemptedSaveFn(false);
 		setTouchedFieldsFn(new Set());
 	}, [
+		session.resetFn,
+		project.config.templates,
+		value.uid,
 		savedValue,
 	]);
 	const saveDraftFn = useCallback(async () => {
@@ -72,58 +85,96 @@ export const useTemplateFormController = ({
 			setErrorFn(parsed.error.issues[0]?.message);
 			return false;
 		}
-		const ownGeneration = generation.current;
+		const isCurrentFn = session.captureFn();
 		pending.current = true;
 		setSavingFn(true);
 		setErrorFn(undefined);
 		try {
-			await RendererRuntime.runPromise(
-				saveProjectConfigFx({
-					projectId: project.projectId,
-					expectedRevision: revision.current,
-					config: {
-						...serializeGameConfigFn(project.config),
-						templates: (project.config.templates ?? []).some(
-							(entry) => entry.uid === value.uid,
-						)
-							? project.config.templates!.map((entry) =>
-									entry.uid === value.uid ? parsed.data : entry,
+			if (missing)
+				throw new ProjectOperationError({
+					reason: "invalid-config",
+					message:
+						"This template was deleted while you were editing. Your draft has not been saved.",
+				});
+			const attempt = await session.saveWithConfirmationFn({
+				source: {
+					token: project.revision,
+					value: project,
+				},
+				readSourceFn: async () => {
+					const fresh = await RendererRuntime.runPromise(
+						readEditorProjectSourceFx(project.projectId),
+					);
+					if (
+						!initial.isNew &&
+						!fresh.config.templates?.some((entry) => entry.uid === value.uid)
+					)
+						throw new ProjectOperationError({
+							reason: "invalid-config",
+							message:
+								"This template was deleted while you were editing. Your draft has not been saved.",
+						});
+					return {
+						token: fresh.revision,
+						value: fresh,
+					};
+				},
+				writeFn: ({ token, value: fresh }) =>
+					RendererRuntime.runPromise(
+						saveProjectConfigFx({
+							projectId: project.projectId,
+							expectedRevision: token,
+							config: {
+								...serializeGameConfigFn(fresh.config),
+								templates: (fresh.config.templates ?? []).some(
+									(entry) => entry.uid === value.uid,
 								)
-							: [
-									...(project.config.templates ?? []),
-									parsed.data,
-								],
-					},
-				}),
-			);
-			if (generation.current !== ownGeneration) return false;
+									? fresh.config.templates!.map((entry) =>
+											entry.uid === value.uid ? parsed.data : entry,
+										)
+									: [
+											...(fresh.config.templates ?? []),
+											parsed.data,
+										],
+							},
+						}),
+					),
+			});
+			if (!attempt.saved) return false;
+			if (!isCurrentFn()) return false;
 			// Navigation reads the unsaved owner before React necessarily commits these state updates.
-			dirtyRef.current = false;
+			session.settleFn(session.expectedTokenRef.current);
 			setValueFn(parsed.data);
 			setSavedValueFn(parsed.data);
 			setAttemptedSaveFn(false);
 			setTouchedFieldsFn(new Set());
 			return true;
 		} catch (cause) {
-			if (generation.current === ownGeneration) setErrorFn(String(cause));
+			if (isCurrentFn()) setErrorFn(String(cause));
 			return false;
 		} finally {
 			pending.current = false;
-			if (generation.current === ownGeneration) setSavingFn(false);
+			if (isCurrentFn()) setSavingFn(false);
 		}
 	}, [
+		missing,
 		project,
 		value,
+		session.captureFn,
+		session.saveWithConfirmationFn,
+		initial.isNew,
+		session.settleFn,
+		session.expectedTokenRef,
 	]);
 	useLayoutEffect(() => {
-		if (dirty || pending.current) return;
-		revision.current = project.revision;
+		if (session.retainDraft || missing) return;
 		if (template !== undefined && JSON.stringify(template) !== JSON.stringify(savedValue)) {
 			setValueFn(template);
 			setSavedValueFn(template);
 		}
 	}, [
-		dirty,
+		session.retainDraft,
+		missing,
 		project.revision,
 		template,
 		savedValue,
@@ -141,8 +192,8 @@ export const useTemplateFormController = ({
 	useEditorUnsavedChangesRegistration({
 		id: `template:${project.projectId}:${value.uid}`,
 		discardFn,
-		isDirtyFn: () => dirtyRef.current,
-		isValidFn: () => validation.success,
+		isDirtyFn: session.isDirtyFn,
+		isValidFn: () => session.canSave && validation.success,
 		ownsRouteFn: (location) =>
 			(location.routeId === "/editor/$projectId/templates/$templateUid/form" ||
 				location.routeId === "/editor/$projectId/templates/$templateUid/form/$sectionId") &&
@@ -152,10 +203,14 @@ export const useTemplateFormController = ({
 	});
 	return {
 		project,
+		confirmation: session.confirmation,
 		value,
 		setValueFn,
 		touchFieldFn,
 		dirty,
+		missing,
+		canSave: session.canSave,
+		retainDraft: session.retainDraft,
 		saving,
 		saveFn,
 		discardFn,

@@ -149,7 +149,11 @@ const repository: Pick<
 						if (previous === undefined)
 							throw new Error(`Editor note ${noteId} does not exist.`);
 						if (previous.updatedAtMs !== expectedUpdatedAtMs)
-							throw new Error(`Editor note ${noteId} changed after it was read.`);
+							throw new ProjectRepositoryError({
+								operation: "update-note",
+								reason: "revision-conflict",
+								message: `Editor note ${noteId} changed after it was read.`,
+							});
 						const updated = {
 							...previous,
 							projectId,
@@ -172,11 +176,13 @@ const repository: Pick<
 						return updated;
 					},
 					catch: (cause) =>
-						new ProjectRepositoryError({
-							operation: "update-note",
-							message: cause instanceof Error ? cause.message : String(cause),
-							cause,
-						}),
+						cause instanceof ProjectRepositoryError
+							? cause
+							: new ProjectRepositoryError({
+									operation: "update-note",
+									message: cause instanceof Error ? cause.message : String(cause),
+									cause,
+								}),
 				}),
 			),
 		),

@@ -3,6 +3,7 @@ import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
 import { Pencil } from "lucide-react";
 import type { PropsWithChildren } from "react";
 
+import { useEditorRetainedSource } from "~/authoring-session/ui/useEditorRetainedSource";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { PrimaryButtonLink } from "~/ui/ui/Button";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
@@ -54,10 +55,20 @@ export const Detail = ({
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const editActionRef = useEditorEditShortcut();
-	const item = useItemByUid(uid);
+	const canonicalItem = useItemByUid(uid);
+	const retainedItem = useEditorRetainedSource(
+		JSON.stringify([
+			project.projectId,
+			"item",
+			uid,
+		]),
+		canonicalItem,
+	);
+	// The Notes body owns its draft even after its scope disappears.
+	const item = canonicalItem ?? (sectionId === "notes" ? retainedItem : undefined);
 	const sections = readSectionsFn();
 	useItemSectionShortcuts({
-		enabled: item !== undefined,
+		enabled: canonicalItem !== undefined,
 		itemUid: item?.uid ?? uid,
 		projectId: project.projectId,
 		sections,
@@ -103,6 +114,7 @@ export const Detail = ({
 					action={
 						<PrimaryButtonLink
 							ref={editActionRef}
+							disabled={canonicalItem === undefined}
 							to="/editor/$projectId/editor/items/$itemUid/form/$sectionId"
 							params={{
 								...params,

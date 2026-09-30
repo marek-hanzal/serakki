@@ -2,6 +2,7 @@ import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { FileQuestion, Pencil } from "lucide-react";
 import type { PropsWithChildren, ReactNode } from "react";
 
+import { useEditorRetainedSource } from "~/authoring-session/ui/useEditorRetainedSource";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
 import { EditorPageHelp, type EditorPageHelpContent } from "~/authoring-shell/ui/EditorPageHelp";
@@ -28,7 +29,7 @@ import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { Status } from "~/ui/ui/Status";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
-import { useRouter } from "@tanstack/react-router";
+import { useRouter, useRouterState } from "@tanstack/react-router";
 
 export namespace EditorPngDetail {
 	export interface Props {
@@ -57,13 +58,30 @@ export const EditorPngDetail = ({
 	const translator = useTranslator();
 	const router = useRouter();
 	const editActionRef = useEditorEditShortcut();
-	const resource = project.resources.find(
+	const canonicalResource = project.resources.find(
 		(entry) => entry.uid === resourceUid && entry.type === type,
 	);
+	const retainedResource = useEditorRetainedSource(
+		JSON.stringify([
+			project.projectId,
+			type,
+			resourceUid,
+		]),
+		canonicalResource,
+	);
+	const notesActive = useRouterState({
+		select: (state) =>
+			state.matches.at(-1)?.routeId ===
+			(type === "artwork"
+				? "/editor/$projectId/artwork/$resourceUid/detail/notes"
+				: "/editor/$projectId/images/$resourceUid/detail/notes"),
+	});
+	// Retain the Notes shell, while its controller blocks writes to a deleted scope.
+	const resource = canonicalResource ?? (notesActive ? retainedResource : undefined);
 	const sections: ReadonlyArray<EditorArtworkDetailSection | EditorImageDetailSection> =
 		type === "artwork" ? EditorArtworkDetailSections : EditorImageDetailSections;
 	useSectionShortcuts<EditorArtworkDetailSection | EditorImageDetailSection>({
-		enabled: resource !== undefined,
+		enabled: canonicalResource !== undefined,
 		options: sections,
 		onSelectFn: (section) => {
 			void router.navigate({
@@ -136,6 +154,7 @@ export const EditorPngDetail = ({
 					action={
 						<PrimaryButtonLink
 							ref={editActionRef}
+							disabled={canonicalResource === undefined}
 							to={
 								type === "artwork"
 									? "/editor/$projectId/artwork/$resourceUid/edit"

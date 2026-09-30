@@ -145,7 +145,7 @@ describe("useEditorPngEditController", () => {
 				type: "artwork",
 				filter: "all",
 				query: "",
-				resourceUid: "hero",
+				resourceUid: "item-water",
 			});
 			return createElement(
 				"div",

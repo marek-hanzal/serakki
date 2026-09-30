@@ -1,3 +1,4 @@
+import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import { useItemSectionShortcuts } from "~/item-authoring/ui/useItemSectionShortcuts";
 import { ItemSectionDisableControl } from "~/item-authoring/ui/ItemSectionDisableControl";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
@@ -9,6 +10,7 @@ import { useCallback, useMemo, type PropsWithChildren } from "react";
 import { match } from "ts-pattern";
 
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
 import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
@@ -201,20 +203,14 @@ export const FormSession = ({
 				className="h-full min-h-0"
 				data-ui="EditorItemForm"
 			>
+				<EditorDraftConflictDialog confirmation={controller.confirmation} />
 				<EditorFormSectionPage
 					contentMode={sectionId === "artwork" ? "viewport" : "scroll"}
 					discardFn={discardFn}
 					error={controller.error}
 					notice={
 						controller.missing ? (
-							<p
-								className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-warning"
-								data-ui="EditorItemDeletedNotice"
-							>
-								{translator.textFn(
-									"This item was deleted while you were editing. Copy your changes before discarding; this draft cannot be saved.",
-								)}
-							</p>
+							<EditorDraftUnavailableNotice dataUi="EditorItemDeletedNotice" />
 						) : undefined
 					}
 					rootCard={sectionId === "identity"}
