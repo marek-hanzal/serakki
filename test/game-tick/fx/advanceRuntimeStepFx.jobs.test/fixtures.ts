@@ -1,0 +1,73 @@
+import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { JobSchema } from "~/production-job/schema/JobSchema";
+
+const workshop = inputRuntimeTestConfig.items.workshop!;
+export const config = GameConfigSchema.parse({
+	...inputRuntimeTestConfig,
+	meta: {
+		...inputRuntimeTestConfig.meta,
+		board: {
+			width: 15,
+			height: 10,
+		},
+	},
+	items: {
+		workshop: {
+			...workshop,
+			maxQueueSize: 2,
+			lines: [
+				{
+					...workshop.lines[0]!,
+					input: [],
+					runtimeMs: 500000,
+				},
+			],
+		},
+	},
+});
+
+export const jobFn = (index: number, remainingMs = 500000): JobSchema.Type => ({
+	id: `job:${index}`,
+	ownerItemId: `owner:${index}`,
+	lineUid: "line:workshop:build",
+	durationMs: 500000,
+	remainingMs,
+});
+
+export const runtimeFn = (count: number): RuntimeSchema.Type => ({
+	cheats: {
+		enabled: false,
+		everEnabled: false,
+		speedUpGameplay: false,
+	},
+	currentSpace: 0,
+	templateUidBySpace: {},
+	defaultLineByOwnerItemId: {},
+	jobQueue: [],
+	items: Array.from(
+		{
+			length: count,
+		},
+		(_, index) => ({
+			id: `owner:${index}`,
+			revision: `revision:${index}`,
+			item: config.items.workshop!,
+			location: {
+				scope: "board",
+				space: Math.floor(index / 150),
+				position: {
+					x: index % 15,
+					y: Math.floor((index % 150) / 15),
+				},
+			},
+		}),
+	),
+	jobs: Array.from(
+		{
+			length: count,
+		},
+		(_, index) => jobFn(index),
+	),
+});

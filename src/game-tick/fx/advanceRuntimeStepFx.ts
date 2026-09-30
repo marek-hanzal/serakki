@@ -43,10 +43,13 @@ const readReadyMaterialJobIdsFn = (runtime: RuntimeSchema.Type) =>
 		}),
 	);
 
-const replaceJobFn = (runtime: RuntimeSchema.Type, job: JobSchema.Type): RuntimeSchema.Type => ({
-	...runtime,
-	jobs: runtime.jobs.map((candidate) => (candidate.id === job.id ? job : candidate)),
-});
+const indexJobsFn = (jobs: readonly JobSchema.Type[]) => {
+	const jobsById = new Map<IdSchema.Type, JobSchema.Type>();
+	for (const job of jobs) {
+		if (!jobsById.has(job.id)) jobsById.set(job.id, job);
+	}
+	return jobsById;
+};
 
 const dispatchQueueRequestFx = Effect.fn("dispatchQueueRequestFx")(function* (
 	requestId: IdSchema.Type,
@@ -149,16 +152,23 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 		);
 	}
 
-	let draft = deliveryStart.runtime;
-	for (const job of jobs) {
-		if (job.remainingMs === 0 || runnableByJobId.get(job.id) !== true) continue;
-		const liveJob = draft.jobs.find((candidate) => candidate.id === job.id);
-		if (liveJob === undefined) continue;
-		draft = replaceJobFn(draft, {
-			...liveJob,
-			remainingMs: Math.max(0, liveJob.remainingMs - SimulationStepMs),
-		});
-	}
+	let jobsAdvanced = false;
+	// Every frozen runnable decision earns this step before completion changes the draft.
+	const advancedJobs = deliveryStart.runtime.jobs.map((job) => {
+		if (job.remainingMs === 0 || runnableByJobId.get(job.id) !== true) return job;
+		jobsAdvanced = true;
+		return {
+			...job,
+			remainingMs: Math.max(0, job.remainingMs - SimulationStepMs),
+		};
+	});
+	let draft = jobsAdvanced
+		? {
+				...deliveryStart.runtime,
+				jobs: advancedJobs,
+			}
+		: deliveryStart.runtime;
+	let jobsById = indexJobsFn(draft.jobs);
 
 	const facts: EngineFact[] = [
 		...boundaryStart.facts,
@@ -166,7 +176,7 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	];
 	const completedOwnerItemIds: IdSchema.Type[] = [];
 	for (const job of jobs) {
-		const liveJob = draft.jobs.find((candidate) => candidate.id === job.id);
+		const liveJob = jobsById.get(job.id);
 		if (
 			liveJob === undefined ||
 			liveJob.remainingMs !== 0 ||
@@ -186,6 +196,8 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 			item: completedOwner,
 			runtime: draft,
 		});
+		// A completion may remove or replace other jobs; subsequent IDs see its exact result.
+		if (completion.runtime.jobs !== draft.jobs) jobsById = indexJobsFn(completion.runtime.jobs);
 		draft = completion.runtime;
 		facts.push({
 			type: GameEventEnumSchema.enum.JobCompleted,
