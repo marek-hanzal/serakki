@@ -13,6 +13,21 @@ export function AgentsOverview({ heading: Heading = "h2" }: { readonly heading?:
 						<br />
 						<em>Possibly no hands at all.</em>
 					</Heading>
+					<figure className="agent-mark">
+						<a href="https://chatgpt.com/">
+							<img
+								src="/media/agents/openai-blossom-white.svg"
+								width="144"
+								height="144"
+								loading="lazy"
+								alt="OpenAI"
+							/>
+						</a>
+						<figcaption>
+							<strong>ChatGPT</strong>
+							<span>by OpenAI</span>
+						</figcaption>
+					</figure>
 				</div>
 				<div className="agent-copy">
 					<p>

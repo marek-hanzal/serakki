@@ -63,6 +63,12 @@ previews; icon PNGs remain native. Replaced full-size PNG/JPEG files are removed
 from `public/`, with their sources retained in Git history or the official game.
 The favicon ICO contains only the original 16, 32 and 48 px frames; larger icons
 are separate PNGs for touch and installation surfaces.
+The agent section uses the unmodified white OpenAI Blossom SVG from the
+[official logo pack](https://cdn.openai.com/brand/OpenAI-Logos-2025.zip), hosted locally
+and loaded lazily, linking to the ChatGPT homepage. OpenAI and ChatGPT are trademarks of OpenAI; usage follows its
+[brand guidelines](https://openai.com/brand/). This identifies the discussed service,
+not a partnership or endorsement. Anthropic and Gemini logos are omitted because
+permission for this website has not been established.
 The long gameplay sample remains the complete recording and loads on demand.
 All four short examples are interactive Boards: `board-demo/ui/BoardDemo.tsx` keeps
 a prerendered poster and lazily loads `LiveBoard` after “Try it yourself”.
@@ -90,9 +96,10 @@ reuse those owners directly; every import into `website/` from outside it is
 forbidden, including type-only references and resources. Website tokens map onto
 the shared scene's `--ak-*` palette at the Board host. The mini Boards omit desktop scene bindings such as Item Detail, menus and audio.
 
-`production-demo/ui/ProductionDemo.tsx` replaces the production screenshot with
-the real Item Detail production section after hydration, automatically. Its native
-poster remains readable without JavaScript. `LiveProductionDetail` composes the
+`production-demo/ui/ProductionDemo.tsx` keeps the production poster on the landing
+page until “Try it yourself” is clicked; only then does it load the real Item Detail
+production section and Engine. `/game/` starts it automatically after hydration.
+Its native poster remains readable without JavaScript. `LiveProductionDetail` composes the
 application's `ItemLines` and `useItemDetailSceneController` over an independent
 in-memory session, with no Pixi renderer, desktop runtime, audio or save capability.
 `production-demo/config/production.ts` defines three manual recipes lasting three,

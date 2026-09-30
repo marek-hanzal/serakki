@@ -2,11 +2,15 @@ import { lazy, Suspense, useEffect, useState } from "react";
 
 const LiveProductionDetail = lazy(() => import("./LiveProductionDetail"));
 
-/** Native documents keep their preview; the real production UI starts automatically after hydration. */
-export function ProductionDemo() {
-	const [mounted, setMounted] = useState(false);
+/** Native documents keep their preview; each page chooses when to load the production UI and Engine. */
+export function ProductionDemo({ autoStart = true }: { readonly autoStart?: boolean }) {
+	const [started, setStarted] = useState(false);
 	const [generation, setGeneration] = useState(0);
-	useEffect(() => setMounted(true), []);
+	useEffect(() => {
+		if (autoStart) setStarted(true);
+	}, [
+		autoStart,
+	]);
 	const preview = (
 		<img
 			src="/media/production-demo/poster.webp"
@@ -22,7 +26,7 @@ export function ProductionDemo() {
 			data-ui="ProductionDemo"
 		>
 			<div className="production-demo-frame">
-				{mounted ? (
+				{started ? (
 					<Suspense fallback={preview}>
 						<LiveProductionDetail key={generation} />
 					</Suspense>
@@ -37,9 +41,12 @@ export function ProductionDemo() {
 				</p>
 				<button
 					type="button"
-					onClick={() => setGeneration((current) => current + 1)}
+					onClick={() => {
+						setStarted(true);
+						setGeneration((current) => current + 1);
+					}}
 				>
-					Restock &amp; restart
+					{autoStart || started ? "Restock & restart" : "Try it yourself"}
 				</button>
 			</div>
 		</div>

@@ -4,9 +4,11 @@ import { BoardDemo } from "../../board-demo/ui/BoardDemo";
 export function GameOverview({
 	heading: Heading = "h2",
 	examples = "all",
+	autoStartProduction = true,
 }: {
 	readonly heading?: "h1" | "h2";
 	readonly examples?: "all" | "intro";
+	readonly autoStartProduction?: boolean;
 }) {
 	return (
 		<section
@@ -284,7 +286,7 @@ export function GameOverview({
 					</article>
 				</div>
 			</div>
-			<ProductionDemo />
+			<ProductionDemo autoStart={autoStartProduction} />
 
 			<p className="game-note">
 				Play offline. Keep your progress. Come back to your little world.
