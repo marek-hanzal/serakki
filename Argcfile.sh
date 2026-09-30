@@ -16,6 +16,18 @@ fi
 export SERAKKI_MODE="${SERAKKI_MODE:-game}"
 export SERAKKI_GAME="${SERAKKI_GAME:-serakki}"
 
+select_campaign() {
+	if [[ -z "${1:-}" ]]; then
+		return 0
+	fi
+	if [[ ! -d "game/$1" ]]; then
+		echo "Campaign project does not exist: game/$1" >&2
+		return 1
+	fi
+	export SERAKKI_MODE=campaign
+	export SERAKKI_GAME="$1"
+}
+
 run_repo_utils() {
 	tsx src/serakki-utils/serakki-utils.ts "$@"
 }
@@ -118,30 +130,13 @@ install_game_serapack() {
 	fi
 }
 
-install_preview_game_serapack() {
-	local serapack_exit_code target
-	if install_game_serapack "$@"; then
-		return
-	else
-		serapack_exit_code=$?
-	fi
-	echo "Serapack build failed with exit code $serapack_exit_code; continuing application preview." >&2
-	if target=$(selected_serapack 2>/dev/null) && run_repo_utils serapack stage "$target" --output .out/desktop/game \
-		--expected-provenance "${SERAKKI_EXPECTED_PROVENANCE:-community}"; then
-		echo "Using the last successfully built Serapack: $target" >&2
-		return
-	fi
-	mkdir -p .out/desktop/game
-	echo "No previously built Serapack is available; continuing without a bundled game." >&2
-}
-
 prepare_development() {
 	if [[ "${SERAKKI_RELEASE_SIGN:-}" == 1 ]]; then
 		echo "Development uses the unsigned source CLI; release signing requires a compiled build." >&2
 		return 1
 	fi
 	start:build
-	install_preview_game_serapack --source-cli
+	install_game_serapack --source-cli
 }
 
 format_check() {
@@ -635,33 +630,27 @@ game:pack() {
 }
 
 # @cmd Build Electron and verify the bundled game Serapack
-build() {
+# @option --campaign <NAME> Build Campaign mode from game/<NAME>
+build() (
+	select_campaign "${argc_campaign:-}"
 	desktop:build
 	game:pack
+)
+
+prepare_package() {
+	clean_desktop
+	build
 }
 
 # @cmd Open the unpacked macOS arm64 application
 # @flag --build Force a rebuild before opening the application
 # @flag --skip-serapack Skip bundled game Serapack packing and verification
 # @option --port Port for the local app server (defaults to 32310)
-# @option --campaign <FILE> Preview Campaign mode with this Serapack (always rebuilds)
+# @option --campaign <NAME> Preview Campaign mode from game/<NAME> (always rebuilds the app)
 preview-macos() (
-	local application campaign_directory
+	local application
 	if [[ -n "${argc_campaign:-}" ]]; then
-		if [[ "${argc_skip_serapack:-0}" == 1 ]]; then
-			echo "Campaign preview requires its Serapack; --skip-serapack cannot be combined with --campaign." >&2
-			return 1
-		fi
-		if [[ ! -f "$argc_campaign" ]]; then
-			echo "Campaign Serapack does not exist: $argc_campaign" >&2
-			return 1
-		fi
-		# Snapshot before clean_desktop: the chosen artifact may live in that output tree.
-		campaign_directory=$(mktemp -d)
-		trap 'rm -rf "$campaign_directory"' EXIT
-		cp -- "$argc_campaign" "$campaign_directory/input.serapack"
-		export SERAKKI_MODE=campaign
-		export SERAKKI_PREBUILT_SERAPACK="$campaign_directory/input.serapack"
+		select_campaign "$argc_campaign"
 		argc_build=1
 	fi
 	application=.out/desktop/release/mac-arm64/Serakki.app
@@ -671,10 +660,8 @@ preview-macos() (
 		if [[ "${argc_skip_serapack:-0}" == 1 ]]; then
 			echo "Skipping bundled game Serapack packing and verification (--skip-serapack)."
 			mkdir -p .out/desktop/game
-		elif [[ -n "${SERAKKI_PREBUILT_SERAPACK:-}" ]]; then
-			install_game_serapack
 		else
-			install_preview_game_serapack
+			install_game_serapack
 		fi
 		electron-builder \
 			--config electron-builder.yml \
@@ -711,33 +698,25 @@ preview-cli() {
 
 # @cmd Build macOS arm64 release artifacts
 package-macos() {
-	clean_desktop
-	build_desktop
-	install_game_serapack
+	prepare_package
 	package_macos_artifacts
 }
 
 # @cmd Build Windows x64 release artifacts
 package-windows() {
-	clean_desktop
-	build_desktop
-	install_game_serapack
+	prepare_package
 	package_windows_artifacts
 }
 
 # @cmd Build Linux x64 AppImage release artifacts
 package-linux() {
-	clean_desktop
-	build_desktop
-	install_game_serapack
+	prepare_package
 	package_linux_artifacts x64
 }
 
 # @cmd Build Linux arm64 AppImage release artifacts
 package-linux-arm64() {
-	clean_desktop
-	build_desktop
-	install_game_serapack
+	prepare_package
 	package_linux_artifacts arm64
 }
 

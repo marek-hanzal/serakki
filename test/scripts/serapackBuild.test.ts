@@ -109,6 +109,7 @@ cp "$4" "$6/$(basename -- "$4")"
 echo "$1" >> electron-vite-invocations
 if [[ "$1" == build ]]; then
 	echo "$SERAKKI_MODE" > compiled-mode
+	echo "$SERAKKI_GAME" > compiled-game
 	mkdir -p .out/desktop/build/main/cli .out/desktop/build/renderer
 	cp bin/compiled-serakki.js .out/desktop/build/main/cli/serakki.js
 	touch .out/desktop/build/main/index.js .out/desktop/build/renderer/electron-renderer.html
@@ -132,8 +133,13 @@ fi
 	await writeFile(
 		join(root, "bin/electron-builder"),
 		`#!/usr/bin/env bash
-mkdir -p .out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game
-cp .out/desktop/game/*.serapack .out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game/
+echo "$*" >> package-invocations
+case "$*" in
+	*--linux*) destination=.out/desktop/release/linux-unpacked/resources ;;
+	*) destination=.out/desktop/release/mac-arm64/Serakki.app/Contents/Resources ;;
+esac
+mkdir -p "$destination"
+cp -R .out/desktop/game "$destination/"
 `,
 		{
 			mode: 0o755,
@@ -177,39 +183,54 @@ afterEach(async () => {
 });
 
 describe("repository Serapack build cache", () => {
-	it("rebuilds Campaign preview from the exact input even when cleanup removes its original path", async () => {
+	it("builds the selected Campaign project, reuses its pack and launches a fresh process", async () => {
 		const application = ".out/desktop/release/mac-arm64/Serakki.app";
 		await mkdir(join(root, application), {
 			recursive: true,
 		});
-		await mkdir(join(root, ".out/desktop/game"));
-		const input = ".out/desktop/game/selected campaign.serapack";
-		await writeFile(join(root, input), "selected campaign bytes");
+		await cp(join(root, "game/serakki"), join(root, "game/demo location"), {
+			recursive: true,
+		});
+		await writeFile(
+			join(root, "game/demo location/game.json"),
+			'{"meta":{"id":"campaign-id"}}',
+		);
 		await runFn("preview-macos", {}, [
 			"--campaign",
-			input,
+			"demo location",
 			"--port",
 			"32311",
 		]);
 		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("campaign\n");
+		expect(await readFile(join(root, "compiled-game"), "utf8")).toBe("demo location\n");
 		expect(
 			await readFile(
-				join(root, application, "Contents/Resources/game/input.serapack"),
+				join(root, application, "Contents/Resources/game/campaign-id.serapack"),
 				"utf8",
 			),
-		).toBe("selected campaign bytes");
+		).toBe("packed game 0");
+		expect(
+			JSON.parse((await readFile(join(root, "pack-invocations.jsonl"), "utf8")).trim()),
+		).toEqual({
+			cli: "compiled",
+			project: "game/demo location",
+			signed: false,
+		});
 		expect(await readFile(join(root, "preview-launch"), "utf8")).toBe(
 			`-n\n${application}\n--args\n--port\n32311\n--serakki-parallel-preview\n`,
 		);
-		await runFn("preview-macos", {}, [
+		const reused = await runFn("preview-macos", {}, [
 			"--campaign",
-			`${application}/Contents/Resources/game/input.serapack`,
+			"demo location",
 		]);
-		expect(await readFile(join(root, "electron-vite-invocations"), "utf8")).toBe("build\nbuild\n");
+		expect(reused.stdout).toContain("Serapack unchanged");
+		expect(await countFn()).toBe(1);
+		expect(await readFile(join(root, "electron-vite-invocations"), "utf8")).toBe(
+			"build\nbuild\n",
+		);
 		expect(await readFile(join(root, "preview-launch"), "utf8")).toBe(
 			`-n\n${application}\n--args\n--serakki-parallel-preview\n`,
 		);
-		await expect(readFile(join(root, "pack-invocations.jsonl"))).rejects.toThrow();
 		await runFn("preview-macos", {}, [
 			"--build",
 		]);
@@ -219,28 +240,29 @@ describe("repository Serapack build cache", () => {
 				join(root, application, "Contents/Resources/game/serakki.serapack"),
 				"utf8",
 			),
-		).toBe("packed game 0");
+		).toBe("packed game 1");
 	});
 
-	it("rejects Campaign input without launching or falling back to the source game's last pack", async () => {
+	it("skips Campaign packing and cached bundle staging when requested", async () => {
 		await runFn("build");
-		const input = join(root, "invalid.serapack");
-		await writeFile(input, "invalid campaign bytes");
-		await expect(
-			runFn(
-				"preview-macos",
-				{
-					FAIL_VERIFY: "1",
-				},
-				[
-					"--build",
-					"--campaign",
-					input,
-				],
-			),
-		).rejects.toThrow();
+		await runFn(
+			"preview-macos",
+			{
+				FAIL_PACK: "1",
+				FAIL_VERIFY: "1",
+			},
+			[
+				"--build",
+				"--campaign",
+				"serakki",
+				"--skip-serapack",
+			],
+		);
 		expect(await countFn()).toBe(1);
-		await expect(readFile(join(root, "preview-launch"))).rejects.toThrow();
+		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("campaign\n");
+		expect(await readFile(join(root, "preview-launch"), "utf8")).toContain(
+			"--serakki-parallel-preview",
+		);
 		await expect(
 			readFile(
 				join(
@@ -249,22 +271,34 @@ describe("repository Serapack build cache", () => {
 				),
 			),
 		).rejects.toThrow();
-		await expect(
-			runFn("preview-macos", {}, [
-				"--build",
-				"--campaign",
-				input,
-				"--skip-serapack",
-			]),
-		).rejects.toThrow("--skip-serapack cannot be combined with --campaign");
-		await expect(
-			runFn("preview-macos", {}, [
-				"--build",
-				"--campaign",
-				"missing.serapack",
-			]),
-		).rejects.toThrow("Campaign Serapack does not exist");
 	});
+
+	it.each([
+		"build",
+		"preview-macos",
+	])(
+		"rejects a missing Campaign project before %s changes output or compiles",
+		async (command) => {
+			await mkdir(join(root, ".out/desktop/game"));
+			await writeFile(join(root, ".out/desktop/game/previous.serapack"), "previous bundle");
+			await expect(
+				runFn(command, {}, [
+					"--campaign",
+					"missing-project",
+				]),
+			).rejects.toThrow("Campaign project does not exist: game/missing-project");
+			expect(await readFile(join(root, ".out/desktop/game/previous.serapack"), "utf8")).toBe(
+				"previous bundle",
+			);
+			for (const file of [
+				"electron-vite-invocations",
+				"pack-invocations.jsonl",
+				"preview-launch",
+			]) {
+				await expect(readFile(join(root, file))).rejects.toThrow();
+			}
+		},
+	);
 
 	it.each([
 		"dev",
@@ -371,29 +405,56 @@ describe("repository Serapack build cache", () => {
 		}
 	});
 
-	it("keeps development repairable after a failed pack without launching another selected game's bundle", async () => {
-		await runFn("dev");
-		await appendFile(join(root, "game/serakki/project.json"), "changed");
-		await runFn("dev", {
-			FAIL_PACK: "1",
-		});
-		expect(JSON.parse(await readFile(join(root, "dev-launch.json"), "utf8"))).toEqual({
-			control: false,
-			artifacts: [
-				{
-					name: "serakki.serapack",
-					bytes: "packed game 0",
-				},
-			],
-		});
-		await runFn("dev", {
-			SERAKKI_GAME: "missing-project",
-		});
-		expect(JSON.parse(await readFile(join(root, "dev-launch.json"), "utf8"))).toEqual({
-			control: false,
-			artifacts: [],
-		});
-	});
+	it.each([
+		"dev",
+		"dev-control",
+		"preview-macos",
+	])(
+		"stops %s on pack or admission failure even when an older successful pack exists",
+		async (command) => {
+			await runFn("build");
+			await appendFile(join(root, "game/serakki/project.json"), "changed");
+			const args =
+				command === "preview-macos"
+					? [
+							"--build",
+						]
+					: [];
+			for (const failure of [
+				"FAIL_PACK",
+				"FAIL_VERIFY",
+			]) {
+				await expect(
+					runFn(
+						command,
+						{
+							[failure]: "1",
+						},
+						args,
+					),
+				).rejects.toThrow();
+				await expect(
+					readFile(join(root, ".out/desktop/game/serakki.serapack")),
+				).rejects.toThrow();
+			}
+			await expect(
+				runFn(
+					command,
+					{
+						SERAKKI_GAME: "missing-project",
+					},
+					args,
+				),
+			).rejects.toThrow();
+			for (const file of [
+				"dev-launch.json",
+				"preview-launch",
+				"package-invocations",
+			]) {
+				await expect(readFile(join(root, file))).rejects.toThrow();
+			}
+		},
+	);
 
 	it("switches source directories without assigning their names as gameplay identity or retaining old bundles", async () => {
 		await runFn("build");
@@ -411,14 +472,39 @@ describe("repository Serapack build cache", () => {
 				},
 			}),
 		);
-		await runFn("build", {
-			SERAKKI_GAME: "demo location",
-			SERAKKI_MODE: "campaign",
-		});
+		await runFn(
+			"build",
+			{
+				SERAKKI_GAME: "overridden-project",
+				SERAKKI_MODE: "game",
+			},
+			[
+				"--campaign",
+				"demo location",
+			],
+		);
+		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("campaign\n");
+		expect(await readFile(join(root, "compiled-game"), "utf8")).toBe("demo location\n");
 		expect(
 			await readFile(join(root, ".out/desktop/game/different-game-id.serapack"), "utf8"),
 		).toContain("packed game");
 		await expect(readFile(join(root, ".out/desktop/game/serakki.serapack"))).rejects.toThrow();
+		await appendFile(join(root, "game/demo location/project.json"), "changed");
+		await expect(
+			runFn(
+				"build",
+				{
+					FAIL_PACK: "1",
+				},
+				[
+					"--campaign",
+					"demo location",
+				],
+			),
+		).rejects.toThrow();
+		await expect(
+			readFile(join(root, ".out/desktop/game/different-game-id.serapack")),
+		).rejects.toThrow();
 		await expect(
 			runFn("build", {
 				SERAKKI_GAME: "missing-project",
@@ -427,6 +513,43 @@ describe("repository Serapack build cache", () => {
 		await expect(
 			readFile(join(root, ".out/desktop/game/different-game-id.serapack")),
 		).rejects.toThrow();
+	});
+
+	it("prepares release packaging once from a prebuilt pack and stops before packaging if admission fails", async () => {
+		const input = join(root, "cached.serapack");
+		await writeFile(input, "prebuilt release bytes");
+		await writeFile(join(root, ".out/desktop/stale-output"), "stale");
+		await rm(join(root, "game"), {
+			recursive: true,
+		});
+		const env = {
+			SERAKKI_MODE: "campaign",
+			SERAKKI_GAME: "demo",
+			SERAKKI_PREBUILT_SERAPACK: input,
+		};
+		await runFn("package-linux", env);
+		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("campaign\n");
+		expect(await readFile(join(root, "compiled-game"), "utf8")).toBe("demo\n");
+		expect(await readFile(join(root, "electron-vite-invocations"), "utf8")).toBe("build\n");
+		await expect(readFile(join(root, ".out/desktop/stale-output"))).rejects.toThrow();
+		await expect(readFile(join(root, "pack-invocations.jsonl"))).rejects.toThrow();
+		expect(
+			await readFile(
+				join(root, ".out/desktop/release/linux-unpacked/resources/game/cached.serapack"),
+				"utf8",
+			),
+		).toBe("prebuilt release bytes");
+		const invocation = await readFile(join(root, "package-invocations"), "utf8");
+		expect(invocation).toBe(
+			"--config electron-builder.yml --linux AppImage --x64 --publish never\n",
+		);
+		await expect(
+			runFn("package-linux", {
+				...env,
+				FAIL_VERIFY: "1",
+			}),
+		).rejects.toThrow();
+		expect(await readFile(join(root, "package-invocations"), "utf8")).toBe(invocation);
 	});
 
 	it("verifies a cached pack without checking out authored game files", async () => {
