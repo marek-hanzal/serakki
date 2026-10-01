@@ -10,7 +10,7 @@ export const Route = createFileRoute("/editor/$projectId/artwork/")({
 			from: artworkRouteId,
 		});
 		const navigateFn = useNavigate({
-			from: Route.fullPath,
+			from: "/editor/$projectId/artwork/",
 		});
 		return (
 			<EditorArtworkManager

@@ -1,13 +1,13 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, useNavigate } from "@tanstack/react-router";
 
 import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
 import { EditorImageManager } from "~/image-authoring/ui/EditorImageManager";
 
 export const Route = createFileRoute("/editor/$projectId/images/")({
 	component: () => {
-		const search = Route.useSearch();
+		const search = getRouteApi("/editor/$projectId/images/").useSearch();
 		const navigateFn = useNavigate({
-			from: Route.fullPath,
+			from: "/editor/$projectId/images/",
 		});
 		const updateSearchFn = (change: {
 			readonly filter?: ImageCatalogFilterSchema.Type;

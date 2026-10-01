@@ -1,26 +1,20 @@
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { useAtomSet } from "@effect/atom-react";
-import { useRouter } from "@tanstack/react-router";
-import { Effect, Fiber } from "effect";
+import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { useEffect, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { useEditorProjectRefreshController } from "~/authoring-session/ui/useEditorProjectRefreshController";
 import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { readRendererLifecycleFx } from "~/application-runtime/fx/readRendererLifecycleFx";
+import { useEditorHostNavigation } from "~/authoring-shell/ui/EditorHostNavigation";
 
 const waitForEditorProjectWritesCommandAtom = RendererCommandRuntime.fn(() =>
 	Effect.gen(function* () {
 		const repository = yield* ProjectRepository;
-		const catalog = yield* SerapackCatalog;
-		yield* Effect.all([
-			repository.awaitIdleFx,
-			catalog.awaitIdleFx,
-		]);
+		yield* repository.awaitIdleFx;
 	}),
 ).pipe(Atom.setIdleTTL(0));
 
@@ -31,6 +25,7 @@ export namespace useEditorShellCommands {
 
 	export interface Output {
 		readonly exit: {
+			readonly backFn: () => void;
 			readonly closeFn: () => void;
 			readonly disabled: boolean;
 			readonly pending: boolean;
@@ -50,7 +45,7 @@ export const useEditorShellCommands = ({
 }: useEditorShellCommands.Props): useEditorShellCommands.Output => {
 	const owner = useEditorUnsavedChangesOwner();
 	const writeAdmission = RendererRuntime.runSync(ProjectWriteAdmission);
-	const router = useRouter();
+	const hostNavigation = useEditorHostNavigation();
 	const waitForProjectWritesFn = useAtomSet(waitForEditorProjectWritesCommandAtom, {
 		mode: "promise",
 	});
@@ -60,46 +55,46 @@ export const useEditorShellCommands = ({
 		projectId,
 	});
 
-	useEffect(() => {
-		const subscription = RendererRuntime.runFork(
-			Effect.scoped(
-				Effect.gen(function* () {
-					const lifecycle = yield* readRendererLifecycleFx();
-					yield* lifecycle.subscribeCloseFailuresFx(() => setExitPendingFn(false));
-					yield* Effect.never;
-				}),
-			),
-		);
-		return () => {
-			RendererRuntime.runFork(Fiber.interrupt(subscription));
-		};
-	}, []);
-
-	const closeFn = async () => {
-		if (exitPending || refresh.pending || writeAdmission.isNavigationBlockedFn()) return;
-		setExitPendingFn(true);
-		try {
-			if (!(await owner.requestLeaveFn())) return;
-			await waitForProjectWritesFn(undefined);
-			if (writeAdmission.isNavigationBlockedFn()) return;
-			void router
-				.navigate({
-					to: "/main-menu",
-				})
-				.catch(() => undefined);
-		} catch {
-			// A failed write wait leaves the Editor available for another exit attempt.
-		} finally {
-			setExitPendingFn(false);
-		}
-	};
-
-	return {
-		exit: {
-			closeFn: () => void closeFn(),
+	const closeFn = useCallback(
+		async (reason: "exit" | "back") => {
+			if (exitPending || refresh.pending || writeAdmission.isNavigationBlockedFn()) return;
+			setExitPendingFn(true);
+			try {
+				if (!(await owner.requestLeaveFn())) return;
+				await waitForProjectWritesFn(undefined);
+				if (writeAdmission.isNavigationBlockedFn()) return;
+				await hostNavigation.leaveFn(reason);
+			} catch {
+				// A failed write wait or host leave keeps the Editor available for another attempt.
+			} finally {
+				setExitPendingFn(false);
+			}
+		},
+		[
+			exitPending,
+			refresh.pending,
+			writeAdmission,
+			owner,
+			waitForProjectWritesFn,
+			hostNavigation,
+		],
+	);
+	const exit = useMemo(
+		() => ({
+			backFn: () => void closeFn("back"),
+			closeFn: () => void closeFn("exit"),
 			disabled: exitPending || refresh.pending,
 			pending: exitPending,
-		},
+		}),
+		[
+			closeFn,
+			exitPending,
+			refresh.pending,
+		],
+	);
+
+	return {
+		exit,
 		refresh: {
 			disabled: refresh.disabled,
 			pending: refresh.pending,

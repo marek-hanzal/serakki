@@ -1,12 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi } from "@tanstack/react-router";
 
 import { ProjectNotes } from "~/project-note/ui/ProjectNotes";
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 
 export const Route = createFileRoute("/editor/$projectId/artwork/$resourceUid/detail/notes")({
 	component: () => {
-		const { projectId, resourceUid } = Route.useParams();
-		const search = Route.useSearch();
+		const { projectId, resourceUid } = getRouteApi(
+			"/editor/$projectId/artwork/$resourceUid/detail/notes",
+		).useParams();
+		const search = getRouteApi(
+			"/editor/$projectId/artwork/$resourceUid/detail/notes",
+		).useSearch();
 		const collection = useProjectNotes(projectId);
 		return (
 			<ProjectNotes

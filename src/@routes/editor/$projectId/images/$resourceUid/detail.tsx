@@ -1,12 +1,20 @@
 import { match } from "ts-pattern";
-import { createFileRoute, Outlet, useChildMatches, useSearch } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	getRouteApi,
+	Outlet,
+	useChildMatches,
+	useSearch,
+} from "@tanstack/react-router";
 
 import { EditorImageSectionHelp } from "~/image-authoring/ui/EditorImageSectionHelp";
 import { EditorPngDetail } from "~/resource-authoring/ui/EditorPngDetail";
 
 export const Route = createFileRoute("/editor/$projectId/images/$resourceUid/detail")({
 	component: () => {
-		const { resourceUid } = Route.useParams();
+		const { resourceUid } = getRouteApi(
+			"/editor/$projectId/images/$resourceUid/detail",
+		).useParams();
 		const search = useSearch({
 			from: "/editor/$projectId/images",
 		});

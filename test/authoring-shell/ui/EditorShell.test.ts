@@ -27,7 +27,9 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 
 import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
-import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { EditorShell, useEditorShellExit } from "~/authoring-shell/ui/EditorShell";
+import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
 import { useEditorActiveWorkspace } from "~/authoring-shell/ui/useEditorActiveWorkspace";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 
@@ -134,6 +136,16 @@ const ActiveWorkspaceProbe = () =>
 		useEditorActiveWorkspace("editor-test"),
 	);
 
+const OuterBackProbe = () => {
+	const exit = useEditorShellExit();
+	return createElement(EditorHistoryBackButton, {
+		"data-ui": "OuterBackProbe",
+		to: ".",
+		disabled: exit.disabled,
+		onFallbackFn: exit.backFn,
+	});
+};
+
 const createTestRouter = ({
 	artworkLoader,
 	dirty = false,
@@ -155,6 +167,7 @@ const createTestRouter = ({
 					"div",
 					null,
 					createElement(ActiveWorkspaceProbe),
+					createElement(OuterBackProbe),
 					createElement(Outlet),
 				),
 			),
@@ -182,6 +195,11 @@ const createTestRouter = ({
 	});
 	return createRouter({
 		routeTree: rootRoute.addChildren([
+			createRoute({
+				getParentRoute: () => rootRoute,
+				path: "/serapacks",
+				component: () => createElement("p", null, "Your games"),
+			}),
 			createRoute({
 				getParentRoute: () => rootRoute,
 				path: "/main-menu",
@@ -228,9 +246,20 @@ const renderRouter = async (router: ReturnType<typeof createTestRouter>) => {
 				createElement(
 					TranslationTestProvider,
 					null,
-					createElement(RouterProvider, {
-						router,
-					}),
+					createElement(
+						EditorHostNavigationProvider,
+						{
+							value: {
+								leaveFn: (reason) =>
+									router.navigate({
+										to: reason === "back" ? "/serapacks" : "/main-menu",
+									}),
+							},
+						},
+						createElement(RouterProvider, {
+							router,
+						}),
+					),
 				),
 			),
 		);
@@ -251,6 +280,38 @@ const readActiveWorkspace = (container: HTMLElement) =>
 	container.querySelector('[data-ui="ActiveWorkspaceProbe"]')?.textContent;
 
 describe("EditorShell", () => {
+	it("uses the same guarded shell exit when an outer Back has no earlier history", async () => {
+		const router = createTestRouter({});
+		const { container } = await renderRouter(router);
+		const writes = gate();
+		const awaitIdleFn = vi.fn(async () => {
+			await writes.promise;
+			return {
+				type: "success" as const,
+				value: undefined,
+			};
+		});
+		Object.defineProperty(window.serakki, "editor", {
+			configurable: true,
+			value: {
+				awaitIdleFn,
+			},
+		});
+		const back = container.querySelector<HTMLAnchorElement>('[data-ui="OuterBackProbe"]');
+		const close = container.querySelector<HTMLButtonElement>('[data-ui="EditorExit"]');
+		if (back === null || close === null) throw new Error("Missing Editor navigation controls.");
+		try {
+			await act(async () => back.click());
+			await vi.waitFor(() => expect(awaitIdleFn).toHaveBeenCalledOnce());
+			expect(router.state.location.pathname).toBe("/editor/editor-test/build");
+			expect(close.disabled).toBe(true);
+			await act(async () => writes.resolve());
+			await vi.waitFor(() => expect(router.state.location.pathname).toBe("/serapacks"));
+		} finally {
+			writes.resolve();
+		}
+	});
+
 	it("opens the item Spotlight through Mod+Shift+K and navigates to the selected detail", async () => {
 		const router = createTestRouter({});
 		const { container } = await renderRouter(router);

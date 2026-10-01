@@ -1,3 +1,4 @@
+import { createEditorRouteTreeGeneratorFn } from "./scripts/createEditorRouteTreeGeneratorFn.ts";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import viteReact from "@vitejs/plugin-react";
@@ -85,6 +86,11 @@ export default defineConfig({
 				tmpDir: ".out/cache/tanstack",
 				autoCodeSplitting: false,
 				quoteStyle: "double",
+				plugins: [
+					createEditorRouteTreeGeneratorFn(
+						fileURLToPath(new URL("./src/editor-entry/ui/_route.ts", import.meta.url)),
+					),
+				],
 			}),
 			tailwindcss(),
 			viteReact(),

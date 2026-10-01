@@ -6,7 +6,7 @@ import { UnitsDetail } from "~/item-authoring/ui/UnitsDetail";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { ItemChain } from "~/item-chain/ui/ItemChain";
 import { MergesCollectionDetail } from "~/item-authoring/ui/MergesCollectionDetail";
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, redirect, useNavigate } from "@tanstack/react-router";
 
 import { ConnectionsSection } from "~/item-authoring/ui/ConnectionsSection";
 import { DeleteSection } from "~/item-authoring/ui/DeleteSection";
@@ -58,10 +58,14 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/d
 		});
 	},
 	component: () => {
-		const { itemUid, sectionId } = Route.useParams();
-		const search = Route.useSearch();
+		const { itemUid, sectionId } = getRouteApi(
+			"/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
+		).useParams();
+		const search = getRouteApi(
+			"/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
+		).useSearch();
 		const navigateFn = useNavigate({
-			from: Route.fullPath,
+			from: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
 		});
 		const item = useItemByUid(itemUid);
 		const section = readSectionIdFn(sectionId);

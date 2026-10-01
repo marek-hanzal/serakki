@@ -19,12 +19,19 @@ export const EditorHistoryBackButton = <
 >(
 	props: ButtonLinkProps<TRouter, TFrom, TTo, TMaskFrom, TMaskTo> & {
 		readonly children?: ReactNode;
+		readonly onFallbackFn?: () => void;
 	},
 ) => {
+	const onFallbackFn = props.onFallbackFn;
+	// A fresh typed copy preserves Router's conditional Params/Search contract through this wrapper.
+	const linkProps: typeof props = {
+		...props,
+	};
+	Reflect.deleteProperty(linkProps, "onFallbackFn");
 	const historyBackFn = useEditorHistoryBack();
 	return (
 		<ButtonLink<TRouter, TFrom, TTo, TMaskFrom, TMaskTo>
-			{...props}
+			{...linkProps}
 			className={props.className ?? editorBackLinkClassName}
 			onClick={(event) => {
 				const handlesCurrentTabClick =
@@ -37,7 +44,17 @@ export const EditorHistoryBackButton = <
 					props.onClick?.(event);
 					return;
 				}
-				if (historyBackFn(() => props.onClick?.(event))) event.preventDefault();
+				if (
+					historyBackFn(() => {
+						if (onFallbackFn === undefined) {
+							props.onClick?.(event);
+							return;
+						}
+						event.preventDefault();
+						onFallbackFn();
+					})
+				)
+					event.preventDefault();
 			}}
 			preload={false}
 			replace

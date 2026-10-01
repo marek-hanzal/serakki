@@ -1,10 +1,12 @@
-import { createFileRoute, useParams } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, useParams } from "@tanstack/react-router";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorRetainedSource } from "~/authoring-session/ui/useEditorRetainedSource";
 import { TemplateForm } from "~/template-authoring/ui/TemplateForm";
 export const Route = createFileRoute("/editor/$projectId/templates/$templateUid/form")({
 	component: () => {
-		const { templateUid } = Route.useParams();
+		const { templateUid } = getRouteApi(
+			"/editor/$projectId/templates/$templateUid/form",
+		).useParams();
 		const params = useParams({
 			strict: false,
 		});

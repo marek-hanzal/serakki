@@ -1,10 +1,12 @@
-import { createFileRoute, useSearch } from "@tanstack/react-router";
+import { createFileRoute, useSearch, getRouteApi } from "@tanstack/react-router";
 
 import { EditorImageDeleteSection } from "~/image-authoring/ui/EditorImageDeleteSection";
 
 export const Route = createFileRoute("/editor/$projectId/images/$resourceUid/detail/delete")({
 	component: () => {
-		const { resourceUid } = Route.useParams();
+		const { resourceUid } = getRouteApi(
+			"/editor/$projectId/images/$resourceUid/detail/delete",
+		).useParams();
 		const search = useSearch({
 			from: "/editor/$projectId/images",
 		});

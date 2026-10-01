@@ -7,7 +7,7 @@ const fxOperationPattern = "^(?:website/)?src/[^\\n]*(?:/fx/|Fx[.]tsx?$)";
 const uiModulePattern = "^(?:website/)?src/(?:ui|[^\\n]*/ui)(?:/|$)";
 const routeModulePattern = "^(?:website/)?src/@routes(?:/|$)";
 const routeCompositionPattern =
-	"^(?:(?:website/)?src/@routes(?:/|$)|(?:website/)?src/_route[.]ts$)";
+	"^(?:(?:website/)?src/@routes(?:/|$)|(?:website/)?src/_route[.]ts$|src/editor-entry/ui/_route[.]ts$)";
 const electronContractPattern = "^electron/contract(?:/|$)";
 const electronPreloadPattern = "^electron/preload(?:/|$)";
 const editorTransportPayloadSchemaPattern =

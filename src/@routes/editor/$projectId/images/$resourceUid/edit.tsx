@@ -1,10 +1,12 @@
-import { createFileRoute, useSearch } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, useSearch } from "@tanstack/react-router";
 
 import { EditorPngEdit } from "~/resource-authoring/ui/EditorPngEdit";
 
 export const Route = createFileRoute("/editor/$projectId/images/$resourceUid/edit")({
 	component: () => {
-		const { resourceUid } = Route.useParams();
+		const { resourceUid } = getRouteApi(
+			"/editor/$projectId/images/$resourceUid/edit",
+		).useParams();
 		const search = useSearch({
 			from: "/editor/$projectId/images",
 		});

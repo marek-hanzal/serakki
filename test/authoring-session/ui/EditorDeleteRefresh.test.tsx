@@ -24,6 +24,7 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
 import { EditorArtworkDeleteSection } from "~/artwork-authoring/ui/EditorArtworkDeleteSection";
 import { EditorArtworkDetail } from "~/artwork-authoring/ui/EditorArtworkDetail";
 import { EditorArtworkSectionHelp } from "~/artwork-authoring/ui/EditorArtworkSectionHelp";
@@ -208,7 +209,15 @@ it.each([
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
 					<TranslationTestProvider>
-						<RouterProvider router={router} />
+						<EditorHostNavigationProvider
+							value={{
+								leaveFn: async () => {
+									throw new Error("Unexpected host exit.");
+								},
+							}}
+						>
+							<RouterProvider router={router} />
+						</EditorHostNavigationProvider>
 					</TranslationTestProvider>
 				</RegistryContext.Provider>,
 			),

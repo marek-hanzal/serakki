@@ -1,25 +1,19 @@
-import type { ManagedRuntime } from "effect";
-import type { AtomRegistry } from "effect/reactivity/AtomRegistry";
-import type { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import type { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
-import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
-import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import type { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import type { Effect, Exit } from "effect";
 
-/** Route execution borrows services; it never selects or disposes the renderer host. */
+/**
+ * Route execution borrows a host's dynamic service boundary, never installs or disposes it.
+ * Each product entry admits the required services; individual Effect programs retain their requirements.
+ */
 export interface RootContext {
-	readonly rendererRuntime: Pick<
-		ManagedRuntime.ManagedRuntime<
-			| AtomRegistry
-			| RendererLifecycle
-			| CheatAvailabilityPreferences
-			| EditorBoardGameResource
-			| GameSaveStorage
-			| GameEngineResourceFx
-			| ProjectRepository,
-			never
-		>,
-		"runSync" | "runPromise" | "runPromiseExit"
-	>;
+	readonly rendererRuntime: {
+		runSync<A, E>(effect: Effect.Effect<A, E, unknown>): A;
+		runPromise<A, E>(
+			effect: Effect.Effect<A, E, unknown>,
+			options?: Effect.RunOptions,
+		): Promise<A>;
+		runPromiseExit<A, E>(
+			effect: Effect.Effect<A, E, unknown>,
+			options?: Effect.RunOptions,
+		): Promise<Exit.Exit<A, E>>;
+	};
 }

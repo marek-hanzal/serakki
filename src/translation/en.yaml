@@ -186,6 +186,8 @@ Available:
   value: Available
 Available for this job.:
   value: Available for this job.
+Back:
+  value: Back
 Base artwork:
   value: Base artwork
 Base tile scale:
@@ -890,8 +892,6 @@ Local drop:
   value: Local drop
 Loose-kill:
   value: Wait for output
-Main menu:
-  value: Main menu
 Major:
   value: Major
 Make a new game:

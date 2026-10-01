@@ -1,3 +1,4 @@
+import { createEditorRouteTreeGeneratorFn } from "./scripts/createEditorRouteTreeGeneratorFn.ts";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
@@ -30,6 +31,11 @@ export default defineConfig({
 				generatedRouteTree: "./_route.ts",
 				tmpDir: ".out/cache/tanstack-start",
 				quoteStyle: "double",
+				plugins: [
+					createEditorRouteTreeGeneratorFn(
+						fileURLToPath(new URL("./src/editor-entry/ui/_route.ts", import.meta.url)),
+					),
+				],
 			},
 		}),
 		nitro({

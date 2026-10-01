@@ -1,7 +1,7 @@
 import { match } from "ts-pattern";
 import { TimerSection } from "~/item-authoring/ui/TimerSection";
 import { UnitsSection } from "~/item-authoring/ui/UnitsSection";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, redirect } from "@tanstack/react-router";
 
 import { ArtworkSection } from "~/item-authoring/ui/ArtworkSection";
 import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
@@ -24,7 +24,9 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/f
 		});
 	},
 	component: () => {
-		const { sectionId } = Route.useParams();
+		const { sectionId } = getRouteApi(
+			"/editor/$projectId/editor/items/$itemUid/form/$sectionId",
+		).useParams();
 		const section = readSectionIdFn(sectionId, "form");
 		return match(section)
 			.with("identity", () => {

@@ -1,6 +1,6 @@
 import { match } from "ts-pattern";
 import { ProjectIntroductionDetail } from "~/project-authoring/ui/ProjectIntroductionDetail";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, redirect } from "@tanstack/react-router";
 
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { ProjectBoardDetail } from "~/project-authoring/ui/ProjectBoardDetail";
@@ -34,8 +34,10 @@ export const Route = createFileRoute("/editor/$projectId/project/detail/$section
 		});
 	},
 	component: () => {
-		const { sectionId } = Route.useParams();
-		const { space } = Route.useSearch();
+		const { sectionId } = getRouteApi(
+			"/editor/$projectId/project/detail/$sectionId",
+		).useParams();
+		const { space } = getRouteApi("/editor/$projectId/project/detail/$sectionId").useSearch();
 		const project = useEditorProject();
 		return match(readProjectSectionIdFn(sectionId))
 			.with("introduction", () => {

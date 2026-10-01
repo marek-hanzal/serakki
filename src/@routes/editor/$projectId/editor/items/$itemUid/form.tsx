@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, useParams } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, Outlet, useParams } from "@tanstack/react-router";
 import { Form } from "~/item-authoring/ui/Form";
 import type { OptionalCapability } from "~/item-authoring/type/Section";
 import { readSectionIdFn } from "~/item-authoring/fn/readSectionIdFn";
@@ -97,7 +97,9 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/f
 		};
 	},
 	component: () => {
-		const { itemUid } = Route.useParams();
+		const { itemUid } = getRouteApi(
+			"/editor/$projectId/editor/items/$itemUid/form",
+		).useParams();
 		const {
 			defaultTitle,
 			enable,
@@ -111,7 +113,7 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/$itemUid/f
 			outcomeRoll,
 			outcomeIndex,
 			resourceUid,
-		} = Route.useSearch();
+		} = getRouteApi("/editor/$projectId/editor/items/$itemUid/form").useSearch();
 		const params = useParams({
 			strict: false,
 		});

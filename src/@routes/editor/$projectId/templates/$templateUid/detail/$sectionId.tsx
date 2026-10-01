@@ -1,5 +1,5 @@
 import { match } from "ts-pattern";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, redirect } from "@tanstack/react-router";
 import { TemplateDetail } from "~/template-authoring/ui/TemplateDetail";
 export const Route = createFileRoute("/editor/$projectId/templates/$templateUid/detail/$sectionId")(
 	{
@@ -22,7 +22,9 @@ export const Route = createFileRoute("/editor/$projectId/templates/$templateUid/
 			});
 		},
 		component: () => {
-			const { templateUid, sectionId } = Route.useParams();
+			const { templateUid, sectionId } = getRouteApi(
+				"/editor/$projectId/templates/$templateUid/detail/$sectionId",
+			).useParams();
 			return (
 				<TemplateDetail
 					key={templateUid}

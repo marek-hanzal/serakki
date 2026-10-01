@@ -20,6 +20,7 @@
 			"!**/results",
 			"!**/node_modules",
 			"!src/_route.ts",
+			"!src/editor-entry/ui/_route.ts",
 			"!website/src/_route.ts"
 		]
 	},

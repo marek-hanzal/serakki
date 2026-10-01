@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, useNavigate } from "@tanstack/react-router";
 import type { selectItemCollectionFn } from "~/item-authoring/fn/selectItemCollectionFn";
 import { List } from "~/item-authoring/ui/List";
 
@@ -14,9 +14,9 @@ export const Route = createFileRoute("/editor/$projectId/editor/items/list")({
 			typeof search.query === "string" && search.query.length > 0 ? search.query : undefined,
 	}),
 	component: () => {
-		const search = Route.useSearch();
+		const search = getRouteApi("/editor/$projectId/editor/items/list").useSearch();
 		const navigateFn = useNavigate({
-			from: Route.fullPath,
+			from: "/editor/$projectId/editor/items/list",
 		});
 
 		return (

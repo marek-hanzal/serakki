@@ -1,0 +1,153 @@
+import {
+	createRootRouteWithContext,
+	createRoute,
+	createRouter,
+	Outlet,
+	type RouterHistory,
+} from "@tanstack/react-router";
+import { Effect, Exit, Cause } from "effect";
+
+import type { RootContext } from "~/application-shell/context/RootContext";
+import {
+	EditorHostNavigationProvider,
+	type EditorHostNavigation,
+} from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import { Canvas } from "~/ui/ui/Canvas";
+import { createEditorRoutesFx } from "~/editor-entry/ui/_route";
+
+export namespace createEditorRouterFx {
+	export interface Props {
+		readonly context: RootContext;
+		readonly history: RouterHistory;
+		readonly navigation: EditorHostNavigation;
+	}
+}
+
+/** Owns isolated Editor route work; leaving this Scope retires producers before the live Board. */
+export const createEditorRouterFx = Effect.fn("createEditorRouterFx")(function* ({
+	context,
+	history,
+	navigation,
+}: createEditorRouterFx.Props) {
+	const owner = yield* Effect.promise(() =>
+		context.rendererRuntime.runPromise(EditorBoardGameResource),
+	);
+	const controller = new AbortController();
+	const pending = new Set<Promise<unknown>>();
+	const trackFn = <Value,>(promise: Promise<Value>) => {
+		pending.add(promise);
+		void promise.then(
+			() => pending.delete(promise),
+			() => pending.delete(promise),
+		);
+		return promise;
+	};
+	const execution: RootContext["rendererRuntime"] = {
+		runSync: (effect) => {
+			if (controller.signal.aborted) throw new Error("Editor route session has closed.");
+			return context.rendererRuntime.runSync(effect);
+		},
+		runPromise: (effect, options) =>
+			controller.signal.aborted
+				? Promise.reject(new Error("Editor route session has closed."))
+				: trackFn(
+						context.rendererRuntime.runPromise(effect, {
+							...options,
+							signal:
+								options?.signal === undefined
+									? controller.signal
+									: AbortSignal.any([
+											controller.signal,
+											options.signal,
+										]),
+						}),
+					),
+		runPromiseExit: (effect, options) =>
+			controller.signal.aborted
+				? Promise.resolve(
+						Exit.failCause(Cause.die(new Error("Editor route session has closed."))),
+					)
+				: trackFn(
+						context.rendererRuntime.runPromiseExit(effect, {
+							...options,
+							signal:
+								options?.signal === undefined
+									? controller.signal
+									: AbortSignal.any([
+											controller.signal,
+											options.signal,
+										]),
+						}),
+					),
+	};
+	const rootRoute = createRootRouteWithContext<RootContext>()({
+		component: () => (
+			<Canvas>
+				<Outlet />
+			</Canvas>
+		),
+	});
+	const editorRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		path: "editor",
+		component: () => (
+			<EditorHostNavigationProvider value={navigation}>
+				<Outlet />
+			</EditorHostNavigationProvider>
+		),
+	});
+	const projectRoute = yield* createEditorRoutesFx(editorRoute);
+	const onEnterFn = projectRoute.options.onEnter;
+	const onStayFn = projectRoute.options.onStay;
+	const onLeaveFn = projectRoute.options.onLeave;
+	projectRoute.update({
+		onEnter: (match) => {
+			if (!controller.signal.aborted) onEnterFn?.(match);
+		},
+		onStay: (match) => {
+			if (!controller.signal.aborted) onStayFn?.(match);
+		},
+		onLeave: (match) => {
+			if (!controller.signal.aborted) onLeaveFn?.(match);
+		},
+	});
+	const router = createRouter({
+		routeTree: rootRoute.addChildren([
+			editorRoute.addChildren([
+				projectRoute,
+			]),
+		]),
+		context: {
+			rendererRuntime: execution,
+		},
+		history,
+		isServer: false,
+		defaultPreload: false,
+	});
+	yield* Effect.addFinalizer(() =>
+		Effect.gen(function* () {
+			// React's Transitioner scheduler may await a commit effect after this view unmounts.
+			// Retire it before aborting loaders so cancellation can settle the router's own transaction.
+			router.startTransition = async (updateFn) => {
+				updateFn();
+				return false;
+			};
+			// Transitioner has no unmount settlement for an acknowledgement already handed to Matches.
+			// Clear its exact typed owner before settling, matching TanStack's settleOwner protocol.
+			const acknowledgement = router._rendered;
+			const settleFn = acknowledgement?.[1];
+			if (acknowledgement !== undefined) acknowledgement.length = 0;
+			settleFn?.(false);
+			controller.abort();
+			router.clearCache();
+			yield* Effect.promise(() =>
+				Promise.allSettled([
+					...pending,
+				]),
+			);
+			yield* owner.releaseCurrentFx.pipe(Effect.orDie);
+		}),
+	);
+	return router;
+});

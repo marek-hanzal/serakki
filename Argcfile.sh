@@ -491,7 +491,8 @@ translations:sync() {
 
 # @cmd Regenerate the renderer route tree without building the application
 routes() {
-	node --input-type=module -e '
+	tsx --input-type=module -e '
+		import { createEditorRouteTreeGeneratorFn } from "./scripts/createEditorRouteTreeGeneratorFn.ts";
 		import { Generator, getConfig } from "@tanstack/router-generator";
 		const config = getConfig({
 			target: "react",
@@ -500,6 +501,7 @@ routes() {
 			tmpDir: ".out/cache/tanstack",
 			autoCodeSplitting: false,
 			quoteStyle: "double",
+			plugins: [createEditorRouteTreeGeneratorFn(`${process.cwd()}/src/editor-entry/ui/_route.ts`)],
 		});
 		await new Generator({ config, root: process.cwd() }).run();
 	'

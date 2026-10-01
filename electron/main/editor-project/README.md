@@ -172,3 +172,5 @@ Usually not affected:
 - Gameplay Runtime, Tick and production behavior.
 - Graph relationship queries and Pixi presentation.
 - Serapack catalog selection unless Build/install or portable source semantics change.
+
+The standalone [`Editor entry`](../../../src/editor-entry/ui/mountEditorFx.tsx) reuses the same project and tool routes with a host-owned container and leave destination. It does not import desktop admission, Launcher or installed-Game routes. Its caller Scope retires route work before releasing the selected Board; the filesystem repository, native catalog and close handshake remain desktop composition. This boundary adds no browser repository.

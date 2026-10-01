@@ -22,6 +22,7 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
 import { useEditorPngEditController } from "~/resource-authoring/ui/useEditorPngEditController";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import {
@@ -187,9 +188,19 @@ it("drains admitted artwork validation, commit and publication before hard Refre
 					createElement(
 						TranslationTestProvider,
 						null,
-						createElement(RouterProvider, {
-							router,
-						}),
+						createElement(
+							EditorHostNavigationProvider,
+							{
+								value: {
+									leaveFn: async () => {
+										throw new Error("Unexpected host exit.");
+									},
+								},
+							},
+							createElement(RouterProvider, {
+								router,
+							}),
+						),
 					),
 				),
 			),

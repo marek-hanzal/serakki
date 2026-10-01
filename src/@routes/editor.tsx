@@ -1,11 +1,41 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, Outlet, useRouter } from "@tanstack/react-router";
+import { useMemo } from "react";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { Effect } from "effect";
 
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { refreshEditorServiceStatusFx } from "~/project-authoring/fx/refreshEditorServiceStatusFx";
 
-/** Joins installed ownership; active Games still leave through their final-save route. */
+const DesktopEditorContainer = () => {
+	const router = useRouter();
+	const navigation = useMemo(
+		() => ({
+			leaveFn: async (reason: "exit" | "back") => {
+				await router.options.context.rendererRuntime.runPromise(
+					SerapackCatalog.pipe(Effect.flatMap((catalog) => catalog.awaitIdleFx)),
+				);
+				await router.navigate({
+					to: reason === "back" ? "/serapacks" : "/main-menu",
+				});
+			},
+		}),
+		[
+			router,
+		],
+	);
+	return (
+		<div className="h-dvh min-h-0">
+			<EditorHostNavigationProvider value={navigation}>
+				<Outlet />
+			</EditorHostNavigationProvider>
+		</div>
+	);
+};
+
+/** Desktop entry joins installed ownership; active Games still leave through their final-save route. */
 export const Route = createFileRoute("/editor")({
+	component: DesktopEditorContainer,
 	beforeLoad: async ({ abortController, context, preload }) => {
 		if (preload) return;
 		const resource = await context.rendererRuntime.runPromise(

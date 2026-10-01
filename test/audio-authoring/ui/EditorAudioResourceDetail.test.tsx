@@ -22,6 +22,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
 import { EditorAudioResourceDetail } from "~/audio-authoring/ui/EditorAudioResourceDetail";
 import type { Project } from "~/project-authoring/type/Project";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
@@ -269,7 +270,15 @@ it.each([
 									},
 								}}
 							>
-								<RouterProvider router={router} />
+								<EditorHostNavigationProvider
+									value={{
+										leaveFn: async () => {
+											throw new Error("Unexpected host exit.");
+										},
+									}}
+								>
+									<RouterProvider router={router} />
+								</EditorHostNavigationProvider>
 							</HotkeysProvider>
 						</TranslationTestProvider>
 					</RegistryContext.Provider>,

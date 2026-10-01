@@ -14,6 +14,7 @@ import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 import { selectItemCollectionFn } from "~/item-authoring/fn/selectItemCollectionFn";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
+import { useEditorShellExit } from "~/authoring-shell/ui/EditorShell";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import { CreateItemLink } from "~/item-authoring/ui/CreateItemLink";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
@@ -39,6 +40,7 @@ export const List = ({
 	readonly onViewChangeFn: (view: selectItemCollectionFn.View) => void;
 }) => {
 	const project = useEditorProject();
+	const exit = useEditorShellExit();
 	const translator = useTranslator();
 	const notes = useProjectNotes(project.projectId);
 	const notedItemUids = useMemo(
@@ -148,7 +150,11 @@ export const List = ({
 			fillContent={filteredItems.length === 0}
 			header={
 				<header className="flex min-w-0 flex-wrap items-center gap-2">
-					<EditorHistoryBackButton to="/serapacks" />
+					<EditorHistoryBackButton
+						to="."
+						disabled={exit.disabled}
+						onFallbackFn={exit.backFn}
+					/>
 					<SearchInput
 						value={query}
 						containerClassName="min-w-64 flex-1"

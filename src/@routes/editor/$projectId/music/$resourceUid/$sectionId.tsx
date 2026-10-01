@@ -1,5 +1,5 @@
 import { match } from "ts-pattern";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, getRouteApi } from "@tanstack/react-router";
 import { EditorAudioResourceDetail } from "~/audio-authoring/ui/EditorAudioResourceDetail";
 export const Route = createFileRoute("/editor/$projectId/music/$resourceUid/$sectionId")({
 	beforeLoad: ({ params }) => {
@@ -20,7 +20,9 @@ export const Route = createFileRoute("/editor/$projectId/music/$resourceUid/$sec
 			});
 	},
 	component: () => {
-		const { resourceUid, sectionId } = Route.useParams();
+		const { resourceUid, sectionId } = getRouteApi(
+			"/editor/$projectId/music/$resourceUid/$sectionId",
+		).useParams();
 		return (
 			<EditorAudioResourceDetail
 				key={`${resourceUid}:${sectionId}`}

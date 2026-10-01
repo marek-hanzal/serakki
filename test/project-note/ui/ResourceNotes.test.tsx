@@ -62,6 +62,16 @@ vi.mock("~/ui/ui/Button", async (importOriginalFn) => ({
 }));
 vi.mock("@tanstack/react-router", async (importOriginalFn) => ({
 	...(await importOriginalFn<typeof import("@tanstack/react-router")>()),
+	getRouteApi: () => ({
+		useParams: () => ({
+			projectId: "project-one",
+			resourceUid: "asset-water",
+		}),
+		useSearch: () => ({
+			filter: "unused",
+			query: "asset",
+		}),
+	}),
 	Link: ({ children }: { readonly children: ReactNode }) => createElement("a", {}, children),
 }));
 vi.mock("~/ui/ui/Tooltip", () => ({
@@ -79,14 +89,6 @@ const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: Array<AtomRegistry.AtomRegistry> = [];
 
 beforeEach(() => {
-	vi.spyOn(ArtworkNotesRoute, "useParams").mockReturnValue({
-		projectId: "project-one",
-		resourceUid: "asset-water",
-	});
-	vi.spyOn(ArtworkNotesRoute, "useSearch").mockReturnValue({
-		filter: "unused",
-		query: "asset",
-	});
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
 		value: {
