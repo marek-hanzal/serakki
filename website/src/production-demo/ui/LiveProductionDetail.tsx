@@ -33,8 +33,8 @@ const ProductionLines = ({ ownerItemId }: { readonly ownerItemId: string }) => {
 	);
 };
 
-export default function LiveProductionDetail() {
-	const { session, ownerItemId, failed } = useProductionDemoController();
+export default function LiveProductionDetail(props: useProductionDemoController.Props) {
+	const { session, ownerItemId, failed } = useProductionDemoController(props);
 	let content = <p className="production-demo-status">Opening the workshop…</p>;
 	if (failed)
 		content = (
@@ -58,12 +58,24 @@ export default function LiveProductionDetail() {
 		>
 			<header className="production-demo-heading">
 				<ItemArtwork
-					sourceUrl="/media/production-demo/workshop.webp"
+					sourceUrl={
+						props.healing
+							? "/media/healing-demo/healing-kit.png"
+							: "/media/production-demo/workshop.webp"
+					}
 					size="lg"
 				/>
 				<div>
-					<h3>The Department of Good Intentions</h3>
-					<p>Two short recipes. A few supplies. Plenty of room for a glorious mistake.</p>
+					<h3>
+						{props.healing
+							? "The Department of Second Chances"
+							: "The Department of Good Intentions"}
+					</h3>
+					<p>
+						{props.healing
+							? "Two recipes. One bear worth saving."
+							: "Two short recipes. A few supplies. Plenty of room for a glorious mistake."}
+					</p>
 				</div>
 			</header>
 			<div className="production-demo-lines">{content}</div>

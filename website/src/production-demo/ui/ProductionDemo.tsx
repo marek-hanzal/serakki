@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
+import type { useProductionDemoController } from "./useProductionDemoController";
 
 const LiveProductionDetail = lazy(() => import("./LiveProductionDetail"));
 
@@ -7,10 +8,14 @@ const LiveProductionDetail = lazy(() => import("./LiveProductionDetail"));
 export function ProductionDemo({
 	autoStart = true,
 	showPreview = true,
+	healing = false,
+	onCureFn,
+	onRestartFn,
 }: {
 	readonly autoStart?: boolean;
 	readonly showPreview?: boolean;
-}) {
+	readonly onRestartFn?: () => void;
+} & useProductionDemoController.Props) {
 	const [started, setStarted] = useState(false);
 	const [generation, setGeneration] = useState(0);
 	useEffect(() => {
@@ -37,20 +42,27 @@ export function ProductionDemo({
 			<div className="production-demo-frame">
 				{started ? (
 					<Suspense fallback={preview}>
-						<LiveProductionDetail key={generation} />
+						<LiveProductionDetail
+							key={generation}
+							healing={healing}
+							onCureFn={onCureFn}
+						/>
 					</Suspense>
 				) : (
 					preview
 				)}
 			</div>
 			<div className="demo-board-controls pr-6">
-				<p>
-					Click an ingredient to bring it over. Right-click to put it back. Click a recipe
-					to plan a batch — up to three at a time.
-				</p>
+				{!healing && (
+					<p>
+						Click an ingredient to bring it over. Right-click to put it back. Click a
+						recipe to plan a batch — up to three at a time.
+					</p>
+				)}
 				<button
 					type="button"
 					onClick={() => {
+						onRestartFn?.();
 						setStarted(true);
 						setGeneration((current) => current + 1);
 					}}

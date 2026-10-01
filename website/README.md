@@ -61,6 +61,9 @@ scene's right background layers Teddy Bear and Corrupted Faith Bear in one fixed
 frame. `home/ui/MakingBear.tsx` binds their complementary opacity to Motion scroll
 values: normal when the frame enters the lower viewport, corrupted as it passes
 toward the top. Scrolling back reverses the blend; it never queues or awaits viewing.
+A successfully started Cure job crossfades the bear healthy and overrides scroll
+until page refresh or Restock & restart. `Home` owns the healed state; restarting
+the demo clears it and blends the live scroll contribution back in over 0.8 seconds.
 The normal bear remains until the corrupted image loads, including without JavaScript.
 The experiment scene stops wheel propagation to the canonical canvas camera,
 without preventing the browser’s default scroll; `/game/` keeps its camera zoom.
@@ -97,8 +100,23 @@ Ghost floats in from the right over four seconds to a pumpkin at 70% of the edge
 At 15% of that journey Lit Carved Pumpkin begins materializing ahead of it.
 The final second decelerates smoothly; the blur starts just before Ghost reaches the pumpkin.
 Ghost enters the pumpkin and both blur
-into Jack O Lantern, who waits about three seconds before walking back out to the
-right over 3.5 seconds. The complete scene takes 11.1 seconds and leaves the edge clear.
+into Jack O Lantern, who waits about half a second before walking back out to the
+right over 2.2 seconds. The complete scene takes 7.3 seconds and leaves the edge clear.
+
+`home/ui/BearBeehive.tsx` uses the experiment section's existing 80 px bottom padding.
+Bear and Beehive materialize near 42% and 55% of the edge width. Bear hops toward
+the hive over 2.4 seconds while materializing, starts blurring just before contact
+and slightly overlaps the hive. Bear Chased By Bees appears during that blend
+and runs back left with a
+gentle acceleration. It fades out during the retreat, well before the page edge;
+the hive lingers for about 1.5 seconds after Bear disappears, then blurs away over
+1.8 seconds. The shared edge admission keeps this a single sequence per document.
+
+`site-shell/ui/SiteShell.tsx` places the landing's maker note, credits and footer
+links in one continuous footer region with a single background. They use low-opacity warm and pink lighting,
+a blurred Lantern and tree at the outer edges, and a few soft light specks.
+Decoration is absolutely positioned, leaves the content layout unchanged and
+never intercepts links. Only the ambient light slowly varies in opacity.
 
 The dedicated pages retain their English content and selected local media. Editor
 Connections copy reflects authored relationships rather than claiming acquisition
@@ -128,7 +146,7 @@ Portal, plus Sunflower, Amethyst and Beagle Puppy With Fawn for the illustrated
 experiment scene. Decorative artwork never receives pointer input. These PNG
 assets also include Well Fed Beagle, Mining Portal, Gem Mine, Pickaxe, Teddy Bear
 and Corrupted Faith Bear, Wolf, Sheep, Well Fed Wolf, Flying Pig, Ghost, Lit Carved
-Pumpkin and Jack O Lantern; companion
+Pumpkin, Jack O Lantern, Bear, Beehive and Bear Chased By Bees; companion
 and hero variants are byte-for-byte copies of their `game/serakki/artwork` PNGs.
 Size optimization is deferred until the design settles. Highlight illustrations are 384 px for their
 190 px display size; Board textures are 512 px; Board posters are 1400 px wide.
@@ -182,7 +200,17 @@ poster, automatic start and fixed-height scrollable production detail.
 Its native poster remains readable without JavaScript. `LiveProductionDetail` composes the
 application's `ItemLines` and `useItemDetailSceneController` over an independent
 in-memory session, with no Pixi renderer, desktop runtime, audio or save capability.
-`production-demo/config/production.ts` defines two manual recipes lasting three
+The landing uses `production-demo/config/healing.ts`: Medicine Jar and Cotton Fabric
+make a Healing Kit in three seconds, alongside a hidden `healing-unlocked` dummy
+item. Cure's authored Exists rule queries that persistent dummy, so consuming the
+kit cannot disable the line during its own job. Its initial hint describes making
+a kit and helping the bear without exposing the hidden Board. Cure consumes one
+kit and publishes the canonical `job:started` event that heals the bear. The landing
+hides default-recipe stars; both healing lines are explicitly non-default.
+Healing artwork uses original
+game PNGs under `public/media/healing-demo` and the existing Teddy Bear image.
+`production-demo/config/production.ts` retains the workshop used by `/game/` and the
+Editor seed, with two manual recipes lasting three
 and four seconds, a three-job queue and limited paper, wood and stone. The
 shared controls load and withdraw ingredients, enqueue jobs, clear waiting jobs
 and abort active work. Restocking closes the old session and creates fresh supplies.

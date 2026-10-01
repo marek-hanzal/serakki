@@ -1,5 +1,4 @@
-import { useMemo, useRef } from "react";
-import { About } from "../../about/ui/About";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { BoardDemo } from "../../board-demo/ui/BoardDemo";
 import { ProductionDemo } from "../../production-demo/ui/ProductionDemo";
 import { EditorDemo } from "../../editor-demo/ui/EditorDemo";
@@ -8,9 +7,13 @@ import { Hero } from "./Hero";
 import { MakingBear } from "./MakingBear";
 import { WolfChase } from "./EdgeEasterEgg";
 import { GhostPumpkin } from "./GhostPumpkin";
+import { BearBeehive } from "./BearBeehive";
 import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
 
 export function Home() {
+	const [bearHealed, setBearHealed] = useState(false);
+	const healBearFn = useCallback(() => setBearHealed(true), []);
+	const resetBearFn = useCallback(() => setBearHealed(false), []);
 	const authoringHeadingRef = useRef<HTMLHeadingElement>(null);
 	const companionRules = useMemo(
 		() => [
@@ -92,12 +95,13 @@ export function Home() {
 						alt="Scissors beside a dirty brush and fresh bristles."
 					/>
 				</div>
+				<BearBeehive />
 			</section>
 			<section
 				className="home-making"
 				data-ui="HomeMaking"
 			>
-				<MakingBear />
+				<MakingBear healed={bearHealed} />
 				<img
 					className="making-house"
 					src="/media/world/house.png"
@@ -118,7 +122,12 @@ export function Home() {
 					</p>
 				</div>
 				<div className="making-workbench">
-					<ProductionDemo showPreview={false} />
+					<ProductionDemo
+						showPreview={false}
+						healing
+						onCureFn={healBearFn}
+						onRestartFn={resetBearFn}
+					/>
 				</div>
 				<GhostPumpkin />
 			</section>
@@ -243,7 +252,6 @@ export function Home() {
 					<p className="arrival-platforms">Mac, Windows &amp; Linux</p>
 				</div>
 			</section>
-			<About />
 		</div>
 	);
 }

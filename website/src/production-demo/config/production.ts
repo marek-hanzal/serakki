@@ -1,6 +1,6 @@
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-const materialInputFn = (itemUid: string, quantity: number) => ({
+export const materialInputFn = (itemUid: string, quantity: number) => ({
 	type: "materials" as const,
 	query: {
 		selector: {

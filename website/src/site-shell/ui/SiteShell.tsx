@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
+import { useRouterState } from "@tanstack/react-router";
+import { About } from "../../about/ui/About";
 
 export function SiteShell({ children }: { readonly children: ReactNode }) {
+	const home = useRouterState({
+		select: (state) => state.location.pathname === "/",
+	});
 	return (
 		<>
 			<header
@@ -27,21 +32,46 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 				</p>
 			</div>
 			<main>{children}</main>
-			<footer
-				data-ui="SiteFooter"
-				className="wrap"
-			>
-				<a
-					className="wordmark"
-					href="/"
+			<div className="site-footer-region">
+				{home && (
+					<>
+						<div className="maker-atmosphere">
+							<img
+								className="maker-lantern"
+								src="/media/world/lantern.png"
+								width="1254"
+								height="1254"
+								loading="lazy"
+								alt=""
+							/>
+							<img
+								className="maker-tree"
+								src="/media/world/tree.png"
+								width="1254"
+								height="1254"
+								loading="lazy"
+								alt=""
+							/>
+						</div>
+						<About />
+					</>
+				)}
+				<footer
+					data-ui="SiteFooter"
+					className="wrap"
 				>
-					Serakki<span>✦</span>
-				</a>
-				<a href="https://www.youtube.com/@Serakki-Game">YouTube ↗</a>
-				<a href="https://discord.gg/XtjRQgbdrK">Discord ↗</a>
-				<a href="mailto:support@serakki.dev">support@serakki.dev</a>
-				<p>Made by Marek Hanzal.</p>
-			</footer>
+					<a
+						className="wordmark"
+						href="/"
+					>
+						Serakki<span>✦</span>
+					</a>
+					<a href="https://www.youtube.com/@Serakki-Game">YouTube ↗</a>
+					<a href="https://discord.gg/XtjRQgbdrK">Discord ↗</a>
+					<a href="mailto:support@serakki.dev">support@serakki.dev</a>
+					<p>Made by Marek Hanzal.</p>
+				</footer>
+			</div>
 		</>
 	);
 }
