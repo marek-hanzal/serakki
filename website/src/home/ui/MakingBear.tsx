@@ -10,7 +10,7 @@ export function MakingBear({ healed }: { readonly healed: boolean }) {
 	const { scrollYProgress } = useScroll({
 		target: hostRef,
 		offset: [
-			"start 1",
+			"start 0.85",
 			"end 0.4",
 		],
 	});

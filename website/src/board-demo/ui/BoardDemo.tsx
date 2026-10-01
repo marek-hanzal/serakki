@@ -7,7 +7,7 @@ function BoardSession({ demo }: { readonly demo: DemoBoardKind }) {
 	// Remounting retries a rejected lazy import as well as replacing the session.
 	const [LiveBoard] = useState(() => lazy(() => import("./LiveBoard")));
 	return (
-		<Suspense fallback={<p className="demo-board-status">Loading your little world…</p>}>
+		<Suspense fallback={<p className="demo-board-status">Loading the demo…</p>}>
 			<LiveBoard demo={demo} />
 		</Suspense>
 	);
@@ -19,7 +19,7 @@ function BoardFailure() {
 			className="live-board"
 			data-ui="BoardFailure"
 		>
-			<p className="demo-board-status">This little world hit a snag. Try resetting it.</p>
+			<p className="demo-board-status">The demo hit a snag. Try resetting it.</p>
 		</div>
 	);
 }

@@ -20,7 +20,7 @@ export function GameOverview({
 				<Heading>
 					A whole lot can happen
 					<br />
-					on a little board.
+					on one board.
 				</Heading>
 				<p>
 					Curiosity is a good reason to try something. Put things together, use a tool in
@@ -45,7 +45,7 @@ export function GameOverview({
 						<br />
 						Your way from here.
 					</h3>
-					<p>A few supplies, a little camp, and plenty of room to ask: what if?</p>
+					<p>A few supplies, a base camp, and plenty of room to ask: what if?</p>
 					<p>
 						Build carefully or follow a ridiculous hunch. You might discover a new
 						recipe, make a glorious mess, or get your save into a hopeless corner. Start
@@ -65,15 +65,15 @@ export function GameOverview({
 						alt="Firewood, flint and steel, a campfire, and paper in Serakki."
 					/>
 					<figcaption className="clip-copy">
-						<span className="highlight-label">01 / A little common sense</span>
+						<span className="highlight-label">01 / Follow the spark</span>
 						<h3>Just as you’d expect.</h3>
 						<p className="clip-lead">
-							A little kindling. A spark. You know how this goes.
+							A bundle of kindling. A spark. You know how this goes.
 						</p>
 						<p>
-							Feed the cold campfire, strike the flint and steel, and watch a useful
-							little fire come to life. Then bring the paper closer. Some discoveries
-							are warm. Others leave you with ash.
+							Feed the cold campfire, strike the flint and steel, and watch the flames
+							catch. Then bring the paper closer. Some discoveries are warm. Others
+							leave you with ash.
 						</p>
 						<p className="clip-note">
 							<strong>One thing leads to another.</strong>A recipe can be the
@@ -139,15 +139,15 @@ export function GameOverview({
 								alt="A beagle puppy and a fawn side by side in Serakki."
 							/>
 							<figcaption className="clip-copy">
-								<span className="highlight-label">04 / Make a little company</span>
-								<h3>Two little lives. One happy accident.</h3>
+								<span className="highlight-label">04 / Meet the neighbours</span>
+								<h3>Two creatures. One happy accident.</h3>
 								<p className="clip-lead">
 									A curious puppy meets an equally curious fawn.
 								</p>
 								<p>
 									Bring them together and leave the busywork for a moment. The
 									board is home to more than resources and recipes. Sometimes the
-									best thing you can make is a little company.
+									best thing you can make is good company.
 								</p>
 								<p className="clip-note">
 									<strong>Not every discovery needs a job.</strong>
@@ -172,9 +172,8 @@ export function GameOverview({
 					<h3>Put two things together. See what happens.</h3>
 					<p>
 						Drag one item onto another and follow your curiosity. Discover useful
-						recipes, unlikely combinations, and ideas the game takes a little too
-						literally. Sometimes there’s a very dry joke. It won’t necessarily explain
-						itself.
+						recipes, unlikely combinations, and ideas the game takes too literally.
+						Sometimes there’s a very dry joke. It won’t necessarily explain itself.
 					</p>
 				</article>
 				<article className="game-highlight">
@@ -186,7 +185,7 @@ export function GameOverview({
 						alt=""
 					/>
 					<span className="highlight-label">Build</span>
-					<h3>A little world with a working economy.</h3>
+					<h3>Give your world a working economy.</h3>
 					<p>
 						Inspired by classics like The Settlers II and III, Serakki connects
 						resources, workshops, and production chains. Keep your workshops supplied,
@@ -207,7 +206,7 @@ export function GameOverview({
 					<p>
 						Take your time and build something you care about. But if you choose to be
 						reckless, destructive, or downright brutal, the game won’t step in to spare
-						you the consequences. A peaceful little world is still a world you can hurt.
+						you the consequences. Even a peaceful world is one you can hurt.
 					</p>
 				</article>
 			</div>
@@ -220,8 +219,8 @@ export function GameOverview({
 						<h3>Plant something. Watch it grow.</h3>
 						<p>
 							Grow crops, gather your harvest, and find out what you can make with it.
-							Your fields are part of the same little world as your workshops,
-							animals, and occasionally questionable experiments.
+							Your fields share a world with your workshops, animals, and occasionally
+							questionable experiments.
 						</p>
 					</article>
 					<article>
@@ -258,11 +257,10 @@ export function GameOverview({
 						</p>
 					</article>
 					<article>
-						<h3>Little things, lovely details.</h3>
+						<h3>Art, sound, and atmosphere.</h3>
 						<p>
 							High-resolution artwork gives buildings, creatures, and everyday objects
-							their own character. Music and small sound cues bring a little more life
-							to the world you’re making.
+							their own character. Music and sound cues bring the world to life.
 						</p>
 					</article>
 					<article>
@@ -278,7 +276,7 @@ export function GameOverview({
 			<ProductionDemo autoStart={autoStartProduction} />
 
 			<p className="game-note">
-				Play offline. Keep your progress. Come back to your little world.
+				Play offline. Keep your progress. Come back when you feel like it.
 			</p>
 		</section>
 	);

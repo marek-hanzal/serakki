@@ -40,7 +40,7 @@ export const production = {
 	templates: [
 		{
 			uid: "production-demo",
-			title: "A little workshop",
+			title: "Workshop",
 			width: 4,
 			height: 5,
 			board: [

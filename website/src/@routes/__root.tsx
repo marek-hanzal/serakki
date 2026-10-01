@@ -80,7 +80,7 @@ function RootPage() {
 function NotFoundPage() {
 	return (
 		<section className="wrap section">
-			<h1>That little world isn’t here.</h1>
+			<h1>That page isn’t here.</h1>
 			<p className="mt-8">
 				<a
 					className="button"

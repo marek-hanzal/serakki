@@ -15,9 +15,9 @@ Run commands from the repository root through `argc`:
   on http://127.0.0.1:4173/ with a plain static file server; `--port` allows a
   separate preview alongside the development server.
 
-The Website workflow validates source changes without publishing. Website Release
-is a separate manual workflow: select **Run workflow → Branch** in GitHub Actions,
-or run `gh workflow run website-release.yml --ref <branch>`. The workflow must exist
+The Website workflow checks, builds, and publishes only by manual dispatch:
+select **Run workflow → Branch** in GitHub Actions,
+or run `gh workflow run website.yml --ref <branch>`. The workflow must exist
 on the default branch for GitHub to expose its manual trigger, and the selected
 branch must contain it. The build checks and prerenders the selected run's exact
 commit, then publishes only `.out/website/client` into `marek-hanzal/serakki-game`
@@ -26,7 +26,7 @@ that public repository. The push triggers its existing Pages deployment; release
 preserve the custom domain through `CNAME` and bypass Jekyll with `.nojekyll`.
 Identical builds produce no new commit. Publication runs share one concurrency
 group and do not cancel a running release. Game releases and source pushes never
-trigger Website Release. No production Node server is needed.
+trigger Website. No production Node server is needed.
 The site targets the official domain https://serakki.dev/
 at its origin root. Repository-subpath hosting would require changing the Vite
 base, public URLs, router basepath, and SEO metadata together.

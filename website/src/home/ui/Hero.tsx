@@ -57,7 +57,7 @@ export function Hero({
 				</h1>
 				<p className="hero-description">
 					A cozy offline game about following your curiosity. Put things together. See
-					what happens. Make a little world of your own.
+					what happens. Build a world of your own.
 				</p>
 				<a
 					className="button"

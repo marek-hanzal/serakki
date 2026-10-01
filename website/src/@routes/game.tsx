@@ -8,7 +8,7 @@ export const Route = createFileRoute("/game")({
 		readPageHeadFn(
 			"/game/",
 			"The game — Serakki",
-			"Build a little world, discover recipes, connect workshops, and live with your choices in Serakki, a cozy offline economy game.",
+			"Build your own world, discover recipes, connect workshops, and live with your choices in Serakki, a cozy offline economy game.",
 		),
 	component: GamePage,
 });

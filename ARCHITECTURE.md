@@ -237,8 +237,7 @@ absent. The iframe isolates application styles and router execution from the
 public document. Its curated project and local resource URLs belong to the website.
 Only `.out/website/client` is published. `website/assets` holds candidate media;
 `website/public` holds selected public resources.
-The Website workflow validates source changes without publishing. The separate
-Website Release workflow runs only by manual dispatch from a selected branch,
+The Website workflow runs only by manual dispatch from a selected branch,
 checks and builds that run's exact commit, then publishes only the static client
 directory to `marek-hanzal/serakki-game` on `gh-pages`. It uses the existing
 `SERAKKI_GAME_RELEASE_TOKEN` with Contents write access to that repository;

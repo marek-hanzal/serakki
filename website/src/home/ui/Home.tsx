@@ -68,8 +68,8 @@ export function Home() {
 						<em>Then another.</em>
 					</h2>
 					<p>
-						Some things work just as you’d expect. Some take a little imagination. And
-						sometimes your brilliant idea leaves a mess on the scissors.
+						Some things work just as you’d expect. Some take imagination. And sometimes
+						your brilliant idea leaves a mess on the scissors.
 					</p>
 				</div>
 				<div
@@ -108,17 +108,17 @@ export function Home() {
 					width="1254"
 					height="1254"
 					loading="lazy"
-					alt="A little pink-roofed home growing out of a good idea."
+					alt="A pink-roofed home growing out of a good idea."
 				/>
 				<div className="making-thought">
 					<h2>
-						What if a little idea
+						What if an idea
 						<br />
 						<em>got a day job?</em>
 					</h2>
 					<p>
 						Trees become timber. Plans become workshops. One useful thing makes the next
-						one possible. Before you know it, your little world has a rhythm of its own.
+						one possible. Before you know it, your world has a rhythm of its own.
 					</p>
 				</div>
 				<div className="making-workbench">
@@ -240,7 +240,7 @@ export function Home() {
 						<em>stayed a while?</em>
 					</h2>
 					<p>
-						No rush. Play offline, keep your progress, come back to your little world.
+						No rush. Play offline, keep your progress, pick up where you left off.
 						Serakki is free to play during the playtest, ahead of Steam Early Access.
 					</p>
 					<a

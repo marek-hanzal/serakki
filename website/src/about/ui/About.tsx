@@ -16,10 +16,10 @@ export function About() {
 					alt="Marek Hanzal, creator of Serakki."
 				/>
 				<p>
-					<strong>Hi, I’m Marek. This is the little world I’m making.</strong> I love wild
-					ideas and carefully thought-out details. Making a game has been a dream of mine
-					for a long time. I’m taking my time to make something I’m proud of — and I hope
-					you’ll enjoy a little time in it.
+					<strong>Hi, I’m Marek. I’m making Serakki.</strong> I love wild ideas and
+					carefully thought-out details. Making a game has been a dream of mine for a long
+					time. I’m taking my time to make something I’m proud of — and I hope you’ll feel
+					at home here.
 				</p>
 			</div>
 			<div
@@ -28,7 +28,7 @@ export function About() {
 			>
 				<p>
 					Created by Marek Hanzal. Authorship and direction of the architecture, code and
-					product are mine, with a little help from these tools and resources.
+					product are mine, with help from these tools and resources.
 				</p>
 				<dl className="flex gap-12">
 					<div>

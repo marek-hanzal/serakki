@@ -1,40 +1,27 @@
 name: Website
+run-name: Release website from ${{ github.ref_name }}
 
 on:
-  push:
-    paths:
-      - website/**
-      - src/**
-      - shared/**
-      - electron/contract/**
-      - .github/workflows/website.yml
-      - .github/workflows/website-release.yml
-      - Argcfile.sh
-      - mise.toml
-      - package.json
-      - package-lock.json
-      - tsconfig.json
-      - biome.json
-      - .dependency-cruiser.cjs
-      - jscpd.json
-      - plugins/**
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Every selected branch publishes to the same public site.
 concurrency:
-  group: website-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: website-release
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - name: Check out website and shared toolchain
+      - name: Check out selected website commit
         uses: actions/checkout@v6
         with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
           sparse-checkout: |
             website
             src
@@ -52,5 +39,48 @@ jobs:
       - name: Install dependencies
         if: steps.dependencies.outputs.cache-hit != 'true'
         run: ./Argcfile.sh install
-      - name: Validate static website
+      - name: Validate and build static website
         run: ./Argcfile.sh website:check
+      - name: Upload static documents
+        uses: actions/upload-artifact@v6
+        with:
+          name: website-static
+          path: .out/website/client
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out public Pages branch
+        uses: actions/checkout@v6
+        with:
+          repository: marek-hanzal/serakki-game
+          ref: gh-pages
+          token: ${{ secrets.SERAKKI_GAME_RELEASE_TOKEN }}
+          path: public-site
+      - name: Download static documents
+        uses: actions/download-artifact@v8
+        with:
+          name: website-static
+          path: website-static
+      - name: Publish static documents
+        shell: bash
+        run: |
+          test -f website-static/index.html
+          rsync -a --delete --exclude=.git/ website-static/ public-site/
+          printf '%s\n' 'serakki.dev' > public-site/CNAME
+          touch public-site/.nojekyll
+          cd public-site
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          if git diff --cached --quiet; then
+            echo 'Published website already matches this build.'
+            exit 0
+          fi
+          git commit -m 'Publish Serakki website' \
+            -m '- Replace the public site with the selected static website build.'
+          git push origin HEAD:gh-pages
