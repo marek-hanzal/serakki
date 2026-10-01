@@ -125,7 +125,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `template-authoring` | Editor template catalog, UID routes and revision-pinned drafts | [`src/template-authoring/ui/Templates.tsx`](src/template-authoring/ui/Templates.tsx) |
 | `project-authoring` | Project model, repository contract and catalog workflows | [`src/project-authoring/service/ProjectRepository.ts`](src/project-authoring/service/ProjectRepository.ts) |
 | `authoring-session` | Mounted project projection, replacement, draft lifetime/freshness, unsaved guard and shared Editor lifetime composition | [`src/authoring-session/ui/useEditorProject.ts`](src/authoring-session/ui/useEditorProject.ts) |
-| `editor-entry` | Scope-owned standalone Editor mount and fresh canonical route composition | [`src/editor-entry/ui/mountEditorFx.tsx`](src/editor-entry/ui/mountEditorFx.tsx) |
+| `editor-entry` | Scope-owned standalone Editor mount, canonical route composition and memory host assembly | [`src/editor-entry/ui/mountEditorFx.tsx`](src/editor-entry/ui/mountEditorFx.tsx) |
 | `authoring-shell` | Host-directed guarded Editor shell and navigation | [`src/authoring-shell/ui/EditorShell.tsx`](src/authoring-shell/ui/EditorShell.tsx) |
 | `authoring-form` | Shared form registry and reference controls | [`src/authoring-form/ui/EditorForm.tsx`](src/authoring-form/ui/EditorForm.tsx) |
 | `editor-control` | Reusable Editor fields, sections, selection and search | [`src/editor-control/ui/EditorFormSection.tsx`](src/editor-control/ui/EditorFormSection.tsx) |

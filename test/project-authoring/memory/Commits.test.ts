@@ -1,0 +1,230 @@
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+
+import { createMemoryProjectRepositoryFx } from "~/project-authoring/memory/fx/createMemoryProjectRepositoryFx";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
+import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
+
+const creation = {
+	version: {
+		major: 1,
+		minor: 0,
+	},
+	config: editorTestPayload.config,
+	resources: editorTestPayload.resources,
+};
+
+it("serializes competing revision writes, drains idle, and detaches the successful commit", async () => {
+	const repository = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			projects: [],
+		}),
+	);
+	const project = await Effect.runPromise(repository.createProjectFx(creation));
+	const results = await Effect.runPromise(
+		Effect.all(
+			[
+				"First",
+				"Second",
+			].map((title) =>
+				repository
+					.upsertItemFx({
+						projectId: project.projectId,
+						expectedRevision: project.revision,
+						item: {
+							...requireConfigItem(project.config, "water"),
+							title,
+						},
+					})
+					.pipe(Effect.result),
+			),
+			{
+				concurrency: "unbounded",
+			},
+		),
+	);
+	expect(results.map((result) => result._tag).sort()).toEqual([
+		"Failure",
+		"Success",
+	]);
+	const rejected = results.find((result) => result._tag === "Failure");
+	if (rejected?._tag !== "Failure") throw new Error("Expected revision rejection");
+	expect(rejected.failure.reason).toBe("revision-conflict");
+	const accepted = results.find((result) => result._tag === "Success");
+	if (accepted?._tag !== "Success") throw new Error("Expected committed result");
+	const committedTitle = requireConfigItem(accepted.success.config, "water").title;
+	requireConfigItem(accepted.success.config, "water").title = "Corrupted return";
+	await Effect.runPromise(repository.awaitIdleFx);
+	const current = await Effect.runPromise(repository.readProjectFx(project.projectId));
+	if (current === null) throw new Error("Missing project");
+	expect(requireConfigItem(current.config, "water").title).toBe(committedTitle);
+	expect(current.revision).toBeGreaterThan(project.revision);
+});
+
+it("rejects global line collisions and changed broken template references while allowing unrelated unfinished drafts", async () => {
+	const repository = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			projects: [],
+		}),
+	);
+	const missingTemplateItem = ItemSchema.parse({
+		...creation.config.items.water,
+		uid: "unfinished",
+		lines: [
+			createLine({
+				uid: "unfinished-line",
+				outcome: [
+					{
+						weight: 1,
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "template",
+										templateUid: "not-authored",
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
+			}),
+		],
+	});
+	const project = await Effect.runPromise(
+		repository.createProjectFx({
+			...creation,
+			config: {
+				...creation.config,
+				items: {
+					...creation.config.items,
+					unfinished: missingTemplateItem,
+				},
+			},
+		}),
+	);
+	const first = await Effect.runPromise(
+		repository.upsertItemFx({
+			projectId: project.projectId,
+			expectedRevision: project.revision,
+			item: {
+				...requireConfigItem(project.config, "water"),
+				lines: [
+					createLine({
+						uid: "shared",
+						outcome: [
+							{
+								weight: 1,
+								rules: [],
+								roll: [
+									{
+										type: "guaranteed",
+										outcome: [
+											{
+												type: "template",
+												templateUid: "initial",
+												rules: [],
+											},
+										],
+									},
+								],
+							},
+						],
+					}),
+				],
+			},
+		}),
+	);
+	const current = await Effect.runPromise(repository.readProjectFx(project.projectId));
+	await expect(
+		Effect.runPromise(
+			repository.upsertItemFx({
+				projectId: project.projectId,
+				expectedRevision: first.revision,
+				item: {
+					...requireConfigItem(first.config, "water"),
+					uid: "other",
+				},
+			}),
+		),
+	).rejects.toThrow("Line UIDs must be unique");
+	await expect(
+		Effect.runPromise(
+			repository.upsertItemFx({
+				projectId: project.projectId,
+				expectedRevision: first.revision,
+				item: {
+					...missingTemplateItem,
+					title: "Changed unfinished",
+				},
+			}),
+		),
+	).rejects.toThrow("template not-authored does not exist");
+	await expect(
+		Effect.runPromise(
+			repository.replaceConfigFx({
+				projectId: project.projectId,
+				expectedRevision: first.revision,
+				config: {
+					...serializeGameConfigFn(first.config),
+					templates: [],
+				},
+			}),
+		),
+	).rejects.toThrow("template initial does not exist");
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(current);
+});
+
+it("applies authoritative force-delete cleanup and note reconciliation in one commit after guarded delete rejects", async () => {
+	const repository = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			projects: [],
+		}),
+	);
+	const project = await Effect.runPromise(repository.createProjectFx(creation));
+	const note = await Effect.runPromise(
+		repository.createNoteFx({
+			projectId: project.projectId,
+			content: "Linked item",
+			itemUids: [
+				"water",
+			],
+			resourceUids: [
+				"hero",
+			],
+		}),
+	);
+	await expect(
+		Effect.runPromise(
+			repository.deleteItemFx({
+				projectId: project.projectId,
+				itemUid: "water",
+				expectedRevision: project.revision,
+				force: false,
+			}),
+		),
+	).rejects.toThrow("still referenced");
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
+	const deleted = await Effect.runPromise(
+		repository.deleteItemFx({
+			projectId: project.projectId,
+			itemUid: "water",
+			expectedRevision: project.revision,
+			force: true,
+		}),
+	);
+	expect(deleted.config.itemById.has("water")).toBe(false);
+	expect(deleted.config.templates?.[0]?.board).toEqual([]);
+	const updated = (await Effect.runPromise(repository.listNotesFx(project.projectId)))[0];
+	expect(updated?.itemUids).toEqual([]);
+	expect(updated?.resourceUids).toEqual([
+		"hero",
+	]);
+	expect(updated?.updatedAtMs).toBeGreaterThan(note.updatedAtMs);
+});

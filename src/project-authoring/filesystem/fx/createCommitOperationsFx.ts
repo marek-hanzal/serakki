@@ -1,10 +1,13 @@
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { prepareProjectItemUpsertFx } from "~/project-authoring/fx/prepareProjectItemUpsertFx";
+import { prepareProjectItemDeletionFx } from "~/project-authoring/fx/prepareProjectItemDeletionFx";
+import { assertTemplateReferencesFx } from "~/project-authoring/fx/assertTemplateReferencesFx";
+import { projectCommitFn } from "~/project-authoring/fn/projectCommitFn";
+import { prepareProjectResourceDeletionFx } from "~/project-authoring/fx/prepareProjectResourceDeletionFx";
+import { reconcileProjectNotesFn } from "~/project-note/fn/reconcileProjectNotesFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { match } from "ts-pattern";
-import { isDeepStrictEqual } from "node:util";
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
-import { readTemplateReferenceIssuesFn } from "~/item-authoring/fn/readTemplateReferenceIssuesFn";
 import {
 	ProjectResourceFileReplacementSchema,
 	ProjectResourceReplacementSchema,
@@ -15,15 +18,12 @@ import { Clock, FileSystem, Path } from "effect";
 import { Effect, type Semaphore } from "effect";
 
 import type { ProjectState } from "../ProjectState";
-import type { Project, ProjectCommit } from "~/project-authoring/type/Project";
+import type { Project } from "~/project-authoring/type/Project";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import {
 	ProjectRepositoryError,
 	type ProjectRepositoryOperation,
 } from "~/project-authoring/error/ProjectRepositoryError";
-import { forceDeleteFx } from "~/item-authoring/fx/forceDeleteFx";
-import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import { GameProjectGameSchemaReference } from "~/game-config-source/constant/GameProjectReference";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { optimizePngResourceFileFx } from "~/game-config-resource/fx/optimizePngResourceFileFx";
@@ -56,44 +56,6 @@ const errorFn = (operation: ProjectRepositoryOperation, message: string, cause?:
 				message,
 				cause,
 			});
-
-/** Validate edited items and references broken by template removal; unrelated drafts remain editable. */
-const assertTemplateReferencesFx = Effect.fn("assertEditorTemplateReferencesFx")(function* (
-	config: GameConfig,
-	previous: GameConfig,
-	operation: "upsert-item" | "replace-config",
-) {
-	const removedTemplate =
-		previous.templates?.some(
-			({ uid }) => !config.templates?.some((template) => template.uid === uid),
-		) ?? false;
-	for (const [itemUid, item] of config.itemById) {
-		const changed = !isDeepStrictEqual(previous.itemById.get(itemUid), item);
-		if (!changed && !removedTemplate) continue;
-		for (const issue of readTemplateReferenceIssuesFn(item, config.templates)) {
-			if (!changed && !previous.templates?.some(({ uid }) => uid === issue.templateUid))
-				continue;
-			return yield* Effect.fail(
-				errorFn(
-					operation,
-					`Item ${itemUid}, ${issue.path.join(".")}: template ${issue.templateUid} does not exist. Select an existing template.`,
-				),
-			);
-		}
-	}
-});
-
-const asCommitFn = (
-	{ resources: _resources, ...project }: Project,
-	previousRevision: number,
-): ProjectCommit => ({
-	...project,
-	version: {
-		...project.version,
-	},
-	config: structuredClone(project.config),
-	previousRevision,
-});
 
 const assertExpectedRevisionFx = (
 	state: ProjectState,
@@ -187,35 +149,11 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 				...resources,
 			].sort((left, right) => left.uid.localeCompare(right.uid)),
 		};
-		// Reconcile against the completed config: force cleanup may remove additional owners.
-		// Notes and the item tree are published from the same completed project projection.
-		const remainingItemUids = new Set(
-			Array.from(canonicalConfig.itemById.values()).map((item) => item.uid),
-		);
-		const noteUpdatedAtMs = state.notes.reduce(
-			(latest, note) => Math.max(latest, note.updatedAtMs + 1),
+		const notes = reconcileProjectNotesFn({
+			config: canonicalConfig,
+			notes: state.notes,
 			nowMs,
-		);
-		const notes = state.notes.map((note) => {
-			const itemUids = note.itemUids.filter((uid) => remainingItemUids.has(uid));
-			const reconciledResourceUids =
-				resourceDelete === undefined
-					? note.resourceUids
-					: note.resourceUids.filter((uid) => uid !== resourceDelete);
-			const resourceUids = [
-				...new Set(reconciledResourceUids),
-			];
-			const resourceUidsChanged =
-				resourceUids.length !== note.resourceUids.length ||
-				resourceUids.some((uid, index) => uid !== note.resourceUids[index]);
-			return itemUids.length === note.itemUids.length && !resourceUidsChanged
-				? note
-				: {
-						...note,
-						itemUids,
-						resourceUids,
-						updatedAtMs: noteUpdatedAtMs,
-					};
+			resourceDelete,
 		});
 		const noteUpdates = notes.filter((note, index) => note !== state.notes[index]);
 		const committedResources = yield* writeProjectFx({
@@ -270,18 +208,8 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 					const state = yield* readStateFx(projectId);
 					if (expectedRevision !== undefined)
 						yield* assertExpectedRevisionFx(state, expectedRevision, "upsert-item");
-					const config = prepareGameConfigFn(
-						GameConfigSchema.parse({
-							...serializeGameConfigFn(state.project.config),
-							items: {
-								...Object.fromEntries(state.project.config.itemById),
-								[item.uid]: item,
-							},
-						}),
-					);
-					yield* assertTemplateReferencesFx(config, state.project.config, "upsert-item");
-					yield* assertUniqueLineUidsFx(config, "upsert-item");
-					return asCommitFn(
+					const config = yield* prepareProjectItemUpsertFx(state.project.config, item);
+					return projectCommitFn(
 						yield* commitFx({
 							state,
 							config,
@@ -314,40 +242,12 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 				Effect.gen(function* () {
 					const state = yield* readStateFx(projectId);
 					yield* assertExpectedRevisionFx(state, expectedRevision, "delete-item");
-					const entry = Array.from(state.project.config.itemById.entries()).find(
-						([, item]) => item.uid === itemUid,
-					);
-					if (entry === undefined)
-						return yield* Effect.fail(
-							errorFn("delete-item", `Item UID ${itemUid} does not exist.`),
-						);
-					const blockers = readDeleteBlockersFn({
+					const config = yield* prepareProjectItemDeletionFx({
 						config: state.project.config,
 						itemUid,
+						force,
 					});
-					if (blockers.length > 0 && !force)
-						return yield* Effect.fail(
-							errorFn(
-								"delete-item",
-								`Item ${itemUid} is still referenced in ${blockers.length} ${blockers.length === 1 ? "place" : "places"}.`,
-							),
-						);
-					const config = force
-						? (yield* forceDeleteFx({
-								config: state.project.config,
-								itemUid,
-							})).config
-						: prepareGameConfigFn(
-								GameConfigSchema.parse({
-									...serializeGameConfigFn(state.project.config),
-									items: Object.fromEntries(
-										Array.from(state.project.config.itemById.entries()).filter(
-											([uid]) => uid !== itemUid,
-										),
-									),
-								}),
-							);
-					return asCommitFn(
+					return projectCommitFn(
 						yield* commitFx({
 							state,
 							config,
@@ -390,7 +290,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 						state.project.config,
 						"replace-config",
 					);
-					return asCommitFn(
+					return projectCommitFn(
 						yield* commitFx({
 							allowProjectIdChange: true,
 							state,
@@ -784,79 +684,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 		resourceUid,
 	}) =>
 		commitResourcesFx("delete-resource", projectId, expectedRevision, (state) =>
-			Effect.gen(function* () {
-				const resource = state.project.resources.find(({ uid }) => uid === resourceUid);
-				if (resource === undefined)
-					return yield* Effect.fail(
-						errorFn("delete-resource", `Resource ${resourceUid} does not exist.`),
-					);
-				const withoutMusicReference =
-					resource.type === "music"
-						? prepareGameConfigFn(
-								GameConfigSchema.parse({
-									...serializeGameConfigFn(state.project.config),
-									items: Object.fromEntries(
-										Array.from(state.project.config.itemById.entries()).map(
-											([uid, item]) => {
-												if (item.music !== resourceUid)
-													return [
-														uid,
-														item,
-													];
-												const { music: _music, ...withoutMusic } = item;
-												return [
-													uid,
-													withoutMusic,
-												];
-											},
-										),
-									),
-									...(state.project.config.music === undefined
-										? {}
-										: {
-												music: {
-													...state.project.config.music,
-													playlist:
-														state.project.config.music.playlist.filter(
-															(uid) => uid !== resourceUid,
-														),
-												},
-											}),
-								}),
-							)
-						: state.project.config;
-				const config =
-					resource.type === "sfx" && withoutMusicReference.sfx !== undefined
-						? prepareGameConfigFn(
-								GameConfigSchema.parse({
-									...serializeGameConfigFn(withoutMusicReference),
-									sfx: {
-										...withoutMusicReference.sfx,
-										events: Object.fromEntries(
-											Object.entries(withoutMusicReference.sfx.events).filter(
-												([, uid]) => uid !== resourceUid,
-											),
-										),
-									},
-								}),
-							)
-						: withoutMusicReference;
-				const blockers = readGameResourceUsagesFn(config).filter(
-					(usage) => usage.resourceUid === resourceUid,
-				);
-				if (blockers.length > 0)
-					return yield* Effect.fail(
-						errorFn(
-							"delete-resource",
-							`Resource ${resourceUid} is still referenced in ${blockers.length} ${blockers.length === 1 ? "place" : "places"}.`,
-						),
-					);
-				return {
-					config,
-					resources: state.project.resources.filter(({ uid }) => uid !== resourceUid),
-					resourceDelete: resourceUid,
-				};
-			}),
+			prepareProjectResourceDeletionFx(state.project, resourceUid),
 		).pipe(
 			Effect.mapError((cause) =>
 				errorFn(

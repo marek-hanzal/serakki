@@ -1,3 +1,4 @@
+import { assertProjectNoteLinksFx } from "~/project-note/fx/assertProjectNoteLinksFx";
 import { randomUUID } from "node:crypto";
 import { Clock, FileSystem } from "effect";
 import { Effect, type Semaphore } from "effect";
@@ -33,35 +34,6 @@ const errorFn = (
 				message,
 				cause,
 			});
-
-const assertLinksFx = (
-	state: ProjectState,
-	itemUids: ReadonlyArray<string>,
-	resourceUids: ReadonlyArray<string>,
-	operation: "create-note" | "update-note",
-) => {
-	const existingItemUids = new Set(
-		Array.from(state.project.config.itemById.values()).map((item) => item.uid),
-	);
-	const missingItemUids = itemUids.filter((uid) => !existingItemUids.has(uid));
-	if (missingItemUids.length > 0)
-		return Effect.fail(
-			errorFn(
-				operation,
-				`Linked item UIDs do not exist in the open project: ${missingItemUids.join(", ")}.`,
-			),
-		);
-	const existingResourceUids = new Set(state.project.resources.map((resource) => resource.uid));
-	const missingResourceUids = resourceUids.filter((id) => !existingResourceUids.has(id));
-	return missingResourceUids.length === 0
-		? Effect.void
-		: Effect.fail(
-				errorFn(
-					operation,
-					`Linked resource IDs do not exist in the open project: ${missingResourceUids.join(", ")}.`,
-				),
-			);
-};
 
 export namespace createNoteOperationsFx {
 	export interface Props {
@@ -157,7 +129,12 @@ export const createNoteOperationsFx = Effect.fn("createNoteOperationsFx")(functi
 				Effect.gen(function* () {
 					const state = yield* readStateFx(projectId);
 					const notes = yield* readNotesFx(projectId);
-					yield* assertLinksFx(state, itemUids, resourceUids, "create-note");
+					yield* assertProjectNoteLinksFx(
+						state.project,
+						itemUids,
+						resourceUids,
+						"create-note",
+					);
 					const latest = notes[0]?.updatedAtMs;
 					const createdAtMs =
 						latest === undefined ? clockMs : Math.max(clockMs, latest + 1);
@@ -249,7 +226,12 @@ export const createNoteOperationsFx = Effect.fn("createNoteOperationsFx")(functi
 								message: `Editor note ${noteId} changed after it was read.`,
 							}),
 						);
-					yield* assertLinksFx(state, itemUids, resourceUids, "update-note");
+					yield* assertProjectNoteLinksFx(
+						state.project,
+						itemUids,
+						resourceUids,
+						"update-note",
+					);
 					const latest = notes[0]?.updatedAtMs ?? previous.updatedAtMs;
 					const note = NoteSchema.parse({
 						...previous,

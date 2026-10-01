@@ -1,0 +1,33 @@
+import { Effect } from "effect";
+import type { Project } from "~/project-authoring/type/Project";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+
+/** Note links must resolve against the exact project being written. */
+export const assertProjectNoteLinksFx = (
+	project: Pick<Project, "config" | "resources">,
+	itemUids: ReadonlyArray<string>,
+	resourceUids: ReadonlyArray<string>,
+	operation: "create-note" | "update-note",
+) => {
+	const existingItemUids = new Set(
+		Array.from(project.config.itemById.values()).map((item) => item.uid),
+	);
+	const missingItemUids = itemUids.filter((uid) => !existingItemUids.has(uid));
+	if (missingItemUids.length > 0)
+		return Effect.fail(
+			new ProjectRepositoryError({
+				operation,
+				message: `Linked item UIDs do not exist in the open project: ${missingItemUids.join(", ")}.`,
+			}),
+		);
+	const existingResourceUids = new Set(project.resources.map((resource) => resource.uid));
+	const missingResourceUids = resourceUids.filter((id) => !existingResourceUids.has(id));
+	return missingResourceUids.length === 0
+		? Effect.void
+		: Effect.fail(
+				new ProjectRepositoryError({
+					operation,
+					message: `Linked resource IDs do not exist in the open project: ${missingResourceUids.join(", ")}.`,
+				}),
+			);
+};

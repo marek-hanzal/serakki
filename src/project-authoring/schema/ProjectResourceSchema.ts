@@ -4,7 +4,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 
-/** A disk-backed typed Resource reference; binary bodies are not part of project state. */
+/** A host-backed typed Resource reference; binary bodies are not part of the project projection. */
 export const ProjectResourceSchema = z
 	.object({
 		uid: IdSchema,
