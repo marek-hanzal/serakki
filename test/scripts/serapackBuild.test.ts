@@ -607,6 +607,40 @@ describe("repository Serapack build cache", () => {
 		// Each fingerprint launches the real Bash pipeline; Windows process startup needs headroom.
 	}, 30_000);
 
+	it("builds without empty libraries and invalidates reuse when a library gains resources", async () => {
+		for (const directory of [
+			"items",
+			"artwork",
+			"image",
+			"music",
+			"sfx",
+		]) {
+			await rm(join(root, "game/serakki", directory), {
+				recursive: true,
+			});
+		}
+		await runFn("build");
+		expect((await runFn("build")).stdout).toContain("Serapack unchanged");
+		expect(await countFn()).toBe(1);
+
+		await mkdir(join(root, "game/serakki/music"));
+		await writeFile(join(root, "game/serakki/music/theme.ogg"), "music bytes");
+		await writeFile(join(root, "game/serakki/music/theme.json"), '{"title":"Theme"}');
+		await runFn("build");
+		expect(await countFn()).toBe(2);
+	});
+
+	it("rejects a non-directory library instead of reusing a valid cached package", async () => {
+		await rm(join(root, "game/serakki/music"), {
+			recursive: true,
+		});
+		await runFn("build");
+		await writeFile(join(root, "game/serakki/music"), "invalid library root");
+
+		await expect(runFn("build")).rejects.toThrow("Expected source directory");
+		expect(await countFn()).toBe(1);
+	});
+
 	it("skips only intact builds and rebuilds after source changes or damaged cache", async () => {
 		await runFn("build");
 		expect((await runFn("build")).stdout).toContain("Serapack unchanged");

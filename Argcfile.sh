@@ -69,14 +69,26 @@ build_desktop() {
 
 # @cmd Print the canonical SHA-256 key for the repository game build
 serapack-fingerprint() {
-	local project
+	local project directory
 	project=game/$SERAKKI_GAME
 	# Hash paths as well as bytes; Notes, Git state and generated builds are excluded.
 	{
 		find src shared electron -type f ! -name _route.ts -print0 || return $?
-		find "$project/items" -type f -name '*.json' -print0 || return $?
-		find "$project/artwork" "$project/image" -type f -name '*.png' -print0 || return $?
-		find "$project/music" "$project/sfx" -type f \( -name '*.ogg' -o -name '*.json' \) -print0 || return $?
+		# Empty libraries may be absent; malformed roots must not reuse a valid cache.
+		for directory in "$project/items" "$project/artwork" "$project/image" "$project/music" "$project/sfx"; do
+			if [[ ! -e "$directory" && ! -L "$directory" ]]; then
+				continue
+			fi
+			if [[ ! -d "$directory" ]]; then
+				echo "Expected source directory: $directory" >&2
+				return 1
+			fi
+			case "$directory" in
+				"$project/items") find "$directory" -type f -name '*.json' -print0 ;;
+				"$project/artwork"|"$project/image") find "$directory" -type f -name '*.png' -print0 ;;
+				*) find "$directory" -type f \( -name '*.ogg' -o -name '*.json' \) -print0 ;;
+			esac || return $?
+		done
 		printf '%s\0' "$project/game.json" "$project/schema.json" \
 			Argcfile.sh mise.toml package.json package-lock.json electron.vite.config.ts tsconfig*.json
 	} | LC_ALL=C coreutils sort -z | xargs -0 coreutils sha256sum --binary --zero |
@@ -823,6 +835,7 @@ platform-check() {
 		test/project-authoring/filesystem \
 		test/serapack-artifact \
 		test/scripts/serapackBuild.test.ts \
+		test/scripts/releasePublication.test.ts \
 		test/serakki-utils \
 		test/serakki-cli/command/PackCommand.test.ts \
 		test/serakki-cli/command/SerakkiCli.test.ts \
