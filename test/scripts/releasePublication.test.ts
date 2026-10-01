@@ -107,7 +107,7 @@ afterEach(async () => {
 
 describe("release publication boundary", () => {
 	it("retains every game in the source release without a changelog", async () => {
-		await runFn("publish_release", "Publish GitHub release", "v1.2.3");
+		await runFn("publish_release", "Publish GitHub release", "v1.2.3-dev.1");
 		const call = await callFn();
 		expect(call.repo).toBe("marek-hanzal/serakki");
 		expect(Object.keys(call.files).sort()).toEqual(
@@ -120,6 +120,7 @@ describe("release publication boundary", () => {
 		);
 		expect(call.args).toContain("--verify-tag");
 		expect(call.args).toContain("--latest");
+		expect(call.args).not.toContain("--prerelease");
 	});
 
 	it("uploads only Mini even when the staging directory also contains the main game", async () => {
@@ -127,7 +128,7 @@ describe("release publication boundary", () => {
 			join(root, "release/serakki-mini-dlc-linux-x64.AppImage"),
 			"private game with a similar prefix",
 		);
-		await runFn("publish_mini", "Publish Mini GitHub release", "v1.2.3");
+		await runFn("publish_mini", "Publish Mini GitHub release", "v1.2.3-dev.1");
 		const call = await callFn();
 		expect(call.repo).toBe("marek-hanzal/serakki-game");
 		expect(call.files).toEqual(
@@ -139,18 +140,9 @@ describe("release publication boundary", () => {
 			),
 		);
 		expect(call.args).toContain("--latest");
+		expect(call.args).not.toContain("--prerelease");
 		expect(call.args).not.toContain("--verify-tag");
 		expect(call.args).not.toContain("--target");
-	});
-
-	it("keeps prereleases in the source repository without requiring a public token", async () => {
-		await runFn("publish_release", "Publish GitHub release", "v1.2.3-dev.1");
-		const call = await callFn();
-		expect(call.args).toContain("--prerelease");
-		expect(call.args).toContain("--latest=false");
-		await rm(join(root, "gh-call.json"));
-		await runFn("publish_mini", "Publish Mini GitHub release", "v1.2.3-dev.1", "");
-		await expect(readFile(join(root, "gh-call.json"))).rejects.toThrow();
 	});
 
 	it("rejects public publication without a complete Mini distribution or token", async () => {

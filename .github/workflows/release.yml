@@ -277,10 +277,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          release_flags=(--latest)
-          if [[ "$SERAKKI_RELEASE_TAG" == *-* ]]; then
-            release_flags=(--prerelease --latest=false)
-          fi
           gh release create "$SERAKKI_RELEASE_TAG" \
             release/*.dmg \
             release/*.zip \
@@ -288,14 +284,14 @@ jobs:
             release/*.exe \
             release/*.AppImage \
             --verify-tag \
-            "${release_flags[@]}" \
+            --latest \
             --title "Serakki $SERAKKI_RELEASE_TAG" \
             --notes ""
 
   publish_mini:
     name: Publish Mini to public repository
     needs: publish_release
-    if: ${{ !cancelled() && needs.publish_release.result == 'success' && !contains(inputs.release_tag || github.ref_name, '-') }}
+    if: ${{ !cancelled() && needs.publish_release.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -311,11 +307,6 @@ jobs:
           GH_REPO: marek-hanzal/serakki-game
           GH_TOKEN: ${{ secrets.SERAKKI_GAME_RELEASE_TOKEN }}
         run: |
-          # Keep public admission explicit even when this step is invoked outside its job gate.
-          if [[ "$SERAKKI_RELEASE_TAG" == *-* ]]; then
-            echo "Prereleases stay in the source repository."
-            exit 0
-          fi
           : "${GH_TOKEN:?Set the SERAKKI_GAME_RELEASE_TOKEN Actions secret in the source repository.}"
           artifacts=(
             release/serakki-mini.serapack
