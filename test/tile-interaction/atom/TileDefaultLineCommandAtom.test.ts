@@ -1,10 +1,15 @@
 import { scheduleTask } from "@effect/atom-react";
 import { Cause, Deferred, Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Game } from "~/installed-game/type/Game";
 import { TileDefaultLineCommandAtom } from "~/tile-interaction/atom/TileDefaultLineCommandAtom";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+afterAll(() => RendererRuntime.dispose());
 
 const engineCommands = vi.hoisted(() => ({
 	enqueue: vi.fn(),

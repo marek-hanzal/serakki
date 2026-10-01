@@ -1,3 +1,4 @@
+import type { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { ProjectResourceReplacementSchema } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { Effect } from "effect";
@@ -180,7 +181,7 @@ export const createEditorProjectRequestParserFx = Effect.fn("createEditorProject
 			parseOptimizeResourcesFx: (
 				candidate: unknown,
 			): Effect.Effect<
-				ProjectRepository.OptimizeResourcesProps,
+				EditorResourceOptimization.OptimizeResourcesProps,
 				ProjectRepositoryError,
 				never
 			> =>

@@ -2,10 +2,16 @@ import type { InstallationStatus } from "~electron/contract/cli/InstallationStat
 // @vitest-environment jsdom
 
 import { scheduleTask } from "@effect/atom-react";
+import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { CliCommandAtom } from "~/application-settings/atom/CliCommandAtom";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+afterAll(() => RendererRuntime.dispose());
 
 let registry: AtomRegistry.AtomRegistry | undefined;
 

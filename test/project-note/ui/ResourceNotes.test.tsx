@@ -1,3 +1,5 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -7,7 +9,7 @@ import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUn
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
 import { act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { routeParamFn } from "~test/project-note/support/EditorNotesFixture";
 
 vi.mock("~/authoring-session/ui/useEditorProject", async () => {
@@ -316,3 +318,9 @@ describe("resource Notes", () => {
 		});
 	});
 });
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+afterAll(() => RendererRuntime.dispose());

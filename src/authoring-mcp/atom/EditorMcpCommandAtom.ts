@@ -63,37 +63,41 @@ const StateAtom = Atom.make<EditorMcpCommandAtom.State>({
 const RunnerAtom = RendererCommandRuntime.fn(
 	(command: RunnerCommand) =>
 		Effect.gen(function* () {
-			const mcp = yield* EditorMcp;
-			const operation = match(command)
-				.with(
-					{
-						type: "read",
-					},
-					() =>
-						mcp.readOverviewFx.pipe(
-							Effect.map((overview) => ({
-								overview,
-							})),
-						),
-				)
-				.with(
-					{
-						type: "configure",
-					},
-					({ configuration }) =>
-						mcp.configureFx(configuration).pipe(
-							Effect.map((overview) => ({
-								overview,
-							})),
-						),
-				)
-				.with(
-					{
-						type: "execute",
-					},
-					({ command: requestedCommand }) => mcp.executeCommandFx(requestedCommand),
-				)
-				.exhaustive();
+			const operation = Effect.gen(function* () {
+				const mcp = Option.getOrUndefined(yield* Effect.serviceOption(EditorMcp));
+				if (mcp === undefined)
+					return yield* Effect.fail(new Error("MCP is unavailable in this Editor."));
+				return yield* match(command)
+					.with(
+						{
+							type: "read",
+						},
+						() =>
+							mcp.readOverviewFx.pipe(
+								Effect.map((overview) => ({
+									overview,
+								})),
+							),
+					)
+					.with(
+						{
+							type: "configure",
+						},
+						({ configuration }) =>
+							mcp.configureFx(configuration).pipe(
+								Effect.map((overview) => ({
+									overview,
+								})),
+							),
+					)
+					.with(
+						{
+							type: "execute",
+						},
+						({ command: requestedCommand }) => mcp.executeCommandFx(requestedCommand),
+					)
+					.exhaustive();
+			});
 			const result = yield* Effect.exit(operation);
 			if (Exit.isSuccess(result)) {
 				yield* Atom.set(StateAtom, {

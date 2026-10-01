@@ -3,6 +3,16 @@ import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
+import { Effect } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+afterAll(() => RendererRuntime.dispose());
+
 import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
@@ -14,7 +24,7 @@ import {
 } from "@tanstack/react-router";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";

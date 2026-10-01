@@ -1,3 +1,5 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 // @vitest-environment jsdom
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -6,7 +8,7 @@ import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorP
 import { Effect } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import type {
 	EditorGraphWorker,
 	EditorGraphSnapshot,
@@ -255,3 +257,9 @@ it("shares lazy admission across cancelled views and cancels it only on Project 
 	}
 	expect(state.releaseFn).toHaveBeenCalledTimes(1);
 });
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+afterAll(() => RendererRuntime.dispose());

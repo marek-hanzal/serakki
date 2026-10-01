@@ -1,3 +1,5 @@
+import { Effect, Option } from "effect";
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -34,7 +36,7 @@ export namespace useEditorProjectRefreshController {
 		readonly disabled: boolean;
 		readonly error: unknown;
 		readonly pending: boolean;
-		readonly refreshFn: () => void;
+		readonly refreshFn?: () => void;
 		readonly tooltip: string;
 	}
 }
@@ -44,6 +46,9 @@ export const useEditorProjectRefreshController = ({
 	blocked,
 	projectId,
 }: useEditorProjectRefreshController.Props): useEditorProjectRefreshController.Output => {
+	const refreshProjectFx = Option.getOrUndefined(
+		RendererRuntime.runSync(Effect.serviceOption(EditorProjectHost)),
+	)?.refreshProjectFx;
 	const translator = useTranslator();
 	const router = useRouter();
 	const commandAtom = refreshEditorProjectCommandAtom(projectId);
@@ -52,7 +57,7 @@ export const useEditorProjectRefreshController = ({
 		mode: "promise",
 	});
 	const pending = result.waiting;
-	const disabled = blocked || pending;
+	const disabled = blocked || pending || refreshProjectFx === undefined;
 	const error = RendererRuntime.runSync(readSettledAsyncResultErrorFx(result));
 	const refreshFn = () => {
 		if (disabled) return;
@@ -95,7 +100,7 @@ export const useEditorProjectRefreshController = ({
 		disabled,
 		error,
 		pending,
-		refreshFn,
+		refreshFn: refreshProjectFx === undefined ? undefined : refreshFn,
 		tooltip:
 			error === undefined
 				? translator.textFn("Refresh from disk")

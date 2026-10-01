@@ -1,11 +1,9 @@
+import { useEditorAvailableWorkspaces } from "~/authoring-shell/ui/useEditorAvailableWorkspaces";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { LogOut, RefreshCw } from "lucide-react";
 
-import {
-	EditorWorkspaceRoutes,
-	type EditorWorkspaceId,
-} from "~/authoring-shell/ui/useEditorActiveWorkspace";
+import { type EditorWorkspaceId } from "~/authoring-shell/ui/useEditorActiveWorkspace";
 import { Button, ButtonLink } from "~/ui/ui/Button";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Tooltip } from "~/ui/ui/Tooltip";
@@ -18,7 +16,7 @@ interface EditorWorkspaceNavigationProps {
 	readonly exitDisabled: boolean;
 	readonly exitPending: boolean;
 	readonly onExitFn: () => void;
-	readonly onRefreshFn: () => void;
+	readonly onRefreshFn?: () => void;
 	readonly projectId: string;
 	readonly refreshDisabled: boolean;
 	readonly refreshPending: boolean;
@@ -40,6 +38,7 @@ export const EditorWorkspaceNavigation = ({
 	transitioningWorkspace,
 }: EditorWorkspaceNavigationProps) => {
 	const translator = useTranslator();
+	const workspaces = useEditorAvailableWorkspaces();
 	return (
 		<aside
 			className="relative z-20 flex min-h-0 w-16 flex-col items-center gap-2 border-r border-line bg-[var(--ak-editor-background)] p-2"
@@ -49,7 +48,7 @@ export const EditorWorkspaceNavigation = ({
 			}}
 		>
 			<nav className="ak-editor-workspace-tabs flex min-h-0 flex-col items-center gap-1">
-				{EditorWorkspaceRoutes.map((workspace) => {
+				{workspaces.map((workspace) => {
 					const { icon: Icon, id, label, shortcut, to } = workspace;
 					return (
 						<Tooltip
@@ -78,20 +77,22 @@ export const EditorWorkspaceNavigation = ({
 					);
 				})}
 			</nav>
-			<Tooltip
-				content={refreshTooltip}
-				placement="right"
-			>
-				<Button
-					className="mt-auto size-11 min-h-0 shrink-0 border-transparent bg-transparent p-0 shadow-none hover:border-transparent hover:bg-surface-raised"
-					data-ui="EditorProjectRefresh"
-					disabled={refreshDisabled}
-					cursorIntent={refreshPending ? "progress" : undefined}
-					onClick={onRefreshFn}
+			{onRefreshFn === undefined ? null : (
+				<Tooltip
+					content={refreshTooltip}
+					placement="right"
 				>
-					<RefreshCw className="size-5" />
-				</Button>
-			</Tooltip>
+					<Button
+						className="mt-auto size-11 min-h-0 shrink-0 border-transparent bg-transparent p-0 shadow-none hover:border-transparent hover:bg-surface-raised"
+						data-ui="EditorProjectRefresh"
+						disabled={refreshDisabled}
+						cursorIntent={refreshPending ? "progress" : undefined}
+						onClick={onRefreshFn}
+					>
+						<RefreshCw className="size-5" />
+					</Button>
+				</Tooltip>
+			)}
 			<Tooltip
 				content={translator.textFn("Exit")}
 				placement="right"

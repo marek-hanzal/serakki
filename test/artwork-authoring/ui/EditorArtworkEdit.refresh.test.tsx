@@ -1,3 +1,4 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -13,7 +14,7 @@ import {
 } from "@tanstack/react-router";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
@@ -241,3 +242,6 @@ it("drains admitted artwork validation, commit and publication before hard Refre
 		vi.unstubAllGlobals();
 	}
 });
+
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+afterAll(() => RendererRuntime.dispose());

@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { z } from "zod";
 
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
@@ -14,34 +13,11 @@ import {
 	ProjectCommitPayloadSchema,
 	ProjectPayloadSchema,
 } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
 
 const parseCommitFn = (candidate: unknown) => ProjectCommitPayloadSchema.parse(candidate);
 const parseProjectFn = (candidate: unknown) => ProjectPayloadSchema.parse(candidate);
-const optimizeResourcesResultSchema = z
-	.object({
-		optimizedResourceCount: z.number().int().nonnegative(),
-		originalBytes: z.number().int().nonnegative(),
-		optimizedBytes: z.number().int().nonnegative(),
-		processedResourceCount: z.number().int().nonnegative(),
-		project: ProjectPayloadSchema,
-	})
-	.strict();
-const optimizeResourcesProgressSchema = z
-	.object({
-		completedResourceCount: z.number().int().nonnegative(),
-		expectedRevision: z.number().int().nonnegative(),
-		phase: z.enum([
-			"optimizing",
-			"saving",
-		]),
-		projectId: IdSchema,
-		totalResourceCount: z.number().int().nonnegative(),
-	})
-	.strict();
-
 const callFx = <Value, Parsed>(
 	operation: ProjectRepositoryOperation,
 	callFn: () => Promise<EditorProjectTransport.Result<Value>>,
@@ -68,8 +44,6 @@ export const createElectronProjectRepositoryFx = (
 		| "deleteResourceFn"
 		| "listNotesFn"
 		| "listProjectsFn"
-		| "onOptimizeResourcesProgressFn"
-		| "optimizeResourcesFn"
 		| "readProjectFn"
 		| "replaceConfigFn"
 		| "replaceResourceFn"
@@ -161,39 +135,6 @@ export const createElectronProjectRepositoryFx = (
 				() => readApiFn().listProjectsFn(),
 				(value) => ProjectCandidateSchema.array().parse(value),
 			),
-			optimizeResourcesFx: ({ onProgressFn, ...request }) =>
-				writeFx(
-					"optimize-resources",
-					Effect.acquireUseRelease(
-						Effect.sync(() =>
-							onProgressFn === undefined
-								? undefined
-								: readApiFn().onOptimizeResourcesProgressFn((progress) => {
-										const parsed =
-											optimizeResourcesProgressSchema.safeParse(progress);
-										if (!parsed.success) return;
-										if (
-											parsed.data.projectId === request.projectId &&
-											parsed.data.expectedRevision ===
-												request.expectedRevision
-										)
-											onProgressFn({
-												completedResourceCount:
-													parsed.data.completedResourceCount,
-												phase: parsed.data.phase,
-												totalResourceCount: parsed.data.totalResourceCount,
-											});
-									}),
-						),
-						() =>
-							callFx(
-								"optimize-resources",
-								() => readApiFn().optimizeResourcesFn(request),
-								(value) => optimizeResourcesResultSchema.parse(value),
-							),
-						(unsubscribeFn) => Effect.sync(() => unsubscribeFn?.()),
-					),
-				),
 			listNotesFx: (projectId) =>
 				callFx(
 					"list-notes",

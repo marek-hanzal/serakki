@@ -1,6 +1,7 @@
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { writeApplicationLogFx } from "~/application-diagnostics/fx/writeApplicationLogFx";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
@@ -30,6 +31,16 @@ export const refreshEditorProjectFx = Effect.fn("refreshEditorProjectFx")(functi
 	isNavigationPendingFn,
 	projectId,
 }: refreshEditorProjectFx.Props) {
+	const refreshProjectFx = Option.getOrUndefined(
+		yield* Effect.serviceOption(EditorProjectHost),
+	)?.refreshProjectFx;
+	if (refreshProjectFx === undefined)
+		return yield* Effect.fail(
+			new ProjectRepositoryError({
+				operation: "refresh-project",
+				message: "Refreshing project source is unavailable in this Editor.",
+			}),
+		);
 	const before = yield* Atom.get(EditorProjectAtom(projectId));
 	let stage = "admission";
 	let refreshedRevision: number | undefined;
@@ -46,7 +57,6 @@ export const refreshEditorProjectFx = Effect.fn("refreshEditorProjectFx")(functi
 		() =>
 			Effect.gen(function* () {
 				const repository = yield* ProjectRepository;
-				const host = yield* EditorProjectHost;
 				const unsavedChanges = yield* EditorUnsavedChanges;
 				stage = "await-idle";
 				yield* repository.awaitIdleFx;
@@ -56,15 +66,13 @@ export const refreshEditorProjectFx = Effect.fn("refreshEditorProjectFx")(functi
 						stage = "release-board";
 						yield* releaseCurrentEditorBoardGameFx;
 						stage = "read-disk";
-						const fresh = yield* host
-							.refreshProjectFx(projectId)
-							.pipe(
-								Effect.tapError(() =>
-									current === undefined
-										? Effect.void
-										: syncEditorBoardGameFx(current).pipe(Effect.ignore),
-								),
-							);
+						const fresh = yield* refreshProjectFx(projectId).pipe(
+							Effect.tapError(() =>
+								current === undefined
+									? Effect.void
+									: syncEditorBoardGameFx(current).pipe(Effect.ignore),
+							),
+						);
 						refreshedRevision = fresh.revision;
 						stage = "replace-drafts";
 						yield* Effect.sync(() => unsavedChanges.discardAllFn());

@@ -9,7 +9,6 @@ export const UnusedEditorProjectRepository = {
 	deleteProjectFx: () => Effect.die("Unexpected editor project deletion."),
 	saveResourceMetadataFx: () => Effect.die("Unexpected editor resource metadata write."),
 	deleteResourceFx: () => Effect.die("Unexpected editor resource deletion."),
-	optimizeResourcesFx: () => Effect.die("Unexpected editor resource optimization."),
 	listNotesFx: () => Effect.die("Unexpected editor note list."),
 	updateNoteFx: () => Effect.die("Unexpected editor note update."),
 } satisfies Pick<
@@ -17,7 +16,6 @@ export const UnusedEditorProjectRepository = {
 	| "deleteProjectFx"
 	| "deleteResourceFx"
 	| "saveResourceMetadataFx"
-	| "optimizeResourcesFx"
 	| "createNoteFx"
 	| "deleteNoteFx"
 	| "listNotesFx"

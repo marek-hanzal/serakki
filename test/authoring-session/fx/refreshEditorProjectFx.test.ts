@@ -43,7 +43,7 @@ const project = {
 };
 
 const runRefresh = async (
-	mode: "failure" | "renamed" | "same" = "same",
+	mode: "failure" | "renamed" | "same" | "unavailable" = "same",
 	writeAdmission: ProjectWriteAdmissionService = Effect.runSync(createProjectWriteAdmissionFx),
 ) => {
 	const events: string[] = [];
@@ -157,9 +157,11 @@ const runRefresh = async (
 					Effect.provideService(ProjectRepository, repository),
 					Effect.provideService(
 						EditorProjectHost,
-						Effect.runSync(
-							createElectronEditorProjectHostFx(() => window.serakki.editor),
-						),
+						mode === "unavailable"
+							? {}
+							: Effect.runSync(
+									createElectronEditorProjectHostFx(() => window.serakki.editor),
+								),
 					),
 					Effect.provideService(ProjectWriteAdmission, writeAdmission),
 					Effect.provideService(EditorUnsavedChanges, unsaved),
@@ -240,4 +242,17 @@ describe("refreshEditorProjectFx", () => {
 			Effect.runSync(releaseFx);
 		}
 	});
+});
+
+it("rejects unavailable refresh before releasing the mounted Board or drafts", async () => {
+	const result = await runRefresh("unavailable");
+	expect(Exit.isFailure(result.exit)).toBe(true);
+	if (Exit.isFailure(result.exit))
+		expect(Option.getOrUndefined(Cause.findErrorOption(result.exit.cause))).toMatchObject({
+			_tag: "EditorProjectRepositoryError",
+			operation: "refresh-project",
+		});
+	expect(result.events).toEqual([]);
+	expect(result.published?.revision).toBe(9);
+	expect(result.replacementEpoch).toBe(0);
 });

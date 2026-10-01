@@ -27,6 +27,10 @@ import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteA
 
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
+import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
+import { createElectronEditorProjectTransferFx } from "~/project-authoring/fx/createElectronEditorProjectTransferFx";
+import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
+import { createElectronEditorProjectDirectoriesFx } from "~/project-authoring/fx/createElectronEditorProjectDirectoriesFx";
 import { EditorMcp, type EditorMcpService } from "~/authoring-mcp/service/EditorMcp";
 import { createElectronEditorMcpFx } from "~/authoring-mcp/fx/createElectronEditorMcpFx";
 import {
@@ -34,6 +38,16 @@ import {
 	type EditorResourceFilesService,
 } from "~/resource-authoring/service/EditorResourceFiles";
 import { createElectronEditorResourceFilesFx } from "~/resource-authoring/fx/createElectronEditorResourceFilesFx";
+import {
+	EditorResourceSourcePath,
+	type EditorResourceSourcePathService,
+} from "~/resource-authoring/service/EditorResourceSourcePath";
+import { createElectronEditorResourceSourcePathFx } from "~/resource-authoring/fx/createElectronEditorResourceSourcePathFx";
+import {
+	EditorResourceOptimization,
+	type EditorResourceOptimizationService,
+} from "~/resource-authoring/service/EditorResourceOptimization";
+import { createElectronEditorResourceOptimizationFx } from "~/resource-authoring/fx/createElectronEditorResourceOptimizationFx";
 import {
 	EditorBuildExport,
 	type EditorBuildExportService,
@@ -97,15 +111,20 @@ export interface TestRendererRuntimeProps {
 	readonly appearanceAccentPreferences?: AppearanceAccentPreferences;
 	readonly windowModePreferences?: WindowModePreferences;
 	readonly editorBoardGameResource?: EditorBoardGameResource;
-	readonly editorProjectHost?: EditorProjectHost.Service;
-	readonly editorMcp?: EditorMcpService;
-	readonly editorResourceFiles?: EditorResourceFilesService;
-	readonly editorBuildExport?: EditorBuildExportService;
+	/** Null deliberately omits a capability; undefined retains the native test default. */
+	readonly editorProjectHost?: EditorProjectHost.Service | null;
+	readonly editorProjectTransfer?: EditorProjectTransfer.Service | null;
+	readonly editorProjectDirectories?: EditorProjectDirectories.Service | null;
+	readonly editorMcp?: EditorMcpService | null;
+	readonly editorResourceFiles?: EditorResourceFilesService | null;
+	readonly editorResourceSourcePath?: EditorResourceSourcePathService | null;
+	readonly editorResourceOptimization?: EditorResourceOptimizationService | null;
+	readonly editorBuildExport?: EditorBuildExportService | null;
 	readonly clearSaveFx?: Parameters<typeof GameEngineResourceLayer>[0]["clearSaveFx"];
 	readonly createResourceFx: (
 		packageId: string,
 	) => Effect.Effect<InstalledGameEngineResource, unknown>;
-	readonly editorBuildRepository?: EditorBuildRepositoryService;
+	readonly editorBuildRepository?: EditorBuildRepositoryService | null;
 	readonly editorProjectRepository?: ProjectRepositoryService;
 }
 
@@ -124,7 +143,6 @@ export const UnavailableEditorProjectRepository: ProjectRepositoryService = {
 	createProjectFx: () => unavailableEditorProjectRepositoryFx("create-project"),
 	listProjectsFx: unavailableEditorProjectRepositoryFx("list-projects"),
 	readProjectFx: () => unavailableEditorProjectRepositoryFx("read-project"),
-	optimizeResourcesFx: () => unavailableEditorProjectRepositoryFx("optimize-resources"),
 	replaceConfigFx: () => unavailableEditorProjectRepositoryFx("replace-config"),
 	replaceResourceFx: () => unavailableEditorProjectRepositoryFx("replace-resource"),
 	deleteItemFx: () => unavailableEditorProjectRepositoryFx("delete-item"),
@@ -169,8 +187,18 @@ export const createTestRendererRuntime = ({
 	editorProjectHost = Effect.runSync(
 		createElectronEditorProjectHostFx(() => window.serakki.editor),
 	),
+	editorProjectTransfer = Effect.runSync(
+		createElectronEditorProjectTransferFx(() => window.serakki.editor),
+	),
+	editorProjectDirectories = Effect.runSync(
+		createElectronEditorProjectDirectoriesFx(() => window.serakki.editor),
+	),
 	editorMcp = Effect.runSync(createElectronEditorMcpFx(() => window.serakki.editorMcp)),
 	editorResourceFiles = Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki)),
+	editorResourceSourcePath = Effect.runSync(
+		createElectronEditorResourceSourcePathFx(() => window.serakki.file),
+	),
+	editorResourceOptimization,
 	editorBuildExport = Effect.runSync(
 		createElectronEditorBuildExportFx(() => window.serakki.editor),
 	),
@@ -193,6 +221,7 @@ export const createTestRendererRuntime = ({
 	const atomRegistry = AtomRegistry.make({
 		scheduleTask,
 	});
+	const writeAdmissionLayer = Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx);
 	const rendererRuntime = ManagedRuntime.make(
 		Layer.mergeAll(
 			Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry),
@@ -230,13 +259,40 @@ export const createTestRendererRuntime = ({
 			Layer.succeed(CheatAvailabilityPreferences, cheatAvailabilityPreferences),
 			Layer.succeed(AppearanceAccentPreferences, appearanceAccentPreferences),
 			Layer.succeed(WindowModePreferences, windowModePreferences),
-			Layer.succeed(EditorBuildRepository, editorBuildRepository),
-			Layer.succeed(EditorProjectHost, editorProjectHost),
-			Layer.succeed(EditorMcp, editorMcp),
-			Layer.succeed(EditorResourceFiles, editorResourceFiles),
-			Layer.succeed(EditorBuildExport, editorBuildExport),
+			editorBuildRepository === null
+				? Layer.empty
+				: Layer.succeed(EditorBuildRepository, editorBuildRepository),
+			editorProjectHost === null
+				? Layer.empty
+				: Layer.succeed(EditorProjectHost, editorProjectHost),
+			editorProjectTransfer === null
+				? Layer.empty
+				: Layer.succeed(EditorProjectTransfer, editorProjectTransfer),
+			editorProjectDirectories === null
+				? Layer.empty
+				: Layer.succeed(EditorProjectDirectories, editorProjectDirectories),
+			editorMcp === null ? Layer.empty : Layer.succeed(EditorMcp, editorMcp),
+			editorResourceFiles === null
+				? Layer.empty
+				: Layer.succeed(EditorResourceFiles, editorResourceFiles),
+			editorResourceSourcePath === null
+				? Layer.empty
+				: Layer.succeed(EditorResourceSourcePath, editorResourceSourcePath),
+			editorResourceOptimization === null
+				? Layer.empty
+				: Layer.effect(
+						EditorResourceOptimization,
+						editorResourceOptimization === undefined
+							? createElectronEditorResourceOptimizationFx(
+									() => window.serakki.editor,
+								)
+							: Effect.succeed(editorResourceOptimization),
+					).pipe(Layer.provide(writeAdmissionLayer)),
+			editorBuildExport === null
+				? Layer.empty
+				: Layer.succeed(EditorBuildExport, editorBuildExport),
 			Layer.succeed(ProjectRepository, editorProjectRepository),
-			Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx),
+			writeAdmissionLayer,
 			Layer.effect(
 				EditorBoardGameResource,
 				Effect.acquireRelease(

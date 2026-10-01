@@ -1,5 +1,8 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { Effect } from "effect";
 // @vitest-environment jsdom
-import { expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it } from "vitest";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
@@ -121,3 +124,9 @@ it.each([
 		expect(fixture.onSavedFn).toHaveBeenCalledOnce();
 	},
 );
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+afterAll(() => RendererRuntime.dispose());

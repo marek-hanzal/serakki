@@ -1,3 +1,6 @@
+import { Effect, Option } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
 import { useAtomSet } from "@effect/atom-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -15,6 +18,9 @@ type ActiveAction = BusyAction | "exit";
 
 /** Owns selector actions, exit navigation, mounted guards, and Escape lifecycle. */
 export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) => {
+	const transfer = Option.getOrUndefined(
+		RendererRuntime.runSync(Effect.serviceOption(EditorProjectTransfer)),
+	);
 	const { state } = useSerapacks();
 	// TODO(#397): Revalidate stable promise-mode ownership, rejection, and interruption
 	// semantics; keep it only while this mounted selector owns the complete async action.
@@ -181,7 +187,8 @@ export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) =
 		actionError,
 		uploadFn,
 		removeSerapackFn,
-		openSerapackInEditorFn,
+		openSerapackInEditorFn:
+			transfer?.importInstalledSerapackFx === undefined ? undefined : openSerapackInEditorFn,
 		refreshSerapacksFn,
 		openSerapackDirectoryFn,
 		requestMainMenuFn,

@@ -43,11 +43,10 @@ type Operations = Pick<
 	| "deleteResourceFx"
 	| "saveResourceMetadataFx"
 	| "replaceConfigFx"
-	| "optimizeResourcesFx"
 	| "replaceResourceFx"
 	| "upsertItemFx"
 > &
-	Pick<OwnedEditorProjectRepository, "upsertResourceFilesFx">;
+	Pick<OwnedEditorProjectRepository, "upsertResourceFilesFx" | "optimizeResourcesFx">;
 
 const errorFn = (operation: ProjectRepositoryOperation, message: string, cause?: unknown) =>
 	cause instanceof ProjectRepositoryError && cause.operation === operation

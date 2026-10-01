@@ -1,7 +1,9 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { Effect } from "effect";
 import { RegistryContext } from "@effect/atom-react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { vi } from "vitest";
+import { afterAll, beforeAll, vi } from "vitest";
 
 import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
@@ -166,3 +168,6 @@ export const createFixture = async () => {
 		},
 	};
 };
+
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+afterAll(() => RendererRuntime.dispose());

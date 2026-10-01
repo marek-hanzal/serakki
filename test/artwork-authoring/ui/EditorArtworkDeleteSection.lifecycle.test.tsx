@@ -1,3 +1,4 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
@@ -14,7 +15,7 @@ import {
 import { act } from "react";
 import { Effect } from "effect";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -216,3 +217,6 @@ it.each([
 		vi.unstubAllGlobals();
 	}
 });
+
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+afterAll(() => RendererRuntime.dispose());

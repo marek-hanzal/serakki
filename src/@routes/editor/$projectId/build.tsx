@@ -1,3 +1,6 @@
+import { Effect, Option } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { createFileRoute } from "@tanstack/react-router";
 import { Download, PackageCheck, PackagePlus } from "lucide-react";
@@ -18,92 +21,86 @@ import { Button, PrimaryButton } from "~/ui/ui/Button";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 
-export const Route = createFileRoute("/editor/$projectId/build")({
-	component: () => {
-		const controller = useEditorBuildController();
-		const outputVersion =
-			controller.artifact?.version ?? formatVersionFn(controller.project.version);
-		const InstallIcon = controller.installAction === "update" ? PackageCheck : PackagePlus;
-		const artifactSummary =
-			controller.artifact === undefined
-				? undefined
-				: `${readSerapackArtifactNameFn(controller.artifact.projectId)} · ${formatByteSizeFn(controller.artifact.size)} · v${controller.artifact.version} · Serakki ${SerakkiAppVersion} · Community`;
+const EditorBuildContent = () => {
+	const controller = useEditorBuildController();
+	const outputVersion =
+		controller.artifact?.version ?? formatVersionFn(controller.project.version);
+	const InstallIcon = controller.installAction === "update" ? PackageCheck : PackagePlus;
+	const artifactSummary =
+		controller.artifact === undefined
+			? undefined
+			: `${readSerapackArtifactNameFn(controller.artifact.projectId)} · ${formatByteSizeFn(controller.artifact.size)} · v${controller.artifact.version} · Serakki ${SerakkiAppVersion} · Community`;
 
-		return (
-			<EditorSectionPage
-				contentMode="viewport"
-				header={
-					<EditorSectionNavigation
-						action={
-							<EditorPageHelp
-								content={<Mx label="Build help" />}
-								title={<Tx label="Build" />}
-							/>
-						}
-						leading={
-							<EditorHistoryBackButton
-								params={{
-									projectId: controller.project.projectId,
-								}}
-								to="/editor/$projectId/editor/items/list"
-							/>
-						}
-						title={
-							<h1 className="text-xl font-semibold">
-								<Tx label="Build" />
-							</h1>
-						}
-					/>
-				}
-			>
-				<section
-					className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3"
-					data-ui="EditorBuild"
-				>
-					<div className="shrink-0">
-						<EditorBuildStatus
-							buildFailure={controller.buildFailure}
-							canBuild={controller.canBuild}
-							pending={controller.buildPending}
-							stale={controller.buildStatus === "stale"}
-							version={controller.version}
-							versionError={controller.versionError}
-							onMajorChangeFn={controller.setMajorFn}
-							onMinorChangeFn={controller.setMinorFn}
-							onSuffixChangeFn={controller.setSuffixFn}
-							onBuildFn={controller.buildFn}
+	return (
+		<EditorSectionPage
+			contentMode="viewport"
+			header={
+				<EditorSectionNavigation
+					action={
+						<EditorPageHelp
+							content={<Mx label="Build help" />}
+							title={<Tx label="Build" />}
 						/>
-					</div>
-					{artifactSummary === undefined ? null : (
-						<EditorRootCard
-							className="gap-0"
-							dataUi="EditorBuildOutput"
-						>
-							<h2 className="text-lg font-semibold">
-								<Tx label="Build output" />
-							</h2>
-							<p className="mt-2 break-all text-sm text-muted">{artifactSummary}</p>
-							<div className="mt-4 flex items-center gap-3">
-								<PrimaryButton
-									className="shrink-0 whitespace-nowrap"
-									data-ui="EditorBuildInstall"
-									disabled={
-										controller.installPending || !controller.installAvailable
+					}
+					leading={
+						<EditorHistoryBackButton
+							params={{
+								projectId: controller.project.projectId,
+							}}
+							to="/editor/$projectId/editor/items/list"
+						/>
+					}
+					title={
+						<h1 className="text-xl font-semibold">
+							<Tx label="Build" />
+						</h1>
+					}
+				/>
+			}
+		>
+			<section
+				className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3"
+				data-ui="EditorBuild"
+			>
+				<div className="shrink-0">
+					<EditorBuildStatus
+						buildFailure={controller.buildFailure}
+						canBuild={controller.canBuild}
+						pending={controller.buildPending}
+						stale={controller.buildStatus === "stale"}
+						version={controller.version}
+						versionError={controller.versionError}
+						onMajorChangeFn={controller.setMajorFn}
+						onMinorChangeFn={controller.setMinorFn}
+						onSuffixChangeFn={controller.setSuffixFn}
+						onBuildFn={controller.buildFn}
+					/>
+				</div>
+				{artifactSummary === undefined ? null : (
+					<EditorRootCard
+						className="gap-0"
+						dataUi="EditorBuildOutput"
+					>
+						<h2 className="text-lg font-semibold">
+							<Tx label="Build output" />
+						</h2>
+						<p className="mt-2 break-all text-sm text-muted">{artifactSummary}</p>
+						<div className="mt-4 flex items-center gap-3">
+							<PrimaryButton
+								className="shrink-0 whitespace-nowrap"
+								data-ui="EditorBuildInstall"
+								disabled={controller.installPending || !controller.installAvailable}
+								cursorIntent={controller.installPending ? "progress" : undefined}
+								onClick={controller.installArtifactFn}
+							>
+								<InstallIcon className="mr-2 size-4" />
+								<Tx
+									label={
+										controller.installAction === "update" ? "Update" : "Install"
 									}
-									cursorIntent={
-										controller.installPending ? "progress" : undefined
-									}
-									onClick={controller.installArtifactFn}
-								>
-									<InstallIcon className="mr-2 size-4" />
-									<Tx
-										label={
-											controller.installAction === "update"
-												? "Update"
-												: "Install"
-										}
-									/>
-								</PrimaryButton>
+								/>
+							</PrimaryButton>
+							{controller.saveArtifactFn === undefined ? null : (
 								<Button
 									className="shrink-0 whitespace-nowrap border-transparent bg-transparent shadow-none hover:border-transparent hover:bg-surface-raised disabled:hover:bg-transparent"
 									data-ui="EditorBuildSave"
@@ -114,46 +111,52 @@ export const Route = createFileRoute("/editor/$projectId/build")({
 									<Download className="mr-2 size-4" />
 									<Tx label="Save as…" />
 								</Button>
-								{controller.installedPackageId === undefined ? null : (
-									<p className="ml-auto min-w-0 truncate text-right text-sm text-success">
-										<Tx label="Installed as" />{" "}
-										<strong>{controller.installedPackageId}</strong>.
-									</p>
-								)}
-							</div>
-							{controller.saveError === undefined ? null : (
-								<p className="mt-3 text-sm text-danger">{controller.saveError}</p>
 							)}
-							{controller.installError === undefined ? null : (
-								<p className="mt-3 text-sm text-danger">
-									{controller.installError}
+							{controller.installedPackageId === undefined ? null : (
+								<p className="ml-auto min-w-0 truncate text-right text-sm text-success">
+									<Tx label="Installed as" />{" "}
+									<strong>{controller.installedPackageId}</strong>.
 								</p>
 							)}
-						</EditorRootCard>
-					)}
-					{controller.validationVisible && controller.diagnostics.length > 0 ? (
-						<EditorBuildValidation
-							diagnostics={controller.diagnostics}
-							project={controller.project}
-							version={outputVersion}
-							onDismissFn={
-								controller.artifact === undefined
-									? undefined
-									: controller.dismissValidationFn
-							}
-						/>
-					) : null}
-					{controller.installConfirmation === undefined ? null : (
-						<EditorBuildMajorUpdateDialog
-							confirmation={controller.installConfirmation}
-							error={controller.installError}
-							pending={controller.installPending}
-							onCancelFn={controller.cancelInstallFn}
-							onConfirmFn={controller.confirmInstallFn}
-						/>
-					)}
-				</section>
-			</EditorSectionPage>
-		);
-	},
+						</div>
+						{controller.saveError === undefined ? null : (
+							<p className="mt-3 text-sm text-danger">{controller.saveError}</p>
+						)}
+						{controller.installError === undefined ? null : (
+							<p className="mt-3 text-sm text-danger">{controller.installError}</p>
+						)}
+					</EditorRootCard>
+				)}
+				{controller.validationVisible && controller.diagnostics.length > 0 ? (
+					<EditorBuildValidation
+						diagnostics={controller.diagnostics}
+						project={controller.project}
+						version={outputVersion}
+						onDismissFn={
+							controller.artifact === undefined
+								? undefined
+								: controller.dismissValidationFn
+						}
+					/>
+				) : null}
+				{controller.installConfirmation === undefined ? null : (
+					<EditorBuildMajorUpdateDialog
+						confirmation={controller.installConfirmation}
+						error={controller.installError}
+						pending={controller.installPending}
+						onCancelFn={controller.cancelInstallFn}
+						onConfirmFn={controller.confirmInstallFn}
+					/>
+				)}
+			</section>
+		</EditorSectionPage>
+	);
+};
+export const Route = createFileRoute("/editor/$projectId/build")({
+	component: () =>
+		Option.isNone(
+			RendererRuntime.runSync(Effect.serviceOption(EditorBuildRepository)),
+		) ? null : (
+			<EditorBuildContent />
+		),
 });

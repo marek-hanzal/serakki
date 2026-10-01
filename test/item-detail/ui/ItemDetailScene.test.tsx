@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { expect, it, vi, beforeAll, afterAll } from "vitest";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { ItemDetailScene } from "~/item-detail/ui/ItemDetailScene";
 import type { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineStatusesFn";
@@ -534,3 +536,10 @@ it("shows remaining units on artwork only when the item holds multiple units", a
 		host.remove();
 	}
 });
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+
+afterAll(() => RendererRuntime.dispose());

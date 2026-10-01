@@ -110,23 +110,25 @@ export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => 
 							<Tx label="Bring in a Serapack to play or edit" />
 						</span>
 					</Button>
-					<Button
-						disabled={blocked}
-						cursorIntent={
-							projectActions.active === "import-json" ? "progress" : undefined
-						}
-						className="min-h-44 flex-col gap-3 rounded-2xl"
-						data-ui="YourGamesOpenProjectFolder"
-						onClick={projectActions.importJsonDirectoryFn}
-					>
-						<FileJson2 className="size-9 text-accent" />
-						<span className="text-lg">
-							<Tx label="Open your project" />
-						</span>
-						<span className="text-xs font-medium opacity-75">
-							<Tx label="Jump back into a game you're making" />
-						</span>
-					</Button>
+					{projectActions.importJsonDirectoryFn === undefined ? null : (
+						<Button
+							disabled={blocked}
+							cursorIntent={
+								projectActions.active === "import-json" ? "progress" : undefined
+							}
+							className="min-h-44 flex-col gap-3 rounded-2xl"
+							data-ui="YourGamesOpenProjectFolder"
+							onClick={projectActions.importJsonDirectoryFn}
+						>
+							<FileJson2 className="size-9 text-accent" />
+							<span className="text-lg">
+								<Tx label="Open your project" />
+							</span>
+							<span className="text-xs font-medium opacity-75">
+								<Tx label="Jump back into a game you're making" />
+							</span>
+						</Button>
+					)}
 					<Button
 						disabled={blocked}
 						cursorIntent={projectActions.active === "create" ? "progress" : undefined}

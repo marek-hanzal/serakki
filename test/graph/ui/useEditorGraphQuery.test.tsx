@@ -1,8 +1,10 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 // @vitest-environment jsdom
 import { Effect } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Project } from "~/project-authoring/type/Project";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
@@ -120,3 +122,9 @@ it("hides a settled old revision immediately, aborts obsolete queries, and rejec
 	roots.splice(roots.indexOf(root), 1);
 	expect(pending[3].signal.aborted).toBe(true);
 });
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+afterAll(() => RendererRuntime.dispose());

@@ -1,3 +1,6 @@
+import { Effect, Option } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { EditorResourceSourcePath } from "~/resource-authoring/service/EditorResourceSourcePath";
 import { FileQuestion } from "lucide-react";
 
 import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
@@ -24,6 +27,9 @@ export const EditorPngEdit = ({
 	type,
 }: useEditorPngEditController.Props) => {
 	const artwork = type === "artwork";
+	const replacementCapability = Option.getOrUndefined(
+		RendererRuntime.runSync(Effect.serviceOption(EditorResourceSourcePath)),
+	);
 	const translator = useTranslator();
 	const controller = useEditorPngEditController({
 		filter,
@@ -135,13 +141,21 @@ export const EditorPngEdit = ({
 					}
 					error={controller.fileError}
 				>
-					<EditorPngDropZone
-						dataUi={artwork ? "EditorArtworkImageDropZone" : "EditorImageDropZone"}
-						currentUrl={controller.currentUrl}
-						error={controller.fileError}
-						file={controller.file}
-						onFileFn={controller.setFileFn}
-					/>
+					{replacementCapability === undefined ? (
+						<img
+							src={controller.currentUrl}
+							className="max-h-64 object-contain"
+							alt=""
+						/>
+					) : (
+						<EditorPngDropZone
+							dataUi={artwork ? "EditorArtworkImageDropZone" : "EditorImageDropZone"}
+							currentUrl={controller.currentUrl}
+							error={controller.fileError}
+							file={controller.file}
+							onFileFn={controller.setFileFn}
+						/>
+					)}
 				</EditorValueField>
 			</div>
 		</EditorFormSectionPage>

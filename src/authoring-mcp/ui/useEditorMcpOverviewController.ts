@@ -1,6 +1,6 @@
 import { useAtom } from "@effect/atom-react";
 import { useEffect } from "react";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
@@ -29,6 +29,8 @@ export const useEditorMcpOverviewController = (): useEditorMcpOverviewController
 	const overview = "overview" in state ? state.overview : undefined;
 
 	useEffect(() => {
+		const mcp = Option.getOrUndefined(RendererRuntime.runSync(Effect.serviceOption(EditorMcp)));
+		if (mcp === undefined) return;
 		dispatchFn({
 			type: "read",
 		});
@@ -36,7 +38,6 @@ export const useEditorMcpOverviewController = (): useEditorMcpOverviewController
 		void RendererRuntime.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const mcp = yield* EditorMcp;
 					yield* mcp.subscribeOverviewFx((overview) =>
 						dispatchFn({
 							type: "synchronize",

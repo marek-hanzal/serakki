@@ -2,6 +2,15 @@ import { editorTestConfig } from "~test/project-authoring/support/editorTestPayl
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+afterAll(() => RendererRuntime.dispose());
+
 import { Effect } from "effect";
 import { installRendererNativeDragGuardFx } from "~/application-runtime/fx/installRendererNativeDragGuardFx";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -11,7 +20,7 @@ import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { EditorSfxManager } from "~/sfx-authoring/ui/EditorSfxManager";
 import { createRoot } from "react-dom/client";
 import { match } from "ts-pattern";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
 	EditorHistoryBackButton: () => null,

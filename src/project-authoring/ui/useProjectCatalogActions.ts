@@ -1,3 +1,7 @@
+import { Effect, Option } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
+import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
 import { useAtom } from "@effect/atom-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
@@ -6,6 +10,12 @@ import { ProjectCatalogCommandAtom } from "~/project-authoring/atom/ProjectCatal
 
 /** Owns project catalog commands and navigation across the Your games surface. */
 export const useProjectCatalogActions = () => {
+	const transfer = Option.getOrUndefined(
+		RendererRuntime.runSync(Effect.serviceOption(EditorProjectTransfer)),
+	);
+	const directories = Option.getOrUndefined(
+		RendererRuntime.runSync(Effect.serviceOption(EditorProjectDirectories)),
+	);
 	const navigateFn = useNavigate();
 	const router = useRouter();
 	const [state, runCommandFn] = useAtom(ProjectCatalogCommandAtom);
@@ -160,11 +170,16 @@ export const useProjectCatalogActions = () => {
 		createProjectFn,
 		deletedProjectIds,
 		deleteProjectFn,
-		dismissInvalidProjectFn,
+		dismissInvalidProjectFn:
+			directories?.dismissInvalidProjectFx === undefined
+				? undefined
+				: dismissInvalidProjectFn,
 		dismissedProjectRoots,
 		error: state.kind === "error" ? state.error : undefined,
-		importJsonDirectoryFn,
-		openProjectFolderFn,
+		importJsonDirectoryFn:
+			transfer?.importJsonDirectoryFx === undefined ? undefined : importJsonDirectoryFn,
+		openProjectFolderFn:
+			directories?.openProjectDirectoryFx === undefined ? undefined : openProjectFolderFn,
 		projectRefreshError,
 		refreshingProjects,
 		refreshProjectsFn,

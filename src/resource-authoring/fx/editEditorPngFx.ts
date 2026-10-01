@@ -1,5 +1,5 @@
-import { Effect } from "effect";
-import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
+import { Effect, Option } from "effect";
+import { EditorResourceSourcePath } from "~/resource-authoring/service/EditorResourceSourcePath";
 
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
 import { validateEditorArtworkFileFx } from "~/artwork-authoring/fx/validateEditorArtworkFileFx";
@@ -73,8 +73,17 @@ export const editEditorPngFx = Effect.fn("editEditorPngFx")(function* ({
 								...(type === "artwork"
 									? yield* validateEditorArtworkFileFx(file, resourceUid)
 									: yield* validateEditorImageFileFx(file, resourceUid)),
-								path: yield* Effect.flatMap(EditorResourceFiles, (files) =>
-									files.readSourcePathFx(file),
+								path: yield* Effect.flatMap(
+									Effect.serviceOption(EditorResourceSourcePath),
+									(source) =>
+										Option.getOrUndefined(source)?.readSourcePathFx(file) ??
+										Effect.fail(
+											new ProjectRepositoryError({
+												operation: "replace-resource",
+												message:
+													"Replacing resource files is unavailable in this Editor.",
+											}),
+										),
 								),
 								title,
 							};

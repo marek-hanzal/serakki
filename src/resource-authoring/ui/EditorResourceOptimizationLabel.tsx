@@ -1,10 +1,10 @@
+import type { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { match } from "ts-pattern";
-import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 interface EditorResourceOptimizationLabelProps {
 	readonly pending: boolean;
-	readonly phase: ProjectRepository.OptimizeResourcesProgress["phase"] | undefined;
+	readonly phase: EditorResourceOptimization.OptimizeResourcesProgress["phase"] | undefined;
 	readonly percent: number;
 }
 

@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
 
+import { Effect } from "effect";
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RouterProvider } from "@tanstack/react-router";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, beforeAll, afterAll } from "vitest";
 
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
@@ -306,3 +309,10 @@ describe("Settings mutation authority", () => {
 		});
 	});
 });
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+
+afterAll(() => RendererRuntime.dispose());

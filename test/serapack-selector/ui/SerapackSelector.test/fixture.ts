@@ -8,7 +8,13 @@ import {
 } from "@tanstack/react-router";
 import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 import { createElectronSerapackStorageFx } from "~/serapack-catalog/fx/createElectronSerapackStorageFx";
-import { Layer } from "effect";
+import { Effect, Layer } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
+import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
+import { createElectronEditorProjectTransferFx } from "~/project-authoring/fx/createElectronEditorProjectTransferFx";
+import { createElectronEditorProjectDirectoriesFx } from "~/project-authoring/fx/createElectronEditorProjectDirectoriesFx";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -19,7 +25,9 @@ import * as Reactivity from "effect/reactivity/Reactivity";
 
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { vi } from "vitest";
+import { afterAll, beforeAll, vi } from "vitest";
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+afterAll(() => RendererRuntime.dispose());
 import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
 import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
@@ -88,6 +96,14 @@ export const renderSerapackSelector = async ({
 					Layer.effect(
 						EditorProjectHost,
 						createElectronEditorProjectHostFx(() => window.serakki.editor),
+					),
+					Layer.effect(
+						EditorProjectTransfer,
+						createElectronEditorProjectTransferFx(() => window.serakki.editor),
+					),
+					Layer.effect(
+						EditorProjectDirectories,
+						createElectronEditorProjectDirectoriesFx(() => window.serakki.editor),
 					),
 					Layer.succeed(ProjectRepository, UnavailableEditorProjectRepository),
 				).pipe(Layer.provideMerge(Reactivity.layer)),

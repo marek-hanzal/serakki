@@ -1,6 +1,8 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RegistryContext } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -13,7 +15,7 @@ import {
 import { Effect } from "effect";
 import { act, createElement, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, beforeAll, afterAll } from "vitest";
 
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import type { Game } from "~/installed-game/type/Game";
@@ -682,3 +684,10 @@ describe("GameMenu", () => {
 		expect(activeCountFn()).toBe(initialCount);
 	});
 });
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+
+afterAll(() => RendererRuntime.dispose());

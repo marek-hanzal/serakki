@@ -17,8 +17,8 @@ import {
 	type ProjectRepositoryService,
 } from "~/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
-import { createElectronEditorResourceFilesFx } from "~/resource-authoring/fx/createElectronEditorResourceFilesFx";
+import { EditorResourceSourcePath } from "~/resource-authoring/service/EditorResourceSourcePath";
+import { createElectronEditorResourceSourcePathFx } from "~/resource-authoring/fx/createElectronEditorResourceSourcePathFx";
 import { editEditorPngFx } from "~/resource-authoring/fx/editEditorPngFx";
 import {
 	editorTestResources,
@@ -62,7 +62,7 @@ afterEach(() => {
 });
 
 describe("Resource Authoring editEditorPngFx: artwork", () => {
-	it("plans the resource replacement from the canonical repository snapshot", async () => {
+	it("plans a title-only replacement from the canonical snapshot without native file access", async () => {
 		const registry = AtomRegistry.make({
 			scheduleTask,
 		});
@@ -121,10 +121,6 @@ describe("Resource Authoring editEditorPngFx: artwork", () => {
 					),
 				),
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
-				Effect.provideService(
-					EditorResourceFiles,
-					Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki)),
-				),
 				Effect.provideService(
 					ProjectWriteAdmission,
 					Effect.runSync(createProjectWriteAdmissionFx),
@@ -197,8 +193,10 @@ describe("Resource Authoring editEditorPngFx: artwork", () => {
 					),
 					Effect.provideService(AtomRegistry.AtomRegistry, registry),
 					Effect.provideService(
-						EditorResourceFiles,
-						Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki)),
+						EditorResourceSourcePath,
+						Effect.runSync(
+							createElectronEditorResourceSourcePathFx(() => window.serakki.file),
+						),
 					),
 					Effect.provideService(
 						ProjectWriteAdmission,

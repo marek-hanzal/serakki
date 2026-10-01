@@ -1,3 +1,5 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
@@ -10,7 +12,7 @@ import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorB
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
 vi.mock("~/project-note/atom/NoteCommandAtoms", async () => {
 	const { EditorNotesTestCommandAtoms } = await import(
@@ -172,3 +174,9 @@ it("rereads retained Notes after hard Refresh without an authoring revision chan
 		vi.unstubAllGlobals();
 	}
 });
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+afterAll(() => RendererRuntime.dispose());

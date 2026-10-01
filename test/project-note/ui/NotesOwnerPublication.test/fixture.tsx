@@ -1,3 +1,5 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { Effect } from "effect";
 import { RegistryContext } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -9,7 +11,7 @@ import {
 } from "@tanstack/react-router";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, vi } from "vitest";
+import { afterAll, beforeAll, expect, vi } from "vitest";
 
 import { Route as ItemDetailRoute } from "~/@routes/editor/$projectId/editor/items/$itemUid/detail";
 import { Route as ItemNotesRoute } from "~/@routes/editor/$projectId/editor/items/$itemUid/detail/$sectionId";
@@ -263,3 +265,6 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 		},
 	};
 };
+
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+afterAll(() => RendererRuntime.dispose());

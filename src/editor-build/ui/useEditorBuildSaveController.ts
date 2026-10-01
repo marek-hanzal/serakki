@@ -1,3 +1,5 @@
+import { Effect, Option } from "effect";
+import { EditorBuildExport } from "~/editor-build/service/EditorBuildExport";
 import { match, P } from "ts-pattern";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 
@@ -18,7 +20,7 @@ export namespace useEditorBuildSaveController {
 	}
 
 	export interface Output {
-		readonly saveArtifactFn: () => void;
+		readonly saveArtifactFn?: () => void;
 		readonly saveError?: string;
 		readonly savePending: boolean;
 	}
@@ -28,15 +30,21 @@ export namespace useEditorBuildSaveController {
 export const useEditorBuildSaveController = ({
 	artifact,
 }: useEditorBuildSaveController.Props): useEditorBuildSaveController.Output => {
+	const exporter = Option.getOrUndefined(
+		RendererRuntime.runSync(Effect.serviceOption(EditorBuildExport)),
+	);
 	const saveAtom = BuildCommandAtoms.save(artifact?.contentHash ?? "unbuilt");
 	const saveResult = useAtomValue(saveAtom);
 	const runSaveFn = useAtomSet(saveAtom);
 	const saveError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(saveResult));
 
 	return {
-		saveArtifactFn: () => {
-			if (artifact !== undefined) runSaveFn(artifact);
-		},
+		saveArtifactFn:
+			exporter === undefined
+				? undefined
+				: () => {
+						if (artifact !== undefined) runSaveFn(artifact);
+					},
 		saveError: readErrorMessageFn(saveError),
 		savePending: saveResult.waiting,
 	};

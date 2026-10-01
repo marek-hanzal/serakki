@@ -39,10 +39,10 @@ interface YourGamesListProps {
 			}
 		>,
 	) => void;
-	readonly onDismissInvalidProjectFn: (root: string) => void;
-	readonly onOpenEditorSerapackFn: (packageId: string) => void;
-	readonly onOpenProjectFolderFn: (root: string) => void;
-	readonly onPlayProjectFn: (projectId: string) => void;
+	readonly onDismissInvalidProjectFn?: (root: string) => void;
+	readonly onOpenEditorSerapackFn?: (packageId: string) => void;
+	readonly onOpenProjectFolderFn?: (root: string) => void;
+	readonly onPlayProjectFn?: (projectId: string) => void;
 	readonly onRemoveSerapackFn: (packageId: string) => void;
 }
 
@@ -98,22 +98,26 @@ export const YourGamesList = ({
 									{row.candidate.validationError}
 								</span>
 							</span>
-							<LinkButton
-								disabled={blocked}
-								className="inline-flex shrink-0 items-center gap-1.5"
-								onClick={() => onOpenProjectFolderFn(row.candidate.root)}
-							>
-								<FolderOpen className="size-4" />
-								{translator.textFn("Open folder")}
-							</LinkButton>
-							<LinkButton
-								disabled={blocked}
-								className="shrink-0"
-								title={translator.textFn("Remove from Recent")}
-								onClick={() => onDismissInvalidProjectFn(row.candidate.root)}
-							>
-								<Trash2 className="size-4" />
-							</LinkButton>
+							{onOpenProjectFolderFn === undefined ? null : (
+								<LinkButton
+									disabled={blocked}
+									className="inline-flex shrink-0 items-center gap-1.5"
+									onClick={() => onOpenProjectFolderFn?.(row.candidate.root)}
+								>
+									<FolderOpen className="size-4" />
+									{translator.textFn("Open folder")}
+								</LinkButton>
+							)}
+							{onDismissInvalidProjectFn === undefined ? null : (
+								<LinkButton
+									disabled={blocked}
+									className="shrink-0"
+									title={translator.textFn("Remove from Recent")}
+									onClick={() => onDismissInvalidProjectFn?.(row.candidate.root)}
+								>
+									<Trash2 className="size-4" />
+								</LinkButton>
+							)}
 						</div>
 					);
 
@@ -227,16 +231,17 @@ export const YourGamesList = ({
 										Editor
 									</LinkButtonLink>
 								</>
-							) : (
+							) : null}
+							{row.type === "serapack" && onOpenEditorSerapackFn !== undefined ? (
 								<LinkButton
 									className="inline-flex min-h-0 items-center justify-center gap-1.5 px-3 py-2 text-xs"
 									disabled={blocked}
-									onClick={() => onOpenEditorSerapackFn(row.serapack.packageId)}
+									onClick={() => onOpenEditorSerapackFn?.(row.serapack.packageId)}
 								>
 									<Sparkles className="size-4" />
 									Editor
 								</LinkButton>
-							)}
+							) : null}
 							{row.type === "serapack" ? (
 								<PrimaryButtonLink
 									to="/action/load-game/$packageId"
@@ -250,7 +255,8 @@ export const YourGamesList = ({
 									<Play className="size-4" />
 									Play
 								</PrimaryButtonLink>
-							) : (
+							) : null}
+							{row.type === "project" && onPlayProjectFn !== undefined ? (
 								<PrimaryButton
 									disabled={blocked}
 									cursorIntent={
@@ -259,7 +265,9 @@ export const YourGamesList = ({
 											: undefined
 									}
 									className="min-h-0 gap-1.5 px-3 py-2 text-xs shadow-none"
-									onClick={() => onPlayProjectFn(row.candidate.project.projectId)}
+									onClick={() =>
+										onPlayProjectFn?.(row.candidate.project.projectId)
+									}
 								>
 									{pendingProjectId === row.candidate.project.projectId ? (
 										<LoaderCircle className="size-4 animate-spin" />
@@ -270,7 +278,7 @@ export const YourGamesList = ({
 										? "Preparing…"
 										: "Play"}
 								</PrimaryButton>
-							)}
+							) : null}
 						</div>
 					</article>
 				);

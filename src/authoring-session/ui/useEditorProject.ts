@@ -1,6 +1,6 @@
 import { writeApplicationLogFx } from "~/application-diagnostics/fx/writeApplicationLogFx";
 import { useAtom } from "@effect/atom-react";
-import { Effect, Fiber } from "effect";
+import { Effect, Fiber, Option } from "effect";
 import {
 	createContext,
 	createElement,
@@ -30,15 +30,14 @@ export const EditorProjectProvider = ({
 	const [project, publishFn] = useAtom(EditorProjectAtom(loaded.projectId));
 	useLayoutEffect(() => {
 		const projectId = loaded.projectId;
-		void RendererRuntime.runPromise(
-			Effect.flatMap(EditorMcp, (mcp) => mcp.setProjectContextFx(projectId)),
-		).catch((cause) =>
+		const selected = RendererRuntime.runSync(Effect.serviceOption(EditorMcp));
+		if (Option.isNone(selected)) return;
+		const mcp = selected.value;
+		void RendererRuntime.runPromise(mcp.setProjectContextFx(projectId)).catch((cause) =>
 			console.error("Serakki editor MCP project context could not be set.", cause),
 		);
 		return () => {
-			void RendererRuntime.runPromise(
-				Effect.flatMap(EditorMcp, (mcp) => mcp.clearProjectContextFx(projectId)),
-			).catch((cause) =>
+			void RendererRuntime.runPromise(mcp.clearProjectContextFx(projectId)).catch((cause) =>
 				console.error("Serakki editor MCP project context could not be cleared.", cause),
 			);
 		};
@@ -90,9 +89,14 @@ export const EditorProjectProvider = ({
 		};
 		const fiber = RendererRuntime.runFork(
 			Effect.scoped(
-				Effect.flatMap(EditorProjectHost, (host) =>
-					host.subscribeProjectChangesFx(onProjectChangedFn),
-				).pipe(Effect.andThen(Effect.never)),
+				Effect.gen(function* () {
+					const subscribeProjectChangesFx = Option.getOrUndefined(
+						yield* Effect.serviceOption(EditorProjectHost),
+					)?.subscribeProjectChangesFx;
+					if (subscribeProjectChangesFx === undefined) return;
+					yield* subscribeProjectChangesFx(onProjectChangedFn);
+					yield* Effect.never;
+				}),
 			),
 		);
 		return () => {

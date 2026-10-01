@@ -23,7 +23,6 @@ export interface EditorResourceFilesService {
 	readonly importResourcesFx: (
 		props: EditorResourceFiles.ImportProps,
 	) => Effect.Effect<EditorResourceFiles.ImportResult, ProjectRepositoryError>;
-	readonly readSourcePathFx: (file: File) => Effect.Effect<string, ProjectRepositoryError>;
 }
 
 export class EditorResourceFiles extends Context.Service<

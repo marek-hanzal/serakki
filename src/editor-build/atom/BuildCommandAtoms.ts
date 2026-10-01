@@ -1,4 +1,5 @@
-import { Effect } from "effect";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
 import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
@@ -21,7 +22,16 @@ export const BuildCommandAtoms = {
 	build: Atom.family((projectId: string) =>
 		RendererCommandRuntime.fn((request: BuildRequest) =>
 			Effect.gen(function* () {
-				const repository = yield* EditorBuildRepository;
+				const repository = Option.getOrUndefined(
+					yield* Effect.serviceOption(EditorBuildRepository),
+				);
+				if (repository === undefined)
+					return yield* Effect.fail(
+						new ProjectRepositoryError({
+							operation: "build-project",
+							message: "Build is unavailable in this Editor.",
+						}),
+					);
 				// Remember output metadata even if compilation later fails, without publishing a Board revision.
 				const mounted = yield* Effect.uninterruptible(
 					Effect.gen(function* () {
@@ -82,7 +92,16 @@ export const BuildCommandAtoms = {
 					return yield* Effect.fail(
 						new Error("The selected editor build artifact is stale."),
 					);
-				const buildExport = yield* EditorBuildExport;
+				const buildExport = Option.getOrUndefined(
+					yield* Effect.serviceOption(EditorBuildExport),
+				);
+				if (buildExport === undefined)
+					return yield* Effect.fail(
+						new ProjectRepositoryError({
+							operation: "save-project-build",
+							message: "Build export is unavailable in this Editor.",
+						}),
+					);
 				return yield* buildExport.saveArtifactFx(artifact);
 			}),
 		).pipe(Atom.setIdleTTL(0)),

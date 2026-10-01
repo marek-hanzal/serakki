@@ -1,3 +1,5 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 // @vitest-environment jsdom
 
 import { detectPlatform } from "@tanstack/react-hotkeys";
@@ -9,7 +11,7 @@ import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/create
 import { act, createElement, type ReactNode } from "react";
 import { routeParamFn } from "~test/project-note/support/EditorNotesFixture";
 import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("~/authoring-session/ui/useEditorProject", async () => {
 	const { editorNotesTestProject } = await import(
@@ -432,3 +434,9 @@ describe("EditorNotes", () => {
 		expect(composer.value).toBe("");
 	});
 });
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+afterAll(() => RendererRuntime.dispose());

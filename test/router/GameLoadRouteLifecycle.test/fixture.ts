@@ -1,9 +1,11 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { Effect, SubscriptionRef } from "effect";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, vi } from "vitest";
+import { afterAll, beforeAll, expect, vi } from "vitest";
 
 import { routeTree } from "~/_route";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -206,3 +208,6 @@ export const tearDownGameLoadRouteTest = async () => {
 	vi.restoreAllMocks();
 	document.body.replaceChildren();
 };
+
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+afterAll(() => RendererRuntime.dispose());

@@ -1,3 +1,6 @@
+import { Effect, Option } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { EditorMcp as EditorMcpCapability } from "~/authoring-mcp/service/EditorMcp";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { useNavigate } from "@tanstack/react-router";
@@ -25,7 +28,7 @@ import { EditorMcpStatus } from "./EditorMcpStatus";
 import { useEditorMcpOverviewController } from "./useEditorMcpOverviewController";
 import { useEditorMcpSettingsController } from "./useEditorMcpSettingsController";
 
-export const EditorMcp = ({ section }: { readonly section: EditorMcpSectionId }) => {
+const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId }) => {
 	const translator = useTranslator();
 	const project = useEditorProject();
 	const navigateFn = useNavigate();
@@ -194,3 +197,9 @@ export const EditorMcp = ({ section }: { readonly section: EditorMcpSectionId })
 		</section>
 	);
 };
+
+/** Unsupported MCP never mounts its command or subscription surface. */
+export const EditorMcp = (props: { readonly section: EditorMcpSectionId }) =>
+	Option.isNone(RendererRuntime.runSync(Effect.serviceOption(EditorMcpCapability))) ? null : (
+		<EditorMcpContent {...props} />
+	);

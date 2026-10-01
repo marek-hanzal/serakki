@@ -9,7 +9,6 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace ProjectRepository {
 	export interface CreateProjectProps {
@@ -59,28 +58,6 @@ export namespace ProjectRepository {
 		readonly expectedRevision: number;
 		readonly projectId: string;
 		readonly resource: ProjectResourceReplacementSchema.Type;
-	}
-
-	export interface OptimizeResourcesProps {
-		readonly expectedRevision: number;
-		readonly onProgressFn?: (progress: OptimizeResourcesProgress) => void;
-		readonly projectId: string;
-		readonly resourceUids: ReadonlyArray<IdSchema.Type>;
-		readonly type: "artwork" | "sfx";
-	}
-
-	export interface OptimizeResourcesProgress {
-		readonly completedResourceCount: number;
-		readonly phase: "optimizing" | "saving";
-		readonly totalResourceCount: number;
-	}
-
-	export interface OptimizeResourcesResult {
-		readonly optimizedResourceCount: number;
-		readonly originalBytes: number;
-		readonly optimizedBytes: number;
-		readonly processedResourceCount: number;
-		readonly project: Project;
 	}
 
 	export interface NoteKey {
@@ -136,9 +113,6 @@ export interface ProjectRepositoryService {
 		ProjectRepositoryError,
 		never
 	>;
-	readonly optimizeResourcesFx: (
-		props: ProjectRepository.OptimizeResourcesProps,
-	) => Effect.Effect<ProjectRepository.OptimizeResourcesResult, ProjectRepositoryError, never>;
 	readonly listNotesFx: (
 		projectId: string,
 	) => Effect.Effect<ReadonlyArray<NoteSchema.Type>, ProjectRepositoryError, never>;

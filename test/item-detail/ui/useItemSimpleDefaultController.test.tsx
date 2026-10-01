@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
+import { Effect } from "effect";
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { expect, it, vi, beforeAll, afterAll } from "vitest";
 import { useItemSimpleDefaultController } from "~/item-detail/ui/useItemSimpleDefaultController";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -101,3 +104,10 @@ it("keeps Simple action visually ready during covered autofill without admitting
 		host.remove();
 	}
 });
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+
+afterAll(() => RendererRuntime.dispose());

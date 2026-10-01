@@ -1,3 +1,7 @@
+import { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
+import { Effect, Option } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { EditorPngCard } from "~/resource-authoring/ui/EditorPngCard";
 import { EditorResourceOptimizationLabel } from "~/resource-authoring/ui/EditorResourceOptimizationLabel";
 import { match, P } from "ts-pattern";
@@ -340,6 +344,12 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 		)
 		.otherwise(() => undefined);
 	const busy = controller.importPending || controller.optimizePending;
+	const optimizationCapability = Option.getOrUndefined(
+		RendererRuntime.runSync(Effect.serviceOption(EditorResourceOptimization)),
+	);
+	const importCapability = Option.getOrUndefined(
+		RendererRuntime.runSync(Effect.serviceOption(EditorResourceFiles)),
+	);
 	const optimizationPercent = match(controller.optimizationProgress)
 		.with(
 			undefined,
@@ -360,13 +370,14 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 				Math.round((progress.completedResourceCount / progress.totalResourceCount) * 95),
 			),
 		);
-	const importButton = (
-		<EditorArtworkImportMenu
-			onImportSerapackFn={controller.openSerapackImportFn}
-			onImportFilesFn={controller.openFilesImportFn}
-			pending={busy}
-		/>
-	);
+	const importButton =
+		importCapability === undefined ? null : (
+			<EditorArtworkImportMenu
+				onImportSerapackFn={controller.openSerapackImportFn}
+				onImportFilesFn={controller.openFilesImportFn}
+				pending={busy}
+			/>
+		);
 
 	return (
 		<EditorSectionPage
@@ -412,20 +423,22 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 			secondaryNavigation={
 				<EditorSectionBar
 					actions={
-						<LinkButton
-							className="inline-flex min-w-28 shrink-0 items-center justify-end gap-1.5 whitespace-nowrap"
-							cursorIntent={busy ? "progress" : undefined}
-							data-ui="EditorArtworkOptimize"
-							disabled={busy || controller.resources.length === 0}
-							onClick={controller.onOptimizeFn}
-						>
-							<Sparkles className="size-4" />
-							<EditorResourceOptimizationLabel
-								pending={controller.optimizePending}
-								phase={controller.optimizationProgress?.phase}
-								percent={optimizationPercent}
-							/>
-						</LinkButton>
+						optimizationCapability === undefined ? null : (
+							<LinkButton
+								className="inline-flex min-w-28 shrink-0 items-center justify-end gap-1.5 whitespace-nowrap"
+								cursorIntent={busy ? "progress" : undefined}
+								data-ui="EditorArtworkOptimize"
+								disabled={busy || controller.resources.length === 0}
+								onClick={controller.onOptimizeFn}
+							>
+								<Sparkles className="size-4" />
+								<EditorResourceOptimizationLabel
+									pending={controller.optimizePending}
+									phase={controller.optimizationProgress?.phase}
+									percent={optimizationPercent}
+								/>
+							</LinkButton>
+						)
 					}
 					help={
 						<EditorPageHelp

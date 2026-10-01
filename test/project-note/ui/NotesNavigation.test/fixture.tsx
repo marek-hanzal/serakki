@@ -1,3 +1,5 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -11,7 +13,7 @@ import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, expect, vi } from "vitest";
+import { afterAll, beforeAll, afterEach, expect, vi } from "vitest";
 
 vi.mock("~/authoring-session/ui/useEditorProject", async () => {
 	const { editorNotesTestProject } = await import(
@@ -208,3 +210,9 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 			}),
 	};
 };
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+afterAll(() => RendererRuntime.dispose());

@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 
+import { Effect } from "effect";
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { act } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, beforeAll, afterAll } from "vitest";
 
 import { buttonByText, renderSettings } from "./Settings.test/fixture";
 
@@ -49,3 +52,10 @@ describe("Settings CLI integration", () => {
 		await vi.waitFor(() => expect(uninstallCompletion).toHaveBeenCalledOnce());
 	});
 });
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+
+afterAll(() => RendererRuntime.dispose());

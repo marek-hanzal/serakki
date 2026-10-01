@@ -1,11 +1,10 @@
-import { Effect, Exit, Option } from "effect";
+import { Effect, Exit, type ManagedRuntime, Option } from "effect";
 
 import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import type { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
 interface ExitRouter {
 	readonly navigate: (options: {
@@ -22,7 +21,13 @@ interface Props {
 		Window["serakki"]["lifecycle"],
 		"onBeforeCloseFn" | "onBeforeCloseReadyFn"
 	>;
-	readonly rendererRuntime: typeof RendererRuntime;
+	readonly rendererRuntime: Pick<
+		ManagedRuntime.ManagedRuntime<
+			ProjectRepository | SerapackCatalog | EditorUnsavedChanges | GameEngineResourceFx,
+			never
+		>,
+		"runPromise" | "runPromiseExit"
+	>;
 	readonly requestEditorLeaveFx?: Effect.Effect<boolean, never, EditorUnsavedChanges>;
 	readonly router: ExitRouter;
 }

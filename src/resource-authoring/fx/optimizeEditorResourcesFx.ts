@@ -1,29 +1,39 @@
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
 interface OptimizeEditorResourcesProps {
 	readonly expectedRevision: number;
-	readonly onProgressFn?: ProjectRepository.OptimizeResourcesProps["onProgressFn"];
+	readonly onProgressFn?: EditorResourceOptimization.OptimizeResourcesProps["onProgressFn"];
 	readonly projectId: string;
-	readonly resourceUids: ProjectRepository.OptimizeResourcesProps["resourceUids"];
-	readonly type: ProjectRepository.OptimizeResourcesProps["type"];
+	readonly resourceUids: EditorResourceOptimization.OptimizeResourcesProps["resourceUids"];
+	readonly type: EditorResourceOptimization.OptimizeResourcesProps["type"];
 }
 
 /** Optimizes selected authored resources and publishes the resulting canonical project. */
 export const optimizeEditorResourcesFx = Effect.fn("optimizeEditorResourcesFx")(function* (
 	props: OptimizeEditorResourcesProps,
 ) {
-	const repository = yield* ProjectRepository;
+	const optimizer = Option.getOrUndefined(
+		yield* Effect.serviceOption(EditorResourceOptimization),
+	);
+	if (optimizer === undefined)
+		return yield* Effect.fail(
+			new ProjectRepositoryError({
+				operation: "optimize-resources",
+				message: "Resource optimization is unavailable in this Editor.",
+			}),
+		);
 	const admission = yield* ProjectWriteAdmission;
 	yield* Effect.yieldNow;
 	return yield* admission.admitWriteFx(
 		"optimize-resources",
 		Effect.uninterruptible(
 			Effect.gen(function* () {
-				const result = yield* repository.optimizeResourcesFx(props);
+				const result = yield* optimizer.optimizeResourcesFx(props);
 				yield* publishEditorProjectFx(props.projectId, {
 					project: result.project,
 				});

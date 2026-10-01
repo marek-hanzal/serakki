@@ -17,7 +17,7 @@ import type {
 	ProjectRepositoryService,
 } from "~/project-authoring/service/ProjectRepository";
 import type { EditorBoardGameResource as EditorBoardGameResourceContext } from "~/editor-board/service/EditorBoardGameResource";
-import type { EditorResourceFiles as EditorResourceFilesContext } from "~/resource-authoring/service/EditorResourceFiles";
+import type { EditorResourceSourcePath as EditorResourceSourcePathContext } from "~/resource-authoring/service/EditorResourceSourcePath";
 import type { ProjectWriteAdmission as ProjectWriteAdmissionContext } from "~/project-authoring/service/ProjectWriteAdmission";
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import type { EditorUnsavedChangesSession } from "~/authoring-session/service/EditorUnsavedChanges";
@@ -74,11 +74,11 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { createProjectWriteAdmissionFx } = await import(
 		"~/project-authoring/fx/createProjectWriteAdmissionFx"
 	);
-	const { EditorResourceFiles } = await import(
-		"~/resource-authoring/service/EditorResourceFiles"
+	const { EditorResourceSourcePath } = await import(
+		"~/resource-authoring/service/EditorResourceSourcePath"
 	);
-	const { createElectronEditorResourceFilesFx } = await import(
-		"~/resource-authoring/fx/createElectronEditorResourceFilesFx"
+	const { createElectronEditorResourceSourcePathFx } = await import(
+		"~/resource-authoring/fx/createElectronEditorResourceSourcePathFx"
 	);
 	const { EditorBoardGameResource } = await import(
 		"~/editor-board/service/EditorBoardGameResource"
@@ -98,7 +98,9 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 			),
 		),
 	);
-	const resourceFiles = Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki));
+	const resourceFiles = Effect.runSync(
+		createElectronEditorResourceSourcePathFx(() => window.serakki.file),
+	);
 	const admission = Effect.runSync(createProjectWriteAdmissionFx);
 	const repository = {
 		...UnavailableEditorProjectRepository,
@@ -111,14 +113,14 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 			unknown,
 			| ProjectRepositoryContext
 			| ProjectWriteAdmissionContext
-			| EditorResourceFilesContext
+			| EditorResourceSourcePathContext
 			| EditorBoardGameResourceContext
 		>,
 	) =>
 		effect.pipe(
 			Effect.provideService(ProjectRepository, repository),
 			Effect.provideService(ProjectWriteAdmission, admission),
-			Effect.provideService(EditorResourceFiles, resourceFiles),
+			Effect.provideService(EditorResourceSourcePath, resourceFiles),
 			Effect.provideService(EditorBoardGameResource, board),
 		);
 	return {
@@ -127,7 +129,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 				Effect.context<
 					| ProjectRepositoryContext
 					| ProjectWriteAdmissionContext
-					| EditorResourceFilesContext
+					| EditorResourceSourcePathContext
 					| EditorBoardGameResourceContext
 				>(),
 			),
@@ -137,7 +139,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 					unknown,
 					| ProjectRepositoryContext
 					| ProjectWriteAdmissionContext
-					| EditorResourceFilesContext
+					| EditorResourceSourcePathContext
 					| EditorBoardGameResourceContext
 				>,
 			) => Effect.runPromise(provideRepositoryFn(effect)),
@@ -147,7 +149,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 					unknown,
 					| ProjectRepositoryContext
 					| ProjectWriteAdmissionContext
-					| EditorResourceFilesContext
+					| EditorResourceSourcePathContext
 					| EditorBoardGameResourceContext
 				>,
 			) => Effect.runPromiseExit(provideRepositoryFn(effect)),
@@ -157,7 +159,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 					unknown,
 					| ProjectRepositoryContext
 					| ProjectWriteAdmissionContext
-					| EditorResourceFilesContext
+					| EditorResourceSourcePathContext
 					| EditorBoardGameResourceContext
 				>,
 			) => Effect.runSync(provideRepositoryFn(effect)),

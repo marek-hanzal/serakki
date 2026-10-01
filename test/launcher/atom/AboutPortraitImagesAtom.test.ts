@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 
+import { Effect } from "effect";
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RegistryContext, scheduleTask, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, beforeAll, afterAll } from "vitest";
 import { SerakkiDefaultPackageId } from "~shared/SerakkiAppMetadata";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { AboutPortraitImagesAtom } from "~/launcher/atom/AboutPortraitImagesAtom";
@@ -167,3 +170,10 @@ describe("AboutPortraitImagesAtom", () => {
 		]);
 	});
 });
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+
+afterAll(() => RendererRuntime.dispose());

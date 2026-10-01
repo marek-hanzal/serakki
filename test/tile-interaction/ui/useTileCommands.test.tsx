@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect } from "effect";
-import { beforeAll, expect, it, vi } from "vitest";
+import { beforeAll, expect, it, vi, afterAll } from "vitest";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { config, createSessionFixture, mountCommands } from "./useTileCommands.test/fixture";
@@ -143,3 +145,10 @@ it("keeps command rejections recoverable without swallowing defects", async () =
 		await mounted.close();
 	}
 });
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+
+afterAll(() => RendererRuntime.dispose());

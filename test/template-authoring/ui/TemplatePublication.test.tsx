@@ -1,9 +1,10 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { Effect } from "effect";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 // @vitest-environment jsdom
 import { act, type ComponentProps } from "react";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import type { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
@@ -297,3 +298,6 @@ it("keeps the draft when a fresh repository read discovers deletion before publi
 	expect(fixture.host.querySelector('[data-ui="EditorDraftConflictDialog"]')).toBeNull();
 	expect(fixture.replaceConfigFn).not.toHaveBeenCalled();
 });
+
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+afterAll(() => RendererRuntime.dispose());

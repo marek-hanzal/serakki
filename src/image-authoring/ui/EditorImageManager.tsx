@@ -1,3 +1,6 @@
+import { Effect, Option } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import {
 	ImageOff,
 	Images,
@@ -141,18 +144,22 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 			};
 		}
 	}
-	const importButton = (
-		<PrimaryButton
-			className="h-10 min-h-0 gap-2 px-3 py-0 text-sm"
-			data-ui="EditorImageImport"
-			cursorIntent={controller.importPending ? "progress" : undefined}
-			disabled={controller.importPending}
-			onClick={controller.openImportFn}
-		>
-			<ImagePlus className="size-4" />
-			{translator.textFn("Import images")}
-		</PrimaryButton>
+	const importCapability = Option.getOrUndefined(
+		RendererRuntime.runSync(Effect.serviceOption(EditorResourceFiles)),
 	);
+	const importButton =
+		importCapability === undefined ? null : (
+			<PrimaryButton
+				className="h-10 min-h-0 gap-2 px-3 py-0 text-sm"
+				data-ui="EditorImageImport"
+				cursorIntent={controller.importPending ? "progress" : undefined}
+				disabled={controller.importPending}
+				onClick={controller.openImportFn}
+			>
+				<ImagePlus className="size-4" />
+				{translator.textFn("Import images")}
+			</PrimaryButton>
+		);
 	return (
 		<EditorSectionPage
 			fillContent={emptyState !== undefined}

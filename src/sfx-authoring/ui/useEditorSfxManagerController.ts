@@ -1,3 +1,4 @@
+import type { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
@@ -10,7 +11,6 @@ import { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/us
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import type { SfxSchema } from "~/game-config/schema/SfxSchema";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
-import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { Project } from "~/project-authoring/type/Project";
 import type { SfxEventEnumSchema } from "~/sfx-event/schema/SfxEventEnumSchema";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
@@ -29,7 +29,7 @@ export namespace useEditorSfxManagerController {
 		readonly assignmentError?: unknown;
 		readonly assignmentPending: boolean;
 		readonly onOptimizeFn: () => void;
-		readonly optimizationProgress?: ProjectRepository.OptimizeResourcesProgress;
+		readonly optimizationProgress?: EditorResourceOptimization.OptimizeResourcesProgress;
 		readonly optimizeError?: unknown;
 		readonly optimizePending: boolean;
 		readonly setViewFn: (view: View) => void;

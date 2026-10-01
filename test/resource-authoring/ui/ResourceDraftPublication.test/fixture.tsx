@@ -1,3 +1,5 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { Effect } from "effect";
 import { RegistryContext } from "@effect/atom-react";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import {
@@ -10,7 +12,7 @@ import {
 } from "@tanstack/react-router";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, vi } from "vitest";
+import { afterAll, beforeAll, expect, vi } from "vitest";
 import { match } from "ts-pattern";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
@@ -232,3 +234,6 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 		},
 	};
 };
+
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+afterAll(() => RendererRuntime.dispose());

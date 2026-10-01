@@ -38,7 +38,7 @@ export namespace useEditorShellCommands {
 		readonly refresh: {
 			readonly disabled: boolean;
 			readonly pending: boolean;
-			readonly refreshFn: () => void;
+			readonly refreshFn?: () => void;
 			readonly tooltip: string;
 		};
 	}

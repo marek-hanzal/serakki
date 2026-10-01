@@ -1,3 +1,4 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { RegistryContext } from "@effect/atom-react";
@@ -12,7 +13,7 @@ import { Deferred, Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { vi } from "vitest";
+import { afterAll, beforeAll, vi } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
@@ -158,3 +159,6 @@ export const mountIdentityRenameFn = async (outcome: "success" | "failure" = "su
 		},
 	};
 };
+
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+afterAll(() => RendererRuntime.dispose());

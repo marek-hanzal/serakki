@@ -1,3 +1,4 @@
+import type { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { match } from "ts-pattern";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
@@ -6,7 +7,6 @@ import { type ChangeEventHandler, type RefObject, useRef } from "react";
 
 import { importEditorArtworkFx } from "~/artwork-authoring/fx/importEditorArtworkFx";
 import { EditorResourceOptimizationAtom } from "~/resource-authoring/atom/EditorResourceOptimizationAtom";
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
@@ -40,8 +40,8 @@ export namespace useEditorArtworkManagerController {
 		readonly onOptimizeFn: () => void;
 		readonly optimizeError?: unknown;
 		readonly optimizePending: boolean;
-		readonly optimization?: ProjectRepository.OptimizeResourcesResult;
-		readonly optimizationProgress?: ProjectRepository.OptimizeResourcesProgress;
+		readonly optimization?: EditorResourceOptimization.OptimizeResourcesResult;
+		readonly optimizationProgress?: EditorResourceOptimization.OptimizeResourcesProgress;
 		readonly resources: ReadonlyArray<Project.Resource>;
 	}
 }

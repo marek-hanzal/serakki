@@ -1,3 +1,6 @@
+import { Effect, Option } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { EditorResourceOptimizationLabel } from "~/resource-authoring/ui/EditorResourceOptimizationLabel";
 import { match } from "ts-pattern";
 import { useState } from "react";
@@ -27,6 +30,9 @@ import { Status } from "~/ui/ui/Status";
 /** Renders the project SFX library over the shared audio authoring surface. */
 export const EditorSfxManager = () => {
 	const translator = useTranslator();
+	const optimizationCapability = Option.getOrUndefined(
+		RendererRuntime.runSync(Effect.serviceOption(EditorResourceOptimization)),
+	);
 	const controller = useEditorSfxManagerController();
 	const optimizationPercent =
 		controller.optimizationProgress === undefined ||
@@ -96,25 +102,27 @@ export const EditorSfxManager = () => {
 			resourceMutationBlocked={controller.optimizePending}
 			resources={controller.sfx}
 			secondaryActions={
-				<LinkButton
-					className="inline-flex min-w-28 shrink-0 items-center justify-end gap-1.5 whitespace-nowrap"
-					cursorIntent={controller.optimizePending ? "progress" : undefined}
-					data-ui="EditorSfxOptimize"
-					disabled={
-						controller.optimizePending ||
-						controller.importPending ||
-						controller.assignmentPending ||
-						controller.totalResourceCount === 0
-					}
-					onClick={controller.onOptimizeFn}
-				>
-					<Sparkles className="size-4" />
-					<EditorResourceOptimizationLabel
-						pending={controller.optimizePending}
-						phase={controller.optimizationProgress?.phase}
-						percent={optimizationPercent}
-					/>
-				</LinkButton>
+				optimizationCapability === undefined ? null : (
+					<LinkButton
+						className="inline-flex min-w-28 shrink-0 items-center justify-end gap-1.5 whitespace-nowrap"
+						cursorIntent={controller.optimizePending ? "progress" : undefined}
+						data-ui="EditorSfxOptimize"
+						disabled={
+							controller.optimizePending ||
+							controller.importPending ||
+							controller.assignmentPending ||
+							controller.totalResourceCount === 0
+						}
+						onClick={controller.onOptimizeFn}
+					>
+						<Sparkles className="size-4" />
+						<EditorResourceOptimizationLabel
+							pending={controller.optimizePending}
+							phase={controller.optimizationProgress?.phase}
+							percent={optimizationPercent}
+						/>
+					</LinkButton>
+				)
 			}
 			secondaryNavigation={
 				<EditorSectionShortcutNavigation

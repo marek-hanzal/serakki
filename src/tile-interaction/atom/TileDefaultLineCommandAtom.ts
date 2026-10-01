@@ -58,7 +58,7 @@ const readQueueCommandKeyFn = (command: QueueCommand) => command.ownerItemId;
  * unsettled. Different owners still overlap and revalidate
  * against canonical engine state without a presentation-wide lock.
  */
-export const TileDefaultLineCommandAtom = RendererRuntime.runSync(
+export const TileDefaultLineCommandAtom = Effect.runSync(
 	makeExactGameAtomFamilyFx((game) => {
 		const activeCommandKeys = new Set<string>();
 		let latestCommandGeneration = 0;

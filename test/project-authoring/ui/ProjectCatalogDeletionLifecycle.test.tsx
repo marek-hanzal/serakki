@@ -1,3 +1,5 @@
+import type { EditorProjectTransfer as EditorProjectTransferContext } from "~/project-authoring/service/EditorProjectTransfer";
+import type { EditorProjectDirectories as EditorProjectDirectoriesContext } from "~/project-authoring/service/EditorProjectDirectories";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -47,6 +49,25 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 		"~/project-authoring/fx/createElectronEditorProjectHostFx"
 	);
 	const host = Effect.runSync(createElectronEditorProjectHostFx(() => window.serakki.editor));
+	const { EditorProjectTransfer } = await import(
+		"~/project-authoring/service/EditorProjectTransfer"
+	);
+	const { EditorProjectDirectories } = await import(
+		"~/project-authoring/service/EditorProjectDirectories"
+	);
+	const { createElectronEditorProjectTransferFx } = await import(
+		"~/project-authoring/fx/createElectronEditorProjectTransferFx"
+	);
+	const { createElectronEditorProjectDirectoriesFx } = await import(
+		"~/project-authoring/fx/createElectronEditorProjectDirectoriesFx"
+	);
+	const transfer = Effect.runSync(
+		createElectronEditorProjectTransferFx(() => window.serakki.editor),
+	);
+	const directories = Effect.runSync(
+		createElectronEditorProjectDirectoriesFx(() => window.serakki.editor),
+	);
+
 	const { UnavailableEditorProjectRepository } = await import(
 		"~test/support/createTestRendererRuntime"
 	);
@@ -57,22 +78,32 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	return {
 		RendererRuntime: {
 			contextEffect: Effect.context<
-				ProjectRepositoryContext | EditorProjectHostContext
+				| ProjectRepositoryContext
+				| EditorProjectHostContext
+				| EditorProjectTransferContext
+				| EditorProjectDirectoriesContext
 			>().pipe(
 				Effect.provideService(ProjectRepository, repository),
 				Effect.provideService(EditorProjectHost, host),
+				Effect.provideService(EditorProjectTransfer, transfer),
+				Effect.provideService(EditorProjectDirectories, directories),
 			),
 			runSync: (
 				effect: EffectModule.Effect<
 					unknown,
 					unknown,
-					ProjectRepositoryContext | EditorProjectHostContext
+					| ProjectRepositoryContext
+					| EditorProjectHostContext
+					| EditorProjectTransferContext
+					| EditorProjectDirectoriesContext
 				>,
 			) =>
 				Effect.runSync(
 					effect.pipe(
 						Effect.provideService(ProjectRepository, repository),
 						Effect.provideService(EditorProjectHost, host),
+						Effect.provideService(EditorProjectTransfer, transfer),
+						Effect.provideService(EditorProjectDirectories, directories),
 					),
 				),
 		},
@@ -161,7 +192,7 @@ describe("editor project deletion lifecycle", () => {
 							onClick: () =>
 								mode === "delete"
 									? actions.deleteProjectFn("project-one")
-									: actions.dismissInvalidProjectFn("/projects/one"),
+									: actions.dismissInvalidProjectFn?.("/projects/one"),
 							type: "button",
 						},
 						"Delete",
@@ -173,7 +204,7 @@ describe("editor project deletion lifecycle", () => {
 							onClick: () =>
 								mode === "delete"
 									? actions.deleteProjectFn("project-two")
-									: actions.dismissInvalidProjectFn("/projects/two"),
+									: actions.dismissInvalidProjectFn?.("/projects/two"),
 							type: "button",
 						},
 						"Delete second",

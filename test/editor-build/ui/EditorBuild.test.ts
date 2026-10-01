@@ -6,7 +6,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 // @vitest-environment jsdom
 
-import { Effect } from "effect";
+import { Effect, Layer, ManagedRuntime } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { act, createElement, type AnchorHTMLAttributes, type ButtonHTMLAttributes } from "react";
 import { createRoot } from "react-dom/client";
@@ -194,11 +194,23 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project,
 }));
 
-vi.mock("~/application-runtime/service/RendererRuntime", () => ({
-	RendererRuntime: {
-		runSync: Effect.runSync,
-	},
-}));
+vi.mock("~/application-runtime/service/RendererRuntime", async () => {
+	const { EditorBuildRepository } = await import("~/editor-build/service/EditorBuildRepository");
+	const { EditorBuildExport } = await import("~/editor-build/service/EditorBuildExport");
+	return {
+		RendererRuntime: ManagedRuntime.make(
+			Layer.mergeAll(
+				Layer.succeed(EditorBuildRepository, {
+					saveBuildVersionFx: () => Effect.die("Unmocked version command"),
+					buildProjectFx: () => Effect.die("Unmocked build command"),
+				}),
+				Layer.succeed(EditorBuildExport, {
+					saveArtifactFx: () => Effect.die("Unmocked export command"),
+				}),
+			),
+		),
+	};
+});
 
 vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
 	EditorHistoryBackButton: () => createElement("span"),

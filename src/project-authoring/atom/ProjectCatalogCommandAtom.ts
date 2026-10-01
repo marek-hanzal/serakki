@@ -5,7 +5,9 @@ import * as Atom from "effect/reactivity/Atom";
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { ProjectDescriptor } from "~/project-authoring/schema/ProjectDescriptorSchema";
-import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
+import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
+import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
@@ -100,7 +102,12 @@ const ProjectCatalogCommandRunnerAtom = RendererCommandRuntime.fn(
 	(command: ProjectCatalogCommandAtom.Command) =>
 		Effect.gen(function* () {
 			const editorProjectRepository = yield* ProjectRepository;
-			const editorProjectHost = yield* EditorProjectHost;
+			const transfer = Option.getOrUndefined(
+				yield* Effect.serviceOption(EditorProjectTransfer),
+			);
+			const directories = Option.getOrUndefined(
+				yield* Effect.serviceOption(EditorProjectDirectories),
+			);
 			if (command.action === "delete-project") {
 				const result = yield* Effect.exit(
 					editorProjectRepository.deleteProjectFx(command.projectId),
@@ -115,7 +122,13 @@ const ProjectCatalogCommandRunnerAtom = RendererCommandRuntime.fn(
 			}
 			if (command.action === "dismiss-invalid-project") {
 				const result = yield* Effect.exit(
-					editorProjectHost.dismissInvalidProjectFx(command.root),
+					directories?.dismissInvalidProjectFx?.(command.root) ??
+						Effect.fail(
+							new ProjectRepositoryError({
+								operation: "dismiss-invalid-project",
+								message: "Removing blocked projects is unavailable in this Editor.",
+							}),
+						),
 				);
 				if (Exit.isFailure(result)) return yield* publishCommandFailureFx(result.cause);
 				yield* Atom.set(ProjectCatalogCommandStateAtom, {
@@ -127,7 +140,13 @@ const ProjectCatalogCommandRunnerAtom = RendererCommandRuntime.fn(
 			}
 			if (command.action === "open-project-folder") {
 				const result = yield* Effect.exit(
-					editorProjectHost.openProjectDirectoryFx(command.root),
+					directories?.openProjectDirectoryFx?.(command.root) ??
+						Effect.fail(
+							new ProjectRepositoryError({
+								operation: "open-project-directory",
+								message: "Opening project folders is unavailable in this Editor.",
+							}),
+						),
 				);
 				if (Exit.isFailure(result)) return yield* publishCommandFailureFx(result.cause);
 				yield* Atom.set(ProjectCatalogCommandStateAtom, {
@@ -138,7 +157,13 @@ const ProjectCatalogCommandRunnerAtom = RendererCommandRuntime.fn(
 			const operation =
 				command.action === "create"
 					? createFreshProjectFx(command.projectId)
-					: editorProjectHost.importJsonDirectoryFx;
+					: (transfer?.importJsonDirectoryFx ??
+						Effect.fail(
+							new ProjectRepositoryError({
+								operation: "import-json-directory",
+								message: "Importing project source is unavailable in this Editor.",
+							}),
+						));
 			const result = yield* Effect.exit(operation);
 			if (Exit.isFailure(result)) return yield* publishCommandFailureFx(result.cause);
 			if (result.value === null) {

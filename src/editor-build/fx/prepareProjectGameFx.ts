@@ -1,4 +1,4 @@
-import { Effect, SubscriptionRef } from "effect";
+import { Effect, SubscriptionRef, Option } from "effect";
 
 import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
 import { readEditorBuildInstallPlanFn } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
@@ -11,7 +11,11 @@ export const prepareProjectGameFx = Effect.fn("prepareProjectGameFx")(
 	(projectId: string, catalog: SerapackCatalog) =>
 		Effect.gen(function* () {
 			const projects = yield* ProjectRepository;
-			const builds = yield* EditorBuildRepository;
+			const builds = Option.getOrUndefined(
+				yield* Effect.serviceOption(EditorBuildRepository),
+			);
+			if (builds === undefined)
+				return yield* Effect.fail(new Error("Build is unavailable in this Editor."));
 			const project = yield* projects.readProjectFx(projectId);
 			if (project === null)
 				return yield* Effect.fail(

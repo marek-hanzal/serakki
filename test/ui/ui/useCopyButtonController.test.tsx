@@ -1,10 +1,16 @@
 // @vitest-environment jsdom
 
 import { act } from "react";
+import { Effect } from "effect";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useCopyButtonController } from "~/ui/ui/useCopyButtonController";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+afterAll(() => RendererRuntime.dispose());
 
 Object.assign(globalThis, {
 	IS_REACT_ACT_ENVIRONMENT: true,

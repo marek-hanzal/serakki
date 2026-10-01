@@ -1,3 +1,6 @@
+import { Effect, Option } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { match, P } from "ts-pattern";
 import { type DragEvent, type ReactNode, useLayoutEffect, useRef } from "react";
 import { AudioLines, LoaderCircle, Music2, Pause, Play, Plus, Trash2 } from "lucide-react";
@@ -73,59 +76,63 @@ export const EditorAudioResourceManager = ({
 		? translator.textFn("No matching music")
 		: translator.textFn("No matching sound effects");
 	const dataUiPrefix = music ? "EditorMusic" : "EditorSfx";
+	const importCapability = Option.getOrUndefined(
+		RendererRuntime.runSync(Effect.serviceOption(EditorResourceFiles)),
+	);
 	const error = controller.importError ?? extraError ?? controller.playbackError;
 	const errorMessage = match(error)
 		.with(undefined, () => undefined)
 		.with(P.instanceOf(Error), (error) => error.message)
 		.otherwise((error) => String(error));
-	const importButton = (
-		<PrimaryButton
-			className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
-			cursorIntent={controller.importPending ? "progress" : undefined}
-			disabled={controller.importPending || resourceMutationBlocked}
-			data-ui={`${dataUiPrefix}Import`}
-			onClick={controller.openFilesImportFn}
-		>
-			{controller.importPending ? (
-				<LoaderCircle className="size-4 animate-spin" />
-			) : (
-				<Plus className="size-4" />
-			)}
-			{match({
-				pending: controller.importPending,
-				type: controller.type,
-			})
-				.with(
-					{
-						pending: true,
-						type: "music",
-					},
-					() => translator.textFn("Importing music…"),
-				)
-				.with(
-					{
-						pending: true,
-						type: "sfx",
-					},
-					() => translator.textFn("Importing SFX…"),
-				)
-				.with(
-					{
-						pending: false,
-						type: "music",
-					},
-					() => translator.textFn("Import music"),
-				)
-				.with(
-					{
-						pending: false,
-						type: "sfx",
-					},
-					() => translator.textFn("Import SFX"),
-				)
-				.exhaustive()}
-		</PrimaryButton>
-	);
+	const importButton =
+		importCapability === undefined ? null : (
+			<PrimaryButton
+				className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
+				cursorIntent={controller.importPending ? "progress" : undefined}
+				disabled={controller.importPending || resourceMutationBlocked}
+				data-ui={`${dataUiPrefix}Import`}
+				onClick={controller.openFilesImportFn}
+			>
+				{controller.importPending ? (
+					<LoaderCircle className="size-4 animate-spin" />
+				) : (
+					<Plus className="size-4" />
+				)}
+				{match({
+					pending: controller.importPending,
+					type: controller.type,
+				})
+					.with(
+						{
+							pending: true,
+							type: "music",
+						},
+						() => translator.textFn("Importing music…"),
+					)
+					.with(
+						{
+							pending: true,
+							type: "sfx",
+						},
+						() => translator.textFn("Importing SFX…"),
+					)
+					.with(
+						{
+							pending: false,
+							type: "music",
+						},
+						() => translator.textFn("Import music"),
+					)
+					.with(
+						{
+							pending: false,
+							type: "sfx",
+						},
+						() => translator.textFn("Import SFX"),
+					)
+					.exhaustive()}
+			</PrimaryButton>
+		);
 
 	return (
 		<EditorSectionPage

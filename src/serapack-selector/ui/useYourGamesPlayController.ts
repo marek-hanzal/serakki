@@ -1,4 +1,5 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
@@ -16,6 +17,7 @@ interface PendingMajorUpdate {
 
 /** Owns Play's build, exact package publication, confirmation, and navigation. */
 export const useYourGamesPlayController = (externallyBlocked: boolean) => {
+	const builds = RendererRuntime.runSync(Effect.serviceOption(EditorBuildRepository));
 	const navigateFn = useNavigate();
 	const mountedRef = useRef(false);
 	const pendingRef = useRef(false);
@@ -102,6 +104,6 @@ export const useYourGamesPlayController = (externallyBlocked: boolean) => {
 		error,
 		majorUpdate,
 		pendingProjectId,
-		playProjectFn,
+		playProjectFn: Option.isNone(builds) ? undefined : playProjectFn,
 	};
 };

@@ -3,7 +3,6 @@ import { z } from "zod";
 
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { EditorResourceFilesService } from "~/resource-authoring/service/EditorResourceFiles";
@@ -42,16 +41,6 @@ export const createElectronEditorResourceFilesFx = Effect.fn("createElectronEdit
 					parseFn: (value) => resultSchema.parse(value),
 					requestMessage: `The selected ${props.type} could not be imported.`,
 					responseMessage: `The imported ${props.type} response is invalid.`,
-				}),
-			readSourcePathFx: (file) =>
-				Effect.try({
-					try: () => readApiFn().file.readPathFn(file),
-					catch: (cause) =>
-						new ProjectRepositoryError({
-							operation: "replace-resource",
-							message: "The selected resource source path could not be read.",
-							cause,
-						}),
 				}),
 		}),
 );

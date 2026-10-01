@@ -1,17 +1,25 @@
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Effect as EffectModule } from "effect";
+import { Effect as EffectModule, type Context as ContextModule } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ProjectCatalogCommandAtom } from "~/project-authoring/atom/ProjectCatalogCommandAtom";
 import { useProjectCatalogActions } from "~/project-authoring/ui/useProjectCatalogActions";
-import type { EditorProjectHost as EditorProjectHostContext } from "~/project-authoring/service/EditorProjectHost";
-import type { ProjectRepository as ProjectRepositoryContext } from "~/project-authoring/service/ProjectRepository";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+const capabilities = vi.hoisted(
+	(): {
+		mode: "native" | "absent" | "export-only";
+		deleted: string[];
+	} => ({
+		mode: "native",
+		deleted: [],
+	}),
+);
 
 const navigation = vi.hoisted(() => ({
 	invalidate: vi.fn(async () => undefined),
@@ -27,41 +35,53 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 }));
 
 vi.mock("~/application-runtime/service/RendererRuntime", async () => {
-	const { Effect } = await import("effect");
+	const { Context, Effect } = await import("effect");
 	const { ProjectRepository } = await import("~/project-authoring/service/ProjectRepository");
-	const { EditorProjectHost } = await import("~/project-authoring/service/EditorProjectHost");
-	const { createElectronEditorProjectHostFx } = await import(
-		"~/project-authoring/fx/createElectronEditorProjectHostFx"
+	const { EditorProjectTransfer } = await import(
+		"~/project-authoring/service/EditorProjectTransfer"
 	);
-	const host = Effect.runSync(createElectronEditorProjectHostFx(() => window.serakki.editor));
+	const { EditorProjectDirectories } = await import(
+		"~/project-authoring/service/EditorProjectDirectories"
+	);
+	const { createElectronEditorProjectTransferFx } = await import(
+		"~/project-authoring/fx/createElectronEditorProjectTransferFx"
+	);
+	const { createElectronEditorProjectDirectoriesFx } = await import(
+		"~/project-authoring/fx/createElectronEditorProjectDirectoriesFx"
+	);
 	const { UnavailableEditorProjectRepository } = await import(
 		"~test/support/createTestRendererRuntime"
 	);
 	const repository = {
 		...UnavailableEditorProjectRepository,
-		deleteProjectFx: () => Effect.void,
+		deleteProjectFx: (id: string) =>
+			Effect.sync(() => {
+				capabilities.deleted.push(id);
+			}),
+	};
+	const transfer = Effect.runSync(
+		createElectronEditorProjectTransferFx(() => window.serakki.editor),
+	);
+	const directories = Effect.runSync(
+		createElectronEditorProjectDirectoriesFx(() => window.serakki.editor),
+	);
+	const readContextFn = (): ContextModule.Context<never> => {
+		const core = Context.make(ProjectRepository, repository);
+		if (capabilities.mode === "absent") return core;
+		if (capabilities.mode === "export-only")
+			return Context.add(core, EditorProjectTransfer, {
+				exportJsonDirectoryFx: () => Effect.succeed(null),
+			});
+		return core.pipe(
+			Context.add(EditorProjectTransfer, transfer),
+			Context.add(EditorProjectDirectories, directories),
+		);
 	};
 	return {
 		RendererRuntime: {
-			contextEffect: Effect.context<
-				ProjectRepositoryContext | EditorProjectHostContext
-			>().pipe(
-				Effect.provideService(ProjectRepository, repository),
-				Effect.provideService(EditorProjectHost, host),
-			),
-			runSync: (
-				effect: EffectModule.Effect<
-					unknown,
-					unknown,
-					ProjectRepositoryContext | EditorProjectHostContext
-				>,
-			) =>
-				Effect.runSync(
-					effect.pipe(
-						Effect.provideService(ProjectRepository, repository),
-						Effect.provideService(EditorProjectHost, host),
-					),
-				),
+			contextEffect: Effect.sync(readContextFn),
+			runSync: (effect: EffectModule.Effect<unknown, unknown>) =>
+				Effect.runSync(Effect.provide(effect, readContextFn())),
 		},
 	};
 });
@@ -107,6 +127,8 @@ afterEach(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
 	for (const registry of registries.splice(0)) registry.dispose();
+	capabilities.mode = "native";
+	capabilities.deleted.length = 0;
 	navigation.invalidate.mockClear();
 	navigation.navigate.mockReset();
 	document.body.replaceChildren();
@@ -236,5 +258,71 @@ describe("ProjectCatalogCommandAtom", () => {
 				kind: "idle",
 			}),
 		);
+	});
+});
+
+describe("optional project host admission", () => {
+	it("keeps canonical create/delete commands and hides unavailable host actions", async () => {
+		capabilities.mode = "absent";
+		navigation.navigate.mockResolvedValue(undefined);
+		const registry = makeRegistry();
+		let actions: ReturnType<typeof useProjectCatalogActions> | undefined;
+		const Probe = () => {
+			actions = useProjectCatalogActions();
+			return null;
+		};
+		const root = createRoot(document.createElement("div"));
+		roots.push(root);
+		await act(async () =>
+			root.render(
+				createElement(
+					RegistryContext.Provider,
+					{
+						value: registry,
+					},
+					createElement(Probe),
+				),
+			),
+		);
+		expect(actions?.importJsonDirectoryFn).toBeUndefined();
+		expect(actions?.openProjectFolderFn).toBeUndefined();
+		expect(actions?.dismissInvalidProjectFn).toBeUndefined();
+		await act(async () => actions?.createProjectFn("without-native-host"));
+		await vi.waitFor(() => expect(navigation.navigate).toHaveBeenCalledTimes(1));
+		await vi.waitFor(() => expect(registry.get(ProjectCatalogCommandAtom).kind).toBe("idle"));
+		await act(async () => actions?.deleteProjectFn("without-native-host"));
+		await vi.waitFor(() =>
+			expect(capabilities.deleted).toEqual([
+				"without-native-host",
+			]),
+		);
+		await vi.waitFor(() => expect(registry.get(ProjectCatalogCommandAtom).kind).toBe("idle"));
+	});
+
+	it.each([
+		"absent",
+		"export-only",
+	] as const)("settles forced import without admitting a missing method (%s)", async (mode) => {
+		capabilities.mode = mode;
+		const registry = makeRegistry();
+		registry.set(ProjectCatalogCommandAtom, {
+			action: "import-json",
+		});
+		const result = await waitForState(registry, (state) => state.kind === "error");
+		expect(result).toMatchObject({
+			kind: "error",
+			error: {
+				_tag: "EditorProjectRepositoryError",
+				operation: "import-json-directory",
+			},
+		});
+		registry.set(ProjectCatalogCommandAtom, {
+			action: "delete-project",
+			projectId: "still-editable",
+		});
+		await waitForState(registry, (state) => state.kind === "ready");
+		expect(capabilities.deleted).toEqual([
+			"still-editable",
+		]);
 	});
 });

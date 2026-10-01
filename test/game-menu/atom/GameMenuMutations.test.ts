@@ -1,9 +1,11 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { scheduleTask } from "@effect/atom-react";
 import { Cause, Deferred, Effect, Exit, Option, Result } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi, beforeAll, afterAll } from "vitest";
 
 import type { Game } from "~/installed-game/type/Game";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
@@ -285,3 +287,10 @@ describe("game menu command atoms", () => {
 		expect(failStop).toHaveBeenCalledWith("ui", mixedCause);
 	});
 });
+
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
+
+afterAll(() => RendererRuntime.dispose());

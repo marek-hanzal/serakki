@@ -39,7 +39,7 @@ export namespace useEditorBuildController {
 		readonly setMajorFn: (value: number) => void;
 		readonly setMinorFn: (value: number) => void;
 		readonly setSuffixFn: (value: string) => void;
-		readonly saveArtifactFn: () => void;
+		readonly saveArtifactFn?: () => void;
 		readonly saveError?: string;
 		readonly savePending: boolean;
 		readonly validationVisible: boolean;

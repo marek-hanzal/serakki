@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
@@ -13,8 +13,12 @@ const readEditorServiceDidNotRespondFn = (): EditorProjectHost.ServiceStatus => 
 
 /** Reads and publishes editor readiness without ever failing the renderer root. */
 export const refreshEditorServiceStatusFx = Effect.flatMap(
-	EditorProjectHost,
-	(host) => host.readServiceStatusFx,
+	Effect.serviceOption(EditorProjectHost),
+	(host) =>
+		Option.getOrUndefined(host)?.readServiceStatusFx ??
+		Effect.succeed<EditorProjectHost.ServiceStatus>({
+			type: "ready",
+		}),
 ).pipe(
 	Effect.timeoutOrElse({
 		duration: EditorServiceReadinessTimeoutMs,

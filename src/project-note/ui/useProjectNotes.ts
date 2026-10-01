@@ -1,5 +1,5 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { Effect, Fiber } from "effect";
+import { Effect, Fiber, Option } from "effect";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -75,15 +75,16 @@ export const useProjectNotes = (projectId: string): useProjectNotes.Output => {
 	useEffect(() => {
 		const fiber = RendererRuntime.runFork(
 			Effect.scoped(
-				Effect.flatMap(EditorProjectHost, (host) =>
-					host
-						.subscribeProjectChangesFx((changedProjectId) => {
-							if (changedProjectId !== projectId) return;
-							// Publish the next read only after any pending write has settled.
-							setRefreshRequestedFn(true);
-						})
-						.pipe(Effect.andThen(Effect.never)),
-				),
+				Effect.gen(function* () {
+					const subscribeProjectChangesFx = Option.getOrUndefined(
+						yield* Effect.serviceOption(EditorProjectHost),
+					)?.subscribeProjectChangesFx;
+					if (subscribeProjectChangesFx === undefined) return;
+					yield* subscribeProjectChangesFx((changedProjectId) => {
+						if (changedProjectId === projectId) setRefreshRequestedFn(true);
+					});
+					yield* Effect.never;
+				}),
 			),
 		);
 		return () => {

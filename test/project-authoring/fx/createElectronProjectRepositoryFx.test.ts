@@ -1,3 +1,4 @@
+import { createElectronEditorResourceOptimizationFx } from "~/resource-authoring/fx/createElectronEditorResourceOptimizationFx";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 
 import { Cause, Effect, Exit, Option } from "effect";
@@ -448,7 +449,12 @@ describe("createElectronProjectRepositoryFx", () => {
 
 	it("forwards matching resource optimization progress and releases the listener", async () => {
 		const editor = createEditorApi();
-		const { repository } = createRepository(editor);
+		const { admission } = createRepository(editor);
+		const optimizer = Effect.runSync(
+			createElectronEditorResourceOptimizationFx(() => editor).pipe(
+				Effect.provideService(ProjectWriteAdmission, admission),
+			),
+		);
 		const onProgressFn = vi.fn();
 		const unsubscribeFn = vi.fn();
 		let reportProgressFn:
@@ -483,7 +489,7 @@ describe("createElectronProjectRepositoryFx", () => {
 		});
 
 		await Effect.runPromise(
-			repository.optimizeResourcesFx({
+			optimizer.optimizeResourcesFx({
 				expectedRevision: project.revision,
 				onProgressFn,
 				projectId: project.projectId,

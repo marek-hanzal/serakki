@@ -1,3 +1,4 @@
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { createSimpleItem } from "~test/game-config-validation/support/gameValidationTestSource";
@@ -16,7 +17,7 @@ import { Effect, Exit } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -472,3 +473,6 @@ describe("EditorShell", () => {
 		);
 	});
 });
+
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+afterAll(() => RendererRuntime.dispose());

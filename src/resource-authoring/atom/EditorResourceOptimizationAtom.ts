@@ -1,18 +1,18 @@
+import type { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { Effect, Exit, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { optimizeEditorResourcesFx } from "~/resource-authoring/fx/optimizeEditorResourcesFx";
 
 export namespace EditorResourceOptimizationAtom {
 	export interface OptimizeCommand {
 		readonly expectedRevision: number;
 		readonly kind: "optimize";
-		readonly resourceUids: ProjectRepository.OptimizeResourcesProps["resourceUids"];
-		readonly type: ProjectRepository.OptimizeResourcesProps["type"];
+		readonly resourceUids: EditorResourceOptimization.OptimizeResourcesProps["resourceUids"];
+		readonly type: EditorResourceOptimization.OptimizeResourcesProps["type"];
 	}
 
 	export type Command =
@@ -27,18 +27,18 @@ export namespace EditorResourceOptimizationAtom {
 		  }
 		| {
 				readonly kind: "optimizing";
-				readonly progress: ProjectRepository.OptimizeResourcesProgress;
-				readonly type: ProjectRepository.OptimizeResourcesProps["type"];
+				readonly progress: EditorResourceOptimization.OptimizeResourcesProgress;
+				readonly type: EditorResourceOptimization.OptimizeResourcesProps["type"];
 		  }
 		| {
 				readonly error: unknown;
 				readonly kind: "failure";
-				readonly type: ProjectRepository.OptimizeResourcesProps["type"];
+				readonly type: EditorResourceOptimization.OptimizeResourcesProps["type"];
 		  }
 		| {
 				readonly kind: "success";
-				readonly result: ProjectRepository.OptimizeResourcesResult;
-				readonly type: ProjectRepository.OptimizeResourcesProps["type"];
+				readonly result: EditorResourceOptimization.OptimizeResourcesResult;
+				readonly type: EditorResourceOptimization.OptimizeResourcesProps["type"];
 		  };
 }
 
