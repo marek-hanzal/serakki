@@ -109,16 +109,19 @@ jobs:
     env:
       SERAKKI_MODE: ${{ matrix.game.mode }}
     steps:
-      - name: Check out only the selected game
+      - name: Check out signing source without games
         uses: actions/checkout@v6
         with:
           ref: refs/tags/${{ env.SERAKKI_RELEASE_TAG }}
           sparse-checkout: |
             /*
-            !/game/*
-            /game/${{ matrix.game.project }}/
+            !/game/
             !/website/
           sparse-checkout-cone-mode: false
+      - name: Prepare game source
+        uses: ./.github/actions/game-source
+        with:
+          project: game/${{ matrix.game.project }}
       - name: Install repository toolchain
         uses: jdx/mise-action@3c2e0cf82a5b2e5249f0d3635a4d83d0ae861518 # v4.2.5
       - name: Restore dependencies
