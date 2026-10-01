@@ -2,7 +2,7 @@
 
 An English, static website built with TanStack Start, React, and Tailwind CSS 4.
 It shares the repository's exact dependencies and lockfile; it has no separate
-package manager, font provider, analytics, embeds, CDN, or runtime API dependency.
+package manager, font provider, analytics, external embeds, CDN, or runtime API dependency.
 
 ## Commands and delivery
 
@@ -12,7 +12,8 @@ Run commands from the repository root through `argc`:
 - `argc website:build` prerenders the declared documents, then typechecks the site.
 - `argc website:check` runs Biome, builds/typechecks, checks dependencies, and rejects duplicate code.
 - `argc website:preview` builds current source and serves only `.out/website/client`
-  on http://127.0.0.1:4173/ with a plain static file server.
+  on http://127.0.0.1:4173/ with a plain static file server; `--port` allows a
+  separate preview alongside the development server.
 
 The Website workflow validates development branches and uploads only the built
 client directory to GitHub Pages on main (or a manual main run). No production
@@ -30,6 +31,13 @@ hydrate React when JavaScript is available; internal anchors still navigate whol
 documents. No client interaction is required to read or navigate the website.
 Unknown URLs receive the host's real 404, never the home page as an SPA fallback.
 The original home-page fragment IDs remain available.
+
+`/editor-demo/` is a separate static internal document for the landing's
+same-origin live Editor frame. It has no site chrome and is excluded from indexing
+and the public sitemap; its actual Editor starts in the browser. It has its own
+Vite build and TypeScript project, so the application's router registration does
+not merge with Start's public website router. The five public
+documents retain native navigation and their own SEO metadata.
 
 `src/@routes` composes domain-owned React surfaces under `src/<domain>/ui`.
 `site-shell/ui/SiteShell.tsx` owns shared navigation and footer;
@@ -59,6 +67,16 @@ Connections copy reflects authored relationships rather than claiming acquisitio
 estimates. Downloads link to the current GitHub release, where players select the
 installer for their platform; there is no browser fetch to GitHub's Releases API.
 No versioned installer filename is embedded in the static build.
+
+The landing's tilted Editor frame replaces its screenshot with the real standalone
+Editor. Hover gently enlarges and straightens the whole frame. Its fixed desktop
+viewport scales into the illustration without changing the Editor's layout.
+The separate document owns its Renderer Runtime, Atom registry, memory repository,
+router and application stylesheet; none of those replace the landing's runtime or
+tokens. A curated project uses local artwork and real items, recipes and starting
+Board placements. Authoring saves update the same canonical project and live Board.
+Native import, Build, MCP and filesystem capabilities are absent. Changes last for
+that document lifetime; a guarded Editor exit reloads only the demo frame.
 
 ## Media
 

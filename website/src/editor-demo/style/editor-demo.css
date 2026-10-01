@@ -1,0 +1,11 @@
+@import "../../../../src/main.css";
+@source "../../../../src";
+
+body {
+	overscroll-behavior: auto;
+}
+
+/* At a pane's edge the embedded Editor must hand native vertical scrolling back to the landing. */
+* {
+	overscroll-behavior-y: auto;
+}

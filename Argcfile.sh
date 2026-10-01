@@ -700,7 +700,9 @@ website:dev() {
 # @cmd Prerender and typecheck the static website
 website:build() {
 	(cd website && vite build)
+	(cd website && vite build --config editor-demo.vite.config.ts)
 	tsc -p website/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
+	tsc -p website/tsconfig.editor-demo.json --noEmit --noUnusedLocals --noUnusedParameters
 }
 
 # @cmd Check and build the static website
@@ -713,9 +715,10 @@ website:check() {
 }
 
 # @cmd Build current website source and serve the static documents
+# @option --port=4173 Static preview port
 website:preview() {
 	website:build
-	python3 -m http.server 4173 --bind 127.0.0.1 --directory .out/website/client
+	python3 -m http.server "${argc_port:-4173}" --bind 127.0.0.1 --directory .out/website/client
 }
 
 # @cmd Format the repository
@@ -739,6 +742,7 @@ typecheck() {
 	tsc -p tsconfig.test.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p tsconfig.electron.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p website/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
+	tsc -p website/tsconfig.editor-demo.json --noEmit --noUnusedLocals --noUnusedParameters
 }
 
 # @cmd Validate the complete active dependency graph

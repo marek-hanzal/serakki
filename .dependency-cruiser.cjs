@@ -53,6 +53,7 @@ module.exports = {
 				pathNot: [
 					applicationEntrypointPattern,
 					"^website/src/router[.]tsx$",
+					"^website/src/editor-demo/ui/main[.]tsx$",
 					"^src/serakki-cli/serakki[.]ts$",
 					"^electron/(?:main|preload)/index[.]ts$",
 					"^electron/builder/beforeBuild[.]mjs$",

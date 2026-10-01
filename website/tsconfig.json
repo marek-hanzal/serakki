@@ -9,5 +9,10 @@
 	"include": [
 		"src",
 		"vite.config.ts"
+	],
+	"exclude": [
+		"src/editor-demo/fx",
+		"src/editor-demo/ui/main.tsx",
+		"src/editor-demo/ui/mountBrowserEditorFx.ts"
 	]
 }

@@ -1,6 +1,7 @@
 import { About } from "../../about/ui/About";
 import { BoardDemo } from "../../board-demo/ui/BoardDemo";
 import { ProductionDemo } from "../../production-demo/ui/ProductionDemo";
+import { EditorDemo } from "../../editor-demo/ui/EditorDemo";
 import "../style/home.css";
 import { Hero } from "./Hero";
 
@@ -145,13 +146,7 @@ export function Home() {
 					</a>
 				</div>
 				<figure className="authoring-screen">
-					<img
-						src="/media/editor.webp"
-						width="1225"
-						height="768"
-						loading="lazy"
-						alt="The Serakki Editor’s item library, filled with buildings, creatures and materials to work with."
-					/>
+					<EditorDemo />
 					<figcaption>Your idea. Your rules. An actual game to try them in.</figcaption>
 				</figure>
 				<div

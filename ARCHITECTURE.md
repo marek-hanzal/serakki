@@ -212,6 +212,11 @@ Interactive mini Boards use the canonical Game Session and Pixi scene without
 desktop services or persistence; their browser code loads only on explicit start.
 The production example mounts the shared Item Detail production section after
 hydration, over its own in-memory session without a Pixi renderer.
+The landing also embeds the standalone Editor in a same-origin internal document
+with its own Renderer Runtime, canonical registry and memory repository. It reuses
+the authored Editor routes and revision-pinned Board; native capabilities are
+absent. The iframe isolates application styles and router execution from the
+public document. Its curated project and local resource URLs belong to the website.
 Only `.out/website/client` is published. `website/assets` holds candidate media;
 `website/public` holds selected public resources.
 The Website workflow validates branches and publishes the static build on main.

@@ -1,0 +1,149 @@
+[
+	{
+		"uid": "firewood",
+		"type": "artwork",
+		"title": "Firewood",
+		"size": 31564,
+		"version": "9dd83a5f219250d21eec6ac08f0fe471033ee9a820768288ef11cc7ad7c8999b"
+	},
+	{
+		"uid": "embers",
+		"type": "artwork",
+		"title": "Embers",
+		"size": 39508,
+		"version": "aa3280d55b281441701954f8053eda144cdeb33a4098ab08ca71afcaa301da9a"
+	},
+	{
+		"uid": "campfire",
+		"type": "artwork",
+		"title": "Campfire",
+		"size": 41332,
+		"version": "9079eb70b2c2eb926aa803a064b31ae93901481adfbbbae2a896c925a189a77d"
+	},
+	{
+		"uid": "burning-campfire",
+		"type": "artwork",
+		"title": "Burning Campfire",
+		"size": 43846,
+		"version": "a94b9bd078fdcc0c195fb3ac9143d306c2bf131c7483e49fce03cdacc90ecfb7"
+	},
+	{
+		"uid": "flint-and-steel",
+		"type": "artwork",
+		"title": "Flint And Steel",
+		"size": 46806,
+		"version": "44abd409d7867e4aff90b5df3d4dc436aee1bfab1c6b4115b35b6402701a989e"
+	},
+	{
+		"uid": "paper",
+		"type": "artwork",
+		"title": "Paper",
+		"size": 15564,
+		"version": "f5c3a0b8c3c7364dbab4a0324e8af8cf6929a4151f2d7bc49c65c598604a8ac0"
+	},
+	{
+		"uid": "flame",
+		"type": "artwork",
+		"title": "Flame",
+		"size": 47484,
+		"version": "5f6e3f01d8f0e5a7c7d340bac568137a570665871a469ece7a7041cd8117a5ef"
+	},
+	{
+		"uid": "ash",
+		"type": "artwork",
+		"title": "Ash",
+		"size": 52588,
+		"version": "b22ce4d8fc1c7ab396f7880e978aeacaf508c37ddd619be306764ecb99061753"
+	},
+	{
+		"uid": "scissors",
+		"type": "artwork",
+		"title": "Scissors",
+		"size": 41130,
+		"version": "b51371bb922469087bcfa158dc1e41ab05818409f95324fc3b99934e79658789"
+	},
+	{
+		"uid": "dirty-brush",
+		"type": "artwork",
+		"title": "Dirty Brush",
+		"size": 53362,
+		"version": "b3458f4c80ddc6c94541ac7f7780aff1829ba9a504161f076d687602f8cebdef"
+	},
+	{
+		"uid": "trimmed-dirty-brush",
+		"type": "artwork",
+		"title": "Trimmed Dirty Brush",
+		"size": 43372,
+		"version": "a6788ba7da0dd7e09cb99a94e1fdd2d2c3345822be51a18ffa1a879f2767f51e"
+	},
+	{
+		"uid": "dirty-scissors",
+		"type": "artwork",
+		"title": "Dirty Scissors",
+		"size": 41830,
+		"version": "d000887b44b011804c5a09074010d5cd115ae2b73919c6c15c0475df574ffe81"
+	},
+	{
+		"uid": "bristles",
+		"type": "artwork",
+		"title": "Bristles",
+		"size": 59740,
+		"version": "69cc454a259e644352bf2ba717e8471d5f5685f349789e2e52d8ab34356993e4"
+	},
+	{
+		"uid": "brush",
+		"type": "artwork",
+		"title": "Brush",
+		"size": 37088,
+		"version": "466b41a1b81b412ca0ca5c5c23bde3f20e846b4887af2120823938a18e06cb8d"
+	},
+	{
+		"uid": "workshop",
+		"type": "artwork",
+		"title": "Workshop",
+		"size": 18884,
+		"version": "6b19777bd5cee05eeece04157771da82a018a03cca50d984da177305b78b3bd2"
+	},
+	{
+		"uid": "wood",
+		"type": "artwork",
+		"title": "Wood",
+		"size": 9562,
+		"version": "ee7419bb420be8e5eb6ab81895fa0c10c4b3fc808f0669d32bc12ab834006664"
+	},
+	{
+		"uid": "stone",
+		"type": "artwork",
+		"title": "Stone",
+		"size": 6228,
+		"version": "60b02b32b1be97eb686dc1935454adb4d787b64c9239351d0a1de59adbff6300"
+	},
+	{
+		"uid": "lumber-camp",
+		"type": "artwork",
+		"title": "Lumber Camp",
+		"size": 73082,
+		"version": "cca6177ad5781c4e46c0c693de5c421a0a18f6969924879b39bb14c40bff597e"
+	},
+	{
+		"uid": "stonemason-camp",
+		"type": "artwork",
+		"title": "Stonemason Camp",
+		"size": 87470,
+		"version": "17e56bdef0d181544a8b2df6de4747f24192c5b61339f5df0b9e18596fb9b722"
+	},
+	{
+		"uid": "house",
+		"type": "artwork",
+		"title": "House",
+		"size": 57060,
+		"version": "30fc1109aaf603fd694694c42e017e36088291ea1e5ba8f318b198ed46a4de74"
+	},
+	{
+		"uid": "hero-image",
+		"type": "image",
+		"title": "A little Serakki world",
+		"size": 437638,
+		"version": "50f4aa365714648b1ef4fadd20a54acf244eaf8c878f8054991d8489ff5491db"
+	}
+]

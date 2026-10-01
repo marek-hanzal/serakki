@@ -1,13 +1,47 @@
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+import { viteYamlPluginFn } from "../scripts/viteYamlPluginFn";
+
+// Start owns public documents; this separate client entry must bypass its unknown-route handler in dev.
+const editorDemoDocumentPlugin: Plugin = {
+	name: "serakki:editor-demo-document",
+	enforce: "pre",
+	configureServer(server) {
+		server.middlewares.use(async (request, response, nextFn) => {
+			const pathname = request.url?.split("?")[0];
+			if (
+				pathname !== "/editor-demo/" &&
+				pathname !== "/editor-demo" &&
+				pathname !== "/editor-demo/index.html"
+			) {
+				nextFn();
+				return;
+			}
+			try {
+				const source = await readFile(
+					new URL("./editor-demo/index.html", import.meta.url),
+					"utf8",
+				);
+				const html = await server.transformIndexHtml("/editor-demo/index.html", source);
+				response.statusCode = 200;
+				response.setHeader("Content-Type", "text/html; charset=utf-8");
+				response.end(html);
+			} catch (cause) {
+				nextFn(cause);
+			}
+		});
+	},
+};
 
 export default defineConfig({
 	resolve: {
 		alias: {
 			"~": fileURLToPath(new URL("../src", import.meta.url)),
+			"~electron": fileURLToPath(new URL("../electron", import.meta.url)),
 			"~shared": fileURLToPath(new URL("../shared", import.meta.url)),
 		},
 	},
@@ -16,6 +50,8 @@ export default defineConfig({
 		emptyOutDir: true,
 	},
 	plugins: [
+		editorDemoDocumentPlugin,
+		viteYamlPluginFn(),
 		tanstackStart({
 			router: {
 				routesDirectory: "./@routes",

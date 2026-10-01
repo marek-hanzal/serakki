@@ -303,13 +303,27 @@ body:has(.home) .release-strip {
 	position: relative;
 	z-index: 1;
 	transform: rotate(-2deg);
+	transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.authoring-screen > img {
+.authoring-screen:hover {
+	transform: rotate(0deg) scale(1.035);
+}
+.editor-demo {
 	width: 100%;
-	height: auto;
+	height: 656.25px;
+	overflow: hidden;
+	background: var(--color-media);
 	border-radius: var(--radius-media);
 	border: 1px solid var(--color-border-dark);
 	box-shadow: 0 35px 100px var(--color-media);
+}
+.editor-demo iframe {
+	display: block;
+	width: 1280px;
+	height: 800px;
+	border: 0;
+	transform: scale(0.8203125);
+	transform-origin: top left;
 }
 .authoring-screen figcaption {
 	font-family: var(--font-display);
