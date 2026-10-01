@@ -9,11 +9,15 @@ import {
 	Outlet,
 	RouterProvider,
 } from "@tanstack/react-router";
-import { Effect } from "effect";
+import { Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import * as Reactivity from "effect/reactivity/Reactivity";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import type { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
+import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
@@ -39,22 +43,31 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 			const visible = new Promise<number>((resolve) => {
 				resolveVisible = resolve;
 			});
+			const selectedSerapackCatalog0 = catalog;
+			const selectedRendererLifecycle0 = Effect.runSync(
+				createRendererLifecycleFx(() => ({
+					onCloseFailedFn: () => () => undefined,
+					forceCloseFn: () => undefined,
+					requestCloseFn: () => Promise.resolve(),
+					waitUntilVisibleFn: () => visible,
+				})),
+			);
 			const registry = AtomRegistry.make({
+				initialValues: [
+					[
+						RendererCommandRuntime.layer,
+						Layer.mergeAll(
+							Layer.succeed(SerapackCatalog, selectedSerapackCatalog0),
+							Layer.succeed(RendererLifecycle, selectedRendererLifecycle0),
+						).pipe(Layer.provideMerge(Reactivity.layer)),
+					],
+				],
+
 				defaultIdleTTL: 400,
 				scheduleTask,
 			});
-			registry.set(SerapackCatalogOwnerAtom, catalog);
-			registry.set(
-				RendererLifecycleOwnerAtom,
-				Effect.runSync(
-					createRendererLifecycleFx({
-						onCloseFailedFn: () => () => undefined,
-						forceCloseFn: () => undefined,
-						requestCloseFn: () => Promise.resolve(),
-						waitUntilVisibleFn: () => visible,
-					}),
-				),
-			);
+			registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog0);
+			registry.set(RendererLifecycleOwnerAtom, selectedRendererLifecycle0);
 			registry.set(LauncherStartupConfigAtom, {
 				bootstrapFx,
 				heroUrl: "/hero.png",

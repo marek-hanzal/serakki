@@ -2,7 +2,7 @@ import { Effect, SubscriptionRef } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { SerakkiDefaultPackageId } from "~shared/SerakkiAppMetadata";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
+import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
 import { WindowModeReadyAtom } from "~/window-mode/atom/WindowModeReadyAtom";
 import { readAppearanceAccentFx } from "~/application-settings/fx/readAppearanceAccentFx";
@@ -10,10 +10,9 @@ import type { AppearanceAccentSchema } from "~electron/contract/appearance/Appea
 import { AccentAtom } from "~/application-settings/atom/AccentAtom";
 import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
 import { readCheatAvailabilityFx } from "~/application-settings/fx/readCheatAvailabilityFx";
-import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
-import { RendererLifecycleUnavailableError } from "~/application-runtime/error/RendererLifecycleUnavailableError";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { readWindowModeFx } from "~/window-mode/fx/readWindowModeFx";
-import { RendererAtomRuntime } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { LauncherHeroAtom } from "~/launcher/atom/LauncherHeroAtom";
 import { LauncherAccentReadyAtom } from "~/launcher/atom/LauncherAccentReadyAtom";
 import { LauncherCheatAvailabilityReadyAtom } from "~/launcher/atom/LauncherCheatAvailabilityReadyAtom";
@@ -67,87 +66,85 @@ const applyLauncherWindowModeHydrationFx = Effect.fn("applyLauncherWindowModeHyd
  * Accent and cheat preferences publish as soon as their reads complete;
  * the final success still waits for every required bootstrap branch.
  */
-export const LauncherStartupAtom = RendererAtomRuntime.atom((get) => {
+export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 	const config = get(LauncherStartupConfigAtom);
 	if (config === undefined) {
 		return Effect.fail(new Error("Launcher startup is not configured."));
 	}
-	const catalog = get(SerapackCatalogOwnerAtom);
-	if (catalog === undefined) {
-		return Effect.fail(new Error("Serapack catalog is not configured."));
-	}
+	return Effect.gen(function* () {
+		const catalog = yield* SerapackCatalog;
 
-	const accentFx = readAppearanceAccentFx().pipe(Effect.tap(applyLauncherAccentHydrationFx));
-	const cheatAvailabilityFx = readCheatAvailabilityFx().pipe(
-		Effect.tap(applyLauncherCheatAvailabilityHydrationFx),
-	);
-	const windowModeFx = readWindowModeFx().pipe(Effect.tap(applyLauncherWindowModeHydrationFx));
-	const soundFx = readSoundSettingsFx().pipe(
-		Effect.catch((cause) =>
-			writeApplicationLogFx({
-				level: "warning",
-				message: "Sound preferences could not be loaded; using defaults",
-				body: formatApplicationDiagnosticTextFn({
-					value: cause,
-				}),
-			}).pipe(Effect.as(defaultSoundSettings)),
-		),
-		Effect.tap((sound) => Atom.set(SoundSettingsAtom, sound)),
-	);
-	const catalogFx = catalog.refreshFx.pipe(
-		Effect.andThen(SubscriptionRef.get(catalog.state)),
-		Effect.flatMap((state) =>
-			state.type === "ready"
-				? Effect.void
-				: Effect.fail(new Error("Serapack catalog did not publish a ready snapshot.")),
-		),
-	);
-	const lifecycleReadyFx =
-		get(RendererLifecycleOwnerAtom) === undefined
-			? Effect.fail(new RendererLifecycleUnavailableError())
-			: Effect.void;
-	const defaultBootstrapFx = Effect.all(
-		{
-			accent: accentFx,
-			catalog: catalogFx,
-			cheatsAvailable: cheatAvailabilityFx,
-			hero: Atom.getResult(LauncherHeroAtom, {
-				suspendOnWaiting: true,
-			}),
-			lifecycle: lifecycleReadyFx,
-			sound: soundFx,
-			windowMode: windowModeFx,
-		},
-		{
-			concurrency: "unbounded",
-		},
-	).pipe(
-		Effect.map(({ accent, cheatsAvailable, sound, windowMode }) => ({
-			accent,
-			defaultPackageId: SerakkiDefaultPackageId,
-			cheatsAvailable,
-			sound,
-			windowMode,
-		})),
-	);
-
-	return (config.bootstrapFx ?? defaultBootstrapFx).pipe(
-		Effect.tap((result) =>
-			Effect.all(
-				[
-					applyLauncherAccentHydrationFx(result.accent),
-					applyLauncherCheatAvailabilityHydrationFx(result.cheatsAvailable),
-					Atom.set(SoundSettingsAtom, result.sound),
-					applyLauncherWindowModeHydrationFx(result.windowMode),
-					Atom.getResult(LauncherHeroAtom, {
-						suspendOnWaiting: true,
+		const accentFx = readAppearanceAccentFx().pipe(Effect.tap(applyLauncherAccentHydrationFx));
+		const cheatAvailabilityFx = readCheatAvailabilityFx().pipe(
+			Effect.tap(applyLauncherCheatAvailabilityHydrationFx),
+		);
+		const windowModeFx = readWindowModeFx().pipe(
+			Effect.tap(applyLauncherWindowModeHydrationFx),
+		);
+		const soundFx = readSoundSettingsFx().pipe(
+			Effect.catch((cause) =>
+				writeApplicationLogFx({
+					level: "warning",
+					message: "Sound preferences could not be loaded; using defaults",
+					body: formatApplicationDiagnosticTextFn({
+						value: cause,
 					}),
-				],
-				{
-					concurrency: "unbounded",
-					discard: true,
-				},
+				}).pipe(Effect.as(defaultSoundSettings)),
 			),
-		),
-	);
+			Effect.tap((sound) => Atom.set(SoundSettingsAtom, sound)),
+		);
+		const catalogFx = catalog.refreshFx.pipe(
+			Effect.andThen(SubscriptionRef.get(catalog.state)),
+			Effect.flatMap((state) =>
+				state.type === "ready"
+					? Effect.void
+					: Effect.fail(new Error("Serapack catalog did not publish a ready snapshot.")),
+			),
+		);
+		const lifecycleReadyFx = RendererLifecycle.pipe(Effect.asVoid);
+		const defaultBootstrapFx = Effect.all(
+			{
+				accent: accentFx,
+				catalog: catalogFx,
+				cheatsAvailable: cheatAvailabilityFx,
+				hero: Atom.getResult(LauncherHeroAtom, {
+					suspendOnWaiting: true,
+				}),
+				lifecycle: lifecycleReadyFx,
+				sound: soundFx,
+				windowMode: windowModeFx,
+			},
+			{
+				concurrency: "unbounded",
+			},
+		).pipe(
+			Effect.map(({ accent, cheatsAvailable, sound, windowMode }) => ({
+				accent,
+				defaultPackageId: SerakkiDefaultPackageId,
+				cheatsAvailable,
+				sound,
+				windowMode,
+			})),
+		);
+
+		return yield* (config.bootstrapFx ?? defaultBootstrapFx).pipe(
+			Effect.tap((result) =>
+				Effect.all(
+					[
+						applyLauncherAccentHydrationFx(result.accent),
+						applyLauncherCheatAvailabilityHydrationFx(result.cheatsAvailable),
+						Atom.set(SoundSettingsAtom, result.sound),
+						applyLauncherWindowModeHydrationFx(result.windowMode),
+						Atom.getResult(LauncherHeroAtom, {
+							suspendOnWaiting: true,
+						}),
+					],
+					{
+						concurrency: "unbounded",
+						discard: true,
+					},
+				),
+			),
+		);
+	});
 }).pipe(Atom.keepAlive);

@@ -6,20 +6,20 @@ import * as Atom from "effect/reactivity/Atom";
 import { useEffect, useState } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
+import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { useEditorProjectRefreshController } from "~/authoring-session/ui/useEditorProjectRefreshController";
 import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { readRendererLifecycleFx } from "~/application-runtime/fx/readRendererLifecycleFx";
 
-const waitForEditorProjectWritesCommandAtom = RendererCommandRuntime.fn((_, get) =>
+const waitForEditorProjectWritesCommandAtom = RendererCommandRuntime.fn(() =>
 	Effect.gen(function* () {
 		const repository = yield* ProjectRepository;
-		const catalog = get(SerapackCatalogOwnerAtom);
+		const catalog = yield* SerapackCatalog;
 		yield* Effect.all([
 			repository.awaitIdleFx,
-			catalog?.awaitIdleFx ?? Effect.void,
+			catalog.awaitIdleFx,
 		]);
 	}),
 ).pipe(Atom.setIdleTTL(0));

@@ -5,6 +5,7 @@ import { match } from "ts-pattern";
 import type { Game } from "~/installed-game/type/Game";
 import { makeExactGameAtomFamilyFx } from "~/game-presentation/fx/makeExactGameAtomFamilyFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readRendererLifecycleFx } from "~/application-runtime/fx/readRendererLifecycleFx";
 
 type GameMenuCommand = "save" | "save-and-exit";
@@ -12,7 +13,7 @@ type GameMenuCommand = "save" | "save-and-exit";
 /** Owns the one persistence command and result for one exact Game Menu. */
 export const gameMenuCommandAtom = Effect.runSync(
 	makeExactGameAtomFamilyFx((game: Game) =>
-		Atom.fn((command: GameMenuCommand) => {
+		RendererCommandRuntime.fn((command: GameMenuCommand) => {
 			const commandFx = match(command)
 				.with("save", () => game.manualSaveFx)
 				.with("save-and-exit", () =>

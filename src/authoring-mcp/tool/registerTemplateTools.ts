@@ -7,7 +7,10 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import type { Project } from "~/project-authoring/type/Project";
-import type { ProjectRepository, ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import type {
+	ProjectRepository,
+	ProjectRepositoryService,
+} from "~/project-authoring/service/ProjectRepository";
 import { readTemplateDeleteBlockersFn } from "~/template-authoring/fn/readTemplateDeleteBlockersFn";
 import { CreateTemplateInputSchema } from "./CreateTemplateInputSchema";
 import { EditTemplateInputSchema } from "./EditTemplateInputSchema";
@@ -196,7 +199,9 @@ export const registerTemplateToolsFn = ({
 	readonly readProjectFx: () => Effect.Effect<Project, unknown, ProjectRepository>;
 	readonly repository: ProjectRepositoryService;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
-	readonly runToolFn: (effect: Effect.Effect<string, unknown, ProjectRepository>) => Promise<CallToolResult>;
+	readonly runToolFn: (
+		effect: Effect.Effect<string, unknown, ProjectRepository>,
+	) => Promise<CallToolResult>;
 }) => {
 	const runMutationFx = (change: mutateTemplateFx.Change) =>
 		readProjectFx().pipe(

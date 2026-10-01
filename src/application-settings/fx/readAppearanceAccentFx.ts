@@ -1,16 +1,7 @@
 import { Effect } from "effect";
-import { AppearanceAccentSchema } from "~electron/contract/appearance/AppearanceAccentSchema";
-import { AppearanceAccentError } from "~/application-settings/error/AppearanceAccentError";
+import { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
 
-/** Reads the Electron-owned accent preference and validates the preload boundary. */
+/** Reads the validated accent preference from the selected renderer host. */
 export const readAppearanceAccentFx = Effect.fn("readAppearanceAccentFx")(() =>
-	Effect.tryPromise({
-		try: async () =>
-			AppearanceAccentSchema.parse(await window.serakki.appearance.readAccentFn()),
-		catch: (cause) =>
-			new AppearanceAccentError({
-				operation: "read",
-				cause,
-			}),
-	}),
+	AppearanceAccentPreferences.pipe(Effect.flatMap((preferences) => preferences.readFx)),
 );

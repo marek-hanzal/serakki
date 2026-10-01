@@ -6,11 +6,19 @@ import {
 	createRouter,
 	RouterProvider,
 } from "@tanstack/react-router";
+import { Layer } from "effect";
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
+import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import * as Reactivity from "effect/reactivity/Reactivity";
+
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { vi } from "vitest";
-import type { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
+import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
 import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
 import { YourGames } from "~/serapack-selector/ui/YourGames";
@@ -64,12 +72,27 @@ export const renderSerapackSelector = async ({
 		value: vi.fn(),
 	});
 
+	const selectedSerapackCatalog0 = catalog;
 	const registry = AtomRegistry.make({
+		initialValues: [
+			[
+				RendererCommandRuntime.layer,
+				Layer.mergeAll(
+					Layer.succeed(SerapackCatalog, selectedSerapackCatalog0),
+					Layer.effect(
+						EditorProjectHost,
+						createElectronEditorProjectHostFx(() => window.serakki.editor),
+					),
+					Layer.succeed(ProjectRepository, UnavailableEditorProjectRepository),
+				).pipe(Layer.provideMerge(Reactivity.layer)),
+			],
+		],
+
 		defaultIdleTTL: 400,
 		scheduleTask,
 	});
 	registries.push(registry);
-	registry.set(SerapackCatalogOwnerAtom, catalog);
+	registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog0);
 
 	const rootRoute = createRootRoute();
 	const selectorRoute = createRoute({

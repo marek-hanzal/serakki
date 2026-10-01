@@ -1,3 +1,9 @@
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
+import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
+import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
+import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
+import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -48,7 +54,26 @@ const installLifecycleFn = (forceCloseFn: () => void) => {
 const runBootstrapFx = () =>
 	Effect.runPromise(
 		bootstrapRendererFx().pipe(
+			Effect.scoped,
 			Effect.provideService(AtomRegistry.AtomRegistry, RendererAtomRegistry),
+			Effect.provideService(
+				RendererLifecycle,
+				Effect.runSync(createRendererLifecycleFx(() => window.serakki.lifecycle)),
+			),
+			Effect.provideService(
+				WindowModePreferences,
+				Effect.runSync(createElectronWindowModePreferencesFx(() => window.serakki.window)),
+			),
+			Effect.provideService(
+				SerapackCatalog,
+				Effect.runSync(
+					createSerapackCatalogFx({
+						listFx: Effect.die(
+							"Catalog reads must not precede the fatal renderer checks.",
+						),
+					}),
+				),
+			),
 			Effect.provideService(
 				EditorProjectHost,
 				Effect.runSync(createElectronEditorProjectHostFx(() => window.serakki.editor)),

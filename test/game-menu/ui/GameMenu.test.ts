@@ -17,8 +17,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import type { Game } from "~/installed-game/type/Game";
-import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
-import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { GameMenu } from "~/game-menu/ui/GameMenu";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
@@ -152,6 +150,7 @@ afterEach(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
 	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
 	document.body.replaceChildren();
 });
 
@@ -167,17 +166,14 @@ const renderMenu = async ({
 	const container = document.createElement("div");
 	document.body.append(container);
 	RendererAtomRegistry.set(CheatAvailabilityAtom, cheatsAvailable);
-	RendererAtomRegistry.set(
-		RendererLifecycleOwnerAtom,
-		Effect.runSync(
-			createRendererLifecycleFx({
-				onCloseFailedFn: () => () => undefined,
-				forceCloseFn: () => undefined,
-				requestCloseFn: requestClose,
-				waitUntilVisibleFn: () => Promise.resolve(performance.now()),
-			}),
-		),
-	);
+	vi.stubGlobal("serakki", {
+		lifecycle: {
+			onCloseFailedFn: () => () => undefined,
+			forceCloseFn: () => undefined,
+			requestCloseFn: requestClose,
+			waitUntilVisibleFn: () => Promise.resolve(performance.now()),
+		},
+	});
 	let menuMounted = true;
 	const menuMountListeners = new Set<() => void>();
 	const setMenuMounted = (mounted: boolean) => {

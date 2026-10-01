@@ -3,7 +3,10 @@ import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { z } from "zod";
 
-import type { ProjectRepository, ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import type {
+	ProjectRepository,
+	ProjectRepositoryService,
+} from "~/project-authoring/service/ProjectRepository";
 import type { Project } from "~/project-authoring/type/Project";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { NoteContentSchema, NoteSchema } from "~/project-note/schema/NoteSchema";

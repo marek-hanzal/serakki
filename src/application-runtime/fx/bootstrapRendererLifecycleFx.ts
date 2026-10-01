@@ -1,18 +1,12 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
-import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
-import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 
-/** Adapts and publishes the renderer process's one native lifecycle capability. */
-export const bootstrapRendererLifecycleFx = Effect.fn("bootstrapRendererLifecycleFx")(function* (
-	lifecycleApi: Pick<
-		SerakkiElectronApi.Api["lifecycle"],
-		"forceCloseFn" | "requestCloseFn" | "waitUntilVisibleFn" | "onCloseFailedFn"
-	>,
-) {
-	const lifecycle = yield* createRendererLifecycleFx(lifecycleApi);
+/** Publishes the composition root's exact lifecycle capability to mounted UI. */
+export const bootstrapRendererLifecycleFx = Effect.fn("bootstrapRendererLifecycleFx")(function* () {
+	const lifecycle = yield* RendererLifecycle;
 	yield* Atom.set(RendererLifecycleOwnerAtom, lifecycle);
 	return lifecycle;
 });

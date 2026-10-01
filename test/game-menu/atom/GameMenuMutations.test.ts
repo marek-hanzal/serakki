@@ -6,7 +6,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Game } from "~/installed-game/type/Game";
-import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { readRendererLifecycleFx } from "~/application-runtime/fx/readRendererLifecycleFx";
 import { gameMenuCommandAtom } from "~/game-menu/atom/gameMenuCommandAtom";
@@ -181,22 +181,20 @@ describe("game menu command atoms", () => {
 		const closeFailure = new Error("close rejected");
 		const requestClose = vi.fn(() => Promise.reject(closeFailure));
 		const registry = makeRegistry();
-		registry.set(
-			RendererLifecycleOwnerAtom,
-			Effect.runSync(
-				createRendererLifecycleFx({
-					onCloseFailedFn: () => () => undefined,
-					forceCloseFn: () => undefined,
-					requestCloseFn: requestClose,
-					waitUntilVisibleFn: () => Promise.resolve(0),
-				}),
-			),
+		const lifecycle = Effect.runSync(
+			createRendererLifecycleFx(() => ({
+				onCloseFailedFn: () => () => undefined,
+				forceCloseFn: () => undefined,
+				requestCloseFn: requestClose,
+				waitUntilVisibleFn: () => Promise.resolve(0),
+			})),
 		);
 
 		const exit = await Effect.runPromiseExit(
 			readRendererLifecycleFx().pipe(
 				Effect.flatMap((lifecycle) => lifecycle.requestCloseFx),
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
+				Effect.provideService(RendererLifecycle, lifecycle),
 			),
 		);
 

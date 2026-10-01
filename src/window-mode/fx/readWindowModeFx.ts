@@ -1,10 +1,7 @@
 import { Effect } from "effect";
-import { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
+import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 
-/** Reads and validates the persisted native window mode. */
+/** Reads the validated persisted mode from the native window host. */
 export const readWindowModeFx = Effect.fn("readWindowModeFx")(() =>
-	Effect.tryPromise({
-		try: async () => WindowModeSchema.parse(await window.serakki.window.readModeFn()),
-		catch: (cause) => cause,
-	}),
+	WindowModePreferences.pipe(Effect.flatMap((preferences) => preferences.readFx)),
 );

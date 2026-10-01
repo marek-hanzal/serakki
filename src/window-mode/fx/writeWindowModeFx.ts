@@ -1,14 +1,8 @@
-import { Effect, Semaphore } from "effect";
+import { Effect } from "effect";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
+import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 
-const writeSemaphore = Semaphore.makeUnsafe(1);
-
-/** Serializes preference writes through Electron; native mode application is best effort. */
+/** Serializes preference writes through the host; native application is best effort. */
 export const writeWindowModeFx = Effect.fn("writeWindowModeFx")((mode: WindowModeSchema.Type) =>
-	writeSemaphore.withPermits(1)(
-		Effect.tryPromise({
-			try: () => window.serakki.window.writeModeFn(mode),
-			catch: (cause) => cause,
-		}),
-	),
+	WindowModePreferences.pipe(Effect.flatMap((preferences) => preferences.writeFx(mode))),
 );

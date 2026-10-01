@@ -16,6 +16,25 @@ import {
 import { setCheatAvailabilityAtom } from "~/application-settings/atom/setCheatAvailabilityAtom";
 import { useCheatAvailability } from "~/application-settings/ui/useCheatAvailability";
 
+// The command bridge borrows a process host, while native transport lookup remains late.
+vi.mock("~/application-runtime/service/RendererRuntime", async () => {
+	const { Layer, ManagedRuntime } = await import("effect");
+	const { CheatAvailabilityPreferences } = await import(
+		"~/application-settings/service/CheatAvailabilityPreferences"
+	);
+	const { createElectronCheatAvailabilityPreferencesFx } = await import(
+		"~/application-settings/fx/createElectronCheatAvailabilityPreferencesFx"
+	);
+	return {
+		RendererRuntime: ManagedRuntime.make(
+			Layer.effect(
+				CheatAvailabilityPreferences,
+				createElectronCheatAvailabilityPreferencesFx(() => window.serakki.cheats),
+			),
+		),
+	};
+});
+
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -198,7 +217,7 @@ describe("Cheat availability Atom", () => {
 		expect(registry.get(CheatAvailabilityAtom)).toBe(false);
 	});
 
-	it("serializes writes so an older completion cannot overwrite newer availability", async () => {
+	it("serializes writes across command remounts so an interrupted older IPC cannot overwrite newer availability", async () => {
 		let persisted = false;
 		const completions = new Map<boolean, () => void>();
 		const writeAvailable = vi.fn(
@@ -234,6 +253,17 @@ describe("Cheat availability Atom", () => {
 			],
 		]);
 
+		registry.dispose();
+		const remountedRegistry = AtomRegistry.make({
+			defaultIdleTTL: 400,
+			scheduleTask,
+		});
+		registries.push(remountedRegistry);
+		remountedRegistry.mount(setCheatAvailabilityAtom);
+		remountedRegistry.set(setCheatAvailabilityAtom, false);
+		await Promise.resolve();
+		expect(writeAvailable).toHaveBeenCalledOnce();
+
 		completions.get(true)?.();
 		await vi.waitFor(() => expect(writeAvailable).toHaveBeenCalledTimes(2));
 		expect(writeAvailable.mock.calls[1]).toEqual([
@@ -243,12 +273,12 @@ describe("Cheat availability Atom", () => {
 
 		completions.get(false)?.();
 		const exit = await Effect.runPromiseExit(
-			AtomRegistry.getResult(registry, setCheatAvailabilityAtom, {
+			AtomRegistry.getResult(remountedRegistry, setCheatAvailabilityAtom, {
 				suspendOnWaiting: true,
 			}),
 		);
 		expect(exit).toEqual(Exit.succeed(undefined));
-		expect(registry.get(CheatAvailabilityAtom)).toBe(false);
+		expect(remountedRegistry.get(CheatAvailabilityAtom)).toBe(false);
 		expect(persisted).toBe(false);
 	});
 });

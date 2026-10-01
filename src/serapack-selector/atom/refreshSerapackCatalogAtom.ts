@@ -1,17 +1,16 @@
 import { Effect } from "effect";
-import * as Atom from "effect/reactivity/Atom";
-import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 
 /** Refreshes the authoritative Serapack catalog, including files copied in by hand. */
-export const refreshSerapackCatalogAtom = Atom.fn(
-	(_void: void, get) => {
-		const catalog = get(SerapackCatalogOwnerAtom);
-		const refreshFx =
-			catalog === undefined
-				? Effect.fail(new Error("Serapack catalog is not configured."))
-				: catalog.refreshFx;
-		return Effect.yieldNow.pipe(Effect.andThen(refreshFx));
-	},
+export const refreshSerapackCatalogAtom = RendererCommandRuntime.fn(
+	(_void: void) =>
+		Effect.gen(function* () {
+			const catalog = yield* SerapackCatalog;
+			// Preserve observable pending settlement for synchronous concurrent commands.
+			yield* Effect.yieldNow;
+			return yield* catalog.refreshFx;
+		}),
 	{
 		concurrent: true,
 	},

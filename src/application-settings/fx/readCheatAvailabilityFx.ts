@@ -1,11 +1,7 @@
 import { Effect } from "effect";
-import { CheatAvailabilitySchema } from "~electron/contract/cheat/CheatAvailabilitySchema";
+import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 
-/** Reads the application-wide preference that exposes save-scoped cheat tooling. */
+/** Reads the host preference that exposes save-scoped cheat tooling. */
 export const readCheatAvailabilityFx = Effect.fn("readCheatAvailabilityFx")(() =>
-	Effect.tryPromise({
-		try: async () =>
-			CheatAvailabilitySchema.parse(await window.serakki.cheats.readAvailableFn()),
-		catch: (cause) => cause,
-	}),
+	CheatAvailabilityPreferences.pipe(Effect.flatMap((preferences) => preferences.readFx)),
 );

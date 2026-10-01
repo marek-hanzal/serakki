@@ -14,6 +14,7 @@ import type {
 	ProjectRepository as ProjectRepositoryContext,
 	ProjectRepositoryService,
 } from "~/project-authoring/service/ProjectRepository";
+import type { EditorBoardGameResource as EditorBoardGameResourceContext } from "~/editor-board/service/EditorBoardGameResource";
 import type { EditorResourceFiles as EditorResourceFilesContext } from "~/resource-authoring/service/EditorResourceFiles";
 import type { ProjectWriteAdmission as ProjectWriteAdmissionContext } from "~/project-authoring/service/ProjectWriteAdmission";
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
@@ -77,6 +78,13 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { createElectronEditorResourceFilesFx } = await import(
 		"~/resource-authoring/fx/createElectronEditorResourceFilesFx"
 	);
+	const { EditorBoardGameResource } = await import(
+		"~/editor-board/service/EditorBoardGameResource"
+	);
+	const { createEditorBoardGameResourceFx } = await import(
+		"~/editor-board/fx/createEditorBoardGameResourceFx"
+	);
+	const board = Effect.runSync(createEditorBoardGameResourceFx());
 	const resourceFiles = Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki));
 	const admission = Effect.runSync(createProjectWriteAdmissionFx);
 	const repository = {
@@ -88,13 +96,17 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 		effect: EffectModule.Effect<
 			unknown,
 			unknown,
-			ProjectRepositoryContext | ProjectWriteAdmissionContext | EditorResourceFilesContext
+			| ProjectRepositoryContext
+			| ProjectWriteAdmissionContext
+			| EditorResourceFilesContext
+			| EditorBoardGameResourceContext
 		>,
 	) =>
 		effect.pipe(
 			Effect.provideService(ProjectRepository, repository),
 			Effect.provideService(ProjectWriteAdmission, admission),
 			Effect.provideService(EditorResourceFiles, resourceFiles),
+			Effect.provideService(EditorBoardGameResource, board),
 		);
 	return {
 		RendererRuntime: {
@@ -103,6 +115,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 					| ProjectRepositoryContext
 					| ProjectWriteAdmissionContext
 					| EditorResourceFilesContext
+					| EditorBoardGameResourceContext
 				>(),
 			),
 			runPromise: (
@@ -112,6 +125,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 					| ProjectRepositoryContext
 					| ProjectWriteAdmissionContext
 					| EditorResourceFilesContext
+					| EditorBoardGameResourceContext
 				>,
 			) => Effect.runPromise(provideRepositoryFn(effect)),
 			runPromiseExit: (
@@ -121,6 +135,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 					| ProjectRepositoryContext
 					| ProjectWriteAdmissionContext
 					| EditorResourceFilesContext
+					| EditorBoardGameResourceContext
 				>,
 			) => Effect.runPromiseExit(provideRepositoryFn(effect)),
 			runSync: (
@@ -130,6 +145,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 					| ProjectRepositoryContext
 					| ProjectWriteAdmissionContext
 					| EditorResourceFilesContext
+					| EditorBoardGameResourceContext
 				>,
 			) => Effect.runSync(provideRepositoryFn(effect)),
 		},

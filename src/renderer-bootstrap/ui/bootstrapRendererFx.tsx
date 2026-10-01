@@ -69,7 +69,7 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 				yield* installRendererNativeDragGuardFx({
 					root: rootElement,
 				});
-				yield* bootstrapRendererLifecycleFx(window.serakki.lifecycle);
+				yield* bootstrapRendererLifecycleFx();
 				yield* bootstrapWindowModeSyncFx();
 				yield* bootstrapLauncherFx();
 

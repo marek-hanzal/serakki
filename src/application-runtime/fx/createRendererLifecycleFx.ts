@@ -1,31 +1,7 @@
-import { Data, Effect, type Scope } from "effect";
+import { Effect } from "effect";
+import type { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycleError } from "~/application-runtime/error/RendererLifecycleError";
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
-
-type RendererLifecycleOperation =
-	| "force-close"
-	| "request-close"
-	| "wait-until-visible"
-	| "subscribe-close-failures";
-
-class RendererLifecycleError extends Data.TaggedError("RendererLifecycleError")<{
-	readonly operation: RendererLifecycleOperation;
-	readonly cause: unknown;
-}> {
-	override get message(): string {
-		const causeMessage = this.cause instanceof Error ? this.cause.message : String(this.cause);
-		return `Renderer lifecycle failed during ${this.operation}: ${causeMessage}`;
-	}
-}
-
-/** Effect-native renderer access to the narrow Electron lifecycle capability. */
-export interface RendererLifecycle {
-	readonly forceCloseFx: Effect.Effect<void, RendererLifecycleError, never>;
-	readonly requestCloseFx: Effect.Effect<void, RendererLifecycleError, never>;
-	readonly waitUntilVisibleFx: Effect.Effect<number, RendererLifecycleError, never>;
-	readonly subscribeCloseFailuresFx: (
-		listenerFn: (error: unknown) => void,
-	) => Effect.Effect<void, RendererLifecycleError, Scope.Scope>;
-}
 
 /**
  * Adapts only the pure preload contract into Effect. Renderer lifecycle callers
@@ -33,7 +9,7 @@ export interface RendererLifecycle {
  */
 export const createRendererLifecycleFx = Effect.fn("createRendererLifecycleFx")(
 	(
-		api: Pick<
+		readApiFn: () => Pick<
 			SerakkiElectronApi.Api["lifecycle"],
 			"forceCloseFn" | "requestCloseFn" | "waitUntilVisibleFn" | "onCloseFailedFn"
 		>,
@@ -42,7 +18,7 @@ export const createRendererLifecycleFx = Effect.fn("createRendererLifecycleFx")(
 			subscribeCloseFailuresFx: (listenerFn) =>
 				Effect.acquireRelease(
 					Effect.try({
-						try: () => api.onCloseFailedFn(listenerFn),
+						try: () => readApiFn().onCloseFailedFn(listenerFn),
 						catch: (cause) =>
 							new RendererLifecycleError({
 								operation: "subscribe-close-failures",
@@ -52,7 +28,7 @@ export const createRendererLifecycleFx = Effect.fn("createRendererLifecycleFx")(
 					(unsubscribeFn) => Effect.sync(unsubscribeFn),
 				).pipe(Effect.asVoid),
 			forceCloseFx: Effect.try({
-				try: () => api.forceCloseFn(),
+				try: () => readApiFn().forceCloseFn(),
 				catch: (cause) =>
 					new RendererLifecycleError({
 						operation: "force-close",
@@ -60,7 +36,7 @@ export const createRendererLifecycleFx = Effect.fn("createRendererLifecycleFx")(
 					}),
 			}),
 			requestCloseFx: Effect.tryPromise({
-				try: () => api.requestCloseFn(),
+				try: () => readApiFn().requestCloseFn(),
 				catch: (cause) =>
 					new RendererLifecycleError({
 						operation: "request-close",
@@ -68,7 +44,7 @@ export const createRendererLifecycleFx = Effect.fn("createRendererLifecycleFx")(
 					}),
 			}),
 			waitUntilVisibleFx: Effect.tryPromise({
-				try: () => api.waitUntilVisibleFn(),
+				try: () => readApiFn().waitUntilVisibleFn(),
 				catch: (cause) =>
 					new RendererLifecycleError({
 						operation: "wait-until-visible",

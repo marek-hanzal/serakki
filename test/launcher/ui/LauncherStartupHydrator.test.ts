@@ -1,13 +1,16 @@
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask, useAtomValue } from "@effect/atom-react";
-import { Effect, SubscriptionRef } from "effect";
+import { Effect, Layer, SubscriptionRef } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import * as Reactivity from "effect/reactivity/Reactivity";
+
 import { StrictMode, act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
+import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
 import { AccentAtom } from "~/application-settings/atom/AccentAtom";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
@@ -44,12 +47,22 @@ afterEach(async () => {
 
 describe("LauncherStartupHydrator", () => {
 	it("mounts one bootstrap under StrictMode and publishes the shared registry values", async () => {
+		const selectedSerapackCatalog0 = catalog;
 		const registry = AtomRegistry.make({
+			initialValues: [
+				[
+					RendererCommandRuntime.layer,
+					Layer.mergeAll(Layer.succeed(SerapackCatalog, selectedSerapackCatalog0)).pipe(
+						Layer.provideMerge(Reactivity.layer),
+					),
+				],
+			],
+
 			defaultIdleTTL: 400,
 			scheduleTask,
 		});
 		registries.push(registry);
-		registry.set(SerapackCatalogOwnerAtom, catalog);
+		registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog0);
 		const bootstrap = vi.fn();
 		registry.set(LauncherStartupConfigAtom, {
 			heroUrl: "/hero.png",

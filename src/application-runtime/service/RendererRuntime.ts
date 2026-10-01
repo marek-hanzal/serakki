@@ -32,6 +32,20 @@ import { createElectronEditorResourceFilesFx } from "~/resource-authoring/fx/cre
 import { EditorBuildExport } from "~/editor-build/service/EditorBuildExport";
 import { createElectronEditorBuildExportFx } from "~/editor-build/fx/createElectronEditorBuildExportFx";
 
+import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
+import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
+import { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
+import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
+import { createElectronSoundPreferencesFx } from "~/application-settings/fx/createElectronSoundPreferencesFx";
+import { createElectronCheatAvailabilityPreferencesFx } from "~/application-settings/fx/createElectronCheatAvailabilityPreferencesFx";
+import { createElectronAppearanceAccentPreferencesFx } from "~/application-settings/fx/createElectronAppearanceAccentPreferencesFx";
+import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
+
+import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
+import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
+
 const RendererAtomRegistryLayer = Layer.succeed(AtomRegistry.AtomRegistry, RendererAtomRegistry);
 
 // Native groups are resolved at invocation: command Atom construction must not
@@ -62,6 +76,33 @@ const EditorCapabilitiesLayer = Layer.mergeAll(
 		createElectronEditorBuildExportFx(() => window.serakki.editor),
 	),
 ).pipe(Layer.provideMerge(Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx)));
+
+const RendererProcessCapabilitiesLayer = Layer.mergeAll(
+	Layer.effect(SerapackCatalog, createSerapackCatalogFx()),
+	Layer.effect(
+		RendererLifecycle,
+		createRendererLifecycleFx(() => window.serakki.lifecycle),
+	),
+);
+
+const PreferencesLayer = Layer.mergeAll(
+	Layer.effect(
+		SoundPreferences,
+		createElectronSoundPreferencesFx(() => window.serakki.sound),
+	),
+	Layer.effect(
+		CheatAvailabilityPreferences,
+		createElectronCheatAvailabilityPreferencesFx(() => window.serakki.cheats),
+	),
+	Layer.effect(
+		AppearanceAccentPreferences,
+		createElectronAppearanceAccentPreferencesFx(() => window.serakki.appearance),
+	),
+	Layer.effect(
+		WindowModePreferences,
+		createElectronWindowModePreferencesFx(() => window.serakki.window),
+	),
+);
 
 const EditorUnsavedChangesLayer = Layer.effect(
 	EditorUnsavedChanges,
@@ -117,6 +158,8 @@ const EditorBoardGameLayer = Layer.effect(
  * the renderer registry or game-resource service authority.
  */
 export const RendererRuntime: ManagedRuntime.ManagedRuntime<
+	| SerapackCatalog
+	| RendererLifecycle
 	| AtomRegistry.AtomRegistry
 	| EditorProjectHost
 	| EditorMcp
@@ -127,12 +170,18 @@ export const RendererRuntime: ManagedRuntime.ManagedRuntime<
 	| ProjectWriteAdmission
 	| EditorUnsavedChanges
 	| EditorBoardGameResource
+	| SoundPreferences
+	| CheatAvailabilityPreferences
+	| AppearanceAccentPreferences
+	| WindowModePreferences
 	| GameEngineResourceFx,
 	never
 > = ManagedRuntime.make(
 	Layer.mergeAll(
 		RendererAtomRegistryLayer,
+		RendererProcessCapabilitiesLayer,
 		EditorCapabilitiesLayer,
+		PreferencesLayer,
 		EditorBoardGameLayer,
 		EditorUnsavedChangesLayer,
 		GameEngineResourceLayer({

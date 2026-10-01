@@ -1,3 +1,4 @@
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
@@ -6,13 +7,10 @@ import { writeCheatAvailabilityFx } from "~/application-settings/fx/writeCheatAv
 import type { CheatAvailabilitySchema } from "~electron/contract/cheat/CheatAvailabilitySchema";
 
 /**
- * Persists application cheat-tool availability before publishing the new renderer value.
- * The write Effect semaphore owns FIFO persistence; concurrent Atom mode keeps earlier writes alive.
- *
- * TODO(#397): Revalidate stable concurrent-command cancellation and FIFO ownership;
- * a newer write must not interrupt an already admitted persistence write.
+ * Publishes cheat availability only after persistence succeeds.
+ * Concurrent command execution keeps queued writes alive; the host owns FIFO settlement.
  */
-export const setCheatAvailabilityAtom = Atom.fn(
+export const setCheatAvailabilityAtom = RendererCommandRuntime.fn(
 	(available: CheatAvailabilitySchema.Type) =>
 		writeCheatAvailabilityFx(available).pipe(
 			Effect.andThen(applyCheatAvailabilityFx(available)),

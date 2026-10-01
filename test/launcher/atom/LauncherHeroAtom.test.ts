@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 
 import { scheduleTask } from "@effect/atom-react";
-import { Effect, SubscriptionRef } from "effect";
+import { Effect, Layer, SubscriptionRef } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import * as Reactivity from "effect/reactivity/Reactivity";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
+import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
@@ -124,12 +128,12 @@ const catalog: SerapackCatalog = {
 	removeFx: () => Effect.die("unused"),
 };
 const lifecycle = Effect.runSync(
-	createRendererLifecycleFx({
+	createRendererLifecycleFx(() => ({
 		onCloseFailedFn: () => () => undefined,
 		forceCloseFn: () => undefined,
 		requestCloseFn: () => Promise.resolve(),
 		waitUntilVisibleFn: () => Promise.resolve(performance.now()),
-	}),
+	})),
 );
 
 beforeEach(() => {
@@ -144,16 +148,28 @@ beforeEach(() => {
 
 describe("LauncherHeroAtom", () => {
 	it("publishes visual readiness while the remaining bootstrap is pending", async () => {
-		const registry = AtomRegistry.make({
-			defaultIdleTTL: 400,
-			scheduleTask,
-		});
 		const loadingCatalog: SerapackCatalog = {
 			...catalog,
 			refreshFx: Effect.never,
 		};
-		registry.set(SerapackCatalogOwnerAtom, loadingCatalog);
-		registry.set(RendererLifecycleOwnerAtom, lifecycle);
+		const selectedSerapackCatalog0 = loadingCatalog;
+		const selectedRendererLifecycle0 = lifecycle;
+		const registry = AtomRegistry.make({
+			initialValues: [
+				[
+					RendererCommandRuntime.layer,
+					Layer.mergeAll(
+						Layer.succeed(SerapackCatalog, selectedSerapackCatalog0),
+						Layer.succeed(RendererLifecycle, selectedRendererLifecycle0),
+					).pipe(Layer.provideMerge(Reactivity.layer)),
+				],
+			],
+
+			defaultIdleTTL: 400,
+			scheduleTask,
+		});
+		registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog0);
+		registry.set(RendererLifecycleOwnerAtom, selectedRendererLifecycle0);
 		registry.set(LauncherStartupConfigAtom, {
 			heroUrl: "/hero.png",
 		});
@@ -169,12 +185,24 @@ describe("LauncherHeroAtom", () => {
 	});
 
 	it("reselects the installed Hero URL on retry", async () => {
+		const selectedSerapackCatalog1 = catalog;
+		const selectedRendererLifecycle1 = lifecycle;
 		const registry = AtomRegistry.make({
+			initialValues: [
+				[
+					RendererCommandRuntime.layer,
+					Layer.mergeAll(
+						Layer.succeed(SerapackCatalog, selectedSerapackCatalog1),
+						Layer.succeed(RendererLifecycle, selectedRendererLifecycle1),
+					).pipe(Layer.provideMerge(Reactivity.layer)),
+				],
+			],
+
 			defaultIdleTTL: 400,
 			scheduleTask,
 		});
-		registry.set(SerapackCatalogOwnerAtom, catalog);
-		registry.set(RendererLifecycleOwnerAtom, lifecycle);
+		registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog1);
+		registry.set(RendererLifecycleOwnerAtom, selectedRendererLifecycle1);
 		registry.set(LauncherStartupConfigAtom, {
 			heroUrl: "/hero.png",
 		});
@@ -208,14 +236,26 @@ describe("LauncherHeroAtom", () => {
 	});
 
 	it("uses the public fallback when the last package is unavailable", async () => {
+		const selectedSerapackCatalog2 = catalog;
+		const selectedRendererLifecycle2 = lifecycle;
 		const registry = AtomRegistry.make({
+			initialValues: [
+				[
+					RendererCommandRuntime.layer,
+					Layer.mergeAll(
+						Layer.succeed(SerapackCatalog, selectedSerapackCatalog2),
+						Layer.succeed(RendererLifecycle, selectedRendererLifecycle2),
+					).pipe(Layer.provideMerge(Reactivity.layer)),
+				],
+			],
+
 			defaultIdleTTL: 400,
 			scheduleTask,
 		});
 		harness.loadFailure = new Error("package removed");
 		const createObjectUrl = vi.spyOn(URL, "createObjectURL");
-		registry.set(SerapackCatalogOwnerAtom, catalog);
-		registry.set(RendererLifecycleOwnerAtom, lifecycle);
+		registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog2);
+		registry.set(RendererLifecycleOwnerAtom, selectedRendererLifecycle2);
 		registry.set(LauncherStartupConfigAtom, {
 			heroUrl: "/hero.png",
 		});
@@ -235,7 +275,19 @@ describe("LauncherHeroAtom", () => {
 	});
 
 	it("interrupts an in-flight installed Hero preload when the registry is disposed", async () => {
+		const selectedSerapackCatalog3 = catalog;
+		const selectedRendererLifecycle3 = lifecycle;
 		const registry = AtomRegistry.make({
+			initialValues: [
+				[
+					RendererCommandRuntime.layer,
+					Layer.mergeAll(
+						Layer.succeed(SerapackCatalog, selectedSerapackCatalog3),
+						Layer.succeed(RendererLifecycle, selectedRendererLifecycle3),
+					).pipe(Layer.provideMerge(Reactivity.layer)),
+				],
+			],
+
 			defaultIdleTTL: 400,
 			scheduleTask,
 		});
@@ -243,8 +295,8 @@ describe("LauncherHeroAtom", () => {
 		harness.preloadPromise = new Promise<void>((resolve) => {
 			resolvePreload = resolve;
 		});
-		registry.set(SerapackCatalogOwnerAtom, catalog);
-		registry.set(RendererLifecycleOwnerAtom, lifecycle);
+		registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog3);
+		registry.set(RendererLifecycleOwnerAtom, selectedRendererLifecycle3);
 		registry.set(LauncherStartupConfigAtom, {
 			heroUrl: "/hero.png",
 		});

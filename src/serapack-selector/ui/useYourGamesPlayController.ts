@@ -1,4 +1,4 @@
-import { useAtomValue } from "@effect/atom-react";
+import { Effect } from "effect";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
@@ -7,7 +7,7 @@ import { installBuiltEditorSerapackFx } from "~/editor-build/fx/installBuiltEdit
 import { prepareProjectGameFx } from "~/editor-build/fx/prepareProjectGameFx";
 import type { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
+import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 
 interface PendingMajorUpdate {
 	readonly artifact: EditorProjectBuildSchema.Type;
@@ -16,7 +16,6 @@ interface PendingMajorUpdate {
 
 /** Owns Play's build, exact package publication, confirmation, and navigation. */
 export const useYourGamesPlayController = (externallyBlocked: boolean) => {
-	const catalog = useAtomValue(SerapackCatalogOwnerAtom);
 	const navigateFn = useNavigate();
 	const mountedRef = useRef(false);
 	const pendingRef = useRef(false);
@@ -37,9 +36,10 @@ export const useYourGamesPlayController = (externallyBlocked: boolean) => {
 		setPendingProjectIdFn(projectId);
 		setErrorFn(undefined);
 		try {
-			if (catalog === undefined) throw new Error("Serapack catalog is not configured.");
 			const prepared = await RendererRuntime.runPromise(
-				prepareProjectGameFx(projectId, catalog),
+				SerapackCatalog.pipe(
+					Effect.flatMap((catalog) => prepareProjectGameFx(projectId, catalog)),
+				),
 			);
 			if (prepared.type === "confirmation") {
 				if (mountedRef.current) setMajorUpdateFn(prepared);
@@ -60,17 +60,21 @@ export const useYourGamesPlayController = (externallyBlocked: boolean) => {
 	};
 
 	const confirmMajorUpdateFn = async () => {
-		if (catalog === undefined || majorUpdate === undefined || pendingRef.current) return;
+		if (majorUpdate === undefined || pendingRef.current) return;
 		pendingRef.current = true;
 		setPendingProjectIdFn(majorUpdate.artifact.projectId);
 		setErrorFn(undefined);
 		try {
 			const installed = await RendererRuntime.runPromise(
-				installBuiltEditorSerapackFx({
-					artifact: majorUpdate.artifact,
-					catalog,
-					confirmation: majorUpdate.confirmation,
-				}),
+				SerapackCatalog.pipe(
+					Effect.flatMap((catalog) =>
+						installBuiltEditorSerapackFx({
+							artifact: majorUpdate.artifact,
+							catalog,
+							confirmation: majorUpdate.confirmation,
+						}),
+					),
+				),
 			);
 			if (mountedRef.current) setMajorUpdateFn(undefined);
 			await navigateFn({

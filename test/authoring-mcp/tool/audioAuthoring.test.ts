@@ -99,7 +99,11 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 						content: [
 							{
 								type: "text",
-								text: await Effect.runPromise(effect.pipe(Effect.provideService(ProjectRepository, repository))),
+								text: await Effect.runPromise(
+									effect.pipe(
+										Effect.provideService(ProjectRepository, repository),
+									),
+								),
 							},
 						],
 					};

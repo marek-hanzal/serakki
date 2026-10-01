@@ -1,12 +1,16 @@
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask, useAtomSet } from "@effect/atom-react";
-import { Deferred, Effect, SubscriptionRef } from "effect";
+import { Deferred, Effect, Layer, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import * as Reactivity from "effect/reactivity/Reactivity";
+
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
 import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
 import { removeSerapackAtom } from "~/serapack-selector/atom/removeSerapackAtom";
@@ -34,12 +38,25 @@ describe("removeSerapackAtom", () => {
 				removeFx: () => (fail ? Effect.fail(failure) : Effect.void),
 			}),
 		);
+		const selectedSerapackCatalog0 = catalog;
 		const registry = AtomRegistry.make({
+			initialValues: [
+				[
+					RendererCommandRuntime.layer,
+					Layer.mergeAll(Layer.succeed(SerapackCatalog, selectedSerapackCatalog0)).pipe(
+						Layer.provideMerge(Reactivity.layer),
+					),
+				],
+			],
+
 			defaultIdleTTL: 400,
 			scheduleTask,
 		});
 		registries.push(registry);
-		registry.set(SerapackCatalogOwnerAtom, catalog);
+		registry.set(SerapackCatalogOwnerAtom, {
+			...selectedSerapackCatalog0,
+			removeFx: () => Effect.die("UI projection must not own catalog mutations."),
+		});
 		let remove = async (_packageId: string): Promise<void> => undefined;
 		const Probe = () => {
 			remove = useAtomSet(removeSerapackAtom, {
@@ -98,12 +115,22 @@ describe("removeSerapackAtom", () => {
 					),
 			}),
 		);
+		const selectedSerapackCatalog1 = catalog;
 		const registry = AtomRegistry.make({
+			initialValues: [
+				[
+					RendererCommandRuntime.layer,
+					Layer.mergeAll(Layer.succeed(SerapackCatalog, selectedSerapackCatalog1)).pipe(
+						Layer.provideMerge(Reactivity.layer),
+					),
+				],
+			],
+
 			defaultIdleTTL: 400,
 			scheduleTask,
 		});
 		registries.push(registry);
-		registry.set(SerapackCatalogOwnerAtom, catalog);
+		registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog1);
 		let remove = async (_packageId: string): Promise<void> => undefined;
 		const Probe = () => {
 			remove = useAtomSet(removeSerapackAtom, {
@@ -171,12 +198,22 @@ describe("removeSerapackAtom", () => {
 					),
 			}),
 		);
+		const selectedSerapackCatalog2 = catalog;
 		const registry = AtomRegistry.make({
+			initialValues: [
+				[
+					RendererCommandRuntime.layer,
+					Layer.mergeAll(Layer.succeed(SerapackCatalog, selectedSerapackCatalog2)).pipe(
+						Layer.provideMerge(Reactivity.layer),
+					),
+				],
+			],
+
 			defaultIdleTTL: 400,
 			scheduleTask,
 		});
 		registries.push(registry);
-		registry.set(SerapackCatalogOwnerAtom, catalog);
+		registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog2);
 		registry.mount(removeSerapackAtom);
 		registry.set(removeSerapackAtom, "package:durable");
 		await Effect.runPromise(Deferred.await(removeStarted));

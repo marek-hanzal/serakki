@@ -2,6 +2,7 @@ import { Cause, Effect, Exit, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readRendererLifecycleFx } from "~/application-runtime/fx/readRendererLifecycleFx";
 
 type MainMenuExitCommandState =
@@ -23,7 +24,7 @@ const MainMenuExitCommandStateAtom = Atom.make<MainMenuExitCommandState>({
 	kind: "idle",
 }).pipe(Atom.keepAlive);
 
-const MainMenuExitCommandRunnerAtom = Atom.fn((_input: void) =>
+const MainMenuExitCommandRunnerAtom = RendererCommandRuntime.fn((_input: void) =>
 	Effect.gen(function* () {
 		const exit = yield* Effect.exit(
 			readRendererLifecycleFx().pipe(Effect.flatMap((lifecycle) => lifecycle.requestCloseFx)),

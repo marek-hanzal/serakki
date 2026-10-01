@@ -1,7 +1,6 @@
 import { Effect, Exit, Option } from "effect";
-import * as Atom from "effect/reactivity/Atom";
 
-import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
+import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
@@ -90,10 +89,9 @@ export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererCo
 				await rendererRuntime.runPromise(
 					Effect.flatMap(ProjectRepository, (repository) => repository.awaitIdleFx),
 				);
-				const catalog = await rendererRuntime.runPromise(
-					Atom.get(SerapackCatalogOwnerAtom),
+				await rendererRuntime.runPromise(
+					SerapackCatalog.pipe(Effect.flatMap((catalog) => catalog.awaitIdleFx)),
 				);
-				if (catalog !== undefined) await rendererRuntime.runPromise(catalog.awaitIdleFx);
 			};
 
 			const removeBeforeCloseFn = lifecycle.onBeforeCloseFn(async () => {

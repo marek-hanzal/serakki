@@ -1,4 +1,4 @@
-import type { Effect, SubscriptionRef } from "effect";
+import { Context, type Effect, type SubscriptionRef } from "effect";
 import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
 
 export namespace SerapackCatalog {
@@ -48,3 +48,6 @@ export interface SerapackCatalog {
 	}) => Effect.Effect<SerapackDescriptor, unknown, never>;
 	readonly removeFx: (packageId: string) => Effect.Effect<void, unknown, never>;
 }
+
+/** Required process capability; OwnerAtom is its mounted UI projection. */
+export const SerapackCatalog = Context.Service<SerapackCatalog>("SerapackCatalog");

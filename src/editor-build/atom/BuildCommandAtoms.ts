@@ -4,7 +4,7 @@ import * as Atom from "effect/reactivity/Atom";
 import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
-import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
+import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import type { EditorBuildMajorUpdateConfirmation } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
 import { installBuiltEditorSerapackFx } from "~/editor-build/fx/installBuiltEditorSerapackFx";
 import { EditorBuildExport } from "~/editor-build/service/EditorBuildExport";
@@ -58,22 +58,19 @@ export const BuildCommandAtoms = {
 	),
 	install: Atom.family((contentHash: string) =>
 		RendererCommandRuntime.fn(
-			(
-				request: {
-					readonly artifact: EditorProjectBuildSchema.Type;
-					readonly confirmation?: EditorBuildMajorUpdateConfirmation;
-				},
-				get,
-			) => {
+			(request: {
+				readonly artifact: EditorProjectBuildSchema.Type;
+				readonly confirmation?: EditorBuildMajorUpdateConfirmation;
+			}) => {
 				const { artifact } = request;
 				if (artifact.contentHash !== contentHash)
 					return Effect.fail(new Error("The selected editor build artifact is stale."));
-				const catalog = get(SerapackCatalogOwnerAtom);
-				if (catalog === undefined)
-					return Effect.fail(new Error("Serapack catalog is not configured."));
-				return installBuiltEditorSerapackFx({
-					...request,
-					catalog,
+				return Effect.gen(function* () {
+					const catalog = yield* SerapackCatalog;
+					return yield* installBuiltEditorSerapackFx({
+						...request,
+						catalog,
+					});
 				});
 			},
 		).pipe(Atom.setIdleTTL(0)),

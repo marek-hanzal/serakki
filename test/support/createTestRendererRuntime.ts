@@ -43,7 +43,28 @@ import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameR
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 
+import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
+import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
+import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
+import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
+import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
+import { createElectronSoundPreferencesFx } from "~/application-settings/fx/createElectronSoundPreferencesFx";
+import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
+import { createElectronCheatAvailabilityPreferencesFx } from "~/application-settings/fx/createElectronCheatAvailabilityPreferencesFx";
+import { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
+import { createElectronAppearanceAccentPreferencesFx } from "~/application-settings/fx/createElectronAppearanceAccentPreferencesFx";
+import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
+import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
+
 export interface TestRendererRuntimeProps {
+	readonly serapackCatalog?: SerapackCatalog;
+	readonly rendererLifecycle?: RendererLifecycle;
+	readonly soundPreferences?: SoundPreferences;
+	readonly cheatAvailabilityPreferences?: CheatAvailabilityPreferences;
+	readonly appearanceAccentPreferences?: AppearanceAccentPreferences;
+	readonly windowModePreferences?: WindowModePreferences;
 	readonly editorBoardGameResource?: EditorBoardGameResource;
 	readonly editorProjectHost?: EditorProjectHost.Service;
 	readonly editorMcp?: EditorMcpService;
@@ -99,6 +120,18 @@ export const createTestRendererRuntime = ({
 	editorBuildRepository = UnavailableEditorBuildRepository,
 	editorProjectRepository = UnavailableEditorProjectRepository,
 	editorBoardGameResource,
+	serapackCatalog,
+	rendererLifecycle,
+	soundPreferences = Effect.runSync(createElectronSoundPreferencesFx(() => window.serakki.sound)),
+	cheatAvailabilityPreferences = Effect.runSync(
+		createElectronCheatAvailabilityPreferencesFx(() => window.serakki.cheats),
+	),
+	appearanceAccentPreferences = Effect.runSync(
+		createElectronAppearanceAccentPreferencesFx(() => window.serakki.appearance),
+	),
+	windowModePreferences = Effect.runSync(
+		createElectronWindowModePreferencesFx(() => window.serakki.window),
+	),
 }: TestRendererRuntimeProps) => {
 	const atomRegistry = AtomRegistry.make({
 		scheduleTask,
@@ -106,6 +139,24 @@ export const createTestRendererRuntime = ({
 	const rendererRuntime = ManagedRuntime.make(
 		Layer.mergeAll(
 			Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry),
+			Layer.effect(
+				SerapackCatalog,
+				(serapackCatalog === undefined
+					? createSerapackCatalogFx()
+					: Effect.succeed(serapackCatalog)
+				).pipe(Effect.tap((owner) => Atom.set(SerapackCatalogOwnerAtom, owner))),
+			).pipe(Layer.provide(Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry))),
+			Layer.effect(
+				RendererLifecycle,
+				(rendererLifecycle === undefined
+					? createRendererLifecycleFx(() => window.serakki.lifecycle)
+					: Effect.succeed(rendererLifecycle)
+				).pipe(Effect.tap((owner) => Atom.set(RendererLifecycleOwnerAtom, owner))),
+			).pipe(Layer.provide(Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry))),
+			Layer.succeed(SoundPreferences, soundPreferences),
+			Layer.succeed(CheatAvailabilityPreferences, cheatAvailabilityPreferences),
+			Layer.succeed(AppearanceAccentPreferences, appearanceAccentPreferences),
+			Layer.succeed(WindowModePreferences, windowModePreferences),
 			Layer.succeed(EditorBuildRepository, editorBuildRepository),
 			Layer.succeed(EditorProjectHost, editorProjectHost),
 			Layer.succeed(EditorMcp, editorMcp),
