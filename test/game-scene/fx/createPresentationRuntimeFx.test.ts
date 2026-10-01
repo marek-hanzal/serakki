@@ -1,3 +1,4 @@
+import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -5,11 +6,11 @@ import { Container } from "pixi.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { createPresentationRuntimeFx } from "~/game-scene/fx/createPresentationRuntimeFx";
-import type { MainSurface } from "~/game-scene/service/MainSurface";
+import { MainSurface } from "~/game-scene/service/MainSurface";
 import { createActorAnimatorFx } from "~/tile-rendering/fx/createActorAnimatorFx";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
-import type { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
-import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
+import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
+import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import {
@@ -61,10 +62,10 @@ const harness = () => {
 		closeFx: Effect.void,
 	} satisfies AnimationDriver;
 	const animator = Effect.runSync(
-		createActorAnimatorFx({
-			animationDriver,
-			frames,
-		}),
+		createActorAnimatorFx().pipe(
+			Effect.provideService(AnimationDriver, animationDriver),
+			Effect.provideService(DemandFrameLoop, frames),
+		),
 	);
 	const boardPresentationLayer = new Container();
 	const surface = {
@@ -80,12 +81,12 @@ const harness = () => {
 		closeFx: Effect.void,
 	} satisfies MainSurface;
 	const presentation = Effect.runSync(
-		createPresentationRuntimeFx({
-			animator,
-			animationDriver,
-			frames,
-			surface,
-		}),
+		createPresentationRuntimeFx().pipe(
+			Effect.provideService(ActorAnimator, animator),
+			Effect.provideService(AnimationDriver, animationDriver),
+			Effect.provideService(DemandFrameLoop, frames),
+			Effect.provideService(MainSurface, surface),
+		),
 	);
 	const createActor = (id: string, ready = true): PixiTileActor => {
 		const actor = createDragActor(createItem(id, 0));

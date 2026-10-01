@@ -1,4 +1,4 @@
-import type { Effect } from "effect";
+import { Context, type Effect } from "effect";
 
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 
@@ -48,3 +48,5 @@ export interface PresentationRuntime {
 	readonly cancelAllFx: Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 }
+
+export const PresentationRuntime = Context.Service<PresentationRuntime>("PresentationRuntime");

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createDragOriginGhostsFx } from "~/tile-interaction/fx/createDragOriginGhostsFx";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
-import type { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
+import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import { createDragActor, item } from "~test/tile-interaction/fx/MainDragController.test/actors";
 
@@ -41,7 +41,6 @@ describe("drag origin ghosts", () => {
 		} satisfies MainInteractionSurface;
 		const ghosts = Effect.runSync(
 			createDragOriginGhostsFx({
-				animationDriver,
 				application: {
 					app: {
 						renderer: {
@@ -59,7 +58,7 @@ describe("drag origin ghosts", () => {
 					// biome-ignore lint/nursery/noUnsafeTypeAssertion: The ghost test observes renderer calls without initializing a Pixi renderer; only resolution, render(), and frame listeners are exercised.
 				} as unknown as PixiApplicationOwner,
 				surface,
-			}),
+			}).pipe(Effect.provideService(AnimationDriver, animationDriver)),
 		);
 
 		Effect.runSync(ghosts.beginFx(actor));

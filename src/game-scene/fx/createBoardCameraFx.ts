@@ -7,10 +7,9 @@ import type { SurfaceLayout } from "~/game-scene/type/SceneLayout";
 
 import { readBoardEdgePanFn } from "~/game-scene/fn/readBoardEdgePanFn";
 
-import type { AnimationControl, AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
+import { type AnimationControl, AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 
 interface Props {
-	readonly animationDriver: AnimationDriver;
 	readonly application: PixiApplicationOwner;
 	readonly drag: {
 		readonly cancelInteractionFx: Effect.Effect<void>;
@@ -48,12 +47,12 @@ export namespace createBoardCameraFx {
 
 /** One camera transforms every canvas layer; actor and drop coordinates remain world-local. */
 export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
-	animationDriver,
 	application,
 	drag,
 	dragThreshold,
 	surfaces,
 }: Props) {
+	const animationDriver = yield* AnimationDriver;
 	const context = yield* Effect.context();
 	const runSyncFn = Effect.runSyncWith(context);
 	const { app, stage, frames } = application;

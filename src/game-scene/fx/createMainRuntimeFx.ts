@@ -1,5 +1,5 @@
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
-import { Effect } from "effect";
+import { Context, Effect, Exit, Scope } from "effect";
 import { RenderTexture } from "pixi.js";
 import { match } from "ts-pattern";
 
@@ -28,6 +28,12 @@ import { createBoardTransitionPresenterFx } from "~/game-scene/fx/createBoardTra
 import { createPresentationRuntimeFx } from "~/game-scene/fx/createPresentationRuntimeFx";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 import { createDragOriginGhostsFx } from "~/tile-interaction/fx/createDragOriginGhostsFx";
+import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
+import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
+import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
+import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
+import { MainSurface } from "~/game-scene/service/MainSurface";
+import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 
 interface CreateMainRuntimeProps {
 	readonly dragThreshold: number;
@@ -61,19 +67,16 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	textures,
 	showGridLines,
 }: CreateMainRuntimeProps) {
-	const context = yield* Effect.context();
+	const context = yield* Effect.context<never>();
 	const runSyncFn = Effect.runSyncWith(context);
 	const reportCriticalFailureFn = (cause: unknown) =>
 		game.reportCriticalFailureFn("game-presentation", cause);
-	const application = yield* createApplicationOwnerFx({
-		host,
-		reportCriticalFailureFn,
-	});
+	const scope = yield* Scope.make();
+	let closed = false;
 	const rollbackEffects: Effect.Effect<void, unknown, never>[] = [];
 	const registerRollbackFn = (closeFx: Effect.Effect<void, unknown, never>) => {
 		rollbackEffects.unshift(closeFx);
 	};
-	registerRollbackFn(application.closeFx);
 	const rollbackFx = Effect.suspend(() =>
 		Effect.forEach(
 			rollbackEffects,
@@ -83,83 +86,116 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			},
 		),
 	);
+	yield* Scope.addFinalizer(scope, rollbackFx);
+	// All callers join the same disposal. An interrupted closer cannot retire only half a scene.
+	const closeFx = yield* Effect.cached(
+		Effect.gen(function* () {
+			closed = true;
+			yield* Scope.close(scope, Exit.void);
+		}).pipe(Effect.uninterruptible),
+	);
+	const acquireOwnerFx = <
+		Owner extends {
+			readonly closeFx: Effect.Effect<void, unknown>;
+		},
+		Error,
+		Requirements,
+	>(
+		acquireFx: Effect.Effect<Owner, Error, Requirements>,
+	) =>
+		Effect.uninterruptibleMask((restoreFx) =>
+			restoreFx(acquireFx).pipe(
+				Effect.tap((owner) => Effect.sync(() => registerRollbackFn(owner.closeFx))),
+			),
+		);
 	return yield* Effect.gen(function* () {
+		const application = yield* acquireOwnerFx(
+			createApplicationOwnerFx({
+				host,
+				reportCriticalFailureFn,
+			}),
+		);
+		const frameContext = Context.add(context, DemandFrameLoop, application.frames);
 		const paletteState = {
 			current: yield* readScenePaletteFx(host),
 		};
-		const actorStore = yield* createMainActorStoreFx();
-		const animationDriver = yield* createAnimationDriverFx({
-			frames: application.frames,
-		});
-		registerRollbackFn(animationDriver.closeFx);
-		const animator = yield* createActorAnimatorFx({
-			animationDriver,
-			frames: application.frames,
-		});
-		const dropFeedback = yield* createDropFeedbackFx({
-			animationDriver,
-			label: "DropFeedbackLayer",
-		});
-		registerRollbackFn(dropFeedback.closeFx);
-		const surface = yield* createMainSurfaceFx({
-			showGridLines,
-			actorStore,
-			application,
-			dropFeedback,
-			game,
-			palette: paletteState.current,
-		});
-		registerRollbackFn(surface.closeFx);
-		// Retained actors must die before their parent surface destroys its layers.
-		registerRollbackFn(actorStore.closeFx);
-		registerRollbackFn(animator.closeFx);
-		const dragOriginGhosts = yield* createDragOriginGhostsFx({
-			animationDriver,
-			application,
-			surface,
-		});
-		registerRollbackFn(dragOriginGhosts.closeFx);
-		const cursorGrab = yield* createCursorGrabMotionFx({
-			animationDriver,
-			animator,
-		});
-		registerRollbackFn(cursorGrab.closeFx);
-		const dropPresentation = yield* createDropPresentationFx();
-		registerRollbackFn(dropPresentation.closeFx);
+		const actorStore = yield* acquireOwnerFx(createMainActorStoreFx());
+		const actorContext = Context.add(frameContext, MainActorStore, actorStore);
+		const animationDriver = yield* acquireOwnerFx(
+			createAnimationDriverFx().pipe(Effect.provideContext(actorContext)),
+		);
+		const animationContext = Context.add(actorContext, AnimationDriver, animationDriver);
+		const animator = yield* acquireOwnerFx(
+			createActorAnimatorFx().pipe(Effect.provideContext(animationContext)),
+		);
+		const animatorContext = Context.add(animationContext, ActorAnimator, animator);
+		const dropFeedback = yield* acquireOwnerFx(
+			createDropFeedbackFx({
+				label: "DropFeedbackLayer",
+			}).pipe(Effect.provideContext(animatorContext)),
+		);
+		const surface = yield* Effect.uninterruptibleMask((restoreFx) =>
+			restoreFx(
+				createMainSurfaceFx({
+					showGridLines,
+					application,
+					dropFeedback,
+					game,
+					palette: paletteState.current,
+				}).pipe(Effect.provideContext(animatorContext)),
+			).pipe(
+				Effect.tap((surface) =>
+					Effect.sync(() => {
+						registerRollbackFn(surface.closeFx);
+						// Actors die before their parent layers. Admit this ordering atomically with the surface.
+						rollbackEffects.splice(rollbackEffects.indexOf(actorStore.closeFx), 1);
+						rollbackEffects.splice(rollbackEffects.indexOf(animator.closeFx), 1);
+						registerRollbackFn(actorStore.closeFx);
+						registerRollbackFn(animator.closeFx);
+					}),
+				),
+			),
+		);
+		const surfaceContext = Context.add(animatorContext, MainSurface, surface);
+		const dragOriginGhosts = yield* acquireOwnerFx(
+			createDragOriginGhostsFx({
+				application,
+				surface,
+			}).pipe(Effect.provideContext(surfaceContext)),
+		);
+		const cursorGrab = yield* acquireOwnerFx(
+			createCursorGrabMotionFx().pipe(Effect.provideContext(surfaceContext)),
+		);
+		const dropPresentation = yield* acquireOwnerFx(createDropPresentationFx());
 		let replayCurrentTransitionFn: () => void = () => undefined;
-		const dropSubmission = yield* createDropSubmissionFx({
-			actorStore,
-			animator,
-			cursorGrab,
-			dropPresentation,
-			game,
-			onSettledDropFn: () => replayCurrentTransitionFn(),
-			onDropFn,
-			onRejectedDropFn,
-			surface,
-		});
-		registerRollbackFn(dropSubmission.closeFx);
-		const presentation = yield* createPresentationRuntimeFx({
-			animator,
-			animationDriver,
-			frames: application.frames,
-			surface,
-		});
-		registerRollbackFn(presentation.closeFx);
-		const drag = yield* createMainDragControllerFx({
-			actorStore,
-			animator,
-			application,
-			cursorGrab,
-			dragThreshold,
-			dragOriginGhosts,
-			dropSubmission,
-			game,
-			isTravelingFx: presentation.isTravelingFx,
-			onActivateFn,
-			surface,
-		});
-		registerRollbackFn(drag.closeFx);
+		const dropSubmission = yield* acquireOwnerFx(
+			createDropSubmissionFx({
+				cursorGrab,
+				dropPresentation,
+				game,
+				onSettledDropFn: () => replayCurrentTransitionFn(),
+				onDropFn,
+				onRejectedDropFn,
+				surface,
+			}).pipe(Effect.provideContext(surfaceContext)),
+		);
+		const presentation = yield* acquireOwnerFx(
+			createPresentationRuntimeFx().pipe(Effect.provideContext(surfaceContext)),
+		);
+		const presentationContext = Context.add(surfaceContext, PresentationRuntime, presentation);
+		const drag = yield* acquireOwnerFx(
+			createMainDragControllerFx({
+				application,
+				cursorGrab,
+				dragThreshold,
+				dragOriginGhosts,
+				dropSubmission,
+				game,
+				isTravelingFx: presentation.isTravelingFx,
+				onActivateFn,
+				surface,
+			}).pipe(Effect.provideContext(presentationContext)),
+		);
 		const initialRuntime = game.getTransitionSnapshotFn().runtime;
 		const initialSize = readBoardSizeFn({
 			runtime: initialRuntime,
@@ -170,29 +206,25 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			boardHeight: initialSize.height,
 			boardWidth: initialSize.width,
 		});
-		const camera = yield* createBoardCameraFx({
-			animationDriver,
-			application,
-			drag,
-			dragThreshold,
-			surfaces: [
-				layout,
-			],
-		});
-		registerRollbackFn(camera.closeFx);
-		const reconciler = yield* createMainReconcilerFx({
-			actorStore,
-			animator,
-			application,
-			drag,
-			game,
-			presentation,
-			readPaletteFn: () => paletteState.current,
-			surface,
-			textures,
-		});
-		registerRollbackFn(reconciler.closeFx);
-		let closed = false;
+		const camera = yield* acquireOwnerFx(
+			createBoardCameraFx({
+				application,
+				drag,
+				dragThreshold,
+				surfaces: [
+					layout,
+				],
+			}).pipe(Effect.provideContext(presentationContext)),
+		);
+		const reconciler = yield* acquireOwnerFx(
+			createMainReconcilerFx({
+				application,
+				drag,
+				game,
+				readPaletteFn: () => paletteState.current,
+				textures,
+			}).pipe(Effect.provideContext(presentationContext)),
+		);
 		let latestTransition = game.getTransitionSnapshotFn();
 
 		const applyTransitionFn = (
@@ -242,18 +274,19 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					.exhaustive(),
 			);
 		};
-		const transitionPresenter = yield* createBoardTransitionPresenterFx({
-			applyTransitionFn,
-			exitVisibleItemsFn: () => runSyncFn(reconciler.exitVisibleItemsFx),
-			initialTransition: latestTransition,
-			presentation,
-			readLatestTransitionFn: game.getTransitionSnapshotFn,
-			scheduleAfterRenderFn: (workFn) =>
-				runSyncFn(application.frames.scheduleAfterRenderFx(workFn)),
-			setInteractionBlockedFn: (blocked) =>
-				runSyncFn(camera.setInteractionBlockedFx(blocked)),
-		});
-		registerRollbackFn(transitionPresenter.closeFx);
+		const transitionPresenter = yield* acquireOwnerFx(
+			createBoardTransitionPresenterFx({
+				applyTransitionFn,
+				exitVisibleItemsFn: () => runSyncFn(reconciler.exitVisibleItemsFx),
+				initialTransition: latestTransition,
+				presentation,
+				readLatestTransitionFn: game.getTransitionSnapshotFn,
+				scheduleAfterRenderFn: (workFn) =>
+					runSyncFn(application.frames.scheduleAfterRenderFx(workFn)),
+				setInteractionBlockedFn: (blocked) =>
+					runSyncFn(camera.setInteractionBlockedFx(blocked)),
+			}),
+		);
 		replayCurrentTransitionFn = () =>
 			transitionPresenter.refreshFn(game.getTransitionSnapshotFn());
 
@@ -265,9 +298,15 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 
 		runSyncFn(surface.redrawFx);
 		applyTransitionFn(latestTransition, "hydrate");
-		const removeResizeListenerFn = yield* application.addResizeListenerFx(redrawFn);
-		registerRollbackFn(Effect.sync(() => removeResizeListenerFn()));
+		yield* Effect.uninterruptibleMask((restoreFx) =>
+			restoreFx(application.addResizeListenerFx(redrawFn)).pipe(
+				Effect.tap((removeResizeListenerFn) =>
+					Effect.sync(() => registerRollbackFn(Effect.sync(removeResizeListenerFn))),
+				),
+			),
+		);
 		const appearanceObserver = new MutationObserver(() => {
+			if (closed) return;
 			paletteState.current = runSyncFn(readScenePaletteFx(host));
 			runSyncFn(surface.setPaletteFx(paletteState.current));
 			runSyncFn(surface.redrawFx);
@@ -281,6 +320,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		});
 		registerRollbackFn(Effect.sync(() => appearanceObserver.disconnect()));
 		const unsubscribeTransitionsFn = game.subscribeTransitionsFn((transition) => {
+			if (closed) return;
 			try {
 				transitionPresenter.presentFn(transition);
 			} catch (cause) {
@@ -353,11 +393,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			}),
 			cancelInteractionFx: camera.cancelInteractionFx,
 			setInteractionBlockedFx: transitionPresenter.setInteractionBlockedFx,
-			closeFx: Effect.gen(function* () {
-				if (closed) return;
-				closed = true;
-				yield* rollbackFx;
-			}),
+			closeFx: closeFx.pipe(Effect.uninterruptible),
 		} satisfies MainRuntime;
-	}).pipe(Effect.onError(() => rollbackFx));
+	}).pipe(Effect.onError(() => closeFx));
 });

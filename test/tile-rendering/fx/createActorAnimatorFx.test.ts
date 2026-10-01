@@ -1,9 +1,9 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import type { AnimationDriver, AnimationSpring } from "~/tile-rendering/service/AnimationDriver";
+import { AnimationDriver, type AnimationSpring } from "~/tile-rendering/service/AnimationDriver";
 import { createActorAnimatorFx } from "~/tile-rendering/fx/createActorAnimatorFx";
-import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
+import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import {
 	createDragActor,
 	createItem,
@@ -94,10 +94,10 @@ const createAnimator = () => {
 	const { frames, invalidate } = createFrames();
 	return {
 		animator: Effect.runSync(
-			createActorAnimatorFx({
-				animationDriver,
-				frames,
-			}),
+			createActorAnimatorFx().pipe(
+				Effect.provideService(AnimationDriver, animationDriver),
+				Effect.provideService(DemandFrameLoop, frames),
+			),
 		),
 		invalidate,
 		tweens,

@@ -2,13 +2,13 @@ import { Effect } from "effect";
 import { match } from "ts-pattern";
 
 import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
-import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
+import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
 import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
-import type { MainActorStore } from "~/tile-rendering/service/MainActorStore";
+import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { readTileDropPreviewFx } from "~/tile-interaction/fx/readTileDropPreviewFx";
 import type {
@@ -46,19 +46,17 @@ export namespace createMainDragPreviewFx {
 }
 
 interface Props {
-	readonly actorStore: MainActorStore;
-	readonly animator: ActorAnimator;
 	readonly game: GameEngine;
 	readonly surface: MainInteractionSurface;
 }
 
 /** Owns canonical source rebasing and engine preview projection. */
 export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(function* ({
-	actorStore,
-	animator,
 	game,
 	surface,
 }: Props) {
+	const actorStore = yield* MainActorStore;
+	const animator = yield* ActorAnimator;
 	let previewTarget: PixiTileActor | null = null;
 	let previewFactor = 1;
 

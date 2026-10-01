@@ -1,4 +1,4 @@
-import type { Effect } from "effect";
+import { Context, type Effect } from "effect";
 import type { Container } from "pixi.js";
 
 import type { GameTransition } from "~/game-session/type/GameSession";
@@ -17,3 +17,5 @@ export interface MainSurface extends MainInteractionSurface {
 	readonly setPaletteFx: (palette: PixiScenePalette) => Effect.Effect<void, never, never>;
 	readonly setTransitionFx: (transition: GameTransition) => Effect.Effect<void, never, never>;
 }
+
+export const MainSurface = Context.Service<MainSurface>("MainSurface");

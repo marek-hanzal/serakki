@@ -12,18 +12,18 @@ import { Effect } from "effect";
 
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 
-import type { MainActorStore } from "~/tile-rendering/service/MainActorStore";
+import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 
-import type {
-	ActorAnimation,
-	AnimationChannel,
+import {
+	type ActorAnimation,
+	type AnimationChannel,
 	ActorAnimator,
-	PresentationWrite,
+	type PresentationWrite,
 } from "~/tile-rendering/service/ActorAnimator";
 
 import type { MainDragController } from "~/tile-interaction/fx/createMainDragControllerFx";
 
-import type { MainSurface } from "~/game-scene/service/MainSurface";
+import { MainSurface } from "~/game-scene/service/MainSurface";
 
 import { createDropPresentationFx } from "~/tile-interaction/fx/createDropPresentationFx";
 
@@ -33,7 +33,7 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
 import { createMainReconcilerFx } from "~/game-scene/fx/createMainReconcilerFx";
-import type { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
+import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
@@ -528,8 +528,6 @@ export const createReconcilerHarness = ({
 	} as unknown as GameEngine;
 	const reconciler = Effect.runSync(
 		createMainReconcilerFx({
-			actorStore: store,
-			animator: animatorHarness.animator,
 			application: {
 				stage: {
 					scale: {
@@ -543,7 +541,6 @@ export const createReconcilerHarness = ({
 			} as unknown as PixiApplicationOwner,
 			drag: dragHarness.drag,
 			game,
-			presentation: presentationHarness.presentation,
 			readPaletteFn: (): PixiScenePalette => ({
 				accent: 0,
 				danger: 0,
@@ -556,7 +553,6 @@ export const createReconcilerHarness = ({
 				success: 0x57d7b2,
 				surface: 0,
 			}),
-			surface,
 			textures: {
 				acquireFn: () => ({
 					releaseFn: () => {},
@@ -564,7 +560,12 @@ export const createReconcilerHarness = ({
 				}),
 				closeFx: Effect.void,
 			} satisfies TextureStore,
-		}),
+		}).pipe(
+			Effect.provideService(MainActorStore, store),
+			Effect.provideService(ActorAnimator, animatorHarness.animator),
+			Effect.provideService(PresentationRuntime, presentationHarness.presentation),
+			Effect.provideService(MainSurface, surface),
+		),
 	);
 	return {
 		...animatorHarness,

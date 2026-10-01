@@ -1,3 +1,5 @@
+import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
+import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
@@ -31,8 +33,6 @@ describe("main reconciliation / drop settlement", () => {
 		const onReturnSettledFn = vi.fn();
 		const submission = Effect.runSync(
 			createDropSubmissionFx({
-				actorStore: harness.store,
-				animator: harness.animator,
 				dropPresentation: harness.dropPresentation,
 				cursorGrab: {
 					finishFx: () => Effect.void,
@@ -49,7 +49,10 @@ describe("main reconciliation / drop settlement", () => {
 					...harness.surface,
 					renderDropFeedbackFx: () => Effect.void,
 				},
-			}),
+			}).pipe(
+				Effect.provideService(MainActorStore, harness.store),
+				Effect.provideService(ActorAnimator, harness.animator),
+			),
 		);
 		actor.dragging = true;
 		Effect.runSync(

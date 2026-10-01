@@ -1,24 +1,17 @@
-import { type Context, Effect } from "effect";
+import { Context, Effect } from "effect";
 
-import type { MainSurface } from "~/game-scene/service/MainSurface";
+import { MainSurface } from "~/game-scene/service/MainSurface";
 import type {
 	PresentationRuntime,
 	PresentationTarget,
 } from "~/game-scene/service/PresentationRuntime";
-import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
-import type { AnimationControl, AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
-import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
+import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
+import { type AnimationControl, AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
+import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { createRetargetablePoseSamplerFx } from "~/tile-rendering/fx/createRetargetablePoseSamplerFx";
 import { whenVisualReadyFx } from "~/tile-rendering/fx/whenVisualReadyFx";
 import { readTravelDurationMsFn } from "~/tile-rendering/fn/readTravelDurationMsFn";
-
-interface Props {
-	readonly animator: ActorAnimator;
-	readonly animationDriver: AnimationDriver;
-	readonly frames: DemandFrameLoop;
-	readonly surface: MainSurface;
-}
 
 interface ActiveActorRequest {
 	readonly actors: readonly PixiTileActor[];
@@ -34,10 +27,18 @@ const boardDurationMs = 155;
 const boardOffsetPx = 40;
 
 /** One owner for replaceable gameplay feedback; rendering and engine truth stay elsewhere. */
-export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeFx")(
-	({ animator, animationDriver, frames, surface }: Props) =>
-		Effect.contextWith((context: Context.Context<never>) =>
+export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeFx")(() =>
+	Effect.contextWith(
+		(
+			context: Context.Context<
+				ActorAnimator | AnimationDriver | DemandFrameLoop | MainSurface
+			>,
+		) =>
 			Effect.sync((): PresentationRuntime => {
+				const animator = Context.get(context, ActorAnimator);
+				const animationDriver = Context.get(context, AnimationDriver);
+				const frames = Context.get(context, DemandFrameLoop);
+				const surface = Context.get(context, MainSurface);
 				const runSyncFn = Effect.runSyncWith(context);
 				const activeBySlot = new Map<string, ActiveActorRequest>();
 				let nextGeneration = 0;
@@ -624,5 +625,5 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					}),
 				};
 			}),
-		),
+	),
 );

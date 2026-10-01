@@ -9,7 +9,7 @@ import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import type { SurfaceLayout } from "~/game-scene/type/SceneLayout";
 
-import type { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
+import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 
 const cleanup: Array<() => void> = [];
 afterEach(() => {
@@ -48,21 +48,6 @@ const mountFn = (
 	const stopTweenFn = vi.fn();
 	const camera = Effect.runSync(
 		createBoardCameraFx({
-			animationDriver: {
-				createSpringFx: () =>
-					Effect.succeed({
-						closeFx: Effect.void,
-						setTargetFx: () => Effect.void,
-					}),
-				startTweenFx: (props) =>
-					Effect.sync(() => {
-						tweens.push(props);
-						return {
-							stopFx: Effect.sync(stopTweenFn),
-						};
-					}),
-				closeFx: Effect.void,
-			} satisfies AnimationDriver,
 			dragThreshold: 5,
 			application: {
 				app: {
@@ -96,7 +81,23 @@ const mountFn = (
 				setInteractionBlockedFx: (blocked: boolean) => Effect.sync(() => blockFn(blocked)),
 			},
 			surfaces,
-		}),
+		}).pipe(
+			Effect.provideService(AnimationDriver, {
+				createSpringFx: () =>
+					Effect.succeed({
+						closeFx: Effect.void,
+						setTargetFx: () => Effect.void,
+					}),
+				startTweenFx: (props) =>
+					Effect.sync(() => {
+						tweens.push(props);
+						return {
+							stopFx: Effect.sync(stopTweenFn),
+						};
+					}),
+				closeFx: Effect.void,
+			} satisfies AnimationDriver),
+		),
 	);
 	cleanup.push(() => {
 		Effect.runSync(camera.closeFx);

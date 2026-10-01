@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
+import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 
 export namespace createPointerFrameSamplerFx {
 	export interface Sample {
@@ -11,15 +11,14 @@ export namespace createPointerFrameSamplerFx {
 }
 
 interface Props {
-	readonly frames: DemandFrameLoop;
 	readonly onApplyFn: (sample: createPointerFrameSamplerFx.Sample) => void;
 }
 
 /** Coalesces pointer samples through one demand-frame slot with explicit flush and cancellation. */
 export const createPointerFrameSamplerFx = Effect.fn("createPointerFrameSamplerFx")(function* ({
-	frames,
 	onApplyFn,
 }: Props) {
+	const frames = yield* DemandFrameLoop;
 	let cancelScheduledFn: (() => void) | null = null;
 	let pendingSample: createPointerFrameSamplerFx.Sample | null = null;
 

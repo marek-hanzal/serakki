@@ -4,11 +4,11 @@ import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
-import type { MainActorStore } from "~/tile-rendering/service/MainActorStore";
+import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
-import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
+import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { settleDraggedActorFx } from "~/tile-interaction/fx/settleDraggedActorFx";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
 import type { CursorGrabMotion } from "~/tile-interaction/fx/createCursorGrabMotionFx";
@@ -27,8 +27,6 @@ export interface DropSubmission {
 }
 
 interface Props {
-	readonly actorStore: MainActorStore;
-	readonly animator: ActorAnimator;
 	readonly cursorGrab: CursorGrabMotion;
 	readonly dropPresentation: DropPresentation;
 	readonly game: Pick<GameEngine, "reportCriticalFailureFn">;
@@ -71,8 +69,6 @@ const beginDropFx = Effect.fn("createDropSubmissionFx.beginDropFx")(function* ({
  * supersedes the released actor. This owner never caches gameplay state.
  */
 export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(function* ({
-	actorStore,
-	animator,
 	cursorGrab,
 	dropPresentation,
 	game,
@@ -81,6 +77,8 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 	onRejectedDropFn,
 	surface,
 }: Props) {
+	const actorStore = yield* MainActorStore;
+	const animator = yield* ActorAnimator;
 	const context = yield* Effect.context();
 	const runSyncFn = Effect.runSyncWith(context);
 	let closed = false;

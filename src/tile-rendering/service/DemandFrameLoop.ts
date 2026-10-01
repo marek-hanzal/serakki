@@ -1,4 +1,4 @@
-import type { Effect } from "effect";
+import { Context, type Effect } from "effect";
 
 export interface DemandFrameLoop {
 	/** Requests one render without keeping a continuous frame loop alive. */
@@ -15,3 +15,5 @@ export interface DemandFrameLoop {
 	/** Publishes a fatal failure against the exact Game that owns this loop. */
 	readonly reportCriticalFailureFn: (cause: unknown) => void;
 }
+
+export const DemandFrameLoop = Context.Service<DemandFrameLoop>("DemandFrameLoop");

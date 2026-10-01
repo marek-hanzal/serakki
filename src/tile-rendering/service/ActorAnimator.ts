@@ -1,4 +1,4 @@
-import type { Effect } from "effect";
+import { Context, type Effect } from "effect";
 
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import type { AnimationCurve } from "~/tile-rendering/service/AnimationDriver";
@@ -112,3 +112,5 @@ export interface ActorAnimator {
 	readonly setFx: (write: PresentationWrite) => Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 }
+
+export const ActorAnimator = Context.Service<ActorAnimator>("ActorAnimator");

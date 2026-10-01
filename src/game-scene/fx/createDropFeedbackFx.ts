@@ -1,13 +1,12 @@
 import { Effect } from "effect";
 import { Container, Graphics } from "pixi.js";
 
-import type { AnimationControl, AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
+import { type AnimationControl, AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { readSurfaceRadiusFn } from "~/game-scene/fn/readSurfaceRadiusFn";
 import type { DropFeedback } from "~/game-scene/service/DropFeedback";
 import type { SurfaceLayout } from "~/game-scene/type/SceneLayout";
 
 interface CreateDropFeedbackProps {
-	readonly animationDriver: AnimationDriver;
 	readonly label: string;
 }
 
@@ -106,8 +105,9 @@ const drawDropFeedbackFx = Effect.fn("drawDropFeedbackFx")(function* ({
 
 /** Crossfades retained drop markers without delaying canonical hover targeting. */
 export const createDropFeedbackFx = Effect.fn("createDropFeedbackFx")(
-	({ animationDriver, label }: CreateDropFeedbackProps) =>
-		Effect.sync((): DropFeedback => {
+	({ label }: CreateDropFeedbackProps) =>
+		Effect.gen(function* () {
+			const animationDriver = yield* AnimationDriver;
 			const container = new Container({
 				eventMode: "none",
 				label,
@@ -243,6 +243,6 @@ export const createDropFeedbackFx = Effect.fn("createDropFeedbackFx")(
 						);
 					}),
 				),
-			};
+			} satisfies DropFeedback;
 		}),
 );

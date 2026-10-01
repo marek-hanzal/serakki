@@ -1,3 +1,4 @@
+import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import { Effect } from "effect";
 import { Application, Container } from "pixi.js";
 import { vi } from "vitest";
@@ -6,11 +7,11 @@ import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import type { MainActorStore } from "~/tile-rendering/service/MainActorStore";
-import type {
-	ActorAnimation,
+import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
+import {
+	type ActorAnimation,
 	ActorAnimator,
-	PresentationWrite,
+	type PresentationWrite,
 } from "~/tile-rendering/service/ActorAnimator";
 import { createMainDragControllerFx } from "~/tile-interaction/fx/createMainDragControllerFx";
 import type { CursorGrabMotion } from "~/tile-interaction/fx/createCursorGrabMotionFx";
@@ -368,8 +369,6 @@ export const mountController = ({
 	const onRejectedDrop = vi.fn();
 	const dropSubmission = Effect.runSync(
 		createDropSubmissionFx({
-			actorStore,
-			animator,
 			cursorGrab,
 			dropPresentation,
 			game,
@@ -377,7 +376,10 @@ export const mountController = ({
 			onDropFn: onDrop,
 			onRejectedDropFn: onRejectedDrop,
 			surface,
-		}),
+		}).pipe(
+			Effect.provideService(MainActorStore, actorStore),
+			Effect.provideService(ActorAnimator, animator),
+		),
 	);
 	const pixiApplication: PixiApplicationOwner["app"] = Object.create(Application.prototype);
 	Object.defineProperty(pixiApplication, "canvas", {
@@ -396,30 +398,29 @@ export const mountController = ({
 			height: 80,
 		},
 	});
+	const frames = {
+		addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
+		closeFx: Effect.void,
+		invalidateFx: Effect.void,
+		reportCriticalFailureFn: () => {},
+		scheduleAfterRenderFx: () => Effect.succeed(() => {}),
+		scheduleFx: (work: () => void) =>
+			Effect.sync(() => {
+				scheduledFrameWork = work;
+				return () => {
+					if (scheduledFrameWork === work) scheduledFrameWork = null;
+				};
+			}),
+	} satisfies DemandFrameLoop;
 	let controller: MainDragController;
 	try {
 		controller = Effect.runSync(
 			createMainDragControllerFx({
-				actorStore,
-				animator,
 				application: {
 					addResizeListenerFx: () => Effect.succeed(() => {}),
 					app: pixiApplication,
 					closeFx: Effect.void,
-					frames: {
-						addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
-						closeFx: Effect.void,
-						invalidateFx: Effect.void,
-						reportCriticalFailureFn: () => {},
-						scheduleAfterRenderFx: () => Effect.succeed(() => {}),
-						scheduleFx: (work: () => void) =>
-							Effect.sync(() => {
-								scheduledFrameWork = work;
-								return () => {
-									if (scheduledFrameWork === work) scheduledFrameWork = null;
-								};
-							}),
-					},
+					frames,
 					stage: stageContainer,
 				} satisfies PixiApplicationOwner,
 				cursorGrab,
@@ -430,7 +431,11 @@ export const mountController = ({
 				isTravelingFx: () => Effect.sync(isTraveling),
 				onActivateFn: onActivate,
 				surface,
-			}),
+			}).pipe(
+				Effect.provideService(MainActorStore, actorStore),
+				Effect.provideService(ActorAnimator, animator),
+				Effect.provideService(DemandFrameLoop, frames),
+			),
 		);
 	} finally {
 		if (hadWindow) {

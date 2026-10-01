@@ -8,7 +8,7 @@ import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
 import type { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import type { MainInteractionTargetFacts as TargetFacts } from "~/tile-interaction/type/MainInteractionSurface";
-import type { MainActorStore } from "~/tile-rendering/service/MainActorStore";
+import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import type { DropFeedback } from "~/game-scene/service/DropFeedback";
 import { drawMaskFx } from "~/game-scene/fx/drawMaskFx";
@@ -27,7 +27,6 @@ interface PixiSceneDropTarget {
 }
 
 interface CreateMainSurfaceProps {
-	readonly actorStore: MainActorStore;
 	readonly application: PixiApplicationOwner;
 	readonly dropFeedback: DropFeedback;
 	readonly game: Pick<GameEngine, "config" | "getTransitionSnapshotFn">;
@@ -38,14 +37,14 @@ interface CreateMainSurfaceProps {
 /** Owns main-scene geometry, layers, masks, hit testing and drop feedback paint. */
 export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 	({
-		actorStore,
 		application,
 		dropFeedback,
 		game,
 		palette: initialPalette,
 		showGridLines,
 	}: CreateMainSurfaceProps) =>
-		Effect.sync((): MainSurface => {
+		Effect.gen(function* () {
+			const actorStore = yield* MainActorStore;
 			let palette = initialPalette;
 			let latestTransition = game.getTransitionSnapshotFn();
 			let layoutRevision = 0;
@@ -268,6 +267,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 						latestTransition = transition;
 					}),
 				),
-			};
+			} satisfies MainSurface;
 		}),
 );

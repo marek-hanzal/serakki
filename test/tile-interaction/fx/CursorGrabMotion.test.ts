@@ -1,8 +1,8 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import type { AnimationDriver, AnimationSpring } from "~/tile-rendering/service/AnimationDriver";
-import type { ActorAnimator, PresentationWrite } from "~/tile-rendering/service/ActorAnimator";
+import { AnimationDriver, type AnimationSpring } from "~/tile-rendering/service/AnimationDriver";
+import { ActorAnimator, type PresentationWrite } from "~/tile-rendering/service/ActorAnimator";
 import { createCursorGrabMotionFx } from "~/tile-interaction/fx/createCursorGrabMotionFx";
 import { createDragActor, item } from "~test/tile-interaction/fx/MainDragController.test/actors";
 
@@ -59,10 +59,10 @@ const createFixture = (failSpringAt: number | null = null) => {
 			}),
 	} satisfies ActorAnimator;
 	const motion = Effect.runSync(
-		createCursorGrabMotionFx({
-			animationDriver,
-			animator,
-		}),
+		createCursorGrabMotionFx().pipe(
+			Effect.provideService(AnimationDriver, animationDriver),
+			Effect.provideService(ActorAnimator, animator),
+		),
 	);
 	const actor = createDragActor(item);
 	return {

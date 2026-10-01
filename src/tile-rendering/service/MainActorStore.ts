@@ -1,4 +1,4 @@
-import type { Effect } from "effect";
+import { Context, type Effect } from "effect";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
@@ -19,3 +19,5 @@ export interface MainActorStore {
 	readonly setActorFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 }
+
+export const MainActorStore = Context.Service<MainActorStore>("MainActorStore");

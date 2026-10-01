@@ -1,3 +1,4 @@
+import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { Application, Container } from "pixi.js";
@@ -254,7 +255,6 @@ describe("main surface", () => {
 		const screen = application.app.screen;
 		const surface = Effect.runSync(
 			createMainSurfaceFx({
-				actorStore,
 				application,
 				dropFeedback: {
 					closeFx: Effect.void,
@@ -263,7 +263,7 @@ describe("main surface", () => {
 				},
 				game,
 				palette,
-			}),
+			}).pipe(Effect.provideService(MainActorStore, actorStore)),
 		);
 		const firstPose = Effect.runSync(surface.readActorPoseFx(boardFirst));
 		if (firstPose === null) throw new Error("Expected Board pose.");
@@ -376,12 +376,13 @@ describe("main surface", () => {
 		} satisfies DropFeedback;
 		const surface = Effect.runSync(
 			createMainSurfaceFx({
-				actorStore: Effect.runSync(createMainActorStoreFx()),
 				application,
 				dropFeedback,
 				game,
 				palette,
-			}),
+			}).pipe(
+				Effect.provideService(MainActorStore, Effect.runSync(createMainActorStoreFx())),
+			),
 		);
 		const owned = stage.children.flatMap(readTree);
 

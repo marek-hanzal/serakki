@@ -5,33 +5,26 @@ import type { GameTransition } from "~/game-session/type/GameSession";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { readTileActorsFx } from "~/tile-presentation/fx/readTileActorsFx";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { MainActorStore } from "~/tile-rendering/service/MainActorStore";
+import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
-import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
+import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import type { MainDragController } from "~/tile-interaction/fx/createMainDragControllerFx";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import type { TextureStore } from "~/tile-rendering/fx/createTextureStoreFx";
-import type { MainSurface } from "~/game-scene/service/MainSurface";
+import { MainSurface } from "~/game-scene/service/MainSurface";
 import type { ActorPose } from "~/game-scene/type/ActorPose";
-import type {
-	PresentationRuntime,
-	PresentationTarget,
-} from "~/game-scene/service/PresentationRuntime";
+import { PresentationRuntime, PresentationTarget } from "~/game-scene/service/PresentationRuntime";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 
 interface CreateMainReconcilerProps {
-	readonly actorStore: MainActorStore;
-	readonly animator: ActorAnimator;
 	readonly application: PixiApplicationOwner;
 	readonly drag: MainDragController;
 	readonly game: GameEngine;
-	readonly presentation: PresentationRuntime;
 	readonly readPaletteFn: () => PixiScenePalette;
-	readonly surface: MainSurface;
 	readonly textures: TextureStore;
 }
 
@@ -81,16 +74,16 @@ const readContactPoseFn = ({
 
 /** Projects the current canonical Board into retained Pixi actors. Interaction owns held poses. */
 export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(function* ({
-	actorStore,
-	animator,
 	application,
 	drag,
 	game,
-	presentation,
 	readPaletteFn,
-	surface,
 	textures,
 }: CreateMainReconcilerProps) {
+	const actorStore = yield* MainActorStore;
+	const animator = yield* ActorAnimator;
+	const presentation = yield* PresentationRuntime;
+	const surface = yield* MainSurface;
 	const context = yield* Effect.context();
 	const runSyncFn = Effect.runSyncWith(context);
 	let closed = false;

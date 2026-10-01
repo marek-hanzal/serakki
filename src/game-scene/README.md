@@ -10,6 +10,10 @@ and website callers supply their own execution root. The website uses the exact
 scene and canonical session with local artwork and no save capability. Desktop
 Item Detail, menu, audio and cheat bindings remain in their application owners.
 
+`createMainRuntimeFx` provides the exact scene-local [`DemandFrameLoop`](../tile-rendering/service/DemandFrameLoop.ts), [`AnimationDriver`](../tile-rendering/service/AnimationDriver.ts), [`ActorAnimator`](../tile-rendering/service/ActorAnimator.ts), [`MainActorStore`](../tile-rendering/service/MainActorStore.ts), [`MainSurface`](service/MainSurface.ts) and [`PresentationRuntime`](service/PresentationRuntime.ts) during lower-owner acquisition. Native callbacks retain that acquisition Context. These services are neither process singletons nor a second gameplay store. Game, host, textures, gesture policy and callback ports stay explicit.
+
+The scene owns one disposal Scope and an explicitly ordered cleanup list. An acquired owner is registered before interruption can escape; retained actors and their animator close before their parent surface even though they were acquired earlier. Concurrent closes join one masked disposal, including cleanup after failed initialization. Late callbacks cannot restart a closed scene. TextureStore and gameplay interaction admission remain caller-owned across canvas remounts and are never closed by this scene Scope.
+
 ## Owners
 
 | Concern | Public owner |

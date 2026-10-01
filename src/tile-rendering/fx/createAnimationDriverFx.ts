@@ -1,4 +1,4 @@
-import { type Context, Effect } from "effect";
+import { Context, Effect } from "effect";
 import {
 	animate,
 	type AnimationPlaybackControls,
@@ -12,12 +12,11 @@ import type {
 	AnimationDriver,
 	AnimationSpring,
 } from "~/tile-rendering/service/AnimationDriver";
-import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
+import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 
 export namespace createAnimationDriverFx {
 	export interface Props {
 		readonly cancelFrameFn?: (frameId: number) => void;
-		readonly frames: DemandFrameLoop;
 		readonly requestFrameFn?: (callbackFn: FrameRequestCallback) => number;
 	}
 }
@@ -31,11 +30,11 @@ export namespace createAnimationDriverFx {
 export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 	({
 		cancelFrameFn = cancelAnimationFrame,
-		frames,
 		requestFrameFn = requestAnimationFrame,
-	}: createAnimationDriverFx.Props) =>
-		Effect.contextWith((context: Context.Context<never>) =>
+	}: createAnimationDriverFx.Props = {}) =>
+		Effect.contextWith((context: Context.Context<DemandFrameLoop>) =>
 			Effect.sync((): AnimationDriver => {
+				const frames = Context.get(context, DemandFrameLoop);
 				const runSyncFn = Effect.runSyncWith(context);
 				const activeClosers = new Set<() => void>();
 				let closed = false;

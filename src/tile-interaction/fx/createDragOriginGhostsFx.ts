@@ -1,14 +1,13 @@
 import { Effect } from "effect";
 import { Container, Matrix, RenderTexture, Sprite } from "pixi.js";
 
-import type { AnimationControl, AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
+import { type AnimationControl, AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import type { DragOriginGhosts } from "~/tile-interaction/type/DragOriginGhosts";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
 
 interface Props {
-	readonly animationDriver: AnimationDriver;
 	readonly application: PixiApplicationOwner;
 	readonly surface: MainInteractionSurface;
 }
@@ -34,10 +33,10 @@ const restingAlpha = 0.24;
  * and disappear only when presentation has settled the real actor or retired it from the main scene.
  */
 export const createDragOriginGhostsFx = Effect.fn("createDragOriginGhostsFx")(function* ({
-	animationDriver,
 	application,
 	surface,
 }: Props) {
+	const animationDriver = yield* AnimationDriver;
 	const context = yield* Effect.context();
 	const runSyncFn = Effect.runSyncWith(context);
 	const ghosts = new Map<PixiTileActor, Ghost>();

@@ -5,10 +5,10 @@ import type { FederatedPointerEvent } from "pixi.js";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { removeCheatItemFx as removeEngineCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { MainActorStore } from "~/tile-rendering/service/MainActorStore";
+import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
-import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
+import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { CursorGrabMotion } from "~/tile-interaction/fx/createCursorGrabMotionFx";
 import { createMainDragPreviewFx } from "~/tile-interaction/fx/createMainDragPreviewFx";
 import { createPointerFrameSamplerFx } from "~/tile-interaction/fx/createPointerFrameSamplerFx";
@@ -50,8 +50,6 @@ export interface MainDragController {
 }
 
 interface Props {
-	readonly actorStore: MainActorStore;
-	readonly animator: ActorAnimator;
 	readonly application: PixiApplicationOwner;
 	readonly cursorGrab: CursorGrabMotion;
 	readonly dragThreshold: number;
@@ -106,8 +104,6 @@ const removeCheatItemFx = Effect.fn("createMainDragControllerFx.removeCheatItemF
  * releases the scene-wide gesture slot.
  */
 export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx")(function* ({
-	actorStore,
-	animator,
 	application,
 	cursorGrab,
 	dragThreshold,
@@ -118,6 +114,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	onActivateFn,
 	surface,
 }: Props) {
+	const actorStore = yield* MainActorStore;
+	const animator = yield* ActorAnimator;
 	const context = yield* Effect.context();
 	const runSyncFn = Effect.runSyncWith(context);
 	const runPromiseFn = Effect.runPromiseWith(context);
@@ -132,13 +130,10 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	} | null = null;
 
 	const dragPreview = yield* createMainDragPreviewFx({
-		actorStore,
-		animator,
 		game,
 		surface,
 	});
 	const pointerSampler = yield* createPointerFrameSamplerFx({
-		frames: application.frames,
 		onApplyFn: (sample) => applyPointerMoveSafelyFn(sample),
 	});
 

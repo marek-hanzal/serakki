@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createAnimationDriverFx } from "~/tile-rendering/fx/createAnimationDriverFx";
-import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
+import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 
 interface FakeMotionValue {
 	readonly destroy: ReturnType<typeof vi.fn>;
@@ -152,20 +152,21 @@ const createDriver = () => {
 			cancelFrameFn: (frameId) => {
 				frameCallbacks.delete(frameId);
 			},
-			frames: {
+			requestFrameFn: (callback) => {
+				nextFrameId += 1;
+				frameCallbacks.set(nextFrameId, callback);
+				return nextFrameId;
+			},
+		}).pipe(
+			Effect.provideService(DemandFrameLoop, {
 				invalidateFx: Effect.sync(invalidate),
 				reportCriticalFailureFn,
 				addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
 				scheduleFx: () => Effect.succeed(() => {}),
 				scheduleAfterRenderFx: () => Effect.succeed(() => {}),
 				closeFx: Effect.void,
-			} satisfies DemandFrameLoop,
-			requestFrameFn: (callback) => {
-				nextFrameId += 1;
-				frameCallbacks.set(nextFrameId, callback);
-				return nextFrameId;
-			},
-		}),
+			} satisfies DemandFrameLoop),
+		),
 	);
 	return {
 		driver,

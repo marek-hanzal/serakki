@@ -1,4 +1,4 @@
-import type { Effect } from "effect";
+import { Context, type Effect } from "effect";
 
 export interface AnimationControl {
 	readonly stopFx: Effect.Effect<void, never, never>;
@@ -48,3 +48,5 @@ export interface AnimationDriver {
 	}) => Effect.Effect<AnimationControl, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 }
+
+export const AnimationDriver = Context.Service<AnimationDriver>("AnimationDriver");
