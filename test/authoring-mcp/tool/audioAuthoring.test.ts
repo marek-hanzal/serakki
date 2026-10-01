@@ -1,3 +1,4 @@
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport, McpServer, type CallToolResult } from "@modelcontextprotocol/server";
@@ -98,7 +99,7 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 						content: [
 							{
 								type: "text",
-								text: await Effect.runPromise(effect),
+								text: await Effect.runPromise(effect.pipe(Effect.provideService(ProjectRepository, repository))),
 							},
 						],
 					};
@@ -223,9 +224,8 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 					},
 				}),
 				project: saved,
-				repository,
 				notifyProjectChangedFn,
-			}),
+			}).pipe(Effect.provideService(ProjectRepository, repository)),
 		);
 		const assigned = await Effect.runPromise(readFx());
 		expect(requireConfigItem(assigned.config, "water").music).toBe("music-ambient");

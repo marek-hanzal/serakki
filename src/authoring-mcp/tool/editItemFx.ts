@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 
 import type { Project } from "~/project-authoring/type/Project";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import { saveWithRepositoryFx } from "~/item-authoring/fx/saveWithRepositoryFx";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { EditItemInputSchema } from "./EditItemInputSchema";
@@ -12,12 +11,10 @@ export const editItemFx = Effect.fn("editItemFx")(function* ({
 	input,
 	notifyProjectChangedFn,
 	project,
-	repository,
 }: {
 	readonly input: EditItemInputSchema.Type;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly project: Project;
-	readonly repository: ProjectRepositoryService;
 }) {
 	const current = project.config.itemById.get(input.itemUid);
 	if (current === undefined)
@@ -40,7 +37,6 @@ export const editItemFx = Effect.fn("editItemFx")(function* ({
 		expectedRevision: input.revision ?? project.revision,
 		item: candidate,
 		projectId: project.projectId,
-		repository,
 	});
 	yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
 	return [

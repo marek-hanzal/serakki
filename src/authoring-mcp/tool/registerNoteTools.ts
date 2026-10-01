@@ -3,7 +3,7 @@ import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { z } from "zod";
 
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import type { ProjectRepository, ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import type { Project } from "~/project-authoring/type/Project";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { NoteContentSchema, NoteSchema } from "~/project-note/schema/NoteSchema";
@@ -203,10 +203,10 @@ const describeNoteMutationFn = (action: "created" | "updated", note: NoteSchema.
 export namespace registerNoteToolsFn {
 	export interface Props {
 		readonly notifyProjectChangedFn: (projectId: string) => void;
-		readonly readProjectFx: () => Effect.Effect<Project, unknown, never>;
+		readonly readProjectFx: () => Effect.Effect<Project, unknown, ProjectRepository>;
 		readonly repository: ProjectRepositoryService;
 		readonly runToolFn: (
-			effect: Effect.Effect<string, unknown, never>,
+			effect: Effect.Effect<string, unknown, ProjectRepository>,
 		) => Promise<CallToolResult>;
 		readonly server: McpServer;
 	}

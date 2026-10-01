@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -21,13 +21,11 @@ export const saveWithRepositoryFx = Effect.fn("saveEditorItemWithRepositoryFx")(
 	expectedRevision,
 	item: candidate,
 	projectId,
-	repository,
 }: {
 	readonly config: GameConfig;
 	readonly expectedRevision?: number;
 	readonly item: Pick<ItemSchema.Type, "uid"> & Record<string, unknown>;
 	readonly projectId: string;
-	readonly repository: ProjectRepositoryService;
 }) {
 	const result = prepareItemForSaveFn({
 		candidate,
@@ -48,6 +46,7 @@ export const saveWithRepositoryFx = Effect.fn("saveEditorItemWithRepositoryFx")(
 		);
 	}
 	const item = result.item;
+	const repository = yield* ProjectRepository;
 	const commit = yield* repository.upsertItemFx({
 		expectedRevision,
 		projectId,

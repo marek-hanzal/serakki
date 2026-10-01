@@ -1,3 +1,4 @@
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Effect, Result } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
@@ -8,13 +9,27 @@ import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
 	createMcpHarness,
+	createProjectRepository,
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
 
-it("publishes an ordered commit through MCP and protects a snapshot overtaken by a concurrent save", async () => {
+it("keeps MCP writes on its native repository despite a conflicting callback host, and rejects an overtaken snapshot", async () => {
 	const notifyFn = vi.fn();
-	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
+	const foreignWriteFx = vi.fn(() =>
+		Effect.die("A callback host must not redirect native writes."),
+	);
+	const foreignRepository = {
+		...(await createProjectRepository()),
+		upsertItemFx: foreignWriteFx,
+	};
+	const { ownership, port, repository } = await createMcpHarness(
+		(effect) =>
+			Effect.runPromise(
+				effect.pipe(Effect.provideService(ProjectRepository, foreignRepository)),
+			),
+		notifyFn,
+	);
 	const config = createJobTestConfig();
 	const first = config.items.forge.lines[0]!;
 	const second = {
@@ -50,7 +65,9 @@ it("publishes an ordered commit through MCP and protects a snapshot overtaken by
 		}),
 	);
 	ownership.setProjectContextFn(projectId);
-	await Effect.runPromise(ownership.startLocalFx);
+	await Effect.runPromise(
+		ownership.startLocalFx.pipe(Effect.provideService(ProjectRepository, foreignRepository)),
+	);
 	const client = await connectMcpClient(port);
 	const snapshot = await Effect.runPromise(repository.readProjectFx(projectId));
 	if (snapshot === null) throw new Error("Missing test project");
@@ -79,6 +96,7 @@ it("publishes an ordered commit through MCP and protects a snapshot overtaken by
 		text: expect.stringContaining(`Revision: ${saved.revision}`),
 	});
 	expect(notifyFn).toHaveBeenCalledExactlyOnceWith(projectId);
+	expect(foreignWriteFx).not.toHaveBeenCalled();
 
 	const rejected = await client.callTool({
 		name: "item_line_order",
@@ -95,14 +113,15 @@ it("publishes an ordered commit through MCP and protects a snapshot overtaken by
 	const stale = await Effect.runPromise(
 		orderLinesFx({
 			project: snapshot,
-			repository,
 			itemUid: "forge",
 			lineUids: [
 				first.uid,
 				second.uid,
 			],
 			revision: snapshot.revision,
-		}).pipe(Effect.result),
+		})
+			.pipe(Effect.provideService(ProjectRepository, repository))
+			.pipe(Effect.result),
 	);
 	expect(Result.isFailure(stale)).toBe(true);
 	if (Result.isFailure(stale))

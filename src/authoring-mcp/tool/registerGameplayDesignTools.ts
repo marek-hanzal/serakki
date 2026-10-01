@@ -7,7 +7,7 @@ import { Effect } from "effect";
 import { z } from "zod";
 
 import type { Project } from "~/project-authoring/type/Project";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import type { ProjectRepository, ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
@@ -183,9 +183,9 @@ export const registerGameplayDesignToolsFn = ({
 	server,
 }: {
 	readonly notifyProjectChangedFn: (projectId: string) => void;
-	readonly readProjectFx: () => Effect.Effect<Project, unknown, never>;
+	readonly readProjectFx: () => Effect.Effect<Project, unknown, ProjectRepository>;
 	readonly repository: ProjectRepositoryService;
-	readonly runToolFn: (effect: Effect.Effect<string, unknown, never>) => Promise<CallToolResult>;
+	readonly runToolFn: (effect: Effect.Effect<string, unknown, ProjectRepository>) => Promise<CallToolResult>;
 	readonly server: McpServer;
 }) => {
 	const editProjectInputSchemaId = resolveSchemaId(EditProjectInputSchema);

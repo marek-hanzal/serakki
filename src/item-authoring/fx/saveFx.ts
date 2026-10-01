@@ -5,7 +5,6 @@ import * as Atom from "effect/reactivity/Atom";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
 
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
 import { saveWithRepositoryFx } from "~/item-authoring/fx/saveWithRepositoryFx";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -26,7 +25,6 @@ export const saveFx = Effect.fn("saveEditorItemFx")(function* ({
 	item: candidate,
 	projectId,
 }: saveFx.Props) {
-	const repository = yield* ProjectRepository;
 	const admission = yield* ProjectWriteAdmission;
 	const startedAtMs = yield* Clock.currentTimeMillis;
 	const context = {
@@ -61,7 +59,6 @@ export const saveFx = Effect.fn("saveEditorItemFx")(function* ({
 						expectedRevision,
 						item: candidate,
 						projectId,
-						repository,
 					});
 					yield* writeDiagnosticRecordFx({
 						level: "info",

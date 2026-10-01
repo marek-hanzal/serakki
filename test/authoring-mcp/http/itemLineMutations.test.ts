@@ -1,3 +1,4 @@
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { z } from "zod";
 import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
@@ -426,9 +427,10 @@ it("rejects all line writes when another save wins after the MCP snapshot was re
 			mutateItemLineFx({
 				input,
 				project: snapshot,
-				repository,
 				notifyProjectChangedFn: notifyFn,
-			}).pipe(Effect.result),
+			})
+				.pipe(Effect.provideService(ProjectRepository, repository))
+				.pipe(Effect.result),
 		);
 		expect(Result.isFailure(result)).toBe(true);
 		if (Result.isFailure(result))

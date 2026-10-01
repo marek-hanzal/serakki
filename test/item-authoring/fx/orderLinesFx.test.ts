@@ -5,7 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { orderLinesFx } from "~/item-authoring/fx/orderLinesFx";
 import type { Project } from "~/project-authoring/type/Project";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import {
+	ProjectRepository,
+	type ProjectRepositoryService,
+} from "~/project-authoring/service/ProjectRepository";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 
@@ -89,7 +92,6 @@ describe("exact item line ordering", () => {
 		const result = Effect.runSync(
 			orderLinesFx({
 				project,
-				repository,
 				itemUid: "forge",
 				revision: 7,
 				lineUids: [
@@ -97,7 +99,7 @@ describe("exact item line ordering", () => {
 					lines[0]!.uid,
 					lines[1]!.uid,
 				],
-			}),
+			}).pipe(Effect.provideService(ProjectRepository, repository)),
 		);
 		expect(result.item).toEqual({
 			...requireConfigItem(project.config, "forge"),
@@ -142,11 +144,12 @@ describe("exact item line ordering", () => {
 			const result = Effect.runSync(
 				orderLinesFx({
 					project,
-					repository,
 					itemUid: "forge",
 					revision: 7,
 					lineUids,
-				}).pipe(Effect.result),
+				})
+					.pipe(Effect.provideService(ProjectRepository, repository))
+					.pipe(Effect.result),
 			);
 			expect(Result.isFailure(result)).toBe(true);
 			if (Result.isFailure(result))
@@ -173,8 +176,9 @@ describe("exact item line ordering", () => {
 					Effect.runSync(
 						orderLinesFx({
 							...input,
-							repository,
-						}).pipe(Effect.result),
+						})
+							.pipe(Effect.provideService(ProjectRepository, repository))
+							.pipe(Effect.result),
 					),
 				),
 			).toBe(true);
@@ -188,11 +192,10 @@ describe("exact item line ordering", () => {
 		const result = Effect.runSync(
 			orderLinesFx({
 				project,
-				repository,
 				itemUid: "tool",
 				revision: 7,
 				lineUids: [],
-			}),
+			}).pipe(Effect.provideService(ProjectRepository, repository)),
 		);
 		expect(result.item).toEqual(project.config.itemById.get("tool"));
 	});

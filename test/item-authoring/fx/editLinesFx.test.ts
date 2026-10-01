@@ -4,7 +4,10 @@ import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { editLinesFx } from "~/item-authoring/fx/editLinesFx";
 import type { Project } from "~/project-authoring/type/Project";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import {
+	ProjectRepository,
+	type ProjectRepositoryService,
+} from "~/project-authoring/service/ProjectRepository";
 import {
 	createLine,
 	createProducerItem,
@@ -52,17 +55,6 @@ it("generates distinct batch create UIDs and preserves replacement identity thro
 		editLinesFx({
 			project,
 			revision: 7,
-			repository: {
-				...UnusedEditorProjectRepository,
-				awaitIdleFx: Effect.void,
-				createProjectFx: () => Effect.die("Unexpected project creation."),
-				deleteItemFx: () => Effect.die("Unexpected item deletion."),
-				listProjectsFx: Effect.die("Unexpected project listing."),
-				readProjectFx: () => Effect.die("Unexpected project read."),
-				replaceResourceFx: () => Effect.die("Unexpected resource write."),
-				upsertItemFx: () => Effect.die("Unexpected item write."),
-				replaceConfigFx,
-			},
 			operations: [
 				{
 					operation: "create",
@@ -90,7 +82,19 @@ it("generates distinct batch create UIDs and preserves replacement identity thro
 					},
 				},
 			],
-		}),
+		}).pipe(
+			Effect.provideService(ProjectRepository, {
+				...UnusedEditorProjectRepository,
+				awaitIdleFx: Effect.void,
+				createProjectFx: () => Effect.die("Unexpected project creation."),
+				deleteItemFx: () => Effect.die("Unexpected item deletion."),
+				listProjectsFx: Effect.die("Unexpected project listing."),
+				readProjectFx: () => Effect.die("Unexpected project read."),
+				replaceResourceFx: () => Effect.die("Unexpected resource write."),
+				upsertItemFx: () => Effect.die("Unexpected item write."),
+				replaceConfigFx,
+			}),
+		),
 	);
 	expect(replaceConfigFx).toHaveBeenCalledTimes(1);
 	const saved = requireConfigItem(output.commit.config, "producer").lines;

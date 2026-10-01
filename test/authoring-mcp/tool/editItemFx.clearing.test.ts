@@ -1,3 +1,4 @@
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
@@ -50,9 +51,8 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 		editItemFx({
 			input,
 			project,
-			repository,
 			notifyProjectChangedFn,
-		}),
+		}).pipe(Effect.provideService(ProjectRepository, repository)),
 	);
 	const saved = await Effect.runPromise(repository.readProjectFx(initial.projectId));
 	if (saved === null) throw new Error("Expected edited project.");
@@ -73,9 +73,8 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 			editItemFx({
 				input,
 				project: saved,
-				repository,
 				notifyProjectChangedFn,
-			}),
+			}).pipe(Effect.provideService(ProjectRepository, repository)),
 		),
 	).rejects.toThrow("stale");
 
@@ -111,9 +110,8 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 						editItemFx({
 							input: decoded,
 							project: saved,
-							repository,
 							notifyProjectChangedFn,
-						}),
+						}).pipe(Effect.provideService(ProjectRepository, repository)),
 					),
 				),
 			),

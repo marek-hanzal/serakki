@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 
 import type { Project } from "~/project-authoring/type/Project";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { saveWithRepositoryFx } from "./saveWithRepositoryFx";
@@ -12,13 +11,11 @@ export const orderLinesFx = Effect.fn("orderItemLinesFx")(function* ({
 	itemUid,
 	lineUids,
 	revision,
-	repository,
 }: {
 	readonly project: Project;
 	readonly itemUid: string;
 	readonly lineUids: ReadonlyArray<string>;
 	readonly revision: number;
-	readonly repository: ProjectRepositoryService;
 }) {
 	const item = project.config.itemById.get(itemUid);
 	if (!project.config.itemById.has(itemUid) || item === undefined)
@@ -78,6 +75,5 @@ export const orderLinesFx = Effect.fn("orderItemLinesFx")(function* ({
 			lines,
 		},
 		projectId: project.projectId,
-		repository,
 	});
 });

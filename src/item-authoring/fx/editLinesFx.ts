@@ -7,7 +7,7 @@ import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { Project, ProjectCommit } from "~/project-authoring/type/Project";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { prepareItemForSaveFn } from "~/item-authoring/fn/prepareItemForSaveFn";
 
 const readIssuePathFn = (path: readonly PropertyKey[]): string =>
@@ -24,13 +24,15 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 	project,
 	revision,
 	operations,
-	repository,
 }: {
 	readonly project: Project;
 	readonly revision: number;
 	readonly operations: ReadonlyArray<editLinesFx.Operation>;
-	readonly repository: ProjectRepositoryService;
-}): Effect.fn.Return<editLinesFx.Output, ProjectOperationError | ProjectRepositoryError> {
+}): Effect.fn.Return<
+	editLinesFx.Output,
+	ProjectOperationError | ProjectRepositoryError,
+	ProjectRepository
+> {
 	if (operations.length < 1 || operations.length > 20)
 		return yield* Effect.fail(
 			new ProjectOperationError({
@@ -179,6 +181,7 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 			line,
 		});
 	}
+	const repository = yield* ProjectRepository;
 	const commit = yield* repository.replaceConfigFx({
 		projectId: project.projectId,
 		expectedRevision: revision,

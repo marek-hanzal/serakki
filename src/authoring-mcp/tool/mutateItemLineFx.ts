@@ -2,7 +2,6 @@ import { match } from "ts-pattern";
 import { Effect } from "effect";
 
 import type { Project } from "~/project-authoring/type/Project";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import { editLinesFx } from "~/item-authoring/fx/editLinesFx";
 import type { CreateItemLineInputSchema } from "./CreateItemLineInputSchema";
 import type { DeleteItemLineInputSchema } from "./DeleteItemLineInputSchema";
@@ -14,12 +13,10 @@ export const mutateItemLineFx = Effect.fn("mutateItemLineFx")(function* ({
 	input,
 	notifyProjectChangedFn,
 	project,
-	repository,
 }: {
 	readonly input: mutateItemLineFx.Command;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly project: Project;
-	readonly repository: ProjectRepositoryService;
 }) {
 	const previousDefaults =
 		input.operation === "create" && input.line.default
@@ -44,7 +41,6 @@ export const mutateItemLineFx = Effect.fn("mutateItemLineFx")(function* ({
 		project,
 		revision: input.revision,
 		operations,
-		repository,
 	});
 
 	const operation = applied.at(-1)!;
