@@ -1,4 +1,4 @@
-import { Context, Effect, Layer, ManagedRuntime, Option } from "effect";
+import { Context, Deferred, Effect, Fiber, Layer, ManagedRuntime, Option, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
@@ -6,10 +6,22 @@ import { RendererHostAlreadyInstalledError } from "~/application-runtime/error/R
 import { RendererHostUnavailableError } from "~/application-runtime/error/RendererHostUnavailableError";
 
 let selectedRuntime: ManagedRuntime.ManagedRuntime<unknown, never> | undefined;
+let commandLeases: Scope.Closeable | undefined;
+let disposalFiber: Fiber.Fiber<void, never> | undefined;
 const readSelectedRuntimeFx = Effect.suspend(() =>
 	selectedRuntime === undefined
 		? Effect.die(new RendererHostUnavailableError())
 		: Effect.succeed(selectedRuntime),
+);
+const disposeFx = readSelectedRuntimeFx.pipe(
+	Effect.flatMap((runtime) =>
+		Effect.suspend(() => {
+			if (disposalFiber === undefined) {
+				disposalFiber = Effect.runFork(runtime.disposeEffect);
+			}
+			return Fiber.join(disposalFiber);
+		}),
+	),
 );
 
 /**
@@ -43,6 +55,9 @@ export const RendererRuntime = Object.freeze({
 									),
 								);
 							}
+							// ManagedRuntime joins its fibers before closing this Layer Scope.
+							// Atom resources must then retire before the host services they borrow.
+							commandLeases = Scope.forkUnsafe(scope, "parallel");
 							// Erases only static availability at this dynamic process edge.
 							// The exact service objects, memoization and ownership Scope survive.
 							return Effect.succeed(
@@ -61,6 +76,55 @@ export const RendererRuntime = Object.freeze({
 			return Effect.void;
 		}),
 	contextEffect: readSelectedRuntimeFx.pipe(Effect.flatMap((runtime) => runtime.contextEffect)),
+	runAtomCommandFx: <A, E, Requirements>(effect: Effect.Effect<A, E, Requirements>) =>
+		Effect.uninterruptibleMask((restoreFx) =>
+			Effect.gen(function* () {
+				const runtime = yield* readSelectedRuntimeFx;
+				yield* restoreFx(runtime.contextEffect);
+				const leases = commandLeases;
+				if (
+					runtime.scope.state._tag === "Closed" ||
+					leases === undefined ||
+					leases.state._tag === "Closed"
+				) {
+					return yield* Effect.die(new Error("Renderer command host is disposed."));
+				}
+				// Atom.makeEffect supplies Scope.makeUnsafe(), a Closeable. Effect.scope
+				// erases that private brand; this boundary is only for Atom executions.
+				// biome-ignore lint/nursery/noUnsafeTypeAssertion: exact upstream Atom-owned Closeable Scope
+				const commandScope = (yield* Effect.scope) as Scope.Closeable;
+				const context = yield* Effect.context<Requirements>();
+				const lease = Scope.forkUnsafe(leases);
+				const released = Deferred.makeUnsafe<void>();
+				yield* Scope.addFinalizerExit(lease, (exit) =>
+					Scope.close(commandScope, exit).pipe(Effect.ensuring(Deferred.await(released))),
+				);
+				// Scope.close marks Closed before asynchronous cleanup and a second close
+				// does not join it. This first-registered finalizer acknowledges completion
+				// after all command resources, including cleanup begun by Atom unmount.
+				yield* Scope.addFinalizerExit(commandScope, (exit) =>
+					Deferred.succeed(released, undefined).pipe(
+						Effect.andThen(Scope.close(lease, exit)),
+					),
+				);
+				// Atom's exact registry, scheduler and Scope override the host Context.
+				// The delegate is a peer of proxy-launched fibers, so shutdown joins all
+				// accepted work in parallel rather than imposing a dependency order.
+				const delegate = runtime.runFork(
+					Effect.provideContext(
+						Effect.suspend(() =>
+							runtime.scope.state._tag === "Closed"
+								? Effect.die(new Error("Renderer command host is disposed."))
+								: effect,
+						),
+						context,
+					),
+				);
+				return yield* restoreFx(Fiber.join(delegate)).pipe(
+					Effect.onInterrupt(() => Fiber.interrupt(delegate)),
+				);
+			}),
+		),
 	get scope() {
 		return Effect.runSync(readSelectedRuntimeFx).scope;
 	},
@@ -85,6 +149,6 @@ export const RendererRuntime = Object.freeze({
 		selectedRuntime === undefined
 			? Effect.runPromiseExit(Effect.die(new RendererHostUnavailableError()))
 			: selectedRuntime.runPromiseExit(effect, options),
-	disposeEffect: readSelectedRuntimeFx.pipe(Effect.flatMap((runtime) => runtime.disposeEffect)),
-	dispose: async () => Effect.runSync(readSelectedRuntimeFx).dispose(),
+	disposeEffect: disposeFx,
+	dispose: async () => Effect.runPromise(disposeFx),
 });

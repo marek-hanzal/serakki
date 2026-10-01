@@ -47,6 +47,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const service = Effect.runSync(createElectronEditorMcpFx(() => window.serakki.editorMcp));
 	return {
 		RendererRuntime: {
+			runAtomCommandFx: <A, E, R>(effect: import("effect").Effect.Effect<A, E, R>) => effect,
 			contextEffect: Effect.context<
 				import("~/authoring-mcp/service/EditorMcp").EditorMcp
 			>().pipe(Effect.provideService(EditorMcp, service)),

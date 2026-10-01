@@ -17,6 +17,19 @@ import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalo
 import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
 import { removeSerapackAtom } from "~/serapack-selector/atom/removeSerapackAtom";
 
+// Feature lifecycle is registry-local here; process supervision has its owning regression suite.
+vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginal) => {
+	const original =
+		await importOriginal<typeof import("~/application-runtime/service/RendererRuntime")>();
+	return {
+		...original,
+		RendererRuntime: {
+			contextEffect: original.RendererRuntime.contextEffect,
+			runAtomCommandFx: <A, E, R>(effect: Effect.Effect<A, E, R>) => effect,
+		},
+	};
+});
+
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const registries: AtomRegistry.AtomRegistry[] = [];

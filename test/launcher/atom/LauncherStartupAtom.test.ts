@@ -38,6 +38,19 @@ import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import * as soundReader from "~/application-settings/fx/readSoundSettingsFx";
 
+// Feature lifecycle is registry-local here; process supervision has its owning regression suite.
+vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginal) => {
+	const original =
+		await importOriginal<typeof import("~/application-runtime/service/RendererRuntime")>();
+	return {
+		...original,
+		RendererRuntime: {
+			contextEffect: original.RendererRuntime.contextEffect,
+			runAtomCommandFx: <A, E, R>(effect: Effect.Effect<A, E, R>) => effect,
+		},
+	};
+});
+
 vi.mock("~/launcher/fx/prepareLauncherHeroFx", () => ({
 	prepareLauncherHeroFx: ({ fallbackUrl }: { fallbackUrl: string }) =>
 		Effect.succeed({

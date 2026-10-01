@@ -131,6 +131,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 		);
 	return {
 		RendererRuntime: {
+			runAtomCommandFx: <A, E, R>(effect: import("effect").Effect.Effect<A, E, R>) => effect,
 			contextEffect: provideRepositoryFn(
 				Effect.context<
 					| ProjectRepositoryContext

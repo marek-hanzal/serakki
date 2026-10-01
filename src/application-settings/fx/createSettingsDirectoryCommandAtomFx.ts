@@ -1,5 +1,6 @@
 import { Cause, Effect, Exit, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
+import type { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
@@ -17,7 +18,7 @@ export const createSettingsDirectoryCommandAtomFx = Effect.fn(
 	"createSettingsDirectoryCommandAtomFx",
 )(
 	<Requirements>(
-		runtime: Atom.AtomRuntime<Requirements>,
+		runtime: RendererCommandRuntime.Commands<Requirements>,
 		openDirectoryFx: Effect.Effect<void, unknown, Requirements>,
 	) =>
 		Effect.sync(() => {

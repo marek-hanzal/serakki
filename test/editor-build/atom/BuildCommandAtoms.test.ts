@@ -15,16 +15,22 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { EditorBuildRepository } = await import("~/editor-build/service/EditorBuildRepository");
 	const { EditorBuildExport } = await import("~/editor-build/service/EditorBuildExport");
 	return {
-		RendererRuntime: ManagedRuntime.make(
-			Layer.mergeAll(
-				Layer.succeed(EditorBuildRepository, {
-					buildProjectFx: state.buildProjectFx,
-					saveBuildVersionFx: state.saveBuildVersionFx,
-				}),
-				Layer.succeed(EditorBuildExport, {
-					saveArtifactFx: () => Effect.die("Unexpected Build export."),
-				}),
+		RendererRuntime: Object.assign(
+			ManagedRuntime.make(
+				Layer.mergeAll(
+					Layer.succeed(EditorBuildRepository, {
+						buildProjectFx: state.buildProjectFx,
+						saveBuildVersionFx: state.saveBuildVersionFx,
+					}),
+					Layer.succeed(EditorBuildExport, {
+						saveArtifactFx: () => Effect.die("Unexpected Build export."),
+					}),
+				),
 			),
+			{
+				runAtomCommandFx: <A, E, R>(effect: import("effect").Effect.Effect<A, E, R>) =>
+					effect,
+			},
 		),
 	};
 });

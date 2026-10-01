@@ -1,4 +1,4 @@
-import { Cause, Effect, Exit, Semaphore, SubscriptionRef } from "effect";
+import { Cause, Clock, Effect, Exit, Semaphore, SubscriptionRef } from "effect";
 
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -13,6 +13,7 @@ import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { runBoardCommandBatchFx } from "~/editor-board/fx/runBoardCommandBatchFx";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { GameSession } from "~/game-session/type/GameSession";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 export namespace createEditorBoardGameResourceFx {
 	export interface Dependencies {
@@ -43,6 +44,8 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 		Effect.gen(function* () {
 			const diagnostics = yield* ApplicationDiagnostics;
 			const resourceUrls = yield* ProjectResourceUrls;
+			const clock = yield* Clock.Clock;
+			const identityFx = yield* RuntimeIdentityFx;
 			const lifecycle = yield* Semaphore.make(1);
 			const state = yield* SubscriptionRef.make<EditorBoardGameResource.State>({
 				type: "idle",
@@ -70,6 +73,8 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 					}).pipe(
 						Effect.provideService(ApplicationDiagnostics, diagnostics),
 						Effect.provideService(ProjectResourceUrls, resourceUrls),
+						Effect.provideService(Clock.Clock, clock),
+						Effect.provideService(RuntimeIdentityFx, identityFx),
 						Effect.flatMap((game) => createGameEngineResourceFx(game)),
 					));
 			const publishFailureFx = (project: Project, cause: Cause.Cause<unknown>) =>

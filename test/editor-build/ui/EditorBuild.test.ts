@@ -198,16 +198,22 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { EditorBuildRepository } = await import("~/editor-build/service/EditorBuildRepository");
 	const { EditorBuildExport } = await import("~/editor-build/service/EditorBuildExport");
 	return {
-		RendererRuntime: ManagedRuntime.make(
-			Layer.mergeAll(
-				Layer.succeed(EditorBuildRepository, {
-					saveBuildVersionFx: () => Effect.die("Unmocked version command"),
-					buildProjectFx: () => Effect.die("Unmocked build command"),
-				}),
-				Layer.succeed(EditorBuildExport, {
-					saveArtifactFx: () => Effect.die("Unmocked export command"),
-				}),
+		RendererRuntime: Object.assign(
+			ManagedRuntime.make(
+				Layer.mergeAll(
+					Layer.succeed(EditorBuildRepository, {
+						saveBuildVersionFx: () => Effect.die("Unmocked version command"),
+						buildProjectFx: () => Effect.die("Unmocked build command"),
+					}),
+					Layer.succeed(EditorBuildExport, {
+						saveArtifactFx: () => Effect.die("Unmocked export command"),
+					}),
+				),
 			),
+			{
+				runAtomCommandFx: <A, E, R>(effect: import("effect").Effect.Effect<A, E, R>) =>
+					effect,
+			},
 		),
 	};
 });

@@ -38,11 +38,17 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 		"~/project-authoring/fx/createProjectWriteAdmissionFx"
 	);
 	return {
-		RendererRuntime: ManagedRuntime.make(
-			Layer.mergeAll(
-				Layer.succeed(ProjectRepository, UnavailableEditorProjectRepository),
-				Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx),
+		RendererRuntime: Object.assign(
+			ManagedRuntime.make(
+				Layer.mergeAll(
+					Layer.succeed(ProjectRepository, UnavailableEditorProjectRepository),
+					Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx),
+				),
 			),
+			{
+				runAtomCommandFx: <A, E, R>(effect: import("effect").Effect.Effect<A, E, R>) =>
+					effect,
+			},
 		),
 	};
 });

@@ -26,11 +26,17 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 		"~/application-settings/fx/createElectronCheatAvailabilityPreferencesFx"
 	);
 	return {
-		RendererRuntime: ManagedRuntime.make(
-			Layer.effect(
-				CheatAvailabilityPreferences,
-				createElectronCheatAvailabilityPreferencesFx(() => window.serakki.cheats),
+		RendererRuntime: Object.assign(
+			ManagedRuntime.make(
+				Layer.effect(
+					CheatAvailabilityPreferences,
+					createElectronCheatAvailabilityPreferencesFx(() => window.serakki.cheats),
+				),
 			),
+			{
+				runAtomCommandFx: <A, E, R>(effect: import("effect").Effect.Effect<A, E, R>) =>
+					effect,
+			},
 		),
 	};
 });

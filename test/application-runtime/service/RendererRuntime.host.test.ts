@@ -29,6 +29,7 @@ it("admits one partial host after module construction and preserves its exact se
 	const beforeInstall = await Effect.runPromiseExit(RendererRuntime.contextEffect);
 	if (!Exit.isFailure(beforeInstall)) throw new Error("An uninstalled host was available");
 	expect(Cause.squash(beforeInstall.cause)).toBeInstanceOf(RendererHostUnavailableError);
+	await expect(RendererRuntime.dispose()).rejects.toThrow("renderer host has not been installed");
 	for (const exit of [
 		RendererRuntime.runSyncExit(Effect.void),
 		await RendererRuntime.runPromiseExit(Effect.void),

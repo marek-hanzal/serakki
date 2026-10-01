@@ -1,37 +1,12 @@
-import { Effect } from "effect";
+import { Effect, Layer } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
-const state = vi.hoisted(() => ({
+const state = {
 	acquired: 0,
 	released: 0,
-}));
-
-vi.mock("~/application-runtime/service/RendererRuntime", async () => {
-	const { Effect, Layer, ManagedRuntime } = await import("effect");
-	const { ProjectRepository } = await import("~/project-authoring/service/ProjectRepository");
-	const { UnavailableEditorProjectRepository } = await import(
-		"~test/support/createTestRendererRuntime"
-	);
-	return {
-		RendererRuntime: ManagedRuntime.make(
-			Layer.effect(
-				ProjectRepository,
-				Effect.acquireRelease(
-					Effect.sync(() => {
-						state.acquired += 1;
-						return UnavailableEditorProjectRepository;
-					}),
-					() =>
-						Effect.sync(() => {
-							state.released += 1;
-						}),
-				),
-			),
-		),
-	};
-});
+};
 
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -39,6 +14,25 @@ import {
 	ProjectRepository,
 	type ProjectRepositoryService,
 } from "~/project-authoring/service/ProjectRepository";
+import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
+
+Effect.runSync(
+	RendererRuntime.installFx(
+		Layer.effect(
+			ProjectRepository,
+			Effect.acquireRelease(
+				Effect.sync(() => {
+					state.acquired += 1;
+					return UnavailableEditorProjectRepository;
+				}),
+				() =>
+					Effect.sync(() => {
+						state.released += 1;
+					}),
+			),
+		),
+	),
+);
 
 const publishedAtom = Atom.make<ProjectRepositoryService | undefined>(undefined);
 const commandAtom = RendererCommandRuntime.fn(() =>

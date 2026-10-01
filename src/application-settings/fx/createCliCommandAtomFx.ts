@@ -1,6 +1,7 @@
 import { match } from "ts-pattern";
 import { Cause, Effect, Exit, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
+import type { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
@@ -51,7 +52,7 @@ interface CreateCliCommandAtomFxProps<Status extends CliStatus, Requirements> {
 /** Builds one Settings-owned command authority for a CLI filesystem capability. */
 export const createCliCommandAtomFx = Effect.fn("createCliCommandAtomFx")(
 	<Status extends CliStatus, Requirements>(
-		runtime: Atom.AtomRuntime<Requirements>,
+		runtime: RendererCommandRuntime.Commands<Requirements>,
 		{
 			readFx,
 			installFx,

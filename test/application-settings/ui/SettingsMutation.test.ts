@@ -258,7 +258,7 @@ describe("Settings mutation authority", () => {
 	});
 
 	it("allows registry disposal before React cleans up a pending settings command", async () => {
-		const { container, registry, root, writeWindowMode } = await renderSettings(
+		const { container, registry, root, writeWindowMode, deferred } = await renderSettings(
 			[
 				"/settings",
 			],
@@ -281,6 +281,9 @@ describe("Settings mutation authority", () => {
 		roots.splice(roots.indexOf(root), 1);
 
 		expect(registry.getNodes().size).toBe(0);
+		const failure = new Error("The native test write failed after disposal.");
+		deferred.reject(failure);
+		await expect(writeWindowMode.mock.results[0]?.value).rejects.toBe(failure);
 	});
 
 	it("toggles application-wide Cheat tools without mutating the current Game", async () => {

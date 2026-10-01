@@ -1,6 +1,7 @@
 import { match } from "ts-pattern";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
+import type { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
@@ -33,7 +34,7 @@ export namespace createNoteCommandAtomsFx {
 
 /** Creates one mounted Atom-owned notes stream and command lifecycle per project. */
 export const createNoteCommandAtomsFx = Effect.fn("createEditorNotesCommandAtomsFx")(
-	(runtime: Atom.AtomRuntime<ProjectRepository>) =>
+	(runtime: RendererCommandRuntime.Commands<ProjectRepository>) =>
 		Effect.sync(() => {
 			const streamFn = Atom.family((projectId: string) =>
 				Atom.make<ReadonlyArray<NoteSchema.Type> | undefined>(undefined).pipe(

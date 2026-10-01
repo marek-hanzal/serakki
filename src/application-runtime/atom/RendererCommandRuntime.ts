@@ -1,15 +1,70 @@
-import { Layer } from "effect";
+import { Effect, Layer, type Scope } from "effect";
 import * as Atom from "effect/reactivity/Atom";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import type * as Reactivity from "effect/reactivity/Reactivity";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
+const runtime = Atom.runtime(Layer.effectContext(RendererRuntime.contextEffect));
+
+export namespace RendererCommandRuntime {
+	export interface Options<A> {
+		readonly initialValue?: A;
+		readonly reactivityKeys?:
+			| ReadonlyArray<unknown>
+			| Readonly<Record<string, ReadonlyArray<unknown>>>;
+		readonly concurrent?: boolean;
+	}
+	export interface Commands<Requirements = unknown> {
+		readonly fn: <A, E, Arg = void>(
+			commandFx: (
+				arg: Arg,
+				get: Atom.FnContext,
+			) => Effect.Effect<
+				A,
+				E,
+				Requirements | Scope.Scope | AtomRegistry.AtomRegistry | Reactivity.Reactivity
+			>,
+			options?: Options<A>,
+		) => Atom.AtomResultFn<Arg, A, E>;
+	}
+}
+
+const commandFn = <A, E, Arg = void>(
+	commandFx: (arg: Arg, get: Atom.FnContext) => Effect.Effect<A, E, unknown>,
+	options?: RendererCommandRuntime.Options<A>,
+) =>
+	runtime.fn(
+		(arg: Arg, get) =>
+			RendererRuntime.runAtomCommandFx(Effect.suspend(() => commandFx(arg, get))),
+		options,
+	);
+
 /**
- * Command Atoms borrow the existing process Context; they never rebuild its Layers.
- * Atom owns command cancellation and supplies the current registry and command Scope.
- * The admitted host is resolved lazily, rather than while feature modules are imported.
- * Static availability is intentionally dynamic at this boundary; an absent required
- * capability remains a failure, while optional consumers query the selected Context.
+ * Atom owns registry, scheduling and command Scope; the selected process host
+ * supervises execution and retires those borrowed scopes before its services.
+ * This bridge exposes only the Effect operations used by renderer consumers.
+ * Importing a feature still neither selects a host nor acquires its Context.
  */
-export const RendererCommandRuntime = Atom.runtime(
-	Layer.effectContext(RendererRuntime.contextEffect),
-);
+export const RendererCommandRuntime = Object.freeze({
+	layer: runtime.layer,
+	fn: commandFn,
+	atom: <A, E>(
+		createFx:
+			| Effect.Effect<A, E, unknown>
+			| ((get: Atom.AtomContext) => Effect.Effect<A, E, unknown>),
+		options?: {
+			readonly initialValue?: A;
+			readonly uninterruptible?: boolean;
+		},
+	) =>
+		runtime.atom(
+			(get) =>
+				RendererRuntime.runAtomCommandFx(
+					Effect.suspend(() =>
+						typeof createFx === "function" ? createFx(get) : createFx,
+					),
+				),
+			options,
+		),
+});

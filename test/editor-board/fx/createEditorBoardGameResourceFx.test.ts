@@ -4,7 +4,7 @@ import type { DiagnosticRecord } from "~electron/contract/diagnostics/Diagnostic
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { Deferred, Effect, Fiber, SubscriptionRef } from "effect";
+import { Clock, Deferred, Effect, Exit, Fiber, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { afterEach, vi } from "vitest";
 
@@ -17,6 +17,7 @@ import type { GameEngineResource } from "~/playable-game/type/GameEngineResource
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import {
 	editorTestResources,
 	editorTestPayload,
@@ -41,7 +42,19 @@ afterEach(() => {
 });
 
 describe("Board Scenario createEditorBoardGameResourceFx", () => {
-	it("pins selected diagnostics and resource URLs across deferred Board creation and release", async () => {
+	it("pins selected host services across deferred Board creation, reset and release", async () => {
+		const decoyClock = Effect.runSync(Clock.Clock);
+		const clock: Clock.Clock = {
+			currentTimeMillis: decoyClock.currentTimeMillis,
+			currentTimeMillisUnsafe: () => decoyClock.currentTimeMillisUnsafe(),
+			currentTimeNanos: decoyClock.currentTimeNanos,
+			currentTimeNanosUnsafe: () => decoyClock.currentTimeNanosUnsafe(),
+			monotonicTimeNanos: decoyClock.monotonicTimeNanos,
+			monotonicTimeNanosUnsafe: () => decoyClock.monotonicTimeNanosUnsafe(),
+			sleep: (duration) => decoyClock.sleep(duration),
+		};
+		let sequence = 0;
+		const identityFx = Effect.sync(() => `board-host:${++sequence}`);
 		const records: DiagnosticRecord[] = [];
 		const diagnostics: ApplicationDiagnostics = {
 			writeApplicationLogFx: () => Effect.die("Unused application log"),
@@ -66,23 +79,40 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			createEditorBoardGameResourceFx().pipe(
 				Effect.provideService(ProjectResourceUrls, urls),
 				Effect.provideService(ApplicationDiagnostics, diagnostics),
+				Effect.provideService(Clock.Clock, clock),
+				Effect.provideService(RuntimeIdentityFx, identityFx),
 			),
 		);
 		const decoy: ApplicationDiagnostics = {
 			...diagnostics,
 			writeDiagnosticRecordFx: () => Effect.die("Wrong diagnostics owner"),
 		};
-		await Effect.runPromise(
-			owner.syncFx(createProject(1)).pipe(
-				Effect.provideService(ApplicationDiagnostics, decoy),
-				Effect.provideService(ProjectResourceUrls, {
-					openSessionFx: Effect.die("Wrong URL host"),
-				}),
-			),
-		);
+		const runFn = <Value, Error>(effect: Effect.Effect<Value, Error>) =>
+			Effect.runPromise(
+				effect.pipe(
+					Effect.provideService(ApplicationDiagnostics, decoy),
+					Effect.provideService(ProjectResourceUrls, {
+						openSessionFx: Effect.die("Wrong URL host"),
+					}),
+					Effect.provideService(Clock.Clock, decoyClock),
+					Effect.provideService(RuntimeIdentityFx, Effect.die("Wrong identity host")),
+				),
+			);
+		const assertSelectedServicesFn = (game: GameSession) => {
+			const selectedClock = game.readFn(Clock.Clock);
+			if (Exit.isFailure(selectedClock)) throw new Error("Board Clock is missing");
+			expect(selectedClock.value).toBe(clock);
+			const selectedIdentity = game.readFn(RuntimeIdentityFx);
+			if (Exit.isFailure(selectedIdentity)) throw new Error("Board identity is missing");
+			expect(selectedIdentity.value).toBe(identityFx);
+			expect(game.getSnapshotFn().items[0]?.revision).toMatch(/^revision:board-host:/);
+		};
+		const project = createProject(1);
+		await runFn(owner.syncFx(project));
 		const state = await Effect.runPromise(SubscriptionRef.get(owner.state));
 		expect(state.type).toBe("ready");
 		if (state.type !== "ready") throw new Error("Board is missing");
+		assertSelectedServicesFn(state.resource.game);
 		expect(identities).toEqual([]);
 		expect(state.resource.game.getResourceUrlFn("item-water")).toBe("test:selected-host");
 		expect(identities).toEqual([
@@ -92,11 +122,15 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 				version: "1",
 			},
 		]);
-		await Effect.runPromise(
-			owner.shutdownFx.pipe(Effect.provideService(ApplicationDiagnostics, decoy)),
-		);
-		expect(records.some((record) => record.event === "session-started")).toBe(true);
-		expect(records.some((record) => record.event === "session-ended")).toBe(true);
+		await runFn(owner.resetFx(project, state.resource.game));
+		const reset = await Effect.runPromise(SubscriptionRef.get(owner.state));
+		if (reset.type !== "ready") throw new Error("Reset Board is missing");
+		expect(reset.resource.game).not.toBe(state.resource.game);
+		assertSelectedServicesFn(reset.resource.game);
+		expect(reset.resource.game.getResourceUrlFn("item-water")).toBe("test:selected-host");
+		await runFn(owner.shutdownFx);
+		expect(records.filter((record) => record.event === "session-started")).toHaveLength(2);
+		expect(records.filter((record) => record.event === "session-ended")).toHaveLength(2);
 	});
 
 	it("waits for the newly rendered Board scene before capturing after reset", async () => {
