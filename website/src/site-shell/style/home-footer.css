@@ -139,8 +139,13 @@ body:has(.home) footer {
 	}
 	.maker-letter {
 		flex-direction: column;
-		align-items: flex-start;
+		align-items: center;
 		gap: 24px;
+	}
+	.maker-letter img {
+		width: 150px;
+		height: 180px;
+		border-radius: 75px 75px 16px 16px;
 	}
 	.maker-credits {
 		margin-top: 30px;

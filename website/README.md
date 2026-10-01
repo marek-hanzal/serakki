@@ -196,9 +196,29 @@ never intercepts links. Only the ambient light slowly varies in opacity.
 
 The dedicated pages retain their English content and selected local media. Editor
 Connections copy reflects authored relationships rather than claiming acquisition
-estimates. Downloads link to the current GitHub release, where players select the
-installer for their platform; there is no browser fetch to GitHub's Releases API.
-No versioned installer filename is embedded in the static build.
+estimates. Serakki Mini is a free standalone player with a compact experience
+based on the full game;
+it also runs community games for free and receives care alongside the full game.
+Mini does not contain the Editor. The full game includes the original author-designed
+Serakki Experience and the Editor for community content. The landing mentions this
+distinction, `/game/#editions` explains both offers, and `/download/` retains the same
+product boundaries. Authoring invitations refer to the full game.
+Desktop composes `download/ui/DownloadChoices.tsx`
+and `DownloadWorld.tsx` inside its arrival layout. Desktop hero and navigation
+links lead straight to `#download` on the installer cards, below the portal.
+Mac (Apple Silicon), Windows (x64) and Linux (x64, with a separate ARM64 link)
+installers are visible; Mac and Windows also offer ZIP downloads. Mobile composes
+only the illustrated Mini announcement and desktop availability; it does not
+import installer choices. Its hero leads into the game story instead.
+`/download/` provides the same native installer cards on desktop, while its mobile
+layout shows only Mini's description, artwork and computer availability. Native
+desktop navigation without JavaScript reaches this document's installer links.
+The original landing `#download` remains on mobile's availability section.
+The arrival animal pool stays at the section edge. Installer links use
+`marek-hanzal/serakki-game/releases/latest/download/` and the unversioned filenames
+published by Release; GitHub resolves the latest public release. There is no
+general GitHub release-page link in the player flow, no browser request to
+GitHub's Releases API and no version baked into the build.
 
 The landing's tilted Editor frame replaces its screenshot with the real standalone
 Editor. Hover gently enlarges and straightens the whole frame. Its fixed desktop

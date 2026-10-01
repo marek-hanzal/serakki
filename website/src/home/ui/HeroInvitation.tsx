@@ -1,4 +1,6 @@
-export function HeroInvitation() {
+import type { ReactNode } from "react";
+
+export function HeroInvitation({ children }: { readonly children: ReactNode }) {
 	return (
 		<>
 			<h1>
@@ -10,13 +12,8 @@ export function HeroInvitation() {
 				A cozy offline game about following your curiosity. Put things together. See what
 				happens. Build a world of your own.
 			</p>
-			<a
-				className="button"
-				href="/download/"
-			>
-				Step into Serakki <span>↗</span>
-			</a>
-			<p className="hero-availability">Free during the playtest · Mac, Windows &amp; Linux</p>
+			{children}
+			<p className="hero-availability">Serakki Mini · A free player for desktop</p>
 		</>
 	);
 }

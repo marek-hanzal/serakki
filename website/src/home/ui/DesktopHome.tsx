@@ -1,6 +1,7 @@
 import "../style/artwork-motion.css";
 import { HomeStory } from "./HomeStory";
-import { DownloadInvitation } from "./DownloadInvitation";
+import { DownloadChoices } from "../../download/ui/DownloadChoices";
+import { DownloadWorld } from "../../download/ui/DownloadWorld";
 import { AgentInvitation } from "./AgentInvitation";
 import { companionVariants } from "../config/homeArtwork";
 import { curiosityPool, makingPool, authoringPool, arrivalPool } from "./homeAnimationPools";
@@ -163,7 +164,7 @@ export function DesktopHome() {
 			</section>
 			<section
 				className="home-arrival"
-				id="download"
+				id="mini"
 				data-ui="HomeArrival"
 			>
 				<ArtworkImage
@@ -182,18 +183,14 @@ export function DesktopHome() {
 					loading="lazy"
 					alt=""
 				/>
-				<ArtworkImage
-					className="arrival-portal"
-					src="/media/world/homeland-portal.png"
-					width="1254"
-					height="1254"
-					loading="lazy"
-					alt="A glowing portal waiting to take you home."
-				/>
-				<div className="arrival-thought">
-					<HomeStory story="arrival">
-						<DownloadInvitation />
-					</HomeStory>
+				<div className="arrival-welcome">
+					<DownloadWorld />
+					<div className="arrival-thought">
+						<HomeStory story="arrival" />
+					</div>
+				</div>
+				<div className="arrival-downloads">
+					<DownloadChoices />
 				</div>
 				<EdgeEasterEggPool
 					row="arrival"

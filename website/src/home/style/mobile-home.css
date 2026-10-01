@@ -21,7 +21,7 @@
 		box-shadow: 0 10px 32px color-mix(in srgb, var(--color-accent) 18%, transparent);
 	}
 	.mobile-hero {
-		padding: 36px 24px 48px;
+		padding: 16px 24px 48px;
 		background:
 			radial-gradient(ellipse at 80% 80%, var(--color-accent-soft), transparent 60%),
 			radial-gradient(
@@ -172,6 +172,7 @@
 		height: 63%;
 	}
 	.mobile-making {
+		padding-bottom: 76px;
 		background:
 			radial-gradient(
 				ellipse 280px 230px at 15% 55%,
@@ -214,6 +215,8 @@
 		pointer-events: none;
 	}
 	.mobile-authoring {
+		padding-top: 24px;
+		padding-bottom: 24px;
 		background:
 			radial-gradient(
 				ellipse 360px 500px at 50% 50%,
@@ -230,7 +233,10 @@
 		position: relative;
 		width: min(100%, 360px);
 		aspect-ratio: 1;
-		margin: 30px auto 24px;
+		margin: 24px auto -8px;
+	}
+	.mobile-authoring > .edge-easter-egg {
+		z-index: 2;
 	}
 	.mobile-workshop {
 		position: absolute;
@@ -257,7 +263,7 @@
 	.mobile-agent {
 		position: relative;
 		width: min(100%, 460px);
-		margin: 44px auto 0;
+		margin: 24px auto 0;
 		padding: 28px 24px;
 		border: 1px solid var(--color-border-dark);
 		border-radius: 28px;
@@ -274,7 +280,7 @@
 		color: var(--color-muted);
 	}
 	.mobile-arrival {
-		padding-bottom: 130px;
+		padding-bottom: 64px;
 		overflow: clip;
 		background:
 			radial-gradient(
@@ -285,26 +291,13 @@
 			radial-gradient(ellipse at 90% 85%, var(--color-accent-soft), transparent 65%),
 			var(--color-paper);
 	}
-	.mobile-homeland {
-		display: block;
-		width: min(100%, 380px);
-		height: auto;
-		aspect-ratio: 1;
-		margin: 32px auto 28px;
-		filter: drop-shadow(
-			0 16px 24px color-mix(in srgb, var(--color-accent-paper) 15%, transparent)
-		);
+	.mobile-arrival .download-world {
+		width: min(90%, 320px);
+		margin: 24px auto 28px;
 	}
-	.mobile-arrival .button {
-		background: var(--color-accent-paper);
-		color: var(--color-paper);
-	}
-	.mobile-arrival .button:hover {
-		background: var(--color-link-hover);
-	}
-	.mobile-platforms {
+	.mobile-mini-note {
 		font-size: 13px;
 		color: var(--color-muted-paper);
-		margin: 18px auto 0;
+		margin: 0 auto 18px;
 	}
 }

@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 interface Story {
 	readonly title: string;
 	readonly emphasis: string;
@@ -26,26 +24,24 @@ const stories = {
 		title: "What if the world",
 		emphasis: "worked your way?",
 		description:
-			"Change what happens when things meet. Invent a creature, a recipe, a wonderfully unreasonable economy. The Editor comes with Serakki \u2014 the same world is yours to play with, pull apart and make into something new.",
+			"Change what happens when things meet. Invent a creature, a recipe, a wonderfully unreasonable economy. The full game includes the Editor \u2014 the same world is yours to play with, pull apart and make into something new.",
 		link: {
 			href: "/editor/",
 			label: "Make your own kind of world \u2197",
 		},
 	},
 	arrival: {
-		title: "What if you",
-		emphasis: "stayed a while?",
+		title: "Serakki Mini",
+		emphasis: "is available.",
 		description:
-			"No rush. Play offline, keep your progress, pick up where you left off. Serakki is free to play during the playtest, ahead of Steam Early Access.",
+			"Start with a taste of Serakki in a compact sandbox, then try a world someone else dreamed up. Mini is a free standalone player for Serakki and community games. The full game brings the original Serakki Experience and the Editor to create your own.",
+		link: {
+			href: "/game/#editions",
+			label: "Discover Mini and the full game \u2197",
+		},
 	},
 } satisfies Record<string, Story>;
-export function HomeStory({
-	story,
-	children,
-}: {
-	readonly story: keyof typeof stories;
-	readonly children?: ReactNode;
-}) {
+export function HomeStory({ story }: { readonly story: keyof typeof stories }) {
 	const content: Story = stories[story];
 	return (
 		<>
@@ -63,7 +59,6 @@ export function HomeStory({
 					{content.link.label}
 				</a>
 			)}
-			{children}
 		</>
 	);
 }

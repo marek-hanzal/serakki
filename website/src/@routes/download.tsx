@@ -7,15 +7,11 @@ export const Route = createFileRoute("/download")({
 		readPageHeadFn(
 			"/download/",
 			"Download — Serakki",
-			"Download Serakki for Mac, Windows, and Linux. The offline game and Editor are included, free during the early playtest.",
+			"Serakki Mini is a free standalone player for Mac, Windows and Linux. Explore a compact Serakki experience and play community games for free.",
 		),
 	component: DownloadPage,
 });
 
 function DownloadPage() {
-	return (
-		<div className="paper section">
-			<Downloads heading="h1" />
-		</div>
-	);
+	return <Downloads />;
 }

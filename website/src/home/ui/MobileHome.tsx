@@ -1,6 +1,7 @@
 import "../style/mobile-home.css";
 import "../style/artwork-motion.css";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
+import { DownloadWorld } from "../../download/ui/DownloadWorld";
 import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
 import { companionVariants } from "../config/homeArtwork";
 import { HeroInvitation } from "./HeroInvitation";
@@ -21,7 +22,14 @@ export function MobileHome() {
 				data-ui="MobileHero"
 			>
 				<div className="hero-invitation">
-					<HeroInvitation />
+					<HeroInvitation>
+						<a
+							className="button"
+							href="#game"
+						>
+							Explore Serakki <span>↓</span>
+						</a>
+					</HeroInvitation>
 				</div>
 				<HeroWorld />
 			</section>
@@ -106,7 +114,7 @@ export function MobileHome() {
 					</h2>
 					<p>
 						Invent a creature. Change a recipe. Give your world a gloriously
-						unreasonable economy. The Editor comes with the game.
+						unreasonable economy. The full game includes the Editor.
 					</p>
 				</div>
 				<div className="mobile-workshop-scene">
@@ -167,34 +175,24 @@ export function MobileHome() {
 			>
 				<div className="mobile-story">
 					<h2>
-						Stay curious.
+						Serakki Mini
 						<br />
-						<em>Stay a while.</em>
+						<em>is available.</em>
 					</h2>
 					<p>
-						Play offline. Keep your progress. Come back whenever you feel like it. Your
-						world will be waiting.
+						A compact sandbox to explore, and a free player for community games. The
+						full game adds the original Serakki Experience and the Editor to make your
+						own worlds.
 					</p>
+					<a
+						className="text-link"
+						href="/game/#editions"
+					>
+						Discover Mini and the full game ↗
+					</a>
 				</div>
-				<ArtworkImage
-					className="mobile-homeland"
-					src="/media/world/homeland-portal.png"
-					width="1254"
-					height="1254"
-					loading="lazy"
-					alt="A warm, glowing portal leading home."
-				/>
-				<a
-					className="button"
-					href="/download/"
-				>
-					Find your way in <span>↗</span>
-				</a>
-				<p className="mobile-platforms">
-					Free during the playtest.
-					<br />
-					Made for Mac, Windows &amp; Linux.
-				</p>
+				<DownloadWorld />
+				<p className="mobile-mini-note">Available for desktop: Mac, Windows &amp; Linux.</p>
 				<EdgeEasterEggPool
 					row="arrival"
 					animations={arrivalPool}

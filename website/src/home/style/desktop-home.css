@@ -401,7 +401,7 @@
 			radial-gradient(ellipse at 92% 85%, var(--color-accent-soft), transparent 45%),
 			var(--color-paper);
 		color: var(--color-ink);
-		padding: 100px 0 120px;
+		padding: 64px 0 120px;
 		border-radius: 0 90px 0 0;
 		isolation: isolate;
 		overflow: clip;
@@ -429,44 +429,32 @@
 		transform: rotate(-12deg);
 		opacity: 0.3;
 	}
+	.arrival-welcome {
+		display: grid;
+		grid-template-columns: 470px 1fr;
+		align-items: center;
+		gap: 60px;
+		width: 1120px;
+		margin: 0 auto 32px;
+	}
 	.arrival-thought {
-		width: 530px;
-		margin-left: calc(50% - 20px);
 		position: relative;
 		z-index: 1;
 	}
 	.arrival-thought p {
 		color: var(--color-muted-paper);
 		margin-block: 30px;
-		max-width: 430px;
+		max-width: 480px;
 	}
-	.home-arrival .button {
-		background: var(--color-accent-paper);
-		color: var(--color-paper);
-	}
-	.home-arrival .button:hover {
-		background: var(--color-link-hover);
-	}
-	.arrival-thought .arrival-platforms {
-		font-size: 12px;
-		margin: 18px 0 0;
-	}
-	.arrival-portal {
-		position: absolute;
-		z-index: 1;
-		pointer-events: none;
-		width: 530px;
-		height: 530px;
-		left: calc(50% - 570px);
-		top: 10px;
-		transform: rotate(-9deg);
+	.arrival-downloads {
+		width: 1120px;
+		margin-inline: auto;
 	}
 	/* Decorative scroll motion never owns input or hides document content. */
 	@supports (animation-timeline: view()) {
 		.hero-tree,
 		.making-house,
-		.authoring-portal,
-		.arrival-portal {
+		.authoring-portal {
 			animation: desktop-world-passage linear both;
 			animation-timeline: view();
 			animation-range: entry 0% exit 100%;

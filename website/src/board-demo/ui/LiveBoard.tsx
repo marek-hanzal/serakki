@@ -57,7 +57,9 @@ export default function LiveBoard({ demo }: { readonly demo: DemoBoardKind }) {
 				ref={hostRef}
 				className="demo-board-host"
 			/>
-			{phase === "loading" && <p className="demo-board-status">Getting the demo ready…</p>}
+			{phase === "loading" && (
+				<p className="demo-board-status">Getting the experiment ready…</p>
+			)}
 		</div>
 	);
 }

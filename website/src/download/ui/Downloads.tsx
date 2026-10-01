@@ -1,30 +1,43 @@
-export function Downloads({ heading: Heading = "h2" }: { readonly heading?: "h1" | "h2" }) {
+import "../style/download-page.css";
+import { DownloadChoices } from "./DownloadChoices";
+import { DownloadWorld } from "./DownloadWorld";
+
+export function Downloads() {
 	return (
 		<section
 			data-ui="Downloads"
-			className="downloads wrap"
-			id="download"
+			className="download-page"
+			id="mini"
 		>
-			<Heading>Make yourself at home.</Heading>
-			<p>
-				Download Serakki for free while we get ready for Steam Early Access. The game and
-				Editor are both included. This is an early playtest, so expect a few rough edges.
-			</p>
-			<p className="platforms">
-				Mac · Apple Silicon / Windows · x64 / Linux · x64 &amp; ARM64
-			</p>
-			<a
-				className="button"
-				href="https://github.com/marek-hanzal/serakki/releases/latest"
-			>
-				Choose your download <span>↗</span>
-			</a>
-			<a
-				className="text-link release-notes"
-				href="https://github.com/marek-hanzal/serakki/releases/latest"
-			>
-				All downloads &amp; release notes ↗
-			</a>
+			<div className="download-page-content">
+				<div className="download-page-intro">
+					<div>
+						<h1>
+							Serakki Mini
+							<br />
+							<em>is available.</em>
+						</h1>
+						<p>
+							Your free standalone player for Serakki worlds. Start with a compact
+							Serakki experience based on the full game, then open games made by the
+							community and play them for free. Mini receives care alongside the full
+							game; the original Serakki Experience and the Editor come with the full
+							game.
+						</p>
+						<a
+							className="text-link"
+							href="/game/#editions"
+						>
+							Discover Mini and the full game ↗
+						</a>
+					</div>
+					<DownloadWorld />
+				</div>
+				<DownloadChoices />
+				<p className="download-mobile-note">
+					Available for desktop: Mac, Windows &amp; Linux.
+				</p>
+			</div>
 		</section>
 	);
 }

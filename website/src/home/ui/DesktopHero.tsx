@@ -10,7 +10,14 @@ export function DesktopHero() {
 			<div className="hero-atmosphere" />
 			<HeroWorld />
 			<div className="hero-invitation">
-				<HeroInvitation />
+				<HeroInvitation>
+					<a
+						className="button"
+						href="#download"
+					>
+						Try Serakki Mini <span>↓</span>
+					</a>
+				</HeroInvitation>
 			</div>
 		</section>
 	);

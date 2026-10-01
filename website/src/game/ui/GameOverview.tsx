@@ -3,6 +3,7 @@ import { media } from "@tanstack/react-start/hydration";
 import { desktopMediaQuery } from "../../viewport/ui/useDesktopViewport";
 import { ProductionDemo } from "../../production-demo/ui/ProductionDemo";
 import { BoardDemo } from "../../board-demo/ui/BoardDemo";
+import "../style/game-editions.css";
 
 export function GameOverview({
 	heading: Heading = "h2",
@@ -32,6 +33,64 @@ export function GameOverview({
 					has a life of its own.
 				</p>
 			</div>
+			<section
+				className="game-editions"
+				id="editions"
+			>
+				<h2>
+					Find a world you love.
+					<br />
+					<em>Make one of your own.</em>
+				</h2>
+				<div className="game-edition-choices">
+					<article>
+						<h3>Serakki Mini</h3>
+						<p className="game-edition-lead">
+							A free player. A world of possibilities.
+						</p>
+						<p>
+							Mini is a standalone player for games made in Serakki. It comes with a
+							compact Serakki experience based on the full game: combine things,
+							follow a hunch and see where it takes you.
+						</p>
+						<p>
+							Then try someone else’s imagination. Take a community game, open it in
+							Mini and play for free. You don’t need the full game to enjoy what other
+							people create. Mini keeps receiving care alongside the full game.
+						</p>
+						<p>Mini is for playing; it does not include the Editor.</p>
+						<a
+							className="text-link"
+							href="/download/"
+						>
+							Meet Serakki Mini ↗
+						</a>
+					</article>
+					<article>
+						<h3>The full game</h3>
+						<p className="game-edition-lead">
+							The Serakki Experience. Your tools to create.
+						</p>
+						<p>
+							The full game includes the original Serakki Experience, designed by its
+							creator: a world of discoveries, creatures, recipes and economies to
+							make your own. This is Serakki as its author imagined it.
+						</p>
+						<p>
+							It also includes the Editor. Invent creatures, change recipes and build
+							the rules of an entirely different game. Share what you make, and other
+							people can play it for free in Mini.
+						</p>
+						<p>Come for the world. Stay to create the next one.</p>
+						<a
+							className="text-link"
+							href="/editor/"
+						>
+							Explore the Editor ↗
+						</a>
+					</article>
+				</div>
+			</section>
 			<div className="starting-point">
 				<div className="board-preview">
 					<img

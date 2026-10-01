@@ -3,8 +3,10 @@ import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import type { ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { About } from "../../about/ui/About";
+import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
 
 export function SiteShell({ children }: { readonly children: ReactNode }) {
+	const desktop = useDesktopViewport();
 	const home = useRouterState({
 		select: (state) => state.location.pathname === "/",
 	});
@@ -21,7 +23,12 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 					Serakki<span>✦</span>
 				</a>
 				<nav>
-					<a href="/download/">Download</a>
+					<a
+						className="nav-download"
+						href={home && desktop ? "#download" : "/download/"}
+					>
+						{desktop ? "Download ↓" : "Serakki Mini"}
+					</a>
 					<a href="/game/">The game</a>
 					<a href="/editor/">The Editor</a>
 					<a href="/agents/">For your agent</a>
@@ -29,8 +36,8 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 			</header>
 			<div className="release-strip">
 				<p className="wrap">
-					<strong>Free to play during the playtest</strong>
-					<span>Available now, ahead of Steam Early Access.</span>
+					<strong>Serakki Mini is available</strong>
+					<span>A compact Serakki experience. Community games, free to play.</span>
 				</p>
 			</div>
 			<main>{children}</main>

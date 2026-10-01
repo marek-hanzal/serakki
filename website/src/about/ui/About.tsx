@@ -33,15 +33,21 @@ export function About() {
 				<dl className="flex gap-12">
 					<div>
 						<dt>Game assets</dt>
-						<dd>GPT Images 2.5</dd>
+						<dd>
+							<a href="https://openai.com/">GPT Images 2.5 ↗</a>
+						</dd>
 					</div>
 					<div>
 						<dt>Music</dt>
-						<dd>Suno</dd>
+						<dd>
+							<a href="https://suno.com/">Suno ↗</a>
+						</dd>
 					</div>
 					<div>
 						<dt>Development assistance</dt>
-						<dd>GPT 5.4–5.6 &amp; Astra</dd>
+						<dd>
+							<a href="https://openai.com/">GPT 5.4–5.6 &amp; Astra ↗</a>
+						</dd>
 					</div>
 					<div>
 						<dt>Some sound effects</dt>
