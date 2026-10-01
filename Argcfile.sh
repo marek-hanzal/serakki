@@ -633,7 +633,7 @@ desktop:build() {
 # @arg output! Tar archive to write
 desktop:archive() {
 	assert_desktop
-	tar -cf "$argc_output" .out/desktop/build .output
+	tar -cf - .out/desktop/build .output > "$argc_output"
 }
 
 # @cmd Smoke the compiled Start middleware and its renderer entry on this native runner
@@ -675,7 +675,7 @@ NODE
 desktop:restore() {
 	clean_desktop
 	rm -rf .output
-	tar -xf "$argc_archive"
+	tar -xf - < "$argc_archive"
 	assert_desktop
 }
 
