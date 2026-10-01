@@ -32,24 +32,28 @@ export const writePackage = async ({
 	bytes,
 	packageId,
 	root,
+	filename,
 }: {
 	readonly bytes: Uint8Array;
+	readonly filename?: string;
 	readonly packageId: string;
 	readonly root: string;
 }) => {
 	await mkdir(root, {
 		recursive: true,
 	});
-	const path = readPackagePath(root, packageId);
+	const path = filename === undefined ? readPackagePath(root, packageId) : join(root, filename);
 	await writeFile(path, bytes);
 	return path;
 };
 
 export const readFileRecord = ({
+	filename,
 	overridesBundled = false,
 	packageId,
 	source,
 }: {
+	readonly filename?: string;
 	readonly overridesBundled?: boolean;
 	readonly packageId: string;
 	readonly source: SerakkiElectronApi.SerapackFile["source"];
@@ -58,7 +62,7 @@ export const readFileRecord = ({
 	const { payload } = Effect.runSync(decodeTestSerapackEnvelopeFx(bytes));
 	return {
 		packageId,
-		filename: readPackageFilename(packageId),
+		filename: filename ?? readPackageFilename(packageId),
 		contentHash: createHash("sha256").update(payload).digest("hex"),
 		title: "Test game",
 		version: source === "bundled" ? "1.0" : "1.1",

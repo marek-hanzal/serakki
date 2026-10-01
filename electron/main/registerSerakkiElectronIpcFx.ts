@@ -10,7 +10,7 @@ import {
 	type IpcMainInvokeEvent,
 	type WebContents,
 } from "electron";
-import { Effect } from "effect";
+import { Effect, FileSystem } from "effect";
 import { mkdir } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
@@ -76,6 +76,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 		Effect.gen(function* () {
 			if (registered) return;
 			registered = true;
+			const fileSystem = yield* FileSystem.FileSystem;
 			const serapacks = yield* createFilesystemSerapackCatalogFx({
 				bundledRoot: bundledSerapacksRoot,
 				installationsRoot: userDataPaths.game.installations,
@@ -218,7 +219,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 									incidentsRoot: userDataPaths.game.incidents,
 									incident,
 									userSerapacksRoot: userDataPaths.game.serapacks,
-								}),
+								}).pipe(Effect.provideService(FileSystem.FileSystem, fileSystem)),
 							),
 						),
 					),

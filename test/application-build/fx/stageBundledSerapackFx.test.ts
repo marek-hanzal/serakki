@@ -10,7 +10,7 @@ const runFn = <A, E>(effect: Effect.Effect<A, E, FileSystem.FileSystem | Path.Pa
 	Effect.runPromise(effect.pipe(Effect.provide(NodeServices.layer)));
 
 describe("bundled Serapack publication", () => {
-	it("publishes only the selected immutable bytes under their metadata identity", async () => {
+	it("publishes only the selected immutable bytes in the fixed bundled slot", async () => {
 		await runFn(
 			Effect.scoped(
 				Effect.gen(function* () {
@@ -33,9 +33,9 @@ describe("bundled Serapack publication", () => {
 						expectedProvenance: "community",
 						channel: null,
 					});
-					expect(path.basename(target)).toBe("project-game.serapack");
+					expect(path.basename(target)).toBe("game.serapack");
 					expect(yield* fs.readDirectory(staging)).toEqual([
-						"project-game.serapack",
+						"game.serapack",
 					]);
 					expect(yield* fs.readFile(target)).toEqual(yield* fs.readFile(packed.serapack));
 				}),

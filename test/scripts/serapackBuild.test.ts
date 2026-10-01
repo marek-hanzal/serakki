@@ -31,7 +31,6 @@ const runFn = (command: string, env: NodeJS.ProcessEnv = {}, args: string[] = []
 			env: {
 				...process.env,
 				SERAKKI_PREBUILT_SERAPACK: "",
-				SERAKKI_GAME: "",
 				SERAKKI_MODE: "",
 				SERAKKI_RELEASE_SIGN: "",
 				SERAKKI_DEV_CONTROL: "",
@@ -78,7 +77,7 @@ fi
 [[ "$5" == --output && "$7" == --expected-provenance && "$8" == "$SERAKKI_EXPECTED_PROVENANCE" ]] || exit 1
 [[ -z "\${FAIL_VERIFY:-}" ]] || exit 1
 mkdir -p "$6"
-cp "$4" "$6/$(basename -- "$4")"
+cp "$4" "$6/game.serapack"
 `,
 		{
 			mode: 0o755,
@@ -94,6 +93,7 @@ cp "$4" "$6/$(basename -- "$4")"
 	]) {
 		await writeFile(join(root, file), "{}");
 	}
+	await writeFile(join(root, "package.json"), '{"version":"0.5.2-dev.1"}');
 	await writeFile(join(root, "mise.toml"), "");
 	await writeFile(join(root, "electron.vite.config.ts"), "export default {};");
 	await writeFile(join(root, "vite.config.ts"), "export default {};");
@@ -109,10 +109,9 @@ cp "$4" "$6/$(basename -- "$4")"
 echo "$1" >> electron-vite-invocations
 if [[ "$1" == build ]]; then
 	echo "$SERAKKI_MODE" > compiled-mode
-	echo "$SERAKKI_GAME" > compiled-game
-	mkdir -p .out/desktop/build/main/cli .out/desktop/build/renderer
+	mkdir -p .out/desktop/build/main/cli .out/desktop/build/renderer .out/desktop/build/preload
 	cp bin/compiled-serakki.js .out/desktop/build/main/cli/serakki.js
-	touch .out/desktop/build/main/index.js .out/desktop/build/renderer/electron-renderer.html
+	touch .out/desktop/build/main/index.js .out/desktop/build/renderer/electron-renderer.html .out/desktop/build/preload/index.cjs
 elif [[ "$1" == dev ]]; then
 	node -e 'const fs = require("node:fs"); const directory = ".out/desktop/game"; fs.writeFileSync("dev-launch.json", JSON.stringify({control: process.env.SERAKKI_DEV_CONTROL === "1", artifacts: fs.readdirSync(directory).map(name => ({name, bytes: fs.readFileSync(directory + "/" + name, "utf8")}))}));'
 else
@@ -125,7 +124,7 @@ fi
 	);
 	await writeFile(
 		join(root, "bin/vite"),
-		'#!/usr/bin/env bash\necho "$1" >> vite-invocations\n',
+		'#!/usr/bin/env bash\necho "$1" >> vite-invocations\nmkdir -p .output/server\ntouch .output/server/index.mjs\n',
 		{
 			mode: 0o755,
 		},
@@ -159,7 +158,9 @@ cp -R .out/desktop/game "$destination/"
 		join(root, "bin/compiled-serakki.js"),
 		`
 const fs = require("node:fs");
-if (process.argv.includes("pack")) {
+if (process.argv.includes("--version")) {
+	console.log("serakki-cli v0.5.2-dev.1");
+} else if (process.argv.includes("pack")) {
 	const project = process.argv[process.argv.indexOf("pack") + 1];
 	fs.appendFileSync("pack-invocations.jsonl", JSON.stringify({cli: process.env.SERAKKI_TEST_CLI ?? "compiled", project, signed: process.env.SERAKKI_RELEASE_SIGN === "1"}) + "\\n");
 	const count = fs.existsSync("pack-count") ? Number(fs.readFileSync("pack-count", "utf8")) : 0;
@@ -199,10 +200,9 @@ describe("repository Serapack build cache", () => {
 			"32311",
 		]);
 		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("mini\n");
-		expect(await readFile(join(root, "compiled-game"), "utf8")).toBe("demo location\n");
 		expect(
 			await readFile(
-				join(root, application, "Contents/Resources/game/mini-id.serapack"),
+				join(root, application, "Contents/Resources/game/game.serapack"),
 				"utf8",
 			),
 		).toBe("packed game 0");
@@ -234,7 +234,7 @@ describe("repository Serapack build cache", () => {
 		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("game\n");
 		expect(
 			await readFile(
-				join(root, application, "Contents/Resources/game/serakki.serapack"),
+				join(root, application, "Contents/Resources/game/game.serapack"),
 				"utf8",
 			),
 		).toBe("packed game 1");
@@ -264,7 +264,7 @@ describe("repository Serapack build cache", () => {
 			readFile(
 				join(
 					root,
-					".out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game/serakki.serapack",
+					".out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game/game.serapack",
 				),
 			),
 		).rejects.toThrow();
@@ -311,7 +311,7 @@ describe("repository Serapack build cache", () => {
 				control: command === "dev-control",
 				artifacts: [
 					{
-						name: "serakki.serapack",
+						name: "game.serapack",
 						bytes: "packed game 0",
 					},
 				],
@@ -330,23 +330,35 @@ describe("repository Serapack build cache", () => {
 					},
 				}),
 			);
-			await runFn(command, {
-				SERAKKI_GAME: "demo location",
-				SERAKKI_MODE: "mini",
-			});
+			await runFn(
+				command,
+				{
+					SERAKKI_MODE: "mini",
+				},
+				[
+					"--project",
+					"game/demo location",
+				],
+			);
 			expect(JSON.parse(await readFile(join(root, "dev-launch.json"), "utf8"))).toEqual({
 				control: command === "dev-control",
 				artifacts: [
 					{
-						name: "mini-id.serapack",
+						name: "game.serapack",
 						bytes: "packed game 1",
 					},
 				],
 			});
-			await runFn(command, {
-				SERAKKI_GAME: "demo location",
-				SERAKKI_MODE: "mini",
-			});
+			await runFn(
+				command,
+				{
+					SERAKKI_MODE: "mini",
+				},
+				[
+					"--project",
+					"game/demo location",
+				],
+			);
 			expect(await countFn()).toBe(2);
 			expect(await readFile(join(root, "electron-vite-invocations"), "utf8")).toBe(
 				"dev\ndev\ndev\n",
@@ -428,17 +440,15 @@ describe("repository Serapack build cache", () => {
 					),
 				).rejects.toThrow();
 				await expect(
-					readFile(join(root, ".out/desktop/game/serakki.serapack")),
+					readFile(join(root, ".out/desktop/game/game.serapack")),
 				).rejects.toThrow();
 			}
 			await expect(
-				runFn(
-					command,
-					{
-						SERAKKI_GAME: "missing-project",
-					},
-					args,
-				),
+				runFn(command, {}, [
+					...args,
+					"--project",
+					"game/missing-project",
+				]),
 			).rejects.toThrow();
 			for (const file of [
 				"dev-launch.json",
@@ -469,7 +479,6 @@ describe("repository Serapack build cache", () => {
 		await runFn(
 			"build",
 			{
-				SERAKKI_GAME: "overridden-project",
 				SERAKKI_MODE: "game",
 			},
 			[
@@ -478,11 +487,9 @@ describe("repository Serapack build cache", () => {
 			],
 		);
 		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("mini\n");
-		expect(await readFile(join(root, "compiled-game"), "utf8")).toBe("demo location\n");
-		expect(
-			await readFile(join(root, ".out/desktop/game/different-game-id.serapack"), "utf8"),
-		).toContain("packed game");
-		await expect(readFile(join(root, ".out/desktop/game/serakki.serapack"))).rejects.toThrow();
+		expect(await readFile(join(root, ".out/desktop/game/game.serapack"))).toEqual(
+			await readFile(join(root, "game/demo location/build/different-game-id.serapack")),
+		);
 		await appendFile(join(root, "game/demo location/project.json"), "changed");
 		await expect(
 			runFn(
@@ -496,17 +503,14 @@ describe("repository Serapack build cache", () => {
 				],
 			),
 		).rejects.toThrow();
+		await expect(readFile(join(root, ".out/desktop/game/game.serapack"))).rejects.toThrow();
 		await expect(
-			readFile(join(root, ".out/desktop/game/different-game-id.serapack")),
+			runFn("build", {}, [
+				"--project",
+				"game/missing-project",
+			]),
 		).rejects.toThrow();
-		await expect(
-			runFn("build", {
-				SERAKKI_GAME: "missing-project",
-			}),
-		).rejects.toThrow();
-		await expect(
-			readFile(join(root, ".out/desktop/game/different-game-id.serapack")),
-		).rejects.toThrow();
+		await expect(readFile(join(root, ".out/desktop/game/game.serapack"))).rejects.toThrow();
 	});
 
 	it("prepares release packaging once from a prebuilt pack and stops before packaging if admission fails", async () => {
@@ -518,18 +522,16 @@ describe("repository Serapack build cache", () => {
 		});
 		const env = {
 			SERAKKI_MODE: "mini",
-			SERAKKI_GAME: "demo",
 			SERAKKI_PREBUILT_SERAPACK: input,
 		};
 		await runFn("package-linux", env);
 		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("mini\n");
-		expect(await readFile(join(root, "compiled-game"), "utf8")).toBe("demo\n");
 		expect(await readFile(join(root, "electron-vite-invocations"), "utf8")).toBe("build\n");
 		await expect(readFile(join(root, ".out/desktop/stale-output"))).rejects.toThrow();
 		await expect(readFile(join(root, "pack-invocations.jsonl"))).rejects.toThrow();
 		expect(
 			await readFile(
-				join(root, ".out/desktop/release/linux-unpacked/resources/game/cached.serapack"),
+				join(root, ".out/desktop/release/linux-unpacked/resources/game/game.serapack"),
 				"utf8",
 			),
 		).toBe("prebuilt release bytes");
@@ -546,6 +548,117 @@ describe("repository Serapack build cache", () => {
 		expect(await readFile(join(root, "package-invocations"), "utf8")).toBe(invocation);
 	});
 
+	it("reuses one archived compilation for different Serapacks and stops packaging on admission failure", async () => {
+		const archive = join(root, "desktop.tar");
+		await runFn("desktop:build", {
+			SERAKKI_MODE: "mini",
+		});
+		await runFn("desktop:archive", {}, [
+			archive,
+		]);
+		const cli = await readFile(join(root, ".out/desktop/build/main/cli/serakki.js"));
+		await writeFile(join(root, ".out/desktop/build/main/index.js"), "stale compilation");
+		await writeFile(join(root, ".output/server/stale.js"), "stale server");
+		await writeFile(join(root, ".out/desktop/stale-output"), "stale packaging");
+		await runFn("desktop:restore", {}, [
+			archive,
+		]);
+		expect(await readFile(join(root, ".out/desktop/build/main/index.js"), "utf8")).toBe("");
+		expect(await readFile(join(root, ".out/desktop/build/main/cli/serakki.js"))).toEqual(cli);
+		await expect(readFile(join(root, ".output/server/stale.js"))).rejects.toThrow();
+		await expect(readFile(join(root, ".out/desktop/stale-output"))).rejects.toThrow();
+		await rm(join(root, "game"), {
+			recursive: true,
+		});
+		const input = join(root, "arbitrary release filename.serapack");
+		for (const bytes of [
+			"first project signed bytes",
+			"second project signed bytes",
+		]) {
+			await writeFile(input, bytes);
+			await runFn(
+				"package-linux",
+				{
+					SERAKKI_PREBUILT_SERAPACK: input,
+				},
+				[
+					"--reuse-desktop",
+				],
+			);
+			expect(
+				await readFile(
+					join(root, ".out/desktop/release/linux-unpacked/resources/game/game.serapack"),
+				),
+			).toEqual(await readFile(input));
+		}
+		expect(await readFile(join(root, "electron-vite-invocations"), "utf8")).toBe("build\n");
+		expect(await readFile(join(root, "vite-invocations"), "utf8")).toBe("build\n");
+		await expect(readFile(join(root, "pack-invocations.jsonl"))).rejects.toThrow();
+		const packaged = await readFile(join(root, "package-invocations"), "utf8");
+		await expect(
+			runFn(
+				"package-linux",
+				{
+					SERAKKI_PREBUILT_SERAPACK: input,
+					FAIL_VERIFY: "1",
+				},
+				[
+					"--reuse-desktop",
+				],
+			),
+		).rejects.toThrow();
+		expect(await readFile(join(root, "package-invocations"), "utf8")).toBe(packaged);
+		await expect(readFile(join(root, ".out/desktop/game/game.serapack"))).rejects.toThrow();
+	});
+
+	it("rejects incomplete and wrong-version compiled output before reuse touches release staging", async () => {
+		await runFn("desktop:build");
+		const release = join(root, ".out/desktop/release/previous-release");
+		await mkdir(join(root, ".out/desktop/release"), {
+			recursive: true,
+		});
+		await writeFile(release, "previous release");
+		const input = join(root, "cached.serapack");
+		await writeFile(input, "prebuilt bytes");
+		for (const file of [
+			".out/desktop/build/main/index.js",
+			".out/desktop/build/main/cli/serakki.js",
+			".out/desktop/build/preload/index.cjs",
+			".out/desktop/build/renderer/index.html",
+			".output/server/index.mjs",
+		]) {
+			const bytes = await readFile(join(root, file));
+			await rm(join(root, file));
+			await expect(
+				runFn(
+					"package-linux",
+					{
+						SERAKKI_PREBUILT_SERAPACK: input,
+					},
+					[
+						"--reuse-desktop",
+					],
+				),
+			).rejects.toThrow(`Missing compiled desktop file: ${file}`);
+			await writeFile(join(root, file), bytes);
+		}
+		await writeFile(join(root, "package.json"), '{"version":"0.5.2-dev.2"}');
+		await expect(
+			runFn(
+				"package-linux",
+				{
+					SERAKKI_PREBUILT_SERAPACK: input,
+				},
+				[
+					"--reuse-desktop",
+				],
+			),
+		).rejects.toThrow("does not match repository version");
+		expect(await readFile(release, "utf8")).toBe("previous release");
+		await expect(readFile(join(root, "package-invocations"))).rejects.toThrow();
+		expect(await readFile(join(root, "electron-vite-invocations"), "utf8")).toBe("build\n");
+	});
+
 	it("verifies a cached pack without checking out authored game files", async () => {
 		const cached = join(root, ".ci-cache/serakki.serapack");
 		await mkdir(join(root, ".ci-cache"));
@@ -556,7 +669,7 @@ describe("repository Serapack build cache", () => {
 		await runFn("game:pack", {
 			SERAKKI_PREBUILT_SERAPACK: cached,
 		});
-		expect(await readFile(join(root, ".out/desktop/game/serakki.serapack"), "utf8")).toBe(
+		expect(await readFile(join(root, ".out/desktop/game/game.serapack"), "utf8")).toBe(
 			"cached pack",
 		);
 		await expect(

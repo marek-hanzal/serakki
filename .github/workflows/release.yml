@@ -22,8 +22,78 @@ env:
   SERAKKI_RELEASE_IDENTITY: ${{ github.server_url }}/${{ github.repository }}/.github/workflows/release.yml
 
 jobs:
+  plan:
+    name: Select release games and application modes
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      games: ${{ steps.matrix.outputs.games }}
+      modes: ${{ steps.matrix.outputs.modes }}
+    steps:
+      - name: Define release matrix
+        id: matrix
+        shell: bash
+        run: |
+          games='[{"project":"serakki","mode":"game"},{"project":"serakki-mini","mode":"mini"}]'
+          printf 'games=%s\n' "$games" >> "$GITHUB_OUTPUT"
+          printf 'modes=%s\n' "$(jq -c '[.[].mode] | unique' <<< "$games")" >> "$GITHUB_OUTPUT"
+
+  compile:
+    name: Compile ${{ matrix.mode }} application
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: ${{ fromJSON(needs.plan.outputs.modes) }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      SERAKKI_MODE: ${{ matrix.mode }}
+    steps:
+      - name: Check out application source without games
+        uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ env.SERAKKI_RELEASE_TAG }}
+          sparse-checkout: |
+            /*
+            !/game/
+            !/website/
+          sparse-checkout-cone-mode: false
+      - name: Install repository toolchain
+        uses: jdx/mise-action@3c2e0cf82a5b2e5249f0d3635a4d83d0ae861518 # v4.2.5
+      - name: Restore dependencies
+        id: dependencies
+        uses: actions/cache/restore@v6
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'package-lock.json') }}
+      - name: Install dependencies
+        if: steps.dependencies.outputs.cache-hit != 'true'
+        run: ./Argcfile.sh install
+      - name: Use tag version for the application
+        run: ./Argcfile.sh version --skip-project "${SERAKKI_RELEASE_TAG#v}"
+      - name: Compile application once for this mode
+        run: ./Argcfile.sh desktop:build
+      - name: Archive compiled application
+        run: ./Argcfile.sh desktop:archive desktop.tar
+      - name: Share compiled application with this release only
+        uses: actions/upload-artifact@v6
+        with:
+          name: desktop-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.mode }}
+          path: desktop.tar
+          compression-level: 1
+          if-no-files-found: error
+          retention-days: 3
+
   prepare_serapack:
     name: Sign ${{ matrix.game.project }} Serapack
+    needs: [plan, compile]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -32,52 +102,67 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: &release_games
-          - project: serakki
-            mode: game
-          - project: serakki-mini
-            mode: mini
+        game: ${{ fromJSON(needs.plan.outputs.games) }}
     defaults:
       run:
         shell: bash
     env:
       SERAKKI_MODE: ${{ matrix.game.mode }}
-      SERAKKI_GAME: ${{ matrix.game.project }}
     steps:
-      - name: Check out release commit
+      - name: Check out only the selected game
         uses: actions/checkout@v6
         with:
           ref: refs/tags/${{ env.SERAKKI_RELEASE_TAG }}
+          sparse-checkout: |
+            /*
+            !/game/*
+            /game/${{ matrix.game.project }}/
+            !/website/
+          sparse-checkout-cone-mode: false
       - name: Install repository toolchain
         uses: jdx/mise-action@3c2e0cf82a5b2e5249f0d3635a4d83d0ae861518 # v4.2.5
+      - name: Restore dependencies
+        id: dependencies
+        uses: actions/cache/restore@v6
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'package-lock.json') }}
       - name: Install dependencies
+        if: steps.dependencies.outputs.cache-hit != 'true'
         run: ./Argcfile.sh install
       - name: Use tag version for release artifacts
-        run: ./Argcfile.sh version "${SERAKKI_RELEASE_TAG#v}"
-      - name: Build, sign, and verify canonical Serapack
+        run: ./Argcfile.sh version --project "game/${{ matrix.game.project }}" "${SERAKKI_RELEASE_TAG#v}"
+      - name: Download compiled application
+        uses: actions/download-artifact@v8
+        with:
+          name: desktop-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.game.mode }}
+          path: .release/desktop
+      - name: Restore compiled application
+        run: ./Argcfile.sh desktop:restore .release/desktop/desktop.tar
+      - name: Pack, sign, and verify canonical Serapack
         env:
           SERAKKI_EXPECTED_PROVENANCE: official
           SERAKKI_RELEASE_SIGN: "1"
-        run: ./Argcfile.sh build
+        run: ./Argcfile.sh game:pack --project "game/${{ matrix.game.project }}"
       - name: Name the canonical release asset by game
         run: |
-          artifacts=(.out/desktop/game/*.serapack)
-          test "${#artifacts[@]}" = 1 && test -f "${artifacts[0]}"
+          test -f .out/desktop/game/game.serapack
           mkdir -p .release
-          cp "${artifacts[0]}" ".release/${SERAKKI_GAME}.serapack"
+          cp .out/desktop/game/game.serapack ".release/${{ matrix.game.project }}.serapack"
       - name: Upload canonical Serapack
         uses: actions/upload-artifact@v6
         with:
           name: release-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.game.project }}-canonical
           path: .release/*.serapack
+          compression-level: 0
           include-hidden-files: true
           if-no-files-found: error
           retention-days: ${{ contains(inputs.release_tag || github.ref_name, '-') && 14 || 30 }}
 
   package:
     name: ${{ matrix.game.project }} · ${{ matrix.platform.name }}
-    needs: prepare_serapack
-    if: ${{ !cancelled() && needs.prepare_serapack.result == 'success' }}
+    needs: [plan, compile, prepare_serapack]
+    if: ${{ !cancelled() && needs.compile.result == 'success' && needs.prepare_serapack.result == 'success' }}
     runs-on: ${{ matrix.platform.os }}
     timeout-minutes: 60
     permissions:
@@ -85,7 +170,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: *release_games
+        game: ${{ fromJSON(needs.plan.outputs.games) }}
         platform:
           - name: macOS arm64
             os: macos-15
@@ -108,24 +193,40 @@ jobs:
         shell: bash
     env:
       SERAKKI_MODE: ${{ matrix.game.mode }}
-      SERAKKI_GAME: ${{ matrix.game.project }}
       SERAKKI_EXPECTED_PROVENANCE: official
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
     steps:
-      - name: Check out release commit
+      - name: Check out packaging inputs without games
         uses: actions/checkout@v6
         with:
           ref: refs/tags/${{ env.SERAKKI_RELEASE_TAG }}
           sparse-checkout: |
             /*
             !/game/
+            !/website/
           sparse-checkout-cone-mode: false
       - name: Install repository toolchain
         uses: jdx/mise-action@3c2e0cf82a5b2e5249f0d3635a4d83d0ae861518 # v4.2.5
+      - name: Restore dependencies
+        id: dependencies
+        uses: actions/cache/restore@v6
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'package-lock.json') }}
       - name: Install dependencies
+        if: steps.dependencies.outputs.cache-hit != 'true'
         run: ./Argcfile.sh install
       - name: Use tag version for release artifacts
         run: ./Argcfile.sh version --skip-project "${SERAKKI_RELEASE_TAG#v}"
+      - name: Download compiled application
+        uses: actions/download-artifact@v8
+        with:
+          name: desktop-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.game.mode }}
+          path: .release/desktop
+      - name: Restore compiled application
+        run: ./Argcfile.sh desktop:restore .release/desktop/desktop.tar
+      - name: Smoke reused application on the native runner
+        run: ./Argcfile.sh desktop:smoke
       - name: Download canonical Serapack
         uses: actions/download-artifact@v8
         with:
@@ -136,8 +237,8 @@ jobs:
           artifacts=("$GITHUB_WORKSPACE"/.release/serapack/*.serapack)
           test "${#artifacts[@]}" = 1 && test -f "${artifacts[0]}"
           printf 'SERAKKI_PREBUILT_SERAPACK=%s\n' "${artifacts[0]}" >> "$GITHUB_ENV"
-      - name: Package release artifacts
-        run: ./Argcfile.sh "${{ matrix.platform.command }}"
+      - name: Package release artifacts without recompiling
+        run: ./Argcfile.sh "${{ matrix.platform.command }}" --reuse-desktop
       - name: Name the installer assets by game
         run: |
           shopt -s nullglob
@@ -145,13 +246,14 @@ jobs:
           test "${#artifacts[@]}" -gt 0
           mkdir -p .release/packages
           for artifact in "${artifacts[@]}"; do
-            cp "$artifact" ".release/packages/${SERAKKI_GAME}-${{ matrix.platform.artifact }}.${artifact##*.}"
+            cp "$artifact" ".release/packages/${{ matrix.game.project }}-${{ matrix.platform.artifact }}.${artifact##*.}"
           done
       - name: Upload release artifacts
         uses: actions/upload-artifact@v6
         with:
           name: release-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.game.project }}-${{ matrix.platform.artifact }}
           path: .release/packages/*
+          compression-level: 0
           include-hidden-files: true
           if-no-files-found: error
           retention-days: ${{ contains(inputs.release_tag || github.ref_name, '-') && 14 || 30 }}

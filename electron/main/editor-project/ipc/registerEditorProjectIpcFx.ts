@@ -1,6 +1,6 @@
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { app, BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent } from "electron";
-import { Effect, Semaphore } from "effect";
+import { Effect, FileSystem, Semaphore } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
@@ -16,9 +16,10 @@ import { saveEditorProjectBuildFx } from "../saveEditorProjectBuildFx";
 import { createEditorProjectRequestParserFx } from "./createEditorProjectRequestParserFx";
 import { executeEditorProjectRepositoryFx } from "./executeEditorProjectRepositoryFx";
 import { registerEditorNoteIpcFx } from "./registerEditorNoteIpcFx";
-import { readSerapackArtifactNameFn } from "~/serapack-artifact/fn/readSerapackArtifactNameFn";
+import { resolveSerapackFileFx } from "../../serapack/resolveSerapackFileFx";
+import { readSerapackFileFx } from "../../serapack/readSerapackFileFx";
+import { withSerapackFileLockFx } from "../../serapack/withSerapackFileLockFx";
 import { join } from "node:path";
-import { access } from "node:fs/promises";
 import { importEditorResourceFilesFx } from "../importEditorResourceFilesFx";
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -83,7 +84,11 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 			yield* Effect.sync(() => {
 				const runAuthorizedFn = <Value>(
 					event: IpcMainInvokeEvent,
-					operation: Effect.Effect<Value, never, ChildProcessSpawner>,
+					operation: Effect.Effect<
+						Value,
+						never,
+						ChildProcessSpawner | FileSystem.FileSystem
+					>,
 				) =>
 					ElectronMainRuntime.runPromise(
 						trustedRenderer
@@ -95,7 +100,7 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 					runFx: (
 						event: IpcMainInvokeEvent,
 						candidate: unknown,
-					) => Effect.Effect<Value, never, ChildProcessSpawner>,
+					) => Effect.Effect<Value, never, ChildProcessSpawner | FileSystem.FileSystem>,
 				) =>
 					ipcMain.handle(channel, (event, candidate) =>
 						runAuthorizedFn(event, runFx(event, candidate)),
@@ -330,27 +335,66 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 							diagnostics,
 							requestParser.parseProjectIdFx(candidate),
 							(repository, packageId) => {
-								const filename = readSerapackArtifactNameFn(packageId);
-								const userPath = join(userSerapacksRoot, filename);
-								const bundledPath = join(bundledSerapacksRoot, filename);
-								return Effect.tryPromise({
-									try: async () => {
-										try {
-											await access(userPath);
-											return userPath;
-										} catch {
-											await access(bundledPath);
-											return bundledPath;
-										}
-									},
-									catch: (cause) =>
-										new ProjectRepositoryError({
-											operation: "import-serapack",
-											message: `Serapack ${packageId} is not installed.`,
-											cause,
-										}),
+								return Effect.gen(function* () {
+									const fileSystem = yield* FileSystem.FileSystem;
+									const user = yield* resolveSerapackFileFx({
+										root: userSerapacksRoot,
+										packageId,
+										source: "user",
+										fileSystem,
+									});
+									const file =
+										user ??
+										(yield* resolveSerapackFileFx({
+											root: bundledSerapacksRoot,
+											packageId,
+											source: "bundled",
+											fileSystem,
+										}));
+									if (file === null)
+										return yield* Effect.fail(
+											new Error(`Serapack ${packageId} is not installed.`),
+										);
+									const root =
+										file.source === "user"
+											? userSerapacksRoot
+											: bundledSerapacksRoot;
+									const importFx = (serapackPath: string) =>
+										Effect.gen(function* () {
+											const current = yield* readSerapackFileFx({
+												serapackPath,
+												fileSystem,
+												source: file.source,
+											});
+											if (current === null || current.packageId !== packageId)
+												return yield* Effect.fail(
+													new Error(
+														"The Serapack changed before Editor import.",
+													),
+												);
+											return yield* repository.importSerapackFileFx(
+												serapackPath,
+											);
+										});
+									const serapackPath = join(root, file.filename);
+									return yield* file.source === "user"
+										? withSerapackFileLockFx(
+												{
+													serapackPath,
+													fileSystem,
+												},
+												importFx,
+											)
+										: importFx(serapackPath);
 								}).pipe(
-									Effect.flatMap(repository.importSerapackFileFx),
+									Effect.mapError(
+										(cause) =>
+											new ProjectRepositoryError({
+												operation: "import-serapack",
+												message: `Serapack ${packageId} could not be imported.`,
+												cause,
+											}),
+									),
 									Effect.map((project) => ({
 										projectId: project.projectId,
 										title: project.title,

@@ -11,7 +11,6 @@ import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginF
 
 const serakkiBuild = SerakkiBuildEnvironmentSchema.parse({
 	SERAKKI_MODE: process.env.SERAKKI_MODE,
-	SERAKKI_GAME: process.env.SERAKKI_GAME,
 });
 const releaseChannel = SerapackReleaseChannelInputSchema.parse({
 	issuer: process.env.SERAKKI_RELEASE_ISSUER,

@@ -4,7 +4,6 @@ import { dirname, join } from "node:path";
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { SerapackLimits } from "~shared/SerapackLimits";
 import { ElectronMainError } from "../ElectronMainError";
-import { readSerapackArtifactNameFn } from "~/serapack-artifact/fn/readSerapackArtifactNameFn";
 import { listSerapackFilesFx } from "./listSerapackFilesFx";
 import { readSerapackFileFx } from "./readSerapackFileFx";
 import { withSerapackFileLockFx } from "./withSerapackFileLockFx";
@@ -15,7 +14,6 @@ import {
 	createInstallationStorageFx,
 	type InstallationStorage,
 } from "./createInstallationStorageFx";
-import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
 
 interface SerapackCatalog {
 	readonly listFx: Effect.Effect<
@@ -82,26 +80,28 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 			readCurrentHashesFx: (packageId) =>
 				Effect.gen(function* () {
 					const hashes = new Set<string>();
-					for (const root of [
-						bundledRoot,
-						userRoot,
-					]) {
-						const path = join(root, readSerapackArtifactNameFn(packageId));
-						if (!(yield* fileSystem.exists(path))) continue;
-						const readHashFx = readSerapackFileLayoutFx(path).pipe(
-							Effect.map((layout) => layout.contentHash),
-						);
-						hashes.add(
-							yield* root === userRoot
-								? withSerapackFileLockFx(
-										{
-											serapackPath: path,
-											fileSystem,
-										},
-										() => readHashFx,
-									)
-								: readHashFx,
-						);
+					for (const [root, source] of [
+						[
+							bundledRoot,
+							"bundled",
+						],
+						[
+							userRoot,
+							"user",
+						],
+					] as const) {
+						const files = yield* listSerapackFilesFx({
+							root,
+							source,
+							fileSystem,
+							maxCandidates: maxCatalogCandidates / 2,
+							maxTotalBytes: maxCatalogBytes / 2,
+							requireCompleteScan: true,
+							verifyProvenanceFx,
+						});
+						for (const file of files) {
+							if (file.packageId === packageId) hashes.add(file.contentHash);
+						}
 					}
 					return hashes;
 				}),
@@ -146,8 +146,8 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 		);
 		let eligibility:
 			| {
-					readonly bundled: ReadonlySet<string>;
-					readonly user: ReadonlySet<string>;
+					readonly bundled: ReadonlyArray<SerakkiElectronApi.SerapackFile>;
+					readonly user: ReadonlyArray<SerakkiElectronApi.SerapackFile>;
 			  }
 			| undefined;
 		const publishScanFn = ({
@@ -158,10 +158,6 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 			readonly user: ReadonlyArray<SerakkiElectronApi.SerapackFile>;
 		}) => {
 			const bundledIds = new Set(bundled.map(({ packageId }) => packageId));
-			eligibility = {
-				bundled: bundledIds,
-				user: new Set(user.map(({ packageId }) => packageId)),
-			};
 			return [
 				...bundled,
 				...user.map((file) => ({
@@ -172,6 +168,11 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 		};
 		const listFx = withCatalogStorageFx(
 			scanFx.pipe(
+				Effect.tap((files) =>
+					Effect.sync(() => {
+						eligibility = files;
+					}),
+				),
 				Effect.map(({ bundled, user }) => {
 					return publishScanFn({
 						bundled,
@@ -180,22 +181,25 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 				}),
 			),
 		);
-		const readCandidateFx = (root: string, packageId: string, source: "bundled" | "user") => {
-			const readFx = (candidateRoot: string) =>
+		const readCandidateFx = (root: string, candidateFile: SerakkiElectronApi.SerapackFile) => {
+			const { packageId, source } = candidateFile;
+			const serapackPath = join(root, candidateFile.filename);
+			const readFx = (path: string) =>
 				Effect.gen(function* () {
 					const file = yield* readSerapackFileFx({
-						root: candidateRoot,
+						serapackPath: path,
 						fileSystem,
-						packageId,
 						source,
 						verifyProvenanceFx,
 					});
 					if (file === null) return null;
+					if (file.packageId !== packageId) return null;
 					const installed = yield* installSerapackFileFx({
-						serapackPath: join(candidateRoot, file.filename),
+						serapackPath: path,
 						expectedPackageId: packageId,
 						installationsRoot,
 					});
+					if (installed.contentHash !== file.contentHash) return null;
 					return {
 						...file,
 						provenance: installed.provenance,
@@ -211,12 +215,12 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 				source === "user"
 					? withSerapackFileLockFx(
 							{
-								serapackPath: join(root, readSerapackArtifactNameFn(packageId)),
+								serapackPath,
 								fileSystem,
 							},
-							(path) => readFx(dirname(path)),
+							readFx,
 						)
-					: readFx(root);
+					: readFx(serapackPath);
 			return candidate.pipe(
 				Effect.match({
 					onFailure: () => null,
@@ -228,16 +232,21 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 			(packageId, consumerId) =>
 				withCatalogStorageFx(
 					Effect.gen(function* () {
-						if (eligibility === undefined) publishScanFn(yield* scanFx);
-						const eligible = eligibility;
-						if (eligible === undefined) return [];
+						if (eligibility === undefined) eligibility = yield* scanFx;
+						const scanned = eligibility;
+						const bundledCandidate = scanned.bundled.find(
+							(file) => file.packageId === packageId,
+						);
+						const userCandidate = scanned.user.find(
+							(file) => file.packageId === packageId,
+						);
 						const [bundled, user] = yield* Effect.all(
 							[
-								eligible.bundled.has(packageId)
-									? readCandidateFx(bundledRoot, packageId, "bundled")
+								bundledCandidate !== undefined
+									? readCandidateFx(bundledRoot, bundledCandidate)
 									: Effect.succeed(null),
-								eligible.user.has(packageId)
-									? readCandidateFx(userRoot, packageId, "user")
+								userCandidate !== undefined
+									? readCandidateFx(userRoot, userCandidate)
 									: Effect.succeed(null),
 							],
 							{
@@ -310,7 +319,11 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 									cause,
 								}),
 						),
-						Effect.tap(() => Effect.sync(() => (eligibility = undefined))),
+						Effect.tap(() =>
+							Effect.sync(() => {
+								eligibility = undefined;
+							}),
+						),
 						Effect.tap(() => installations.requestMaintenanceFx()),
 					),
 				),
@@ -321,10 +334,7 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 						root: userRoot,
 						fileSystem,
 						packageId,
-					}).pipe(
-						Effect.tap(() => Effect.sync(() => (eligibility = undefined))),
-						Effect.tap(() => installations.requestMaintenanceFx()),
-					),
+					}).pipe(Effect.tap(() => installations.requestMaintenanceFx())),
 				),
 			),
 		} satisfies SerapackCatalog;

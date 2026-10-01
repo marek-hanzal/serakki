@@ -24,7 +24,6 @@ if (process.env.SERAKKI_RELEASE_SIGN === "1" && releaseChannel === null)
 
 const serakkiBuild = SerakkiBuildEnvironmentSchema.parse({
 	SERAKKI_MODE: process.env.SERAKKI_MODE,
-	SERAKKI_GAME: process.env.SERAKKI_GAME,
 });
 
 export default defineConfig({

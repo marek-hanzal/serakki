@@ -4,13 +4,12 @@ import { SerakkiModeEnumSchema } from "./SerakkiModeEnumSchema";
 export const SerakkiBuildEnvironmentSchema = z
 	.object({
 		SERAKKI_MODE: SerakkiModeEnumSchema.default("game"),
-		SERAKKI_GAME: z.string().default("serakki"),
 	})
 	.strict()
 	.meta({
 		id: "SerakkiBuildEnvironmentSchema",
 		description:
-			"Build inputs: application mode and a source directory selector, independent of Serapack metadata.",
+			"Immutable application mode, independent of the bundled Serapack and its metadata.",
 	});
 
 export type SerakkiBuildEnvironmentSchema = typeof SerakkiBuildEnvironmentSchema;

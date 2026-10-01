@@ -54,9 +54,9 @@ describe("repository Serapack utility boundary", () => {
 		await stageFn(source, output, "community");
 
 		expect(await readdir(output)).toEqual([
-			"game%3Atest.serapack",
+			"game.serapack",
 		]);
-		expect(await readFile(join(output, "game%3Atest.serapack"))).toEqual(Buffer.from(bytes));
+		expect(await readFile(join(output, "game.serapack"))).toEqual(Buffer.from(bytes));
 	}, 15_000);
 
 	it("rejects partial external channel configuration and Official admission without a channel before staging", async () => {

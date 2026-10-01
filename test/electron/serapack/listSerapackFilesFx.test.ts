@@ -73,7 +73,7 @@ describe("listSerapackFilesFx", () => {
 		]);
 	});
 
-	it("counts rejected canonical candidates against the scan limit", async () => {
+	it("counts rejected source candidates against the scan limit", async () => {
 		await Promise.all([
 			writeFile(
 				join(root, "first.serapack"),
@@ -103,5 +103,48 @@ describe("listSerapackFilesFx", () => {
 				}),
 			),
 		).resolves.toEqual([]);
+	});
+	it("refuses to prove reclamation absence through truncated or unreadable source discovery", async () => {
+		const bytes = createTestSerapack(undefined, "metadata-id");
+		await writeFile(join(root, "game.serapack"), bytes);
+		const fileSystem = await Effect.runPromise(
+			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		);
+		for (const bounds of [
+			{
+				maxCandidates: 0,
+			},
+			{
+				maxTotalBytes: 0,
+			},
+		]) {
+			await expect(
+				Effect.runPromise(
+					listSerapackFilesFx({
+						root,
+						source: "user",
+						fileSystem,
+						requireCompleteScan: true,
+						...bounds,
+					}),
+				),
+			).rejects.toThrow();
+		}
+		await writeFile(
+			join(root, "game.serapack"),
+			new Uint8Array([
+				1,
+			]),
+		);
+		await expect(
+			Effect.runPromise(
+				listSerapackFilesFx({
+					root,
+					source: "user",
+					fileSystem,
+					requireCompleteScan: true,
+				}),
+			),
+		).rejects.toThrow();
 	});
 });

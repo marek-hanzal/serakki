@@ -1,36 +1,13 @@
 import { FileSystem } from "effect";
 import { Effect } from "effect";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { SerapackLimits } from "~shared/SerapackLimits";
 import { ElectronMainError } from "../ElectronMainError";
 import { readSerapackFileFx } from "./readSerapackFileFx";
 import { withSerapackFileLockFx } from "./withSerapackFileLockFx";
-import { readSerapackArtifactNameFn } from "~/serapack-artifact/fn/readSerapackArtifactNameFn";
 
 const suffix = ".serapack";
-
-const decodeGameProjectFileStemFn = (stem: string): string | null => {
-	let decoded = "";
-	let chunkStart = 0;
-	// The encoder reserves invalid UTF-8 surrogate byte sequences only for lone UTF-16 code units.
-	for (const match of stem.matchAll(/%ED%([AB][0-9A-F])%([89AB][0-9A-F])/g)) {
-		try {
-			decoded += decodeURIComponent(stem.slice(chunkStart, match.index));
-		} catch {
-			return null;
-		}
-		const second = Number.parseInt(match[1], 16);
-		const third = Number.parseInt(match[2], 16);
-		decoded += String.fromCharCode(0xd000 | ((second & 0x3f) << 6) | (third & 0x3f));
-		chunkStart = match.index + match[0].length;
-	}
-	try {
-		return decoded + decodeURIComponent(stem.slice(chunkStart));
-	} catch {
-		return null;
-	}
-};
 
 export namespace listSerapackFilesFx {
 	export interface Props {
@@ -38,12 +15,13 @@ export namespace listSerapackFilesFx {
 		readonly fileSystem: FileSystem.FileSystem;
 		readonly maxCandidates?: number;
 		readonly maxTotalBytes?: number;
+		readonly requireCompleteScan?: boolean;
 		readonly source: SerakkiElectronApi.SerapackFile["source"];
 		readonly verifyProvenanceFx?: readSerapackFileFx.Props["verifyProvenanceFx"];
 	}
 }
 
-/** Scans one well-known root without interpreting package payload semantics. */
+/** Admits bounded source files by metadata identity; filenames only locate their bytes. */
 export const listSerapackFilesFx = Effect.fn("listSerapackFilesFx")(
 	({
 		root,
@@ -51,6 +29,7 @@ export const listSerapackFilesFx = Effect.fn("listSerapackFilesFx")(
 		maxCandidates = SerapackLimits.maxCatalogCandidates / 2,
 		maxTotalBytes = SerapackLimits.maxCatalogBytes / 2,
 		source,
+		requireCompleteScan = false,
 		verifyProvenanceFx,
 	}: listSerapackFilesFx.Props) =>
 		Effect.gen(function* () {
@@ -68,20 +47,23 @@ export const listSerapackFilesFx = Effect.fn("listSerapackFilesFx")(
 			let inspectedCandidates = 0;
 			let totalBytes = 0;
 			for (const entry of entries) {
-				const packageId = decodeGameProjectFileStemFn(entry.slice(0, -suffix.length));
-				if (packageId === null) continue;
-				if (readSerapackArtifactNameFn(packageId) !== entry) continue;
-				if (inspectedCandidates >= maxCandidates) break;
+				if (inspectedCandidates >= maxCandidates) {
+					if (requireCompleteScan)
+						return yield* Effect.fail(
+							new Error(
+								"The source candidate budget prevents proving current Serapack references.",
+							),
+						);
+					break;
+				}
 				inspectedCandidates += 1;
 				const readCandidateFx = (path: string) =>
 					Effect.gen(function* () {
-						const candidateRoot = dirname(path);
 						const size = Number((yield* fileSystem.stat(path)).size);
 						if (totalBytes + size > maxTotalBytes) return null;
 						const file = yield* readSerapackFileFx({
-							root: candidateRoot,
+							serapackPath: path,
 							fileSystem,
-							packageId,
 							source,
 							verifyProvenanceFx,
 						});
@@ -93,7 +75,7 @@ export const listSerapackFilesFx = Effect.fn("listSerapackFilesFx")(
 								};
 					});
 				const requestedPath = join(root, entry);
-				const file = yield* (
+				const candidateFx =
 					source === "user"
 						? withSerapackFileLockFx(
 								{
@@ -102,14 +84,30 @@ export const listSerapackFilesFx = Effect.fn("listSerapackFilesFx")(
 								},
 								readCandidateFx,
 							)
-						: readCandidateFx(requestedPath)
-				).pipe(
-					Effect.match({
-						onFailure: () => null,
-						onSuccess: (admitted) => admitted,
-					}),
-				);
+						: readCandidateFx(requestedPath);
+				const file = yield* requireCompleteScan
+					? candidateFx
+					: candidateFx.pipe(
+							Effect.match({
+								onFailure: () => null,
+								onSuccess: (admitted) => admitted,
+							}),
+						);
+				// Reclamation needs evidence of absence, which a partial or unreadable scan cannot provide.
+				if (requireCompleteScan && file === null)
+					return yield* Effect.fail(
+						new Error(
+							"The source byte budget or missing candidate prevents proving current Serapack references.",
+						),
+					);
 				if (file !== null) {
+					if (files.some(({ packageId }) => packageId === file.file.packageId)) {
+						return yield* Effect.fail(
+							new Error(
+								`Multiple ${source} Serapacks declare package ${file.file.packageId}.`,
+							),
+						);
+					}
 					files.push(file.file);
 					totalBytes += file.size;
 				}

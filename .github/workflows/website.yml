@@ -39,6 +39,12 @@ jobs:
       - name: Install dependencies
         if: steps.dependencies.outputs.cache-hit != 'true'
         run: ./Argcfile.sh install
+      - name: Save dependencies
+        if: steps.dependencies.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: node_modules
+          key: ${{ steps.dependencies.outputs.cache-primary-key }}
       - name: Validate and build static website
         run: ./Argcfile.sh website:check
       - name: Upload static documents

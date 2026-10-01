@@ -1,7 +1,7 @@
 import { ByteSize, Effect, FileSystem } from "effect";
 import { access, mkdtemp, readFile, realpath, rm, truncate, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { SerapackLimits } from "~shared/SerapackLimits";
@@ -12,7 +12,6 @@ import {
 	createPromiseGate,
 	createUserBytes,
 	readFileRecord,
-	readPackagePath,
 	readRoots,
 	writePackage,
 } from "./createFilesystemSerapackCatalogFx.test/fixture";
@@ -31,16 +30,18 @@ afterEach(async () => {
 });
 
 describe("createFilesystemSerapackCatalogFx", () => {
-	it("discovers convention-named self-contained files without descriptors", async () => {
+	it("discovers the fixed bundled slot and arbitrary user filenames by metadata identity", async () => {
 		const roots = readRoots(root);
 		await writePackage({
 			root: roots.bundled,
 			packageId: "serakki",
+			filename: "game.serapack",
 			bytes: createBundledBytes("serakki"),
 		});
 		await writePackage({
 			root: roots.user,
 			packageId: "package.manual",
+			filename: "my download %bad.serapack",
 			bytes: createUserBytes("package.manual"),
 		});
 		await writeFile(join(roots.user, "descriptor.json"), "not catalog authority");
@@ -51,10 +52,18 @@ describe("createFilesystemSerapackCatalogFx", () => {
 			readFileRecord({
 				packageId: "serakki",
 				source: "bundled",
+				filename: "game.serapack",
 			}),
 			readFileRecord({
 				packageId: "package.manual",
 				source: "user",
+				filename: "my download %bad.serapack",
+			}),
+		]);
+		expect(await Effect.runPromise(catalog.readFx("serakki"))).toEqual([
+			expect.objectContaining({
+				packageId: "serakki",
+				filename: "game.serapack",
 			}),
 		]);
 	});
@@ -126,20 +135,24 @@ describe("createFilesystemSerapackCatalogFx", () => {
 			root: roots.bundled,
 			packageId,
 			bytes: createBundledBytes(packageId),
+			filename: "game.serapack",
 		});
 		const userPath = await writePackage({
 			root: roots.user,
 			packageId,
 			bytes: createUserBytes(packageId),
+			filename: "renamed-user-copy.serapack",
 		});
 		const catalog = await createCatalog(root);
 		const bundled = readFileRecord({
 			packageId,
 			source: "bundled",
+			filename: "game.serapack",
 		});
 		const userOverride = readFileRecord({
 			packageId,
 			source: "user",
+			filename: "renamed-user-copy.serapack",
 			overridesBundled: true,
 		});
 
@@ -160,6 +173,7 @@ describe("createFilesystemSerapackCatalogFx", () => {
 			readFileRecord({
 				packageId,
 				source: "bundled",
+				filename: "game.serapack",
 			}),
 		]);
 	});
@@ -171,6 +185,7 @@ describe("createFilesystemSerapackCatalogFx", () => {
 			root: roots.user,
 			packageId,
 			bytes: createBundledBytes(packageId),
+			filename: "renamed-copy.serapack",
 		});
 		const replacement = createUserBytes(packageId);
 		const source = join(root, "replacement.serapack");
@@ -180,7 +195,87 @@ describe("createFilesystemSerapackCatalogFx", () => {
 		await expect(Effect.runPromise(catalog.importFx(source))).resolves.toMatchObject({
 			packageId,
 			version: "1.1",
+			filename: "renamed-copy.serapack",
 		});
+		expect(new Uint8Array(await readFile(target))).toEqual(replacement);
+	});
+
+	it("rejects duplicate metadata IDs within one source before loading or mutating either file", async () => {
+		const roots = readRoots(root);
+		const packageId = "duplicate";
+		const first = await writePackage({
+			root: roots.user,
+			packageId,
+			filename: "first.serapack",
+			bytes: createBundledBytes(packageId),
+		});
+		const second = await writePackage({
+			root: roots.user,
+			packageId,
+			filename: "second.serapack",
+			bytes: createUserBytes(packageId),
+		});
+		const catalog = await createCatalog(root);
+		await expect(Effect.runPromise(catalog.listFx)).rejects.toThrow();
+		await expect(Effect.runPromise(catalog.readFx(packageId))).rejects.toThrow();
+		await expect(Effect.runPromise(catalog.removeFx(packageId))).rejects.toThrow();
+		const source = join(root, "replacement.serapack");
+		await writeFile(source, createUserBytes(packageId));
+		await expect(Effect.runPromise(catalog.importFx(source))).rejects.toThrow();
+		expect(new Uint8Array(await readFile(first))).toEqual(createBundledBytes(packageId));
+		expect(new Uint8Array(await readFile(second))).toEqual(createUserBytes(packageId));
+	});
+
+	it("imports a new metadata identity without colliding with another package filename", async () => {
+		const roots = readRoots(root);
+		const original = createUserBytes("unrelated");
+		const target = await writePackage({
+			root: roots.user,
+			packageId: "new-package",
+			bytes: original,
+		});
+		const source = join(root, "source.serapack");
+		await writeFile(source, createUserBytes("new-package"));
+		const catalog = await createCatalog(root);
+		const imported = await Effect.runPromise(catalog.importFx(source));
+		expect(imported.packageId).toBe("new-package");
+		expect(join(roots.user, imported.filename)).not.toBe(target);
+		expect(new Uint8Array(await readFile(target))).toEqual(original);
+		expect(
+			new Set((await Effect.runPromise(catalog.listFx)).map((file) => file.packageId)),
+		).toEqual(
+			new Set([
+				"new-package",
+				"unrelated",
+			]),
+		);
+	});
+
+	it("revalidates removal identity after acquiring the admitted file lock", async () => {
+		const roots = readRoots(root);
+		const packageId = "requested";
+		const target = await writePackage({
+			root: roots.user,
+			packageId,
+			filename: "anything.serapack",
+			bytes: createUserBytes(packageId),
+		});
+		const replacement = createUserBytes("unrelated");
+		const nodeFileSystem = await createNodeFileSystem();
+		let inspections = 0;
+		const fileSystem = {
+			...nodeFileSystem,
+			exists: (path) =>
+				Effect.gen(function* () {
+					if (path === target) {
+						inspections += 1;
+						if (inspections === 2) yield* nodeFileSystem.writeFile(target, replacement);
+					}
+					return yield* nodeFileSystem.exists(path);
+				}),
+		} satisfies FileSystem.FileSystem;
+		const catalog = await createCatalog(root, fileSystem);
+		await expect(Effect.runPromise(catalog.removeFx(packageId))).rejects.toThrow();
 		expect(new Uint8Array(await readFile(target))).toEqual(replacement);
 	});
 
@@ -267,7 +362,7 @@ describe("createFilesystemSerapackCatalogFx", () => {
 	it("serializes install before a concurrently admitted removal", async () => {
 		const roots = readRoots(root);
 		const packageId = "serialized";
-		const output = readPackagePath(roots.user, packageId);
+		let output: string | undefined;
 		const nodeFileSystem = await createNodeFileSystem();
 		const copyEntered = createPromiseGate();
 		const releaseCopy = createPromiseGate();
@@ -280,7 +375,8 @@ describe("createFilesystemSerapackCatalogFx", () => {
 			},
 			copyFile: (oldPath, newPath) => {
 				const copyFx = nodeFileSystem.copyFile(oldPath, newPath);
-				if (newPath !== output) return copyFx;
+				if (dirname(newPath) !== roots.user) return copyFx;
+				output = newPath;
 				copyEntered.resolve();
 				return Effect.promise(() => releaseCopy.promise).pipe(Effect.andThen(copyFx));
 			},

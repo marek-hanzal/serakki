@@ -15,7 +15,6 @@ import { createGame } from "~test/router/GameLoadRouteLifecycle.test/fixture";
 vi.mock("~/application-build/constant/SerakkiBuild", () => ({
 	SerakkiBuild: {
 		SERAKKI_MODE: "mini",
-		SERAKKI_GAME: "mini-source",
 	},
 }));
 vi.mock("~/launcher/atom/LauncherStartupAtom", async () => {

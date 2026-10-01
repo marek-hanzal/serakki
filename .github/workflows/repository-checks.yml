@@ -1,6 +1,7 @@
 name: Checks
 
 on:
+  workflow_dispatch:
   push:
     branches-ignore:
       - main
@@ -27,7 +28,6 @@ on:
 
 env:
   SERAKKI_MODE: game
-  SERAKKI_GAME: serakki
 
 permissions:
   contents: read

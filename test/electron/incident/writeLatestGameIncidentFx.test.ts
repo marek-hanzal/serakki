@@ -2,11 +2,11 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
 
 import { GameIncidentFiles } from "~shared/GameIncidentMetadata";
 import { writeLatestGameIncidentFx } from "~electron/main/incident/writeLatestGameIncidentFx";
-import { readSerapackArtifactNameFn } from "~/serapack-artifact/fn/readSerapackArtifactNameFn";
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
 import { createTestSerapack } from "~test/serapack-support/fx/createTestSerapack";
 
@@ -28,7 +28,7 @@ describe("latest game incident files", () => {
 		const bundledSerapacksRoot = join(root, "bundled");
 		const userSerapacksRoot = join(root, "user");
 		const packageId = "game:test";
-		const serapackPath = join(userSerapacksRoot, readSerapackArtifactNameFn(packageId));
+		const serapackPath = join(userSerapacksRoot, "arbitrary-file.serapack");
 		await mkdir(userSerapacksRoot, {
 			recursive: true,
 		});
@@ -59,7 +59,7 @@ describe("latest game incident files", () => {
 						},
 					},
 					userSerapacksRoot,
-				}),
+				}).pipe(Effect.provide(NodeServices.layer)),
 			);
 			if (marker === 1) {
 				await writeFile(
@@ -91,5 +91,48 @@ describe("latest game incident files", () => {
 			"# Runtime 2",
 		);
 		await expect(readFile(join(directory, "diagnostics.jsonl"), "utf8")).rejects.toThrow();
+	});
+	it("retains the previous archive when the metadata-matched source no longer has the failed session's hash", async () => {
+		const userSerapacksRoot = join(root, "user");
+		const packageId = "metadata-id";
+		await mkdir(userSerapacksRoot, {
+			recursive: true,
+		});
+		const source = join(userSerapacksRoot, "arbitrary.serapack");
+		await writeFile(source, createTestSerapack(undefined, packageId, "1.0"));
+		const expected = await Effect.runPromise(readSerapackFileLayoutFx(source));
+		await writeFile(source, createTestSerapack(undefined, packageId, "1.1"));
+		const directory = join(root, GameIncidentFiles.directory);
+		await mkdir(directory, {
+			recursive: true,
+		});
+		const previous = Uint8Array.of(10, 20);
+		await writeFile(join(directory, GameIncidentFiles.serapack), previous);
+		await expect(
+			Effect.runPromise(
+				writeLatestGameIncidentFx({
+					bundledSerapacksRoot: join(root, "bundled"),
+					userSerapacksRoot,
+					incidentsRoot: root,
+					incident: {
+						serapack: {
+							packageId,
+							contentHash: expected.contentHash,
+							source: "user",
+						},
+						saveBytes: Uint8Array.of(1),
+						text: {
+							incident: "incident",
+							failure: "failure",
+							history: "history",
+							runtimeState: "runtime",
+						},
+					},
+				}).pipe(Effect.provide(NodeServices.layer)),
+			),
+		).rejects.toThrow();
+		expect(new Uint8Array(await readFile(join(directory, GameIncidentFiles.serapack)))).toEqual(
+			previous,
+		);
 	});
 });

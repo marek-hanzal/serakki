@@ -5,7 +5,6 @@ import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFil
 import { readSerapackFileConfigFx } from "~/serapack-artifact/fx/readSerapackFileConfigFx";
 import { verifySerapackFileProvenanceWithFx } from "~/serapack-artifact/fx/verifySerapackFileProvenanceFx";
 import trustedRoot from "~/serapack-artifact/constant/trusted-root.json";
-import { readSerapackArtifactNameFn } from "~/serapack-artifact/fn/readSerapackArtifactNameFn";
 
 export namespace stageBundledSerapackFx {
 	export interface Props {
@@ -16,7 +15,7 @@ export namespace stageBundledSerapackFx {
 	}
 }
 
-/** Stages one admitted artifact under its metadata-owned filename, removing any previous distribution. */
+/** Stages one admitted artifact in the fixed bundled slot, removing any previous distribution. */
 export const stageBundledSerapackFx = Effect.fn("stageBundledSerapackFx")(function* ({
 	source,
 	outputDirectory,
@@ -40,7 +39,7 @@ export const stageBundledSerapackFx = Effect.fn("stageBundledSerapackFx")(functi
 	return yield* Effect.gen(function* () {
 		yield* fileSystem.copyFile(source, pending);
 		const layout = yield* readSerapackFileLayoutFx(pending);
-		const config = yield* readSerapackFileConfigFx(layout);
+		yield* readSerapackFileConfigFx(layout);
 		const provenance = yield* verifySerapackFileProvenanceWithFx({
 			layout,
 			channel,
@@ -53,7 +52,7 @@ export const stageBundledSerapackFx = Effect.fn("stageBundledSerapackFx")(functi
 				),
 			);
 		}
-		const target = join(outputDirectory, readSerapackArtifactNameFn(config.meta.id));
+		const target = join(outputDirectory, "game.serapack");
 		yield* fileSystem.rename(pending, target);
 		return target;
 	}).pipe(

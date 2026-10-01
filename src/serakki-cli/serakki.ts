@@ -1,4 +1,3 @@
-import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
@@ -19,13 +18,13 @@ const GameCommand = Command.make("game")
 		Command.withSubcommands([
 			ReplayCommand,
 			PackCommand({
-				input: `game/${SerakkiBuild.SERAKKI_GAME}`,
+				input: ".",
 			}),
 			SchemaCommand({
-				output: `game/${SerakkiBuild.SERAKKI_GAME}/schema.json`,
+				output: "schema.json",
 			}),
 			ValidateCommand({
-				input: `game/${SerakkiBuild.SERAKKI_GAME}`,
+				input: ".",
 			}),
 		]),
 	)

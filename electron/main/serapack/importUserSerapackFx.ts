@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { Effect, type FileSystem } from "effect";
 
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { extractSerapackFileFx } from "~/serapack-admission/fx/extractSerapackFileFx";
-import { readSerapackArtifactNameFn } from "~/serapack-artifact/fn/readSerapackArtifactNameFn";
 import { withSerapackFileLockFx } from "./withSerapackFileLockFx";
+import { resolveSerapackFileFx } from "./resolveSerapackFileFx";
+import { readSerapackFileFx } from "./readSerapackFileFx";
 
 export namespace importUserSerapackFx {
 	export interface Props {
@@ -27,13 +28,25 @@ export const importUserSerapackFx = Effect.fn("importUserSerapackFx")(function* 
 		recursive: true,
 	});
 	const importId = randomUUID();
-	const extractionRoot = join(stagingRoot, `.import-${importId}`);
+	const importRoot = join(stagingRoot, `.import-${importId}`);
+	const stagedSource = join(importRoot, "source.serapack");
+	const extractionRoot = join(importRoot, "extracted");
 	return yield* Effect.gen(function* () {
+		yield* fileSystem.makeDirectory(importRoot, {
+			recursive: true,
+		});
+		yield* fileSystem.copyFile(sourcePath, stagedSource);
 		const extracted = yield* extractSerapackFileFx({
-			serapackPath: sourcePath,
+			serapackPath: stagedSource,
 			outputRoot: extractionRoot,
 		});
-		const target = join(userRoot, readSerapackArtifactNameFn(extracted.packageId));
+		const existing = yield* resolveSerapackFileFx({
+			root: userRoot,
+			packageId: extracted.packageId,
+			source: "user",
+			fileSystem,
+		});
+		const target = join(userRoot, existing?.filename ?? `${importId}.serapack`);
 		yield* fileSystem.makeDirectory(userRoot, {
 			recursive: true,
 		});
@@ -42,11 +55,24 @@ export const importUserSerapackFx = Effect.fn("importUserSerapackFx")(function* 
 				serapackPath: target,
 				fileSystem,
 			},
-			(lockedTarget) => fileSystem.copyFile(sourcePath, lockedTarget),
+			(lockedTarget) =>
+				Effect.gen(function* () {
+					const current = yield* readSerapackFileFx({
+						serapackPath: lockedTarget,
+						fileSystem,
+						source: "user",
+					});
+					if (current !== null && current.packageId !== extracted.packageId) {
+						return yield* Effect.fail(
+							new Error("The import target now belongs to a different Serapack."),
+						);
+					}
+					yield* fileSystem.copyFile(stagedSource, lockedTarget);
+				}),
 		);
 		return {
 			packageId: extracted.packageId,
-			filename: readSerapackArtifactNameFn(extracted.packageId),
+			filename: basename(target),
 			contentHash: extracted.contentHash,
 			title: extracted.config.meta.title,
 			version: extracted.version,
@@ -59,7 +85,7 @@ export const importUserSerapackFx = Effect.fn("importUserSerapackFx")(function* 
 	}).pipe(
 		Effect.ensuring(
 			fileSystem
-				.remove(extractionRoot, {
+				.remove(importRoot, {
 					force: true,
 					recursive: true,
 				})

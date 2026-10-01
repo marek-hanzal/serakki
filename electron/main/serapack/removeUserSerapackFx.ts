@@ -2,7 +2,8 @@ import { FileSystem } from "effect";
 import { Effect } from "effect";
 import { join } from "node:path";
 import { ElectronMainError } from "../ElectronMainError";
-import { readSerapackArtifactNameFn } from "~/serapack-artifact/fn/readSerapackArtifactNameFn";
+import { resolveSerapackFileFx } from "./resolveSerapackFileFx";
+import { readSerapackFileFx } from "./readSerapackFileFx";
 import { withSerapackFileLockFx } from "./withSerapackFileLockFx";
 
 export namespace removeUserSerapackFx {
@@ -17,7 +18,14 @@ export namespace removeUserSerapackFx {
 export const removeUserSerapackFx = Effect.fn("removeUserSerapackFx")(
 	({ root, fileSystem, packageId }: removeUserSerapackFx.Props) =>
 		Effect.gen(function* () {
-			const path = join(root, readSerapackArtifactNameFn(packageId));
+			const file = yield* resolveSerapackFileFx({
+				root,
+				fileSystem,
+				packageId,
+				source: "user",
+			});
+			if (file === null) return;
+			const path = join(root, file.filename);
 			yield* fileSystem.makeDirectory(root, {
 				recursive: true,
 			});
@@ -28,6 +36,19 @@ export const removeUserSerapackFx = Effect.fn("removeUserSerapackFx")(
 				},
 				(canonicalPath) =>
 					Effect.gen(function* () {
+						const current = yield* readSerapackFileFx({
+							serapackPath: canonicalPath,
+							fileSystem,
+							source: "user",
+						});
+						if (current === null) return;
+						if (current.packageId !== packageId) {
+							return yield* Effect.fail(
+								new Error(
+									"The removal target now belongs to a different Serapack.",
+								),
+							);
+						}
 						yield* fileSystem.remove(canonicalPath, {
 							force: true,
 						});
