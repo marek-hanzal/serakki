@@ -1,6 +1,9 @@
 import { Cause, Effect, Exit } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+
 type ExportDiagnosticsState =
 	| {
 			readonly kind: "idle" | "pending";
@@ -14,14 +17,10 @@ const stateAtom = Atom.make<ExportDiagnosticsState>({
 	kind: "idle",
 }).pipe(Atom.keepAlive);
 
-const runnerAtom = Atom.fn((_: void) =>
+const runnerAtom = RendererCommandRuntime.fn((_: void) =>
 	Effect.gen(function* () {
-		const result = yield* Effect.exit(
-			Effect.tryPromise({
-				try: () => window.serakki.diagnostics.exportFn(),
-				catch: (cause) => cause,
-			}),
-		);
+		const diagnostics = yield* ApplicationDiagnostics;
+		const result = yield* Effect.exit(diagnostics.exportFx);
 		if (Exit.isFailure(result)) {
 			if (Cause.hasInterruptsOnly(result.cause)) return yield* Effect.failCause(result.cause);
 			yield* Atom.set(stateAtom, {

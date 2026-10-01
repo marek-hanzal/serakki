@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -135,6 +137,12 @@ describe("MainMenu", () => {
 					Layer.mergeAll(
 						Layer.succeed(SerapackCatalog, selectedSerapackCatalog0),
 						Layer.succeed(RendererLifecycle, selectedRendererLifecycle0),
+						Layer.effect(
+							ApplicationDiagnostics,
+							createElectronApplicationDiagnosticsFx(
+								() => window.serakki?.diagnostics,
+							),
+						),
 					).pipe(Layer.provideMerge(Reactivity.layer)),
 				],
 			],

@@ -1,3 +1,6 @@
+import { Effect } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { Clipboard } from "~/clipboard/service/Clipboard";
 import { useLayoutEffect, useRef, useState } from "react";
 
 export namespace useCopyButtonController {
@@ -38,7 +41,12 @@ export const useCopyButtonController = ({
 		setCopiedFn(false);
 		setErrorFn(undefined);
 		try {
-			await window.serakki.clipboard.writeTextFn(value);
+			await RendererRuntime.runPromise(
+				Effect.gen(function* () {
+					const clipboard = yield* Clipboard;
+					yield* clipboard.writeTextFx(value);
+				}),
+			);
 			if (request !== requestRef.current) return;
 			setCopiedFn(true);
 			timeoutRef.current = window.setTimeout(() => setCopiedFn(false), 3_000);

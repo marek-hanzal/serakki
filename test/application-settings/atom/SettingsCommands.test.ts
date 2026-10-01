@@ -95,4 +95,38 @@ describe("Settings feature commands", () => {
 			}),
 		);
 	});
+	it("retains one user-data directory request across remounts until native settlement", async () => {
+		let resolveOpenFn: () => void = () => undefined;
+		const openDirectoryFn = vi.fn(
+			() =>
+				new Promise<void>((resolveFn) => {
+					resolveOpenFn = resolveFn;
+				}),
+		);
+		Object.defineProperty(window, "serakki", {
+			configurable: true,
+			value: {
+				userData: {
+					openDirectoryFn,
+				},
+			},
+		});
+		const registry = makeRegistry();
+		const releaseFn = registry.mount(SettingsUserDataCommandAtom);
+		registry.set(SettingsUserDataCommandAtom, undefined);
+		await vi.waitFor(() => expect(openDirectoryFn).toHaveBeenCalledOnce());
+		releaseFn();
+		registry.mount(SettingsUserDataCommandAtom);
+		registry.set(SettingsUserDataCommandAtom, undefined);
+		expect(registry.get(SettingsUserDataCommandAtom)).toEqual({
+			kind: "pending",
+		});
+		expect(openDirectoryFn).toHaveBeenCalledOnce();
+		resolveOpenFn();
+		await vi.waitFor(() =>
+			expect(registry.get(SettingsUserDataCommandAtom)).toEqual({
+				kind: "idle",
+			}),
+		);
+	});
 });

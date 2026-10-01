@@ -8,7 +8,8 @@ import {
 	toDiagnosticValueFn,
 	toDiagnosticValueResultFn,
 } from "~/application-diagnostics/fn/toDiagnosticValueFn";
-import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -43,6 +44,7 @@ export namespace installGameDiagnosticsFx {
 	} & (
 		| {
 				readonly serapack: SerapackDescriptor;
+				readonly incidentStorage: GameIncidentStorage;
 		  }
 		| {
 				readonly projectId: string;
@@ -60,6 +62,8 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 	props: installGameDiagnosticsFx.Props,
 ) {
 	const { config, restored, runRendererEffectFn, session } = props;
+	const diagnostics = yield* ApplicationDiagnostics;
+	const writeRecordFx = diagnostics.writeDiagnosticRecordFx;
 	const sessionId = crypto.randomUUID();
 	const startedAtMs = yield* Clock.currentTimeMillis;
 	const startedAt = new Date(startedAtMs).toISOString();
@@ -96,14 +100,14 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 			startedAt,
 		},
 	} satisfies DiagnosticRecord;
-	yield* writeDiagnosticRecordFx(sessionStartedRecord);
+	yield* writeRecordFx(sessionStartedRecord);
 
 	const tick = session.readFn(TickFx);
 	const unsubscribePerformanceFn = Exit.isSuccess(tick)
 		? tick.value.subscribePerformanceFn((sample) => {
 				if (closed) return;
 				runRendererEffectFn(
-					writeDiagnosticRecordFx({
+					writeRecordFx({
 						category: [
 							"game",
 							"performance",
@@ -166,13 +170,13 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 					transitionHistory.length - GAME_DIAGNOSTIC_HISTORY_LIMIT,
 				);
 			}
-			runRendererEffectFn(writeDiagnosticRecordFx(record));
+			runRendererEffectFn(writeRecordFx(record));
 			// Per-fact records survive the bounded semantic history's event cap.
 			for (const event of transition.events) {
 				if (event.type !== "job:aborted" && event.type !== "item:discarded") continue;
 				const { type, ...details } = event;
 				runRendererEffectFn(
-					writeDiagnosticRecordFx({
+					writeRecordFx({
 						category: [
 							"game",
 							"removal",
@@ -189,7 +193,7 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 			}
 		} catch (cause) {
 			runRendererEffectFn(
-				writeDiagnosticRecordFx({
+				writeRecordFx({
 					category: [
 						"renderer",
 						"diagnostics",
@@ -256,7 +260,7 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 					relatedItemsTruncated: failure.relatedItemsTruncated,
 				},
 			} satisfies DiagnosticRecord;
-			runRendererEffectFn(writeDiagnosticRecordFx(fatalRecord));
+			runRendererEffectFn(writeRecordFx(fatalRecord));
 			// Board sessions have project identity and logs, but no installed package to archive.
 			if (!("serapack" in props)) return;
 			const { serapack } = props;
@@ -297,11 +301,11 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 						}),
 					}),
 					report,
-				}),
+				}).pipe(Effect.provideService(GameIncidentStorage, props.incidentStorage)),
 			);
 		} catch (cause) {
 			runRendererEffectFn(
-				writeDiagnosticRecordFx({
+				writeRecordFx({
 					category: [
 						"renderer",
 						"diagnostics",
@@ -326,7 +330,7 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 			unsubscribeFatalFn();
 			unsubscribeTransitionsFn();
 			runRendererEffectFn(
-				writeDiagnosticRecordFx({
+				writeRecordFx({
 					category: [
 						"game",
 						"session",

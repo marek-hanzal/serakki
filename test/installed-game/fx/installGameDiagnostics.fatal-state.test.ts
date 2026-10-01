@@ -1,3 +1,6 @@
+import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Effect, Exit } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -141,40 +144,56 @@ describe("Game fatal-state diagnostics", () => {
 		});
 		const diagnostics = Effect.runSync(
 			installGameDiagnosticsFx({
-				serapack: {
-					packageId: "package:test",
-					contentHash: "0".repeat(64),
-					title: "Test",
-					version: "1.0",
-					serakki: "1",
-					projectRevision: 1,
-					source: "bundled",
-					provenance: {
-						type: "official",
-					},
-				} satisfies SerapackDescriptor,
-				config: prepareGameConfigFn(config),
-				restored: true,
-				runRendererEffectFn: Effect.runSync,
-				session: {
-					readFn: () => Exit.die("No Tick in this fatal/transition fixture"),
-					getFatalErrorFn: () => fatal,
-					getTransitionSnapshotFn: () => transition,
-					subscribeFatalErrorFn: (listener) => {
-						fatalListener = listener;
-						return () => undefined;
-					},
-					subscribeTransitionsFn: (listener) => {
-						for (let sequence = 317; sequence <= 357; sequence += 1) {
-							listener({
-								...transition,
-								sequence,
-							});
-						}
-						return () => undefined;
+				...{
+					serapack: {
+						packageId: "package:test",
+						contentHash: "0".repeat(64),
+						title: "Test",
+						version: "1.0",
+						serakki: "1",
+						projectRevision: 1,
+						source: "bundled",
+						provenance: {
+							type: "official",
+						},
+					} satisfies SerapackDescriptor,
+					config: prepareGameConfigFn(config),
+					restored: true,
+					runRendererEffectFn: Effect.runSync,
+					session: {
+						readFn: () => Exit.die("No Tick in this fatal/transition fixture"),
+						getFatalErrorFn: () => fatal,
+						getTransitionSnapshotFn: () => transition,
+						subscribeFatalErrorFn: (listener) => {
+							fatalListener = listener;
+							return () => undefined;
+						},
+						subscribeTransitionsFn: (listener) => {
+							for (let sequence = 317; sequence <= 357; sequence += 1) {
+								listener({
+									...transition,
+									sequence,
+								});
+							}
+							return () => undefined;
+						},
 					},
 				},
-			}),
+				incidentStorage: Effect.runSync(
+					createElectronGameIncidentStorageFx(() =>
+						typeof window === "undefined" ? undefined : window.serakki?.incident,
+					),
+				),
+			}).pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			),
 		);
 
 		fatalListener?.();

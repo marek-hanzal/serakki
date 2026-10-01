@@ -41,65 +41,71 @@ const admitsMutationFn = (command: Exclude<CliCommand, "read">, status: CliStatu
 		.with("uninstall", () => status.type === "installed" || status.type === "repairable")
 		.exhaustive();
 
-interface CreateCliCommandAtomFxProps<Status extends CliStatus> {
-	readonly readFx: () => Effect.Effect<Status, unknown, never>;
-	readonly installFx: () => Effect.Effect<Status, unknown, never>;
-	readonly replaceFx: () => Effect.Effect<Status, unknown, never>;
-	readonly uninstallFx: () => Effect.Effect<Status, unknown, never>;
+interface CreateCliCommandAtomFxProps<Status extends CliStatus, Requirements> {
+	readonly readFx: () => Effect.Effect<Status, unknown, Requirements>;
+	readonly installFx: () => Effect.Effect<Status, unknown, Requirements>;
+	readonly replaceFx: () => Effect.Effect<Status, unknown, Requirements>;
+	readonly uninstallFx: () => Effect.Effect<Status, unknown, Requirements>;
 }
 
 /** Builds one Settings-owned command authority for a CLI filesystem capability. */
 export const createCliCommandAtomFx = Effect.fn("createCliCommandAtomFx")(
-	<Status extends CliStatus>({
-		readFx,
-		installFx,
-		replaceFx,
-		uninstallFx,
-	}: CreateCliCommandAtomFxProps<Status>) =>
+	<Status extends CliStatus, Requirements>(
+		runtime: Atom.AtomRuntime<Requirements>,
+		{
+			readFx,
+			installFx,
+			replaceFx,
+			uninstallFx,
+		}: CreateCliCommandAtomFxProps<Status, Requirements>,
+	) =>
 		Effect.sync(() => {
 			const stateAtom = Atom.make<CliState<Status>>({
 				kind: "uninitialized",
 			}).pipe(Atom.keepAlive);
-			const runnerAtom = Atom.fn(
-				(command: CliCommand, get) =>
-					Effect.gen(function* () {
-						const priorState = get(stateAtom);
-						const result = yield* Effect.exit(
-							match(command)
-								.with("read", readFx)
-								.with("install", installFx)
-								.with("replace", replaceFx)
-								.with("uninstall", uninstallFx)
-								.exhaustive(),
-						);
-						if (Exit.isSuccess(result)) {
+			const runnerAtom = runtime
+				.fn(
+					(command: CliCommand, get) =>
+						Effect.gen(function* () {
+							const priorState = get(stateAtom);
+							const result = yield* Effect.exit(
+								match(command)
+									.with("read", readFx)
+									.with("install", installFx)
+									.with("replace", replaceFx)
+									.with("uninstall", uninstallFx)
+									.exhaustive(),
+							);
+							if (Exit.isSuccess(result)) {
+								yield* Atom.set(stateAtom, {
+									kind: "ready",
+									status: result.value,
+								});
+								return;
+							}
+							if (Cause.hasInterruptsOnly(result.cause)) {
+								return yield* Effect.failCause(result.cause);
+							}
+							const exactFailure = readExactCauseFailureFn(result.cause);
+							const failure = Option.isSome(exactFailure)
+								? exactFailure.value
+								: result.cause;
 							yield* Atom.set(stateAtom, {
-								kind: "ready",
-								status: result.value,
+								kind: "error",
+								message:
+									failure instanceof Error ? failure.message : String(failure),
+								...(priorState.kind === "pending"
+									? {
+											status: priorState.status,
+										}
+									: {}),
 							});
-							return;
-						}
-						if (Cause.hasInterruptsOnly(result.cause)) {
-							return yield* Effect.failCause(result.cause);
-						}
-						const exactFailure = readExactCauseFailureFn(result.cause);
-						const failure = Option.isSome(exactFailure)
-							? exactFailure.value
-							: result.cause;
-						yield* Atom.set(stateAtom, {
-							kind: "error",
-							message: failure instanceof Error ? failure.message : String(failure),
-							...(priorState.kind === "pending"
-								? {
-										status: priorState.status,
-									}
-								: {}),
-						});
-					}),
-				{
-					concurrent: false,
-				},
-			).pipe(Atom.keepAlive);
+						}),
+					{
+						concurrent: false,
+					},
+				)
+				.pipe(Atom.keepAlive);
 
 			return Atom.writable(
 				(get) => get(stateAtom),

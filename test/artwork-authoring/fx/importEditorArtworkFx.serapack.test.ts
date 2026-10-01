@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 // @vitest-environment jsdom
 
 import { scheduleTask } from "@effect/atom-react";
@@ -64,7 +66,20 @@ describe("Artwork Authoring importEditorArtworkFx from Serapack", () => {
 			}).pipe(
 				Effect.provideService(
 					EditorBoardGameResource,
-					Effect.runSync(createEditorBoardGameResourceFx()),
+					Effect.runSync(
+						createEditorBoardGameResourceFx().pipe(
+							Effect.provideService(
+								ApplicationDiagnostics,
+								Effect.runSync(
+									createElectronApplicationDiagnosticsFx(() =>
+										typeof window === "undefined"
+											? undefined
+											: window.serakki?.diagnostics,
+									),
+								),
+							),
+						),
+					),
 				),
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 				Effect.provideService(

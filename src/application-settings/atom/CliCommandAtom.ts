@@ -1,30 +1,26 @@
 import { Effect } from "effect";
-
-import type { InstallationStatus } from "~electron/contract/cli/InstallationStatus";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { CliInstallation } from "~/cli-installation/service/CliInstallation";
 import { createCliCommandAtomFx } from "~/application-settings/fx/createCliCommandAtomFx";
 
-/** Owns the Settings command sequence for the packaged CLI launcher. */
+/** Owns one Settings command sequence; the native capability resolves at execution. */
 export const CliCommandAtom = Effect.runSync(
-	createCliCommandAtomFx({
+	createCliCommandAtomFx(RendererCommandRuntime, {
 		readFx: () =>
-			Effect.tryPromise({
-				try: (): Promise<InstallationStatus> => window.serakki.cli.statusFn(),
-				catch: (cause) => cause,
+			Effect.gen(function* () {
+				return yield* (yield* CliInstallation).readFx;
 			}),
 		installFx: () =>
-			Effect.tryPromise({
-				try: (): Promise<InstallationStatus> => window.serakki.cli.installFn(),
-				catch: (cause) => cause,
+			Effect.gen(function* () {
+				return yield* (yield* CliInstallation).installFx;
 			}),
 		replaceFx: () =>
-			Effect.tryPromise({
-				try: (): Promise<InstallationStatus> => window.serakki.cli.replaceFn(),
-				catch: (cause) => cause,
+			Effect.gen(function* () {
+				return yield* (yield* CliInstallation).replaceFx;
 			}),
 		uninstallFx: () =>
-			Effect.tryPromise({
-				try: (): Promise<InstallationStatus> => window.serakki.cli.uninstallFn(),
-				catch: (cause) => cause,
+			Effect.gen(function* () {
+				return yield* (yield* CliInstallation).uninstallFx;
 			}),
 	}),
 );

@@ -5,14 +5,13 @@ import type { Game } from "~/installed-game/type/Game";
 import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import { writeLastPackageIdFx } from "~/installed-game/fx/writeLastPackageIdFx";
 
 export namespace acquireGameEngineResourceFx {
 	export interface Props {
 		readonly beforeCreateFx?: Effect.Effect<void, unknown, never>;
 		readonly createGameFx: (packageId: string) => Effect.Effect<Game, unknown, never>;
 		readonly packageId: string;
-		readonly rememberPackageFx?: (packageId: string) => Effect.Effect<void, unknown, never>;
+		readonly rememberPackageFx: (packageId: string) => Effect.Effect<void, unknown, never>;
 	}
 }
 
@@ -47,7 +46,7 @@ export const acquireGameEngineResourceFx = Effect.fn("acquireGameEngineResourceF
 		beforeCreateFx = Effect.void,
 		createGameFx,
 		packageId,
-		rememberPackageFx = writeLastPackageIdFx,
+		rememberPackageFx,
 	}: acquireGameEngineResourceFx.Props) =>
 		beforeCreateFx.pipe(
 			Effect.andThen(

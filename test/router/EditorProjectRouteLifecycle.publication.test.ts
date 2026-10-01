@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 // @vitest-environment jsdom
 
@@ -123,7 +125,16 @@ it("keeps the refreshed Board when cached route data has a higher revision", asy
 		refreshEditorProjectFx({
 			projectId: fresh.projectId,
 			isNavigationPendingFn: () => false,
-		}),
+		}).pipe(
+			Effect.provideService(
+				ApplicationDiagnostics,
+				Effect.runSync(
+					createElectronApplicationDiagnosticsFx(() =>
+						typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+					),
+				),
+			),
+		),
 	);
 	const refreshed = await harness.rendererRuntime.runPromise(
 		SubscriptionRef.get(harness.owner.state),

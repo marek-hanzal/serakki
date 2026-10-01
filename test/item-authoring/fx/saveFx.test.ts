@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
@@ -134,18 +136,44 @@ describe("saveFx", () => {
 				expectedRevision: 1,
 				projectId: "project",
 				item,
-			}).pipe(
-				Effect.provideService(ProjectRepository, fixture.repository),
-				Effect.provideService(
-					EditorBoardGameResource,
-					Effect.runSync(createEditorBoardGameResourceFx()),
+			})
+				.pipe(
+					Effect.provideService(
+						ApplicationDiagnostics,
+						Effect.runSync(
+							createElectronApplicationDiagnosticsFx(() =>
+								typeof window === "undefined"
+									? undefined
+									: window.serakki?.diagnostics,
+							),
+						),
+					),
+				)
+				.pipe(
+					Effect.provideService(ProjectRepository, fixture.repository),
+					Effect.provideService(
+						EditorBoardGameResource,
+						Effect.runSync(
+							createEditorBoardGameResourceFx().pipe(
+								Effect.provideService(
+									ApplicationDiagnostics,
+									Effect.runSync(
+										createElectronApplicationDiagnosticsFx(() =>
+											typeof window === "undefined"
+												? undefined
+												: window.serakki?.diagnostics,
+										),
+									),
+								),
+							),
+						),
+					),
+					Effect.provideService(AtomRegistry.AtomRegistry, fixture.registry),
+					Effect.provideService(
+						ProjectWriteAdmission,
+						Effect.runSync(createProjectWriteAdmissionFx),
+					),
 				),
-				Effect.provideService(AtomRegistry.AtomRegistry, fixture.registry),
-				Effect.provideService(
-					ProjectWriteAdmission,
-					Effect.runSync(createProjectWriteAdmissionFx),
-				),
-			),
 		);
 		expect(saved).toEqual(item);
 		expect(
@@ -188,18 +216,44 @@ describe("saveFx", () => {
 				expectedRevision: 0,
 				projectId: "project",
 				item,
-			}).pipe(
-				Effect.provideService(ProjectRepository, fixture.repository),
-				Effect.provideService(
-					EditorBoardGameResource,
-					Effect.runSync(createEditorBoardGameResourceFx()),
+			})
+				.pipe(
+					Effect.provideService(
+						ApplicationDiagnostics,
+						Effect.runSync(
+							createElectronApplicationDiagnosticsFx(() =>
+								typeof window === "undefined"
+									? undefined
+									: window.serakki?.diagnostics,
+							),
+						),
+					),
+				)
+				.pipe(
+					Effect.provideService(ProjectRepository, fixture.repository),
+					Effect.provideService(
+						EditorBoardGameResource,
+						Effect.runSync(
+							createEditorBoardGameResourceFx().pipe(
+								Effect.provideService(
+									ApplicationDiagnostics,
+									Effect.runSync(
+										createElectronApplicationDiagnosticsFx(() =>
+											typeof window === "undefined"
+												? undefined
+												: window.serakki?.diagnostics,
+										),
+									),
+								),
+							),
+						),
+					),
+					Effect.provideService(AtomRegistry.AtomRegistry, fixture.registry),
+					Effect.provideService(
+						ProjectWriteAdmission,
+						Effect.runSync(createProjectWriteAdmissionFx),
+					),
 				),
-				Effect.provideService(AtomRegistry.AtomRegistry, fixture.registry),
-				Effect.provideService(
-					ProjectWriteAdmission,
-					Effect.runSync(createProjectWriteAdmissionFx),
-				),
-			),
 		);
 
 		expect(saved).toEqual(item);
@@ -228,18 +282,44 @@ describe("saveFx", () => {
 					...editorTestPayload.config.items.water,
 					title: "Fresh Water",
 				},
-			}).pipe(
-				Effect.provideService(ProjectRepository, fixture.repository),
-				Effect.provideService(
-					EditorBoardGameResource,
-					Effect.runSync(createEditorBoardGameResourceFx()),
+			})
+				.pipe(
+					Effect.provideService(
+						ApplicationDiagnostics,
+						Effect.runSync(
+							createElectronApplicationDiagnosticsFx(() =>
+								typeof window === "undefined"
+									? undefined
+									: window.serakki?.diagnostics,
+							),
+						),
+					),
+				)
+				.pipe(
+					Effect.provideService(ProjectRepository, fixture.repository),
+					Effect.provideService(
+						EditorBoardGameResource,
+						Effect.runSync(
+							createEditorBoardGameResourceFx().pipe(
+								Effect.provideService(
+									ApplicationDiagnostics,
+									Effect.runSync(
+										createElectronApplicationDiagnosticsFx(() =>
+											typeof window === "undefined"
+												? undefined
+												: window.serakki?.diagnostics,
+										),
+									),
+								),
+							),
+						),
+					),
+					Effect.provideService(AtomRegistry.AtomRegistry, fixture.registry),
+					Effect.provideService(
+						ProjectWriteAdmission,
+						Effect.runSync(createProjectWriteAdmissionFx),
+					),
 				),
-				Effect.provideService(AtomRegistry.AtomRegistry, fixture.registry),
-				Effect.provideService(
-					ProjectWriteAdmission,
-					Effect.runSync(createProjectWriteAdmissionFx),
-				),
-			),
 		);
 
 		expect(fixture.replaceConfigFx).not.toHaveBeenCalled();
@@ -269,18 +349,44 @@ describe("saveFx", () => {
 						...editorTestPayload.config.items.water,
 						uid: "",
 					},
-				}).pipe(
-					Effect.provideService(ProjectRepository, fixture.repository),
-					Effect.provideService(
-						EditorBoardGameResource,
-						Effect.runSync(createEditorBoardGameResourceFx()),
+				})
+					.pipe(
+						Effect.provideService(
+							ApplicationDiagnostics,
+							Effect.runSync(
+								createElectronApplicationDiagnosticsFx(() =>
+									typeof window === "undefined"
+										? undefined
+										: window.serakki?.diagnostics,
+								),
+							),
+						),
+					)
+					.pipe(
+						Effect.provideService(ProjectRepository, fixture.repository),
+						Effect.provideService(
+							EditorBoardGameResource,
+							Effect.runSync(
+								createEditorBoardGameResourceFx().pipe(
+									Effect.provideService(
+										ApplicationDiagnostics,
+										Effect.runSync(
+											createElectronApplicationDiagnosticsFx(() =>
+												typeof window === "undefined"
+													? undefined
+													: window.serakki?.diagnostics,
+											),
+										),
+									),
+								),
+							),
+						),
+						Effect.provideService(AtomRegistry.AtomRegistry, fixture.registry),
+						Effect.provideService(
+							ProjectWriteAdmission,
+							Effect.runSync(createProjectWriteAdmissionFx),
+						),
 					),
-					Effect.provideService(AtomRegistry.AtomRegistry, fixture.registry),
-					Effect.provideService(
-						ProjectWriteAdmission,
-						Effect.runSync(createProjectWriteAdmissionFx),
-					),
-				),
 			),
 		).rejects.toThrow("does not satisfy");
 		expect(fixture.upsertItemFx).not.toHaveBeenCalled();

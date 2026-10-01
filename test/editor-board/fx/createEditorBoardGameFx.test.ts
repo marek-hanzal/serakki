@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -53,7 +55,16 @@ describe("Editor Board createEditorBoardGameFx", () => {
 		const game = await Effect.runPromise(
 			createEditorBoardGameFx({
 				project,
-			}),
+			}).pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			),
 		);
 
 		expect(game.projectId).toBe(project.projectId);

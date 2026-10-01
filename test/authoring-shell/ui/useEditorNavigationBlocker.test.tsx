@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 // @vitest-environment jsdom
 
 import { Deferred, Effect } from "effect";
@@ -15,7 +17,16 @@ describe("useEditorNavigationBlocker", () => {
 			refreshEditorProjectFx({
 				projectId: fixture.project.projectId,
 				isNavigationPendingFn: () => fixture.router.state.status === "pending",
-			}),
+			}).pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			),
 		);
 		try {
 			await Effect.runPromise(Deferred.await(fixture.releaseStarted));
@@ -80,7 +91,18 @@ describe("useEditorNavigationBlocker", () => {
 				refreshEditorProjectFx({
 					projectId: fixture.project.projectId,
 					isNavigationPendingFn: () => fixture.router.state.status === "pending",
-				}),
+				}).pipe(
+					Effect.provideService(
+						ApplicationDiagnostics,
+						Effect.runSync(
+							createElectronApplicationDiagnosticsFx(() =>
+								typeof window === "undefined"
+									? undefined
+									: window.serakki?.diagnostics,
+							),
+						),
+					),
+				),
 			);
 			await expect(pending).rejects.toBeInstanceOf(ProjectRepositoryError);
 			expect(fixture.refreshProjectFn).not.toHaveBeenCalled();

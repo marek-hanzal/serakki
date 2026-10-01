@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Effect, Exit, Option, SubscriptionRef } from "effect";
@@ -137,17 +139,32 @@ const runRefresh = async (
 			refreshEditorProjectFx({
 				isNavigationPendingFn: () => false,
 				projectId: project.projectId,
-			}).pipe(
-				Effect.provideService(EditorBoardGameResource, owner),
-				Effect.provideService(ProjectRepository, repository),
-				Effect.provideService(
-					EditorProjectHost,
-					Effect.runSync(createElectronEditorProjectHostFx(() => window.serakki.editor)),
+			})
+				.pipe(
+					Effect.provideService(
+						ApplicationDiagnostics,
+						Effect.runSync(
+							createElectronApplicationDiagnosticsFx(() =>
+								typeof window === "undefined"
+									? undefined
+									: window.serakki?.diagnostics,
+							),
+						),
+					),
+				)
+				.pipe(
+					Effect.provideService(EditorBoardGameResource, owner),
+					Effect.provideService(ProjectRepository, repository),
+					Effect.provideService(
+						EditorProjectHost,
+						Effect.runSync(
+							createElectronEditorProjectHostFx(() => window.serakki.editor),
+						),
+					),
+					Effect.provideService(ProjectWriteAdmission, writeAdmission),
+					Effect.provideService(EditorUnsavedChanges, unsaved),
+					Effect.provideService(AtomRegistry.AtomRegistry, registry),
 				),
-				Effect.provideService(ProjectWriteAdmission, writeAdmission),
-				Effect.provideService(EditorUnsavedChanges, unsaved),
-				Effect.provideService(AtomRegistry.AtomRegistry, registry),
-			),
 		);
 		return {
 			events,

@@ -1,3 +1,7 @@
+import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
+import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
@@ -95,6 +99,24 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 			packageId,
 			runRendererEffectFn: Effect.runSync,
 		})
+			.pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+				Effect.provideService(
+					GameIncidentStorage,
+					Effect.runSync(
+						createElectronGameIncidentStorageFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.incident,
+						),
+					),
+				),
+			)
 			.pipe(
 				Effect.provideService(SerapackStorage, serapackStorage),
 				Effect.provideService(GameSaveStorage, saveStorage),

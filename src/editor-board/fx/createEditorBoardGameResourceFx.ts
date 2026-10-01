@@ -1,5 +1,6 @@
 import { Cause, Effect, Exit, Semaphore, SubscriptionRef } from "effect";
 
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import type { Project } from "~/project-authoring/type/Project";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
 import { type EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
@@ -39,6 +40,7 @@ const ownsNewerRevisionFn = (state: EditorBoardGameResource.State, project: Proj
 export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameResourceFx")(
 	(dependencies: createEditorBoardGameResourceFx.Dependencies = {}) =>
 		Effect.gen(function* () {
+			const diagnostics = yield* ApplicationDiagnostics;
 			const lifecycle = yield* Semaphore.make(1);
 			const state = yield* SubscriptionRef.make<EditorBoardGameResource.State>({
 				type: "idle",
@@ -63,7 +65,10 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 					createEditorBoardGameFx({
 						project,
 						startPaused: isManual,
-					}).pipe(Effect.flatMap((game) => createGameEngineResourceFx(game))));
+					}).pipe(
+						Effect.provideService(ApplicationDiagnostics, diagnostics),
+						Effect.flatMap((game) => createGameEngineResourceFx(game)),
+					));
 			const publishFailureFx = (project: Project, cause: Cause.Cause<unknown>) =>
 				SubscriptionRef.set(state, {
 					type: "failed",

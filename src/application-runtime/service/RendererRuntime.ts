@@ -49,6 +49,21 @@ import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCat
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
+import { createElectronLastPlayedPackageFx } from "~/installed-game/fx/createElectronLastPlayedPackageFx";
+import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
+import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
+import { Clipboard } from "~/clipboard/service/Clipboard";
+import { createElectronClipboardFx } from "~/clipboard/fx/createElectronClipboardFx";
+import { CliInstallation } from "~/cli-installation/service/CliInstallation";
+import { createElectronCliInstallationFx } from "~/cli-installation/fx/createElectronCliInstallationFx";
+import { ShellCompletionInstallation } from "~/cli-installation/service/ShellCompletionInstallation";
+import { createElectronShellCompletionInstallationFx } from "~/cli-installation/fx/createElectronShellCompletionInstallationFx";
+import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
+import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
+
 const RendererAtomRegistryLayer = Layer.succeed(AtomRegistry.AtomRegistry, RendererAtomRegistry);
 
 // Native groups are resolved at invocation: command Atom construction must not
@@ -91,20 +106,59 @@ const InstalledStorageLayer = Layer.mergeAll(
 	),
 );
 
+const RendererPlatformCapabilitiesLayer = Layer.mergeAll(
+	Layer.effect(
+		ApplicationDiagnostics,
+		createElectronApplicationDiagnosticsFx(() =>
+			typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+		),
+	),
+	Layer.effect(
+		LastPlayedPackage,
+		createElectronLastPlayedPackageFx(() => window.serakki.launcher),
+	),
+	Layer.effect(
+		GameIncidentStorage,
+		createElectronGameIncidentStorageFx(() =>
+			typeof window === "undefined" ? undefined : window.serakki?.incident,
+		),
+	),
+	Layer.effect(
+		Clipboard,
+		createElectronClipboardFx(() => window.serakki.clipboard),
+	),
+	Layer.effect(
+		CliInstallation,
+		createElectronCliInstallationFx(() => window.serakki.cli),
+	),
+	Layer.effect(
+		ShellCompletionInstallation,
+		createElectronShellCompletionInstallationFx(() => window.serakki.cli.completion),
+	),
+	Layer.effect(
+		ApplicationUserData,
+		createElectronApplicationUserDataFx(() => window.serakki.userData),
+	),
+);
+
 const InstalledGameFactoryLayer = Layer.effect(
 	InstalledGameFactory,
 	createInstalledGameFactoryFx((effect) => RendererRuntime.runSync(effect)),
-).pipe(Layer.provideMerge(InstalledStorageLayer));
+).pipe(
+	Layer.provideMerge(Layer.mergeAll(InstalledStorageLayer, RendererPlatformCapabilitiesLayer)),
+);
 
 const InstalledGameLayer = Layer.unwrap(
 	Effect.gen(function* () {
 		const factory = yield* InstalledGameFactory;
 		const storage = yield* GameSaveStorage;
+		const lastPlayedPackage = yield* LastPlayedPackage;
 		return GameEngineResourceLayer({
 			clearSaveFx: storage.clearFx,
 			createResourceFx: Effect.fn("RendererRuntime.createResourceFx")((packageId: string) =>
 				acquireGameEngineResourceFx({
 					createGameFx: factory.createFx,
+					rememberPackageFx: lastPlayedPackage.writeFx,
 					packageId,
 				}),
 			),
@@ -184,7 +238,10 @@ const EditorBoardGameLayer = Layer.effect(
 				Effect.ensuring(Atom.set(EditorBoardGameResourceOwnerAtom, undefined)),
 			),
 	).pipe(Effect.map(({ owner }) => owner)),
-).pipe(Layer.provide(RendererAtomRegistryLayer));
+).pipe(
+	Layer.provide(RendererAtomRegistryLayer),
+	Layer.provideMerge(RendererPlatformCapabilitiesLayer),
+);
 
 /**
  * One process-lifetime Effect root for renderer-process capabilities and shell programs.
@@ -194,6 +251,13 @@ const EditorBoardGameLayer = Layer.effect(
  */
 export const RendererRuntime: ManagedRuntime.ManagedRuntime<
 	| SerapackCatalog
+	| ApplicationDiagnostics
+	| LastPlayedPackage
+	| GameIncidentStorage
+	| Clipboard
+	| CliInstallation
+	| ShellCompletionInstallation
+	| ApplicationUserData
 	| SerapackStorage
 	| GameSaveStorage
 	| InstalledGameFactory
@@ -218,6 +282,7 @@ export const RendererRuntime: ManagedRuntime.ManagedRuntime<
 	Layer.mergeAll(
 		RendererAtomRegistryLayer,
 		RendererProcessCapabilitiesLayer,
+		RendererPlatformCapabilitiesLayer,
 		EditorCapabilitiesLayer,
 		PreferencesLayer,
 		EditorBoardGameLayer,

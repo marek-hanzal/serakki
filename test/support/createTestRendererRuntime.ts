@@ -64,7 +64,30 @@ import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { createElectronGameSaveStorageFx } from "~/game-persistence/fx/createElectronGameSaveStorageFx";
 import { InstalledGameFactory } from "~/installed-game/service/InstalledGameFactory";
 
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
+import { createElectronLastPlayedPackageFx } from "~/installed-game/fx/createElectronLastPlayedPackageFx";
+import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
+import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
+import { Clipboard } from "~/clipboard/service/Clipboard";
+import { createElectronClipboardFx } from "~/clipboard/fx/createElectronClipboardFx";
+import { CliInstallation } from "~/cli-installation/service/CliInstallation";
+import { createElectronCliInstallationFx } from "~/cli-installation/fx/createElectronCliInstallationFx";
+import { ShellCompletionInstallation } from "~/cli-installation/service/ShellCompletionInstallation";
+import { createElectronShellCompletionInstallationFx } from "~/cli-installation/fx/createElectronShellCompletionInstallationFx";
+import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
+import { createElectronApplicationUserDataFx } from "~/application-data/fx/createElectronApplicationUserDataFx";
+
 export interface TestRendererRuntimeProps {
+	readonly applicationDiagnostics?: ApplicationDiagnostics;
+	readonly lastPlayedPackage?: LastPlayedPackage;
+	readonly gameIncidentStorage?: GameIncidentStorage;
+	readonly clipboard?: Clipboard;
+	readonly cliInstallation?: CliInstallation;
+	readonly shellCompletionInstallation?: ShellCompletionInstallation;
+	readonly applicationUserData?: ApplicationUserData;
+
 	readonly serapackStorage?: SerapackStorage;
 	readonly gameSaveStorage?: GameSaveStorage;
 	readonly serapackCatalog?: SerapackCatalog;
@@ -115,6 +138,28 @@ const UnavailableEditorBuildRepository: EditorBuildRepositoryService = {
 
 /** Creates one isolated renderer runtime with fresh Atom and Game lifecycle authorities. */
 export const createTestRendererRuntime = ({
+	applicationDiagnostics = Effect.runSync(
+		createElectronApplicationDiagnosticsFx(() =>
+			typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+		),
+	),
+	lastPlayedPackage = Effect.runSync(
+		createElectronLastPlayedPackageFx(() => window.serakki.launcher),
+	),
+	gameIncidentStorage = Effect.runSync(
+		createElectronGameIncidentStorageFx(() =>
+			typeof window === "undefined" ? undefined : window.serakki?.incident,
+		),
+	),
+	clipboard = Effect.runSync(createElectronClipboardFx(() => window.serakki.clipboard)),
+	cliInstallation = Effect.runSync(createElectronCliInstallationFx(() => window.serakki.cli)),
+	shellCompletionInstallation = Effect.runSync(
+		createElectronShellCompletionInstallationFx(() => window.serakki.cli.completion),
+	),
+	applicationUserData = Effect.runSync(
+		createElectronApplicationUserDataFx(() => window.serakki.userData),
+	),
+
 	serapackStorage = Effect.runSync(
 		createElectronSerapackStorageFx(() => window.serakki.serapack),
 	),
@@ -151,6 +196,14 @@ export const createTestRendererRuntime = ({
 	const rendererRuntime = ManagedRuntime.make(
 		Layer.mergeAll(
 			Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry),
+			Layer.succeed(ApplicationDiagnostics, applicationDiagnostics),
+			Layer.succeed(LastPlayedPackage, lastPlayedPackage),
+			Layer.succeed(GameIncidentStorage, gameIncidentStorage),
+			Layer.succeed(Clipboard, clipboard),
+			Layer.succeed(CliInstallation, cliInstallation),
+			Layer.succeed(ShellCompletionInstallation, shellCompletionInstallation),
+			Layer.succeed(ApplicationUserData, applicationUserData),
+
 			Layer.succeed(SerapackStorage, serapackStorage),
 			Layer.succeed(GameSaveStorage, gameSaveStorage),
 			Layer.succeed(InstalledGameFactory, {
@@ -188,7 +241,12 @@ export const createTestRendererRuntime = ({
 				EditorBoardGameResource,
 				Effect.acquireRelease(
 					editorBoardGameResource === undefined
-						? createEditorBoardGameResourceFx()
+						? createEditorBoardGameResourceFx().pipe(
+								Effect.provideService(
+									ApplicationDiagnostics,
+									applicationDiagnostics,
+								),
+							)
 						: Effect.succeed(editorBoardGameResource),
 					(owner) => owner.shutdownFx,
 				).pipe(Effect.tap((owner) => Atom.set(EditorBoardGameResourceOwnerAtom, owner))),

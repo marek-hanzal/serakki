@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { Effect, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { vi } from "vitest";
@@ -12,7 +14,16 @@ describe("createEditorBoardGameResourceFx release", () => {
 			const createResourceFx = vi.fn(() => Effect.fail(creationError));
 			const owner = yield* createEditorBoardGameResourceFx({
 				createResourceFx,
-			});
+			}).pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			);
 
 			yield* owner.syncFx(failedCreationProject);
 			expect((yield* SubscriptionRef.get(owner.state)).type).toBe("failed");

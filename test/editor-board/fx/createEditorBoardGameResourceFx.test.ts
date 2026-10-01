@@ -1,3 +1,6 @@
+import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Deferred, Effect, Fiber, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
@@ -36,8 +39,53 @@ afterEach(() => {
 });
 
 describe("Board Scenario createEditorBoardGameResourceFx", () => {
+	it("pins the selected diagnostics owner across deferred Board creation and release", async () => {
+		const records: DiagnosticRecord[] = [];
+		const diagnostics: ApplicationDiagnostics = {
+			writeApplicationLogFx: () => Effect.die("Unused application log"),
+			writeDiagnosticRecordFx: (record) =>
+				Effect.sync(() => {
+					records.push(record);
+				}),
+			openDirectoryFx: Effect.die("Unused directory"),
+			exportFx: Effect.die("Unused export"),
+		};
+		const owner = await Effect.runPromise(
+			createEditorBoardGameResourceFx().pipe(
+				Effect.provideService(ApplicationDiagnostics, diagnostics),
+			),
+		);
+		const decoy: ApplicationDiagnostics = {
+			...diagnostics,
+			writeDiagnosticRecordFx: () => Effect.die("Wrong diagnostics owner"),
+		};
+		await Effect.runPromise(
+			owner
+				.syncFx(createProject(1))
+				.pipe(Effect.provideService(ApplicationDiagnostics, decoy)),
+		);
+		const state = await Effect.runPromise(SubscriptionRef.get(owner.state));
+		expect(state.type).toBe("ready");
+		await Effect.runPromise(
+			owner.shutdownFx.pipe(Effect.provideService(ApplicationDiagnostics, decoy)),
+		);
+		expect(records.some((record) => record.event === "session-started")).toBe(true);
+		expect(records.some((record) => record.event === "session-ended")).toBe(true);
+	});
+
 	it("waits for the newly rendered Board scene before capturing after reset", async () => {
-		const owner = await Effect.runPromise(createEditorBoardGameResourceFx());
+		const owner = await Effect.runPromise(
+			createEditorBoardGameResourceFx().pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			),
+		);
 		const project = createProject(1);
 		await Effect.runPromise(owner.syncFx(project));
 		const first = await Effect.runPromise(SubscriptionRef.get(owner.state));
@@ -92,7 +140,18 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 		"captures ordered Board screenshots from the scene registered for the live session",
 		() =>
 			Effect.gen(function* () {
-				const owner = yield* createEditorBoardGameResourceFx();
+				const owner = yield* createEditorBoardGameResourceFx().pipe(
+					Effect.provideService(
+						ApplicationDiagnostics,
+						Effect.runSync(
+							createElectronApplicationDiagnosticsFx(() =>
+								typeof window === "undefined"
+									? undefined
+									: window.serakki?.diagnostics,
+							),
+						),
+					),
+				);
 				const project = createProject(1);
 				yield* owner.syncFx(project);
 				const state = yield* SubscriptionRef.get(owner.state);
@@ -147,7 +206,18 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 		"runs named snapshots and explicit-space template application in manual mode across a project refresh",
 		() =>
 			Effect.gen(function* () {
-				const owner = yield* createEditorBoardGameResourceFx();
+				const owner = yield* createEditorBoardGameResourceFx().pipe(
+					Effect.provideService(
+						ApplicationDiagnostics,
+						Effect.runSync(
+							createElectronApplicationDiagnosticsFx(() =>
+								typeof window === "undefined"
+									? undefined
+									: window.serakki?.diagnostics,
+							),
+						),
+					),
+				);
 				const project = createProject(1);
 				yield* owner.syncFx(project);
 				const result = yield* owner.runCommandsFx(project, [
@@ -212,7 +282,16 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 
 	it.effect("stops a batch at its first failed step without undoing its earlier template", () =>
 		Effect.gen(function* () {
-			const owner = yield* createEditorBoardGameResourceFx();
+			const owner = yield* createEditorBoardGameResourceFx().pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			);
 			const project = createProject(1);
 			yield* owner.syncFx(project);
 			const result = yield* owner.runCommandsFx(project, [
@@ -257,7 +336,16 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 	);
 	it.effect("resets inside a batch and continues against the fresh Board in manual mode", () =>
 		Effect.gen(function* () {
-			const owner = yield* createEditorBoardGameResourceFx();
+			const owner = yield* createEditorBoardGameResourceFx().pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			);
 			const project = createProject(1);
 			yield* owner.syncFx(project);
 			const before = yield* SubscriptionRef.get(owner.state);
@@ -314,7 +402,16 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 	);
 	it.effect("reset restores authored start and ignores requests from the discarded game", () =>
 		Effect.gen(function* () {
-			const owner = yield* createEditorBoardGameResourceFx();
+			const owner = yield* createEditorBoardGameResourceFx().pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			);
 			const project = createProject(1);
 			yield* owner.syncFx(project);
 			const before = yield* SubscriptionRef.get(owner.state);
@@ -378,7 +475,18 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					events.push(`create-${project.revision}`);
 					const game = yield* createEditorBoardGameFx({
 						project,
-					});
+					}).pipe(
+						Effect.provideService(
+							ApplicationDiagnostics,
+							Effect.runSync(
+								createElectronApplicationDiagnosticsFx(() =>
+									typeof window === "undefined"
+										? undefined
+										: window.serakki?.diagnostics,
+								),
+							),
+						),
+					);
 					const resource = yield* createGameEngineResourceFx(game);
 					if (project.revision !== 1) {
 						const disposeWithoutSaveFx = Effect.sync(() => {
@@ -411,7 +519,16 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 				});
 			const owner = yield* createEditorBoardGameResourceFx({
 				createResourceFx,
-			});
+			}).pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			);
 
 			yield* owner.syncFx(createProject(1));
 			yield* owner.syncFx(createProject(1));
@@ -460,7 +577,18 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					created.push(project.revision);
 					const game = yield* createEditorBoardGameFx({
 						project,
-					});
+					}).pipe(
+						Effect.provideService(
+							ApplicationDiagnostics,
+							Effect.runSync(
+								createElectronApplicationDiagnosticsFx(() =>
+									typeof window === "undefined"
+										? undefined
+										: window.serakki?.diagnostics,
+								),
+							),
+						),
+					);
 					const resource = yield* createGameEngineResourceFx(game);
 					const disposeWithoutSaveFx = Effect.sync(() => {
 						released.push(project.revision);
@@ -476,7 +604,16 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 				});
 			const owner = yield* createEditorBoardGameResourceFx({
 				createResourceFx,
-			});
+			}).pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			);
 			yield* owner.syncFx(createProject(1));
 			const before = yield* SubscriptionRef.get(owner.state);
 			if (before.type !== "ready") throw new Error("Initial editor game is missing.");
@@ -526,7 +663,18 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					created.push(project.revision);
 					const game = yield* createEditorBoardGameFx({
 						project,
-					});
+					}).pipe(
+						Effect.provideService(
+							ApplicationDiagnostics,
+							Effect.runSync(
+								createElectronApplicationDiagnosticsFx(() =>
+									typeof window === "undefined"
+										? undefined
+										: window.serakki?.diagnostics,
+								),
+							),
+						),
+					);
 					const resource = yield* createGameEngineResourceFx(game);
 					const disposeWithoutSaveFx = Effect.sync(() => {
 						released.push(project.revision);
@@ -542,7 +690,16 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 				});
 			const owner = yield* createEditorBoardGameResourceFx({
 				createResourceFx,
-			});
+			}).pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			);
 			yield* owner.syncFx(createProject(1));
 
 			yield* owner.advanceNoopFx(createProject(3), 2);
@@ -574,7 +731,18 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 						created.push(project.revision);
 						const game = yield* createEditorBoardGameFx({
 							project,
-						});
+						}).pipe(
+							Effect.provideService(
+								ApplicationDiagnostics,
+								Effect.runSync(
+									createElectronApplicationDiagnosticsFx(() =>
+										typeof window === "undefined"
+											? undefined
+											: window.serakki?.diagnostics,
+									),
+								),
+							),
+						);
 						const resource = yield* createGameEngineResourceFx(game);
 						if (project.revision !== 1) return resource;
 						const disposeWithoutSaveFx = Effect.suspend(() => {
@@ -595,7 +763,18 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					});
 				const owner = yield* createEditorBoardGameResourceFx({
 					createResourceFx,
-				});
+				}).pipe(
+					Effect.provideService(
+						ApplicationDiagnostics,
+						Effect.runSync(
+							createElectronApplicationDiagnosticsFx(() =>
+								typeof window === "undefined"
+									? undefined
+									: window.serakki?.diagnostics,
+							),
+						),
+					),
+				);
 
 				yield* owner.syncFx(createProject(1));
 				yield* owner.syncFx(createProject(2));
@@ -647,12 +826,32 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					}
 					const game = yield* createEditorBoardGameFx({
 						project,
-					});
+					}).pipe(
+						Effect.provideService(
+							ApplicationDiagnostics,
+							Effect.runSync(
+								createElectronApplicationDiagnosticsFx(() =>
+									typeof window === "undefined"
+										? undefined
+										: window.serakki?.diagnostics,
+								),
+							),
+						),
+					);
 					return yield* createGameEngineResourceFx(game);
 				});
 			const owner = yield* createEditorBoardGameResourceFx({
 				createResourceFx,
-			});
+			}).pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			);
 
 			yield* owner.syncFx(createProject(1));
 			yield* owner.syncFx(createProject(2));

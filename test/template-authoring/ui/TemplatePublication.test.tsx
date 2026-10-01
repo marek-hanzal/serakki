@@ -1,3 +1,6 @@
+import { Effect } from "effect";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 // @vitest-environment jsdom
 import { act, type ComponentProps } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -219,7 +222,16 @@ it("discards the retained draft and remounts from disk on explicit same-marker h
 			refreshEditorProjectFx({
 				projectId: "template-publication",
 				isNavigationPendingFn: () => false,
-			}),
+			}).pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			),
 		),
 	);
 	expect(RendererAtomRegistry.get(fixture.epochAtom)).toBe(1);

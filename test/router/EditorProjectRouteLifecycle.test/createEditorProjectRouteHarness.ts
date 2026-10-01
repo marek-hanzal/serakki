@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Deferred, Effect } from "effect";
@@ -95,7 +97,18 @@ export const createEditorProjectRouteHarness = async () => {
 					events.push(`create-${project.projectId}-r${project.revision}`);
 					const game = yield* createEditorBoardGameFx({
 						project,
-					});
+					}).pipe(
+						Effect.provideService(
+							ApplicationDiagnostics,
+							Effect.runSync(
+								createElectronApplicationDiagnosticsFx(() =>
+									typeof window === "undefined"
+										? undefined
+										: window.serakki?.diagnostics,
+								),
+							),
+						),
+					);
 					const resource = yield* createGameEngineResourceFx(game);
 					const disposeWithoutSaveFx = Effect.gen(function* () {
 						events.push(`release-start-${project.projectId}-r${project.revision}`);
@@ -114,7 +127,16 @@ export const createEditorProjectRouteHarness = async () => {
 						},
 					} satisfies GameEngineResource<EditorBoardGame>;
 				}),
-		}),
+		}).pipe(
+			Effect.provideService(
+				ApplicationDiagnostics,
+				Effect.runSync(
+					createElectronApplicationDiagnosticsFx(() =>
+						typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+					),
+				),
+			),
+		),
 	);
 	const trackedOwner: EditorBoardGameResource = {
 		...owner,

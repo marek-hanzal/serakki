@@ -1,3 +1,6 @@
+import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -56,12 +59,28 @@ describe("Game diagnostics fail-stop", () => {
 		});
 		const diagnostics = Effect.runSync(
 			installGameDiagnosticsFx({
-				serapack: testSerapack,
-				config: prepareGameConfigFn(config),
-				restored: false,
-				runRendererEffectFn,
-				session,
-			}),
+				...{
+					serapack: testSerapack,
+					config: prepareGameConfigFn(config),
+					restored: false,
+					runRendererEffectFn,
+					session,
+				},
+				incidentStorage: Effect.runSync(
+					createElectronGameIncidentStorageFx(() =>
+						typeof window === "undefined" ? undefined : window.serakki?.incident,
+					),
+				),
+			}).pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			),
 		);
 
 		try {

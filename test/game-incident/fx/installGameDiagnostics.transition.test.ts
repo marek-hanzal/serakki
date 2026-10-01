@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -67,7 +69,16 @@ const createDiagnosticSessionFn = async (
 			projectRevision: 1,
 			restored: false,
 			runRendererEffectFn: (effect) => Effect.runSync(effect),
-		}),
+		}).pipe(
+			Effect.provideService(
+				ApplicationDiagnostics,
+				Effect.runSync(
+					createElectronApplicationDiagnosticsFx(() =>
+						typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+					),
+				),
+			),
+		),
 	);
 	return {
 		session,

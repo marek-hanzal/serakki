@@ -4,9 +4,7 @@ import { formatGameIncidentTextBundleFn } from "~/game-incident/fn/formatGameInc
 import type { GameIncidentReport } from "~/game-incident/type/GameIncidentReport";
 import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
 
-const reportIncidentWriteFailureFn = (cause: unknown) => {
-	console.warn("Serakki could not write the latest game incident.", cause);
-};
+import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 
 export namespace writeLastGameIncidentFx {
 	export interface Props {
@@ -22,19 +20,14 @@ export const writeLastGameIncidentFx = Effect.fnUntraced(function* ({
 	report,
 	saveBytes,
 }: writeLastGameIncidentFx.Props) {
-	yield* Effect.sync(() => {
-		const writer = window.serakki?.incident;
-		if (writer === undefined) return;
-		void writer
-			.writeFn({
-				serapack: {
-					packageId: serapack.packageId,
-					contentHash: serapack.contentHash,
-					source: serapack.source,
-				},
-				saveBytes: new Uint8Array(saveBytes),
-				text: formatGameIncidentTextBundleFn(report),
-			})
-			.catch(reportIncidentWriteFailureFn);
+	const storage = yield* GameIncidentStorage;
+	yield* storage.writeFx({
+		serapack: {
+			packageId: serapack.packageId,
+			contentHash: serapack.contentHash,
+			source: serapack.source,
+		},
+		saveBytes: new Uint8Array(saveBytes),
+		text: formatGameIncidentTextBundleFn(report),
 	});
 });

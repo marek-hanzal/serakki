@@ -1,3 +1,9 @@
+import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
+import type { GameIncidentWrite } from "~electron/contract/incident/GameIncidentWrite";
+import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
+import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { Clock, Effect, Exit } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createInstalledGameFactoryFx } from "~/installed-game/fx/createInstalledGameFactoryFx";
@@ -104,7 +110,7 @@ const createFixture = () => {
 	};
 };
 
-it("creates fresh isolated sessions with captured storage, Clock and identity after caller replacement", async () => {
+it("creates fresh isolated sessions and pins storage, runtime services and diagnostics across later callbacks", async () => {
 	const fixture = createFixture();
 	const clock = Effect.runSync(Clock.Clock);
 	const decoyClock: Clock.Clock = {
@@ -118,12 +124,32 @@ it("creates fresh isolated sessions with captured storage, Clock and identity af
 	};
 	let sequence = 0;
 	const identityFx = Effect.sync(() => `factory:${++sequence}`);
+	const records: DiagnosticRecord[] = [];
+	const incidents: GameIncidentWrite[] = [];
+	const diagnostics: ApplicationDiagnostics = {
+		writeApplicationLogFx: () => Effect.die("Unused application log"),
+		writeDiagnosticRecordFx: (record) =>
+			Effect.sync(() => {
+				records.push(record);
+			}),
+		openDirectoryFx: Effect.die("Unused directory"),
+		exportFx: Effect.die("Unused export"),
+	};
+	const incidentStorage: GameIncidentStorage = {
+		writeFx: (incident) =>
+			Effect.sync(() => {
+				incidents.push(incident);
+			}),
+	};
+
 	const factory = await Effect.runPromise(
 		createInstalledGameFactoryFx(Effect.runSync).pipe(
 			Effect.provideService(SerapackStorage, fixture.serapackStorage),
 			Effect.provideService(GameSaveStorage, fixture.saveStorage),
 			Effect.provideService(Clock.Clock, clock),
 			Effect.provideService(RuntimeIdentityFx, identityFx),
+			Effect.provideService(ApplicationDiagnostics, diagnostics),
+			Effect.provideService(GameIncidentStorage, incidentStorage),
 		),
 	);
 	const run = <A, E>(effect: Effect.Effect<A, E>) =>
@@ -133,6 +159,13 @@ it("creates fresh isolated sessions with captured storage, Clock and identity af
 				Effect.provideService(GameSaveStorage, fixture.decoySaveStorage),
 				Effect.provideService(RuntimeIdentityFx, Effect.die("Decoy identity")),
 				Effect.provideService(Clock.Clock, decoyClock),
+				Effect.provideService(ApplicationDiagnostics, {
+					...diagnostics,
+					writeDiagnosticRecordFx: () => Effect.die("Decoy diagnostics"),
+				}),
+				Effect.provideService(GameIncidentStorage, {
+					writeFx: () => Effect.die("Decoy incident archive"),
+				}),
 			),
 		);
 	const first = await run(factory.createFx(fixture.packageId));
@@ -173,6 +206,11 @@ it("creates fresh isolated sessions with captured storage, Clock and identity af
 		expect(fixture.calls).toContain("write:manual");
 		expect(fixture.calls).toContain("list");
 		expect(fixture.calls).toContain("restore");
+		first.failStopFn("tick", new Error("Factory-selected failed session"));
+		expect(records.filter((record) => record.event === "session-started")).toHaveLength(2);
+		expect(records.some((record) => record.event === "session-failed")).toBe(true);
+		expect(incidents).toHaveLength(1);
+		expect(incidents[0]?.serapack.packageId).toBe(fixture.packageId);
 	} finally {
 		await run(first.disposeWithoutSaveFx);
 		await run(second.disposeWithoutSaveFx);
@@ -182,10 +220,29 @@ it("creates fresh isolated sessions with captured storage, Clock and identity af
 it("resets and recovers failed bootstrap in the same captured save store used by Game creation", async () => {
 	const fixture = createFixture();
 	const factory = await Effect.runPromise(
-		createInstalledGameFactoryFx(Effect.runSync).pipe(
-			Effect.provideService(SerapackStorage, fixture.serapackStorage),
-			Effect.provideService(GameSaveStorage, fixture.saveStorage),
-		),
+		createInstalledGameFactoryFx(Effect.runSync)
+			.pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+				Effect.provideService(
+					GameIncidentStorage,
+					Effect.runSync(
+						createElectronGameIncidentStorageFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.incident,
+						),
+					),
+				),
+			)
+			.pipe(
+				Effect.provideService(SerapackStorage, fixture.serapackStorage),
+				Effect.provideService(GameSaveStorage, fixture.saveStorage),
+			),
 	);
 	const harness = createHarness(
 		(packageId) =>

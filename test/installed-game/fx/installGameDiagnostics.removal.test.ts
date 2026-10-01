@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Exit } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
@@ -101,7 +103,16 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 					return () => undefined;
 				},
 			},
-		}),
+		}).pipe(
+			Effect.provideService(
+				ApplicationDiagnostics,
+				Effect.runSync(
+					createElectronApplicationDiagnosticsFx(() =>
+						typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+					),
+				),
+			),
+		),
 	);
 	expect(accepted.filter((record) => record.category[1] === "removal")).toHaveLength(0);
 	listenerFn?.(transition);

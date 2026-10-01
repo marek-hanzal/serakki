@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 // @vitest-environment jsdom
 
@@ -72,7 +74,18 @@ it("rereads retained Notes after hard Refresh without an authoring revision chan
 	const registry = AtomRegistry.make({
 		scheduleTask,
 	});
-	const board = Effect.runSync(createEditorBoardGameResourceFx());
+	const board = Effect.runSync(
+		createEditorBoardGameResourceFx().pipe(
+			Effect.provideService(
+				ApplicationDiagnostics,
+				Effect.runSync(
+					createElectronApplicationDiagnosticsFx(() =>
+						typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+					),
+				),
+			),
+		),
+	);
 	const host = document.createElement("div");
 	document.body.append(host);
 	const root = createRoot(host);
@@ -105,35 +118,48 @@ it("rereads retained Notes after hard Refresh without an authoring revision chan
 				refreshEditorProjectFx({
 					projectId: project.projectId,
 					isNavigationPendingFn: () => false,
-				}).pipe(
-					Effect.provideService(EditorBoardGameResource, board),
-					Effect.provideService(AtomRegistry.AtomRegistry, registry),
-					Effect.provideService(
-						EditorProjectHost,
-						Effect.runSync(
-							createElectronEditorProjectHostFx(() => window.serakki.editor),
+				})
+					.pipe(
+						Effect.provideService(
+							ApplicationDiagnostics,
+							Effect.runSync(
+								createElectronApplicationDiagnosticsFx(() =>
+									typeof window === "undefined"
+										? undefined
+										: window.serakki?.diagnostics,
+								),
+							),
+						),
+					)
+					.pipe(
+						Effect.provideService(EditorBoardGameResource, board),
+						Effect.provideService(AtomRegistry.AtomRegistry, registry),
+						Effect.provideService(
+							EditorProjectHost,
+							Effect.runSync(
+								createElectronEditorProjectHostFx(() => window.serakki.editor),
+							),
+						),
+						Effect.provideService(ProjectRepository, {
+							...UnusedEditorProjectRepository,
+							awaitIdleFx: Effect.void,
+							createProjectFx: () => Effect.die("Unexpected project creation."),
+							deleteItemFx: () => Effect.die("Unexpected item deletion."),
+							listProjectsFx: Effect.die("Unexpected project listing."),
+							readProjectFx: () => Effect.die("Unexpected project read."),
+							replaceConfigFx: () => Effect.die("Unexpected config replacement."),
+							replaceResourceFx: () => Effect.die("Unexpected resource replacement."),
+							upsertItemFx: () => Effect.die("Unexpected item write."),
+						}),
+						Effect.provideService(
+							ProjectWriteAdmission,
+							Effect.runSync(createProjectWriteAdmissionFx),
+						),
+						Effect.provideService(
+							EditorUnsavedChanges,
+							Effect.runSync(createEditorUnsavedChangesOwnerFx()),
 						),
 					),
-					Effect.provideService(ProjectRepository, {
-						...UnusedEditorProjectRepository,
-						awaitIdleFx: Effect.void,
-						createProjectFx: () => Effect.die("Unexpected project creation."),
-						deleteItemFx: () => Effect.die("Unexpected item deletion."),
-						listProjectsFx: Effect.die("Unexpected project listing."),
-						readProjectFx: () => Effect.die("Unexpected project read."),
-						replaceConfigFx: () => Effect.die("Unexpected config replacement."),
-						replaceResourceFx: () => Effect.die("Unexpected resource replacement."),
-						upsertItemFx: () => Effect.die("Unexpected item write."),
-					}),
-					Effect.provideService(
-						ProjectWriteAdmission,
-						Effect.runSync(createProjectWriteAdmissionFx),
-					),
-					Effect.provideService(
-						EditorUnsavedChanges,
-						Effect.runSync(createEditorUnsavedChangesOwnerFx()),
-					),
-				),
 			);
 		});
 		expect(registry.get(EditorProjectAtom(project.projectId))?.revision).toBe(project.revision);

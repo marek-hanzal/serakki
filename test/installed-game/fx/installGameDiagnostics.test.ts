@@ -1,3 +1,6 @@
+import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TickFx } from "~/game-tick/service/TickFx";
 import type { TickPerformance } from "~/game-tick/type/TickPerformance";
@@ -136,12 +139,28 @@ describe("Game diagnostics", () => {
 		>;
 		const diagnostics = Effect.runSync(
 			installGameDiagnosticsFx({
-				serapack: testSerapack,
-				config: prepareGameConfigFn(createJobTestConfig()),
-				restored: true,
-				runRendererEffectFn,
-				session,
-			}),
+				...{
+					serapack: testSerapack,
+					config: prepareGameConfigFn(createJobTestConfig()),
+					restored: true,
+					runRendererEffectFn,
+					session,
+				},
+				incidentStorage: Effect.runSync(
+					createElectronGameIncidentStorageFx(() =>
+						typeof window === "undefined" ? undefined : window.serakki?.incident,
+					),
+				),
+			}).pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			),
 		);
 
 		expect(write.mock.calls.map(([record]) => record.event)).toEqual([

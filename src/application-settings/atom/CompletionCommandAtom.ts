@@ -1,30 +1,26 @@
 import { Effect } from "effect";
-
-import type { CompletionStatus } from "~electron/contract/cli/CompletionStatus";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { ShellCompletionInstallation } from "~/cli-installation/service/ShellCompletionInstallation";
 import { createCliCommandAtomFx } from "~/application-settings/fx/createCliCommandAtomFx";
 
-/** Owns the Settings command sequence for the current shell completion file. */
+/** Owns one Settings command sequence; the native capability resolves at execution. */
 export const CompletionCommandAtom = Effect.runSync(
-	createCliCommandAtomFx({
+	createCliCommandAtomFx(RendererCommandRuntime, {
 		readFx: () =>
-			Effect.tryPromise({
-				try: (): Promise<CompletionStatus> => window.serakki.cli.completion.statusFn(),
-				catch: (cause) => cause,
+			Effect.gen(function* () {
+				return yield* (yield* ShellCompletionInstallation).readFx;
 			}),
 		installFx: () =>
-			Effect.tryPromise({
-				try: (): Promise<CompletionStatus> => window.serakki.cli.completion.installFn(),
-				catch: (cause) => cause,
+			Effect.gen(function* () {
+				return yield* (yield* ShellCompletionInstallation).installFx;
 			}),
 		replaceFx: () =>
-			Effect.tryPromise({
-				try: (): Promise<CompletionStatus> => window.serakki.cli.completion.replaceFn(),
-				catch: (cause) => cause,
+			Effect.gen(function* () {
+				return yield* (yield* ShellCompletionInstallation).replaceFx;
 			}),
 		uninstallFx: () =>
-			Effect.tryPromise({
-				try: (): Promise<CompletionStatus> => window.serakki.cli.completion.uninstallFn(),
-				catch: (cause) => cause,
+			Effect.gen(function* () {
+				return yield* (yield* ShellCompletionInstallation).uninstallFx;
 			}),
 	}),
 );

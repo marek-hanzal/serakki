@@ -1,3 +1,7 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
+import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Cause, Effect, Exit, Option } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,10 +30,29 @@ const createGameFx = ({
 	createGameFromPackageFx({
 		...props,
 		runRendererEffectFn: Effect.runSync,
-	}).pipe(
-		Effect.provideService(SerapackStorage, serapackStorage),
-		Effect.provideService(GameSaveStorage, saveStorage),
-	);
+	})
+		.pipe(
+			Effect.provideService(
+				ApplicationDiagnostics,
+				Effect.runSync(
+					createElectronApplicationDiagnosticsFx(() =>
+						typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+					),
+				),
+			),
+			Effect.provideService(
+				GameIncidentStorage,
+				Effect.runSync(
+					createElectronGameIncidentStorageFx(() =>
+						typeof window === "undefined" ? undefined : window.serakki?.incident,
+					),
+				),
+			),
+		)
+		.pipe(
+			Effect.provideService(SerapackStorage, serapackStorage),
+			Effect.provideService(GameSaveStorage, saveStorage),
+		);
 
 const createStorages = async (version = "1.0", introduction?: string) => {
 	const file: SerapackStorage.LoadedFile = {

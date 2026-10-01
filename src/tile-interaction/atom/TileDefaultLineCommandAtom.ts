@@ -1,3 +1,4 @@
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { Cause, Effect, Exit } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
@@ -67,7 +68,7 @@ export const TileDefaultLineCommandAtom = RendererRuntime.runSync(
 		const fatalCauseAtom = Atom.make<Cause.Cause<unknown> | undefined>(undefined).pipe(
 			Atom.setIdleTTL(0),
 		);
-		const runnerAtom = Atom.fn(
+		const runnerAtom = RendererCommandRuntime.fn(
 			(command: AdmittedQueueCommand) =>
 				Effect.gen(function* () {
 					const exit = yield* Effect.exit(

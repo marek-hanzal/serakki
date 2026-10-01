@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
@@ -93,7 +95,20 @@ describe("saveProjectConfigFx", () => {
 					Effect.provideService(ProjectRepository, repository),
 					Effect.provideService(
 						EditorBoardGameResource,
-						Effect.runSync(createEditorBoardGameResourceFx()),
+						Effect.runSync(
+							createEditorBoardGameResourceFx().pipe(
+								Effect.provideService(
+									ApplicationDiagnostics,
+									Effect.runSync(
+										createElectronApplicationDiagnosticsFx(() =>
+											typeof window === "undefined"
+												? undefined
+												: window.serakki?.diagnostics,
+										),
+									),
+								),
+							),
+						),
 					),
 					Effect.provideService(AtomRegistry.AtomRegistry, registry),
 					Effect.provideService(
@@ -152,7 +167,20 @@ describe("saveProjectConfigFx", () => {
 					Effect.provideService(ProjectRepository, repository),
 					Effect.provideService(
 						EditorBoardGameResource,
-						Effect.runSync(createEditorBoardGameResourceFx()),
+						Effect.runSync(
+							createEditorBoardGameResourceFx().pipe(
+								Effect.provideService(
+									ApplicationDiagnostics,
+									Effect.runSync(
+										createElectronApplicationDiagnosticsFx(() =>
+											typeof window === "undefined"
+												? undefined
+												: window.serakki?.diagnostics,
+										),
+									),
+								),
+							),
+						),
 					),
 					Effect.provideService(AtomRegistry.AtomRegistry, registry),
 					Effect.provideService(
@@ -197,7 +225,20 @@ describe("saveProjectConfigFx", () => {
 					Effect.provideService(ProjectRepository, repository),
 					Effect.provideService(
 						EditorBoardGameResource,
-						Effect.runSync(createEditorBoardGameResourceFx()),
+						Effect.runSync(
+							createEditorBoardGameResourceFx().pipe(
+								Effect.provideService(
+									ApplicationDiagnostics,
+									Effect.runSync(
+										createElectronApplicationDiagnosticsFx(() =>
+											typeof window === "undefined"
+												? undefined
+												: window.serakki?.diagnostics,
+										),
+									),
+								),
+							),
+						),
 					),
 					Effect.provideService(AtomRegistry.AtomRegistry, registry),
 					Effect.provideService(

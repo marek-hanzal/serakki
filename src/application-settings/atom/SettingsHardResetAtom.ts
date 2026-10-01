@@ -1,3 +1,5 @@
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
 import { Cause, Effect, Exit } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
@@ -14,14 +16,10 @@ const stateAtom = Atom.make<HardResetState>({
 	kind: "idle",
 }).pipe(Atom.keepAlive);
 
-const runnerAtom = Atom.fn((_: void) =>
+const runnerAtom = RendererCommandRuntime.fn((_: void) =>
 	Effect.gen(function* () {
-		const result = yield* Effect.exit(
-			Effect.tryPromise({
-				try: () => window.serakki.userData.hardResetFn(),
-				catch: (cause) => cause,
-			}),
-		);
+		const userData = yield* ApplicationUserData;
+		const result = yield* Effect.exit(userData.hardResetFx);
 		if (Exit.isFailure(result)) {
 			if (Cause.hasInterruptsOnly(result.cause)) return yield* Effect.failCause(result.cause);
 			yield* Atom.set(stateAtom, {

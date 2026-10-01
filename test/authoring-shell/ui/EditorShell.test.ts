@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { createSimpleItem } from "~test/game-config-validation/support/gameValidationTestSource";
 // @vitest-environment jsdom
 
@@ -359,7 +361,16 @@ describe("EditorShell", () => {
 		const replacementFx = refreshEditorProjectFx({
 			isNavigationPendingFn: () => router.state.status === "pending",
 			projectId: "editor-test",
-		});
+		}).pipe(
+			Effect.provideService(
+				ApplicationDiagnostics,
+				Effect.runSync(
+					createElectronApplicationDiagnosticsFx(() =>
+						typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+					),
+				),
+			),
+		);
 		const repository = RendererRuntime.runSync(ProjectRepository);
 		const pending = RendererRuntime.runPromiseExit(
 			replacementFx.pipe(

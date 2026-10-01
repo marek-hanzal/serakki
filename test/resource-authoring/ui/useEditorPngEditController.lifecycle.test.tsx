@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
@@ -84,7 +86,18 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { createEditorBoardGameResourceFx } = await import(
 		"~/editor-board/fx/createEditorBoardGameResourceFx"
 	);
-	const board = Effect.runSync(createEditorBoardGameResourceFx());
+	const board = Effect.runSync(
+		createEditorBoardGameResourceFx().pipe(
+			Effect.provideService(
+				ApplicationDiagnostics,
+				Effect.runSync(
+					createElectronApplicationDiagnosticsFx(() =>
+						typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+					),
+				),
+			),
+		),
+	);
 	const resourceFiles = Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki));
 	const admission = Effect.runSync(createProjectWriteAdmissionFx);
 	const repository = {

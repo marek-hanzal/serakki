@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
@@ -99,7 +101,20 @@ it("commits an Image title and native-aspect PNG together while preserving the c
 				Effect.provideService(ProjectRepository, repository),
 				Effect.provideService(
 					EditorBoardGameResource,
-					Effect.runSync(createEditorBoardGameResourceFx()),
+					Effect.runSync(
+						createEditorBoardGameResourceFx().pipe(
+							Effect.provideService(
+								ApplicationDiagnostics,
+								Effect.runSync(
+									createElectronApplicationDiagnosticsFx(() =>
+										typeof window === "undefined"
+											? undefined
+											: window.serakki?.diagnostics,
+									),
+								),
+							),
+						),
+					),
 				),
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 				Effect.provideService(

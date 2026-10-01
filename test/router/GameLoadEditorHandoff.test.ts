@@ -1,3 +1,5 @@
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
@@ -51,12 +53,34 @@ describe("game load editor handoff", () => {
 		const createEditorResourceFx = vi.fn((candidate: Project) =>
 			createEditorBoardGameFx({
 				project: candidate,
-			}).pipe(Effect.flatMap((game) => createGameEngineResourceFx(game))),
+			})
+				.pipe(
+					Effect.provideService(
+						ApplicationDiagnostics,
+						Effect.runSync(
+							createElectronApplicationDiagnosticsFx(() =>
+								typeof window === "undefined"
+									? undefined
+									: window.serakki?.diagnostics,
+							),
+						),
+					),
+				)
+				.pipe(Effect.flatMap((game) => createGameEngineResourceFx(game))),
 		);
 		const editorOwner = await Effect.runPromise(
 			createEditorBoardGameResourceFx({
 				createResourceFx: createEditorResourceFx,
-			}),
+			}).pipe(
+				Effect.provideService(
+					ApplicationDiagnostics,
+					Effect.runSync(
+						createElectronApplicationDiagnosticsFx(() =>
+							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						),
+					),
+				),
+			),
 		);
 		const { rendererRuntime, router } = createHarness(
 			`/action/load-game/${packageId}`,

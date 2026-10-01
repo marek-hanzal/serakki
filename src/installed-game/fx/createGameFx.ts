@@ -10,6 +10,7 @@ import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { discardGameBootstrapFx } from "~/playable-game/fx/discardGameBootstrapFx";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
 import { RuntimeSaveFx } from "~/game-persistence/service/RuntimeSaveFx";
+import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
@@ -49,6 +50,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 	});
 	const saveStorage = yield* GameSaveStorage;
 	const identityFx = yield* RuntimeIdentityFx;
+	const incidentStorage = yield* GameIncidentStorage;
 	const saveKey: GameSaveStorage.Key = {
 		packageId: loaded.descriptor.packageId,
 	};
@@ -141,6 +143,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 		}
 
 		const diagnostics = yield* installGameDiagnosticsFx({
+			incidentStorage,
 			serapack: loaded.descriptor,
 			config,
 			restored: state !== undefined,
