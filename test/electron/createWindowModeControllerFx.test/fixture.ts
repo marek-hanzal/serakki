@@ -1,5 +1,5 @@
 import type { BrowserWindow } from "electron";
-import { Effect } from "effect";
+import { Clock, Effect } from "effect";
 import { EventEmitter } from "node:events";
 import { vi } from "vitest";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
@@ -9,12 +9,14 @@ import type { WindowPreferences } from "~electron/main/window/createFilesystemWi
 export const createHarness = (
 	initialMode: WindowModeSchema.Type,
 	{
+		clock,
 		deferFullscreenStateUntilEvent = false,
 		deferMaximizeStateUntilEvent = false,
 		fullscreen = initialMode === "fullscreen",
 		synchronousFullscreenEvent = false,
 		writeModeFx,
 	}: {
+		readonly clock?: Clock.Clock;
 		readonly deferFullscreenStateUntilEvent?: boolean;
 		readonly deferMaximizeStateUntilEvent?: boolean;
 		readonly fullscreen?: boolean;
@@ -68,12 +70,15 @@ export const createHarness = (
 		}),
 		// biome-ignore lint/nursery/noUnsafeTypeAssertion: This headless EventEmitter models only the native window operations exercised by mode transitions; Electron cannot create a real BrowserWindow in this test process.
 	}) as unknown as BrowserWindow;
+	const createControllerFx = createWindowModeControllerFx({
+		initialMode,
+		window,
+		windowPreferences,
+	});
 	const controller = Effect.runSync(
-		createWindowModeControllerFx({
-			initialMode,
-			window,
-			windowPreferences,
-		}),
+		clock === undefined
+			? createControllerFx
+			: createControllerFx.pipe(Effect.provideService(Clock.Clock, clock)),
 	);
 
 	return {

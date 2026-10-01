@@ -2,7 +2,6 @@ import { screen, type BrowserWindow } from "electron";
 import { Cause, Deferred, Effect, Exit, FiberHandle, Scope, SynchronizedRef } from "effect";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import { ElectronMainRuntime } from "../ElectronMainRuntime";
 import type { WindowPreferences } from "./createFilesystemWindowPreferencesFx";
 import { calculateInitialWindowBoundsFn } from "./fn/calculateInitialWindowBoundsFn";
 
@@ -32,6 +31,8 @@ export const createWindowModeControllerFx = Effect.fn("createWindowModeControlle
 		readonly windowPreferences: WindowPreferences;
 	}) =>
 		Effect.gen(function* () {
+			// Native callbacks re-enter the construction host; the window still owns its transition scope.
+			const runPromiseFn = Effect.runPromiseWith(yield* Effect.context());
 			let currentMode = initialMode;
 			let revision = 0;
 			let closed = false;
@@ -231,24 +232,20 @@ export const createWindowModeControllerFx = Effect.fn("createWindowModeControlle
 
 			window.on("enter-full-screen", () => {
 				const acknowledgement = nativeFullscreenAcknowledgements.delete(true);
-				void ElectronMainRuntime.runPromise(
-					handleFullscreenEventFx(true, acknowledgement),
-				).catch((cause) =>
+				void runPromiseFn(handleFullscreenEventFx(true, acknowledgement)).catch((cause) =>
 					console.error("Serakki could not reconcile the native window mode.", cause),
 				);
 			});
 			window.on("leave-full-screen", () => {
 				const acknowledgement = nativeFullscreenAcknowledgements.delete(false);
-				void ElectronMainRuntime.runPromise(
-					handleFullscreenEventFx(false, acknowledgement),
-				).catch((cause) =>
+				void runPromiseFn(handleFullscreenEventFx(false, acknowledgement)).catch((cause) =>
 					console.error("Serakki could not reconcile the native window mode.", cause),
 				);
 			});
 			const onWindowedModeChangedFn = (mode: WindowedMode) => {
 				const acknowledgement = nativeWindowedAcknowledgements.delete(mode);
 				if (window.isFullScreen() || applyingWindowedMode) return;
-				void ElectronMainRuntime.runPromise(
+				void runPromiseFn(
 					Effect.gen(function* () {
 						if (acknowledgement) {
 							if (
@@ -269,7 +266,7 @@ export const createWindowModeControllerFx = Effect.fn("createWindowModeControlle
 			window.on("unmaximize", () => onWindowedModeChangedFn("default"));
 			window.once("closed", () => {
 				closed = true;
-				void ElectronMainRuntime.runPromise(Scope.close(controllerScope, Exit.void));
+				void runPromiseFn(Scope.close(controllerScope, Exit.void));
 			});
 			window.webContents.on("before-input-event", (event, input) => {
 				if (input.type !== "keyDown" || input.isAutoRepeat) return;
@@ -277,7 +274,7 @@ export const createWindowModeControllerFx = Effect.fn("createWindowModeControlle
 					input.key === "F11" || (input.alt && input.key === "Enter");
 				if (!isFullscreenToggle) return;
 				event.preventDefault();
-				void ElectronMainRuntime.runPromise(
+				void runPromiseFn(
 					requestModeFx(
 						currentMode === "fullscreen" ? previousWindowedMode : "fullscreen",
 					),

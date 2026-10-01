@@ -1,4 +1,4 @@
-import { Deferred, Effect, Result } from "effect";
+import { Clock, Deferred, Effect, Result } from "effect";
 import { TestClock } from "effect/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
@@ -42,6 +42,51 @@ const withClock = <A, E>(program: Effect.Effect<A, E>) =>
 	);
 
 describe("createWindowModeControllerFx", () => {
+	it("uses construction-host time for native shortcuts and cancels its transition on close", async () => {
+		const timedOut = Deferred.makeUnsafe<void>();
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {
+			Effect.runSync(Deferred.succeed(timedOut, undefined));
+		});
+		await withClock(
+			Effect.gen(function* () {
+				const clock = yield* Clock.Clock;
+				const harness = createHarness("default", {
+					clock,
+					deferFullscreenStateUntilEvent: true,
+				});
+				const event = {
+					preventDefault: vi.fn(),
+				};
+				harness.emitShortcut(event, {
+					type: "keyDown",
+					key: "F11",
+					alt: false,
+					isAutoRepeat: false,
+				});
+				yield* TestClock.adjust(5_000);
+				yield* Deferred.await(timedOut);
+				expect(harness.writes).toEqual([
+					"fullscreen",
+				]);
+				expect(warn).toHaveBeenCalledOnce();
+				expect(event.preventDefault).toHaveBeenCalledOnce();
+				const closing = createHarness("default", {
+					clock,
+					deferFullscreenStateUntilEvent: true,
+				});
+				closing.emitShortcut(event, {
+					type: "keyDown",
+					key: "F11",
+					alt: false,
+					isAutoRepeat: false,
+				});
+				expect(closing.setFullScreen).toHaveBeenCalledWith(true);
+				closing.emit("closed");
+				yield* TestClock.adjust(5_000);
+				expect(warn).toHaveBeenCalledOnce();
+			}),
+		);
+	});
 	it("saves and completes without waiting for delayed native fullscreen state", async () => {
 		const harness = createHarness("default", {
 			deferFullscreenStateUntilEvent: true,
