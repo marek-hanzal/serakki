@@ -3,7 +3,7 @@ import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostic
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { Cause, Effect, Exit, Option } from "effect";
+import { Cause, Effect, Exit, Fiber, Option } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
@@ -55,7 +55,9 @@ const createGameFx = ({
 		);
 
 const createStorages = async (version = "1.0", introduction?: string) => {
+	const releaseInstallationsFx = vi.fn(() => Effect.void);
 	const file: SerapackStorage.LoadedFile = {
+		installationLeaseId: "installation:test",
 		packageId: testSerapackConfig.meta.id,
 		filename: "test.serapack",
 		contentHash: "a".repeat(64),
@@ -89,6 +91,7 @@ const createStorages = async (version = "1.0", introduction?: string) => {
 		overridesBundled: false,
 	};
 	const serapackStorage: SerapackStorage = {
+		releaseInstallationsFx,
 		listFx: Effect.succeed([
 			file,
 		]),
@@ -124,6 +127,7 @@ const createStorages = async (version = "1.0", introduction?: string) => {
 	};
 	return {
 		serapackStorage,
+		releaseInstallationsFx,
 		descriptor: file,
 		packageId: file.packageId,
 		saveKey: {
@@ -433,6 +437,7 @@ describe("createGameFx", () => {
 
 		await expect(Effect.runPromise(game.disposeFx)).rejects.toThrow("disk full");
 		expect(writes).toBe(1);
+		expect(storages.releaseInstallationsFx).not.toHaveBeenCalled();
 		expect(diagnosticWrites.some(({ event }) => event === "session-ended")).toBe(false);
 		expect(game.getResourceUrlFn("artwork:water")).toBe(resourceUrl);
 		expect(revokeObjectUrl).not.toHaveBeenCalled();
@@ -455,6 +460,9 @@ describe("createGameFx", () => {
 
 		await expect(Effect.runPromise(game.disposeFx)).resolves.toBeUndefined();
 		expect(writes).toBe(2);
+		expect(storages.releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+			"installation:test",
+		]);
 		expect(diagnosticWrites.filter(({ event }) => event === "session-ended")).toEqual([
 			expect.objectContaining({
 				data: expect.objectContaining({
@@ -498,8 +506,12 @@ describe("createGameFx", () => {
 			}),
 		);
 		await expect(Effect.runPromise(game.disposeFx)).rejects.toThrow("disk still full");
+		expect(storages.releaseInstallationsFx).not.toHaveBeenCalled();
 		expect(revokeObjectUrl).not.toHaveBeenCalled();
 		await expect(Effect.runPromise(game.disposeWithoutSaveFx)).resolves.toBeUndefined();
+		expect(storages.releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+			"installation:test",
+		]);
 		expect(revokeObjectUrl).not.toHaveBeenCalled();
 		expect(() => game.getResourceUrlFn("artwork:water")).toThrow(
 			"Game resource artwork:water is unavailable.",
@@ -533,9 +545,36 @@ describe("createGameFx", () => {
 		if (!(failure.value instanceof GameSaveBootstrapError))
 			throw new Error("Expected GameSaveBootstrapError.");
 		expect(failure.value.saveKey).toEqual(storages.saveKey);
+		expect(storages.releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+			"installation:test",
+		]);
 
 		expect(createObjectUrl).not.toHaveBeenCalled();
 		expect(storages.readSaved()).not.toBeNull();
+	});
+
+	it("releases an acquired installation when bootstrap is interrupted before a session exists", async () => {
+		const storages = await createStorages();
+		let readingSave = false;
+		const fiber = Effect.runFork(
+			createGameFx({
+				packageId: storages.packageId,
+				serapackStorage: storages.serapackStorage,
+				saveStorage: {
+					...storages.saveStorage,
+					readFx: () =>
+						Effect.sync(() => {
+							readingSave = true;
+						}).pipe(Effect.andThen(Effect.never)),
+				},
+			}),
+		);
+		await vi.waitFor(() => expect(readingSave).toBe(true));
+		expect(storages.releaseInstallationsFx).not.toHaveBeenCalled();
+		await Effect.runPromise(Fiber.interrupt(fiber));
+		expect(storages.releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+			"installation:test",
+		]);
 	});
 
 	it("does not mark package validation failures as clearable save failures", async () => {
@@ -570,5 +609,8 @@ describe("createGameFx", () => {
 		expect(Option.isSome(failure)).toBe(true);
 		if (Option.isNone(failure)) throw new Error("Expected package failure.");
 		expect(failure.value).not.toBeInstanceOf(GameSaveBootstrapError);
+		expect(storages.releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+			"installation:test",
+		]);
 	});
 });

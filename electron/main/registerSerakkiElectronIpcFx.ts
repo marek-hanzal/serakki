@@ -8,9 +8,11 @@ import {
 	screen,
 	shell,
 	type IpcMainInvokeEvent,
+	type WebContents,
 } from "electron";
 import { Effect } from "effect";
 import { mkdir } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
 import { createFilesystemSerapackCatalogFx } from "./serapack/createFilesystemSerapackCatalogFx";
 import type { AppearancePreferences } from "./appearance/createFilesystemAppearancePreferencesFx";
@@ -78,6 +80,12 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 				bundledRoot: bundledSerapacksRoot,
 				installationsRoot: userDataPaths.game.installations,
 				userRoot: userDataPaths.game.serapacks,
+				reportMaintenanceFx: (stats) =>
+					diagnostics.writeApplicationFx({
+						level: stats.failures > 0 ? "warning" : "debug",
+						message: "Installation maintenance pass",
+						body: JSON.stringify(stats),
+					}),
 			});
 			const saves = yield* createFilesystemGameSaveFilesFx({
 				root: userDataPaths.game.saves,
@@ -262,10 +270,80 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 				ipcMain.handle(SerakkiElectronApi.channels.serapackList, (event) =>
 					runAuthorizedFn(event, serapacks.listFx),
 				);
+				// Pins belong to one renderer generation, including acquisition before a crash.
+				const leaseConsumers = new WeakMap<
+					WebContents,
+					{
+						readonly id: string;
+						closed: boolean;
+					}
+				>();
+				ipcMain.handle(SerakkiElectronApi.channels.serapackRead, (event, candidate) =>
+					runAuthorizedFn(
+						event,
+						Effect.gen(function* () {
+							const packageId = yield* Effect.try({
+								try: () => IdSchema.parse(candidate),
+								catch: (cause) => cause,
+							});
+							let consumer = leaseConsumers.get(event.sender);
+							if (consumer === undefined) {
+								consumer = {
+									id: randomUUID(),
+									closed: false,
+								};
+								leaseConsumers.set(event.sender, consumer);
+								const registeredConsumer = consumer;
+								const releaseConsumerFn = () => {
+									registeredConsumer.closed = true;
+									leaseConsumers.delete(event.sender);
+									event.sender.removeListener("destroyed", releaseConsumerFn);
+									event.sender.removeListener(
+										"render-process-gone",
+										releaseConsumerFn,
+									);
+									void ElectronMainRuntime.runPromise(
+										serapacks.releaseConsumerFx(registeredConsumer.id),
+									).catch((cause) =>
+										console.warn(
+											"Serakki could not release closed renderer installations.",
+											cause,
+										),
+									);
+								};
+								event.sender.once("destroyed", releaseConsumerFn);
+								event.sender.once("render-process-gone", releaseConsumerFn);
+							}
+							const files = yield* serapacks.readFx(packageId, consumer.id);
+							if (consumer.closed || event.sender.isDestroyed()) {
+								yield* serapacks.releaseConsumerFx(consumer.id);
+								return yield* Effect.fail(
+									new Error(
+										"The installation consumer closed during acquisition.",
+									),
+								);
+							}
+							return files;
+						}),
+					),
+				);
 				ipcMain.handle(
-					SerakkiElectronApi.channels.serapackRead,
-					(event, packageId: string) =>
-						runAuthorizedFn(event, serapacks.readFx(packageId)),
+					SerakkiElectronApi.channels.serapackReleaseInstallations,
+					(event, candidate) =>
+						runAuthorizedFn(
+							event,
+							Effect.try({
+								try: () => z.array(z.uuid()).max(256).parse(candidate),
+								catch: (cause) => cause,
+							}).pipe(
+								Effect.flatMap((leaseIds) =>
+									serapacks.releaseInstallationsFx(
+										leaseConsumers.get(event.sender)?.id ?? "",
+										leaseIds,
+									),
+								),
+							),
+						),
 				);
 				ipcMain.handle(SerakkiElectronApi.channels.serapackImport, (event) =>
 					runAuthorizedFn(
@@ -392,6 +470,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						SerakkiElectronApi.channels.localizationPreferredLanguagesRead,
 						SerakkiElectronApi.channels.serapackList,
 						SerakkiElectronApi.channels.serapackRead,
+						SerakkiElectronApi.channels.serapackReleaseInstallations,
 						SerakkiElectronApi.channels.serapackImport,
 						SerakkiElectronApi.channels.serapackInstallEditorBuild,
 						SerakkiElectronApi.channels.serapackRemove,
@@ -414,8 +493,12 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						ipcMain.removeHandler(channel);
 					}
 					registered = false;
+					return ElectronMainRuntime.runPromise(serapacks.closeFx).catch((cause) =>
+						console.warn("Serakki installation maintenance could not close.", cause),
+					);
 				};
 				app.once("will-quit", cleanupFn);
 			});
+			yield* serapacks.startMaintenanceFx;
 		}),
 );

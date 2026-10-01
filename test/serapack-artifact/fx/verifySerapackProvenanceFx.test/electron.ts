@@ -26,6 +26,15 @@ const props = {
 assert.deepEqual(verifyFn(props), {
 	type: "official",
 });
+assert.deepEqual(
+	verifyFn({
+		...props,
+		channel: null,
+	}),
+	{
+		type: "community",
+	},
+);
 const changed = Buffer.from(artifact);
 changed[0] ^= 1;
 assert.deepEqual(

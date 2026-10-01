@@ -13,6 +13,45 @@ fi
 
 # @describe Serakki repository commands
 
+export SERAKKI_MODE="${SERAKKI_MODE:-game}"
+export SERAKKI_GAME="${SERAKKI_GAME:-serakki}"
+
+select_campaign() {
+	if [[ -z "${1:-}" ]]; then
+		return 0
+	fi
+	if [[ ! -d "game/$1" ]]; then
+		echo "Campaign project does not exist: game/$1" >&2
+		return 1
+	fi
+	export SERAKKI_MODE=campaign
+	export SERAKKI_GAME="$1"
+}
+
+run_repo_utils() {
+	tsx src/serakki-utils/serakki-utils.ts "$@"
+}
+
+selected_serapack() {
+	local -a artifacts
+	artifacts=("game/$SERAKKI_GAME/build/"*.serapack)
+	if [[ ${#artifacts[@]} != 1 || ! -f "${artifacts[0]}" ]]; then
+		echo "Expected exactly one built Serapack in game/$SERAKKI_GAME/build/." >&2
+		return 1
+	fi
+	printf '%s\n' "${artifacts[0]}"
+}
+
+bundled_serapack() {
+	local -a artifacts
+	artifacts=(.out/desktop/game/*.serapack)
+	if [[ ${#artifacts[@]} != 1 || ! -f "${artifacts[0]}" ]]; then
+		echo "Expected exactly one staged bundled Serapack." >&2
+		return 1
+	fi
+	printf '%s\n' "${artifacts[0]}"
+}
+
 desktop_version() {
 	node -p "require('./package.json').version"
 }
@@ -30,81 +69,74 @@ build_desktop() {
 
 # @cmd Print the canonical SHA-256 key for the repository game build
 serapack-fingerprint() {
+	local project
+	project=game/$SERAKKI_GAME
 	# Hash paths as well as bytes; Notes, Git state and generated builds are excluded.
-	# Builder sources are deliberately conservative instead of maintaining an import graph.
 	{
-		find src shared electron scripts -type f ! -name _route.ts -print0 || return $?
-		find game/serakki/items -type f -name '*.json' -print0 || return $?
-		find game/serakki/artwork game/serakki/image -type f -name '*.png' -print0 || return $?
-		# Audio metadata is validated source even though names never enter the Serapack.
-		find game/serakki/music game/serakki/sfx -type f \( -name '*.ogg' -o -name '*.json' \) -print0 || return $?
-		printf '%s\0' game/serakki/game.json game/serakki/schema.json \
+		find src shared electron -type f ! -name _route.ts -print0 || return $?
+		find "$project/items" -type f -name '*.json' -print0 || return $?
+		find "$project/artwork" "$project/image" -type f -name '*.png' -print0 || return $?
+		find "$project/music" "$project/sfx" -type f \( -name '*.ogg' -o -name '*.json' \) -print0 || return $?
+		printf '%s\0' "$project/game.json" "$project/schema.json" \
 			Argcfile.sh mise.toml package.json package-lock.json electron.vite.config.ts tsconfig*.json
 	} | LC_ALL=C coreutils sort -z | xargs -0 coreutils sha256sum --binary --zero |
 		{
-			printf '%s\0' "$OSTYPE" "$HOSTTYPE"
+			printf '%s\0' "$OSTYPE" "$HOSTTYPE" "$SERAKKI_GAME"
 			cat
-			coreutils sha256sum --binary game/serakki/project.json || return $?
+			coreutils sha256sum --binary "$project/project.json" || return $?
 		} |
 		coreutils sha256sum | coreutils cut -d ' ' -f 1
 }
 
 install_game_serapack() {
-	local source source_dir target verdict fingerprint cache record
-	local -a pack_arguments
-	target=game/serakki/build/serakki.serapack
-	cache=$target.cache
-	pack_arguments=(game pack ./game/serakki)
+	local source target fingerprint cache record project
+	local -a pack_arguments pack_command
+	pack_command=(node .out/desktop/build/main/cli/serakki.js)
+	if [[ "${1:-}" == "--source-cli" ]]; then
+		pack_command=(tsx src/serakki-cli/serakki.ts)
+		shift
+	fi
+	project=game/$SERAKKI_GAME
+	# Failed selection/build must not leave another distribution ready for packaging.
+	rm -rf .out/desktop/game
+	pack_arguments=(game pack "$project")
 	if [[ "${1:-}" == "--silent" ]]; then
 		pack_arguments+=(--silent)
 	fi
 	if [[ -z "${SERAKKI_PREBUILT_SERAPACK:-}" ]]; then
 		fingerprint=$(serapack-fingerprint) || return $?
+		target=$(selected_serapack 2>/dev/null) || target=
+		cache=$target.cache
 		record=
-		if [[ -f "$target" ]]; then
+		if [[ -n "$target" ]]; then
 			record=$(printf '%s\n' "$fingerprint"; coreutils sha256sum --binary "$target") || return $?
 		fi
-		if [[ "${SERAKKI_RELEASE_SIGN:-}" != 1 && -f "$cache" && -n "$record" &&
-			! -e game/serakki/editor.lock &&
-			"$record" == "$(cat "$cache")" ]]; then
+		if [[ "${SERAKKI_RELEASE_SIGN:-}" != 1 && -n "$target" && -f "$cache" &&
+			! -e "$project/editor.lock" && "$record" == "$(cat "$cache")" ]]; then
 			echo "Serapack unchanged; reusing $target."
 		else
-			node .out/desktop/build/main/cli/serakki.js "${pack_arguments[@]}" || return $?
+			"${pack_command[@]}" "${pack_arguments[@]}" || return $?
+			target=$(selected_serapack) || return $?
+			cache=$target.cache
 		fi
+		source=$target
 	else
-		source_dir=$(cd -- "$(dirname -- "$SERAKKI_PREBUILT_SERAPACK")" && pwd) || return $?
-		source=$source_dir/$(basename -- "$SERAKKI_PREBUILT_SERAPACK")
-		if [[ ! -f "$source" ]]; then
-			echo "Prebuilt Serapack does not exist: $source" >&2
-			return 1
-		fi
-		rm -rf game/serakki/build || return $?
-		mkdir -p game/serakki/build || return $?
-		cp "$source" "$target" || return $?
+		source=$SERAKKI_PREBUILT_SERAPACK
 	fi
-	verdict=${SERAKKI_EXPECTED_PROVENANCE:-community}
-	node .out/desktop/build/main/cli/serakki.js serapack verify "$target" |
-		grep -Fx "{\"type\":\"$verdict\"}" || return $?
+	run_repo_utils serapack stage "$source" --output .out/desktop/game \
+		--expected-provenance "${SERAKKI_EXPECTED_PROVENANCE:-community}" || return $?
 	if [[ -z "${SERAKKI_PREBUILT_SERAPACK:-}" && "${SERAKKI_RELEASE_SIGN:-}" != 1 ]]; then
 		{ printf '%s\n' "$fingerprint"; coreutils sha256sum --binary "$target"; } > "$cache" || return $?
 	fi
 }
 
-install_preview_game_serapack() {
-	local serapack_exit_code target
-	target=game/serakki/build/serakki.serapack
-	if install_game_serapack; then
-		return
-	else
-		serapack_exit_code=$?
+prepare_development() {
+	if [[ "${SERAKKI_RELEASE_SIGN:-}" == 1 ]]; then
+		echo "Development uses the unsigned source CLI; release signing requires a compiled build." >&2
+		return 1
 	fi
-	echo "Serapack build failed with exit code $serapack_exit_code; continuing application preview." >&2
-	if [[ -f "$target" ]]; then
-		echo "Using the last successfully built Serapack: $target" >&2
-		return
-	fi
-	mkdir -p game/serakki/build
-	echo "No previously built Serapack is available; continuing without a bundled game." >&2
+	start:build
+	install_game_serapack --source-cli
 }
 
 format_check() {
@@ -117,7 +149,7 @@ lint_check() {
 
 dependency_check() {
 	depcruise \
-		src electron shared scripts test website/src \
+		src electron shared test website/src \
 		electron.vite.config.ts vite.config.ts vitest.config.ts \
 		--output-type err-long
 }
@@ -127,7 +159,8 @@ copy_paste_check() {
 }
 
 package_macos_artifacts() {
-	local packaged_asar packaged_cli version
+	local packaged_asar packaged_cli version bundled
+	bundled=$(bundled_serapack)
 	version=$(desktop_version)
 	packaged_cli=.out/desktop/release/mac-arm64/Serakki.app/Contents/MacOS/serakki-cli
 	packaged_asar=.out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/app.asar
@@ -137,9 +170,9 @@ package_macos_artifacts() {
 		--arm64 \
 		--publish never
 	"$packaged_cli" --version | grep -F "$version"
-	cmp game/serakki/build/serakki.serapack \
-		.out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game/serakki.serapack
-	"$packaged_cli" serapack verify game/serakki/build/serakki.serapack |
+	cmp "$bundled" \
+		".out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game/$(basename -- "$bundled")"
+	"$packaged_cli" serapack verify "$bundled" |
 		grep -Fx "{\"type\":\"${SERAKKI_EXPECTED_PROVENANCE:-community}\"}"
 	if grep -aEq '"[^"]+\.js\.map"' "$packaged_asar"; then
 		echo "Packaged application contains JavaScript source maps." >&2
@@ -148,17 +181,20 @@ package_macos_artifacts() {
 }
 
 package_windows_artifacts() {
+	local bundled
+	bundled=$(bundled_serapack)
 	electron-builder \
 		--config electron-builder.yml \
 		--win \
 		--x64 \
 		--publish never
-	cmp game/serakki/build/serakki.serapack \
-		.out/desktop/release/win-unpacked/resources/game/serakki.serapack
+	cmp "$bundled" \
+		".out/desktop/release/win-unpacked/resources/game/$(basename -- "$bundled")"
 }
 
 package_linux_artifacts() {
-	local architecture unpacked
+	local architecture unpacked bundled
+	bundled=$(bundled_serapack)
 	architecture=$1
 	unpacked=linux-unpacked
 	if [[ "$architecture" == "arm64" ]]; then
@@ -169,8 +205,8 @@ package_linux_artifacts() {
 		--linux AppImage \
 		"--$architecture" \
 		--publish never
-	cmp game/serakki/build/serakki.serapack \
-		".out/desktop/release/$unpacked/resources/game/serakki.serapack"
+	cmp "$bundled" \
+		".out/desktop/release/$unpacked/resources/game/$(basename -- "$bundled")"
 }
 
 # @cmd Install exact JavaScript dependencies from the lockfile
@@ -202,9 +238,18 @@ remove() {
 	npm uninstall "${argc_packages[@]}"
 }
 
+# @cmd Run repository-only Serakki utilities
+# @arg arguments~ Arguments passed to serakki-utils
+utils() {
+	if [[ "${1:-}" == -- ]]; then
+		shift
+	fi
+	run_repo_utils "$@"
+}
+
 # @cmd Refresh the offline Sigstore trusted-root snapshot through TUF
 signing:update-trusted-root() {
-	tsx scripts/updateSerapackTrustedRoot.ts
+	run_repo_utils serapack trusted-root update --output src/serapack-artifact/constant/trusted-root.json
 }
 
 llm_lock_hash() {
@@ -481,35 +526,22 @@ EOF
 
 # @cmd Regenerate the portable game-project JSON Schema
 game:schema() {
-	tsx src/serakki-cli/serakki.ts game schema --output game/serakki/schema.json
+	tsx src/serakki-cli/serakki.ts game schema --output "game/$SERAKKI_GAME/schema.json"
 }
 
 # @cmd Synchronize application translations and remove dead static keys
 translations:sync() {
-	tsx scripts/translations.ts sync
+	run_repo_utils translations sync --repository . --source src/translation
 }
 
 # @cmd Regenerate the renderer route tree without building the application
 routes() {
-	tsx --input-type=module -e '
-		import { createEditorRouteTreeGeneratorFn } from "./scripts/createEditorRouteTreeGeneratorFn.ts";
-		import { Generator, getConfig } from "@tanstack/router-generator";
-		const config = getConfig({
-			target: "react",
-			routesDirectory: "./src/@routes",
-			generatedRouteTree: "./src/_route.ts",
-			tmpDir: ".out/cache/tanstack",
-			autoCodeSplitting: false,
-			quoteStyle: "double",
-			plugins: [createEditorRouteTreeGeneratorFn(`${process.cwd()}/src/editor-entry/ui/_route.ts`)],
-		});
-		await new Generator({ config, root: process.cwd() }).run();
-	'
+	run_repo_utils repository routes --repository .
 }
 
 # @cmd Check application translations without changing files
 translations:check() {
-	tsx scripts/translations.ts check
+	run_repo_utils translations check --repository . --source src/translation
 }
 
 # @cmd Set the repository package version without creating a Git tag
@@ -517,43 +549,33 @@ translations:check() {
 # @arg version! Version to write
 version() {
 	local version_backup
+	local -a version_arguments
 	version_backup=$(mktemp -d)
 	cp -p package.json "$version_backup/package.json"
 	cp -p package-lock.json "$version_backup/package-lock.json"
 	if [[ "${argc_skip_project:-0}" != 1 ]]; then
-		cp -p game/serakki/project.json "$version_backup/project.json"
+		cp -p "game/$SERAKKI_GAME/project.json" "$version_backup/project.json"
 	fi
 	if ! npm version --allow-same-version --no-git-tag-version "$argc_version"; then
 		cp -p "$version_backup/package.json" package.json
 		cp -p "$version_backup/package-lock.json" package-lock.json
 		if [[ "${argc_skip_project:-0}" != 1 ]]; then
-			cp -p "$version_backup/project.json" game/serakki/project.json
-			rm -f game/serakki/project.json.version.pending
+			cp -p "$version_backup/project.json" "game/$SERAKKI_GAME/project.json"
+			rm -f "game/$SERAKKI_GAME/project.json.version.pending"
 		fi
 		rm -R "$version_backup"
 		return 1
 	fi
-	if ! SERAKKI_VERSION_SKIP_PROJECT="${argc_skip_project:-0}" node --input-type=module -e '
-		import { readFile, rename, writeFile } from "node:fs/promises";
-		const packageManifest = JSON.parse(await readFile("package.json", "utf8"));
-		const packageLock = JSON.parse(await readFile("package-lock.json", "utf8"));
-		if (
-			packageLock.version !== packageManifest.version ||
-			packageLock.packages?.[""]?.version !== packageManifest.version
-		) throw new Error("package-lock.json does not match package.json after versioning.");
-		if (process.env.SERAKKI_VERSION_SKIP_PROJECT === "1") process.exit(0);
-		const path = "game/serakki/project.json";
-		const pending = `${path}.version.pending`;
-		const project = JSON.parse(await readFile(path, "utf8"));
-		project.serakki = packageManifest.version;
-		await writeFile(pending, `${JSON.stringify(project, undefined, "\t")}\n`);
-		await rename(pending, path);
-	'; then
+	version_arguments=(repository version --repository .)
+	if [[ "${argc_skip_project:-0}" != 1 ]]; then
+		version_arguments+=(--project "game/$SERAKKI_GAME/project.json")
+	fi
+	if ! run_repo_utils "${version_arguments[@]}"; then
 		cp -p "$version_backup/package.json" package.json
 		cp -p "$version_backup/package-lock.json" package-lock.json
 		if [[ "${argc_skip_project:-0}" != 1 ]]; then
-			cp -p "$version_backup/project.json" game/serakki/project.json
-			rm -f game/serakki/project.json.version.pending
+			cp -p "$version_backup/project.json" "game/$SERAKKI_GAME/project.json"
+			rm -f "game/$SERAKKI_GAME/project.json.version.pending"
 		fi
 		rm -R "$version_backup"
 		return 1
@@ -563,13 +585,13 @@ version() {
 
 # @cmd Start the Electron application in development mode
 dev() {
-	start:build
+	prepare_development
 	electron-vite dev
 }
 
 # @cmd Start development with the loopback Chromium control endpoint
 dev-control() {
-	start:build
+	prepare_development
 	SERAKKI_DEV_CONTROL=1 electron-vite dev
 }
 
@@ -595,7 +617,7 @@ desktop:build() {
 # @flag --silent Suppress warning diagnostics
 game:validate() {
 	local -a validate_arguments
-	validate_arguments=(game validate ./game/serakki)
+	validate_arguments=(game validate "game/$SERAKKI_GAME")
 	if [[ "${argc_silent:-0}" == 1 ]]; then
 		validate_arguments+=(--silent)
 	fi
@@ -608,26 +630,38 @@ game:pack() {
 }
 
 # @cmd Build Electron and verify the bundled game Serapack
-build() {
+# @option --campaign <NAME> Build Campaign mode from game/<NAME>
+build() (
+	select_campaign "${argc_campaign:-}"
 	desktop:build
 	game:pack
+)
+
+prepare_package() {
+	clean_desktop
+	build
 }
 
 # @cmd Open the unpacked macOS arm64 application
 # @flag --build Force a rebuild before opening the application
 # @flag --skip-serapack Skip bundled game Serapack packing and verification
 # @option --port Port for the local app server (defaults to 32310)
-preview-macos() {
+# @option --campaign <NAME> Preview Campaign mode from game/<NAME> (always rebuilds the app)
+preview-macos() (
 	local application
+	if [[ -n "${argc_campaign:-}" ]]; then
+		select_campaign "$argc_campaign"
+		argc_build=1
+	fi
 	application=.out/desktop/release/mac-arm64/Serakki.app
 	if [[ "${argc_build:-0}" == 1 || ! -d "$application" ]]; then
 		clean_desktop
 		build_desktop
 		if [[ "${argc_skip_serapack:-0}" == 1 ]]; then
 			echo "Skipping bundled game Serapack packing and verification (--skip-serapack)."
-			mkdir -p game/serakki/build
+			mkdir -p .out/desktop/game
 		else
-			install_preview_game_serapack
+			install_game_serapack
 		fi
 		electron-builder \
 			--config electron-builder.yml \
@@ -638,10 +672,12 @@ preview-macos() {
 	fi
 	if [[ -n "${argc_port:-}" ]]; then
 		open -n "$application" --args --port "$argc_port" --serakki-parallel-preview
+	elif [[ -n "${argc_campaign:-}" ]]; then
+		open -n "$application" --args --serakki-parallel-preview
 	else
 		open "$application"
 	fi
-}
+)
 
 # @cmd Run the compiled Serakki CLI
 # @flag --build Force a rebuild before running the CLI
@@ -662,33 +698,25 @@ preview-cli() {
 
 # @cmd Build macOS arm64 release artifacts
 package-macos() {
-	clean_desktop
-	build_desktop
-	install_game_serapack
+	prepare_package
 	package_macos_artifacts
 }
 
 # @cmd Build Windows x64 release artifacts
 package-windows() {
-	clean_desktop
-	build_desktop
-	install_game_serapack
+	prepare_package
 	package_windows_artifacts
 }
 
 # @cmd Build Linux x64 AppImage release artifacts
 package-linux() {
-	clean_desktop
-	build_desktop
-	install_game_serapack
+	prepare_package
 	package_linux_artifacts x64
 }
 
 # @cmd Build Linux arm64 AppImage release artifacts
 package-linux-arm64() {
-	clean_desktop
-	build_desktop
-	install_game_serapack
+	prepare_package
 	package_linux_artifacts arm64
 }
 
@@ -778,6 +806,7 @@ platform-check() {
 	build_desktop
 	run_tests \
 		test/application-data \
+		test/application-build \
 		test/application-runtime/fx/bootstrapRendererControlledCloseFx.test.ts \
 		test/application-runtime/fx/bootstrapRendererControlledCloseFx.visibility.test.ts \
 		test/application-shell/fx/waitForActiveViewTransitionFx.test.ts \
@@ -794,6 +823,7 @@ platform-check() {
 		test/project-authoring/filesystem \
 		test/serapack-artifact \
 		test/scripts/serapackBuild.test.ts \
+		test/serakki-utils \
 		test/serakki-cli/command/PackCommand.test.ts \
 		test/serakki-cli/command/SerakkiCli.test.ts \
 		test/game-config-source \

@@ -1,6 +1,6 @@
 import { Effect, SubscriptionRef } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { SerakkiDefaultPackageId } from "~shared/SerakkiAppMetadata";
+import { readDefaultPackageIdFx } from "~/serapack-catalog/fx/readDefaultPackageIdFx";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
@@ -97,7 +97,9 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 			Effect.andThen(SubscriptionRef.get(catalog.state)),
 			Effect.flatMap((state) =>
 				state.type === "ready"
-					? Effect.void
+					? readDefaultPackageIdFx({
+							candidates: state.serapacks,
+						})
 					: Effect.fail(new Error("Serapack catalog did not publish a ready snapshot.")),
 			),
 		);
@@ -118,9 +120,9 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 				concurrency: "unbounded",
 			},
 		).pipe(
-			Effect.map(({ accent, cheatsAvailable, sound, windowMode }) => ({
+			Effect.map(({ accent, catalog, cheatsAvailable, sound, windowMode }) => ({
 				accent,
-				defaultPackageId: SerakkiDefaultPackageId,
+				defaultPackageId: catalog,
 				cheatsAvailable,
 				sound,
 				windowMode,

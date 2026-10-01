@@ -1,6 +1,8 @@
-const activeCodePattern = "^(?:src|electron|shared|scripts|website/src)(?:/|$)";
-const activeCodeAndTestsPattern = "^(?:src|electron|shared|scripts|test|website/src)(?:/|$)";
+const activeCodePattern = "^(?:src|electron|shared|website/src)(?:/|$)";
+const activeCodeAndTestsPattern = "^(?:src|electron|shared|test|website/src)(?:/|$)";
 const productionCodePattern = "^(?:src|electron|shared|website/src)(?:/|$)";
+const repositoryToolingPattern =
+	"^src/(?:serakki-utils|translation-tooling|application-build/plugin)(?:/|$)";
 const applicationEntrypointPattern = "^src/(?:main|createSerakkiRouterFx|_route)[.]tsx?$";
 const fnOperationPattern = "^(?:website/)?src/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
 const fxOperationPattern = "^(?:website/)?src/[^\\n]*(?:/fx/|Fx[.]tsx?$)";
@@ -57,7 +59,7 @@ module.exports = {
 					"^src/serakki-cli/serakki[.]ts$",
 					"^electron/(?:main|preload)/index[.]ts$",
 					"^electron/builder/beforeBuild[.]mjs$",
-					"^scripts/[^/]+[.]ts$",
+					"^src/serakki-utils/serakki-utils[.]ts$",
 					"^test/setup[.]ts$",
 					"^(?:electron[.]vite|vitest)[.]config[.]ts$",
 					"[.]worker[.]tsx?$",
@@ -148,6 +150,7 @@ module.exports = {
 				path: productionCodePattern,
 				pathNot: [
 					"[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$",
+					repositoryToolingPattern,
 				],
 			},
 			to: {
@@ -161,6 +164,20 @@ module.exports = {
 					"node_modules/@types/",
 					"node_modules/electron(?:/|$)",
 				],
+			},
+		},
+		{
+			name: "runtime-code-does-not-import-repository-tooling",
+			comment: "Shipped code never executes repository-only commands or development tooling.",
+			severity: "error",
+			from: {
+				path: productionCodePattern,
+				pathNot: [
+					repositoryToolingPattern,
+				],
+			},
+			to: {
+				path: repositoryToolingPattern,
 			},
 		},
 		{

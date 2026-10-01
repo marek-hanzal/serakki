@@ -1,5 +1,5 @@
-import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
+import { Effect, Exit, Fiber, Scope } from "effect";
+import { describe, expect, it, vi } from "vitest";
 
 import { loadSerapackFx } from "~/serapack-catalog/fx/loadSerapackFx";
 import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
@@ -44,14 +44,16 @@ describe("loadSerapackFx", () => {
 	it("loads the exact installed package selected by package identity", async () => {
 		const packageId = "package:selected";
 		const loaded = await Effect.runPromise(
-			loadSerapackFx({
-				packageId,
-			}).pipe(
-				Effect.provideService(
-					SerapackStorage,
-					createStorageFn([
-						createFileFn(packageId),
-					]),
+			Effect.scoped(
+				loadSerapackFx({
+					packageId,
+				}).pipe(
+					Effect.provideService(
+						SerapackStorage,
+						createStorageFn([
+							createFileFn(packageId),
+						]),
+					),
 				),
 			),
 		);
@@ -66,29 +68,31 @@ describe("loadSerapackFx", () => {
 	it("falls back from an invalid user record to the bundled installation", async () => {
 		const packageId = "package:fallback";
 		const loaded = await Effect.runPromise(
-			loadSerapackFx({
-				packageId,
-			}).pipe(
-				Effect.provideService(
-					SerapackStorage,
-					createStorageFn([
-						createFileFn(packageId, {
-							source: "bundled",
-							overridesBundled: false,
-							provenance: {
-								type: "official",
-							},
-						}),
-						createFileFn(packageId, {
-							config: {
-								...testSerapackConfig,
-								meta: {
-									...testSerapackConfig.meta,
-									id: "other",
+			Effect.scoped(
+				loadSerapackFx({
+					packageId,
+				}).pipe(
+					Effect.provideService(
+						SerapackStorage,
+						createStorageFn([
+							createFileFn(packageId, {
+								source: "bundled",
+								overridesBundled: false,
+								provenance: {
+									type: "official",
 								},
-							},
-						}),
-					]),
+							}),
+							createFileFn(packageId, {
+								config: {
+									...testSerapackConfig,
+									meta: {
+										...testSerapackConfig.meta,
+										id: "other",
+									},
+								},
+							}),
+						]),
+					),
 				),
 			),
 		);
@@ -101,12 +105,87 @@ describe("loadSerapackFx", () => {
 		});
 	});
 
+	it("retains candidate installations until the consumer scope closes, including rejected fallback candidates", async () => {
+		const packageId = "package:leased-fallback";
+		const scope = Effect.runSync(Scope.make());
+		const releaseInstallationsFx = vi.fn(() => Effect.void);
+		const files = [
+			createFileFn(packageId, {
+				installationLeaseId: "bundled-lease",
+				source: "bundled",
+			}),
+			createFileFn(packageId, {
+				installationLeaseId: "invalid-user-lease",
+				config: {},
+			}),
+		];
+		const loaded = await Effect.runPromise(
+			loadSerapackFx({
+				packageId,
+			}).pipe(
+				Effect.provideService(SerapackStorage, {
+					...createStorageFn(files),
+					releaseInstallationsFx,
+				}),
+				Effect.provideService(Scope.Scope, scope),
+			),
+		);
+		expect(loaded.descriptor.source).toBe("bundled");
+		expect(releaseInstallationsFx).not.toHaveBeenCalled();
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		expect(releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+			"bundled-lease",
+			"invalid-user-lease",
+		]);
+	});
+
+	it("releases a native read result that arrives after its consumer was interrupted", async () => {
+		const packageId = "package:cancelled-native-read";
+		let completeReadFn:
+			| ((files: ReadonlyArray<SerapackStorage.LoadedFile>) => void)
+			| undefined;
+		const releaseInstallationsFx = vi.fn(() => Effect.void);
+		const fiber = Effect.runFork(
+			Effect.scoped(
+				loadSerapackFx({
+					packageId,
+				}).pipe(
+					Effect.provideService(SerapackStorage, {
+						...createStorageFn([]),
+						releaseInstallationsFx,
+						readFx: () =>
+							Effect.promise(
+								() =>
+									new Promise((resolveFn) => {
+										completeReadFn = resolveFn;
+									}),
+							),
+					}),
+				),
+			),
+		);
+		await vi.waitFor(() => expect(completeReadFn).toBeDefined());
+		const interrupted = Effect.runPromise(Fiber.interrupt(fiber));
+		if (completeReadFn === undefined) throw new Error("Native read did not start.");
+		completeReadFn([
+			createFileFn(packageId, {
+				installationLeaseId: "late-native-lease",
+			}),
+		]);
+		await interrupted;
+		expect(releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+			"late-native-lease",
+		]);
+	});
+
 	it("fails when the requested package is absent", async () => {
 		await expect(
 			Effect.runPromise(
-				loadSerapackFx({
-					packageId: "missing",
-				}).pipe(Effect.provideService(SerapackStorage, createStorageFn([]))),
+				Effect.scoped(
+					loadSerapackFx({
+						packageId: "missing",
+					}).pipe(Effect.provideService(SerapackStorage, createStorageFn([]))),
+				),
 			),
 		).rejects.toThrow("Serapack missing is not installed");
 	});

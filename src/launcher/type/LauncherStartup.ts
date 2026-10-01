@@ -6,7 +6,7 @@ import type { SoundSettings } from "~electron/contract/sound/SoundSettings";
 export namespace LauncherStartup {
 	export interface Result {
 		readonly accent: AppearanceAccentSchema.Type;
-		readonly defaultPackageId: string;
+		readonly defaultPackageId: string | null;
 		readonly cheatsAvailable: boolean;
 		readonly sound: SoundSettings;
 		readonly windowMode: WindowModeSchema.Type;

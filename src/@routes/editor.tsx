@@ -6,6 +6,7 @@ import { Effect } from "effect";
 
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { refreshEditorServiceStatusFx } from "~/project-authoring/fx/refreshEditorServiceStatusFx";
+import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 
 const DesktopEditorContainer = () => {
 	const router = useRouter();
@@ -37,6 +38,12 @@ const DesktopEditorContainer = () => {
 export const Route = createFileRoute("/editor")({
 	component: DesktopEditorContainer,
 	beforeLoad: async ({ abortController, context, preload }) => {
+		if (SerakkiBuild.SERAKKI_MODE === "campaign") {
+			throw redirect({
+				to: "/main-menu",
+				replace: true,
+			});
+		}
 		if (preload) return;
 		const resource = await context.rendererRuntime.runPromise(
 			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.prepareEditorHandoffFx)),

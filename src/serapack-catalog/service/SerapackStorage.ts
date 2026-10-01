@@ -20,6 +20,7 @@ export namespace SerapackStorage {
 	}
 
 	export interface InstalledFile extends FilesystemFile {
+		readonly installationLeaseId?: string;
 		readonly config: unknown;
 		readonly resources: ReadonlyArray<{
 			readonly uid: string;
@@ -39,6 +40,9 @@ export interface SerapackStorage {
 		packageId: string,
 	) => Effect.Effect<ReadonlyArray<SerapackStorage.LoadedFile>, unknown, never>;
 	readonly removeFx: (packageId: string) => Effect.Effect<void, unknown, never>;
+	readonly releaseInstallationsFx?: (
+		leaseIds: ReadonlyArray<string>,
+	) => Effect.Effect<void, unknown, never>;
 	readonly importFx?: Effect.Effect<SerapackStorage.FilesystemFile | null, unknown, never>;
 	readonly installEditorBuildFx?: (props: {
 		readonly packageId: string;

@@ -2,7 +2,7 @@ import tailwindcss from "@tailwindcss/vite";
 import viteReact from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
-import { viteYamlPluginFn } from "../scripts/viteYamlPluginFn";
+import { viteYamlPluginFn } from "../src/application-build/plugin/viteYamlPluginFn";
 
 /** The iframe is a client application document, with its own Router registration and CSS entry. */
 export default defineConfig({
