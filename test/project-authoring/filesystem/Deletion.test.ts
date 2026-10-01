@@ -1,4 +1,4 @@
-import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem } from "effect";
@@ -109,6 +109,27 @@ describe("filesystem Editor project deletion", () => {
 
 		await expect(access(root)).rejects.toBeDefined();
 		expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([]);
+		await harness.closeRepository(repository);
+		const reopened = await harness.openRepository();
+		expect(await Effect.runPromise(reopened.listProjectsFx)).toEqual([]);
+	});
+
+	it("removes the catalog entry when a loaded managed project was deleted outside Serakki", async () => {
+		const repository = await harness.openRepository();
+		const created = await harness.createProject(repository);
+		const root = await Effect.runPromise(repository.readProjectRootFx(created.projectId));
+		if (root === null) throw new Error("Managed project root missing.");
+		await rm(root, {
+			recursive: true,
+		});
+
+		await expect(
+			Effect.runPromise(repository.deleteProjectFx(created.projectId)),
+		).resolves.toBeUndefined();
+
+		expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([]);
+		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toBeNull();
+		expect(JSON.parse(await readFile(harness.catalogPath, "utf8")).projects).toEqual([]);
 		await harness.closeRepository(repository);
 		const reopened = await harness.openRepository();
 		expect(await Effect.runPromise(reopened.listProjectsFx)).toEqual([]);

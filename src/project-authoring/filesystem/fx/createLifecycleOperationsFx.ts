@@ -2,7 +2,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { match } from "ts-pattern";
 import { createId } from "@paralleldrive/cuid2";
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
-import { Clock, FileSystem, Path } from "effect";
+import { Clock, FileSystem, Path, PlatformError } from "effect";
 import { Effect, type Semaphore } from "effect";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -645,6 +645,12 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 						lifecycleLock,
 						Effect.uninterruptible(
 							assertSafeCatalogEntryFx(state.catalog).pipe(
+								// A manually removed root already satisfies physical deletion.
+								Effect.catchIf(
+									(cause) =>
+										PlatformError.isPlatformError(cause) && cause.reason._tag === "NotFound",
+									() => Effect.void,
+								),
 								Effect.andThen(
 									fileSystem.remove(state.paths.root, {
 										force: true,
