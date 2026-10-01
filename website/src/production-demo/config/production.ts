@@ -195,47 +195,6 @@ export const production = {
 					],
 					rules: [],
 				},
-				{
-					uid: "production-house-plan",
-					title: "A roof for your questionable decisions",
-					description:
-						"A little paper and two piles of wood. Somewhere warm to make your next glorious mistake.",
-					artwork: "house",
-					runtimeMs: 5000,
-					trigger: "manual",
-					weight: 1,
-					default: false,
-					show: true,
-					enable: true,
-					input: [
-						materialInputFn("paper", 1),
-						materialInputFn("wood", 2),
-					],
-					outcome: [
-						{
-							weight: 1,
-							rules: [],
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "item",
-											itemUid: "house-plan",
-											quantity: {
-												min: 1,
-												max: 1,
-											},
-											placement: "drop",
-											rules: [],
-										},
-									],
-								},
-							],
-						},
-					],
-					rules: [],
-				},
 			],
 		},
 		paper: {

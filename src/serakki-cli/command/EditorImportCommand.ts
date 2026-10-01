@@ -20,7 +20,7 @@ const importFilesFx = Effect.fn("importEditorFilesCliFx")(function* ({
 }: {
 	readonly files: ReadonlyArray<string>;
 	readonly projectId: string;
-	readonly type: "artwork" | "music" | "sfx";
+	readonly type: importEditorSelectedResourceFilesFx.Props["type"];
 }) {
 	const projectId = yield* Effect.try({
 		try: () => IdSchema.parse(candidate),
@@ -52,7 +52,7 @@ const importFilesFx = Effect.fn("importEditorFilesCliFx")(function* ({
 	);
 });
 
-const importTypeCommandFn = (type: "artwork" | "music" | "sfx") =>
+const importTypeCommandFn = (type: importEditorSelectedResourceFilesFx.Props["type"]) =>
 	Command.make(
 		type,
 		{
@@ -74,6 +74,7 @@ export const EditorImportCommand = Command.make("import")
 	.pipe(
 		Command.withSubcommands([
 			importTypeCommandFn("artwork"),
+			importTypeCommandFn("image"),
 			importTypeCommandFn("music"),
 			importTypeCommandFn("sfx"),
 		]),

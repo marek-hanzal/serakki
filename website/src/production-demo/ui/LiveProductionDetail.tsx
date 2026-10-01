@@ -63,9 +63,7 @@ export default function LiveProductionDetail() {
 				/>
 				<div>
 					<h3>The Department of Good Intentions</h3>
-					<p>
-						Three short recipes. A few supplies. Plenty of room for a glorious mistake.
-					</p>
+					<p>Two short recipes. A few supplies. Plenty of room for a glorious mistake.</p>
 				</div>
 			</header>
 			<div className="production-demo-lines">{content}</div>

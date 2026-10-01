@@ -648,7 +648,8 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 								// A manually removed root already satisfies physical deletion.
 								Effect.catchIf(
 									(cause) =>
-										PlatformError.isPlatformError(cause) && cause.reason._tag === "NotFound",
+										PlatformError.isPlatformError(cause) &&
+										cause.reason._tag === "NotFound",
 									() => Effect.void,
 								),
 								Effect.andThen(

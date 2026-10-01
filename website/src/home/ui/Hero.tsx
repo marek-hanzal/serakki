@@ -1,4 +1,36 @@
-export function Hero() {
+import { useMemo, type RefObject } from "react";
+import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
+
+export function Hero({
+	authoringHeadingRef,
+}: {
+	readonly authoringHeadingRef: RefObject<HTMLHeadingElement | null>;
+}) {
+	const heroRules = useMemo(
+		() => ({
+			portal: [
+				{
+					landmarkRef: authoringHeadingRef,
+					source: "/media/world/mining-portal.png",
+				},
+			],
+			camp: [
+				{
+					landmarkRef: authoringHeadingRef,
+					source: "/media/world/gem-mine.png",
+				},
+			],
+			cow: [
+				{
+					landmarkRef: authoringHeadingRef,
+					source: "/media/world/pickaxe.png",
+				},
+			],
+		}),
+		[
+			authoringHeadingRef,
+		],
+	);
 	return (
 		<section
 			data-ui="Hero"
@@ -12,12 +44,10 @@ export function Hero() {
 				height="1254"
 				alt=""
 			/>
-			<img
+			<ScrollArtwork
 				className="hero-portal"
-				src="/media/world/forest-portal.png"
-				width="1254"
-				height="1254"
-				alt="A stone portal opening onto a bright, unfamiliar forest."
+				initialSource="/media/world/forest-portal.png"
+				rules={heroRules.portal}
 			/>
 			<div className="hero-invitation">
 				<h1>
@@ -39,19 +69,15 @@ export function Hero() {
 					Free during the playtest · Mac, Windows &amp; Linux
 				</p>
 			</div>
-			<img
+			<ScrollArtwork
 				className="hero-camp"
-				src="/media/world/lit-base-camp.png"
-				width="1254"
-				height="1254"
-				alt="A tiny welcoming camp, lit up for the evening."
+				initialSource="/media/world/lit-base-camp.png"
+				rules={heroRules.camp}
 			/>
-			<img
+			<ScrollArtwork
 				className="hero-cow"
-				src="/media/world/amethyst-cow.png"
-				width="1254"
-				height="1254"
-				alt="A rather improbable purple crystal cow."
+				initialSource="/media/world/amethyst-cow.png"
+				rules={heroRules.cow}
 			/>
 		</section>
 	);

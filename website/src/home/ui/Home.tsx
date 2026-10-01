@@ -1,17 +1,32 @@
+import { useMemo, useRef } from "react";
 import { About } from "../../about/ui/About";
 import { BoardDemo } from "../../board-demo/ui/BoardDemo";
 import { ProductionDemo } from "../../production-demo/ui/ProductionDemo";
 import { EditorDemo } from "../../editor-demo/ui/EditorDemo";
 import "../style/home.css";
 import { Hero } from "./Hero";
+import { MakingBear } from "./MakingBear";
+import { WolfChase } from "./EdgeEasterEgg";
+import { GhostPumpkin } from "./GhostPumpkin";
+import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
 
 export function Home() {
+	const authoringHeadingRef = useRef<HTMLHeadingElement>(null);
+	const companionRules = useMemo(
+		() => [
+			{
+				landmarkRef: authoringHeadingRef,
+				source: "/media/world/well-fed-beagle.png",
+			},
+		],
+		[],
+	);
 	return (
 		<div
 			className="home"
 			data-ui="Home"
 		>
-			<Hero />
+			<Hero authoringHeadingRef={authoringHeadingRef} />
 			<section
 				className="home-curiosity"
 				id="game"
@@ -37,13 +52,10 @@ export function Home() {
 					loading="lazy"
 					alt=""
 				/>
-				<img
+				<ScrollArtwork
 					className="curiosity-companions"
-					src="/media/world/puppy-with-fawn.png"
-					width="1254"
-					height="1254"
-					loading="lazy"
-					alt=""
+					initialSource="/media/world/puppy-with-fawn.png"
+					rules={companionRules}
 				/>
 
 				<div className="curiosity-thought">
@@ -80,17 +92,12 @@ export function Home() {
 						alt="Scissors beside a dirty brush and fresh bristles."
 					/>
 				</div>
-				<a
-					className="text-link curiosity-link"
-					href="/game/"
-				>
-					There’s a whole world behind this ↗
-				</a>
 			</section>
 			<section
 				className="home-making"
 				data-ui="HomeMaking"
 			>
+				<MakingBear />
 				<img
 					className="making-house"
 					src="/media/world/house.png"
@@ -113,6 +120,7 @@ export function Home() {
 				<div className="making-workbench">
 					<ProductionDemo showPreview={false} />
 				</div>
+				<GhostPumpkin />
 			</section>
 			<section
 				className="home-authoring"
@@ -127,8 +135,16 @@ export function Home() {
 					loading="lazy"
 					alt="A portal to a workshop full of possibilities."
 				/>
+				<img
+					className="authoring-flying-pig"
+					src="/media/world/flying-pig.png"
+					width="1254"
+					height="1254"
+					loading="lazy"
+					alt=""
+				/>
 				<div className="authoring-thought">
-					<h2>
+					<h2 ref={authoringHeadingRef}>
 						What if the world
 						<br />
 						<em>worked your way?</em>
@@ -177,6 +193,7 @@ export function Home() {
 						</a>
 					</p>
 				</div>
+				<WolfChase />
 			</section>
 			<section
 				className="home-arrival"

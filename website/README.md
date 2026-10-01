@@ -56,11 +56,49 @@ The landing page is a single illustrated “What if?” journey owned by `home/u
 and `home/style/home.css`: a portal invitation, playable experiments, production,
 Editor authoring and an invitation to play. Its chrome overrides are scoped to
 `body:has(.home)`; the other documents retain their own layouts. Decorative motion
-uses CSS only, with optional native view timelines and no hidden-on-entry content.
+uses optional native view timelines and no hidden-on-entry content. The production
+scene's right background layers Teddy Bear and Corrupted Faith Bear in one fixed
+frame. `home/ui/MakingBear.tsx` binds their complementary opacity to Motion scroll
+values: normal when the frame enters the lower viewport, corrupted as it passes
+toward the top. Scrolling back reverses the blend; it never queues or awaits viewing.
+The normal bear remains until the corrupted image loads, including without JavaScript.
 The experiment scene stops wheel propagation to the canonical canvas camera,
 without preventing the browser’s default scroll; `/game/` keeps its camera zoom.
-No scroll position is read or rewritten. Without timeline support,
-artwork stays in its composed position. There is no video on the landing page.
+No scroll position is rewritten. `scroll-artwork/ui/ScrollArtwork.tsx` observes
+landmarks and illustration visibility without scroll listeners. Each place declares
+its own landmark-to-asset rules. Landmark entries enqueue changes in order;
+consecutive identical targets are ignored. Each applied image stays until at least
+a quarter of its frame has been visible in the active document after painting and
+any crossfade. Later events remain queued until that acknowledgement. Images decode
+before replacement; failed loads preserve the current illustration. The companions
+become Well Fed Beagle on reaching the Editor heading, and remain that way on return.
+At the same landmark, the hero's Forest Portal becomes Mining Portal, Lit Base Camp
+becomes Gem Mine, and Amethyst Cow becomes Pickaxe. Each illustration owns its own
+queue and viewing acknowledgement.
+Their fixed frame preserves layout; offscreen swaps are immediate and visible swaps
+crossfade. The original illustration remains in native documents without JavaScript.
+Without timeline support, artwork stays in its composed position. There is no video
+on the landing page.
+
+`home/ui/EdgeEasterEgg.tsx` owns shared visibility admission and image decoding for
+the small section-edge scenes, without changing document layout. Once half of an edge is
+visible and that scene's images have decoded, its sequence starts once and continues offscreen.
+`WolfChase` uses the existing 90 px bottom padding of the Editor section. Once the edge is
+visible and all three images have decoded, Wolf chases Sheep from the left edge over four seconds.
+Sheep runs at constant speed while Wolf closes the gap, matching its speed at contact.
+At four seconds the blur starts while both coast to a smooth stop over two more seconds.
+Both blur out and Well Fed Wolf resolves from the blur, idles for about three
+seconds, crossfades back to Wolf, turns and walks back off the left edge. This runs once per document
+lifetime and completes even offscreen, leaving the edge clear. Its visibility admission and concrete
+CSS sequence remain local; future edge scenes can be composed here.
+
+`home/ui/GhostPumpkin.tsx` uses the production section's existing 65 px bottom padding.
+Ghost floats in from the right over four seconds to a pumpkin at 70% of the edge width.
+At 15% of that journey Lit Carved Pumpkin begins materializing ahead of it.
+The final second decelerates smoothly; the blur starts just before Ghost reaches the pumpkin.
+Ghost enters the pumpkin and both blur
+into Jack O Lantern, who waits about three seconds before walking back out to the
+right over 3.5 seconds. The complete scene takes 11.1 seconds and leaves the edge clear.
 
 The dedicated pages retain their English content and selected local media. Editor
 Connections copy reflects authored relationships rather than claiming acquisition
@@ -88,8 +126,11 @@ Transparent artwork retains alpha. Full-resolution illustrated landing props und
 Tree, Lit Base Camp, Amethyst Cow, Workshop Portal, House - Tier 1 and Homeland
 Portal, plus Sunflower, Amethyst and Beagle Puppy With Fawn for the illustrated
 experiment scene. Decorative artwork never receives pointer input. These PNG
-candidates deliberately defer size optimization until the design
-settles. Highlight illustrations are 384 px for their
+assets also include Well Fed Beagle, Mining Portal, Gem Mine, Pickaxe, Teddy Bear
+and Corrupted Faith Bear, Wolf, Sheep, Well Fed Wolf, Flying Pig, Ghost, Lit Carved
+Pumpkin and Jack O Lantern; companion
+and hero variants are byte-for-byte copies of their `game/serakki/artwork` PNGs.
+Size optimization is deferred until the design settles. Highlight illustrations are 384 px for their
 190 px display size; Board textures are 512 px; Board posters are 1400 px wide.
 The hero retains its source dimensions, and the starting-board screenshot is 1600 px
 wide. A separate 1200 × 785 JPEG composited over the canvas color serves social
@@ -105,7 +146,10 @@ not a partnership or endorsement. Anthropic and Gemini logos are omitted because
 permission for this website has not been established.
 The long gameplay sample remains the complete recording and loads on demand.
 All four short examples are interactive Boards: `board-demo/ui/BoardDemo.tsx` keeps
-a prerendered poster and lazily loads `LiveBoard` after “Try it yourself”.
+a prerendered poster and lazily loads `LiveBoard` automatically after hydration.
+Its Reset control creates a fresh session and retries the lazy import. A Board-local
+error boundary isolates import, render, startup and reported Engine/Pixi failures
+from the document and other demos; unmounting releases the failed scene.
 The landing page composes only the fire and tools examples into a curiosity scene. `/game/` retains all four examples and its original alternating order.
 `demo-game/fx/createDemoGameFx.ts` owns a canonical in-memory Game Session and
 explicit local artwork URLs. `board-demo/fx/createDemoBoardFx.ts` adds the shared Pixi scene
@@ -138,14 +182,14 @@ poster, automatic start and fixed-height scrollable production detail.
 Its native poster remains readable without JavaScript. `LiveProductionDetail` composes the
 application's `ItemLines` and `useItemDetailSceneController` over an independent
 in-memory session, with no Pixi renderer, desktop runtime, audio or save capability.
-`production-demo/config/production.ts` defines three manual recipes lasting three,
-four and five seconds, a three-job queue and limited paper, wood and stone. The
+`production-demo/config/production.ts` defines two manual recipes lasting three
+and four seconds, a three-job queue and limited paper, wood and stone. The
 shared controls load and withdraw ingredients, enqueue jobs, clear waiting jobs
 and abort active work. Restocking closes the old session and creates fresh supplies.
 Selected production artwork uses small local WebP images under
 `public/media/production-demo`, preserving alpha and avoiding full game PNG downloads.
 The production demo loads only the production UI and shared gameplay engine;
-graphical Boards remain behind their explicit start controls.
+graphical Boards also start automatically after hydration, in independent sessions.
 
 The website has no automated tests or content checkers. The owner verifies public
 content, appearance, native navigation, and media before publication.

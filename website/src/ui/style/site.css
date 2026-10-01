@@ -536,6 +536,7 @@ footer p {
 	--ak-surface: var(--color-media);
 }
 .demo-board-frame {
+	position: relative;
 	aspect-ratio: 2348 / 1520;
 	overflow: hidden;
 	border-radius: var(--radius-media);

@@ -5,14 +5,20 @@ import { WebsiteRuntime } from "../../website-runtime/service/WebsiteRuntime";
 
 export default function LiveBoard({ demo }: { readonly demo: DemoBoardKind }) {
 	const hostRef = useRef<HTMLDivElement>(null);
-	const [phase, setPhase] = useState<"loading" | "ready" | "failed">("loading");
+	const [phase, setPhase] = useState<"loading" | "ready">("loading");
+	const [failure, setFailure] = useState<Error | null>(null);
 	useEffect(() => {
 		const host = hostRef.current;
 		if (host === null) return;
 		let cancelled = false;
 		let board: DemoBoard | null = null;
-		const failFn = () => {
-			if (!cancelled) setPhase("failed");
+		const failFn = (cause?: unknown) => {
+			if (!cancelled)
+				setFailure(
+					new Error("Demo Board failed.", {
+						cause,
+					}),
+				);
 		};
 		void WebsiteRuntime.runPromise(
 			createDemoBoardFx({
@@ -25,7 +31,7 @@ export default function LiveBoard({ demo }: { readonly demo: DemoBoardKind }) {
 			.then((created) => {
 				if (cancelled) return WebsiteRuntime.runPromise(created.closeFx);
 				board = created;
-				setPhase((current) => (current === "failed" ? current : "ready"));
+				setPhase("ready");
 			})
 			.catch(failFn);
 		return () => {
@@ -38,6 +44,8 @@ export default function LiveBoard({ demo }: { readonly demo: DemoBoardKind }) {
 	}, [
 		demo,
 	]);
+	// The board-local boundary unmounts this owner, releasing even a failed live scene.
+	if (failure !== null) throw failure;
 	return (
 		<div
 			className="live-board"
@@ -51,11 +59,6 @@ export default function LiveBoard({ demo }: { readonly demo: DemoBoardKind }) {
 			/>
 			{phase === "loading" && (
 				<p className="demo-board-status">Getting your little world ready…</p>
-			)}
-			{phase === "failed" && (
-				<p className="demo-board-status">
-					This little world couldn’t start. Try restarting it.
-				</p>
 			)}
 		</div>
 	);

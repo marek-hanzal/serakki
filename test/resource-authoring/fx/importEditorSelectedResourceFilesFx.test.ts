@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
+import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
@@ -17,6 +18,52 @@ beforeEach(async () => {
 afterEach(async () => harness.close());
 
 describe("explicit Editor file import", () => {
+	it("imports a rectangular PNG into Images without changing its bytes", async () => {
+		const repository = await harness.openRepository();
+		const project = await harness.createProject(repository);
+		const bytes = await sharp({
+			create: {
+				width: 12,
+				height: 8,
+				channels: 4,
+				background: {
+					r: 240,
+					g: 100,
+					b: 180,
+					alpha: 0.5,
+				},
+			},
+		})
+			.png()
+			.toBuffer();
+		const source = join(harness.temporaryDirectory, "mini-hero.png");
+		await writeFile(source, bytes);
+		const imported = await Effect.runPromise(
+			importEditorSelectedResourceFilesFx({
+				files: [
+					{
+						name: "mini-hero.png",
+						path: source,
+					},
+				],
+				projectId: project.projectId,
+				repository,
+				type: "image",
+			}),
+		);
+		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
+		if (root === null) throw new Error("Missing project root.");
+		expect(imported.resources).toHaveLength(1);
+		const resource = imported.resources[0];
+		expect(resource?.type).toBe("image");
+		expect(await readFile(join(root, "image", `${resource?.uid}.png`))).toEqual(bytes);
+		expect(
+			JSON.parse(await readFile(join(root, "image", `${resource?.uid}.json`), "utf8")),
+		).toEqual({
+			title: "Mini Hero",
+		});
+	});
+
 	it("imports repeated artwork names with separate UIDs and paired titles", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);

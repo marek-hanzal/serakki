@@ -8,17 +8,6 @@ on:
         description: Existing immutable release tag to build
         required: true
         type: string
-      serakki_mode:
-        description: Application mode (campaign hides Your games and Editor)
-        required: true
-        default: game
-        type: choice
-        options: [game, campaign]
-      serakki_game:
-        description: Project directory under game/ (independent of package ID)
-        required: true
-        default: serakki
-        type: string
   push:
     tags:
       - "v[0-9]*.[0-9]*.[0-9]*"
@@ -28,20 +17,32 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SERAKKI_MODE: ${{ inputs.serakki_mode || 'game' }}
-  SERAKKI_GAME: ${{ inputs.serakki_game || 'serakki' }}
   SERAKKI_RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
   SERAKKI_RELEASE_ISSUER: https://token.actions.githubusercontent.com
   SERAKKI_RELEASE_IDENTITY: ${{ github.server_url }}/${{ github.repository }}/.github/workflows/release.yml
 
 jobs:
   prepare_serapack:
-    name: Sign Serapack
+    name: Sign ${{ matrix.game.project }} Serapack
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: read
       id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        game: &release_games
+          - project: serakki
+            mode: game
+          - project: serakki-mini
+            mode: campaign
+    defaults:
+      run:
+        shell: bash
+    env:
+      SERAKKI_MODE: ${{ matrix.game.mode }}
+      SERAKKI_GAME: ${{ matrix.game.project }}
     steps:
       - name: Check out release commit
         uses: actions/checkout@v6
@@ -58,56 +59,55 @@ jobs:
           SERAKKI_EXPECTED_PROVENANCE: official
           SERAKKI_RELEASE_SIGN: "1"
         run: ./Argcfile.sh build
+      - name: Name the canonical release asset by game
+        run: |
+          artifacts=(.out/desktop/game/*.serapack)
+          test "${#artifacts[@]}" = 1 && test -f "${artifacts[0]}"
+          mkdir -p .release
+          cp "${artifacts[0]}" ".release/${SERAKKI_GAME}-${artifacts[0]##*/}"
       - name: Upload canonical Serapack
         uses: actions/upload-artifact@v6
         with:
-          name: serakki-canonical-${{ env.SERAKKI_RELEASE_TAG }}
-          path: .out/desktop/game/*.serapack
+          name: release-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.game.project }}-canonical
+          path: .release/*.serapack
           if-no-files-found: error
           retention-days: ${{ contains(inputs.release_tag || github.ref_name, '-') && 14 || 30 }}
 
   package:
-    name: ${{ matrix.name }}
+    name: ${{ matrix.game.project }} · ${{ matrix.platform.name }}
     needs: prepare_serapack
     if: ${{ !cancelled() && needs.prepare_serapack.result == 'success' }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.platform.os }}
     timeout-minutes: 60
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        include:
+        game: *release_games
+        platform:
           - name: macOS arm64
             os: macos-15
             command: package-macos
-            artifact: serakki-macos-arm64
-            paths: |
-              .out/desktop/release/*.dmg
-              .out/desktop/release/*.zip
+            artifact: macos-arm64
           - name: Windows x64
             os: windows-2025
             command: package-windows
-            artifact: serakki-windows-x64
-            paths: |
-              .out/desktop/release/*.exe
-              .out/desktop/release/*.zip
+            artifact: windows-x64
           - name: Linux x64
             os: ubuntu-24.04
             command: package-linux
-            artifact: serakki-linux-x64
-            paths: |
-              .out/desktop/release/*.AppImage
+            artifact: linux-x64
           - name: Linux arm64
             os: ubuntu-24.04-arm
             command: package-linux-arm64
-            artifact: serakki-linux-arm64
-            paths: |
-              .out/desktop/release/*.AppImage
+            artifact: linux-arm64
     defaults:
       run:
         shell: bash
     env:
+      SERAKKI_MODE: ${{ matrix.game.mode }}
+      SERAKKI_GAME: ${{ matrix.game.project }}
       SERAKKI_EXPECTED_PROVENANCE: official
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
     steps:
@@ -128,20 +128,29 @@ jobs:
       - name: Download canonical Serapack
         uses: actions/download-artifact@v8
         with:
-          name: serakki-canonical-${{ env.SERAKKI_RELEASE_TAG }}
-          path: .release
+          name: release-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.game.project }}-canonical
+          path: .release/serapack
       - name: Select the canonical Serapack
         run: |
-          artifacts=("$GITHUB_WORKSPACE"/.release/*.serapack)
+          artifacts=("$GITHUB_WORKSPACE"/.release/serapack/*.serapack)
           test "${#artifacts[@]}" = 1 && test -f "${artifacts[0]}"
           printf 'SERAKKI_PREBUILT_SERAPACK=%s\n' "${artifacts[0]}" >> "$GITHUB_ENV"
       - name: Package release artifacts
-        run: ./Argcfile.sh "${{ matrix.command }}"
+        run: ./Argcfile.sh "${{ matrix.platform.command }}"
+      - name: Name the installer assets by game
+        run: |
+          shopt -s nullglob
+          artifacts=(.out/desktop/release/*.dmg .out/desktop/release/*.zip .out/desktop/release/*.exe .out/desktop/release/*.AppImage)
+          test "${#artifacts[@]}" -gt 0
+          mkdir -p .release/packages
+          for artifact in "${artifacts[@]}"; do
+            cp "$artifact" ".release/packages/${SERAKKI_GAME}-${artifact##*/}"
+          done
       - name: Upload release artifacts
         uses: actions/upload-artifact@v6
         with:
-          name: ${{ matrix.artifact }}-${{ env.SERAKKI_RELEASE_TAG }}
-          path: ${{ matrix.paths }}
+          name: release-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.game.project }}-${{ matrix.platform.artifact }}
+          path: .release/packages/*
           if-no-files-found: error
           retention-days: ${{ contains(inputs.release_tag || github.ref_name, '-') && 14 || 30 }}
 
@@ -161,31 +170,12 @@ jobs:
             /*
             !/game/
           sparse-checkout-cone-mode: false
-      - name: Download macOS artifacts
+      - name: Download all game release assets
         uses: actions/download-artifact@v8
         with:
-          name: serakki-macos-arm64-${{ env.SERAKKI_RELEASE_TAG }}
-          path: release/macos
-      - name: Download canonical Serapack
-        uses: actions/download-artifact@v8
-        with:
-          name: serakki-canonical-${{ env.SERAKKI_RELEASE_TAG }}
-          path: release/serapack
-      - name: Download Windows artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: serakki-windows-x64-${{ env.SERAKKI_RELEASE_TAG }}
-          path: release/windows
-      - name: Download Linux x64 artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: serakki-linux-x64-${{ env.SERAKKI_RELEASE_TAG }}
-          path: release/linux-x64
-      - name: Download Linux arm64 artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: serakki-linux-arm64-${{ env.SERAKKI_RELEASE_TAG }}
-          path: release/linux-arm64
+          pattern: release-${{ env.SERAKKI_RELEASE_TAG }}-*
+          merge-multiple: true
+          path: release
       - name: Publish GitHub release
         env:
           GH_REPO: ${{ github.repository }}
@@ -196,13 +186,11 @@ jobs:
             release_flags+=(--prerelease)
           fi
           gh release create "$SERAKKI_RELEASE_TAG" \
-            release/macos/*.dmg \
-            release/macos/*.zip \
-            release/serapack/*.serapack \
-            release/windows/*.exe \
-            release/windows/*.zip \
-            release/linux-x64/*.AppImage \
-            release/linux-arm64/*.AppImage \
+            release/*.dmg \
+            release/*.zip \
+            release/*.serapack \
+            release/*.exe \
+            release/*.AppImage \
             --verify-tag \
             "${release_flags[@]}" \
             --title "Serakki $SERAKKI_RELEASE_TAG" \

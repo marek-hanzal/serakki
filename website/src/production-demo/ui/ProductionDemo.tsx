@@ -24,7 +24,7 @@ export function ProductionDemo({
 			width="1200"
 			height="720"
 			loading="lazy"
-			alt="A small camp with three production recipes, their materials and short crafting times."
+			alt="A small camp with production recipes, their materials and short crafting times."
 		/>
 	) : (
 		<p className="production-demo-status">Opening the workshop…</p>

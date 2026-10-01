@@ -1,9 +1,28 @@
-import { Play, RotateCcw } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { CatchBoundary } from "@tanstack/react-router";
+import { RotateCcw } from "lucide-react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import type { DemoBoardKind } from "../fx/createDemoBoardFx";
 
-// Native documents keep the poster; Pixi and the Engine load only after a player starts.
-const LiveBoard = lazy(() => import("./LiveBoard"));
+function BoardSession({ demo }: { readonly demo: DemoBoardKind }) {
+	// Remounting retries a rejected lazy import as well as replacing the session.
+	const [LiveBoard] = useState(() => lazy(() => import("./LiveBoard")));
+	return (
+		<Suspense fallback={<p className="demo-board-status">Loading your little world…</p>}>
+			<LiveBoard demo={demo} />
+		</Suspense>
+	);
+}
+
+function BoardFailure() {
+	return (
+		<div
+			className="live-board"
+			data-ui="BoardFailure"
+		>
+			<p className="demo-board-status">This little world hit a snag. Try resetting it.</p>
+		</div>
+	);
+}
 
 export function BoardDemo({
 	demo,
@@ -15,6 +34,8 @@ export function BoardDemo({
 	readonly alt: string;
 }) {
 	const [generation, setGeneration] = useState(0);
+	const [started, setStarted] = useState(false);
+	useEffect(() => setStarted(true), []);
 	return (
 		<div
 			className="board-demo"
@@ -22,7 +43,7 @@ export function BoardDemo({
 			data-ui-demo={demo}
 		>
 			<div className="demo-board-frame">
-				{generation === 0 ? (
+				{!started ? (
 					<img
 						src={poster}
 						width="1400"
@@ -31,12 +52,14 @@ export function BoardDemo({
 						alt={alt}
 					/>
 				) : (
-					<Suspense fallback={<p>Loading your little world…</p>}>
-						<LiveBoard
-							key={`${demo}:${generation}`}
-							demo={demo}
-						/>
-					</Suspense>
+					<CatchBoundary
+						key={`${demo}:${generation}`}
+						getResetKey={() => generation}
+						errorComponent={BoardFailure}
+						onCatch={(cause) => console.error("Demo Board failed.", cause)}
+					>
+						<BoardSession demo={demo} />
+					</CatchBoundary>
 				)}
 			</div>
 			<div className="board-demo-controls flex justify-end pt-1 pr-6">
@@ -45,8 +68,8 @@ export function BoardDemo({
 					type="button"
 					onClick={() => setGeneration((current) => current + 1)}
 				>
-					{generation === 0 ? <Play size={14} /> : <RotateCcw size={14} />}
-					{generation === 0 ? "Try it yourself" : "Restart"}
+					<RotateCcw size={14} />
+					Reset
 				</button>
 			</div>
 		</div>
