@@ -1,4 +1,4 @@
-import type { Effect, SubscriptionRef } from "effect";
+import { Context, type Effect, type SubscriptionRef } from "effect";
 
 import type { Project } from "~/project-authoring/type/Project";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
@@ -61,3 +61,7 @@ export interface EditorBoardGameResource {
 	readonly releaseCurrentFx: Effect.Effect<void, unknown, never>;
 	readonly shutdownFx: Effect.Effect<void, never, never>;
 }
+
+/** Required lifecycle capability; UI owner atoms only project this exact service. */
+export const EditorBoardGameResource =
+	Context.Service<EditorBoardGameResource>("EditorBoardGameResource");

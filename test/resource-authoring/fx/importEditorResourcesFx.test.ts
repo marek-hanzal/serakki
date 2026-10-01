@@ -3,6 +3,8 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 import { scheduleTask } from "@effect/atom-react";
 import { Effect, Fiber } from "effect";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -74,6 +76,10 @@ describe("native resource import settlement", () => {
 								createElectronEditorResourceFilesFx(() => window.serakki),
 							),
 						),
+						Effect.provideService(
+							EditorBoardGameResource,
+							Effect.runSync(createEditorBoardGameResourceFx()),
+						),
 						Effect.provideService(AtomRegistry.AtomRegistry, registry),
 					),
 				),
@@ -115,6 +121,10 @@ describe("native resource import settlement", () => {
 				Effect.provideService(
 					EditorResourceFiles,
 					Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki)),
+				),
+				Effect.provideService(
+					EditorBoardGameResource,
+					Effect.runSync(createEditorBoardGameResourceFx()),
 				),
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 			),

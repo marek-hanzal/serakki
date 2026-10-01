@@ -2,6 +2,8 @@
 
 import { scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -72,6 +74,10 @@ describe("Artwork Authoring importEditorArtworkFx from PNG files", () => {
 				source: "files",
 				files,
 			}).pipe(
+				Effect.provideService(
+					EditorBoardGameResource,
+					Effect.runSync(createEditorBoardGameResourceFx()),
+				),
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 				Effect.provideService(
 					EditorResourceFiles,

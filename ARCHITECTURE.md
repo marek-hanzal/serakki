@@ -119,6 +119,8 @@ Action-route entry follows the same visibility boundary: visible routes wait for
 
 The Editor owns a separate revision-pinned `EditorBoardGameResource`. It uses the same gameplay surface without installed-package identity or autosave. Installed and Editor Games never share lifecycle ownership.
 
+Editor Board route and publication operations resolve that exact capability from the renderer Context. Its OwnerAtom exposes readiness and the same owner to mounted React bindings for state, toolbar actions and scene capture; non-UI route and publication operations never use it as a fallback service lookup. The process composition closes the MCP producer bridge before shutting down the Board owner and clearing that projection.
+
 ## Renderer
 
 React owns routes, screen composition, forms, menus, modal state, command presentation and disposable projections. Feature Atoms own renderer commands whose admission/result must survive remounts. Route loaders and process services own lifecycle work; component effects do not.

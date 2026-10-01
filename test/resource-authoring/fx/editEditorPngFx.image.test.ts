@@ -1,6 +1,8 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it, vi } from "vitest";
 
@@ -95,6 +97,10 @@ it("commits an Image title and native-aspect PNG together while preserving the c
 				title: "New hero",
 			}).pipe(
 				Effect.provideService(ProjectRepository, repository),
+				Effect.provideService(
+					EditorBoardGameResource,
+					Effect.runSync(createEditorBoardGameResourceFx()),
+				),
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 				Effect.provideService(
 					EditorResourceFiles,

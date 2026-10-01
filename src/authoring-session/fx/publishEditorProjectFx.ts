@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
 import type { Project } from "~/project-authoring/type/Project";
-import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 
 export namespace publishEditorProjectFx {
@@ -15,9 +15,8 @@ const publishEditorBoardGameFx = Effect.fn("publishEditorBoardGameFx")(
 		boardMode: publishEditorProjectFx.BoardMode,
 		command: EditorProjectAtom.Command,
 	) =>
-		Atom.get(EditorBoardGameResourceOwnerAtom).pipe(
+		EditorBoardGameResource.pipe(
 			Effect.flatMap((owner) => {
-				if (owner === undefined) return Effect.void;
 				if (
 					boardMode === "advance-noop" &&
 					command.commit !== undefined &&

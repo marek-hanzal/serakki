@@ -3,6 +3,8 @@ import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProj
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -89,6 +91,10 @@ describe("saveProjectConfigFx", () => {
 					projectId: "project",
 				}).pipe(
 					Effect.provideService(ProjectRepository, repository),
+					Effect.provideService(
+						EditorBoardGameResource,
+						Effect.runSync(createEditorBoardGameResourceFx()),
+					),
 					Effect.provideService(AtomRegistry.AtomRegistry, registry),
 					Effect.provideService(
 						ProjectWriteAdmission,
@@ -144,6 +150,10 @@ describe("saveProjectConfigFx", () => {
 					projectId: "project",
 				}).pipe(
 					Effect.provideService(ProjectRepository, repository),
+					Effect.provideService(
+						EditorBoardGameResource,
+						Effect.runSync(createEditorBoardGameResourceFx()),
+					),
 					Effect.provideService(AtomRegistry.AtomRegistry, registry),
 					Effect.provideService(
 						ProjectWriteAdmission,
@@ -185,6 +195,10 @@ describe("saveProjectConfigFx", () => {
 					projectId: "project",
 				}).pipe(
 					Effect.provideService(ProjectRepository, repository),
+					Effect.provideService(
+						EditorBoardGameResource,
+						Effect.runSync(createEditorBoardGameResourceFx()),
+					),
 					Effect.provideService(AtomRegistry.AtomRegistry, registry),
 					Effect.provideService(
 						ProjectWriteAdmission,

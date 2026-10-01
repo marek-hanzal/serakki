@@ -39,8 +39,12 @@ import {
 	type EditorBuildExportService,
 } from "~/editor-build/service/EditorBuildExport";
 import { createElectronEditorBuildExportFx } from "~/editor-build/fx/createElectronEditorBuildExportFx";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
+import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 
 export interface TestRendererRuntimeProps {
+	readonly editorBoardGameResource?: EditorBoardGameResource;
 	readonly editorProjectHost?: EditorProjectHost.Service;
 	readonly editorMcp?: EditorMcpService;
 	readonly editorResourceFiles?: EditorResourceFilesService;
@@ -94,6 +98,7 @@ export const createTestRendererRuntime = ({
 	),
 	editorBuildRepository = UnavailableEditorBuildRepository,
 	editorProjectRepository = UnavailableEditorProjectRepository,
+	editorBoardGameResource,
 }: TestRendererRuntimeProps) => {
 	const atomRegistry = AtomRegistry.make({
 		scheduleTask,
@@ -108,6 +113,15 @@ export const createTestRendererRuntime = ({
 			Layer.succeed(EditorBuildExport, editorBuildExport),
 			Layer.succeed(ProjectRepository, editorProjectRepository),
 			Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx),
+			Layer.effect(
+				EditorBoardGameResource,
+				Effect.acquireRelease(
+					editorBoardGameResource === undefined
+						? createEditorBoardGameResourceFx()
+						: Effect.succeed(editorBoardGameResource),
+					(owner) => owner.shutdownFx,
+				).pipe(Effect.tap((owner) => Atom.set(EditorBoardGameResourceOwnerAtom, owner))),
+			).pipe(Layer.provide(Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry))),
 			Layer.effect(
 				EditorUnsavedChanges,
 				createEditorUnsavedChangesOwnerFx().pipe(

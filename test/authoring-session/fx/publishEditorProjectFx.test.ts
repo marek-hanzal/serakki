@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
-import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import type { Project, ProjectCommit } from "~/project-authoring/type/Project";
 import {
 	editorTestResources,
@@ -80,9 +80,11 @@ describe("publishEditorProjectFx", () => {
 			shutdownFx: Effect.void,
 		};
 		await Effect.runPromise(
-			Atom.set(EditorBoardGameResourceOwnerAtom, owner).pipe(
-				Effect.provideService(AtomRegistry.AtomRegistry, registry),
-			),
+			Atom.set(EditorBoardGameResourceOwnerAtom, {
+				...owner,
+				publishFx: () => Effect.die("UI projection must not own Board publication."),
+				advanceNoopFx: () => Effect.die("UI projection must not own Board revisions."),
+			}).pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)),
 		);
 
 		await Effect.runPromise(
@@ -92,7 +94,10 @@ describe("publishEditorProjectFx", () => {
 					commit: createCommit(0, 1),
 				},
 				"advance-noop",
-			).pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)),
+			).pipe(
+				Effect.provideService(EditorBoardGameResource, owner),
+				Effect.provideService(AtomRegistry.AtomRegistry, registry),
+			),
 		);
 
 		expect(advanceNoopFx).not.toHaveBeenCalled();

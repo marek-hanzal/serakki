@@ -19,7 +19,6 @@ import { afterEach, vi } from "vitest";
 
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
-import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import {
 	ProjectWriteAdmission,
@@ -72,7 +71,32 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 	const writeFx = Deferred.succeed(writeStarted, undefined).pipe(
 		Effect.andThen(Deferred.await(writeGate)),
 	);
+	const syncFx = vi.fn(() => Effect.void);
+	const board: EditorBoardGameResource = {
+		manualMode: Effect.runSync(SubscriptionRef.make(false)),
+		setModeFx: () => Effect.void,
+		runCommandsFx: () =>
+			Effect.succeed({
+				text: "",
+				screenshots: [],
+			}),
+		registerSceneCaptureFn: () => () => undefined,
+		state: Effect.runSync(
+			SubscriptionRef.make<EditorBoardGameResource.State>({
+				type: "idle",
+			}),
+		),
+		resetFx: () => Effect.void,
+		syncFx,
+		publishFx: () => Effect.void,
+		advanceNoopFx: () => Effect.void,
+		shutdownFx: Effect.void,
+		releaseCurrentFx: Deferred.succeed(releaseStarted, undefined).pipe(
+			Effect.andThen(Deferred.await(releaseGate)),
+		),
+	};
 	const { rendererRuntime, atomRegistry } = createTestRendererRuntime({
+		editorBoardGameResource: board,
 		createResourceFx: () => Effect.never,
 		editorProjectRepository: {
 			...UnusedEditorProjectRepository,
@@ -104,31 +128,6 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 	const unsaved = rendererRuntime.runSync(EditorUnsavedChanges);
 	const admission = rendererRuntime.runSync(ProjectWriteAdmission);
 	state.writeAdmission = admission;
-	const syncFx = vi.fn(() => Effect.void);
-	const board: EditorBoardGameResource = {
-		manualMode: Effect.runSync(SubscriptionRef.make(false)),
-		setModeFx: () => Effect.void,
-		runCommandsFx: () =>
-			Effect.succeed({
-				text: "",
-				screenshots: [],
-			}),
-		registerSceneCaptureFn: () => () => undefined,
-		state: Effect.runSync(
-			SubscriptionRef.make<EditorBoardGameResource.State>({
-				type: "idle",
-			}),
-		),
-		resetFx: () => Effect.void,
-		syncFx,
-		publishFx: () => Effect.void,
-		advanceNoopFx: () => Effect.void,
-		shutdownFx: Effect.void,
-		releaseCurrentFx: Deferred.succeed(releaseStarted, undefined).pipe(
-			Effect.andThen(Deferred.await(releaseGate)),
-		),
-	};
-	atomRegistry.set(EditorBoardGameResourceOwnerAtom, board);
 	const Shell = () => {
 		useEditorNavigationBlocker();
 		return createElement(Outlet);

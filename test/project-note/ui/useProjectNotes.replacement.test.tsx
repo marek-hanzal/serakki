@@ -3,6 +3,8 @@ import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -70,6 +72,7 @@ it("rereads retained Notes after hard Refresh without an authoring revision chan
 	const registry = AtomRegistry.make({
 		scheduleTask,
 	});
+	const board = Effect.runSync(createEditorBoardGameResourceFx());
 	const host = document.createElement("div");
 	document.body.append(host);
 	const root = createRoot(host);
@@ -103,6 +106,7 @@ it("rereads retained Notes after hard Refresh without an authoring revision chan
 					projectId: project.projectId,
 					isNavigationPendingFn: () => false,
 				}).pipe(
+					Effect.provideService(EditorBoardGameResource, board),
 					Effect.provideService(AtomRegistry.AtomRegistry, registry),
 					Effect.provideService(
 						EditorProjectHost,
@@ -136,6 +140,7 @@ it("rereads retained Notes after hard Refresh without an authoring revision chan
 		await vi.waitFor(() => expect(host.textContent).toBe("Externally updated note"));
 	} finally {
 		await act(async () => root.unmount());
+		await Effect.runPromise(board.shutdownFx);
 		registry.dispose();
 		host.remove();
 		vi.unstubAllGlobals();

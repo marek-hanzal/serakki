@@ -1,14 +1,12 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Deferred, Effect } from "effect";
-import * as Atom from "effect/reactivity/Atom";
 
 import { routeTree } from "~/_route";
 import type { Project } from "~/project-authoring/type/Project";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
 import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
-import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import { createEditorBoardGameFx } from "~/editor-board/fx/createEditorBoardGameFx";
 import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
@@ -90,12 +88,7 @@ export const createEditorProjectRouteHarness = async () => {
 	const releaseProjectA = Effect.runSync(Deferred.make<void>());
 	const events: string[] = [];
 	const syncRequests: string[] = [];
-	const { rendererRuntime } = createTestRendererRuntime({
-		createResourceFx: () => Effect.die("Unexpected package Game acquisition."),
-		editorProjectRepository: createRepository(projects),
-	});
-	runtimes.push(rendererRuntime);
-	const owner = await rendererRuntime.runPromise(
+	const owner = await Effect.runPromise(
 		createEditorBoardGameResourceFx({
 			createResourceFx: (project) =>
 				Effect.gen(function* () {
@@ -130,7 +123,12 @@ export const createEditorProjectRouteHarness = async () => {
 				syncRequests.push(`${project.projectId}-r${project.revision}`);
 			}).pipe(Effect.andThen(owner.syncFx(project))),
 	};
-	rendererRuntime.runSync(Atom.set(EditorBoardGameResourceOwnerAtom, trackedOwner));
+	const { rendererRuntime } = createTestRendererRuntime({
+		createResourceFx: () => Effect.die("Unexpected package Game acquisition."),
+		editorProjectRepository: createRepository(projects),
+		editorBoardGameResource: trackedOwner,
+	});
+	runtimes.push(rendererRuntime);
 	const router = createRouter({
 		routeTree,
 		isServer: false,

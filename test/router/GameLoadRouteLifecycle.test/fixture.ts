@@ -1,7 +1,6 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { Effect, SubscriptionRef } from "effect";
-import * as Atom from "effect/reactivity/Atom";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
@@ -9,7 +8,6 @@ import { expect, vi } from "vitest";
 import { routeTree } from "~/_route";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
-import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
@@ -64,8 +62,12 @@ export const createGame = ({
 	subscribeEventsFn: () => () => undefined,
 });
 
-export const createHarness = (initialPath: string) => {
+export const createHarness = (
+	initialPath: string,
+	editorBoardGameResource?: EditorBoardGameResource,
+) => {
 	const { rendererRuntime } = createTestRendererRuntime({
+		editorBoardGameResource,
 		clearSaveFx: (key) =>
 			Effect.tryPromise({
 				try: () => clearSaveMock(key),
@@ -95,8 +97,7 @@ export const createHarness = (initialPath: string) => {
 	};
 };
 
-export const installEditorBoardGameOwner = (
-	rendererRuntime: ReturnType<typeof createTestRendererRuntime>["rendererRuntime"],
+export const createEditorBoardGameOwner = (
 	releaseCurrentFx: EditorBoardGameResource["releaseCurrentFx"],
 ) => {
 	const state = Effect.runSync(
@@ -121,7 +122,7 @@ export const installEditorBoardGameOwner = (
 		releaseCurrentFx,
 		shutdownFx: Effect.void,
 	} satisfies EditorBoardGameResource;
-	rendererRuntime.runSync(Atom.set(EditorBoardGameResourceOwnerAtom, owner));
+	return owner;
 };
 
 export const loadRoute = async (router: ReturnType<typeof createHarness>["router"]) => {

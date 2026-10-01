@@ -8,7 +8,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Project } from "~/project-authoring/type/Project";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import { createEditorBoardGameFx } from "~/editor-board/fx/createEditorBoardGameFx";
 import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
@@ -22,7 +21,7 @@ import {
 	createGame,
 	createGameFxMock,
 	createHarness,
-	installEditorBoardGameOwner,
+	createEditorBoardGameOwner,
 	packageId,
 	renderRouter,
 	setUpGameLoadRouteTest,
@@ -49,18 +48,20 @@ describe("game load editor handoff", () => {
 		};
 		const installedGame = createGame();
 		createGameFxMock.mockReturnValue(Effect.succeed(installedGame));
-		const { rendererRuntime, router } = createHarness(`/action/load-game/${packageId}`);
 		const createEditorResourceFx = vi.fn((candidate: Project) =>
 			createEditorBoardGameFx({
 				project: candidate,
 			}).pipe(Effect.flatMap((game) => createGameEngineResourceFx(game))),
 		);
-		const editorOwner = await rendererRuntime.runPromise(
+		const editorOwner = await Effect.runPromise(
 			createEditorBoardGameResourceFx({
 				createResourceFx: createEditorResourceFx,
 			}),
 		);
-		rendererRuntime.runSync(Atom.set(EditorBoardGameResourceOwnerAtom, editorOwner));
+		const { rendererRuntime, router } = createHarness(
+			`/action/load-game/${packageId}`,
+			editorOwner,
+		);
 		await rendererRuntime.runPromise(editorOwner.syncFx(project));
 		const writeFinished = Effect.runSync(Deferred.make<void>());
 		const committedProject = {
@@ -106,12 +107,14 @@ describe("game load editor handoff", () => {
 		const releaseGate = Effect.runSync(Deferred.make<void>());
 		const game = createGame();
 		createGameFxMock.mockReturnValue(Effect.succeed(game));
-		const { rendererRuntime, router } = createHarness(`/action/load-game/${packageId}`);
-		installEditorBoardGameOwner(
-			rendererRuntime,
+		const editorOwner = createEditorBoardGameOwner(
 			Deferred.succeed(releaseStarted, undefined).pipe(
 				Effect.andThen(Deferred.await(releaseGate)),
 			),
+		);
+		const { rendererRuntime, router } = createHarness(
+			`/action/load-game/${packageId}`,
+			editorOwner,
 		);
 
 		const loading = router.load();
@@ -142,13 +145,15 @@ describe("game load editor handoff", () => {
 		const game = createGame();
 		let releaseAttempts = 0;
 		createGameFxMock.mockReturnValue(Effect.succeed(game));
-		const { rendererRuntime, router } = createHarness(`/action/load-game/${packageId}`);
-		installEditorBoardGameOwner(
-			rendererRuntime,
+		const editorOwner = createEditorBoardGameOwner(
 			Effect.suspend(() => {
 				releaseAttempts += 1;
 				return releaseAttempts === 1 ? Effect.fail(releaseError) : Effect.void;
 			}),
+		);
+		const { rendererRuntime, router } = createHarness(
+			`/action/load-game/${packageId}`,
+			editorOwner,
 		);
 
 		const loading = router.load();

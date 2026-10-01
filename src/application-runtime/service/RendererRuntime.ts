@@ -11,6 +11,7 @@ import { createElectronProjectRepositoryFx } from "~/project-authoring/fx/create
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
@@ -72,7 +73,8 @@ const EditorUnsavedChangesLayer = Layer.effect(
 	),
 ).pipe(Layer.provide(RendererAtomRegistryLayer));
 
-const EditorBoardGameLayer = Layer.effectDiscard(
+const EditorBoardGameLayer = Layer.effect(
+	EditorBoardGameResource,
 	Effect.acquireRelease(
 		Effect.gen(function* () {
 			const owner = yield* createEditorBoardGameResourceFx();
@@ -105,7 +107,7 @@ const EditorBoardGameLayer = Layer.effectDiscard(
 				Effect.andThen(owner.shutdownFx),
 				Effect.ensuring(Atom.set(EditorBoardGameResourceOwnerAtom, undefined)),
 			),
-	),
+	).pipe(Effect.map(({ owner }) => owner)),
 ).pipe(Layer.provide(RendererAtomRegistryLayer));
 
 /**
@@ -124,6 +126,7 @@ export const RendererRuntime: ManagedRuntime.ManagedRuntime<
 	| ProjectRepository
 	| ProjectWriteAdmission
 	| EditorUnsavedChanges
+	| EditorBoardGameResource
 	| GameEngineResourceFx,
 	never
 > = ManagedRuntime.make(

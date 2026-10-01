@@ -18,8 +18,7 @@ import {
 	type ProjectWriteAdmissionService,
 } from "~/project-authoring/service/ProjectWriteAdmission";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
-import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
-import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { refreshEditorProjectFx } from "~/authoring-session/fx/refreshEditorProjectFx";
 import {
 	editorTestResources,
@@ -72,12 +71,9 @@ const runRefresh = async (
 		shutdownFx: Effect.void,
 	} satisfies EditorBoardGameResource;
 	Effect.runSync(
-		Effect.all([
-			Atom.set(EditorBoardGameResourceOwnerAtom, owner),
-			Atom.set(EditorProjectAtom(project.projectId), {
-				project,
-			}),
-		]).pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)),
+		Atom.set(EditorProjectAtom(project.projectId), {
+			project,
+		}).pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)),
 	);
 	vi.stubGlobal("window", {
 		serakki: {
@@ -142,6 +138,7 @@ const runRefresh = async (
 				isNavigationPendingFn: () => false,
 				projectId: project.projectId,
 			}).pipe(
+				Effect.provideService(EditorBoardGameResource, owner),
 				Effect.provideService(ProjectRepository, repository),
 				Effect.provideService(
 					EditorProjectHost,

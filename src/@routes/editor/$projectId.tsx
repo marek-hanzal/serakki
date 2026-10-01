@@ -15,16 +15,14 @@ import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorP
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
 import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSession";
 
-const syncRoutedEditorBoardGameFx = Effect.fn("syncRoutedEditorBoardGameFx")(
-	(project: Project | undefined) =>
-		project === undefined
-			? releaseCurrentEditorBoardGameFx
-			: Effect.gen(function* () {
-					// Cached route data may precede a hard Refresh to a lower revision.
-					const current = yield* Atom.get(EditorProjectAtom(project.projectId));
-					yield* syncEditorBoardGameFx(current ?? project);
-				}),
-);
+const syncRoutedEditorBoardGameFx = Effect.fn("syncRoutedEditorBoardGameFx")(function* (
+	project: Project | undefined,
+) {
+	if (project === undefined) return yield* releaseCurrentEditorBoardGameFx;
+	// Cached route data may precede a hard Refresh to a lower revision.
+	const current = yield* Atom.get(EditorProjectAtom(project.projectId));
+	yield* syncEditorBoardGameFx(current ?? project);
+});
 
 /** Loads the canonical project before any editor tool mounts. */
 export const Route = createFileRoute("/editor/$projectId")({

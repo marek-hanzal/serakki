@@ -1,10 +1,9 @@
 import { Effect } from "effect";
-import * as Atom from "effect/reactivity/Atom";
 
-import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 
 /** Joins disposal of whichever editor game currently owns the process boundary. */
-export const releaseCurrentEditorBoardGameFx = Atom.get(EditorBoardGameResourceOwnerAtom).pipe(
-	Effect.flatMap((owner) => (owner === undefined ? Effect.void : owner.releaseCurrentFx)),
+export const releaseCurrentEditorBoardGameFx = EditorBoardGameResource.pipe(
+	Effect.flatMap((owner) => owner.releaseCurrentFx),
 	Effect.withSpan("releaseCurrentEditorBoardGameFx"),
 );

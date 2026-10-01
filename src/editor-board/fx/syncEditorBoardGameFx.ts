@@ -1,12 +1,9 @@
 import { Effect } from "effect";
-import * as Atom from "effect/reactivity/Atom";
 
 import type { Project } from "~/project-authoring/type/Project";
-import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 
 /** Claims and synchronizes the project currently owned by the editor route. */
 export const syncEditorBoardGameFx = Effect.fn("syncEditorBoardGameFx")((project: Project) =>
-	Atom.get(EditorBoardGameResourceOwnerAtom).pipe(
-		Effect.flatMap((owner) => (owner === undefined ? Effect.void : owner.syncFx(project))),
-	),
+	EditorBoardGameResource.pipe(Effect.flatMap((owner) => owner.syncFx(project))),
 );

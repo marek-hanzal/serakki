@@ -3,6 +3,8 @@ import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProj
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -99,6 +101,10 @@ describe("Resource Authoring editEditorPngFx: artwork", () => {
 				resourceUid: "item-water",
 			}).pipe(
 				Effect.provideService(ProjectRepository, createRepository(replaceResourceFx)),
+				Effect.provideService(
+					EditorBoardGameResource,
+					Effect.runSync(createEditorBoardGameResourceFx()),
+				),
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 				Effect.provideService(
 					EditorResourceFiles,
@@ -157,6 +163,10 @@ describe("Resource Authoring editEditorPngFx: artwork", () => {
 					resourceUid: "item-water",
 				}).pipe(
 					Effect.provideService(ProjectRepository, createRepository(replaceResourceFx)),
+					Effect.provideService(
+						EditorBoardGameResource,
+						Effect.runSync(createEditorBoardGameResourceFx()),
+					),
 					Effect.provideService(AtomRegistry.AtomRegistry, registry),
 					Effect.provideService(
 						EditorResourceFiles,
