@@ -22,7 +22,7 @@ export default defineConfig({
 		include: [
 			"test/**/*.test.{ts,tsx}",
 		],
-		maxWorkers: "50%",
+		maxWorkers: "100%",
 		pool: "threads",
 		restoreMocks: true,
 		setupFiles: [
