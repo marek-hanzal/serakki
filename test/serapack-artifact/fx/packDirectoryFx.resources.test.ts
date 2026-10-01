@@ -16,6 +16,36 @@ import {
 } from "./packDirectoryFx.test/gameProjectFixture";
 
 describe("packDirectoryFx resource isolation", () => {
+	it.effect("preserves the project icon reference and its standalone Artwork in a Serapack", () =>
+		Effect.gen(function* () {
+			const fs = yield* FileSystem.FileSystem;
+			const path = yield* Path.Path;
+			const input = yield* writeGameProjectFixtureFx();
+			const gamePath = path.join(input, "game.json");
+			const game = JSON.parse(yield* fs.readFileString(gamePath));
+			game.resources.icon = "preview-art";
+			yield* fs.writeFileString(gamePath, JSON.stringify(game));
+			yield* fs.writeFile(path.join(input, "artwork", "preview-art.png"), png);
+			yield* fs.writeFileString(
+				path.join(input, "artwork", "preview-art.json"),
+				JSON.stringify({
+					title: "Preview",
+				}),
+			);
+			const result = yield* packDirectoryFx({
+				input,
+			});
+			const envelope = yield* decodeTestSerapackEnvelopeFx(
+				yield* fs.readFile(result.serapack),
+			);
+			const payload = yield* decodeTestSerapackPayloadFx(envelope.payload);
+			expect(payload.config.resources.icon).toBe("preview-art");
+			expect(payload.resources.find(({ uid }) => uid === "preview-art")).toMatchObject({
+				type: "artwork",
+			});
+		}).pipe(Effect.provide(NodeServices.layer)),
+	);
+
 	it.effect("packages item-requested music outside the global playlist", () =>
 		Effect.gen(function* () {
 			const fs = yield* FileSystem.FileSystem;

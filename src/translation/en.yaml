@@ -1095,6 +1095,8 @@ No Units configured:
   value: No Units configured
 No artwork matches this search.:
   value: No artwork matches this search.
+No artwork selected:
+  value: No artwork selected
 No assigned slots:
   value: No assigned slots
 No audio matches the current filters.:
@@ -1279,6 +1281,8 @@ Preparing editor game…:
   value: Preparing editor game…
 Preparing image preview…:
   value: Preparing image preview…
+Preview icon:
+  value: Preview icon
 Previous Space:
   value: Previous Space
 Produce this roll's outcomes with a chosen chance.:

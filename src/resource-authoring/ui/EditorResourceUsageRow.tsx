@@ -64,7 +64,7 @@ export const EditorResourceUsageRow = ({
 			to="/editor/$projectId/project/form/$sectionId"
 			params={{
 				projectId: project.projectId,
-				sectionId: "images",
+				sectionId: role === "icon" ? "general" : "images",
 			}}
 			search={
 				roleIndex < 0

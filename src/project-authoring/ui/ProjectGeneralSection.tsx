@@ -46,6 +46,18 @@ export const ProjectGeneralSection = () => {
 						</form.AppField>
 					</div>
 				</div>
+				<div className="grid grid-cols-2 gap-4">
+					<form.AppField name="icon">
+						{(field) => (
+							<field.ResourceField
+								label={translator.textFn("Preview icon")}
+								emptyLabel={translator.textFn("No artwork matches this search.")}
+								optional={true}
+								resourceType="artwork"
+							/>
+						)}
+					</form.AppField>
+				</div>
 			</EditorFormCard>
 		</>
 	);

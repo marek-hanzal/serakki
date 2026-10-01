@@ -11,6 +11,9 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 export const RolesSchema = z
 	.object({
 		hero: IdSchema.describe("The explicit resource ID used by the game splash hero."),
+		icon: IdSchema.optional().describe(
+			"Optional Artwork resource UID for the project preview icon.",
+		),
 		"avatar-01": IdSchema.optional(),
 		"avatar-02": IdSchema.optional(),
 		"avatar-03": IdSchema.optional(),

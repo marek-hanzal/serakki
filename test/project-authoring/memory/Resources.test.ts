@@ -211,3 +211,60 @@ it("gives a recreated project new content identities while old detached resource
 		throw new Error("Expected new resource bytes");
 	expect(current.resource.bytes[0]).toBe(99);
 });
+
+it("blocks deletion of Artwork used only as a project icon until the assignment is cleared", async () => {
+	const repository = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			projects: [],
+		}),
+	);
+	const project = await Effect.runPromise(
+		repository.createProjectFx({
+			...creation,
+			config: {
+				...creation.config,
+				resources: {
+					...creation.config.resources,
+					icon: "preview-art",
+				},
+			},
+			resources: [
+				...creation.resources,
+				{
+					...creation.resources[1]!,
+					uid: "preview-art",
+				},
+			],
+		}),
+	);
+	await expect(
+		Effect.runPromise(
+			repository.deleteResourceFx({
+				projectId: project.projectId,
+				expectedRevision: project.revision,
+				resourceUid: "preview-art",
+			}),
+		),
+	).rejects.toThrow("still referenced");
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
+	const cleared = await Effect.runPromise(
+		repository.replaceConfigFx({
+			projectId: project.projectId,
+			expectedRevision: project.revision,
+			config: {
+				...creation.config,
+				resources: {
+					...creation.config.resources,
+				},
+			},
+		}),
+	);
+	const deleted = await Effect.runPromise(
+		repository.deleteResourceFx({
+			projectId: project.projectId,
+			expectedRevision: cleared.revision,
+			resourceUid: "preview-art",
+		}),
+	);
+	expect(deleted.resources.some(({ uid }) => uid === "preview-art")).toBe(false);
+});

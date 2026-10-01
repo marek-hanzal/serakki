@@ -36,6 +36,7 @@ describe("applyProjectFormDraftFn", () => {
 		};
 		canonical.resources = {
 			hero: "agent-hero",
+			icon: "agent-icon",
 			"avatar-01": "agent-avatar-one",
 			"avatar-02": "agent-avatar-two",
 		};
@@ -95,6 +96,7 @@ describe("applyProjectFormDraftFn", () => {
 		});
 		expect(result.config.resources).toEqual({
 			hero: "agent-hero",
+			icon: "agent-icon",
 			"avatar-01": "local-avatar",
 			"avatar-02": "agent-avatar-two",
 		});
@@ -148,6 +150,8 @@ describe("applyProjectFormDraftFn", () => {
 		];
 		const canonical = serializeGameConfigFn(boardSpaceProject.config);
 		canonical.meta.runtime = "game";
+		canonical.resources.icon = "external-icon";
+		draft.icon = "local-icon";
 		canonical.templates = [
 			...(canonical.templates ?? []),
 			{
@@ -172,6 +176,7 @@ describe("applyProjectFormDraftFn", () => {
 		);
 
 		expect(result.config.meta.runtime).toBe("game");
+		expect(result.config.resources.icon).toBe("local-icon");
 		expect(result.config.templates?.map(({ uid }) => uid)).toEqual([
 			"second",
 			"agent",
@@ -191,6 +196,28 @@ describe("applyProjectFormDraftFn", () => {
 				templateUid: "local",
 			},
 		]);
+	});
+
+	it("clears an authored icon without disturbing the latest canonical roles", () => {
+		const canonical = serializeGameConfigFn(boardSpaceProject.config);
+		canonical.resources.icon = "previous-icon";
+		const baseline = readProjectFormValuesFn({
+			config: prepareGameConfigFn(canonical),
+		});
+		canonical.resources.hero = "external-hero";
+		const result = applyProjectFormDraftFn(
+			{
+				config: prepareGameConfigFn(canonical),
+			},
+			{
+				...baseline,
+				icon: "",
+			},
+			baseline,
+		);
+		expect(result.config.resources).toEqual({
+			hero: "external-hero",
+		});
 	});
 
 	it("reports deleted locally changed identities without recreating them or unchanged deleted peers", () => {

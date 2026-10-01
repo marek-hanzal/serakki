@@ -21,6 +21,54 @@ const projectImageIds = new Set(Object.values(startTestConfig.resources));
 const readResourceTypeFn = (id: string) => (projectImageIds.has(id) ? "image" : "artwork");
 
 describe("validateGameResourcesFn", () => {
+	it("validates project icon Artwork with exact root provenance, including icon-only usage", () => {
+		const config = prepareGameConfigFn({
+			...startTestConfig,
+			resources: {
+				...startTestConfig.resources,
+				icon: "preview-art",
+			},
+		});
+		for (const type of [
+			undefined,
+			"image",
+			"artwork",
+		] as const) {
+			const diagnostics = validateGameResourcesFn({
+				config,
+				provenance: prepareGameSourceProvenanceFn(provenance),
+				resources:
+					type === undefined
+						? []
+						: [
+								{
+									uid: "preview-art",
+									path: `${type}/preview-art.png`,
+									type,
+								},
+							],
+			}).filter(
+				(diagnostic) =>
+					"resourceUid" in diagnostic && diagnostic.resourceUid === "preview-art",
+			);
+			if (type === "artwork") expect(diagnostics).toEqual([]);
+			else
+				expect(diagnostics).toEqual([
+					expect.objectContaining({
+						code:
+							type === undefined
+								? DiagnosticCodeEnumSchema.enum.ResourceMissing
+								: DiagnosticCodeEnumSchema.enum.ResourceTypeMismatch,
+						path: [
+							"resources",
+							"icon",
+						],
+						source: "game.json",
+					}),
+				]);
+		}
+	});
+
 	it("validates optional production line artwork with exact item and line provenance", () => {
 		const [itemUid, item] = Object.entries(startTestConfig.items)[0]!;
 		const config = GameConfigSchema.parse({

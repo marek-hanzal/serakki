@@ -36,6 +36,11 @@ export const createProjectConfigFn = (
 		resources: {
 			...avatarResources,
 			hero: value.hero,
+			...(value.icon === ""
+				? {}
+				: {
+						icon: value.icon,
+					}),
 		},
 		start: value.start,
 		templates: value.templates,

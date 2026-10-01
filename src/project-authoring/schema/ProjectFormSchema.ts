@@ -29,6 +29,7 @@ export const ProjectFormBaseSchema = z
 	.object({
 		title: TitleSchema,
 		runtime: GameRuntimeEnumSchema,
+		icon: z.string(),
 		introduction: z.string(),
 		hero: IdSchema,
 		avatars: z

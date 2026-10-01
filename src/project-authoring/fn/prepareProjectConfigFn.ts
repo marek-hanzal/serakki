@@ -73,6 +73,17 @@ export const prepareProjectConfigFn = ({
 				],
 				message: `Hero image ${config.resources.hero} does not exist in this project.`,
 			});
+		if (
+			config.resources.icon !== undefined &&
+			resourceTypes.get(config.resources.icon) !== "artwork"
+		)
+			issues.push({
+				path: [
+					"resources",
+					"icon",
+				],
+				message: `Preview icon Artwork ${config.resources.icon} does not exist in this project.`,
+			});
 		const seenAvatars = new Set<string>();
 		for (const slot of ProjectAvatarKeys) {
 			const uid = config.resources[slot];

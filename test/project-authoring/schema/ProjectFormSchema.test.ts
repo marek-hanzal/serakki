@@ -27,6 +27,7 @@ const createProject = (overrides?: Partial<Project>): Project => ({
 const createValidFormValue = (project: Project): ProjectFormSchema.Type => ({
 	title: project.config.meta.title,
 	runtime: project.config.meta.runtime,
+	icon: project.config.resources.icon ?? "",
 	introduction: project.config.meta.introduction ?? "",
 	hero: project.config.resources.hero,
 	avatars: {
@@ -140,6 +141,24 @@ describe("ProjectFormSchema", () => {
 			[
 				"avatars",
 				"avatar-03",
+			],
+		]);
+	});
+
+	it.each([
+		"hero",
+		"missing",
+	])("rejects unresolved Artwork icon %s on the exact form field", (icon) => {
+		const project = createProject();
+		const result = createProjectFormSchema(project).safeParse({
+			...createValidFormValue(project),
+			icon,
+		});
+		expect(result.success).toBe(false);
+		if (result.success) throw new Error("Expected invalid preview icon rejection");
+		expect(result.error.issues.map(({ path }) => path)).toEqual([
+			[
+				"icon",
 			],
 		]);
 	});

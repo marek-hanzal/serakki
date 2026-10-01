@@ -86,6 +86,25 @@ const renderUsage = async (usage: readGameResourceUsagesFn.Usage) => {
 };
 
 describe("EditorResourceUsageRow", () => {
+	it("opens the project Artwork icon usage in General rather than Images", async () => {
+		const icon = await renderUsage({
+			owner: "project",
+			ownerLabel: "Project",
+			resourceUid: "preview-art",
+			resourceType: "artwork",
+			roleLabel: "Preview icon",
+			path: [
+				"resources",
+				"icon",
+			],
+		});
+		expect(JSON.parse(icon.dataset.params ?? "null")).toEqual({
+			projectId: project.projectId,
+			sectionId: "general",
+		});
+		expect(JSON.parse(icon.dataset.search ?? "null")).toEqual({});
+	});
+
 	it("opens project hero and avatar usages in their exact Images destination", async () => {
 		const hero = await renderUsage({
 			owner: "project",

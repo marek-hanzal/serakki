@@ -43,9 +43,9 @@ export const createProjectFormSchema = (
 			const [head, second, ...tail] = issue.path;
 			const path = match(head)
 				.with("resources", () =>
-					second === "hero"
+					second === "hero" || second === "icon"
 						? [
-								"hero",
+								second,
 							]
 						: [
 								"avatars",

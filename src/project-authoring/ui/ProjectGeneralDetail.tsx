@@ -9,6 +9,7 @@ import { ProjectOverview } from "~/project-authoring/ui/ProjectOverview";
 import { LinkButton, LinkButtonLink } from "~/ui/ui/LinkButton";
 import { ProjectIdentityRenameDialog } from "~/project-authoring/ui/ProjectIdentityRenameDialog";
 import { useProjectIdentityRenameController } from "~/project-authoring/ui/useProjectIdentityRenameController";
+import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
 
 const ProjectSectionValueLink = ({
 	children,
@@ -71,6 +72,19 @@ export const ProjectGeneralDetail = ({ project }: { readonly project: Project })
 										{board.width} × {board.height} ={" "}
 										{board.width * board.height}
 									</ProjectSectionValueLink>
+								}
+							/>
+							<DetailFact
+								label={translator.textFn("Preview icon")}
+								value={
+									project.config.resources.icon === undefined ? (
+										translator.textFn("No artwork selected")
+									) : (
+										<EditorResourceThumbnail
+											resourceUid={project.config.resources.icon}
+											size="sm"
+										/>
+									)
 								}
 							/>
 						</DetailFacts>

@@ -8,7 +8,7 @@ export namespace readGameResourceUsagesFn {
 	export type Usage =
 		| {
 				readonly resourceUid: string;
-				readonly resourceType: "image" | "music" | "sfx";
+				readonly resourceType: "artwork" | "image" | "music" | "sfx";
 				readonly owner: "project";
 				readonly ownerLabel: "Project";
 				readonly roleLabel: string;
@@ -68,6 +68,18 @@ const projectRoles = [
 /** Projects every canonical config-to-resource reference in deterministic presentation order. */
 export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUsagesFn.Usage[] => {
 	const usages: readGameResourceUsagesFn.Usage[] = [];
+	if (config.resources.icon !== undefined)
+		usages.push({
+			resourceUid: config.resources.icon,
+			resourceType: "artwork",
+			owner: "project",
+			ownerLabel: "Project",
+			roleLabel: "Preview icon",
+			path: [
+				"resources",
+				"icon",
+			],
+		});
 	for (const role of projectRoles) {
 		const resourceUid = config.resources[role.id];
 		if (resourceUid === undefined) continue;
