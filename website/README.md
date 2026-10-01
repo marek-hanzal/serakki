@@ -211,7 +211,8 @@ kit cannot disable the line during its own job. Its initial hint describes makin
 a kit and helping the bear without exposing the hidden Board. Cure consumes one
 kit and publishes the canonical `job:started` event that heals the bear. Job
 completion produces a hidden `healing-complete` dummy whose Exists rule disables
-Cure with a short healed hint. Restocking removes both dummy items with the session.
+Cure with a short healed hint and hides the kit-crafting line through an authored
+Hide rule. Restocking removes both dummy items with the session and reveals crafting.
 The landing hides default-recipe stars; both healing lines are explicitly non-default.
 Healing artwork uses original
 game PNGs under `public/media/healing-demo` and the existing Teddy Bear image.

@@ -159,6 +159,15 @@ export const healing = {
 								},
 							],
 						},
+						{
+							type: "hide",
+							when: [
+								{
+									type: "exists",
+									query: healedQuery,
+								},
+							],
+						},
 					],
 				},
 				{
