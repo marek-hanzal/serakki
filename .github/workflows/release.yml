@@ -70,6 +70,7 @@ jobs:
         with:
           name: release-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.game.project }}-canonical
           path: .release/*.serapack
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: ${{ contains(inputs.release_tag || github.ref_name, '-') && 14 || 30 }}
 
@@ -151,6 +152,7 @@ jobs:
         with:
           name: release-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.game.project }}-${{ matrix.platform.artifact }}
           path: .release/packages/*
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: ${{ contains(inputs.release_tag || github.ref_name, '-') && 14 || 30 }}
 
