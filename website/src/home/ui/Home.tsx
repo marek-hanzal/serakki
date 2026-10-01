@@ -1,35 +1,55 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { Hydrate } from "@tanstack/react-start";
+import { media } from "@tanstack/react-start/hydration";
+import { desktopMediaQuery } from "../../viewport/ui/useDesktopViewport";
+import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
+import { useCallback, useState } from "react";
 import { BoardDemo } from "../../board-demo/ui/BoardDemo";
 import { ProductionDemo } from "../../production-demo/ui/ProductionDemo";
 import { EditorDemo } from "../../editor-demo/ui/EditorDemo";
 import "../style/home.css";
 import { Hero } from "./Hero";
 import { MakingBear } from "./MakingBear";
-import { WolfChase } from "./EdgeEasterEgg";
-import { GhostPumpkin } from "./GhostPumpkin";
-import { BearBeehive } from "./BearBeehive";
+import { EdgeEasterEggPool } from "./EdgeEasterEggPool";
+import { wolfChaseAnimation } from "./WolfChase";
+import { ghostPumpkinAnimation } from "./GhostPumpkin";
+import { bearBeehiveAnimation } from "./BearBeehive";
+import { livestockAnimation } from "./LivestockParade";
 import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
+
+const curiosityPool = [
+	bearBeehiveAnimation,
+] satisfies EdgeEasterEggPool.Props["animations"];
+const makingPool = [
+	ghostPumpkinAnimation,
+] satisfies EdgeEasterEggPool.Props["animations"];
+const authoringPool = [
+	wolfChaseAnimation,
+] satisfies EdgeEasterEggPool.Props["animations"];
+
+const arrivalPool = [
+	livestockAnimation,
+] satisfies EdgeEasterEggPool.Props["animations"];
+
+const companionVariants = [
+	{
+		source: "/media/world/well-fed-beagle.png",
+	},
+	{
+		source: "/media/world/beagle.png",
+		backgroundSource: "/media/world/bio-waste.png",
+	},
+];
 
 export function Home() {
 	const [bearHealed, setBearHealed] = useState(false);
 	const healBearFn = useCallback(() => setBearHealed(true), []);
 	const resetBearFn = useCallback(() => setBearHealed(false), []);
-	const authoringHeadingRef = useRef<HTMLHeadingElement>(null);
-	const companionRules = useMemo(
-		() => [
-			{
-				landmarkRef: authoringHeadingRef,
-				source: "/media/world/well-fed-beagle.png",
-			},
-		],
-		[],
-	);
 	return (
 		<div
 			className="home"
 			data-ui="Home"
 		>
-			<Hero authoringHeadingRef={authoringHeadingRef} />
+			<Hero />
 			<section
 				className="home-curiosity"
 				id="game"
@@ -39,7 +59,7 @@ export function Home() {
 					event.stopPropagation();
 				}}
 			>
-				<img
+				<ArtworkImage
 					className="curiosity-sunflowers"
 					src="/media/world/sunflowers.png"
 					width="1254"
@@ -47,7 +67,7 @@ export function Home() {
 					loading="lazy"
 					alt=""
 				/>
-				<img
+				<ArtworkImage
 					className="curiosity-crystal"
 					src="/media/world/amethyst.png"
 					width="1254"
@@ -58,7 +78,7 @@ export function Home() {
 				<ScrollArtwork
 					className="curiosity-companions"
 					initialSource="/media/world/puppy-with-fawn.png"
-					rules={companionRules}
+					variants={companionVariants}
 				/>
 
 				<div className="curiosity-thought">
@@ -76,11 +96,13 @@ export function Home() {
 					className="curiosity-fire"
 					id="gameplay"
 				>
-					<BoardDemo
-						demo="campfire"
-						poster="/media/board-demo/poster.webp"
-						alt="Firewood, flint and steel, paper and an extinguished campfire, ready to experiment with."
-					/>
+					<Hydrate when={media(desktopMediaQuery)}>
+						<BoardDemo
+							demo="campfire"
+							poster="/media/board-demo/poster.webp"
+							alt="Firewood, flint and steel, paper and an extinguished campfire, ready to experiment with."
+						/>
+					</Hydrate>
 				</div>
 				<p className="curiosity-aside">
 					A spark becomes a fire.
@@ -89,20 +111,25 @@ export function Home() {
 					<span>A thought becomes “oh.”</span>
 				</p>
 				<div className="curiosity-tools">
-					<BoardDemo
-						demo="tools"
-						poster="/media/board-demo/tools-poster.webp"
-						alt="Scissors beside a dirty brush and fresh bristles."
-					/>
+					<Hydrate when={media(desktopMediaQuery)}>
+						<BoardDemo
+							demo="tools"
+							poster="/media/board-demo/tools-poster.webp"
+							alt="Scissors beside a dirty brush and fresh bristles."
+						/>
+					</Hydrate>
 				</div>
-				<BearBeehive />
+				<EdgeEasterEggPool
+					row="curiosity"
+					animations={curiosityPool}
+				/>
 			</section>
 			<section
 				className="home-making"
 				data-ui="HomeMaking"
 			>
 				<MakingBear healed={bearHealed} />
-				<img
+				<ArtworkImage
 					className="making-house"
 					src="/media/world/house.png"
 					width="1254"
@@ -122,21 +149,26 @@ export function Home() {
 					</p>
 				</div>
 				<div className="making-workbench">
-					<ProductionDemo
-						showPreview={false}
-						healing
-						onCureFn={healBearFn}
-						onRestartFn={resetBearFn}
-					/>
+					<Hydrate when={media(desktopMediaQuery)}>
+						<ProductionDemo
+							showPreview={false}
+							healing
+							onCureFn={healBearFn}
+							onRestartFn={resetBearFn}
+						/>
+					</Hydrate>
 				</div>
-				<GhostPumpkin />
+				<EdgeEasterEggPool
+					row="making"
+					animations={makingPool}
+				/>
 			</section>
 			<section
 				className="home-authoring"
 				id="editor"
 				data-ui="HomeAuthoring"
 			>
-				<img
+				<ArtworkImage
 					className="authoring-portal"
 					src="/media/world/workshop-portal.png"
 					width="1254"
@@ -144,7 +176,7 @@ export function Home() {
 					loading="lazy"
 					alt="A portal to a workshop full of possibilities."
 				/>
-				<img
+				<ArtworkImage
 					className="authoring-flying-pig"
 					src="/media/world/flying-pig.png"
 					width="1254"
@@ -153,7 +185,7 @@ export function Home() {
 					alt=""
 				/>
 				<div className="authoring-thought">
-					<h2 ref={authoringHeadingRef}>
+					<h2>
 						What if the world
 						<br />
 						<em>worked your way?</em>
@@ -171,7 +203,9 @@ export function Home() {
 					</a>
 				</div>
 				<figure className="authoring-screen">
-					<EditorDemo />
+					<Hydrate when={media(desktopMediaQuery)}>
+						<EditorDemo />
+					</Hydrate>
 					<figcaption>Your idea. Your rules. An actual game to try them in.</figcaption>
 				</figure>
 				<div
@@ -202,14 +236,17 @@ export function Home() {
 						</a>
 					</p>
 				</div>
-				<WolfChase />
+				<EdgeEasterEggPool
+					row="authoring"
+					animations={authoringPool}
+				/>
 			</section>
 			<section
 				className="home-arrival"
 				id="download"
 				data-ui="HomeArrival"
 			>
-				<img
+				<ArtworkImage
 					className="arrival-flowers"
 					src="/media/world/sunflowers.png"
 					width="1254"
@@ -217,7 +254,7 @@ export function Home() {
 					loading="lazy"
 					alt=""
 				/>
-				<img
+				<ArtworkImage
 					className="arrival-tree"
 					src="/media/world/tree.png"
 					width="1254"
@@ -225,7 +262,7 @@ export function Home() {
 					loading="lazy"
 					alt=""
 				/>
-				<img
+				<ArtworkImage
 					className="arrival-portal"
 					src="/media/world/homeland-portal.png"
 					width="1254"
@@ -251,6 +288,11 @@ export function Home() {
 					</a>
 					<p className="arrival-platforms">Mac, Windows &amp; Linux</p>
 				</div>
+				<EdgeEasterEggPool
+					row="arrival"
+					animations={arrivalPool}
+					repeatWhileVisible
+				/>
 			</section>
 		</div>
 	);

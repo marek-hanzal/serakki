@@ -1,3 +1,5 @@
+import { DesktopDemoImage } from "../../viewport/ui/DesktopDemoImage";
+import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import type { useProductionDemoController } from "./useProductionDemoController";
@@ -16,15 +18,17 @@ export function ProductionDemo({
 	readonly showPreview?: boolean;
 	readonly onRestartFn?: () => void;
 } & useProductionDemoController.Props) {
+	const desktop = useDesktopViewport();
 	const [started, setStarted] = useState(false);
 	const [generation, setGeneration] = useState(0);
 	useEffect(() => {
-		if (autoStart) setStarted(true);
+		setStarted(desktop && autoStart);
 	}, [
 		autoStart,
+		desktop,
 	]);
 	const preview = showPreview ? (
-		<img
+		<DesktopDemoImage
 			src="/media/production-demo/poster.webp"
 			width="1200"
 			height="720"
@@ -40,7 +44,7 @@ export function ProductionDemo({
 			data-ui="ProductionDemo"
 		>
 			<div className="production-demo-frame">
-				{started ? (
+				{started && desktop ? (
 					<Suspense fallback={preview}>
 						<LiveProductionDetail
 							key={generation}

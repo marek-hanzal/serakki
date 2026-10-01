@@ -1,43 +1,32 @@
-import { useMemo, type RefObject } from "react";
+import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
 
-export function Hero({
-	authoringHeadingRef,
-}: {
-	readonly authoringHeadingRef: RefObject<HTMLHeadingElement | null>;
-}) {
-	const heroRules = useMemo(
-		() => ({
-			portal: [
-				{
-					landmarkRef: authoringHeadingRef,
-					source: "/media/world/mining-portal.png",
-				},
-			],
-			camp: [
-				{
-					landmarkRef: authoringHeadingRef,
-					source: "/media/world/gem-mine.png",
-				},
-			],
-			cow: [
-				{
-					landmarkRef: authoringHeadingRef,
-					source: "/media/world/pickaxe.png",
-				},
-			],
-		}),
-		[
-			authoringHeadingRef,
-		],
-	);
+const heroVariants = {
+	portal: [
+		{
+			source: "/media/world/mining-portal.png",
+		},
+	],
+	camp: [
+		{
+			source: "/media/world/gem-mine.png",
+		},
+	],
+	cow: [
+		{
+			source: "/media/world/pickaxe.png",
+		},
+	],
+};
+
+export function Hero() {
 	return (
 		<section
 			data-ui="Hero"
 			className="home-hero"
 		>
 			<div className="hero-atmosphere" />
-			<img
+			<ArtworkImage
 				className="hero-tree"
 				src="/media/world/tree.png"
 				width="1254"
@@ -47,7 +36,7 @@ export function Hero({
 			<ScrollArtwork
 				className="hero-portal"
 				initialSource="/media/world/forest-portal.png"
-				rules={heroRules.portal}
+				variants={heroVariants.portal}
 			/>
 			<div className="hero-invitation">
 				<h1>
@@ -72,12 +61,12 @@ export function Hero({
 			<ScrollArtwork
 				className="hero-camp"
 				initialSource="/media/world/lit-base-camp.png"
-				rules={heroRules.camp}
+				variants={heroVariants.camp}
 			/>
 			<ScrollArtwork
 				className="hero-cow"
 				initialSource="/media/world/amethyst-cow.png"
-				rules={heroRules.cow}
+				variants={heroVariants.cow}
 			/>
 		</section>
 	);

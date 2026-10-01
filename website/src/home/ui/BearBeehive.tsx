@@ -1,4 +1,5 @@
-import { EdgeEasterEgg } from "./EdgeEasterEgg";
+import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
+import { type EdgeEasterEggPool } from "./EdgeEasterEggPool";
 
 const sources = [
 	"/media/world/bear.png",
@@ -6,18 +7,26 @@ const sources = [
 	"/media/world/bear-chased-by-bees.png",
 ];
 
-export function BearBeehive() {
+export const bearBeehiveAnimation = {
+	sources,
+	Scene: BearBeehive,
+} satisfies EdgeEasterEggPool.Animation;
+
+function BearBeehive({ finishFn }: EdgeEasterEggPool.SceneProps) {
 	return (
-		<EdgeEasterEgg sources={sources}>
-			<img
+		<>
+			<ArtworkImage
 				className="edge-bees-hive"
+				onAnimationEnd={(event) => {
+					if (event.animationName === "edge-chase-blur") finishFn();
+				}}
 				src={sources[1]}
 				width="1254"
 				height="1254"
 				alt=""
 			/>
 			<div className="edge-bees-approaching">
-				<img
+				<ArtworkImage
 					src={sources[0]}
 					width="1254"
 					height="1254"
@@ -25,13 +34,13 @@ export function BearBeehive() {
 				/>
 			</div>
 			<div className="edge-bees-fleeing">
-				<img
+				<ArtworkImage
 					src={sources[2]}
 					width="1254"
 					height="1254"
 					alt=""
 				/>
 			</div>
-		</EdgeEasterEgg>
+		</>
 	);
 }

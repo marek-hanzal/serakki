@@ -1,3 +1,5 @@
+import { DesktopDemoImage } from "../../viewport/ui/DesktopDemoImage";
+import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
 import { CatchBoundary } from "@tanstack/react-router";
 import { RotateCcw } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
@@ -33,9 +35,15 @@ export function BoardDemo({
 	readonly poster: string;
 	readonly alt: string;
 }) {
+	const desktop = useDesktopViewport();
 	const [generation, setGeneration] = useState(0);
 	const [started, setStarted] = useState(false);
-	useEffect(() => setStarted(true), []);
+	useEffect(
+		() => setStarted(desktop),
+		[
+			desktop,
+		],
+	);
 	return (
 		<div
 			className="board-demo"
@@ -43,8 +51,8 @@ export function BoardDemo({
 			data-ui-demo={demo}
 		>
 			<div className="demo-board-frame">
-				{!started ? (
-					<img
+				{!started || !desktop ? (
+					<DesktopDemoImage
 						src={poster}
 						width="1400"
 						height="907"

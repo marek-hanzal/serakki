@@ -1,3 +1,6 @@
+import { Hydrate } from "@tanstack/react-start";
+import { media } from "@tanstack/react-start/hydration";
+import { desktopMediaQuery } from "../../viewport/ui/useDesktopViewport";
 import { ProductionDemo } from "../../production-demo/ui/ProductionDemo";
 import { BoardDemo } from "../../board-demo/ui/BoardDemo";
 
@@ -59,11 +62,13 @@ export function GameOverview({
 				data-ui-layout={examples === "intro" ? "copy-first" : undefined}
 			>
 				<figure>
-					<BoardDemo
-						demo="campfire"
-						poster="/media/board-demo/poster.webp"
-						alt="Firewood, flint and steel, a campfire, and paper in Serakki."
-					/>
+					<Hydrate when={media(desktopMediaQuery)}>
+						<BoardDemo
+							demo="campfire"
+							poster="/media/board-demo/poster.webp"
+							alt="Firewood, flint and steel, a campfire, and paper in Serakki."
+						/>
+					</Hydrate>
 					<figcaption className="clip-copy">
 						<span className="highlight-label">01 / Follow the spark</span>
 						<h3>Just as you’d expect.</h3>
@@ -82,11 +87,13 @@ export function GameOverview({
 					</figcaption>
 				</figure>
 				<figure>
-					<BoardDemo
-						demo="tools"
-						poster="/media/board-demo/tools-poster.webp"
-						alt="Scissors, a dirty scrubbing brush, and boar bristles arranged side by side in Serakki."
-					/>
+					<Hydrate when={media(desktopMediaQuery)}>
+						<BoardDemo
+							demo="tools"
+							poster="/media/board-demo/tools-poster.webp"
+							alt="Scissors, a dirty scrubbing brush, and boar bristles arranged side by side in Serakki."
+						/>
+					</Hydrate>
 					<figcaption className="clip-copy">
 						<span className="highlight-label">02 / A less respectable idea</span>
 						<h3>Less obvious. Still works.</h3>
@@ -108,11 +115,13 @@ export function GameOverview({
 				{examples === "all" ? (
 					<>
 						<figure>
-							<BoardDemo
-								demo="water"
-								poster="/media/board-demo/water-poster.webp"
-								alt="A bucket of water and an empty well in Serakki."
-							/>
+							<Hydrate when={media(desktopMediaQuery)}>
+								<BoardDemo
+									demo="water"
+									poster="/media/board-demo/water-poster.webp"
+									alt="A bucket of water and an empty well in Serakki."
+								/>
+							</Hydrate>
 							<figcaption className="clip-copy">
 								<span className="highlight-label">03 / Take it literally</span>
 								<h3>Exactly what you asked for.</h3>
@@ -133,11 +142,13 @@ export function GameOverview({
 							</figcaption>
 						</figure>
 						<figure>
-							<BoardDemo
-								demo="animals"
-								poster="/media/board-demo/animals-poster.webp"
-								alt="A beagle puppy and a fawn side by side in Serakki."
-							/>
+							<Hydrate when={media(desktopMediaQuery)}>
+								<BoardDemo
+									demo="animals"
+									poster="/media/board-demo/animals-poster.webp"
+									alt="A beagle puppy and a fawn side by side in Serakki."
+								/>
+							</Hydrate>
 							<figcaption className="clip-copy">
 								<span className="highlight-label">04 / Meet the neighbours</span>
 								<h3>Two creatures. One happy accident.</h3>
@@ -273,7 +284,9 @@ export function GameOverview({
 					</article>
 				</div>
 			</div>
-			<ProductionDemo autoStart={autoStartProduction} />
+			<Hydrate when={media(desktopMediaQuery)}>
+				<ProductionDemo autoStart={autoStartProduction} />
+			</Hydrate>
 
 			<p className="game-note">
 				Play offline. Keep your progress. Come back when you feel like it.

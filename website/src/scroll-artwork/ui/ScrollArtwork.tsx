@@ -1,44 +1,47 @@
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { useScrollArtworkController } from "./useScrollArtworkController";
 
 interface Props extends useScrollArtworkController.Props {
 	readonly className: string;
 }
 
-export function ScrollArtwork({ initialSource, rules, className }: Props) {
+export function ScrollArtwork({ initialSource, variants, className }: Props) {
 	const artwork = useScrollArtworkController({
 		initialSource,
-		rules,
+		variants,
 	});
 	return (
 		<div
 			ref={artwork.hostRef}
 			className={className}
-			{...readDataUiFn({
-				dataUi: "ScrollArtwork",
-				state: {
-					fading: artwork.fading,
-				},
-			})}
+			data-ui="ScrollArtwork"
 		>
-			{artwork.previousSource !== undefined && (
-				<img
-					src={artwork.previousSource}
+			<div data-ui-layer="current">
+				<ArtworkLayer artwork={artwork.artwork} />
+			</div>
+		</div>
+	);
+}
+
+function ArtworkLayer({ artwork }: { readonly artwork: useScrollArtworkController.Artwork }) {
+	return (
+		<>
+			{artwork.backgroundSource !== undefined && (
+				<ArtworkImage
+					src={artwork.backgroundSource}
 					width="1254"
 					height="1254"
 					alt=""
-					data-ui-layer="previous"
+					data-ui-artwork="background"
 				/>
 			)}
-			<img
-				key={artwork.source}
+			<ArtworkImage
 				src={artwork.source}
 				width="1254"
 				height="1254"
 				alt=""
-				data-ui-layer="current"
-				onAnimationEnd={artwork.finishFadeFn}
+				data-ui-artwork="foreground"
 			/>
-		</div>
+		</>
 	);
 }

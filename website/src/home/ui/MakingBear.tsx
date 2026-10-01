@@ -1,3 +1,5 @@
+import { mobileMediaQuery } from "../../viewport/ui/useDesktopViewport";
+import { readMobileArtworkSourceFn } from "../../artwork/fn/readMobileArtworkSourceFn";
 import { animate, motion, useMotionValue, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
 
@@ -55,26 +57,38 @@ export function MakingBear({ healed }: { readonly healed: boolean }) {
 			className="making-bear"
 			data-ui="MakingBear"
 		>
-			<motion.img
-				src="/media/world/teddy-bear.png"
-				width="1254"
-				height="1254"
-				alt=""
-				style={{
-					opacity: normalOpacity,
-				}}
-			/>
-			<motion.img
-				ref={corruptedRef}
-				src="/media/world/corrupted-teddy-bear.png"
-				width="1254"
-				height="1254"
-				alt=""
-				style={{
-					opacity: corruptedOpacity,
-				}}
-				onLoad={() => loaded.set(true)}
-			/>
+			<picture data-ui="ArtworkImage">
+				<source
+					media={mobileMediaQuery}
+					srcSet={readMobileArtworkSourceFn("/media/world/teddy-bear.png")}
+				/>
+				<motion.img
+					src="/media/world/teddy-bear.png"
+					width="1254"
+					height="1254"
+					alt=""
+					style={{
+						opacity: normalOpacity,
+					}}
+				/>
+			</picture>
+			<picture data-ui="ArtworkImage">
+				<source
+					media={mobileMediaQuery}
+					srcSet={readMobileArtworkSourceFn("/media/world/corrupted-teddy-bear.png")}
+				/>
+				<motion.img
+					ref={corruptedRef}
+					src="/media/world/corrupted-teddy-bear.png"
+					width="1254"
+					height="1254"
+					alt=""
+					style={{
+						opacity: corruptedOpacity,
+					}}
+					onLoad={() => loaded.set(true)}
+				/>
+			</picture>
 		</div>
 	);
 }

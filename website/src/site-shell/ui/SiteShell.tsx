@@ -1,3 +1,4 @@
+import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import type { ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { About } from "../../about/ui/About";
@@ -36,7 +37,7 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 				{home && (
 					<>
 						<div className="maker-atmosphere">
-							<img
+							<ArtworkImage
 								className="maker-lantern"
 								src="/media/world/lantern.png"
 								width="1254"
@@ -44,7 +45,7 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 								loading="lazy"
 								alt=""
 							/>
-							<img
+							<ArtworkImage
 								className="maker-tree"
 								src="/media/world/tree.png"
 								width="1254"

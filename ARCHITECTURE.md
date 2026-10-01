@@ -225,11 +225,15 @@ and Tailwind 4 semantic tokens. The website may directly reuse application owner
 application code, tests, and tooling never import website code or resources,
 including type-only imports. Dependency Cruiser enforces that one-way boundary.
 Interactive mini Boards use the canonical Game Session and Pixi scene without
-desktop services or persistence; their browser code loads automatically after
-hydration. Each Board has a local error boundary and a reset control; startup,
+desktop services or persistence; their browser code loads after desktop media
+hydration. Below 1280px public documents reflow and omit live Boards, production
+lines and the embedded Editor while retaining native content and lightweight
+landing animations. TanStack Start deferred hydration splits desktop demos from
+the mobile document; explicit viewport guards also prevent mounting their runtime
+when parent updates hydrate a boundary early. Each Board has a local error boundary and a reset control; startup,
 render and reported Engine/Pixi failures retire only that Board's session.
 The production example mounts the shared Item Detail production section after
-hydration, over its own in-memory session without a Pixi renderer.
+desktop hydration, over its own in-memory session without a Pixi renderer.
 The landing also embeds the standalone Editor in a same-origin internal document
 with its own Renderer Runtime, canonical registry and memory repository. It reuses
 the authored Editor routes and revision-pinned Board; native capabilities are
