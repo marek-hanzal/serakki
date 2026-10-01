@@ -32,7 +32,8 @@ body:has(.home) .release-strip {
 .hero-invitation {
 	position: absolute;
 	left: max(70px, calc((100% - 1200px) / 2));
-	top: 120px;
+	top: 50%;
+	translate: 0 -50%;
 	width: 650px;
 	z-index: 2;
 }

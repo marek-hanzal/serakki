@@ -10,14 +10,28 @@ const wolfSources = [
 interface Props {
 	readonly sources: readonly string[];
 	readonly children: ReactNode;
+	readonly entryViewportInset?: number;
 }
 
 /** The section edge owns admission; the small scene owns its animation sequence. */
-export function EdgeEasterEgg({ sources, children }: Props) {
+export function EdgeEasterEgg({ sources, children, entryViewportInset = 0 }: Props) {
 	const hostRef = useRef<HTMLDivElement>(null);
+	const [viewportHeight, setViewportHeight] = useState(() =>
+		typeof window === "undefined" ? 0 : window.innerHeight,
+	);
 	const visible = useInView(hostRef, {
 		amount: 0.5,
+		// IntersectionObserver percentage margins use width, so viewport height needs pixels.
+		margin: `0px 0px ${-viewportHeight * entryViewportInset}px 0px`,
 	});
+	useEffect(() => {
+		if (entryViewportInset === 0) return;
+		const resizeFn = () => setViewportHeight(window.innerHeight);
+		window.addEventListener("resize", resizeFn);
+		return () => window.removeEventListener("resize", resizeFn);
+	}, [
+		entryViewportInset,
+	]);
 	const [ready, setReady] = useState(false);
 	const [started, setStarted] = useState(false);
 	useEffect(() => {

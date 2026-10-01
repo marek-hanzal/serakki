@@ -8,7 +8,10 @@ const sources = [
 
 export function GhostPumpkin() {
 	return (
-		<EdgeEasterEgg sources={sources}>
+		<EdgeEasterEgg
+			sources={sources}
+			entryViewportInset={0.2}
+		>
 			<div className="edge-ghost-traveller">
 				<img
 					src={sources[0]}

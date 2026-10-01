@@ -96,6 +96,9 @@ lifetime and completes even offscreen, leaving the edge clear. Its visibility ad
 CSS sequence remain local; future edge scenes can be composed here.
 
 `home/ui/GhostPumpkin.tsx` uses the production section's existing 65 px bottom padding.
+Its admission viewport excludes the bottom 20% of the screen, so the scene starts
+after its edge has moved clearly into view. This inset follows viewport height,
+including resize; the other edge scenes retain their original admission.
 Ghost floats in from the right over four seconds to a pumpkin at 70% of the edge width.
 At 15% of that journey Lit Carved Pumpkin begins materializing ahead of it.
 The final second decelerates smoothly; the blur starts just before Ghost reaches the pumpkin.
