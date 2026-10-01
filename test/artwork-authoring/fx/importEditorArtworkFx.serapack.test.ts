@@ -1,3 +1,5 @@
+import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 // @vitest-environment jsdom
@@ -68,6 +70,10 @@ describe("Artwork Authoring importEditorArtworkFx from Serapack", () => {
 					EditorBoardGameResource,
 					Effect.runSync(
 						createEditorBoardGameResourceFx().pipe(
+							Effect.provideService(
+								ProjectResourceUrls,
+								Effect.runSync(createElectronProjectResourceUrlsFx()),
+							),
 							Effect.provideService(
 								ApplicationDiagnostics,
 								Effect.runSync(

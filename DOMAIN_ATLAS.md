@@ -124,7 +124,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `board-authoring` | Shared board preview, placement picker and editing gestures | [`src/board-authoring/ui/BoardGrid.tsx`](src/board-authoring/ui/BoardGrid.tsx) |
 | `template-authoring` | Editor template catalog, UID routes and revision-pinned drafts | [`src/template-authoring/ui/Templates.tsx`](src/template-authoring/ui/Templates.tsx) |
 | `project-authoring` | Project model, repository contract and catalog workflows | [`src/project-authoring/service/ProjectRepository.ts`](src/project-authoring/service/ProjectRepository.ts) |
-| `authoring-session` | Mounted project projection, replacement, draft lifetime/freshness and unsaved guard | [`src/authoring-session/ui/useEditorProject.ts`](src/authoring-session/ui/useEditorProject.ts) |
+| `authoring-session` | Mounted project projection, replacement, draft lifetime/freshness, unsaved guard and shared Editor lifetime composition | [`src/authoring-session/ui/useEditorProject.ts`](src/authoring-session/ui/useEditorProject.ts) |
 | `authoring-shell` | Cross-product Editor shell and navigation | [`src/authoring-shell/ui/EditorShell.tsx`](src/authoring-shell/ui/EditorShell.tsx) |
 | `authoring-form` | Shared form registry and reference controls | [`src/authoring-form/ui/EditorForm.tsx`](src/authoring-form/ui/EditorForm.tsx) |
 | `editor-control` | Reusable Editor fields, sections, selection and search | [`src/editor-control/ui/EditorFormSection.tsx`](src/editor-control/ui/EditorFormSection.tsx) |
@@ -134,6 +134,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `music-authoring` | Music random-playlist selection over shared audio authoring | [`src/music-authoring/ui/EditorMusicManager.tsx`](src/music-authoring/ui/EditorMusicManager.tsx) |
 | `sfx-authoring` | Sound-effects library and event assignment over shared audio authoring | [`src/sfx-authoring/ui/EditorSfxManager.tsx`](src/sfx-authoring/ui/EditorSfxManager.tsx) |
 | `resource-authoring` | Shared typed Resource import orchestration | [`src/resource-authoring/fx/importEditorResourcesFx.ts`](src/resource-authoring/fx/importEditorResourcesFx.ts) |
+| `project-resource` | Host-selected versioned resource URL sessions and consumer leases | [`src/project-resource/service/ProjectResourceUrls.ts`](src/project-resource/service/ProjectResourceUrls.ts) |
 | `item-authoring` | Item forms, delete/rename policy and UI | [`src/item-authoring/ui/Detail.tsx`](src/item-authoring/ui/Detail.tsx) |
 | `editor-board` | Live Editor Board Game and its routed lifecycle | [`src/editor-board/fx/createEditorBoardGameResourceFx.ts`](src/editor-board/fx/createEditorBoardGameResourceFx.ts) |
 | `editor-build` | Build descriptor, command identity, publication and UI | [`src/editor-build/service/EditorBuildRepository.ts`](src/editor-build/service/EditorBuildRepository.ts) |

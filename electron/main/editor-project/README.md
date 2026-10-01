@@ -87,6 +87,8 @@ Project projections carry resource UID, title, semantic type, byte size and a fi
 
 [`../../main/createEditorResourceProtocolFx.ts`](../../main/createEditorResourceProtocolFx.ts) serves requested versioned Resource URLs to image and audio consumers, including Editor Board and Music preview. It admits the URL against the registered resource, checks the contained path and streams the native file response without retaining its body in Electron main. Audio byte ranges are forwarded to the native file request. Unrequested resources are not opened; ordinary saves do not touch them. Replacement changes only that resource's URL. Build validates typed resources and streams their bodies into Serapack, filtering Music to the explicit global playlist.
 
+Renderer resource consumers resolve identities through [`ProjectResourceUrls`](../../../src/project-resource/service/ProjectResourceUrls.ts); the desktop factory selects the native URL format without opening resource bodies. Mounted presentation and each live Editor Board hold separate scoped sessions, so provider unmount cannot revoke a Board resource. The host-neutral [`EditorLayer`](../../../src/authoring-session/layer/EditorLayer.ts) owns Board, unsaved changes and write admission, using injected diagnostics, URLs and registry. The Electron MCP producer Layer depends on that exact shared Layer; producer shutdown precedes Board release. Filesystem protocol admission, streaming and revision checks are unchanged.
+
 ## Renderer replacement flow
 
 Ordinary product save:

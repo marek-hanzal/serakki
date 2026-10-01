@@ -1,3 +1,5 @@
+import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
 import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
@@ -39,7 +41,7 @@ afterEach(() => {
 });
 
 describe("Board Scenario createEditorBoardGameResourceFx", () => {
-	it("pins the selected diagnostics owner across deferred Board creation and release", async () => {
+	it("pins selected diagnostics and resource URLs across deferred Board creation and release", async () => {
 		const records: DiagnosticRecord[] = [];
 		const diagnostics: ApplicationDiagnostics = {
 			writeApplicationLogFx: () => Effect.die("Unused application log"),
@@ -50,8 +52,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			openDirectoryFx: Effect.die("Unused directory"),
 			exportFx: Effect.die("Unused export"),
 		};
+		const identities: ProjectResourceUrls.Identity[] = [];
+		const urls: ProjectResourceUrls = {
+			openSessionFx: Effect.succeed({
+				readUrlFn: (identity) => {
+					identities.push(identity);
+					return "test:selected-host";
+				},
+			}),
+		};
+
 		const owner = await Effect.runPromise(
 			createEditorBoardGameResourceFx().pipe(
+				Effect.provideService(ProjectResourceUrls, urls),
 				Effect.provideService(ApplicationDiagnostics, diagnostics),
 			),
 		);
@@ -60,12 +73,25 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			writeDiagnosticRecordFx: () => Effect.die("Wrong diagnostics owner"),
 		};
 		await Effect.runPromise(
-			owner
-				.syncFx(createProject(1))
-				.pipe(Effect.provideService(ApplicationDiagnostics, decoy)),
+			owner.syncFx(createProject(1)).pipe(
+				Effect.provideService(ApplicationDiagnostics, decoy),
+				Effect.provideService(ProjectResourceUrls, {
+					openSessionFx: Effect.die("Wrong URL host"),
+				}),
+			),
 		);
 		const state = await Effect.runPromise(SubscriptionRef.get(owner.state));
 		expect(state.type).toBe("ready");
+		if (state.type !== "ready") throw new Error("Board is missing");
+		expect(identities).toEqual([]);
+		expect(state.resource.game.getResourceUrlFn("item-water")).toBe("test:selected-host");
+		expect(identities).toEqual([
+			{
+				projectId: "editor-board",
+				resourceUid: "item-water",
+				version: "1",
+			},
+		]);
 		await Effect.runPromise(
 			owner.shutdownFx.pipe(Effect.provideService(ApplicationDiagnostics, decoy)),
 		);
@@ -76,6 +102,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 	it("waits for the newly rendered Board scene before capturing after reset", async () => {
 		const owner = await Effect.runPromise(
 			createEditorBoardGameResourceFx().pipe(
+				Effect.provideService(
+					ProjectResourceUrls,
+					Effect.runSync(createElectronProjectResourceUrlsFx()),
+				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
@@ -142,6 +172,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			Effect.gen(function* () {
 				const owner = yield* createEditorBoardGameResourceFx().pipe(
 					Effect.provideService(
+						ProjectResourceUrls,
+						Effect.runSync(createElectronProjectResourceUrlsFx()),
+					),
+					Effect.provideService(
 						ApplicationDiagnostics,
 						Effect.runSync(
 							createElectronApplicationDiagnosticsFx(() =>
@@ -207,6 +241,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 		() =>
 			Effect.gen(function* () {
 				const owner = yield* createEditorBoardGameResourceFx().pipe(
+					Effect.provideService(
+						ProjectResourceUrls,
+						Effect.runSync(createElectronProjectResourceUrlsFx()),
+					),
 					Effect.provideService(
 						ApplicationDiagnostics,
 						Effect.runSync(
@@ -284,6 +322,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 		Effect.gen(function* () {
 			const owner = yield* createEditorBoardGameResourceFx().pipe(
 				Effect.provideService(
+					ProjectResourceUrls,
+					Effect.runSync(createElectronProjectResourceUrlsFx()),
+				),
+				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
 						createElectronApplicationDiagnosticsFx(() =>
@@ -337,6 +379,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 	it.effect("resets inside a batch and continues against the fresh Board in manual mode", () =>
 		Effect.gen(function* () {
 			const owner = yield* createEditorBoardGameResourceFx().pipe(
+				Effect.provideService(
+					ProjectResourceUrls,
+					Effect.runSync(createElectronProjectResourceUrlsFx()),
+				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
@@ -403,6 +449,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 	it.effect("reset restores authored start and ignores requests from the discarded game", () =>
 		Effect.gen(function* () {
 			const owner = yield* createEditorBoardGameResourceFx().pipe(
+				Effect.provideService(
+					ProjectResourceUrls,
+					Effect.runSync(createElectronProjectResourceUrlsFx()),
+				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
@@ -477,6 +527,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 						project,
 					}).pipe(
 						Effect.provideService(
+							ProjectResourceUrls,
+							Effect.runSync(createElectronProjectResourceUrlsFx()),
+						),
+						Effect.provideService(
 							ApplicationDiagnostics,
 							Effect.runSync(
 								createElectronApplicationDiagnosticsFx(() =>
@@ -520,6 +574,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			const owner = yield* createEditorBoardGameResourceFx({
 				createResourceFx,
 			}).pipe(
+				Effect.provideService(
+					ProjectResourceUrls,
+					Effect.runSync(createElectronProjectResourceUrlsFx()),
+				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
@@ -579,6 +637,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 						project,
 					}).pipe(
 						Effect.provideService(
+							ProjectResourceUrls,
+							Effect.runSync(createElectronProjectResourceUrlsFx()),
+						),
+						Effect.provideService(
 							ApplicationDiagnostics,
 							Effect.runSync(
 								createElectronApplicationDiagnosticsFx(() =>
@@ -605,6 +667,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			const owner = yield* createEditorBoardGameResourceFx({
 				createResourceFx,
 			}).pipe(
+				Effect.provideService(
+					ProjectResourceUrls,
+					Effect.runSync(createElectronProjectResourceUrlsFx()),
+				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
@@ -665,6 +731,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 						project,
 					}).pipe(
 						Effect.provideService(
+							ProjectResourceUrls,
+							Effect.runSync(createElectronProjectResourceUrlsFx()),
+						),
+						Effect.provideService(
 							ApplicationDiagnostics,
 							Effect.runSync(
 								createElectronApplicationDiagnosticsFx(() =>
@@ -691,6 +761,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			const owner = yield* createEditorBoardGameResourceFx({
 				createResourceFx,
 			}).pipe(
+				Effect.provideService(
+					ProjectResourceUrls,
+					Effect.runSync(createElectronProjectResourceUrlsFx()),
+				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
@@ -733,6 +807,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 							project,
 						}).pipe(
 							Effect.provideService(
+								ProjectResourceUrls,
+								Effect.runSync(createElectronProjectResourceUrlsFx()),
+							),
+							Effect.provideService(
 								ApplicationDiagnostics,
 								Effect.runSync(
 									createElectronApplicationDiagnosticsFx(() =>
@@ -764,6 +842,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 				const owner = yield* createEditorBoardGameResourceFx({
 					createResourceFx,
 				}).pipe(
+					Effect.provideService(
+						ProjectResourceUrls,
+						Effect.runSync(createElectronProjectResourceUrlsFx()),
+					),
 					Effect.provideService(
 						ApplicationDiagnostics,
 						Effect.runSync(
@@ -828,6 +910,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 						project,
 					}).pipe(
 						Effect.provideService(
+							ProjectResourceUrls,
+							Effect.runSync(createElectronProjectResourceUrlsFx()),
+						),
+						Effect.provideService(
 							ApplicationDiagnostics,
 							Effect.runSync(
 								createElectronApplicationDiagnosticsFx(() =>
@@ -843,6 +929,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			const owner = yield* createEditorBoardGameResourceFx({
 				createResourceFx,
 			}).pipe(
+				Effect.provideService(
+					ProjectResourceUrls,
+					Effect.runSync(createElectronProjectResourceUrlsFx()),
+				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(

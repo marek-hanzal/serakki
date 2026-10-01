@@ -1,3 +1,5 @@
+import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -99,6 +101,10 @@ export const createEditorProjectRouteHarness = async () => {
 						project,
 					}).pipe(
 						Effect.provideService(
+							ProjectResourceUrls,
+							Effect.runSync(createElectronProjectResourceUrlsFx()),
+						),
+						Effect.provideService(
 							ApplicationDiagnostics,
 							Effect.runSync(
 								createElectronApplicationDiagnosticsFx(() =>
@@ -128,6 +134,10 @@ export const createEditorProjectRouteHarness = async () => {
 					} satisfies GameEngineResource<EditorBoardGame>;
 				}),
 		}).pipe(
+			Effect.provideService(
+				ProjectResourceUrls,
+				Effect.runSync(createElectronProjectResourceUrlsFx()),
+			),
 			Effect.provideService(
 				ApplicationDiagnostics,
 				Effect.runSync(

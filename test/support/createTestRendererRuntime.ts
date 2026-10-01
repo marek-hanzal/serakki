@@ -1,3 +1,6 @@
+import { EditorLayer } from "~/authoring-session/layer/EditorLayer";
+import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
 import { scheduleTask } from "@effect/atom-react";
 import { Effect, Layer, ManagedRuntime } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -55,7 +58,6 @@ import {
 import { createElectronEditorBuildExportFx } from "~/editor-build/fx/createElectronEditorBuildExportFx";
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
-import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 
 import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
@@ -110,6 +112,7 @@ export interface TestRendererRuntimeProps {
 	readonly cheatAvailabilityPreferences?: CheatAvailabilityPreferences;
 	readonly appearanceAccentPreferences?: AppearanceAccentPreferences;
 	readonly windowModePreferences?: WindowModePreferences;
+	readonly projectResourceUrls?: ProjectResourceUrls;
 	readonly editorBoardGameResource?: EditorBoardGameResource;
 	/** Null deliberately omits a capability; undefined retains the native test default. */
 	readonly editorProjectHost?: EditorProjectHost.Service | null;
@@ -204,6 +207,7 @@ export const createTestRendererRuntime = ({
 	),
 	editorBuildRepository = UnavailableEditorBuildRepository,
 	editorProjectRepository = UnavailableEditorProjectRepository,
+	projectResourceUrls = Effect.runSync(createElectronProjectResourceUrlsFx()),
 	editorBoardGameResource,
 	serapackCatalog,
 	rendererLifecycle,
@@ -221,7 +225,48 @@ export const createTestRendererRuntime = ({
 	const atomRegistry = AtomRegistry.make({
 		scheduleTask,
 	});
-	const writeAdmissionLayer = Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx);
+	const editorCoreLayer = (
+		editorBoardGameResource === undefined
+			? EditorLayer
+			: Layer.mergeAll(
+					Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx),
+					Layer.effect(
+						EditorBoardGameResource,
+						Effect.acquireRelease(
+							Effect.succeed(editorBoardGameResource).pipe(
+								Effect.tap((owner) =>
+									Atom.set(EditorBoardGameResourceOwnerAtom, owner),
+								),
+							),
+							(owner) =>
+								owner.shutdownFx.pipe(
+									Effect.ensuring(
+										Atom.set(EditorBoardGameResourceOwnerAtom, undefined),
+									),
+								),
+						),
+					),
+					Layer.effect(
+						EditorUnsavedChanges,
+						Effect.acquireRelease(
+							createEditorUnsavedChangesOwnerFx().pipe(
+								Effect.tap((owner) =>
+									Atom.set(EditorUnsavedChangesOwnerAtom, owner),
+								),
+							),
+							() => Atom.set(EditorUnsavedChangesOwnerAtom, undefined),
+						),
+					),
+				)
+	).pipe(
+		Layer.provide(
+			Layer.mergeAll(
+				Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry),
+				Layer.succeed(ApplicationDiagnostics, applicationDiagnostics),
+				Layer.succeed(ProjectResourceUrls, projectResourceUrls),
+			),
+		),
+	);
 	const rendererRuntime = ManagedRuntime.make(
 		Layer.mergeAll(
 			Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry),
@@ -287,32 +332,13 @@ export const createTestRendererRuntime = ({
 									() => window.serakki.editor,
 								)
 							: Effect.succeed(editorResourceOptimization),
-					).pipe(Layer.provide(writeAdmissionLayer)),
+					).pipe(Layer.provide(editorCoreLayer)),
 			editorBuildExport === null
 				? Layer.empty
 				: Layer.succeed(EditorBuildExport, editorBuildExport),
 			Layer.succeed(ProjectRepository, editorProjectRepository),
-			writeAdmissionLayer,
-			Layer.effect(
-				EditorBoardGameResource,
-				Effect.acquireRelease(
-					editorBoardGameResource === undefined
-						? createEditorBoardGameResourceFx().pipe(
-								Effect.provideService(
-									ApplicationDiagnostics,
-									applicationDiagnostics,
-								),
-							)
-						: Effect.succeed(editorBoardGameResource),
-					(owner) => owner.shutdownFx,
-				).pipe(Effect.tap((owner) => Atom.set(EditorBoardGameResourceOwnerAtom, owner))),
-			).pipe(Layer.provide(Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry))),
-			Layer.effect(
-				EditorUnsavedChanges,
-				createEditorUnsavedChangesOwnerFx().pipe(
-					Effect.tap((owner) => Atom.set(EditorUnsavedChangesOwnerAtom, owner)),
-				),
-			).pipe(Layer.provide(Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry))),
+			Layer.succeed(ProjectResourceUrls, projectResourceUrls),
+			editorCoreLayer,
 			GameEngineResourceLayer({
 				clearSaveFx,
 				createResourceFx,

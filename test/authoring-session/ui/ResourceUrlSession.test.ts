@@ -1,14 +1,18 @@
 // @vitest-environment jsdom
 
-import { act, createElement, useMemo } from "react";
+import { act, createElement, useMemo, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
 	ProjectResourceUrlProvider,
 	useResourceUrl,
 	useResourceUrls,
 } from "~/authoring-session/ui/ResourceUrlSession";
+import { Effect, Layer } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
 import type { Project } from "~/project-authoring/type/Project";
 import { readProjectResourceUrlFn } from "~/project-authoring/fn/readProjectResourceUrlFn";
 
@@ -30,6 +34,47 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 }));
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+const leases: Array<{
+	closed: boolean;
+}> = [];
+const identities: ProjectResourceUrls.Identity[] = [];
+const nativeUrls = Effect.runSync(createElectronProjectResourceUrlsFx());
+const resourceUrls: ProjectResourceUrls = {
+	openSessionFx: Effect.acquireRelease(
+		Effect.sync(() => {
+			const lease = {
+				closed: false,
+			};
+			leases.push(lease);
+			return lease;
+		}),
+		(lease) =>
+			Effect.sync(() => {
+				lease.closed = true;
+			}),
+	).pipe(
+		Effect.flatMap((lease) =>
+			nativeUrls.openSessionFx.pipe(
+				Effect.map((session) => ({
+					readUrlFn: (identity: ProjectResourceUrls.Identity) => {
+						if (lease.closed) throw new Error("URL lease is closed.");
+						identities.push(identity);
+						return session.readUrlFn(identity);
+					},
+				})),
+			),
+		),
+	),
+};
+beforeAll(() =>
+	Effect.runSync(RendererRuntime.installFx(Layer.succeed(ProjectResourceUrls, resourceUrls))),
+);
+afterAll(() => RendererRuntime.dispose());
+beforeEach(() => {
+	leases.length = 0;
+	identities.length = 0;
+});
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 
@@ -117,6 +162,14 @@ describe("ProjectResourceUrlProvider", () => {
 		);
 		const firstUrl = container.textContent;
 		expect(firstUrl).toBe(urlFn("hero"));
+		expect(identities.map((identity) => identity.resourceUid)).toEqual([
+			"hero",
+		]);
+		expect(leases).toEqual([
+			{
+				closed: false,
+			},
+		]);
 		await act(async () => renderFn([]));
 		await act(async () =>
 			renderFn([
@@ -124,6 +177,11 @@ describe("ProjectResourceUrlProvider", () => {
 			]),
 		);
 		expect(container.textContent).toBe(firstUrl);
+		expect(leases).toEqual([
+			{
+				closed: false,
+			},
+		]);
 		expect(createObjectUrl).not.toHaveBeenCalled();
 		expect(fetchFn).not.toHaveBeenCalled();
 	});
@@ -197,4 +255,37 @@ describe("ProjectResourceUrlProvider", () => {
 			`hero:${urlFn("hero", "1", "project-two")}|overlay:${urlFn("overlay", "1", "project-two")}`,
 		);
 	});
+});
+
+it("opens URL leases only for committed effects and reacquires after StrictMode replay", async () => {
+	state.resources = [
+		resourceFn("hero"),
+	];
+	const container = document.createElement("div");
+	document.body.append(container);
+	const root = createRoot(container);
+	roots.push(root);
+	await act(async () =>
+		root.render(
+			createElement(
+				StrictMode,
+				null,
+				createElement(
+					ProjectResourceUrlProvider,
+					null,
+					createElement(UrlProbe, {
+						resourceUid: "hero",
+					}),
+				),
+			),
+		),
+	);
+	expect(container.textContent).toBe(urlFn("hero"));
+	expect(leases.map((lease) => lease.closed)).toEqual([
+		true,
+		false,
+	]);
+	await act(async () => root.unmount());
+	roots.splice(roots.indexOf(root), 1);
+	expect(leases.every((lease) => lease.closed)).toBe(true);
 });

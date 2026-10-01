@@ -1,5 +1,7 @@
 import { Effect, Layer } from "effect";
-import * as Atom from "effect/reactivity/Atom";
+import { EditorLayer } from "~/authoring-session/layer/EditorLayer";
+import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
@@ -9,14 +11,7 @@ import { ProjectRepository } from "~/project-authoring/service/ProjectRepository
 import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
 import { createElectronEditorBuildRepositoryFx } from "~/editor-build/fx/createElectronEditorBuildRepositoryFx";
 import { createElectronProjectRepositoryFx } from "~/project-authoring/fx/createElectronProjectRepositoryFx";
-import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
-import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
-import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
-import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
 import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -117,7 +112,7 @@ const EditorCapabilitiesLayer = Layer.mergeAll(
 		EditorBuildExport,
 		createElectronEditorBuildExportFx(() => window.serakki.editor),
 	),
-).pipe(Layer.provideMerge(Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx)));
+);
 
 const InstalledStorageLayer = Layer.mergeAll(
 	Layer.effect(
@@ -217,54 +212,29 @@ const PreferencesLayer = Layer.mergeAll(
 	),
 );
 
-const EditorUnsavedChangesLayer = Layer.effect(
-	EditorUnsavedChanges,
-	Effect.acquireRelease(
-		createEditorUnsavedChangesOwnerFx().pipe(
-			Effect.tap((owner) => Atom.set(EditorUnsavedChangesOwnerAtom, owner)),
-		),
-		() => Atom.set(EditorUnsavedChangesOwnerAtom, undefined),
-	),
-).pipe(Layer.provide(RendererAtomRegistryLayer));
-
-const EditorBoardGameLayer = Layer.effect(
-	EditorBoardGameResource,
-	Effect.acquireRelease(
-		Effect.gen(function* () {
-			const owner = yield* createEditorBoardGameResourceFx();
-			yield* Atom.set(EditorBoardGameResourceOwnerAtom, owner);
-			const api = typeof window === "undefined" ? undefined : window.serakki?.editorMcp;
-			const bridge =
-				api?.onBoardCommandFn === undefined
-					? undefined
-					: yield* createElectronEditorMcpBoardBridgeFx({
-							api,
-							owner,
-							runEffectFn: (effect, options) =>
-								RendererRuntime.runPromise(effect, options),
-						}).pipe(
-							Effect.onError(() =>
-								owner.shutdownFx.pipe(
-									Effect.ensuring(
-										Atom.set(EditorBoardGameResourceOwnerAtom, undefined),
-									),
-								),
-							),
-						);
-			return {
+// The native producer depends on the shared Board Layer, so Scope closes its
+// streams and cancels admitted requests before the Board authority is released.
+const EditorMcpBoardBridgeLayer = Layer.effectDiscard(
+	Effect.gen(function* () {
+		const owner = yield* EditorBoardGameResource;
+		const api = typeof window === "undefined" ? undefined : window.serakki?.editorMcp;
+		if (api?.onBoardCommandFn === undefined) return;
+		yield* Effect.acquireRelease(
+			createElectronEditorMcpBoardBridgeFx({
+				api,
 				owner,
-				bridge,
-			};
-		}),
-		({ owner, bridge }) =>
-			(bridge?.shutdownFx ?? Effect.void).pipe(
-				Effect.andThen(owner.shutdownFx),
-				Effect.ensuring(Atom.set(EditorBoardGameResourceOwnerAtom, undefined)),
-			),
-	).pipe(Effect.map(({ owner }) => owner)),
-).pipe(
-	Layer.provide(RendererAtomRegistryLayer),
+				runEffectFn: (effect, options) => RendererRuntime.runPromise(effect, options),
+			}),
+			(bridge) => bridge.shutdownFx,
+		);
+	}),
+);
+
+const EditorDesktopLayer = Layer.merge(EditorCapabilitiesLayer, EditorMcpBoardBridgeLayer).pipe(
+	Layer.provideMerge(EditorLayer),
 	Layer.provideMerge(RendererPlatformCapabilitiesLayer),
+	Layer.provideMerge(Layer.effect(ProjectResourceUrls, createElectronProjectResourceUrlsFx())),
+	Layer.provide(RendererAtomRegistryLayer),
 );
 
 /** Desktop service selection; importing this Layer never admits or acquires the renderer host. */
@@ -272,9 +242,7 @@ export const ElectronRendererLayer = Layer.mergeAll(
 	RendererAtomRegistryLayer,
 	RendererProcessCapabilitiesLayer,
 	RendererPlatformCapabilitiesLayer,
-	EditorCapabilitiesLayer,
+	EditorDesktopLayer,
 	PreferencesLayer,
-	EditorBoardGameLayer,
-	EditorUnsavedChangesLayer,
 	InstalledGameLayer,
 );

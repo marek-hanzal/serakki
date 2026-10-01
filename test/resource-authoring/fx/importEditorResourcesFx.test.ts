@@ -1,3 +1,5 @@
+import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -83,6 +85,10 @@ describe("native resource import settlement", () => {
 							Effect.runSync(
 								createEditorBoardGameResourceFx().pipe(
 									Effect.provideService(
+										ProjectResourceUrls,
+										Effect.runSync(createElectronProjectResourceUrlsFx()),
+									),
+									Effect.provideService(
 										ApplicationDiagnostics,
 										Effect.runSync(
 											createElectronApplicationDiagnosticsFx(() =>
@@ -141,6 +147,10 @@ describe("native resource import settlement", () => {
 					EditorBoardGameResource,
 					Effect.runSync(
 						createEditorBoardGameResourceFx().pipe(
+							Effect.provideService(
+								ProjectResourceUrls,
+								Effect.runSync(createElectronProjectResourceUrlsFx()),
+							),
 							Effect.provideService(
 								ApplicationDiagnostics,
 								Effect.runSync(

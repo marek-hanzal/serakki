@@ -1,3 +1,5 @@
+import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
 import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -78,6 +80,10 @@ it("rereads retained Notes after hard Refresh without an authoring revision chan
 	});
 	const board = Effect.runSync(
 		createEditorBoardGameResourceFx().pipe(
+			Effect.provideService(
+				ProjectResourceUrls,
+				Effect.runSync(createElectronProjectResourceUrlsFx()),
+			),
 			Effect.provideService(
 				ApplicationDiagnostics,
 				Effect.runSync(

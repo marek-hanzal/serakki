@@ -1,3 +1,5 @@
+import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -56,6 +58,10 @@ describe("game load editor handoff", () => {
 			})
 				.pipe(
 					Effect.provideService(
+						ProjectResourceUrls,
+						Effect.runSync(createElectronProjectResourceUrlsFx()),
+					),
+					Effect.provideService(
 						ApplicationDiagnostics,
 						Effect.runSync(
 							createElectronApplicationDiagnosticsFx(() =>
@@ -72,6 +78,10 @@ describe("game load editor handoff", () => {
 			createEditorBoardGameResourceFx({
 				createResourceFx: createEditorResourceFx,
 			}).pipe(
+				Effect.provideService(
+					ProjectResourceUrls,
+					Effect.runSync(createElectronProjectResourceUrlsFx()),
+				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(

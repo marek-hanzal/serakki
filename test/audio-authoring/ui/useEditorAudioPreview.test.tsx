@@ -1,8 +1,13 @@
 // @vitest-environment jsdom
 
+import { Effect, Layer } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
+
 import { act, useMemo } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AudioStub } from "./useEditorAudioPreview.test/AudioStub";
 import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
@@ -19,7 +24,8 @@ const state = vi.hoisted(
 		master: 80,
 	}),
 );
-vi.mock("@effect/atom-react", () => ({
+vi.mock("@effect/atom-react", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@effect/atom-react")>()),
 	useAtomValue: () => ({
 		master: state.master,
 	}),
@@ -91,6 +97,15 @@ const expectResetFn = () => {
 	expect(preview.playbackProgress).toBe(0);
 	expect(preview.playbackError).toBeUndefined();
 };
+beforeAll(() => {
+	Effect.runSync(
+		RendererRuntime.installFx(
+			Layer.effect(ProjectResourceUrls, createElectronProjectResourceUrlsFx()),
+		),
+	);
+});
+afterAll(() => RendererRuntime.dispose());
+
 beforeEach(() => {
 	state.master = 80;
 	state.resources = [
