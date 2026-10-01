@@ -1,0 +1,63 @@
+name: Game source cache
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/actions/game-source/**
+      - .github/workflows/game-source-cache.yml
+      - game/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: game-source-cache-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  projects:
+    name: Select authored game projects
+    runs-on: ubuntu-24.04
+    outputs:
+      projects: ${{ steps.projects.outputs.projects }}
+    steps:
+      - name: Check out repository without games
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            /*
+            !/game/
+            !/website/
+          sparse-checkout-cone-mode: false
+      - name: List game directories from Git
+        id: projects
+        shell: bash
+        run: |
+          projects="$(git ls-tree -d --name-only HEAD:game | jq -R . | jq -sc .)"
+          printf 'projects=%s\n' "$projects" >> "$GITHUB_OUTPUT"
+
+  source:
+    name: Cache ${{ matrix.project }} source
+    needs: projects
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.projects.outputs.projects) }}
+    steps:
+      - name: Check out repository without games
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            /*
+            !/game/
+            !/website/
+          sparse-checkout-cone-mode: false
+      - name: Seed game source
+        uses: ./.github/actions/game-source
+        with:
+          project: game/${{ matrix.project }}
+          lookup-only: "true"

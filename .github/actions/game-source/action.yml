@@ -1,0 +1,51 @@
+name: Game source
+description: Restore the exact Git tree of one authored game, checking it out only on a miss
+
+inputs:
+  project:
+    description: Repository-relative game project directory
+    required: true
+  lookup-only:
+    description: Skip downloading an existing snapshot when seeding the default branch
+    default: "false"
+
+outputs:
+  cache-hit:
+    description: Whether the exact game tree was already cached
+    value: ${{ steps.source.outputs.cache-hit }}
+
+runs:
+  using: composite
+  steps:
+    - name: Identify game source
+      id: identity
+      shell: bash
+      env:
+        PROJECT_PATH: ${{ inputs.project }}
+      run: |
+        tree="$(git rev-parse "HEAD:$PROJECT_PATH")"
+        printf 'key=game-%s\n' "$tree" >> "$GITHUB_OUTPUT"
+
+    - name: Restore game source
+      id: source
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ inputs.project }}
+        key: ${{ steps.identity.outputs.key }}
+        lookup-only: ${{ inputs.lookup-only }}
+
+    - name: Check out game source on cache miss
+      if: steps.source.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        PROJECT_PATH: ${{ inputs.project }}
+      run: |
+        printf '%s\n' '/*' '!/game/*' "/$PROJECT_PATH/" '!/website/' |
+          git sparse-checkout set --no-cone --stdin
+
+    - name: Save original game source
+      if: steps.source.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ${{ inputs.project }}
+        key: ${{ steps.identity.outputs.key }}

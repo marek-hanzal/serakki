@@ -12,6 +12,7 @@ on:
     branches-ignore:
       - main
     paths:
+      - .github/actions/game-source/**
       - .github/workflows/game.yml
       - Argcfile.sh
       - mise.toml
@@ -51,15 +52,19 @@ jobs:
       run:
         shell: bash
     steps:
-      - name: Check out repository
+      - name: Check out repository without games
         uses: actions/checkout@v6
         with:
           sparse-checkout: |
             /*
-            !/game/*
-            /${{ env.PROJECT_PATH }}/
+            !/game/
             !/website/
           sparse-checkout-cone-mode: false
+
+      - name: Prepare game source
+        uses: ./.github/actions/game-source
+        with:
+          project: ${{ env.PROJECT_PATH }}
 
       - name: Install repository toolchain
         uses: jdx/mise-action@3c2e0cf82a5b2e5249f0d3635a4d83d0ae861518 # v4.2.5
