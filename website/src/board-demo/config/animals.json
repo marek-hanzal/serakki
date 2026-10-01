@@ -1,5 +1,6 @@
 {
 	"meta": {
+		"runtime": "mini",
 		"id": "website-animals",
 		"title": "Good company",
 		"board": {

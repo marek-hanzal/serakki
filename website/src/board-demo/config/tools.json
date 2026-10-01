@@ -1,5 +1,6 @@
 {
 	"meta": {
+		"runtime": "mini",
 		"id": "website-tools",
 		"title": "A quick trim",
 		"board": {

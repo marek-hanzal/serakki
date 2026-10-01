@@ -1,5 +1,6 @@
 {
 	"meta": {
+		"runtime": "mini",
 		"id": "website-water",
 		"title": "A bucket of water",
 		"board": {

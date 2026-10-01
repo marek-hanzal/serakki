@@ -153,6 +153,7 @@ export const createEditorDemoSeedFx = Effect.fn("createEditorDemoSeedFx")(functi
 			};
 			const config = GameConfigSchema.parse({
 				meta: {
+					runtime: "mini",
 					id: projectId,
 					title: projectTitle,
 					board: {
