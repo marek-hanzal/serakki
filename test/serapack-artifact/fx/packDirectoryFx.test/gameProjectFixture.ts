@@ -27,6 +27,7 @@ export const sfxOgg = createTestOggOpusBytesFn();
 
 const config = GameConfigSchema.parse({
 	meta: {
+		runtime: "mini",
 		id: "project-game",
 		title: "Project game",
 		board: {

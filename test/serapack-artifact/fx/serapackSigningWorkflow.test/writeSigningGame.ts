@@ -35,6 +35,7 @@ export const writeSigningGame = async (root: string) => {
 				minor: 0,
 			},
 			meta: {
+				runtime: "mini",
 				id: "game:signing-workflow",
 				title: "Signing workflow",
 				board: {

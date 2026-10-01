@@ -11,6 +11,7 @@ const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "game:runtime-layer",
 		title: "Runtime layer",
 		board: {

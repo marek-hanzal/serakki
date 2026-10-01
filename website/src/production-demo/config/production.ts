@@ -18,6 +18,7 @@ export const materialInputFn = (itemUid: string, quantity: number) => ({
 
 export const production = {
 	meta: {
+		runtime: "mini",
 		id: "website-production",
 		title: "The Department of Good Intentions",
 		board: {

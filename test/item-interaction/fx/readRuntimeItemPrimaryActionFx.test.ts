@@ -13,6 +13,7 @@ const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "game:item-primary-action",
 		title: "Item primary action",
 		board: {

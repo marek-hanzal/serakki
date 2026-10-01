@@ -6,6 +6,7 @@ export const readProjectFormValuesFn = (
 	project: Pick<Project, "config">,
 ): ProjectFormSchema.Type => ({
 	title: project.config.meta.title,
+	runtime: project.config.meta.runtime,
 	introduction: project.config.meta.introduction ?? "",
 	hero: project.config.resources.hero,
 	avatars: {

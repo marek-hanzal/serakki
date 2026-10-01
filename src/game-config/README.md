@@ -66,6 +66,7 @@ Compiler assembly keeps Item and provider membership in local maps, then publish
 ## Important invariants
 
 - `game-config` owns values only; it imports no source, validation, compiler, Editor, renderer, route or Electron behavior.
+- [`GameRuntimeEnumSchema`](schema/GameRuntimeEnumSchema.ts) owns the shared `game`/`mini` vocabulary for authored `meta.runtime` and immutable application mode. Serapack runtime admission compares them before native import/installation and gameplay bootstrap; provenance does not participate.
 - `game-value` owns only reusable scalar schemas and imports no Serakki domain.
 - Source reads exact allowlisted paths. Arbitrary recursive JSON is not game source.
 - Source descriptors derive semantic type from `artwork/`, `image/`, `music/`, or `sfx/`. The completed config owns the explicit global Music playlist and the mapping from exact SFX events to resources; those events comprise committed gameplay plus explicit presentation interactions without converting UI lifecycle into gameplay history. Validation resolves every assigned ID against the SFX semantic type. Item `music` is an exact Music reference for its open detail; validation and resource usage include it. Serapack compilation includes playlist-selected and item-requested Music and every SFX source. Artwork is normalized to bounded square RGBA while general Image and canonical Ogg/Opus bytes are preserved unless the author explicitly optimizes SFX silent edges.

@@ -108,6 +108,7 @@ const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "game:queued-producer-chain",
 		title: "Queued producer chain",
 		board: {

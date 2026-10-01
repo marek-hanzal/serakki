@@ -10,6 +10,7 @@ import { withSerapackFileLockFx } from "./withSerapackFileLockFx";
 import { removeUserSerapackFx } from "./removeUserSerapackFx";
 import { installSerapackFileFx } from "./installSerapackFileFx";
 import { importUserSerapackFx } from "./importUserSerapackFx";
+import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import {
 	createInstallationStorageFx,
 	type InstallationStorage,
@@ -45,6 +46,7 @@ interface SerapackCatalog {
 export namespace createFilesystemSerapackCatalogFx {
 	export interface Props {
 		readonly bundledRoot: string;
+		readonly runtime: GameRuntimeEnumSchema.Type;
 		readonly reportMaintenanceFx?: (
 			stats: InstallationStorage.Diagnostics,
 		) => Effect.Effect<void, unknown>;
@@ -61,6 +63,7 @@ export namespace createFilesystemSerapackCatalogFx {
 export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSerapackCatalogFx")(
 	function* ({
 		bundledRoot,
+		runtime,
 		reportMaintenanceFx,
 		installationsRoot: requestedInstallationsRoot,
 		maxCatalogBytes = SerapackLimits.maxCatalogBytes,
@@ -198,6 +201,7 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 						serapackPath: path,
 						expectedPackageId: packageId,
 						installationsRoot,
+						runtime,
 					});
 					if (installed.contentHash !== file.contentHash) return null;
 					return {
@@ -311,6 +315,7 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 						sourcePath,
 						stagingRoot: installationsRoot,
 						userRoot,
+						runtime,
 					}).pipe(
 						Effect.mapError(
 							(cause) =>

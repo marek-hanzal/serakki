@@ -3,6 +3,7 @@ import { z } from "zod";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
+import { GameRuntimeEnumSchema } from "./GameRuntimeEnumSchema";
 
 /**
  * Core metadata that defines the game and the layouts available to the player.
@@ -17,6 +18,7 @@ export const MetaSchema = z
 		 * Human-readable title of this game.
 		 */
 		title: TitleSchema.describe("The human-readable title of this game."),
+		runtime: GameRuntimeEnumSchema,
 		introduction: z
 			.string()
 			.optional()

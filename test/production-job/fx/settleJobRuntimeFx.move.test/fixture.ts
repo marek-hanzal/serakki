@@ -43,6 +43,7 @@ export const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "reservation-move",
 		title: "Reservation Move",
 		board: {

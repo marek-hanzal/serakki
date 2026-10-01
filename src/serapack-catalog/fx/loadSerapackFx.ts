@@ -2,6 +2,7 @@ import { Effect } from "effect";
 
 import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 import { readSerapackCandidatesFx } from "~/serapack-catalog/fx/readSerapackCandidatesFx";
+import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 
 export namespace loadSerapackFx {
 	export interface Props {
@@ -36,7 +37,7 @@ export const loadSerapackFx = Effect.fn("loadSerapackFx")(function* ({
 					),
 				);
 		});
-		const loaded = yield* readSerapackCandidatesFx(candidates);
+		const loaded = yield* readSerapackCandidatesFx(candidates, SerakkiBuild.SERAKKI_MODE);
 		if (loaded === undefined) {
 			return yield* Effect.fail(new Error(`Serapack ${packageId} is not installed.`));
 		}

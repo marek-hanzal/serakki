@@ -179,6 +179,7 @@ const createLifecycleConfig = ({
 			hero: "hero",
 		},
 		meta: {
+			runtime: "mini",
 			id: "game:merge-lifecycle",
 			title: "Merge lifecycle",
 			board: {

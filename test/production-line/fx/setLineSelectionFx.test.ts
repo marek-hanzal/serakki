@@ -31,6 +31,7 @@ const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "game:default-line",
 		title: "Default line",
 		board: {

@@ -135,6 +135,7 @@ const stashConfig = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "game:stash-completion",
 		title: "Stash completion",
 		board: {

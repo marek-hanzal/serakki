@@ -6,6 +6,8 @@ For a specific task, jump to [project files](#canonical-project), [compilation](
 
 Project View/Edit includes an **Introduction** section. Optional `game.json.meta.introduction` stores the author's Markdown as packaged game content, separately from Editor Notes. The form starts with 20 lines and grows with its text; View renders Markdown. Empty or whitespace-only text disables the introduction.
 
+Project General selects the required **Runtime** through `game.json.meta.runtime`: `game` or `mini`. New Editor projects start as Mini; portable projects and Serapacks must declare this field explicitly. The Game application runs both targets; the Mini application runs only Mini. Official/Community provenance does not change runtime admission. The packed config owns this value; the manifest does not duplicate it.
+
 ## Canonical project
 
 A project is one directly versionable directory:

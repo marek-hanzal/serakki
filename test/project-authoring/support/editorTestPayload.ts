@@ -11,6 +11,7 @@ export const editorTestConfig = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "editor-test",
 		title: "Editor test",
 		board: {

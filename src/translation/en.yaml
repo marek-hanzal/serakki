@@ -1360,7 +1360,9 @@ Project artwork count:
   value: "{count} artwork"
 Project general help:
   value: |
-    Review the project's title, ID and storage sizes.
+    Review the project's title, runtime, ID and storage sizes.
+
+    **Runtime** selects which app can play this project. Game accepts Game and Mini projects; Mini accepts only Mini projects. New projects start as Mini.
 
     **Project ID** is also the name used by saved games. Renaming it makes a new game to existing saves. Board opens its size and starting layout. **Export** saves the portable Editor sources.
 Project hero image help:
@@ -1375,6 +1377,8 @@ Project item count:
   value: "{count} item"
 Project items count:
   value: "{count} items"
+Project runtime:
+  value: Runtime
 Queue capacity:
   value: Queue capacity
 Random:

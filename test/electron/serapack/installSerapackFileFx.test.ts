@@ -1,9 +1,10 @@
 import { Effect } from "effect";
 import { mkdtemp, readFile, rm, writeFile, access } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { InstallationSchema } from "~electron/main/serapack/schema/InstallationSchema";
 import { installSerapackFileFx } from "~electron/main/serapack/installSerapackFileFx";
 import {
 	createTestSerapack,
@@ -32,6 +33,53 @@ afterEach(async () => {
 });
 
 describe("installSerapackFileFx", () => {
+	it("rejects Game content in Mini before extraction or reuse of a Game installation", async () => {
+		const config = {
+			...testSerapackConfig,
+			meta: {
+				...testSerapackConfig.meta,
+				runtime: "game" as const,
+			},
+		};
+		const serapackPath = join(root, "game.serapack");
+		const installationsRoot = join(root, "installed");
+		await writeFile(serapackPath, createTestSerapack(config));
+		const props = {
+			serapackPath,
+			installationsRoot,
+			expectedPackageId: config.meta.id,
+		};
+
+		await expect(
+			Effect.runPromise(
+				installSerapackFileFx({
+					...props,
+					runtime: "mini",
+				}),
+			),
+		).rejects.toThrow("requires the Game runtime");
+		await expect(access(installationsRoot)).rejects.toBeDefined();
+
+		const installed = await Effect.runPromise(
+			installSerapackFileFx({
+				...props,
+				runtime: "game",
+			}),
+		);
+		expect(installed.config.meta.runtime).toBe("game");
+		const resource = installed.resources[0]!;
+		const bytes = await readFile(resource.path);
+		await expect(
+			Effect.runPromise(
+				installSerapackFileFx({
+					...props,
+					runtime: "mini",
+				}),
+			),
+		).rejects.toThrow("requires the Game runtime");
+		expect(await readFile(resource.path)).toEqual(bytes);
+	});
+
 	it.each([
 		".",
 		"..",
@@ -41,6 +89,7 @@ describe("installSerapackFileFx", () => {
 		await writeFile(serapackPath, createTestSerapack(undefined, packageId));
 		const installed = await Effect.runPromise(
 			installSerapackFileFx({
+				runtime: "game",
 				serapackPath,
 				expectedPackageId: packageId,
 				installationsRoot,
@@ -70,6 +119,7 @@ describe("installSerapackFileFx", () => {
 		await expect(
 			Effect.runPromise(
 				installSerapackFileFx({
+					runtime: "game",
 					serapackPath,
 					expectedPackageId: testSerapackConfig.meta.id,
 					installationsRoot,
@@ -89,6 +139,7 @@ describe("installSerapackFileFx", () => {
 
 		const first = await Effect.runPromise(
 			installSerapackFileFx({
+				runtime: "game",
 				serapackPath,
 				expectedPackageId: packageId,
 				installationsRoot,
@@ -98,15 +149,21 @@ describe("installSerapackFileFx", () => {
 		const resourcePath = first.resources[0]?.path;
 		if (resourcePath === undefined) throw new Error("Expected an installed resource.");
 		await writeFile(resourcePath, "locally changed");
+		const recordPath = join(dirname(dirname(resourcePath)), "installation.json");
+		const record = InstallationSchema.parse(JSON.parse(await readFile(recordPath, "utf8")));
+		record.config.meta.runtime = "game";
+		await writeFile(recordPath, JSON.stringify(record));
 
 		const second = await Effect.runPromise(
 			installSerapackFileFx({
+				runtime: "game",
 				serapackPath,
 				expectedPackageId: packageId,
 				installationsRoot,
 			}),
 		);
 
+		expect(second.config.meta.runtime).toBe("mini");
 		expect(second.contentHash).toBe(first.contentHash);
 		expect(second.resources[0]?.path).toBe(resourcePath);
 		expect(await readFile(resourcePath, "utf8")).toBe("locally changed");
@@ -161,6 +218,7 @@ describe("installSerapackFileFx", () => {
 
 		const installed = await Effect.runPromise(
 			installSerapackFileFx({
+				runtime: "game",
 				serapackPath,
 				expectedPackageId: packageId,
 				installationsRoot: join(root, "installed"),

@@ -1,3 +1,5 @@
+import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
+import { admitSerapackRuntimeFx } from "~/serapack-admission/fx/admitSerapackRuntimeFx";
 import type { SerapackProvenanceSchema } from "~/serapack-artifact/schema/SerapackProvenanceSchema";
 import { FileSystem, Effect } from "effect";
 import { join } from "node:path";
@@ -9,6 +11,7 @@ import trustedRoot from "~/serapack-artifact/constant/trusted-root.json";
 export namespace stageBundledSerapackFx {
 	export interface Props {
 		readonly source: string;
+		readonly runtime: GameRuntimeEnumSchema.Type;
 		readonly outputDirectory: string;
 		readonly expectedProvenance: SerapackProvenanceSchema.Type["type"];
 		readonly channel: verifySerapackFileProvenanceWithFx.Props["channel"];
@@ -18,6 +21,7 @@ export namespace stageBundledSerapackFx {
 /** Stages one admitted artifact in the fixed bundled slot, removing any previous distribution. */
 export const stageBundledSerapackFx = Effect.fn("stageBundledSerapackFx")(function* ({
 	source,
+	runtime,
 	outputDirectory,
 	expectedProvenance,
 	channel,
@@ -39,7 +43,8 @@ export const stageBundledSerapackFx = Effect.fn("stageBundledSerapackFx")(functi
 	return yield* Effect.gen(function* () {
 		yield* fileSystem.copyFile(source, pending);
 		const layout = yield* readSerapackFileLayoutFx(pending);
-		yield* readSerapackFileConfigFx(layout);
+		const config = yield* readSerapackFileConfigFx(layout);
+		yield* admitSerapackRuntimeFx(runtime, config.meta.runtime);
 		const provenance = yield* verifySerapackFileProvenanceWithFx({
 			layout,
 			channel,

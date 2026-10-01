@@ -56,6 +56,7 @@ const lifecycleConfig = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "game:completion-lifecycle",
 		title: "Completion lifecycle",
 		board: {

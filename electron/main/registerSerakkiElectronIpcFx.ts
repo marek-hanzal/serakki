@@ -38,6 +38,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { z } from "zod";
 import { requestApplicationHardResetFx } from "./requestApplicationHardResetFx";
 import { exportDiagnosticsBundleFx } from "./diagnostics/exportDiagnosticsBundleFx";
+import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 
 let registered = false;
 const maxClipboardTextLength = 65_536;
@@ -78,6 +79,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 			registered = true;
 			const fileSystem = yield* FileSystem.FileSystem;
 			const serapacks = yield* createFilesystemSerapackCatalogFx({
+				runtime: SerakkiBuild.SERAKKI_MODE,
 				bundledRoot: bundledSerapacksRoot,
 				installationsRoot: userDataPaths.game.installations,
 				userRoot: userDataPaths.game.serapacks,

@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { SerakkiModeEnumSchema } from "./SerakkiModeEnumSchema";
+import { GameRuntimeEnumSchema } from "../../game-config/schema/GameRuntimeEnumSchema";
 
 export const SerakkiBuildEnvironmentSchema = z
 	.object({
-		SERAKKI_MODE: SerakkiModeEnumSchema.default("game"),
+		SERAKKI_MODE: GameRuntimeEnumSchema.default("game"),
 	})
 	.strict()
 	.meta({

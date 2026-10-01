@@ -29,6 +29,7 @@ const configFn = (terminalLine: "absent" | "blocked" | "retained") =>
 			hero: "hero",
 		},
 		meta: {
+			runtime: "mini",
 			id: "kill-switch-reservation",
 			title: "Kill switch reservation",
 			board: {

@@ -29,6 +29,7 @@ export const createProjectConfigFn = (
 		meta: {
 			...project.config.meta,
 			title: value.title,
+			runtime: value.runtime,
 			introduction: value.introduction.trim().length > 0 ? value.introduction : undefined,
 			board: value.board,
 		},

@@ -75,6 +75,7 @@ describe("createFreshProjectFx", () => {
 			config: {
 				meta: {
 					id: project.projectId,
+					runtime: "mini",
 					board: {
 						width: 15,
 						height: 9,

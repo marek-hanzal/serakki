@@ -9,6 +9,7 @@ import { readTileActorsFx } from "~/tile-presentation/fx/readTileActorsFx";
 export const queueConfig = prepareGameConfigFn(
 	GameConfigSchema.parse({
 		meta: {
+			runtime: "mini",
 			id: "queue-actors",
 			title: "Queue actors",
 			board: {

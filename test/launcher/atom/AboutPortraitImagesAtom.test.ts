@@ -36,6 +36,7 @@ const payload = {
 			"avatar-08": "avatar:eight",
 		},
 		meta: {
+			runtime: "mini",
 			id: "game:about-portraits",
 			title: "About portraits",
 			board: {

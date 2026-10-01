@@ -26,6 +26,7 @@ const createProject = (overrides?: Partial<Project>): Project => ({
 
 const createValidFormValue = (project: Project): ProjectFormSchema.Type => ({
 	title: project.config.meta.title,
+	runtime: project.config.meta.runtime,
 	introduction: project.config.meta.introduction ?? "",
 	hero: project.config.resources.hero,
 	avatars: {

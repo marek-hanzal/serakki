@@ -11,6 +11,8 @@ import { verifySerapackFileProvenanceFx } from "~/serapack-artifact/fx/verifySer
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 
 import { InstallationSchema } from "./schema/InstallationSchema";
+import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
+import { admitSerapackRuntimeFx } from "~/serapack-admission/fx/admitSerapackRuntimeFx";
 
 const readInstallationFx = Effect.fn("installSerapackFileFx.readInstallationFx")((root: string) =>
 	Effect.tryPromise({
@@ -47,6 +49,7 @@ export namespace installSerapackFileFx {
 		readonly serapackPath: string;
 		readonly expectedPackageId: string;
 		readonly installationsRoot: string;
+		readonly runtime: GameRuntimeEnumSchema.Type;
 	}
 }
 
@@ -55,9 +58,11 @@ export const installSerapackFileFx = Effect.fn("installSerapackFileFx")(function
 	serapackPath,
 	expectedPackageId,
 	installationsRoot,
+	runtime,
 }: installSerapackFileFx.Props) {
 	const layout = yield* readSerapackFileLayoutFx(serapackPath);
 	const config = yield* readSerapackFileConfigFx(layout);
+	yield* admitSerapackRuntimeFx(runtime, config.meta.runtime);
 	if (config.meta.id !== expectedPackageId)
 		return yield* Effect.fail(
 			new Error(
@@ -79,6 +84,7 @@ export const installSerapackFileFx = Effect.fn("installSerapackFileFx")(function
 	if (existing !== undefined)
 		return {
 			...existing,
+			config,
 			provenance,
 		} satisfies ExtractedSerapack;
 
@@ -95,6 +101,7 @@ export const installSerapackFileFx = Effect.fn("installSerapackFileFx")(function
 			serapackPath,
 			expectedPackageId,
 			outputRoot: pending,
+			runtime,
 		});
 		const record = {
 			serakki: extracted.serakki,

@@ -1,6 +1,7 @@
 import { Console, Effect } from "effect";
 import { Argument, Command, Flag } from "effect/cli";
 
+import { SerakkiBuildEnvironmentSchema } from "~/application-build/schema/SerakkiBuildEnvironmentSchema";
 import { stageBundledSerapackFx } from "~/application-build/fx/stageBundledSerapackFx";
 import { createSerapackDistributionChannelFn } from "~/serapack-artifact/fn/createSerapackDistributionChannelFn";
 import { SerapackReleaseChannelInputSchema } from "~/serapack-artifact/schema/SerapackReleaseChannelInputSchema";
@@ -29,7 +30,13 @@ const StageCommand = Command.make(
 					new Error("Official staging requires a configured release channel."),
 				);
 			}
+			const build = yield* Effect.try(() =>
+				SerakkiBuildEnvironmentSchema.parse({
+					SERAKKI_MODE: process.env.SERAKKI_MODE,
+				}),
+			);
 			const staged = yield* stageBundledSerapackFx({
+				runtime: build.SERAKKI_MODE,
 				source,
 				outputDirectory,
 				expectedProvenance,

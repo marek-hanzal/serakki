@@ -2,6 +2,10 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Path } from "effect";
 import { describe, expect, it } from "vitest";
 import { stageBundledSerapackFx } from "~/application-build/fx/stageBundledSerapackFx";
+import {
+	createTestSerapack,
+	testSerapackConfig,
+} from "~test/serapack-support/fx/createTestSerapack";
 import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";
 import { createSerapackDistributionChannelFn } from "~/serapack-artifact/fn/createSerapackDistributionChannelFn";
 import { writeGameProjectFixtureFx } from "~test/serapack-artifact/fx/packDirectoryFx.test/gameProjectFixture";
@@ -10,6 +14,47 @@ const runFn = <A, E>(effect: Effect.Effect<A, E, FileSystem.FileSystem | Path.Pa
 	Effect.runPromise(effect.pipe(Effect.provide(NodeServices.layer)));
 
 describe("bundled Serapack publication", () => {
+	it("rejects a Game default bundle for Mini before publishing the fixed slot", async () => {
+		await runFn(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fs = yield* FileSystem.FileSystem;
+					const path = yield* Path.Path;
+					const sourceRoot = yield* fs.makeTempDirectoryScoped();
+					const source = path.join(sourceRoot, "game.serapack");
+					yield* fs.writeFile(
+						source,
+						createTestSerapack({
+							...testSerapackConfig,
+							meta: {
+								...testSerapackConfig.meta,
+								runtime: "game",
+							},
+						}),
+					);
+					const staging = yield* fs.makeTempDirectoryScoped();
+					yield* fs.writeFileString(path.join(staging, "old.serapack"), "stale bytes");
+					const result = yield* Effect.result(
+						stageBundledSerapackFx({
+							source,
+							outputDirectory: staging,
+							runtime: "mini",
+							expectedProvenance: "community",
+							channel: null,
+						}),
+					);
+					expect(result).toMatchObject({
+						_tag: "Failure",
+						failure: {
+							_tag: "SerapackRuntimeIncompatibleError",
+						},
+					});
+					expect(yield* fs.readDirectory(staging)).toEqual([]);
+				}),
+			),
+		);
+	});
+
 	it("publishes only the selected immutable bytes in the fixed bundled slot", async () => {
 		await runFn(
 			Effect.scoped(
@@ -28,6 +73,7 @@ describe("bundled Serapack publication", () => {
 					const renamedSource = path.join(project, "unrelated-location.serapack");
 					yield* fs.copyFile(packed.serapack, renamedSource);
 					const target = yield* stageBundledSerapackFx({
+						runtime: "game",
 						source: renamedSource,
 						outputDirectory: staging,
 						expectedProvenance: "community",
@@ -57,6 +103,7 @@ describe("bundled Serapack publication", () => {
 					yield* fs.writeFileString(path.join(staging, "old.serapack"), "stale bytes");
 					const result = yield* Effect.result(
 						stageBundledSerapackFx({
+							runtime: "game",
 							source: packed.serapack,
 							outputDirectory: staging,
 							expectedProvenance: "official",
@@ -84,6 +131,7 @@ describe("bundled Serapack publication", () => {
 					yield* fs.writeFileString(path.join(staging, "old.serapack"), "stale bytes");
 					const result = yield* Effect.result(
 						stageBundledSerapackFx({
+							runtime: "game",
 							source: path.join(staging, "missing.serapack"),
 							outputDirectory: staging,
 							expectedProvenance: "official",

@@ -1,3 +1,6 @@
+import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
+import { admitSerapackRuntimeFx } from "~/serapack-admission/fx/admitSerapackRuntimeFx";
+import { SerapackRuntimeIncompatibleError } from "~/serapack-admission/error/SerapackRuntimeIncompatibleError";
 import { compareSerapackSourcesFn } from "~/serapack-catalog/fn/compareSerapackSourcesFn";
 import { Effect } from "effect";
 
@@ -28,11 +31,15 @@ export interface LoadedSerapack {
 /** Selects the first valid user-first installed candidate. */
 export const readSerapackCandidatesFx = Effect.fn("readSerapackCandidatesFx")(function* (
 	files: ReadonlyArray<SerapackStorage.LoadedFile>,
+	runtime: GameRuntimeEnumSchema.Type,
 ) {
 	const candidates = [
 		...files,
 	].sort((left, right) => compareSerapackSourcesFn(left.source, right.source));
-	let incompatibility: SerakkiVersionIncompatibleError | undefined;
+	let incompatibility:
+		| SerakkiVersionIncompatibleError
+		| SerapackRuntimeIncompatibleError
+		| undefined;
 	for (const file of candidates) {
 		const result = yield* Effect.result(
 			Effect.try({
@@ -64,10 +71,17 @@ export const readSerapackCandidatesFx = Effect.fn("readSerapackCandidatesFx")(fu
 					};
 				},
 				catch: (cause) => cause,
-			}),
+			}).pipe(
+				Effect.tap((loaded) =>
+					admitSerapackRuntimeFx(runtime, loaded.payload.config.meta.runtime),
+				),
+			),
 		);
 		if (result._tag === "Success") return result.success;
-		if (result.failure instanceof SerakkiVersionIncompatibleError)
+		if (
+			result.failure instanceof SerakkiVersionIncompatibleError ||
+			result.failure instanceof SerapackRuntimeIncompatibleError
+		)
 			incompatibility ??= result.failure;
 	}
 	if (incompatibility !== undefined) return yield* Effect.fail(incompatibility);

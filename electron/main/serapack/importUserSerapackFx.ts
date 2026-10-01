@@ -7,6 +7,7 @@ import { extractSerapackFileFx } from "~/serapack-admission/fx/extractSerapackFi
 import { withSerapackFileLockFx } from "./withSerapackFileLockFx";
 import { resolveSerapackFileFx } from "./resolveSerapackFileFx";
 import { readSerapackFileFx } from "./readSerapackFileFx";
+import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 
 export namespace importUserSerapackFx {
 	export interface Props {
@@ -14,6 +15,7 @@ export namespace importUserSerapackFx {
 		readonly sourcePath: string;
 		readonly stagingRoot: string;
 		readonly userRoot: string;
+		readonly runtime: GameRuntimeEnumSchema.Type;
 	}
 }
 
@@ -23,6 +25,7 @@ export const importUserSerapackFx = Effect.fn("importUserSerapackFx")(function* 
 	sourcePath,
 	stagingRoot,
 	userRoot,
+	runtime,
 }: importUserSerapackFx.Props) {
 	yield* fileSystem.makeDirectory(stagingRoot, {
 		recursive: true,
@@ -39,6 +42,7 @@ export const importUserSerapackFx = Effect.fn("importUserSerapackFx")(function* 
 		const extracted = yield* extractSerapackFileFx({
 			serapackPath: stagedSource,
 			outputRoot: extractionRoot,
+			runtime,
 		});
 		const existing = yield* resolveSerapackFileFx({
 			root: userRoot,

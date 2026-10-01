@@ -41,6 +41,7 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "game:multi-space",
 		title: "Multi-space test",
 		board: {

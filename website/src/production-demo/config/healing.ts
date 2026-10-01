@@ -51,6 +51,7 @@ const supplyItemFn = (uid: string, title: string, artworkUid = uid) =>
 /** The landing's healing scenario is independent of the Editor's workshop seed. */
 export const healing = {
 	meta: {
+		runtime: "mini",
 		id: "website-healing",
 		title: "The Department of Second Chances",
 		board: {

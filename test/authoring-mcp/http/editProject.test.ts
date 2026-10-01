@@ -83,6 +83,7 @@ describe("editor MCP project configuration", () => {
 				patch: {
 					meta: {
 						title: "Renamed game",
+						runtime: "mini",
 						board: {
 							width: 3,
 							height: 2,
@@ -229,6 +230,7 @@ describe("editor MCP project configuration", () => {
 				patch: {
 					meta: {
 						title: "Keep working",
+						runtime: "mini",
 						board: project.config.meta.board,
 					},
 				},

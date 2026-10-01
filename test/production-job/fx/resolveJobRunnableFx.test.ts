@@ -34,6 +34,7 @@ const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "live-rules",
 		title: "Live rules",
 		board: {

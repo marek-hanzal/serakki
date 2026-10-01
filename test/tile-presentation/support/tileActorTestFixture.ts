@@ -37,6 +37,7 @@ export const tileActorTestConfig = GameConfigSchema.parse({
 		hero: "artwork:hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "game:tile-actors",
 		title: "Tile actors",
 		board: {

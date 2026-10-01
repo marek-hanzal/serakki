@@ -145,6 +145,7 @@ export const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "game:sources",
 		title: "Sources",
 		board: {

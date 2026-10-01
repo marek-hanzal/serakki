@@ -23,6 +23,7 @@ export const createClockConfig = (
 			hero: "hero",
 		},
 		meta: {
+			runtime: "mini",
 			id: "game:clock",
 			title: "Clock",
 			board: {

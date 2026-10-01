@@ -12,6 +12,7 @@ const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "game:outcome-test",
 		title: "Drop test",
 		board: {

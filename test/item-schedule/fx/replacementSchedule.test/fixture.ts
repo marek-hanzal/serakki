@@ -52,6 +52,7 @@ export const createConfigFn = (
 			hero: "hero",
 		},
 		meta: {
+			runtime: "mini",
 			id: "replacement-schedule",
 			title: "Replacement schedule",
 			board: {

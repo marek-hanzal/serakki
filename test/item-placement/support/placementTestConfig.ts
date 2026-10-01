@@ -25,6 +25,7 @@ export const placementTestConfig = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "game:placement",
 		title: "Placement",
 		board: {

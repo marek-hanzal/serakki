@@ -57,7 +57,10 @@ export const ProjectGeneralDetail = ({ project }: { readonly project: Project })
 									</span>
 								}
 							/>
-							<div className="hidden min-[48rem]:block" />
+							<DetailFact
+								label={translator.textFn("Project runtime")}
+								value={project.config.meta.runtime}
+							/>
 							<DetailFact
 								label={translator.textFn("Board")}
 								value={

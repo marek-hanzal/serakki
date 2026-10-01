@@ -51,6 +51,7 @@ const createConfigFn = (destination: number | "previous") =>
 			hero: "hero",
 		},
 		meta: {
+			runtime: "mini",
 			id: "navigation-replay",
 			title: "Navigation replay",
 			board: {

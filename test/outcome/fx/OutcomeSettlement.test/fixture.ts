@@ -62,6 +62,7 @@ export const configFn = (outcome: OutcomeTableSchema.Type, width = 3) =>
 			hero: "hero",
 		},
 		meta: {
+			runtime: "mini",
 			id: "outcome-settlement",
 			title: "Outcomes",
 			board: {

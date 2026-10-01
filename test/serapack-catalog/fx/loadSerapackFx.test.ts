@@ -6,6 +6,12 @@ import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
 
+vi.mock("~/application-build/constant/SerakkiBuild", () => ({
+	SerakkiBuild: {
+		SERAKKI_MODE: "mini",
+	},
+}));
+
 const createFileFn = (
 	packageId: string,
 	props: Partial<SerapackStorage.LoadedFile> = {},
@@ -41,6 +47,41 @@ const createStorageFn = (files: ReadonlyArray<SerapackStorage.LoadedFile>): Sera
 });
 
 describe("loadSerapackFx", () => {
+	it("rejects Game content supplied by an alternative host and releases its native lease", async () => {
+		const packageId = "package:game-in-mini";
+		const releaseInstallationsFx = vi.fn(() => Effect.void);
+		const file = createFileFn(packageId, {
+			installationLeaseId: "rejected-game-lease",
+			config: {
+				...testSerapackConfig,
+				meta: {
+					...testSerapackConfig.meta,
+					id: packageId,
+					runtime: "game",
+				},
+			},
+		});
+		await expect(
+			Effect.runPromise(
+				Effect.scoped(
+					loadSerapackFx({
+						packageId,
+					}).pipe(
+						Effect.provideService(SerapackStorage, {
+							...createStorageFn([
+								file,
+							]),
+							releaseInstallationsFx,
+						}),
+					),
+				),
+			),
+		).rejects.toThrow("requires the Game runtime");
+		expect(releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+			"rejected-game-lease",
+		]);
+	});
+
 	it("loads the exact installed package selected by package identity", async () => {
 		const packageId = "package:selected";
 		const loaded = await Effect.runPromise(
@@ -63,6 +104,42 @@ describe("loadSerapackFx", () => {
 			source: "user",
 		});
 		expect(loaded.payload.config.meta.id).toBe(packageId);
+	});
+
+	it("falls back from a Game user override to Official Mini content in the bundled installation", async () => {
+		const packageId = "package:runtime-fallback";
+		const loaded = await Effect.runPromise(
+			Effect.scoped(
+				loadSerapackFx({
+					packageId,
+				}).pipe(
+					Effect.provideService(
+						SerapackStorage,
+						createStorageFn([
+							createFileFn(packageId, {
+								source: "bundled",
+								overridesBundled: false,
+								provenance: {
+									type: "official",
+								},
+							}),
+							createFileFn(packageId, {
+								config: {
+									...testSerapackConfig,
+									meta: {
+										...testSerapackConfig.meta,
+										id: packageId,
+										runtime: "game",
+									},
+								},
+							}),
+						]),
+					),
+				),
+			),
+		);
+		expect(loaded.descriptor.source).toBe("bundled");
+		expect(loaded.payload.config.meta.runtime).toBe("mini");
 	});
 
 	it("falls back from an invalid user record to the bundled installation", async () => {

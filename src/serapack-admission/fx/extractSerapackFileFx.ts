@@ -19,6 +19,8 @@ import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameCo
 import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
+import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
+import { admitSerapackRuntimeFx } from "./admitSerapackRuntimeFx";
 
 const copyRangeFx = Effect.fn("extractSerapackFileFx.copyRangeFx")(
 	(source: string, offset: number, length: number, target: string) =>
@@ -47,6 +49,7 @@ export namespace extractSerapackFileFx {
 		readonly serapackPath: string;
 		readonly expectedPackageId?: string;
 		readonly outputRoot: string;
+		readonly runtime?: GameRuntimeEnumSchema.Type;
 	}
 }
 
@@ -55,9 +58,11 @@ export const extractSerapackFileFx = Effect.fn("extractSerapackFileFx")(function
 	serapackPath,
 	expectedPackageId,
 	outputRoot,
+	runtime,
 }: extractSerapackFileFx.Props) {
 	const layout = yield* readSerapackFileLayoutFx(serapackPath);
 	const config = yield* readSerapackFileConfigFx(layout);
+	if (runtime !== undefined) yield* admitSerapackRuntimeFx(runtime, config.meta.runtime);
 	const packageId = config.meta.id;
 	if (expectedPackageId !== undefined && expectedPackageId !== packageId)
 		return yield* Effect.fail(

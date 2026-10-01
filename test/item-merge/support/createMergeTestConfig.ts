@@ -83,6 +83,7 @@ export const createMergeTestConfig = ({
 			hero: "hero",
 		},
 		meta: {
+			runtime: "mini",
 			id: "game:merge-test",
 			title: "Merge test",
 			board,

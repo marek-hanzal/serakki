@@ -4,6 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 
+import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { createFilesystemSerapackCatalogFx } from "~electron/main/serapack/createFilesystemSerapackCatalogFx";
 import { decodeTestSerapackEnvelopeFx } from "~test/serapack-support/fx/testSerapackCodecFx";
@@ -80,10 +81,12 @@ export const createCatalog = (
 	root: string,
 	fileSystem?: FileSystem.FileSystem,
 	maxCatalogBytes?: number,
+	runtime: GameRuntimeEnumSchema.Type = "game",
 ) => {
 	const roots = readRoots(root);
 	return Effect.runPromise(
 		createFilesystemSerapackCatalogFx({
+			runtime,
 			bundledRoot: roots.bundled,
 			maxCatalogBytes,
 			userRoot: roots.user,

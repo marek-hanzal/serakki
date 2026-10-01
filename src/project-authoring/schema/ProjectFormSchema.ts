@@ -5,6 +5,7 @@ import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { StartSchema } from "~/game-start/schema/StartSchema";
 import { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 
 export const ProjectAvatarKeys = [
 	"avatar-01",
@@ -27,6 +28,7 @@ export const EditorProjectSizeSchema = SizeSchema.extend({
 export const ProjectFormBaseSchema = z
 	.object({
 		title: TitleSchema,
+		runtime: GameRuntimeEnumSchema,
 		introduction: z.string(),
 		hero: IdSchema,
 		avatars: z

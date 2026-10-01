@@ -26,6 +26,7 @@ export const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "capacity-probe",
 		title: "Capacity probe",
 		board: {

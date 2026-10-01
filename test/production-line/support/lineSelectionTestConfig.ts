@@ -19,6 +19,7 @@ export const lineSelectionTestConfig = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "game:line-selection",
 		title: "Line selection",
 		board: {

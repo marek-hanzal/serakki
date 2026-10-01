@@ -58,6 +58,7 @@ const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "game:line-owner-delivery-boundary",
 		title: "Line owner delivery boundary",
 		board: {

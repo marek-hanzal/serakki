@@ -24,6 +24,7 @@ export const config = GameConfigSchema.parse({
 		hero: "tile",
 	},
 	meta: {
+		runtime: "mini",
 		id: "commands",
 		title: "Commands",
 		board: {

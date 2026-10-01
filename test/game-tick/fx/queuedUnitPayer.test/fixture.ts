@@ -16,6 +16,7 @@ export const createConfig = (amount = 1, inputCount = 1) =>
 			hero: "hero",
 		},
 		meta: {
+			runtime: "mini",
 			id: "queued-unit",
 			title: "Queued unit",
 			board: {

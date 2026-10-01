@@ -222,6 +222,7 @@ describe("compileGameSourcesFx", () => {
 				path: "/game/game.json",
 				value: {
 					meta: {
+						runtime: "mini",
 						id: "game:test",
 						title: "Test",
 						board: {
@@ -287,6 +288,7 @@ describe("compileGameSourcesFx", () => {
 				path: "/game/other.json",
 				value: {
 					meta: {
+						runtime: "mini",
 						id: "game:other",
 						title: "Other",
 						board: {
@@ -362,6 +364,7 @@ describe("compileGameSourcesFx", () => {
 						hero: "hero",
 					},
 					meta: {
+						runtime: "mini",
 						id: "game:test",
 						title: "Test",
 						board: {

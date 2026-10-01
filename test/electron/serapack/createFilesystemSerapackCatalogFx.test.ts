@@ -4,6 +4,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import {
+	createTestSerapack,
+	testSerapackConfig,
+} from "~test/serapack-support/fx/createTestSerapack";
 import { SerapackLimits } from "~shared/SerapackLimits";
 import {
 	createBundledBytes,
@@ -30,6 +34,40 @@ afterEach(async () => {
 });
 
 describe("createFilesystemSerapackCatalogFx", () => {
+	it("rejects a Game import in Mini without replacing the user's playable Mini package", async () => {
+		const packageId = testSerapackConfig.meta.id;
+		const roots = readRoots(root);
+		const original = createUserBytes(packageId);
+		const target = await writePackage({
+			root: roots.user,
+			packageId,
+			bytes: original,
+		});
+		const source = join(root, "replacement.serapack");
+		await writeFile(
+			source,
+			createTestSerapack({
+				...testSerapackConfig,
+				meta: {
+					...testSerapackConfig.meta,
+					runtime: "game",
+				},
+			}),
+		);
+		const catalog = await createCatalog(root, undefined, undefined, "mini");
+
+		expect(await Effect.runPromise(Effect.result(catalog.importFx(source)))).toMatchObject({
+			_tag: "Failure",
+			failure: {
+				cause: {
+					_tag: "SerapackRuntimeIncompatibleError",
+				},
+			},
+		});
+		expect(new Uint8Array(await readFile(target))).toEqual(original);
+		expect(await Effect.runPromise(catalog.readFx(packageId))).toHaveLength(1);
+	});
+
 	it("discovers the fixed bundled slot and arbitrary user filenames by metadata identity", async () => {
 		const roots = readRoots(root);
 		await writePackage({

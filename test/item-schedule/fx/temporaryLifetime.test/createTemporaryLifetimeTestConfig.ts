@@ -93,6 +93,7 @@ export const createTemporaryLifetimeTestConfig = () =>
 			hero: "hero",
 		},
 		meta: {
+			runtime: "mini",
 			id: "game:temporary-lifetime",
 			title: "Temporary lifetime test",
 			board: {

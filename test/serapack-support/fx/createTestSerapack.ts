@@ -13,6 +13,7 @@ export const testSerapackConfig = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "game:test",
 		title: "Test game",
 		board: {

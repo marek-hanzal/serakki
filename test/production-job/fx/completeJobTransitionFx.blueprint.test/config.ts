@@ -169,6 +169,7 @@ export const blueprintConfig = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
+		runtime: "mini",
 		id: "game:blueprint-completion",
 		title: "Blueprint completion",
 		board: {
