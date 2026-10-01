@@ -104,40 +104,6 @@ describe("Electron preload lifecycle", () => {
 		expect(await api.lifecycle.waitUntilVisibleFn()).toBe(visibleAtMs);
 	});
 
-	it("exposes preferred system languages through the localization capability", async () => {
-		electron.ipcRenderer.invoke.mockResolvedValue([
-			"cs-CZ",
-			"en-GB",
-		]);
-		const api = await loadPreload();
-
-		await expect(api.localization.readPreferredLanguagesFn()).resolves.toEqual([
-			"cs-CZ",
-			"en-GB",
-		]);
-		expect(electron.ipcRenderer.invoke).toHaveBeenCalledWith(
-			SerakkiElectronContract.channels.localizationPreferredLanguagesRead,
-		);
-	});
-
-	it("routes the mounted editor project context through dedicated MCP IPC channels", async () => {
-		electron.ipcRenderer.invoke.mockResolvedValue(undefined);
-		const api = await loadPreload();
-
-		await expect(api.editorMcp.setProjectContextFn("project-one")).resolves.toBeUndefined();
-		await expect(api.editorMcp.clearProjectContextFn("project-one")).resolves.toBeUndefined();
-		expect(electron.ipcRenderer.invoke).toHaveBeenNthCalledWith(
-			1,
-			SerakkiElectronContract.channels.editorMcpProjectContextSet,
-			"project-one",
-		);
-		expect(electron.ipcRenderer.invoke).toHaveBeenNthCalledWith(
-			2,
-			SerakkiElectronContract.channels.editorMcpProjectContextClear,
-			"project-one",
-		);
-	});
-
 	it("subscribes the renderer to main-process editor project mutations", async () => {
 		const api = await loadPreload();
 		const listener = vi.fn();

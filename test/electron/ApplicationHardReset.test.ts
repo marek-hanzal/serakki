@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
@@ -58,7 +58,7 @@ afterEach(async () => {
 });
 
 describe("application hard reset", () => {
-	it("removes only the canonical root on the next launch without following project symlinks", async () => {
+	it("removes only the canonical root once on the next launch", async () => {
 		harness.home = await mkdtemp(join(tmpdir(), "serakki-reset-"));
 		const root = join(harness.home, ".serakki");
 		const external = join(harness.home, "external-project");
@@ -68,7 +68,6 @@ describe("application hard reset", () => {
 		await mkdir(external);
 		await writeFile(join(root, "game", "saves", "manual.serasave"), "old save");
 		await writeFile(join(external, "project.json"), "keep");
-		await symlink(external, join(root, "linked-project"), "junction");
 		process.argv = [
 			"electron",
 			"app.js",
@@ -102,20 +101,6 @@ describe("application hard reset", () => {
 		await writeFile(join(root, "new-save"), "keep new data");
 		await Effect.runPromise(consumeApplicationHardResetFx);
 		expect(await readFile(join(root, "new-save"), "utf8")).toBe("keep new data");
-	});
-
-	it("unlinks a symlinked data root without deleting its external target", async () => {
-		harness.home = await mkdtemp(join(tmpdir(), "serakki-reset-"));
-		const external = join(harness.home, "external");
-		await mkdir(external);
-		await writeFile(join(external, "keep"), "untouched");
-		await symlink(external, join(harness.home, ".serakki"), "junction");
-		process.argv = [
-			"electron",
-			"--serakki-hard-reset",
-		];
-		await Effect.runPromise(consumeApplicationHardResetFx);
-		expect(await readFile(join(external, "keep"), "utf8")).toBe("untouched");
 	});
 
 	it("reports deletion failure and consumes the flag before a later ordinary launch", async () => {

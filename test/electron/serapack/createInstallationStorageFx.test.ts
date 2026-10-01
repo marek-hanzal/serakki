@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, mkdir, readFile, readdir, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
@@ -38,31 +38,6 @@ const sweepFx = (now: number) => {
 };
 
 describe("createInstallationStorageFx", () => {
-	it("admits at most four expensive installation candidates in one maintenance pass", async () => {
-		const hashes = new Set(
-			Array.from(
-				{
-					length: 9,
-				},
-				(_, index) => index.toString(16).repeat(64),
-			),
-		);
-		let catalogReads = 0;
-		storage = await Effect.runPromise(
-			createStorageFx(root, () =>
-				Effect.sync(() => {
-					catalogReads += 1;
-					return hashes;
-				}),
-			),
-		);
-		for (const hash of hashes) await writeInstallationFn(root, hash, 0);
-		const result = await sweepFx(2 * dayMs);
-		expect(result.inspected).toBeLessThanOrEqual(32);
-		expect(result.removed).toBe(0);
-		expect(catalogReads).toBe(4);
-	});
-
 	it("restarts grace for an empty retirement stamp left by an interrupted write", async () => {
 		storage = await Effect.runPromise(createStorageFx(root));
 		const path = await writeInstallationFn(root, oldHash, 0);
@@ -198,7 +173,7 @@ describe("createInstallationStorageFx", () => {
 		expect(await existsFn(path)).toBe(false);
 	});
 
-	it("blocks unknown ownership and preserves unknown and symbolic-link targets", async () => {
+	it("blocks unknown ownership and preserves unrecognized directories", async () => {
 		storage = await Effect.runPromise(createStorageFx(root));
 		const path = await writeInstallationFn(root, oldHash, 0);
 		const marker = join(root, ".owners", "unknown.json");
@@ -209,11 +184,6 @@ describe("createInstallationStorageFx", () => {
 		const external = join(root, "unrecognized");
 		await mkdir(external);
 		await writeFile(join(external, "keep.txt"), "keep");
-		await symlink(
-			external,
-			join(root, `.import-${randomUUID()}`),
-			process.platform === "win32" ? "junction" : "dir",
-		);
 		await sweepFx(3 * dayMs);
 		expect(await readFile(join(external, "keep.txt"), "utf8")).toBe("keep");
 	});

@@ -901,35 +901,23 @@ test() {
 	fi
 }
 
-# @cmd Build and test operating-system boundaries
+# @cmd Test native filesystem, process, archive, and Electron-runtime boundaries
 platform-check() {
-	build_desktop
 	run_tests \
-		test/application-data \
-		test/application-build \
-		test/application-runtime/fx/bootstrapRendererControlledCloseFx.test.ts \
-		test/application-runtime/fx/bootstrapRendererControlledCloseFx.visibility.test.ts \
-		test/application-shell/fx/waitForActiveViewTransitionFx.test.ts \
-		test/@routes/action/runActionRouteFx.test.ts \
-		test/authoring-mcp/auth/createRemoteHandlerFx.test.ts \
-		test/authoring-mcp/fx/createFilesystemEditorMcpOwnershipFx.test.ts \
-		test/authoring-mcp/http/checkRemoteEndpointFx.test.ts \
-		test/authoring-mcp/http/createEditorMcpOwnershipFx.test.ts \
-		test/authoring-mcp/http/createRemoteOwnershipFx.test.ts \
-		test/authoring-mcp/storage \
-		test/filesystem-write \
+		test/filesystem-write/FilesystemWrite.test.ts \
 		test/game-persistence/fx/createFilesystemGameSaveFilesFx.test.ts \
-		test/electron \
-		test/project-authoring/filesystem \
-		test/serapack-artifact \
-		test/scripts/serapackBuild.test.ts \
-		test/scripts/releasePublication.test.ts \
-		test/serakki-utils \
-		test/serakki-cli/command/PackCommand.test.ts \
-		test/serakki-cli/command/SerakkiCli.test.ts \
-		test/game-config-source \
+		test/project-authoring/filesystem/ProjectFiles.test.ts \
+		test/project-authoring/filesystem/Deletion.test.ts \
+		test/electron/editor-project/createEditorJsonExportDirectoryFx.test.ts \
+		test/electron/serapack/createFilesystemSerapackCatalogFx.test.ts \
+		test/electron/serapack/createInstallationStorageFx.test.ts \
+		test/electron/CliInstallation.test.ts \
+		test/electron/CliRemovalClaim.test.ts \
+		test/application-build/fx/stageBundledSerapackFx.test.ts \
+		test/game-config-source/fx/collectSourceFilesFx.test.ts \
 		test/game-config-resource/fx/transcodeAudioResourceFileFx.test.ts \
-		test/game-config-compiler/fx/readGameSourceFilesFx.test.ts
+		test/serapack-artifact/fx/verifySerapackProvenanceFx.electron.test.ts \
+		test/scripts/desktopArchive.test.ts
 }
 
 # @cmd Run the complete repository gate

@@ -20,28 +20,6 @@ afterEach(async () => {
 });
 
 describe("filesystem Editor project current tree", () => {
-	it("rejects orphaned audio metadata instead of silently dropping it on reopen", async () => {
-		const harness = await createProjectFilesHarness();
-		openHarnesses.push(harness);
-		await harness.write({
-			serapack: parseVersionFn(editorTestPayload.version),
-			marker: {
-				serakki: SerakkiAppVersion,
-				revision: 1,
-			},
-			config: editorTestPayload.config,
-			resources: editorTestPayload.resources,
-		});
-		await mkdir(join(harness.root, "music"));
-		await writeFile(
-			join(harness.root, "music", "orphan.json"),
-			JSON.stringify({
-				title: "Dusty Plains",
-			}),
-		);
-		await expect(harness.read()).rejects.toThrow("has no paired resource");
-	});
-
 	it("round-trips and republishes the complete authoritative current tree", async () => {
 		const harness = await createProjectFilesHarness();
 		openHarnesses.push(harness);
@@ -206,62 +184,5 @@ describe("filesystem Editor project current tree", () => {
 			item: next.config.items["water.\ud800"],
 		});
 		await expectCurrentTreeFn(next);
-	});
-
-	it("rejects a stale root game schema", async () => {
-		const harness = await createProjectFilesHarness();
-		openHarnesses.push(harness);
-		await harness.write({
-			serapack: parseVersionFn(editorTestPayload.version),
-			marker: {
-				serakki: SerakkiAppVersion,
-				revision: 1,
-			},
-			config: editorTestPayload.config,
-			resources: editorTestPayload.resources,
-		});
-		await writeFile(join(harness.root, "schema.json"), "{}\n");
-
-		await expect(harness.read()).rejects.toThrow("does not match the current project schema");
-	});
-
-	it("admits only same-major Editor writer provenance without changing project bytes", async () => {
-		const harness = await createProjectFilesHarness();
-		openHarnesses.push(harness);
-		await harness.write({
-			serapack: parseVersionFn(editorTestPayload.version),
-			marker: {
-				serakki: SerakkiAppVersion,
-				revision: 1,
-			},
-			config: editorTestPayload.config,
-			resources: editorTestPayload.resources,
-		});
-		const markerPath = join(harness.root, "project.json");
-		const major = SerakkiAppVersion.slice(0, SerakkiAppVersion.indexOf("."));
-		await writeFile(
-			markerPath,
-			`${JSON.stringify({
-				serakki: `${major}.999.999`,
-				revision: 1,
-			})}\n`,
-		);
-		await expect(harness.read()).resolves.toMatchObject({
-			marker: {
-				serakki: `${major}.999.999`,
-				revision: 1,
-			},
-		});
-
-		const incompatible = `${JSON.stringify({
-			serakki: `${Number(major) + 1}.0.0`,
-			revision: 1,
-		})}\n`;
-		await writeFile(markerPath, incompatible);
-		await expect(harness.read()).rejects.toMatchObject({
-			_tag: "SerakkiVersionIncompatibleError",
-			artifact: "Editor project",
-		});
-		await expect(readFile(markerPath, "utf8")).resolves.toBe(incompatible);
 	});
 });

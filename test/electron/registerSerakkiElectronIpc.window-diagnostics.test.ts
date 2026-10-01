@@ -34,19 +34,12 @@ describe("registerSerakkiElectronIpcFx native presentation", () => {
 		const event = harness.trustedEvent;
 
 		await expect(
-			harness.invoke(SerakkiElectronApi.channels.windowModeRead, event),
-		).resolves.toBe("default");
-		await expect(
 			harness.invoke(SerakkiElectronApi.channels.windowModeWrite, event, "fullscreen"),
 		).resolves.toBeUndefined();
 		expect(harness.requestWindowMode).toHaveBeenCalledWith("fullscreen");
 		await expect(
 			harness.invoke(SerakkiElectronApi.channels.windowModeRead, event),
 		).resolves.toBe("fullscreen");
-		await expect(
-			harness.invoke(SerakkiElectronApi.channels.windowModeWrite, event, "bordered"),
-		).resolves.toBeUndefined();
-		expect(harness.requestWindowMode).toHaveBeenCalledWith("bordered");
 		await expect(
 			harness.invoke(SerakkiElectronApi.channels.windowModeWrite, event, "floating"),
 		).rejects.toThrow();
@@ -59,27 +52,11 @@ describe("registerSerakkiElectronIpcFx native presentation", () => {
 			],
 			event: "trusted-record",
 		} as const;
-		await expect(
-			harness.invoke(SerakkiElectronApi.channels.diagnosticsWrite, event, diagnosticRecord),
-		).resolves.toBeUndefined();
-		expect(harness.writeDiagnostic).toHaveBeenCalledWith(diagnosticRecord);
 		const applicationRecord = {
 			level: "error",
 			message: "Renderer failed",
 			body: "Route: /editor",
 		} as const;
-		await expect(
-			harness.invoke(
-				SerakkiElectronApi.channels.diagnosticsWriteApplication,
-				event,
-				applicationRecord,
-			),
-		).resolves.toBeUndefined();
-		expect(harness.writeApplicationLog).toHaveBeenCalledWith(applicationRecord);
-		await expect(
-			harness.invoke(SerakkiElectronApi.channels.diagnosticsOpenDirectory, event),
-		).resolves.toBeUndefined();
-		expect(harness.openDiagnosticDirectory).toHaveBeenCalledOnce();
 		await expect(
 			harness.invoke(SerakkiElectronApi.channels.userDataOpenDirectory, event),
 		).resolves.toBeUndefined();

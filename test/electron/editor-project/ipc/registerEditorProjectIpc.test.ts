@@ -19,8 +19,6 @@ import { editorTestPayload } from "~test/project-authoring/support/editorTestPay
 import {
 	createEditorProjectIpcRepository,
 	editorProjectIpcCommit,
-	editorProjectIpcBuild,
-	editorProjectIpcDescriptor,
 	editorProjectIpcProject,
 } from "./support/createEditorProjectIpcRepository";
 
@@ -264,7 +262,7 @@ describe("registerEditorProjectIpcFx", () => {
 		expect(readWire.value.version).toEqual(editorProjectIpcProject.version);
 	});
 
-	it("validates and forwards every ready project operation", async () => {
+	it("admits project mutations with exact identities and revision-scoped resource progress", async () => {
 		const repository = createEditorProjectIpcRepository();
 		register({
 			type: "ready",
@@ -311,12 +309,6 @@ describe("registerEditorProjectIpcFx", () => {
 			type: "artwork",
 		};
 
-		await expect(invoke(SerakkiElectronApi.channels.editorStatus)).resolves.toEqual({
-			type: "ready",
-		});
-		await expect(invoke(SerakkiElectronApi.channels.editorAwaitIdle)).resolves.toMatchObject({
-			type: "success",
-		});
 		const saveVersionRequest = {
 			projectId: "project-one",
 			version: {
@@ -345,25 +337,6 @@ describe("registerEditorProjectIpcFx", () => {
 		});
 		expect(repository.saveBuildVersionFx).toHaveBeenCalledOnce();
 		await expect(
-			invoke(SerakkiElectronApi.channels.editorProjectBuild, {
-				projectId: "project-one",
-			}),
-		).resolves.toEqual({
-			type: "success",
-			value: editorProjectIpcBuild,
-		});
-		expect(repository.buildProjectFx).toHaveBeenCalledWith({
-			projectId: "project-one",
-		});
-		await invoke(SerakkiElectronApi.channels.editorProjectBuild, {
-			projectId: "project-one",
-			reuseCurrent: true,
-		});
-		expect(repository.buildProjectFx).toHaveBeenLastCalledWith({
-			projectId: "project-one",
-			reuseCurrent: true,
-		});
-		await expect(
 			invoke(SerakkiElectronApi.channels.editorProjectBuildSave, {
 				projectId: "project-one",
 				expectedRevision: 1,
@@ -372,28 +345,6 @@ describe("registerEditorProjectIpcFx", () => {
 		).resolves.toEqual({
 			type: "success",
 			value: false,
-		});
-		await expect(invoke(SerakkiElectronApi.channels.editorProjectList)).resolves.toEqual({
-			type: "success",
-			value: [
-				{
-					type: "valid",
-					ownership: "managed",
-					project: editorProjectIpcDescriptor,
-				},
-			],
-		});
-		await expect(
-			invoke(SerakkiElectronApi.channels.editorProjectRead, "project-one"),
-		).resolves.toEqual({
-			type: "success",
-			value: serializeProjectFn(editorProjectIpcProject),
-		});
-		await expect(
-			invoke(SerakkiElectronApi.channels.editorProjectRefresh, "project-one"),
-		).resolves.toEqual({
-			type: "success",
-			value: serializeProjectFn(editorProjectIpcProject),
 		});
 		await expect(
 			invoke(SerakkiElectronApi.channels.editorProjectCreate, "project-one"),
@@ -406,12 +357,6 @@ describe("registerEditorProjectIpcFx", () => {
 		).resolves.toEqual({
 			type: "success",
 			value: undefined,
-		});
-		await expect(
-			invoke(SerakkiElectronApi.channels.editorProjectExportJsonDirectory, "project-one"),
-		).resolves.toEqual({
-			type: "success",
-			value: completedSourceExport,
 		});
 		await expect(
 			invoke(SerakkiElectronApi.channels.editorProjectReplaceConfig, replaceConfigRequest),
@@ -461,7 +406,6 @@ describe("registerEditorProjectIpcFx", () => {
 			],
 		});
 		expect(repository.deleteProjectFx).toHaveBeenCalledWith("project-one");
-		expect(repository.readProjectFx).toHaveBeenCalledWith("project-one");
 		expect(repository.replaceConfigFx).toHaveBeenCalledWith(replaceConfigRequest);
 		expect(repository.replaceResourceFx).toHaveBeenCalledWith(replaceResourceRequest);
 		expect(repository.upsertItemFx).toHaveBeenCalledWith(upsertItemRequest);

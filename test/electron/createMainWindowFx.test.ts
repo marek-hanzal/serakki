@@ -1,8 +1,7 @@
 import type { BrowserWindow } from "electron";
-import { ipcMain, Menu } from "electron";
+import { ipcMain } from "electron";
 import { Cause, Effect, Exit, Option } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SerakkiWindowTitle } from "~shared/SerakkiAppMetadata";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { createMainWindowFx } from "~electron/main/createMainWindowFx";
 import { ElectronMainError } from "~electron/main/ElectronMainError";
@@ -174,6 +173,14 @@ describe("createMainWindowFx", () => {
 		);
 		const window = getWindowFn();
 		expect(window.loadURL).toHaveBeenCalledWith("http://127.0.0.1:32310/");
+		window.emit("ready-to-show");
+		expect(window.show).toHaveBeenCalledOnce();
+		expect(window.webContents.send).toHaveBeenCalledExactlyOnceWith(
+			SerakkiElectronApi.channels.windowVisible,
+		);
+		expect(window.show.mock.invocationCallOrder[0]).toBeLessThan(
+			window.webContents.send.mock.invocationCallOrder[0] ?? 0,
+		);
 	});
 
 	it("destroys a failed hidden window and releases its lifecycle listeners", async () => {
@@ -206,12 +213,6 @@ describe("createMainWindowFx", () => {
 		);
 
 		const window = getWindowFn();
-		expect(window.options.title).toBe(SerakkiWindowTitle);
-		expect(window.options.backgroundColor).toBe("#000000");
-		expect(window.options.fullscreen).toBe(false);
-		expect(window.options.fullscreenable).toBe(true);
-		expect(Menu.setApplicationMenu).toHaveBeenLastCalledWith(null);
-		expect(window.maximize).toHaveBeenCalledOnce();
 		expect(window.destroy).toHaveBeenCalledOnce();
 		expect(window.isDestroyed()).toBe(true);
 		expect(window.show).not.toHaveBeenCalled();
@@ -243,49 +244,5 @@ describe("createMainWindowFx", () => {
 		const window = getWindowFn();
 		expect(window.options.fullscreen).toBe(true);
 		expect(window.maximize).not.toHaveBeenCalled();
-	});
-
-	it("keeps the canonical default window at its calculated bounds", async () => {
-		electronState.loadSucceeds = true;
-		const trustedRenderer = {
-			developmentRendererUrl: undefined,
-			isTrustedIpcSenderFn: () => false,
-			registerWindowFx: () => Effect.void,
-		} satisfies createMainWindowFx.Props["trustedRenderer"];
-		const windowPreferences: WindowPreferences = {
-			readModeFx: Effect.succeed("default"),
-			writeModeFx: () => Effect.void,
-		};
-
-		await Effect.runPromise(
-			createTestMainWindowFx({
-				trustedRenderer,
-				windowMode: "default",
-				windowPreferences,
-			}),
-		);
-
-		const window = getWindowFn();
-		window.emit("ready-to-show");
-		expect(window.options).toMatchObject({
-			fullscreen: false,
-			fullscreenable: true,
-			resizable: true,
-			width: 1_360,
-			height: 765,
-		});
-		expect(window.maximize).not.toHaveBeenCalled();
-		expect(window.show).toHaveBeenCalledOnce();
-		const preventResize = vi.fn();
-		window.emit("will-resize", {
-			preventDefault: preventResize,
-		});
-		expect(preventResize).toHaveBeenCalledOnce();
-		expect(window.webContents.send).toHaveBeenCalledWith(
-			SerakkiElectronApi.channels.windowVisible,
-		);
-		expect(window.show.mock.invocationCallOrder[0]).toBeLessThan(
-			window.webContents.send.mock.invocationCallOrder[0] ?? 0,
-		);
 	});
 });

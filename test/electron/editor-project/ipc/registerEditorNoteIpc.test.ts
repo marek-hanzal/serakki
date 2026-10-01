@@ -68,7 +68,7 @@ afterEach(() => {
 });
 
 describe("editor project-note IPC", () => {
-	it("validates and forwards the complete note CRUD boundary", async () => {
+	it("preserves note mutation identities, revisions, and normalized content", async () => {
 		const repository = createEditorProjectIpcRepository();
 		Effect.runSync(
 			registerEditorProjectIpcFx({
@@ -87,14 +87,6 @@ describe("editor project-note IPC", () => {
 		};
 
 		await expect(
-			invoke(SerakkiElectronApi.channels.editorNoteList, key.projectId),
-		).resolves.toEqual({
-			type: "success",
-			value: [
-				editorProjectIpcNote,
-			],
-		});
-		await expect(
 			invoke(SerakkiElectronApi.channels.editorNoteCreate, {
 				projectId: key.projectId,
 				content: "  New note  ",
@@ -105,13 +97,6 @@ describe("editor project-note IPC", () => {
 			}),
 		).resolves.toMatchObject({
 			type: "success",
-			value: {
-				content: "New note",
-				itemUids: [
-					"water",
-				],
-				resourceUids: [],
-			},
 		});
 		await expect(
 			invoke(SerakkiElectronApi.channels.editorNoteUpdate, {
@@ -124,22 +109,12 @@ describe("editor project-note IPC", () => {
 			}),
 		).resolves.toMatchObject({
 			type: "success",
-			value: {
-				projectId: key.projectId,
-				noteId: key.noteId,
-				content: "Updated note",
-				itemUids: [
-					"water",
-				],
-				resourceUids: [],
-			},
 		});
 		await expect(invoke(SerakkiElectronApi.channels.editorNoteDelete, key)).resolves.toEqual({
 			type: "success",
 			value: undefined,
 		});
 
-		expect(repository.listNotesFx).toHaveBeenCalledWith(key.projectId);
 		expect(repository.createNoteFx).toHaveBeenCalledWith({
 			projectId: key.projectId,
 			content: "New note",

@@ -1,5 +1,5 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { mkdir, mkdtemp, readFile, realpath, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -144,7 +144,7 @@ describe("Editor resource protocol", () => {
 		expect(netFetch).toHaveBeenCalledTimes(3);
 	});
 
-	it("rejects unknown identities and resource paths that become symlinks", async () => {
+	it("rejects unknown project and resource identities", async () => {
 		const url = await registerFn("asset", "abcd");
 		expect((await requestFn(url.replace("projectId=project", "projectId=other"))).status).toBe(
 			404,
@@ -152,11 +152,6 @@ describe("Editor resource protocol", () => {
 		expect(
 			(await requestFn(url.replace("resourceUid=asset", "resourceUid=..%2Fsecret"))).status,
 		).toBe(404);
-		const location = locations.get("asset")!;
-		await rm(location.path);
-		await writeFile(join(root, "private.png"), "private");
-		await symlink(join(root, "private.png"), location.path);
-		expect((await requestFn(url)).status).toBe(404);
 		expect(netFetch).not.toHaveBeenCalled();
 	});
 

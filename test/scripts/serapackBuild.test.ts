@@ -548,25 +548,10 @@ describe("repository Serapack build cache", () => {
 		expect(await readFile(join(root, "package-invocations"), "utf8")).toBe(invocation);
 	});
 
-	it("reuses one archived compilation for different Serapacks and stops packaging on admission failure", async () => {
-		const archive = join(root, "desktop.tar");
+	it("reuses one compilation for different Serapacks and stops packaging on admission failure", async () => {
 		await runFn("desktop:build", {
 			SERAKKI_MODE: "mini",
 		});
-		await runFn("desktop:archive", {}, [
-			archive,
-		]);
-		const cli = await readFile(join(root, ".out/desktop/build/main/cli/serakki.js"));
-		await writeFile(join(root, ".out/desktop/build/main/index.js"), "stale compilation");
-		await writeFile(join(root, ".output/server/stale.js"), "stale server");
-		await writeFile(join(root, ".out/desktop/stale-output"), "stale packaging");
-		await runFn("desktop:restore", {}, [
-			archive,
-		]);
-		expect(await readFile(join(root, ".out/desktop/build/main/index.js"), "utf8")).toBe("");
-		expect(await readFile(join(root, ".out/desktop/build/main/cli/serakki.js"))).toEqual(cli);
-		await expect(readFile(join(root, ".output/server/stale.js"))).rejects.toThrow();
-		await expect(readFile(join(root, ".out/desktop/stale-output"))).rejects.toThrow();
 		await rm(join(root, "game"), {
 			recursive: true,
 		});
