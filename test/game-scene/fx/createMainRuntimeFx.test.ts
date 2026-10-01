@@ -1,14 +1,17 @@
 // @vitest-environment jsdom
 import { Deferred, Effect, Exit, Fiber } from "effect";
+import { RenderTexture } from "pixi.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
 	closeControl,
+	applicationControl,
 	createFx,
 	frames,
 	state,
 	transition,
 } from "~test/game-scene/fx/createMainRuntimeFx.test/fixture";
+import { createDemandFrameLoopFx } from "~/tile-rendering/fx/createDemandFrameLoopFx";
 
 beforeEach(() => {
 	vi.spyOn(document, "hidden", "get").mockReturnValue(false);
@@ -17,6 +20,9 @@ beforeEach(() => {
 	state.identities = [];
 	state.failAt = "";
 	closeControl.barrierFx = Effect.void;
+	applicationControl.frames = frames;
+	state.captureRender.mockReset();
+	state.captureExtract.mockReset().mockResolvedValue("data:image/png;base64,captured");
 	vi.stubGlobal(
 		"MutationObserver",
 		class {
@@ -55,6 +61,36 @@ const teardownOrder = [
 	"driver",
 	"application",
 ];
+
+const useCaptureFramesFn = () => {
+	let nextId = 0;
+	const callbacks = new Map<number, FrameRequestCallback>();
+	const failureFn = vi.fn();
+	applicationControl.frames = Effect.runSync(
+		createDemandFrameLoopFx({
+			requestFrameFn: (callbackFn) => {
+				const handle = ++nextId;
+				callbacks.set(handle, callbackFn);
+				return handle;
+			},
+			cancelFrameFn: (handle) => {
+				callbacks.delete(handle);
+			},
+			renderFn: () => undefined,
+			reportCriticalFailureFn: failureFn,
+		}),
+	);
+	return {
+		callbacks,
+		failureFn,
+		runNextFn: () => {
+			const entry = callbacks.entries().next().value;
+			if (entry === undefined) throw new Error("No frame is queued.");
+			callbacks.delete(entry[0]);
+			entry[1](0);
+		},
+	};
+};
 
 describe("main scene ownership", () => {
 	it("joins interrupted and concurrent close callers before destroying the application, while route textures survive", async () => {
@@ -126,15 +162,87 @@ describe("main scene ownership", () => {
 		expect(state.refreshVisuals).not.toHaveBeenCalled();
 		expect(state.present).not.toHaveBeenCalled();
 	});
-	it("cancels a pending capture frame and rejects a frame delivered after scene closure", async () => {
+	it("settles a capture discarded by real frame-loop closure without delivering its frame", async () => {
+		const scheduled = useCaptureFramesFn();
 		const runtime = await Effect.runPromise(createFx());
-		const capture = Effect.runFork(runtime.capturePngFx);
-		await Effect.runPromise(Fiber.interrupt(capture));
-		expect(state.cancelCapture).toHaveBeenCalledOnce();
 		const pending = Effect.runFork(runtime.capturePngFx);
+		expect(scheduled.callbacks.size).toBe(1);
 		await Effect.runPromise(runtime.closeFx);
-		state.afterRenderFn();
+		expect(scheduled.callbacks.size).toBe(0);
+		expect(pending.pollUnsafe()).toBeDefined();
 		const result = await Effect.runPromise(Fiber.await(pending));
-		expect(Exit.isFailure(result)).toBe(true);
+		if (!Exit.isFailure(result)) throw new Error("A closed capture succeeded.");
+		expect(result.cause.reasons[0]).toMatchObject({
+			error: {
+				message: "The visible Board canvas is unavailable.",
+			},
+		});
+		expect(state.captureExtract).not.toHaveBeenCalled();
+	});
+	it("interrupts only its exact pending capture while a sibling still captures the rendered frame", async () => {
+		const scheduled = useCaptureFramesFn();
+		const runtime = await Effect.runPromise(createFx());
+		const interrupted = Effect.runFork(runtime.capturePngFx);
+		const sibling = Effect.runFork(runtime.capturePngFx);
+		await Effect.runPromise(Fiber.interrupt(interrupted));
+		scheduled.runNextFn();
+		expect(await Effect.runPromise(Fiber.join(sibling))).toBe("data:image/png;base64,captured");
+		expect(state.captureExtract).toHaveBeenCalledOnce();
+		await Effect.runPromise(runtime.closeFx);
+	});
+	it("releases the extraction target before encoding settles and rejects a late native result after close", async () => {
+		const scheduled = useCaptureFramesFn();
+		const destroy = vi.spyOn(RenderTexture.prototype, "destroy");
+		let resolveEncodingFn: (value: string) => void = () => undefined;
+		state.captureExtract.mockImplementation(
+			() =>
+				new Promise<string>((resolveFn) => {
+					resolveEncodingFn = resolveFn;
+				}),
+		);
+		const runtime = await Effect.runPromise(createFx());
+		const pending = Effect.runFork(runtime.capturePngFx);
+		scheduled.runNextFn();
+		expect(destroy).toHaveBeenCalledExactlyOnceWith(true);
+		expect(pending.pollUnsafe()).toBeUndefined();
+		await Effect.runPromise(runtime.closeFx);
+		expect(pending.pollUnsafe()).toBeDefined();
+		const result = await Effect.runPromise(Fiber.await(pending));
+		if (!Exit.isFailure(result)) throw new Error("A closed capture succeeded.");
+		expect(result.cause.reasons[0]).toMatchObject({
+			error: {
+				message: "The visible Board canvas is unavailable.",
+			},
+		});
+		resolveEncodingFn("data:image/png;base64,late");
+		await Promise.resolve();
+		expect(pending.pollUnsafe()).toBe(result);
+		expect(destroy).toHaveBeenCalledExactlyOnceWith(true);
+		expect(scheduled.failureFn).not.toHaveBeenCalled();
+	});
+	it("releases a partial target when native extraction throws without poisoning the frame loop", async () => {
+		const scheduled = useCaptureFramesFn();
+		const destroy = vi.spyOn(RenderTexture.prototype, "destroy");
+		const cause = new Error("native extraction failed");
+		state.captureExtract.mockImplementationOnce(() => {
+			throw cause;
+		});
+		const runtime = await Effect.runPromise(createFx());
+		const pending = Effect.runFork(runtime.capturePngFx);
+		scheduled.runNextFn();
+		const result = await Effect.runPromise(Fiber.await(pending));
+		if (!Exit.isFailure(result)) throw new Error("A failed extraction succeeded.");
+		expect(result.cause.reasons[0]).toMatchObject({
+			error: {
+				message: "The Board canvas could not be captured.",
+				cause,
+			},
+		});
+		expect(destroy).toHaveBeenCalledExactlyOnceWith(true);
+		expect(scheduled.failureFn).not.toHaveBeenCalled();
+		const retry = Effect.runFork(runtime.capturePngFx);
+		scheduled.runNextFn();
+		expect(await Effect.runPromise(Fiber.join(retry))).toBe("data:image/png;base64,captured");
+		await Effect.runPromise(runtime.closeFx);
 	});
 });

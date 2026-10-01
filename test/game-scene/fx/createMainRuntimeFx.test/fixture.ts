@@ -1,5 +1,6 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
+import { Matrix, type RenderTexture } from "pixi.js";
 import { vi } from "vitest";
 
 import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
@@ -20,13 +21,13 @@ const state = vi.hoisted(() => ({
 	resizeFn: (): void => undefined,
 	transitionFn: (_value: GameTransition): void | PromiseLike<void> => undefined,
 	appearanceFn: (): void => undefined,
-	afterRenderFn: (): void => undefined,
-	cancelCapture: vi.fn(),
 	redraw: vi.fn(),
 	hydrate: vi.fn(),
 	refreshVisuals: vi.fn(),
 	present: vi.fn(),
 	textureClose: vi.fn(),
+	captureRender: vi.fn<() => void>(),
+	captureExtract: vi.fn<(options: { target: RenderTexture }) => Promise<string>>(),
 	identities: Array<unknown>(),
 	owners: new Map<string, unknown>(),
 }));
@@ -58,22 +59,37 @@ export const frames = {
 	invalidateFx: Effect.void,
 	addBeforeRenderListenerFx: () => Effect.succeed(() => undefined),
 	scheduleFx: () => Effect.succeed(() => undefined),
-	scheduleAfterRenderFx: (workFn: () => void) =>
-		Effect.sync(() => {
-			state.afterRenderFn = workFn;
-			return state.cancelCapture;
-		}),
+	scheduleAfterRenderFx: () => Effect.succeed(() => undefined),
 	reportCriticalFailureFn: () => undefined,
 } satisfies DemandFrameLoop;
+
+export const applicationControl: {
+	frames: DemandFrameLoop;
+} = {
+	frames,
+};
 
 vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", () => ({
 	createApplicationOwnerFx: () =>
 		Effect.succeed({
 			app: {
 				canvas: document.createElement("canvas"),
+				screen: {
+					width: 800,
+					height: 600,
+				},
+				renderer: {
+					render: state.captureRender,
+					extract: {
+						base64: state.captureExtract,
+					},
+				},
 			},
-			frames,
-			closeFx: closeFx("application"),
+			stage: {
+				localTransform: new Matrix(),
+			},
+			frames: applicationControl.frames,
+			closeFx: applicationControl.frames.closeFx.pipe(Effect.andThen(closeFx("application"))),
 			addResizeListenerFx: (listenerFn: () => void) =>
 				Effect.sync(() => {
 					state.resizeFn = listenerFn;

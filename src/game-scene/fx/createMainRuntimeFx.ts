@@ -73,6 +73,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		game.reportCriticalFailureFn("game-presentation", cause);
 	const scope = yield* Scope.make();
 	let closed = false;
+	const pendingCaptures = new Set<() => void>();
 	const rollbackEffects: Effect.Effect<void, unknown, never>[] = [];
 	const registerRollbackFn = (closeFx: Effect.Effect<void, unknown, never>) => {
 		rollbackEffects.unshift(closeFx);
@@ -91,6 +92,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	const closeFx = yield* Effect.cached(
 		Effect.gen(function* () {
 			closed = true;
+			for (const retireCaptureFn of pendingCaptures) retireCaptureFn();
 			yield* Scope.close(scope, Exit.void);
 		}).pipe(Effect.uninterruptible),
 	);
@@ -336,17 +338,39 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					resumeFn(Effect.fail(new Error("The visible Board canvas is unavailable.")));
 					return;
 				}
-				const cancelFn = runSyncFn(
+				let settled = false;
+				let cancelFrameFn: () => void = () => undefined;
+				const retireFn = () => {
+					if (settled) return false;
+					settled = true;
+					pendingCaptures.delete(unavailableFn);
+					cancelFrameFn();
+					return true;
+				};
+				const settleFn = (resultFx: Effect.Effect<string, Error>) => {
+					if (retireFn()) resumeFn(resultFx);
+				};
+				const unavailableFn = () =>
+					settleFn(Effect.fail(new Error("The visible Board canvas is unavailable.")));
+				const failFn = (cause: unknown) =>
+					settleFn(
+						Effect.fail(
+							new Error("The Board canvas could not be captured.", {
+								cause,
+							}),
+						),
+					);
+				pendingCaptures.add(unavailableFn);
+				cancelFrameFn = runSyncFn(
 					application.frames.scheduleAfterRenderFx(() => {
+						if (settled) return;
 						if (closed) {
-							resumeFn(
-								Effect.fail(new Error("The visible Board canvas is unavailable.")),
-							);
+							unavailableFn();
 							return;
 						}
-						const { width, height } = application.app.screen;
-						const resolution = Math.min(1, 1920 / Math.max(width, height));
-						void (async () => {
+						try {
+							const { width, height } = application.app.screen;
+							const resolution = Math.min(1, 1920 / Math.max(width, height));
 							const target = RenderTexture.create({
 								width,
 								height,
@@ -368,28 +392,27 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 										0,
 									],
 								});
-								return await application.app.renderer.extract.base64({
-									target,
-									format: "png",
-								});
+								if (settled) return;
+								void application.app.renderer.extract
+									.base64({
+										target,
+										format: "png",
+									})
+									.then((dataUrl) => settleFn(Effect.succeed(dataUrl)), failFn);
 							} finally {
+								// Pixi reads WebGL pixels or submits its WebGPU canvas copy before encoding.
+								// Encoding can outlive the scene; its GPU target cannot.
 								target.destroy(true);
 							}
-						})().then(
-							(dataUrl) => resumeFn(Effect.succeed(dataUrl)),
-							(cause) =>
-								resumeFn(
-									Effect.fail(
-										new Error("The Board canvas could not be captured.", {
-											cause,
-										}),
-									),
-								),
-						);
+						} catch (cause) {
+							failFn(cause);
+						}
 					}),
 				);
 				runSyncFn(application.frames.invalidateFx);
-				return Effect.sync(cancelFn);
+				return Effect.sync(() => {
+					retireFn();
+				});
 			}),
 			cancelInteractionFx: camera.cancelInteractionFx,
 			setInteractionBlockedFx: transitionPresenter.setInteractionBlockedFx,

@@ -14,6 +14,8 @@ Item Detail, menu, audio and cheat bindings remain in their application owners.
 
 The scene owns one disposal Scope and an explicitly ordered cleanup list. An acquired owner is registered before interruption can escape; retained actors and their animator close before their parent surface even though they were acquired earlier. Concurrent closes join one masked disposal, including cleanup after failed initialization. Late callbacks cannot restart a closed scene. TextureStore and gameplay interaction admission remain caller-owned across canvas remounts and are never closed by this scene Scope.
 
+Visible PNG capture belongs to that scene lifetime. Close rejects pending captures before the frame loop discards their callbacks; caller interruption retires only its own capture. Before asynchronous PNG encoding, Pixi reads WebGL pixels into a separate canvas or submits the WebGPU canvas copy; the render target can then be released. Close never waits for a frame or native encoding, and a late encoding result cannot publish into a retired capture.
+
 ## Owners
 
 | Concern | Public owner |
