@@ -205,11 +205,14 @@ application's `ItemLines` and `useItemDetailSceneController` over an independent
 in-memory session, with no Pixi renderer, desktop runtime, audio or save capability.
 The landing uses `production-demo/config/healing.ts`: Medicine Jar and Cotton Fabric
 make a Healing Kit in three seconds, alongside a hidden `healing-unlocked` dummy
-item. Cure's authored Exists rule queries that persistent dummy, so consuming the
+item. Its existence disables further kit crafting with a short hint. Cure's
+authored Exists rule queries that persistent dummy, so consuming the
 kit cannot disable the line during its own job. Its initial hint describes making
 a kit and helping the bear without exposing the hidden Board. Cure consumes one
-kit and publishes the canonical `job:started` event that heals the bear. The landing
-hides default-recipe stars; both healing lines are explicitly non-default.
+kit and publishes the canonical `job:started` event that heals the bear. Job
+completion produces a hidden `healing-complete` dummy whose Exists rule disables
+Cure with a short healed hint. Restocking removes both dummy items with the session.
+The landing hides default-recipe stars; both healing lines are explicitly non-default.
 Healing artwork uses original
 game PNGs under `public/media/healing-demo` and the existing Teddy Bear image.
 `production-demo/config/production.ts` retains the workshop used by `/game/` and the

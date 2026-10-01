@@ -239,7 +239,10 @@ body:has(.home) .release-strip {
 	border-radius: var(--radius-home-scene);
 }
 .home-curiosity .demo-board-frame {
-	box-shadow: 0 24px 60px color-mix(in srgb, var(--color-ink) 15%, transparent);
+	box-shadow:
+		0 12px 30px -12px color-mix(in srgb, var(--color-accent-paper) 35%, transparent),
+		0 32px 80px -10px color-mix(in srgb, var(--color-accent-paper) 24%, transparent),
+		0 0 100px 15px color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
 .home .demo-board-controls {
 	padding-top: 20px;

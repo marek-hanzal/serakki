@@ -13,6 +13,14 @@ const unlockQuery = {
 	distance: "far" as const,
 };
 
+const healedQuery = {
+	selector: {
+		type: "item" as const,
+		itemUid: "healing-complete",
+	},
+	distance: "far" as const,
+};
+
 const dropItemFn = (itemUid: string) =>
 	({
 		type: "item",
@@ -140,7 +148,18 @@ export const healing = {
 							],
 						},
 					],
-					rules: [],
+					rules: [
+						{
+							type: "disable",
+							hint: "Kit prepared. No more packing needed.",
+							when: [
+								{
+									type: "exists",
+									query: unlockQuery,
+								},
+							],
+						},
+					],
 				},
 				{
 					uid: cureLineUid,
@@ -156,6 +175,20 @@ export const healing = {
 					input: [
 						materialInputFn("healing-kit", 1),
 					],
+					outcome: [
+						{
+							weight: 1,
+							rules: [],
+							roll: [
+								{
+									type: "guaranteed",
+									outcome: [
+										dropItemFn("healing-complete"),
+									],
+								},
+							],
+						},
+					],
 					rules: [
 						{
 							type: "enable",
@@ -167,6 +200,16 @@ export const healing = {
 								},
 							],
 						},
+						{
+							type: "disable",
+							hint: "Bear healed. Job done.",
+							when: [
+								{
+									type: "exists",
+									query: healedQuery,
+								},
+							],
+						},
 					],
 				},
 			],
@@ -175,5 +218,6 @@ export const healing = {
 		"cotton-fabric": supplyItemFn("cotton-fabric", "Cotton Fabric"),
 		"healing-kit": supplyItemFn("healing-kit", "Healing Kit"),
 		"healing-unlocked": supplyItemFn("healing-unlocked", "Cure unlocked", "healing-kit"),
+		"healing-complete": supplyItemFn("healing-complete", "Bear healed", "teddy-bear"),
 	},
 } satisfies GameConfigSchema.Type;
