@@ -1,4 +1,4 @@
-import type { Effect } from "effect";
+import { Context, type Effect } from "effect";
 import type { SerapackProvenanceSchema } from "~/serapack-artifact/schema/SerapackProvenanceSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
@@ -47,3 +47,6 @@ export interface SerapackStorage {
 	}) => Effect.Effect<SerapackStorage.FilesystemFile, unknown, never>;
 	readonly openUserDirectoryFx: Effect.Effect<void, unknown, never>;
 }
+
+/** Required storage authority selected once by the host composition. */
+export const SerapackStorage = Context.Service<SerapackStorage>("SerapackStorage");

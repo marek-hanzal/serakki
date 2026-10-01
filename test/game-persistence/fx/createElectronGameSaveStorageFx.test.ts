@@ -6,15 +6,13 @@ describe("createElectronGameSaveStorageFx", () => {
 	it("turns Electron filesystem rejection into one typed transport error", async () => {
 		const cause = new Error("disk full");
 		const storage = Effect.runSync(
-			createElectronGameSaveStorageFx({
-				api: {
-					clearFn: vi.fn(),
-					listFn: vi.fn(),
-					restoreFn: vi.fn(),
-					readFn: vi.fn(),
-					writeFn: vi.fn().mockRejectedValue(cause),
-				},
-			}),
+			createElectronGameSaveStorageFx(() => ({
+				clearFn: vi.fn(),
+				listFn: vi.fn(),
+				restoreFn: vi.fn(),
+				readFn: vi.fn(),
+				writeFn: vi.fn().mockRejectedValue(cause),
+			})),
 		);
 		const exit = await Effect.runPromiseExit(
 			storage.writeFx(
@@ -36,5 +34,27 @@ describe("createElectronGameSaveStorageFx", () => {
 			operation: "write",
 			cause,
 		});
+	});
+	it("defers a missing preload bridge until request and maps its getter failure", async () => {
+		const cause = new Error("preload not mounted");
+		const readApiFn = vi.fn(() => {
+			throw cause;
+		});
+		const storage = Effect.runSync(createElectronGameSaveStorageFx(readApiFn));
+		expect(readApiFn).not.toHaveBeenCalled();
+		const exit = await Effect.runPromiseExit(
+			storage.listFx({
+				packageId: "test",
+			}),
+		);
+		if (Exit.isSuccess(exit)) throw new Error("Expected native admission failure.");
+		const failure = Cause.findErrorOption(exit.cause);
+		if (Option.isNone(failure)) throw new Error("Expected typed transport failure.");
+		expect(failure.value).toMatchObject({
+			_tag: "GameSaveStorageError",
+			operation: "list",
+			cause,
+		});
+		expect(readApiFn).toHaveBeenCalledOnce();
 	});
 });

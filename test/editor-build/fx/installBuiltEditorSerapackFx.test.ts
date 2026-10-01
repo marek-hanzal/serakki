@@ -1,3 +1,5 @@
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
 import { Effect, SubscriptionRef } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
@@ -105,7 +107,7 @@ describe("Editor Build install admission", () => {
 					installed,
 				]),
 				installFx: install,
-			}),
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
 		);
 		await Effect.runPromise(catalog.refreshFx);
 		await expect(
@@ -165,7 +167,7 @@ describe("Editor Build install admission", () => {
 			createSerapackCatalogFx({
 				listFx: Effect.sync(() => descriptors),
 				installFx: install,
-			}),
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
 		);
 		await Effect.runPromise(catalog.refreshFx);
 

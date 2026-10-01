@@ -1,19 +1,10 @@
 import { Effect } from "effect";
 
-import type { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
-import { createElectronSerapackStorageFx } from "~/serapack-catalog/fx/createElectronSerapackStorageFx";
-
-export namespace importSerapackFileFx {
-	export interface Props {
-		readonly storage?: SerapackStorage;
-	}
-}
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 
 /** Lets main select, stream-validate, and persist one local Serapack. */
-export const importSerapackFileFx = Effect.fn("importSerapackFileFx")(function* (
-	props: importSerapackFileFx.Props = {},
-) {
-	const storage = props.storage ?? (yield* createElectronSerapackStorageFx());
+export const importSerapackFileFx = Effect.fn("importSerapackFileFx")(function* () {
+	const storage = yield* SerapackStorage;
 	if (storage.importFx === undefined)
 		return yield* Effect.fail(new Error("Serapack file import is unavailable."));
 	const imported = yield* storage.importFx;

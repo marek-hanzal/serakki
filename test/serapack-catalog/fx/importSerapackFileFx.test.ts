@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { importSerapackFileFx } from "~/serapack-catalog/fx/importSerapackFileFx";
-import type { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 
 describe("importSerapackFileFx", () => {
 	it("delegates native selection and streamed import to storage", async () => {
@@ -30,9 +30,7 @@ describe("importSerapackFileFx", () => {
 
 		await expect(
 			Effect.runPromise(
-				importSerapackFileFx({
-					storage,
-				}),
+				importSerapackFileFx().pipe(Effect.provideService(SerapackStorage, storage)),
 			),
 		).resolves.toMatchObject({
 			packageId: "package:test",

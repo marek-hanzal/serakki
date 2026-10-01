@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { loadSerapackFx } from "~/serapack-catalog/fx/loadSerapackFx";
-import type { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
 
@@ -46,10 +46,14 @@ describe("loadSerapackFx", () => {
 		const loaded = await Effect.runPromise(
 			loadSerapackFx({
 				packageId,
-				storage: createStorageFn([
-					createFileFn(packageId),
-				]),
-			}),
+			}).pipe(
+				Effect.provideService(
+					SerapackStorage,
+					createStorageFn([
+						createFileFn(packageId),
+					]),
+				),
+			),
 		);
 
 		expect(loaded.descriptor).toMatchObject({
@@ -64,25 +68,29 @@ describe("loadSerapackFx", () => {
 		const loaded = await Effect.runPromise(
 			loadSerapackFx({
 				packageId,
-				storage: createStorageFn([
-					createFileFn(packageId, {
-						source: "bundled",
-						overridesBundled: false,
-						provenance: {
-							type: "official",
-						},
-					}),
-					createFileFn(packageId, {
-						config: {
-							...testSerapackConfig,
-							meta: {
-								...testSerapackConfig.meta,
-								id: "other",
+			}).pipe(
+				Effect.provideService(
+					SerapackStorage,
+					createStorageFn([
+						createFileFn(packageId, {
+							source: "bundled",
+							overridesBundled: false,
+							provenance: {
+								type: "official",
 							},
-						},
-					}),
-				]),
-			}),
+						}),
+						createFileFn(packageId, {
+							config: {
+								...testSerapackConfig,
+								meta: {
+									...testSerapackConfig.meta,
+									id: "other",
+								},
+							},
+						}),
+					]),
+				),
+			),
 		);
 
 		expect(loaded.descriptor).toMatchObject({
@@ -98,8 +106,7 @@ describe("loadSerapackFx", () => {
 			Effect.runPromise(
 				loadSerapackFx({
 					packageId: "missing",
-					storage: createStorageFn([]),
-				}),
+				}).pipe(Effect.provideService(SerapackStorage, createStorageFn([]))),
 			),
 		).rejects.toThrow("Serapack missing is not installed");
 	});

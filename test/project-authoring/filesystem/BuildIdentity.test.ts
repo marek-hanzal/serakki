@@ -1,3 +1,5 @@
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, SubscriptionRef } from "effect";
 import { readFile, writeFile } from "node:fs/promises";
@@ -97,7 +99,7 @@ const setupFn = async (installedMajor?: number) => {
 					},
 					consumeFx,
 				),
-		}),
+		}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
 	);
 	await Effect.runPromise(catalog.refreshFx);
 	const playFn = () =>

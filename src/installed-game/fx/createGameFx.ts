@@ -2,7 +2,6 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUpMultiplier";
 import { Effect, Semaphore } from "effect";
 import { TickFx } from "~/game-tick/service/TickFx";
-import type { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 import { loadSerapackFx } from "~/serapack-catalog/fx/loadSerapackFx";
 import type { Game } from "~/installed-game/type/Game";
 import { GameSaveRestoreError } from "~/installed-game/error/GameSaveRestoreError";
@@ -10,9 +9,9 @@ import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrap
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { discardGameBootstrapFx } from "~/playable-game/fx/discardGameBootstrapFx";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
-import { createElectronGameSaveStorageFx } from "~/game-persistence/fx/createElectronGameSaveStorageFx";
 import { RuntimeSaveFx } from "~/game-persistence/service/RuntimeSaveFx";
-import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -31,9 +30,7 @@ interface GameResourceUrls {
 export namespace createGameFx {
 	export interface Props {
 		packageId: string;
-		serapackStorage?: SerapackStorage;
 		runRendererEffectFn: installGameDiagnosticsFx.Props["runRendererEffectFn"];
-		saveStorage?: GameSaveStorage;
 	}
 }
 
@@ -45,19 +42,13 @@ export namespace createGameFx {
  */
 export const createGameFx = Effect.fn("createGameFx")(function* ({
 	packageId,
-	serapackStorage,
 	runRendererEffectFn,
-	saveStorage: providedSaveStorage,
 }: createGameFx.Props) {
 	const loaded = yield* loadSerapackFx({
 		packageId,
-		...(serapackStorage === undefined
-			? {}
-			: {
-					storage: serapackStorage,
-				}),
 	});
-	const saveStorage = providedSaveStorage ?? (yield* createElectronGameSaveStorageFx());
+	const saveStorage = yield* GameSaveStorage;
+	const identityFx = yield* RuntimeIdentityFx;
 	const saveKey: GameSaveStorage.Key = {
 		packageId: loaded.descriptor.packageId,
 	};
@@ -214,7 +205,11 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 					}
 					yield* fromStateFx({
 						state: saved.state,
-					}).pipe(Effect.provideService(GameConfigFx, config));
+					}).pipe(
+						Effect.provideService(GameConfigFx, config),
+						// Restore validation hydrates revisions outside the child session.
+						Effect.provideService(RuntimeIdentityFx, identityFx),
+					);
 					return saveStorage.restoreFx(saveKey, bytes);
 				}),
 			saveKey,

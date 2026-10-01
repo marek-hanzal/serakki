@@ -1,3 +1,5 @@
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
 import { Cause, Deferred, Effect, Exit, Fiber, Stream, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
@@ -27,7 +29,7 @@ describe("createSerapackCatalogFx concurrency", () => {
 						),
 						Effect.as(imported),
 					),
-			});
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage));
 
 			const importing = yield* catalog.importFileFx().pipe(Effect.forkChild);
 			yield* Deferred.await(importStarted);
@@ -88,7 +90,7 @@ describe("createSerapackCatalogFx concurrency", () => {
 								builtIn,
 							];
 						}),
-				});
+				}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage));
 				const observed = yield* SubscriptionRef.changes(catalog.state).pipe(
 					Stream.take(6),
 					Stream.runCollect,

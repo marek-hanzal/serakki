@@ -83,6 +83,8 @@ Runtime commits are immediate. Tick, persistence, diagnostics, audio and Pixi ob
 
 Installed Game may defer its initial `startFx` behind an authored first-game introduction. That pending session has an empty Runtime and suppresses durable writes; Continue drains the empty Tick cursor, initializes the world and opens save admission in one joined command. This is installed-package bootstrap policy, not a second Runtime or a general pause mode.
 
+Installed package and save persistence use the host-selected [`SerapackStorage`](../serapack-catalog/service/SerapackStorage.ts) and [`GameSaveStorage`](../game-persistence/service/GameSaveStorage.ts) Context capabilities. [`createInstalledGameFactoryFx`](../installed-game/fx/createInstalledGameFactoryFx.ts) retains those exact capabilities and the host Clock/Runtime Identity, returning a fresh Game for every creation. Catalog, reset and failed-save recovery use the same selected stores. The factory owns creation policy; [`createGameEngineResourceServiceFx`](../installed-game/fx/createGameEngineResourceServiceFx.ts) still owns serialized acquisition, leases and terminal finalization. Storage selection changes neither save codecs nor the canonical Runtime and does not add package identity to Editor Board.
+
 Ordinary session shutdown order is:
 
 ```text

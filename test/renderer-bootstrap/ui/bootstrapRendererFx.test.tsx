@@ -1,3 +1,5 @@
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
@@ -71,7 +73,7 @@ const runBootstrapFx = () =>
 						listFx: Effect.die(
 							"Catalog reads must not precede the fatal renderer checks.",
 						),
-					}),
+					}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
 				),
 			),
 			Effect.provideService(

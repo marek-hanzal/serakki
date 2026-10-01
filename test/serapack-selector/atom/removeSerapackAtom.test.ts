@@ -1,3 +1,5 @@
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask, useAtomSet } from "@effect/atom-react";
@@ -36,7 +38,7 @@ describe("removeSerapackAtom", () => {
 			createSerapackCatalogFx({
 				listFx: Effect.succeed([]),
 				removeFx: () => (fail ? Effect.fail(failure) : Effect.void),
-			}),
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
 		);
 		const selectedSerapackCatalog0 = catalog;
 		const registry = AtomRegistry.make({
@@ -113,7 +115,7 @@ describe("removeSerapackAtom", () => {
 							}),
 						),
 					),
-			}),
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
 		);
 		const selectedSerapackCatalog1 = catalog;
 		const registry = AtomRegistry.make({
@@ -196,7 +198,7 @@ describe("removeSerapackAtom", () => {
 							}),
 						),
 					),
-			}),
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
 		);
 		const selectedSerapackCatalog2 = catalog;
 		const registry = AtomRegistry.make({

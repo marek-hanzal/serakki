@@ -58,7 +58,15 @@ import { createElectronAppearanceAccentPreferencesFx } from "~/application-setti
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { createElectronSerapackStorageFx } from "~/serapack-catalog/fx/createElectronSerapackStorageFx";
+import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import { createElectronGameSaveStorageFx } from "~/game-persistence/fx/createElectronGameSaveStorageFx";
+import { InstalledGameFactory } from "~/installed-game/service/InstalledGameFactory";
+
 export interface TestRendererRuntimeProps {
+	readonly serapackStorage?: SerapackStorage;
+	readonly gameSaveStorage?: GameSaveStorage;
 	readonly serapackCatalog?: SerapackCatalog;
 	readonly rendererLifecycle?: RendererLifecycle;
 	readonly soundPreferences?: SoundPreferences;
@@ -107,6 +115,10 @@ const UnavailableEditorBuildRepository: EditorBuildRepositoryService = {
 
 /** Creates one isolated renderer runtime with fresh Atom and Game lifecycle authorities. */
 export const createTestRendererRuntime = ({
+	serapackStorage = Effect.runSync(
+		createElectronSerapackStorageFx(() => window.serakki.serapack),
+	),
+	gameSaveStorage = Effect.runSync(createElectronGameSaveStorageFx(() => window.serakki.save)),
 	clearSaveFx = () => Effect.void,
 	createResourceFx,
 	editorProjectHost = Effect.runSync(
@@ -139,10 +151,18 @@ export const createTestRendererRuntime = ({
 	const rendererRuntime = ManagedRuntime.make(
 		Layer.mergeAll(
 			Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry),
+			Layer.succeed(SerapackStorage, serapackStorage),
+			Layer.succeed(GameSaveStorage, gameSaveStorage),
+			Layer.succeed(InstalledGameFactory, {
+				createFx: () =>
+					Effect.die("This fixture supplies exact installed resources directly."),
+			}),
 			Layer.effect(
 				SerapackCatalog,
 				(serapackCatalog === undefined
-					? createSerapackCatalogFx()
+					? createSerapackCatalogFx().pipe(
+							Effect.provideService(SerapackStorage, serapackStorage),
+						)
 					: Effect.succeed(serapackCatalog)
 				).pipe(Effect.tap((owner) => Atom.set(SerapackCatalogOwnerAtom, owner))),
 			).pipe(Layer.provide(Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry))),

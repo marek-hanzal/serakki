@@ -2,21 +2,12 @@ import { compareSerapackSourcesFn } from "~/serapack-catalog/fn/compareSerapackS
 import { Effect } from "effect";
 
 import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
-import { createElectronSerapackStorageFx } from "~/serapack-catalog/fx/createElectronSerapackStorageFx";
-import type { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 import { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
 
-export namespace listSerapacksFx {
-	export interface Props {
-		storage?: SerapackStorage;
-	}
-}
-
 /** Lists validated package descriptors without loading installed resource bodies. */
-export const listSerapacksFx = Effect.fn("listSerapacksFx")(function* (
-	props: listSerapacksFx.Props = {},
-) {
-	const storage = props.storage ?? (yield* createElectronSerapackStorageFx());
+export const listSerapacksFx = Effect.fn("listSerapacksFx")(function* () {
+	const storage = yield* SerapackStorage;
 	const files = yield* storage.listFx;
 	const grouped = new Map<string, SerapackStorage.Candidate[]>();
 	for (const file of files) {

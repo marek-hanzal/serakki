@@ -6,6 +6,8 @@ import {
 	createRouter,
 	RouterProvider,
 } from "@tanstack/react-router";
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { createElectronSerapackStorageFx } from "~/serapack-catalog/fx/createElectronSerapackStorageFx";
 import { Layer } from "effect";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
@@ -79,6 +81,10 @@ export const renderSerapackSelector = async ({
 				RendererCommandRuntime.layer,
 				Layer.mergeAll(
 					Layer.succeed(SerapackCatalog, selectedSerapackCatalog0),
+					Layer.effect(
+						SerapackStorage,
+						createElectronSerapackStorageFx(() => window.serakki.serapack),
+					),
 					Layer.effect(
 						EditorProjectHost,
 						createElectronEditorProjectHostFx(() => window.serakki.editor),

@@ -1,3 +1,5 @@
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
 import { Cause, Deferred, Effect, Exit, Fiber, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
@@ -21,7 +23,7 @@ describe("createSerapackCatalogFx lifecycle", () => {
 								Effect.andThen(Deferred.await(finishRefresh)),
 							);
 				}),
-			});
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage));
 			yield* catalog.refreshFx;
 
 			const refreshing = yield* catalog.refreshFx.pipe(Effect.forkChild);
@@ -67,7 +69,7 @@ describe("createSerapackCatalogFx lifecycle", () => {
 						];
 						return Effect.succeed(imported);
 					}),
-			});
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage));
 
 			const first = yield* Effect.exit(catalog.importFileFx());
 			expect(Exit.isFailure(first)).toBe(true);
@@ -128,7 +130,7 @@ describe("createSerapackCatalogFx lifecycle", () => {
 							}),
 						),
 					),
-			});
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage));
 			yield* catalog.refreshFx;
 
 			const importing = yield* catalog.importFileFx().pipe(Effect.forkChild);

@@ -3,7 +3,8 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
-import { createGameFx } from "~/installed-game/fx/createGameFx";
+import { createInstalledGameFactoryFx } from "~/installed-game/fx/createInstalledGameFactoryFx";
+import { InstalledGameFactory } from "~/installed-game/service/InstalledGameFactory";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
 import { createElectronEditorBuildRepositoryFx } from "~/editor-build/fx/createElectronEditorBuildRepositoryFx";
@@ -19,7 +20,9 @@ import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/create
 import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { createElectronSerapackStorageFx } from "~/serapack-catalog/fx/createElectronSerapackStorageFx";
 import { createElectronGameSaveStorageFx } from "~/game-persistence/fx/createElectronGameSaveStorageFx";
 
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
@@ -77,13 +80,45 @@ const EditorCapabilitiesLayer = Layer.mergeAll(
 	),
 ).pipe(Layer.provideMerge(Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx)));
 
+const InstalledStorageLayer = Layer.mergeAll(
+	Layer.effect(
+		SerapackStorage,
+		createElectronSerapackStorageFx(() => window.serakki.serapack),
+	),
+	Layer.effect(
+		GameSaveStorage,
+		createElectronGameSaveStorageFx(() => window.serakki.save),
+	),
+);
+
+const InstalledGameFactoryLayer = Layer.effect(
+	InstalledGameFactory,
+	createInstalledGameFactoryFx((effect) => RendererRuntime.runSync(effect)),
+).pipe(Layer.provideMerge(InstalledStorageLayer));
+
+const InstalledGameLayer = Layer.unwrap(
+	Effect.gen(function* () {
+		const factory = yield* InstalledGameFactory;
+		const storage = yield* GameSaveStorage;
+		return GameEngineResourceLayer({
+			clearSaveFx: storage.clearFx,
+			createResourceFx: Effect.fn("RendererRuntime.createResourceFx")((packageId: string) =>
+				acquireGameEngineResourceFx({
+					createGameFx: factory.createFx,
+					packageId,
+				}),
+			),
+		});
+	}),
+).pipe(Layer.provideMerge(InstalledGameFactoryLayer));
+
 const RendererProcessCapabilitiesLayer = Layer.mergeAll(
 	Layer.effect(SerapackCatalog, createSerapackCatalogFx()),
 	Layer.effect(
 		RendererLifecycle,
 		createRendererLifecycleFx(() => window.serakki.lifecycle),
 	),
-);
+).pipe(Layer.provideMerge(InstalledStorageLayer));
 
 const PreferencesLayer = Layer.mergeAll(
 	Layer.effect(
@@ -159,6 +194,9 @@ const EditorBoardGameLayer = Layer.effect(
  */
 export const RendererRuntime: ManagedRuntime.ManagedRuntime<
 	| SerapackCatalog
+	| SerapackStorage
+	| GameSaveStorage
+	| InstalledGameFactory
 	| RendererLifecycle
 	| AtomRegistry.AtomRegistry
 	| EditorProjectHost
@@ -184,22 +222,6 @@ export const RendererRuntime: ManagedRuntime.ManagedRuntime<
 		PreferencesLayer,
 		EditorBoardGameLayer,
 		EditorUnsavedChangesLayer,
-		GameEngineResourceLayer({
-			clearSaveFx: Effect.fn("RendererRuntime.clearSaveFx")((key: GameSaveStorage.Key) =>
-				createElectronGameSaveStorageFx().pipe(
-					Effect.flatMap((storage) => storage.clearFx(key)),
-				),
-			),
-			createResourceFx: Effect.fn("RendererRuntime.createResourceFx")((packageId: string) =>
-				acquireGameEngineResourceFx({
-					createGameFx: (selectedPackageId) =>
-						createGameFx({
-							packageId: selectedPackageId,
-							runRendererEffectFn: (effect) => RendererRuntime.runSync(effect),
-						}),
-					packageId,
-				}),
-			),
-		}),
+		InstalledGameLayer,
 	),
 );

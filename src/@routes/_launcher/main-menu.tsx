@@ -4,7 +4,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { createElectronGameSaveStorageFx } from "~/game-persistence/fx/createElectronGameSaveStorageFx";
+import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { Cause, Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 	staleTime: 0,
 	loader: ({ context, abortController }) =>
 		context.rendererRuntime.runPromise(
-			createElectronGameSaveStorageFx().pipe(
+			GameSaveStorage.pipe(
 				Effect.flatMap((storage) =>
 					storage.listFx({
 						packageId: SerakkiDefaultPackageId,

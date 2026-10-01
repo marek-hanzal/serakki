@@ -7,16 +7,14 @@ describe("createElectronSerapackStorageFx", () => {
 	it("turns Electron filesystem rejection into one typed transport error", async () => {
 		const cause = new Error("disk unavailable");
 		const storage = Effect.runSync(
-			createElectronSerapackStorageFx({
-				api: {
-					importFn: vi.fn(),
-					installEditorBuildFn: vi.fn(),
-					listFn: vi.fn().mockRejectedValue(cause),
-					openUserDirectoryFn: vi.fn(),
-					readFn: vi.fn(),
-					removeFn: vi.fn(),
-				},
-			}),
+			createElectronSerapackStorageFx(() => ({
+				importFn: vi.fn(),
+				installEditorBuildFn: vi.fn(),
+				listFn: vi.fn().mockRejectedValue(cause),
+				openUserDirectoryFn: vi.fn(),
+				readFn: vi.fn(),
+				removeFn: vi.fn(),
+			})),
 		);
 		const exit = await Effect.runPromiseExit(storage.listFx);
 		expect(Exit.isFailure(exit)).toBe(true);
@@ -30,5 +28,23 @@ describe("createElectronSerapackStorageFx", () => {
 				cause,
 			}),
 		);
+	});
+	it("defers a missing preload bridge until request and maps its getter failure", async () => {
+		const cause = new Error("preload not mounted");
+		const readApiFn = vi.fn(() => {
+			throw cause;
+		});
+		const storage = Effect.runSync(createElectronSerapackStorageFx(readApiFn));
+		expect(readApiFn).not.toHaveBeenCalled();
+		const exit = await Effect.runPromiseExit(storage.listFx);
+		if (Exit.isSuccess(exit)) throw new Error("Expected native admission failure.");
+		const failure = Cause.findErrorOption(exit.cause);
+		if (Option.isNone(failure)) throw new Error("Expected typed transport failure.");
+		expect(failure.value).toMatchObject({
+			_tag: "SerapackStorageError",
+			operation: "list",
+			cause,
+		});
+		expect(readApiFn).toHaveBeenCalledOnce();
 	});
 });

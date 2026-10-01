@@ -1,0 +1,219 @@
+import { Clock, Effect, Exit } from "effect";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { createInstalledGameFactoryFx } from "~/installed-game/fx/createInstalledGameFactoryFx";
+import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
+import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { installTestPngDecoder } from "~test/serapack-support/fn/createTestPngBytes";
+import { createHarness } from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
+import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+
+beforeEach(() => {
+	installTestPngDecoder();
+	vi.stubGlobal("window", {
+		serakki: {
+			diagnostics: {
+				writeFn: () => Promise.resolve(),
+			},
+		},
+	});
+});
+afterEach(() => {
+	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
+});
+
+const createFixture = () => {
+	const file: SerapackStorage.LoadedFile = {
+		packageId: testSerapackConfig.meta.id,
+		filename: "test.serapack",
+		contentHash: "a".repeat(64),
+		title: "Factory",
+		version: "1.0",
+		serakki: SerakkiAppVersion,
+		projectRevision: 1,
+		provenance: {
+			type: "community",
+		},
+		source: "user",
+		overridesBundled: false,
+		config: testSerapackConfig,
+		resources: [],
+	};
+	const calls: string[] = [];
+	let current: Uint8Array | null = null;
+	const serapackStorage: SerapackStorage = {
+		...UnusedSerapackStorage,
+		readFx: (packageId) =>
+			Effect.sync(() => {
+				calls.push(`load:${packageId}`);
+				return [
+					file,
+				];
+			}),
+	};
+	const saveStorage: GameSaveStorage = {
+		readFx: (_key, slot) =>
+			Effect.sync(() => {
+				calls.push(`read:${slot ?? "current"}`);
+				return current;
+			}),
+		writeFx: (_key, bytes, slot) =>
+			Effect.sync(() => {
+				calls.push(`write:${slot ?? "current"}`);
+				current = bytes;
+			}),
+		listFx: () =>
+			Effect.sync(() => {
+				calls.push("list");
+				return [];
+			}),
+		restoreFx: (_key, bytes) =>
+			Effect.sync(() => {
+				calls.push("restore");
+				current = bytes;
+			}),
+		clearFx: () =>
+			Effect.sync(() => {
+				calls.push("clear");
+				current = null;
+			}),
+	};
+	const decoySaveStorage: GameSaveStorage = {
+		readFx: () => Effect.die("Decoy read"),
+		writeFx: () => Effect.die("Decoy write"),
+		listFx: () => Effect.die("Decoy list"),
+		restoreFx: () => Effect.die("Decoy restore"),
+		clearFx: () => Effect.die("Decoy clear"),
+	};
+	return {
+		calls,
+		serapackStorage,
+		saveStorage,
+		decoySaveStorage,
+		packageId: file.packageId,
+		corrupt: () => {
+			current = new Uint8Array([
+				0,
+			]);
+		},
+	};
+};
+
+it("creates fresh isolated sessions with captured storage, Clock and identity after caller replacement", async () => {
+	const fixture = createFixture();
+	const clock = Effect.runSync(Clock.Clock);
+	const decoyClock: Clock.Clock = {
+		currentTimeMillis: clock.currentTimeMillis,
+		currentTimeMillisUnsafe: () => clock.currentTimeMillisUnsafe(),
+		currentTimeNanos: clock.currentTimeNanos,
+		currentTimeNanosUnsafe: () => clock.currentTimeNanosUnsafe(),
+		monotonicTimeNanos: clock.monotonicTimeNanos,
+		monotonicTimeNanosUnsafe: () => clock.monotonicTimeNanosUnsafe(),
+		sleep: (duration) => clock.sleep(duration),
+	};
+	let sequence = 0;
+	const identityFx = Effect.sync(() => `factory:${++sequence}`);
+	const factory = await Effect.runPromise(
+		createInstalledGameFactoryFx(Effect.runSync).pipe(
+			Effect.provideService(SerapackStorage, fixture.serapackStorage),
+			Effect.provideService(GameSaveStorage, fixture.saveStorage),
+			Effect.provideService(Clock.Clock, clock),
+			Effect.provideService(RuntimeIdentityFx, identityFx),
+		),
+	);
+	const run = <A, E>(effect: Effect.Effect<A, E>) =>
+		Effect.runPromise(
+			effect.pipe(
+				Effect.provideService(SerapackStorage, UnusedSerapackStorage),
+				Effect.provideService(GameSaveStorage, fixture.decoySaveStorage),
+				Effect.provideService(RuntimeIdentityFx, Effect.die("Decoy identity")),
+				Effect.provideService(Clock.Clock, decoyClock),
+			),
+		);
+	const first = await run(factory.createFx(fixture.packageId));
+	const second = await run(factory.createFx(fixture.packageId));
+	try {
+		expect(second).not.toBe(first);
+		const childClock = first.readFn(Clock.Clock);
+		if (Exit.isFailure(childClock)) throw new Error("Expected live child Clock");
+		expect(childClock.value).toBe(clock);
+		const childIdentity = first.readFn(RuntimeIdentityFx);
+		if (Exit.isFailure(childIdentity)) throw new Error("Expected live child identity");
+		expect(childIdentity.value).toBe(identityFx);
+		await run(
+			first.runFx(
+				spawnItemFx({
+					id: "factory:added",
+					itemUid: "water",
+					location: {
+						scope: "board",
+						space: 0,
+						position: {
+							x: 2,
+							y: 0,
+						},
+					},
+				}),
+			),
+		);
+		expect(
+			first.getSnapshotFn().items.find((item) => item.id === "factory:added")?.revision,
+		).toMatch(/^revision:factory:/);
+		expect(first.getSnapshotFn().items).toHaveLength(2);
+		expect(second.getSnapshotFn().items).toHaveLength(1);
+		await run(first.manualSaveFx);
+		await run(first.listSavesFx);
+		const restore = await run(first.prepareRestoreFx("manual"));
+		await run(restore);
+		expect(fixture.calls).toContain("write:manual");
+		expect(fixture.calls).toContain("list");
+		expect(fixture.calls).toContain("restore");
+	} finally {
+		await run(first.disposeWithoutSaveFx);
+		await run(second.disposeWithoutSaveFx);
+	}
+});
+
+it("resets and recovers failed bootstrap in the same captured save store used by Game creation", async () => {
+	const fixture = createFixture();
+	const factory = await Effect.runPromise(
+		createInstalledGameFactoryFx(Effect.runSync).pipe(
+			Effect.provideService(SerapackStorage, fixture.serapackStorage),
+			Effect.provideService(GameSaveStorage, fixture.saveStorage),
+		),
+	);
+	const harness = createHarness(
+		(packageId) =>
+			acquireGameEngineResourceFx({
+				packageId,
+				createGameFx: factory.createFx,
+				rememberPackageFx: () => Effect.void,
+			}),
+		fixture.saveStorage.clearFx,
+	);
+	const initial = harness.startLease(fixture.packageId);
+	const lease = await initial.promise;
+	const resource = await harness.adopt(lease);
+	await Effect.runPromise(resource.game.flushSaveFx);
+	await harness.reset(resource);
+	await initial.close();
+	fixture.corrupt();
+	const failed = harness.startLease(fixture.packageId);
+	await expect(failed.promise).rejects.toMatchObject({
+		_tag: "GameSaveBootstrapError",
+	});
+	await harness.recoverFailedSave(fixture.packageId);
+	await failed.close();
+	const fresh = harness.startLease(fixture.packageId);
+	const recovered = await fresh.promise;
+	await harness.adopt(recovered);
+	expect(recovered.resource.game).not.toBe(resource.game);
+	expect(fixture.calls.filter((call) => call === "clear")).toHaveLength(2);
+	await harness.release(recovered.resource);
+	await fresh.close();
+});

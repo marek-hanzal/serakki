@@ -3,11 +3,11 @@ import { Cause, Effect, Exit, Option } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
-import type { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 import { createGameFx as createGameFromPackageFx } from "~/installed-game/fx/createGameFx";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
-import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
 import { installTestPngDecoder } from "~test/serapack-support/fn/createTestPngBytes";
@@ -15,11 +15,21 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const encodeJsonFn = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
 
-const createGameFx = (props: Omit<createGameFromPackageFx.Props, "runRendererEffectFn">) =>
+const createGameFx = ({
+	serapackStorage,
+	saveStorage,
+	...props
+}: Omit<createGameFromPackageFx.Props, "runRendererEffectFn"> & {
+	readonly serapackStorage: SerapackStorage;
+	readonly saveStorage: GameSaveStorage;
+}) =>
 	createGameFromPackageFx({
 		...props,
 		runRendererEffectFn: Effect.runSync,
-	});
+	}).pipe(
+		Effect.provideService(SerapackStorage, serapackStorage),
+		Effect.provideService(GameSaveStorage, saveStorage),
+	);
 
 const createStorages = async (version = "1.0", introduction?: string) => {
 	const file: SerapackStorage.LoadedFile = {

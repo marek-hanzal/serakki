@@ -6,11 +6,11 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { createHarness } from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { createGameFx } from "~/installed-game/fx/createGameFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import type { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 it("rejects a cyclic selected save without discarding the live Game or replacing Current", async () => {
@@ -93,10 +93,13 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 	const harness = createHarness((packageId) =>
 		createGameFx({
 			packageId,
-			serapackStorage,
-			saveStorage,
 			runRendererEffectFn: Effect.runSync,
-		}).pipe(Effect.flatMap(createGameEngineResourceFx)),
+		})
+			.pipe(
+				Effect.provideService(SerapackStorage, serapackStorage),
+				Effect.provideService(GameSaveStorage, saveStorage),
+			)
+			.pipe(Effect.flatMap(createGameEngineResourceFx)),
 	);
 	const owner = harness.startLease(config.meta.id);
 	const lease = await owner.promise;

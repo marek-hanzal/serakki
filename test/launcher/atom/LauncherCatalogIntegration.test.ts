@@ -1,3 +1,5 @@
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
 // @vitest-environment jsdom
 
 import { scheduleTask } from "@effect/atom-react";
@@ -56,7 +58,7 @@ describe("Launcher catalog integration", () => {
 		const catalog = Effect.runSync(
 			createSerapackCatalogFx({
 				listFx: Effect.sync(list),
-			}),
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
 		);
 		const selectedSerapackCatalog0 = catalog;
 		const selectedRendererLifecycle0 = Effect.runSync(

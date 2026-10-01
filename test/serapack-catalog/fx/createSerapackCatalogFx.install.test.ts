@@ -1,3 +1,5 @@
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
 import { Deferred, Effect, Fiber, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 
@@ -25,7 +27,7 @@ describe("createSerapackCatalogFx install lifecycle", () => {
 						];
 						return Effect.succeed(imported);
 					}),
-			});
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage));
 			yield* catalog.refreshFx;
 			const request = {
 				contentHash: imported.contentHash,
@@ -78,7 +80,7 @@ describe("createSerapackCatalogFx install lifecycle", () => {
 						];
 						return imported;
 					}),
-			});
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage));
 			yield* catalog.refreshFx;
 
 			expect(
@@ -113,7 +115,7 @@ describe("createSerapackCatalogFx install lifecycle", () => {
 						Effect.andThen(Deferred.await(releaseContent)),
 						Effect.as(imported),
 					),
-			});
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage));
 			yield* catalog.refreshFx;
 
 			const installing = yield* catalog

@@ -1,4 +1,4 @@
-import type { Effect } from "effect";
+import { Context, type Effect } from "effect";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 
 export namespace GameSaveStorage {
@@ -31,3 +31,6 @@ export interface GameSaveStorage {
 		bytes: Uint8Array,
 	) => Effect.Effect<void, unknown, never>;
 }
+
+/** Required storage authority selected once by the host composition. */
+export const GameSaveStorage = Context.Service<GameSaveStorage>("GameSaveStorage");

@@ -2,20 +2,27 @@ import { Cause, Effect, Exit, Option, Semaphore, SubscriptionRef } from "effect"
 import type { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { importSerapackFileFx } from "~/serapack-catalog/fx/importSerapackFileFx";
 import { listSerapacksFx } from "~/serapack-catalog/fx/listSerapacksFx";
-import { createElectronSerapackStorageFx } from "~/serapack-catalog/fx/createElectronSerapackStorageFx";
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 
 /** Creates one shared catalog owner over authoritative Serapack storage operations. */
 export const createSerapackCatalogFx = Effect.fn("createSerapackCatalogFx")(
 	(props: SerapackCatalog.Props = {}) =>
 		Effect.gen(function* () {
+			const storage = yield* SerapackStorage;
 			const lock = yield* Semaphore.make(1);
 			const state = yield* SubscriptionRef.make<SerapackCatalog.State>({
 				type: "loading",
 			});
 
-			const listFx = props.listFx ?? listSerapacksFx();
+			const listFx =
+				props.listFx ??
+				listSerapacksFx().pipe(Effect.provideService(SerapackStorage, storage));
 			const importFileDependencyFx = Effect.fn("SerapackCatalog.importFileDependencyFx")(
-				props.importFileFx ?? (() => importSerapackFileFx()),
+				props.importFileFx ??
+					(() =>
+						importSerapackFileFx().pipe(
+							Effect.provideService(SerapackStorage, storage),
+						)),
 			);
 			const installEditorBuildDependencyFx = Effect.fn(
 				"SerapackCatalog.installEditorBuildDependencyFx",
@@ -26,22 +33,12 @@ export const createSerapackCatalogFx = Effect.fn("createSerapackCatalogFx")(
 						readonly expectedRevision: number;
 						readonly contentHash: string;
 					}) =>
-						createElectronSerapackStorageFx().pipe(
-							Effect.flatMap((storage) =>
-								storage.installEditorBuildFx === undefined
-									? Effect.fail(
-											new Error("Editor Build installation is unavailable."),
-										)
-									: storage.installEditorBuildFx(request),
-							),
-						)),
+						storage.installEditorBuildFx === undefined
+							? Effect.fail(new Error("Editor Build installation is unavailable."))
+							: storage.installEditorBuildFx(request)),
 			);
 			const removeDependencyFx = Effect.fn("SerapackCatalog.removeDependencyFx")(
-				props.removeFx ??
-					((packageId: string) =>
-						createElectronSerapackStorageFx().pipe(
-							Effect.flatMap((storage) => storage.removeFx(packageId)),
-						)),
+				props.removeFx ?? ((packageId: string) => storage.removeFx(packageId)),
 			);
 			const publishStateFx = Effect.fn("SerapackCatalog.publishStateFx")(
 				(next: SerapackCatalog.State) =>

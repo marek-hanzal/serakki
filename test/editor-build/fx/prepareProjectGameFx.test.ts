@@ -1,3 +1,5 @@
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
@@ -71,7 +73,7 @@ const setup = async (initial: ReadonlyArray<SerapackDescriptor>) => {
 		createSerapackCatalogFx({
 			listFx: Effect.sync(() => installed),
 			installFx: install,
-		}),
+		}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
 	);
 	await Effect.runPromise(catalog.refreshFx);
 	const readProject = vi.fn(() => Effect.succeed(project));

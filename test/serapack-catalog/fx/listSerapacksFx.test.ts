@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { listSerapacksFx } from "~/serapack-catalog/fx/listSerapacksFx";
-import type { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const createStorageFn = (files: ReadonlyArray<SerapackStorage.Candidate>): SerapackStorage => ({
@@ -33,9 +33,7 @@ describe("listSerapacksFx", () => {
 
 		await expect(
 			Effect.runPromise(
-				listSerapacksFx({
-					storage,
-				}),
+				listSerapacksFx().pipe(Effect.provideService(SerapackStorage, storage)),
 			),
 		).resolves.toEqual([
 			expect.objectContaining({
@@ -80,9 +78,7 @@ describe("listSerapacksFx", () => {
 
 		await expect(
 			Effect.runPromise(
-				listSerapacksFx({
-					storage,
-				}),
+				listSerapacksFx().pipe(Effect.provideService(SerapackStorage, storage)),
 			),
 		).resolves.toEqual([
 			expect.objectContaining({

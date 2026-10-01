@@ -1,3 +1,5 @@
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
 import { Effect, Stream, SubscriptionRef } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
@@ -12,7 +14,7 @@ describe("createSerapackCatalogFx state", () => {
 					builtIn,
 				]),
 				installFx: install,
-			}),
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
 		);
 		await Effect.runPromise(catalog.refreshFx);
 
@@ -72,7 +74,7 @@ describe("createSerapackCatalogFx state", () => {
 							builtIn,
 						];
 					}),
-			}),
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
 		);
 		const observed = Effect.runPromise(
 			SubscriptionRef.changes(catalog.state).pipe(Stream.take(8), Stream.runCollect),
@@ -143,7 +145,7 @@ describe("createSerapackCatalogFx state", () => {
 		const catalog = Effect.runSync(
 			createSerapackCatalogFx({
 				listFx: Effect.fail(failure),
-			}),
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
 		);
 		const observed = Effect.runPromise(
 			SubscriptionRef.changes(catalog.state).pipe(Stream.take(2), Stream.runCollect),

@@ -1,3 +1,5 @@
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
 import { scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -18,7 +20,7 @@ describe("CatalogAtom", () => {
 		const catalog = Effect.runSync(
 			createSerapackCatalogFx({
 				listFx: Effect.succeed([]),
-			}),
+			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
 		);
 		const registry = AtomRegistry.make({
 			defaultIdleTTL: 400,

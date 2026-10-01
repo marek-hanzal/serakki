@@ -1,12 +1,12 @@
 import { Effect } from "effect";
-import * as Atom from "effect/reactivity/Atom";
-import { createElectronSerapackStorageFx } from "~/serapack-catalog/fx/createElectronSerapackStorageFx";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 
 /** Opens the user-owned Serapack directory through the renderer storage capability. */
-export const openUserSerapackDirectoryAtom = Atom.fn(
+export const openUserSerapackDirectoryAtom = RendererCommandRuntime.fn(
 	(_void: void) =>
 		Effect.yieldNow.pipe(
-			Effect.andThen(createElectronSerapackStorageFx()),
+			Effect.andThen(SerapackStorage),
 			Effect.flatMap((storage) => storage.openUserDirectoryFx),
 		),
 	{
