@@ -1,0 +1,206 @@
+import "../style/mobile-home.css";
+import "../style/artwork-motion.css";
+import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
+import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
+import { companionVariants } from "../config/homeArtwork";
+import { HeroInvitation } from "./HeroInvitation";
+import { HeroWorld } from "./HeroWorld";
+import { MakingBear } from "./MakingBear";
+import { EdgeEasterEggPool } from "./EdgeEasterEggPool";
+import { curiosityPool, makingPool, authoringPool, arrivalPool } from "./homeAnimationPools";
+
+/** Mobile owns its reading order and illustration frames; it never composes application demos. */
+export function MobileHome() {
+	return (
+		<div
+			className="home-mobile"
+			data-ui="MobileHome"
+		>
+			<section
+				className="mobile-hero"
+				data-ui="MobileHero"
+			>
+				<div className="hero-invitation">
+					<HeroInvitation />
+				</div>
+				<HeroWorld />
+			</section>
+			<section
+				className="mobile-curiosity"
+				id="game"
+				data-ui="MobileCuriosity"
+			>
+				<ArtworkImage
+					className="mobile-sunflowers"
+					src="/media/world/sunflowers.png"
+					width="1254"
+					height="1254"
+					loading="lazy"
+					alt=""
+				/>
+				<div
+					className="mobile-story"
+					id="gameplay"
+				>
+					<h2>
+						Put things together.
+						<br />
+						<em>See what happens.</em>
+					</h2>
+					<p>
+						A spark, a sheet of paper, an idea. Some things work as you expect. Others
+						have a surprise in store.
+					</p>
+				</div>
+				<ScrollArtwork
+					className="mobile-companions"
+					initialSource="/media/world/puppy-with-fawn.png"
+					variants={companionVariants}
+				/>
+				<EdgeEasterEggPool
+					row="curiosity"
+					animations={curiosityPool}
+				/>
+			</section>
+			<section
+				className="mobile-making"
+				data-ui="MobileMaking"
+			>
+				<div className="mobile-story">
+					<h2>
+						One idea grows.
+						<br />
+						<em>A world follows.</em>
+					</h2>
+					<p>
+						Trees become timber. Plans become workshops. Each recipe opens up something
+						new — and things can get wonderfully strange.
+					</p>
+				</div>
+				<div className="mobile-habitat">
+					<ArtworkImage
+						className="mobile-house"
+						src="/media/world/house.png"
+						width="1254"
+						height="1254"
+						loading="lazy"
+						alt="A pink-roofed home."
+					/>
+					<MakingBear healed={false} />
+				</div>
+				<EdgeEasterEggPool
+					row="making"
+					animations={makingPool}
+				/>
+			</section>
+			<section
+				className="mobile-authoring"
+				id="editor"
+				data-ui="MobileAuthoring"
+			>
+				<div className="mobile-story">
+					<h2>
+						What if the world
+						<br />
+						<em>worked your way?</em>
+					</h2>
+					<p>
+						Invent a creature. Change a recipe. Give your world a gloriously
+						unreasonable economy. The Editor comes with the game.
+					</p>
+				</div>
+				<div className="mobile-workshop-scene">
+					<ArtworkImage
+						className="mobile-workshop"
+						src="/media/world/workshop-portal.png"
+						width="1254"
+						height="1254"
+						loading="lazy"
+						alt="A glowing portal into your own workshop."
+					/>
+					<ArtworkImage
+						className="mobile-flying-pig"
+						src="/media/world/flying-pig.png"
+						width="1254"
+						height="1254"
+						loading="lazy"
+						alt=""
+					/>
+				</div>
+				<a
+					className="text-link"
+					href="/editor/"
+				>
+					Make your own kind of world ↗
+				</a>
+				<div
+					className="mobile-agent"
+					id="agents"
+				>
+					<img
+						src="/media/agents/openai-blossom-white.svg"
+						width="48"
+						height="48"
+						loading="lazy"
+						alt="ChatGPT by OpenAI"
+					/>
+					<p>
+						Bring company. Connect ChatGPT to the Editor, describe an idea and build it
+						together.
+					</p>
+					<a
+						className="text-link"
+						href="/agents/"
+					>
+						Bring your agent ↗
+					</a>
+				</div>
+				<EdgeEasterEggPool
+					row="authoring"
+					animations={authoringPool}
+				/>
+			</section>
+			<section
+				className="mobile-arrival"
+				id="download"
+				data-ui="MobileArrival"
+			>
+				<div className="mobile-story">
+					<h2>
+						Stay curious.
+						<br />
+						<em>Stay a while.</em>
+					</h2>
+					<p>
+						Play offline. Keep your progress. Come back whenever you feel like it. Your
+						world will be waiting.
+					</p>
+				</div>
+				<ArtworkImage
+					className="mobile-homeland"
+					src="/media/world/homeland-portal.png"
+					width="1254"
+					height="1254"
+					loading="lazy"
+					alt="A warm, glowing portal leading home."
+				/>
+				<a
+					className="button"
+					href="/download/"
+				>
+					Find your way in <span>↗</span>
+				</a>
+				<p className="mobile-platforms">
+					Free during the playtest.
+					<br />
+					Made for Mac, Windows &amp; Linux.
+				</p>
+				<EdgeEasterEggPool
+					row="arrival"
+					animations={arrivalPool}
+					repeatWhileVisible
+				/>
+			</section>
+		</div>
+	);
+}

@@ -1,0 +1,8 @@
+@keyframes world-drift {
+	from {
+		transform: translateY(0) rotate(-3deg);
+	}
+	to {
+		transform: translateY(-12px) rotate(2deg);
+	}
+}

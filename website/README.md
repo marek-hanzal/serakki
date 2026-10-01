@@ -53,8 +53,10 @@ documents retain native navigation and their own SEO metadata.
 `site-shell/ui/SiteShell.tsx` owns shared navigation and footer;
 `site-head/fn/readPageHeadFn.ts` owns per-document SEO projection.
 `ui/style/tokens.css` owns semantic colors, fonts, type sizes, spacing, and media
-radius through Tailwind's `@theme`; `site.css` owns shared document layouts; `home/style/home.css` owns the landing composition.
-Both retain the fixed desktop layout at 1280px and above and reflow below it.
+radius through Tailwind's `@theme`; `site.css` owns shared document layouts and landing chrome.
+`home/style/desktop-home.css` and `home/style/mobile-home.css` own independent landing
+layouts, scoped under `.home-desktop` and `.home-mobile` respectively. Other public
+documents retain responsive layouts in `site.css`.
 System serif and sans-serif stacks need no font downloads. Future custom fonts
 should be licensed local WOFF2 files and declared with local `@font-face` URLs.
 The generated route tree is committed but excluded from formatting. The build
@@ -63,9 +65,16 @@ for slashless paths and fragments. The native sitemap uses the correct protocol
 namespace; this Start version generates an incorrect namespace. Add each new public route to `pages` in
 `vite.config.ts` and `public/sitemap.xml`.
 
-The landing page is a single illustrated “What if?” journey owned by `home/ui/Home.tsx`
-and `home/style/home.css`: a portal invitation, playable experiments, production,
-Editor authoring and an invitation to play. Its chrome overrides are scoped to
+The landing page has two independent compositions of the illustrated “What if?”
+journey. `home/ui/Home.tsx` selects `DesktopHome` at 1280px and above or `MobileHome`
+below it. Each root owns its JSX, reading order, illustration placement and scoped
+stylesheet; tuning one never requires overriding the other. They share portal artwork, the hero invitation and animation behavior through
+concrete leaf components. Mobile owns shorter story copy and its own sequence:
+curiosity, a growing world, Editor authoring with an agent invitation, then playing.
+Its centered illustrations follow the explanation; fixed illustration frames retain
+scroll-driven corruption and offscreen artwork progression without moving text.
+Desktop composes playable experiments, production and Editor authoring; mobile
+composes the illustrated story without application demos or their accompanying verse. Its chrome overrides are scoped to
 `body:has(.home)`; the other documents retain their own layouts. Decorative motion
 uses optional native view timelines and no hidden-on-entry content. The production
 scene's right background layers Teddy Bear and Corrupted Faith Bear in one fixed
@@ -73,7 +82,7 @@ frame. `home/ui/MakingBear.tsx` binds their complementary opacity to Motion scro
 values: normal when the frame enters the lower viewport, corrupted as it passes
 toward the top. Scrolling back reverses the blend; it never queues or awaits viewing.
 A successfully started Cure job crossfades the bear healthy and overrides scroll
-until page refresh or Restock & restart. `Home` owns the healed state; restarting
+until page refresh or Restock & restart. `DesktopHome` owns the healed state; restarting
 the demo clears it and blends the live scroll contribution back in over 0.8 seconds.
 The normal bear remains until the corrupted image loads, including without JavaScript.
 The experiment scene stops wheel propagation to the canonical canvas camera,
@@ -98,25 +107,29 @@ artwork progression, bear corruption and four independent animation pools. Board
 production lines and the embedded Editor are omitted from the mobile composition.
 Desktop Cure remains part of the production demo; mobile keeps the reversible
 scroll bear rather than adding a replacement crafting interface.
-`Home` and `GameOverview` place application demos inside TanStack Start `Hydrate`
-boundaries with `media(desktopMediaQuery)` and automatic chunk extraction, without
-prefetching. `viewport/ui/useDesktopViewport.ts` owns the shared 1280px query and
-live viewport subscription. Each demo also gates runtime mounting on this hook:
-parent updates can hydrate a deferred boundary early, so media hydration alone is
-not an application-runtime exclusion guarantee. The Editor iframe is absent from
-server HTML and is mounted only on desktop, preventing native iframe fetching on
-mobile. Resizing below the boundary unmounts sessions and the Editor document;
-returning to desktop starts fresh instances. Native text/navigation work without
-JavaScript at either size, with desktop Board/production posters as fallbacks.
-`viewport/ui/DesktopDemoImage.tsx` substitutes a transparent native picture source
-on mobile, so hidden posters do not download even when JavaScript is disabled.
+`Home` puts each root behind a TanStack Start `Hydrate` boundary with its matching
+media strategy and automatic chunk extraction, without prefetching. Only the chosen
+root mounts. Static prerendering emits one complete mobile composition, including
+native text, illustrations and ordinary navigation links, at either viewport size;
+the desktop client replaces it after discovering its viewport. This avoids duplicate
+headings, anchors and hidden desktop markup in the native document.
+`viewport/ui/useDesktopViewport.ts` owns the shared 1280px query and live viewport
+subscription. Crossing this boundary retires the current composition and starts a
+fresh one, including its artwork progression and desktop Cure state.
+`DesktopHome` and `GameOverview` also defer application demos with desktop media
+hydration. Each demo gates runtime mounting on the viewport hook: parent updates
+can hydrate a deferred boundary early, so media hydration alone is not an
+application-runtime exclusion guarantee. The Editor iframe is absent from server
+HTML and mounted only on desktop. `/game/` retains desktop Board/production posters
+as native fallbacks; `viewport/ui/DesktopDemoImage.tsx` substitutes a transparent
+native picture source on mobile so hidden posters do not download without JavaScript.
 
 Without timeline support, artwork stays in its composed position. There is no video
 on the landing page.
 
 `home/ui/EdgeEasterEggPool.tsx` owns each section-edge row's independent animation
 pool, visibility admission and image decoding without changing document layout.
-`Home.tsx` declares four pools: `curiosity` contains Bear/Beehive,
+`home/ui/homeAnimationPools.ts` declares four pools used by both roots: `curiosity` contains Bear/Beehive,
 `making` contains Ghost/Pumpkin, `authoring` contains Wolf/Sheep, and `arrival`
 contains Livestock Parade above the footer. Each admitted visit randomly picks one complete scene from that row's pool.
 Adding an animation means adding its descriptor to that row; a descriptor declares

@@ -1,0 +1,160 @@
+.site-footer-region:has(.home-maker) {
+	position: relative;
+	isolation: isolate;
+	overflow: clip;
+	padding-top: 100px;
+}
+.home-maker {
+	width: 1020px;
+	margin: 0 auto 70px;
+}
+.maker-atmosphere {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	overflow: clip;
+	pointer-events: none;
+}
+.maker-atmosphere::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(
+			ellipse at 12% 48%,
+			color-mix(in srgb, var(--color-portal-glow) 13%, transparent),
+			transparent 40%
+		),
+		radial-gradient(
+			ellipse at 84% 70%,
+			color-mix(in srgb, var(--color-accent) 9%, transparent),
+			transparent 44%
+		);
+	animation: maker-light 12s ease-in-out infinite alternate;
+}
+.maker-atmosphere::after {
+	content: "";
+	position: absolute;
+	left: 15%;
+	top: 24%;
+	width: 3px;
+	height: 3px;
+	border-radius: 50%;
+	background: var(--color-portal-glow);
+	filter: blur(1px);
+	opacity: 0.35;
+	box-shadow:
+		65px 100px 2px var(--color-portal-glow),
+		-35px 190px 3px var(--color-portal-glow),
+		980px 70px 2px var(--color-accent),
+		1060px 210px 3px var(--color-portal-glow);
+}
+.maker-atmosphere img {
+	position: absolute;
+	object-fit: contain;
+}
+.maker-lantern {
+	width: 330px;
+	height: 330px;
+	left: calc(50% - 820px);
+	top: 70px;
+	transform: rotate(-12deg);
+	filter: blur(5px);
+	opacity: 0.18;
+}
+.maker-tree {
+	width: 510px;
+	height: 510px;
+	right: calc(50% - 930px);
+	bottom: -160px;
+	transform: rotate(9deg);
+	filter: blur(9px);
+	opacity: 0.1;
+}
+@keyframes maker-light {
+	from {
+		opacity: 0.65;
+	}
+	to {
+		opacity: 1;
+	}
+}
+.maker-letter {
+	max-width: 780px;
+}
+.maker-letter img {
+	width: 100px;
+	height: 120px;
+	object-fit: cover;
+	object-position: 50% 38%;
+	border-radius: 50px 50px 12px 12px;
+	box-shadow:
+		0 0 0 1px color-mix(in srgb, var(--color-portal-glow) 22%, transparent),
+		0 10px 40px color-mix(in srgb, var(--color-portal-glow) 8%, transparent);
+}
+.maker-letter p {
+	margin: 0;
+	color: var(--color-muted);
+	font-size: 15px;
+}
+.maker-letter strong {
+	color: var(--color-paper);
+	font-weight: normal;
+}
+.maker-credits {
+	border-top: 1px solid var(--color-border-dark);
+	border-image: linear-gradient(to right, var(--color-border-dark), transparent) 1;
+	margin-top: 50px;
+	padding-top: 25px;
+	color: var(--color-muted);
+	font-size: 12px;
+}
+.maker-credits p {
+	margin-bottom: 16px;
+	max-width: 780px;
+}
+.maker-credits dl {
+	margin: 0;
+}
+.maker-credits dt {
+	margin-bottom: 4px;
+	color: color-mix(in srgb, var(--color-portal-glow) 35%, var(--color-muted));
+}
+.maker-credits dd {
+	margin: 0;
+	color: var(--color-paper);
+}
+body:has(.home) footer {
+	position: relative;
+	border-image: linear-gradient(to right, transparent, var(--color-border-dark), transparent) 1;
+}
+
+@media (width < 1280px) {
+	.site-footer-region:has(.home-maker) {
+		padding-top: 60px;
+	}
+	.home-maker {
+		width: min(100% - 48px, 720px);
+		margin-bottom: 40px;
+	}
+	.maker-letter {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 24px;
+	}
+	.maker-credits {
+		margin-top: 30px;
+	}
+	.maker-credits dl {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 24px;
+	}
+	.maker-lantern {
+		left: -110px;
+		top: 180px;
+	}
+	.maker-tree {
+		right: -320px;
+	}
+}

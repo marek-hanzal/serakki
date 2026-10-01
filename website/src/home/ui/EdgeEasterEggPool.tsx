@@ -1,3 +1,4 @@
+import "../style/edge-scenes.css";
 import { readMobileArtworkSourceFn } from "../../artwork/fn/readMobileArtworkSourceFn";
 import { mobileMediaQuery } from "../../viewport/ui/useDesktopViewport";
 import { type ComponentType, useCallback, useEffect, useRef, useState } from "react";

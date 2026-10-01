@@ -1,3 +1,4 @@
+import "../style/scroll-artwork.css";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { useScrollArtworkController } from "./useScrollArtworkController";
 

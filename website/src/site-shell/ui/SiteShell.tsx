@@ -1,3 +1,4 @@
+import "../style/home-footer.css";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import type { ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";

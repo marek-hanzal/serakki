@@ -764,3 +764,16 @@ picture[data-ui="DesktopDemoImage"] {
 		width: 100%;
 	}
 }
+
+body:has(.home) .masthead {
+	border-bottom: 0;
+	position: relative;
+	z-index: 2;
+}
+body:has(.home) .release-strip {
+	display: none;
+}
+.home {
+	overflow: clip;
+	background: var(--color-canvas);
+}

@@ -228,8 +228,13 @@ Interactive mini Boards use the canonical Game Session and Pixi scene without
 desktop services or persistence; their browser code loads after desktop media
 hydration. Below 1280px public documents reflow and omit live Boards, production
 lines and the embedded Editor while retaining native content and lightweight
-landing animations. TanStack Start deferred hydration splits desktop demos from
-the mobile document; explicit viewport guards also prevent mounting their runtime
+landing animations. The landing selects independent `DesktopHome` and `MobileHome`
+roots with separately scoped composition styles and shared artwork, story and
+animation leaves. Static prerendering emits one complete native mobile document;
+viewport discovery selects the live root through TanStack Start deferred hydration
+and automatic chunk extraction. Crossing 1280px retires the previous composition
+and starts fresh state. Desktop demos remain separate deferred chunks; explicit
+viewport guards also prevent mounting their runtime
 when parent updates hydrate a boundary early. Each Board has a local error boundary and a reset control; startup,
 render and reported Engine/Pixi failures retire only that Board's session.
 The production example mounts the shared Item Detail production section after
