@@ -40,7 +40,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginal) 
 });
 const build = vi.hoisted(
 	(): {
-		SERAKKI_MODE: "game" | "campaign";
+		SERAKKI_MODE: "game" | "mini";
 	} => ({
 		SERAKKI_MODE: "game",
 	}),
@@ -77,7 +77,7 @@ describe("MainMenu", () => {
 		},
 		{
 			saved: false,
-			mode: "campaign" as const,
+			mode: "mini" as const,
 		},
 	])("admits $mode menu actions (saved=$saved)", async ({ saved, mode }) => {
 		build.SERAKKI_MODE = mode;

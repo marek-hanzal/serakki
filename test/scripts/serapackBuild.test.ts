@@ -183,7 +183,7 @@ afterEach(async () => {
 });
 
 describe("repository Serapack build cache", () => {
-	it("builds the selected Campaign project, reuses its pack and launches a fresh process", async () => {
+	it("builds the selected Mini project, reuses its pack and launches a fresh process", async () => {
 		const application = ".out/desktop/release/mac-arm64/Serakki.app";
 		await mkdir(join(root, application), {
 			recursive: true,
@@ -191,21 +191,18 @@ describe("repository Serapack build cache", () => {
 		await cp(join(root, "game/serakki"), join(root, "game/demo location"), {
 			recursive: true,
 		});
-		await writeFile(
-			join(root, "game/demo location/game.json"),
-			'{"meta":{"id":"campaign-id"}}',
-		);
+		await writeFile(join(root, "game/demo location/game.json"), '{"meta":{"id":"mini-id"}}');
 		await runFn("preview-macos", {}, [
-			"--campaign",
+			"--mini",
 			"demo location",
 			"--port",
 			"32311",
 		]);
-		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("campaign\n");
+		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("mini\n");
 		expect(await readFile(join(root, "compiled-game"), "utf8")).toBe("demo location\n");
 		expect(
 			await readFile(
-				join(root, application, "Contents/Resources/game/campaign-id.serapack"),
+				join(root, application, "Contents/Resources/game/mini-id.serapack"),
 				"utf8",
 			),
 		).toBe("packed game 0");
@@ -220,7 +217,7 @@ describe("repository Serapack build cache", () => {
 			`-n\n${application}\n--args\n--port\n32311\n--serakki-parallel-preview\n`,
 		);
 		const reused = await runFn("preview-macos", {}, [
-			"--campaign",
+			"--mini",
 			"demo location",
 		]);
 		expect(reused.stdout).toContain("Serapack unchanged");
@@ -243,7 +240,7 @@ describe("repository Serapack build cache", () => {
 		).toBe("packed game 1");
 	});
 
-	it("skips Campaign packing and cached bundle staging when requested", async () => {
+	it("skips Mini packing and cached bundle staging when requested", async () => {
 		await runFn("build");
 		await runFn(
 			"preview-macos",
@@ -253,13 +250,13 @@ describe("repository Serapack build cache", () => {
 			},
 			[
 				"--build",
-				"--campaign",
+				"--mini",
 				"serakki",
 				"--skip-serapack",
 			],
 		);
 		expect(await countFn()).toBe(1);
-		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("campaign\n");
+		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("mini\n");
 		expect(await readFile(join(root, "preview-launch"), "utf8")).toContain(
 			"--serakki-parallel-preview",
 		);
@@ -276,29 +273,26 @@ describe("repository Serapack build cache", () => {
 	it.each([
 		"build",
 		"preview-macos",
-	])(
-		"rejects a missing Campaign project before %s changes output or compiles",
-		async (command) => {
-			await mkdir(join(root, ".out/desktop/game"));
-			await writeFile(join(root, ".out/desktop/game/previous.serapack"), "previous bundle");
-			await expect(
-				runFn(command, {}, [
-					"--campaign",
-					"missing-project",
-				]),
-			).rejects.toThrow("Campaign project does not exist: game/missing-project");
-			expect(await readFile(join(root, ".out/desktop/game/previous.serapack"), "utf8")).toBe(
-				"previous bundle",
-			);
-			for (const file of [
-				"electron-vite-invocations",
-				"pack-invocations.jsonl",
-				"preview-launch",
-			]) {
-				await expect(readFile(join(root, file))).rejects.toThrow();
-			}
-		},
-	);
+	])("rejects a missing Mini project before %s changes output or compiles", async (command) => {
+		await mkdir(join(root, ".out/desktop/game"));
+		await writeFile(join(root, ".out/desktop/game/previous.serapack"), "previous bundle");
+		await expect(
+			runFn(command, {}, [
+				"--mini",
+				"missing-project",
+			]),
+		).rejects.toThrow("Mini project does not exist: game/missing-project");
+		expect(await readFile(join(root, ".out/desktop/game/previous.serapack"), "utf8")).toBe(
+			"previous bundle",
+		);
+		for (const file of [
+			"electron-vite-invocations",
+			"pack-invocations.jsonl",
+			"preview-launch",
+		]) {
+			await expect(readFile(join(root, file))).rejects.toThrow();
+		}
+	});
 
 	it.each([
 		"dev",
@@ -332,26 +326,26 @@ describe("repository Serapack build cache", () => {
 				join(root, "game/demo location/game.json"),
 				JSON.stringify({
 					meta: {
-						id: "campaign-id",
+						id: "mini-id",
 					},
 				}),
 			);
 			await runFn(command, {
 				SERAKKI_GAME: "demo location",
-				SERAKKI_MODE: "campaign",
+				SERAKKI_MODE: "mini",
 			});
 			expect(JSON.parse(await readFile(join(root, "dev-launch.json"), "utf8"))).toEqual({
 				control: command === "dev-control",
 				artifacts: [
 					{
-						name: "campaign-id.serapack",
+						name: "mini-id.serapack",
 						bytes: "packed game 1",
 					},
 				],
 			});
 			await runFn(command, {
 				SERAKKI_GAME: "demo location",
-				SERAKKI_MODE: "campaign",
+				SERAKKI_MODE: "mini",
 			});
 			expect(await countFn()).toBe(2);
 			expect(await readFile(join(root, "electron-vite-invocations"), "utf8")).toBe(
@@ -479,11 +473,11 @@ describe("repository Serapack build cache", () => {
 				SERAKKI_MODE: "game",
 			},
 			[
-				"--campaign",
+				"--mini",
 				"demo location",
 			],
 		);
-		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("campaign\n");
+		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("mini\n");
 		expect(await readFile(join(root, "compiled-game"), "utf8")).toBe("demo location\n");
 		expect(
 			await readFile(join(root, ".out/desktop/game/different-game-id.serapack"), "utf8"),
@@ -497,7 +491,7 @@ describe("repository Serapack build cache", () => {
 					FAIL_PACK: "1",
 				},
 				[
-					"--campaign",
+					"--mini",
 					"demo location",
 				],
 			),
@@ -523,12 +517,12 @@ describe("repository Serapack build cache", () => {
 			recursive: true,
 		});
 		const env = {
-			SERAKKI_MODE: "campaign",
+			SERAKKI_MODE: "mini",
 			SERAKKI_GAME: "demo",
 			SERAKKI_PREBUILT_SERAPACK: input,
 		};
 		await runFn("package-linux", env);
-		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("campaign\n");
+		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("mini\n");
 		expect(await readFile(join(root, "compiled-game"), "utf8")).toBe("demo\n");
 		expect(await readFile(join(root, "electron-vite-invocations"), "utf8")).toBe("build\n");
 		await expect(readFile(join(root, ".out/desktop/stale-output"))).rejects.toThrow();

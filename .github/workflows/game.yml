@@ -8,7 +8,7 @@ on:
         required: true
         default: game
         type: choice
-        options: [game, campaign]
+        options: [game, mini]
       serakki_game:
         description: Project directory under game/ (independent of package ID)
         required: true

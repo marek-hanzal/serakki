@@ -16,15 +16,15 @@ fi
 export SERAKKI_MODE="${SERAKKI_MODE:-game}"
 export SERAKKI_GAME="${SERAKKI_GAME:-serakki}"
 
-select_campaign() {
+select_mini() {
 	if [[ -z "${1:-}" ]]; then
 		return 0
 	fi
 	if [[ ! -d "game/$1" ]]; then
-		echo "Campaign project does not exist: game/$1" >&2
+		echo "Mini project does not exist: game/$1" >&2
 		return 1
 	fi
-	export SERAKKI_MODE=campaign
+	export SERAKKI_MODE=mini
 	export SERAKKI_GAME="$1"
 }
 
@@ -642,9 +642,9 @@ game:pack() {
 }
 
 # @cmd Build Electron and verify the bundled game Serapack
-# @option --campaign <NAME> Build Campaign mode from game/<NAME>
+# @option --mini <NAME> Build Mini mode from game/<NAME>
 build() (
-	select_campaign "${argc_campaign:-}"
+	select_mini "${argc_mini:-}"
 	desktop:build
 	game:pack
 )
@@ -658,11 +658,11 @@ prepare_package() {
 # @flag --build Force a rebuild before opening the application
 # @flag --skip-serapack Skip bundled game Serapack packing and verification
 # @option --port Port for the local app server (defaults to 32310)
-# @option --campaign <NAME> Preview Campaign mode from game/<NAME> (always rebuilds the app)
+# @option --mini <NAME> Preview Mini mode from game/<NAME> (always rebuilds the app)
 preview-macos() (
 	local application
-	if [[ -n "${argc_campaign:-}" ]]; then
-		select_campaign "$argc_campaign"
+	if [[ -n "${argc_mini:-}" ]]; then
+		select_mini "$argc_mini"
 		argc_build=1
 	fi
 	application=.out/desktop/release/mac-arm64/Serakki.app
@@ -684,7 +684,7 @@ preview-macos() (
 	fi
 	if [[ -n "${argc_port:-}" ]]; then
 		open -n "$application" --args --port "$argc_port" --serakki-parallel-preview
-	elif [[ -n "${argc_campaign:-}" ]]; then
+	elif [[ -n "${argc_mini:-}" ]]; then
 		open -n "$application" --args --serakki-parallel-preview
 	else
 		open "$application"

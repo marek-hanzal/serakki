@@ -113,7 +113,7 @@ describe("Launcher catalog integration", () => {
 					packageId: "metadata-owned-game",
 					filename: "metadata-owned-game.serapack",
 					contentHash: "a".repeat(64),
-					title: "Selected campaign",
+					title: "Selected mini game",
 					version: "1.0",
 					serakki: "0.5.2",
 					projectRevision: 1,

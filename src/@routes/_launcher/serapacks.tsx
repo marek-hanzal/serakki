@@ -7,7 +7,7 @@ import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 
 export const Route = createFileRoute("/_launcher/serapacks")({
 	beforeLoad: () => {
-		if (SerakkiBuild.SERAKKI_MODE === "campaign") {
+		if (SerakkiBuild.SERAKKI_MODE === "mini") {
 			throw redirect({
 				to: "/main-menu",
 				replace: true,

@@ -36,7 +36,7 @@ jobs:
           - project: serakki
             mode: game
           - project: serakki-mini
-            mode: campaign
+            mode: mini
     defaults:
       run:
         shell: bash

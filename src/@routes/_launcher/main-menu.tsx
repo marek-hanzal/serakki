@@ -81,7 +81,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 						});
 					})
 					.with("g", () => {
-						if (SerakkiBuild.SERAKKI_MODE === "campaign") return;
+						if (SerakkiBuild.SERAKKI_MODE === "mini") return;
 						event.preventDefault();
 						void navigateFn({
 							to: "/serapacks",

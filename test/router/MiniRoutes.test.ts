@@ -14,8 +14,8 @@ import { createGame } from "~test/router/GameLoadRouteLifecycle.test/fixture";
 
 vi.mock("~/application-build/constant/SerakkiBuild", () => ({
 	SerakkiBuild: {
-		SERAKKI_MODE: "campaign",
-		SERAKKI_GAME: "campaign-source",
+		SERAKKI_MODE: "mini",
+		SERAKKI_GAME: "mini-source",
 	},
 }));
 vi.mock("~/launcher/atom/LauncherStartupAtom", async () => {
@@ -40,9 +40,9 @@ afterEach(async () => {
 	else Object.defineProperty(window, "serakki", originalApi);
 });
 
-it("redirects Campaign catalog and deep Editor entry before accessing authoring services", async () => {
+it("redirects Mini catalog and deep Editor entry before accessing authoring services", async () => {
 	const authoringAccess = vi.fn(() => {
-		throw new Error("Campaign accessed authoring.");
+		throw new Error("Mini accessed authoring.");
 	});
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
@@ -85,7 +85,7 @@ it("redirects Campaign catalog and deep Editor entry before accessing authoring 
 	expect(authoringAccess).not.toHaveBeenCalled();
 });
 
-it("keeps a provisional Play lease intact when Campaign rejects Editor entry", async () => {
+it("keeps a provisional Play lease intact when Mini rejects Editor entry", async () => {
 	const discard = vi.fn();
 	const game = createGame({
 		disposeWithoutSaveFx: Effect.sync(discard),

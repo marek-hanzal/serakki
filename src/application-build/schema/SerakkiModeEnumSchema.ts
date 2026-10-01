@@ -3,7 +3,7 @@ import { z } from "zod";
 export const SerakkiModeEnumSchema = z
 	.enum([
 		"game",
-		"campaign",
+		"mini",
 	])
 	.meta({
 		id: "SerakkiModeEnumSchema",
