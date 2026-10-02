@@ -8,6 +8,7 @@ import { Hydrate } from "@tanstack/react-start";
 import { media } from "@tanstack/react-start/hydration";
 import { desktopMediaQuery, useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
+import { useAmbientArtworkMotion } from "../../artwork/ui/useAmbientArtworkMotion";
 import { useCallback, useState } from "react";
 import { BoardDemo } from "../../board-demo/ui/BoardDemo";
 import { ProductionDemo } from "../../production-demo/ui/ProductionDemo";
@@ -24,11 +25,15 @@ export function DesktopHome() {
 
 // Retire the complete runtime and story state when this composition leaves its viewport.
 function DesktopHomeContent() {
+	const ambientRef = useAmbientArtworkMotion(
+		".hero-cow, .curiosity-companions, .authoring-flying-pig",
+	);
 	const [bearHealed, setBearHealed] = useState(false);
 	const healBearFn = useCallback(() => setBearHealed(true), []);
 	const resetBearFn = useCallback(() => setBearHealed(false), []);
 	return (
 		<div
+			ref={ambientRef}
 			className="home-desktop"
 			data-ui="DesktopHome"
 		>

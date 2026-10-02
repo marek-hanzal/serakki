@@ -5,11 +5,20 @@ import { useScrollArtworkController } from "./useScrollArtworkController";
 
 interface Props extends useScrollArtworkController.Props {
 	readonly className: string;
+	readonly loading?: "eager" | "lazy";
+	readonly fetchPriority?: "high" | "low" | "auto";
 	/** A composed initial illustration still yields to the offscreen visit progression. */
 	readonly initialIllustration?: ReactNode;
 }
 
-export function ScrollArtwork({ initialSource, variants, className, initialIllustration }: Props) {
+export function ScrollArtwork({
+	initialSource,
+	variants,
+	className,
+	initialIllustration,
+	loading = "lazy",
+	fetchPriority,
+}: Props) {
 	const artwork = useScrollArtworkController({
 		initialSource,
 		variants,
@@ -24,14 +33,26 @@ export function ScrollArtwork({ initialSource, variants, className, initialIllus
 				{artwork.artwork.source === initialSource && initialIllustration !== undefined ? (
 					initialIllustration
 				) : (
-					<ArtworkLayer artwork={artwork.artwork} />
+					<ArtworkLayer
+						artwork={artwork.artwork}
+						loading={loading}
+						fetchPriority={fetchPriority}
+					/>
 				)}
 			</div>
 		</div>
 	);
 }
 
-function ArtworkLayer({ artwork }: { readonly artwork: useScrollArtworkController.Artwork }) {
+function ArtworkLayer({
+	artwork,
+	loading,
+	fetchPriority,
+}: {
+	readonly artwork: useScrollArtworkController.Artwork;
+	readonly loading: "eager" | "lazy";
+	readonly fetchPriority?: "high" | "low" | "auto";
+}) {
 	return (
 		<>
 			{artwork.backgroundSource !== undefined && (
@@ -40,6 +61,7 @@ function ArtworkLayer({ artwork }: { readonly artwork: useScrollArtworkControlle
 					width="1254"
 					height="1254"
 					alt=""
+					loading={loading}
 					data-ui-artwork="background"
 				/>
 			)}
@@ -48,6 +70,8 @@ function ArtworkLayer({ artwork }: { readonly artwork: useScrollArtworkControlle
 				width="1254"
 				height="1254"
 				alt=""
+				loading={loading}
+				fetchPriority={fetchPriority}
 				data-ui-artwork="foreground"
 			/>
 		</>

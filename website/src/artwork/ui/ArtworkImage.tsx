@@ -17,6 +17,7 @@ export function ArtworkImage({
 			/>
 			<img
 				src={src}
+				decoding="async"
 				{...props}
 			/>
 		</picture>

@@ -19,6 +19,8 @@ export function HeroWorld() {
 			/>
 			<ScrollArtwork
 				className="hero-portal"
+				loading="eager"
+				fetchPriority="high"
 				initialSource="/media/world/forest-portal.webp"
 				variants={heroVariants.portal}
 			/>

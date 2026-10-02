@@ -271,6 +271,12 @@
 		border: 1px solid var(--color-border-dark);
 		box-shadow: 0 35px 90px var(--color-media);
 	}
+	.home-making
+		[data-ui="ProductionDemo"][data-ui-healing="true"]
+		.production-demo-frame:has(.production-demo-status) {
+		/* Reserve the initial two recipes until acquisition; authored Hide can then shrink them. */
+		min-height: 744px;
+	}
 	.home-making .demo-board-controls button {
 		display: inline-flex;
 		align-items: center;

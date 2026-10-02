@@ -1,5 +1,6 @@
 import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
+import { useAmbientArtworkMotion } from "../../artwork/ui/useAmbientArtworkMotion";
 import { DownloadWorld } from "../../download/ui/DownloadWorld";
 import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
 import { companionVariants } from "../config/homeArtwork";
@@ -16,8 +17,10 @@ export function MobileHome() {
 }
 
 function MobileHomeContent() {
+	const ambientRef = useAmbientArtworkMotion(".hero-cow, .mobile-companions, .mobile-flying-pig");
 	return (
 		<div
+			ref={ambientRef}
 			className="home-mobile"
 			data-ui="MobileHome"
 		>

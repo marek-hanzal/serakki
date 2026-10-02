@@ -1,0 +1,5 @@
+[data-ui-ambient-active="false"],
+[data-ui-ambient-active="false"]::before {
+	/* Visibility owns playback even when a scoped illustration resets the animation shorthand. */
+	animation-play-state: paused !important;
+}

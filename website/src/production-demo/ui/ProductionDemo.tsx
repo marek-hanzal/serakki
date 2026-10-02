@@ -1,6 +1,7 @@
 import { DesktopDemoImage } from "../../viewport/ui/DesktopDemoImage";
 import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useNearViewportAdmission } from "../../viewport/ui/useNearViewportAdmission";
+import { lazy, Suspense, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import type { useProductionDemoController } from "./useProductionDemoController";
 
@@ -19,14 +20,9 @@ export function ProductionDemo({
 	readonly onRestartFn?: () => void;
 } & useProductionDemoController.Props) {
 	const desktop = useDesktopViewport();
+	const { hostRef, admitted } = useNearViewportAdmission(desktop && autoStart);
 	const [started, setStarted] = useState(false);
 	const [generation, setGeneration] = useState(0);
-	useEffect(() => {
-		setStarted(desktop && autoStart);
-	}, [
-		autoStart,
-		desktop,
-	]);
 	const preview = showPreview ? (
 		<DesktopDemoImage
 			src="/media/production-demo/poster.webp"
@@ -40,11 +36,13 @@ export function ProductionDemo({
 	);
 	return (
 		<div
+			ref={hostRef}
 			className="production-demo"
 			data-ui="ProductionDemo"
+			data-ui-healing={healing}
 		>
 			<div className="production-demo-frame">
-				{started && desktop ? (
+				{(started || admitted) && desktop ? (
 					<Suspense fallback={preview}>
 						<LiveProductionDetail
 							key={generation}

@@ -1,8 +1,9 @@
 import { DesktopDemoImage } from "../../viewport/ui/DesktopDemoImage";
 import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
+import { useNearViewportAdmission } from "../../viewport/ui/useNearViewportAdmission";
 import { CatchBoundary } from "@tanstack/react-router";
 import { RotateCcw } from "lucide-react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { DemoBoardKind } from "../fx/createDemoBoardFx";
 
 function BoardSession({ demo }: { readonly demo: DemoBoardKind }) {
@@ -36,16 +37,12 @@ export function BoardDemo({
 	readonly alt: string;
 }) {
 	const desktop = useDesktopViewport();
+	const { hostRef, admitted } = useNearViewportAdmission(desktop);
 	const [generation, setGeneration] = useState(0);
 	const [started, setStarted] = useState(false);
-	useEffect(
-		() => setStarted(desktop),
-		[
-			desktop,
-		],
-	);
 	return (
 		<div
+			ref={hostRef}
 			className="board-demo"
 			data-ui="BoardDemo"
 			data-ui-demo={demo}
@@ -55,7 +52,7 @@ export function BoardDemo({
 			}}
 		>
 			<div className="demo-board-frame">
-				{!started || !desktop ? (
+				{(!started && !admitted) || !desktop ? (
 					<DesktopDemoImage
 						src={poster}
 						width="1400"
@@ -78,7 +75,10 @@ export function BoardDemo({
 				<button
 					className="inline-flex items-center gap-1.5"
 					type="button"
-					onClick={() => setGeneration((current) => current + 1)}
+					onClick={() => {
+						setStarted(true);
+						setGeneration((current) => current + 1);
+					}}
 				>
 					<RotateCcw size={14} />
 					Reset

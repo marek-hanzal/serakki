@@ -68,6 +68,8 @@ export function MakingBear({ healed }: { readonly healed: boolean }) {
 					width="1254"
 					height="1254"
 					alt=""
+					loading="lazy"
+					decoding="async"
 					style={{
 						opacity: normalOpacity,
 					}}
@@ -84,6 +86,8 @@ export function MakingBear({ healed }: { readonly healed: boolean }) {
 					width="1254"
 					height="1254"
 					alt=""
+					loading="lazy"
+					decoding="async"
 					style={{
 						opacity: corruptedOpacity,
 					}}

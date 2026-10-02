@@ -109,6 +109,10 @@ suspend it and focus/visibility return rechecks time immediately. Once the viewe
 the complete lighting component and retires its timer. Final variants persist until refresh. Their fixed frames preserve
 layout; all swaps happen outside the viewport. The original illustrations remain
 in native documents without JavaScript.
+The lit camp layer is requested only when local time selects night, and mounts after
+the matching desktop or mobile image decodes. Daytime and native documents download
+only the unlit layer. Illustration decoding is asynchronous; offscreen companions
+and bear layers use native lazy loading, while the hero portal is eager and high-priority.
 `DownloadWorld` uses the same visit controller: two mirrored British Shorthairs
 become Fighting British Shorthairs in the portal, then British Shorthair Shorn.
 Its `seenRef` tracks the cats' current frame. `offscreenRef` bounds the union of
@@ -152,6 +156,17 @@ application-runtime exclusion guarantee. The Editor iframe is absent from server
 HTML and mounted only on desktop. `/game/` retains desktop Board/production posters
 as native fallbacks; `viewport/ui/DesktopDemoImage.tsx` substitutes a transparent
 native picture source on mobile so hidden posters do not download without JavaScript.
+
+`viewport/ui/useNearViewportAdmission.ts` defers first Board, production and Editor
+acquisition until their frame approaches within 600px of the active viewport.
+Admission latches and its observer retires: scrolling away never destroys initialized
+sessions, edits, music or jobs. Manual Reset or production activation can start a
+demo immediately. Desktop exclusion still applies. The landing's pending healing
+frame reserves its initial two-recipe height; once ready, authored Hide may shrink it.
+`artwork/ui/useAmbientArtworkMotion.ts` observes only the root's decorative infinite
+loops and the footer's ambient light. Offscreen or hidden-document loops pause at
+their current phase and resume on return. Native animations remain enabled without
+JavaScript. Story pools keep their existing completion and admission rules.
 
 Without timeline support, artwork stays in its composed position. There is no video
 on the landing page.
@@ -303,7 +318,7 @@ not a partnership or endorsement. Anthropic and Gemini logos are omitted because
 permission for this website has not been established.
 The long gameplay sample remains the complete recording and loads on demand.
 On desktop, all four short examples are interactive Boards: `board-demo/ui/BoardDemo.tsx` keeps
-a prerendered poster and lazily loads `LiveBoard` automatically after hydration.
+a prerendered poster and lazily loads `LiveBoard` automatically on near-viewport admission.
 Its Reset control creates a fresh session and retries the lazy import. A Board-local
 error boundary isolates import, render, startup and reported Engine/Pixi failures
 from the document and other demos; unmounting releases the failed scene.
@@ -331,8 +346,8 @@ forbidden, including type-only references and resources. Website tokens map onto
 the shared scene's `--ak-*` palette at the Board host. The mini Boards omit desktop scene bindings such as Item Detail, menus and audio.
 
 `production-demo/ui/ProductionDemo.tsx` starts the real Item Detail production
-section and Engine automatically after desktop hydration on the landing page. There is
-no poster or activation gate there; the native document keeps a short loading
+section and Engine automatically on desktop near-viewport admission. There is
+no poster or manual activation gate there; the native document keeps a short loading
 message until JavaScript starts the session. The landing frame grows with the
 production content and has no inner scrolling container. `/game/` retains its
 poster, automatic start and fixed-height scrollable production detail.
@@ -361,7 +376,7 @@ and abort active work. Restocking closes the old session and creates fresh suppl
 Selected production artwork uses small local WebP images under
 `public/media/production-demo`, preserving alpha and avoiding full game PNG downloads.
 The production demo loads only the production UI and shared gameplay engine;
-graphical Boards also start automatically after desktop hydration, in independent sessions.
+graphical Boards also start on near-viewport admission, in independent sessions.
 
 The website has no automated tests or content checkers. The owner verifies public
 content, appearance, native navigation, and media before publication.

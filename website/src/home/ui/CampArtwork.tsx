@@ -9,6 +9,7 @@ export function CampArtwork() {
 	const dayRef = useRef<HTMLImageElement>(null);
 	const nightRef = useRef<HTMLImageElement>(null);
 	const [daytime, setDaytime] = useState(true);
+	const [nightLoaded, setNightLoaded] = useState(false);
 	const nightOpacity = useMotionValue(0);
 	const dayOpacity = useTransform(() => 1 - nightOpacity.get());
 	useEffect(() => {
@@ -32,11 +33,20 @@ export function CampArtwork() {
 			const now = new Date();
 			const hour = now.getHours();
 			const day = hour >= 7 && hour < 17;
-			const image = day ? dayRef.current : nightRef.current;
+			const image = day ? dayRef.current : (nightRef.current ?? new Image());
+			if (!day && nightRef.current === null && image !== null) {
+				// Daytime visitors do not download the lantern artwork just to keep it transparent.
+				image.src = window.matchMedia(mobileMediaQuery).matches
+					? readMobileArtworkSourceFn("/media/world/lit-base-camp.webp")
+					: "/media/world/lit-base-camp.webp";
+			}
 			// Keep the previous layer intact if loading fails or a newer clock reading wins.
 			void image?.decode().then(
 				() => {
-					if (!disposed && revision === request) setDaytime(day);
+					if (!disposed && revision === request) {
+						if (!day) setNightLoaded(true);
+						setDaytime(day);
+					}
 				},
 				(cause) => {
 					if (!disposed && revision === request)
@@ -75,29 +85,33 @@ export function CampArtwork() {
 					width="1254"
 					height="1254"
 					alt=""
+					decoding="async"
 					data-ui-lighting="day"
 					style={{
 						opacity: dayOpacity,
 					}}
 				/>
 			</picture>
-			<picture data-ui="ArtworkImage">
-				<source
-					media={mobileMediaQuery}
-					srcSet={readMobileArtworkSourceFn("/media/world/lit-base-camp.webp")}
-				/>
-				<motion.img
-					ref={nightRef}
-					src="/media/world/lit-base-camp.webp"
-					width="1254"
-					height="1254"
-					alt=""
-					data-ui-lighting="night"
-					style={{
-						opacity: nightOpacity,
-					}}
-				/>
-			</picture>
+			{nightLoaded && (
+				<picture data-ui="ArtworkImage">
+					<source
+						media={mobileMediaQuery}
+						srcSet={readMobileArtworkSourceFn("/media/world/lit-base-camp.webp")}
+					/>
+					<motion.img
+						ref={nightRef}
+						src="/media/world/lit-base-camp.webp"
+						width="1254"
+						height="1254"
+						alt=""
+						decoding="async"
+						data-ui-lighting="night"
+						style={{
+							opacity: nightOpacity,
+						}}
+					/>
+				</picture>
+			)}
 		</div>
 	);
 }
