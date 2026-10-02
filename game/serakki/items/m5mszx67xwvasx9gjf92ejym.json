@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "m5mszx67xwvasx9gjf92ejym",
+		"title": "Stone Excalixe",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"atu32gdnpqeqohqwr8qmdrjt"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tir9q2bkepnsc8xybkhk3zk4",
+		"title": "Spoiled Vegetable Crate",
+		"ui": "simple",
+		"description": "Not so healthy anymore",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vqxdpkkj48tzhm6p3x9kx49z"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

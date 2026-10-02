@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ppvb7bkeybasw9j45yv9zk6n",
+		"title": "Bed - Tier 1",
+		"ui": "simple",
+		"description": "Simple, but comfortable bed",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"c1jh0q0aju2abp6ygnjrkotp"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

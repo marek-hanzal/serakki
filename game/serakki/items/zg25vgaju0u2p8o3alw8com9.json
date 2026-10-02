@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zg25vgaju0u2p8o3alw8com9",
+		"title": "Clay Bowl With Water",
+		"ui": "simple",
+		"description": "Bit of water",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ktnm85e5x216l1zzicc2mfen"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

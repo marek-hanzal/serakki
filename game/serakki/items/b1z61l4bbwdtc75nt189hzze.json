@@ -1,0 +1,37 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "b1z61l4bbwdtc75nt189hzze",
+		"title": "Stone - Tier 1",
+		"description": "Heavy, stubborn, useful. Civilization likes to pretend stone becomes architecture through planning rather than lifting.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rdgbwmk5ornk307ygh9vpjsi"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "b1z61l4bbwdtc75nt189hzze"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "t39jwpoa9w53pbwcn1jfppyp"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "zblgatsfi13wi1v8wboffcc6"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "w1v49hyq2s3jwxhmb0kms9tk"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

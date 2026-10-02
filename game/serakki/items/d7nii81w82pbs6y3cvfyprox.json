@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "d7nii81w82pbs6y3cvfyprox",
+		"title": "Unlit Candle",
+		"description": "Wax, wick, potential. Currently excellent at not illuminating anything. Fire usually improves the situation.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bovm6fqf880iz1wd5h7a7cfr"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ooiwjpnx0wgz8wnhvgp342hj",
+		"title": "Book - Tier 1",
+		"description": "A simple bound book. Useful knowledge finally has somewhere to live besides somebody's memory and a suspicious stack of loose paper.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gg60s72v0cedcrjc6xbnq2c2"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

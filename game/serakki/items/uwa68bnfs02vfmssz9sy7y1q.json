@@ -1,0 +1,70 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "uwa68bnfs02vfmssz9sy7y1q",
+		"title": "Animal Bones - Tier 3",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zoqxcioc0qs2034ow5n8l8tq"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "k6pdumhxn8n5794frvfzly5i",
+				"title": "Split",
+				"description": "Split",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 5000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "uwa68bnfs02vfmssz9sy7y1q"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "wc4n1z8e45jtsfpsojtu06n3",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "r8tf0spk6xl9vlkv80jebrxr",
+		"title": "Cotton Wool",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ocpv7c0iodmrzy4zzvbvvnhw"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

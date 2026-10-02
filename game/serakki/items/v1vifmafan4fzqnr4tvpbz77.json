@@ -1,0 +1,118 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "v1vifmafan4fzqnr4tvpbz77",
+		"title": "School - Tier 2 Blueprint",
+		"description": "Plans for an advanced school. Better education now needs better labor to build the place first.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"so7r094glj6wfe6yoveiclrg",
+				"sj22vclculpow2m4a5d58b8t"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "xomsgmpe7frpiiz4bjhde4rb",
+				"title": "Build School - Tier 2",
+				"artwork": "sj22vclculpow2m4a5d58b8t",
+				"description": "Build a Tier 2 school using processed materials and Tier 2 labor.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 120000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "v1vifmafan4fzqnr4tvpbz77"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ad0tzhtjqhxt6xn4xhiin2ig"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 5,
+							"max": 5
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "yye90ax5ubh1szpy9clzp3o9"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 5,
+							"max": 5
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "dgvhgu1xkv6m4igfdb2wnwxh"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "qzwbztaqvjk8uxqc8vhi38ql",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

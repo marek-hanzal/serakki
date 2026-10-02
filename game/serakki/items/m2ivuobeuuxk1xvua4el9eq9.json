@@ -1,0 +1,69 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "m2ivuobeuuxk1xvua4el9eq9",
+		"title": "British Shorthair With Sack On Head",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"wk0dyv5uvzqvfc68c6g58eqy"
+			]
+		},
+		"lifetime": {
+			"durationMs": 5000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-m2ivuobeuuxk1xvua4el9eq9",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "y0la7sb6dzzmf0581cel6hg0",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "mroh4s4rsygi6qlncjqbqu2k",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

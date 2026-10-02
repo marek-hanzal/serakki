@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "embers",
+		"title": "Campfire Extinguished",
+		"ui": "simple",
+		"description": "No more light here",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"embers"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

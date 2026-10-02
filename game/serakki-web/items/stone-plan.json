@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "stone-plan",
+		"title": "Stonemason Camp Blueprint",
+		"description": "Plans for making stone somebody's full-time problem. Heavy work, solid results.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"blueprint",
+				"stonemason-camp"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,103 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "by7grm3nsxp00xfzn5f86hk7",
+		"title": "Stoneworks Blueprint",
+		"description": "Turn rough stone into something a builder can pretend is civilized.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"so7r094glj6wfe6yoveiclrg",
+				"fz36qa41hs9xro6g0jp08592"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "j5j0l8hks749qpsyjp77uife",
+				"title": "Build Stoneworks",
+				"artwork": "fz36qa41hs9xro6g0jp08592",
+				"description": "Build a Stoneworks.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 30000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "by7grm3nsxp00xfzn5f86hk7"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "kwkucgj71atfynrxw5sugzpe"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 3,
+							"max": 3
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "b1z61l4bbwdtc75nt189hzze"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 4,
+							"max": 4
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dv790bcpr47j0c98uu8k89tf",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

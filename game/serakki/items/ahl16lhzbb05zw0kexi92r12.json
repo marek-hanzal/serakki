@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ahl16lhzbb05zw0kexi92r12",
+		"title": "Copper Ore",
+		"ui": "simple",
+		"description": "It wanna became a Copper Ingot!",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rmehtu148gn4yh2ir931conw"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

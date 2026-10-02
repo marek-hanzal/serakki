@@ -1,0 +1,60 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "y63jhc0ywt148z65dcwxulhu",
+		"title": "Toilet Golem",
+		"ui": "simple",
+		"description": "This is real danger",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"betxtz885dw8edbj36zct9ca"
+			]
+		},
+		"lifetime": {
+			"durationMs": 600000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-y63jhc0ywt148z65dcwxulhu",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "l70n80ujrm55lpl6z2n4hcty",
+										"quantity": {
+											"min": 4,
+											"max": 8
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

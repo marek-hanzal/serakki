@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xanrcjfqo4hgvajlrwx5tz1j",
+		"title": "Book - Tier 4",
+		"ui": "simple",
+		"description": "You wan to read this one. Or write. Or both.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ipg1rmldhoxtzho2e26io0bs"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

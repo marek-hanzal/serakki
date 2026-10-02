@@ -1,0 +1,57 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "bdqyyzlbpwlsyt8i156e3ngm",
+		"title": "Well With Beer",
+		"ui": "simple",
+		"description": "Source of beer, if you want",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ymjk4hnz7laaxcangd32wmly"
+			]
+		},
+		"units": {
+			"amount": 8
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "eeb85b6353084161b2ea93b9",
+				"title": "Depletion",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "r171qefgjo6x0m7pnl3vgtfj",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

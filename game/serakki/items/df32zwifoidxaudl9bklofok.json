@@ -1,0 +1,213 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "df32zwifoidxaudl9bklofok",
+		"title": "Goose Farm",
+		"description": "Manages nearby goose pens, prepares empty ones, and releases geese over time.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"oxittviuc7021lcpe04kybb9"
+			]
+		},
+		"maxQueueSize": 4,
+		"lines": [
+			{
+				"uid": "spt0coweip3eelfveoj9rv8a",
+				"title": "Goose",
+				"artwork": "c7nyplvmdbrgzcpmv5dx4xgt",
+				"description": "Feed and water a goose before releasing it from a nearby populated pen.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 24000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "target"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "lqq2ce07cb38mmusi2oan07l"
+							},
+							"distance": "close"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "o21yaxwjenux0a9ywkmx0rh9"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s9j877qispz12d8ry9h1d4wb"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tgz6nz84fwhbcyq5k02qcx2i",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "ww797h0lugbws2jsb61ldy7g",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "cbaej8cdq240iiu2mwdexvys",
+				"title": "Prepare Goose Pen",
+				"artwork": "iemj1plgthrak61dsn4yrrxx",
+				"description": "Prepare a new empty enclosure using 2 planks.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 24000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ad0tzhtjqhxt6xn4xhiin2ig"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 2,
+							"max": 2
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "obkhild3w83e72dvwhphcl2s",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "phal83t35rinle3ktm475zrw",
+				"title": "Goose Farm Blueprint",
+				"artwork": "so7r094glj6wfe6yoveiclrg",
+				"description": "Sketch plans for another Goose Farm.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 15000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "a87hnmxy7vhb0n64ldemdjhp",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yuogp8manjho4ti62fxe0e0x",
+		"title": "Key - Tier 5",
+		"ui": "simple",
+		"description": "Cool key",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"za3anl8w277ce92ydfzivoyn"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

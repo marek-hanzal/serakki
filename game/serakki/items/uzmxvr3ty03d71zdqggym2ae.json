@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "uzmxvr3ty03d71zdqggym2ae",
+		"title": "Clay Jug With Lye",
+		"ui": "simple",
+		"description": "Some chemical experiments awaits",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gnhb31rkmnb127wte2sfsq6g"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

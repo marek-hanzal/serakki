@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xrdeluarbzrl0z2uimh88olz",
+		"title": "Bandage Satchel",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"s0gb5nvp4siutx18g22hyigd"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

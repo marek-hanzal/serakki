@@ -1,0 +1,182 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tacmmsi662wvdnoz6i21n1wp",
+		"title": "Waste Incinerator",
+		"description": "A practical answer to accumulated Waste: feed it Charcoal, make the board cleaner, and move part of the problem into the atmosphere.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"mo6y7oa1ipuwt7pycm9s521t"
+			]
+		},
+		"maxQueueSize": 8,
+		"lines": [
+			{
+				"uid": "xqh4ai4m8tt7jebs2sjp7p55",
+				"title": "Burn Waste",
+				"description": "Feed the incinerator with Charcoal and burn accumulated Waste. The board gets cleaner; the air files a complaint.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 40000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "kww8lkn8pkgrwpx7afo8pwv2"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "adwkzsf6f7sy2mtg0rpi09wr"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 4
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "nh9tf1n52h19igah115s36jk",
+										"quantity": {
+											"min": 2,
+											"max": 4
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							},
+							{
+								"type": "chance",
+								"chance": 0.5,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rp06r6pjrhyhxxkujos2r1md",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "azezo3c4gsb35md2r8gktftf",
+				"title": "Burn Bio-Waste",
+				"description": "Burn organic waste with Charcoal when composting is still somebody else's future problem.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 40000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "kww8lkn8pkgrwpx7afo8pwv2"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "l70n80ujrm55lpl6z2n4hcty"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 4
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "nh9tf1n52h19igah115s36jk",
+										"quantity": {
+											"min": 2,
+											"max": 4
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							},
+							{
+								"type": "chance",
+								"chance": 0.5,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rp06r6pjrhyhxxkujos2r1md",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,122 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "a2hrbbn05j5g5f01as0sipp7",
+		"title": "Sick Bear",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"liu9yhkdnv64gd2byfdk0dhu"
+			]
+		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
+		"interval": {
+			"intervalMs": 30000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "qvov1gtk8rghbvy1xdeni85f",
+				"title": "Idle",
+				"description": "The sick animal rests and does nothing this time.",
+				"trigger": "clock-interval",
+				"weight": 9,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": []
+			},
+			{
+				"uid": "hlfes2r9zrsus0tqflx9f7af",
+				"title": "Spread Disease",
+				"artwork": "fnom9s6mxxkza9m7iahgp5k9",
+				"description": "The sick animal may contaminate its immediate surroundings.",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "siugkd1lhwym2fqb49j4z0r5",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "expiry-a2hrbbn05j5g5f01as0sipp7",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xf44x3an4an91b5xqmxevd11",
+										"quantity": {
+											"min": 4,
+											"max": 6
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "xsy4q5tb13eivk2tmqhtrj4q",
+										"quantity": {
+											"min": 2,
+											"max": 3
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

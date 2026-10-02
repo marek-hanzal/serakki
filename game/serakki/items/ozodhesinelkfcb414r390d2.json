@@ -1,0 +1,348 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ozodhesinelkfcb414r390d2",
+		"title": "Hungry Pig",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ts5d15fxlzenzj9je69hxtam"
+			]
+		},
+		"interval": {
+			"intervalMs": 30000
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "cd9jp0e0thgr41rh5ohcwkoq",
+				"title": "Idle",
+				"description": "The hungry pig conserves energy.",
+				"trigger": "clock-interval",
+				"weight": 28,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": []
+			},
+			{
+				"uid": "af10wdn8htxuow3wein2camw",
+				"title": "Wander",
+				"artwork": "ts5d15fxlzenzj9je69hxtam",
+				"description": "Wanders nearby.",
+				"trigger": "clock-interval",
+				"weight": 2,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "near-close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "idm2x0sj8mdmzespjbxz2gal",
+				"title": "Get Sick",
+				"description": "Hunger may make the pig sick.",
+				"trigger": "clock-interval",
+				"weight": 4,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ozodhesinelkfcb414r390d2"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dam5m08hg2zeru2qjfrwyqeq",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "oatvvmntxwd7axpzgahwnm5q",
+				"title": "Disease Exposure",
+				"artwork": "fnom9s6mxxkza9m7iahgp5k9",
+				"description": "Nearby disease increases the chance of illness.",
+				"trigger": "clock-interval",
+				"weight": 10,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ozodhesinelkfcb414r390d2"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dam5m08hg2zeru2qjfrwyqeq",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "siugkd1lhwym2fqb49j4z0r5"
+									},
+									"distance": "near-close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "wfyb2s6vgq35dsak896j25bh",
+				"title": "Plague Exposure",
+				"artwork": "j23vl46e91a44u0vt6qlcojt",
+				"description": "Nearby plague increases the chance of illness.",
+				"trigger": "clock-interval",
+				"weight": 20,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ozodhesinelkfcb414r390d2"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dam5m08hg2zeru2qjfrwyqeq",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cdzjb2w5wnfeljcp1inxrgz9"
+									},
+									"distance": "near-close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "z0lc7e9kdesag40j95kb7cay",
+				"title": "Find Food",
+				"artwork": "np1dwla0c2u3ym90ufqmfnzu",
+				"description": "The hungry pig finds a nearby crate of vegetables, eats it, and leaves the empty crate behind.",
+				"trigger": "clock-interval",
+				"weight": 12,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "wsseeyoomcb3j46h58plhr5p"
+							},
+							"distance": "near-close"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ozodhesinelkfcb414r390d2"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "jx5gnntoo4aj7rxf3eq32lun",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "oi2iydyb9hhf1nt7wdra2hg9",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "wsseeyoomcb3j46h58plhr5p"
+									},
+									"distance": "near-close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			}
+		]
+	}
+}

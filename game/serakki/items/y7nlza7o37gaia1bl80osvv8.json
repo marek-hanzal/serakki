@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "y7nlza7o37gaia1bl80osvv8",
+		"title": "Tavern",
+		"ui": "simple",
+		"music": "apkai01c677b0y8mq57avdaw",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"m7amfkzpicgvrhamckmqbtdd"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

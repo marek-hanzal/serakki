@@ -1,0 +1,80 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cyb3k6i7mw89cl2yzcdmr68h",
+		"title": "Hop Seed",
+		"description": "Loose hop seed. Plant it or pack it into a sack before it spoils.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"n40ohyaajnc7wz9vqm844jmj"
+			]
+		},
+		"lifetime": {
+			"durationMs": 900000,
+			"enable": true,
+			"rules": []
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "mroh4s4rsygi6qlncjqbqu2k"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "j0fbjf30wnm4y3r1nvlushb1"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "xrveg6fg2wxejn2bblbq5vi0"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "phhu5c11zowwjnv1b1rpmebx"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-cyb3k6i7mw89cl2yzcdmr68h",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "oi9idnevu2gj5ztj77zvdu0p",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

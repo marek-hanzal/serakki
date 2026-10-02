@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cbivn53v6dc91xiuq55q52m2",
+		"title": "Sack With Coffee",
+		"ui": "simple",
+		"description": "You'd better drink it yourself",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rgn212zx621fa0z18ydm45ef"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

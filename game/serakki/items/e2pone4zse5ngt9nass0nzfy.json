@@ -1,0 +1,59 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "e2pone4zse5ngt9nass0nzfy",
+		"title": "Animal Feed",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"yczbfvlo7zsbne9ovdop4bdr"
+			]
+		},
+		"lifetime": {
+			"durationMs": 3600000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-e2pone4zse5ngt9nass0nzfy",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ebepo6ezk56mp0419gksd5hz",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,60 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "c4hwa7v3nkbf2tqz6ph95ko9",
+		"title": "Fertilized Grape Field",
+		"ui": "simple",
+		"description": "Ready for grape seed.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"fmnzgdykec1qr3ecc8wonq8i"
+			]
+		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-c4hwa7v3nkbf2tqz6ph95ko9",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "mctcyxqkk2gv0x6mflu1ssya",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

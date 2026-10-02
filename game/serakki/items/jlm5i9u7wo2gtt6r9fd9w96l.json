@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "jlm5i9u7wo2gtt6r9fd9w96l",
+		"title": "Spoiled Bread Slices",
+		"ui": "simple",
+		"description": "Bread. Eaten by mould",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"pdseygs08yp99bbjb3ix6w0y"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

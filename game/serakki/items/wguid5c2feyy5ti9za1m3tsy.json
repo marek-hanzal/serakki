@@ -1,0 +1,538 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "wguid5c2feyy5ti9za1m3tsy",
+		"title": "Knife",
+		"description": "Small, sharp, and alarmingly versatile. If something looks sliceable, Serakki is unlikely to stop you.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"dzxvqo2kmbgifmcitcbc6usm"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "aalsr85hfkjpg477l9h99xxb"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tuxpnq2m8g5kjnl4n2lu8znt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "h408uew16iniwj9h93gz1h1o"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "m0quqq3gbmugylp39ced2zco"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tuxpnq2m8g5kjnl4n2lu8znt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "yx0dq3pl2qg9blgw7itacuke"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hn2mp2xmdu9on72r0auz8h7t"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "chance",
+								"chance": 0.5,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "hohe1cgesvcpvak5dh9ewti2",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "r8tf0spk6xl9vlkv80jebrxr"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "h408uew16iniwj9h93gz1h1o"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tuxpnq2m8g5kjnl4n2lu8znt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "kgwuy9zokikfg1oo8417by1s",
+										"quantity": {
+											"min": 2,
+											"max": 3
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "ucn64xjdrhaqucacp07bm6kh"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "aimxjaohns3tfd68e2gfveeq"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tuxpnq2m8g5kjnl4n2lu8znt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "kgwuy9zokikfg1oo8417by1s",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "t9b6dl6c7h3ob49clqys3uit"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "b9eshrtxskxt3vjmv62a52vp"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tuxpnq2m8g5kjnl4n2lu8znt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "kgwuy9zokikfg1oo8417by1s",
+										"quantity": {
+											"min": 3,
+											"max": 4
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "xf44x3an4an91b5xqmxevd11",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "t9b6dl6c7h3ob49clqys3uit"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "dxmdzdy9wuj7wv0cwt6gkrjh"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tuxpnq2m8g5kjnl4n2lu8znt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "yc7z9wcj6dzunglpuxuhisgx",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "cxi6tqw04dbmbdg69iecsnxi"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "i767otw53htcjcc2y9zrw6it"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tuxpnq2m8g5kjnl4n2lu8znt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							},
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "qxqafymuxw7keyketjpn9cye",
+										"quantity": {
+											"min": 3,
+											"max": 5
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "otxagqoj8czp1houud3rbqvb"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lt9eot99t8k8tviy3jwnk7nm"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "oh4b7a0sm9bzhbwmlasap3ci",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "tuxpnq2m8g5kjnl4n2lu8znt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "yc7z9wcj6dzunglpuxuhisgx"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lbyiwjest0kicpb3c1w5pen9"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tuxpnq2m8g5kjnl4n2lu8znt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "a2hrbbn05j5g5f01as0sipp7"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "l70n80ujrm55lpl6z2n4hcty"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tuxpnq2m8g5kjnl4n2lu8znt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ddeor1k6lkpv99p1m7ympi8p"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tuxpnq2m8g5kjnl4n2lu8znt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "zr32zq8n2t1ddvbk4sh9wjf2",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "si6jbsgu4o7634isiae2iqio"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "z7wnlhv495tvujpj3vpose01"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ttkblp0xsb1irrbgg5oevm2y",
+										"quantity": {
+											"min": 4,
+											"max": 4
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "cl9so73ire9q7pa3vblqvi8g"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "qxqafymuxw7keyketjpn9cye"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "h4jtpd5yoilq7pi0h7xm89yg"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "wguid5c2feyy5ti9za1m3tsy"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "cpmdnqi63m2cql44na50d7vq"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

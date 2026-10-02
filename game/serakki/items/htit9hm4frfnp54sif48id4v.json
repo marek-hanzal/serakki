@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "htit9hm4frfnp54sif48id4v",
+		"title": "Key - Tier 6",
+		"ui": "simple",
+		"description": "Master key of Life and Death. Just kidding, it's a key, just nicer.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"imyz7bjqm82d2h9k87xdt0jw"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,70 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "sz71j0pw2csqio32j1eec2dw",
+		"title": "Haunted Bed With Teddy Bear",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qctli2iyk6s9ugaeuo86bi4e"
+			]
+		},
+		"lifetime": {
+			"durationMs": 180000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-sz71j0pw2csqio32j1eec2dw",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "k5c77w0nkqa2gik8nxj2mrb2",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "ynro5iy60hlzcb1q3kd1an8l",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		],
+		"terminationMode": "kill-switch"
+	}
+}

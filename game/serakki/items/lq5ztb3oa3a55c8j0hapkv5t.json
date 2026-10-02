@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lq5ztb3oa3a55c8j0hapkv5t",
+		"title": "Clay Mug With Wine",
+		"ui": "simple",
+		"description": "Another way to drink it",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"f5corlig7t69rtanfntvgofz"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,80 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "qaf7ddmbr73lh9bwpaq7k6rv",
+		"title": "Dye Seed",
+		"description": "Loose dye plant seed. Plant it or pack it into a sack before it spoils.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"mqv8mdh47m0cztboppkud762"
+			]
+		},
+		"lifetime": {
+			"durationMs": 900000,
+			"enable": true,
+			"rules": []
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "mroh4s4rsygi6qlncjqbqu2k"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "p8p44vaadugd1238urrxcoyi"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ftogp74ztyaxvio5td1hbcvq"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "ceh7j608ofnvzynccgq5nwmq"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-qaf7ddmbr73lh9bwpaq7k6rv",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "reznm2a8z7wroju7vkqkqwn9",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

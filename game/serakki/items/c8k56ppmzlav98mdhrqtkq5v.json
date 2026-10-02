@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "c8k56ppmzlav98mdhrqtkq5v",
+		"title": "Dirty Laboratory Glassware",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"c6g0ivitqxj7kwnttdy7opm2"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

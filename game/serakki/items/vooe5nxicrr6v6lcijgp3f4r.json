@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vooe5nxicrr6v6lcijgp3f4r",
+		"title": "Spoiled Eggs",
+		"ui": "simple",
+		"description": "No more Easter",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lhconuyuyd52ocqgff43o7ag"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

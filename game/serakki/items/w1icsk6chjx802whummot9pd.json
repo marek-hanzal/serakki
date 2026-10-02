@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "w1icsk6chjx802whummot9pd",
+		"title": "Labor T3",
+		"ui": "simple",
+		"description": "Expensive ones",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"nl3kl2b3umna1w37zxlk5aom"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

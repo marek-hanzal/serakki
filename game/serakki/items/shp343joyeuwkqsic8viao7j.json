@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "shp343joyeuwkqsic8viao7j",
+		"title": "Copper Bathtub With Bio Waste",
+		"ui": "simple",
+		"description": "You cannot help yourself?",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"t22rnc5jkir1plxvngcehqv6"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

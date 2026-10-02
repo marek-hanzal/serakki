@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "stone",
+		"title": "Stone - Tier 1",
+		"description": "Heavy, stubborn, useful. Civilization likes to pretend stone becomes architecture through planning rather than lifting.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"stone"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

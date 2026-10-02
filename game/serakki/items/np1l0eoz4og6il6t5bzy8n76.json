@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "np1l0eoz4og6il6t5bzy8n76",
+		"title": "Spoiled Rum Barrel",
+		"ui": "simple",
+		"description": "Ages ago, it was a nice barrel",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"wvy7r2956yx4953zt71n91qt"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

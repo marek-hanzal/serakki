@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "axpgheijxv8sypvu52ux6sxy",
+		"title": "Gear - Tier 1",
+		"ui": "simple",
+		"description": "Simple gear for simple machines",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gmz93ip5325mzpe6or1ijz82"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

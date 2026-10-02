@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "gepmb31cvdse7u75q4i4p4ek",
+		"title": "Empty Lantern",
+		"description": "A sturdy little shell waiting for a light source. Safer than waving a naked flame around, which is apparently progress.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"mtk44kafbsqgf39ygd2zissx"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

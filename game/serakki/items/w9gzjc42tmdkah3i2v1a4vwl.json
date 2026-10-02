@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "w9gzjc42tmdkah3i2v1a4vwl",
+		"title": "Empty Rum Barrel",
+		"ui": "simple",
+		"description": "Waiting for an another round",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xj57p36vi88vnhiywci4hlc1"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

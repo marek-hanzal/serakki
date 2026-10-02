@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "f00b34tuq72hhd676i2qzucv",
+		"title": "Spoiled Vegetable Seed",
+		"description": "Vegetable seeds that spoiled before they ever reached the soil.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"h82lqbgji01tnju07960p7x2"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

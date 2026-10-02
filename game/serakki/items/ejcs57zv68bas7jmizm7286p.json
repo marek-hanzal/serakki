@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ejcs57zv68bas7jmizm7286p",
+		"title": "Labor - Tier 1",
+		"description": "Ordinary skilled hands ready for real work. Not masters, not heroes, just the people civilization quietly collapses without.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"sra85ynvaeomomrdk79d61lx"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

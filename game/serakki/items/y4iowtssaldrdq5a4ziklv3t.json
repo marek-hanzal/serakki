@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "y4iowtssaldrdq5a4ziklv3t",
+		"title": "Laboratory Glassware With Cream",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"b8pds182pph911lh97bxxbg5"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

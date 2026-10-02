@@ -1,0 +1,77 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "p7k5gkd5e6gufjoggz22acvx",
+		"title": "Toxic Waste Purifier",
+		"ui": "default",
+		"description": "Throw those ugly chemicals into the river... oh, filter it out in pure nature way",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ou9a2nrfelolj88vfyhcoroq"
+			]
+		},
+		"maxQueueSize": 6,
+		"lines": [
+			{
+				"uid": "tl3rnoi24qsr3l5wfze6nt36",
+				"title": "Process Toxic Waste",
+				"description": "You should get rid of that ugly thing",
+				"default": true,
+				"weight": 1,
+				"show": true,
+				"enable": false,
+				"runtimeMs": 60000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "wk8b9br2abcjn0fz4xsldfhx"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 4
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "target"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ujmvqe9lnv83894jst1507ng"
+							},
+							"distance": "close"
+						}
+					}
+				],
+				"rules": [
+					{
+						"hint": "You want to remove toxic stuff? You should have a filter",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "ujmvqe9lnv83894jst1507ng"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			}
+		]
+	}
+}

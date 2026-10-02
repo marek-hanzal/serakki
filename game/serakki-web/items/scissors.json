@@ -1,0 +1,51 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "scissors",
+		"title": "Scissors",
+		"description": "For wool, paper, bristles, and several things that absolutely did not ask for a haircut.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"scissors"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "dirty-brush"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dirty-scissors",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "trimmed-dirty-brush"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

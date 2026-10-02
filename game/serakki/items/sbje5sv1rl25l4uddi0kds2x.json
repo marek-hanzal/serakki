@@ -1,0 +1,49 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "sbje5sv1rl25l4uddi0kds2x",
+		"title": "Order",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"n79w2ruh0eirq30r8gnev4nx"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "upghscvjnnxzp09urbuh5x0a"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "lxg8p8zb8msiduu6e2zrzmkq",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

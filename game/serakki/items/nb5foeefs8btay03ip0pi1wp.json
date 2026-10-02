@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "nb5foeefs8btay03ip0pi1wp",
+		"title": "Sack With Wine",
+		"ui": "simple",
+		"description": "True blood, oh, true wine",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"tjx43k9jzw9vus21d5zmjay3"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

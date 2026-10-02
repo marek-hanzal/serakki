@@ -1,0 +1,59 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "jn0d9duoke8x541an3z3nnem",
+		"title": "Order Corn",
+		"ui": "simple",
+		"description": "Automated corn productions will pick up this order and make a corn",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"n79w2ruh0eirq30r8gnev4nx",
+				"zjnjtqbtsl6zxm3r8s14gj7q"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "nq73xqq5xq0o2kusvgo6hek9"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rp06r6pjrhyhxxkujos2r1md",
+										"quantity": {
+											"min": 1,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "bsm7hrvufre2fiexr4o0eo4q"
+				},
+				"action": "consume",
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

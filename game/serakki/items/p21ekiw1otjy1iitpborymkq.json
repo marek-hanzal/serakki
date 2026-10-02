@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "p21ekiw1otjy1iitpborymkq",
+		"title": "Empty Flower Field",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"t7a6jnlrrsk26lssetyqempp"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

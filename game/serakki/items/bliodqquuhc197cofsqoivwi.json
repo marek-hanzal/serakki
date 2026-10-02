@@ -1,0 +1,80 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "bliodqquuhc197cofsqoivwi",
+		"title": "Herb Seed",
+		"description": "Loose herb seed. Plant it or pack it into a sack before it spoils.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"q6qyc5ap9tfcluhe71xv35k0"
+			]
+		},
+		"lifetime": {
+			"durationMs": 900000,
+			"enable": true,
+			"rules": []
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "mroh4s4rsygi6qlncjqbqu2k"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "ihjlxwwz0g56999k30gz7ryf"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "n198za79imdvj0gms3hj78ep"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "qs93ro2wex61c7emcew4s9ek"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-bliodqquuhc197cofsqoivwi",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "nl86ut5kjaf2m0mxf3hpl6d3",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

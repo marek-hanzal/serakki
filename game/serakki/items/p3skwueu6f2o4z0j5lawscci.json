@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "p3skwueu6f2o4z0j5lawscci",
+		"title": "Rope",
+		"ui": "simple",
+		"description": "Just a rope if you want hang something",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"i93tq6njvs54tevigb9vyq1o"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

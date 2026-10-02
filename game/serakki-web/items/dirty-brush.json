@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "dirty-brush",
+		"title": "Dirty Scrubbing Brush",
+		"description": "A dirty brush. It cannot clean anything, but it can absolutely make other brushes share the problem.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"dirty-brush"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

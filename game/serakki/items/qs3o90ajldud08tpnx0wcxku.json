@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "qs3o90ajldud08tpnx0wcxku",
+		"title": "Stone Excalibur",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lfmqkkisv4ahli23w4khaj49"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

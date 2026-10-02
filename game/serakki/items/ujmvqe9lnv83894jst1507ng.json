@@ -1,0 +1,57 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ujmvqe9lnv83894jst1507ng",
+		"title": "Toxic Filter",
+		"ui": "simple",
+		"description": "Your waste, my business",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"dvkjrmix8orhztapd0kh3zbm"
+			]
+		},
+		"units": {
+			"amount": 8
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "4562f3fecd984ab39ce8bd6f",
+				"title": "Depletion",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "aw747exlnxsxd6dw2q4022mj",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

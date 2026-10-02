@@ -1,0 +1,81 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ww797h0lugbws2jsb61ldy7g",
+		"title": "Empty Bucket",
+		"description": "A bucket containing absolutely nothing, which is what makes it useful. Water is the obvious idea. The game is under no obligation to stop you there.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"jjjclycevj28udhuw8z2dj0h"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "fs7g7flliyj78y8bw6t3djrt"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "s9j877qispz12d8ry9h1d4wb",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "spend"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "jj1c7jefeyzv45sd0ibtwqe6"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ylpym7xm011uctpvbofzbhya",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "spend"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

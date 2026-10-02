@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kwkucgj71atfynrxw5sugzpe",
+		"title": "Wood - Tier 1",
+		"description": "Freshly liberated from a tree. Basic, versatile, and destined to become almost everything before metal starts showing off.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rxcve60bw1u5hkgyysvq2ryy"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "kwkucgj71atfynrxw5sugzpe"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "zblgatsfi13wi1v8wboffcc6"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

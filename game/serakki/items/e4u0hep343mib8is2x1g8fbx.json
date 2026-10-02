@@ -1,0 +1,60 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "e4u0hep343mib8is2x1g8fbx",
+		"title": "Coffee Plant",
+		"description": "You need caffeine",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zgn1gjj0lxeap4lyhf2xm8e5"
+			]
+		},
+		"lifetime": {
+			"durationMs": 1800000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-e4u0hep343mib8is2x1g8fbx",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dfahbcgze831v0jdu02eico7",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

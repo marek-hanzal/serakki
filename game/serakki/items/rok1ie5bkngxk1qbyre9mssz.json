@@ -1,0 +1,59 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "rok1ie5bkngxk1qbyre9mssz",
+		"title": "Fire",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"m00qdmyfcp78gvgsy1fpakzp"
+			]
+		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-rok1ie5bkngxk1qbyre9mssz",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "nh9tf1n52h19igah115s36jk",
+										"quantity": {
+											"min": 2,
+											"max": 3
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

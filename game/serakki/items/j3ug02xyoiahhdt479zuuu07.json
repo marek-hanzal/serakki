@@ -1,0 +1,103 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "j3ug02xyoiahhdt479zuuu07",
+		"title": "Forester Blueprint",
+		"description": "Plans for a small forestry post that keeps trees renewable instead of treating the map as a one-time lumber coupon.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"so7r094glj6wfe6yoveiclrg",
+				"fg49qoxb45alma2nc715rspz"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "myrf4d4l9n0ffy23y5iumh9g",
+				"title": "Build Forester",
+				"artwork": "fg49qoxb45alma2nc715rspz",
+				"description": "Build a small forestry post from basic timber and stone.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 30000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j3ug02xyoiahhdt479zuuu07"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "kwkucgj71atfynrxw5sugzpe"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 3,
+							"max": 3
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "b1z61l4bbwdtc75nt189hzze"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 2,
+							"max": 2
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "emyfwxfa8g1gi9iwj7v9rzru",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

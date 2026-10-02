@@ -1,0 +1,118 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "wmtguikqkzmvb4ctbdgn2d8b",
+		"title": "Sugar Cane Farm Blueprint",
+		"description": "Plans for Sugar Cane Farm.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"so7r094glj6wfe6yoveiclrg",
+				"qpfdqjecb4rrkyaxjxcdo3hc"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "iloiifmxb5a2gkrx31s3zpj0",
+				"title": "Build Sugar Cane Farm",
+				"artwork": "qpfdqjecb4rrkyaxjxcdo3hc",
+				"description": "Build Sugar Cane Farm.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 30000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "wmtguikqkzmvb4ctbdgn2d8b"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ad0tzhtjqhxt6xn4xhiin2ig"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 2,
+							"max": 2
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "yye90ax5ubh1szpy9clzp3o9"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 2,
+							"max": 2
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ejcs57zv68bas7jmizm7286p"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "yu3m37mc19ntqnxfcyp998g1",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

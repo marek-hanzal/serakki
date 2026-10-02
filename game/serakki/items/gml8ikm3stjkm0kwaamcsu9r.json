@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "gml8ikm3stjkm0kwaamcsu9r",
+		"title": "Spoiled Leafs",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"u99v8ks6dxpus3d190p4cpyz"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

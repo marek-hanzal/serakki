@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cfrqc6p65c4gh3lrjswv84zv",
+		"title": "Cutting Board",
+		"ui": "simple",
+		"description": "Not a skate. Just a board",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xbl6vn5ornfwxztuw4x58vjs"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

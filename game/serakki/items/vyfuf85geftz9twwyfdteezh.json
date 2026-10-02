@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vyfuf85geftz9twwyfdteezh",
+		"title": "Spoiled Sunflower",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vfqo9zk0tay8c2jcwv3dk4t6"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

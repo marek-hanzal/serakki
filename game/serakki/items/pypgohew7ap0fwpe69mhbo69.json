@@ -1,0 +1,59 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "pypgohew7ap0fwpe69mhbo69",
+		"title": "Fertilized Flower Field",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"m6h6au2x1rwor6tgvlr89b1n"
+			]
+		},
+		"lifetime": {
+			"durationMs": 120000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-pypgohew7ap0fwpe69mhbo69",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "p21ekiw1otjy1iitpborymkq",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ofe43lszjm0p4ks6q3mfjvqw",
+		"title": "Treasure Chest - Tier 3",
+		"ui": "default",
+		"description": "Quite interesting things inside",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qx8vzvwl01jgt6k4wv1u5no6"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "sohkkvpfm80fww6idd766dhq",
+				"title": "New stash line",
+				"description": "Describe what this stash line consumes and produces.",
+				"default": true,
+				"weight": 1,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": []
+			}
+		]
+	}
+}

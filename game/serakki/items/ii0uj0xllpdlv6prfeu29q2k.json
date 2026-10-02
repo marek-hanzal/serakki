@@ -1,0 +1,119 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ii0uj0xllpdlv6prfeu29q2k",
+		"title": "Magic Sawmill Blueprint",
+		"ui": "default",
+		"description": "Can you smell fresh wood... and magic?",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"so7r094glj6wfe6yoveiclrg",
+				"hi0uz4x3434ealyz05xk7bwb"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "i4gb2px542myg457d0johekc",
+				"title": "Magic Sawmill",
+				"artwork": "hi0uz4x3434ealyz05xk7bwb",
+				"description": "Better sawmill-jack",
+				"default": true,
+				"weight": 1,
+				"show": true,
+				"enable": false,
+				"runtimeMs": 60000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "vrjsj1cqzlky11b0wvd6ye0l"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "vzszf54dp2dsk1epd2qnte03"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ii0uj0xllpdlv6prfeu29q2k"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "oryldez7t6fhoaa0hgxhd27l",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "gsowtc0rzpubbqkaam67fz85"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			}
+		]
+	}
+}

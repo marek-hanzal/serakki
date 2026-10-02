@@ -1,0 +1,100 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tozm3fcjcdk5vo2i3f3vuke7",
+		"title": "Faith",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"a0rxmc0qu2ynivm3lhjcibi2"
+			]
+		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "l70n80ujrm55lpl6z2n4hcty"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "odv5hvx21e1usihp2v027oau"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ecihjakbzjlagfsrswt4cdji"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "aygivt7zvn1bhvhe7emo5g86"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lbyiwjest0kicpb3c1w5pen9"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "hn2mp2xmdu9on72r0auz8h7t"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lfxtap8427k9e4nn6uwjgxyo"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "jml833htnpikvhdtswrnfn3a"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "f5o2vqdxqh3zhg05fyd1xf1m"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "d5rul9m8fhumjhsjw8uff2if"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "c45534f7e4eb3faf3e39c8d1"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ppyp6pjf6uqnjegb6q5l9d9o",
+										"quantity": {
+											"min": 1,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "sy01gwgqbum87oa96usrv67x"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

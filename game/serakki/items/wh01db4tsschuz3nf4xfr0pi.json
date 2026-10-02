@@ -1,0 +1,133 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "wh01db4tsschuz3nf4xfr0pi",
+		"title": "Beer Barrel",
+		"ui": "simple",
+		"description": "Beer source",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"u1u7y1dyykgyb6z4gv2cz6aa"
+			]
+		},
+		"lifetime": {
+			"durationMs": 1800000,
+			"enable": true,
+			"rules": []
+		},
+		"units": {
+			"amount": 24
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ysdkouxd4qpd0ztziy07k2ss"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "p4eokvczm0ulojypms10v81w",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "yn9hgjb16vyih5d7xkb386rd"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-wh01db4tsschuz3nf4xfr0pi",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rhfumnzi3t8y75j9osu9mqrj",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "4fdddc3bb5c14df99844c801",
+				"title": "Depletion",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "p4eokvczm0ulojypms10v81w",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

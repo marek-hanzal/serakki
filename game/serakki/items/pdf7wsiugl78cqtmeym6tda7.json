@@ -1,0 +1,81 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "pdf7wsiugl78cqtmeym6tda7",
+		"title": "Silenced Bow",
+		"description": "It makes less noise",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vkcbmyj5iq0pezsxav3vf2j7"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lfxtap8427k9e4nn6uwjgxyo"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "j9ni85pox4gjt7uu3ud04kkj",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "di926lypctzw8e6a4twmyeme",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "r8tf0spk6xl9vlkv80jebrxr",
+										"quantity": {
+											"min": 1,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "tuw5spl68vaof73aziz0ai1b",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "g9qoa4k30miz4t4cebyo6x7c"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

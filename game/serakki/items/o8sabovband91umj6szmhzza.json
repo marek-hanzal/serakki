@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "o8sabovband91umj6szmhzza",
+		"title": "Jack O Lantern",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hh1a2tafq3jf4cdwytgg5jj7"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mnuieh8uswt3b0atf6qi1xrn",
+		"title": "Nails",
+		"ui": "simple",
+		"description": "Put some things together",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hzrs5e0ixydfgecz3focyw0b"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

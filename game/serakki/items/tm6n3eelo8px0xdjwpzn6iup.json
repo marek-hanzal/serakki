@@ -1,0 +1,60 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tm6n3eelo8px0xdjwpzn6iup",
+		"title": "Butter",
+		"ui": "simple",
+		"description": "Fresh nice butter",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xupy1psgwwpk7cznoz9ej7ru"
+			]
+		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-tm6n3eelo8px0xdjwpzn6iup",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "v9ldh08cznq5ju3ns2f93rgu",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "trimmed-dirty-brush",
+		"title": "Trimmed Dirty Scrubbing Brush",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"trimmed-dirty-brush"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

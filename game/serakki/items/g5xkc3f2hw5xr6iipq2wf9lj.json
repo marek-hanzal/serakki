@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "g5xkc3f2hw5xr6iipq2wf9lj",
+		"title": "Dirty Copper Pan",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"o9ccrra3593fvrq0z10oihsh"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

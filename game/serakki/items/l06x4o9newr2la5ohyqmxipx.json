@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "l06x4o9newr2la5ohyqmxipx",
+		"title": "Furniture",
+		"ui": "simple",
+		"description": "Some furniture to the house",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"dy166pcvyqglmgbikyya0gk1"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

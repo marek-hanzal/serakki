@@ -1,0 +1,45 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zlxcn70q9xtx3ovzd75a4jg9",
+		"title": "Hand Saw",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"omxp4nhy4o0e9dlntjshouzh"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "kwkucgj71atfynrxw5sugzpe"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "ad0tzhtjqhxt6xn4xhiin2ig"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ad0tzhtjqhxt6xn4xhiin2ig"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "vflhl5vs01pkh5xfbx8nup0s"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "rwgifjjoffgcix5149b6q6v1"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "vflhl5vs01pkh5xfbx8nup0s"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,151 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "wfndxov0jyo5gn2gggzeir1p",
+		"title": "Empty Mine",
+		"ui": "default",
+		"description": "You need some new resources?",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"j7oza16ofxbvjbnd7elkzq16"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "sd2gw6mcnqf05d2wkiusjam3",
+				"title": "Copper Mine",
+				"description": "Search for new copper mine",
+				"default": false,
+				"weight": 1,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 30000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "wfndxov0jyo5gn2gggzeir1p"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "m4j4yf9w0vdxvczjpmi0ruhv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "zgjerbc4pbeqf694pd7gh1e4",
+				"title": "Iron Mine",
+				"description": "New iron mine",
+				"default": false,
+				"weight": 1,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 30000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "wfndxov0jyo5gn2gggzeir1p"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "yfvcyys393czmti5hav6inyc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

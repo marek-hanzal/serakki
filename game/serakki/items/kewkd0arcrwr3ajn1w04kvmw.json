@@ -1,0 +1,194 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kewkd0arcrwr3ajn1w04kvmw",
+		"title": "Quest - Pumpkin - Tier 1",
+		"description": "Someone elsewhere has developed an urgent and probably seasonal need for pumpkins.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lr8i4gjiyumr5s2lzvvv13ov",
+				"vmdthjji13y50ytd2sfxqkfk"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "upghscvjnnxzp09urbuh5x0a"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "slildyuf8kpe4iwvtbbryctc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "s9j877qispz12d8ry9h1d4wb"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ww797h0lugbws2jsb61ldy7g",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "aa4ej7xbvxbi5twq6a8wbj5f"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "nq73xqq5xq0o2kusvgo6hek9"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "prnytwj1gcbuu2bikd4pkxqb",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "szcrmcdove0ooocfg5hj1bjm",
+				"title": "Complete Contract",
+				"artwork": "vmdthjji13y50ytd2sfxqkfk",
+				"description": "Deliver the requested goods. The contract is consumed when the trade is completed.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 15000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "kewkd0arcrwr3ajn1w04kvmw"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ddeor1k6lkpv99p1m7ympi8p"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 3,
+							"max": 3
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dd4q4ss6mjh85tvkw2tc39fv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "s5z9wc6yevl1yzs693yr1z7z",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

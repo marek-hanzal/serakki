@@ -1,0 +1,70 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cxi6tqw04dbmbdg69iecsnxi",
+		"title": "Chopped Vegetables",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"o1spog8t5737s4x8c0xn9lia"
+			]
+		},
+		"lifetime": {
+			"durationMs": 120000,
+			"enable": true,
+			"rules": []
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "aaj5jhmv6a2wsjg74yryd28r"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "pnlt3psyz5n49b775otdclwz"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-cxi6tqw04dbmbdg69iecsnxi",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dail5cu4taoh8pnt293uie0i",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

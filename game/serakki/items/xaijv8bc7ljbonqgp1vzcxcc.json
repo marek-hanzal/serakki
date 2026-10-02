@@ -1,0 +1,180 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xaijv8bc7ljbonqgp1vzcxcc",
+		"title": "Hunted Game",
+		"description": "Some raw hunted stuff you shall process",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"eptqz8nq13lmixo2304w4gyy"
+			]
+		},
+		"lifetime": {
+			"durationMs": 1200000,
+			"enable": true,
+			"rules": []
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "odt3k6pnuvjl8tk4oahruao8",
+				"title": "game",
+				"description": "Process the catch into meat, bones, a proper steak, and useful animal fat.",
+				"weight": 1,
+				"default": true,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 10000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "xaijv8bc7ljbonqgp1vzcxcc"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "v5d2dioqv0zxgjlr6wo2vgeh",
+										"quantity": {
+											"min": 2,
+											"max": 3
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "xnx83d4j7dn7gi6nn8ft7fiw",
+										"quantity": {
+											"min": 2,
+											"max": 6
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "yf53q9esw3j2x0tvnf2df5mo",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "ppl5spzpzxthy5178h8u3l1a",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "expiry-xaijv8bc7ljbonqgp1vzcxcc",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "l70n80ujrm55lpl6z2n4hcty",
+										"quantity": {
+											"min": 1,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "depletion-xaijv8bc7ljbonqgp1vzcxcc",
+				"title": "Depletion",
+				"description": "Resolves this item’s outcome when its units run out.",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "l70n80ujrm55lpl6z2n4hcty",
+										"quantity": {
+											"min": 1,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

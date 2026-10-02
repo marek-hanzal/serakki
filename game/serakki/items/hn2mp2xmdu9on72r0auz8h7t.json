@@ -1,0 +1,27 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "hn2mp2xmdu9on72r0auz8h7t",
+		"title": "Teddy Bear",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"d9af3i4h5rue0k0qqb3yine7"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lbyiwjest0kicpb3c1w5pen9"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "vzgk10o2qt8tnp177g18ab34"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

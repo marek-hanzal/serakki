@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "wqoijk2kx2c313gw99g507iw",
+		"title": "Forest",
+		"description": "Trees, tracks, noises, and things watching from between the trunks. Explorers tend to find more than wood here.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vh26v4kb2y915z79r4x5rlqs"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

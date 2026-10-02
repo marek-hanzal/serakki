@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ee74rbkuwr57op86md3fmxx9",
+		"title": "Spoiled Flower Seed",
+		"description": "Flower seed that spoiled before it ever reached the soil.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lpf2nr2ezovyrs964vcp1ucv"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "pwa7i4khtnmvijdvtfgdzyhj",
+		"title": "Dye",
+		"ui": "simple",
+		"description": "Wanna color something?",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qn8pgbnpcjt250r14xdi736h"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

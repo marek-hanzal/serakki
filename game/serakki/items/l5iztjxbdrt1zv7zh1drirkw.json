@@ -1,0 +1,1362 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "l5iztjxbdrt1zv7zh1drirkw",
+		"title": "Gardener",
+		"description": "Sells loose crop seed as the corresponding farms become available. Players can pack seed into sacks for longer storage.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"e66c5l38fesf2qr41s7335ux"
+			]
+		},
+		"maxQueueSize": 8,
+		"lines": [
+			{
+				"uid": "dkgfp6xfgb03a82eg4v47lvj",
+				"title": "Grain Seed",
+				"artwork": "d1ayn11ywpibe3taadsm2o1w",
+				"description": "Buy loose grain planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ergruphd5dah4g6ehokawt7a",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cgf3xd90ku1igebcgbe7nhct"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "j1wayaxdzxdaeh3gmwdxlj75",
+				"title": "Corn Kernels",
+				"artwork": "l0e5uz9pxz3hcwkpvwsimnr8",
+				"description": "Buy loose corn planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "yx0dq3pl2qg9blgw7itacuke",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "kz9bl0anw4tlxc5zcdakoex9"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "fu4rltzmwm8idj4llwch29u9",
+				"title": "Vegetable Seed",
+				"artwork": "ieee04h4dknay2rzmaxauq36",
+				"description": "Buy loose vegetable planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ektge0zdtcrfjhvyzz1rt2r1",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "ybm9et9f0pph5amk9mml068q"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "ekap2wti9f9hkaoq5a1necjt",
+				"title": "Fruit Seed",
+				"artwork": "ipf75brkivgc4iuzcxe2cp3j",
+				"description": "Buy loose fruit planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rt5kdthl4xt8l0i7eawdrz2p",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "avzrwr1i9lmmjqc6i8cgxxsq"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "acjvpu1fv7vlu7sbbsij9agn",
+				"title": "Cotton Seed",
+				"artwork": "fq3wkjg0iop3t862f63rctgw",
+				"description": "Buy loose cotton planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "gfzjzpvbuiim4xvsdjbmgmad",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "ijvxkfutjp5xaehjlrv6boze"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "momtdctuh3o54vn1xp48s3l6",
+				"title": "Flax Seed",
+				"artwork": "pvnig6yhiafdqvz5wzetyu90",
+				"description": "Buy loose flax planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rlhzroboxe2mq3o17qp6xdii",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "ygc2o7a5olfq37sgeqdiqk7u"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "dmny3lbf0afyq2sueonixvwm",
+				"title": "Grass Seed",
+				"artwork": "cicup6s227nl6jn9tfbbi646",
+				"description": "Buy loose grass planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ozfmqxgjf5bi773f5eevbmjv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "o11xz4pk3e33wucuilh71ema"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "uquekh5gsdauv5xa1yigkbyn",
+				"title": "Herb Seed",
+				"artwork": "q6qyc5ap9tfcluhe71xv35k0",
+				"description": "Buy loose herb planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "bliodqquuhc197cofsqoivwi",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "m3vmxky6ih04sumyrmlja6jz"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "kz1i3v7an5uh8ljwhptww3dl",
+				"title": "Flower Seed",
+				"artwork": "wt86q7jnjcydsa6g2m5hjkyz",
+				"description": "Buy loose flower planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "wnid4hnj4otsi08b33m3k53n",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "g7swy27j2dvvktfcwhjpu8su"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "lniagjewghph6f495jfwkcqw",
+				"title": "Pumpkin Seed",
+				"artwork": "qf9z8jyll2gr7i9rycs20vu2",
+				"description": "Buy loose pumpkin planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "zr32zq8n2t1ddvbk4sh9wjf2",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "liqtyae3co1o60pb9smqopbs"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "ru7azcadt3kwzsmssdel99zo",
+				"title": "Grape Seed",
+				"artwork": "nubw6c3qa38035b8frx5d6tz",
+				"description": "Buy loose grape planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "o2y57smpozsjnhr8gvpleec5",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "rb7pnj8nmrfjg8bpj68iwxe2"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "knc8kh9z17r4s9b1h92heoam",
+				"title": "Hop Seed",
+				"artwork": "n40ohyaajnc7wz9vqm844jmj",
+				"description": "Buy loose hop planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "cyb3k6i7mw89cl2yzcdmr68h",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "kdm0eok43ogyliq9vrkt4f48"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "m0gchasuxfxbrsxbolwt0gx0",
+				"title": "Rapeseed Seed",
+				"artwork": "sy8j1ma0406rcd4jcsfq5fi6",
+				"description": "Buy loose rapeseed planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "mo1q5qbhyrp5xs5nf8e5ztga",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "bytaiaqvo87umpgxqr5s0d9n"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "j99wwuc1e2rw74vy4r6nnm8f",
+				"title": "Sunflower Seed",
+				"artwork": "qalzit0de3z3qrn3oilifzvn",
+				"description": "Buy loose sunflower planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "n3yuyf1v3wij23civy92sid5",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "pvfsx02l7omudco7ntq9ajb5"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "mmp1z67vwh3rvqv54kr1orlm",
+				"title": "Sugar Beet Seed",
+				"artwork": "skvrd04nekh91j5w9s1poksv",
+				"description": "Buy loose sugar beet planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ld7ruv60530ce3ckgm7xt9v5",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "qf0pynrjmeljpim50y9ufqf9"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "j4524padodp2u33tul3uv2ik",
+				"title": "Sugar Cane Seed",
+				"artwork": "s25xwr30i2cssto6upbr3j2u",
+				"description": "Buy loose sugar cane planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "bks5ojvarsvotmt0kxwzq2dw",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "yu3m37mc19ntqnxfcyp998g1"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "otoklad4vdyumncvmkopr4sg",
+				"title": "Coffee Seed",
+				"artwork": "dbb4lzwit1iojmegwsj95vf8",
+				"description": "Buy loose coffee planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "txe7uezwpl8qrky0bjtkpmov",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "hrf8sm66jzt3ru6knu93v8dp"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "eusyhjjmznp0nd8brt3dilk2",
+				"title": "Cacao Seed",
+				"artwork": "fhk5h5usbsy71iejhlrzkicb",
+				"description": "Buy loose cacao planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "i35fpbp78kc9a8ftxyn9p32t",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "g4i7nd7bcrw4at87w3qrb0ze"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "pne3tln4wr1pxqycyp6uvxow",
+				"title": "Dye Plant Seed",
+				"artwork": "mqv8mdh47m0cztboppkud762",
+				"description": "Buy loose dye plant planting seed.",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5z9wc6yevl1yzs693yr1z7z"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "qaf7ddmbr73lh9bwpaq7k6rv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "ezjhi2dvvkca0fuhhzjstfv7"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					}
+				]
+			},
+			{
+				"uid": "oxgx364mjwi0d2800cd57d67",
+				"title": "Gardener Blueprint",
+				"artwork": "so7r094glj6wfe6yoveiclrg",
+				"description": "Sketch plans for another Gardener.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 15000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "v5zba4p6b0dvsiikbp9ahnc8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

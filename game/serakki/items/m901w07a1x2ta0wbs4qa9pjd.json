@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "m901w07a1x2ta0wbs4qa9pjd",
+		"title": "Poison Jar",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"myvigrx2qh8oy0ul7pnn05tj"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

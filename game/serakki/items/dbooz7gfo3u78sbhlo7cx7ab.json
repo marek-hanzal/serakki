@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "dbooz7gfo3u78sbhlo7cx7ab",
+		"title": "Spoiled Cutting Board With Bread",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"sj4xswc1gzhjlrxy61h6qdis"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

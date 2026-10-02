@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "j0u4yvzqrle5wc7ce76ufbvr",
+		"title": "Shredded Paper",
+		"description": "Formerly useful paperwork, now professionally redesigned by a dog. Still technically paper, just much less ambitious.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"wqi6i488qg71aslxfa6t8qat"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "s9j877qispz12d8ry9h1d4wb"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "r4nvq67hagymzk7xhl6cqa4v"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

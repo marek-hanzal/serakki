@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "sogbloy6favyawf7m7ww5cai",
+		"title": "Laboratory Glassware With Coffee",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zi26p7cu0csvu5r9dkgpk31d"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

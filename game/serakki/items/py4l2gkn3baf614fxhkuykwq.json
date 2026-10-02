@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "py4l2gkn3baf614fxhkuykwq",
+		"title": "Steam Dye Workshop",
+		"ui": "simple",
+		"description": "Dye",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"dtyzqm8vy9e1d0m59e2u46jr"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

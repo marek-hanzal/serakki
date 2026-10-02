@@ -1,0 +1,50 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "paper",
+		"title": "Paper - Tier 1",
+		"description": "Civilization runs on wood, stone, and paperwork. Mostly paperwork. Blueprints, notes, and better ideas all need somewhere to be written.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"paper"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "burning-campfire"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ash",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

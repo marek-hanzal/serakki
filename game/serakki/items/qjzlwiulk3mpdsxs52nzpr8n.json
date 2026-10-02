@@ -1,0 +1,51 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "qjzlwiulk3mpdsxs52nzpr8n",
+		"title": "Honey",
+		"ui": "simple",
+		"description": "So sweet",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"q4cjeuuzlxo4s66fa8ij9e8b"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "yrzlnmew6w1t0750olwnte0b"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "w3x58j053qf9fgq90wqqtylq",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "v2fk4i47i7709z9r3ah8wjzk"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,272 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "emyfwxfa8g1gi9iwj7v9rzru",
+		"title": "Forester",
+		"description": "Keeps basic forestry renewable: plants trees from seed beside established Forest, searches Forest for new seed, and can consolidate three trees into a new Forest.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"fg49qoxb45alma2nc715rspz"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "ca84ye5yxo1vyfkmwad44gpz",
+				"title": "Plant Tree",
+				"artwork": "v8g54zmhycj9vahfol4yragc",
+				"description": "Use a loose Tree Seed while working beside an established Forest. The Forester plants the new tree somewhere suitable on the board.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": false,
+				"runtimeMs": 20000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ewryv1f1y34haaa2rbje04fz"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "czmjliygl2qrfhjah60xo2me",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "Place the Forester next to a Forest.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "wqoijk2kx2c313gw99g507iw"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "kwwc6uaubagpn3oe75xgn44g",
+				"title": "Plant Tree From Sack",
+				"artwork": "v8g54zmhycj9vahfol4yragc",
+				"description": "Use stored Tree Seed while working beside an established Forest. The sack survives the indignity and comes back empty.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": false,
+				"runtimeMs": 20000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "t8ein7cobnouj8bb2hek6jhy"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "czmjliygl2qrfhjah60xo2me",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "mroh4s4rsygi6qlncjqbqu2k",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "Place the Forester next to a Forest.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "wqoijk2kx2c313gw99g507iw"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "k4cambehkk02wsnl2wkqoxpj",
+				"title": "Search For Tree Seed",
+				"artwork": "vh26v4kb2y915z79r4x5rlqs",
+				"description": "Search a nearby Forest for viable seed. Each trip has a 25% chance to find one.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": false,
+				"runtimeMs": 30000,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "chance",
+								"chance": 0.25,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ewryv1f1y34haaa2rbje04fz",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "Place the Forester next to a Forest.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "wqoijk2kx2c313gw99g507iw"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "ynxfuk0zy9k2pc3cmbrddnuc",
+				"title": "Establish Forest",
+				"artwork": "vh26v4kb2y915z79r4x5rlqs",
+				"description": "Turn three existing trees into a permanent Forest. It is less magic than admitting that three trees have become somebody's management problem.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 60000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "czmjliygl2qrfhjah60xo2me"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 3,
+							"max": 3
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "wqoijk2kx2c313gw99g507iw",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

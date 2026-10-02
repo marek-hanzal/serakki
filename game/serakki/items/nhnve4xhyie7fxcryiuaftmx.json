@@ -1,0 +1,30 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "nhnve4xhyie7fxcryiuaftmx",
+		"title": "Treasure Chest - Tier 5",
+		"ui": "default",
+		"description": "Quite luxury stuff",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rm5lixsgpxzenlmvi7ujc269"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "nasdupnwjhfhiawvkv7oq10s",
+				"title": "New stash line",
+				"description": "Describe what this stash line consumes and produces.",
+				"default": true,
+				"weight": 1,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": []
+			}
+		]
+	}
+}

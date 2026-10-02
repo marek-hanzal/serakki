@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kczhu2w8uvek2y4j1jv52lro",
+		"title": "Bricks",
+		"ui": "simple",
+		"description": "Just building material",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ls198wp6flnlid91g48mgwad"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "z5ag5z87p47q90osssbnz596",
+		"title": "Linen Sewing Kit",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"tggueamdbed2qbg06lmqp3eo"
+			]
+		},
+		"units": {
+			"amount": 8
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "jqlpx0bdgoca771jlxmqoniy"
+				},
+				"action": "spend",
+				"effect": "replace",
+				"result": "txeu4cnpp7fqele4z2i1jzzz"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

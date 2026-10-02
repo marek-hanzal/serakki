@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "hqqtqugyyvkvinxwebfelmsg",
+		"title": "Diamond",
+		"ui": "simple",
+		"description": "You're incredibly rich!",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ayjfyml4stbg232v4af4fjgy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

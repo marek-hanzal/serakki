@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yand871uh3q5xpsthvkzhnzf",
+		"title": "Sack With Milk",
+		"ui": "simple",
+		"description": "It cannot hold it. Oops",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zsymte69qk3rvehbchscmogv"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

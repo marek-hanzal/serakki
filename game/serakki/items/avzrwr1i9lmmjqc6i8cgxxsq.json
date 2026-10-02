@@ -1,0 +1,196 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "avzrwr1i9lmmjqc6i8cgxxsq",
+		"title": "Fruit Farm",
+		"description": "Operates nearby fruit garden and prepares new growing plots.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"pwz8m2ffgyrsrfopn2bmm8w1"
+			]
+		},
+		"maxQueueSize": 4,
+		"lines": [
+			{
+				"uid": "djevnl1eu6r1usq3txnbx8w5",
+				"title": "Fruit",
+				"description": "Harvest produce from a nearby planted fruit garden and pack it into an empty crate. Supply one bucket of water; the empty bucket is returned.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 30000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "target"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "wxel4ai66qf93a1wn310yp95"
+							},
+							"distance": "close"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "oi2iydyb9hhf1nt7wdra2hg9"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s9j877qispz12d8ry9h1d4wb"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "yrzlnmew6w1t0750olwnte0b",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "ww797h0lugbws2jsb61ldy7g",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "oultgldr08psrixneyyj38ky",
+				"title": "Prepare Fruit Garden",
+				"artwork": "xwzvezb9ewectwm016e5vln7",
+				"description": "Prepare a new empty growing plot.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 24000,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "lidli1atre8yu8ew4avdkcf2",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "r2dxrqls1su96l3jzadqgc4y",
+				"title": "Fruit Farm Blueprint",
+				"artwork": "so7r094glj6wfe6yoveiclrg",
+				"description": "Sketch plans for another Fruit Farm.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 15000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tf15sc936rptupo328bapwod",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,120 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kpjqlrmcoc2c503wp1kr0m6v",
+		"title": "Foundry",
+		"ui": "default",
+		"description": "Industrial",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"cgzrahlcwpe0ik1nkl7akim8"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "ofh8ety6tz4siepdqdnksrba",
+				"title": "Iron Ingot",
+				"description": "Make an iron ingot",
+				"default": false,
+				"weight": 1,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 26000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "auytswhc89z64o4fm0f7swj7"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 4,
+							"max": 4
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "i0lolk9ls7gqgyxclbpscfg2",
+										"quantity": {
+											"min": 1,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "kwherb5sfxbinhbaoltt34s7",
+				"title": "Copper Ingot",
+				"description": "Copper stuff",
+				"default": false,
+				"weight": 1,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 28000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ahl16lhzbb05zw0kexi92r12"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 4,
+							"max": 4
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "q68zwrmfnp4ld3hey4iph973",
+										"quantity": {
+											"min": 1,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

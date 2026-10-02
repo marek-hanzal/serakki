@@ -1,0 +1,156 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "iod02z80dgxlbkm3inzi84gp",
+		"title": "Sick Chicken",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gzw9pd0xcl2a5kg6zqzr0zly"
+			]
+		},
+		"interval": {
+			"intervalMs": 30000
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "mb0axks497ek1b6u0hrlkdtt",
+				"title": "Idle",
+				"description": "The sick chicken barely moves.",
+				"trigger": "clock-interval",
+				"weight": 28,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": []
+			},
+			{
+				"uid": "hj9fqr5z6jfclu0rkearg6ee",
+				"title": "Wander",
+				"artwork": "gzw9pd0xcl2a5kg6zqzr0zly",
+				"description": "Wanders nearby.",
+				"trigger": "clock-interval",
+				"weight": 2,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "near-close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "i4afv9ntilo3vq8lzkelviee",
+				"title": "Die",
+				"description": "The animal may not survive its condition.",
+				"trigger": "clock-interval",
+				"weight": 4,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "iod02z80dgxlbkm3inzi84gp"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "qqdg51f7vcqr2v9l6u4fanpf",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "k4u06rofae6a838w0oghjcmd",
+				"title": "Spread Disease",
+				"artwork": "fnom9s6mxxkza9m7iahgp5k9",
+				"description": "The sick animal may contaminate its immediate surroundings.",
+				"trigger": "clock-interval",
+				"weight": 4,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "siugkd1lhwym2fqb49j4z0r5",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

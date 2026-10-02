@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "boc9n026tn3h3pumad7nx2zi",
+		"title": "Arrow Right",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"wfgl8iv1n1y23tj999dtynl8"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

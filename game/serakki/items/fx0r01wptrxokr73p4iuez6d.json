@@ -1,0 +1,316 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "fx0r01wptrxokr73p4iuez6d",
+		"title": "Well Fed Pig",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"i8jkqbjmmwntijvtspmgeqnu"
+			]
+		},
+		"interval": {
+			"intervalMs": 30000
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "smtap0x8fq2z5hzc1vgmr0qs",
+				"title": "Idle",
+				"description": "The well fed pig is extremely comfortable.",
+				"trigger": "clock-interval",
+				"weight": 22,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": []
+			},
+			{
+				"uid": "kunbm16gralfdu2uyif0eqy0",
+				"title": "Wander",
+				"artwork": "i8jkqbjmmwntijvtspmgeqnu",
+				"description": "Wanders nearby.",
+				"trigger": "clock-interval",
+				"weight": 3,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "near-close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "xjgt4xipdhszeyrh3mxwuc8j",
+				"title": "Digest",
+				"description": "Eventually the meal is processed.",
+				"trigger": "clock-interval",
+				"weight": 6,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "fx0r01wptrxokr73p4iuez6d"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "jx5gnntoo4aj7rxf3eq32lun",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "l70n80ujrm55lpl6z2n4hcty",
+										"quantity": {
+											"min": 3,
+											"max": 5
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "uqgp985ffmcywm1yced9cehz",
+				"title": "Get Sick",
+				"description": "The pig may become sick.",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "fx0r01wptrxokr73p4iuez6d"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dam5m08hg2zeru2qjfrwyqeq",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "ps8o1nb8soauefgyjxkfld41",
+				"title": "Disease Exposure",
+				"artwork": "fnom9s6mxxkza9m7iahgp5k9",
+				"description": "Nearby disease increases the chance of illness.",
+				"trigger": "clock-interval",
+				"weight": 8,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "fx0r01wptrxokr73p4iuez6d"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dam5m08hg2zeru2qjfrwyqeq",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "siugkd1lhwym2fqb49j4z0r5"
+									},
+									"distance": "near-close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "ksvq05vg4jr24qx1q90y96qq",
+				"title": "Plague Exposure",
+				"artwork": "j23vl46e91a44u0vt6qlcojt",
+				"description": "Nearby plague increases the chance of illness.",
+				"trigger": "clock-interval",
+				"weight": 16,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "fx0r01wptrxokr73p4iuez6d"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dam5m08hg2zeru2qjfrwyqeq",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cdzjb2w5wnfeljcp1inxrgz9"
+									},
+									"distance": "near-close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			}
+		]
+	}
+}

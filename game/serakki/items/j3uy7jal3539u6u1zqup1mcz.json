@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "j3uy7jal3539u6u1zqup1mcz",
+		"title": "Arrows - Tier 1",
+		"description": "A single finished arrow. Hunters consume these one at a time; keeping them separate makes ammunition an actual resource instead of a decorative bundle.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ly2ok9x7ycs4tqxld51i8e3b"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "j3uy7jal3539u6u1zqup1mcz"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "cqrox9wwfhqhvlkxvc7vi505"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

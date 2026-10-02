@@ -1,0 +1,60 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ppyp6pjf6uqnjegb6q5l9d9o",
+		"title": "Cotton",
+		"description": "Fluffy",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"nqv6tudvc1zw07qkus8ibcm8"
+			]
+		},
+		"lifetime": {
+			"durationMs": 3600000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-ppyp6pjf6uqnjegb6q5l9d9o",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "jrzbpt7rltb9xv6olz8hbhsw",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "nl86ut5kjaf2m0mxf3hpl6d3",
+		"title": "Spoiled Herb Seed",
+		"description": "Herb seed that spoiled before it ever reached the soil.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"dtkzuplclc5mv2bjzbm5k42z"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

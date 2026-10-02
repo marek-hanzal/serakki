@@ -1,0 +1,71 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ewryv1f1y34haaa2rbje04fz",
+		"title": "Tree Seed",
+		"description": "A loose tree seed. Keep it, bag it, or hand it to a Forester before time turns ambition into compost.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zpewid5mdjkfoo03z2bg8nj1"
+			]
+		},
+		"lifetime": {
+			"durationMs": 900000,
+			"enable": true,
+			"rules": []
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "mroh4s4rsygi6qlncjqbqu2k"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "t8ein7cobnouj8bb2hek6jhy"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-ewryv1f1y34haaa2rbje04fz",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dwzuz9t781terc5krgoi95k8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

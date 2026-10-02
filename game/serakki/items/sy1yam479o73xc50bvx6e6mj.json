@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "sy1yam479o73xc50bvx6e6mj",
+		"title": "Industrial Chemicals",
+		"ui": "simple",
+		"description": "Be careful, it may go kaboom",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"j4kby8eabeaki8wbqb9y2qfk"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

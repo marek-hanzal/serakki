@@ -1,0 +1,367 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "akdfqjm4paxik6tsi93zurih",
+		"title": "Farmers Market",
+		"description": "A trade hub where outside demand turns local agricultural surplus into contracts, imports, and occasional valuables.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ffbzxdufwade6ssq81so5b9z"
+			]
+		},
+		"interval": {
+			"intervalMs": 90000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "w53sik0fjax9qs8263i54n6g",
+				"title": "No New Contract",
+				"description": "No useful trade offer arrives this time. As more trade categories unlock, the market naturally becomes busier.",
+				"trigger": "clock-interval",
+				"weight": 32,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": []
+			},
+			{
+				"uid": "w7n5l90q5f280ss610fbssi5",
+				"title": "Grain Tier 1",
+				"artwork": "dymcjezdhim4qja2uftf90l6",
+				"description": "A possible grain tier 1 contract arrives from outside the settlement.",
+				"trigger": "clock-interval",
+				"weight": 4,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "gjo9f51k3xuq7kjkbng1p7n5",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cgf3xd90ku1igebcgbe7nhct"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "lu45oh8ijdeggtallql1taj3",
+				"title": "Vegetables Tier 1",
+				"artwork": "np1dwla0c2u3ym90ufqmfnzu",
+				"description": "A possible vegetables tier 1 contract arrives from outside the settlement.",
+				"trigger": "clock-interval",
+				"weight": 3,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "hqy2lvzpaqrmdfy3uchet5lk",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "ybm9et9f0pph5amk9mml068q"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "jjynikeitm0tjdi0pe37oppe",
+				"title": "Fruit Tier 1",
+				"artwork": "uy7kf2yffldzm1s74bjzt85n",
+				"description": "A possible fruit tier 1 contract arrives from outside the settlement.",
+				"trigger": "clock-interval",
+				"weight": 3,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "i9yx4ix89kachdhflod81b7r",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "avzrwr1i9lmmjqc6i8cgxxsq"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "z8utmkioovtt9wsxfubiq859",
+				"title": "Wool Tier 1",
+				"artwork": "ji2qow3knphzdbb40vgh7lef",
+				"description": "A possible wool tier 1 contract arrives from outside the settlement.",
+				"trigger": "clock-interval",
+				"weight": 3,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "a7501nhp6qdlp81jh6gpab2r",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cge5cvtkheqw9irq4gje6yn5"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "s6wocxv0o8zsss0739tq4wt3",
+				"title": "Pumpkin Tier 1",
+				"artwork": "vmdthjji13y50ytd2sfxqkfk",
+				"description": "A possible pumpkin tier 1 contract arrives from outside the settlement.",
+				"trigger": "clock-interval",
+				"weight": 2,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kewkd0arcrwr3ajn1w04kvmw",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "liqtyae3co1o60pb9smqopbs"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "a7xzmem6df4z0s6y7um28m02",
+				"title": "Wool Tier 2",
+				"artwork": "ji2qow3knphzdbb40vgh7lef",
+				"description": "A possible wool tier 2 contract arrives from outside the settlement.",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "gmys7a2t78foxskdeoxdnmos",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cge5cvtkheqw9irq4gje6yn5"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "ijvxkfutjp5xaehjlrv6boze"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			}
+		]
+	}
+}

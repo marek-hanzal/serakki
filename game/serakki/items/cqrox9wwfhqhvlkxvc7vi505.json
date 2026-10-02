@@ -1,0 +1,81 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cqrox9wwfhqhvlkxvc7vi505",
+		"title": "Arrows - Tier 2",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"u1tr757s4hd5u5bwg5kpe70e"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "cqrox9wwfhqhvlkxvc7vi505"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "kcvboi9av84x20m0butjrmtx"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "lb1zvkupa5jm2y2q5pbswxtz",
+				"title": "Split",
+				"description": "Split",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 5000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "cqrox9wwfhqhvlkxvc7vi505"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "j3uy7jal3539u6u1zqup1mcz",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

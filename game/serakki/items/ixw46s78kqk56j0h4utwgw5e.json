@@ -1,0 +1,114 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ixw46s78kqk56j0h4utwgw5e",
+		"title": "Pickaxe",
+		"description": "For persuading stone deposits that they were never meant to stay whole. Rocks remain unconvinced but eventually cooperate.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"m0wjx2shzejisgn1ei12t9dc"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "qs3o90ajldud08tpnx0wcxku"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "i1uq4hi5j80c2fdgn1ockshg",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "hds0v0xcckj5gcyzuwv8ujg8"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "m5mszx67xwvasx9gjf92ejym"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "qvjicvykpbmp1bdxxrscxnul",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "hds0v0xcckj5gcyzuwv8ujg8"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hds0v0xcckj5gcyzuwv8ujg8"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "b1z61l4bbwdtc75nt189hzze",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "spend"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

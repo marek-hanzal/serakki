@@ -1,0 +1,77 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zp57lxcpee2yoxpvhrwvp9pq",
+		"title": "Air Purifier",
+		"ui": "default",
+		"description": "Fresh air",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zlhm7kgng8kl0c9amf9ursyj"
+			]
+		},
+		"maxQueueSize": 12,
+		"lines": [
+			{
+				"uid": "v5w55b8l1zh6scx0n4li3hyc",
+				"title": "Purify Air",
+				"description": "Takes ugly air-pollution and make the air clean again",
+				"default": true,
+				"weight": 1,
+				"show": true,
+				"enable": false,
+				"runtimeMs": 30000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "nh9tf1n52h19igah115s36jk"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 4
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "target"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ezgt6azowldg68m4m0j3wwy8"
+							},
+							"distance": "close"
+						}
+					}
+				],
+				"rules": [
+					{
+						"hint": "You need air-filter to make this work",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "ezgt6azowldg68m4m0j3wwy8"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			}
+		]
+	}
+}

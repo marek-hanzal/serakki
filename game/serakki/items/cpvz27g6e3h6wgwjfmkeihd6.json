@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cpvz27g6e3h6wgwjfmkeihd6",
+		"title": "Spoiled Jar",
+		"ui": "simple",
+		"description": "Maybe you don't want have this stored in the shelf. It may also walk away by itself",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"h0f8dvmegglqwk9jpoqkle07"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

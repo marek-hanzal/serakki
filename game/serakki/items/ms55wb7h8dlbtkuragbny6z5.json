@@ -1,0 +1,84 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ms55wb7h8dlbtkuragbny6z5",
+		"title": "Scriptorium",
+		"description": "Book maker",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"eo3oa9ev3f2bvpyssspodx87"
+			]
+		},
+		"maxQueueSize": 4,
+		"lines": [
+			{
+				"uid": "q766ruvne6qmni2fl3mzu8gp",
+				"title": "Book - Tier 1",
+				"description": "You can order a book",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 30000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "aypezdd5mxtcclnmhi7kphyv"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ooiwjpnx0wgz8wnhvgp342hj",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "well-with-water-bucket",
+		"title": "Empty Well With Water Bucket",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"well-with-water-bucket"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

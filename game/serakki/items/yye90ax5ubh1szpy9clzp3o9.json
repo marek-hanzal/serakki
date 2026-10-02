@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yye90ax5ubh1szpy9clzp3o9",
+		"title": "Stone Block",
+		"ui": "simple",
+		"description": "It's squarish.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bu70ua4etisvo6qz4lv1jz61"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

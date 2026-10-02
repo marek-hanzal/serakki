@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xnhzgd7zmbzlpxipmxnfhe9c",
+		"title": "Spoiled Flax",
+		"ui": "simple",
+		"description": "Offline threads",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"btwrax5avub40chn4h2e85op"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

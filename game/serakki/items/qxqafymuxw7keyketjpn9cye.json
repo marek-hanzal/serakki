@@ -1,0 +1,37 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "qxqafymuxw7keyketjpn9cye",
+		"title": "Feather",
+		"description": "Piece of arrow. Or piece of writing tool",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"iethq6o376vlhref0l6vgzxy"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "jx5gnntoo4aj7rxf3eq32lun"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "mqmvl8hdiena7ezt7ivuleze"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "kbjdar1ildhy9em7xli47k0l"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "j3uy7jal3539u6u1zqup1mcz"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

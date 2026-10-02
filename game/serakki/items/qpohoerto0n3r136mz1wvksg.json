@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "qpohoerto0n3r136mz1wvksg",
+		"title": "Spoiled Cheese",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"m3yfxk5oobogj9aksm6m8gg6"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

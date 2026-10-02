@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vesq5ze0gurvc5trk50seuej",
+		"title": "Cotton Fiber",
+		"ui": "simple",
+		"description": "Fiber. Cotton",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"j44e4i8cy86358evye1cz128"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

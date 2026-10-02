@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "szrn629ot3yf9fc0pdam7dkl",
+		"title": "Spoiled Bucket",
+		"ui": "simple",
+		"description": "Ugly",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vnga7xwtzmf6mboaqzwlwh92"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

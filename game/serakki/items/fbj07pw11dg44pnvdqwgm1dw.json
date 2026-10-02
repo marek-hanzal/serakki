@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "fbj07pw11dg44pnvdqwgm1dw",
+		"title": "Bed Wine",
+		"ui": "simple",
+		"description": "Don't lick it",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"jukl87rpe04el6vhw9t2mmyt"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

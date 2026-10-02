@@ -1,0 +1,112 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mnlaqzcefea2pashxwbqvq6e",
+		"title": "Empty Sheep Pen",
+		"description": "An empty enclosure waiting for the next group of animals to arrive.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"tmn25bjuu0boas6t86ag239h"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "wxar2d5kuzn6nzf9qyc76a8r",
+				"title": "Stock Sheep Pen",
+				"artwork": "gzmgh8zm5rqimmud53xfuiyh",
+				"description": "Provide starter feed and water so the enclosure can be stocked with animals.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 36000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "mnlaqzcefea2pashxwbqvq6e"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "e2pone4zse5ngt9nass0nzfy"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s9j877qispz12d8ry9h1d4wb"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "r2y0wgdu2zxdboof3lqs4bg0",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "ww797h0lugbws2jsb61ldy7g",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tuxpnq2m8g5kjnl4n2lu8znt",
+		"title": "Dirty Knife",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ef5s2q1xxgglpcwe3hyg3b72"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

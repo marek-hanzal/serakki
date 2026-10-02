@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mhxzunsd89yww1hdkfb886e2",
+		"title": "Architect - Tier 1",
+		"description": "The settlement has discovered architecture as a service. Once a building exists, the Architect can draw another copy without bothering the Townhall again.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"aj95mj8sdw2q1ciy8ifjzsyq"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

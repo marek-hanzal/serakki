@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "c43ij1yu1c9lfbhjc7gbc7dd",
+		"title": "Soap",
+		"ui": "simple",
+		"description": "You can clean yourself",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rrz767kltf7lcok12vdhhlqs"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "osmpflow443kpnve1hfl6x3e"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "osvxwuyh6iy0achwcuujk97b"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

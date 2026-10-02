@@ -1,0 +1,51 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "j8d36shyw3d5sp0jd2bqtkd7",
+		"title": "Cauldron With Beeswax",
+		"ui": "simple",
+		"description": "Try to make it warm",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"x0kagt175iu6n8gzq2itcx04"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "nq73xqq5xq0o2kusvgo6hek9"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "bo9nafcuzyb3p0g3h4sz6c9r",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "fenhlvaj45ssocm5r935nqli"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

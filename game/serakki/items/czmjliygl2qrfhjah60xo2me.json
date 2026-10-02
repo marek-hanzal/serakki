@@ -1,0 +1,57 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "czmjliygl2qrfhjah60xo2me",
+		"title": "Tree",
+		"description": "A tree. Ten useful units of wood, shade, and poor long-term planning. Fully depleting one returns a Tree Seed so forestry can be renewed instead of merely regretted.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"v8g54zmhycj9vahfol4yragc"
+			]
+		},
+		"units": {
+			"amount": 10
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "e48074a38a664c209e80c979",
+				"title": "Depletion",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ewryv1f1y34haaa2rbje04fz",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

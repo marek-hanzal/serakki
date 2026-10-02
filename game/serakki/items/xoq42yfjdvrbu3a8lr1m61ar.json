@@ -1,0 +1,50 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xoq42yfjdvrbu3a8lr1m61ar",
+		"title": "Laboratory Glassware With Wine",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"adqlq3rbszvtyf8c7lu89oy5"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ppvb7bkeybasw9j45yv9zk6n"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "c8k56ppmzlav98mdhrqtkq5v",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "fbj07pw11dg44pnvdqwgm1dw"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

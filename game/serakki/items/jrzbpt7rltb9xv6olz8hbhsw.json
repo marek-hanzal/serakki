@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "jrzbpt7rltb9xv6olz8hbhsw",
+		"title": "Spoiled Cotton",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"upvy5pc428q6xmuogerazur0"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

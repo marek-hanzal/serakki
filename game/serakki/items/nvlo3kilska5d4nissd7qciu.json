@@ -1,0 +1,69 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "nvlo3kilska5d4nissd7qciu",
+		"title": "Leprechaun",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"h6djcbrg16r63asyjcl6m0nt"
+			]
+		},
+		"lifetime": {
+			"durationMs": 120000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-nvlo3kilska5d4nissd7qciu",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "gknt8tkntf6cx7a4vb5jre1j",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "s5z9wc6yevl1yzs693yr1z7z",
+										"quantity": {
+											"min": 4,
+											"max": 8
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

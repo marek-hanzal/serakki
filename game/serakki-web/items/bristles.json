@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "bristles",
+		"title": "Boar Bristles",
+		"ui": "simple",
+		"description": "Core item for making other things clean",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bristles"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "trimmed-dirty-brush"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "brush"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

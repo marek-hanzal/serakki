@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "jmxqka9ts9p3opsnh7elkdkc",
+		"title": "Dirty Pot",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qfoe8l7mn5ccmp2a048q3954"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

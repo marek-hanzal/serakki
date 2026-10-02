@@ -1,0 +1,51 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "hx0ef3bks4nqw18y9q9qn8w0",
+		"title": "Clay Bowl With Beer",
+		"ui": "simple",
+		"description": "Beer inside (tm)",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lhji928di04mcw7v6wpp4j1h"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ppvb7bkeybasw9j45yv9zk6n"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "bqry0ngea4bhamfkgncovhgr",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "mg3vqfyp0l6reluw9f05lnet"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

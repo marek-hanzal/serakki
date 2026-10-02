@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "iyrlxmyyyzsd1jhlqzkfr0q2",
+		"title": "Spoiled Pancake",
+		"ui": "simple",
+		"description": "No-yummi",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"jf3umcybtd4n6cfpab92pqse"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,95 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "dq7gkgjxf7erne89gr8fvrxh",
+		"title": "Sack With Rapeseed Seed",
+		"description": "A sack of rapeseed seed, marked with the crop it is meant to grow.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"sfm9b0sq4dvcqsbtifxpibec",
+				"eau4xgy20liyishcjkgrzpht"
+			]
+		},
+		"lifetime": {
+			"durationMs": 2700000,
+			"enable": true,
+			"rules": []
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "pfpwon1x53qp5sgf1usb0zck"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "mroh4s4rsygi6qlncjqbqu2k",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "lmnh1x5m8bk40sk8xq5qe6w5"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-dq7gkgjxf7erne89gr8fvrxh",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ebepo6ezk56mp0419gksd5hz",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

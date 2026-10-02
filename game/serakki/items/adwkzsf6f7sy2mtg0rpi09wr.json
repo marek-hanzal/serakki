@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "adwkzsf6f7sy2mtg0rpi09wr",
+		"title": "Waste",
+		"ui": "simple",
+		"description": "Not a useful stuff. You should get rid of it.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"iq38xai1uzr31nff9p5z0w7z"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ecihjakbzjlagfsrswt4cdji"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "rlu8j1ab449tif0zotlwervi"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

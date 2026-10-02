@@ -1,0 +1,57 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "f6g1qfue0p6bochjsgdtcnva",
+		"title": "Pig Pen",
+		"description": "A populated pig pen holding pigs that can be released one at a time.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"f5j5vbmok6nbfnxj8mvf8i3h"
+			]
+		},
+		"units": {
+			"amount": 8
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "a3e7ff6dba464995ad2375c7",
+				"title": "Depletion",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tp8elp5lpun7bpz4evjysk2m",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

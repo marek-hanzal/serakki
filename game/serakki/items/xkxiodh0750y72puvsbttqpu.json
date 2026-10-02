@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xkxiodh0750y72puvsbttqpu",
+		"title": "Luxury Furniture",
+		"ui": "simple",
+		"description": "Quite an expensive stuff",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"liytdseaxhcuab1j7ilz2n27"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

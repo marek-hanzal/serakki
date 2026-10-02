@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ezi3rwsw4oigy4kqlnv2czdx",
+		"title": "Gold Ore",
+		"ui": "simple",
+		"description": "Wanna be goldish?",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"e61c3yhqmcw656fbs880cqu1"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

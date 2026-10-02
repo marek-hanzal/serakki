@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "t7w9diqyw8z45am6sx6jlot0",
+		"title": "Civilian Clothes",
+		"ui": "simple",
+		"description": "Common clothes",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"u2o99aax970id2o9hpxevpqs"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

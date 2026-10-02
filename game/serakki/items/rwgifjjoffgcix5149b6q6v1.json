@@ -1,0 +1,92 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "rwgifjjoffgcix5149b6q6v1",
+		"title": "Firewood",
+		"description": "Wood with a much clearer career plan: burn. Keeps camps warm, fires alive, and eyebrows occasionally negotiable.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"fzrsaj4d5tqdwwv0gg6b02mg"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "fenhlvaj45ssocm5r935nqli"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rp06r6pjrhyhxxkujos2r1md",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "our0pxaqz9ce08z8tdyhek44"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "pektmrtnnwg2te0zso1ezkwc"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "yofqa330f03b3dexsmde5aeu"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "drj72ef3yia0euytyg2e1jal"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rp06r6pjrhyhxxkujos2r1md",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "yofqa330f03b3dexsmde5aeu"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

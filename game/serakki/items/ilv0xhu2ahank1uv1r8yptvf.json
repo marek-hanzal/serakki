@@ -1,0 +1,70 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ilv0xhu2ahank1uv1r8yptvf",
+		"title": "Herbs",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rd9j62ipfnoozxwf7x4fda20"
+			]
+		},
+		"lifetime": {
+			"durationMs": 1200000,
+			"enable": true,
+			"rules": []
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "j6yw3lcs1v7er66t6lzsjed2"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "gei0ts23utvtz6qx38cw2mpy"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-ilv0xhu2ahank1uv1r8yptvf",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "n8tqfduybhtght3tc2ohj67z",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

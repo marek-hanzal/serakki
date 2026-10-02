@@ -1,0 +1,51 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "eyekjhm9lxz8oqjm2qa0a0x0",
+		"title": "Clay Jug",
+		"description": "A lot of stuff you can put stuff into",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rgmca3pj3npep3v4mac55qji"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "f5o2vqdxqh3zhg05fyd1xf1m"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "gowelydmmo177puaatmcboii",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "zpb9k34bv9tafe0k3jg5pgdn"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "l9c8km1gdhcxenap24mjja7q",
+		"title": "Cutting Board With Spoiled Animal Fat",
+		"description": "I don't like it",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"sh8ib8dld1gxg7pd9cmasfny"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

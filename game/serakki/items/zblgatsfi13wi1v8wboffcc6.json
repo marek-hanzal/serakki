@@ -1,0 +1,81 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zblgatsfi13wi1v8wboffcc6",
+		"title": "Wood - Tier 2",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"v3j95k1fefabh0kbfnv3k6q9"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "zblgatsfi13wi1v8wboffcc6"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "w2dirwgv1mpbylv15bptu8nl"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "j01czal6rb9wuh3crh0vvod7",
+				"title": "Split",
+				"description": "Split",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 5000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "zblgatsfi13wi1v8wboffcc6"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kwkucgj71atfynrxw5sugzpe",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

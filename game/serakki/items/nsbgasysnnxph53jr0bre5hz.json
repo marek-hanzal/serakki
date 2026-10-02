@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "nsbgasysnnxph53jr0bre5hz",
+		"title": "Spoiled Fruit Seed",
+		"description": "Fruit seed that spoiled before it ever reached the soil.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"tokq0j3abuyzrx3sh8qp4n0e"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

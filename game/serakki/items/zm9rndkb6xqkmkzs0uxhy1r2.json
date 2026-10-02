@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zm9rndkb6xqkmkzs0uxhy1r2",
+		"title": "Dirty Glass Goblet",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"if3mq46o1t0jkmxjvsx1qw5p"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

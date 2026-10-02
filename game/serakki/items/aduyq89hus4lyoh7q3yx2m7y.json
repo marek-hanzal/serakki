@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "aduyq89hus4lyoh7q3yx2m7y",
+		"title": "Empty Honeycomb",
+		"ui": "simple",
+		"description": "So you want to make some candles?",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"svthvltov8n29uc5pbnilgtc"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

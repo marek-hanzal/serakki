@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "dr2mx2ev1e5um5ngstwykv80",
+		"title": "Cotton Cloth",
+		"ui": "simple",
+		"description": "Cotton cloth",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vv4ux6qcpb0aij753lgoehgf"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

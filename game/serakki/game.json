@@ -1,0 +1,448 @@
+{
+	"$schema": "./schema.json",
+	"version": {
+		"major": 1,
+		"minor": 0
+	},
+	"meta": {
+		"id": "serakki",
+		"title": "Serakki",
+		"runtime": "game",
+		"introduction": "# Good luck!\n\n> **TL;DR:** Think before you drag things onto other things.  \n> Serakki will happily let you make questionable decisions.\n\n---\n\nSerakki is a sandbox.\n\nThings react to what you do.  \nOften **quite literally**.\n\nItems can spoil. Animals can get hungry, sick, injured, or worse. Resources can be wasted. Tools may end up somewhere you really didn't want them.\n\nSome mistakes are reversible.\n\nSome are expensive.\n\nSome are just **funny**.\n\n---\n\nThere is no giant recipe book waiting to explain every possible interaction.\n\n<u>Experiment.</u>  \n**Observe.**  \n*Remember what happened.*\n\nSimilar things often behave in similar ways.\n\nAnd sometimes they absolutely don't.\n\n> If something looks like a bad idea, it probably is.\n\nThat does **not** mean you shouldn't try it.\n\n---\n\nTime keeps moving.\n\nDirection can matter.\n\nThe world may reward curiosity.\n\nThe world may also respond to curiosity with **consequences**.\n\nYou are allowed to make mistakes.\n\nYou are even allowed to make **spectacularly stupid** mistakes.\n\n---\n\n## One last thing\n\nSerakki won't always save you from yourself.\n\nIt may not even try.\n\n**Good luck.**\n\n*Seriously.*",
+		"board": {
+			"width": 17,
+			"height": 11
+		}
+	},
+	"resources": {
+		"hero": "t7gotajnzi1aokgvtn405yng",
+		"avatar-01": "mcwybx65ocgxs5dzeidpcrfd",
+		"avatar-02": "e8nhqxqjnnvdwpeelhvgf8q0",
+		"avatar-03": "a8lb774csgqtki0f4qzq6lsi",
+		"avatar-04": "blbisuy3bd9zxu3683wp9oag",
+		"avatar-05": "oaghoh9c1m9ijhi35p2sqjsy",
+		"avatar-06": "bb6zaxexna6p283x8zcph6go",
+		"avatar-07": "dz4fvff6k9a1pehwry3dhsbo"
+	},
+	"music": {
+		"playlist": [
+			"zq5fhwfah11satehes12fqja",
+			"apkai01c677b0y8mq57avdaw",
+			"rqnaxq061p1er16aa7e8hpgx",
+			"bq2mkh5ajs17stc64ku3omts",
+			"r33e6qz6tw7ve4ax5qy0c09a",
+			"vn88wjd7s4mm4gfsqfigetry",
+			"fcc8vbb46h72my4tvigmofl4",
+			"n3paxnhisot9mmw9s4v9yo4l",
+			"vjd86nxytetklp0nhbf8wqqa",
+			"qu8zbi394ras0gc2qwqnpo4o",
+			"a7tqhjgj6ibiat4oqnpe8uzf"
+		]
+	},
+	"sfx": {
+		"events": {
+			"current-space:changed": "ngbb07df7gs9w9ma69itu40b",
+			"job:completed": "y1qjga9zph6pnrcr3mzffp4v",
+			"item:merged": "vl75fu7cnkiv0tmprga9t3cx",
+			"item:placed": "tuijuys1uhuwv04yoswv7c23",
+			"job:started": "ijw32mlemae12vdyp0kz9lo7",
+			"job:aborted": "avaxbsa7uaxoo01y9lfnc4qx",
+			"item:spawned": "elimu23r1lj7128bampftj0s",
+			"item:unit-spent": "ba8yybck1l5zjee9j4i5et9e",
+			"item:input-stored": "uoimkyf8dxad8q4fvjoznz0j",
+			"item:consumed": "uoimkyf8dxad8q4fvjoznz0j",
+			"item:depleted": "l5ofxpvd9lywzbss6q2cb6tq",
+			"item-detail:closed": "jds2ufexkrwsd8d971fr167p",
+			"item-detail:opened": "v84lteiusbdwrd3f14lm94q8",
+			"job-queue:cleared": "avaxbsa7uaxoo01y9lfnc4qx",
+			"item:expired": "huor6bfv03ctq6aj3xs7sudw",
+			"item:discarded": "b681gtair0i22okcvoweaviz",
+			"item:disappeared": "w1v289htioc7lwo96p2rw2gd",
+			"job:queued": "t4ps0gbfy3c4ybc1vkr1ij31",
+			"item:swapped": "hp5epo5hznpiearnat1ufe96",
+			"line-input:autofill-started": "r8j85m4ar8fhx0ialyk6f1u4"
+		}
+	},
+	"templates": [
+		{
+			"uid": "blnlysibqlvgocdqibrsovdf",
+			"title": "Homeland",
+			"width": 17,
+			"height": 11,
+			"board": [
+				{
+					"x": 8,
+					"y": 7,
+					"itemUid": "wqoijk2kx2c313gw99g507iw"
+				},
+				{
+					"x": 8,
+					"y": 6,
+					"itemUid": "x8z9v8tn5wa7qse7c7izy6b0"
+				},
+				{
+					"x": 6,
+					"y": 6,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 10,
+					"y": 6,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 7,
+					"y": 5,
+					"itemUid": "hds0v0xcckj5gcyzuwv8ujg8"
+				},
+				{
+					"x": 8,
+					"y": 5,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 9,
+					"y": 5,
+					"itemUid": "hds0v0xcckj5gcyzuwv8ujg8"
+				},
+				{
+					"x": 9,
+					"y": 4,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 7,
+					"y": 4,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 8,
+					"y": 3,
+					"itemUid": "nw61q7vfe9qpdh58ocjp0gpx"
+				}
+			]
+		},
+		{
+			"uid": "kuuffstuxxozvrnsunxgqxtt",
+			"title": "The End",
+			"width": 14,
+			"height": 7,
+			"board": [
+				{
+					"x": 1,
+					"y": 1,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 1,
+					"y": 2,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 1,
+					"y": 3,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 1,
+					"y": 4,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 1,
+					"y": 5,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 2,
+					"y": 3,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 3,
+					"y": 5,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 5,
+					"y": 5,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 5,
+					"y": 4,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 5,
+					"y": 3,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 5,
+					"y": 2,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 5,
+					"y": 1,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 6,
+					"y": 2,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 7,
+					"y": 3,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 8,
+					"y": 4,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 8,
+					"y": 5,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 8,
+					"y": 3,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 8,
+					"y": 2,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 8,
+					"y": 1,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 10,
+					"y": 1,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 10,
+					"y": 2,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 10,
+					"y": 3,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 10,
+					"y": 4,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 10,
+					"y": 5,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 11,
+					"y": 5,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 12,
+					"y": 4,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 12,
+					"y": 3,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 12,
+					"y": 2,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 11,
+					"y": 1,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				}
+			]
+		},
+		{
+			"uid": "3e7226b5-4205-4a57-87e3-5cd875a27c88",
+			"title": "Farmland",
+			"width": 17,
+			"height": 11,
+			"board": [
+				{
+					"x": 8,
+					"y": 5,
+					"itemUid": "ilbwt5g7ougy6iu73pgiw7py"
+				}
+			]
+		},
+		{
+			"uid": "f0444ea2-cb2e-448b-be55-13bb7f1e785d",
+			"title": "Kaboom",
+			"width": 7,
+			"height": 7,
+			"board": [
+				{
+					"x": 3,
+					"y": 3,
+					"itemUid": "rok1ie5bkngxk1qbyre9mssz"
+				},
+				{
+					"x": 2,
+					"y": 3,
+					"itemUid": "rp06r6pjrhyhxxkujos2r1md"
+				},
+				{
+					"x": 4,
+					"y": 4,
+					"itemUid": "rp06r6pjrhyhxxkujos2r1md"
+				},
+				{
+					"x": 4,
+					"y": 1,
+					"itemUid": "ubo4ux37gz2ya3qfsj78a9oq"
+				},
+				{
+					"x": 0,
+					"y": 2,
+					"itemUid": "isr1iw451e8km1lo7pejzjht"
+				},
+				{
+					"x": 5,
+					"y": 3,
+					"itemUid": "isr1iw451e8km1lo7pejzjht"
+				},
+				{
+					"x": 1,
+					"y": 5,
+					"itemUid": "rok1ie5bkngxk1qbyre9mssz"
+				},
+				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "adwkzsf6f7sy2mtg0rpi09wr"
+				},
+				{
+					"x": 3,
+					"y": 6,
+					"itemUid": "rp06r6pjrhyhxxkujos2r1md"
+				},
+				{
+					"x": 1,
+					"y": 2,
+					"itemUid": "rp06r6pjrhyhxxkujos2r1md"
+				},
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "rok1ie5bkngxk1qbyre9mssz"
+				},
+				{
+					"x": 5,
+					"y": 6,
+					"itemUid": "rok1ie5bkngxk1qbyre9mssz"
+				}
+			]
+		},
+		{
+			"uid": "81547067-9b24-4b8a-b0b5-e23f8de6e8d4",
+			"title": "Tutorial - 01",
+			"width": 5,
+			"height": 9,
+			"board": [
+				{
+					"x": 2,
+					"y": 3,
+					"itemUid": "j0p6g891s9lsf4arfij16v75"
+				},
+				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "r1bwgq17svgdpoghdx1ein35"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "w9timok1a9bltoim6a170hoy"
+				},
+				{
+					"x": 2,
+					"y": 7,
+					"itemUid": "gceb366arcv1jsgql1wcuvzx"
+				}
+			]
+		},
+		{
+			"uid": "6e70bb8a-f266-4e30-9887-f1adadfd8ee8",
+			"title": "Tutorial - 02",
+			"width": 9,
+			"height": 5,
+			"board": [
+				{
+					"x": 3,
+					"y": 2,
+					"itemUid": "j0p6g891s9lsf4arfij16v75"
+				},
+				{
+					"x": 4,
+					"y": 2,
+					"itemUid": "boc9n026tn3h3pumad7nx2zi"
+				},
+				{
+					"x": 5,
+					"y": 2,
+					"itemUid": "smm0dxgs3l2pxr1g7mvpm32u"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "d45w3z3rsorgnc0oaoxtmfue"
+				}
+			]
+		}
+	],
+	"start": {
+		"currentSpace": 0,
+		"spaces": [
+			{
+				"space": 0,
+				"templateUid": "81547067-9b24-4b8a-b0b5-e23f8de6e8d4"
+			},
+			{
+				"space": 1,
+				"templateUid": "kuuffstuxxozvrnsunxgqxtt"
+			},
+			{
+				"space": 2,
+				"templateUid": "3e7226b5-4205-4a57-87e3-5cd875a27c88"
+			}
+		]
+	}
+}

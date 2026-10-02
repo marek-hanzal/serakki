@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vkkn5j2vqok4tpti8y06d5iy",
+		"title": "Book - Tier 2",
+		"ui": "simple",
+		"description": "A better book. Maybe Hobbit",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"m0ohdiacw7y2qv4ji42al1bb"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

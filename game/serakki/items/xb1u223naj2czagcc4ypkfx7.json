@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xb1u223naj2czagcc4ypkfx7",
+		"title": "Spoiled Flax Seed",
+		"description": "Flax seed that has spoiled before it could reach the field.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"eel1ukg935g8f795qz18t537"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

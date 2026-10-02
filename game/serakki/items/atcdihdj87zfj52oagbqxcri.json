@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "atcdihdj87zfj52oagbqxcri",
+		"title": "Empty Herb Garden",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"n5vp6l4aeq5yzor4v8qzzvbs"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

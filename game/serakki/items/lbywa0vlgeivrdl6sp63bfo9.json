@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lbywa0vlgeivrdl6sp63bfo9",
+		"title": "Needle",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"l2f3umsjx4d7ezexzzj5k7cj"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

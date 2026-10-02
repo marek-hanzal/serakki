@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tuw5spl68vaof73aziz0ai1b",
+		"title": "Empty Quiver",
+		"ui": "simple",
+		"description": "Put arrows inside",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"r5os5liy7exlvsr4kmktr70c"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

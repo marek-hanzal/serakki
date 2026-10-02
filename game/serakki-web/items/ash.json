@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ash",
+		"title": "Loose Ash",
+		"description": "Loose ash scattered around after burning. Collect it into a sack before using it for anything civilized.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ash"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,57 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ezgt6azowldg68m4m0j3wwy8",
+		"title": "Filter Bank",
+		"ui": "simple",
+		"description": "Air filter used by air-purifier to make... air clean",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"htj7u38dm1e7k4xnn21aox6j"
+			]
+		},
+		"units": {
+			"amount": 8
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "58475bf7d3a748c5983ae1c6",
+				"title": "Depletion",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "mm0fj5w6tsdj7vslkphlk682",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

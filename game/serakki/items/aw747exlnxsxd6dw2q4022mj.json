@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "aw747exlnxsxd6dw2q4022mj",
+		"title": "Toxic Filter Depleted",
+		"ui": "simple",
+		"description": "Ugly and toxic. You should burn it down",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lud10w0zb47xax5eygo276mv"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

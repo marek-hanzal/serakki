@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lv5rn0f5cfwm0rddqmk5gk2i",
+		"title": "Bowstring",
+		"ui": "simple",
+		"description": "You can make a bow",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"piabpxohebkqeqcjndzst4jd"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,188 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cge5cvtkheqw9irq4gje6yn5",
+		"title": "Sheep Farm",
+		"description": "Manages nearby sheep pens, prepares empty ones, and releases sheep over time.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"mrnd35l8q8ynnve32m7znypb"
+			]
+		},
+		"maxQueueSize": 4,
+		"lines": [
+			{
+				"uid": "knhrlr2p2sf7shedy2gq4fja",
+				"title": "Sheep",
+				"artwork": "hhec3mqxrgiw7nznb18dl260",
+				"description": "Feed a sheep before releasing it from a nearby populated pen.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 32000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "target"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "r2y0wgdu2zxdboof3lqs4bg0"
+							},
+							"distance": "close"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "bttupkw06zzxn8xuvb4d27uu"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "wh5fvg4la9xioq59jj3tjv96",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "sz6toqj8a3dg7ukt3krd8rpn",
+				"title": "Prepare Sheep Pen",
+				"artwork": "tmn25bjuu0boas6t86ag239h",
+				"description": "Prepare a new empty enclosure using 2 planks.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 24000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ad0tzhtjqhxt6xn4xhiin2ig"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 2,
+							"max": 2
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "mnlaqzcefea2pashxwbqvq6e",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "vsfnf5277avtvehogy7uxtiz",
+				"title": "Sheep Farm Blueprint",
+				"artwork": "so7r094glj6wfe6yoveiclrg",
+				"description": "Sketch plans for another Sheep Farm.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 15000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "a6nncq42511mwyom6yjiu7c1",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

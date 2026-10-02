@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lphz3b889r4j02iyh4c5zv0w",
+		"title": "Linen",
+		"ui": "simple",
+		"description": "Some linen over here",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"cfixrs2tbrg5ch8iz0fr0fcz"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

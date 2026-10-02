@@ -1,0 +1,81 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ks8nux30bplu55zxfv9voz41",
+		"title": "Paper - Tier 2",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"m71khu1e1yp3sstjv4hnk8ct"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ks8nux30bplu55zxfv9voz41"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "a41p89q81k2xnaw2q9xc9zi2"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "d6ru9xv46u0g0bbosqo2utgy",
+				"title": "Split",
+				"description": "Split",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 5000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ks8nux30bplu55zxfv9voz41"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ttkblp0xsb1irrbgg5oevm2y",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

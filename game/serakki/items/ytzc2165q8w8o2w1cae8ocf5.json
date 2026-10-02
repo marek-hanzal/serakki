@@ -1,0 +1,57 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ytzc2165q8w8o2w1cae8ocf5",
+		"title": "Cacao Grove",
+		"description": "A planted cacao grove harvested by a nearby Cacao Farm.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ujq3cjm0fijnmeluamgue5h7"
+			]
+		},
+		"units": {
+			"amount": 8
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "cd67a074232942649d49bdfb",
+				"title": "Depletion",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "au9mjqjzmm0v19870kt48pbw",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

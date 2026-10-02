@@ -1,0 +1,46 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "jks4vzcbr0q304mqyffs42ex",
+		"title": "Wire Processing",
+		"ui": "default",
+		"description": "It's time for some electricity",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rw61utvtbfhw2ehuig8dxbjx"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "k2tsy9dwbmpwwj0u8egw98ek",
+				"title": "New producer line",
+				"description": "Describe what this producer line consumes and produces.",
+				"default": true,
+				"weight": 1,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 18000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "q68zwrmfnp4ld3hey4iph973"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

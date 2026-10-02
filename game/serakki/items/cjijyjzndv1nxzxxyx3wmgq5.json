@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cjijyjzndv1nxzxxyx3wmgq5",
+		"title": "Knowledge - Tier 3",
+		"ui": "simple",
+		"description": "Quite a lot of knowledge of something",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"s22zc009ej437lcjuqrxrppn"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

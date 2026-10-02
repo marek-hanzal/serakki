@@ -1,0 +1,69 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yy6pm7gdqoc4sytkul8mu3y3",
+		"title": "Windmill",
+		"description": "Mill some flour",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ga3bdvbfpeliotfg76vz97fq"
+			]
+		},
+		"maxQueueSize": 6,
+		"lines": [
+			{
+				"uid": "q5fapewdv1zek2easikfe031",
+				"title": "Flour",
+				"description": "Flour is the base",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 30000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "g820g0sxzhyuon040x3j5qje"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 4,
+							"max": 4
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kbq806ubyrorojtlc7o9afki",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

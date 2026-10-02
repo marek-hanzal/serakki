@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "pektmrtnnwg2te0zso1ezkwc",
+		"title": "Empty Oven",
+		"ui": "simple",
+		"description": "Heat source",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vw4qdkokt5edeqledc3bt0c8"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

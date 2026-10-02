@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "c3vesqhj22ratn3fr8thfsax",
+		"title": "Spoiled Clay Bowl",
+		"ui": "simple",
+		"description": "Do you remember previous content?",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xrwspwct7qoqh2gzydu5oqm8"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

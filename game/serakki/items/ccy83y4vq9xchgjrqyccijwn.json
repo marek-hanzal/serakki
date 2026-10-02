@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ccy83y4vq9xchgjrqyccijwn",
+		"title": "Linen Thread",
+		"ui": "simple",
+		"description": "Something to make other things tangled.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"edczvai2wmggkjsumxtls78y"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

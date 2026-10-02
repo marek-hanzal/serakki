@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "am8ireo4m4ntdnh40wxpmpnk",
+		"title": "Mana",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"jqzmgay63zhspta7d2xfmvdm"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

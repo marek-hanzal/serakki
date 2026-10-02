@@ -1,0 +1,60 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "dqcrkfxcipwet0f0huqmi2cm",
+		"title": "Bubble",
+		"ui": "simple",
+		"description": "Bubble. No use for it",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"pxhjo8xnkdh4x5rye3ud0jyv"
+			]
+		},
+		"lifetime": {
+			"durationMs": 30000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-dqcrkfxcipwet0f0huqmi2cm",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "s5z9wc6yevl1yzs693yr1z7z",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

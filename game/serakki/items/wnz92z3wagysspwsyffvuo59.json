@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "wnz92z3wagysspwsyffvuo59",
+		"title": "Dirty Jar",
+		"ui": "simple",
+		"description": "Bleh",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"p58tdhpurpwpg5bsn8bgsg90"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

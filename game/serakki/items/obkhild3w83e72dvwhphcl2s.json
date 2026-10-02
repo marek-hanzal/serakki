@@ -1,0 +1,112 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "obkhild3w83e72dvwhphcl2s",
+		"title": "Empty Goose Pen",
+		"description": "An empty enclosure waiting for the next group of animals to arrive.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"iemj1plgthrak61dsn4yrrxx"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "h4byzf3ddag10uggca2n5vne",
+				"title": "Stock Goose Pen",
+				"artwork": "daow1b3ak47qy8z4cjfjcbp6",
+				"description": "Provide starter feed and water so the enclosure can be stocked with animals.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 28000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "obkhild3w83e72dvwhphcl2s"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "e2pone4zse5ngt9nass0nzfy"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s9j877qispz12d8ry9h1d4wb"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "lqq2ce07cb38mmusi2oan07l",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "ww797h0lugbws2jsb61ldy7g",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

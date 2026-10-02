@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zhlnd02hgpl3gxnekxmrt3y9",
+		"title": "Sack With Beer",
+		"ui": "simple",
+		"description": "Oh god...",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hlrdzepdnyl3z0a5g7djb5ft"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

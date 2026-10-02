@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "w5khsgl6koe2p6asgojn7g3q",
+		"title": "Pot",
+		"ui": "simple",
+		"description": "You can put something in there",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vng1w1ggifz4wh0ovqqqu81e"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lxg8p8zb8msiduu6e2zrzmkq",
+		"title": "Shredded Order",
+		"description": "An order that has been reduced to paperwork confetti. Still perfectly suitable for pulp.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rk3ifwz0cf92gq197olo4n0n"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "s9j877qispz12d8ry9h1d4wb"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "r4nvq67hagymzk7xhl6cqa4v"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

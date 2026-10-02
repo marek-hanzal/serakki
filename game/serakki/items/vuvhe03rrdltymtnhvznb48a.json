@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vuvhe03rrdltymtnhvznb48a",
+		"title": "Clay Vase",
+		"ui": "simple",
+		"description": "Something could be put inside.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ky2p5zo6jvzcswg5mqhkknjd"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

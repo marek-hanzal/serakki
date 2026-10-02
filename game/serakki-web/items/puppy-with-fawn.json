@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "puppy-with-fawn",
+		"title": "Beagle Puppy With Fawn",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"puppy-with-fawn"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

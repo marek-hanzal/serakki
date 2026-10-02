@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yxr9pjr3yta4glco91dmv9xg",
+		"title": "Spoiled Grapes",
+		"description": "Grapes that missed their chance to become something useful and chose decay instead.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"efjdlmtouxt2q46q03xgu3xr"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "c5ub6n46oqyg1269ny8crkw5",
+		"title": "Mana Vessel",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ezt1ink1tcky82imp3hp659h"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

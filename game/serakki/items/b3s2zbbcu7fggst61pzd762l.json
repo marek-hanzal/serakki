@@ -1,0 +1,596 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "b3s2zbbcu7fggst61pzd762l",
+		"title": "Hunter",
+		"description": "A manual hunting post. It can work a nearby Forest for simple meat outputs, or hunt specific wildlife when the player wants the whole animal route.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rev9r1cphdn05gqh3wj4w7pj"
+			]
+		},
+		"maxQueueSize": 3,
+		"lines": [
+			{
+				"uid": "jm7c0zh8wmkjh4o96pf47dje",
+				"title": "Hunt For Steak",
+				"artwork": "ygces9f1ynk9qr5yrs3fl8q7",
+				"description": "Work a nearby Forest for a clean cut of meat. Slow, deliberate, and intentionally boring enough to bootstrap food without vomiting half a carcass onto the board.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": false,
+				"runtimeMs": 180000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j3uy7jal3539u6u1zqup1mcz"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "yf53q9esw3j2x0tvnf2df5mo",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "Hunter without a forest is no hunter",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "wqoijk2kx2c313gw99g507iw"
+									},
+									"distance": "near-close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "j4ezv688v0zqtxtuuiaild8p",
+				"title": "Hunt For Raw Meat",
+				"artwork": "e3credp19j7on2s4n2y7d4f8",
+				"description": "Work a nearby Forest for generic raw game meat. Uses the same hunting gear but returns only the meat instead of the whole unpleasant accounting exercise.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": false,
+				"runtimeMs": 150000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j3uy7jal3539u6u1zqup1mcz"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xnx83d4j7dn7gi6nn8ft7fiw",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "Wanna meat? Hunter wants a forest!",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "wqoijk2kx2c313gw99g507iw"
+									},
+									"distance": "near-close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "piqbfkkhpo3f0enz3mxpoa7s",
+				"title": "Hunt Fawn",
+				"artwork": "mq003g3xomvl71vvq6648gt4",
+				"description": "Hunt a specific fawn with a reserved Bow and one consumed Arrow.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 30000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "aalsr85hfkjpg477l9h99xxb"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j3uy7jal3539u6u1zqup1mcz"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xaijv8bc7ljbonqgp1vzcxcc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "l2k0fxmls3sbzkhiimek26yw",
+				"title": "Hunt Wild Boar",
+				"artwork": "rseqyidiainkls2qbo0hp78q",
+				"description": "Hunt a specific wild boar with a reserved Bow and one consumed Arrow.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 45000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s2nit67s0y8655wk3pvom2qo"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j3uy7jal3539u6u1zqup1mcz"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xaijv8bc7ljbonqgp1vzcxcc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "vbubmqxtje7il30bqu1wc51r",
+				"title": "Hunt Shorn Wild Boar",
+				"artwork": "nim1xmgkvpq5nfufzrbukgpp",
+				"description": "Hunt a specific shorn wild boar with a reserved Bow and one consumed Arrow.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 40000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "jzwbwsnxg7tbrr3oc97e1l48"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j3uy7jal3539u6u1zqup1mcz"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xaijv8bc7ljbonqgp1vzcxcc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "i11qdmv8wvfyqroutmtn8pw3",
+				"title": "Hunt Wolf",
+				"artwork": "ng6ysy8poe1dwz906gbmxons",
+				"description": "Hunt a specific wolf with a reserved Bow and one consumed Arrow.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 60000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "lfxtap8427k9e4nn6uwjgxyo"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j3uy7jal3539u6u1zqup1mcz"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xaijv8bc7ljbonqgp1vzcxcc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "cv16l5t3iukteel9v6j6jbxe",
+				"title": "Hunt Bear",
+				"artwork": "qi3z0prh4ozd1ofelnucin2s",
+				"description": "Hunt a specific bear with a reserved Bow and two consumed Arrows. Large target, large disagreement.",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 90000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "lbyiwjest0kicpb3c1w5pen9"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "j3uy7jal3539u6u1zqup1mcz"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 2,
+							"max": 2
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xaijv8bc7ljbonqgp1vzcxcc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

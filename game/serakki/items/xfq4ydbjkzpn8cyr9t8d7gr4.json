@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xfq4ydbjkzpn8cyr9t8d7gr4",
+		"title": "Marble Block",
+		"ui": "simple",
+		"description": "Nicer marble stuff",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"o2w56o2ood0kbhmayvektgv6"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,95 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "j0fbjf30wnm4y3r1nvlushb1",
+		"title": "Sack With Hop Seed",
+		"description": "A sack of hop seed, marked with the hops it is meant to grow.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"sfm9b0sq4dvcqsbtifxpibec",
+				"ciov1pe1qq3c18mnzfqs27zw"
+			]
+		},
+		"lifetime": {
+			"durationMs": 2700000,
+			"enable": true,
+			"rules": []
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "xrveg6fg2wxejn2bblbq5vi0"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "mroh4s4rsygi6qlncjqbqu2k",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "phhu5c11zowwjnv1b1rpmebx"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-j0fbjf30wnm4y3r1nvlushb1",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ebepo6ezk56mp0419gksd5hz",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

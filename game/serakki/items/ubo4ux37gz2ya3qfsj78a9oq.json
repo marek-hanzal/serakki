@@ -1,0 +1,36 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ubo4ux37gz2ya3qfsj78a9oq",
+		"title": "Clutter",
+		"ui": "simple",
+		"description": "Just broken stuff. You should take care of you clutter.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"s2qp6ymdq2ff3tve5bla8rqs"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "so2sd6a2wb8g5xp5lretg7ma"
+				},
+				"action": "consume",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ecihjakbzjlagfsrswt4cdji"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "rlu8j1ab449tif0zotlwervi"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

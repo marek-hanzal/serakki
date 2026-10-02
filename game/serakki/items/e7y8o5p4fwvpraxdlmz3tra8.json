@@ -1,0 +1,316 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "e7y8o5p4fwvpraxdlmz3tra8",
+		"title": "Well Fed British Shorthair Kitten",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lux3tpgl1cbbs397gyexra4b"
+			]
+		},
+		"interval": {
+			"intervalMs": 30000
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "r726so37hu654noj288n5do3",
+				"title": "Idle",
+				"description": "The well fed kitten remains suspiciously energetic.",
+				"trigger": "clock-interval",
+				"weight": 14,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": []
+			},
+			{
+				"uid": "w0nd5v8p3lcljnqx0rwgly2z",
+				"title": "Wander",
+				"artwork": "lux3tpgl1cbbs397gyexra4b",
+				"description": "Wanders nearby.",
+				"trigger": "clock-interval",
+				"weight": 10,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "near-close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "dnzma1u2wvkkm3og84l3tj9a",
+				"title": "Digest",
+				"description": "Eventually the meal is processed.",
+				"trigger": "clock-interval",
+				"weight": 6,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "e7y8o5p4fwvpraxdlmz3tra8"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "bamumldgmvb0bhq8bkq0koxj",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "l70n80ujrm55lpl6z2n4hcty",
+										"quantity": {
+											"min": 1,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "mdgd9lhu5hkiq470q2q6vjc4",
+				"title": "Get Sick",
+				"description": "The kitten may become sick.",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "e7y8o5p4fwvpraxdlmz3tra8"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "pv3fcc60h1u1m99b7afj5jtd",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "vif3tajqsdzk16s2sy3wfbe3",
+				"title": "Disease Exposure",
+				"artwork": "fnom9s6mxxkza9m7iahgp5k9",
+				"description": "Nearby disease increases the chance of illness.",
+				"trigger": "clock-interval",
+				"weight": 10,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "e7y8o5p4fwvpraxdlmz3tra8"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "pv3fcc60h1u1m99b7afj5jtd",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "siugkd1lhwym2fqb49j4z0r5"
+									},
+									"distance": "near-close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "rcuoyeygzvryjey9702sxdkh",
+				"title": "Plague Exposure",
+				"artwork": "j23vl46e91a44u0vt6qlcojt",
+				"description": "Nearby plague increases the chance of illness.",
+				"trigger": "clock-interval",
+				"weight": 20,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "e7y8o5p4fwvpraxdlmz3tra8"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "pv3fcc60h1u1m99b7afj5jtd",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cdzjb2w5wnfeljcp1inxrgz9"
+									},
+									"distance": "near-close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			}
+		]
+	}
+}

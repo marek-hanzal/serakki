@@ -1,0 +1,115 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "jjfr3hedbcr6v62xsf9z12zo",
+		"title": "Cauldron With Water",
+		"ui": "simple",
+		"description": "Water is good",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"l4mgk58zjh9mtegirlriarhh"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "nq73xqq5xq0o2kusvgo6hek9"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "aaj5jhmv6a2wsjg74yryd28r",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "fenhlvaj45ssocm5r935nqli"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ysdkouxd4qpd0ztziy07k2ss"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "oj9o0nu1zp9g79f1jqx11g9l",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "osmpflow443kpnve1hfl6x3e"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "oo3wuqjngg5i21vwt4m5nz0s"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "oj9o0nu1zp9g79f1jqx11g9l",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "ecihjakbzjlagfsrswt4cdji"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

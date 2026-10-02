@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "d4mmhk9g8snlzkeb7bnc2are",
+		"title": "Gear - Tier 2",
+		"ui": "simple",
+		"description": "Better gears",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xogw8zioiaianjuyzc255caj"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

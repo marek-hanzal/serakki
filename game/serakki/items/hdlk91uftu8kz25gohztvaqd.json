@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "hdlk91uftu8kz25gohztvaqd",
+		"title": "Glass",
+		"ui": "simple",
+		"description": "A bit more complex buildings needs windows. They're quite useful, really.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"mkfyal1k84buhotxu8csqgm0"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

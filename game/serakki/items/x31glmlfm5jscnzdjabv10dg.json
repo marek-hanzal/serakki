@@ -1,0 +1,95 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "x31glmlfm5jscnzdjabv10dg",
+		"title": "Sack With Flower Seed",
+		"description": "A sack of flower seed, marked with the flowers it is meant to grow.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"sfm9b0sq4dvcqsbtifxpibec",
+				"kmtur2y94ziq0hsk8la6qtti"
+			]
+		},
+		"lifetime": {
+			"durationMs": 2700000,
+			"enable": true,
+			"rules": []
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "pypgohew7ap0fwpe69mhbo69"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "mroh4s4rsygi6qlncjqbqu2k",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "cuao33ea066g975ysq1nu9fe"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-x31glmlfm5jscnzdjabv10dg",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ebepo6ezk56mp0419gksd5hz",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

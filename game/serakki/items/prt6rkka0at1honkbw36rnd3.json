@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "prt6rkka0at1honkbw36rnd3",
+		"title": "Foundry Extinguished",
+		"ui": "simple",
+		"description": "We're offline",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"o4x43hpsyafngrwokrndzsgm"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

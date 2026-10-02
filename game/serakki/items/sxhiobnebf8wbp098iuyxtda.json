@@ -1,0 +1,174 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "sxhiobnebf8wbp098iuyxtda",
+		"title": "Shepherd's Crook",
+		"description": "A reusable herding tool. Use it on a populated enclosure to release one animal immediately.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bfhaec6ttp7jufstqez635sg"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ekstw01ksb6lp64ums0563jk"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "f5o2vqdxqh3zhg05fyd1xf1m",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "spend"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "f6g1qfue0p6bochjsgdtcnva"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "jx5gnntoo4aj7rxf3eq32lun",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "spend"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "r2y0wgdu2zxdboof3lqs4bg0"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "wh5fvg4la9xioq59jj3tjv96",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "spend"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ovdqj7txazzmjzi4kiq764sm"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "i767otw53htcjcc2y9zrw6it",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "spend"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lqq2ce07cb38mmusi2oan07l"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tgz6nz84fwhbcyq5k02qcx2i",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "spend"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "o5gjq3l9rvrand7xcerrcny4",
+		"title": "Construction Set - Tier 3",
+		"ui": "simple",
+		"description": "Coolest and most complex stuff for constructing stuff",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"d36rlqr7s4qapb8x2czs858f"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

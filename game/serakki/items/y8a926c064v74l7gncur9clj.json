@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "y8a926c064v74l7gncur9clj",
+		"title": "Empty Flax Field",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"nbu5q21043p296g58mfv33q7"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

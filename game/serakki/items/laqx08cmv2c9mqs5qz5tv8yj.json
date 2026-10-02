@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "laqx08cmv2c9mqs5qz5tv8yj",
+		"title": "Amethyst",
+		"ui": "simple",
+		"description": "A colorful stone",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hz2yc92xmsgm1htmvy2m6k8y"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "f5o2vqdxqh3zhg05fyd1xf1m"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "i9jzltc2ddmwgwyuntvw95h4"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

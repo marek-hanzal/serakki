@@ -1,0 +1,77 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "qvjicvykpbmp1bdxxrscxnul",
+		"title": "Axe",
+		"description": "A convincing argument against trees. Civilization has to start somewhere, and apparently it starts with deforestation.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lhgv81bdsoxkk197v5vqu3m6"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kwkucgj71atfynrxw5sugzpe",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "spend"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "kwkucgj71atfynrxw5sugzpe"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "rwgifjjoffgcix5149b6q6v1"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hds0v0xcckj5gcyzuwv8ujg8"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "m5mszx67xwvasx9gjf92ejym"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "w1v49hyq2s3jwxhmb0kms9tk"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "vrjsj1cqzlky11b0wvd6ye0l"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

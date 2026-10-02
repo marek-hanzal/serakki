@@ -1,0 +1,30 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "k0yejygdsoyq8ttrky01olv5",
+		"title": "Treasure Chest - Tier 1",
+		"ui": "default",
+		"description": "It may give you some basic loot",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"drlvi3wmv3s1uexv16xuzkd9"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "rdp1zhyqtwr3mfc0hfnqz2ak",
+				"title": "New stash line",
+				"description": "Describe what this stash line consumes and produces.",
+				"default": true,
+				"weight": 1,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,46 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mroh4s4rsygi6qlncjqbqu2k",
+		"title": "Empty Sack",
+		"ui": "simple",
+		"description": "You can put things inside",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"as98dbdjvhj8p6iaqnpvgfsx"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "rp06r6pjrhyhxxkujos2r1md"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "hhq1jyc6purkrnzfh6bqsk51"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "bamumldgmvb0bhq8bkq0koxj"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "i6kbz9l3jkgwkmcterllhocr"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "y0la7sb6dzzmf0581cel6hg0"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "lh79rb1fm0wk2l6fkn6gqjgq"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

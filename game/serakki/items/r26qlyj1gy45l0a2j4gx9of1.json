@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "r26qlyj1gy45l0a2j4gx9of1",
+		"title": "Spoiled Mug",
+		"ui": "simple",
+		"description": "Bleh",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"osqnb4odlgy8dmu1a5pym21h"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

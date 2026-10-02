@@ -1,0 +1,54 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xe74iqtksvx9rc11dtz0w7qw",
+		"title": "Trade Portal",
+		"ui": "simple",
+		"description": "Trader's land",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zs9upuqbjjezfmocpcfw6yb1"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 338,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "ve78nlvjsvhkeyfcvqpx4py8",
+				"title": "Travel",
+				"description": "Travel to the destination space.",
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 338,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

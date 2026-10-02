@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "hv4d0oefoilgd2rsulbh8zaa",
+		"title": "Medicine Satchel",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"l5srj6zy51gu3yxrwx4zy7sn"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

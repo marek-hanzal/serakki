@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "v9ldh08cznq5ju3ns2f93rgu",
+		"title": "Spoiled Butter",
+		"ui": "simple",
+		"description": "You don't want this on your bread",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qtgwsx3707go1k01ty1f7hg8"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

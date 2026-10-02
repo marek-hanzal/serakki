@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yc7z9wcj6dzunglpuxuhisgx",
+		"title": "Dirty Cutting Board",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gvfm6krg5xpvc64arx3ql2i9"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lki3ttddqonseh0trhflxf4h",
+		"title": "Key - Tier 2",
+		"ui": "simple",
+		"description": "Thing unlocker",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"sts1b2coifmzzkt0dx9czmbv"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,83 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "w3x58j053qf9fgq90wqqtylq",
+		"title": "Empty Jar",
+		"ui": "simple",
+		"description": "Ready to be filled",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"e6poapcvhbr2cibdznxzmujm"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "mkpze02hvznlf83rwf2xqefu"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "qjzlwiulk3mpdsxs52nzpr8n",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "aduyq89hus4lyoh7q3yx2m7y"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "juv888nrn88m3tn1c4o9ulnv"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "axd4j8rxprm3w1lyj7ndu3dl",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "oj9o0nu1zp9g79f1jqx11g9l"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,111 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kfvvgjva9p7io5s989tql3yw",
+		"title": "Šárka",
+		"ui": "simple",
+		"description": "The Author's Wife",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"uvnkj97ut4fd60o2x4v5o3o4"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ovv04m3gxvmdrl88lalr4qn8"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "gevnn4ay6w000oyekofyb23s",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					},
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "w1qvwvxxyfwoejpvxst2ykru",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "xyq6bdlue0g54tn2zmmo44k6"
+				},
+				"action": "use",
+				"effect": "remove"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "y5xwsvtgyxy5npclxyzwngo2"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ubexhgyrqm23lx9qn734f385",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "ueuxr2ac2q6p666r5wswv352"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

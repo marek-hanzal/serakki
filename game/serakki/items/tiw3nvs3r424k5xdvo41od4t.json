@@ -1,0 +1,69 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tiw3nvs3r424k5xdvo41od4t",
+		"title": "Haunted Empty Bed - Tier 1",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"v506v4636ma8rm0q9z1sgmlg"
+			]
+		},
+		"lifetime": {
+			"durationMs": 30000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "expiry-tiw3nvs3r424k5xdvo41od4t",
+				"title": "Expiry",
+				"description": "Resolves this item’s outcome when its lifetime ends.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ynro5iy60hlzcb1q3kd1an8l",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "yoody7n37wf3xnufn46i2xne",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

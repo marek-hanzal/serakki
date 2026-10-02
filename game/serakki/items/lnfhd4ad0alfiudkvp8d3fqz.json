@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lnfhd4ad0alfiudkvp8d3fqz",
+		"title": "Treasure Chest",
+		"ui": "simple",
+		"description": "You're rich now!",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"eykd5pzrdbkftp6tsz435l4l"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

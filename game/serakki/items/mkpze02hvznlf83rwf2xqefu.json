@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mkpze02hvznlf83rwf2xqefu",
+		"title": "Honeycomb",
+		"ui": "simple",
+		"description": "Sweet stuff",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"jx0q03gnx9p7m42bsyd9vy86"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

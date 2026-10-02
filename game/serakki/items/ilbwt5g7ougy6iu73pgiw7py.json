@@ -1,0 +1,54 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ilbwt5g7ougy6iu73pgiw7py",
+		"title": "Homeland Portal",
+		"description": "Back to the place where this whole questionable enterprise began. Civilization, clutter, and unfinished projects included.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hiqs7xo8ojvo4u0rd94b07gx"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 0,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "yd62xqvull1lkprzflah5brb",
+				"title": "Travel",
+				"description": "Travel to the destination space.",
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 0,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "g6n0uojktw3jxzapewd3jpdt",
+		"title": "Trimmed Dirty Scrubbing Brush",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"nq83j83farlfgixj1hq82dez"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

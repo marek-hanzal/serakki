@@ -1,0 +1,19 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ucn64xjdrhaqucacp07bm6kh",
+		"title": "Corrupted Deer",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"eu1ofawjneer6ppvvkk9qz6s"
+			]
+		},
+		"units": {
+			"amount": 12
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lh7i2slfmu3oezpkwjxww3aw",
+		"title": "Copper Wire",
+		"ui": "simple",
+		"description": "Another variant of copper ore",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kccqiq2dbsdqmlf9puvyy29n"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

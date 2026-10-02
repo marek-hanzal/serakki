@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "house-plan",
+		"title": "House - Tier 1 Blueprint",
+		"description": "Proof on paper that four walls and a roof are somehow a major technological milestone.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"blueprint",
+				"house"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

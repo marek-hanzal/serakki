@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "oo3wuqjngg5i21vwt4m5nz0s",
+		"title": "Toilet Biowaste",
+		"ui": "simple",
+		"description": "Disgusting",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"v82y8lctvfsgg5q0x74plzae"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

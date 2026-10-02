@@ -1,0 +1,57 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ovdqj7txazzmjzi4kiq764sm",
+		"title": "Chicken Coop",
+		"description": "A populated enclosure holding animals that can be released one at a time.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"aha604t1wuq6u9ntedhp6cw0"
+			]
+		},
+		"units": {
+			"amount": 12
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "a503ec35c3ea443d8c1ce1bd",
+				"title": "Depletion",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xwqtetwq92nvdls7pov8s75l",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

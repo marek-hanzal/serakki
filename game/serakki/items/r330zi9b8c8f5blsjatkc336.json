@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "r330zi9b8c8f5blsjatkc336",
+		"title": "Dirty Mug",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hsil1fag07qi84vs02rjm0i7"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

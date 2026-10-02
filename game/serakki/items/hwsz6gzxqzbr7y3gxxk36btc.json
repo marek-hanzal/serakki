@@ -1,0 +1,57 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "hwsz6gzxqzbr7y3gxxk36btc",
+		"title": "Sand Deposit",
+		"ui": "simple",
+		"description": "Sandman.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vnlftv4gvay7i77t2foiyvky"
+			]
+		},
+		"units": {
+			"amount": 32
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "ceaa29bd2c4f4b44b4d40053",
+				"title": "Depletion",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "v57kyyd3onui8me4gpj1mpn0",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

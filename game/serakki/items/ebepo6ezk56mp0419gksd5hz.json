@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ebepo6ezk56mp0419gksd5hz",
+		"title": "Spoiled Sack",
+		"ui": "simple",
+		"description": "Things have life-times. This one is over",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qbr2l1z1r294hklz9ynd0ngw"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

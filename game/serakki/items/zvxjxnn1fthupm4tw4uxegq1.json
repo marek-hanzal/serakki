@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zvxjxnn1fthupm4tw4uxegq1",
+		"title": "Wolf In Sheeps Clothing",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zzd63wijkgjglbddopzw45a5"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

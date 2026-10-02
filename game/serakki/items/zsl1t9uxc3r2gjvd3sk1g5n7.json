@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zsl1t9uxc3r2gjvd3sk1g5n7",
+		"title": "Laboratory Glassware With Milk",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"il6qg1g4y9xw0mt0gmy5lxjm"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

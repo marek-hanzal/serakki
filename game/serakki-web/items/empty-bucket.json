@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "empty-bucket",
+		"title": "Empty Bucket",
+		"description": "A bucket containing absolutely nothing, which is what makes it useful. Water is the obvious idea. The game is under no obligation to stop you there.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"empty-bucket"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

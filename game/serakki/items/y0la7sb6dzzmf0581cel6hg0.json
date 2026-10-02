@@ -1,0 +1,630 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "y0la7sb6dzzmf0581cel6hg0",
+		"title": "British Shorthair",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"nk2pbyuux3vzrmimvcwy92wk"
+			]
+		},
+		"interval": {
+			"intervalMs": 30000
+		},
+		"units": {
+			"amount": 1
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "rvgihky3ismzedb2rwxwysq9"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xnx83d4j7dn7gi6nn8ft7fiw",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "c2m64oinuo00fq91tqcw5shs"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "xnx83d4j7dn7gi6nn8ft7fiw"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "c2m64oinuo00fq91tqcw5shs"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "aimxjaohns3tfd68e2gfveeq"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xf44x3an4an91b5xqmxevd11",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "yl42uqsjtjk4tkyw29y4z005"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "b9eshrtxskxt3vjmv62a52vp"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xf44x3an4an91b5xqmxevd11",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							},
+							{
+								"type": "chance",
+								"chance": 0.5,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kgwuy9zokikfg1oo8417by1s",
+										"quantity": {
+											"min": 1,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "yl42uqsjtjk4tkyw29y4z005"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "mroh4s4rsygi6qlncjqbqu2k"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "lh79rb1fm0wk2l6fkn6gqjgq"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "bamumldgmvb0bhq8bkq0koxj"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "m8rio7lvocuaoqhix5p5nvy5"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "y0la7sb6dzzmf0581cel6hg0"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "kqhuptuolwx1u0uy6opco9xt"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "qsnodidl5xv1gxxxyuxf34b6",
+				"title": "Idle",
+				"description": "The cat judges everyone in silence.",
+				"trigger": "clock-interval",
+				"weight": 18,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": []
+			},
+			{
+				"uid": "nqsmrjrieykt6cewbt9lx3rs",
+				"title": "Wander",
+				"artwork": "nk2pbyuux3vzrmimvcwy92wk",
+				"description": "Wanders nearby.",
+				"trigger": "clock-interval",
+				"weight": 8,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "near-close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "we2i3feh55b5rgj8e93daqm4",
+				"title": "Get Hungry",
+				"description": "The cat gets hungry.",
+				"trigger": "clock-interval",
+				"weight": 2,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "y0la7sb6dzzmf0581cel6hg0"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "hzr73hamdo1zd7ulet4v3hb2",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "l70n80ujrm55lpl6z2n4hcty",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "cyqxf7eds8xbequ09mwrq72i",
+				"title": "Get Sick",
+				"description": "The cat may become sick.",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "y0la7sb6dzzmf0581cel6hg0"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "zfyzc3defzvpdhz1fn0fsk95",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "npd90psg0avflvhcxr9uidsw",
+				"title": "Disease Exposure",
+				"artwork": "fnom9s6mxxkza9m7iahgp5k9",
+				"description": "Nearby disease increases the chance of illness.",
+				"trigger": "clock-interval",
+				"weight": 8,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "y0la7sb6dzzmf0581cel6hg0"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "zfyzc3defzvpdhz1fn0fsk95",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "siugkd1lhwym2fqb49j4z0r5"
+									},
+									"distance": "near-close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "auz287m97fnpz8atv0p9t30x",
+				"title": "Plague Exposure",
+				"artwork": "j23vl46e91a44u0vt6qlcojt",
+				"description": "Nearby plague increases the chance of illness.",
+				"trigger": "clock-interval",
+				"weight": 16,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "y0la7sb6dzzmf0581cel6hg0"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "zfyzc3defzvpdhz1fn0fsk95",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cdzjb2w5wnfeljcp1inxrgz9"
+									},
+									"distance": "near-close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "r7huw6988n7ifcf9lag5vdw9",
+				"title": "Cuddle Kitten",
+				"artwork": "ecd9h52614atfopdxdtmtfvo",
+				"description": "The cat decides to cuddle with a kitten.",
+				"trigger": "clock-interval",
+				"weight": 3,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "target"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "bamumldgmvb0bhq8bkq0koxj"
+							},
+							"distance": "near-close"
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "y0la7sb6dzzmf0581cel6hg0"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "m8rio7lvocuaoqhix5p5nvy5",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "bamumldgmvb0bhq8bkq0koxj"
+									},
+									"distance": "near-close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "q2cu492hji89le4g0d4hqjli",
+				"title": "Territorial Fight",
+				"artwork": "qoy3shsr31m9pndqfcvkejs8",
+				"description": "Two adult cats decide that peaceful coexistence was overrated.",
+				"trigger": "clock-interval",
+				"weight": 2,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "target"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "y0la7sb6dzzmf0581cel6hg0"
+							},
+							"distance": "near-close"
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "y0la7sb6dzzmf0581cel6hg0"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kqhuptuolwx1u0uy6opco9xt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "y0la7sb6dzzmf0581cel6hg0"
+									},
+									"distance": "near-close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			}
+		]
+	}
+}

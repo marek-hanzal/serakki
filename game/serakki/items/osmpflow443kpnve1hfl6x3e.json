@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "osmpflow443kpnve1hfl6x3e",
+		"title": "Copper Bathtub With Water",
+		"ui": "simple",
+		"description": "Water. In a bathtub",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ixraryl6olrk2t22ufc3svoi"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

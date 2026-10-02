@@ -1,0 +1,54 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "a1uvhs9kpbrn27746u03t6u8",
+		"title": "Workshop Portal",
+		"description": "Where raw materials become useful objects, strange contraptions, and occasionally a much more complicated problem.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bxggdqtj9itx4auz9fe29mop"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 696,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "o8fgbbruna1fk3fpqkl7ijpb",
+				"title": "Travel",
+				"description": "Travel to the destination space.",
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 696,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

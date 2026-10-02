@@ -1,0 +1,138 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "oohijxpd9l43544ki7h6koaf",
+		"title": "Explorer",
+		"description": "Point them at a nearby forest and, eventually, something interesting will come back. Sometimes it has teeth.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"u79x20w1h96ptfjkdcyv8ojp"
+			]
+		},
+		"maxQueueSize": 3,
+		"lines": [
+			{
+				"uid": "luiduas2hni3puhlrah0f3xo",
+				"title": "Explore Forest",
+				"artwork": "vh26v4kb2y915z79r4x5rlqs",
+				"description": "Search the nearby forest for wildlife. You may find something. Or nothing.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": false,
+				"runtimeMs": 30000,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 5,
+						"rules": [],
+						"roll": [
+							{
+								"type": "chance",
+								"chance": 0.75,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "aalsr85hfkjpg477l9h99xxb",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					},
+					{
+						"weight": 3,
+						"rules": [],
+						"roll": [
+							{
+								"type": "chance",
+								"chance": 0.75,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "s2nit67s0y8655wk3pvom2qo",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					},
+					{
+						"weight": 2,
+						"rules": [],
+						"roll": [
+							{
+								"type": "chance",
+								"chance": 0.75,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "lfxtap8427k9e4nn6uwjgxyo",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					},
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "chance",
+								"chance": 0.75,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "lbyiwjest0kicpb3c1w5pen9",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "You need a forest next to the Explorer.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "wqoijk2kx2c313gw99g507iw"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			}
+		]
+	}
+}

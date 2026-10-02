@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "c4szzk4tv05cdwfgu3hip9mq",
+		"title": "Empty Rapeseed Field",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"j32cdouc0x1c1ngan5lsz8ma"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

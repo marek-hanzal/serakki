@@ -1,0 +1,71 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "pn9804e3in9odnt9vkpt3lnd",
+		"title": "House - Tier 2",
+		"description": "A larger, better organized household capable of turning several ordinary hands into higher-tier labor.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"f0vnkcqwb0i3r7l5dqs3852l"
+			]
+		},
+		"maxQueueSize": 4,
+		"lines": [
+			{
+				"uid": "rkv1jydtytqafbcno7uqaya6",
+				"title": "Labor - Tier 2",
+				"artwork": "slsv3zrpag2yi4uqa82usr0c",
+				"description": "Coordinate several units of basic labor into a smaller amount of more capable Tier 2 labor.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 90000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ejcs57zv68bas7jmizm7286p"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 2,
+							"max": 2
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dgvhgu1xkv6m4igfdb2wnwxh",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

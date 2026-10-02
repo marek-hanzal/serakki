@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ad0tzhtjqhxt6xn4xhiin2ig",
+		"title": "Planks",
+		"ui": "simple",
+		"description": "Really complex piece of wood. Just planks, I'm kidding.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"donvhrwuhehxo5ucsr119m42"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

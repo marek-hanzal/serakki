@@ -1,0 +1,55 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "house",
+		"title": "House of Unfinished Ideas",
+		"description": "There is always room for one more questionable plan.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"house"
+			]
+		},
+		"maxQueueSize": 3,
+		"lines": [
+			{
+				"uid": "demo-paper-supply",
+				"title": "Put another idea on paper",
+				"description": "There is always room for one more questionable plan.",
+				"artwork": "paper",
+				"trigger": "manual",
+				"default": true,
+				"weight": 1,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 5000,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "paper",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

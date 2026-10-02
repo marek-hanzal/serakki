@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "dwzuz9t781terc5krgoi95k8",
+		"title": "Spoiled Tree Seed",
+		"description": "A tree seed that waited too long to become a tree.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rhyaft259uwawqltxxnwecsk"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

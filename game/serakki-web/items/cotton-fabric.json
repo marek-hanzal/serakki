@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cotton-fabric",
+		"title": "Cotton Fabric",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"cotton-fabric"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

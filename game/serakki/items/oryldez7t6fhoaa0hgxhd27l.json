@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "oryldez7t6fhoaa0hgxhd27l",
+		"title": "Magic Sawmill",
+		"ui": "simple",
+		"description": "Magical wood",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hi0uz4x3434ealyz05xk7bwb"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

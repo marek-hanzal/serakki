@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "czq5ciz94u4pfhdoot7vd05e",
+		"title": "Faith Chest",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"x52svta4wtxeyfhkin3bpshw"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

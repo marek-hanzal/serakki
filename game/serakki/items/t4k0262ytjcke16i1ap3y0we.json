@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "t4k0262ytjcke16i1ap3y0we",
+		"title": "Spoiled Popcorn",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"nwq98adk98aqf2pgfdmesbhq"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

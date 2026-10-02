@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "g8g4e4hx5fyskmwan5t9n6kt",
+		"title": "Explosive Egg",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"h0c19k9b21461v4dmyrawc42"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

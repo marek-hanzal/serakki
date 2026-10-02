@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "k8oi3es3s9nnmuher20orcli",
+		"title": "Spoiled Chocolate",
+		"ui": "simple",
+		"description": "...",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"cls6hg4aptae3mspkgfmxuka"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

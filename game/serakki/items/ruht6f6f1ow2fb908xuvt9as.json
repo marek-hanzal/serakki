@@ -1,0 +1,30 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ruht6f6f1ow2fb908xuvt9as",
+		"title": "Treasure Chest T4",
+		"ui": "default",
+		"description": "Deep secrets hidden inside. You may hope they're not dark ones",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"d601rv6vcsbpwt3g13vy36hd"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "h7wgmicovugi292ri849ntcm",
+				"title": "New stash line",
+				"description": "Describe what this stash line consumes and produces.",
+				"default": true,
+				"weight": 1,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": []
+			}
+		]
+	}
+}

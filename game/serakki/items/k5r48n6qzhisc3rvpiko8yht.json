@@ -1,0 +1,37 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "k5r48n6qzhisc3rvpiko8yht",
+		"title": "Boar Bristles",
+		"ui": "simple",
+		"description": "Core item for making other things clean",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gqcn4xuxgwixo3tcab1m4ggn"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "g1w4g5ccovd4q91eyaano0tp"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "im6k8omuik7imr85cq0bc750"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "g6n0uojktw3jxzapewd3jpdt"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "im6k8omuik7imr85cq0bc750"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

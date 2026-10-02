@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lknmzmrbwrl2401n3vozrgbs",
+		"title": "Shield",
+		"ui": "simple",
+		"description": "It may protect you",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"i9japado5jjkcmwuzwpvm365"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "rsuelogiw40sc1p2sxa2ptik"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "i7unvc2otmcnyzljh9spq33d"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

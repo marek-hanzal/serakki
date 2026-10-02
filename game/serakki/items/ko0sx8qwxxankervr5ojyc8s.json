@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ko0sx8qwxxankervr5ojyc8s",
+		"title": "Arrowheads",
+		"description": "Arrow. Oh, just a tip",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"pgj3tq2hsz0lby8q37wfyxov"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "dct4u1aaljeect6n4e425654"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "kbjdar1ildhy9em7xli47k0l"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

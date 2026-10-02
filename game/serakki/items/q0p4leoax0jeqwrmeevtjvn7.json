@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "q0p4leoax0jeqwrmeevtjvn7",
+		"title": "Spoiled Animal Fat",
+		"description": "Animal fat that missed its appointment with chemistry.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"c14cb0qkeddanmy0tjgrreij"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "cfrqc6p65c4gh3lrjswv84zv"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "l9c8km1gdhcxenap24mjja7q"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

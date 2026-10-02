@@ -1,0 +1,57 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "umbaslum2ylw4w0bysyhocou",
+		"title": "Pumpkin Field",
+		"description": "A planted pumpkin field.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"n25g1p8wdl8h6mg9a22milhe"
+			]
+		},
+		"units": {
+			"amount": 12
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "397da20fcfe6477188b781c2",
+				"title": "Depletion",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "daoqtlfotxv65rpxy99sg4ku",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

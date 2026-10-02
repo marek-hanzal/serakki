@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ecihjakbzjlagfsrswt4cdji",
+		"title": "Toilet",
+		"ui": "simple",
+		"description": "Universal bio remover",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"spzozcav2hopv48w475puohy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

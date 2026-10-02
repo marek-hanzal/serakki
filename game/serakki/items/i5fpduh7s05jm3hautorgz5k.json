@@ -1,0 +1,87 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "i5fpduh7s05jm3hautorgz5k",
+		"title": "Bow And Arrows",
+		"description": "You can hunt stuff yourself",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"w50xypyhb5sbjhpzf4dasg0o"
+			]
+		},
+		"units": {
+			"amount": 8
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lbyiwjest0kicpb3c1w5pen9"
+				},
+				"action": "spend",
+				"effect": "replace",
+				"result": "xaijv8bc7ljbonqgp1vzcxcc"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lfxtap8427k9e4nn6uwjgxyo"
+				},
+				"action": "spend",
+				"effect": "replace",
+				"result": "g9qoa4k30miz4t4cebyo6x7c"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "e2e53475e9044bcb99932ae4",
+				"title": "Depletion",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "j9ni85pox4gjt7uu3ud04kkj",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "tuw5spl68vaof73aziz0ai1b",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

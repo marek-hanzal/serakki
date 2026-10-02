@@ -1,0 +1,27 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ome444b3wwfhiuq8ec7aaa1d",
+		"title": "Serakki Banknote",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"clkpfxn59iv0gkwszo9fs0xs"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "mroh4s4rsygi6qlncjqbqu2k"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "igsyhmzbx8s6kmrwjvzk05uk"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

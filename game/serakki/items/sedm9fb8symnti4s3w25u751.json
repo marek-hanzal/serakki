@@ -1,0 +1,60 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "sedm9fb8symnti4s3w25u751",
+		"title": "Candle",
+		"ui": "simple",
+		"description": "Warm, nice light source; be careful, it will fade over time.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rxpbi0mu35ylblwwky8w04bm"
+			]
+		},
+		"lifetime": {
+			"durationMs": 300000,
+			"enable": true,
+			"rules": []
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "gepmb31cvdse7u75q4i4p4ek"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "e65gc6c7vad2myus9kn7gl7x"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "x8z9v8tn5wa7qse7c7izy6b0"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "xkbphl0biiu4d5ar1s6hecvn"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "usw9wmorxa8p3tl3wchthc6q"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "xkbphl0biiu4d5ar1s6hecvn"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "si6jbsgu4o7634isiae2iqio"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "nzu8858by7aipfykf0ygsoyf"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

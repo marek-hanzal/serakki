@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "d45w3z3rsorgnc0oaoxtmfue",
+		"title": "Key Shift",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"6sai791lsf5tjbphatphnams"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

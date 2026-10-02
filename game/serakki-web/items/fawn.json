@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "fawn",
+		"title": "Fawn",
+		"ui": "simple",
+		"description": "It's cute, isn't it?",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"fawn"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

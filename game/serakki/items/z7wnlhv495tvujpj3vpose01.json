@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "z7wnlhv495tvujpj3vpose01",
+		"title": "Paper Drying Rack",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"fze7zqq78rjkrgrhw5ufuxed"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

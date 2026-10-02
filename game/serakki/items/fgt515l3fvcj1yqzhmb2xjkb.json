@@ -1,0 +1,57 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "fgt515l3fvcj1yqzhmb2xjkb",
+		"title": "Clay Deposit",
+		"ui": "simple",
+		"description": "You can get some clay from here. Brick-mood?",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"o1kepp0w3opksovtjv6w1j6h"
+			]
+		},
+		"units": {
+			"amount": 32
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "3aa25a29e01b4f06bc308c8f",
+				"title": "Depletion",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "uugdqcs2ghv34ol6rxal8fk5",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

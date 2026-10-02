@@ -1,0 +1,20 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "u429hy1jfrysyrnlsim8shyb",
+		"title": "Empty Beehive",
+		"description": "The hive structure is still sound, but the colony is gone. Apiary can repopulate it with a fresh bunch of flowers.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gqxj86t8xbl8i6bv9uxnea8b"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

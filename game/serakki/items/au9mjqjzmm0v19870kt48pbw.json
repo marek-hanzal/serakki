@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "au9mjqjzmm0v19870kt48pbw",
+		"title": "Empty Cacao Grove",
+		"ui": "simple",
+		"description": "No more cocoa stuff",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"f2frxask9n914359429f6yez"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

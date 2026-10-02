@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mctcyxqkk2gv0x6mflu1ssya",
+		"title": "Empty Grape Field",
+		"ui": "simple",
+		"description": "Ready for another grape cycle.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"j8xfgnxm4ngwbqry0jcr3f2c"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

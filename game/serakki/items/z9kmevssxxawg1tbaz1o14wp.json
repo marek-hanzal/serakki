@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "z9kmevssxxawg1tbaz1o14wp",
+		"title": "Spoiled Cacao Pod",
+		"ui": "simple",
+		"description": "Bleh",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xx2rlmu6jwpdz09cuxmf0gya"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

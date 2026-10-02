@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ks3q0os5blwii5qaa299wlek",
+		"title": "Coal",
+		"ui": "simple",
+		"description": "Coal",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ye3lr2adw8rsjg8ezvzft8n7"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

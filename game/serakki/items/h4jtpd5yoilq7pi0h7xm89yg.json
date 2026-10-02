@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "h4jtpd5yoilq7pi0h7xm89yg",
+		"title": "Quill",
+		"description": "A reusable writing quill cut and shaped from a suitable feather. Excellent handwriting potential; the bird of origin may file a complaint.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"aqqujwqsxje7sul6ytp36f4d"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

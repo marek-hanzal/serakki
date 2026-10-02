@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "pnjb0fe71rbm2ws4s1nc83i0",
+		"title": "Spoiled Sugar Cane Seed",
+		"description": "Sugar cane seed that spoiled before it ever reached the soil.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lmfsz8b2iq45gwuccgx1436s"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

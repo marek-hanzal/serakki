@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "bcsqwp1kcn3witslvys9yb1v",
+		"title": "Toilet Beer",
+		"ui": "simple",
+		"description": "You ...!!",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ri9ckwwkujpp74cbmndvs869"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

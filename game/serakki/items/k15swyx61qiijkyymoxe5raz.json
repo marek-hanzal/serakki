@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "k15swyx61qiijkyymoxe5raz",
+		"title": "Raw Diamond",
+		"ui": "simple",
+		"description": "It's raw",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"s776s149an5e9ua3pk2qc8cf"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,214 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "healing-workshop",
+		"title": "The Department of Second Chances",
+		"description": "Good intentions won't fix everything. Pack a Healing Kit and help the bear.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"healing-kit"
+			]
+		},
+		"maxQueueSize": 3,
+		"lines": [
+			{
+				"uid": "healing-pack-kit",
+				"title": "Prepare a Healing Kit",
+				"description": "One medicine jar and one piece of fabric. For whatever's wrong with that bear.",
+				"artwork": "healing-kit",
+				"runtimeMs": 3000,
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "medicine-jar"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "cotton-fabric"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "healing-kit",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "healing-unlocked",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"type": "disable",
+						"hint": "Kit prepared. No more packing needed.",
+						"when": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "healing-unlocked"
+									},
+									"distance": "far"
+								}
+							}
+						]
+					},
+					{
+						"type": "hide",
+						"when": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "healing-complete"
+									},
+									"distance": "far"
+								}
+							}
+						]
+					}
+				]
+			},
+			{
+				"uid": "healing-cure",
+				"title": "Cure the bear",
+				"description": "Patch him up. Those stitches have seen enough.",
+				"artwork": "teddy-bear",
+				"runtimeMs": 1000,
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": false,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "healing-kit"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "healing-complete",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"type": "enable",
+						"hint": "Make a Healing Kit first, then click Cure to help the bear.",
+						"when": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "healing-unlocked"
+									},
+									"distance": "far"
+								}
+							}
+						]
+					},
+					{
+						"type": "disable",
+						"hint": "Bear healed. Job done.",
+						"when": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "healing-complete"
+									},
+									"distance": "far"
+								}
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

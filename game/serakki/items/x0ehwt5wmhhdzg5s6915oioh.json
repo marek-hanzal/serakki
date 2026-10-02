@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "x0ehwt5wmhhdzg5s6915oioh",
+		"title": "Empty Bottle",
+		"ui": "simple",
+		"description": "A bottle",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"q5veaqnobn11vzg2yiot12y4"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

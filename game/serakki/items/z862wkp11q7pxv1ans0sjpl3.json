@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "z862wkp11q7pxv1ans0sjpl3",
+		"title": "Wine Mug",
+		"ui": "simple",
+		"description": "You're a barbar!",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"w6db6kwkf2v5lvzsixhmn498"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

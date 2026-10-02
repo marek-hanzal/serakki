@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "k36yguaozfwge6mst4p46h7s",
+		"title": "Steel",
+		"ui": "simple",
+		"description": "Steel stuff.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"agsv64hq0cldf9ka8o7hwt43"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

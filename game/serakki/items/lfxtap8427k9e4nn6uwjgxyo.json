@@ -1,0 +1,193 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lfxtap8427k9e4nn6uwjgxyo",
+		"title": "Wolf",
+		"description": "He is dangerous. But he may walk away",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ng6ysy8poe1dwz906gbmxons"
+			]
+		},
+		"interval": {
+			"intervalMs": 30000
+		},
+		"units": {
+			"amount": 1
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "wh5fvg4la9xioq59jj3tjv96"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xnx83d4j7dn7gi6nn8ft7fiw",
+										"quantity": {
+											"min": 2,
+											"max": 3
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "v5d2dioqv0zxgjlr6wo2vgeh",
+										"quantity": {
+											"min": 2,
+											"max": 3
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "zvxjxnn1fthupm4tw4uxegq1"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "w9fxnqbasdh3fu5p2rkkr9i0",
+				"title": "Idle",
+				"description": "The wolf watches and waits.",
+				"trigger": "clock-interval",
+				"weight": 10,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": []
+			},
+			{
+				"uid": "olppic043zpqynqb2v7saw35",
+				"title": "Wander",
+				"artwork": "ng6ysy8poe1dwz906gbmxons",
+				"description": "The wolf roams nearby.",
+				"trigger": "clock-interval",
+				"weight": 5,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "near-close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "qxrg135w8ut7hsmzw5fe031e",
+				"title": "Leave",
+				"description": "The wolf leaves the area.",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "lfxtap8427k9e4nn6uwjgxyo"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "jpirruup2ucemhkgylqa1doy",
+				"title": "Leave",
+				"artwork": "cepf602vecdhm30jmqhqe2am",
+				"description": "The wolf leaves the area and leaves something behind.",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "lfxtap8427k9e4nn6uwjgxyo"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "l70n80ujrm55lpl6z2n4hcty",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "u1mdrqt6xl58jbtesw7qride",
+		"title": "Spoiled Cutting Board With Vegetables",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"uqxp54yewzgbbq8bm4x4p29k"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

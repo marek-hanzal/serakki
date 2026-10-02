@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "g820vf0ok9a9ei29wu10dd99",
+		"title": "Knowledge - Tier 4",
+		"ui": "simple",
+		"description": "Master knowledge of the topic",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xb2k41ggth0lom8ubhm66mvs"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

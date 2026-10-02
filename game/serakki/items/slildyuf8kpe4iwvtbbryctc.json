@@ -1,0 +1,59 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "slildyuf8kpe4iwvtbbryctc",
+		"title": "Shredded Quest",
+		"description": "A trade contract that has received the full administrative attention of a beagle.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lx9300wn6dhd0nuh8uqpi4so"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "nq73xqq5xq0o2kusvgo6hek9"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rp06r6pjrhyhxxkujos2r1md",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "s9j877qispz12d8ry9h1d4wb"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "r4nvq67hagymzk7xhl6cqa4v"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

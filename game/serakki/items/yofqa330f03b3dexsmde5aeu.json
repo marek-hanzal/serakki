@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yofqa330f03b3dexsmde5aeu",
+		"title": "Oven With Wood",
+		"ui": "simple",
+		"description": "Ready to be fired!",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"w7zxu32xyt8wqjokl8n9l9yh"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

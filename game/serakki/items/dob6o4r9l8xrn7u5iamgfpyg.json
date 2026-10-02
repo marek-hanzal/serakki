@@ -1,0 +1,85 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "dob6o4r9l8xrn7u5iamgfpyg",
+		"title": "School - Tier 1",
+		"description": "A modest place for turning spare time, paper, and willing hands into useful knowledge. Civilization has discovered homework.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"e8h5l2j4tq4tu8uskz5aqd8e"
+			]
+		},
+		"maxQueueSize": 4,
+		"lines": [
+			{
+				"uid": "pjecaejpwxdl3dv2m0tozvvs",
+				"title": "Basic Education",
+				"artwork": "cfj7eir2owkscyllcaxh7lk3",
+				"description": "Spend time, labor, and paper teaching the settlement something worth remembering.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 90000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ejcs57zv68bas7jmizm7286p"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "inkvbfkqv4zu96xz2eiiu4dw",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

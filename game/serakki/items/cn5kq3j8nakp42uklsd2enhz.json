@@ -1,0 +1,55 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cn5kq3j8nakp42uklsd2enhz",
+		"title": "Battle Axe",
+		"description": "Slice through things",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rznvwlxmn319o21m8tlejs41"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lbyiwjest0kicpb3c1w5pen9"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "xaijv8bc7ljbonqgp1vzcxcc"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lfxtap8427k9e4nn6uwjgxyo"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "xaijv8bc7ljbonqgp1vzcxcc"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "kwkucgj71atfynrxw5sugzpe"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "rwgifjjoffgcix5149b6q6v1"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hds0v0xcckj5gcyzuwv8ujg8"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "m5mszx67xwvasx9gjf92ejym"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

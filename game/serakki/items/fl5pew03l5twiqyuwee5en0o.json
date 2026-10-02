@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "fl5pew03l5twiqyuwee5en0o",
+		"title": "Wool Cloth",
+		"ui": "simple",
+		"description": "It's warm",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"tv9wgzwtmm3j5050v6nmrr34"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

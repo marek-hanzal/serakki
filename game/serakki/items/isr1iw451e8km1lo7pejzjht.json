@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "isr1iw451e8km1lo7pejzjht",
+		"title": "Building Ruins",
+		"ui": "simple",
+		"description": "If you destroy a building - here you go",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vih8k5qbh2bzkot64355z2tw"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

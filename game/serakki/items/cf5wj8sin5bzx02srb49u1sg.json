@@ -1,0 +1,131 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cf5wj8sin5bzx02srb49u1sg",
+		"title": "Charcoal Kiln",
+		"description": "A hot, smoky little machine for turning ordinary firewood into the fuel early industry actually wants.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"f5k76d90k3ibro2tzlio4znd"
+			]
+		},
+		"maxQueueSize": 4,
+		"lines": [
+			{
+				"uid": "o8f09ijndynqrsop76z1npqe",
+				"title": "Make Charcoal",
+				"artwork": "gg7suufmbre08vtoy15kv6u8",
+				"description": "Pack the kiln with firewood, add wood fibers as tinder, and use nearby Flint & Steel to get the slow burn started.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 35000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "rwgifjjoffgcix5149b6q6v1"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 2,
+							"max": 2
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "vflhl5vs01pkh5xfbx8nup0s"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "target"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "gbm8cfe7jwaqmy3egbxji16p"
+							},
+							"distance": "near-close"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kww8lkn8pkgrwpx7afo8pwv2",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							},
+							{
+								"type": "chance",
+								"chance": 0.2,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "nh9tf1n52h19igah115s36jk",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							},
+							{
+								"type": "chance",
+								"chance": 0.35,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rp06r6pjrhyhxxkujos2r1md",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

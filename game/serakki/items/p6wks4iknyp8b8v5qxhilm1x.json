@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "p6wks4iknyp8b8v5qxhilm1x",
+		"title": "Empty Grass Field",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"funmgqm1p8wsfuol18cfy3xa"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

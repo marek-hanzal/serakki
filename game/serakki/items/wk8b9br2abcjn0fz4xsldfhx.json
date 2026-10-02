@@ -1,0 +1,60 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "wk8b9br2abcjn0fz4xsldfhx",
+		"title": "Toxic Waste",
+		"ui": "simple",
+		"description": "It's dangerous. And it's ugly",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"u71cpei82mesrrmdxle7jx6l"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ecihjakbzjlagfsrswt4cdji"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ubo4ux37gz2ya3qfsj78a9oq",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "so2sd6a2wb8g5xp5lretg7ma"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "so2sd6a2wb8g5xp5lretg7ma"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "y63jhc0ywt148z65dcwxulhu"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "p9wnv8cct1yo38g6unk45sog",
+		"title": "Steel Armor",
+		"ui": "simple",
+		"description": "You may be a bit better protected",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"fqtuek2x7zj1e1id1ve46asb"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "i7unvc2otmcnyzljh9spq33d"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "z8gv8nfkz0iatnszvpol3duk"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

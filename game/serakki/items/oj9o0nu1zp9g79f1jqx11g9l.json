@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "oj9o0nu1zp9g79f1jqx11g9l",
+		"title": "Empty Cauldron",
+		"ui": "simple",
+		"description": "This is a good friend used for brew stuff.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"pis3cyap54i5hc2w6qruiwei"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

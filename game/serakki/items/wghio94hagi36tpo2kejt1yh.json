@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "wghio94hagi36tpo2kejt1yh",
+		"title": "Spoiled Rapeseed",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vbo0f7jjka8fr3vdxg0ve26g"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

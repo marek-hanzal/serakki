@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "y0p9s1c8s27yr1iytpyhluy1",
+		"title": "Spoiled Copper Bathtub",
+		"ui": "simple",
+		"description": "You're welcome to bath. Not really",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bcupk25nwwd2p1k4irxjqw0q"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

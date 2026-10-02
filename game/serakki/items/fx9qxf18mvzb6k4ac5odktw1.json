@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "fx9qxf18mvzb6k4ac5odktw1",
+		"title": "Empty Inkwell",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bm4jzkg1wge729q1f038aej5"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "u4wxguurcf68x3g9puehs70l",
+		"title": "Clay Mug With Water",
+		"ui": "simple",
+		"description": "Drinkable",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"t83ajyxn4090qot8ip3ylbrn"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

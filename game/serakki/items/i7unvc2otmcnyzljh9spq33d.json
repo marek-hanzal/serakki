@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "i7unvc2otmcnyzljh9spq33d",
+		"title": "Beagle With Battle Axe And Shield",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"doija403ifijh1ljmiqrwhux"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

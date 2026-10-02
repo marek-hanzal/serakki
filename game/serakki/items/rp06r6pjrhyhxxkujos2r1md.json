@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "rp06r6pjrhyhxxkujos2r1md",
+		"title": "Loose Ash",
+		"description": "Loose ash scattered around after burning. Collect it into a sack before using it for anything civilized.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"k5puv6a7v6vl08u25wzplx6w"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "mroh4s4rsygi6qlncjqbqu2k"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "hhq1jyc6purkrnzfh6bqsk51"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

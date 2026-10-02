@@ -1,0 +1,57 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "o1gor2xgnplb8ef4mn5lqwyl",
+		"title": "Grape Field",
+		"description": "Grape field",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"f8haz4zmnttjmzl48ob9cu1a"
+			]
+		},
+		"units": {
+			"amount": 32
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "b316c50294a04d6e98490bdb",
+				"title": "Depletion",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "mctcyxqkk2gv0x6mflu1ssya",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

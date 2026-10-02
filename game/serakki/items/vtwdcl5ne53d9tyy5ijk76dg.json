@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vtwdcl5ne53d9tyy5ijk76dg",
+		"title": "Cafe",
+		"ui": "simple",
+		"description": "Coffee",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"syhbgqkr3gzizkjkpyxxvv4m"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

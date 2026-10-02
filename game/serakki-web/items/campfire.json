@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "campfire",
+		"title": "Campfire",
+		"description": "A pile of stone and firewood waiting for a spark. Useful for warmth, cooking, and several bad ideas.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"campfire"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

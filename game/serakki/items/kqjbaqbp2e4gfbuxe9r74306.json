@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kqjbaqbp2e4gfbuxe9r74306",
+		"title": "Spoiled Cutting Board With Raw Steak",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"fpj8naghgx0xskvj8s2xieur"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

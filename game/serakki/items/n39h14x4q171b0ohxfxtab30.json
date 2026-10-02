@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "n39h14x4q171b0ohxfxtab30",
+		"title": "Wool",
+		"ui": "simple",
+		"description": "Winter is comming",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ji2qow3knphzdbb40vgh7lef"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lfxtap8427k9e4nn6uwjgxyo"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "zvxjxnn1fthupm4tw4uxegq1"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

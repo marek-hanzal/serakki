@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ogm52bsqfqk27a566mmabg3q",
+		"title": "Spoiled Copper Pan",
+		"ui": "simple",
+		"description": "Pan. Offline",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"yv5hak8cjv7nc69g4xfkffr3"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

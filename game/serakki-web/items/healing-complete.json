@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "healing-complete",
+		"title": "Bear healed",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"teddy-bear"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,200 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "m4j4yf9w0vdxvczjpmi0ruhv",
+		"title": "Copper Mine",
+		"ui": "default",
+		"description": "Source of the raw copper",
+		"music": "tmx2vzxypupe94xva967y0bo",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"y1ibu0fwsvyeghbbtafs22rs"
+			]
+		},
+		"units": {
+			"amount": 32
+		},
+		"maxQueueSize": 6,
+		"lines": [
+			{
+				"uid": "k4n5rohatw75euy79meotevd",
+				"title": "Copper Ore - Candle",
+				"artwork": "rxpbi0mu35ylblwwky8w04bm",
+				"description": "Copper ore",
+				"default": false,
+				"weight": 1,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 28000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "m4j4yf9w0vdxvczjpmi0ruhv"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "sedm9fb8symnti4s3w25u751"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ahl16lhzbb05zw0kexi92r12",
+										"quantity": {
+											"min": 3,
+											"max": 3
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "fgngrpnyl1wwn8jbln19az6i",
+				"title": "Copper Ore - Lantern",
+				"artwork": "d849jmpyesvhw3kxx0in38ni",
+				"description": "Copper ore",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 20000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "m4j4yf9w0vdxvczjpmi0ruhv"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "e65gc6c7vad2myus9kn7gl7x"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ahl16lhzbb05zw0kexi92r12",
+										"quantity": {
+											"min": 3,
+											"max": 5
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "gepmb31cvdse7u75q4i4p4ek",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "d2f378b92bfc4acb91e679cf",
+				"title": "Depletion",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "wfndxov0jyo5gn2gggzeir1p",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

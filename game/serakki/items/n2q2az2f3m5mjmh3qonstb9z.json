@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "n2q2az2f3m5mjmh3qonstb9z",
+		"title": "Dirty Clay Jug",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"y4961i26xcoculuyzpzqoapy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

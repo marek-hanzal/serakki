@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "gu2auqg1bs12egtndgatdk3j",
+		"title": "Faith Paper Scriptorium",
+		"ui": "simple",
+		"description": "Somebody bless papers and books!",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"i1ssujzv9drb1c7o1tyejbb2"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

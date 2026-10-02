@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "nqflnwavzbre8wshpgqa0qqv",
+		"title": "Clay Bowl With Lye",
+		"ui": "simple",
+		"description": "Don't drink it.",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"w5iedulvqezhhmy5163tfser"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

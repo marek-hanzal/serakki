@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "gtr8kzb98ywsi2o5po77rjju",
+		"title": "Spoiled Chopped Fruit",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"cqdjop3qsw98ozp7vnhpn92y"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

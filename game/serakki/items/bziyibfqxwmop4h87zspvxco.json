@@ -1,0 +1,72 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "bziyibfqxwmop4h87zspvxco",
+		"title": "Townhall II Supply Chest",
+		"description": "A small supply package for the second civic age. Mostly practical odds and ends that unlock systems before their own production chains come online.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"w0es5pxxoq5f5yz4x0sow9jq"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "bj4nqz0c8oksew96f708clc6",
+				"title": "Open the Townhall II Supplies",
+				"artwork": "w0es5pxxoq5f5yz4x0sow9jq",
+				"description": "Unpack a few reusable containers for the first proper medicine batches.",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 6000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "bziyibfqxwmop4h87zspvxco"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "w3x58j053qf9fgq90wqqtylq",
+										"quantity": {
+											"min": 4,
+											"max": 4
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

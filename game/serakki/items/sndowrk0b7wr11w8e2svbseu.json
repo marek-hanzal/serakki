@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "sndowrk0b7wr11w8e2svbseu",
+		"title": "Honeyed Fruit Pancake With Cream",
+		"ui": "simple",
+		"description": "Yamm",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"f6kc4jscea1kwplvzpi98ovb"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

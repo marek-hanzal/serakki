@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "h0b9l3d36yl5whfxcfx1v6a0",
+		"title": "Piggy Bank",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"pdulu6nm68kq7zfksc880e9m"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

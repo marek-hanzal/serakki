@@ -1,0 +1,40 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "flint-and-steel",
+		"title": "Flint And Steel",
+		"description": "A tiny machine for turning friction into poor decisions. Makes fire. Keep it away from anything you would prefer to remain unburned.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"flint-and-steel"
+			]
+		},
+		"units": {
+			"amount": 24
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "campfire"
+				},
+				"action": "spend",
+				"effect": "replace",
+				"result": "burning-campfire"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "paper"
+				},
+				"action": "spend",
+				"effect": "replace",
+				"result": "burning-paper"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

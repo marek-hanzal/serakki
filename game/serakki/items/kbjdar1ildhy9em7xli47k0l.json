@@ -1,0 +1,16 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kbjdar1ildhy9em7xli47k0l",
+		"title": "Unfinished Arrows",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rc5waxxkgc1hz31llojny2oc"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}
