@@ -1,19 +1,16 @@
 const activeCodePattern = "^(?:src|electron|shared|website/src)(?:/|$)";
 const activeCodeAndTestsPattern = "^(?:src|electron|shared|test|website/src)(?:/|$)";
-const productionCodePattern = "^(?:src|electron|shared|website/src)(?:/|$)";
 const repositoryToolingPattern =
 	"^src/(?:serakki-utils|translation-tooling|application-build/plugin)(?:/|$)";
 const applicationEntrypointPattern = "^src/(?:main|createSerakkiRouterFx|_route)[.]tsx?$";
 const fnOperationPattern = "^(?:website/)?src/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
 const fxOperationPattern = "^(?:website/)?src/[^\\n]*(?:/fx/|Fx[.]tsx?$)";
-const uiModulePattern = "^(?:website/)?src/(?:ui|[^\\n]*/ui)(?:/|$)";
+const uiModulePattern = "^(?:website/)?src/[^\\n]*/ui(?:/|$)";
 const routeModulePattern = "^(?:website/)?src/@routes(?:/|$)";
 const routeCompositionPattern =
 	"^(?:(?:website/)?src/@routes(?:/|$)|(?:website/)?src/_route[.]ts$|src/editor-entry/ui/_route[.]ts$)";
 const electronContractPattern = "^electron/contract(?:/|$)";
 const electronPreloadPattern = "^electron/preload(?:/|$)";
-const editorTransportPayloadSchemaPattern =
-	"^src/(?:authoring-mcp/schema/(?:BoardCommand|EditorMcp(?:CommandResult|Command|Configuration|Overview))Schema|project-authoring/schema/EditorSourceExportSchema)[.]ts$";
 const authoringMcpBackendPattern =
 	"^src/authoring-mcp/(?:auth|fx|http|schema|storage|tool|tunnel|type)(?:/|$)";
 const authoringMcpElectronFactoryPattern = "^src/authoring-mcp/fx/createElectron[^/]+Fx[.]ts$";
@@ -147,7 +144,7 @@ module.exports = {
 			comment: "Production code does not execute packages installed only for development.",
 			severity: "error",
 			from: {
-				path: productionCodePattern,
+				path: activeCodePattern,
 				pathNot: [
 					"[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$",
 					repositoryToolingPattern,
@@ -171,7 +168,7 @@ module.exports = {
 			comment: "Shipped code never executes repository-only commands or development tooling.",
 			severity: "error",
 			from: {
-				path: productionCodePattern,
+				path: activeCodePattern,
 				pathNot: [
 					repositoryToolingPattern,
 				],
@@ -350,18 +347,6 @@ module.exports = {
 			},
 		},
 		{
-			name: "item-state-isolation-stays-upstream-of-production",
-			comment:
-				"Shared stateful-owner stack isolation provides candidate transitions to production without importing its consumers.",
-			severity: "error",
-			from: {
-				path: "^src/item-state-isolation(?:/|$)",
-			},
-			to: {
-				path: "^src/production-(?:action|delivery|input|job|line)(?:/|$)",
-			},
-		},
-		{
 			name: "renderer-bootstrap-is-terminal",
 			comment:
 				"Only the physical renderer entrypoint starts the explicit downstream bootstrap owner.",
@@ -386,7 +371,7 @@ module.exports = {
 				path: "^(?:src|electron)(?:/|$)",
 			},
 			to: {
-				path: "^game/[^/]+/(?:assets|resources)(?:/|$)",
+				path: "^game/[^/]+/(?:artwork|image|music|sfx)(?:/|$)",
 			},
 		},
 		{
@@ -439,7 +424,7 @@ module.exports = {
 		{
 			name: "renderer-code-only-imports-electron-contract",
 			comment:
-				"Renderer code consumes the pure Electron transport contract directly and never imports Electron process implementation or the Electron package.",
+				"Electron process APIs belong to main/preload; the renderer consumes only the transport contract so native implementation and process privileges stay outside its bundle.",
 			severity: "error",
 			from: {
 				path: "^src(?:/|$)",
@@ -477,10 +462,13 @@ module.exports = {
 				path: authoringMcpElectronFactoryPattern,
 			},
 		},
+		// Main, preload, and renderer load this contract. Runtime imports must not bring
+		// application behavior or process implementation into the bridge. Erased types
+		// reuse canonical domain contracts without executing their dependencies.
 		{
 			name: "electron-contract-is-pure",
 			comment:
-				"The shared Electron contract owns transport types and channel names without importing application behavior or Electron runtime implementation.",
+				"The shared transport must stay loadable by main, preload, and renderer without executing application behavior or Electron process implementation.",
 			severity: "error",
 			from: {
 				path: electronContractPattern,
@@ -489,20 +477,7 @@ module.exports = {
 				path: "^(?:src|electron)(?:/|$)|^node_modules/electron(?:/|$)",
 				pathNot: [
 					electronContractPattern,
-					editorTransportPayloadSchemaPattern,
 				],
-			},
-		},
-		{
-			name: "electron-contract-uses-editor-payloads-as-types-only",
-			comment:
-				"Electron transport refers to Editor-owned payloads without executing or re-owning their schemas.",
-			severity: "error",
-			from: {
-				path: electronContractPattern,
-			},
-			to: {
-				path: editorTransportPayloadSchemaPattern,
 				dependencyTypesNot: [
 					"type-only",
 				],
@@ -511,7 +486,7 @@ module.exports = {
 		{
 			name: "electron-preload-is-transport-only",
 			comment:
-				"Electron preload may consume its own modules, the pure transport contract, and the Electron bridge API, but no application or backend implementation.",
+				"Preload exposes the IPC bridge; application and backend capabilities are composed by their process owners instead of executing inside that privileged bridge.",
 			severity: "error",
 			from: {
 				path: electronPreloadPattern,

@@ -14,6 +14,7 @@ import type { EditorMcpCommandSchema } from "~/authoring-mcp/schema/EditorMcpCom
 import type { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
+import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import type { WindowModeSchema } from "./window/WindowModeSchema";
 import type { SoundChannel, SoundSettings } from "./sound/SoundSettings";
 import type { SoundVolumeSchema } from "./sound/SoundVolumeSchema";
@@ -111,6 +112,7 @@ export namespace SerakkiElectronApi {
 		readonly filename: string;
 		readonly contentHash: string;
 		readonly title: string;
+		readonly runtime: GameRuntimeEnumSchema.Type;
 		readonly iconUrl?: string;
 		readonly version: string;
 		readonly serakki: string;
