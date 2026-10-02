@@ -72,9 +72,13 @@ argc release v0.5.3 --wait
 
 When the changelog is missing, the command copies `changelog/TEMPLATE.md`,
 opens `$EDITOR` (include any flag needed to wait), and asks `Y/n` after editing.
-Continuing commits only the new changelog; cancelling keeps the draft without
-starting the release.
+Cancelling keeps the draft without starting the release or changing the version.
 
+With either a new or existing changelog, the command writes the ref's version
+(without `v`) to `package.json` and `package-lock.json`, then commits those files
+and any new changelog using the changelog's exact text as the commit message.
+It skips an empty commit when retrying an unchanged release. `package.json` owns
+the application version; GHA stamps the selected game projects during build.
 The command creates or verifies the immutable tag, atomically pushes `main`
 and the tag, dispatches GHA, and prints its exact run URL. `--wait` waits through
 builds and both publications and returns the hosted result. GHA owns building,

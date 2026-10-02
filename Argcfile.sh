@@ -620,16 +620,9 @@ release() {
 			echo "Checkout changed while editing; commit the changelog and retry from clean main." >&2
 			return 1
 		fi
-		if [[ ! -f "$notes" ]]; then
-			echo "Missing release changelog after editing: $notes" >&2
-			return 1
-		fi
-		git add -- "$notes"
-		git commit -m "Add release notes for $ref" -m "- Prepare the changelog for the $ref release."
-		commit=$(git rev-parse HEAD)
 	fi
-	if [[ "$(git cat-file -t "$commit:$notes" 2>/dev/null)" != blob ]]; then
-		echo "Missing committed release changelog: $notes" >&2
+	if [[ ! -f "$notes" ]]; then
+		echo "Missing release changelog: $notes" >&2
 		return 1
 	fi
 	git fetch --no-tags origin main
@@ -641,6 +634,16 @@ release() {
 	if [[ -n "$remote_tag" ]]; then
 		git fetch --no-tags origin "refs/tags/$ref:refs/tags/$ref"
 	fi
+	if git show-ref --verify --quiet "refs/tags/$ref" && [[ "$(git rev-parse "$ref^{commit}")" != "$commit" ]]; then
+		echo "Existing tag $ref points to another commit; release tags are immutable." >&2
+		return 1
+	fi
+	npm version --allow-same-version --no-git-tag-version "${ref#v}"
+	git add -- package.json package-lock.json "$notes"
+	if ! git diff --cached --quiet; then
+		git commit --cleanup=verbatim --file="$notes"
+	fi
+	commit=$(git rev-parse HEAD)
 	if git show-ref --verify --quiet "refs/tags/$ref" && [[ "$(git rev-parse "$ref^{commit}")" != "$commit" ]]; then
 		echo "Existing tag $ref points to another commit; release tags are immutable." >&2
 		return 1

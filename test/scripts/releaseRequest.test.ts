@@ -69,6 +69,28 @@ beforeEach(async () => {
 		join(root, "bin/release editor.mjs"),
 	);
 	await writeFile(join(root, "changelog/TEMPLATE.md"), "Template release notes\n");
+	await writeFile(
+		join(root, "package.json"),
+		JSON.stringify({
+			name: "release-fixture",
+			version: "0.5.0",
+			private: true,
+		}),
+	);
+	await writeFile(
+		join(root, "package-lock.json"),
+		JSON.stringify({
+			name: "release-fixture",
+			version: "0.5.0",
+			lockfileVersion: 3,
+			packages: {
+				"": {
+					name: "release-fixture",
+					version: "0.5.0",
+				},
+			},
+		}),
+	);
 	releaseInput = "";
 	editor = `node "${join(root, "bin/release editor.mjs")}" --wait`;
 	await writeFile(join(root, ".gitignore"), "bin/\n.mock/\n.out/\norigin.git/\n");
@@ -96,7 +118,7 @@ afterEach(async () => {
 });
 
 describe("repository hosted release request", () => {
-	it("edits a missing changelog and commits only its saved contents before tagging and dispatch", async () => {
+	it("commits a new saved changelog together with the version before tagging and dispatch", async () => {
 		releaseInput = "\n";
 		await releaseFn("v1.2.4");
 		expect(await readFile(join(root, ".mock/editor-template.md"), "utf8")).toBe(
@@ -107,7 +129,13 @@ describe("repository hosted release request", () => {
 		expect((await gitFn("show", "HEAD:changelog/v1.2.4.md")).stdout).toBe(changelog);
 		expect(
 			(await gitFn("diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD")).stdout,
-		).toBe("changelog/v1.2.4.md\n");
+		).toBe("changelog/v1.2.4.md\npackage-lock.json\npackage.json\n");
+		expect(JSON.parse(await readFile(join(root, "package.json"), "utf8")).version).toBe(
+			"1.2.4",
+		);
+		expect((await gitFn("log", "-1", "--format=%B")).stdout.trimEnd()).toBe(
+			changelog.trimEnd(),
+		);
 		expect((await gitFn("rev-parse", "v1.2.4^{commit}")).stdout.trim()).toBe(released);
 		expect((await gitFn("ls-remote", "origin", "refs/heads/main")).stdout).toContain(released);
 		expect(await callsFn()).toHaveLength(1);
@@ -132,6 +160,9 @@ describe("repository hosted release request", () => {
 		else await result;
 		expect(await readFile(join(root, "changelog/v1.2.4.md"), "utf8")).toBe(changelog);
 		expect((await gitFn("rev-parse", "HEAD")).stdout.trim()).toBe(headSha);
+		expect(JSON.parse(await readFile(join(root, "package.json"), "utf8")).version).toBe(
+			"0.5.0",
+		);
 		expect((await gitFn("tag", "--list")).stdout).toBe("");
 		expect((await gitFn("ls-remote", "origin", "refs/heads/main")).stdout).toContain(headSha);
 		expect(await callsFn()).toEqual([]);
@@ -194,40 +225,71 @@ describe("repository hosted release request", () => {
 	it.each([
 		"v1.2.3",
 		"v1.2.3-dev.1",
-	])(
-		"pushes immutable %s and dispatches its exact ref without local publication",
-		async (tag) => {
-			const result = await releaseFn(tag);
-			expect((await gitFn("rev-parse", `${tag}^{commit}`)).stdout.trim()).toBe(headSha);
-			expect(
-				(await gitFn("ls-remote", "--tags", "origin", `refs/tags/${tag}`)).stdout,
-			).toContain(headSha);
-			const calls = await callsFn();
-			expect(calls).toHaveLength(1);
-			expect(calls[0]).toEqual(
-				expect.arrayContaining([
-					"api",
-					"POST",
-					"repos/marek-hanzal/serakki/actions/workflows/release.yml/dispatches",
-					"X-GitHub-Api-Version: 2026-03-10",
-					`ref=${tag}`,
-					`inputs[release_tag]=${tag}`,
-					".workflow_run_id",
-				]),
-			);
-			expect(result.stdout).toContain(
-				"https://github.com/marek-hanzal/serakki/actions/runs/999",
-			);
-		},
-	);
+	])("commits the existing notes and version for %s before hosted publication", async (tag) => {
+		const result = await releaseFn(tag);
+		const released = (await gitFn("rev-parse", "HEAD")).stdout.trim();
+		expect(released).not.toBe(headSha);
+		expect((await gitFn("rev-parse", `${tag}^{commit}`)).stdout.trim()).toBe(released);
+		const manifest = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+		const lock = JSON.parse(await readFile(join(root, "package-lock.json"), "utf8"));
+		expect([
+			manifest.version,
+			lock.version,
+			lock.packages[""].version,
+		]).toEqual([
+			tag.slice(1),
+			tag.slice(1),
+			tag.slice(1),
+		]);
+		expect((await gitFn("log", "-1", "--format=%B")).stdout.trimEnd()).toBe(
+			changelog.trimEnd(),
+		);
+		expect((await gitFn("ls-remote", "--tags", "origin", `refs/tags/${tag}`)).stdout).toContain(
+			released,
+		);
+		const calls = await callsFn();
+		expect(calls).toHaveLength(1);
+		expect(calls[0]).toEqual(
+			expect.arrayContaining([
+				"api",
+				"POST",
+				"repos/marek-hanzal/serakki/actions/workflows/release.yml/dispatches",
+				"X-GitHub-Api-Version: 2026-03-10",
+				`ref=${tag}`,
+				`inputs[release_tag]=${tag}`,
+				".workflow_run_id",
+			]),
+		);
+		expect(result.stdout).toContain("https://github.com/marek-hanzal/serakki/actions/runs/999");
+	});
 
 	it("refuses an existing immutable tag at another commit", async () => {
 		await gitFn("tag", "v1.2.3-dev.1");
 		await writeFile(join(root, "changelog/v1.2.3.md"), "Another release\n");
 		await commitFn();
 		await expect(releaseFn()).rejects.toThrow(/immutable|another commit/);
+		expect((await gitFn("rev-parse", "HEAD")).stdout.trim()).toBe(headSha);
+		expect(JSON.parse(await readFile(join(root, "package.json"), "utf8")).version).toBe(
+			"0.5.0",
+		);
 		expect(await callsFn()).toEqual([]);
 		expect((await gitFn("ls-remote", "--tags", "origin")).stdout).toBe("");
+	});
+
+	it("uses the selected ref even when its version is lower than the current manifest", async () => {
+		for (const filename of [
+			"package.json",
+			"package-lock.json",
+		]) {
+			const path = join(root, filename);
+			await writeFile(path, (await readFile(path, "utf8")).replaceAll("0.5.0", "9.9.9"));
+		}
+		await commitFn();
+		await releaseFn("v1.2.3");
+		expect(JSON.parse(await readFile(join(root, "package.json"), "utf8")).version).toBe(
+			"1.2.3",
+		);
+		expect(await callsFn()).toHaveLength(1);
 	});
 
 	it("retries dispatch after failure without moving the already pushed tag", async () => {
@@ -238,10 +300,12 @@ describe("repository hosted release request", () => {
 			}),
 		);
 		await expect(releaseFn()).rejects.toThrow("Workflow dispatch failed");
-		expect((await gitFn("rev-parse", "v1.2.3-dev.1^{commit}")).stdout.trim()).toBe(headSha);
+		const released = (await gitFn("rev-parse", "HEAD")).stdout.trim();
+		expect((await gitFn("rev-parse", "v1.2.3-dev.1^{commit}")).stdout.trim()).toBe(released);
 		await writeFile(join(root, ".mock/state.json"), "{}");
 		await releaseFn();
-		expect((await gitFn("rev-parse", "v1.2.3-dev.1^{commit}")).stdout.trim()).toBe(headSha);
+		expect((await gitFn("rev-parse", "v1.2.3-dev.1^{commit}")).stdout.trim()).toBe(released);
+		expect((await gitFn("rev-parse", "HEAD")).stdout.trim()).toBe(released);
 		expect(await callsFn()).toHaveLength(2);
 	});
 
