@@ -1371,6 +1371,14 @@ Project items count:
   value: "{count} items"
 Project runtime:
   value: Runtime
+Project runtime help:
+  value: |
+    **Choose where this project can be played.**
+
+    - **`mini`** — Works in **Serakki Mini** and the full **Serakki** game.
+    - **`game`** — Requires the full **Serakki** game. **Serakki Mini cannot open it.**
+
+    New projects start with **`mini`**.
 Queue capacity:
   value: Queue capacity
 Random:

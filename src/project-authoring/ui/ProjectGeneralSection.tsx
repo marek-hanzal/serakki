@@ -3,6 +3,7 @@ import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useProjectFormSession } from "~/project-authoring/ui/ProjectFormContext";
 import { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
+import { Mx } from "~/translation/ui/Mx";
 
 export const ProjectGeneralSection = () => {
 	const { form } = useProjectFormSession();
@@ -18,6 +19,7 @@ export const ProjectGeneralSection = () => {
 						{(field) => (
 							<field.ChoiceField
 								label={translator.textFn("Project runtime")}
+								description={<Mx label="Project runtime help" />}
 								options={GameRuntimeEnumSchema.options.map((value) => ({
 									value,
 									label: value,
