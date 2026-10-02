@@ -97,13 +97,14 @@ can advance again. Both foreground and optional background decode before the swa
 and a fresh geometry check after decoding prevents a visible replacement if the
 user returns during loading. Failed loads preserve the current illustration.
 The companions progress from Puppy With Fawn to Well Fed Beagle, then adult Beagle
-with Bio-Waste behind him. The hero's Forest Portal becomes Mining Portal, Lit Base
+with Bio-Waste behind him. The hero's Forest Portal becomes Mining Portal, Base
 Camp becomes Gem Mine, and Amethyst Cow becomes Pickaxe, each after its own first
 viewed visit. The camp's initial illustration uses `home/ui/CampArtwork.tsx`:
 local visitor time from 07:00 inclusive to 17:00 exclusive selects Base Camp without
 a lantern; the remaining hours select Lit Base Camp. Two fixed, responsive picture
-layers blend over 1.2 seconds only after the selected image decodes. Native HTML
-keeps the lit illustration until client time is known. A lightweight timeout rechecks local time roughly once per minute; hidden documents
+layers use the bear's complementary opacity blend over 0.8 seconds with ease-in-out,
+only after the selected image decodes. Native HTML starts unlit; client time can
+then light the lantern. A lightweight timeout rechecks local time roughly once per minute; hidden documents
 suspend it and focus/visibility return rechecks time immediately. Once the viewed camp leaves the viewport, Gem Mine replaces
 the complete lighting component and retires its timer. Final variants persist until refresh. Their fixed frames preserve
 layout; all swaps happen outside the viewport. The original illustrations remain

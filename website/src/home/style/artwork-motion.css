@@ -15,13 +15,3 @@
 	height: 100%;
 	object-fit: contain;
 }
-[data-ui="CampArtwork"] > picture > img {
-	transition: opacity 1200ms ease;
-}
-[data-ui="CampArtwork"] [data-ui-lighting="day"],
-[data-ui="CampArtwork"][data-ui-daytime="true"] [data-ui-lighting="night"] {
-	opacity: 0;
-}
-[data-ui="CampArtwork"][data-ui-daytime="true"] [data-ui-lighting="day"] {
-	opacity: 1;
-}

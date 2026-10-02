@@ -24,7 +24,7 @@ export function HeroWorld() {
 			/>
 			<ScrollArtwork
 				className="hero-camp"
-				initialSource="/media/world/lit-base-camp.webp"
+				initialSource="/media/world/base-camp.webp"
 				initialIllustration={<CampArtwork />}
 				variants={heroVariants.camp}
 			/>

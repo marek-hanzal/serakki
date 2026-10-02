@@ -1,12 +1,26 @@
 import { useEffect, useRef, useState } from "react";
-import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
+import { animate, motion, useMotionValue, useTransform } from "motion/react";
+import { readMobileArtworkSourceFn } from "../../artwork/fn/readMobileArtworkSourceFn";
+import { mobileMediaQuery } from "../../viewport/ui/useDesktopViewport";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 /** Local wall-clock lighting ends when the camp yields to its next scroll illustration. */
 export function CampArtwork() {
 	const dayRef = useRef<HTMLImageElement>(null);
 	const nightRef = useRef<HTMLImageElement>(null);
-	const [daytime, setDaytime] = useState(false);
+	const [daytime, setDaytime] = useState(true);
+	const nightOpacity = useMotionValue(0);
+	const dayOpacity = useTransform(() => 1 - nightOpacity.get());
+	useEffect(() => {
+		const animation = animate(nightOpacity, daytime ? 0 : 1, {
+			duration: 0.8,
+			ease: "easeInOut",
+		});
+		return () => animation.stop();
+	}, [
+		daytime,
+		nightOpacity,
+	]);
 	useEffect(() => {
 		let timer = 0;
 		let revision = 0;
@@ -50,22 +64,40 @@ export function CampArtwork() {
 				},
 			})}
 		>
-			<ArtworkImage
-				ref={dayRef}
-				src="/media/world/base-camp.webp"
-				width="1254"
-				height="1254"
-				alt=""
-				data-ui-lighting="day"
-			/>
-			<ArtworkImage
-				ref={nightRef}
-				src="/media/world/lit-base-camp.webp"
-				width="1254"
-				height="1254"
-				alt=""
-				data-ui-lighting="night"
-			/>
+			<picture data-ui="ArtworkImage">
+				<source
+					media={mobileMediaQuery}
+					srcSet={readMobileArtworkSourceFn("/media/world/base-camp.webp")}
+				/>
+				<motion.img
+					ref={dayRef}
+					src="/media/world/base-camp.webp"
+					width="1254"
+					height="1254"
+					alt=""
+					data-ui-lighting="day"
+					style={{
+						opacity: dayOpacity,
+					}}
+				/>
+			</picture>
+			<picture data-ui="ArtworkImage">
+				<source
+					media={mobileMediaQuery}
+					srcSet={readMobileArtworkSourceFn("/media/world/lit-base-camp.webp")}
+				/>
+				<motion.img
+					ref={nightRef}
+					src="/media/world/lit-base-camp.webp"
+					width="1254"
+					height="1254"
+					alt=""
+					data-ui-lighting="night"
+					style={{
+						opacity: nightOpacity,
+					}}
+				/>
+			</picture>
 		</div>
 	);
 }
