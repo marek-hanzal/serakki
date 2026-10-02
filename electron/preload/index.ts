@@ -230,7 +230,10 @@ const api: SerakkiElectronApi.Api = {
 			ipcRenderer.invoke(SerakkiElectronApi.channels.serapackRead, packageId),
 		releaseInstallationFn: (leaseIds) =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.serapackReleaseInstallations, leaseIds),
-		importFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.serapackImport),
+		selectImportFileFn: () =>
+			ipcRenderer.invoke(SerakkiElectronApi.channels.serapackSelectImportFile),
+		importFn: (sourcePath) =>
+			ipcRenderer.invoke(SerakkiElectronApi.channels.serapackImport, sourcePath),
 		installEditorBuildFn: (record) =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.serapackInstallEditorBuild, record),
 		removeFn: (packageId) =>

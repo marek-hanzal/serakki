@@ -8,6 +8,7 @@ describe("createElectronSerapackStorageFx", () => {
 		const cause = new Error("disk unavailable");
 		const storage = Effect.runSync(
 			createElectronSerapackStorageFx(() => ({
+				selectImportFileFn: vi.fn().mockResolvedValue("/selected/game.serapack"),
 				importFn: vi.fn(),
 				installEditorBuildFn: vi.fn(),
 				listFn: vi.fn().mockRejectedValue(cause),

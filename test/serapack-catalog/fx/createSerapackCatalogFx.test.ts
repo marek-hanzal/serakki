@@ -77,7 +77,7 @@ describe("createSerapackCatalogFx state", () => {
 			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
 		);
 		const observed = Effect.runPromise(
-			SubscriptionRef.changes(catalog.state).pipe(Stream.take(8), Stream.runCollect),
+			SubscriptionRef.changes(catalog.state).pipe(Stream.take(7), Stream.runCollect),
 		);
 		await Effect.runPromise(catalog.refreshFx);
 		expect(Effect.runSync(SubscriptionRef.get(catalog.state))).toEqual({
@@ -87,7 +87,7 @@ describe("createSerapackCatalogFx state", () => {
 			],
 		});
 
-		const descriptor = await Effect.runPromise(catalog.importFileFx());
+		const descriptor = await Effect.runPromise(catalog.importFileFx("/selected/game.serapack"));
 		expect(descriptor).toBe(imported);
 		expect(Effect.runSync(SubscriptionRef.get(catalog.state))).toEqual({
 			type: "ready",
@@ -131,7 +131,6 @@ describe("createSerapackCatalogFx state", () => {
 		expect((await observed).map((state) => state.type)).toEqual([
 			"loading",
 			"ready",
-			"loading",
 			"ready",
 			"loading",
 			"ready",

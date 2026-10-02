@@ -5,7 +5,7 @@ import { importSerapackFileFx } from "~/serapack-catalog/fx/importSerapackFileFx
 import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 
 describe("importSerapackFileFx", () => {
-	it("delegates native selection and streamed import to storage", async () => {
+	it("imports the exact selected source through native storage", async () => {
 		const imported: SerapackStorage.FilesystemFile = {
 			packageId: "package:test",
 			filename: "package%3Atest.serapack",
@@ -25,13 +25,18 @@ describe("importSerapackFileFx", () => {
 			listFx: Effect.succeed([]),
 			readFx: () => Effect.succeed([]),
 			removeFx: () => Effect.void,
-			importFx: Effect.succeed(imported),
+			importFx: (sourcePath: string) => {
+				expect(sourcePath).toBe("/selected/game.serapack");
+				return Effect.succeed(imported);
+			},
 			openUserDirectoryFx: Effect.void,
 		} satisfies SerapackStorage;
 
 		await expect(
 			Effect.runPromise(
-				importSerapackFileFx().pipe(Effect.provideService(SerapackStorage, storage)),
+				importSerapackFileFx("/selected/game.serapack").pipe(
+					Effect.provideService(SerapackStorage, storage),
+				),
 			),
 		).resolves.toMatchObject({
 			packageId: "package:test",

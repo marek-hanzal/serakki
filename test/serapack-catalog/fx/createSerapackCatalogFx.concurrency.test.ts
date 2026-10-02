@@ -31,7 +31,9 @@ describe("createSerapackCatalogFx concurrency", () => {
 					),
 			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage));
 
-			const importing = yield* catalog.importFileFx().pipe(Effect.forkChild);
+			const importing = yield* catalog
+				.importFileFx("/selected/game.serapack")
+				.pipe(Effect.forkChild);
 			yield* Deferred.await(importStarted);
 			const interrupted = yield* Fiber.interrupt(importing).pipe(Effect.forkChild);
 			yield* Effect.yieldNow;
@@ -92,14 +94,16 @@ describe("createSerapackCatalogFx concurrency", () => {
 						}),
 				}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage));
 				const observed = yield* SubscriptionRef.changes(catalog.state).pipe(
-					Stream.take(6),
+					Stream.take(5),
 					Stream.runCollect,
 					Effect.forkChild,
 				);
 
 				const refreshing = yield* catalog.refreshFx.pipe(Effect.forkChild);
 				yield* Deferred.await(firstListStarted);
-				const importing = yield* catalog.importFileFx().pipe(Effect.forkChild);
+				const importing = yield* catalog
+					.importFileFx("/selected/game.serapack")
+					.pipe(Effect.forkChild);
 				const removing = yield* catalog.removeFx(imported.packageId).pipe(Effect.forkChild);
 				yield* Effect.yieldNow;
 				expect(order).toEqual([
@@ -121,7 +125,6 @@ describe("createSerapackCatalogFx concurrency", () => {
 				expect((yield* Fiber.join(observed)).map((state) => state.type)).toEqual([
 					"loading",
 					"ready",
-					"loading",
 					"ready",
 					"loading",
 					"ready",

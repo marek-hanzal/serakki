@@ -2,6 +2,8 @@ import { match } from "ts-pattern";
 import { Tx } from "~/translation/ui/Tx";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import type { useSerapackSelectorActions } from "~/serapack-selector/ui/useSerapackSelectorActions";
 import { useMatchRoute } from "@tanstack/react-router";
 import {
 	FolderKanban,
@@ -17,6 +19,7 @@ import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
+import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
 import type { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { LinkButton, LinkButtonLink } from "~/ui/ui/LinkButton";
@@ -33,6 +36,7 @@ interface YourGamesListProps {
 	readonly blocked: boolean;
 	readonly projects: ReadonlyArray<ProjectCandidate>;
 	readonly state: SerapackCatalog.State;
+	readonly importCard: useSerapackSelectorActions.ImportCard;
 	readonly onDeleteProjectFn: (
 		candidate: Extract<
 			ProjectCandidate,
@@ -93,6 +97,84 @@ const GamePreview = ({
 	);
 };
 
+const SerapackCardContent = ({
+	serapack,
+	blocked,
+	locked,
+	onRemoveFn,
+}: {
+	readonly serapack: SerapackDescriptor;
+	readonly blocked: boolean;
+	readonly locked: boolean;
+	readonly onRemoveFn: (packageId: string) => void;
+}) => (
+	<>
+		<LinkButtonLink
+			to="/action/load-game/$packageId"
+			preload={false}
+			params={{
+				packageId: serapack.packageId,
+			}}
+			disabled={blocked || locked}
+			className="your-games-card-open"
+			data-ui="YourGamesCardOpen"
+		>
+			<GamePreview
+				iconUrl={serapack.iconUrl}
+				kind="serapack"
+			/>
+			{locked ? (
+				<div
+					className="your-games-card-lock"
+					data-ui="YourGamesCardLock"
+				>
+					<LockKeyhole className="size-12 text-muted" />
+					<span className="text-xs text-muted">
+						<Tx label="Available in full Serakki" />
+					</span>
+				</div>
+			) : null}
+			<div className="your-games-card-heading">
+				<h2
+					className="truncate text-lg font-semibold"
+					title={serapack.title}
+				>
+					{serapack.title}
+				</h2>
+				<span className="shrink-0 text-xs text-subtle">v{serapack.version}</span>
+			</div>
+			<div className="your-games-card-details">
+				<p
+					className="truncate text-xs text-subtle"
+					title={serapack.filename}
+				>
+					{serapack.filename ?? serapack.packageId}
+				</p>
+				<p className="flex gap-2 text-xs text-muted">
+					<Tx
+						label={serapack.provenance.type === "official" ? "Official" : "Community"}
+					/>
+					{serapack.overridesBundled ? (
+						<span className="text-accent">
+							<Tx label="User override" />
+						</span>
+					) : null}
+				</p>
+			</div>
+		</LinkButtonLink>
+		{serapack.source === "user" ? (
+			<LinkButton
+				disabled={blocked}
+				className="your-games-card-remove inline-flex items-center gap-1.5 text-xs"
+				onClick={() => onRemoveFn(serapack.packageId)}
+			>
+				<Trash2 className="size-4" />
+				<Tx label="Remove" />
+			</LinkButton>
+		) : null}
+	</>
+);
+
 /** Keeps installed packages and authored projects independent, even when their IDs match. */
 export const YourGamesList = ({
 	collection,
@@ -100,6 +182,7 @@ export const YourGamesList = ({
 	blocked,
 	projects,
 	state,
+	importCard,
 	onDeleteProjectFn,
 	onDismissInvalidProjectFn,
 	onOpenProjectFolderFn,
@@ -127,6 +210,30 @@ export const YourGamesList = ({
 						left.packageId.localeCompare(right.packageId),
 				)
 			: [];
+	// One presentation key survives import settlement; descriptors always come from the catalog.
+	const rows = [
+		...(importCard?.type === "pending"
+			? [
+					{
+						key: `import:${importCard.sequence}`,
+						serapack: undefined,
+					},
+				]
+			: []),
+		...serapacks
+			.filter(
+				(serapack) =>
+					importCard?.type !== "pending" ||
+					importCard.existingPackageIds.includes(serapack.packageId),
+			)
+			.map((serapack) => ({
+				key:
+					importCard?.type === "complete" && importCard.packageId === serapack.packageId
+						? `import:${importCard.sequence}`
+						: `serapack:${serapack.packageId}`,
+				serapack,
+			})),
+	];
 	return (
 		<div
 			className="grid grid-cols-3 gap-4"
@@ -136,100 +243,103 @@ export const YourGamesList = ({
 			{collection === "serapacks" ? (
 				<>
 					{state.type === "loading" ? (
-						<p className="col-span-2 text-sm text-muted">
-							<Tx label="Reading local packages…" />
-						</p>
+						<article
+							className="your-games-card"
+							data-ui="YourGamesCatalogPending"
+						>
+							<GamePreview
+								kind="serapack"
+								pending
+							/>
+						</article>
 					) : null}
 					{state.type === "failed" ? (
 						<p className="col-span-2 text-sm text-danger">
 							<Tx label="Package catalog failed." /> {String(state.error)}
 						</p>
 					) : null}
-					{serapacks.map((serapack) => {
+
+					{rows.map(({ key, serapack }) => {
 						const locked =
-							SerakkiBuild.SERAKKI_MODE === "mini" && serapack.runtime === "game";
+							SerakkiBuild.SERAKKI_MODE === "mini" && serapack?.runtime === "game";
 						return (
-							<article
-								key={serapack.packageId}
+							<motion.article
+								key={key}
+								layout="position"
+								initial={
+									serapack === undefined
+										? {
+												opacity: 0,
+												scale: 0.96,
+												y: 12,
+											}
+										: false
+								}
+								animate={{
+									opacity: locked ? 0.65 : 1,
+									scale: 1,
+									y: 0,
+								}}
+								transition={{
+									duration: 0.3,
+									layout: {
+										duration: 0.4,
+									},
+								}}
 								className="your-games-card"
-								data-row-kind="serapack"
+								data-row-kind={serapack === undefined ? undefined : "serapack"}
 								{...readDataUiFn({
-									dataUi: "YourGamesRow",
+									dataUi:
+										serapack === undefined
+											? "YourGamesImportPending"
+											: "YourGamesRow",
 									state: {
 										locked,
 									},
 								})}
 							>
-								<LinkButtonLink
-									to="/action/load-game/$packageId"
-									preload={false}
-									params={{
-										packageId: serapack.packageId,
-									}}
-									disabled={blocked || locked}
-									className="your-games-card-open"
-									data-ui="YourGamesCardOpen"
-								>
-									<GamePreview
-										iconUrl={serapack.iconUrl}
-										kind="serapack"
-									/>
-									{locked ? (
-										<div
-											className="your-games-card-lock"
-											data-ui="YourGamesCardLock"
+								<AnimatePresence initial={false}>
+									{serapack === undefined ? (
+										<motion.div
+											key="loader"
+											className="absolute inset-0"
+											exit={{
+												opacity: 0,
+												scale: 0.85,
+											}}
+											transition={{
+												duration: 0.2,
+											}}
 										>
-											<LockKeyhole className="size-12 text-muted" />
-											<span className="text-xs text-muted">
-												<Tx label="Available in full Serakki" />
-											</span>
-										</div>
-									) : null}
-									<div className="your-games-card-heading">
-										<h2
-											className="truncate text-lg font-semibold"
-											title={serapack.title}
-										>
-											{serapack.title}
-										</h2>
-										<span className="shrink-0 text-xs text-subtle">
-											v{serapack.version}
-										</span>
-									</div>
-									<div className="your-games-card-details">
-										<p
-											className="truncate text-xs text-subtle"
-											title={serapack.filename}
-										>
-											{serapack.filename ?? serapack.packageId}
-										</p>
-										<p className="flex gap-2 text-xs text-muted">
-											<Tx
-												label={
-													serapack.provenance.type === "official"
-														? "Official"
-														: "Community"
-												}
+											<GamePreview
+												kind="serapack"
+												pending
 											/>
-											{serapack.overridesBundled ? (
-												<span className="text-accent">
-													<Tx label="User override" />
-												</span>
-											) : null}
-										</p>
-									</div>
-								</LinkButtonLink>
-								{serapack.source === "user" ? (
-									<LinkButton
-										disabled={blocked}
-										className="your-games-card-remove inline-flex items-center gap-1.5 text-xs"
-										onClick={() => onRemoveSerapackFn(serapack.packageId)}
-									>
-										<Trash2 className="size-4" />
-										<Tx label="Remove" />
-									</LinkButton>
-								) : null}
-							</article>
+										</motion.div>
+									) : (
+										<motion.div
+											key="game"
+											className="absolute inset-0"
+											initial={{
+												opacity: 0,
+											}}
+											animate={{
+												opacity: 1,
+											}}
+											transition={{
+												duration: 0.35,
+											}}
+										>
+											<SerapackCardContent
+												serapack={serapack}
+												blocked={blocked}
+												locked={locked}
+												onRemoveFn={onRemoveSerapackFn}
+											/>
+										</motion.div>
+									)}
+								</AnimatePresence>
+							</motion.article>
 						);
 					})}
 				</>

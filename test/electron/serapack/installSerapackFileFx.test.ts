@@ -14,10 +14,7 @@ import {
 	encodeTestSerapackEnvelopeFx,
 	encodeTestSerapackPayloadFx,
 } from "~test/serapack-support/fx/testSerapackCodecFx";
-import { createTestAvifBytes } from "~test/serapack-support/fn/createTestAvifBytes";
-import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
 
 let root = "";
 
@@ -106,32 +103,6 @@ describe("installSerapackFileFx", () => {
 		);
 	});
 
-	it("rejects an AVIF with valid metadata but corrupt pixels before publishing an installation", async () => {
-		const serapackPath = join(root, "corrupt.serapack");
-		const bytes = createTestSerapack();
-		await writeFile(serapackPath, bytes);
-		const layout = await Effect.runPromise(readSerapackFileLayoutFx(serapackPath));
-		// Keep the AVIF dimensions intact and corrupt compressed pixel data.
-		const resource = layout.resources[0]!;
-		bytes.fill(255, resource.offset + resource.length - 16, resource.offset + resource.length);
-		await writeFile(serapackPath, bytes);
-		const damaged = await Effect.runPromise(readSerapackFileLayoutFx(serapackPath));
-		const installationsRoot = join(root, "installed");
-		await expect(
-			Effect.runPromise(
-				installSerapackFileFx({
-					runtime: "game",
-					serapackPath,
-					expectedPackageId: testSerapackConfig.meta.id,
-					installationsRoot,
-				}),
-			),
-		).rejects.toThrow("must decode as a valid AVIF");
-		await expect(
-			access(join(installationsRoot, "game%3Atest", damaged.contentHash)),
-		).rejects.toBeDefined();
-	});
-
 	it("streams the first extraction and optimistically reuses its content-hash installation", async () => {
 		const packageId = "package:installed";
 		const serapackPath = join(root, "source.serapack");
@@ -170,7 +141,7 @@ describe("installSerapackFileFx", () => {
 		expect(await readFile(resourcePath, "utf8")).toBe("locally changed");
 	});
 
-	it("installs image, Music, and SFX resources through their native validators", async () => {
+	it("preserves opaque image, Artwork, Music, and SFX bodies without media validation", async () => {
 		const packageId = "package:audio";
 		const payload = Effect.runSync(
 			encodeTestSerapackPayloadFx({
@@ -187,22 +158,31 @@ describe("installSerapackFileFx", () => {
 					{
 						uid: "hero",
 						type: "image",
-						bytes: createTestAvifBytes(),
+						bytes: new Uint8Array([
+							1,
+							2,
+							3,
+						]),
 					},
 					{
 						uid: "asset-water",
 						type: "artwork",
-						bytes: createTestAvifBytes(),
+						bytes: new Uint8Array([
+							4,
+							5,
+						]),
 					},
 					{
 						uid: "theme",
 						type: "music",
-						bytes: createTestOggOpusBytesFn(),
+						bytes: new Uint8Array([
+							6,
+						]),
 					},
 					{
 						uid: "job-start",
 						type: "sfx",
-						bytes: createTestOggOpusBytesFn(),
+						bytes: new Uint8Array(),
 					},
 				],
 			}),
@@ -225,6 +205,24 @@ describe("installSerapackFileFx", () => {
 				installationsRoot: join(root, "installed"),
 			}),
 		);
+
+		expect(
+			await Promise.all(installed.resources.map((resource) => readFile(resource.path))),
+		).toEqual([
+			Buffer.from([
+				1,
+				2,
+				3,
+			]),
+			Buffer.from([
+				4,
+				5,
+			]),
+			Buffer.from([
+				6,
+			]),
+			Buffer.alloc(0),
+		]);
 
 		expect(
 			installed.resources.map(({ uid, type }) => ({

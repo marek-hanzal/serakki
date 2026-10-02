@@ -2,6 +2,7 @@ import { useAtomSet } from "@effect/atom-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { selectSerapackImportFileAtom } from "~/serapack-selector/atom/selectSerapackImportFileAtom";
 import { importSerapackFileAtom } from "~/serapack-selector/atom/importSerapackFileAtom";
 import { openUserSerapackDirectoryAtom } from "~/serapack-selector/atom/openUserSerapackDirectoryAtom";
 import { refreshSerapackCatalogAtom } from "~/serapack-selector/atom/refreshSerapackCatalogAtom";
@@ -19,6 +20,9 @@ export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) =
 	// semantics; keep it only while this mounted selector owns the complete async action.
 	// Promise-mode command results are atom-wide, so the selector claims one exclusive action
 	// before invoking a setter and never overlaps awaited catalog or storage calls.
+	const selectFileFn = useAtomSet(selectSerapackImportFileAtom, {
+		mode: "promise",
+	});
 	const importFileFn = useAtomSet(importSerapackFileAtom, {
 		mode: "promise",
 	});
@@ -34,6 +38,8 @@ export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) =
 	const navigateFn = useNavigate();
 	const router = useRouter();
 	const mountedRef = useRef(false);
+	const importSequenceRef = useRef(0);
+	const [importCard, setImportCardFn] = useState<useSerapackSelectorActions.ImportCard>(null);
 	const [actionError, setActionErrorFn] = useState<unknown>();
 	const { active, claimFn, releaseFn } = useExclusiveAction<ActiveAction>();
 
@@ -84,26 +90,40 @@ export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) =
 		}
 		setActionErrorFn(undefined);
 		try {
-			const serapack = await importFileFn(undefined);
-			if (serapack === null) return;
-			await navigateFn({
-				to: "/action/load-game/$packageId",
-				params: {
-					packageId: serapack.packageId,
-				},
+			const sourcePath = await selectFileFn(undefined);
+			if (sourcePath === null || !mountedRef.current) return;
+			const sequence = ++importSequenceRef.current;
+			setImportCardFn({
+				type: "pending",
+				sequence,
+				existingPackageIds:
+					state.type === "ready"
+						? state.serapacks.map((serapack) => serapack.packageId)
+						: [],
 			});
+			const serapack = await importFileFn(sourcePath);
+			if (mountedRef.current) {
+				setImportCardFn({
+					type: "complete",
+					sequence,
+					packageId: serapack.packageId,
+				});
+			}
 		} catch (error) {
 			if (mountedRef.current) setActionErrorFn(error);
 		} finally {
+			if (mountedRef.current) {
+				setImportCardFn((current) => (current?.type === "pending" ? null : current));
+			}
 			releaseFn("import");
 		}
 	}, [
 		claimFn,
 		externallyBlocked,
 		importFileFn,
-		navigateFn,
+		selectFileFn,
 		releaseFn,
-		state.type,
+		state,
 	]);
 
 	const runBusyActionFn = useCallback(
@@ -155,6 +175,7 @@ export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) =
 
 	return {
 		state,
+		importCard,
 		blocked: externallyBlocked || active !== null || state.type === "loading",
 		actionError,
 		uploadFn,
@@ -164,3 +185,19 @@ export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) =
 		requestMainMenuFn,
 	};
 };
+
+export namespace useSerapackSelectorActions {
+	/** Presentation identity only; package data stays in the authoritative catalog. */
+	export type ImportCard =
+		| {
+				readonly type: "pending";
+				readonly sequence: number;
+				readonly existingPackageIds: readonly string[];
+		  }
+		| {
+				readonly type: "complete";
+				readonly sequence: number;
+				readonly packageId: string;
+		  }
+		| null;
+}

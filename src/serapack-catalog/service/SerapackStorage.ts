@@ -48,7 +48,10 @@ export interface SerapackStorage {
 	readonly releaseInstallationsFx?: (
 		leaseIds: ReadonlyArray<string>,
 	) => Effect.Effect<void, unknown, never>;
-	readonly importFx?: Effect.Effect<SerapackStorage.FilesystemFile | null, unknown, never>;
+	readonly selectImportFileFx?: Effect.Effect<string | null, unknown, never>;
+	readonly importFx?: (
+		sourcePath: string,
+	) => Effect.Effect<SerapackStorage.FilesystemFile, unknown, never>;
 	readonly installEditorBuildFx?: (props: {
 		readonly packageId: string;
 		readonly expectedRevision: number;

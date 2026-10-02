@@ -30,13 +30,14 @@ it("pins one storage for default catalog mutations and their recovery reads desp
 			calls.push("list");
 			return files;
 		}),
-		importFx: Effect.sync(() => {
-			calls.push("import");
-			files = [
-				file,
-			];
-			return file;
-		}),
+		importFx: () =>
+			Effect.sync(() => {
+				calls.push("import");
+				files = [
+					file,
+				];
+				return file;
+			}),
 		installEditorBuildFx: (record) =>
 			Effect.sync(() => {
 				calls.push(`install:${record.expectedRevision}`);
@@ -55,7 +56,7 @@ it("pins one storage for default catalog mutations and their recovery reads desp
 			effect.pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
 		);
 	await run(catalog.refreshFx);
-	await run(catalog.importFileFx());
+	await run(catalog.importFileFx("/selected/game.serapack"));
 	await run(
 		catalog.installFx({
 			packageId: file.packageId,

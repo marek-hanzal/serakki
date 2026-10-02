@@ -17,7 +17,9 @@ export namespace SerapackCatalog {
 
 	export interface Props {
 		readonly listFx?: Effect.Effect<ReadonlyArray<SerapackDescriptor>, unknown, never>;
-		readonly importFileFx?: () => Effect.Effect<SerapackDescriptor | null, unknown, never>;
+		readonly importFileFx?: (
+			sourcePath: string,
+		) => Effect.Effect<SerapackDescriptor, unknown, never>;
 		readonly installFx?: (props: {
 			readonly packageId: string;
 			readonly expectedRevision: number;
@@ -39,7 +41,9 @@ export interface SerapackCatalog {
 	readonly awaitIdleFx: Effect.Effect<void, never, never>;
 	readonly state: SubscriptionRef.SubscriptionRef<SerapackCatalog.State>;
 	readonly refreshFx: Effect.Effect<void, unknown, never>;
-	readonly importFileFx: () => Effect.Effect<SerapackDescriptor | null, unknown, never>;
+	readonly importFileFx: (
+		sourcePath: string,
+	) => Effect.Effect<SerapackDescriptor, unknown, never>;
 	readonly installFx: (props: {
 		readonly expectedRevision: number;
 		readonly contentHash: string;

@@ -45,14 +45,24 @@ export const createElectronSerapackStorageFx = Effect.fn("createElectronSerapack
 						}),
 				}),
 			),
-			importFx: Effect.tryPromise({
-				try: () => readApiFn().importFn(),
+			selectImportFileFx: Effect.tryPromise({
+				try: () => readApiFn().selectImportFileFn(),
 				catch: (cause) =>
 					new SerapackStorageError({
-						operation: "install",
+						operation: "select-import-file",
 						cause,
 					}),
 			}),
+			importFx: Effect.fn("SerapackStorage.importFx")((sourcePath: string) =>
+				Effect.tryPromise({
+					try: () => readApiFn().importFn(sourcePath),
+					catch: (cause) =>
+						new SerapackStorageError({
+							operation: "install",
+							cause,
+						}),
+				}),
+			),
 			installEditorBuildFx: Effect.fn("SerapackStorage.installEditorBuildFx")((record) =>
 				Effect.tryPromise({
 					try: () => readApiFn().installEditorBuildFn(record),

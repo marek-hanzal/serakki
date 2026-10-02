@@ -8,12 +8,14 @@
 | [`createInstallationStorageFx`](createInstallationStorageFx.ts) | Cross-process storage lock, exact consumer leases, PID markers, bounded traversal, retirement and quarantine |
 | [`installSerapackFileFx`](installSerapackFileFx.ts) | Exact content-hash reuse and streamed pending extraction publication |
 | [`schema/InstallationSchema`](schema/InstallationSchema.ts) | Shared value contract for native installation records |
-| [`importUserSerapackFx`](importUserSerapackFx.ts), [`removeUserSerapackFx`](removeUserSerapackFx.ts) | Original user-package mutation under its exact file lock |
+| [`importUserSerapackFx`](importUserSerapackFx.ts), [`removeUserSerapackFx`](removeUserSerapackFx.ts) | Archive-only user import after config admission, and removal under its exact file lock |
 | [`resolveSerapackFileFx`](resolveSerapackFileFx.ts), [`listSerapackFilesFx`](listSerapackFilesFx.ts), [`readSerapackFileFx`](readSerapackFileFx.ts) | Bounded source discovery and package identity/provenance admission |
 
 [`registerSerakkiElectronIpcFx`](../registerSerakkiElectronIpcFx.ts) binds trusted renderer generations to catalog leases and starts/stops housekeeping. [`loadSerapackFx`](../../../src/serapack-catalog/fx/loadSerapackFx.ts) attaches release to the consumer Scope. [`createGameFx`](../../../src/installed-game/fx/createGameFx.ts) owns the installed Game's longer lifetime. These are behavior/lifecycle edges; the preload token is a transport identity, never a filesystem path.
 
 Changes here can affect installed-resource availability, catalog/install admission, native teardown and reclaimable disk use. They do not change gameplay transactions, portable project schemas, save retention, Editor resource ownership, or uninstall original packages.
+
+Import and first extraction share [`admitSerapackFileFx`](../../../src/serapack-admission/fx/admitSerapackFileFx.ts) for archive/config/semantic admission. Media bodies remain opaque; import never materializes them, and extraction copies raw ranges without image/audio validation. Authoring validation and normalization remain owned by Build.
 
 Source filenames are physical locators only. Admission reads `config.meta.id` from the exact file; a source containing multiple admitted files with the same ID fails discovery. Bundled `game.serapack` designates the default slot; additional `*.serapack` files are ordinary bundled catalog entries. Native projections carry transient `isDefault` from the slot’s admitted metadata ID to any user override of that exact identity. A user override of another bundled game never becomes the default. User files override matching bundle metadata IDs regardless of filename. Reads, replacement, removal, retention and incident archives resolve metadata identity and use the admitted filename; user mutation and reads revalidate identity under that exact file lock. Installation and save identities remain package ID/content hash. Maintenance requires a complete successful bounded source scan before treating a current hash as absent; unreadable or truncated discovery conservatively stops reclamation.
 

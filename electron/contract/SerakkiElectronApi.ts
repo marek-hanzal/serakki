@@ -24,6 +24,7 @@ export namespace SerakkiElectronApi {
 		serapackList: "serakki:serapack:list",
 		serapackRead: "serakki:serapack:read",
 		serapackReleaseInstallations: "serakki:serapack:release-installations",
+		serapackSelectImportFile: "serakki:serapack:select-import-file",
 		serapackImport: "serakki:serapack:import",
 		serapackInstallEditorBuild: "serakki:serapack:install-editor-build",
 		serapackRemove: "serakki:serapack:remove",
@@ -164,7 +165,8 @@ export namespace SerakkiElectronApi {
 			readonly listFn: () => Promise<ReadonlyArray<SerapackFile>>;
 			readonly readFn: (packageId: string) => Promise<ReadonlyArray<SerapackLoadedFile>>;
 			readonly releaseInstallationFn: (leaseIds: ReadonlyArray<string>) => Promise<void>;
-			readonly importFn: () => Promise<SerapackFile | null>;
+			readonly selectImportFileFn: () => Promise<string | null>;
+			readonly importFn: (sourcePath: string) => Promise<SerapackFile>;
 			readonly installEditorBuildFn: (
 				record: SerapackEditorBuildInstall,
 			) => Promise<SerapackFile>;

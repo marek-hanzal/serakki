@@ -19,8 +19,8 @@ export const createSerapackCatalogFx = Effect.fn("createSerapackCatalogFx")(
 				listSerapacksFx().pipe(Effect.provideService(SerapackStorage, storage));
 			const importFileDependencyFx = Effect.fn("SerapackCatalog.importFileDependencyFx")(
 				props.importFileFx ??
-					(() =>
-						importSerapackFileFx().pipe(
+					((sourcePath: string) =>
+						importSerapackFileFx(sourcePath).pipe(
 							Effect.provideService(SerapackStorage, storage),
 						)),
 			);
@@ -140,8 +140,8 @@ export const createSerapackCatalogFx = Effect.fn("createSerapackCatalogFx")(
 				awaitIdleFx: lock.withPermits(1)(Effect.void),
 				state,
 				refreshFx: runCatalogOperationFx(Effect.void, Effect.void, false),
-				importFileFx: Effect.fn("SerapackCatalog.importFileFx")(() =>
-					runCatalogOperationFx(importFileDependencyFx()),
+				importFileFx: Effect.fn("SerapackCatalog.importFileFx")((sourcePath: string) =>
+					runCatalogOperationFx(importFileDependencyFx(sourcePath), Effect.void, false),
 				),
 				installFx: Effect.fn("SerapackCatalog.installFx")((install) =>
 					runCatalogOperationFx(

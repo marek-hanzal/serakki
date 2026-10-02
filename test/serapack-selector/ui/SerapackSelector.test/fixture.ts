@@ -58,16 +58,19 @@ export const buttonByText = (container: ParentNode, text: string) => {
 export const renderSerapackSelector = async ({
 	catalog,
 	openUserDirectory = () => Promise.resolve(),
+	selectImportFileFn = () => Promise.resolve("/selected/game.serapack"),
 	projects = [],
 }: {
 	readonly catalog: SerapackCatalog;
 	readonly openUserDirectory?: () => Promise<void>;
+	readonly selectImportFileFn?: () => Promise<string | null>;
 	readonly projects?: ReadonlyArray<ProjectCandidate>;
 }) => {
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
 		value: {
 			serapack: {
+				selectImportFileFn,
 				importFn: vi.fn(),
 				installEditorBuildFn: vi.fn(),
 				listFn: vi.fn(),

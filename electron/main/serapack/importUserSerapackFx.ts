@@ -3,7 +3,7 @@ import { basename, join } from "node:path";
 import { Effect, type FileSystem } from "effect";
 
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
-import { extractSerapackFileFx } from "~/serapack-admission/fx/extractSerapackFileFx";
+import { admitSerapackFileFx } from "~/serapack-admission/fx/admitSerapackFileFx";
 import { withSerapackFileLockFx } from "./withSerapackFileLockFx";
 import { resolveSerapackFileFx } from "./resolveSerapackFileFx";
 import { readSerapackFileFx } from "./readSerapackFileFx";
@@ -19,7 +19,7 @@ export namespace importUserSerapackFx {
 	}
 }
 
-/** Stream-validates and copies one selected Serapack into the user catalog. */
+/** Admits and copies one selected archive without materializing its media resources. */
 export const importUserSerapackFx = Effect.fn("importUserSerapackFx")(function* ({
 	fileSystem,
 	sourcePath,
@@ -33,20 +33,18 @@ export const importUserSerapackFx = Effect.fn("importUserSerapackFx")(function* 
 	const importId = randomUUID();
 	const importRoot = join(stagingRoot, `.import-${importId}`);
 	const stagedSource = join(importRoot, "source.serapack");
-	const extractionRoot = join(importRoot, "extracted");
 	return yield* Effect.gen(function* () {
 		yield* fileSystem.makeDirectory(importRoot, {
 			recursive: true,
 		});
 		yield* fileSystem.copyFile(sourcePath, stagedSource);
-		const extracted = yield* extractSerapackFileFx({
+		const { layout, config, provenance } = yield* admitSerapackFileFx({
 			serapackPath: stagedSource,
-			outputRoot: extractionRoot,
 			runtime,
 		});
 		const existing = yield* resolveSerapackFileFx({
 			root: userRoot,
-			packageId: extracted.packageId,
+			packageId: config.meta.id,
 			source: "user",
 			fileSystem,
 		});
@@ -66,7 +64,7 @@ export const importUserSerapackFx = Effect.fn("importUserSerapackFx")(function* 
 						fileSystem,
 						source: "user",
 					});
-					if (current !== null && current.packageId !== extracted.packageId) {
+					if (current !== null && current.packageId !== config.meta.id) {
 						return yield* Effect.fail(
 							new Error("The import target now belongs to a different Serapack."),
 						);
@@ -75,15 +73,15 @@ export const importUserSerapackFx = Effect.fn("importUserSerapackFx")(function* 
 				}),
 		);
 		return {
-			packageId: extracted.packageId,
+			packageId: config.meta.id,
 			filename: basename(target),
-			contentHash: extracted.contentHash,
-			title: extracted.config.meta.title,
-			runtime: extracted.config.meta.runtime,
-			version: extracted.version,
-			serakki: extracted.serakki,
-			projectRevision: extracted.projectRevision,
-			provenance: extracted.provenance,
+			contentHash: layout.contentHash,
+			title: config.meta.title,
+			runtime: config.meta.runtime,
+			version: layout.manifest.version,
+			serakki: layout.manifest.serakki,
+			projectRevision: layout.manifest.projectRevision,
+			provenance,
 			source: "user",
 			overridesBundled: false,
 			isDefault: false,

@@ -348,7 +348,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 							),
 						),
 				);
-				ipcMain.handle(SerakkiElectronApi.channels.serapackImport, (event) =>
+				ipcMain.handle(SerakkiElectronApi.channels.serapackSelectImportFile, (event) =>
 					runAuthorizedFn(
 						event,
 						Effect.gen(function* () {
@@ -375,10 +375,23 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 							const sourcePath = selection.filePaths[0];
 							return selection.canceled || sourcePath === undefined
 								? null
-								: yield* serapacks.importFx(sourcePath);
+								: sourcePath;
 						}),
 					),
 				);
+				ipcMain.handle(SerakkiElectronApi.channels.serapackImport, (event, candidate) =>
+					runAuthorizedFn(
+						event,
+						Effect.gen(function* () {
+							const sourcePath = yield* Effect.try({
+								try: () => z.string().min(1).parse(candidate),
+								catch: (cause) => cause,
+							});
+							return yield* serapacks.importFx(sourcePath);
+						}),
+					),
+				);
+
 				ipcMain.handle(
 					SerakkiElectronApi.channels.serapackInstallEditorBuild,
 					(event, candidate) =>
@@ -474,6 +487,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						SerakkiElectronApi.channels.serapackList,
 						SerakkiElectronApi.channels.serapackRead,
 						SerakkiElectronApi.channels.serapackReleaseInstallations,
+						SerakkiElectronApi.channels.serapackSelectImportFile,
 						SerakkiElectronApi.channels.serapackImport,
 						SerakkiElectronApi.channels.serapackInstallEditorBuild,
 						SerakkiElectronApi.channels.serapackRemove,

@@ -71,7 +71,7 @@ describe("createSerapackCatalogFx lifecycle", () => {
 					}),
 			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage));
 
-			const first = yield* Effect.exit(catalog.importFileFx());
+			const first = yield* Effect.exit(catalog.importFileFx("/selected/game.serapack"));
 			expect(Exit.isFailure(first)).toBe(true);
 			if (Exit.isFailure(first)) {
 				expect(Cause.hasDies(first.cause)).toBe(true);
@@ -84,7 +84,7 @@ describe("createSerapackCatalogFx lifecycle", () => {
 				],
 			});
 
-			expect(yield* catalog.importFileFx()).toBe(imported);
+			expect(yield* catalog.importFileFx("/selected/game.serapack")).toBe(imported);
 			expect(yield* SubscriptionRef.get(catalog.state)).toEqual({
 				type: "ready",
 				serapacks: [
@@ -95,7 +95,7 @@ describe("createSerapackCatalogFx lifecycle", () => {
 		}),
 	);
 
-	it.effect("publishes loading before import and remove operations complete", () =>
+	it.effect("keeps cards during import and joins settlement before releasing idle", () =>
 		Effect.gen(function* () {
 			let descriptors: ReadonlyArray<SerapackDescriptor> = [
 				builtIn,
@@ -133,10 +133,15 @@ describe("createSerapackCatalogFx lifecycle", () => {
 			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage));
 			yield* catalog.refreshFx;
 
-			const importing = yield* catalog.importFileFx().pipe(Effect.forkChild);
+			const importing = yield* catalog
+				.importFileFx("/selected/game.serapack")
+				.pipe(Effect.forkChild);
 			yield* Deferred.await(importStarted);
 			expect(yield* SubscriptionRef.get(catalog.state)).toEqual({
-				type: "loading",
+				type: "ready",
+				serapacks: [
+					builtIn,
+				],
 			});
 			const idleSettled = yield* Deferred.make<void>();
 			const waitingForIdle = yield* catalog.awaitIdleFx.pipe(

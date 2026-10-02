@@ -85,7 +85,7 @@ Provenance is soft and independent from schema, semantic validation, integrity a
 - `Official`: the embedded Sigstore proof offline-validates the current Serapack content hash for the configured distribution channel: its issuer and exact repository workflow identity.
 - `Community`: that proof is absent or fails—for local/Editor/manual builds, changed payload bytes, malformed proof, or another issuer/repository/workflow channel.
 
-Both states are playable. Provenance is a label, not an anti-tampering or content-admission system. A structurally invalid payload still fails normal loading; proof failure alone never does.
+Both states are playable. Provenance is a label, not an anti-tampering or content-admission system. A structurally invalid payload still fails normal loading; proof failure alone never does. Import and first installation validate the archive structure, configuration, semantic invariants and Resource references, but treat media bodies as author-supplied bytes: they do not decode images, enforce media dimensions or inspect audio encoding. This policy applies equally to Official and Community packages; media decoding happens when a resource is used.
 
 Every current project and Serapack declares `config.meta.runtime` as `game` or `mini`. Game distributions accept both; Mini distributions reject Game content independently of provenance, source location and installation-cache presence. New Editor projects write `mini`, but readers supply no default for missing runtime metadata. This is a pre-stable shape change with no migration or legacy reader. The archive config is authoritative; the manifest does not store another runtime field.
 

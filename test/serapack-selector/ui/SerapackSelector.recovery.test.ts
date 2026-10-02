@@ -78,7 +78,7 @@ describe("SerapackSelector action recovery", () => {
 		expect(removeButton.disabled).toBe(false);
 	});
 
-	it("deduplicates import and releases it after rejected destination navigation", async () => {
+	it("deduplicates import and releases it after a rejected mutation for retry", async () => {
 		const imported: SerapackDescriptor = {
 			packageId: "package:imported",
 			contentHash: "c".repeat(64),
@@ -94,7 +94,10 @@ describe("SerapackSelector action recovery", () => {
 			overridesBundled: false,
 			filename: "imported.serapack",
 		};
-		const importFileFx = vi.fn(() => Effect.succeed(imported));
+		const importFileFx = vi
+			.fn<SerapackCatalog["importFileFx"]>()
+			.mockReturnValueOnce(Effect.fail(new Error("import rejected")))
+			.mockReturnValue(Effect.succeed(imported));
 		const catalog: SerapackCatalog = {
 			awaitIdleFx: Effect.void,
 			state: Effect.runSync(
@@ -113,9 +116,7 @@ describe("SerapackSelector action recovery", () => {
 		const { container, router } = await renderSerapackSelector({
 			catalog,
 		});
-		const navigate = vi
-			.spyOn(router, "navigate")
-			.mockRejectedValueOnce(new Error("load navigation rejected"));
+		const navigate = vi.spyOn(router, "navigate");
 		const importButton = container.querySelector<HTMLButtonElement>(
 			'[data-ui="YourGamesSerapackImport"]',
 		);
@@ -129,9 +130,12 @@ describe("SerapackSelector action recovery", () => {
 		});
 
 		expect(importFileFx).toHaveBeenCalledTimes(1);
-		await vi.waitFor(() => expect(navigate).toHaveBeenCalledTimes(1));
-		await vi.waitFor(() => expect(container.textContent).toContain("load navigation rejected"));
+		expect(navigate).not.toHaveBeenCalled();
+		await vi.waitFor(() => expect(container.textContent).toContain("import rejected"));
 		expect(importButton.disabled).toBe(false);
+		await vi.waitFor(() =>
+			expect(container.querySelector('[data-ui="YourGamesImportPending"]')).toBeNull(),
+		);
 		expect(router.state.location.pathname).toBe("/serapacks");
 
 		await act(async () => {
@@ -139,10 +143,72 @@ describe("SerapackSelector action recovery", () => {
 			await Promise.resolve();
 			await Promise.resolve();
 		});
-		await vi.waitFor(() =>
-			expect(router.state.location.pathname).toBe("/action/load-game/package%3Aimported"),
-		);
+		await vi.waitFor(() => expect(importButton.disabled).toBe(false));
+		expect(router.state.location.pathname).toBe("/serapacks");
 		expect(importFileFx).toHaveBeenCalledTimes(2);
-		expect(navigate).toHaveBeenCalledTimes(2);
+		expect(navigate).not.toHaveBeenCalled();
+	});
+
+	it("cancels selection without importing and clears the pending card after import failure", async () => {
+		let finishSelection!: (sourcePath: string | null) => void;
+		const selection = new Promise<string | null>((resolve) => {
+			finishSelection = resolve;
+		});
+		const selectImportFileFn = vi
+			.fn<() => Promise<string | null>>()
+			.mockReturnValueOnce(selection)
+			.mockResolvedValueOnce("/selected/game.serapack")
+			.mockResolvedValue(null);
+		const importFileFx = vi.fn<SerapackCatalog["importFileFx"]>(() =>
+			Effect.fail(new Error("import rejected")),
+		);
+		const catalog: SerapackCatalog = {
+			awaitIdleFx: Effect.void,
+			state: Effect.runSync(
+				SubscriptionRef.make<SerapackCatalog.State>({
+					type: "ready",
+					serapacks: [],
+				}),
+			),
+			refreshFx: Effect.void,
+			importFileFx,
+			installFx: () => Effect.die("unused"),
+			removeFx: () => Effect.die("unused"),
+		};
+		const { container, router } = await renderSerapackSelector({
+			catalog,
+			selectImportFileFn,
+		});
+		const importButton = container.querySelector<HTMLButtonElement>(
+			'[data-ui="YourGamesSerapackImport"]',
+		);
+		if (importButton === null) throw new Error("Missing Serapack import control.");
+		await act(async () => {
+			importButton.click();
+		});
+		await vi.waitFor(() =>
+			expect(container.querySelector('[data-ui="YourGamesImportPending"]')).toBeNull(),
+		);
+		await act(async () => {
+			finishSelection(null);
+			await selection;
+		});
+		await vi.waitFor(() => expect(importButton.disabled).toBe(false));
+		expect(importFileFx).not.toHaveBeenCalled();
+		await act(async () => {
+			importButton.click();
+		});
+		await vi.waitFor(() => expect(container.textContent).toContain("import rejected"));
+		await vi.waitFor(() =>
+			expect(container.querySelector('[data-ui="YourGamesImportPending"]')).toBeNull(),
+		);
+		expect(importButton.disabled).toBe(false);
+		await act(async () => {
+			importButton.click();
+		});
+		await vi.waitFor(() => expect(importButton.disabled).toBe(false));
+		expect(selectImportFileFn).toHaveBeenCalledTimes(3);
+		expect(importFileFx).toHaveBeenCalledTimes(1);
+		expect(router.state.location.pathname).toBe("/serapacks");
 	});
 });

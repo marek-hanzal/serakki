@@ -235,6 +235,7 @@ export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => 
 						blocked={blocked}
 						projects={visibleProjects}
 						state={actions.state}
+						importCard={actions.importCard}
 						actionCards={
 							collection === "serapacks" ? (
 								<CatalogActionCard

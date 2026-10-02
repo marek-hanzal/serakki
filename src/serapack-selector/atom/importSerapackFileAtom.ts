@@ -7,12 +7,12 @@ import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
  * The catalog Semaphore owns ordering; concurrent mode prevents Atom from cancelling an earlier import.
  */
 export const importSerapackFileAtom = RendererCommandRuntime.fn(
-	(_: void) =>
+	(sourcePath: string) =>
 		Effect.gen(function* () {
 			const catalog = yield* SerapackCatalog;
 			// Preserve observable pending settlement for synchronous concurrent commands.
 			yield* Effect.yieldNow;
-			return yield* catalog.importFileFx();
+			return yield* catalog.importFileFx(sourcePath);
 		}),
 	{
 		concurrent: true,

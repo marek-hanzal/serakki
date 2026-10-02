@@ -97,8 +97,14 @@ export const invokeArguments = new Map<string, ReadonlyArray<unknown>>([
 		],
 	],
 	[
-		SerakkiElectronApi.channels.serapackImport,
+		SerakkiElectronApi.channels.serapackSelectImportFile,
 		[],
+	],
+	[
+		SerakkiElectronApi.channels.serapackImport,
+		[
+			"/selected/game.serapack",
+		],
 	],
 	[
 		SerakkiElectronApi.channels.serapackInstallEditorBuild,
