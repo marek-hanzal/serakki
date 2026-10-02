@@ -24,6 +24,7 @@ vi.mock("electron", () => ({
 import { createDiagnosticLogFx } from "~electron/main/diagnostics/createDiagnosticLogFx";
 import { writeFatalApplicationLogFx } from "~electron/main/diagnostics/writeFatalApplicationLogFx";
 import { readGameDiagnosticLogSessionFx } from "~/game-incident/fx/readGameDiagnosticLogSessionFx";
+import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 
 const temporaryDirectories: string[] = [];
 
@@ -38,6 +39,47 @@ afterEach(() => {
 });
 
 describe("Diagnostic log", () => {
+	it("preserves renderer fatal evidence locally while excluding it from support snapshots", async () => {
+		const directory = mkdtempSync(join(tmpdir(), "serakki-renderer-fatal-"));
+		temporaryDirectories.push(directory);
+		const diagnostics = Effect.runSync(createDiagnosticLogFx(directory));
+		try {
+			const cause = new Error("Invalid project at /Users/player/private/game.json");
+			const error = new Error("Editor project could not be opened", {
+				cause,
+			});
+			error.stack =
+				"Error: Editor project could not be opened\n    at openProject (/src/editor/openProject.ts:12:3)";
+			cause.stack =
+				"Error: Invalid project\n    at readProject (/src/editor/readProject.ts:4:2)";
+			const body = formatApplicationDiagnosticTextFn({
+				value: error,
+				prefix: "Boundary: renderer root",
+			});
+			await Effect.runPromise(
+				diagnostics.writeApplicationFx({
+					level: "fatal",
+					message: "Renderer entered the fatal boundary",
+					body,
+				}),
+			);
+			const local = readFileSync(join(directory, "application.md"), "utf8");
+			expect(local).toContain(body);
+			expect(local).toContain("[FATAL] - Renderer entered the fatal boundary");
+			expect(local).toContain("/Users/player/private/game.json");
+			expect(local).toContain("openProject (/src/editor/openProject.ts:12:3)");
+			expect(local).toContain("readProject (/src/editor/readProject.ts:4:2)");
+			const snapshot = await Effect.runPromise(diagnostics.snapshotFx);
+			expect(snapshot.map(({ name }) => name)).not.toContain("application.md");
+			const support = snapshot.map(({ bytes }) => new TextDecoder().decode(bytes)).join("\n");
+			expect(support).toContain("Renderer entered the fatal boundary");
+			expect(support).not.toContain("Editor project could not be opened");
+			expect(support).not.toContain("/Users/player/private");
+			expect(support).not.toContain("readProject");
+		} finally {
+			await Effect.runPromise(diagnostics.closeFx);
+		}
+	});
 	it("persists local MCP evidence without weakening support-log redaction or export privacy", async () => {
 		const directory = mkdtempSync(join(tmpdir(), "serakki-mcp-diagnostics-"));
 		temporaryDirectories.push(directory);
@@ -94,7 +136,7 @@ describe("Diagnostic log", () => {
 
 		// Cross the 5 MiB rotation boundary with few synchronous writes on Windows.
 		const payload = "x".repeat(700_000);
-		for (let index = 0; index < 8; index += 1) {
+		for (let index = 0; index < 9; index += 1) {
 			Effect.runSync(
 				diagnostics.writeFx({
 					category: [
@@ -115,7 +157,7 @@ describe("Diagnostic log", () => {
 					level: "error",
 					message: `Application failure ${index}`,
 					body:
-						index === 7
+						index === 8
 							? 'Project {"projectId":"private-player-project"} at /Users/player/private'
 							: `Operation: test\n\n${payload}`,
 				}),
@@ -233,6 +275,21 @@ describe("Diagnostic log", () => {
 		expect(applicationText).not.toContain("item-save-started");
 		expect(applicationText).not.toContain("private-player-project");
 		expect(applicationText).not.toContain("/Users/player/private");
+		const localApplicationFilenames = readdirSync(diagnostics.directoryPath)
+			.filter((filename) => filename.startsWith("application.md"))
+			.sort();
+		expect(localApplicationFilenames).toEqual([
+			"application.md",
+			"application.md.1",
+		]);
+		for (const filename of localApplicationFilenames) {
+			expect(statSync(join(diagnostics.directoryPath, filename)).size).toBeLessThan(
+				5.1 * 1_024 * 1_024,
+			);
+		}
+		expect(readFileSync(join(diagnostics.directoryPath, "application.md"), "utf8")).toContain(
+			'Project {"projectId":"private-player-project"} at /Users/player/private',
+		);
 		const currentRecords = readFileSync(
 			join(diagnostics.directoryPath, "support.jsonl"),
 			"utf8",
@@ -280,5 +337,8 @@ describe("Diagnostic log", () => {
 		);
 		expect(fatalText).toContain("Details omitted from support log.");
 		expect(fatalText).not.toContain("late main failure");
+		expect(readFileSync(join(diagnostics.directoryPath, "application.md"), "utf8")).toContain(
+			"late main failure",
+		);
 	});
 });

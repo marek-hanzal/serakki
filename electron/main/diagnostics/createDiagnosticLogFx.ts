@@ -120,11 +120,16 @@ const sanitizeDiagnosticRecordFn = (record: DiagnosticRecord): DiagnosticRecord 
 			}),
 });
 
-const formatApplicationLogRecordFn = (record: LogRecord, runtimeIdentity: string): string => {
+const formatApplicationLogRecordFn = (
+	record: LogRecord,
+	runtimeIdentity: string,
+	includeDetails: boolean,
+): string => {
 	const message =
 		typeof record.rawMessage === "string" ? record.rawMessage : record.message.join("");
 	const body = typeof record.properties.body === "string" ? record.properties.body.trim() : "";
-	return `# ${new Date(record.timestamp).toISOString()} [${String(record.level).toUpperCase()}] - ${message}\n\n${runtimeIdentity}\n\n${body}${body === "" ? "" : "\n"}\n`;
+	const detail = includeDetails || body === "" ? body : "Details omitted from support log.";
+	return `# ${new Date(record.timestamp).toISOString()} [${String(record.level).toUpperCase()}] - ${message}\n\n${runtimeIdentity}\n\n${detail}${detail === "" ? "" : "\n"}\n`;
 };
 
 const writeRecordFn = (logger: Logger, record: DiagnosticRecord) => {
@@ -153,7 +158,7 @@ const writeRecordFn = (logger: Logger, record: DiagnosticRecord) => {
 
 const writeApplicationRecordFn = (logger: Logger, record: ApplicationLogRecordSchema.Type) => {
 	const properties = {
-		body: record.body === "" ? "" : "Details omitted from support log.",
+		body: record.body,
 	};
 	match(record.level)
 		.with("debug", () => logger.debug(record.message, properties))
@@ -195,14 +200,22 @@ export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")((directo
 					{
 						bufferSize: 0,
 						formatter: (record) =>
-							formatApplicationLogRecordFn(record, runtimeIdentity),
+							formatApplicationLogRecordFn(record, runtimeIdentity, false),
 						maxFiles: MAX_FILES,
 						maxSize: MAX_FILE_BYTES,
 					},
 				),
+				localApplication: getRotatingFileSink(join(directoryPath, "application.md"), {
+					bufferSize: 0,
+					formatter: (record) =>
+						formatApplicationLogRecordFn(record, runtimeIdentity, true),
+					maxFiles: MAX_FILES,
+					maxSize: MAX_FILE_BYTES,
+				}),
 				editorMcp: getRotatingFileSink(join(directoryPath, "editor-mcp.md"), {
 					bufferSize: 0,
-					formatter: (record) => formatApplicationLogRecordFn(record, runtimeIdentity),
+					formatter: (record) =>
+						formatApplicationLogRecordFn(record, runtimeIdentity, true),
 					maxFiles: MAX_FILES,
 					maxSize: MAX_FILE_BYTES,
 				}),
@@ -228,6 +241,7 @@ export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")((directo
 					parentSinks: "override",
 					sinks: [
 						"application",
+						"localApplication",
 					],
 				},
 				{
