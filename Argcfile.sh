@@ -557,6 +557,56 @@ translations:check() {
 	run_repo_utils translations check --repository . --source src/translation
 }
 
+# @cmd Tag main and request hosted builds and publication of both GitHub releases
+# @flag --wait Wait for the entire hosted release and return its result
+# @arg ref! Complete release tag, for example v0.5.3
+release() {
+	local ref commit repo remote_tag run_id
+	ref=$argc_ref
+	repo=marek-hanzal/serakki
+	if [[ ! "$ref" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+		echo "Expected a release tag such as v0.5.3 or v0.5.3-dev.1." >&2
+		return 1
+	fi
+	commit=$(git rev-parse HEAD)
+	if [[ "$(git cat-file -t "$commit:changelog/$ref.md" 2>/dev/null)" != blob ]]; then
+		echo "Missing committed release changelog: changelog/$ref.md" >&2
+		return 1
+	fi
+	if [[ "$(git symbolic-ref --short HEAD)" != main || -n "$(git status --porcelain)" ]]; then
+		echo "Start a release from a clean main checkout with its changelog committed." >&2
+		return 1
+	fi
+	git fetch --no-tags origin main
+	if ! git merge-base --is-ancestor origin/main "$commit"; then
+		echo "Local main must include origin/main before releasing." >&2
+		return 1
+	fi
+	remote_tag=$(git ls-remote --refs origin "refs/tags/$ref")
+	if [[ -n "$remote_tag" ]]; then
+		git fetch --no-tags origin "refs/tags/$ref:refs/tags/$ref"
+	fi
+	if git show-ref --verify --quiet "refs/tags/$ref" && [[ "$(git rev-parse "$ref^{commit}")" != "$commit" ]]; then
+		echo "Existing tag $ref points to another commit; release tags are immutable." >&2
+		return 1
+	fi
+	if ! git show-ref --verify --quiet "refs/tags/$ref"; then
+		git tag "$ref" "$commit"
+	fi
+	git push --atomic origin HEAD:refs/heads/main "refs/tags/$ref:refs/tags/$ref"
+	run_id=$(gh api --method POST "repos/$repo/actions/workflows/release.yml/dispatches" \
+		-H 'X-GitHub-Api-Version: 2026-03-10' \
+		-f "ref=$ref" -f "inputs[release_tag]=$ref" --jq '.workflow_run_id')
+	if [[ ! "$run_id" =~ ^[1-9][0-9]*$ ]]; then
+		echo "GitHub did not return a release run ID." >&2
+		return 1
+	fi
+	echo "Release requested: https://github.com/$repo/actions/runs/$run_id"
+	if [[ "${argc_wait:-0}" == 1 ]]; then
+		gh run watch "$run_id" --repo "$repo" --exit-status
+	fi
+}
+
 # @cmd Set the repository package version without creating a Git tag
 # @flag --skip-project Leave the game project unchanged when it is absent from a lightweight checkout
 # @arg version! Version to write

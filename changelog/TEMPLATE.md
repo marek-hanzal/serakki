@@ -1,5 +1,3 @@
-# Serakki X.Y.Z
-
 <!--
 Follow README.md. Remove every comment and unused section before release.
 -->

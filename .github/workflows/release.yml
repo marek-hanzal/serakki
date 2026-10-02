@@ -1,5 +1,5 @@
 name: Release
-run-name: Release ${{ inputs.release_tag || github.ref_name }}
+run-name: Release ${{ inputs.release_tag }}
 
 on:
   workflow_dispatch:
@@ -8,16 +8,13 @@ on:
         description: Existing immutable release tag to build
         required: true
         type: string
-  push:
-    tags:
-      - "v[0-9]*.[0-9]*.[0-9]*"
 
 concurrency:
-  group: release-${{ inputs.release_tag || github.ref_name }}
+  group: release-${{ inputs.release_tag }}
   cancel-in-progress: false
 
 env:
-  SERAKKI_RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+  SERAKKI_RELEASE_TAG: ${{ inputs.release_tag }}
   SERAKKI_RELEASE_ISSUER: https://token.actions.githubusercontent.com
   SERAKKI_RELEASE_IDENTITY: ${{ github.server_url }}/${{ github.repository }}/.github/workflows/release.yml
 
@@ -31,6 +28,20 @@ jobs:
       games: ${{ steps.matrix.outputs.games }}
       modes: ${{ steps.matrix.outputs.modes }}
     steps:
+      - name: Check out release changelog
+        uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ env.SERAKKI_RELEASE_TAG }}
+          sparse-checkout: /changelog/
+          sparse-checkout-cone-mode: false
+      - name: Require release changelog
+        shell: bash
+        run: |
+          changelog="changelog/$SERAKKI_RELEASE_TAG.md"
+          if [ ! -f "$changelog" ]; then
+            printf '::error::Missing release changelog: %s\n' "$changelog"
+            exit 1
+          fi
       - name: Define release matrix
         id: matrix
         shell: bash
@@ -160,7 +171,7 @@ jobs:
           compression-level: 0
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: ${{ contains(inputs.release_tag || github.ref_name, '-') && 14 || 30 }}
+          retention-days: ${{ contains(inputs.release_tag, '-') && 14 || 30 }}
 
   package:
     name: ${{ matrix.game.project }} · ${{ matrix.platform.name }}
@@ -259,7 +270,7 @@ jobs:
           compression-level: 0
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: ${{ contains(inputs.release_tag || github.ref_name, '-') && 14 || 30 }}
+          retention-days: ${{ contains(inputs.release_tag, '-') && 14 || 30 }}
 
   publish_release:
     needs: package
@@ -269,6 +280,12 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Check out release changelog
+        uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ env.SERAKKI_RELEASE_TAG }}
+          sparse-checkout: /changelog/
+          sparse-checkout-cone-mode: false
       - name: Download all game release assets
         uses: actions/download-artifact@v8
         with:
@@ -288,8 +305,8 @@ jobs:
             release/*.AppImage \
             --verify-tag \
             --latest \
-            --title "Serakki $SERAKKI_RELEASE_TAG" \
-            --notes ""
+            --title "$SERAKKI_RELEASE_TAG" \
+            --notes-file "changelog/$SERAKKI_RELEASE_TAG.md"
 
   publish_mini:
     name: Publish Mini to public repository
@@ -299,6 +316,12 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Check out release changelog
+        uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ env.SERAKKI_RELEASE_TAG }}
+          sparse-checkout: /changelog/
+          sparse-checkout-cone-mode: false
       - name: Download Mini release assets
         uses: actions/download-artifact@v8
         with:
@@ -326,5 +349,5 @@ jobs:
           # This tag belongs to the public repository's own default branch, never the source commit.
           gh release create "$SERAKKI_RELEASE_TAG" "${artifacts[@]}" \
             --latest \
-            --title "Serakki Mini $SERAKKI_RELEASE_TAG" \
-            --notes ""
+            --title "$SERAKKI_RELEASE_TAG" \
+            --notes-file "changelog/$SERAKKI_RELEASE_TAG.md"

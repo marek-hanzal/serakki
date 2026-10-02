@@ -29,6 +29,8 @@ const stepFn = (job: string, name: string) => {
 	return script;
 };
 let root: string;
+const changelog =
+	"Smaller downloads with `AVIF`, literal $HOME, and český text.\n\n## For players\n\n- Load your world.\n";
 const platforms = [
 	"macos-arm64.dmg",
 	"macos-arm64.zip",
@@ -69,6 +71,8 @@ const callFn = async () =>
 			repo: z.string(),
 			args: z.array(z.string()),
 			files: z.record(z.string(), z.string()),
+			title: z.string(),
+			notes: z.string(),
 		})
 		.parse(JSON.parse(await readFile(join(root, "gh-call.json"), "utf8")));
 
@@ -76,13 +80,22 @@ beforeEach(async () => {
 	root = await mkdtemp(join(tmpdir(), "serakki-release-"));
 	await mkdir(join(root, "bin"));
 	await mkdir(join(root, "release"));
+	await mkdir(join(root, "changelog"));
+	for (const tag of [
+		"v1.2.3",
+		"v1.2.3-dev.1",
+	])
+		await writeFile(join(root, "changelog", `${tag}.md`), changelog);
 	await writeFile(
 		join(root, "bin/gh"),
 		`#!/usr/bin/env node
 const fs = require("node:fs");
 const args = process.argv.slice(2);
-const files = Object.fromEntries(args.filter(arg => fs.existsSync(arg) && fs.statSync(arg).isFile()).map(arg => [arg, fs.readFileSync(arg, "utf8")]));
-fs.writeFileSync("gh-call.json", JSON.stringify({repo: process.env.GH_REPO, args, files}));
+const notesIndex = args.indexOf("--notes-file");
+const notes = fs.readFileSync(args[notesIndex + 1], "utf8");
+const title = args[args.indexOf("--title") + 1];
+const files = Object.fromEntries(args.filter((arg, index) => index !== notesIndex + 1 && fs.existsSync(arg) && fs.statSync(arg).isFile()).map(arg => [arg, fs.readFileSync(arg, "utf8")]));
+fs.writeFileSync("gh-call.json", JSON.stringify({repo: process.env.GH_REPO, args, files, title, notes}));
 `,
 		{
 			mode: 0o755,
@@ -106,7 +119,38 @@ afterEach(async () => {
 });
 
 describe("release publication boundary", () => {
-	it("retains every game in the source release without a changelog", async () => {
+	it("rejects a missing exact tagged changelog before build planning", async () => {
+		await runFn("plan", "Require release changelog", "v1.2.3-dev.1");
+		await rm(join(root, "changelog/v1.2.3-dev.1.md"));
+		await writeFile(join(root, "changelog/1.2.3-dev.1.md"), changelog);
+		await expect(
+			runFn("plan", "Require release changelog", "v1.2.3-dev.1"),
+		).rejects.toMatchObject({
+			code: 1,
+			stdout: expect.stringContaining("changelog/v1.2.3-dev.1.md"),
+		});
+	});
+
+	it("publishes the exact tagged changelog and title to both repositories", async () => {
+		await writeFile(join(root, "changelog/v1.2.3.md"), "Different release body");
+		for (const [job, name] of [
+			[
+				"publish_release",
+				"Publish GitHub release",
+			],
+			[
+				"publish_mini",
+				"Publish Mini GitHub release",
+			],
+		]) {
+			await runFn(job, name, "v1.2.3-dev.1");
+			const call = await callFn();
+			expect(call.title).toBe("v1.2.3-dev.1");
+			expect(call.notes).toBe(changelog);
+		}
+	});
+
+	it("retains every game in the source release", async () => {
 		await runFn("publish_release", "Publish GitHub release", "v1.2.3-dev.1");
 		const call = await callFn();
 		expect(call.repo).toBe("marek-hanzal/serakki");
