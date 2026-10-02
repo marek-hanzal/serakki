@@ -16,7 +16,7 @@ afterEach(async () => {
 });
 
 describe("SerapackSelector pending actions", () => {
-	it("blocks Remove, Play, and import while an exact removal is pending", async () => {
+	it("blocks removal, card navigation, and panel shortcuts while an exact removal is pending", async () => {
 		let finishRemove!: () => void;
 		const removal = new Promise<void>((resolve) => {
 			finishRemove = resolve;
@@ -73,10 +73,24 @@ describe("SerapackSelector pending actions", () => {
 			await Promise.resolve();
 		});
 
+		expect(router.state.location.pathname).toBe("/serapacks");
 		expect(removeFx).toHaveBeenCalledTimes(1);
 		expect(removeButton.disabled).toBe(true);
 		expect(playLink.getAttribute("data-ui-disabled")).toBe("true");
 		expect(importButton.disabled).toBe(true);
+		await act(async () => {
+			document.body.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "e",
+					bubbles: true,
+				}),
+			);
+		});
+		expect(
+			container
+				.querySelector('[data-ui="YourGamesPanel"][data-ui-active="true"]')
+				?.getAttribute("data-ui-collection"),
+		).toBe("serapacks");
 
 		await act(async () => {
 			removeButton.click();

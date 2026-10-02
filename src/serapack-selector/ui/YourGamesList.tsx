@@ -3,22 +3,12 @@ import { Tx } from "~/translation/ui/Tx";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useMatchRoute } from "@tanstack/react-router";
-import {
-	FolderKanban,
-	FolderOpen,
-	FolderX,
-	LoaderCircle,
-	PackageOpen,
-	Play,
-	Sparkles,
-	Trash2,
-} from "lucide-react";
+import { FolderKanban, FolderOpen, FolderX, LoaderCircle, Play, Trash2 } from "lucide-react";
 
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
 import type { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { PrimaryButton, PrimaryButtonLink } from "~/ui/ui/Button";
 import { LinkButton, LinkButtonLink } from "~/ui/ui/LinkButton";
 import "./YourGamesList.css";
 
@@ -31,7 +21,6 @@ interface YourGamesListProps {
 	readonly collection: "serapacks" | "projects";
 	readonly actionCards: ReactNode;
 	readonly blocked: boolean;
-	readonly pendingProjectId?: string;
 	readonly projects: ReadonlyArray<ProjectCandidate>;
 	readonly state: SerapackCatalog.State;
 	readonly onDeleteProjectFn: (
@@ -44,7 +33,6 @@ interface YourGamesListProps {
 	) => void;
 	readonly onDismissInvalidProjectFn?: (root: string) => void;
 	readonly onOpenProjectFolderFn?: (root: string) => void;
-	readonly onPlayProjectFn?: (projectId: string) => void;
 	readonly onRemoveSerapackFn: (packageId: string) => void;
 }
 
@@ -77,7 +65,7 @@ const GamePreview = ({
 						<img
 							src={iconUrl}
 							alt=""
-							className="size-full object-contain p-4"
+							className="size-full object-cover"
 							onError={() => setFailedUrlFn(iconUrl)}
 						/>
 					),
@@ -86,7 +74,7 @@ const GamePreview = ({
 					{
 						kind: "serapack",
 					},
-					() => <PackageOpen className="size-14 text-accent" />,
+					() => <Play className="size-14 text-accent" />,
 				)
 				.otherwise(() => (
 					<FolderKanban className="size-14 text-accent" />
@@ -100,13 +88,11 @@ export const YourGamesList = ({
 	collection,
 	actionCards,
 	blocked,
-	pendingProjectId,
 	projects,
 	state,
 	onDeleteProjectFn,
 	onDismissInvalidProjectFn,
 	onOpenProjectFolderFn,
-	onPlayProjectFn,
 	onRemoveSerapackFn,
 }: YourGamesListProps) => {
 	const translator = useTranslator();
@@ -152,28 +138,39 @@ export const YourGamesList = ({
 							data-ui="YourGamesRow"
 							data-row-kind="serapack"
 						>
-							<GamePreview
-								iconUrl={serapack.iconUrl}
-								kind="serapack"
-							/>
-							<div className="flex flex-1 flex-col gap-3 p-4">
-								<div className="min-w-0">
+							<LinkButtonLink
+								to="/action/load-game/$packageId"
+								preload={false}
+								params={{
+									packageId: serapack.packageId,
+								}}
+								disabled={blocked}
+								className="your-games-card-open"
+								data-ui="YourGamesCardOpen"
+							>
+								<GamePreview
+									iconUrl={serapack.iconUrl}
+									kind="serapack"
+								/>
+								<div className="your-games-card-heading">
 									<h2
 										className="truncate text-lg font-semibold"
 										title={serapack.title}
 									>
 										{serapack.title}
 									</h2>
+									<span className="shrink-0 text-xs text-subtle">
+										v{serapack.version}
+									</span>
+								</div>
+								<div className="your-games-card-details">
 									<p
-										className="mt-1 truncate text-xs text-subtle"
+										className="truncate text-xs text-subtle"
 										title={serapack.filename}
 									>
-										{serapack.filename ?? serapack.packageId} · v
-										{serapack.version}
+										{serapack.filename ?? serapack.packageId}
 									</p>
-								</div>
-								<div className="flex items-center gap-2 text-xs text-muted">
-									<span>
+									<p className="flex gap-2 text-xs text-muted">
 										<Tx
 											label={
 												serapack.provenance.type === "official"
@@ -181,40 +178,24 @@ export const YourGamesList = ({
 													: "Community"
 											}
 										/>
-									</span>
-									{serapack.overridesBundled ? (
-										<span className="text-accent">
-											<Tx label="User override" />
-										</span>
-									) : null}
+										{serapack.overridesBundled ? (
+											<span className="text-accent">
+												<Tx label="User override" />
+											</span>
+										) : null}
+									</p>
 								</div>
-								<div className="mt-auto flex items-center justify-between gap-3">
-									{serapack.source === "user" ? (
-										<LinkButton
-											disabled={blocked}
-											className="inline-flex items-center gap-1.5 text-xs"
-											onClick={() => onRemoveSerapackFn(serapack.packageId)}
-										>
-											<Trash2 className="size-4" />
-											<Tx label="Remove" />
-										</LinkButton>
-									) : (
-										<span />
-									)}
-									<PrimaryButtonLink
-										to="/action/load-game/$packageId"
-										preload={false}
-										params={{
-											packageId: serapack.packageId,
-										}}
-										disabled={blocked}
-										className="min-h-0 gap-1.5 px-4 py-2 text-sm shadow-none"
-									>
-										<Play className="size-4" />
-										<Tx label="Play" />
-									</PrimaryButtonLink>
-								</div>
-							</div>
+							</LinkButtonLink>
+							{serapack.source === "user" ? (
+								<LinkButton
+									disabled={blocked}
+									className="your-games-card-remove inline-flex items-center gap-1.5 text-xs"
+									onClick={() => onRemoveSerapackFn(serapack.packageId)}
+								>
+									<Trash2 className="size-4" />
+									<Tx label="Remove" />
+								</LinkButton>
+							) : null}
 						</article>
 					))}
 				</>
@@ -266,83 +247,61 @@ export const YourGamesList = ({
 							data-ui="YourGamesRow"
 							data-row-kind="project"
 						>
-							<GamePreview
-								iconUrl={candidate.iconUrl}
-								kind="project"
-								pending={Boolean(
-									openingProject &&
-										openingProject.projectId === candidate.project.projectId,
-								)}
-							/>
-							<div className="flex flex-1 flex-col gap-3 p-4">
-								<div className="min-w-0">
+							<LinkButtonLink
+								to="/editor/$projectId/editor/items/list"
+								params={{
+									projectId: candidate.project.projectId,
+								}}
+								preload={false}
+								disabled={blocked}
+								className="your-games-card-open"
+								data-ui="YourGamesCardOpen"
+							>
+								<GamePreview
+									iconUrl={candidate.iconUrl}
+									kind="project"
+									pending={Boolean(
+										openingProject &&
+											openingProject.projectId ===
+												candidate.project.projectId,
+									)}
+								/>
+								<div className="your-games-card-heading">
 									<h2
 										className="truncate text-lg font-semibold"
 										title={candidate.project.title}
 									>
 										{candidate.project.title}
 									</h2>
-									<p className="mt-1 text-xs text-subtle">
-										v{formatVersionFn(candidate.project.version)} ·{" "}
-										<time
-											dateTime={new Date(
-												candidate.project.updatedAtMs,
-											).toISOString()}
-										>
-											{formatter.format(candidate.project.updatedAtMs)}
-										</time>
+									<span className="shrink-0 text-xs text-subtle">
+										v{formatVersionFn(candidate.project.version)}
+									</span>
+								</div>
+								<div className="your-games-card-details">
+									<time
+										className="text-xs text-subtle"
+										dateTime={new Date(
+											candidate.project.updatedAtMs,
+										).toISOString()}
+									>
+										{formatter.format(candidate.project.updatedAtMs)}
+									</time>
+									<p className="text-xs text-muted">
+										{candidate.ownership === "managed"
+											? translator.textFn("Managed")
+											: translator.textFn("Custom")}
 									</p>
 								</div>
-								<p className="text-xs text-muted">
-									{candidate.ownership === "managed"
-										? translator.textFn("Managed")
-										: translator.textFn("Custom")}
-								</p>
-								<div className="mt-auto flex items-center justify-between gap-2">
-									<LinkButton
-										disabled={blocked}
-										data-ui="YourGamesProjectDelete"
-										title={translator.textFn("Remove project")}
-										onClick={() => onDeleteProjectFn(candidate)}
-									>
-										<Trash2 className="size-4" />
-									</LinkButton>
-									<LinkButtonLink
-										to="/editor/$projectId/editor/items/list"
-										params={{
-											projectId: candidate.project.projectId,
-										}}
-										disabled={blocked}
-										className="inline-flex items-center gap-1.5 text-xs"
-									>
-										<Sparkles className="size-4" />
-										<Tx label="Editor" />
-									</LinkButtonLink>
-									{onPlayProjectFn === undefined ? null : (
-										<PrimaryButton
-											disabled={blocked}
-											cursorIntent={
-												pendingProjectId === candidate.project.projectId
-													? "progress"
-													: undefined
-											}
-											className="min-h-0 gap-1.5 px-3 py-2 text-sm shadow-none"
-											onClick={() =>
-												onPlayProjectFn(candidate.project.projectId)
-											}
-										>
-											{pendingProjectId === candidate.project.projectId ? (
-												<LoaderCircle className="size-4 animate-spin" />
-											) : (
-												<Play className="size-4" />
-											)}
-											{pendingProjectId === candidate.project.projectId
-												? translator.textFn("Preparing…")
-												: translator.textFn("Play")}
-										</PrimaryButton>
-									)}
-								</div>
-							</div>
+							</LinkButtonLink>
+							<LinkButton
+								disabled={blocked}
+								className="your-games-card-remove"
+								data-ui="YourGamesProjectDelete"
+								title={translator.textFn("Remove project")}
+								onClick={() => onDeleteProjectFn(candidate)}
+							>
+								<Trash2 className="size-4" />
+							</LinkButton>
 						</article>
 					),
 				)

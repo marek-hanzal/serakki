@@ -1,4 +1,3 @@
-import { match, P } from "ts-pattern";
 import {
 	FileJson2,
 	FilePlus2,
@@ -15,10 +14,8 @@ import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
 import { ProjectDeleteDialog } from "~/project-authoring/ui/ProjectDeleteDialog";
-import { EditorBuildMajorUpdateDialog } from "~/editor-build/ui/EditorBuildMajorUpdateDialog";
 import { YourGamesList } from "~/serapack-selector/ui/YourGamesList";
 import { useSerapackSelectorActions } from "~/serapack-selector/ui/useSerapackSelectorActions";
-import { useYourGamesPlayController } from "~/serapack-selector/ui/useYourGamesPlayController";
 import { BackButton } from "~/ui/ui/BackButton";
 import { Button } from "~/ui/ui/Button";
 import { LinkButton } from "~/ui/ui/LinkButton";
@@ -29,6 +26,7 @@ import { useProjectCatalogActions } from "~/project-authoring/ui/useProjectCatal
 import { Mx } from "~/translation/ui/Mx";
 import { Status } from "~/ui/ui/Status";
 import { Tx } from "~/translation/ui/Tx";
+import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 
 interface YourGamesProps {
 	readonly projects: ReadonlyArray<ProjectCandidate>;
@@ -74,6 +72,7 @@ const GameCatalogPanel = ({
 					<PackageOpen className="size-5" />
 				)}
 				<Tx label={collection === "projects" ? "Editor projects" : "My Games"} />
+				<span className="text-xs text-subtle">{collection === "projects" ? "E" : "G"}</span>
 				<ArrowUp className="size-4" />
 			</button>
 		)}
@@ -123,14 +122,24 @@ export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => 
 	> | null>(null);
 	const [deleteRequested, setDeleteRequestedFn] = useState(false);
 	const projectActions = useProjectCatalogActions();
-	const play = useYourGamesPlayController(
-		projectActions.blocked || createOpen || projectToDelete !== null,
-	);
 	const actions = useSerapackSelectorActions({
-		externallyBlocked:
-			projectActions.blocked || createOpen || projectToDelete !== null || play.blocked,
+		externallyBlocked: projectActions.blocked || createOpen || projectToDelete !== null,
 	});
 	const blocked = actions.blocked;
+	useSectionShortcuts({
+		enabled: !blocked,
+		options: [
+			{
+				shortcut: "g",
+				collection: "serapacks",
+			},
+			{
+				shortcut: "e",
+				collection: "projects",
+			},
+		] as const,
+		onSelectFn: (option) => setCollectionFn(option.collection),
+	});
 	useEffect(() => {
 		if (
 			projectToDelete === null ||
@@ -198,9 +207,7 @@ export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => 
 							<Tx label="Recent projects could not be refreshed." />
 						</p>
 					)}
-					{play.error === undefined || play.majorUpdate !== undefined ? null : (
-						<p className="mb-3 text-sm text-danger">{String(play.error)}</p>
-					)}
+
 					{projectCatalogError === undefined ? null : (
 						<p className="mb-3 text-sm text-danger">
 							<Tx label="Editor projects could not be loaded." />{" "}
@@ -226,7 +233,6 @@ export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => 
 					<YourGamesList
 						collection={collection}
 						blocked={blocked}
-						pendingProjectId={play.pendingProjectId}
 						projects={visibleProjects}
 						state={actions.state}
 						actionCards={
@@ -268,7 +274,6 @@ export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => 
 						}}
 						onDismissInvalidProjectFn={projectActions.dismissInvalidProjectFn}
 						onOpenProjectFolderFn={projectActions.openProjectFolderFn}
-						onPlayProjectFn={play.playProjectFn}
 						onRemoveSerapackFn={actions.removeSerapackFn}
 					/>
 				</Scrollable>
@@ -332,18 +337,6 @@ export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => 
 						setDeleteRequestedFn(true);
 						projectActions.deleteProjectFn(projectToDelete.project.projectId);
 					}}
-				/>
-			)}
-			{play.majorUpdate === undefined ? null : (
-				<EditorBuildMajorUpdateDialog
-					confirmation={play.majorUpdate.confirmation}
-					error={match(play.error)
-						.with(undefined, () => undefined)
-						.with(P.instanceOf(Error), (error) => error.message)
-						.otherwise((error) => String(error))}
-					pending={play.pendingProjectId !== undefined}
-					onCancelFn={play.cancelMajorUpdateFn}
-					onConfirmFn={() => void play.confirmMajorUpdateFn()}
 				/>
 			)}
 		</LauncherPageLayout>

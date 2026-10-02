@@ -47,16 +47,26 @@ describe("SerapackSelector", () => {
 			catalog,
 		});
 		expect(container.querySelector('[data-ui="YourGamesSerapackImport"]')).not.toBeNull();
-		await act(async () =>
-			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
-		);
+		await act(async () => {
+			document.body.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "e",
+					bubbles: true,
+				}),
+			);
+		});
 		expect(container.querySelector('[data-ui="YourGamesEditorStatus"]')).not.toBeNull();
 		expect(container.querySelector('[data-ui="YourGamesProjectCreateOpen"]')).toBeNull();
 		expect(container.querySelector('[data-ui="YourGamesOpenProjectFolder"]')).toBeNull();
 		expect(router.state.location.pathname).toBe("/serapacks");
-		await act(async () =>
-			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
-		);
+		await act(async () => {
+			document.body.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "g",
+					bubbles: true,
+				}),
+			);
+		});
 		expect(container.querySelector('[data-ui="YourGamesSerapackImport"]')).not.toBeNull();
 	});
 
@@ -74,7 +84,7 @@ describe("SerapackSelector", () => {
 			installFx: () => Effect.die("unused"),
 			removeFx: () => Effect.die("unused"),
 		};
-		const { container } = await renderSerapackSelector({
+		const { container, router } = await renderSerapackSelector({
 			catalog,
 			projects: [
 				{
@@ -101,6 +111,10 @@ describe("SerapackSelector", () => {
 		expect(container.querySelector('[data-ui="YourGamesRow"]')?.textContent).toContain(
 			"Editor game",
 		);
+		const card = container.querySelector<HTMLAnchorElement>('[data-ui="YourGamesCardOpen"]');
+		if (card === null) throw new Error("Missing project card.");
+		await act(async () => card.click());
+		expect(router.state.location.pathname).toBe("/editor/game%3Aeditor-only/editor/items/list");
 	});
 
 	it("keeps a shared package and project independently reachable through their own panels", async () => {
@@ -174,7 +188,7 @@ describe("SerapackSelector", () => {
 			installFx: () => Effect.die("unused"),
 			removeFx: () => Effect.die("unused"),
 		};
-		const { container } = await renderSerapackSelector({
+		const { container, router } = await renderSerapackSelector({
 			catalog,
 			projects,
 		});
@@ -201,7 +215,12 @@ describe("SerapackSelector", () => {
 		await act(async () =>
 			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
 		);
-		expect(container.querySelector('a[href="/action/load-game/game%3Ashared"]')).not.toBeNull();
+		const card = container.querySelector<HTMLAnchorElement>(
+			'a[href="/action/load-game/game%3Ashared"]',
+		);
+		if (card === null) throw new Error("Missing package card.");
+		await act(async () => card.click());
+		expect(router.state.location.pathname).toBe("/action/load-game/game%3Ashared");
 	});
 
 	it("shows catalog provenance and returns to the main menu", async () => {

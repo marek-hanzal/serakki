@@ -10,8 +10,8 @@ const launcherPagePresentation = {
 	},
 	serapacks: {
 		content: "flex h-full min-h-0 flex-col",
-		layout: "fixed-hero",
-		panel: "flex h-full max-h-full w-full max-w-5xl flex-col",
+		layout: "overlaid-hero",
+		panel: "mt-[6cqh] flex h-[calc(100%-6cqh)] max-h-full w-full max-w-5xl flex-col",
 		viewTransitionName: "serakki-panel-serapacks",
 	},
 	"main-menu": {

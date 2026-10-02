@@ -427,8 +427,6 @@ Edit artwork:
   value: Edit artwork
 Edit image:
   value: Edit image
-Editor:
-  value: Editor
 Editor Board:
   value: Editor Board
 Editor Board help:
@@ -1284,8 +1282,6 @@ Place items in nearby empty cells beside the producer.:
   value: Place items in nearby empty cells beside the producer.
 Place items near random cells on the current Board.:
   value: Place items near random cells on the current Board.
-Play:
-  value: Play
 Player hint:
   value: Player hint
 Playlist:
@@ -1294,8 +1290,6 @@ Preparing editor game…:
   value: Preparing editor game…
 Preparing image preview…:
   value: Preparing image preview…
-Preparing…:
-  value: Preparing…
 Preview icon:
   value: Preview icon
 Previous Space:
