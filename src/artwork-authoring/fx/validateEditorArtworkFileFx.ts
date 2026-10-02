@@ -1,24 +1,24 @@
 import { Effect } from "effect";
 
-import { PngResourceLimits } from "~/game-config-resource/constant/PngResourceLimits";
-import { hasSupportedPngDimensionsFn } from "~/game-config-resource/fn/hasSupportedPngDimensionsFn";
+import { VisualResourceLimits } from "~/game-config-resource/constant/VisualResourceLimits";
+import { hasSupportedVisualDimensionsFn } from "~/game-config-resource/fn/hasSupportedVisualDimensionsFn";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 
 export type EditorArtworkFileInput = File;
 
-/** Admits one browser file as a bounded Editor PNG resource. */
+/** Admits one browser file as a bounded visual input. */
 export const validateEditorArtworkFileFx = Effect.fn("validateEditorArtworkFileFx")(function* (
 	inputFile: EditorArtworkFileInput,
 	resourceUid: string,
 ) {
 	if (
-		!inputFile.name.toLowerCase().endsWith(".png") ||
-		inputFile.size > PngResourceLimits.maxBytes
+		!/\.(?:png|webp)$/i.test(inputFile.name) ||
+		inputFile.size > VisualResourceLimits.maxBytes
 	) {
 		return yield* Effect.fail(
 			new ProjectOperationError({
 				reason: "invalid-artwork",
-				message: `Artwork ${inputFile.name} must be a PNG no larger than ${PngResourceLimits.maxBytes} bytes.`,
+				message: `Artwork ${inputFile.name} must be a PNG or WebP no larger than ${VisualResourceLimits.maxBytes} bytes.`,
 			}),
 		);
 	}
@@ -32,11 +32,11 @@ export const validateEditorArtworkFileFx = Effect.fn("validateEditorArtworkFileF
 			}),
 	});
 	try {
-		if (!hasSupportedPngDimensionsFn(bitmap) || bitmap.width !== bitmap.height)
+		if (!hasSupportedVisualDimensionsFn(bitmap) || bitmap.width !== bitmap.height)
 			return yield* Effect.fail(
 				new ProjectOperationError({
 					reason: "invalid-artwork",
-					message: `Artwork ${resourceUid} must be a square PNG within the supported dimensions.`,
+					message: `Artwork ${resourceUid} must be a square PNG or WebP within the supported dimensions.`,
 				}),
 			);
 	} finally {

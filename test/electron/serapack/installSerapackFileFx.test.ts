@@ -14,7 +14,7 @@ import {
 	encodeTestSerapackEnvelopeFx,
 	encodeTestSerapackPayloadFx,
 } from "~test/serapack-support/fx/testSerapackCodecFx";
-import { createTestPngBytes } from "~test/serapack-support/fn/createTestPngBytes";
+import { createTestWebpBytes } from "~test/serapack-support/fn/createTestWebpBytes";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
@@ -106,13 +106,13 @@ describe("installSerapackFileFx", () => {
 		);
 	});
 
-	it("rejects a PNG with valid metadata but corrupt pixels before publishing an installation", async () => {
+	it("rejects a WebP with valid metadata but corrupt pixels before publishing an installation", async () => {
 		const serapackPath = join(root, "corrupt.serapack");
 		const bytes = createTestSerapack();
 		await writeFile(serapackPath, bytes);
 		const layout = await Effect.runPromise(readSerapackFileLayoutFx(serapackPath));
-		// Keep the PNG header intact and corrupt the first compressed image byte.
-		bytes[layout.resources[0]!.offset + 41] = 0;
+		// Keep the WebP dimensions intact and corrupt compressed pixel data.
+		bytes[layout.resources[0]!.offset + 25] ^= 255;
 		await writeFile(serapackPath, bytes);
 		const damaged = await Effect.runPromise(readSerapackFileLayoutFx(serapackPath));
 		const installationsRoot = join(root, "installed");
@@ -125,7 +125,7 @@ describe("installSerapackFileFx", () => {
 					installationsRoot,
 				}),
 			),
-		).rejects.toThrow("must decode as a valid PNG");
+		).rejects.toThrow("must decode as a valid WebP");
 		await expect(
 			access(join(installationsRoot, "game%3Atest", damaged.contentHash)),
 		).rejects.toBeDefined();
@@ -186,12 +186,12 @@ describe("installSerapackFileFx", () => {
 					{
 						uid: "hero",
 						type: "image",
-						bytes: createTestPngBytes(),
+						bytes: createTestWebpBytes(),
 					},
 					{
 						uid: "asset-water",
 						type: "artwork",
-						bytes: createTestPngBytes(),
+						bytes: createTestWebpBytes(),
 					},
 					{
 						uid: "theme",

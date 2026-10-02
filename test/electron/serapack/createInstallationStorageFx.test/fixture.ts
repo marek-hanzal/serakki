@@ -67,7 +67,7 @@ export const writeInstallationFn = async (root: string, hash = oldHash, retiredA
 				{
 					uid: "asset",
 					type: "image",
-					path: "asset.png",
+					path: "asset.webp",
 					size: 16,
 				},
 			],

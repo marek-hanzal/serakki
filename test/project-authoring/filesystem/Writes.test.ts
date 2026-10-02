@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { GameProjectGameSchemaReference } from "~/game-config-source/constant/GameProjectReference";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
-import { createTestPngBytes } from "~test/serapack-support/fn/createTestPngBytes";
+import { createTestWebpBytes } from "~test/serapack-support/fn/createTestWebpBytes";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 import {
 	createProjectTestHarness,
@@ -182,7 +182,7 @@ describe("filesystem Editor project writes", () => {
 		const pngOperations: string[] = [];
 		const jsonReads = new Set<string>();
 		const recordReadFn = (target: string) => {
-			if (target.endsWith(".png")) pngOperations.push(target);
+			if (target.endsWith(".webp")) pngOperations.push(target);
 			if (target.startsWith(`${root}${sep}`) && target.endsWith(".json"))
 				jsonReads.add(target);
 		};
@@ -197,7 +197,7 @@ describe("filesystem Editor project writes", () => {
 				return nodeFileSystem.readFileString(target, encoding);
 			},
 			stat: (target) => {
-				if (target.endsWith(".png")) pngOperations.push(target);
+				if (target.endsWith(".webp")) pngOperations.push(target);
 				return nodeFileSystem.stat(target);
 			},
 			writeFile: (target, bytes, options) => {
@@ -341,8 +341,8 @@ describe("filesystem Editor project writes", () => {
 			),
 		});
 
-		const resourceBytes = createTestPngBytes();
-		const resourcePath = join(harness.temporaryDirectory, "new-artwork.png");
+		const resourceBytes = createTestWebpBytes();
+		const resourcePath = join(harness.temporaryDirectory, "new-artwork.webp");
 		await writeFile(resourcePath, resourceBytes);
 		const resource = {
 			uid: "new-asset",
@@ -407,7 +407,7 @@ describe("filesystem Editor project writes", () => {
 		const root = await Effect.runPromise(repository.readProjectRootFx(created.projectId));
 		if (root === null) throw new Error("Managed project root missing.");
 		expect(
-			new Uint8Array(await readFile(join(root, "artwork", `${resource.uid}.png`))),
+			new Uint8Array(await readFile(join(root, "artwork", `${resource.uid}.webp`))),
 		).toEqual(resourceBytes);
 		expect(canonical?.resources).toEqual(resourceCommit.resources);
 	});
@@ -417,8 +417,8 @@ describe("filesystem Editor project writes", () => {
 		const project = await harness.createProject(repository);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Managed project root missing.");
-		const original = await readFile(join(root, "image", "hero.png"));
-		const source = join(harness.temporaryDirectory, "renamed-jpeg.png");
+		const original = await readFile(join(root, "image", "hero.webp"));
+		const source = join(harness.temporaryDirectory, "renamed-jpeg.webp");
 		await writeFile(source, "not a PNG");
 
 		await expect(
@@ -439,7 +439,7 @@ describe("filesystem Editor project writes", () => {
 		).rejects.toMatchObject({
 			operation: "replace-resource",
 		});
-		expect(await readFile(join(root, "image", "hero.png"))).toEqual(original);
+		expect(await readFile(join(root, "image", "hero.webp"))).toEqual(original);
 	});
 
 	it("replaces a rectangular Image without changing its role, then blocks deletion until reassigned", async () => {
@@ -447,7 +447,7 @@ describe("filesystem Editor project writes", () => {
 		const project = await harness.createProject(repository);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Managed project root missing.");
-		const source = join(harness.temporaryDirectory, "wide-image.png");
+		const source = join(harness.temporaryDirectory, "wide-image.webp");
 		await sharp({
 			create: {
 				width: 3,
@@ -461,7 +461,10 @@ describe("filesystem Editor project writes", () => {
 				},
 			},
 		})
-			.png()
+			.webp({
+				lossless: true,
+				exact: true,
+			})
 			.toFile(source);
 		const bytes = await readFile(source);
 		const replaced = await Effect.runPromise(
@@ -484,7 +487,7 @@ describe("filesystem Editor project writes", () => {
 			size: bytes.byteLength,
 			type: "image",
 		});
-		expect(await readFile(join(root, "image", "hero.png"))).toEqual(bytes);
+		expect(await readFile(join(root, "image", "hero.webp"))).toEqual(bytes);
 		expect(JSON.parse(await readFile(join(root, "image", "hero.json"), "utf8"))).toEqual({
 			title: "Wide hero",
 		});
@@ -533,7 +536,7 @@ describe("filesystem Editor project writes", () => {
 		);
 		expect(deleted.config.resources.hero).toBe("backup");
 		expect(deleted.resources.some(({ uid }) => uid === "hero")).toBe(false);
-		await expect(readFile(join(root, "image", "hero.png"))).rejects.toMatchObject({
+		await expect(readFile(join(root, "image", "hero.webp"))).rejects.toMatchObject({
 			code: "ENOENT",
 		});
 		await expect(readFile(join(root, "image", "hero.json"))).rejects.toMatchObject({
@@ -687,9 +690,9 @@ describe("filesystem Editor project writes", () => {
 		const project = await harness.createProject(repository);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Managed project root missing.");
-		const target = join(root, "artwork", "item-water.png");
+		const target = join(root, "artwork", "item-water.webp");
 		const original = await readFile(target);
-		const source = join(harness.temporaryDirectory, "rectangular-artwork.png");
+		const source = join(harness.temporaryDirectory, "rectangular-artwork.webp");
 		await sharp({
 			create: {
 				width: 3,
@@ -703,7 +706,10 @@ describe("filesystem Editor project writes", () => {
 				},
 			},
 		})
-			.png()
+			.webp({
+				lossless: true,
+				exact: true,
+			})
 			.toFile(source);
 
 		await expect(

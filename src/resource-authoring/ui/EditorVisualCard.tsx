@@ -6,7 +6,7 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 
-export const EditorPngCard = ({
+export const EditorVisualCard = ({
 	filter,
 	query,
 	resource,

@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
+import sharp from "sharp";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { importEditorRemoteArtworkFx } from "~/resource-authoring/fx/importEditorRemoteArtworkFx";
@@ -52,7 +53,13 @@ it("imports a ChatGPT file through the canonical Artwork validation and commits 
 		}),
 	);
 	if (saved === null) throw new Error("Imported Artwork is missing.");
-	expect(await readFile(saved.path)).toEqual(bytes);
+	expect(saved.path).toMatch(/\.webp$/u);
+	expect(
+		await sharp(await readFile(saved.path))
+			.ensureAlpha()
+			.raw()
+			.toBuffer(),
+	).toEqual(await sharp(bytes).ensureAlpha().raw().toBuffer());
 	expect(imported.project.resources).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
@@ -62,6 +69,41 @@ it("imports a ChatGPT file through the canonical Artwork validation and commits 
 			}),
 		]),
 	);
+});
+
+it("accepts remote WebP and publishes its exact admitted bytes", async () => {
+	const repository = await harness.openRepository();
+	const project = await harness.createProject(repository);
+	const bytes = await sharp(createTestPngBytes())
+		.webp({
+			quality: 72,
+		})
+		.toBuffer();
+	const imported = await Effect.runPromise(
+		importEditorRemoteArtworkFx({
+			input: {
+				file: {
+					download_url: "https://example.com/temporary-file",
+					file_id: "file-webp",
+					file_name: "stone.webp",
+					mime_type: "image/webp",
+				},
+				revision: project.revision,
+			},
+			projectId: project.projectId,
+			repository,
+			downloadBytesFx: () => Effect.succeed(bytes),
+		}),
+	);
+	const saved = await Effect.runPromise(
+		repository.readResourceLocationFx({
+			projectId: project.projectId,
+			resourceUid: imported.resource.uid,
+		}),
+	);
+	if (saved === null) throw new Error("Imported Artwork is missing.");
+	expect(saved.path).toMatch(/\.webp$/u);
+	expect(await readFile(saved.path)).toEqual(bytes);
 });
 
 it("rejects a stale revision before download and invalid PNG before changing project files", async () => {
@@ -107,8 +149,14 @@ it("rejects the import atomically if another Editor write lands during download"
 	const repository = await harness.openRepository();
 	const project = await harness.createProject(repository);
 	const bytes = Buffer.from(createTestPngBytes());
-	const concurrentPath = join(harness.temporaryDirectory, "concurrent.png");
-	await writeFile(concurrentPath, bytes);
+	const concurrentPath = join(harness.temporaryDirectory, "concurrent.webp");
+	const concurrentBytes = await sharp(bytes)
+		.webp({
+			lossless: true,
+			exact: true,
+		})
+		.toBuffer();
+	await writeFile(concurrentPath, concurrentBytes);
 	await expect(
 		Effect.runPromise(
 			importEditorRemoteArtworkFx({
@@ -132,7 +180,7 @@ it("rejects the import atomically if another Editor write lands during download"
 									type: "artwork",
 									title: "Concurrent",
 									path: concurrentPath,
-									size: bytes.byteLength,
+									size: concurrentBytes.byteLength,
 								},
 							],
 						})

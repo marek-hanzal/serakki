@@ -19,7 +19,9 @@ export const readProjectResourceMetadataFx = Effect.fn("readProjectResourceMetad
 	return {
 		uid: resourceUid,
 		type,
-		...(yield* readResourceMetadataFx(`${target.slice(0, -4)}.json`)),
+		...(yield* readResourceMetadataFx(
+			`${target.slice(0, -(type === "artwork" || type === "image" ? 5 : 4))}.json`,
+		)),
 		size,
 		version: readProjectResourceVersionFn({
 			size,

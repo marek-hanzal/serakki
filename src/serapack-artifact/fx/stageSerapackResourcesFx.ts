@@ -7,9 +7,8 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
-import { normalizeArtworkPngFileFx } from "~/game-config-resource/fx/normalizeArtworkPngFileFx";
+import { normalizeVisualResourceFileFx } from "~/game-config-resource/fx/normalizeVisualResourceFileFx";
 import { validateOggOpusFileFx } from "~/game-config-resource/fx/validateOggOpusFileFx";
-import { validatePngResourceFileFx } from "~/game-config-resource/fx/validatePngResourceFileFx";
 
 export namespace stageSerapackResourcesFx {
 	export interface Props {
@@ -57,13 +56,12 @@ export const stageSerapackResourcesFx = Effect.fn("stageSerapackResourcesFx")(fu
 	for (let index = 0; index < selected.length; index += 1) {
 		const resource = selected[index];
 		const target = path.join(targetDirectory, String(index).padStart(6, "0"));
-		if (resource.type !== "artwork") yield* fileSystem.copyFile(resource.path, target);
+		const visual = resource.type === "artwork" || resource.type === "image";
+		const stagedSource = visual ? `${target}.source` : target;
+		yield* fileSystem.copyFile(resource.path, stagedSource);
 		const length = yield* match(resource.type)
-			.with("artwork", () => normalizeArtworkPngFileFx(resource.path, target, resource.uid))
-			.with("image", () =>
-				skipValidation
-					? readStagedLengthFx(target)
-					: validatePngResourceFileFx(target, resource.uid),
+			.with("artwork", "image", (type) =>
+				normalizeVisualResourceFileFx(stagedSource, target, resource.uid, type),
 			)
 			.with("music", "sfx", () =>
 				skipValidation
@@ -71,6 +69,7 @@ export const stageSerapackResourcesFx = Effect.fn("stageSerapackResourcesFx")(fu
 					: validateOggOpusFileFx(target, resource.uid),
 			)
 			.exhaustive();
+		if (visual) yield* fileSystem.remove(stagedSource);
 		staged.push({
 			uid: resource.uid,
 			type: resource.type,

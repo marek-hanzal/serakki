@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { memo, useCallback } from "react";
 
-import { EditorPngCard } from "~/resource-authoring/ui/EditorPngCard";
+import { EditorVisualCard } from "~/resource-authoring/ui/EditorVisualCard";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
@@ -76,7 +76,7 @@ const EditorImageGrid = memo(
 	}) => {
 		const renderImageFn = useCallback(
 			(resource: Project.Resource) => (
-				<EditorPngCard
+				<EditorVisualCard
 					type="image"
 					filter={filter}
 					query={query}
@@ -123,7 +123,7 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 		emptyState = {
 			icon: Images,
 			title: "No images yet",
-			description: "Import PNG images to start the library.",
+			description: "Import PNG or WebP images to start the library.",
 		};
 	} else if (
 		!controller.notesLoading &&
@@ -174,7 +174,7 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 					<input
 						ref={controller.fileInputRef}
 						type="file"
-						accept="image/png,.png"
+						accept="image/png,image/webp,.png,.webp"
 						multiple
 						className="hidden"
 						data-ui="EditorImageImportInput"

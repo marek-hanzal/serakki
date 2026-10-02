@@ -8,7 +8,7 @@ export namespace readProjectResourceVersionFn {
 	}
 }
 
-/** File metadata invalidates renderer URLs without reading or hashing PNG contents. */
+/** File metadata invalidates renderer URLs without reading or hashing visual resource contents. */
 export const readProjectResourceVersionFn = ({
 	size,
 	dev,

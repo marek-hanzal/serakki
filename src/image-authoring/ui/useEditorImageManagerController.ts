@@ -73,7 +73,7 @@ export const useEditorImageManagerController = ({
 				terms: [
 					resource.uid,
 					resource.title,
-					"PNG",
+					"WebP",
 					"image",
 				],
 				value: resource,

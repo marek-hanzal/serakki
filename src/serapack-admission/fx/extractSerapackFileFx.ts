@@ -6,14 +6,16 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { Effect } from "effect";
+import sharp from "sharp";
+import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
 
 import { verifySerapackFileProvenanceFx } from "~/serapack-artifact/fx/verifySerapackFileProvenanceFx";
 import { readSerapackFileConfigFx } from "~/serapack-artifact/fx/readSerapackFileConfigFx";
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
 import { createSerapackSourceProvenanceFn } from "~/serapack-admission/fn/createSerapackSourceProvenanceFn";
 import type { ExtractedSerapack } from "~/serapack-admission/type/ExtractedSerapack";
-import { validatePngResourceFileFx } from "~/game-config-resource/fx/validatePngResourceFileFx";
-import { validateArtworkPngFileFx } from "~/game-config-resource/fx/validateArtworkPngFileFx";
+import { validateWebpResourceFileFx } from "~/game-config-resource/fx/validateWebpResourceFileFx";
+import { validateArtworkWebpFileFx } from "~/game-config-resource/fx/validateArtworkWebpFileFx";
 import { validateOggOpusFileFx } from "~/game-config-resource/fx/validateOggOpusFileFx";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
@@ -21,6 +23,27 @@ import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/Di
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import { admitSerapackRuntimeFx } from "./admitSerapackRuntimeFx";
+
+const validatePackedArtworkFx = Effect.fn("extractSerapackFileFx.validatePackedArtworkFx")(
+	(path: string, resourceUid: string) =>
+		validateArtworkWebpFileFx(path, resourceUid).pipe(
+			Effect.andThen(() =>
+				Effect.tryPromise({
+					try: async () => {
+						const metadata = await sharp(path).metadata();
+						if (
+							metadata.width === undefined ||
+							metadata.width > ArtworkLimits.packedMaxDimension
+						)
+							throw new Error(
+								`Artwork ${resourceUid} exceeds the packed dimension limit.`,
+							);
+					},
+					catch: (cause) => cause,
+				}),
+			),
+		),
+);
 
 const copyRangeFx = Effect.fn("extractSerapackFileFx.copyRangeFx")(
 	(source: string, offset: number, length: number, target: string) =>
@@ -84,8 +107,8 @@ export const extractSerapackFileFx = Effect.fn("extractSerapackFileFx")(function
 		const path = join(resourcesRoot, String(index).padStart(6, "0"));
 		yield* copyRangeFx(serapackPath, resource.offset, resource.length, path);
 		yield* match(resource.type)
-			.with("artwork", () => validateArtworkPngFileFx(path, resource.uid))
-			.with("image", () => validatePngResourceFileFx(path, resource.uid))
+			.with("artwork", () => validatePackedArtworkFx(path, resource.uid))
+			.with("image", () => validateWebpResourceFileFx(path, resource.uid))
 			.with("music", "sfx", () => validateOggOpusFileFx(path, resource.uid))
 			.exhaustive();
 		resources.push({

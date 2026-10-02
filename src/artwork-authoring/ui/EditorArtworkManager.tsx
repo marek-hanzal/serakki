@@ -2,7 +2,7 @@ import { EditorResourceOptimization } from "~/resource-authoring/service/EditorR
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
-import { EditorPngCard } from "~/resource-authoring/ui/EditorPngCard";
+import { EditorVisualCard } from "~/resource-authoring/ui/EditorVisualCard";
 import { EditorResourceOptimizationLabel } from "~/resource-authoring/ui/EditorResourceOptimizationLabel";
 import { match, P } from "ts-pattern";
 import { Tx } from "~/translation/ui/Tx";
@@ -91,7 +91,8 @@ const artworkFilters = [
 const artworkCatalogStatuses = {
 	empty: {
 		dataUi: "EditorArtworkEmpty",
-		description: "Import artwork from an serapack or select PNG files to start the library.",
+		description:
+			"Import Artwork from a Serapack or select PNG or WebP files to start the library.",
 		icon: Images,
 		title: "No artwork yet",
 	},
@@ -194,10 +195,10 @@ const EditorArtworkImportMenu = ({
 							<Images className="size-5 shrink-0 text-accent" />
 							<span>
 								<span className="block font-semibold">
-									<Tx label="PNG files" />
+									<Tx label="Visual files" />
 								</span>
 								<span className="mt-0.5 block text-xs font-normal leading-4 text-muted">
-									<Tx label="Artwork PNG import summary" />
+									<Tx label="Artwork visual import summary" />
 								</span>
 							</span>
 						</Button>
@@ -257,7 +258,7 @@ const EditorArtworkGrid = memo(({ filter, query, resources }: EditorArtworkGridP
 	);
 	const renderArtworkFn = useCallback(
 		(resource: Project["resources"][number]) => (
-			<EditorPngCard
+			<EditorVisualCard
 				type="artwork"
 				filter={filter}
 				query={query}
@@ -314,11 +315,11 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 				optimizedResourceCount: 0,
 			},
 			(optimization) =>
-				`${translator.textFn("Already optimized")}: ${optimization.processedResourceCount} PNG`,
+				`${translator.textFn("Already optimized")}: ${optimization.processedResourceCount} WebP`,
 		)
 		.otherwise(
 			(optimization) =>
-				`${translator.textFn("Optimized")}: ${optimization.optimizedResourceCount}/${optimization.processedResourceCount} PNG · ${formatByteSizeFn(Math.abs(optimization.originalBytes - optimization.optimizedBytes))} ${translator.textFn(optimization.optimizedBytes <= optimization.originalBytes ? "saved" : "added by invisible color cleanup")}`,
+				`${translator.textFn("Optimized")}: ${optimization.optimizedResourceCount}/${optimization.processedResourceCount} WebP · ${formatByteSizeFn(optimization.originalBytes - optimization.optimizedBytes)} ${translator.textFn("saved")}`,
 		);
 	const optimizationAlert = match({
 		optimizeError,
@@ -402,7 +403,7 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 					<input
 						ref={controller.filesInputRef}
 						type="file"
-						accept="image/png,.png"
+						accept="image/png,image/webp,.png,.webp"
 						multiple
 						className="hidden"
 						data-ui="EditorArtworkImportInput"

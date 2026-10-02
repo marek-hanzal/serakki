@@ -1,5 +1,6 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
+import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
@@ -8,7 +9,7 @@ import {
 	ProjectRepository,
 	type ProjectRepositoryService,
 } from "~/project-authoring/service/ProjectRepository";
-import { installTestPngDecoder } from "~test/serapack-support/fn/createTestPngBytes";
+import { installTestWebpDecoder } from "~test/serapack-support/fn/createTestWebpBytes";
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 
 const createRepository = (
@@ -26,7 +27,7 @@ const createRepository = (
 });
 
 beforeEach(() => {
-	installTestPngDecoder();
+	installTestWebpDecoder();
 });
 
 afterEach(() => {
@@ -110,18 +111,14 @@ describe("createFreshProjectFx", () => {
 			uid: project.config.resources.hero,
 			type: "image",
 		});
-		expect(createProjectFx.mock.calls[0]?.[0].resources[0]?.bytes.slice(0, 8)).toEqual(
-			Uint8Array.from([
-				137,
-				80,
-				78,
-				71,
-				13,
-				10,
-				26,
-				10,
-			]),
-		);
+		const heroBytes = createProjectFx.mock.calls[0]?.[0].resources[0]?.bytes;
+		if (heroBytes === undefined) throw new Error("Fresh project Hero missing.");
+		expect(await sharp(heroBytes).metadata()).toMatchObject({
+			format: "webp",
+			width: 1,
+			height: 1,
+		});
+		expect((await sharp(heroBytes).ensureAlpha().raw().toBuffer()).length).toBe(4);
 		expect(createProjectFx).toHaveBeenCalledOnce();
 	});
 });

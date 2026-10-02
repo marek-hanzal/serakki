@@ -1,0 +1,70 @@
+import { stat } from "node:fs/promises";
+import { Effect } from "effect";
+import sharp from "sharp";
+
+import { VisualResourceLimits } from "~/game-config-resource/constant/VisualResourceLimits";
+import { hasSupportedVisualDimensionsFn } from "~/game-config-resource/fn/hasSupportedVisualDimensionsFn";
+import { validateWebpResourceFileFx } from "~/game-config-resource/fx/validateWebpResourceFileFx";
+
+export namespace prepareVisualResourceFileFx {
+	export interface Props {
+		readonly source: string;
+		readonly target: string;
+		readonly uid: string;
+	}
+}
+
+/** PNG is ingestion-only; admitted WebP keeps its exact bytes without another encoding pass. */
+export const prepareVisualResourceFileFx = Effect.fn("prepareVisualResourceFileFx")(function* ({
+	source,
+	target,
+	uid,
+}: prepareVisualResourceFileFx.Props) {
+	const format = yield* Effect.tryPromise({
+		try: async () => {
+			const file = await stat(source);
+			if (file.size > VisualResourceLimits.maxBytes)
+				throw new Error(`Resource ${uid} exceeds the visual byte limit.`);
+			const metadata = await sharp(source, {
+				limitInputPixels: VisualResourceLimits.maxPixels,
+			}).metadata();
+			if (
+				(metadata.format !== "png" && metadata.format !== "webp") ||
+				metadata.depth !== "uchar" ||
+				(metadata.pages ?? 1) !== 1 ||
+				!hasSupportedVisualDimensionsFn(metadata)
+			)
+				throw new Error(`Resource ${uid} must be a bounded static 8-bit PNG or WebP.`);
+			return metadata.format;
+		},
+		catch: (cause) =>
+			new Error(`Resource ${uid} could not be prepared.`, {
+				cause,
+			}),
+	});
+	if (format === "webp")
+		return {
+			path: source,
+			size: yield* validateWebpResourceFileFx(source, uid),
+		};
+	yield* Effect.tryPromise({
+		try: () =>
+			sharp(source, {
+				limitInputPixels: VisualResourceLimits.maxPixels,
+			})
+				.webp({
+					lossless: true,
+					exact: true,
+					effort: 6,
+				})
+				.toFile(target),
+		catch: (cause) =>
+			new Error(`Resource ${uid} could not be converted to WebP.`, {
+				cause,
+			}),
+	});
+	return {
+		path: target,
+		size: yield* validateWebpResourceFileFx(target, uid),
+	};
+});

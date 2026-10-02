@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 
 import { EditorImageSectionHelp } from "~/image-authoring/ui/EditorImageSectionHelp";
-import { EditorPngDetail } from "~/resource-authoring/ui/EditorPngDetail";
+import { EditorVisualDetail } from "~/resource-authoring/ui/EditorVisualDetail";
 
 export const Route = createFileRoute("/editor/$projectId/images/$resourceUid/detail")({
 	component: () => {
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/editor/$projectId/images/$resourceUid/det
 					.otherwise(() => "overview" as const),
 		});
 		return (
-			<EditorPngDetail
+			<EditorVisualDetail
 				type="image"
 				help={EditorImageSectionHelp[section]}
 				contentMode={section === "overview" || section === "notes" ? "viewport" : "scroll"}
@@ -45,7 +45,7 @@ export const Route = createFileRoute("/editor/$projectId/images/$resourceUid/det
 				resourceUid={resourceUid}
 			>
 				<Outlet />
-			</EditorPngDetail>
+			</EditorVisualDetail>
 		);
 	},
 });

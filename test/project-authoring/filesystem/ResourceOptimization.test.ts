@@ -19,7 +19,7 @@ beforeEach(async () => {
 
 afterEach(async () => harness.close());
 
-const createDirtyPng = () =>
+const createDirtyWebp = () =>
 	sharp(Uint8Array.of(200, 100, 50, 0, 20, 40, 60, 255), {
 		raw: {
 			channels: 4,
@@ -27,16 +27,17 @@ const createDirtyPng = () =>
 			width: 2,
 		},
 	})
-		.png({
-			adaptiveFiltering: false,
-			compressionLevel: 0,
-			palette: false,
+		.webp({
+			lossless: true,
+			exact: true,
+			effort: 0,
 		})
+		.withMetadata()
 		.toBuffer();
 
-describe("filesystem Editor PNG optimization", () => {
+describe("filesystem Editor WebP optimization", () => {
 	it("rewrites selected Artwork without touching general Images", async () => {
-		const dirtyPng = await createDirtyPng();
+		const dirtyWebp = await createDirtyWebp();
 		const repository = await harness.openRepository();
 		const created = await Effect.runPromise(
 			repository.createProjectFx({
@@ -44,7 +45,7 @@ describe("filesystem Editor PNG optimization", () => {
 				config: editorTestPayload.config,
 				resources: editorTestPayload.resources.map((resource) => ({
 					...resource,
-					bytes: new Uint8Array(dirtyPng),
+					bytes: new Uint8Array(dirtyWebp),
 				})),
 			}),
 		);
@@ -89,13 +90,13 @@ describe("filesystem Editor PNG optimization", () => {
 		]);
 		expect(result.optimizedBytes).toBeLessThan(result.originalBytes);
 		expect(result.project.revision).toBeGreaterThan(created.revision);
-		expect(new Uint8Array(await readFile(join(root, "image/hero.png")))).toEqual(
-			new Uint8Array(dirtyPng),
+		expect(new Uint8Array(await readFile(join(root, "image/hero.webp")))).toEqual(
+			new Uint8Array(dirtyWebp),
 		);
 		for (const [resourceUid, source] of [
 			[
 				"item-water",
-				"artwork/item-water.png",
+				"artwork/item-water.webp",
 			],
 		] as const) {
 			const bytes = await readFile(join(root, source));
@@ -106,7 +107,7 @@ describe("filesystem Editor PNG optimization", () => {
 				height: 1,
 				width: 2,
 			});
-			expect(decoded).toEqual(Buffer.from(Uint8Array.of(0, 0, 0, 0, 20, 40, 60, 255)));
+			expect(decoded).toEqual(Buffer.from(Uint8Array.of(200, 100, 50, 0, 20, 40, 60, 255)));
 			expect(result.project.resources.find(({ uid }) => uid === resourceUid)).toEqual({
 				uid: resourceUid,
 				type: "artwork",
@@ -137,7 +138,7 @@ describe("filesystem Editor PNG optimization", () => {
 	});
 
 	it("rewrites only the explicitly selected resource", async () => {
-		const dirtyPng = await createDirtyPng();
+		const dirtyWebp = await createDirtyWebp();
 		const repository = await harness.openRepository();
 		const created = await Effect.runPromise(
 			repository.createProjectFx({
@@ -145,7 +146,7 @@ describe("filesystem Editor PNG optimization", () => {
 				config: editorTestPayload.config,
 				resources: editorTestPayload.resources.map((resource) => ({
 					...resource,
-					bytes: new Uint8Array(dirtyPng),
+					bytes: new Uint8Array(dirtyWebp),
 				})),
 			}),
 		);
@@ -167,14 +168,14 @@ describe("filesystem Editor PNG optimization", () => {
 			optimizedResourceCount: 1,
 			processedResourceCount: 1,
 		});
-		expect(new Uint8Array(await readFile(join(root, "image/hero.png")))).toEqual(
-			new Uint8Array(dirtyPng),
+		expect(new Uint8Array(await readFile(join(root, "image/hero.webp")))).toEqual(
+			new Uint8Array(dirtyWebp),
 		);
 		expect(
-			await sharp(await readFile(join(root, "artwork/item-water.png")))
+			await sharp(await readFile(join(root, "artwork/item-water.webp")))
 				.ensureAlpha()
 				.raw()
 				.toBuffer(),
-		).toEqual(Buffer.from(Uint8Array.of(0, 0, 0, 0, 20, 40, 60, 255)));
+		).toEqual(Buffer.from(Uint8Array.of(200, 100, 50, 0, 20, 40, 60, 255)));
 	});
 });

@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { GameProjectJsonSchema } from "~/game-config-source/schema/GameProjectJsonSchema";
-import { createTestPngBytes } from "~test/serapack-support/fn/createTestPngBytes";
+import { createTestWebpBytes } from "~test/serapack-support/fn/createTestWebpBytes";
 
 export const writeSigningGame = async (root: string) => {
 	const gameDirectory = join(root, "game");
@@ -87,8 +87,8 @@ export const writeSigningGame = async (root: string) => {
 			},
 		})}\n`,
 	);
-	await writeFile(join(gameDirectory, "artwork", "item.png"), createTestPngBytes());
-	await writeFile(join(gameDirectory, "image", "hero.png"), createTestPngBytes());
+	await writeFile(join(gameDirectory, "artwork", "item.webp"), createTestWebpBytes());
+	await writeFile(join(gameDirectory, "image", "hero.webp"), createTestWebpBytes());
 	await writeFile(
 		join(gameDirectory, "artwork", "item.json"),
 		JSON.stringify({

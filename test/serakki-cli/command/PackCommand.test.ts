@@ -10,7 +10,7 @@ import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
 } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
-import { createTestPngBytes } from "~test/serapack-support/fn/createTestPngBytes";
+import { createTestWebpBytes } from "~test/serapack-support/fn/createTestWebpBytes";
 
 const execFileAsync = promisify(execFile);
 let harness: ProjectTestHarness;
@@ -97,7 +97,7 @@ describe("game pack CLI", () => {
 
 	it("can suppress warning diagnostics without hiding validation success", async () => {
 		const root = await harness.createExternalProject("cli-silent-warning");
-		await writeFile(join(root, "artwork", "unused.png"), createTestPngBytes());
+		await writeFile(join(root, "artwork", "unused.webp"), createTestWebpBytes());
 		await writeFile(
 			join(root, "artwork", "unused.json"),
 			JSON.stringify({
@@ -118,16 +118,14 @@ describe("game pack CLI", () => {
 		expect(packed.stdout).toContain("Building Serapack");
 	}, 30_000);
 
-	it("rejects corrupt resource bytes in validate and pack, while the trusted pack flag skips that check", async () => {
+	it("rejects corrupt visual bytes even when trusted packing still needs to encode them", async () => {
 		const root = await harness.createExternalProject("cli-media-admission");
-		await writeFile(join(root, "image", "broken.png"), "not a PNG");
+		await writeFile(join(root, "image", "broken.webp"), "not a WebP");
 		await writeFile(join(root, "image", "broken.json"), '{"title":"Broken"}');
 
 		await expect(runValidate(root)).rejects.toBeDefined();
 		await expect(runPack(root)).rejects.toBeDefined();
-		await expect(runPack(root, false, true)).resolves.toMatchObject({
-			stdout: expect.stringContaining("Building Serapack"),
-		});
+		await expect(runPack(root, false, true)).rejects.toBeDefined();
 	}, 30_000);
 
 	it("skips semantic checks only when pack is explicitly trusted", async () => {

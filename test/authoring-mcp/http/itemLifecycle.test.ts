@@ -69,7 +69,7 @@ describe("editor MCP item lifecycle", () => {
 
 		const root = await Effect.runPromise(repository.readProjectRootFx("item-lifecycle"));
 		if (root === null) throw new Error("Missing project root.");
-		const originalBytes = await readFile(join(root, "artwork/item-water.png"));
+		const originalBytes = await readFile(join(root, "artwork/item-water.webp"));
 		const renamed = await client.callTool({
 			name: "rename_item",
 			arguments: {
@@ -97,7 +97,7 @@ describe("editor MCP item lifecycle", () => {
 		expect(project?.config.templates![0]!.board[0]?.itemUid).toBe("water");
 
 		expect(project.revision).toBeGreaterThan(created.revision);
-		expect(await readFile(join(root, "artwork/item-water.png"))).toEqual(originalBytes);
+		expect(await readFile(join(root, "artwork/item-water.webp"))).toEqual(originalBytes);
 		expect(
 			(await Effect.runPromise(repository.listNotesFx("item-lifecycle")))[0]?.resourceUids,
 		).toEqual([

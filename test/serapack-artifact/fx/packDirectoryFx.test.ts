@@ -8,9 +8,8 @@ import { decodeTestSerapackEnvelopeFx } from "~test/serapack-support/fx/testSera
 import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
 import {
-	assetPng,
+	assetWebp,
 	musicOgg,
-	png,
 	sfxOgg,
 	writeGameProjectFixtureFx,
 } from "./packDirectoryFx.test/gameProjectFixture";
@@ -235,11 +234,21 @@ describe("packDirectoryFx game-project contract", () => {
 			const hero = payload.resources.find(({ uid }) => uid === "hero");
 			const itemWater = payload.resources.find(({ uid }) => uid === "item-water");
 			if (itemWater === undefined) throw new Error("Missing packed item-water asset.");
-			expect(hero).toEqual({
+			if (hero === undefined) throw new Error("Missing packed hero image.");
+			expect(hero).toMatchObject({
 				uid: "hero",
 				type: "image",
-				bytes: png,
 			});
+			expect(yield* Effect.promise(() => sharp(hero.bytes).metadata())).toMatchObject({
+				format: "webp",
+				width: 512,
+				height: 128,
+				hasAlpha: true,
+			});
+			const heroPixels = yield* Effect.promise(() =>
+				sharp(hero.bytes).ensureAlpha().raw().toBuffer(),
+			);
+			expect(heroPixels[3]).toBe(128);
 			expect(payload.resources).toContainEqual({
 				uid: "theme",
 				type: "music",
@@ -255,15 +264,15 @@ describe("packDirectoryFx game-project contract", () => {
 				uid: "item-water",
 				type: "artwork",
 			});
-			expect(itemWater.bytes).not.toEqual(assetPng);
+			expect(itemWater.bytes).not.toEqual(assetWebp);
 			const normalized = yield* Effect.promise(() =>
 				sharp(itemWater.bytes).raw().toBuffer({
 					resolveWithObject: true,
 				}),
 			);
 			expect(normalized.info).toMatchObject({
-				width: 384,
-				height: 384,
+				width: 512,
+				height: 512,
 				channels: 4,
 				hasAlpha: true,
 			});

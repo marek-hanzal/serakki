@@ -26,9 +26,9 @@ describe("collectSourceFilesFx", () => {
 				"game.json",
 				"items/kept.json",
 				"items/nested/ignored.json",
-				"artwork/kept.png",
-				"image/hero.png",
-				"image/nested/ignored.png",
+				"artwork/kept.webp",
+				"image/hero.webp",
+				"image/nested/ignored.webp",
 				"music/theme.ogg",
 				"music/theme.json",
 				"music/nested/ignored.json",
@@ -37,15 +37,15 @@ describe("collectSourceFilesFx", () => {
 				"sfx/job-start.ogg",
 				"sfx/job-start.json",
 				"sfx/ignored.mp3",
-				"assets/obsolete.png",
-				"resources/obsolete.png",
+				"assets/obsolete.webp",
+				"resources/obsolete.webp",
 				"notes/ignored.json",
 				"scenarios/ignored.json",
 				"versions/version-1/ignored.json",
 				"objects/hash/ignored.json",
-				"objects/hash/ignored.png",
+				"objects/hash/ignored.webp",
 				"ignored.json",
-				"ignored.png",
+				"ignored.webp",
 			]);
 			const collectRelative = (directory: string) =>
 				collectSourceFilesFx({
@@ -78,11 +78,11 @@ describe("collectSourceFilesFx", () => {
 				],
 				resources: [
 					{
-						path: "artwork/kept.png",
+						path: "artwork/kept.webp",
 						type: "artwork",
 					},
 					{
-						path: "image/hero.png",
+						path: "image/hero.webp",
 						type: "image",
 					},
 					{

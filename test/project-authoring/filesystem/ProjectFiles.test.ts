@@ -54,7 +54,7 @@ describe("filesystem Editor project current tree", () => {
 				const directory = resource.type;
 				expect(
 					new Uint8Array(
-						await readFile(join(harness.root, directory, `${resource.uid}.png`)),
+						await readFile(join(harness.root, directory, `${resource.uid}.webp`)),
 					),
 				).toEqual(resource.bytes);
 			}
@@ -113,7 +113,7 @@ describe("filesystem Editor project current tree", () => {
 		expect(JSON.parse(await readFile(waterPath, "utf8")).$schema).toBe(
 			GameProjectItemSchemaReference,
 		);
-		const waterResourcePath = join(harness.root, "artwork", "item-water.png");
+		const waterResourcePath = join(harness.root, "artwork", "item-water.webp");
 		await mkdir(join(harness.root, ".git"));
 		await Promise.all([
 			writeFile(join(harness.root, ".git", "config"), "keep-git"),

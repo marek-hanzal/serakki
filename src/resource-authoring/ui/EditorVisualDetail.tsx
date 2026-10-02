@@ -31,7 +31,7 @@ import { Tooltip } from "~/ui/ui/Tooltip";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 
-export namespace EditorPngDetail {
+export namespace EditorVisualDetail {
 	export interface Props {
 		readonly contentMode?: "scroll" | "viewport";
 		readonly extraActions?: ReactNode;
@@ -44,7 +44,7 @@ export namespace EditorPngDetail {
 }
 
 /** Shared Artwork/Image detail navigation; semantic owners supply their own content and actions. */
-export const EditorPngDetail = ({
+export const EditorVisualDetail = ({
 	children,
 	contentMode = "scroll",
 	extraActions,
@@ -53,7 +53,7 @@ export const EditorPngDetail = ({
 	query,
 	resourceUid,
 	type,
-}: PropsWithChildren<EditorPngDetail.Props>) => {
+}: PropsWithChildren<EditorVisualDetail.Props>) => {
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const router = useRouter();

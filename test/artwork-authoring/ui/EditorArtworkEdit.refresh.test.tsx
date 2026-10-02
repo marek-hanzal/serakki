@@ -23,7 +23,7 @@ import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorP
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
 import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
-import { useEditorPngEditController } from "~/resource-authoring/ui/useEditorPngEditController";
+import { useEditorVisualEditController } from "~/resource-authoring/ui/useEditorVisualEditController";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import {
 	editorTestPayload,
@@ -126,9 +126,9 @@ it("drains admitted artwork validation, commit and publication before hard Refre
 		},
 	});
 	vi.stubGlobal("scrollTo", vi.fn());
-	let controller!: useEditorPngEditController.Output;
+	let controller!: useEditorVisualEditController.Output;
 	const Probe = () => {
-		controller = useEditorPngEditController({
+		controller = useEditorVisualEditController({
 			type: "artwork",
 			resourceUid: "item-water",
 			filter: "all",

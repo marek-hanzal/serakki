@@ -7,9 +7,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const placeholderHeroBytes = Uint8Array.from(
-	atob(
-		"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
-	),
+	atob("UklGRhoAAABXRUJQVlA4TA4AAAAvAAAAAAcQEf0PRET/Aw=="),
 	(character) => character.charCodeAt(0),
 );
 

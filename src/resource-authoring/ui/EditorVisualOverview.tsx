@@ -6,8 +6,8 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
 import { Fact, FactList } from "~/ui/ui/FactList";
 
-/** Presents canonical PNG facts and a contained native-aspect preview. */
-export const EditorPngOverview = ({
+/** Presents canonical visual facts and a contained native-aspect preview. */
+export const EditorVisualOverview = ({
 	dataUi,
 	detailsDataUi,
 	previewDataUi,

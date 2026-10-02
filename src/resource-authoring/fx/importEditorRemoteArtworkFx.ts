@@ -44,11 +44,19 @@ export const importEditorRemoteArtworkFx = Effect.fn("importEditorRemoteArtworkF
 						`Project revision changed; read the project again (current: ${project.revision}).`,
 					),
 				);
-			if (input.file.mime_type !== undefined && input.file.mime_type !== "image/png")
-				return yield* Effect.fail(new Error("Artwork import requires a PNG file."));
-			const name = input.file.file_name ?? "Imported artwork.png";
-			if (!name.toLowerCase().endsWith(".png"))
-				return yield* Effect.fail(new Error("Artwork filename must end with .png."));
+			if (
+				input.file.mime_type !== undefined &&
+				input.file.mime_type !== "image/png" &&
+				input.file.mime_type !== "image/webp"
+			)
+				return yield* Effect.fail(new Error("Artwork import requires a PNG or WebP file."));
+			const name =
+				input.file.file_name ??
+				`Imported artwork.${input.file.mime_type === "image/webp" ? "webp" : "png"}`;
+			if (!/\.(?:png|webp)$/i.test(name))
+				return yield* Effect.fail(
+					new Error("Artwork filename must end with .png or .webp."),
+				);
 			const bytes = yield* downloadBytesFx(input.file.download_url);
 			const temporaryRoot = yield* Effect.tryPromise({
 				try: () => mkdtemp(join(tmpdir(), "serakki-mcp-artwork-")),
@@ -58,11 +66,14 @@ export const importEditorRemoteArtworkFx = Effect.fn("importEditorRemoteArtworkF
 					}),
 			});
 			return yield* Effect.gen(function* () {
-				const path = join(temporaryRoot, "upload.png");
+				const path = join(
+					temporaryRoot,
+					name.toLowerCase().endsWith(".webp") ? "upload.webp" : "upload.png",
+				);
 				yield* Effect.tryPromise({
 					try: () => writeFile(path, bytes),
 					catch: (cause) =>
-						new Error("Artwork import could not stage the PNG.", {
+						new Error("Artwork import could not stage the visual file.", {
 							cause,
 						}),
 				});

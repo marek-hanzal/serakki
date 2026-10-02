@@ -5,7 +5,7 @@ import { encodeTestSerapackEnvelopeFx } from "~test/serapack-support/fx/testSera
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
 import type { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
-import { createTestPngBytes } from "~test/serapack-support/fn/createTestPngBytes";
+import { createTestWebpBytes } from "~test/serapack-support/fn/createTestWebpBytes";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 export const testSerapackConfig = GameConfigSchema.parse({
@@ -86,12 +86,12 @@ export const createTestSerapack = (
 				{
 					uid: "hero",
 					type: "image",
-					bytes: createTestPngBytes(),
+					bytes: createTestWebpBytes(),
 				},
 				{
 					uid: "asset-water",
 					type: "artwork",
-					bytes: createTestPngBytes(),
+					bytes: createTestWebpBytes(),
 				},
 			],
 		}),

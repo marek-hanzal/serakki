@@ -18,7 +18,7 @@ beforeEach(async () => {
 afterEach(async () => harness.close());
 
 describe("explicit Editor file import", () => {
-	it("imports a rectangular PNG into Images without changing its bytes", async () => {
+	it("imports a rectangular PNG into Images without changing its dimensions or decoded pixels", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);
 		const bytes = await sharp({
@@ -56,7 +56,15 @@ describe("explicit Editor file import", () => {
 		expect(imported.resources).toHaveLength(1);
 		const resource = imported.resources[0];
 		expect(resource?.type).toBe("image");
-		expect(await readFile(join(root, "image", `${resource?.uid}.png`))).toEqual(bytes);
+		const stored = await readFile(join(root, "image", `${resource?.uid}.webp`));
+		expect(await sharp(stored).metadata()).toMatchObject({
+			format: "webp",
+			width: 12,
+			height: 8,
+		});
+		expect(await sharp(stored).ensureAlpha().raw().toBuffer()).toEqual(
+			await sharp(bytes).ensureAlpha().raw().toBuffer(),
+		);
 		expect(
 			JSON.parse(await readFile(join(root, "image", `${resource?.uid}.json`), "utf8")),
 		).toEqual({
@@ -100,7 +108,10 @@ describe("explicit Editor file import", () => {
 		expect(new Set(imported.resources.map(({ uid }) => uid)).size).toBe(2);
 		for (const { uid, title } of imported.resources) {
 			expect(title).toBe("Little Gem");
-			expect(await readFile(join(root, "artwork", `${uid}.png`))).toEqual(Buffer.from(bytes));
+			const stored = await readFile(join(root, "artwork", `${uid}.webp`));
+			expect(await sharp(stored).ensureAlpha().raw().toBuffer()).toEqual(
+				await sharp(bytes).ensureAlpha().raw().toBuffer(),
+			);
 			expect(
 				JSON.parse(await readFile(join(root, "artwork", `${uid}.json`), "utf8")),
 			).toEqual({

@@ -7,7 +7,7 @@ import { Effect, Exit } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
-import { editEditorPngFx } from "~/resource-authoring/fx/editEditorPngFx";
+import { editEditorVisualFx } from "~/resource-authoring/fx/editEditorVisualFx";
 import { validateEditorImageFileFx } from "~/image-authoring/fx/validateEditorImageFileFx";
 import { validateEditorArtworkFileFx } from "~/artwork-authoring/fx/validateEditorArtworkFileFx";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
@@ -20,14 +20,14 @@ import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErr
 import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
 import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
 
-interface EditEditorPngCommandProps {
+interface EditEditorVisualCommandProps {
 	readonly expectedRevision: number;
 	readonly title: string;
 	readonly file?: File;
 	readonly resourceUid: string;
 }
 
-const validateEditorPngDraftFx = Effect.fn("validateEditorPngDraftFx")(function* ({
+const validateEditorVisualDraftFx = Effect.fn("validateEditorVisualDraftFx")(function* ({
 	file,
 	resourceUid,
 	title,
@@ -56,10 +56,10 @@ const validateEditorPngDraftFx = Effect.fn("validateEditorPngDraftFx")(function*
 	}
 });
 
-const editEditorPngCommandAtom = Atom.family((projectId: string) => {
+const editEditorVisualCommandAtom = Atom.family((projectId: string) => {
 	const commandFn = (type: "artwork" | "image") =>
-		RendererCommandRuntime.fn((props: EditEditorPngCommandProps) =>
-			editEditorPngFx({
+		RendererCommandRuntime.fn((props: EditEditorVisualCommandProps) =>
+			editEditorVisualFx({
 				...props,
 				projectId,
 				type,
@@ -71,7 +71,7 @@ const editEditorPngCommandAtom = Atom.family((projectId: string) => {
 	};
 });
 
-export namespace useEditorPngEditController {
+export namespace useEditorVisualEditController {
 	export interface Props {
 		readonly filter: "all" | "unused" | "with-note";
 		readonly query: string;
@@ -101,12 +101,12 @@ export namespace useEditorPngEditController {
 	}
 }
 
-export const useEditorPngEditController = ({
+export const useEditorVisualEditController = ({
 	filter,
 	query,
 	resourceUid,
 	type,
-}: useEditorPngEditController.Props): useEditorPngEditController.Output => {
+}: useEditorVisualEditController.Props): useEditorVisualEditController.Output => {
 	const project = useEditorProject();
 	const admission = RendererRuntime.runSync(ProjectWriteAdmission);
 	const resource = project.resources.find(
@@ -114,7 +114,7 @@ export const useEditorPngEditController = ({
 	);
 	const currentUrl = useResourceUrl(resourceUid);
 	const navigateFn = useNavigate();
-	const commandAtom = editEditorPngCommandAtom(project.projectId)[type];
+	const commandAtom = editEditorVisualCommandAtom(project.projectId)[type];
 	const result = useAtomValue(commandAtom);
 	const mutateFn = useAtomSet(commandAtom, {
 		mode: "promise",
@@ -212,7 +212,7 @@ export const useEditorPngEditController = ({
 		setSavingFn(true);
 		try {
 			const validation = await RendererRuntime.runPromise(
-				validateEditorPngDraftFx({
+				validateEditorVisualDraftFx({
 					file,
 					resourceUid,
 					title,
@@ -398,7 +398,7 @@ export const useEditorPngEditController = ({
 			canSave &&
 			Exit.isSuccess(
 				await RendererRuntime.runPromiseExit(
-					validateEditorPngDraftFx({
+					validateEditorVisualDraftFx({
 						file,
 						resourceUid,
 						title,

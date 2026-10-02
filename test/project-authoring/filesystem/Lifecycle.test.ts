@@ -123,17 +123,8 @@ describe("filesystem Editor project lifecycle", () => {
 		);
 		expect(hero).not.toBeNull();
 		if (hero === null) throw new Error("Imported Hero is unavailable.");
-		expect((await readFile(hero.path)).subarray(0, 8)).toEqual(
-			Buffer.from([
-				137,
-				80,
-				78,
-				71,
-				13,
-				10,
-				26,
-				10,
-			]),
+		expect(new Uint8Array(await readFile(hero.path))).toEqual(
+			editorTestPayload.resources[0]?.bytes,
 		);
 	});
 

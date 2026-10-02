@@ -6,9 +6,9 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
-	createTestPngBytes,
-	createAlternateTestPngBytes,
-} from "~/../test/serapack-support/fn/createTestPngBytes";
+	createTestWebpBytes,
+	createAlternateTestWebpBytes,
+} from "~/../test/serapack-support/fn/createTestWebpBytes";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
@@ -160,10 +160,10 @@ describe("filesystem Editor project build", () => {
 	it("builds after replacing an early-sorting resource and adding earlier Artwork without Refresh", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);
-		const alternateHero = createAlternateTestPngBytes();
-		const alternateHeroPath = join(harness.temporaryDirectory, "alternate-hero.png");
-		const artwork = createTestPngBytes();
-		const artworkPath = join(harness.temporaryDirectory, "aa.png");
+		const alternateHero = createAlternateTestWebpBytes();
+		const alternateHeroPath = join(harness.temporaryDirectory, "alternate-hero.webp");
+		const artwork = createTestWebpBytes();
+		const artworkPath = join(harness.temporaryDirectory, "aa.webp");
 		await Promise.all([
 			writeFile(alternateHeroPath, alternateHero),
 			writeFile(artworkPath, artwork),
@@ -322,7 +322,7 @@ describe("filesystem Editor project build", () => {
 
 	it("preserves blocking diagnostics with project-relative provenance", async () => {
 		const root = await harness.createExternalProject("project-invalid-resource");
-		await unlink(join(root, "artwork", "item-water.png"));
+		await unlink(join(root, "artwork", "item-water.webp"));
 		await unlink(join(root, "artwork", "item-water.json"));
 		const repository = await harness.openRepository();
 		const project = await Effect.runPromise(
@@ -350,7 +350,7 @@ describe("filesystem Editor project build", () => {
 
 	it("keeps successful Build warnings project-relative", async () => {
 		const root = await harness.createExternalProject("project-warning");
-		await writeFile(join(root, "artwork", "unused.png"), createTestPngBytes());
+		await writeFile(join(root, "artwork", "unused.webp"), createTestWebpBytes());
 		await writeFile(
 			join(root, "artwork", "unused.json"),
 			JSON.stringify({
@@ -373,7 +373,7 @@ describe("filesystem Editor project build", () => {
 		expect(artifact.diagnostics).toContainEqual(
 			expect.objectContaining({
 				code: DiagnosticCodeEnumSchema.enum.ResourceUnused,
-				source: "artwork/unused.png",
+				source: "artwork/unused.webp",
 			}),
 		);
 	});

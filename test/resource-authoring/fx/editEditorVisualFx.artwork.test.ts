@@ -21,7 +21,7 @@ import {
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { EditorResourceSourcePath } from "~/resource-authoring/service/EditorResourceSourcePath";
 import { createElectronEditorResourceSourcePathFx } from "~/resource-authoring/fx/createElectronEditorResourceSourcePathFx";
-import { editEditorPngFx } from "~/resource-authoring/fx/editEditorPngFx";
+import { editEditorVisualFx } from "~/resource-authoring/fx/editEditorVisualFx";
 import {
 	editorTestResources,
 	editorTestPayload,
@@ -63,7 +63,7 @@ afterEach(() => {
 	for (const registry of registries.splice(0)) registry.dispose();
 });
 
-describe("Resource Authoring editEditorPngFx: artwork", () => {
+describe("Resource Authoring editEditorVisualFx: artwork", () => {
 	it("plans a title-only replacement from the canonical snapshot without native file access", async () => {
 		const registry = AtomRegistry.make({
 			scheduleTask,
@@ -97,7 +97,7 @@ describe("Resource Authoring editEditorPngFx: artwork", () => {
 		);
 
 		await Effect.runPromise(
-			editEditorPngFx({
+			editEditorVisualFx({
 				expectedRevision: project.revision,
 				type: "artwork",
 				title: "New water",
@@ -172,7 +172,7 @@ describe("Resource Authoring editEditorPngFx: artwork", () => {
 
 		await expect(
 			Effect.runPromise(
-				editEditorPngFx({
+				editEditorVisualFx({
 					expectedRevision: project.revision - 1,
 					type: "artwork",
 					title: "New water",

@@ -33,7 +33,7 @@ let protocol: createEditorResourceProtocolFx.Output;
 let nativeBodies: Array<ReadableStream<Uint8Array> | null> = [];
 
 const registerFn = async (id: string, content: string, type: "artwork" | "music" = "artwork") => {
-	const path = join(root, type, `${id}.${type === "music" ? "ogg" : "png"}`);
+	const path = join(root, type, `${id}.${type === "music" ? "ogg" : "webp"}`);
 	await writeFile(path, content);
 	const info = await stat(path);
 	const version = readProjectResourceVersionFn({
@@ -135,7 +135,7 @@ describe("Editor resource protocol", () => {
 		const newUrl = await registerFn("asset", "new");
 		expect((await requestFn(oldUrl)).status).toBe(409);
 		expect(await (await requestFn(newUrl)).text()).toBe("new");
-		await writeFile(join(root, "artwork", "asset.png"), "external change");
+		await writeFile(join(root, "artwork", "asset.webp"), "external change");
 		const external = await requestFn(newUrl);
 		expect(await external.text()).toBe("external change");
 		expect(external.headers.get("Content-Length")).toBe("15");
@@ -163,7 +163,7 @@ describe("Editor resource protocol", () => {
 			},
 		});
 		expect(response.headers.get("Access-Control-Allow-Origin")).toBe("http://127.0.0.1:4040");
-		expect(response.headers.get("Content-Type")).toBe("image/png");
+		expect(response.headers.get("Content-Type")).toBe("image/webp");
 		expect(
 			(
 				await requestFn(url, {

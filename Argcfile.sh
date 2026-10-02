@@ -85,7 +85,7 @@ serapack-fingerprint() {
 			fi
 			case "$directory" in
 				"$project/items") find "$directory" -type f -name '*.json' -print0 ;;
-				"$project/artwork"|"$project/image") find "$directory" -type f -name '*.png' -print0 ;;
+				"$project/artwork"|"$project/image") find "$directory" -type f -name '*.webp' -print0 ;;
 				*) find "$directory" -type f \( -name '*.ogg' -o -name '*.json' \) -print0 ;;
 			esac || return $?
 		done

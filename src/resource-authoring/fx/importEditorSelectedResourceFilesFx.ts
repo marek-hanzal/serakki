@@ -6,8 +6,8 @@ import { Effect } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 
 import { prepareEditorAudioFileFx } from "~/audio-authoring/fx/prepareEditorAudioFileFx";
-import { validateArtworkPngFileFx } from "~/game-config-resource/fx/validateArtworkPngFileFx";
-import { validatePngResourceFileFx } from "~/game-config-resource/fx/validatePngResourceFileFx";
+import { validateArtworkWebpFileFx } from "~/game-config-resource/fx/validateArtworkWebpFileFx";
+import { prepareVisualResourceFileFx } from "~/game-config-resource/fx/prepareVisualResourceFileFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { Project } from "~/project-authoring/type/Project";
@@ -55,108 +55,77 @@ export namespace importEditorSelectedResourceFilesFx {
 	}
 }
 
-const importVisualFilesFx = Effect.fn("importVisualFilesFx")(function* ({
-	files,
-	expectedRevision,
-	admitWriteFn,
-	projectId,
-	repository,
-	type,
-}: importEditorSelectedResourceFilesFx.Props & {
-	readonly type: "artwork" | "image";
-}) {
-	const resources = yield* Effect.forEach(
+const prepareVisualFilesFx = Effect.fn("prepareVisualFilesFx")(function* (
+	{
 		files,
-		(file) =>
+		type,
+	}: Pick<importEditorSelectedResourceFilesFx.Props, "files"> & {
+		readonly type: "artwork" | "image";
+	},
+	temporaryRoot: string,
+) {
+	return yield* Effect.forEach(
+		files,
+		(file, index) =>
 			Effect.gen(function* () {
-				if (!file.name.toLowerCase().endsWith(".png"))
-					return yield* Effect.fail(failFn(`${type} ${file.name} must be a PNG.`));
+				if (!/\.(?:png|webp)$/i.test(file.name))
+					return yield* Effect.fail(
+						failFn(`${type} ${file.name} must be a PNG or WebP.`),
+					);
 				const uid = createId();
-				const size = yield* (
-					type === "artwork"
-						? validateArtworkPngFileFx(file.path, uid)
-						: validatePngResourceFileFx(file.path, uid)
-				).pipe(Effect.mapError((cause) => failFn(cause.message, cause)));
+				const prepared = yield* prepareVisualResourceFileFx({
+					source: file.path,
+					target: join(temporaryRoot, `${index}.webp`),
+					uid,
+				}).pipe(Effect.mapError((cause) => failFn(cause.message, cause)));
+				if (type === "artwork")
+					yield* validateArtworkWebpFileFx(prepared.path, uid).pipe(
+						Effect.mapError((cause) => failFn(cause.message, cause)),
+					);
 				return {
 					uid,
 					type,
 					title: titleFromFilenameFn(file.name),
-					path: file.path,
-					size,
+					path: prepared.path,
+					size: prepared.size,
 				};
 			}),
 		{
 			concurrency: 4,
 		},
 	);
-	const saved = yield* repository.upsertResourceFilesFx({
-		expectedRevision,
-		admitWriteFn,
-		projectId,
-		resources,
-	});
-	return {
-		project: saved,
-		resources,
-	};
 });
 
-const importAudioFilesFx = Effect.fn("importAudioFilesFx")(function* ({
-	files,
-	expectedRevision,
-	admitWriteFn,
-	projectId,
-	repository,
-	type,
-}: importEditorSelectedResourceFilesFx.Props & {
-	readonly type: "music" | "sfx";
-}) {
-	const temporaryRoot = yield* Effect.tryPromise({
-		try: () => mkdtemp(join(tmpdir(), "serakki-audio-import-")),
-		catch: (cause) => failFn("Audio import could not create temporary output.", cause),
-	});
-	return yield* Effect.gen(function* () {
-		const resources = yield* Effect.forEach(
-			files,
-			(file, index) =>
-				Effect.gen(function* () {
-					const uid = createId();
-					const prepared = yield* prepareEditorAudioFileFx({
-						uid,
-						source: file.path,
-						target: join(temporaryRoot, `${index}.ogg`),
-					}).pipe(Effect.mapError((cause) => failFn(cause.message, cause)));
-					return {
-						uid,
-						type,
-						title: titleFromFilenameFn(file.name),
-						path: prepared.path,
-						size: prepared.size,
-					};
-				}),
-			{
-				concurrency: 1,
-			},
-		);
-		const saved = yield* repository.upsertResourceFilesFx({
-			expectedRevision,
-			admitWriteFn,
-			projectId,
-			resources,
-		});
-		return {
-			project: saved,
-			resources,
-		};
-	}).pipe(
-		Effect.ensuring(
-			Effect.promise(() =>
-				rm(temporaryRoot, {
-					force: true,
-					recursive: true,
-				}),
-			).pipe(Effect.ignore),
-		),
+const prepareAudioFilesFx = Effect.fn("prepareAudioFilesFx")(function* (
+	{
+		files,
+		type,
+	}: Pick<importEditorSelectedResourceFilesFx.Props, "files"> & {
+		readonly type: "music" | "sfx";
+	},
+	temporaryRoot: string,
+) {
+	return yield* Effect.forEach(
+		files,
+		(file, index) =>
+			Effect.gen(function* () {
+				const uid = createId();
+				const prepared = yield* prepareEditorAudioFileFx({
+					uid,
+					source: file.path,
+					target: join(temporaryRoot, `${index}.ogg`),
+				}).pipe(Effect.mapError((cause) => failFn(cause.message, cause)));
+				return {
+					uid,
+					type,
+					title: titleFromFilenameFn(file.name),
+					path: prepared.path,
+					size: prepared.size,
+				};
+			}),
+		{
+			concurrency: 1,
+		},
 	);
 });
 
@@ -190,14 +159,45 @@ export function importEditorSelectedResourceFilesFx(
 		if (project === null)
 			return yield* Effect.fail(failFn(`Editor project ${props.projectId} does not exist.`));
 		const { type } = props;
-		return yield* type === "artwork" || type === "image"
-			? importVisualFilesFx({
-					...props,
-					type,
-				})
-			: importAudioFilesFx({
-					...props,
-					type,
-				});
+		const temporaryRoot = yield* Effect.tryPromise({
+			try: () => mkdtemp(join(tmpdir(), "serakki-resource-import-")),
+			catch: (cause) => failFn("Resource import could not create temporary output.", cause),
+		});
+		return yield* Effect.gen(function* () {
+			const resources = yield* type === "artwork" || type === "image"
+				? prepareVisualFilesFx(
+						{
+							files: props.files,
+							type,
+						},
+						temporaryRoot,
+					)
+				: prepareAudioFilesFx(
+						{
+							files: props.files,
+							type,
+						},
+						temporaryRoot,
+					);
+			const saved = yield* props.repository.upsertResourceFilesFx({
+				expectedRevision: props.expectedRevision,
+				admitWriteFn: props.admitWriteFn,
+				projectId: props.projectId,
+				resources,
+			});
+			return {
+				project: saved,
+				resources,
+			};
+		}).pipe(
+			Effect.ensuring(
+				Effect.promise(() =>
+					rm(temporaryRoot, {
+						force: true,
+						recursive: true,
+					}),
+				).pipe(Effect.ignore),
+			),
+		);
 	}).pipe(Effect.withSpan("importEditorSelectedResourceFilesFx"));
 }

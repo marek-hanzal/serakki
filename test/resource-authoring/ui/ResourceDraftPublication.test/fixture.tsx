@@ -24,7 +24,7 @@ import { EditorAudioResourceDetail } from "~/audio-authoring/ui/EditorAudioResou
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import type { Project } from "~/project-authoring/type/Project";
-import { EditorPngEdit } from "~/resource-authoring/ui/EditorPngEdit";
+import { EditorVisualEdit } from "~/resource-authoring/ui/EditorVisualEdit";
 import {
 	editorTestConfig,
 	editorTestResources,
@@ -150,7 +150,7 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 					section="edit"
 				/>
 			) : (
-				<EditorPngEdit
+				<EditorVisualEdit
 					resourceUid={resourceUid}
 					type={type}
 					filter="all"

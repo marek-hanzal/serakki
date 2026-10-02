@@ -68,7 +68,13 @@ const importTypeCommandFn = (type: importEditorSelectedResourceFilesFx.Props["ty
 				projectId,
 				type,
 			}).pipe(Effect.mapError(toUserErrorFn)),
-	).pipe(Command.withDescription(`Import ${type} files into an Editor project.`));
+	).pipe(
+		Command.withDescription(
+			type === "artwork" || type === "image"
+				? `Import PNG or WebP ${type} files; PNG input becomes lossless WebP.`
+				: `Import ${type} files into an Editor project.`,
+		),
+	);
 
 export const EditorImportCommand = Command.make("import")
 	.pipe(

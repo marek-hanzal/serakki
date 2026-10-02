@@ -34,7 +34,7 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 			force: true,
 		}),
 	);
-	const source = join(directory, "large.png");
+	const source = join(directory, "large.webp");
 	const sourceBytes = await sharp({
 		create: {
 			width: 1200,
@@ -48,7 +48,10 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 			},
 		},
 	})
-		.png()
+		.webp({
+			lossless: true,
+			exact: true,
+		})
 		.toBuffer();
 	await writeFile(source, sourceBytes);
 	await Effect.runPromise(
@@ -191,7 +194,7 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 			resources: [],
 		}),
 	);
-	const otherSource = join(directory, "other.png");
+	const otherSource = join(directory, "other.webp");
 	const otherBytes = await sharp({
 		create: {
 			width: 64,
@@ -205,7 +208,10 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 			},
 		},
 	})
-		.png()
+		.webp({
+			lossless: true,
+			exact: true,
+		})
 		.toBuffer();
 	await writeFile(otherSource, otherBytes);
 	await Effect.runPromise(

@@ -7,19 +7,13 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 import sharp from "sharp";
 
-export const png = Uint8Array.from(
-	Buffer.from(
-		"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
-		"base64",
-	),
+export const webp = Uint8Array.from(
+	Buffer.from("UklGRhoAAABXRUJQVlA4TA4AAAAvAAAAAAcQEf0PRET/Aw==", "base64"),
 );
 
-/** 512 × 128 RGBA PNG with uniform half-opacity for resize and alpha assertions. */
-export const assetPng = Uint8Array.from(
-	Buffer.from(
-		"iVBORw0KGgoAAAANSUhEUgAAAgAAAACACAYAAAB9V9ELAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAB0UlEQVR42u3WMQ0AAAjAMOSgCTXIQxY2SOhRA7sWk9UAwC8hAgAYAADAAAAABgAAMAAAgAEAAAwAAGAAAAADAAAYAADAAAAABgAAMAAAgAEAAAwAAGAAAAADAAAYAAAwAACAAQAADAAAYAAAAAMAABgAAMAAAAAGAAAwAACAAQAADAAAYAAAAAMAABgAAMAAAAAGAAAwAABgAAAAAwAAGAAAwAAAAAYAADAAAIABAAAMAABgAAAAAwAAGAAAwAAAAAYAADAAAIABAAAMAABgAADAAAAABgAAMAAAgAEAAAwAAGAAAAADAAAYAADAAAAABgAAMAAAgAEAAAwAAGAAAAADAAAYAADAAACAARACAAwAAGAAAAADAAAYAADAAAAABgAAMAAAgAEAAAwAAGAAAAADAAAYAADAAAAABgAAMAAAgAEAAAMgAgAYAADAAAAABgAAMAAAgAEAAAwAAGAAAAADAAAYAADAAAAABgAAMAAAgAEAAAwAAGAAAAADAAAYAAAwAACAAQAADAAAYAAAAAMAABgAAMAAAAAGAAAwAACAAQAADAAAYAAAAAMAABgAAMAAAAAGAAAwAABgAAAAAwAAGAAAwAAAAAYAADAAAMBtC+C0GtcxrB0UAAAAAElFTkSuQmCC",
-		"base64",
-	),
+/** 512 × 128 lossless WebP with uniform half-opacity for geometry and alpha assertions. */
+export const assetWebp = Uint8Array.from(
+	Buffer.from("UklGRiQAAABXRUJQVlA4TBgAAAAv/8EfEAdQvEIVtIABAEX6/58i+p/6338=", "base64"),
 );
 
 export const musicOgg = createTestOggOpusBytesFn();
@@ -188,7 +182,7 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 			item: authoredItems.portal,
 		}),
 	);
-	yield* fileSystem.writeFile(path.join(image, "hero.png"), png);
+	yield* fileSystem.writeFile(path.join(image, "hero.webp"), assetWebp);
 	yield* fileSystem.writeFile(path.join(musicDirectory, "theme.ogg"), musicOgg);
 	yield* fileSystem.writeFile(path.join(musicDirectory, "unused-theme.ogg"), musicOgg);
 	yield* fileSystem.writeFile(path.join(sfxDirectory, "job-start.ogg"), sfxOgg);
@@ -225,15 +219,17 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 				title,
 			}),
 		);
-	const squareArtworkPng = yield* Effect.promise(() =>
-		sharp(assetPng)
-			.resize(512, 512, {
+	const squareArtworkWebp = yield* Effect.promise(() =>
+		sharp(assetWebp)
+			.resize(768, 768, {
 				fit: "fill",
 			})
-			.png()
+			.webp({
+				lossless: true,
+			})
 			.toBuffer(),
 	);
-	yield* fileSystem.writeFile(path.join(artwork, "item-water.png"), squareArtworkPng);
+	yield* fileSystem.writeFile(path.join(artwork, "item-water.webp"), squareArtworkWebp);
 
 	return input;
 });

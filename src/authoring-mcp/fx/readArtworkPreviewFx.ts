@@ -2,9 +2,9 @@ import { stat } from "node:fs/promises";
 import { Effect } from "effect";
 import sharp from "sharp";
 
-import { ArtworkPngLimits } from "~/game-config-resource/constant/ArtworkPngLimits";
-import { PngResourceLimits } from "~/game-config-resource/constant/PngResourceLimits";
-import { hasSupportedPngDimensionsFn } from "~/game-config-resource/fn/hasSupportedPngDimensionsFn";
+import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
+import { VisualResourceLimits } from "~/game-config-resource/constant/VisualResourceLimits";
+import { hasSupportedVisualDimensionsFn } from "~/game-config-resource/fn/hasSupportedVisualDimensionsFn";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 
 export namespace readArtworkPreviewFx {
@@ -26,12 +26,12 @@ export const readArtworkPreviewFx = Effect.fn("readArtworkPreviewFx")(function* 
 	repository,
 	projectId,
 	artworkId,
-	maxDimension = ArtworkPngLimits.maxDimension,
+	maxDimension = ArtworkLimits.maxDimension,
 }: readArtworkPreviewFx.Props) {
 	if (
 		!Number.isSafeInteger(maxDimension) ||
 		maxDimension < 1 ||
-		maxDimension > ArtworkPngLimits.maxDimension
+		maxDimension > ArtworkLimits.maxDimension
 	)
 		return yield* Effect.fail(new Error("Artwork preview size is invalid."));
 	const location = yield* repository.readResourceLocationFx({
@@ -45,18 +45,18 @@ export const readArtworkPreviewFx = Effect.fn("readArtworkPreviewFx")(function* 
 	const bytes = yield* Effect.tryPromise({
 		try: async () => {
 			const source = await stat(location.path);
-			if (source.size > PngResourceLimits.maxBytes)
-				throw new Error("Artwork source exceeds the PNG byte limit.");
+			if (source.size > VisualResourceLimits.maxBytes)
+				throw new Error("Artwork source exceeds the WebP byte limit.");
 			const input = {
-				limitInputPixels: PngResourceLimits.maxPixels,
+				limitInputPixels: VisualResourceLimits.maxPixels,
 			};
 			const metadata = await sharp(location.path, input).metadata();
 			if (
-				metadata.format !== "png" ||
-				!hasSupportedPngDimensionsFn(metadata) ||
+				metadata.format !== "webp" ||
+				!hasSupportedVisualDimensionsFn(metadata) ||
 				metadata.width !== metadata.height
 			)
-				throw new Error("Artwork source must decode as a supported square PNG.");
+				throw new Error("Artwork source must decode as a supported square WebP.");
 			return sharp(location.path, input)
 				.toColourspace("srgb")
 				.ensureAlpha()

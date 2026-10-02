@@ -25,8 +25,8 @@ const state = vi.hoisted(() => {
 	};
 });
 
-vi.mock("~/resource-authoring/ui/useEditorPngEditController", () => ({
-	useEditorPngEditController: () => ({
+vi.mock("~/resource-authoring/ui/useEditorVisualEditController", () => ({
+	useEditorVisualEditController: () => ({
 		titleError: state.titleError,
 		currentUrl: "blob:canonical",
 		dirty: true,
@@ -71,7 +71,7 @@ vi.mock("~/editor-control/ui/EditorFormContent", () => ({
 }));
 
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
-import { EditorPngEdit } from "~/resource-authoring/ui/EditorPngEdit";
+import { EditorVisualEdit } from "~/resource-authoring/ui/EditorVisualEdit";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -102,7 +102,7 @@ describe("EditorArtworkEdit", () => {
 				createElement(
 					TranslationTestProvider,
 					null,
-					createElement(EditorPngEdit, {
+					createElement(EditorVisualEdit, {
 						type: "artwork",
 						filter: "all",
 						query: "",
@@ -142,7 +142,7 @@ describe("EditorArtworkEdit", () => {
 				createElement(
 					TranslationTestProvider,
 					null,
-					createElement(EditorPngEdit, {
+					createElement(EditorVisualEdit, {
 						type: "artwork",
 						filter: "all",
 						query: "",

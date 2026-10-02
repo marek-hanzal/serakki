@@ -10,8 +10,8 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 
-/** Saves PNG metadata and optional bytes as one canonical Artwork or Image revision. */
-export const editEditorPngFx = Effect.fn("editEditorPngFx")(function* ({
+/** Saves visual metadata and optional bytes as one canonical Artwork or Image revision. */
+export const editEditorVisualFx = Effect.fn("editEditorVisualFx")(function* ({
 	expectedRevision,
 	file,
 	projectId,

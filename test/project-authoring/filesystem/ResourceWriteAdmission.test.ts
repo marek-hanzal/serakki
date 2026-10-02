@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { createTestPngBytes } from "~test/serapack-support/fn/createTestPngBytes";
+import { createTestWebpBytes } from "~test/serapack-support/fn/createTestWebpBytes";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
@@ -28,8 +28,8 @@ describe("resource write admission", () => {
 	])("rejects identity changes %s → %s before changing any files", async (from, to) => {
 		const repository = await harness.openRepository();
 		const initial = await harness.createProject(repository);
-		const bytes = createTestPngBytes();
-		const source = join(harness.temporaryDirectory, "source.png");
+		const bytes = createTestWebpBytes();
+		const source = join(harness.temporaryDirectory, "source.webp");
 		await writeFile(source, bytes);
 		const project = await Effect.runPromise(
 			repository.upsertResourceFilesFx({
@@ -51,7 +51,7 @@ describe("resource write admission", () => {
 			"game.json",
 			"project.json",
 			"items/water.json",
-			`artwork/${from}.png`,
+			`artwork/${from}.webp`,
 		];
 		const before = await Promise.all(files.map((file) => readFile(join(root, file))));
 		const names = await readdir(join(root, "artwork"));
@@ -87,11 +87,11 @@ describe("resource write admission", () => {
 			"game.json",
 			"project.json",
 			"items/water.json",
-			"artwork/item-water.png",
+			"artwork/item-water.webp",
 		];
 		const before = await Promise.all(files.map((file) => readFile(join(root, file))));
-		const source = join(harness.temporaryDirectory, "image.png");
-		const bytes = createTestPngBytes();
+		const source = join(harness.temporaryDirectory, "image.webp");
+		const bytes = createTestWebpBytes();
 		await writeFile(source, bytes);
 
 		await expect(
@@ -121,7 +121,7 @@ describe("resource write admission", () => {
 		});
 
 		expect(await Promise.all(files.map((file) => readFile(join(root, file))))).toEqual(before);
-		expect(await readdir(join(root, "image"))).not.toContain("new-image.png");
+		expect(await readdir(join(root, "image"))).not.toContain("new-image.webp");
 		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
 			project,
 		);

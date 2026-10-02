@@ -174,7 +174,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	};
 });
 
-import { useEditorPngEditController } from "~/resource-authoring/ui/useEditorPngEditController";
+import { useEditorVisualEditController } from "~/resource-authoring/ui/useEditorVisualEditController";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -222,9 +222,9 @@ const mountEditor = async () => {
 		scheduleTask,
 	});
 	registries.push(registry);
-	let controller!: useEditorPngEditController.Output;
+	let controller!: useEditorVisualEditController.Output;
 	const Probe = () => {
-		controller = useEditorPngEditController({
+		controller = useEditorVisualEditController({
 			type: "artwork",
 			filter: "all",
 			query: "",

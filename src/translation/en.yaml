@@ -47,22 +47,20 @@ Any transported incoming item:
   value: Any transported incoming item
 Artwork:
   value: Artwork
-Artwork PNG import summary:
-  value: Import selected square PNGs. Filenames become Artwork IDs.
 Artwork Serapack import summary:
   value: Import all Artwork. Matching resource IDs are replaced.
 Artwork catalog help:
-  value: Browse square PNG Artwork used by Items. Import, inspect, rename, replace, optimize, or remove it here.
+  value: Browse square WebP Artwork used by Items. Import, inspect, rename, replace, optimize, or remove it here.
 Artwork delete available description:
   value: Nothing in the saved project uses this Artwork. It can be deleted.
 Artwork delete confirmation warning:
-  value: The PNG is removed from the project.
+  value: The WebP is removed from the project.
 Artwork delete help:
   value: Artwork can be deleted only after every saved reference is removed.
 Artwork editing help:
-  value: Rename the Artwork, replace its square PNG, or do both in one save.
+  value: Rename the Artwork, replace its square image, or do both in one save.
 Artwork image replacement help:
-  value: Choose a square PNG to replace the current Artwork bytes.
+  value: Choose a square PNG or WebP to replace the current Artwork bytes.
 Artwork missing description:
   value: This Artwork is not present in the project. Return to Artwork and choose an available entry.
 Artwork not found:
@@ -77,6 +75,8 @@ Artwork usage empty description:
   value: No saved Item uses this Artwork.
 Artwork usage help:
   value: Shows every saved Item that references this Artwork.
+Artwork visual import summary:
+  value: Import square PNG or WebP files. PNGs become lossless WebP; filenames become Artwork titles.
 Assigned:
   value: Assigned
 Audio not found:
@@ -566,15 +566,15 @@ Hold delivered items, then return them.:
 Image:
   value: Image
 Image delete available description:
-  value: This Image has no Hero or About avatar assignments. Deleting it removes its PNG and title metadata.
+  value: This Image has no Hero or About avatar assignments. Deleting it removes its WebP and title metadata.
 Image delete confirmation warning:
-  value: The PNG and title metadata will be permanently deleted. This cannot be undone.
+  value: The WebP and title metadata will be permanently deleted. This cannot be undone.
 Image delete help:
   value: Images can be deleted only after every saved Project assignment is removed.
 Image editing help:
-  value: Rename the Image, replace its PNG, or do both in one save.
+  value: Rename the Image, replace its image, or do both in one save.
 Image editing replacement help:
-  value: Choose a PNG of any supported aspect ratio to replace the current Image bytes.
+  value: Choose a PNG or WebP of any supported aspect ratio to replace the current Image bytes.
 Image missing description:
   value: This Image is not present in the project. Return to Images and choose an available entry.
 Image not found:
@@ -1253,8 +1253,6 @@ Output set:
   value: Output set
 Overlay artwork:
   value: Overlay artwork
-PNG files:
-  value: PNG files
 Page help:
   value: Page help
 Partly ready. More is available.:
@@ -1846,6 +1844,8 @@ Visibility:
   value: Visibility
 Visible:
   value: Visible
+Visual files:
+  value: PNG / WebP files
 Volume:
   value: Volume
 Weight:
@@ -1924,8 +1924,6 @@ Write a welcome in Markdown…:
   value: Write a welcome in Markdown…
 Yes:
   value: Yes
-added by invisible color cleanup:
-  value: added by invisible color cleanup
 artwork:
   value: artwork
 assigned:

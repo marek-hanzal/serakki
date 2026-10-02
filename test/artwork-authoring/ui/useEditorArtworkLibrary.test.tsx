@@ -304,7 +304,7 @@ it("reuses the prepared search across settled queries and unrelated Notes refres
 	for (const query of [
 		"art-spare",
 		"Obsidian obelisk",
-		"PNG",
+		"WebP",
 	]) {
 		state.notes = [];
 		await renderFn("unused", query);

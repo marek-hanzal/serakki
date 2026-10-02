@@ -131,7 +131,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	};
 });
 
-import { useEditorPngEditController } from "~/resource-authoring/ui/useEditorPngEditController";
+import { useEditorVisualEditController } from "~/resource-authoring/ui/useEditorVisualEditController";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -148,7 +148,7 @@ afterEach(async () => {
 	document.body.replaceChildren();
 });
 
-describe("useEditorPngEditController", () => {
+describe("useEditorVisualEditController", () => {
 	it("rejects an empty title before persistence", async () => {
 		state.project = {
 			projectId: "project",
@@ -168,7 +168,7 @@ describe("useEditorPngEditController", () => {
 		});
 		registries.push(registry);
 		const Probe = () => {
-			const controller = useEditorPngEditController({
+			const controller = useEditorVisualEditController({
 				type: "artwork",
 				filter: "all",
 				query: "",

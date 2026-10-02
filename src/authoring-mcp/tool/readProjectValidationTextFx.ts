@@ -34,7 +34,7 @@ export const readProjectValidationTextFx = Effect.fn("readProjectValidationTextF
 			provenance: prepareGameSourceProvenanceFn(provenance),
 			resources: project.resources.map(({ uid, type }) => ({
 				uid,
-				path: `${source}/${type}/${uid}.png`,
+				path: `${source}/${type}/${uid}.${type === "music" || type === "sfx" ? "ogg" : "webp"}`,
 				type,
 			})),
 		}),

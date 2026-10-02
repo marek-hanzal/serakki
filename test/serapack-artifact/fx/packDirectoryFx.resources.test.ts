@@ -2,6 +2,10 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Path } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 
+import sharp from "sharp";
+import { extractSerapackFileFx } from "~/serapack-admission/fx/extractSerapackFileFx";
+import { copyExtractedProjectResourcesFx } from "~/project-authoring/filesystem/fx/copyExtractedProjectResourcesFx";
+import { createProjectPathsFx } from "~/project-authoring/filesystem/createProjectPathsFx";
 import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
 import {
@@ -10,12 +14,70 @@ import {
 } from "~test/serapack-support/fx/testSerapackCodecFx";
 import {
 	musicOgg,
-	png,
+	webp,
 	sfxOgg,
 	writeGameProjectFixtureFx,
 } from "./packDirectoryFx.test/gameProjectFixture";
 
 describe("packDirectoryFx resource isolation", () => {
+	it.effect(
+		"packs, admits and imports visual WebP without rewriting sources or losing geometry and alpha",
+		() =>
+			Effect.gen(function* () {
+				const fs = yield* FileSystem.FileSystem;
+				const path = yield* Path.Path;
+				const input = yield* writeGameProjectFixtureFx();
+				const sourcePaths = [
+					path.join(input, "artwork", "item-water.webp"),
+					path.join(input, "image", "hero.webp"),
+				];
+				const sourceBytes = yield* Effect.forEach(sourcePaths, (source) =>
+					fs.readFile(source),
+				);
+				const packed = yield* packDirectoryFx({
+					input,
+				});
+				expect(yield* Effect.forEach(sourcePaths, (source) => fs.readFile(source))).toEqual(
+					sourceBytes,
+				);
+				const extracted = yield* extractSerapackFileFx({
+					serapackPath: packed.serapack,
+					outputRoot: path.join(input, "extracted"),
+				});
+				const projectRoot = path.join(input, "imported");
+				yield* copyExtractedProjectResourcesFx({
+					root: projectRoot,
+					resources: extracted.resources,
+				});
+				const paths = yield* createProjectPathsFx(projectRoot);
+				for (const resource of extracted.resources) {
+					const target = yield* paths.resourceFileFx(resource);
+					expect(yield* fs.readFile(target)).toEqual(yield* fs.readFile(resource.path));
+					if (resource.type === "artwork" || resource.type === "image") {
+						expect(target.endsWith(".webp")).toBe(true);
+						const metadata = yield* Effect.promise(() => sharp(target).metadata());
+						expect(metadata).toMatchObject({
+							format: "webp",
+							width: 512,
+							height: resource.type === "artwork" ? 512 : 128,
+							hasAlpha: true,
+						});
+						const pixels = yield* Effect.promise(() =>
+							sharp(target).ensureAlpha().raw().toBuffer(),
+						);
+						const alphaValues = new Set<number>();
+						for (let offset = 3; offset < pixels.byteLength; offset += 4)
+							alphaValues.add(pixels[offset]);
+						expect(alphaValues).toEqual(
+							new Set([
+								128,
+							]),
+						);
+					}
+				}
+			}).pipe(Effect.provide(NodeServices.layer)),
+	);
+
 	it.effect("preserves the project icon reference and its standalone Artwork in a Serapack", () =>
 		Effect.gen(function* () {
 			const fs = yield* FileSystem.FileSystem;
@@ -25,7 +87,7 @@ describe("packDirectoryFx resource isolation", () => {
 			const game = JSON.parse(yield* fs.readFileString(gamePath));
 			game.resources.icon = "preview-art";
 			yield* fs.writeFileString(gamePath, JSON.stringify(game));
-			yield* fs.writeFile(path.join(input, "artwork", "preview-art.png"), png);
+			yield* fs.writeFile(path.join(input, "artwork", "preview-art.webp"), webp);
 			yield* fs.writeFileString(
 				path.join(input, "artwork", "preview-art.json"),
 				JSON.stringify({
@@ -84,7 +146,7 @@ describe("packDirectoryFx resource isolation", () => {
 				const path = yield* Path.Path;
 				const input = yield* fileSystem.realPath(yield* writeGameProjectFixtureFx());
 				const sources = [
-					path.join(input, "image", "hero.png"),
+					path.join(input, "image", "hero.webp"),
 					path.join(input, "music", "theme.ogg"),
 					path.join(input, "sfx", "job-start.ogg"),
 				];
@@ -116,7 +178,9 @@ describe("packDirectoryFx resource isolation", () => {
 				const bytes = yield* fileSystem.readFile(result.serapack);
 				const envelope = yield* decodeTestSerapackEnvelopeFx(bytes);
 				const payload = yield* decodeTestSerapackPayloadFx(envelope.payload);
-				expect(payload.resources.find(({ uid }) => uid === "hero")?.bytes).toEqual(png);
+				expect(payload.resources.find(({ uid }) => uid === "hero")).toMatchObject({
+					type: "image",
+				});
 				expect(payload.resources.find(({ uid }) => uid === "theme")?.bytes).toEqual(
 					Uint8Array.from(musicOgg),
 				);
@@ -138,8 +202,8 @@ describe("packDirectoryFx resource isolation", () => {
 				input,
 			});
 			const previousBytes = yield* fileSystem.readFile(previous.serapack);
-			const source = path.join(input, "image", "hero.png");
-			yield* fileSystem.writeFileString(source, "incomplete external PNG save");
+			const source = path.join(input, "image", "hero.webp");
+			yield* fileSystem.writeFileString(source, "incomplete external WebP save");
 			const result = yield* Effect.result(
 				packDirectoryFx({
 					input,

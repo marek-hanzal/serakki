@@ -5,12 +5,12 @@ import type { PropsWithChildren } from "react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorArtworkByUid } from "~/artwork-authoring/ui/useEditorArtworkByUid";
 import { CreateItemLink } from "~/item-authoring/ui/CreateItemLink";
-import { EditorPngDetail } from "~/resource-authoring/ui/EditorPngDetail";
+import { EditorVisualDetail } from "~/resource-authoring/ui/EditorVisualDetail";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { Tooltip } from "~/ui/ui/Tooltip";
 
-/** Artwork adds Item creation to the shared PNG detail navigation. */
+/** Artwork adds Item creation to the shared visual detail navigation. */
 export const EditorArtworkDetail = ({
 	children,
 	contentMode,
@@ -18,7 +18,7 @@ export const EditorArtworkDetail = ({
 	help,
 	query,
 	resourceUid,
-}: PropsWithChildren<Omit<EditorPngDetail.Props, "type" | "extraActions">>) => {
+}: PropsWithChildren<Omit<EditorVisualDetail.Props, "type" | "extraActions">>) => {
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const resource = useEditorArtworkByUid(resourceUid);
@@ -48,7 +48,7 @@ export const EditorArtworkDetail = ({
 			</Tooltip>
 		);
 	return (
-		<EditorPngDetail
+		<EditorVisualDetail
 			contentMode={contentMode}
 			extraActions={extraActions}
 			filter={filter}
@@ -58,6 +58,6 @@ export const EditorArtworkDetail = ({
 			type="artwork"
 		>
 			{children}
-		</EditorPngDetail>
+		</EditorVisualDetail>
 	);
 };

@@ -26,10 +26,10 @@ import {
 } from "~/project-authoring/error/ProjectRepositoryError";
 import { GameProjectGameSchemaReference } from "~/game-config-source/constant/GameProjectReference";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { optimizePngResourceFileFx } from "~/game-config-resource/fx/optimizePngResourceFileFx";
+import { optimizeWebpResourceFileFx } from "~/game-config-resource/fx/optimizeWebpResourceFileFx";
 import { optimizeOggOpusResourceFileFx } from "~/game-config-resource/fx/optimizeOggOpusResourceFileFx";
-import { validatePngResourceFileFx } from "~/game-config-resource/fx/validatePngResourceFileFx";
-import { validateArtworkPngFileFx } from "~/game-config-resource/fx/validateArtworkPngFileFx";
+import { prepareVisualResourceFileFx } from "~/game-config-resource/fx/prepareVisualResourceFileFx";
+import { validateArtworkWebpFileFx } from "~/game-config-resource/fx/validateArtworkWebpFileFx";
 import { validateOggOpusFileFx } from "~/game-config-resource/fx/validateOggOpusFileFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
@@ -531,7 +531,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 										String(completedResourceCount),
 									);
 									const result = yield* type === "artwork"
-										? optimizePngResourceFileFx(
+										? optimizeWebpResourceFileFx(
 												source,
 												targetPrefix,
 												resource.uid,
@@ -701,68 +701,86 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 		projectId,
 		resource: candidateResource,
 	}) =>
-		Effect.gen(function* () {
-			const resource = yield* Effect.try({
-				try: () => ProjectResourceReplacementSchema.parse(candidateResource),
-				catch: (cause) =>
-					errorFn("replace-resource", "The replacement resource is invalid.", cause),
-			});
-			const fileResource = ProjectResourceFileReplacementSchema.safeParse(resource);
-			const size = fileResource.success
-				? yield* match(resource.type)
-						.with("artwork", () =>
-							validateArtworkPngFileFx(fileResource.data.path, resource.uid),
-						)
-						.with("image", () =>
-							validatePngResourceFileFx(fileResource.data.path, resource.uid),
-						)
-						.with("music", "sfx", () =>
-							validateOggOpusFileFx(fileResource.data.path, resource.uid),
-						)
-						.exhaustive()
-				: undefined;
-			return yield* commitResourcesFx(
-				"replace-resource",
-				projectId,
-				expectedRevision,
-				(state) => {
-					const previous = state.project.resources.find(
-						(entry) => entry.uid === resourceUid,
-					);
-					if (previous === undefined)
-						return Effect.fail(
-							errorFn("replace-resource", `Resource ${resourceUid} does not exist.`),
-						);
-					if (resource.uid !== resourceUid || resource.type !== previous.type)
-						return Effect.fail(
-							errorFn(
-								"replace-resource",
-								"Replacement must preserve its resource UID and type.",
-							),
-						);
-					return Effect.succeed({
-						config: state.project.config,
-						resources: state.project.resources.map((entry) =>
-							entry.uid === resourceUid
-								? {
-										...entry,
-										title: resource.title,
-										size: size ?? entry.size,
-									}
-								: entry,
-						),
-						resourceFileWrites: fileResource.success
-							? [
-									{
-										uid: resourceUid,
+		Effect.scoped(
+			Effect.gen(function* () {
+				const resource = yield* Effect.try({
+					try: () => ProjectResourceReplacementSchema.parse(candidateResource),
+					catch: (cause) =>
+						errorFn("replace-resource", "The replacement resource is invalid.", cause),
+				});
+				const fileResource = ProjectResourceFileReplacementSchema.safeParse(resource);
+				const prepared = fileResource.success
+					? yield* match(resource.type)
+							.with("artwork", "image", () =>
+								Effect.gen(function* () {
+									const temporary = yield* fileSystem.makeTempDirectoryScoped();
+									const visual = yield* prepareVisualResourceFileFx({
+										source: fileResource.data.path,
+										target: path.join(temporary, "replacement.webp"),
+										uid: resource.uid,
+									});
+									if (resource.type === "artwork")
+										yield* validateArtworkWebpFileFx(visual.path, resource.uid);
+									return visual;
+								}),
+							)
+							.with("music", "sfx", () =>
+								validateOggOpusFileFx(fileResource.data.path, resource.uid).pipe(
+									Effect.map((size) => ({
 										path: fileResource.data.path,
-									},
-								]
-							: [],
-					});
-				},
-			);
-		}).pipe(
+										size,
+									})),
+								),
+							)
+							.exhaustive()
+					: undefined;
+				return yield* commitResourcesFx(
+					"replace-resource",
+					projectId,
+					expectedRevision,
+					(state) => {
+						const previous = state.project.resources.find(
+							(entry) => entry.uid === resourceUid,
+						);
+						if (previous === undefined)
+							return Effect.fail(
+								errorFn(
+									"replace-resource",
+									`Resource ${resourceUid} does not exist.`,
+								),
+							);
+						if (resource.uid !== resourceUid || resource.type !== previous.type)
+							return Effect.fail(
+								errorFn(
+									"replace-resource",
+									"Replacement must preserve its resource UID and type.",
+								),
+							);
+						return Effect.succeed({
+							config: state.project.config,
+							resources: state.project.resources.map((entry) =>
+								entry.uid === resourceUid
+									? {
+											...entry,
+											title: resource.title,
+											size: prepared?.size ?? entry.size,
+										}
+									: entry,
+							),
+							resourceFileWrites:
+								prepared !== undefined
+									? [
+											{
+												uid: resourceUid,
+												path: prepared.path,
+											},
+										]
+									: [],
+						});
+					},
+				);
+			}),
+		).pipe(
 			Effect.mapError((cause) =>
 				errorFn("replace-resource", `Resource ${resourceUid} could not be updated.`, cause),
 			),

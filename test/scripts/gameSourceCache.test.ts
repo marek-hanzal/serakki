@@ -85,7 +85,7 @@ beforeEach(async () => {
 		});
 	}
 	await writeFile(join(root, "game/main/project.json"), '{"version":"0.5.2"}');
-	await writeFile(join(root, "game/main/artwork/one.png"), artwork);
+	await writeFile(join(root, "game/main/artwork/one.webp"), artwork);
 	await writeFile(join(root, "game/main/.project-setting"), "hidden authored source");
 	await writeFile(join(root, "game/mini/project.json"), '{"version":"0.5.2"}');
 	await writeFile(join(root, "website/index.html"), "website bytes");
@@ -114,8 +114,8 @@ describe("raw game source Git tree cache", () => {
 		await gitFn("commit", "--quiet", "-m", "Engine-only change");
 		expect(await keyFn()).toBe(original);
 		await runFn("Check out game source on cache miss");
-		await writeFile(join(root, project, "artwork/one.png"), "new authored image");
-		await gitFn("add", `${project}/artwork/one.png`);
+		await writeFile(join(root, project, "artwork/one.webp"), "new authored image");
+		await gitFn("add", `${project}/artwork/one.webp`);
 		await gitFn("commit", "--quiet", "-m", "Authored project change");
 		await metadataCheckoutFn();
 		expect(await keyFn()).not.toBe(original);
@@ -125,7 +125,7 @@ describe("raw game source Git tree cache", () => {
 
 	it("materializes only the selected project on a miss and fails closed when Git cannot resolve or check it out", async () => {
 		await runFn("Check out game source on cache miss");
-		expect(await readFile(join(root, project, "artwork/one.png"))).toEqual(artwork);
+		expect(await readFile(join(root, project, "artwork/one.webp"))).toEqual(artwork);
 		expect(await readFile(join(root, "src/engine.ts"), "utf8")).toContain("engine = 1");
 		await expect(readFile(join(root, "game/mini/project.json"))).rejects.toThrow();
 		await expect(readFile(join(root, "website/index.html"))).rejects.toThrow();
@@ -154,7 +154,7 @@ describe("raw game source Git tree cache", () => {
 		});
 		for (const file of [
 			"project.json",
-			"artwork/one.png",
+			"artwork/one.webp",
 			".project-setting",
 		]) {
 			expect(await readFile(join(root, project, file))).toEqual(

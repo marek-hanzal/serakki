@@ -77,7 +77,10 @@ export const readGameSourceFilesFx = Effect.fn("readGameSourceFilesFx")(function
 	const resourcePaths = new Set(sourceFiles.resources.map(({ path }) => path));
 	const metadataPaths = new Set([
 		...sourceFiles.resourceMetadata,
-		...Array.from(resourcePaths, (path) => `${path.slice(0, -4)}.json`),
+		...Array.from(
+			resourcePaths,
+			(path) => `${path.slice(0, -pathService.extname(path).length)}.json`,
+		),
 	]);
 	for (const metadataPath of [
 		...metadataPaths,
@@ -87,7 +90,7 @@ export const readGameSourceFilesFx = Effect.fn("readGameSourceFilesFx")(function
 			"sfx",
 		].includes(pathService.basename(pathService.dirname(metadataPath)))
 			? ".ogg"
-			: ".png";
+			: ".webp";
 		const resourcePath = `${metadataPath.slice(0, -5)}${extension}`;
 		if (!resourcePaths.has(resourcePath))
 			diagnostics.push({

@@ -1087,7 +1087,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							openWorldHint: true,
 						},
 						description:
-							"Import one ChatGPT-provided square PNG as a new Artwork resource in the currently open Editor project. Pass the top-level file object supplied by ChatGPT and the latest project revision. The file's temporary HTTPS download URL is fetched once, bounded, validated through the normal Editor Artwork importer, and assigned a fresh Artwork UID; the original filename becomes its title. Returns the UID and new revision. This creates a resource but does not assign it to an Item.",
+							"Import one ChatGPT-provided square PNG or WebP as a new Artwork resource in the currently open Editor project. Pass the top-level file object supplied by ChatGPT and the latest project revision. The file's temporary HTTPS download URL is fetched once, bounded, validated through the normal Editor Artwork importer, and assigned a fresh Artwork UID; the original filename becomes its title. PNG input is converted once to lossless WebP; admitted WebP bytes are preserved. Returns the UID and new revision. This creates a resource but does not assign it to an Item.",
 						inputSchema: ArtworkImportInputSchema,
 						_meta: {
 							"openai/fileParams": [
@@ -1121,7 +1121,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"See one exact Artwork image from artwork_collection. Returns a real image/png content block, bounded to 512 x 512 px, plus a direct browser-download URL for clients that cannot display MCP images. The HTTP image URL is open without OAuth while this MCP listener runs and always resolves against the currently open Editor project. Large source PNGs are never sent unchanged.",
+							"See one exact Artwork image from artwork_collection. Returns a real image/png content block, bounded to 512 x 512 px, plus a direct browser-download URL for clients that cannot display MCP images. The HTTP image URL is open without OAuth while this MCP listener runs and always resolves against the currently open Editor project. Large source Artwork is never sent unchanged.",
 						inputSchema: ArtworkPreviewInputSchema,
 					},
 					async ({ artworkId }) => {

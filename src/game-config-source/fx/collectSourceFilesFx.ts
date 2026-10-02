@@ -31,11 +31,11 @@ export const collectSourceFilesFx = Effect.fn("collectSourceFilesFx")(function* 
 	}
 	for (const { extension, type } of [
 		{
-			extension: ".png",
+			extension: ".webp",
 			type: "artwork",
 		},
 		{
-			extension: ".png",
+			extension: ".webp",
 			type: "image",
 		},
 		{

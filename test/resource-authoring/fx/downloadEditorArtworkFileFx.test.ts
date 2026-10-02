@@ -7,7 +7,7 @@ import {
 } from "node:http";
 import { once } from "node:events";
 import { Effect, Exit } from "effect";
-import { PngResourceLimits } from "~/game-config-resource/constant/PngResourceLimits";
+import { VisualResourceLimits } from "~/game-config-resource/constant/VisualResourceLimits";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { downloadEditorArtworkFileFx } from "~/resource-authoring/fx/downloadEditorArtworkFileFx";
@@ -199,16 +199,18 @@ it.each([
 				200,
 				declared
 					? {
-							"content-length": PngResourceLimits.maxBytes + 1,
+							"content-length": VisualResourceLimits.maxBytes + 1,
 						}
 					: {},
 			);
-			response.write(declared ? "too large" : Buffer.alloc(PngResourceLimits.maxBytes + 1));
+			response.write(
+				declared ? "too large" : Buffer.alloc(VisualResourceLimits.maxBytes + 1),
+			);
 		},
 		async (responses) => {
 			await expect(
 				Effect.runPromise(downloadEditorArtworkFileFx("https://20.209.105.193/large")),
-			).rejects.toThrow("PNG byte limit");
+			).rejects.toThrow("visual byte limit");
 			expect(responses[0]?.destroyed).toBe(true);
 		},
 	);

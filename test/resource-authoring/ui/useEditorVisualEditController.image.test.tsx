@@ -34,7 +34,7 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
 	useResourceUrl: () => "blob:hero",
 }));
-import { useEditorPngEditController } from "~/resource-authoring/ui/useEditorPngEditController";
+import { useEditorVisualEditController } from "~/resource-authoring/ui/useEditorVisualEditController";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -54,9 +54,9 @@ it("guards an unsaved Image title when leaving Edit for Project and preserves th
 	};
 	const unsaved = RendererRuntime.runSync(EditorUnsavedChanges);
 	RendererAtomRegistry.set(EditorUnsavedChangesOwnerAtom, unsaved);
-	let controller!: useEditorPngEditController.Output;
+	let controller!: useEditorVisualEditController.Output;
 	const Probe = () => {
-		controller = useEditorPngEditController({
+		controller = useEditorVisualEditController({
 			type: "image",
 			filter: "all",
 			query: "",

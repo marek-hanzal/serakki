@@ -13,7 +13,7 @@ import { expect, it, vi } from "vitest";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorResourceSourcePath } from "~/resource-authoring/service/EditorResourceSourcePath";
 import { createElectronEditorResourceSourcePathFx } from "~/resource-authoring/fx/createElectronEditorResourceSourcePathFx";
-import { editEditorPngFx } from "~/resource-authoring/fx/editEditorPngFx";
+import { editEditorVisualFx } from "~/resource-authoring/fx/editEditorVisualFx";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import {
 	ProjectRepository,
@@ -92,7 +92,7 @@ it("commits an Image title and native-aspect PNG together while preserving the c
 	};
 	try {
 		await Effect.runPromise(
-			editEditorPngFx({
+			editEditorVisualFx({
 				expectedRevision: project.revision,
 				type: "image",
 				file,

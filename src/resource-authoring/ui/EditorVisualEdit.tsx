@@ -14,24 +14,24 @@ import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackB
 import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
-import { useEditorPngEditController } from "~/resource-authoring/ui/useEditorPngEditController";
+import { useEditorVisualEditController } from "~/resource-authoring/ui/useEditorVisualEditController";
 import { Status } from "~/ui/ui/Status";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
-import { EditorPngDropZone } from "~/resource-authoring/ui/EditorPngDropZone";
+import { EditorVisualDropZone } from "~/resource-authoring/ui/EditorVisualDropZone";
 import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
 
-export const EditorPngEdit = ({
+export const EditorVisualEdit = ({
 	filter,
 	query,
 	resourceUid,
 	type,
-}: useEditorPngEditController.Props) => {
+}: useEditorVisualEditController.Props) => {
 	const artwork = type === "artwork";
 	const replacementCapability = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(EditorResourceSourcePath)),
 	);
 	const translator = useTranslator();
-	const controller = useEditorPngEditController({
+	const controller = useEditorVisualEditController({
 		filter,
 		query,
 		resourceUid,
@@ -148,7 +148,7 @@ export const EditorPngEdit = ({
 							alt=""
 						/>
 					) : (
-						<EditorPngDropZone
+						<EditorVisualDropZone
 							dataUi={artwork ? "EditorArtworkImageDropZone" : "EditorImageDropZone"}
 							currentUrl={controller.currentUrl}
 							error={controller.fileError}

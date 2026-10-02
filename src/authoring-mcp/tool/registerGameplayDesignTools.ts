@@ -328,7 +328,7 @@ export const registerGameplayDesignToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.readOnly,
 			description:
-				"Validate the canonical saved project with the same completed-game semantic and resource-reference rules used by the editor build path. Set includeWarnings to false to return only errors. Returns readable diagnostics; it does not re-decode stored PNG bytes.",
+				"Validate the canonical saved project with the same completed-game semantic and resource-reference rules used by the editor build path. Set includeWarnings to false to return only errors. Returns readable diagnostics; it does not re-decode stored WebP bytes.",
 			inputSchema: ValidateProjectInputSchema,
 		},
 		async ({ includeWarnings }) =>

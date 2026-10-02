@@ -9,13 +9,13 @@ import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";
 import { signSerapackFileFx } from "~/serapack-artifact/fx/signSerapackFileFx";
 import { decodeTestSerapackEnvelopeFx } from "~test/serapack-support/fx/testSerapackCodecFx";
 import { encodeTestSerapackEnvelopeFx } from "~test/serapack-support/fx/testSerapackCodecFx";
-import { installTestPngDecoder } from "~test/serapack-support/fn/createTestPngBytes";
+import { installTestWebpDecoder } from "~test/serapack-support/fn/createTestWebpBytes";
 import { writeSigningGame } from "./serapackSigningWorkflow.test/writeSigningGame";
 
 let root = "";
 
 beforeEach(async () => {
-	installTestPngDecoder();
+	installTestWebpDecoder();
 	root = await mkdtemp(join(tmpdir(), "serakki-signing-workflow-"));
 });
 

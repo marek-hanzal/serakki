@@ -43,7 +43,7 @@ describe("validateGameResourcesFn", () => {
 						: [
 								{
 									uid: "preview-art",
-									path: `${type}/preview-art.png`,
+									path: `${type}/preview-art.webp`,
 									type,
 								},
 							],
@@ -105,7 +105,7 @@ describe("validateGameResourcesFn", () => {
 						: [
 								{
 									uid: "line-art",
-									path: `${type}/line-art.png`,
+									path: `${type}/line-art.webp`,
 									type,
 								},
 							],
@@ -209,7 +209,7 @@ describe("validateGameResourcesFn", () => {
 				...ids,
 			].map((id) => ({
 				uid: id,
-				path: `${id}.png`,
+				path: `${id}.webp`,
 				type: readResourceTypeFn(id),
 			})),
 		});
@@ -231,7 +231,7 @@ describe("validateGameResourcesFn", () => {
 			resources: [
 				{
 					uid: "hero",
-					path: "hero.png",
+					path: "hero.webp",
 					type: "image",
 				},
 			],
@@ -283,7 +283,7 @@ describe("validateGameResourcesFn", () => {
 			resources: [
 				{
 					uid: "wrong-theme",
-					path: "image/wrong-theme.png",
+					path: "image/wrong-theme.webp",
 					type: "image",
 				},
 			],
@@ -331,7 +331,7 @@ describe("validateGameResourcesFn", () => {
 			resources: [
 				{
 					uid: "wrong-detail-close",
-					path: "image/wrong-detail-close.png",
+					path: "image/wrong-detail-close.webp",
 					type: "image",
 				},
 			],
@@ -367,12 +367,12 @@ describe("validateGameResourcesFn", () => {
 			resources: [
 				{
 					uid: "hero",
-					path: "a/hero.png",
+					path: "a/hero.webp",
 					type: "image",
 				},
 				{
 					uid: "hero",
-					path: "b/hero.png",
+					path: "b/hero.webp",
 					type: "image",
 				},
 			],
@@ -535,7 +535,7 @@ describe("validateGameResourcesFn", () => {
 				"blueprint",
 			].map((id) => ({
 				uid: id,
-				path: `${id}.png`,
+				path: `${id}.webp`,
 				type: readResourceTypeFn(id),
 			})),
 		});

@@ -4,8 +4,8 @@ import { Tx } from "~/translation/ui/Tx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
-/** The Artwork and Image editors share one PNG selection and draft-preview control. */
-export const EditorPngDropZone = ({
+/** The Artwork and Image editors share one visual selection and draft-preview control. */
+export const EditorVisualDropZone = ({
 	currentUrl,
 	dataUi,
 	error,
@@ -44,7 +44,7 @@ export const EditorPngDropZone = ({
 			<input
 				ref={inputRef}
 				type="file"
-				accept="image/png,.png"
+				accept="image/png,image/webp,.png,.webp"
 				className="hidden"
 				onChange={(event) => {
 					onFileFn(event.currentTarget.files?.[0]);
