@@ -1,12 +1,10 @@
 import "../style/home-footer.css";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
-import { useAmbientArtworkMotion } from "../../artwork/ui/useAmbientArtworkMotion";
 import type { ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { About } from "../../about/ui/About";
 
 export function SiteShell({ children }: { readonly children: ReactNode }) {
-	const ambientRef = useAmbientArtworkMotion(".maker-atmosphere");
 	const home = useRouterState({
 		select: (state) => state.location.pathname === "/",
 	});
@@ -47,10 +45,7 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 				</p>
 			</div>
 			<main>{children}</main>
-			<div
-				ref={ambientRef}
-				className="site-footer-region"
-			>
+			<div className="site-footer-region">
 				{home && (
 					<>
 						<div className="maker-atmosphere">

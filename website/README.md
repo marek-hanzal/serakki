@@ -163,10 +163,10 @@ Admission latches and its observer retires: scrolling away never destroys initia
 sessions, edits, music or jobs. Manual Reset or production activation can start a
 demo immediately. Desktop exclusion still applies. The landing's pending healing
 frame reserves its initial two-recipe height; once ready, authored Hide may shrink it.
-`artwork/ui/useAmbientArtworkMotion.ts` observes only the root's decorative infinite
-loops and the footer's ambient light. Offscreen or hidden-document loops pause at
-their current phase and resume on return. Native animations remain enabled without
-JavaScript. Story pools keep their existing completion and admission rules.
+Decorative cows, companions and flying pigs remain still, and the footer light
+keeps a fixed opacity. The former ambient-motion visibility observers are removed.
+Story pools keep their existing completion and admission rules; scroll-driven
+artwork passage, bear corruption and viewed-visit progression remain interactive.
 
 Without timeline support, artwork stays in its composed position. There is no video
 on the landing page.
@@ -236,7 +236,7 @@ offscreen. Failed decoding blocks that visit instead of creating a retry loop.
 links in one continuous footer region with a single background. They use low-opacity warm and pink lighting,
 a blurred Lantern and tree at the outer edges, and a few soft light specks.
 Decoration is absolutely positioned, leaves the content layout unchanged and
-never intercepts links. Only the ambient light slowly varies in opacity.
+never intercepts links. Its light stays at a fixed opacity.
 
 The dedicated pages retain their English content and selected local media. Editor
 Connections copy reflects authored relationships rather than claiming acquisition

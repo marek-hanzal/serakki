@@ -30,7 +30,7 @@
 			color-mix(in srgb, var(--color-accent) 9%, transparent),
 			transparent 44%
 		);
-	animation: maker-light 12s ease-in-out infinite alternate;
+	opacity: 0.8;
 }
 .maker-atmosphere::after {
 	content: "";
@@ -70,14 +70,6 @@
 	transform: rotate(9deg);
 	filter: blur(9px);
 	opacity: 0.1;
-}
-@keyframes maker-light {
-	from {
-		opacity: 0.65;
-	}
-	to {
-		opacity: 1;
-	}
 }
 .maker-letter {
 	max-width: 780px;

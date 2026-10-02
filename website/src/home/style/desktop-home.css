@@ -85,7 +85,6 @@
 		right: 25px;
 		bottom: 75px;
 		z-index: 3;
-		animation: world-drift 7s ease-in-out infinite alternate;
 	}
 	.home-curiosity {
 		position: relative;
@@ -136,7 +135,6 @@
 		filter: drop-shadow(
 			0 24px 30px color-mix(in srgb, var(--color-accent-paper) 15%, transparent)
 		);
-		animation: world-drift 9s ease-in-out infinite alternate;
 	}
 	.curiosity-companions [data-ui-layer] > picture > [data-ui-artwork="background"] {
 		inset: auto;
@@ -351,7 +349,6 @@
 		pointer-events: none;
 		z-index: 0;
 		scale: -1 1;
-		animation: world-drift 6s ease-in-out infinite alternate;
 	}
 	.editor-demo {
 		width: 100%;
