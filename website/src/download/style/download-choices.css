@@ -23,6 +23,7 @@
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 18px;
+	align-items: center;
 }
 .download-platform {
 	--download-glow: var(--color-accent);
@@ -43,7 +44,8 @@
 	transition:
 		transform 250ms ease,
 		box-shadow 250ms ease,
-		border-color 250ms ease;
+		border-color 250ms ease,
+		opacity 250ms ease;
 }
 .download-platform[data-ui-platform="windows"] {
 	--download-glow: var(--color-workshop-glow);
@@ -128,5 +130,38 @@
 		transform: translateY(-6px);
 		border-color: var(--color-border-accent);
 		box-shadow: 0 20px 40px -16px color-mix(in srgb, var(--download-glow) 55%, transparent);
+	}
+}
+
+@media (min-width: 1280px) {
+	.download-platforms[data-ui-preferred] {
+		grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr) minmax(0, 0.95fr);
+	}
+	.download-platforms[data-ui-preferred] .download-platform[data-ui-recommended="false"] {
+		opacity: 0.85;
+		box-shadow: 0 10px 24px -20px color-mix(in srgb, var(--download-glow) 35%, transparent);
+	}
+	.download-platform[data-ui-recommended="true"] {
+		padding-block: 34px;
+		transform: translateY(-8px);
+		border-color: color-mix(in srgb, var(--color-accent-paper) 45%, transparent);
+		box-shadow:
+			0 24px 48px -18px color-mix(in srgb, var(--download-glow) 55%, transparent),
+			inset 0 1px 0 white;
+	}
+	.download-platform[data-ui-recommended="true"] h3 {
+		font-size: 29px;
+	}
+	.download-platform[data-ui-recommended="true"] .download-action {
+		padding-block: 18px;
+		font-size: 17px;
+	}
+}
+@media (min-width: 1280px) and (hover: hover) {
+	.download-platforms[data-ui-preferred] .download-platform:hover {
+		opacity: 1;
+	}
+	.download-platform[data-ui-recommended="true"]:hover {
+		transform: translateY(-12px);
 	}
 }

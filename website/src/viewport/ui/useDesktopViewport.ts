@@ -10,10 +10,11 @@ const subscribeFn = (notifyFn: () => void) => {
 	return () => query.removeEventListener("change", notifyFn);
 };
 
-export function useDesktopViewport() {
+// A native root supplies its own server snapshot so hydration preserves its HTML.
+export function useDesktopViewport(serverDesktop = false) {
 	return useSyncExternalStore(
 		subscribeFn,
 		() => window.matchMedia(desktopMediaQuery).matches,
-		() => false,
+		() => serverDesktop,
 	);
 }

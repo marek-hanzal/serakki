@@ -49,6 +49,10 @@ export function BoardDemo({
 			className="board-demo"
 			data-ui="BoardDemo"
 			data-ui-demo={demo}
+			onWheelCapture={(event) => {
+				// Stop the canvas camera before it prevents the native document scroll.
+				event.stopPropagation();
+			}}
 		>
 			<div className="demo-board-frame">
 				{!started || !desktop ? (

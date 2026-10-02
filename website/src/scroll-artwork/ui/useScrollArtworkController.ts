@@ -11,6 +11,10 @@ export namespace useScrollArtworkController {
 	export interface Props {
 		readonly initialSource: string;
 		readonly variants: readonly Artwork[];
+		/** A moving subject may occupy only part of its fixed offscreen-swap frame. */
+		readonly seenRef?: RefObject<HTMLDivElement | null>;
+		/** Must enclose both the current and next pose so an offscreen swap cannot reveal either. */
+		readonly offscreenRef?: RefObject<HTMLDivElement | null>;
 	}
 
 	export interface Output {
@@ -31,6 +35,8 @@ const visibleRatioFn = (bounds: DOMRectReadOnly, width: number, height: number) 
 export function useScrollArtworkController({
 	initialSource,
 	variants,
+	seenRef,
+	offscreenRef,
 }: useScrollArtworkController.Props): useScrollArtworkController.Output {
 	const hostRef = useRef<HTMLDivElement>(null);
 	const [visible, setVisible] = useState(false);
@@ -49,13 +55,18 @@ export function useScrollArtworkController({
 	useEffect(() => {
 		const host = hostRef.current;
 		if (host === null) return;
+		const seenTarget = seenRef?.current ?? host;
+		const offscreenTarget = offscreenRef?.current ?? host;
 		const visibilityFn = () => setDocumentVisible(document.visibilityState === "visible");
 		visibilityFn();
 		document.addEventListener("visibilitychange", visibilityFn);
 		const observer = new IntersectionObserver(
 			(entries) => {
-				setVisible(entries.some((entry) => entry.isIntersecting));
-				setEnoughVisible(entries.some((entry) => entry.intersectionRatio >= 0.25));
+				for (const entry of entries) {
+					if (entry.target === offscreenTarget) setVisible(entry.isIntersecting);
+					if (entry.target === seenTarget)
+						setEnoughVisible(entry.intersectionRatio >= 0.25);
+				}
 			},
 			{
 				threshold: [
@@ -64,16 +75,21 @@ export function useScrollArtworkController({
 				],
 			},
 		);
-		observer.observe(host);
+		observer.observe(offscreenTarget);
+		if (seenTarget !== offscreenTarget) observer.observe(seenTarget);
 		return () => {
 			observer.disconnect();
 			document.removeEventListener("visibilitychange", visibilityFn);
 		};
-	}, []);
+	}, [
+		seenRef,
+		offscreenRef,
+	]);
 
 	useEffect(() => {
 		const host = hostRef.current;
 		if (host === null || state.seen || !enoughVisible || !documentVisible) return;
+		const seenTarget = seenRef?.current ?? host;
 		let cancelled = false;
 		let frame = 0;
 		// Decode the actual rendered layers, including the initial illustration, before acknowledging.
@@ -85,7 +101,7 @@ export function useScrollArtworkController({
 						if (
 							document.visibilityState !== "visible" ||
 							visibleRatioFn(
-								host.getBoundingClientRect(),
+								seenTarget.getBoundingClientRect(),
 								window.innerWidth,
 								window.innerHeight,
 							) < 0.25
@@ -111,6 +127,7 @@ export function useScrollArtworkController({
 		state.seen,
 		enoughVisible,
 		documentVisible,
+		seenRef,
 	]);
 
 	useEffect(() => {
@@ -133,10 +150,11 @@ export function useScrollArtworkController({
 				if (cancelled) return;
 				const host = hostRef.current;
 				if (host === null) return;
+				const offscreenTarget = offscreenRef?.current ?? host;
 				// Decoding may finish before IntersectionObserver reports a return to the viewport.
 				if (
 					visibleRatioFn(
-						host.getBoundingClientRect(),
+						offscreenTarget.getBoundingClientRect(),
 						window.innerWidth,
 						window.innerHeight,
 					) > 0
@@ -165,6 +183,7 @@ export function useScrollArtworkController({
 		state.seen,
 		state.failed,
 		visible,
+		offscreenRef,
 	]);
 
 	return {

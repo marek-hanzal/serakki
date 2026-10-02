@@ -2,9 +2,9 @@ import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { type EdgeEasterEggPool } from "./EdgeEasterEggPool";
 
 const sources = [
-	"/media/world/bear.png",
-	"/media/world/beehive.png",
-	"/media/world/bear-chased-by-bees.png",
+	"/media/world/bear.webp",
+	"/media/world/beehive.webp",
+	"/media/world/bear-chased-by-bees.webp",
 ];
 
 export const bearBeehiveAnimation = {

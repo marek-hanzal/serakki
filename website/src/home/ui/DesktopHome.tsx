@@ -1,4 +1,3 @@
-import "../style/artwork-motion.css";
 import { HomeStory } from "./HomeStory";
 import { DownloadChoices } from "../../download/ui/DownloadChoices";
 import { DownloadWorld } from "../../download/ui/DownloadWorld";
@@ -7,19 +6,24 @@ import { companionVariants } from "../config/homeArtwork";
 import { curiosityPool, makingPool, authoringPool, arrivalPool } from "./homeAnimationPools";
 import { Hydrate } from "@tanstack/react-start";
 import { media } from "@tanstack/react-start/hydration";
-import { desktopMediaQuery } from "../../viewport/ui/useDesktopViewport";
+import { desktopMediaQuery, useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { useCallback, useState } from "react";
 import { BoardDemo } from "../../board-demo/ui/BoardDemo";
 import { ProductionDemo } from "../../production-demo/ui/ProductionDemo";
 import { EditorDemo } from "../../editor-demo/ui/EditorDemo";
-import "../style/desktop-home.css";
 import { DesktopHero } from "./DesktopHero";
 import { MakingBear } from "./MakingBear";
 import { EdgeEasterEggPool } from "./EdgeEasterEggPool";
 import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
 
 export function DesktopHome() {
+	const desktop = useDesktopViewport(true);
+	return desktop ? <DesktopHomeContent /> : null;
+}
+
+// Retire the complete runtime and story state when this composition leaves its viewport.
+function DesktopHomeContent() {
 	const [bearHealed, setBearHealed] = useState(false);
 	const healBearFn = useCallback(() => setBearHealed(true), []);
 	const resetBearFn = useCallback(() => setBearHealed(false), []);
@@ -33,14 +37,10 @@ export function DesktopHome() {
 				className="home-curiosity"
 				id="game"
 				data-ui="HomeCuriosity"
-				onWheelCapture={(event) => {
-					// The canonical camera consumes wheel input; this landing keeps native page scrolling.
-					event.stopPropagation();
-				}}
 			>
 				<ArtworkImage
 					className="curiosity-sunflowers"
-					src="/media/world/sunflowers.png"
+					src="/media/world/sunflowers.webp"
 					width="1254"
 					height="1254"
 					loading="lazy"
@@ -48,7 +48,7 @@ export function DesktopHome() {
 				/>
 				<ArtworkImage
 					className="curiosity-crystal"
-					src="/media/world/amethyst.png"
+					src="/media/world/amethyst.webp"
 					width="1254"
 					height="1254"
 					loading="lazy"
@@ -56,7 +56,7 @@ export function DesktopHome() {
 				/>
 				<ScrollArtwork
 					className="curiosity-companions"
-					initialSource="/media/world/puppy-with-fawn.png"
+					initialSource="/media/world/puppy-with-fawn.webp"
 					variants={companionVariants}
 				/>
 
@@ -102,7 +102,7 @@ export function DesktopHome() {
 				<MakingBear healed={bearHealed} />
 				<ArtworkImage
 					className="making-house"
-					src="/media/world/house.png"
+					src="/media/world/house.webp"
 					width="1254"
 					height="1254"
 					loading="lazy"
@@ -133,7 +133,7 @@ export function DesktopHome() {
 			>
 				<ArtworkImage
 					className="authoring-portal"
-					src="/media/world/workshop-portal.png"
+					src="/media/world/workshop-portal.webp"
 					width="1254"
 					height="1254"
 					loading="lazy"
@@ -141,7 +141,7 @@ export function DesktopHome() {
 				/>
 				<ArtworkImage
 					className="authoring-flying-pig"
-					src="/media/world/flying-pig.png"
+					src="/media/world/flying-pig.webp"
 					width="1254"
 					height="1254"
 					loading="lazy"
@@ -169,7 +169,7 @@ export function DesktopHome() {
 			>
 				<ArtworkImage
 					className="arrival-flowers"
-					src="/media/world/sunflowers.png"
+					src="/media/world/sunflowers.webp"
 					width="1254"
 					height="1254"
 					loading="lazy"
@@ -177,7 +177,7 @@ export function DesktopHome() {
 				/>
 				<ArtworkImage
 					className="arrival-tree"
-					src="/media/world/tree.png"
+					src="/media/world/tree.webp"
 					width="1254"
 					height="1254"
 					loading="lazy"

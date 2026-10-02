@@ -1,12 +1,15 @@
 import "../style/scroll-artwork.css";
+import type { ReactNode } from "react";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { useScrollArtworkController } from "./useScrollArtworkController";
 
 interface Props extends useScrollArtworkController.Props {
 	readonly className: string;
+	/** A composed initial illustration still yields to the offscreen visit progression. */
+	readonly initialIllustration?: ReactNode;
 }
 
-export function ScrollArtwork({ initialSource, variants, className }: Props) {
+export function ScrollArtwork({ initialSource, variants, className, initialIllustration }: Props) {
 	const artwork = useScrollArtworkController({
 		initialSource,
 		variants,
@@ -18,7 +21,11 @@ export function ScrollArtwork({ initialSource, variants, className }: Props) {
 			data-ui="ScrollArtwork"
 		>
 			<div data-ui-layer="current">
-				<ArtworkLayer artwork={artwork.artwork} />
+				{artwork.artwork.source === initialSource && initialIllustration !== undefined ? (
+					initialIllustration
+				) : (
+					<ArtworkLayer artwork={artwork.artwork} />
+				)}
 			</div>
 		</div>
 	);

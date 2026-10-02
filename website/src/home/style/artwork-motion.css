@@ -6,3 +6,22 @@
 		transform: translateY(-12px) rotate(2deg);
 	}
 }
+
+[data-ui="CampArtwork"],
+[data-ui="CampArtwork"] > picture > img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+[data-ui="CampArtwork"] > picture > img {
+	transition: opacity 1200ms ease;
+}
+[data-ui="CampArtwork"] [data-ui-lighting="day"],
+[data-ui="CampArtwork"][data-ui-daytime="true"] [data-ui-lighting="night"] {
+	opacity: 0;
+}
+[data-ui="CampArtwork"][data-ui-daytime="true"] [data-ui-lighting="day"] {
+	opacity: 1;
+}

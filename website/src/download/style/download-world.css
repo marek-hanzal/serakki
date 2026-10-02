@@ -22,29 +22,63 @@
 	transform: rotate(15deg);
 }
 .download-world-portal {
+	position: relative;
+	z-index: 1;
 	display: block;
 	width: 100%;
 	height: 100%;
 	object-fit: contain;
 	filter: drop-shadow(0 22px 28px color-mix(in srgb, var(--color-accent-paper) 18%, transparent));
 }
-.download-world-beagle,
-.download-world-lantern {
+.download-world-cats {
 	position: absolute;
-	height: auto;
-	object-fit: contain;
+	z-index: 2;
+	inset: auto 0 0;
+	height: 32%;
 }
-.download-world-beagle {
-	width: 28%;
+.download-world-cat {
+	position: absolute;
+	width: 32%;
+	height: 100%;
+	object-fit: contain;
 	left: 2%;
 	bottom: 0;
 	transform: rotate(-6deg);
 	filter: drop-shadow(0 10px 16px color-mix(in srgb, var(--color-accent-paper) 20%, transparent));
 }
+.download-world-cat-mirror {
+	left: auto;
+	right: 2%;
+	scale: -1 1;
+}
+.download-world-cats[data-ui-paired="false"] {
+	inset: auto 28% 27%;
+	height: 44%;
+}
+.download-world-cats[data-ui-paired="false"] .download-world-cat {
+	left: 0;
+	width: 100%;
+	transform: none;
+}
+/* Include the incoming pose, but do not wait for the portal's empty upper frame. */
+.download-world-cat-boundary {
+	position: absolute;
+	inset: 27% -2% -2%;
+}
+.download-world-cats[data-ui-paired="false"] ~ .download-world-cat-boundary {
+	bottom: 11%;
+}
+.download-world-cats[data-ui-final="true"] {
+	bottom: 13%;
+}
 .download-world-lantern {
+	position: absolute;
+	height: auto;
+	object-fit: contain;
+	z-index: 0;
 	width: 26%;
-	right: -3%;
-	bottom: 14%;
+	right: -8%;
+	bottom: 24%;
 	transform: rotate(9deg);
 	filter: blur(2px) drop-shadow(0 0 24px var(--color-portal-glow));
 	opacity: 0.7;

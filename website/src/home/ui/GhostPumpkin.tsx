@@ -2,9 +2,9 @@ import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { type EdgeEasterEggPool } from "./EdgeEasterEggPool";
 
 const sources = [
-	"/media/world/ghost.png",
-	"/media/world/lit-carved-pumpkin.png",
-	"/media/world/jack-o-lantern.png",
+	"/media/world/ghost.webp",
+	"/media/world/lit-carved-pumpkin.webp",
+	"/media/world/jack-o-lantern.webp",
 ];
 
 export const ghostPumpkinAnimation = {

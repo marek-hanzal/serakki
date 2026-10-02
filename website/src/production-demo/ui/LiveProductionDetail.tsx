@@ -60,7 +60,7 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 				<ItemArtwork
 					sourceUrl={
 						props.healing
-							? "/media/healing-demo/healing-kit.png"
+							? "/media/healing-demo/healing-kit.webp"
 							: "/media/production-demo/workshop.webp"
 					}
 					size="lg"

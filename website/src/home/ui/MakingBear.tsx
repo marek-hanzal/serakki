@@ -61,10 +61,10 @@ export function MakingBear({ healed }: { readonly healed: boolean }) {
 			<picture data-ui="ArtworkImage">
 				<source
 					media={mobileMediaQuery}
-					srcSet={readMobileArtworkSourceFn("/media/world/teddy-bear.png")}
+					srcSet={readMobileArtworkSourceFn("/media/world/teddy-bear.webp")}
 				/>
 				<motion.img
-					src="/media/world/teddy-bear.png"
+					src="/media/world/teddy-bear.webp"
 					width="1254"
 					height="1254"
 					alt=""
@@ -76,11 +76,11 @@ export function MakingBear({ healed }: { readonly healed: boolean }) {
 			<picture data-ui="ArtworkImage">
 				<source
 					media={mobileMediaQuery}
-					srcSet={readMobileArtworkSourceFn("/media/world/corrupted-teddy-bear.png")}
+					srcSet={readMobileArtworkSourceFn("/media/world/corrupted-teddy-bear.webp")}
 				/>
 				<motion.img
 					ref={corruptedRef}
-					src="/media/world/corrupted-teddy-bear.png"
+					src="/media/world/corrupted-teddy-bear.webp"
 					width="1254"
 					height="1254"
 					alt=""

@@ -35,8 +35,8 @@ export const useProductionDemoController = ({
 				config: GameConfigSchema.parse(healingScenario ? healing : production),
 				getResourceUrlFn: (uid) => {
 					if (!healingScenario) return `/media/production-demo/${uid}.webp`;
-					if (uid === "teddy-bear") return "/media/world/teddy-bear.png";
-					return `/media/healing-demo/${uid}.png`;
+					if (uid === "teddy-bear") return "/media/world/teddy-bear.webp";
+					return `/media/healing-demo/${uid}.webp`;
 				},
 				onFailureFn: failFn,
 			}),

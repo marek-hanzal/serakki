@@ -1,0 +1,22 @@
+/* Native artwork must have its frames before deferred roots load their JavaScript. */
+@import "./mobile-home.css";
+@import "./desktop-home.css";
+@import "./artwork-motion.css";
+@import "./making-bear.css";
+@import "../../scroll-artwork/style/scroll-artwork.css";
+@import "../../download/style/download-world.css";
+@import "../../download/style/download-choices.css";
+
+/* Select the native document with the same width boundary as deferred hydration. */
+.home-viewport-desktop {
+	display: none;
+}
+
+@media (min-width: 1280px) {
+	.home-viewport-desktop {
+		display: block;
+	}
+	.home-viewport-mobile {
+		display: none;
+	}
+}

@@ -145,5 +145,19 @@
 		"title": "A Serakki world",
 		"size": 437638,
 		"version": "50f4aa365714648b1ef4fadd20a54acf244eaf8c878f8054991d8489ff5491db"
+	},
+	{
+		"uid": "apkai01c677b0y8mq57avdaw",
+		"type": "music",
+		"title": "The Tavern At The Crossroads 2",
+		"size": 2734947,
+		"version": "34c81109b029626b0f6ddae38aea44c51f349ed97b3a427015e5dfa71f0f1b39"
+	},
+	{
+		"uid": "rqnaxq061p1er16aa7e8hpgx",
+		"type": "music",
+		"title": "Open Vowels",
+		"size": 2755854,
+		"version": "b31abf5a24689ff4c3a73bdebf451f41de0b6482c7c2e50864e79710b2ea55f6"
 	}
 ]

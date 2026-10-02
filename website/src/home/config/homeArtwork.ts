@@ -1,27 +1,27 @@
 export const heroVariants = {
 	portal: [
 		{
-			source: "/media/world/mining-portal.png",
+			source: "/media/world/mining-portal.webp",
 		},
 	],
 	camp: [
 		{
-			source: "/media/world/gem-mine.png",
+			source: "/media/world/gem-mine.webp",
 		},
 	],
 	cow: [
 		{
-			source: "/media/world/pickaxe.png",
+			source: "/media/world/pickaxe.webp",
 		},
 	],
 };
 
 export const companionVariants = [
 	{
-		source: "/media/world/well-fed-beagle.png",
+		source: "/media/world/well-fed-beagle.webp",
 	},
 	{
-		source: "/media/world/beagle.png",
-		backgroundSource: "/media/world/bio-waste.png",
+		source: "/media/world/beagle.webp",
+		backgroundSource: "/media/world/bio-waste.webp",
 	},
 ];

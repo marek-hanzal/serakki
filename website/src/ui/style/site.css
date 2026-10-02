@@ -65,6 +65,9 @@ nav {
 	background: var(--color-accent);
 	color: var(--color-ink);
 }
+.nav-download-mobile {
+	display: none;
+}
 .release-strip {
 	background: var(--color-accent);
 	color: var(--color-ink);
@@ -651,6 +654,12 @@ picture[data-ui="DesktopDemoImage"] {
 }
 
 @media (width < 1280px) {
+	.nav-download-desktop {
+		display: none;
+	}
+	.nav-download-mobile {
+		display: inline;
+	}
 	body {
 		min-width: 0;
 		font-size: 16px;

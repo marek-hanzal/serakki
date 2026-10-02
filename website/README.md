@@ -85,8 +85,8 @@ A successfully started Cure job crossfades the bear healthy and overrides scroll
 until page refresh or Restock & restart. `DesktopHome` owns the healed state; restarting
 the demo clears it and blends the live scroll contribution back in over 0.8 seconds.
 The normal bear remains until the corrupted image loads, including without JavaScript.
-The experiment scene stops wheel propagation to the canonical canvas camera,
-without preventing the browser’s default scroll; `/game/` keeps its camera zoom.
+Each `BoardDemo` stops wheel propagation to the canonical canvas camera without
+preventing the browser’s default scroll, on both the landing and `/game/`.
 No scroll position is rewritten. `scroll-artwork/ui/ScrollArtwork.tsx` observes
 only its own illustration visibility, without scroll listeners or remote section
 landmarks. Each place declares an ordered list of variants. An illustration must
@@ -99,9 +99,25 @@ user returns during loading. Failed loads preserve the current illustration.
 The companions progress from Puppy With Fawn to Well Fed Beagle, then adult Beagle
 with Bio-Waste behind him. The hero's Forest Portal becomes Mining Portal, Lit Base
 Camp becomes Gem Mine, and Amethyst Cow becomes Pickaxe, each after its own first
-viewed visit. Final variants persist until refresh. Their fixed frames preserve
+viewed visit. The camp's initial illustration uses `home/ui/CampArtwork.tsx`:
+local visitor time from 07:00 inclusive to 17:00 exclusive selects Base Camp without
+a lantern; the remaining hours select Lit Base Camp. Two fixed, responsive picture
+layers blend over 1.2 seconds only after the selected image decodes. Native HTML
+keeps the lit illustration until client time is known. A lightweight timeout rechecks local time roughly once per minute; hidden documents
+suspend it and focus/visibility return rechecks time immediately. Once the viewed camp leaves the viewport, Gem Mine replaces
+the complete lighting component and retires its timer. Final variants persist until refresh. Their fixed frames preserve
 layout; all swaps happen outside the viewport. The original illustrations remain
 in native documents without JavaScript.
+`DownloadWorld` uses the same visit controller: two mirrored British Shorthairs
+become Fighting British Shorthairs in the portal, then British Shorthair Shorn.
+Its `seenRef` tracks the cats' current frame. `offscreenRef` bounds the union of
+current and incoming cat poses rather than the whole portal: the pair-to-fight
+boundary includes the low mirrored cats and the portal center, while fight-to-shorn
+can retire once the shorter path/portal-center region leaves. A fresh geometry check
+still prevents a swap while either pose would be visible. Seeing the portal alone
+cannot advance the cats. The shorn cat sits lower, midway down the stepping-stone
+path, and persists until refresh. Other scroll artwork keeps its original host
+boundary when no `offscreenRef` is supplied.
 Below 1280px the landing keeps its native copy, links, illustrated journey, scroll
 artwork progression, bear corruption and four independent animation pools. Boards,
 production lines and the embedded Editor are omitted from the mobile composition.
@@ -109,13 +125,25 @@ Desktop Cure remains part of the production demo; mobile keeps the reversible
 scroll bear rather than adding a replacement crafting interface.
 `Home` puts each root behind a TanStack Start `Hydrate` boundary with its matching
 media strategy and automatic chunk extraction, without prefetching. Only the chosen
-root mounts. Static prerendering emits one complete mobile composition, including
-native text, illustrations and ordinary navigation links, at either viewport size;
-the desktop client replaces it after discovering its viewport. This avoids duplicate
-headings, anchors and hidden desktop markup in the native document.
+root becomes interactive. Static prerendering emits both complete compositions;
+the render-blocking stylesheet selects the visible root at 1280px before first
+paint, so desktop never starts with a mobile layout. The hidden root remains native
+HTML until its media query matches; its JavaScript is not prefetched. Each root has
+its own fragment targets (mobile uses `mobile-` prefixes), preventing hidden markup
+from capturing visible links. Navigation uses CSS-selected ordinary links too,
+including the desktop download anchor before JavaScript loads.
+The landing route links `home/style/home-document.css` directly in its native head.
+It assembles both scoped layouts and the shared illustration frames before first
+paint, independent of deferred JavaScript and development-server CSS discovery.
+Images therefore never appear at their source dimensions while a root loads;
+the mobile and desktop JavaScript boundaries remain separate.
 `viewport/ui/useDesktopViewport.ts` owns the shared 1280px query and live viewport
-subscription. Crossing this boundary retires the current composition and starts a
-fresh one, including its artwork progression and desktop Cure state.
+subscription. Each home root supplies its own server snapshot to preserve native
+HTML during hydration, then gates its complete composition on the live query.
+Crossing the boundary retires the old composition and starts a fresh one, including
+artwork progression and desktop Cure state; hidden hydrated roots retain only their
+viewport subscription. Ordinary route links load native documents; media hydration
+is an initial-document optimization, not a client-navigation exclusion guarantee.
 `DesktopHome` and `GameOverview` also defer application demos with desktop media
 hydration. Each demo gates runtime mounting on the viewport hook: parent updates
 can hydrate a deferred boundary early, so media hydration alone is not an
@@ -207,13 +235,19 @@ Desktop composes `download/ui/DownloadChoices.tsx`
 and `DownloadWorld.tsx` inside its arrival layout. Desktop hero and navigation
 links lead straight to `#download` on the installer cards, below the portal.
 Mac (Apple Silicon), Windows (x64) and Linux (x64, with a separate ARM64 link)
-installers are visible; Mac and Windows also offer ZIP downloads. Mobile composes
+installers are visible; Mac and Windows also offer ZIP downloads. After hydration,
+`DownloadChoices` makes a local, advisory OS estimate from the browser user agent.
+On desktop the matching card moves to the center and gains width, light and weight;
+other installers remain usable. Unknown platforms, Android, iOS (including iPad's
+Mac-like desktop user agent) and ChromeOS keep equal cards. Native HTML also keeps
+all three equal, without extra libraries, network lookups or automatic downloads.
+Mobile composes
 only the illustrated Mini announcement and desktop availability; it does not
 import installer choices. Its hero leads into the game story instead.
 `/download/` provides the same native installer cards on desktop, while its mobile
 layout shows only Mini's description, artwork and computer availability. Native
 desktop navigation without JavaScript reaches this document's installer links.
-The original landing `#download` remains on mobile's availability section.
+Mobile's availability section uses its own `#mobile-download` fragment.
 The arrival animal pool stays at the section edge. Installer links use
 `marek-hanzal/serakki-game/releases/latest/download/` and the unversioned filenames
 published by Release; GitHub resolves the latest public release. There is no
@@ -227,6 +261,10 @@ The separate document owns its Renderer Runtime, Atom registry, memory repositor
 router and application stylesheet; none of those replace the landing's runtime or
 tokens. A curated project uses local artwork and real items, recipes and starting
 Board placements. Authoring saves update the same canonical project and live Board.
+The Music library includes two selected Serakki tracks, The Tavern At The Crossroads 2
+and Open Vowels, with their original Ogg/Opus bytes and titles. The existing Editor
+preview loads audio only when requested and supports playback, seeking and volume.
+The demo has no automatic playlist and publishes no sound effects.
 Native import, Build, MCP and filesystem capabilities are absent. Changes last for
 that document lifetime; a guarded Editor exit reloads only the demo frame.
 
@@ -235,22 +273,19 @@ that document lifetime; a guarded Editor exit reloads only the demo frame.
 `assets/` is a candidate inbox and is never automatically published. Selected,
 web-ready resources live in `public/media/`; everything in `public/` is public.
 Published artwork, screenshots, portraits and demo posters use local WebP renditions.
-Transparent artwork retains alpha. Full-resolution illustrated landing props under
-`public/media/world/` are copied from the official game artwork: Forest Portal,
-Tree, Lit Base Camp, Amethyst Cow, Workshop Portal, House - Tier 1 and Homeland
-Portal, plus Sunflower, Amethyst and Beagle Puppy With Fawn for the illustrated
-experiment scene. Decorative artwork never receives pointer input. These PNG
-assets also include Well Fed Beagle, Mining Portal, Gem Mine, Pickaxe, Teddy Bear
-and Corrupted Faith Bear, Wolf, Sheep, Well Fed Wolf, Flying Pig, Ghost, Lit Carved
-Pumpkin, Jack O Lantern, Bear, Beehive and Bear Chased By Bees. The livestock row
-adds Cow, Pig, Chicken, Goose, Faith Cow, Dirty Pig, Shorn Sheep and Golden Goose;
-companion
-and hero variants are byte-for-byte copies of their `game/serakki/artwork` PNGs.
-Desktop keeps these original PNGs. Each world prop also has a 640px alpha-preserving
-WebP under `public/media/world/mobile/`. `artwork/ui/ArtworkImage.tsx` uses native
-`picture` media selection before hydration; `readMobileArtworkSourceFn` gives
-scene and variant predecoding the same mobile URL, avoiding hidden PNG downloads.
-New world PNGs must include their matching mobile WebP. The two Motion bear layers
+Transparent artwork retains alpha. Illustrated landing props under
+`public/media/world/` are WebP renditions of the official `game/serakki/artwork`
+PNGs; the original game sources remain unchanged. Portals keep their original
+1254px resolution. Large bears, camps, Gem Mine and House use 1024px; smaller
+companions, cats, livestock and atmospheric props use 640px. Desktop renditions
+use WebP quality 86 with lossless alpha (`cwebp -q 86 -m 6 -alpha_q 100 -exact`),
+keeping fine portal detail while dropping oversized full-game PNG downloads.
+The same files serve illustrations, animation predecoding and gameplay demo URLs.
+Each world prop also has its existing 640px alpha-preserving WebP under
+`public/media/world/mobile/`. `artwork/ui/ArtworkImage.tsx` uses native `picture`
+media selection before hydration; `readMobileArtworkSourceFn` gives scene and
+variant predecoding the same mobile URL. New world WebPs must include their
+matching mobile rendition. The two Motion bear layers
 use that same picture selection while retaining image refs and scroll opacity. Highlight illustrations are 384 px for their
 190 px display size; Board textures are 512 px; Board posters are 1400 px wide.
 The hero retains its source dimensions, and the starting-board screenshot is 1600 px
@@ -314,8 +349,9 @@ completion produces a hidden `healing-complete` dummy whose Exists rule disables
 Cure with a short healed hint and hides the kit-crafting line through an authored
 Hide rule. Restocking removes both dummy items with the session and reveals crafting.
 The landing hides default-recipe stars; both healing lines are explicitly non-default.
-Healing artwork uses original
-game PNGs under `public/media/healing-demo` and the existing Teddy Bear image.
+Healing artwork uses alpha-preserving WebPs under `public/media/healing-demo`: the
+large kit is 1024px, ingredient icons are 384px, and Teddy Bear reuses its world
+rendition. Original game PNGs remain outside the public website output.
 `production-demo/config/production.ts` retains the workshop used by `/game/` and the
 Editor seed, with two manual recipes lasting three
 and four seconds, a three-job queue and limited paper, wood and stone. The

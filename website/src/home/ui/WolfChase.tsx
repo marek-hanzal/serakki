@@ -2,9 +2,9 @@ import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { type EdgeEasterEggPool } from "./EdgeEasterEggPool";
 
 const wolfSources = [
-	"/media/world/wolf.png",
-	"/media/world/sheep.png",
-	"/media/world/well-fed-wolf.png",
+	"/media/world/wolf.webp",
+	"/media/world/sheep.webp",
+	"/media/world/well-fed-wolf.webp",
 ];
 
 export const wolfChaseAnimation = {

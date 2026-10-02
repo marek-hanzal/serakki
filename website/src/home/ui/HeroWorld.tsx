@@ -1,3 +1,4 @@
+import { CampArtwork } from "./CampArtwork";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
 import { heroVariants } from "../config/homeArtwork";
@@ -11,24 +12,25 @@ export function HeroWorld() {
 		>
 			<ArtworkImage
 				className="hero-tree"
-				src="/media/world/tree.png"
+				src="/media/world/tree.webp"
 				width="1254"
 				height="1254"
 				alt=""
 			/>
 			<ScrollArtwork
 				className="hero-portal"
-				initialSource="/media/world/forest-portal.png"
+				initialSource="/media/world/forest-portal.webp"
 				variants={heroVariants.portal}
 			/>
 			<ScrollArtwork
 				className="hero-camp"
-				initialSource="/media/world/lit-base-camp.png"
+				initialSource="/media/world/lit-base-camp.webp"
+				initialIllustration={<CampArtwork />}
 				variants={heroVariants.camp}
 			/>
 			<ScrollArtwork
 				className="hero-cow"
-				initialSource="/media/world/amethyst-cow.png"
+				initialSource="/media/world/amethyst-cow.webp"
 				variants={heroVariants.cow}
 			/>
 		</div>

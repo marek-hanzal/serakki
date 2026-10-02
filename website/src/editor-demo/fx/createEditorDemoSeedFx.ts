@@ -21,6 +21,9 @@ import resources from "../config/resources.json";
 const projectId = "website-editor-playground";
 const projectTitle = "A small world. Your questionable rules.";
 
+const readDemoResourceUrlFn = (resource: ProjectResourceSchema.Type) =>
+	`/media/editor-demo/${resource.uid}.${resource.type === "music" ? "ogg" : "webp"}`;
+
 const supplyLineFn = ({
 	uid,
 	title,
@@ -315,7 +318,7 @@ export const createEditorDemoSeedFx = Effect.fn("createEditorDemoSeedFx")(functi
 			provenance: prepareGameSourceProvenanceFn(provenance),
 			resources: admitted.resources.map((resource) => ({
 				...resource,
-				path: `/media/editor-demo/${resource.uid}.webp`,
+				path: readDemoResourceUrlFn(resource),
 			})),
 		}),
 	];
@@ -361,7 +364,7 @@ export const createEditorDemoSeedFx = Effect.fn("createEditorDemoSeedFx")(functi
 				version: resource.version,
 			},
 			source: {
-				url: `/media/editor-demo/${resource.uid}.webp`,
+				url: readDemoResourceUrlFn(resource),
 			},
 		})),
 	} satisfies createMemoryProjectRepositoryFx.Props;

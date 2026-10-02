@@ -3,10 +3,8 @@ import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import type { ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { About } from "../../about/ui/About";
-import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
 
 export function SiteShell({ children }: { readonly children: ReactNode }) {
-	const desktop = useDesktopViewport();
 	const home = useRouterState({
 		select: (state) => state.location.pathname === "/",
 	});
@@ -24,10 +22,16 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 				</a>
 				<nav>
 					<a
-						className="nav-download"
-						href={home && desktop ? "#download" : "/download/"}
+						className="nav-download nav-download-desktop"
+						href={home ? "#download" : "/download/"}
 					>
-						{desktop ? "Download ↓" : "Serakki Mini"}
+						Download ↓
+					</a>
+					<a
+						className="nav-download nav-download-mobile"
+						href="/download/"
+					>
+						Serakki Mini
 					</a>
 					<a href="/game/">The game</a>
 					<a href="/editor/">The Editor</a>
@@ -47,7 +51,7 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 						<div className="maker-atmosphere">
 							<ArtworkImage
 								className="maker-lantern"
-								src="/media/world/lantern.png"
+								src="/media/world/lantern.webp"
 								width="1254"
 								height="1254"
 								loading="lazy"
@@ -55,7 +59,7 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 							/>
 							<ArtworkImage
 								className="maker-tree"
-								src="/media/world/tree.png"
+								src="/media/world/tree.webp"
 								width="1254"
 								height="1254"
 								loading="lazy"

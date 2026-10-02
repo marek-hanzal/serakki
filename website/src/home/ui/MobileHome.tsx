@@ -1,5 +1,4 @@
-import "../style/mobile-home.css";
-import "../style/artwork-motion.css";
+import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { DownloadWorld } from "../../download/ui/DownloadWorld";
 import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
@@ -12,6 +11,11 @@ import { curiosityPool, makingPool, authoringPool, arrivalPool } from "./homeAni
 
 /** Mobile owns its reading order and illustration frames; it never composes application demos. */
 export function MobileHome() {
+	const desktop = useDesktopViewport();
+	return desktop ? null : <MobileHomeContent />;
+}
+
+function MobileHomeContent() {
 	return (
 		<div
 			className="home-mobile"
@@ -25,7 +29,7 @@ export function MobileHome() {
 					<HeroInvitation>
 						<a
 							className="button"
-							href="#game"
+							href="#mobile-game"
 						>
 							Explore Serakki <span>↓</span>
 						</a>
@@ -35,12 +39,12 @@ export function MobileHome() {
 			</section>
 			<section
 				className="mobile-curiosity"
-				id="game"
+				id="mobile-game"
 				data-ui="MobileCuriosity"
 			>
 				<ArtworkImage
 					className="mobile-sunflowers"
-					src="/media/world/sunflowers.png"
+					src="/media/world/sunflowers.webp"
 					width="1254"
 					height="1254"
 					loading="lazy"
@@ -48,7 +52,7 @@ export function MobileHome() {
 				/>
 				<div
 					className="mobile-story"
-					id="gameplay"
+					id="mobile-gameplay"
 				>
 					<h2>
 						Put things together.
@@ -62,7 +66,7 @@ export function MobileHome() {
 				</div>
 				<ScrollArtwork
 					className="mobile-companions"
-					initialSource="/media/world/puppy-with-fawn.png"
+					initialSource="/media/world/puppy-with-fawn.webp"
 					variants={companionVariants}
 				/>
 				<EdgeEasterEggPool
@@ -88,7 +92,7 @@ export function MobileHome() {
 				<div className="mobile-habitat">
 					<ArtworkImage
 						className="mobile-house"
-						src="/media/world/house.png"
+						src="/media/world/house.webp"
 						width="1254"
 						height="1254"
 						loading="lazy"
@@ -103,7 +107,7 @@ export function MobileHome() {
 			</section>
 			<section
 				className="mobile-authoring"
-				id="editor"
+				id="mobile-editor"
 				data-ui="MobileAuthoring"
 			>
 				<div className="mobile-story">
@@ -120,7 +124,7 @@ export function MobileHome() {
 				<div className="mobile-workshop-scene">
 					<ArtworkImage
 						className="mobile-workshop"
-						src="/media/world/workshop-portal.png"
+						src="/media/world/workshop-portal.webp"
 						width="1254"
 						height="1254"
 						loading="lazy"
@@ -128,7 +132,7 @@ export function MobileHome() {
 					/>
 					<ArtworkImage
 						className="mobile-flying-pig"
-						src="/media/world/flying-pig.png"
+						src="/media/world/flying-pig.webp"
 						width="1254"
 						height="1254"
 						loading="lazy"
@@ -143,7 +147,7 @@ export function MobileHome() {
 				</a>
 				<div
 					className="mobile-agent"
-					id="agents"
+					id="mobile-agents"
 				>
 					<img
 						src="/media/agents/openai-blossom-white.svg"
@@ -170,7 +174,7 @@ export function MobileHome() {
 			</section>
 			<section
 				className="mobile-arrival"
-				id="download"
+				id="mobile-download"
 				data-ui="MobileArrival"
 			>
 				<div className="mobile-story">
