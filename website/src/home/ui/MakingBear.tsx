@@ -1,3 +1,4 @@
+import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import "../style/making-bear.css";
 import { mobileMediaQuery } from "../../viewport/ui/useDesktopViewport";
 import { readMobileArtworkSourceFn } from "../../artwork/fn/readMobileArtworkSourceFn";
@@ -61,10 +62,10 @@ export function MakingBear({ healed }: { readonly healed: boolean }) {
 			<picture data-ui="ArtworkImage">
 				<source
 					media={mobileMediaQuery}
-					srcSet={readMobileArtworkSourceFn("/media/world/teddy-bear.webp")}
+					srcSet={readMobileArtworkSourceFn(readWebsiteImageSourceFn("animal"))}
 				/>
 				<motion.img
-					src="/media/world/teddy-bear.webp"
+					src={readWebsiteImageSourceFn("animal")}
 					width="1254"
 					height="1254"
 					alt=""
@@ -78,11 +79,11 @@ export function MakingBear({ healed }: { readonly healed: boolean }) {
 			<picture data-ui="ArtworkImage">
 				<source
 					media={mobileMediaQuery}
-					srcSet={readMobileArtworkSourceFn("/media/world/corrupted-teddy-bear.webp")}
+					srcSet={readMobileArtworkSourceFn(readWebsiteImageSourceFn("animal-corrupted"))}
 				/>
 				<motion.img
 					ref={corruptedRef}
-					src="/media/world/corrupted-teddy-bear.webp"
+					src={readWebsiteImageSourceFn("animal-corrupted")}
 					width="1254"
 					height="1254"
 					alt=""

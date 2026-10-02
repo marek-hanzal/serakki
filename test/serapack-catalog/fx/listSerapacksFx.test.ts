@@ -20,6 +20,7 @@ describe("listSerapacksFx", () => {
 				filename: "package%3Acatalog.serapack",
 				contentHash: "a".repeat(64),
 				title: "Catalog",
+				runtime: "game" as const,
 				version: "1.0",
 				serakki: SerakkiAppVersion,
 				projectRevision: 1,
@@ -38,6 +39,7 @@ describe("listSerapacksFx", () => {
 		).resolves.toEqual([
 			expect.objectContaining({
 				packageId: "package:catalog",
+				runtime: "game",
 				source: "user",
 				overridesBundled: true,
 			}),
@@ -51,6 +53,7 @@ describe("listSerapacksFx", () => {
 				filename: "package%3Afallback.serapack",
 				contentHash: "a".repeat(64),
 				title: "Bundled",
+				runtime: "mini" as const,
 				version: "1.0",
 				serakki: SerakkiAppVersion,
 				projectRevision: 1,
@@ -65,6 +68,7 @@ describe("listSerapacksFx", () => {
 				filename: "package%3Afallback.serapack",
 				contentHash: "b".repeat(64),
 				title: "Invalid",
+				runtime: "mini" as const,
 				version: "invalid",
 				serakki: SerakkiAppVersion,
 				projectRevision: 1,

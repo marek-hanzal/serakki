@@ -5,6 +5,8 @@ import { CatchBoundary } from "@tanstack/react-router";
 import { RotateCcw } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import type { DemoBoardKind } from "../fx/createDemoBoardFx";
+import { websitePlayground } from "../../playground/config/websitePlayground";
+import { readWebsiteBindingIssueFn } from "../../playground/fn/readWebsiteBindingIssueFn";
 
 function BoardSession({ demo }: { readonly demo: DemoBoardKind }) {
 	// Remounting retries a rejected lazy import as well as replacing the session.
@@ -40,6 +42,39 @@ export function BoardDemo({
 	const { hostRef, admitted } = useNearViewportAdmission(desktop);
 	const [generation, setGeneration] = useState(0);
 	const [started, setStarted] = useState(false);
+	const issue = readWebsiteBindingIssueFn(websitePlayground, {
+		kind: "board",
+		slot: demo,
+	});
+	let content = (
+		<DesktopDemoImage
+			src={poster}
+			width="1400"
+			height="907"
+			loading="lazy"
+			alt={alt}
+		/>
+	);
+	if (issue !== undefined)
+		content = (
+			<div
+				className="live-board"
+				data-ui="WebsiteBindingIssue"
+			>
+				<p className="demo-board-status">{issue}</p>
+			</div>
+		);
+	else if ((started || admitted) && desktop)
+		content = (
+			<CatchBoundary
+				key={`${demo}:${generation}`}
+				getResetKey={() => generation}
+				errorComponent={BoardFailure}
+				onCatch={(cause) => console.error("Demo Board failed.", cause)}
+			>
+				<BoardSession demo={demo} />
+			</CatchBoundary>
+		);
 	return (
 		<div
 			ref={hostRef}
@@ -51,26 +86,7 @@ export function BoardDemo({
 				event.stopPropagation();
 			}}
 		>
-			<div className="demo-board-frame">
-				{(!started && !admitted) || !desktop ? (
-					<DesktopDemoImage
-						src={poster}
-						width="1400"
-						height="907"
-						loading="lazy"
-						alt={alt}
-					/>
-				) : (
-					<CatchBoundary
-						key={`${demo}:${generation}`}
-						getResetKey={() => generation}
-						errorComponent={BoardFailure}
-						onCatch={(cause) => console.error("Demo Board failed.", cause)}
-					>
-						<BoardSession demo={demo} />
-					</CatchBoundary>
-				)}
-			</div>
+			<div className="demo-board-frame">{content}</div>
 			<div className="board-demo-controls flex justify-end pt-1 pr-6">
 				<button
 					className="inline-flex items-center gap-1.5"

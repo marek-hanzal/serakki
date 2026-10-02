@@ -1,3 +1,4 @@
+import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 export function EditorOverview({ heading: Heading = "h2" }: { readonly heading?: "h1" | "h2" }) {
 	return (
 		<section
@@ -24,7 +25,7 @@ export function EditorOverview({ heading: Heading = "h2" }: { readonly heading?:
 			<div className="editor-preview">
 				<img
 					className="editor-screenshot"
-					src="/media/editor.webp"
+					src={readWebsiteImageSourceFn("editor")}
 					width="1225"
 					height="768"
 					loading="lazy"

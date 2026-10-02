@@ -1,3 +1,4 @@
+import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import { CampArtwork } from "./CampArtwork";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
@@ -12,7 +13,7 @@ export function HeroWorld() {
 		>
 			<ArtworkImage
 				className="hero-tree"
-				src="/media/world/tree.webp"
+				src={readWebsiteImageSourceFn("world-tree")}
 				width="1254"
 				height="1254"
 				alt=""
@@ -21,18 +22,18 @@ export function HeroWorld() {
 				className="hero-portal"
 				loading="eager"
 				fetchPriority="high"
-				initialSource="/media/world/forest-portal.webp"
+				initialSource={readWebsiteImageSourceFn("world-forest-portal")}
 				variants={heroVariants.portal}
 			/>
 			<ScrollArtwork
 				className="hero-camp"
-				initialSource="/media/world/base-camp.webp"
+				initialSource={readWebsiteImageSourceFn("world-base-camp")}
 				initialIllustration={<CampArtwork />}
 				variants={heroVariants.camp}
 			/>
 			<ScrollArtwork
 				className="hero-cow"
-				initialSource="/media/world/amethyst-cow.webp"
+				initialSource={readWebsiteImageSourceFn("world-amethyst-cow")}
 				variants={heroVariants.cow}
 			/>
 		</div>

@@ -1,16 +1,17 @@
 import { Effect, Exit, Scope } from "effect";
 
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
 import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { createDemoGameFx } from "../../demo-game/fx/createDemoGameFx";
-import campfire from "../config/campfire.json";
-import tools from "../config/tools.json";
-import water from "../config/water.json";
-import animals from "../config/animals.json";
+import {
+	readWebsiteResourceUrlFn,
+	websitePlayground,
+} from "../../playground/config/websitePlayground";
+import { readPlaygroundConfigFn } from "../../playground/fn/readPlaygroundConfigFn";
+import type { WebsiteBindingsSchema } from "../../playground/schema/WebsiteBindingsSchema";
 
-export type DemoBoardKind = "campfire" | "tools" | "water" | "animals";
+export type DemoBoardKind = keyof WebsiteBindingsSchema.Type["boards"];
 
 interface Props {
 	readonly host: HTMLElement;
@@ -18,13 +19,6 @@ interface Props {
 	readonly dragThreshold: number;
 	readonly demo: DemoBoardKind;
 }
-
-const configurations = {
-	campfire,
-	tools,
-	water,
-	animals,
-};
 
 export interface DemoBoard {
 	readonly closeFx: Effect.Effect<void>;
@@ -34,12 +28,16 @@ export interface DemoBoard {
 export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
 	({ host, onFailureFn, dragThreshold, demo }: Props) =>
 		Effect.gen(function* () {
+			const templateUid = websitePlayground.boards[demo];
+			if (templateUid === undefined)
+				return yield* Effect.fail(new Error(`Missing Board binding ${demo}.`));
 			const scope = yield* Scope.make();
 			const acquireFx = Effect.gen(function* () {
 				const demoGame = yield* Effect.acquireRelease(
 					createDemoGameFx({
-						config: GameConfigSchema.parse(configurations[demo]),
-						getResourceUrlFn: (uid) => `/media/board-demo/${uid}.webp`,
+						config: readPlaygroundConfigFn(websitePlayground.config, templateUid),
+						resources: websitePlayground.resources,
+						getResourceUrlFn: readWebsiteResourceUrlFn,
 						onFailureFn,
 					}),
 					(created) => created.closeFx,

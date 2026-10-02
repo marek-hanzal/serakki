@@ -56,6 +56,7 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 		filename: "test.serapack",
 		contentHash: "a".repeat(64),
 		title: config.meta.title,
+		runtime: "mini" as const,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,

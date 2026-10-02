@@ -4,7 +4,7 @@ import { Cause, Effect, Exit } from "effect";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import { SerakkiWindowTitle } from "~shared/SerakkiAppMetadata";
+import { SerakkiWindowTitle } from "~/application-build/constant/SerakkiWindowTitle";
 import { bootstrapSerapackCatalogFx } from "~/serapack-catalog/fx/bootstrapSerapackCatalogFx";
 import { bootstrapRendererLifecycleFx } from "~/application-runtime/fx/bootstrapRendererLifecycleFx";
 import { bootstrapRendererControlledCloseFx } from "~/application-runtime/fx/bootstrapRendererControlledCloseFx";

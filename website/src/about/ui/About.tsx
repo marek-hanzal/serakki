@@ -1,3 +1,4 @@
+import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 export function About() {
 	return (
 		<div
@@ -9,7 +10,7 @@ export function About() {
 				id="about"
 			>
 				<img
-					src="/media/marek.webp"
+					src={readWebsiteImageSourceFn("marek")}
 					width="480"
 					height="640"
 					loading="lazy"

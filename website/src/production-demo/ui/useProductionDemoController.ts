@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createDemoGameFx, type DemoGame } from "../../demo-game/fx/createDemoGameFx";
 import { WebsiteRuntime } from "../../website-runtime/service/WebsiteRuntime";
-import { production } from "../config/production";
-import { cureLineUid, healing } from "../config/healing";
+import {
+	readWebsiteResourceUrlFn,
+	websitePlayground,
+} from "../../playground/config/websitePlayground";
+import { readPlaygroundConfigFn } from "../../playground/fn/readPlaygroundConfigFn";
 
 export namespace useProductionDemoController {
 	export interface Props {
@@ -24,7 +26,9 @@ export const useProductionDemoController = ({
 }: useProductionDemoController.Props): useProductionDemoController.Output => {
 	const [session, setSession] = useState<DemoGame>();
 	const [failed, setFailed] = useState(false);
+	const binding = healingScenario ? websitePlayground.lines.home : websitePlayground.lines.game;
 	useEffect(() => {
+		if (binding === undefined) return;
 		let active = true;
 		let acquired: DemoGame | undefined;
 		const failFn = () => {
@@ -32,12 +36,9 @@ export const useProductionDemoController = ({
 		};
 		void WebsiteRuntime.runPromise(
 			createDemoGameFx({
-				config: GameConfigSchema.parse(healingScenario ? healing : production),
-				getResourceUrlFn: (uid) => {
-					if (!healingScenario) return `/media/production-demo/${uid}.webp`;
-					if (uid === "teddy-bear") return "/media/world/teddy-bear.webp";
-					return `/media/healing-demo/${uid}.webp`;
-				},
+				config: readPlaygroundConfigFn(websitePlayground.config, binding.boardUid),
+				resources: websitePlayground.resources,
+				getResourceUrlFn: readWebsiteResourceUrlFn,
 				onFailureFn: failFn,
 			}),
 		)
@@ -55,27 +56,32 @@ export const useProductionDemoController = ({
 				);
 		};
 	}, [
-		healingScenario,
+		binding?.boardUid,
 	]);
 	const ownerItemId = session?.game
 		.getSnapshotFn()
-		.items.find((item) => item.item.uid === "workshop")?.id;
+		.items.find((item) => item.item.uid === binding?.itemUid)?.id;
 	useEffect(() => {
-		if (!healingScenario || session === undefined || ownerItemId === undefined) return;
+		if (
+			binding?.onStartLineUid === undefined ||
+			session === undefined ||
+			ownerItemId === undefined
+		)
+			return;
 		return session.game.subscribeEventsFn(({ events }) => {
-			// A started job confirms the engine consumed the kit; rejected clicks cannot heal the bear.
+			// A started job confirms the engine consumed the kit; rejected clicks cannot change the animal pose.
 			if (
 				events.some(
 					(event) =>
 						event.type === "job:started" &&
 						event.ownerItemId === ownerItemId &&
-						event.lineUid === cureLineUid,
+						event.lineUid === binding?.onStartLineUid,
 				)
 			)
 				onCureFn?.();
 		});
 	}, [
-		healingScenario,
+		binding?.onStartLineUid,
 		session,
 		ownerItemId,
 		onCureFn,

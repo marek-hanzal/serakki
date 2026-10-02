@@ -53,6 +53,7 @@ const setupFn = async (installedMajor?: number) => {
 					{
 						packageId: project.projectId,
 						title: "Installed",
+						runtime: "mini" as const,
 						version: `${installedMajor}.0`,
 						contentHash: "a".repeat(64),
 						projectRevision: project.revision,
@@ -69,6 +70,7 @@ const setupFn = async (installedMajor?: number) => {
 				const descriptor: SerapackDescriptor = {
 					packageId: project.projectId,
 					title: "Installed",
+					runtime: "mini" as const,
 					version: layout.manifest.version,
 					contentHash: layout.contentHash,
 					projectRevision: layout.manifest.projectRevision,

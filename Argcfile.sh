@@ -928,13 +928,20 @@ package-linux-arm64() {
 	package_linux_artifacts arm64
 }
 
+# @cmd Build and extract the authored website playground and prepare web media
+website:prepare() {
+	tsx website/build/main.ts
+}
+
 # @cmd Develop the website from current source
 website:dev() {
+	website:prepare || return $?
 	(cd website && vite --host 127.0.0.1 --port 4173 --strictPort)
 }
 
 # @cmd Prerender and typecheck the static website
 website:build() {
+	website:prepare || return $?
 	(cd website && vite build)
 	(cd website && vite build --config editor-demo.vite.config.ts)
 	tsc -p website/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
@@ -948,6 +955,11 @@ website:check() {
 	website:build
 	depcruise website/src website/vite.config.ts --ts-config "$PWD/website/tsconfig.json" --output-type err-long
 	jscpd --config jscpd.json website/src
+}
+
+# @cmd Format website source and build tooling
+website:format() {
+	biome format --write website
 }
 
 # @cmd Build current website source and serve the static documents

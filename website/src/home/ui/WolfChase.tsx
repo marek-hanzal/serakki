@@ -1,10 +1,11 @@
+import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { type EdgeEasterEggPool } from "./EdgeEasterEggPool";
 
 const wolfSources = [
-	"/media/world/wolf.webp",
-	"/media/world/sheep.webp",
-	"/media/world/well-fed-wolf.webp",
+	readWebsiteImageSourceFn("world-wolf"),
+	readWebsiteImageSourceFn("world-sheep"),
+	readWebsiteImageSourceFn("world-well-fed-wolf"),
 ];
 
 export const wolfChaseAnimation = {

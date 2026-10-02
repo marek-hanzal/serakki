@@ -17,6 +17,7 @@ const testSerapack = {
 	packageId: "package:test",
 	contentHash: "0".repeat(64),
 	title: "Test",
+	runtime: "mini" as const,
 	version: "1.0",
 	serakki: "1",
 	projectRevision: 1,

@@ -1,3 +1,4 @@
+import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { DownloadWorld } from "../../download/ui/DownloadWorld";
@@ -44,7 +45,7 @@ function MobileHomeContent() {
 			>
 				<ArtworkImage
 					className="mobile-sunflowers"
-					src="/media/world/sunflowers.webp"
+					src={readWebsiteImageSourceFn("world-sunflowers")}
 					width="1254"
 					height="1254"
 					loading="lazy"
@@ -66,7 +67,7 @@ function MobileHomeContent() {
 				</div>
 				<ScrollArtwork
 					className="mobile-companions"
-					initialSource="/media/world/puppy-with-fawn.webp"
+					initialSource={readWebsiteImageSourceFn("world-puppy-with-fawn")}
 					variants={companionVariants}
 				/>
 				<EdgeEasterEggPool
@@ -92,7 +93,7 @@ function MobileHomeContent() {
 				<div className="mobile-habitat">
 					<ArtworkImage
 						className="mobile-house"
-						src="/media/world/house.webp"
+						src={readWebsiteImageSourceFn("world-house")}
 						width="1254"
 						height="1254"
 						loading="lazy"
@@ -124,7 +125,7 @@ function MobileHomeContent() {
 				<div className="mobile-workshop-scene">
 					<ArtworkImage
 						className="mobile-workshop"
-						src="/media/world/workshop-portal.webp"
+						src={readWebsiteImageSourceFn("world-workshop-portal")}
 						width="1254"
 						height="1254"
 						loading="lazy"
@@ -132,7 +133,7 @@ function MobileHomeContent() {
 					/>
 					<ArtworkImage
 						className="mobile-flying-pig"
-						src="/media/world/flying-pig.webp"
+						src={readWebsiteImageSourceFn("world-flying-pig")}
 						width="1254"
 						height="1254"
 						loading="lazy"

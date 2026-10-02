@@ -2,7 +2,7 @@ import { app, BrowserWindow, ipcMain, Menu, screen } from "electron";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Effect, Exit } from "effect";
-import { SerakkiWindowTitle } from "~shared/SerakkiAppMetadata";
+import { SerakkiWindowTitle } from "~/application-build/constant/SerakkiWindowTitle";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
 import { ElectronMainError } from "./ElectronMainError";
 import { registerControlledWindowCloseFx } from "./registerControlledWindowCloseFx";

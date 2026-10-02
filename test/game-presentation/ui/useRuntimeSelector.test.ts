@@ -37,6 +37,7 @@ const makeTestGameFx = Effect.fn("makeRuntimeSelectorTestGameFx")(
 					packageId,
 					contentHash: `content:${packageId}`,
 					title: testSerapackConfig.meta.title,
+					runtime: "mini" as const,
 					version: "1.0",
 					serakki: SerakkiAppVersion,
 					projectRevision: 1,

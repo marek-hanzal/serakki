@@ -1,10 +1,11 @@
+import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { type EdgeEasterEggPool } from "./EdgeEasterEggPool";
 
 const sources = [
-	"/media/world/ghost.webp",
-	"/media/world/lit-carved-pumpkin.webp",
-	"/media/world/jack-o-lantern.webp",
+	readWebsiteImageSourceFn("world-ghost"),
+	readWebsiteImageSourceFn("world-lit-carved-pumpkin"),
+	readWebsiteImageSourceFn("world-jack-o-lantern"),
 ];
 
 export const ghostPumpkinAnimation = {

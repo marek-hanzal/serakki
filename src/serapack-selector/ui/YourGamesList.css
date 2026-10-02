@@ -149,3 +149,22 @@
 	border-color: var(--ak-accent);
 	background: color-mix(in srgb, var(--ak-accent) 10%, var(--ak-surface));
 }
+
+[data-ui="YourGamesRow"][data-ui-locked="true"] {
+	opacity: 0.65;
+}
+
+[data-ui="YourGamesRow"][data-ui-locked="true"] .your-games-preview {
+	filter: saturate(0.35);
+}
+
+.your-games-card-lock {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	background: color-mix(in srgb, var(--ak-surface) 80%, transparent);
+}

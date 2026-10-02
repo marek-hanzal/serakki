@@ -104,6 +104,7 @@ const defaultDescriptor = {
 	filename: "game.serapack",
 	contentHash: "a".repeat(64),
 	title: "Selected mini game",
+	runtime: "mini" as const,
 	version: "1.0",
 	serakki: "0.5.2",
 	projectRevision: 1,

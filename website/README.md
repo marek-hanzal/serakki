@@ -6,30 +6,10 @@ package manager, font provider, analytics, external embeds, CDN, or runtime API 
 
 ## Commands and delivery
 
-Run commands from the repository root through `argc`:
-
-- `argc website:dev` starts the source development server on port 4173.
-- `argc website:build` prerenders the declared documents, then typechecks the site.
-- `argc website:check` runs Biome, builds/typechecks, checks dependencies, and rejects duplicate code.
-- `argc website:preview` builds current source and serves only `.out/website/client`
-  on http://127.0.0.1:4173/ with a plain static file server; `--port` allows a
-  separate preview alongside the development server.
-
-The Website workflow checks, builds, and publishes only by manual dispatch:
-select **Run workflow → Branch** in GitHub Actions,
-or run `gh workflow run website.yml --ref <branch>`. The workflow must exist
-on the default branch for GitHub to expose its manual trigger, and the selected
-branch must contain it. The build checks and prerenders the selected run's exact
-commit, then publishes only `.out/website/client` into `marek-hanzal/serakki-game`
-on `gh-pages`. It reuses `SERAKKI_GAME_RELEASE_TOKEN` with Contents write access to
-that public repository. The push triggers its existing Pages deployment; releases
-preserve the custom domain through `CNAME` and bypass Jekyll with `.nojekyll`.
-Identical builds produce no new commit. Publication runs share one concurrency
-group and do not cancel a running release. Game releases and source pushes never
-trigger Website. No production Node server is needed.
-The site targets the official domain https://serakki.dev/
-at its origin root. Repository-subpath hosting would require changing the Vite
-base, public URLs, router basepath, and SEO metadata together.
+[DEVELOPMENT.md](../DEVELOPMENT.md#website) owns website commands and delivery. The
+manual Website workflow publishes static documents from the selected branch to
+`marek-hanzal/serakki-game` Pages at https://serakki.dev/. No production Node server
+or runtime content API is needed.
 
 ## Documents and ownership
 
@@ -77,7 +57,7 @@ Desktop composes playable experiments, production and Editor authoring; mobile
 composes the illustrated story without application demos or their accompanying verse. Its chrome overrides are scoped to
 `body:has(.home)`; the other documents retain their own layouts. Decorative motion
 uses optional native view timelines and no hidden-on-entry content. The production
-scene's right background layers Teddy Bear and Corrupted Faith Bear in one fixed
+scene's right background layers the Introduction-bound `animal` and `animal-corrupted` illustrations in one fixed
 frame. `home/ui/MakingBear.tsx` binds their complementary opacity to Motion scroll
 values: normal when the frame enters the lower viewport, corrupted as it passes
 toward the top. Scrolling back reverses the blend; it never queues or awaits viewing.
@@ -275,108 +255,104 @@ Editor. Hover gently enlarges and straightens the whole frame. Its fixed desktop
 viewport scales into the illustration without changing the Editor's layout.
 The separate document owns its Renderer Runtime, Atom registry, memory repository,
 router and application stylesheet; none of those replace the landing's runtime or
-tokens. A curated project uses local artwork and real items, recipes and starting
-Board placements. Authoring saves update the same canonical project and live Board.
+tokens. The authored web project provides packed artwork, Items, recipes and Template
+placements. Authoring saves update the same canonical project and live Board.
 The Music library includes two selected Serakki tracks, The Tavern At The Crossroads 2
 and Open Vowels, with their original Ogg/Opus bytes and titles. The existing Editor
 preview loads audio only when requested and supports playback, seeking and volume.
-The demo has no automatic playlist and publishes no sound effects.
+The demo has no automatic playlist. Its resource library follows the authored pack.
 Native import, Build, MCP and filesystem capabilities are absent. Changes last for
 that document lifetime; a guarded Editor exit reloads only the demo frame.
 
-## Media
+## Authored playground and media
 
-`assets/` is a candidate inbox and is never automatically published. Selected,
-web-ready resources live in `public/media/`; everything in `public/` is public.
-Published artwork, screenshots, portraits and demo posters use local WebP renditions.
-Transparent artwork retains alpha. Illustrated landing props under
-`public/media/world/` are WebP renditions of the official `game/serakki/artwork`
-PNGs; the original game sources remain unchanged. Portals keep their original
-1254px resolution. Large bears, camps, Gem Mine and House use 1024px; smaller
-companions, cats, livestock and atmospheric props use 640px. Desktop renditions
-use WebP quality 86 with lossless alpha (`cwebp -q 86 -m 6 -alpha_q 100 -exact`),
-keeping fine portal detail while dropping oversized full-game PNG downloads.
-The same files serve illustrations, animation predecoding and gameplay demo URLs.
-Each world prop also has its existing 640px alpha-preserving WebP under
-`public/media/world/mobile/`. `artwork/ui/ArtworkImage.tsx` uses native `picture`
-media selection before hydration; `readMobileArtworkSourceFn` gives scene and
-variant predecoding the same mobile URL. New world WebPs must include their
-matching mobile rendition. The two Motion bear layers
-use that same picture selection while retaining image refs and scroll opacity. Highlight illustrations are 384 px for their
-190 px display size; Board textures are 512 px; Board posters are 1400 px wide.
-The hero retains its source dimensions, and the starting-board screenshot is 1600 px
-wide. A separate 1200 × 785 JPEG composited over the canvas color serves social
-previews; icon PNGs remain native. Replaced full-size PNG/JPEG files are removed
-from `public/`, with their sources retained in Git history or the official game.
-The favicon ICO contains only the original 16, 32 and 48 px frames; larger icons
-are separate PNGs for touch and installation surfaces.
-The agent section uses the unmodified white OpenAI Blossom SVG from the
-[official logo pack](https://cdn.openai.com/brand/OpenAI-Logos-2025.zip), hosted locally
-and loaded lazily, linking to the ChatGPT homepage. OpenAI and ChatGPT are trademarks of OpenAI; usage follows its
-[brand guidelines](https://openai.com/brand/). This identifies the discussed service,
-not a partnership or endorsement. Anthropic and Gemini logos are omitted because
-permission for this website has not been established.
-The long gameplay sample remains the complete recording and loads on demand.
-On desktop, all four short examples are interactive Boards: `board-demo/ui/BoardDemo.tsx` keeps
-a prerendered poster and lazily loads `LiveBoard` automatically on near-viewport admission.
-Its Reset control creates a fresh session and retries the lazy import. A Board-local
-error boundary isolates import, render, startup and reported Engine/Pixi failures
-from the document and other demos; unmounting releases the failed scene.
-The landing page composes only the fire and tools examples into a curiosity scene. `/game/` retains all four examples and its original alternating order.
-`demo-game/fx/createDemoGameFx.ts` owns a canonical in-memory Game Session and
-explicit local artwork URLs. `board-demo/fx/createDemoBoardFx.ts` adds the shared Pixi scene
-and local textures in one scope, released in reverse dependency order.
-Restart and navigation dispose the previous Board; no save capability is installed.
-`board-demo/config/campfire.json` owns the fire scenario with three-second burning
-durations. `board-demo/config/tools.json` places scissors, a dirty brush and bristles
-in one horizontal row. Cutting the dirty brush produces dirty scissors and a
-trimmed dirty brush; fresh bristles restore the brush. `board-demo/config/water.json`
-keeps the literal water-bucket-on-empty-well interaction.
-`board-demo/config/animals.json` combines a beagle puppy and a fawn; interval
-events, lifetimes and expiry outcomes are omitted from this website-only scenario
-so the animals remain in their displayed states. Each demo has its own session
-and a poster captured from its initial Board. Replaced recordings are removed. Selected
-artwork in `public/media/board-demo` comes from the official game; it is public
-website media and is not read by the application. `WebsiteRuntime` is the browser
-execution root, independent of Electron's renderer runtime.
+[`game/serakki-web`](../game/serakki-web/README.md) is the only authored game input.
+The website build invokes the canonical packer and extractor without changing the
+application or Serapack format. `.out/website-playground/data.json` contains the
+admitted packed config, packed resource catalog, project version/revision and web
+placements. Both browser builds inject that document as `__WEBSITE_PLAYGROUND__`; source checks
+need neither generated files nor the authored project checkout.
+Only the Editor library's display titles come from the project's resource sidecars;
+gameplay definitions and every visual/audio binary come from the built Serapack.
+Those titles do not become a Serapack format contract.
 
-The `~/*` alias resolves application owners under root `src/`. The website may
-reuse those owners directly; every import into `website/` from outside it is
-forbidden, including type-only references and resources. Website tokens map onto
-the shared scene's `--ak-*` palette at the Board host. The mini Boards omit desktop scene bindings such as Item Detail, menus and audio.
+The project's **Introduction** is a JSON object interpreted only by the website.
+The build reads it from the extracted Serapack, with no separate binding files:
 
-`production-demo/ui/ProductionDemo.tsx` starts the real Item Detail production
-section and Engine automatically on desktop near-viewport admission. There is
-no poster or manual activation gate there; the native document keeps a short loading
-message until JavaScript starts the session. The landing frame grows with the
-production content and has no inner scrolling container. `/game/` retains its
-poster, automatic start and fixed-height scrollable production detail.
-Its native poster remains readable without JavaScript. `LiveProductionDetail` composes the
-application's `ItemLines` and `useItemDetailSceneController` over an independent
-in-memory session, with no Pixi renderer, desktop runtime, audio or save capability.
-The landing uses `production-demo/config/healing.ts`: Medicine Jar and Cotton Fabric
-make a Healing Kit in three seconds, alongside a hidden `healing-unlocked` dummy
-item. Its existence disables further kit crafting with a short hint. Cure's
-authored Exists rule queries that persistent dummy, so consuming the
-kit cannot disable the line during its own job. Its initial hint describes making
-a kit and helping the bear without exposing the hidden Board. Cure consumes one
-kit and publishes the canonical `job:started` event that heals the bear. Job
-completion produces a hidden `healing-complete` dummy whose Exists rule disables
-Cure with a short healed hint and hides the kit-crafting line through an authored
-Hide rule. Restocking removes both dummy items with the session and reveals crafting.
-The landing hides default-recipe stars; both healing lines are explicitly non-default.
-Healing artwork uses alpha-preserving WebPs under `public/media/healing-demo`: the
-large kit is 1024px, ingredient icons are 384px, and Teddy Bear reuses its world
-rendition. Original game PNGs remain outside the public website output.
-`production-demo/config/production.ts` retains the workshop used by `/game/` and the
-Editor seed, with two manual recipes lasting three
-and four seconds, a three-job queue and limited paper, wood and stone. The
-shared controls load and withdraw ingredients, enqueue jobs, clear waiting jobs
-and abort active work. Restocking closes the old session and creates fresh supplies.
-Selected production artwork uses small local WebP images under
-`public/media/production-demo`, preserving alpha and avoiding full game PNG downloads.
-The production demo loads only the production UI and shared gameplay engine;
-graphical Boards also start on near-viewport admission, in independent sessions.
+- `images` maps illustration roles to `{ uid, width }`. `animal` and
+  `animal-corrupted` select the interchangeable normal/corrupted poses on both
+  landing roots. Other roles retain their scene names. Every scene resolves its role from this object. `width` caps the desktop rendition;
+  publication URLs are derived from the UID and width, never authored.
+- `boards` maps positional slots `home-01`, `home-02`, `game-01` through
+  `game-04`, and `editor` to Template UIDs. Slots follow their page reading order.
+- `lines` binds the `home` and `game` panels to `{ boardUid, itemUid }`.
+  The root Item supplies its header, artwork and complete canonical Line list.
+  An optional `onStartLineUid` connects that exact owner's successfully started job
+  to the panel's page reaction. On the landing this changes the animal to its
+  normal pose; the configuration does not prescribe a bear or a healing recipe.
+
+`src/playground/schema/WebsiteBindingsSchema.ts` owns this web-only contract.
+Invalid JSON or missing Image roles/resources stop the build. Page rendition
+paths are generated under `/media/images/<uid>-<width>.avif`; they cannot overwrite
+the canonical runtime resources. Missing board/panel bindings, Templates, root
+Items or event Lines produce a visible message at that exact page slot (including
+the binding path and UID), plus a build warning. An invalid slot never starts a
+runtime or silently falls back to another board. Fix it in Introduction or its
+Template, then rebuild. Resource
+UIDs stay inside the authored project; changing a library title never breaks a
+binding. The ordinary game treats Introduction as Markdown, so launching this
+website-specific project outside the playground will display its JSON introduction.
+Adding/removing Items, rules, artwork, materials or Template placements happens in
+the project, never a second web seed.
+Each Board and production session selects its bound Template as the start while
+retaining the complete packed Item catalog. Sessions remain independent; reset and
+navigation close their scopes. Artwork references resolve against the packed catalog.
+Production headers and the canonical ItemLines display the packed owner's content.
+The browser Editor uses the same packed config/resources in a temporary memory
+project. Native import, Build, filesystem and MCP capabilities remain absent.
+
+Large hero illustrations are Images so the packer's 512px Artwork limit does not
+resize them. Existing illustrations, the author portrait and Editor/gameplay
+captures are all authored in `serakki-web`. No game images are manually maintained
+in `website/public`.
+
+`build/fx/writeWebsiteMediaFx.ts` publishes original packed AVIF and Ogg/Opus bodies
+under `/media/playground`, so runtime artwork and Editor previews share the packed
+resource catalog. Page illustrations use AVIF: native packed bytes when already
+small enough, otherwise a bounded resize at quality 70, effort 4 and 4:4:4 chroma.
+Portals retain 1254px, large scenes use 1024px, props 640px and small highlights 384px.
+Each page image gets a mobile rendition capped at 640px; equal UID/width requests
+share one file, including roles that use the same Image. Native `picture`
+selection and animation predecoding request the same viewport rendition before and
+after hydration. Alpha is retained. The separate page renditions never feed back
+into authoring or the pack. Hero/Icon roles generate social JPEG, PNG icons and ICO.
+The extractor and renderers run only during build; browsers do not unpack archives
+or load Sharp. The complete pack is not downloaded by the landing page.
+
+`build/fx/writeWebsitePostersFx.ts` renders initial Board posters and the starting
+Board directly from packed Templates and Artwork; no stale screenshot is a gameplay
+seed. The production fallback is a static overview of its authored starting Board.
+A prerendered poster stays visible until the actual Board starts on near-viewport
+admission. A Board-local boundary isolates runtime failures; reset retries acquisition.
+The canonical Engine/Pixi scene and Item Detail production controls retain their
+existing interactions and cleanup. The website has no save capability.
+
+The two Music tracks are packed through the project playlist and the Editor loads
+and plays them only on request. Resource publication follows the authored pack,
+including any SFX the author chooses to add.
+
+Generated media and data live only under `.out/website-playground`; Vite publishes
+its staged `public` tree. `website/public` retains native documents, the gameplay
+video and the locally hosted OpenAI vector logo. The video loads on demand. The
+logo links to ChatGPT and is from the
+[official logo pack](https://cdn.openai.com/brand/OpenAI-Logos-2025.zip); OpenAI and
+ChatGPT are trademarks of OpenAI and usage follows its
+[brand guidelines](https://openai.com/brand/), without suggesting endorsement.
+`assets/` remains an unpublished candidate inbox.
+
+The website imports exact application owners through `~/*`; the application never
+imports website code or content. No application infrastructure or package format
+changes are needed for this authoring flow.
 
 The website has no automated tests or content checkers. The owner verifies public
 content, appearance, native navigation, and media before publication.
@@ -385,7 +361,7 @@ The active website shares root Biome, Dependency Cruiser, and jscpd rules. Root
 `argc dc`, `argc typecheck`, and `argc check` include the site, and root jscpd also
 checks duplication across application and website source. The dedicated website
 workflow follows website imports into application source under the same rules.
-Changes to application source also trigger that workflow. Start generates one
+The Website workflow is manually dispatched; source pushes do not publish it. Start generates one
 recursive type registration between `_route.ts` and `router.tsx`; DC permits
 only this two-file type cycle while rejecting runtime cycles and cycles through
 any other owner. The authored module graph remains acyclic.

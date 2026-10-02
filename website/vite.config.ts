@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
@@ -38,6 +39,13 @@ const editorDemoDocumentPlugin: Plugin = {
 };
 
 export default defineConfig({
+	define: {
+		__WEBSITE_PLAYGROUND__: readFileSync(
+			new URL("../.out/website-playground/data.json", import.meta.url),
+			"utf8",
+		),
+	},
+	publicDir: fileURLToPath(new URL("../.out/website-playground/public", import.meta.url)),
 	resolve: {
 		alias: {
 			"~": fileURLToPath(new URL("../src", import.meta.url)),

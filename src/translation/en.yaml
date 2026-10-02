@@ -1086,6 +1086,8 @@ Near:
 Near-Close:
   value: Near-Close
   dynamic: true
+New games start immediately.:
+  value: New games start immediately.
 New item:
   value: New item
 New template:
@@ -1127,8 +1129,8 @@ No images match this search.:
   value: No images match this search.
 No inputs:
   value: No inputs
-No introduction. New games start immediately.:
-  value: No introduction. New games start immediately.
+No introduction yet:
+  value: No introduction yet
 No item selected:
   value: No item selected
 No item with Units enabled matches this search.:

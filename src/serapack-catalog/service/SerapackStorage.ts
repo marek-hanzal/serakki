@@ -1,3 +1,4 @@
+import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import { Context, type Effect } from "effect";
 import type { SerapackProvenanceSchema } from "~/serapack-artifact/schema/SerapackProvenanceSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
@@ -16,6 +17,7 @@ export namespace SerapackStorage {
 	export interface FilesystemFile extends Identity {
 		readonly contentHash: string;
 		readonly title: string;
+		readonly runtime: GameRuntimeEnumSchema.Type;
 		readonly iconUrl?: string;
 		readonly version: string;
 		readonly serakki: string;

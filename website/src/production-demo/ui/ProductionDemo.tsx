@@ -4,6 +4,8 @@ import { useNearViewportAdmission } from "../../viewport/ui/useNearViewportAdmis
 import { lazy, Suspense, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import type { useProductionDemoController } from "./useProductionDemoController";
+import { websitePlayground } from "../../playground/config/websitePlayground";
+import { readWebsiteBindingIssueFn } from "../../playground/fn/readWebsiteBindingIssueFn";
 
 const LiveProductionDetail = lazy(() => import("./LiveProductionDetail"));
 
@@ -23,6 +25,11 @@ export function ProductionDemo({
 	const { hostRef, admitted } = useNearViewportAdmission(desktop && autoStart);
 	const [started, setStarted] = useState(false);
 	const [generation, setGeneration] = useState(0);
+	const slot = healing ? "home" : "game";
+	const issue = readWebsiteBindingIssueFn(websitePlayground, {
+		kind: "lines",
+		slot,
+	});
 	const preview = showPreview ? (
 		<DesktopDemoImage
 			src="/media/production-demo/poster.webp"
@@ -34,6 +41,26 @@ export function ProductionDemo({
 	) : (
 		<p className="production-demo-status">Opening the workshop…</p>
 	);
+	let content = preview;
+	if (issue !== undefined)
+		content = (
+			<p
+				className="production-demo-status"
+				data-ui="WebsiteBindingIssue"
+			>
+				{issue}
+			</p>
+		);
+	else if ((started || admitted) && desktop)
+		content = (
+			<Suspense fallback={preview}>
+				<LiveProductionDetail
+					key={generation}
+					healing={healing}
+					onCureFn={onCureFn}
+				/>
+			</Suspense>
+		);
 	return (
 		<div
 			ref={hostRef}
@@ -41,19 +68,7 @@ export function ProductionDemo({
 			data-ui="ProductionDemo"
 			data-ui-healing={healing}
 		>
-			<div className="production-demo-frame">
-				{(started || admitted) && desktop ? (
-					<Suspense fallback={preview}>
-						<LiveProductionDetail
-							key={generation}
-							healing={healing}
-							onCureFn={onCureFn}
-						/>
-					</Suspense>
-				) : (
-					preview
-				)}
-			</div>
+			<div className="production-demo-frame">{content}</div>
 			<div className="demo-board-controls pr-6">
 				{!healing && (
 					<p>

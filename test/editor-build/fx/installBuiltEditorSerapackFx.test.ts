@@ -27,6 +27,7 @@ const descriptor = (
 	packageId: artifact.projectId,
 	contentHash,
 	title: "Installed title is not identity",
+	runtime: "mini" as const,
 	version,
 	serakki: SerakkiAppVersion,
 	projectRevision: 1,

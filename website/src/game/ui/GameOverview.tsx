@@ -1,3 +1,8 @@
+import {
+	readWebsiteImageSourceFn,
+	websitePlayground,
+} from "../../playground/config/websitePlayground";
+import { readWebsiteBindingIssueFn } from "../../playground/fn/readWebsiteBindingIssueFn";
 import { Hydrate } from "@tanstack/react-start";
 import { media } from "@tanstack/react-start/hydration";
 import { desktopMediaQuery } from "../../viewport/ui/useDesktopViewport";
@@ -14,6 +19,10 @@ export function GameOverview({
 	readonly examples?: "all" | "intro";
 	readonly autoStartProduction?: boolean;
 }) {
+	const startingIssue = readWebsiteBindingIssueFn(websitePlayground, {
+		kind: "board",
+		slot: "editor",
+	});
 	return (
 		<section
 			data-ui="GameOverview"
@@ -93,13 +102,17 @@ export function GameOverview({
 			</section>
 			<div className="starting-point">
 				<div className="board-preview">
-					<img
-						src="/media/starting-board.webp"
-						width="1600"
-						height="1156"
-						loading="lazy"
-						alt="A starting board in Serakki: a small camp, trees, tools, a well, and portals, with plenty of space to build."
-					/>
+					{startingIssue !== undefined ? (
+						<p data-ui="WebsiteBindingIssue">{startingIssue}</p>
+					) : (
+						<img
+							src="/media/starting-board.webp"
+							width="1600"
+							height="1156"
+							loading="lazy"
+							alt="A starting board in Serakki: a small camp, trees, tools, a well, and portals, with plenty of space to build."
+						/>
+					)}
 				</div>
 				<div className="starting-copy">
 					<h3>
@@ -123,8 +136,8 @@ export function GameOverview({
 				<figure>
 					<Hydrate when={media(desktopMediaQuery)}>
 						<BoardDemo
-							demo="campfire"
-							poster="/media/board-demo/poster.webp"
+							demo="game-01"
+							poster="/media/board-demo/game-01.webp"
 							alt="Firewood, flint and steel, a campfire, and paper in Serakki."
 						/>
 					</Hydrate>
@@ -148,8 +161,8 @@ export function GameOverview({
 				<figure>
 					<Hydrate when={media(desktopMediaQuery)}>
 						<BoardDemo
-							demo="tools"
-							poster="/media/board-demo/tools-poster.webp"
+							demo="game-02"
+							poster="/media/board-demo/game-02.webp"
 							alt="Scissors, a dirty scrubbing brush, and boar bristles arranged side by side in Serakki."
 						/>
 					</Hydrate>
@@ -176,8 +189,8 @@ export function GameOverview({
 						<figure>
 							<Hydrate when={media(desktopMediaQuery)}>
 								<BoardDemo
-									demo="water"
-									poster="/media/board-demo/water-poster.webp"
+									demo="game-03"
+									poster="/media/board-demo/game-03.webp"
 									alt="A bucket of water and an empty well in Serakki."
 								/>
 							</Hydrate>
@@ -203,8 +216,8 @@ export function GameOverview({
 						<figure>
 							<Hydrate when={media(desktopMediaQuery)}>
 								<BoardDemo
-									demo="animals"
-									poster="/media/board-demo/animals-poster.webp"
+									demo="game-04"
+									poster="/media/board-demo/game-04.webp"
 									alt="A beagle puppy and a fawn side by side in Serakki."
 								/>
 							</Hydrate>
@@ -232,7 +245,7 @@ export function GameOverview({
 			<div className="game-highlights">
 				<article className="game-highlight">
 					<img
-						src="/media/forest-portal.webp"
+						src={readWebsiteImageSourceFn("forest-portal")}
 						width="384"
 						height="384"
 						loading="lazy"
@@ -248,7 +261,7 @@ export function GameOverview({
 				</article>
 				<article className="game-highlight">
 					<img
-						src="/media/base-camp.webp"
+						src={readWebsiteImageSourceFn("base-camp")}
 						width="384"
 						height="384"
 						loading="lazy"
@@ -265,7 +278,7 @@ export function GameOverview({
 				</article>
 				<article className="game-highlight">
 					<img
-						src="/media/cow.webp"
+						src={readWebsiteImageSourceFn("cow")}
 						width="384"
 						height="384"
 						loading="lazy"

@@ -11,6 +11,7 @@ import { Canvas } from "~/ui/ui/Canvas";
 import { RootFatalErrorView } from "~/application-shell/ui/RootFatalErrorView";
 import { readRendererLifecycleFx } from "~/application-runtime/fx/readRendererLifecycleFx";
 import type { RootContext } from "~/application-shell/context/RootContext";
+import { SerakkiWindowTitle } from "~/application-build/constant/SerakkiWindowTitle";
 
 const RootRouteFatalErrorView = ({ error }: { readonly error: unknown }) => {
 	const router = useRouter();
@@ -48,7 +49,7 @@ const RootShell = ({ children }: { readonly children: ReactNode }) => {
 					name="viewport"
 					content="width=device-width, initial-scale=1.0"
 				/>
-				<title>Serakki</title>
+				<title>{SerakkiWindowTitle}</title>
 				{/* This must paint before the renderer bundle and its CSS load. */}
 				<style>{`
 					[data-ui="StartupLoading"] {

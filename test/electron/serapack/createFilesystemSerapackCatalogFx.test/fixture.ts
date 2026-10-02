@@ -68,6 +68,7 @@ export const readFileRecord = ({
 		filename: filename ?? readPackageFilename(packageId),
 		contentHash: createHash("sha256").update(payload).digest("hex"),
 		title: "Test game",
+		runtime: "mini" as const,
 		version: source === "bundled" ? "1.0" : "1.1",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,

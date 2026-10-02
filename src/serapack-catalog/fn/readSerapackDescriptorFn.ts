@@ -14,6 +14,7 @@ export const readSerapackDescriptorFn = (
 		packageId: file.packageId,
 		contentHash: file.contentHash,
 		title: file.title,
+		runtime: file.runtime,
 		...(file.iconUrl === undefined
 			? {}
 			: {

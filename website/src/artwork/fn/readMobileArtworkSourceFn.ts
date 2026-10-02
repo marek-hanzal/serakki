@@ -1,5 +1,7 @@
-/** Published world props have a matching alpha-preserving mobile WebP rendition. */
-export const readMobileArtworkSourceFn = (source: string) =>
-	source.startsWith("/media/world/") && source.endsWith(".webp")
-		? source.replace("/media/world/", "/media/world/mobile/")
-		: source;
+/** Page images share their UID and use the smaller of their desktop width or the mobile cap. */
+export const readMobileArtworkSourceFn = (source: string): string => {
+	const image = /^\/media\/images\/(.+)-(\d+)\.avif$/.exec(source);
+	return image === null
+		? source
+		: `/media/images/${image[1]}-${Math.min(Number(image[2]), 640)}.avif`;
+};

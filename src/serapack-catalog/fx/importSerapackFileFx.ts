@@ -14,6 +14,8 @@ export const importSerapackFileFx = Effect.fn("importSerapackFileFx")(function* 
 				packageId: imported.packageId,
 				contentHash: imported.contentHash,
 				title: imported.title,
+				runtime: imported.runtime,
+				iconUrl: imported.iconUrl,
 				version: imported.version,
 				serakki: imported.serakki,
 				projectRevision: imported.projectRevision,

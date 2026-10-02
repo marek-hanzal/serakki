@@ -5,6 +5,10 @@ import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { TranslationContext } from "~/translation/ui/TranslationContext";
 import { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { useProductionDemoController } from "./useProductionDemoController";
+import {
+	readWebsiteResourceUrlFn,
+	websitePlayground,
+} from "../../playground/config/websitePlayground";
 
 const translator = createTranslatorFn({
 	translations: {},
@@ -35,6 +39,9 @@ const ProductionLines = ({ ownerItemId }: { readonly ownerItemId: string }) => {
 
 export default function LiveProductionDetail(props: useProductionDemoController.Props) {
 	const { session, ownerItemId, failed } = useProductionDemoController(props);
+	const binding = props.healing ? websitePlayground.lines.home : websitePlayground.lines.game;
+	const owner =
+		binding === undefined ? undefined : websitePlayground.config.items[binding.itemUid];
 	let content = <p className="production-demo-status">Opening the workshop…</p>;
 	if (failed)
 		content = (
@@ -57,25 +64,20 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 			onContextMenu={(event) => event.preventDefault()}
 		>
 			<header className="production-demo-heading">
-				<ItemArtwork
-					sourceUrl={
-						props.healing
-							? "/media/healing-demo/healing-kit.webp"
-							: "/media/production-demo/workshop.webp"
-					}
-					size="lg"
-				/>
+				{owner === undefined ? null : (
+					<ItemArtwork
+						sourceUrl={readWebsiteResourceUrlFn(owner.artwork.default[0])}
+						compositeUrl={
+							owner.artwork.default[1] === undefined
+								? undefined
+								: readWebsiteResourceUrlFn(owner.artwork.default[1])
+						}
+						size="lg"
+					/>
+				)}
 				<div>
-					<h3>
-						{props.healing
-							? "The Department of Second Chances"
-							: "The Department of Good Intentions"}
-					</h3>
-					<p>
-						{props.healing
-							? "Two recipes. One bear worth saving."
-							: "Two short recipes. A few supplies. Plenty of room for a glorious mistake."}
-					</p>
+					<h3>{owner?.title}</h3>
+					<p>{owner?.description}</p>
 				</div>
 			</header>
 			<div className="production-demo-lines">{content}</div>

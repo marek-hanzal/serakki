@@ -79,6 +79,7 @@ export const importUserSerapackFx = Effect.fn("importUserSerapackFx")(function* 
 			filename: basename(target),
 			contentHash: extracted.contentHash,
 			title: extracted.config.meta.title,
+			runtime: extracted.config.meta.runtime,
 			version: extracted.version,
 			serakki: extracted.serakki,
 			projectRevision: extracted.projectRevision,

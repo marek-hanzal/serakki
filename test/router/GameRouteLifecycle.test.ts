@@ -33,6 +33,7 @@ const createGame = (
 		packageId: "package-route",
 		contentHash: "content-route",
 		title: testSerapackConfig.meta.title,
+		runtime: "mini" as const,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,

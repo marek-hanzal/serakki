@@ -85,6 +85,7 @@ export const readSerapackFileFx = Effect.fn("readSerapackFileFx")(
 				filename: basename(serapackPath),
 				contentHash: layout.contentHash,
 				title: config.meta.title,
+				runtime: config.meta.runtime,
 				version: layout.manifest.version,
 				serakki: layout.manifest.serakki,
 				projectRevision: layout.manifest.projectRevision,

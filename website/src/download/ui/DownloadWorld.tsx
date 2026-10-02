@@ -1,13 +1,14 @@
+import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import "../style/download-world.css";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { useRef } from "react";
 import { useScrollArtworkController } from "../../scroll-artwork/ui/useScrollArtworkController";
 
-const initialCat = "/media/world/british-shorthair.webp";
-const finalCat = "/media/world/british-shorthair-shorn.webp";
+const initialCat = readWebsiteImageSourceFn("world-british-shorthair");
+const finalCat = readWebsiteImageSourceFn("world-british-shorthair-shorn");
 const catVariants = [
 	{
-		source: "/media/world/fighting-british-shorthairs.webp",
+		source: readWebsiteImageSourceFn("world-fighting-british-shorthairs"),
 	},
 	{
 		source: finalCat,
@@ -32,7 +33,7 @@ export function DownloadWorld() {
 		>
 			<ArtworkImage
 				className="download-world-portal"
-				src="/media/world/homeland-portal.webp"
+				src={readWebsiteImageSourceFn("world-homeland-portal")}
 				width="1254"
 				height="1254"
 				loading="lazy"
@@ -70,7 +71,7 @@ export function DownloadWorld() {
 			/>
 			<ArtworkImage
 				className="download-world-lantern"
-				src="/media/world/lantern.webp"
+				src={readWebsiteImageSourceFn("world-lantern")}
 				width="1254"
 				height="1254"
 				loading="lazy"

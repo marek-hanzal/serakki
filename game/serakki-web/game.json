@@ -11,25 +11,21 @@
 		"board": {
 			"width": 8,
 			"height": 6
-		}
+		},
+		"introduction": "{\n  \"images\": {\n    \"world-amethyst-cow\": {\n      \"uid\": \"xrrkmcl35f2g7xynbhr46q9j\",\n      \"width\": 640\n    },\n    \"world-amethyst\": {\n      \"uid\": \"tzoce5ms6fh9imt0ue69dx5x\",\n      \"width\": 640\n    },\n    \"world-base-camp\": {\n      \"uid\": \"z4i475pjqi6ux501yo2fdq4v\",\n      \"width\": 1024\n    },\n    \"world-beagle\": {\n      \"uid\": \"s54cc2j8ebidupr75mx3cebi\",\n      \"width\": 640\n    },\n    \"world-bear-chased-by-bees\": {\n      \"uid\": \"amzm63anpq97sy93zwla8bpt\",\n      \"width\": 640\n    },\n    \"world-bear\": {\n      \"uid\": \"jrrve1f0i88d6ouliwp01bjx\",\n      \"width\": 640\n    },\n    \"world-beehive\": {\n      \"uid\": \"z3ee3e8szptcvgr4yfjl4g61\",\n      \"width\": 640\n    },\n    \"world-bio-waste\": {\n      \"uid\": \"mr57o401i5f68ncmbph3i7dn\",\n      \"width\": 640\n    },\n    \"world-british-shorthair-shorn\": {\n      \"uid\": \"uymwgfdazsz3wc2xwmo9k2e0\",\n      \"width\": 640\n    },\n    \"world-british-shorthair\": {\n      \"uid\": \"mpwfxuqzbbqhrrn8ohc0qgak\",\n      \"width\": 640\n    },\n    \"world-chicken\": {\n      \"uid\": \"w0zbiczqydszmykuseku4va7\",\n      \"width\": 640\n    },\n    \"animal-corrupted\": {\n      \"uid\": \"kisl2z6ylp60ao5ygnizzch3\",\n      \"width\": 1024\n    },\n    \"world-cow\": {\n      \"uid\": \"lky7ugpvw7jg8tw2mdediywh\",\n      \"width\": 640\n    },\n    \"world-dirty-pig\": {\n      \"uid\": \"lfremwucpzdqirzs3558ufhr\",\n      \"width\": 640\n    },\n    \"world-faith-cow\": {\n      \"uid\": \"q8uebke7ojmf4rnfj9a8bsuv\",\n      \"width\": 640\n    },\n    \"world-fighting-british-shorthairs\": {\n      \"uid\": \"tuweoiquiydib2pjnroegkc2\",\n      \"width\": 640\n    },\n    \"world-flying-pig\": {\n      \"uid\": \"t7sy4ei11rpjftbclo5q92rl\",\n      \"width\": 640\n    },\n    \"world-forest-portal\": {\n      \"uid\": \"il95imeuc8wxke70hp7svo3i\",\n      \"width\": 1254\n    },\n    \"world-gem-mine\": {\n      \"uid\": \"fa7ht9ovlu9pyy35wia7npvk\",\n      \"width\": 1024\n    },\n    \"world-ghost\": {\n      \"uid\": \"iw6jzk1kk4m9npr3xn8rxsbo\",\n      \"width\": 640\n    },\n    \"world-golden-goose\": {\n      \"uid\": \"nbils2jbsp9104yjpttnui4v\",\n      \"width\": 640\n    },\n    \"world-goose\": {\n      \"uid\": \"bqszid0gqi6eibro4rxbjp3l\",\n      \"width\": 640\n    },\n    \"world-homeland-portal\": {\n      \"uid\": \"hblg6c0kfxdgee9sje6v18jd\",\n      \"width\": 1254\n    },\n    \"world-house\": {\n      \"uid\": \"n9bwn5p1z5alveh9q3ihkqlw\",\n      \"width\": 1024\n    },\n    \"world-jack-o-lantern\": {\n      \"uid\": \"b672rs5zmz50cvosi6o7uqzl\",\n      \"width\": 640\n    },\n    \"world-lantern\": {\n      \"uid\": \"acm3g6wxh3r03zlpd0mq0p2q\",\n      \"width\": 640\n    },\n    \"world-lit-base-camp\": {\n      \"uid\": \"u3ududdau6mv644frasrj78m\",\n      \"width\": 1024\n    },\n    \"world-lit-carved-pumpkin\": {\n      \"uid\": \"oj2b1l56u63v3aoyk40ltr96\",\n      \"width\": 640\n    },\n    \"world-mining-portal\": {\n      \"uid\": \"n7aumsa3a5b5szsib0apr3or\",\n      \"width\": 1254\n    },\n    \"world-pickaxe\": {\n      \"uid\": \"wkuv3gcfv74i2ridhjc90mag\",\n      \"width\": 640\n    },\n    \"world-pig\": {\n      \"uid\": \"auvvtiop2y0rfkfi799ss4tw\",\n      \"width\": 640\n    },\n    \"world-puppy-with-fawn\": {\n      \"uid\": \"j3ywlmae16dntd8eorwe4hx0\",\n      \"width\": 640\n    },\n    \"world-sheep\": {\n      \"uid\": \"gkvdtd3ihxqm96a5qy9v1tyt\",\n      \"width\": 640\n    },\n    \"world-shorn-sheep\": {\n      \"uid\": \"w7zny3j9x0omojhpho2lhzbq\",\n      \"width\": 640\n    },\n    \"world-sunflowers\": {\n      \"uid\": \"iwqckw906w8sowfq4c8bvr64\",\n      \"width\": 640\n    },\n    \"animal\": {\n      \"uid\": \"rqn6i0bnkkox2uu27m06dcjh\",\n      \"width\": 1024\n    },\n    \"world-tree\": {\n      \"uid\": \"tt37wckashe8u95126o2xgmq\",\n      \"width\": 640\n    },\n    \"world-well-fed-beagle\": {\n      \"uid\": \"ldhxs3csnbls8ubrqs5cvb6o\",\n      \"width\": 640\n    },\n    \"world-well-fed-wolf\": {\n      \"uid\": \"ski4atgvci2dfjw8jdjlvrcj\",\n      \"width\": 640\n    },\n    \"world-wolf\": {\n      \"uid\": \"us957f6sry36h5kclt9sthb0\",\n      \"width\": 640\n    },\n    \"world-workshop-portal\": {\n      \"uid\": \"e3o19o4sgghh0oiqs2hng50i\",\n      \"width\": 1254\n    },\n    \"forest-portal\": {\n      \"uid\": \"il95imeuc8wxke70hp7svo3i\",\n      \"width\": 384\n    },\n    \"base-camp\": {\n      \"uid\": \"z4i475pjqi6ux501yo2fdq4v\",\n      \"width\": 384\n    },\n    \"cow\": {\n      \"uid\": \"lky7ugpvw7jg8tw2mdediywh\",\n      \"width\": 384\n    },\n    \"hero\": {\n      \"uid\": \"hero-image\",\n      \"width\": 1518\n    },\n    \"marek\": {\n      \"uid\": \"z1rvbj2vr16azqyht4pner6a\",\n      \"width\": 480\n    },\n    \"editor\": {\n      \"uid\": \"pb129z6dmgsf9uzjima30quh\",\n      \"width\": 1225\n    },\n    \"gameplay\": {\n      \"uid\": \"cc0evfod91i8b8wqfq3r57dp\",\n      \"width\": 1920\n    }\n  },\n  \"boards\": {\n    \"home-01\": \"campfire-demo\",\n    \"home-02\": \"4b17d981-405e-4fff-a330-82251329650d\",\n    \"game-01\": \"campfire-demo\",\n    \"game-02\": \"4b17d981-405e-4fff-a330-82251329650d\",\n    \"game-03\": \"water-demo\",\n    \"game-04\": \"9b3713a1-26ae-4c35-87dd-ba2d3e5e85f3\",\n    \"editor\": \"editor-playground\"\n  },\n  \"lines\": {\n    \"home\": {\n      \"boardUid\": \"healing-demo\",\n      \"itemUid\": \"healing-workshop\",\n      \"onStartLineUid\": \"healing-cure\"\n    },\n    \"game\": {\n      \"boardUid\": \"healing-demo\",\n      \"itemUid\": \"healing-workshop\"\n    }\n  }\n}"
 	},
 	"resources": {
 		"hero": "hero-image",
-		"icon": "workshop"
+		"icon": "fawn"
 	},
-	"start": {
-		"currentSpace": 0,
-		"spaces": [
-			{
-				"space": 0,
-				"templateUid": "editor-playground"
-			}
+	"music": {
+		"playlist": [
+			"apkai01c677b0y8mq57avdaw",
+			"rqnaxq061p1er16aa7e8hpgx"
 		]
 	},
 	"templates": [
 		{
-			"uid": "campfire-demo",
-			"title": "Campfire",
 			"width": 4,
 			"height": 3,
 			"board": [
@@ -53,34 +49,11 @@
 					"y": 2,
 					"itemUid": "paper"
 				}
-			]
+			],
+			"uid": "campfire-demo",
+			"title": "Board 04"
 		},
 		{
-			"uid": "tools-demo",
-			"title": "Tools",
-			"width": 5,
-			"height": 3,
-			"board": [
-				{
-					"x": 1,
-					"y": 1,
-					"itemUid": "scissors"
-				},
-				{
-					"x": 2,
-					"y": 1,
-					"itemUid": "dirty-brush"
-				},
-				{
-					"x": 3,
-					"y": 1,
-					"itemUid": "bristles"
-				}
-			]
-		},
-		{
-			"uid": "water-demo",
-			"title": "A bucket of water",
 			"width": 4,
 			"height": 3,
 			"board": [
@@ -94,87 +67,11 @@
 					"y": 1,
 					"itemUid": "empty-well"
 				}
-			]
+			],
+			"uid": "water-demo",
+			"title": "Board 03"
 		},
 		{
-			"uid": "animals-demo",
-			"title": "Good company",
-			"width": 4,
-			"height": 3,
-			"board": [
-				{
-					"x": 1,
-					"y": 1,
-					"itemUid": "puppy"
-				},
-				{
-					"x": 2,
-					"y": 1,
-					"itemUid": "fawn"
-				}
-			]
-		},
-		{
-			"uid": "production-demo",
-			"title": "Workshop",
-			"width": 4,
-			"height": 5,
-			"board": [
-				{
-					"x": 1,
-					"y": 0,
-					"itemUid": "workshop"
-				},
-				{
-					"x": 0,
-					"y": 1,
-					"itemUid": "paper"
-				},
-				{
-					"x": 1,
-					"y": 1,
-					"itemUid": "paper"
-				},
-				{
-					"x": 2,
-					"y": 1,
-					"itemUid": "paper"
-				},
-				{
-					"x": 0,
-					"y": 2,
-					"itemUid": "wood"
-				},
-				{
-					"x": 1,
-					"y": 2,
-					"itemUid": "wood"
-				},
-				{
-					"x": 2,
-					"y": 2,
-					"itemUid": "wood"
-				},
-				{
-					"x": 0,
-					"y": 3,
-					"itemUid": "stone"
-				},
-				{
-					"x": 1,
-					"y": 3,
-					"itemUid": "stone"
-				},
-				{
-					"x": 2,
-					"y": 3,
-					"itemUid": "stone"
-				}
-			]
-		},
-		{
-			"uid": "healing-demo",
-			"title": "First aid",
 			"width": 4,
 			"height": 3,
 			"board": [
@@ -213,11 +110,11 @@
 					"y": 2,
 					"itemUid": "cotton-fabric"
 				}
-			]
+			],
+			"uid": "healing-demo",
+			"title": "Production 01"
 		},
 		{
-			"uid": "editor-playground",
-			"title": "A workshop, a spark, a suspicious pair of scissors",
 			"width": 8,
 			"height": 6,
 			"board": [
@@ -316,13 +213,49 @@
 					"y": 5,
 					"itemUid": "bristles"
 				}
-			]
+			],
+			"uid": "editor-playground",
+			"title": "Editor"
+		},
+		{
+			"width": 4,
+			"height": 3,
+			"board": [
+				{
+					"x": 1,
+					"y": 1,
+					"itemUid": "puppy"
+				},
+				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "fawn"
+				}
+			],
+			"uid": "9b3713a1-26ae-4c35-87dd-ba2d3e5e85f3",
+			"title": "Board 01"
+		},
+		{
+			"width": 5,
+			"height": 3,
+			"board": [
+				{
+					"x": 1,
+					"y": 1,
+					"itemUid": "healing-complete"
+				}
+			],
+			"uid": "4b17d981-405e-4fff-a330-82251329650d",
+			"title": "Board 02"
 		}
 	],
-	"music": {
-		"playlist": [
-			"apkai01c677b0y8mq57avdaw",
-			"rqnaxq061p1er16aa7e8hpgx"
+	"start": {
+		"currentSpace": 0,
+		"spaces": [
+			{
+				"space": 0,
+				"templateUid": "editor-playground"
+			}
 		]
 	}
 }

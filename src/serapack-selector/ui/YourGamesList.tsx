@@ -3,8 +3,18 @@ import { Tx } from "~/translation/ui/Tx";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { useMatchRoute } from "@tanstack/react-router";
-import { FolderKanban, FolderOpen, FolderX, LoaderCircle, Play, Trash2 } from "lucide-react";
+import {
+	FolderKanban,
+	FolderOpen,
+	FolderX,
+	LoaderCircle,
+	LockKeyhole,
+	Play,
+	Trash2,
+} from "lucide-react";
 
+import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
 import type { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
@@ -109,6 +119,10 @@ export const YourGamesList = ({
 					...state.serapacks,
 				].sort(
 					(left, right) =>
+						Number(SerakkiBuild.SERAKKI_MODE === "mini" && left.runtime === "game") -
+							Number(
+								SerakkiBuild.SERAKKI_MODE === "mini" && right.runtime === "game",
+							) ||
 						left.title.localeCompare(right.title) ||
 						left.packageId.localeCompare(right.packageId),
 				)
@@ -131,73 +145,93 @@ export const YourGamesList = ({
 							<Tx label="Package catalog failed." /> {String(state.error)}
 						</p>
 					) : null}
-					{serapacks.map((serapack) => (
-						<article
-							key={serapack.packageId}
-							className="your-games-card"
-							data-ui="YourGamesRow"
-							data-row-kind="serapack"
-						>
-							<LinkButtonLink
-								to="/action/load-game/$packageId"
-								preload={false}
-								params={{
-									packageId: serapack.packageId,
-								}}
-								disabled={blocked}
-								className="your-games-card-open"
-								data-ui="YourGamesCardOpen"
+					{serapacks.map((serapack) => {
+						const locked =
+							SerakkiBuild.SERAKKI_MODE === "mini" && serapack.runtime === "game";
+						return (
+							<article
+								key={serapack.packageId}
+								className="your-games-card"
+								data-row-kind="serapack"
+								{...readDataUiFn({
+									dataUi: "YourGamesRow",
+									state: {
+										locked,
+									},
+								})}
 							>
-								<GamePreview
-									iconUrl={serapack.iconUrl}
-									kind="serapack"
-								/>
-								<div className="your-games-card-heading">
-									<h2
-										className="truncate text-lg font-semibold"
-										title={serapack.title}
-									>
-										{serapack.title}
-									</h2>
-									<span className="shrink-0 text-xs text-subtle">
-										v{serapack.version}
-									</span>
-								</div>
-								<div className="your-games-card-details">
-									<p
-										className="truncate text-xs text-subtle"
-										title={serapack.filename}
-									>
-										{serapack.filename ?? serapack.packageId}
-									</p>
-									<p className="flex gap-2 text-xs text-muted">
-										<Tx
-											label={
-												serapack.provenance.type === "official"
-													? "Official"
-													: "Community"
-											}
-										/>
-										{serapack.overridesBundled ? (
-											<span className="text-accent">
-												<Tx label="User override" />
-											</span>
-										) : null}
-									</p>
-								</div>
-							</LinkButtonLink>
-							{serapack.source === "user" ? (
-								<LinkButton
-									disabled={blocked}
-									className="your-games-card-remove inline-flex items-center gap-1.5 text-xs"
-									onClick={() => onRemoveSerapackFn(serapack.packageId)}
+								<LinkButtonLink
+									to="/action/load-game/$packageId"
+									preload={false}
+									params={{
+										packageId: serapack.packageId,
+									}}
+									disabled={blocked || locked}
+									className="your-games-card-open"
+									data-ui="YourGamesCardOpen"
 								>
-									<Trash2 className="size-4" />
-									<Tx label="Remove" />
-								</LinkButton>
-							) : null}
-						</article>
-					))}
+									<GamePreview
+										iconUrl={serapack.iconUrl}
+										kind="serapack"
+									/>
+									{locked ? (
+										<div
+											className="your-games-card-lock"
+											data-ui="YourGamesCardLock"
+										>
+											<LockKeyhole className="size-12 text-muted" />
+											<span className="text-xs text-muted">
+												<Tx label="Available in full Serakki" />
+											</span>
+										</div>
+									) : null}
+									<div className="your-games-card-heading">
+										<h2
+											className="truncate text-lg font-semibold"
+											title={serapack.title}
+										>
+											{serapack.title}
+										</h2>
+										<span className="shrink-0 text-xs text-subtle">
+											v{serapack.version}
+										</span>
+									</div>
+									<div className="your-games-card-details">
+										<p
+											className="truncate text-xs text-subtle"
+											title={serapack.filename}
+										>
+											{serapack.filename ?? serapack.packageId}
+										</p>
+										<p className="flex gap-2 text-xs text-muted">
+											<Tx
+												label={
+													serapack.provenance.type === "official"
+														? "Official"
+														: "Community"
+												}
+											/>
+											{serapack.overridesBundled ? (
+												<span className="text-accent">
+													<Tx label="User override" />
+												</span>
+											) : null}
+										</p>
+									</div>
+								</LinkButtonLink>
+								{serapack.source === "user" ? (
+									<LinkButton
+										disabled={blocked}
+										className="your-games-card-remove inline-flex items-center gap-1.5 text-xs"
+										onClick={() => onRemoveSerapackFn(serapack.packageId)}
+									>
+										<Trash2 className="size-4" />
+										<Tx label="Remove" />
+									</LinkButton>
+								) : null}
+							</article>
+						);
+					})}
 				</>
 			) : (
 				projects.map((candidate) =>

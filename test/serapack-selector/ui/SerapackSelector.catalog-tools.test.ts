@@ -29,6 +29,7 @@ const createCatalog = ({
 					packageId: "serakki",
 					contentHash: "a".repeat(64),
 					title: "Custom Serakki",
+					runtime: "mini" as const,
 					version: "1.0",
 					serakki: "1",
 					projectRevision: 1,

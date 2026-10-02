@@ -16,6 +16,7 @@
 	},
 	"resources": {
 		"hero": "t7gotajnzi1aokgvtn405yng",
+		"icon": "a51hn27b3qp46tftbafw11df",
 		"avatar-01": "mcwybx65ocgxs5dzeidpcrfd",
 		"avatar-02": "e8nhqxqjnnvdwpeelhvgf8q0",
 		"avatar-03": "a8lb774csgqtki0f4qzq6lsi",
@@ -65,8 +66,6 @@
 	},
 	"templates": [
 		{
-			"uid": "blnlysibqlvgocdqibrsovdf",
-			"title": "Homeland",
 			"width": 17,
 			"height": 11,
 			"board": [
@@ -120,11 +119,11 @@
 					"y": 3,
 					"itemUid": "nw61q7vfe9qpdh58ocjp0gpx"
 				}
-			]
+			],
+			"uid": "blnlysibqlvgocdqibrsovdf",
+			"title": "Homeland"
 		},
 		{
-			"uid": "kuuffstuxxozvrnsunxgqxtt",
-			"title": "The End",
 			"width": 14,
 			"height": 7,
 			"board": [
@@ -288,11 +287,11 @@
 					"y": 1,
 					"itemUid": "czmjliygl2qrfhjah60xo2me"
 				}
-			]
+			],
+			"uid": "kuuffstuxxozvrnsunxgqxtt",
+			"title": "The End"
 		},
 		{
-			"uid": "3e7226b5-4205-4a57-87e3-5cd875a27c88",
-			"title": "Farmland",
 			"width": 17,
 			"height": 11,
 			"board": [
@@ -301,11 +300,11 @@
 					"y": 5,
 					"itemUid": "ilbwt5g7ougy6iu73pgiw7py"
 				}
-			]
+			],
+			"uid": "3e7226b5-4205-4a57-87e3-5cd875a27c88",
+			"title": "Farmland"
 		},
 		{
-			"uid": "f0444ea2-cb2e-448b-be55-13bb7f1e785d",
-			"title": "Kaboom",
 			"width": 7,
 			"height": 7,
 			"board": [
@@ -369,11 +368,11 @@
 					"y": 6,
 					"itemUid": "rok1ie5bkngxk1qbyre9mssz"
 				}
-			]
+			],
+			"uid": "f0444ea2-cb2e-448b-be55-13bb7f1e785d",
+			"title": "Kaboom"
 		},
 		{
-			"uid": "81547067-9b24-4b8a-b0b5-e23f8de6e8d4",
-			"title": "Tutorial - 01",
 			"width": 5,
 			"height": 9,
 			"board": [
@@ -397,11 +396,11 @@
 					"y": 7,
 					"itemUid": "gceb366arcv1jsgql1wcuvzx"
 				}
-			]
+			],
+			"uid": "81547067-9b24-4b8a-b0b5-e23f8de6e8d4",
+			"title": "Tutorial - 01"
 		},
 		{
-			"uid": "6e70bb8a-f266-4e30-9887-f1adadfd8ee8",
-			"title": "Tutorial - 02",
 			"width": 9,
 			"height": 5,
 			"board": [
@@ -425,7 +424,9 @@
 					"y": 1,
 					"itemUid": "d45w3z3rsorgnc0oaoxtmfue"
 				}
-			]
+			],
+			"uid": "6e70bb8a-f266-4e30-9887-f1adadfd8ee8",
+			"title": "Tutorial - 02"
 		}
 	],
 	"start": {

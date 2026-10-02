@@ -64,6 +64,7 @@ const makeGame = (session: GameSession, suffix: string): Game => ({
 		packageId: `package:spawn-${suffix}`,
 		contentHash: `content:spawn-${suffix}`,
 		title: `Spawn ${suffix}`,
+		runtime: "mini" as const,
 		version: "1.0",
 		serakki: "1.0",
 		projectRevision: 1,

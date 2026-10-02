@@ -39,6 +39,7 @@ const createFixture = () => {
 		filename: "test.serapack",
 		contentHash: "a".repeat(64),
 		title: "Factory",
+		runtime: testSerapackConfig.meta.runtime,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,

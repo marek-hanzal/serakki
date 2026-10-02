@@ -40,6 +40,7 @@ const createGame = ({
 		packageId,
 		contentHash: "content-critical",
 		title: testSerapackConfig.meta.title,
+		runtime: "mini" as const,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,

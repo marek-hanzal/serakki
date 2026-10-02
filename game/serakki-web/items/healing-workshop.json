@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "healing-workshop",
-		"title": "The Department of Second Chances",
+		"title": "Production 01",
 		"description": "Good intentions won't fix everything. Pack a Healing Kit and help the bear.",
 		"ui": "default",
 		"artwork": {
@@ -16,14 +16,14 @@
 			{
 				"uid": "healing-pack-kit",
 				"title": "Prepare a Healing Kit",
-				"description": "One medicine jar and one piece of fabric. For whatever's wrong with that bear.",
 				"artwork": "healing-kit",
-				"runtimeMs": 3000,
+				"description": "One medicine jar and one piece of fabric. For whatever's wrong with that bear.",
 				"trigger": "manual",
 				"weight": 1,
 				"default": false,
 				"show": true,
 				"enable": true,
+				"runtimeMs": 3000,
 				"input": [
 					{
 						"type": "materials",
@@ -91,49 +91,49 @@
 				],
 				"rules": [
 					{
-						"type": "disable",
 						"hint": "Kit prepared. No more packing needed.",
 						"when": [
 							{
-								"type": "exists",
 								"query": {
 									"selector": {
 										"type": "item",
 										"itemUid": "healing-unlocked"
 									},
 									"distance": "far"
-								}
+								},
+								"type": "exists"
 							}
-						]
+						],
+						"type": "disable"
 					},
 					{
-						"type": "hide",
 						"when": [
 							{
-								"type": "exists",
 								"query": {
 									"selector": {
 										"type": "item",
 										"itemUid": "healing-complete"
 									},
 									"distance": "far"
-								}
+								},
+								"type": "exists"
 							}
-						]
+						],
+						"type": "hide"
 					}
 				]
 			},
 			{
 				"uid": "healing-cure",
 				"title": "Cure the bear",
-				"description": "Patch him up. Those stitches have seen enough.",
 				"artwork": "teddy-bear",
-				"runtimeMs": 1000,
+				"description": "Patch him up. Those stitches have seen enough.",
 				"trigger": "manual",
 				"weight": 1,
 				"default": false,
 				"show": true,
 				"enable": false,
+				"runtimeMs": 1000,
 				"input": [
 					{
 						"type": "materials",
@@ -176,36 +176,36 @@
 				],
 				"rules": [
 					{
-						"type": "enable",
 						"hint": "Make a Healing Kit first, then click Cure to help the bear.",
 						"when": [
 							{
-								"type": "exists",
 								"query": {
 									"selector": {
 										"type": "item",
 										"itemUid": "healing-unlocked"
 									},
 									"distance": "far"
-								}
+								},
+								"type": "exists"
 							}
-						]
+						],
+						"type": "enable"
 					},
 					{
-						"type": "disable",
 						"hint": "Bear healed. Job done.",
 						"when": [
 							{
-								"type": "exists",
 								"query": {
 									"selector": {
 										"type": "item",
 										"itemUid": "healing-complete"
 									},
 									"distance": "far"
-								}
+								},
+								"type": "exists"
 							}
-						]
+						],
+						"type": "disable"
 					}
 				]
 			}

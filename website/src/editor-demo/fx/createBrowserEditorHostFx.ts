@@ -43,7 +43,7 @@ export const createBrowserEditorHostFx = Effect.fn("createBrowserEditorHostFx")(
 						new Uint8Array(bytes),
 					],
 					{
-						type: type === "artwork" || type === "image" ? "image/webp" : "audio/ogg",
+						type: type === "artwork" || type === "image" ? "image/avif" : "audio/ogg",
 					},
 				),
 			),

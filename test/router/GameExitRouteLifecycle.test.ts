@@ -44,6 +44,7 @@ const createGame = (disposeFx: Game["disposeFx"]): Game => ({
 		packageId,
 		contentHash: "content-exit",
 		title: testSerapackConfig.meta.title,
+		runtime: "mini" as const,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,

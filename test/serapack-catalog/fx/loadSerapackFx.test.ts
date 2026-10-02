@@ -20,6 +20,7 @@ const createFileFn = (
 	filename: `${encodeURIComponent(packageId)}.serapack`,
 	contentHash: "a".repeat(64),
 	title: "Package",
+	runtime: "mini" as const,
 	version: "1.0",
 	serakki: SerakkiAppVersion,
 	projectRevision: 1,

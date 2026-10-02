@@ -1,0 +1,133 @@
+import { createHash } from "node:crypto";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { resolve, join } from "node:path";
+import { Effect } from "effect";
+import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";
+import { extractSerapackFileFx } from "~/serapack-admission/fx/extractSerapackFileFx";
+import { readResourceMetadataFx } from "~/game-config-resource/fx/readResourceMetadataFx";
+import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
+import { WebsitePlaygroundSchema } from "../../src/playground/schema/WebsitePlaygroundSchema";
+import { readWebsiteBindingIssueFn } from "../../src/playground/fn/readWebsiteBindingIssueFn";
+import { WebsiteBindingsSchema } from "../../src/playground/schema/WebsiteBindingsSchema";
+import { writeWebsiteMediaFx } from "./writeWebsiteMediaFx";
+import { writeWebsitePostersFx } from "./writeWebsitePostersFx";
+
+/** Authoring is input only: every shipped gameplay value and binary comes from the canonical pack. */
+export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
+	const projectRoot = resolve("game/serakki-web");
+	const outputRoot = resolve(".out/website-playground");
+	const publicRoot = join(outputRoot, "public");
+	const artifact = yield* packDirectoryFx({
+		input: projectRoot,
+	});
+	yield* Effect.tryPromise({
+		try: async () => {
+			await rm(outputRoot, {
+				recursive: true,
+				force: true,
+			});
+			await mkdir(outputRoot, {
+				recursive: true,
+			});
+			await cp(resolve("website/public"), publicRoot, {
+				recursive: true,
+			});
+		},
+		catch: (cause) => cause,
+	});
+	const pack = yield* extractSerapackFileFx({
+		serapackPath: artifact.serapack,
+		expectedPackageId: "serakki-web",
+		outputRoot: join(outputRoot, "unpacked"),
+	});
+	const bindings = yield* Effect.try({
+		try: () => WebsiteBindingsSchema.parse(JSON.parse(pack.config.meta.introduction ?? "")),
+		catch: (cause) =>
+			new Error("Serakki Web Introduction must contain the website bindings JSON.", {
+				cause,
+			}),
+	});
+	const resources: WebsitePlaygroundSchema.Type["resources"] = [];
+	for (const resource of pack.resources) {
+		const metadata = yield* readResourceMetadataFx(
+			join(projectRoot, resource.type, `${resource.uid}.json`),
+		);
+		const version = yield* Effect.tryPromise({
+			try: async () =>
+				createHash("sha256")
+					.update(await readFile(resource.path))
+					.digest("hex"),
+			catch: (cause) => cause,
+		});
+		resources.push({
+			uid: resource.uid,
+			type: resource.type,
+			title: metadata.title,
+			size: resource.size,
+			version,
+			url: `/media/playground/${resource.uid}.${resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif"}`,
+		});
+	}
+	const data = yield* Effect.try({
+		try: () => {
+			const data = WebsitePlaygroundSchema.parse({
+				...bindings,
+				config: pack.config,
+				resources,
+				version: parseVersionFn(pack.version),
+				projectRevision: pack.projectRevision,
+			});
+			for (const [role, image] of Object.entries(data.images)) {
+				if (!pack.resources.some(({ uid, type }) => uid === image.uid && type === "image"))
+					throw new Error(
+						`Website Image role ${role} references missing Image ${image.uid}.`,
+					);
+			}
+			return data;
+		},
+		catch: (cause) => cause,
+	});
+	for (const slot of [
+		"home-01",
+		"home-02",
+		"game-01",
+		"game-02",
+		"game-03",
+		"game-04",
+		"editor",
+	] as const) {
+		const issue = readWebsiteBindingIssueFn(data, {
+			kind: "board",
+			slot,
+		});
+		if (issue !== undefined) yield* Effect.logWarning(issue);
+	}
+	for (const slot of [
+		"home",
+		"game",
+	] as const) {
+		const issue = readWebsiteBindingIssueFn(data, {
+			kind: "lines",
+			slot,
+		});
+		if (issue !== undefined) yield* Effect.logWarning(issue);
+	}
+	yield* writeWebsiteMediaFx({
+		pack,
+		publicRoot,
+		images: data.images,
+	});
+	yield* writeWebsitePostersFx({
+		pack,
+		publicRoot,
+		boards: data.boards,
+		lines: data.lines,
+	});
+	yield* Effect.tryPromise({
+		try: () => writeFile(join(outputRoot, "data.json"), `${JSON.stringify(data)}\n`),
+		catch: (cause) => cause,
+	});
+	yield* Effect.log(
+		`Website playground: ${pack.resources.length} packed resources, ${artifact.bytes} bytes.`,
+	);
+});

@@ -1,3 +1,4 @@
+import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { readMobileArtworkSourceFn } from "../../artwork/fn/readMobileArtworkSourceFn";
@@ -37,8 +38,8 @@ export function CampArtwork() {
 			if (!day && nightRef.current === null && image !== null) {
 				// Daytime visitors do not download the lantern artwork just to keep it transparent.
 				image.src = window.matchMedia(mobileMediaQuery).matches
-					? readMobileArtworkSourceFn("/media/world/lit-base-camp.webp")
-					: "/media/world/lit-base-camp.webp";
+					? readMobileArtworkSourceFn(readWebsiteImageSourceFn("world-lit-base-camp"))
+					: readWebsiteImageSourceFn("world-lit-base-camp");
 			}
 			// Keep the previous layer intact if loading fails or a newer clock reading wins.
 			void image?.decode().then(
@@ -77,11 +78,11 @@ export function CampArtwork() {
 			<picture data-ui="ArtworkImage">
 				<source
 					media={mobileMediaQuery}
-					srcSet={readMobileArtworkSourceFn("/media/world/base-camp.webp")}
+					srcSet={readMobileArtworkSourceFn(readWebsiteImageSourceFn("world-base-camp"))}
 				/>
 				<motion.img
 					ref={dayRef}
-					src="/media/world/base-camp.webp"
+					src={readWebsiteImageSourceFn("world-base-camp")}
 					width="1254"
 					height="1254"
 					alt=""
@@ -96,11 +97,13 @@ export function CampArtwork() {
 				<picture data-ui="ArtworkImage">
 					<source
 						media={mobileMediaQuery}
-						srcSet={readMobileArtworkSourceFn("/media/world/lit-base-camp.webp")}
+						srcSet={readMobileArtworkSourceFn(
+							readWebsiteImageSourceFn("world-lit-base-camp"),
+						)}
 					/>
 					<motion.img
 						ref={nightRef}
-						src="/media/world/lit-base-camp.webp"
+						src={readWebsiteImageSourceFn("world-lit-base-camp")}
 						width="1254"
 						height="1254"
 						alt=""

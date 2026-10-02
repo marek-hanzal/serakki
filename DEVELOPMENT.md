@@ -98,3 +98,36 @@ repository with Contents write access only to that public repository.
 hosted validation, caches, and distribution boundaries.
 [`VERSION.md`](VERSION.md) owns compatibility and release provenance; local
 builds remain unsigned Community without release configuration.
+
+## Website
+
+`game/serakki-web` is the website's authored project. Edit it in the Editor; the web
+build automatically creates `game/serakki-web/build/serakki-web.serapack`, validates
+and extracts it, then generates browser content and media under
+`.out/website-playground`. Both desktop and mobile use its illustrations; interactive
+Boards, production and the browser Editor retain the packed gameplay catalog.
+
+- `argc website:prepare` rebuilds the project and generates web input/media.
+- `argc website:dev` prepares that input and starts Vite on http://127.0.0.1:4173/.
+- `argc website:format` formats only website source and build tooling.
+- `argc website:build` prepares input, prerenders the five public documents, builds
+  the independent Editor frame and typechecks both browser entries plus build tooling.
+- `argc website:check` runs Biome, build/typecheck, Dependency Cruiser and jscpd.
+- `argc website:preview --port 4175` builds and serves `.out/website/client` with a
+  plain static server. Native links and documents work without JavaScript.
+
+After editing the source project during a running dev session, restart
+`argc website:dev`. Vite captures the generated data when it loads its configuration. The Introduction JSON image/board/line binding contracts are documented in [website/README.md](website/README.md).
+A missing placement or Image binding stops the build before publication. Normal game
+builds and the application do not depend on website content.
+
+The Website workflow publishes only by manual dispatch. Choose **Run workflow →
+Branch** in GitHub Actions, or run `gh workflow run website.yml --ref <branch>`.
+The workflow must exist on the default branch for its manual trigger to be visible;
+the selected branch must contain it. It checks and builds the selected commit,
+including `game/serakki-web`, then publishes only `.out/website/client` to
+`marek-hanzal/serakki-game` on `gh-pages` using `SERAKKI_GAME_RELEASE_TOKEN`.
+That push triggers Pages. Publication preserves `CNAME` and `.nojekyll`; identical
+output creates no commit. Runs serialize without cancellation. Source pushes and
+game releases do not trigger Website. The site assumes origin-root hosting at
+https://serakki.dev/; subpath hosting requires coordinated URL/base/SEO changes.

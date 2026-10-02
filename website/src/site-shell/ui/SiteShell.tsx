@@ -1,3 +1,4 @@
+import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import "../style/home-footer.css";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import type { ReactNode } from "react";
@@ -51,7 +52,7 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 						<div className="maker-atmosphere">
 							<ArtworkImage
 								className="maker-lantern"
-								src="/media/world/lantern.webp"
+								src={readWebsiteImageSourceFn("world-lantern")}
 								width="1254"
 								height="1254"
 								loading="lazy"
@@ -59,7 +60,7 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 							/>
 							<ArtworkImage
 								className="maker-tree"
-								src="/media/world/tree.webp"
+								src={readWebsiteImageSourceFn("world-tree")}
 								width="1254"
 								height="1254"
 								loading="lazy"

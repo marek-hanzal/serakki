@@ -62,6 +62,7 @@ const createStorages = async (version = "1.0", introduction?: string) => {
 		filename: "test.serapack",
 		contentHash: "a".repeat(64),
 		title: testSerapackConfig.meta.title,
+		runtime: "mini" as const,
 		version,
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,

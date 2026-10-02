@@ -117,6 +117,7 @@ const builtIn = {
 	packageId: "serakki",
 	contentHash: "a".repeat(64),
 	title: "Serakki",
+	runtime: "mini" as const,
 	version: "1.0",
 	serakki: "1.0",
 	projectRevision: 1,

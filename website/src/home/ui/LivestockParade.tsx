@@ -1,3 +1,4 @@
+import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { type CSSProperties, useRef, useState } from "react";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -5,67 +6,67 @@ import { type EdgeEasterEggPool } from "./EdgeEasterEggPool";
 
 const animals = [
 	{
-		source: "/media/world/cow.webp",
+		source: readWebsiteImageSourceFn("world-cow"),
 		size: 76,
 		facing: 1,
 		airborne: false,
 	},
 	{
-		source: "/media/world/pig.webp",
+		source: readWebsiteImageSourceFn("world-pig"),
 		size: 67,
 		facing: 1,
 		airborne: false,
 	},
 	{
-		source: "/media/world/sheep.webp",
+		source: readWebsiteImageSourceFn("world-sheep"),
 		size: 68,
 		facing: 1,
 		airborne: false,
 	},
 	{
-		source: "/media/world/chicken.webp",
+		source: readWebsiteImageSourceFn("world-chicken"),
 		size: 48,
 		facing: 1,
 		airborne: false,
 	},
 	{
-		source: "/media/world/goose.webp",
+		source: readWebsiteImageSourceFn("world-goose"),
 		size: 54,
 		facing: 1,
 		airborne: false,
 	},
 	{
-		source: "/media/world/dirty-pig.webp",
+		source: readWebsiteImageSourceFn("world-dirty-pig"),
 		size: 67,
 		facing: 1,
 		airborne: false,
 	},
 	{
-		source: "/media/world/shorn-sheep.webp",
+		source: readWebsiteImageSourceFn("world-shorn-sheep"),
 		size: 65,
 		facing: 1,
 		airborne: false,
 	},
 	{
-		source: "/media/world/golden-goose.webp",
+		source: readWebsiteImageSourceFn("world-golden-goose"),
 		size: 56,
 		facing: 1,
 		airborne: false,
 	},
 	{
-		source: "/media/world/amethyst-cow.webp",
+		source: readWebsiteImageSourceFn("world-amethyst-cow"),
 		size: 76,
 		facing: -1,
 		airborne: false,
 	},
 	{
-		source: "/media/world/faith-cow.webp",
+		source: readWebsiteImageSourceFn("world-faith-cow"),
 		size: 66,
 		facing: -1,
 		airborne: true,
 	},
 	{
-		source: "/media/world/flying-pig.webp",
+		source: readWebsiteImageSourceFn("world-flying-pig"),
 		size: 62,
 		facing: 1,
 		airborne: true,

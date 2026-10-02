@@ -1,3 +1,4 @@
+import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 export function GameplaySample() {
 	return (
 		<section
@@ -17,7 +18,7 @@ export function GameplaySample() {
 					controls
 					playsInline
 					preload="none"
-					poster="/media/gameplay.webp"
+					poster={readWebsiteImageSourceFn("gameplay")}
 					width="1920"
 					height="1222"
 				>

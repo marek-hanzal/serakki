@@ -68,6 +68,43 @@ describe("createFilesystemSerapackCatalogFx", () => {
 		expect(await Effect.runPromise(catalog.readFx(packageId))).toHaveLength(1);
 	});
 
+	it("lists manually copied full games in Mini while refusing to load their resources", async () => {
+		const roots = readRoots(root);
+		await writePackage({
+			root: roots.bundled,
+			packageId: "mini",
+			filename: "game.serapack",
+			bytes: createBundledBytes("mini"),
+		});
+		await writePackage({
+			root: roots.user,
+			packageId: "full",
+			bytes: createTestSerapack(
+				{
+					...testSerapackConfig,
+					meta: {
+						...testSerapackConfig.meta,
+						runtime: "game",
+					},
+				},
+				"full",
+			),
+		});
+		const catalog = await createCatalog(root, undefined, undefined, "mini");
+		expect(await Effect.runPromise(catalog.listFx)).toEqual([
+			expect.objectContaining({
+				packageId: "mini",
+				runtime: "mini",
+			}),
+			expect.objectContaining({
+				packageId: "full",
+				runtime: "game",
+			}),
+		]);
+		expect(await Effect.runPromise(catalog.readFx("full"))).toEqual([]);
+		expect(await Effect.runPromise(catalog.readFx("mini"))).toHaveLength(1);
+	});
+
 	it("discovers the fixed bundled slot and arbitrary user filenames by metadata identity", async () => {
 		const roots = readRoots(root);
 		await writePackage({

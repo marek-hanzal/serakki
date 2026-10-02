@@ -18,10 +18,12 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 		config: authored,
 		onFailureFn,
 		getResourceUrlFn,
+		resources,
 	}: {
 		readonly config: GameConfigSchema.Type;
 		readonly onFailureFn: () => void;
 		readonly getResourceUrlFn: PlayableGame["getResourceUrlFn"];
+		readonly resources: PlayableGame["resources"];
 	}) =>
 		Effect.gen(function* () {
 			const scope = yield* Scope.make();
@@ -37,23 +39,7 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 				const playable = {
 					...session,
 					config,
-					resources: Array.from(
-						new Set(
-							Array.from(config.itemById.values()).flatMap((item) => [
-								...item.artwork.default,
-								...item.lines.flatMap((line) =>
-									line.artwork === undefined
-										? []
-										: [
-												line.artwork,
-											],
-								),
-							]),
-						),
-					).map((uid) => ({
-						uid,
-						type: "artwork" as const,
-					})),
+					resources,
 					getResourceUrlFn,
 				} satisfies PlayableGame;
 				const resource = yield* createGameEngineResourceFx(playable);

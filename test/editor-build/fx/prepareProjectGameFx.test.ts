@@ -48,6 +48,7 @@ const descriptor = (
 	packageId: project.projectId,
 	contentHash,
 	title: "Installed",
+	runtime: "mini" as const,
 	version,
 	serakki: SerakkiAppVersion,
 	projectRevision,

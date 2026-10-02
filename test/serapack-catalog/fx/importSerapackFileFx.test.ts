@@ -11,6 +11,7 @@ describe("importSerapackFileFx", () => {
 			filename: "package%3Atest.serapack",
 			contentHash: "a".repeat(64),
 			title: "Test",
+			runtime: "mini" as const,
 			version: "1.0",
 			serakki: "0.5.0",
 			projectRevision: 1,

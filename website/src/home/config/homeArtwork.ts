@@ -1,27 +1,28 @@
+import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 export const heroVariants = {
 	portal: [
 		{
-			source: "/media/world/mining-portal.webp",
+			source: readWebsiteImageSourceFn("world-mining-portal"),
 		},
 	],
 	camp: [
 		{
-			source: "/media/world/gem-mine.webp",
+			source: readWebsiteImageSourceFn("world-gem-mine"),
 		},
 	],
 	cow: [
 		{
-			source: "/media/world/pickaxe.webp",
+			source: readWebsiteImageSourceFn("world-pickaxe"),
 		},
 	],
 };
 
 export const companionVariants = [
 	{
-		source: "/media/world/well-fed-beagle.webp",
+		source: readWebsiteImageSourceFn("world-well-fed-beagle"),
 	},
 	{
-		source: "/media/world/beagle.webp",
-		backgroundSource: "/media/world/bio-waste.webp",
+		source: readWebsiteImageSourceFn("world-beagle"),
+		backgroundSource: readWebsiteImageSourceFn("world-bio-waste"),
 	},
 ];

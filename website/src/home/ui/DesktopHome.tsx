@@ -1,3 +1,4 @@
+import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import { HomeStory } from "./HomeStory";
 import { DownloadChoices } from "../../download/ui/DownloadChoices";
 import { DownloadWorld } from "../../download/ui/DownloadWorld";
@@ -40,7 +41,7 @@ function DesktopHomeContent() {
 			>
 				<ArtworkImage
 					className="curiosity-sunflowers"
-					src="/media/world/sunflowers.webp"
+					src={readWebsiteImageSourceFn("world-sunflowers")}
 					width="1254"
 					height="1254"
 					loading="lazy"
@@ -48,7 +49,7 @@ function DesktopHomeContent() {
 				/>
 				<ArtworkImage
 					className="curiosity-crystal"
-					src="/media/world/amethyst.webp"
+					src={readWebsiteImageSourceFn("world-amethyst")}
 					width="1254"
 					height="1254"
 					loading="lazy"
@@ -56,7 +57,7 @@ function DesktopHomeContent() {
 				/>
 				<ScrollArtwork
 					className="curiosity-companions"
-					initialSource="/media/world/puppy-with-fawn.webp"
+					initialSource={readWebsiteImageSourceFn("world-puppy-with-fawn")}
 					variants={companionVariants}
 				/>
 
@@ -69,8 +70,8 @@ function DesktopHomeContent() {
 				>
 					<Hydrate when={media(desktopMediaQuery)}>
 						<BoardDemo
-							demo="campfire"
-							poster="/media/board-demo/poster.webp"
+							demo="home-01"
+							poster="/media/board-demo/home-01.webp"
 							alt="Firewood, flint and steel, paper and an extinguished campfire, ready to experiment with."
 						/>
 					</Hydrate>
@@ -84,8 +85,8 @@ function DesktopHomeContent() {
 				<div className="curiosity-tools">
 					<Hydrate when={media(desktopMediaQuery)}>
 						<BoardDemo
-							demo="tools"
-							poster="/media/board-demo/tools-poster.webp"
+							demo="home-02"
+							poster="/media/board-demo/home-02.webp"
 							alt="Scissors beside a dirty brush and fresh bristles."
 						/>
 					</Hydrate>
@@ -102,7 +103,7 @@ function DesktopHomeContent() {
 				<MakingBear healed={bearHealed} />
 				<ArtworkImage
 					className="making-house"
-					src="/media/world/house.webp"
+					src={readWebsiteImageSourceFn("world-house")}
 					width="1254"
 					height="1254"
 					loading="lazy"
@@ -133,7 +134,7 @@ function DesktopHomeContent() {
 			>
 				<ArtworkImage
 					className="authoring-portal"
-					src="/media/world/workshop-portal.webp"
+					src={readWebsiteImageSourceFn("world-workshop-portal")}
 					width="1254"
 					height="1254"
 					loading="lazy"
@@ -141,7 +142,7 @@ function DesktopHomeContent() {
 				/>
 				<ArtworkImage
 					className="authoring-flying-pig"
-					src="/media/world/flying-pig.webp"
+					src={readWebsiteImageSourceFn("world-flying-pig")}
 					width="1254"
 					height="1254"
 					loading="lazy"
@@ -169,7 +170,7 @@ function DesktopHomeContent() {
 			>
 				<ArtworkImage
 					className="arrival-flowers"
-					src="/media/world/sunflowers.webp"
+					src={readWebsiteImageSourceFn("world-sunflowers")}
 					width="1254"
 					height="1254"
 					loading="lazy"
@@ -177,7 +178,7 @@ function DesktopHomeContent() {
 				/>
 				<ArtworkImage
 					className="arrival-tree"
-					src="/media/world/tree.webp"
+					src={readWebsiteImageSourceFn("world-tree")}
 					width="1254"
 					height="1254"
 					loading="lazy"
