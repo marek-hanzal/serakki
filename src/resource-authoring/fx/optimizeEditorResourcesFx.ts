@@ -13,7 +13,7 @@ interface OptimizeEditorResourcesProps {
 	readonly type: EditorResourceOptimization.OptimizeResourcesProps["type"];
 }
 
-/** Optimizes selected authored resources and publishes the resulting canonical project. */
+/** Trims silent edges of selected authored SFX and publishes the resulting canonical project. */
 export const optimizeEditorResourcesFx = Effect.fn("optimizeEditorResourcesFx")(function* (
 	props: OptimizeEditorResourcesProps,
 ) {

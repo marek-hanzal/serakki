@@ -26,10 +26,9 @@ import {
 } from "~/project-authoring/error/ProjectRepositoryError";
 import { GameProjectGameSchemaReference } from "~/game-config-source/constant/GameProjectReference";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { optimizeWebpResourceFileFx } from "~/game-config-resource/fx/optimizeWebpResourceFileFx";
 import { optimizeOggOpusResourceFileFx } from "~/game-config-resource/fx/optimizeOggOpusResourceFileFx";
 import { prepareVisualResourceFileFx } from "~/game-config-resource/fx/prepareVisualResourceFileFx";
-import { validateArtworkWebpFileFx } from "~/game-config-resource/fx/validateArtworkWebpFileFx";
+import { validateArtworkAvifFileFx } from "~/game-config-resource/fx/validateArtworkAvifFileFx";
 import { validateOggOpusFileFx } from "~/game-config-resource/fx/validateOggOpusFileFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
@@ -530,17 +529,11 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 										temporary,
 										String(completedResourceCount),
 									);
-									const result = yield* type === "artwork"
-										? optimizeWebpResourceFileFx(
-												source,
-												targetPrefix,
-												resource.uid,
-											)
-										: optimizeOggOpusResourceFileFx(
-												source,
-												`${targetPrefix}.ogg`,
-												resource.uid,
-											);
+									const result = yield* optimizeOggOpusResourceFileFx(
+										source,
+										`${targetPrefix}.ogg`,
+										resource.uid,
+									);
 									return {
 										...result,
 										uid: resource.uid,
@@ -716,11 +709,11 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 									const temporary = yield* fileSystem.makeTempDirectoryScoped();
 									const visual = yield* prepareVisualResourceFileFx({
 										source: fileResource.data.path,
-										target: path.join(temporary, "replacement.webp"),
+										target: path.join(temporary, "replacement.avif"),
 										uid: resource.uid,
 									});
 									if (resource.type === "artwork")
-										yield* validateArtworkWebpFileFx(visual.path, resource.uid);
+										yield* validateArtworkAvifFileFx(visual.path, resource.uid);
 									return visual;
 								}),
 							)

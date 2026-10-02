@@ -185,7 +185,7 @@ describe("importEditorResourceFilesFx", () => {
 			resources: [
 				expect.objectContaining({
 					uid: expect.any(String),
-					path: expect.stringMatching(/\.webp$/u),
+					path: expect.stringMatching(/\.avif$/u),
 					type: "image",
 				}),
 			],
@@ -232,7 +232,7 @@ describe("importEditorResourceFilesFx", () => {
 				}).pipe(Effect.provide(NodeServices.layer)),
 			),
 		).rejects.toMatchObject({
-			message: expect.stringContaining("square WebP"),
+			message: expect.stringContaining("square AVIF"),
 		});
 	});
 });

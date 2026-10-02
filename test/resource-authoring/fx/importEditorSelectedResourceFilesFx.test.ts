@@ -56,9 +56,10 @@ describe("explicit Editor file import", () => {
 		expect(imported.resources).toHaveLength(1);
 		const resource = imported.resources[0];
 		expect(resource?.type).toBe("image");
-		const stored = await readFile(join(root, "image", `${resource?.uid}.webp`));
+		const stored = await readFile(join(root, "image", `${resource?.uid}.avif`));
 		expect(await sharp(stored).metadata()).toMatchObject({
-			format: "webp",
+			format: "heif",
+			compression: "av1",
 			width: 12,
 			height: 8,
 		});
@@ -108,7 +109,7 @@ describe("explicit Editor file import", () => {
 		expect(new Set(imported.resources.map(({ uid }) => uid)).size).toBe(2);
 		for (const { uid, title } of imported.resources) {
 			expect(title).toBe("Little Gem");
-			const stored = await readFile(join(root, "artwork", `${uid}.webp`));
+			const stored = await readFile(join(root, "artwork", `${uid}.avif`));
 			expect(await sharp(stored).ensureAlpha().raw().toBuffer()).toEqual(
 				await sharp(bytes).ensureAlpha().raw().toBuffer(),
 			);
@@ -118,5 +119,63 @@ describe("explicit Editor file import", () => {
 				title: "Little Gem",
 			});
 		}
+	});
+	it("converts WebP ingress to the canonical AVIF file while preserving decoded pixels", async () => {
+		const repository = await harness.openRepository();
+		const project = await harness.createProject(repository);
+		const pixels = Buffer.from([
+			200,
+			100,
+			50,
+			0,
+			20,
+			40,
+			60,
+			128,
+			90,
+			80,
+			70,
+			255,
+			60,
+			50,
+			40,
+			64,
+		]);
+		const bytes = await sharp(pixels, {
+			raw: {
+				width: 2,
+				height: 2,
+				channels: 4,
+			},
+		})
+			.webp({
+				lossless: true,
+				exact: true,
+			})
+			.toBuffer();
+		const source = join(harness.temporaryDirectory, "gem.webp");
+		await writeFile(source, bytes);
+		const imported = await Effect.runPromise(
+			importEditorSelectedResourceFilesFx({
+				files: [
+					{
+						name: "gem.webp",
+						path: source,
+					},
+				],
+				projectId: project.projectId,
+				repository,
+				type: "artwork",
+			}),
+		);
+		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
+		if (root === null) throw new Error("Missing project root.");
+		const stored = await readFile(join(root, "artwork", `${imported.resources[0]?.uid}.avif`));
+		expect(await sharp(stored).metadata()).toMatchObject({
+			format: "heif",
+			compression: "av1",
+		});
+		expect(await sharp(stored).ensureAlpha().raw().toBuffer()).toEqual(pixels);
+		expect(await readFile(source)).toEqual(bytes);
 	});
 });

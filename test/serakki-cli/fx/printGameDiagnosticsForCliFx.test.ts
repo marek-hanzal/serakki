@@ -50,9 +50,9 @@ describe("printGameDiagnosticsForCliFx", () => {
 						severity: "warning",
 						path: [
 							"assets",
-							"unused.webp",
+							"unused.avif",
 						],
-						source: "artwork/unused.webp",
+						source: "artwork/unused.avif",
 						message: "This asset is not referenced.",
 						resourceUid: "unused",
 					},

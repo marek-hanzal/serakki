@@ -50,7 +50,7 @@ Use the smallest non-derivable payload:
 | `schema.json` | Current project JSON Schema with stable `$id` and explicit definitions. |
 | `game.json` | `$schema`, structured output `version`, and complete non-item config; `meta.id` is package identity. |
 | `items/<uid>.json` | `$schema` plus direct `item`; path owns UID, item owns gameplay ID. |
-| `artwork/<id>.webp`, `image/<id>.webp`, `music/<id>.ogg`, `sfx/<id>.ogg` | Typed root owns semantic Resource type, filename owns ID, and extension owns encoding. |
+| `artwork/<id>.avif`, `image/<id>.avif`, `music/<id>.ogg`, `sfx/<id>.ogg` | Typed root owns semantic Resource type, filename owns ID, and extension owns encoding. |
 | `artwork/<id>.json`, `image/<id>.json`, `music/<id>.json`, `sfx/<id>.json` | Editor-only `{ title }`; paired filename owns the same stable resource ID as the binary body. Portable project exports retain titles; Serapacks omit them. |
 | `notes/<noteId>.json` | Markdown content, unique immutable `itemUids` and `resourceUids`, and ordering/freshness timestamps; path owns note ID. |
 
@@ -66,7 +66,7 @@ Current follows autosave and final save. Each checkpoint initializes on the firs
 
 | Artifact | Contract |
 | --- | --- |
-| `.serapack` | Self-contained `SERAPACK` magic/length envelope around one streamable payload and optional Sigstore proof through EOF. The payload is a length-prefixed JSON manifest, JSON GameConfig, and ordered raw resource bodies. Visual resource bodies are derived quality-86 WebP with lossless alpha; Artwork is bounded to 512 × 512 while Image keeps source dimensions. The proof signs only the exact payload. Manifest owns the formatted output `version` string, Serakki writer, source project revision, config byte length, and resource IDs/semantic types/lengths needed to copy resource ranges without materializing the package. Package ID comes only from `config.meta.id`. |
+| `.serapack` | Self-contained `SERAPACK` magic/length envelope around one streamable payload and optional Sigstore proof through EOF. The payload is a length-prefixed JSON manifest, JSON GameConfig, and ordered raw resource bodies. Visual resource bodies are derived quality-60 AVIF (8-bit 4:4:4, effort 4; lossy color and alpha); Artwork is bounded to 512 × 512 while Image keeps source dimensions. The proof signs only the exact payload. Manifest owns the formatted output `version` string, Serakki writer, source project revision, config byte length, and resource IDs/semantic types/lengths needed to copy resource ranges without materializing the package. Package ID comes only from `config.meta.id`. |
 | Editor build descriptor | `{ projectId, revision, version, contentHash, size, diagnostics }`; disposable proof of one Community build with the exact output version, invalidated by later authored-content changes. `contentHash` covers only the inner gameplay payload. |
 | `.serasave` | UTF-8 JSON `{ version, serakki, state }` below the collision-safe encoded package directory. Path owns package identity; payload owns gameplay compatibility, writer provenance, and complete State. |
 | Latest incident environment | Disposable fixed directory `game/incidents/latest/` containing exact `game.serapack` and `save.serasave` replay inputs plus linked `incident.md`, `failure.md`, `history.md`, and `runtime-state.md` text reports. A later fatal failure hard-overwrites these files; modification time identifies freshness. The report is a debugging projection, not a versioned interchange format; each Serapack/save retains its own normal compatibility contract. |

@@ -34,7 +34,7 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 			force: true,
 		}),
 	);
-	const source = join(directory, "large.webp");
+	const source = join(directory, "large.avif");
 	const sourceBytes = await sharp({
 		create: {
 			width: 1200,
@@ -48,9 +48,9 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 			},
 		},
 	})
-		.webp({
+		.avif({
 			lossless: true,
-			exact: true,
+			chromaSubsampling: "4:4:4",
 		})
 		.toBuffer();
 	await writeFile(source, sourceBytes);
@@ -194,7 +194,7 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 			resources: [],
 		}),
 	);
-	const otherSource = join(directory, "other.webp");
+	const otherSource = join(directory, "other.avif");
 	const otherBytes = await sharp({
 		create: {
 			width: 64,
@@ -208,9 +208,9 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 			},
 		},
 	})
-		.webp({
+		.avif({
 			lossless: true,
-			exact: true,
+			chromaSubsampling: "4:4:4",
 		})
 		.toBuffer();
 	await writeFile(otherSource, otherBytes);

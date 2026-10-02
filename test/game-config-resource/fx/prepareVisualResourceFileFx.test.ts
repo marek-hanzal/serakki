@@ -18,65 +18,77 @@ afterEach(async () => {
 	});
 });
 
-it("converts PNG once without resizing or changing RGBA, including invisible color", async () => {
-	const pixels = Buffer.from([
-		255,
-		23,
-		61,
-		0,
-		20,
-		90,
-		180,
-		127,
-		71,
-		42,
-		219,
-		255,
-		3,
-		199,
-		88,
-		1,
-		222,
-		23,
-		12,
-		254,
-		10,
-		20,
-		30,
-		255,
-	]);
-	const png = await sharp(pixels, {
-		raw: {
+it.each([
+	"png",
+	"webp",
+] as const)(
+	"converts %s without resizing or changing RGBA, including invisible color",
+	async (format) => {
+		const pixels = Buffer.from([
+			255,
+			23,
+			61,
+			0,
+			20,
+			90,
+			180,
+			127,
+			71,
+			42,
+			219,
+			255,
+			3,
+			199,
+			88,
+			1,
+			222,
+			23,
+			12,
+			254,
+			10,
+			20,
+			30,
+			255,
+		]);
+		const encoder = sharp(pixels, {
+			raw: {
+				width: 3,
+				height: 2,
+				channels: 4,
+			},
+		});
+		const input = await (format === "png"
+			? encoder.png()
+			: encoder.webp({
+					lossless: true,
+					exact: true,
+				})
+		).toBuffer();
+		const source = join(root, `input.${format}`);
+		const target = join(root, "converted.avif");
+		await writeFile(source, input);
+		const result = await Effect.runPromise(
+			prepareVisualResourceFileFx({
+				source,
+				target,
+				uid: "hero",
+			}),
+		);
+		expect(result.path).toBe(target);
+		const stored = await readFile(result.path);
+		expect(result.size).toBe(stored.byteLength);
+		expect(await sharp(stored).metadata()).toMatchObject({
+			format: "heif",
+			compression: "av1",
 			width: 3,
 			height: 2,
-			channels: 4,
-		},
-	})
-		.png()
-		.toBuffer();
-	const source = join(root, "input.png");
-	const target = join(root, "converted.webp");
-	await writeFile(source, png);
-	const result = await Effect.runPromise(
-		prepareVisualResourceFileFx({
-			source,
-			target,
-			uid: "hero",
-		}),
-	);
-	expect(result.path).toBe(target);
-	const stored = await readFile(result.path);
-	expect(result.size).toBe(stored.byteLength);
-	expect(await sharp(stored).metadata()).toMatchObject({
-		format: "webp",
-		width: 3,
-		height: 2,
-	});
-	expect(await sharp(stored).ensureAlpha().raw().toBuffer()).toEqual(pixels);
-	expect(await readFile(source)).toEqual(png);
-});
+		});
+		expect(await sharp(stored).ensureAlpha().raw().toBuffer()).toEqual(pixels);
+		expect(await readFile(source)).toEqual(input);
+	},
+);
 
-it("admits WebP without another encoding pass or a temporary copy", async () => {
+it("admits AVIF without another encoding pass or a temporary copy", async () => {
 	const bytes = await sharp({
 		create: {
 			width: 3,
@@ -90,12 +102,12 @@ it("admits WebP without another encoding pass or a temporary copy", async () => 
 			},
 		},
 	})
-		.webp({
+		.avif({
 			quality: 71,
 		})
 		.toBuffer();
-	const source = join(root, "input.webp");
-	const target = join(root, "unused.webp");
+	const source = join(root, "input.avif");
+	const target = join(root, "unused.avif");
 	await writeFile(source, bytes);
 	const result = await Effect.runPromise(
 		prepareVisualResourceFileFx({
@@ -109,5 +121,30 @@ it("admits WebP without another encoding pass or a temporary copy", async () => 
 		size: bytes.byteLength,
 	});
 	expect(await readFile(source)).toEqual(bytes);
+	await expect(access(target)).rejects.toBeDefined();
+});
+
+it("rejects a non-ingestion codec before publishing a target", async () => {
+	const source = join(root, "input.jpg");
+	const target = join(root, "unused.avif");
+	await sharp({
+		create: {
+			width: 3,
+			height: 2,
+			channels: 3,
+			background: "red",
+		},
+	})
+		.jpeg()
+		.toFile(source);
+	await expect(
+		Effect.runPromise(
+			prepareVisualResourceFileFx({
+				source,
+				target,
+				uid: "hero",
+			}),
+		),
+	).rejects.toThrow("could not be prepared");
 	await expect(access(target)).rejects.toBeDefined();
 });

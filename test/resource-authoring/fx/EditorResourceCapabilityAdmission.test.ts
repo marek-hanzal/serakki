@@ -39,7 +39,7 @@ it("rejects omitted resource tools without native fallback or retaining write ad
 				optimizeEditorResourcesFx({
 					projectId: "project",
 					expectedRevision: 1,
-					type: "artwork",
+					type: "sfx",
 					resourceUids: [],
 				}),
 			),

@@ -112,7 +112,7 @@ describe("EditorResourceOptimizationAtom", () => {
 				"three",
 				"four",
 			],
-			type: "artwork",
+			type: "sfx",
 		});
 		await vi.waitFor(() => expect(state.request).toBeDefined());
 		expect(state.request).toMatchObject({
@@ -137,7 +137,7 @@ describe("EditorResourceOptimizationAtom", () => {
 				phase: "optimizing",
 				totalResourceCount: 4,
 			},
-			type: "artwork",
+			type: "sfx",
 		});
 
 		unmount();
@@ -155,7 +155,7 @@ describe("EditorResourceOptimizationAtom", () => {
 				phase: "optimizing",
 				totalResourceCount: 4,
 			},
-			type: "artwork",
+			type: "sfx",
 		});
 		expect(state.optimize).toHaveBeenCalledOnce();
 
@@ -184,7 +184,7 @@ describe("EditorResourceOptimizationAtom", () => {
 			resourceUids: [
 				"one",
 			],
-			type: "artwork",
+			type: "sfx",
 		});
 		await vi.waitFor(() => expect(state.request).toBeDefined());
 		if (state.gate === undefined) throw new Error("Expected optimization gate.");
@@ -219,7 +219,7 @@ describe("EditorResourceOptimizationAtom", () => {
 			resourceUids: [
 				"one",
 			],
-			type: "artwork",
+			type: "sfx",
 		});
 		await vi.waitFor(() =>
 			expect(registry.get(atom)).toMatchObject({
@@ -270,7 +270,7 @@ describe("EditorResourceOptimizationAtom", () => {
 				resourceUids: [
 					"one",
 				],
-				type: "artwork",
+				type: "sfx",
 			});
 		} catch (error) {
 			expect(error).toBe(cause);

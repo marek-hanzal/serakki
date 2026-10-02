@@ -272,7 +272,6 @@ it("invalidates usage for same-revision config replacement and does not mix it w
 		},
 	]);
 	expect(library?.projectId).toBe("second");
-	expect(library?.projectRevision).toBe(1);
 });
 
 it("reuses the prepared search across settled queries and unrelated Notes refreshes", async () => {
@@ -304,7 +303,7 @@ it("reuses the prepared search across settled queries and unrelated Notes refres
 	for (const query of [
 		"art-spare",
 		"Obsidian obelisk",
-		"WebP",
+		"AVIF",
 	]) {
 		state.notes = [];
 		await renderFn("unused", query);

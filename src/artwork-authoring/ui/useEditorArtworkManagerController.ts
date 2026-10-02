@@ -1,4 +1,3 @@
-import type { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { match } from "ts-pattern";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
@@ -6,7 +5,6 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { type ChangeEventHandler, type RefObject, useRef } from "react";
 
 import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorResourcesFx";
-import { EditorResourceOptimizationAtom } from "~/resource-authoring/atom/EditorResourceOptimizationAtom";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
@@ -33,12 +31,6 @@ export namespace useEditorArtworkManagerController {
 		readonly importedCount?: number;
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly openFilesImportFn: () => void;
-		readonly onOptimizationDismissFn: () => void;
-		readonly onOptimizeFn: () => void;
-		readonly optimizeError?: unknown;
-		readonly optimizePending: boolean;
-		readonly optimization?: EditorResourceOptimization.OptimizeResourcesResult;
-		readonly optimizationProgress?: EditorResourceOptimization.OptimizeResourcesProgress;
 		readonly resources: ReadonlyArray<Project.Resource>;
 	}
 }
@@ -62,27 +54,11 @@ export const useEditorArtworkManagerController = ({
 	const filesInputRef = useRef<HTMLInputElement>(null);
 	const result = useAtomValue(importEditorArtworkCommandAtom);
 	const importResourcesFn = useAtomSet(importEditorArtworkCommandAtom);
-	const optimizationAtom = EditorResourceOptimizationAtom(library.projectId);
-	const optimizationState = useAtomValue(optimizationAtom);
-	const optimizeResourcesFn = useAtomSet(optimizationAtom);
 	const importPending = result.waiting;
-	const optimizePending = optimizationState.kind === "optimizing";
 	const importError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(result));
 	const importedCount =
 		AsyncResult.isSuccess(result) && !importPending
 			? result.value.resourceUids.length
-			: undefined;
-	const optimizeError =
-		optimizationState.kind === "failure" && optimizationState.type === "artwork"
-			? optimizationState.error
-			: undefined;
-	const optimization =
-		optimizationState.kind === "success" && optimizationState.type === "artwork"
-			? optimizationState.result
-			: undefined;
-	const optimizationProgress =
-		optimizationState.kind === "optimizing" && optimizationState.type === "artwork"
-			? optimizationState.progress
 			: undefined;
 	const catalogState = match({
 		library,
@@ -125,20 +101,6 @@ export const useEditorArtworkManagerController = ({
 			projectId: library.projectId,
 		});
 	};
-	const onOptimizeFn = () => {
-		if (library.resources.length === 0) return;
-		optimizeResourcesFn({
-			expectedRevision: library.projectRevision,
-			kind: "optimize",
-			resourceUids: library.resources.map(({ uid }) => uid),
-			type: "artwork",
-		});
-	};
-	const onOptimizationDismissFn = () => {
-		optimizeResourcesFn({
-			kind: "dismiss",
-		});
-	};
 
 	return {
 		catalogState,
@@ -149,13 +111,7 @@ export const useEditorArtworkManagerController = ({
 		notesError: library.notesError,
 		importedCount,
 		onFilesChangeFn,
-		onOptimizationDismissFn,
-		onOptimizeFn,
 		openFilesImportFn,
-		optimization,
-		optimizationProgress,
-		optimizeError,
-		optimizePending,
 		resources: library.resources,
 	};
 };

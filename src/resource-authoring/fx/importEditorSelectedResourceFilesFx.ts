@@ -6,7 +6,7 @@ import { Effect } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 
 import { prepareEditorAudioFileFx } from "~/audio-authoring/fx/prepareEditorAudioFileFx";
-import { validateArtworkWebpFileFx } from "~/game-config-resource/fx/validateArtworkWebpFileFx";
+import { validateArtworkAvifFileFx } from "~/game-config-resource/fx/validateArtworkAvifFileFx";
 import { prepareVisualResourceFileFx } from "~/game-config-resource/fx/prepareVisualResourceFileFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
@@ -68,18 +68,18 @@ const prepareVisualFilesFx = Effect.fn("prepareVisualFilesFx")(function* (
 		files,
 		(file, index) =>
 			Effect.gen(function* () {
-				if (!/\.(?:png|webp)$/i.test(file.name))
+				if (!/\.(?:png|webp|avif)$/i.test(file.name))
 					return yield* Effect.fail(
-						failFn(`${type} ${file.name} must be a PNG or WebP.`),
+						failFn(`${type} ${file.name} must be a PNG, WebP or AVIF.`),
 					);
 				const uid = createId();
 				const prepared = yield* prepareVisualResourceFileFx({
 					source: file.path,
-					target: join(temporaryRoot, `${index}.webp`),
+					target: join(temporaryRoot, `${index}.avif`),
 					uid,
 				}).pipe(Effect.mapError((cause) => failFn(cause.message, cause)));
 				if (type === "artwork")
-					yield* validateArtworkWebpFileFx(prepared.path, uid).pipe(
+					yield* validateArtworkAvifFileFx(prepared.path, uid).pipe(
 						Effect.mapError((cause) => failFn(cause.message, cause)),
 					);
 				return {

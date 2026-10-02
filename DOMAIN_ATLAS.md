@@ -129,8 +129,8 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `authoring-shell` | Host-directed guarded Editor shell and navigation | [`src/authoring-shell/ui/EditorShell.tsx`](src/authoring-shell/ui/EditorShell.tsx) |
 | `authoring-form` | Shared form registry and reference controls | [`src/authoring-form/ui/EditorForm.tsx`](src/authoring-form/ui/EditorForm.tsx) |
 | `editor-control` | Reusable Editor fields, sections, selection and search | [`src/editor-control/ui/EditorFormSection.tsx`](src/editor-control/ui/EditorFormSection.tsx) |
-| `artwork-authoring` | Artwork catalog, square-WebP validation, edit/import/delete, Optimize and UI | [`src/artwork-authoring/ui/EditorArtworkManager.tsx`](src/artwork-authoring/ui/EditorArtworkManager.tsx) |
-| `image-authoring` | Native-aspect WebP gallery, import, Overview/Usage/Notes/Delete detail, one title-and-WebP Edit, and guarded deletion; Project selects image roles | [`src/image-authoring/ui/EditorImageManager.tsx`](src/image-authoring/ui/EditorImageManager.tsx) |
+| `artwork-authoring` | Artwork catalog, square-AVIF validation, edit/import/delete and UI | [`src/artwork-authoring/ui/EditorArtworkManager.tsx`](src/artwork-authoring/ui/EditorArtworkManager.tsx) |
+| `image-authoring` | Native-aspect AVIF gallery, import, Overview/Usage/Notes/Delete detail, one title-and-AVIF Edit, and guarded deletion; Project selects image roles | [`src/image-authoring/ui/EditorImageManager.tsx`](src/image-authoring/ui/EditorImageManager.tsx) |
 | `audio-authoring` | Editor-only Music/SFX names and details, library import, lazy preview and canonical Ogg/Opus preparation | [`src/audio-authoring/ui/EditorAudioResourceManager.tsx`](src/audio-authoring/ui/EditorAudioResourceManager.tsx) |
 | `music-authoring` | Music random-playlist selection over shared audio authoring | [`src/music-authoring/ui/EditorMusicManager.tsx`](src/music-authoring/ui/EditorMusicManager.tsx) |
 | `sfx-authoring` | Sound-effects library and event assignment over shared audio authoring | [`src/sfx-authoring/ui/EditorSfxManager.tsx`](src/sfx-authoring/ui/EditorSfxManager.tsx) |

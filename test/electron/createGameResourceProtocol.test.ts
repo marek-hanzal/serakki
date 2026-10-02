@@ -91,7 +91,7 @@ describe("Game resource protocol", () => {
 			expect(response.headers.get("Accept-Ranges")).toBe("bytes");
 			expect(response.headers.get("Content-Range")).toBe("bytes 1-2/6");
 			expect(response.headers.get("Content-Length")).toBe("2");
-			expect(response.headers.get("Content-Type")).toBe("image/webp");
+			expect(response.headers.get("Content-Type")).toBe("image/avif");
 			expect(response.headers.get("Access-Control-Allow-Origin")).toBe("serakki://app");
 			expect(response.headers.get("Vary")).toBe("Origin");
 			expect(await response.text()).toBe("bc");

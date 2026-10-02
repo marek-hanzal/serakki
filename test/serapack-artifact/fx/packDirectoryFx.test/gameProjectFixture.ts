@@ -7,13 +7,19 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 import sharp from "sharp";
 
-export const webp = Uint8Array.from(
-	Buffer.from("UklGRhoAAABXRUJQVlA4TA4AAAAvAAAAAAcQEf0PRET/Aw==", "base64"),
+export const avif = Uint8Array.from(
+	Buffer.from(
+		"AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAAOptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAACJpbG9jAAAAAERAAAEAAQAAAAABDgABAAAAAAAAACAAAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABhdjAxAAAAAA5waXRtAAAAAAABAAAAamlwcnAAAABLaXBjbwAAAAxhdjFDgSACAAAAABNjb2xybmNseAABAA0AAIAAAAAUaXNwZQAAAAAAAAABAAAAAQAAABBwaXhpAAAAAAMICAgAAAAXaXBtYQAAAAAAAAABAAEEgQIDBAAAAChtZGF0EgAKBzgABhAQ0AIyExAAAEZnrRyQTkutj4EYB7oPBdM=",
+		"base64",
+	),
 );
 
-/** 512 × 128 lossless WebP with uniform half-opacity for geometry and alpha assertions. */
-export const assetWebp = Uint8Array.from(
-	Buffer.from("UklGRiQAAABXRUJQVlA4TBgAAAAv/8EfEAdQvEIVtIABAEX6/58i+p/6338=", "base64"),
+/** 512 × 128 lossless AVIF with uniform half-opacity for geometry and alpha assertions. */
+export const assetAvif = Uint8Array.from(
+	Buffer.from(
+		"AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAAYRtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAADRpbG9jAAAAAERAAAIAAQAAAAABqAABAAAAAAAAAH4AAgAAAAACJgABAAAAAAAAAC8AAAA4aWluZgAAAAAAAgAAABVpbmZlAgAAAAABAABhdjAxAAAAABVpbmZlAgAAAAACAABhdjAxAAAAAA5waXRtAAAAAAABAAAAw2lwcnAAAACdaXBjbwAAAAxhdjFDgSACAAAAABNjb2xybmNseAABAA0AAIAAAAAUaXNwZQAAAAAAAAIAAAAAgAAAABBwaXhpAAAAAAMICAgAAAAMYXYxQ4EAHAAAAAAOcGl4aQAAAAABCAAAADhhdXhDAAAAAHVybjptcGVnOm1wZWdCOmNpY3A6c3lzdGVtczphdXhpbGlhcnk6YWxwaGEAAAAAHmlwbWEAAAAAAAAAAgABBIECAwQAAgSFAwaHAAAAGmlyZWYAAAAAAAAADmF1eGwAAgABAAEAAAC1bWRhdBIACgk4Ib//2EBDQAgybxqAAAAAGLRRtPn7gRj8neHl9g+PqJLRAX7C7hA0S9AZwbTKan9FcQ71QN5fGIWB6cw9TGQ2OCjh4mAZwbTKan9FcQ71QN5fGIWB6cw9TGQ2OCjh4mDBtMpqf0VxDvVA3l8YhYHpzD1MZDY4KOHiYBIACgYYIb//2FQyIxoAAAAGvSGCVzDCgAa9IYJXMMKABr0hglcwwoC9IYJXMMKA",
+		"base64",
+	),
 );
 
 export const musicOgg = createTestOggOpusBytesFn();
@@ -182,7 +188,7 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 			item: authoredItems.portal,
 		}),
 	);
-	yield* fileSystem.writeFile(path.join(image, "hero.webp"), assetWebp);
+	yield* fileSystem.writeFile(path.join(image, "hero.avif"), assetAvif);
 	yield* fileSystem.writeFile(path.join(musicDirectory, "theme.ogg"), musicOgg);
 	yield* fileSystem.writeFile(path.join(musicDirectory, "unused-theme.ogg"), musicOgg);
 	yield* fileSystem.writeFile(path.join(sfxDirectory, "job-start.ogg"), sfxOgg);
@@ -219,17 +225,17 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 				title,
 			}),
 		);
-	const squareArtworkWebp = yield* Effect.promise(() =>
-		sharp(assetWebp)
+	const squareArtworkAvif = yield* Effect.promise(() =>
+		sharp(assetAvif)
 			.resize(768, 768, {
 				fit: "fill",
 			})
-			.webp({
+			.avif({
 				lossless: true,
 			})
 			.toBuffer(),
 	);
-	yield* fileSystem.writeFile(path.join(artwork, "item-water.webp"), squareArtworkWebp);
+	yield* fileSystem.writeFile(path.join(artwork, "item-water.avif"), squareArtworkAvif);
 
 	return input;
 });

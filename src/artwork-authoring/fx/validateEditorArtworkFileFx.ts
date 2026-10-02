@@ -12,13 +12,13 @@ export const validateEditorArtworkFileFx = Effect.fn("validateEditorArtworkFileF
 	resourceUid: string,
 ) {
 	if (
-		!/\.(?:png|webp)$/i.test(inputFile.name) ||
+		!/\.(?:png|webp|avif)$/i.test(inputFile.name) ||
 		inputFile.size > VisualResourceLimits.maxBytes
 	) {
 		return yield* Effect.fail(
 			new ProjectOperationError({
 				reason: "invalid-artwork",
-				message: `Artwork ${inputFile.name} must be a PNG or WebP no larger than ${VisualResourceLimits.maxBytes} bytes.`,
+				message: `Artwork ${inputFile.name} must be a PNG, WebP or AVIF no larger than ${VisualResourceLimits.maxBytes} bytes.`,
 			}),
 		);
 	}
@@ -36,7 +36,7 @@ export const validateEditorArtworkFileFx = Effect.fn("validateEditorArtworkFileF
 			return yield* Effect.fail(
 				new ProjectOperationError({
 					reason: "invalid-artwork",
-					message: `Artwork ${resourceUid} must be a square PNG or WebP within the supported dimensions.`,
+					message: `Artwork ${resourceUid} must be a square PNG, WebP or AVIF within the supported dimensions.`,
 				}),
 			);
 	} finally {

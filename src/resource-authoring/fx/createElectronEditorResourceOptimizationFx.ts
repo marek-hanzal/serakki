@@ -48,7 +48,7 @@ const callFx = <Value, Parsed>(
 		responseMessage: "The editor IPC response is invalid.",
 	});
 
-/** Owns native conversion and its admitted progress stream. */
+/** Owns native SFX silent-edge trimming and its admitted progress stream. */
 export const createElectronEditorResourceOptimizationFx = (
 	readApiFn: () => Pick<
 		SerakkiElectronApi.Api["editor"],

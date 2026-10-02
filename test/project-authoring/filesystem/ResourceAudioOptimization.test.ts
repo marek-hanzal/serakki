@@ -117,11 +117,11 @@ describe("filesystem Editor SFX optimization", () => {
 					expectedRevision: result.project.revision,
 					projectId: project.projectId,
 					resourceUids: [
-						"click",
+						"item-water",
 					],
-					type: "artwork",
+					type: "sfx",
 				}),
 			),
-		).rejects.toThrow("Only artwork resources can be optimized");
+		).rejects.toThrow("Only sfx resources can be optimized");
 	});
 });

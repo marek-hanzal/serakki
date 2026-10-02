@@ -1,9 +1,7 @@
-import { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { EditorVisualCard } from "~/resource-authoring/ui/EditorVisualCard";
-import { EditorResourceOptimizationLabel } from "~/resource-authoring/ui/EditorResourceOptimizationLabel";
 import { match, P } from "ts-pattern";
 import { Tx } from "~/translation/ui/Tx";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
@@ -14,16 +12,7 @@ import {
 	EditorSectionShortcutNavigation,
 } from "~/authoring-shell/ui/EditorSectionBar";
 import { Mx } from "~/translation/ui/Mx";
-import {
-	BadgeCheck,
-	CircleAlert,
-	ImageOff,
-	Images,
-	type LucideIcon,
-	NotebookPen,
-	SearchX,
-	Sparkles,
-} from "lucide-react";
+import { BadgeCheck, ImageOff, Images, type LucideIcon, NotebookPen, SearchX } from "lucide-react";
 import { memo, useCallback, useMemo } from "react";
 import { EditorVirtualCollection } from "~/editor-control/ui/EditorVirtualCollection";
 
@@ -37,19 +26,10 @@ import { Status } from "~/ui/ui/Status";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
-import { LinkButton } from "~/ui/ui/LinkButton";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 interface EditorArtworkManagerProps extends useEditorArtworkManagerController.Props {
 	readonly onFilterChangeFn: (filter: useEditorArtworkManagerController.Filter) => void;
 	readonly onQueryChangeFn: (query: string) => void;
-}
-
-interface EditorArtworkOptimizationAlertProps {
-	readonly message: string;
-	readonly onDismissFn: () => void;
-	readonly tone: "danger" | "success";
 }
 
 const artworkFilters = [
@@ -81,7 +61,7 @@ const artworkFilters = [
 const artworkCatalogStatuses = {
 	empty: {
 		dataUi: "EditorArtworkEmpty",
-		description: "Import PNG or WebP files to start the Artwork library.",
+		description: "Import PNG, WebP or AVIF files to start the Artwork library.",
 		icon: Images,
 		title: "No artwork yet",
 	},
@@ -106,36 +86,6 @@ const artworkCatalogStatuses = {
 		readonly title: string;
 	}
 >;
-
-const EditorArtworkOptimizationAlert = ({
-	message,
-	onDismissFn,
-	tone,
-}: EditorArtworkOptimizationAlertProps) => (
-	<div
-		className="mb-3 flex min-h-12 items-center gap-3 rounded-xl border-l-2 bg-surface-raised/60 px-4 py-3 text-sm data-[ui-tone=danger]:border-danger data-[ui-tone=danger]:bg-danger/10 data-[ui-tone=success]:border-success data-[ui-tone=success]:bg-success/10"
-		{...readDataUiFn({
-			dataUi: "EditorArtworkOptimizeAlert",
-			state: {
-				tone,
-			},
-		})}
-	>
-		{tone === "success" ? (
-			<BadgeCheck className="size-5 shrink-0 text-success" />
-		) : (
-			<CircleAlert className="size-5 shrink-0 text-danger" />
-		)}
-		<p className="min-w-0 flex-1">{message}</p>
-		<LinkButton
-			className="shrink-0"
-			data-ui="EditorArtworkOptimizeAlertDismiss"
-			onClick={onDismissFn}
-		>
-			<Tx label="Dismiss" />
-		</LinkButton>
-	</div>
-);
 
 interface EditorArtworkGridProps {
 	readonly filter: ArtworkCatalogFilterSchema.Type;
@@ -202,73 +152,10 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 		controller.importedCount === undefined
 			? undefined
 			: `${translator.textFn("Imported artwork")}: ${controller.importedCount}`;
-	const optimizeError = match(controller.optimizeError)
-		.with(undefined, () => undefined)
-		.with(P.instanceOf(Error), (error) => error.message)
-		.otherwise((error) => String(error));
-	const optimizationSuccess = match(controller.optimization)
-		.with(undefined, () => undefined)
-		.with(
-			{
-				optimizedResourceCount: 0,
-			},
-			(optimization) =>
-				`${translator.textFn("Already optimized")}: ${optimization.processedResourceCount} WebP`,
-		)
-		.otherwise(
-			(optimization) =>
-				`${translator.textFn("Optimized")}: ${optimization.optimizedResourceCount}/${optimization.processedResourceCount} WebP · ${formatByteSizeFn(optimization.originalBytes - optimization.optimizedBytes)} ${translator.textFn("saved")}`,
-		);
-	const optimizationAlert = match({
-		optimizeError,
-		optimizationSuccess,
-	})
-		.with(
-			{
-				optimizeError: P.string,
-			},
-			({ optimizeError }) => ({
-				message: optimizeError,
-				tone: "danger" as const,
-			}),
-		)
-		.with(
-			{
-				optimizationSuccess: P.string,
-			},
-			({ optimizationSuccess }) => ({
-				message: optimizationSuccess,
-				tone: "success" as const,
-			}),
-		)
-		.otherwise(() => undefined);
-	const busy = controller.importPending || controller.optimizePending;
-	const optimizationCapability = Option.getOrUndefined(
-		RendererRuntime.runSync(Effect.serviceOption(EditorResourceOptimization)),
-	);
+	const busy = controller.importPending;
 	const importCapability = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(EditorResourceFiles)),
 	);
-	const optimizationPercent = match(controller.optimizationProgress)
-		.with(
-			undefined,
-			{
-				totalResourceCount: 0,
-			},
-			() => 0,
-		)
-		.with(
-			{
-				phase: "saving",
-			},
-			() => 100,
-		)
-		.otherwise((progress) =>
-			Math.min(
-				95,
-				Math.round((progress.completedResourceCount / progress.totalResourceCount) * 95),
-			),
-		);
 	const importButton =
 		importCapability === undefined ? null : (
 			<PrimaryButton
@@ -297,7 +184,7 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 					<input
 						ref={controller.filesInputRef}
 						type="file"
-						accept="image/png,image/webp,.png,.webp"
+						accept="image/png,image/webp,image/avif,.png,.webp,.avif"
 						multiple
 						className="hidden"
 						data-ui="EditorArtworkImportInput"
@@ -317,24 +204,6 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 			}
 			secondaryNavigation={
 				<EditorSectionBar
-					actions={
-						optimizationCapability === undefined ? null : (
-							<LinkButton
-								className="inline-flex min-w-28 shrink-0 items-center justify-end gap-1.5 whitespace-nowrap"
-								cursorIntent={busy ? "progress" : undefined}
-								data-ui="EditorArtworkOptimize"
-								disabled={busy || controller.resources.length === 0}
-								onClick={controller.onOptimizeFn}
-							>
-								<Sparkles className="size-4" />
-								<EditorResourceOptimizationLabel
-									pending={controller.optimizePending}
-									phase={controller.optimizationProgress?.phase}
-									percent={optimizationPercent}
-								/>
-							</LinkButton>
-						)
-					}
 					help={
 						<EditorPageHelp
 							title={translator.textFn("Artwork")}
@@ -374,13 +243,6 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 					>
 						{importSuccess}
 					</p>
-				)}
-				{optimizationAlert === undefined ? null : (
-					<EditorArtworkOptimizationAlert
-						message={optimizationAlert.message}
-						onDismissFn={controller.onOptimizationDismissFn}
-						tone={optimizationAlert.tone}
-					/>
 				)}
 				{controller.notesLoading ? (
 					<p className="mb-3 text-sm text-muted">{translator.textFn("Loading notes…")}</p>

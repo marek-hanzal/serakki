@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import { downloadEditorArtworkFileFx } from "~/resource-authoring/fx/downloadEditorArtworkFileFx";
@@ -47,15 +48,21 @@ export const importEditorRemoteArtworkFx = Effect.fn("importEditorRemoteArtworkF
 			if (
 				input.file.mime_type !== undefined &&
 				input.file.mime_type !== "image/png" &&
-				input.file.mime_type !== "image/webp"
+				input.file.mime_type !== "image/webp" &&
+				input.file.mime_type !== "image/avif"
 			)
-				return yield* Effect.fail(new Error("Artwork import requires a PNG or WebP file."));
+				return yield* Effect.fail(
+					new Error("Artwork import requires a PNG, WebP or AVIF file."),
+				);
 			const name =
 				input.file.file_name ??
-				`Imported artwork.${input.file.mime_type === "image/webp" ? "webp" : "png"}`;
-			if (!/\.(?:png|webp)$/i.test(name))
+				`Imported artwork.${match(input.file.mime_type)
+					.with("image/avif", () => "avif")
+					.with("image/webp", () => "webp")
+					.otherwise(() => "png")}`;
+			if (!/\.(?:png|webp|avif)$/i.test(name))
 				return yield* Effect.fail(
-					new Error("Artwork filename must end with .png or .webp."),
+					new Error("Artwork filename must end with .png, .webp or .avif."),
 				);
 			const bytes = yield* downloadBytesFx(input.file.download_url);
 			const temporaryRoot = yield* Effect.tryPromise({
@@ -66,10 +73,7 @@ export const importEditorRemoteArtworkFx = Effect.fn("importEditorRemoteArtworkF
 					}),
 			});
 			return yield* Effect.gen(function* () {
-				const path = join(
-					temporaryRoot,
-					name.toLowerCase().endsWith(".webp") ? "upload.webp" : "upload.png",
-				);
+				const path = join(temporaryRoot, `upload.${name.split(".").at(-1)!.toLowerCase()}`);
 				yield* Effect.tryPromise({
 					try: () => writeFile(path, bytes),
 					catch: (cause) =>

@@ -33,7 +33,7 @@ describe("repository note asset relationships", () => {
 				].map((uid) => ({
 					uid,
 					title: uid,
-					path: join(root, "image", "hero.webp"),
+					path: join(root, "image", "hero.avif"),
 					size: hero.bytes.byteLength,
 					type: "image" as const,
 				})),
@@ -95,7 +95,7 @@ describe("repository note asset relationships", () => {
 		).rejects.toBeDefined();
 		const restored = await Effect.runPromise(repository.readProjectFx(project.projectId));
 		if (restored === null) throw new Error("Missing project");
-		const beforeBytes = await readFile(join(root, "image", "hero.webp"));
+		const beforeBytes = await readFile(join(root, "image", "hero.avif"));
 		const renamed = await Effect.runPromise(
 			repository.saveResourceMetadataFx({
 				projectId: project.projectId,
@@ -105,7 +105,7 @@ describe("repository note asset relationships", () => {
 			}),
 		);
 		expect(renamed.config).toEqual(restored.config);
-		expect(await readFile(join(root, "image", "hero.webp"))).toEqual(beforeBytes);
+		expect(await readFile(join(root, "image", "hero.avif"))).toEqual(beforeBytes);
 		expect(renamed.resources.find(({ uid }) => uid === "hero")?.title).toBe("Cover");
 		const afterRename = (
 			await Effect.runPromise(repository.listNotesFx(project.projectId))

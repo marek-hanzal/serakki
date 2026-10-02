@@ -30,7 +30,7 @@ export const createArtworkSearchFn = ({
 				resource.uid,
 				resource.title,
 				resource.type,
-				"WebP",
+				"AVIF",
 				"image",
 			],
 			value: resource,

@@ -495,7 +495,7 @@ describe("createElectronProjectRepositoryFx", () => {
 					"hero",
 					"item-water",
 				],
-				type: "artwork",
+				type: "sfx",
 			}),
 		);
 

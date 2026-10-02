@@ -9,7 +9,7 @@ import {
 	ProjectRepository,
 	type ProjectRepositoryService,
 } from "~/project-authoring/service/ProjectRepository";
-import { installTestWebpDecoder } from "~test/serapack-support/fn/createTestWebpBytes";
+import { installTestAvifDecoder } from "~test/serapack-support/fn/createTestAvifBytes";
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 
 const createRepository = (
@@ -27,7 +27,7 @@ const createRepository = (
 });
 
 beforeEach(() => {
-	installTestWebpDecoder();
+	installTestAvifDecoder();
 });
 
 afterEach(() => {
@@ -114,7 +114,8 @@ describe("createFreshProjectFx", () => {
 		const heroBytes = createProjectFx.mock.calls[0]?.[0].resources[0]?.bytes;
 		if (heroBytes === undefined) throw new Error("Fresh project Hero missing.");
 		expect(await sharp(heroBytes).metadata()).toMatchObject({
-			format: "webp",
+			format: "heif",
+			compression: "av1",
 			width: 1,
 			height: 1,
 		});

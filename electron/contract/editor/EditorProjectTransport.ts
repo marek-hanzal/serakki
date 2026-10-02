@@ -217,7 +217,7 @@ export namespace EditorProjectTransport {
 		readonly expectedRevision: number;
 		readonly projectId: string;
 		readonly resourceUids: ReadonlyArray<string>;
-		readonly type: "artwork" | "sfx";
+		readonly type: "sfx";
 	}
 
 	export interface OptimizeResourcesProgress {

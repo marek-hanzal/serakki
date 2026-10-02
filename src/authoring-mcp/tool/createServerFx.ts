@@ -1087,7 +1087,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							openWorldHint: true,
 						},
 						description:
-							"Import one ChatGPT-provided square PNG or WebP as a new Artwork resource in the currently open Editor project. Pass the top-level file object supplied by ChatGPT and the latest project revision. The file's temporary HTTPS download URL is fetched once, bounded, validated through the normal Editor Artwork importer, and assigned a fresh Artwork UID; the original filename becomes its title. PNG input is converted once to lossless WebP; admitted WebP bytes are preserved. Returns the UID and new revision. This creates a resource but does not assign it to an Item.",
+							"Import one ChatGPT-provided square PNG, WebP or AVIF as a new Artwork resource in the currently open Editor project. Pass the top-level file object supplied by ChatGPT and the latest project revision. The file's temporary HTTPS download URL is fetched once, bounded, validated through the normal Editor Artwork importer, and assigned a fresh Artwork UID; the original filename becomes its title. PNG and WebP input is converted once to lossless AVIF; admitted AVIF bytes are preserved. Returns the UID and new revision. This creates a resource but does not assign it to an Item.",
 						inputSchema: ArtworkImportInputSchema,
 						_meta: {
 							"openai/fileParams": [

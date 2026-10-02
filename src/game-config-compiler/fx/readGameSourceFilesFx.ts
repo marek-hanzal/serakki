@@ -90,7 +90,7 @@ export const readGameSourceFilesFx = Effect.fn("readGameSourceFilesFx")(function
 			"sfx",
 		].includes(pathService.basename(pathService.dirname(metadataPath)))
 			? ".ogg"
-			: ".webp";
+			: ".avif";
 		const resourcePath = `${metadataPath.slice(0, -5)}${extension}`;
 		if (!resourcePaths.has(resourcePath))
 			diagnostics.push({

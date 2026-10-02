@@ -53,7 +53,7 @@ it("imports a ChatGPT file through the canonical Artwork validation and commits 
 		}),
 	);
 	if (saved === null) throw new Error("Imported Artwork is missing.");
-	expect(saved.path).toMatch(/\.webp$/u);
+	expect(saved.path).toMatch(/\.avif$/u);
 	expect(
 		await sharp(await readFile(saved.path))
 			.ensureAlpha()
@@ -71,11 +71,11 @@ it("imports a ChatGPT file through the canonical Artwork validation and commits 
 	);
 });
 
-it("accepts remote WebP and publishes its exact admitted bytes", async () => {
+it("accepts remote AVIF and publishes its exact admitted bytes", async () => {
 	const repository = await harness.openRepository();
 	const project = await harness.createProject(repository);
 	const bytes = await sharp(createTestPngBytes())
-		.webp({
+		.avif({
 			quality: 72,
 		})
 		.toBuffer();
@@ -84,9 +84,9 @@ it("accepts remote WebP and publishes its exact admitted bytes", async () => {
 			input: {
 				file: {
 					download_url: "https://example.com/temporary-file",
-					file_id: "file-webp",
-					file_name: "stone.webp",
-					mime_type: "image/webp",
+					file_id: "file-avif",
+					file_name: "stone.avif",
+					mime_type: "image/avif",
 				},
 				revision: project.revision,
 			},
@@ -102,7 +102,7 @@ it("accepts remote WebP and publishes its exact admitted bytes", async () => {
 		}),
 	);
 	if (saved === null) throw new Error("Imported Artwork is missing.");
-	expect(saved.path).toMatch(/\.webp$/u);
+	expect(saved.path).toMatch(/\.avif$/u);
 	expect(await readFile(saved.path)).toEqual(bytes);
 });
 
@@ -149,11 +149,11 @@ it("rejects the import atomically if another Editor write lands during download"
 	const repository = await harness.openRepository();
 	const project = await harness.createProject(repository);
 	const bytes = Buffer.from(createTestPngBytes());
-	const concurrentPath = join(harness.temporaryDirectory, "concurrent.webp");
+	const concurrentPath = join(harness.temporaryDirectory, "concurrent.avif");
 	const concurrentBytes = await sharp(bytes)
-		.webp({
+		.avif({
 			lossless: true,
-			exact: true,
+			chromaSubsampling: "4:4:4",
 		})
 		.toBuffer();
 	await writeFile(concurrentPath, concurrentBytes);

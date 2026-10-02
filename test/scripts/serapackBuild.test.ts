@@ -98,7 +98,7 @@ cp "$4" "$6/game.serapack"
 	await writeFile(join(root, "electron.vite.config.ts"), "export default {};");
 	await writeFile(join(root, "vite.config.ts"), "export default {};");
 	await writeFile(join(root, "src/builder.ts"), "export const builder = 1;");
-	await writeFile(join(root, "game/serakki/artwork/a space.webp"), "image bytes");
+	await writeFile(join(root, "game/serakki/artwork/a space.avif"), "image bytes");
 	await writeFile(join(root, "game/serakki/music/theme.ogg"), "music bytes");
 	await writeFile(join(root, "game/serakki/music/theme.json"), '{"name":"Theme"}');
 	await writeFile(join(root, "game/serakki/sfx/click.ogg"), "sfx bytes");
@@ -677,7 +677,7 @@ describe("repository Serapack build cache", () => {
 			"src/builder.ts",
 			"game/serakki/game.json",
 			"package-lock.json",
-			"game/serakki/artwork/a space.webp",
+			"game/serakki/artwork/a space.avif",
 			"game/serakki/music/theme.ogg",
 			"game/serakki/music/theme.json",
 			"game/serakki/sfx/click.ogg",
@@ -689,12 +689,12 @@ describe("repository Serapack build cache", () => {
 			previous = current;
 		}
 		await rename(
-			join(root, "game/serakki/artwork/a space.webp"),
-			join(root, "game/serakki/artwork/renamed.webp"),
+			join(root, "game/serakki/artwork/a space.avif"),
+			join(root, "game/serakki/artwork/renamed.avif"),
 		);
 		const renamed = await fingerprintFn();
 		expect(renamed).not.toBe(previous);
-		await rm(join(root, "game/serakki/artwork/renamed.webp"));
+		await rm(join(root, "game/serakki/artwork/renamed.avif"));
 		expect(await fingerprintFn()).not.toBe(renamed);
 		// Each fingerprint launches the real Bash pipeline; Windows process startup needs headroom.
 	}, 30_000);

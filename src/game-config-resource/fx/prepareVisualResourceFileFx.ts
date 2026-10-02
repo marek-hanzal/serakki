@@ -4,7 +4,7 @@ import sharp from "sharp";
 
 import { VisualResourceLimits } from "~/game-config-resource/constant/VisualResourceLimits";
 import { hasSupportedVisualDimensionsFn } from "~/game-config-resource/fn/hasSupportedVisualDimensionsFn";
-import { validateWebpResourceFileFx } from "~/game-config-resource/fx/validateWebpResourceFileFx";
+import { validateAvifResourceFileFx } from "~/game-config-resource/fx/validateAvifResourceFileFx";
 
 export namespace prepareVisualResourceFileFx {
 	export interface Props {
@@ -14,7 +14,7 @@ export namespace prepareVisualResourceFileFx {
 	}
 }
 
-/** PNG is ingestion-only; admitted WebP keeps its exact bytes without another encoding pass. */
+/** PNG/WebP are ingestion-only; admitted AVIF keeps its exact bytes without another encoding pass. */
 export const prepareVisualResourceFileFx = Effect.fn("prepareVisualResourceFileFx")(function* ({
 	source,
 	target,
@@ -29,12 +29,16 @@ export const prepareVisualResourceFileFx = Effect.fn("prepareVisualResourceFileF
 				limitInputPixels: VisualResourceLimits.maxPixels,
 			}).metadata();
 			if (
-				(metadata.format !== "png" && metadata.format !== "webp") ||
+				(metadata.format !== "png" &&
+					metadata.format !== "webp" &&
+					!(metadata.format === "heif" && metadata.compression === "av1")) ||
 				metadata.depth !== "uchar" ||
 				(metadata.pages ?? 1) !== 1 ||
 				!hasSupportedVisualDimensionsFn(metadata)
 			)
-				throw new Error(`Resource ${uid} must be a bounded static 8-bit PNG or WebP.`);
+				throw new Error(
+					`Resource ${uid} must be a bounded static 8-bit PNG, WebP or AVIF.`,
+				);
 			return metadata.format;
 		},
 		catch: (cause) =>
@@ -42,29 +46,30 @@ export const prepareVisualResourceFileFx = Effect.fn("prepareVisualResourceFileF
 				cause,
 			}),
 	});
-	if (format === "webp")
+	if (format === "heif")
 		return {
 			path: source,
-			size: yield* validateWebpResourceFileFx(source, uid),
+			size: yield* validateAvifResourceFileFx(source, uid),
 		};
 	yield* Effect.tryPromise({
 		try: () =>
 			sharp(source, {
 				limitInputPixels: VisualResourceLimits.maxPixels,
 			})
-				.webp({
+				.avif({
 					lossless: true,
-					exact: true,
-					effort: 6,
+					chromaSubsampling: "4:4:4",
+					bitdepth: 8,
+					effort: 4,
 				})
 				.toFile(target),
 		catch: (cause) =>
-			new Error(`Resource ${uid} could not be converted to WebP.`, {
+			new Error(`Resource ${uid} could not be converted to lossless AVIF.`, {
 				cause,
 			}),
 	});
 	return {
 		path: target,
-		size: yield* validateWebpResourceFileFx(target, uid),
+		size: yield* validateAvifResourceFileFx(target, uid),
 	};
 });

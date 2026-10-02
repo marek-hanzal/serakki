@@ -14,8 +14,8 @@ import { readSerapackFileConfigFx } from "~/serapack-artifact/fx/readSerapackFil
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
 import { createSerapackSourceProvenanceFn } from "~/serapack-admission/fn/createSerapackSourceProvenanceFn";
 import type { ExtractedSerapack } from "~/serapack-admission/type/ExtractedSerapack";
-import { validateWebpResourceFileFx } from "~/game-config-resource/fx/validateWebpResourceFileFx";
-import { validateArtworkWebpFileFx } from "~/game-config-resource/fx/validateArtworkWebpFileFx";
+import { validateAvifResourceFileFx } from "~/game-config-resource/fx/validateAvifResourceFileFx";
+import { validateArtworkAvifFileFx } from "~/game-config-resource/fx/validateArtworkAvifFileFx";
 import { validateOggOpusFileFx } from "~/game-config-resource/fx/validateOggOpusFileFx";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
@@ -26,7 +26,7 @@ import { admitSerapackRuntimeFx } from "./admitSerapackRuntimeFx";
 
 const validatePackedArtworkFx = Effect.fn("extractSerapackFileFx.validatePackedArtworkFx")(
 	(path: string, resourceUid: string) =>
-		validateArtworkWebpFileFx(path, resourceUid).pipe(
+		validateArtworkAvifFileFx(path, resourceUid).pipe(
 			Effect.andThen(() =>
 				Effect.tryPromise({
 					try: async () => {
@@ -108,7 +108,7 @@ export const extractSerapackFileFx = Effect.fn("extractSerapackFileFx")(function
 		yield* copyRangeFx(serapackPath, resource.offset, resource.length, path);
 		yield* match(resource.type)
 			.with("artwork", () => validatePackedArtworkFx(path, resource.uid))
-			.with("image", () => validateWebpResourceFileFx(path, resource.uid))
+			.with("image", () => validateAvifResourceFileFx(path, resource.uid))
 			.with("music", "sfx", () => validateOggOpusFileFx(path, resource.uid))
 			.exhaustive();
 		resources.push({

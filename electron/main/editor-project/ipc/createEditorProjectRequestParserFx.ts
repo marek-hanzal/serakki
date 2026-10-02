@@ -67,10 +67,7 @@ const optimizeResourcesSchema = z
 			.refine((ids) => new Set(ids).size === ids.length, {
 				message: "Resource IDs must be unique.",
 			}),
-		type: z.enum([
-			"artwork",
-			"sfx",
-		]),
+		type: z.literal("sfx"),
 	})
 	.strict();
 const replaceConfigSchema = z

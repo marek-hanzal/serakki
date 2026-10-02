@@ -127,7 +127,7 @@ export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (pro
 		input: paths.root,
 	});
 	const metadataPaths = new Set(
-		descriptors.map(({ path }) => `${path.slice(0, -(path.endsWith(".webp") ? 5 : 4))}.json`),
+		descriptors.map(({ path }) => `${path.slice(0, -(path.endsWith(".avif") ? 5 : 4))}.json`),
 	);
 	for (const metadataPath of sourceFiles.resourceMetadata) {
 		if (!metadataPaths.has(metadataPath))

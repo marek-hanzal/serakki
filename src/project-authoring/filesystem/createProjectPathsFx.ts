@@ -25,7 +25,7 @@ export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* 
 	const readResourceFileFx = Effect.fn("ProjectPaths.readResourceFileFx")(function* (
 		directory: string,
 		resourceUid: string,
-		extension: ".ogg" | ".webp" | ".json",
+		extension: ".ogg" | ".avif" | ".json",
 	) {
 		// biome-ignore-start lint/plugin/review-long-condition: These filename forms must all be rejected before joining a resource UID to the project path.
 		if (
@@ -52,8 +52,8 @@ export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* 
 		readonly type: ResourceTypeSchema.Type;
 	}) =>
 		match(type)
-			.with("artwork", () => readResourceFileFx(artwork, uid, ".webp"))
-			.with("image", () => readResourceFileFx(image, uid, ".webp"))
+			.with("artwork", () => readResourceFileFx(artwork, uid, ".avif"))
+			.with("image", () => readResourceFileFx(image, uid, ".avif"))
 			.with("music", () => readResourceFileFx(music, uid, ".ogg"))
 			.with("sfx", () => readResourceFileFx(sfx, uid, ".ogg"))
 			.exhaustive();
@@ -72,8 +72,8 @@ export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* 
 		notes,
 		itemFileFx: ({ uid }) =>
 			Effect.succeed(path.join(items, `${encodeGameProjectFileStemFn(uid)}.json`)),
-		artworkFileFx: (resourceUid) => readResourceFileFx(artwork, resourceUid, ".webp"),
-		imageFileFx: (resourceUid) => readResourceFileFx(image, resourceUid, ".webp"),
+		artworkFileFx: (resourceUid) => readResourceFileFx(artwork, resourceUid, ".avif"),
+		imageFileFx: (resourceUid) => readResourceFileFx(image, resourceUid, ".avif"),
 		resourceFileFx,
 		resourceMetadataFileFx: ({ uid, type }) =>
 			readResourceFileFx(

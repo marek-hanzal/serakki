@@ -8,7 +8,7 @@ import { decodeTestSerapackEnvelopeFx } from "~test/serapack-support/fx/testSera
 import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
 import {
-	assetWebp,
+	assetAvif,
 	musicOgg,
 	sfxOgg,
 	writeGameProjectFixtureFx,
@@ -240,7 +240,8 @@ describe("packDirectoryFx game-project contract", () => {
 				type: "image",
 			});
 			expect(yield* Effect.promise(() => sharp(hero.bytes).metadata())).toMatchObject({
-				format: "webp",
+				format: "heif",
+				compression: "av1",
 				width: 512,
 				height: 128,
 				hasAlpha: true,
@@ -248,7 +249,8 @@ describe("packDirectoryFx game-project contract", () => {
 			const heroPixels = yield* Effect.promise(() =>
 				sharp(hero.bytes).ensureAlpha().raw().toBuffer(),
 			);
-			expect(heroPixels[3]).toBe(128);
+			expect(heroPixels[3]).toBeGreaterThanOrEqual(127);
+			expect(heroPixels[3]).toBeLessThanOrEqual(129);
 			expect(payload.resources).toContainEqual({
 				uid: "theme",
 				type: "music",
@@ -264,7 +266,7 @@ describe("packDirectoryFx game-project contract", () => {
 				uid: "item-water",
 				type: "artwork",
 			});
-			expect(itemWater.bytes).not.toEqual(assetWebp);
+			expect(itemWater.bytes).not.toEqual(assetAvif);
 			const normalized = yield* Effect.promise(() =>
 				sharp(itemWater.bytes).raw().toBuffer({
 					resolveWithObject: true,
@@ -276,7 +278,8 @@ describe("packDirectoryFx game-project contract", () => {
 				channels: 4,
 				hasAlpha: true,
 			});
-			expect(normalized.data[3]).toBe(128);
+			expect(normalized.data[3]).toBeGreaterThanOrEqual(127);
+			expect(normalized.data[3]).toBeLessThanOrEqual(129);
 			expect(payload.config).not.toHaveProperty("serapack");
 			expect(payload.config.items.water?.artwork.scale).toBe(0.65);
 			expect(payload.config.items.portal?.artwork.scale).toBe(1);

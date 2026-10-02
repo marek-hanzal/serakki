@@ -71,7 +71,7 @@ const importTypeCommandFn = (type: importEditorSelectedResourceFilesFx.Props["ty
 	).pipe(
 		Command.withDescription(
 			type === "artwork" || type === "image"
-				? `Import PNG or WebP ${type} files; PNG input becomes lossless WebP.`
+				? `Import PNG, WebP or AVIF ${type} files; PNG and WebP input become lossless AVIF.`
 				: `Import ${type} files into an Editor project.`,
 		),
 	);

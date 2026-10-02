@@ -9,11 +9,11 @@ export const validateEditorImageFileFx = Effect.fn("validateEditorImageFileFx")(
 	file: File,
 	resourceUid: string,
 ) {
-	if (!/\.(?:png|webp)$/i.test(file.name) || file.size > VisualResourceLimits.maxBytes)
+	if (!/\.(?:png|webp|avif)$/i.test(file.name) || file.size > VisualResourceLimits.maxBytes)
 		return yield* Effect.fail(
 			new ProjectOperationError({
 				reason: "invalid-image",
-				message: `Image ${file.name} must be a PNG or WebP no larger than ${VisualResourceLimits.maxBytes} bytes.`,
+				message: `Image ${file.name} must be a PNG, WebP or AVIF no larger than ${VisualResourceLimits.maxBytes} bytes.`,
 			}),
 		);
 	const bitmap = yield* Effect.tryPromise({

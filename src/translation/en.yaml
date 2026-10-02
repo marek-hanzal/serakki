@@ -35,8 +35,6 @@ All:
 All relationships:
   value: All relationships
   dynamic: true
-Already optimized:
-  value: Already optimized
 Alternative set:
   value: Alternative set
 Always produce this roll's outcomes.:
@@ -48,17 +46,17 @@ Any transported incoming item:
 Artwork:
   value: Artwork
 Artwork catalog help:
-  value: Browse square WebP Artwork used by Items. Import, inspect, rename, replace, optimize, or remove it here.
+  value: Browse square AVIF Artwork used by Items. Import, inspect, rename, replace, or remove it here.
 Artwork delete available description:
   value: Nothing in the saved project uses this Artwork. It can be deleted.
 Artwork delete confirmation warning:
-  value: The WebP is removed from the project.
+  value: The AVIF is removed from the project.
 Artwork delete help:
   value: Artwork can be deleted only after every saved reference is removed.
 Artwork editing help:
   value: Rename the Artwork, replace its square image, or do both in one save.
 Artwork image replacement help:
-  value: Choose a square PNG or WebP to replace the current Artwork bytes.
+  value: Choose a square PNG, WebP or AVIF to replace the current Artwork bytes.
 Artwork missing description:
   value: This Artwork is not present in the project. Return to Artwork and choose an available entry.
 Artwork not found:
@@ -560,15 +558,15 @@ Hold delivered items, then return them.:
 Image:
   value: Image
 Image delete available description:
-  value: This Image has no Hero or About avatar assignments. Deleting it removes its WebP and title metadata.
+  value: This Image has no Hero or About avatar assignments. Deleting it removes its AVIF and title metadata.
 Image delete confirmation warning:
-  value: The WebP and title metadata will be permanently deleted. This cannot be undone.
+  value: The AVIF and title metadata will be permanently deleted. This cannot be undone.
 Image delete help:
   value: Images can be deleted only after every saved Project assignment is removed.
 Image editing help:
   value: Rename the Image, replace its image, or do both in one save.
 Image editing replacement help:
-  value: Choose a PNG or WebP of any supported aspect ratio to replace the current Image bytes.
+  value: Choose a PNG, WebP or AVIF of any supported aspect ratio to replace the current Image bytes.
 Image missing description:
   value: This Image is not present in the project. Return to Images and choose an available entry.
 Image not found:
@@ -1216,8 +1214,6 @@ Open your project:
   value: Open your project
 Optimize:
   value: Optimize
-Optimized:
-  value: Optimized
 Optimizing:
   value: Optimizing
 Optional:
@@ -1976,8 +1972,6 @@ rule:
   value: rule
 rules:
   value: rules
-saved:
-  value: saved
 self:
   value: self
 simple:

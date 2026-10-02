@@ -4,7 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createTestWebpBytes } from "~test/serapack-support/fn/createTestWebpBytes";
+import { createTestAvifBytes } from "~test/serapack-support/fn/createTestAvifBytes";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
@@ -69,9 +69,9 @@ describe("incremental write admission", () => {
 	it("rejects new Artwork colliding with an unchanged filename on case-insensitive filesystems", async () => {
 		const repository = await harness.openRepository();
 		const initial = await harness.createProject(repository);
-		const bytes = createTestWebpBytes();
-		const firstPath = join(harness.temporaryDirectory, "first.webp");
-		const secondPath = join(harness.temporaryDirectory, "second.webp");
+		const bytes = createTestAvifBytes();
+		const firstPath = join(harness.temporaryDirectory, "first.avif");
+		const secondPath = join(harness.temporaryDirectory, "second.avif");
 		await Promise.all([
 			writeFile(firstPath, bytes),
 			writeFile(secondPath, bytes),
@@ -109,7 +109,7 @@ describe("incremental write admission", () => {
 				}),
 			),
 		).rejects.toBeDefined();
-		expect(new Uint8Array(await readFile(join(root, "artwork", "Ore.webp")))).toEqual(bytes);
+		expect(new Uint8Array(await readFile(join(root, "artwork", "Ore.avif")))).toEqual(bytes);
 		expect(await readFile(join(root, "project.json"))).toEqual(marker);
 		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
 			project,

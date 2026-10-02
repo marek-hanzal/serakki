@@ -46,17 +46,20 @@ export const readArtworkPreviewFx = Effect.fn("readArtworkPreviewFx")(function* 
 		try: async () => {
 			const source = await stat(location.path);
 			if (source.size > VisualResourceLimits.maxBytes)
-				throw new Error("Artwork source exceeds the WebP byte limit.");
+				throw new Error("Artwork source exceeds the AVIF byte limit.");
 			const input = {
 				limitInputPixels: VisualResourceLimits.maxPixels,
 			};
 			const metadata = await sharp(location.path, input).metadata();
 			if (
-				metadata.format !== "webp" ||
+				metadata.format !== "heif" ||
+				metadata.compression !== "av1" ||
+				metadata.depth !== "uchar" ||
+				(metadata.pages ?? 1) !== 1 ||
 				!hasSupportedVisualDimensionsFn(metadata) ||
 				metadata.width !== metadata.height
 			)
-				throw new Error("Artwork source must decode as a supported square WebP.");
+				throw new Error("Artwork source must decode as a supported square AVIF.");
 			return sharp(location.path, input)
 				.toColourspace("srgb")
 				.ensureAlpha()

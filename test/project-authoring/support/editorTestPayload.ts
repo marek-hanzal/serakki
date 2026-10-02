@@ -1,7 +1,7 @@
 import {
-	createAlternateTestWebpBytes,
-	createTestWebpBytes,
-} from "~/../test/serapack-support/fn/createTestWebpBytes";
+	createAlternateTestAvifBytes,
+	createTestAvifBytes,
+} from "~/../test/serapack-support/fn/createTestAvifBytes";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { TestSerapackPayload } from "~test/serapack-support/fx/testSerapackCodecFx";
@@ -71,17 +71,17 @@ export const editorTestPayload: TestSerapackPayload = {
 		{
 			uid: "hero",
 			type: "image",
-			bytes: createTestWebpBytes(),
+			bytes: createTestAvifBytes(),
 		},
 		{
 			uid: "item-water",
 			type: "artwork",
-			bytes: createAlternateTestWebpBytes(),
+			bytes: createAlternateTestAvifBytes(),
 		},
 	],
 };
 
-/** Renderer/repository projection of the same fixture's disk-backed WebP files. */
+/** Renderer/repository projection of the same fixture's disk-backed AVIF files. */
 export const editorTestResources = editorTestPayload.resources.map(({ uid, type, bytes }) => ({
 	uid,
 	title: uid,

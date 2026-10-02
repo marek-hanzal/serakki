@@ -14,7 +14,7 @@ import {
 	encodeTestSerapackEnvelopeFx,
 	encodeTestSerapackPayloadFx,
 } from "~test/serapack-support/fx/testSerapackCodecFx";
-import { createTestWebpBytes } from "~test/serapack-support/fn/createTestWebpBytes";
+import { createTestAvifBytes } from "~test/serapack-support/fn/createTestAvifBytes";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
@@ -106,13 +106,14 @@ describe("installSerapackFileFx", () => {
 		);
 	});
 
-	it("rejects a WebP with valid metadata but corrupt pixels before publishing an installation", async () => {
+	it("rejects an AVIF with valid metadata but corrupt pixels before publishing an installation", async () => {
 		const serapackPath = join(root, "corrupt.serapack");
 		const bytes = createTestSerapack();
 		await writeFile(serapackPath, bytes);
 		const layout = await Effect.runPromise(readSerapackFileLayoutFx(serapackPath));
-		// Keep the WebP dimensions intact and corrupt compressed pixel data.
-		bytes[layout.resources[0]!.offset + 25] ^= 255;
+		// Keep the AVIF dimensions intact and corrupt compressed pixel data.
+		const resource = layout.resources[0]!;
+		bytes.fill(255, resource.offset + resource.length - 16, resource.offset + resource.length);
 		await writeFile(serapackPath, bytes);
 		const damaged = await Effect.runPromise(readSerapackFileLayoutFx(serapackPath));
 		const installationsRoot = join(root, "installed");
@@ -125,7 +126,7 @@ describe("installSerapackFileFx", () => {
 					installationsRoot,
 				}),
 			),
-		).rejects.toThrow("must decode as a valid WebP");
+		).rejects.toThrow("must decode as a valid AVIF");
 		await expect(
 			access(join(installationsRoot, "game%3Atest", damaged.contentHash)),
 		).rejects.toBeDefined();
@@ -186,12 +187,12 @@ describe("installSerapackFileFx", () => {
 					{
 						uid: "hero",
 						type: "image",
-						bytes: createTestWebpBytes(),
+						bytes: createTestAvifBytes(),
 					},
 					{
 						uid: "asset-water",
 						type: "artwork",
-						bytes: createTestWebpBytes(),
+						bytes: createTestAvifBytes(),
 					},
 					{
 						uid: "theme",

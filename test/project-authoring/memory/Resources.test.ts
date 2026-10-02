@@ -57,7 +57,7 @@ it("preserves resource content identity across both metadata write paths and typ
 					uid: "hero",
 					type: "image",
 					title: "No native paths",
-					path: "/tmp/file.webp",
+					path: "/tmp/file.avif",
 					size: 1,
 				},
 			})

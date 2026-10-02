@@ -18,7 +18,6 @@ interface UseEditorArtworkLibraryOutput {
 	readonly notesLoading: boolean;
 	readonly notesError?: unknown;
 	readonly projectId: string;
-	readonly projectRevision: number;
 	readonly resources: ReadonlyArray<Project.Resource>;
 }
 
@@ -77,7 +76,6 @@ export const useEditorArtworkLibrary = ({
 		notesLoading: filter === "with-note" && notes.loading,
 		notesError: filter === "with-note" ? notes.error : undefined,
 		projectId: project.projectId,
-		projectRevision: project.revision,
 		resources,
 	};
 };

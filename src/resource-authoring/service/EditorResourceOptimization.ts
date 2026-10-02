@@ -8,7 +8,7 @@ export namespace EditorResourceOptimization {
 		readonly onProgressFn?: (progress: OptimizeResourcesProgress) => void;
 		readonly projectId: string;
 		readonly resourceUids: ReadonlyArray<IdSchema.Type>;
-		readonly type: "artwork" | "sfx";
+		readonly type: "sfx";
 	}
 
 	export interface OptimizeResourcesProgress {
@@ -25,7 +25,7 @@ export namespace EditorResourceOptimization {
 		readonly project: Project;
 	}
 }
-/** Optional authored-resource conversion, separate from canonical project CRUD. */
+/** Optional authored SFX silent-edge trimming, separate from canonical project CRUD. */
 export interface EditorResourceOptimizationService {
 	readonly optimizeResourcesFx: (
 		props: EditorResourceOptimization.OptimizeResourcesProps,

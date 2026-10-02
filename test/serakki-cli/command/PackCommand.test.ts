@@ -10,7 +10,7 @@ import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
 } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
-import { createTestWebpBytes } from "~test/serapack-support/fn/createTestWebpBytes";
+import { createTestAvifBytes } from "~test/serapack-support/fn/createTestAvifBytes";
 
 const execFileAsync = promisify(execFile);
 let harness: ProjectTestHarness;
@@ -97,7 +97,7 @@ describe("game pack CLI", () => {
 
 	it("can suppress warning diagnostics without hiding validation success", async () => {
 		const root = await harness.createExternalProject("cli-silent-warning");
-		await writeFile(join(root, "artwork", "unused.webp"), createTestWebpBytes());
+		await writeFile(join(root, "artwork", "unused.avif"), createTestAvifBytes());
 		await writeFile(
 			join(root, "artwork", "unused.json"),
 			JSON.stringify({
@@ -120,7 +120,7 @@ describe("game pack CLI", () => {
 
 	it("rejects corrupt visual bytes even when trusted packing still needs to encode them", async () => {
 		const root = await harness.createExternalProject("cli-media-admission");
-		await writeFile(join(root, "image", "broken.webp"), "not a WebP");
+		await writeFile(join(root, "image", "broken.avif"), "not a AVIF");
 		await writeFile(join(root, "image", "broken.json"), '{"title":"Broken"}');
 
 		await expect(runValidate(root)).rejects.toBeDefined();

@@ -306,7 +306,7 @@ describe("registerEditorProjectIpcFx", () => {
 				"hero",
 				"item-water",
 			],
-			type: "artwork",
+			type: "sfx",
 		};
 
 		const saveVersionRequest = {
@@ -415,6 +415,20 @@ describe("registerEditorProjectIpcFx", () => {
 			...optimizeResourcesRequest,
 			onProgressFn: expect.any(Function),
 		});
+		await expect(
+			invoke(SerakkiElectronApi.channels.editorProjectOptimizeResources, {
+				...optimizeResourcesRequest,
+				type: "artwork",
+			}),
+		).resolves.toMatchObject({
+			type: "failure",
+			error: {
+				operation: "optimize-resources",
+				message: "The editor project request is invalid.",
+			},
+		});
+		expect(repository.optimizeResourcesFx).toHaveBeenCalledOnce();
+
 		expect(electron.editorWindow.webContents.send).toHaveBeenCalledWith(
 			SerakkiElectronApi.channels.editorProjectOptimizeResourcesProgress,
 			{

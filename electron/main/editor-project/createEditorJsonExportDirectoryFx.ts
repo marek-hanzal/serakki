@@ -22,7 +22,7 @@ const copyPortableEditorProjectFx = Effect.fn("copyPortableEditorProjectFx")(fun
 	for (const [directory, extension] of [
 		[
 			"artwork",
-			".webp",
+			".avif",
 		],
 		[
 			"artwork",
@@ -34,7 +34,7 @@ const copyPortableEditorProjectFx = Effect.fn("copyPortableEditorProjectFx")(fun
 		],
 		[
 			"image",
-			".webp",
+			".avif",
 		],
 		[
 			"music",
@@ -147,7 +147,7 @@ export const createEditorJsonExportDirectoryFx = Effect.fn("createEditorJsonExpo
 					return {
 						json: files.filter((file) => file.endsWith(".json")).length,
 						resources: files.filter(
-							(file) => file.endsWith(".webp") || file.endsWith(".ogg"),
+							(file) => file.endsWith(".avif") || file.endsWith(".ogg"),
 						).length,
 						revision: project.marker.revision,
 						root: target,

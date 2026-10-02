@@ -12,22 +12,22 @@ import {
 } from "~test/serapack-support/fx/testSerapackCodecFx";
 import {
 	musicOgg,
-	webp,
+	avif,
 	sfxOgg,
 	writeGameProjectFixtureFx,
 } from "./packDirectoryFx.test/gameProjectFixture";
 
 describe("packDirectoryFx resource isolation", () => {
 	it.effect(
-		"packs and admits visual WebP without rewriting sources or losing geometry and alpha",
+		"packs and admits visual AVIF without rewriting sources or losing geometry and transparency",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;
 				const path = yield* Path.Path;
 				const input = yield* writeGameProjectFixtureFx();
 				const sourcePaths = [
-					path.join(input, "artwork", "item-water.webp"),
-					path.join(input, "image", "hero.webp"),
+					path.join(input, "artwork", "item-water.avif"),
+					path.join(input, "image", "hero.avif"),
 				];
 				const sourceBytes = yield* Effect.forEach(sourcePaths, (source) =>
 					fs.readFile(source),
@@ -48,7 +48,8 @@ describe("packDirectoryFx resource isolation", () => {
 							sharp(resource.path).metadata(),
 						);
 						expect(metadata).toMatchObject({
-							format: "webp",
+							format: "heif",
+							compression: "av1",
 							width: 512,
 							height: resource.type === "artwork" ? 512 : 128,
 							hasAlpha: true,
@@ -59,11 +60,11 @@ describe("packDirectoryFx resource isolation", () => {
 						const alphaValues = new Set<number>();
 						for (let offset = 3; offset < pixels.byteLength; offset += 4)
 							alphaValues.add(pixels[offset]);
-						expect(alphaValues).toEqual(
-							new Set([
-								128,
-							]),
-						);
+						expect(
+							[
+								...alphaValues,
+							].every((alpha) => alpha >= 127 && alpha <= 129),
+						).toBe(true);
 					}
 				}
 			}).pipe(Effect.provide(NodeServices.layer)),
@@ -78,7 +79,7 @@ describe("packDirectoryFx resource isolation", () => {
 			const game = JSON.parse(yield* fs.readFileString(gamePath));
 			game.resources.icon = "preview-art";
 			yield* fs.writeFileString(gamePath, JSON.stringify(game));
-			yield* fs.writeFile(path.join(input, "artwork", "preview-art.webp"), webp);
+			yield* fs.writeFile(path.join(input, "artwork", "preview-art.avif"), avif);
 			yield* fs.writeFileString(
 				path.join(input, "artwork", "preview-art.json"),
 				JSON.stringify({
@@ -137,7 +138,7 @@ describe("packDirectoryFx resource isolation", () => {
 				const path = yield* Path.Path;
 				const input = yield* fileSystem.realPath(yield* writeGameProjectFixtureFx());
 				const sources = [
-					path.join(input, "image", "hero.webp"),
+					path.join(input, "image", "hero.avif"),
 					path.join(input, "music", "theme.ogg"),
 					path.join(input, "sfx", "job-start.ogg"),
 				];
@@ -193,8 +194,8 @@ describe("packDirectoryFx resource isolation", () => {
 				input,
 			});
 			const previousBytes = yield* fileSystem.readFile(previous.serapack);
-			const source = path.join(input, "image", "hero.webp");
-			yield* fileSystem.writeFileString(source, "incomplete external WebP save");
+			const source = path.join(input, "image", "hero.avif");
+			yield* fileSystem.writeFileString(source, "incomplete external AVIF save");
 			const result = yield* Effect.result(
 				packDirectoryFx({
 					input,

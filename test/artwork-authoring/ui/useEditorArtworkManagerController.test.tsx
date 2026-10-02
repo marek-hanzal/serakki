@@ -14,17 +14,11 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 
 const state = vi.hoisted(() => ({
 	importArtwork: vi.fn(),
-	optimizeResources: vi.fn(),
-	setAtomCall: 0,
 }));
 
 vi.mock("@effect/atom-react", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@effect/atom-react")>()),
-	useAtomSet: () =>
-		[
-			state.importArtwork,
-			state.optimizeResources,
-		][state.setAtomCall++] ?? state.importArtwork,
+	useAtomSet: () => state.importArtwork,
 	useAtomValue: () => AsyncResult.initial(),
 }));
 
@@ -32,7 +26,6 @@ vi.mock("~/artwork-authoring/ui/useEditorArtworkLibrary", () => ({
 	useEditorArtworkLibrary: () => ({
 		empty: false,
 		projectId: "editor-test",
-		projectRevision: 42,
 		resources: [
 			{
 				size: 0,
@@ -95,8 +88,6 @@ const changeEvent = (files: ReadonlyArray<File>) => {
 
 beforeEach(async () => {
 	state.importArtwork.mockReset();
-	state.optimizeResources.mockReset();
-	state.setAtomCall = 0;
 	controller = undefined;
 	const container = document.createElement("div");
 	document.body.append(container);
@@ -133,28 +124,6 @@ describe("useEditorArtworkManagerController", () => {
 				png,
 			],
 			projectId: "editor-test",
-		});
-	});
-
-	it("optimizes exactly the resources visible through the current collection", () => {
-		controller?.onOptimizeFn();
-
-		expect(state.optimizeResources).toHaveBeenCalledWith({
-			expectedRevision: 42,
-			kind: "optimize",
-			resourceUids: [
-				"visible-one",
-				"visible-two",
-			],
-			type: "artwork",
-		});
-	});
-
-	it("dismisses the persistent optimization result", () => {
-		controller?.onOptimizationDismissFn();
-
-		expect(state.optimizeResources).toHaveBeenCalledWith({
-			kind: "dismiss",
 		});
 	});
 });
