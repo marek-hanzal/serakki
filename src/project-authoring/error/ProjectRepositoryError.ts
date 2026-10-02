@@ -15,7 +15,6 @@ export type ProjectRepositoryOperation =
 	| "delete-note"
 	| "export-json-directory"
 	| "import-json-directory"
-	| "import-serapack"
 	| "list-notes"
 	| "list-projects"
 	| "open-project-directory"

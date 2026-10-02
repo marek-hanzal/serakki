@@ -33,7 +33,6 @@ export const createElectronEditorResourceFilesFx = Effect.fn("createElectronEdit
 								path: api.file.readPathFn(file),
 							})),
 							projectId: props.projectId,
-							source: props.source,
 							type: props.type,
 						});
 					},

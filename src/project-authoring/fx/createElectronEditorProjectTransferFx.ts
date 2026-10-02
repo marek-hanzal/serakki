@@ -10,7 +10,7 @@ import { EditorProjectTransfer } from "~/project-authoring/service/EditorProject
 export const createElectronEditorProjectTransferFx = (
 	readApiFn: () => Pick<
 		SerakkiElectronApi.Api["editor"],
-		"importJsonDirectoryFn" | "importInstalledSerapackFn" | "exportJsonDirectoryFn"
+		"importJsonDirectoryFn" | "exportJsonDirectoryFn"
 	>,
 ) =>
 	Effect.succeed({
@@ -21,14 +21,6 @@ export const createElectronEditorProjectTransferFx = (
 			requestMessage: "The editor JSON import request failed.",
 			responseMessage: "The editor JSON import response is invalid.",
 		}),
-		importInstalledSerapackFx: (packageId) =>
-			invokeProjectTransportFx({
-				callFn: () => readApiFn().importInstalledSerapackFn(packageId),
-				operation: "import-serapack",
-				parseFn: (value) => ProjectDescriptorSchema.parse(value),
-				requestMessage: "The installed Serapack import request failed.",
-				responseMessage: "The installed Serapack import response is invalid.",
-			}),
 		exportJsonDirectoryFx: (projectId) =>
 			invokeProjectTransportFx({
 				callFn: () => readApiFn().exportJsonDirectoryFn(projectId),

@@ -4,7 +4,7 @@
   <img src="game/serakki/image/t7gotajnzi1aokgvtn405yng.webp" alt="Serakki logo with winged unicorns and magical machinery" width="100%" />
 </p>
 
-Serakki is an offline desktop economy game about merging items and building production chains. Its Editor lets authors create portable games and test them on the same engine players use.
+Serakki is an offline desktop economy game about merging items and building production chains. Its Editor lets authors create portable source projects and test them on the same engine players use. Build produces one-way playable Serapacks; source sharing uses portable project import/export.
 
 ## Run locally
 

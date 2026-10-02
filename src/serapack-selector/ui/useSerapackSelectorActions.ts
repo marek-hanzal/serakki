@@ -1,11 +1,7 @@
-import { Effect, Option } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
 import { useAtomSet } from "@effect/atom-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { openEditorSerapackAtom } from "~/project-authoring/atom/openEditorSerapackAtom";
 import { importSerapackFileAtom } from "~/serapack-selector/atom/importSerapackFileAtom";
 import { openUserSerapackDirectoryAtom } from "~/serapack-selector/atom/openUserSerapackDirectoryAtom";
 import { refreshSerapackCatalogAtom } from "~/serapack-selector/atom/refreshSerapackCatalogAtom";
@@ -13,23 +9,17 @@ import { removeSerapackAtom } from "~/serapack-selector/atom/removeSerapackAtom"
 import { useSerapacks } from "~/serapack-selector/ui/useSerapacks";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
-type BusyAction = "editor" | "import" | "open-directory" | "refresh" | "remove";
+type BusyAction = "import" | "open-directory" | "refresh" | "remove";
 type ActiveAction = BusyAction | "exit";
 
 /** Owns selector actions, exit navigation, mounted guards, and Escape lifecycle. */
 export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) => {
-	const transfer = Option.getOrUndefined(
-		RendererRuntime.runSync(Effect.serviceOption(EditorProjectTransfer)),
-	);
 	const { state } = useSerapacks();
 	// TODO(#397): Revalidate stable promise-mode ownership, rejection, and interruption
 	// semantics; keep it only while this mounted selector owns the complete async action.
 	// Promise-mode command results are atom-wide, so the selector claims one exclusive action
 	// before invoking a setter and never overlaps awaited catalog or storage calls.
 	const importFileFn = useAtomSet(importSerapackFileAtom, {
-		mode: "promise",
-	});
-	const openEditorFn = useAtomSet(openEditorSerapackAtom, {
 		mode: "promise",
 	});
 	const removeFn = useAtomSet(removeSerapackAtom, {
@@ -163,32 +153,12 @@ export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) =
 		],
 	);
 
-	const openSerapackInEditorFn = useCallback(
-		(packageId: string) =>
-			runBusyActionFn("editor", async () => {
-				const project = await openEditorFn(packageId);
-				await navigateFn({
-					to: "/editor/$projectId/editor/items/list",
-					params: {
-						projectId: project.projectId,
-					},
-				});
-			}),
-		[
-			navigateFn,
-			openEditorFn,
-			runBusyActionFn,
-		],
-	);
-
 	return {
 		state,
 		blocked: externallyBlocked || active !== null || state.type === "loading",
 		actionError,
 		uploadFn,
 		removeSerapackFn,
-		openSerapackInEditorFn:
-			transfer?.importInstalledSerapackFx === undefined ? undefined : openSerapackInEditorFn,
 		refreshSerapacksFn,
 		openSerapackDirectoryFn,
 		requestMainMenuFn,

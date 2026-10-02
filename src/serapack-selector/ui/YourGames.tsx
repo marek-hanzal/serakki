@@ -183,7 +183,6 @@ export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => 
 							setProjectToDeleteFn(candidate);
 						}}
 						onDismissInvalidProjectFn={projectActions.dismissInvalidProjectFn}
-						onOpenEditorSerapackFn={actions.openSerapackInEditorFn}
 						onOpenProjectFolderFn={projectActions.openProjectFolderFn}
 						onPlayProjectFn={play.playProjectFn}
 						onRemoveSerapackFn={actions.removeSerapackFn}

@@ -9,7 +9,6 @@ export const importEditorImagesAtom = RendererCommandRuntime.fn(
 		importEditorResourcesFx({
 			files,
 			projectId,
-			source: "files",
 			type: "image",
 		}),
 ).pipe(Atom.withLabel("EditorImageImport"), Atom.setIdleTTL(0));

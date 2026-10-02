@@ -99,10 +99,6 @@ const importResourcesSchema = z
 			.array()
 			.min(1),
 		projectId: IdSchema,
-		source: z.enum([
-			"serapack",
-			"files",
-		]),
 		type: z.enum([
 			"artwork",
 			"image",

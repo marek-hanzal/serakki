@@ -24,7 +24,6 @@ const importEditorAudioAtom = RendererCommandRuntime.fn(
 		importEditorResourcesFx({
 			files,
 			projectId,
-			source: "files",
 			type,
 		}),
 ).pipe(Atom.withLabel("EditorAudioImport"), Atom.setIdleTTL(0));

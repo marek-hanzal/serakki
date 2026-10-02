@@ -83,8 +83,6 @@ const createEditorApi = () => {
 		),
 		exportJsonDirectoryFn: vi.fn(async () => success(null)),
 		importJsonDirectoryFn: vi.fn(async () => success(descriptor)),
-		importSerapackFn: vi.fn(async () => success(descriptor)),
-		importInstalledSerapackFn: vi.fn(async () => success(descriptor)),
 		importResourcesFn: vi.fn(async () =>
 			success({
 				project,

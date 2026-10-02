@@ -111,13 +111,7 @@ afterEach(async () => {
 });
 
 describe("useEditorArtworkManagerController", () => {
-	it("admits serapack and PNG imports with their exact command payloads", () => {
-		const serapack = new File(
-			[
-				Uint8Array.of(1),
-			],
-			"source.serapack",
-		);
+	it("admits selected files with the exact Artwork command payload", () => {
 		const png = new File(
 			[
 				Uint8Array.of(2),
@@ -128,28 +122,17 @@ describe("useEditorArtworkManagerController", () => {
 			},
 		);
 
-		controller?.onSerapackChangeFn(
-			changeEvent([
-				serapack,
-			]),
-		);
 		controller?.onFilesChangeFn(
 			changeEvent([
 				png,
 			]),
 		);
 
-		expect(state.importArtwork).toHaveBeenNthCalledWith(1, {
-			file: serapack,
-			projectId: "editor-test",
-			source: "serapack",
-		});
-		expect(state.importArtwork).toHaveBeenNthCalledWith(2, {
+		expect(state.importArtwork).toHaveBeenCalledExactlyOnceWith({
 			files: [
 				png,
 			],
 			projectId: "editor-test",
-			source: "files",
 		});
 	});
 

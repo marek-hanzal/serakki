@@ -10,9 +10,6 @@ export namespace EditorProjectTransfer {
 			ProjectDescriptor | null,
 			ProjectRepositoryError
 		>;
-		readonly importInstalledSerapackFx?: (
-			packageId: string,
-		) => Effect.Effect<ProjectDescriptor, ProjectRepositoryError>;
 		readonly exportJsonDirectoryFx?: (
 			projectId: string,
 		) => Effect.Effect<EditorSourceExportSchema.Type | null, ProjectRepositoryError>;

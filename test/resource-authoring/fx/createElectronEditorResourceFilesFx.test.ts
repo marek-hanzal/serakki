@@ -33,7 +33,6 @@ describe("selected resource transport admission", () => {
 						new File([], "artwork.png"),
 					],
 					projectId: "project",
-					source: "files",
 					type: "artwork",
 				}),
 			),
@@ -70,7 +69,6 @@ describe("selected resource transport admission", () => {
 				files.importResourcesFx({
 					files: [],
 					projectId: "project",
-					source: "files",
 					type: "artwork",
 				}),
 			),

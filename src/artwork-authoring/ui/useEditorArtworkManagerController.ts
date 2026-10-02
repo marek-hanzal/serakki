@@ -5,7 +5,7 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { type ChangeEventHandler, type RefObject, useRef } from "react";
 
-import { importEditorArtworkFx } from "~/artwork-authoring/fx/importEditorArtworkFx";
+import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorResourcesFx";
 import { EditorResourceOptimizationAtom } from "~/resource-authoring/atom/EditorResourceOptimizationAtom";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -24,7 +24,6 @@ export namespace useEditorArtworkManagerController {
 	}
 
 	export interface Output {
-		readonly serapackInputRef: RefObject<HTMLInputElement | null>;
 		readonly catalogState?: CatalogState;
 		readonly filesInputRef: RefObject<HTMLInputElement | null>;
 		readonly importError?: unknown;
@@ -32,9 +31,7 @@ export namespace useEditorArtworkManagerController {
 		readonly notesLoading: boolean;
 		readonly notesError?: unknown;
 		readonly importedCount?: number;
-		readonly onSerapackChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
-		readonly openSerapackImportFn: () => void;
 		readonly openFilesImportFn: () => void;
 		readonly onOptimizationDismissFn: () => void;
 		readonly onOptimizeFn: () => void;
@@ -46,20 +43,12 @@ export namespace useEditorArtworkManagerController {
 	}
 }
 
-type ImportEditorArtworkProps =
-	| {
-			readonly file: File;
-			readonly projectId: string;
-			readonly source: "serapack";
-	  }
-	| {
-			readonly files: ReadonlyArray<File>;
-			readonly projectId: string;
-			readonly source: "files";
-	  };
-
 const importEditorArtworkCommandAtom = RendererCommandRuntime.fn(
-	(variables: ImportEditorArtworkProps) => importEditorArtworkFx(variables),
+	(variables: Omit<importEditorResourcesFx.Props, "type">) =>
+		importEditorResourcesFx({
+			...variables,
+			type: "artwork",
+		}),
 ).pipe(Atom.withLabel("EditorArtworkImport"), Atom.setIdleTTL(0));
 
 export const useEditorArtworkManagerController = ({
@@ -70,7 +59,6 @@ export const useEditorArtworkManagerController = ({
 		filter,
 		query,
 	});
-	const serapackInputRef = useRef<HTMLInputElement>(null);
 	const filesInputRef = useRef<HTMLInputElement>(null);
 	const result = useAtomValue(importEditorArtworkCommandAtom);
 	const importResourcesFn = useAtomSet(importEditorArtworkCommandAtom);
@@ -125,21 +113,8 @@ export const useEditorArtworkManagerController = ({
 			() => "unused-empty",
 		)
 		.otherwise(() => "no-matches");
-	const openSerapackImportFn = () => {
-		serapackInputRef.current?.click();
-	};
 	const openFilesImportFn = () => {
 		filesInputRef.current?.click();
-	};
-	const onSerapackChangeFn: ChangeEventHandler<HTMLInputElement> = (event) => {
-		const file = event.currentTarget.files?.[0];
-		event.currentTarget.value = "";
-		if (file === undefined) return;
-		importResourcesFn({
-			file,
-			projectId: library.projectId,
-			source: "serapack",
-		});
 	};
 	const onFilesChangeFn: ChangeEventHandler<HTMLInputElement> = (event) => {
 		const files = Array.from(event.currentTarget.files ?? []);
@@ -148,7 +123,6 @@ export const useEditorArtworkManagerController = ({
 		importResourcesFn({
 			files,
 			projectId: library.projectId,
-			source: "files",
 		});
 	};
 	const onOptimizeFn = () => {
@@ -167,7 +141,6 @@ export const useEditorArtworkManagerController = ({
 	};
 
 	return {
-		serapackInputRef,
 		catalogState,
 		filesInputRef,
 		importError,
@@ -175,11 +148,9 @@ export const useEditorArtworkManagerController = ({
 		notesLoading: library.notesLoading,
 		notesError: library.notesError,
 		importedCount,
-		onSerapackChangeFn,
 		onFilesChangeFn,
 		onOptimizationDismissFn,
 		onOptimizeFn,
-		openSerapackImportFn,
 		openFilesImportFn,
 		optimization,
 		optimizationProgress,

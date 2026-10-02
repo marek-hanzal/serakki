@@ -14,16 +14,13 @@ import {
 	EditorSectionShortcutNavigation,
 } from "~/authoring-shell/ui/EditorSectionBar";
 import { Mx } from "~/translation/ui/Mx";
-import { FloatingPortal } from "@floating-ui/react";
 import {
 	BadgeCheck,
-	ChevronDown,
 	CircleAlert,
 	ImageOff,
 	Images,
 	type LucideIcon,
 	NotebookPen,
-	PackageOpen,
 	SearchX,
 	Sparkles,
 } from "lucide-react";
@@ -33,9 +30,8 @@ import { EditorVirtualCollection } from "~/editor-control/ui/EditorVirtualCollec
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
-import { useEditorFloatingMenu } from "~/authoring-shell/ui/useEditorFloatingMenu";
 import type { Project } from "~/project-authoring/type/Project";
-import { Button, PrimaryButton } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/Button";
 import { useEditorArtworkManagerController } from "~/artwork-authoring/ui/useEditorArtworkManagerController";
 import { Status } from "~/ui/ui/Status";
 import { SearchInput } from "~/ui/ui/SearchInput";
@@ -48,12 +44,6 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 interface EditorArtworkManagerProps extends useEditorArtworkManagerController.Props {
 	readonly onFilterChangeFn: (filter: useEditorArtworkManagerController.Filter) => void;
 	readonly onQueryChangeFn: (query: string) => void;
-}
-
-interface EditorArtworkImportMenuProps {
-	readonly onImportSerapackFn: () => void;
-	readonly onImportFilesFn: () => void;
-	readonly pending: boolean;
 }
 
 interface EditorArtworkOptimizationAlertProps {
@@ -91,8 +81,7 @@ const artworkFilters = [
 const artworkCatalogStatuses = {
 	empty: {
 		dataUi: "EditorArtworkEmpty",
-		description:
-			"Import Artwork from a Serapack or select PNG or WebP files to start the library.",
+		description: "Import PNG or WebP files to start the Artwork library.",
 		icon: Images,
 		title: "No artwork yet",
 	},
@@ -117,97 +106,6 @@ const artworkCatalogStatuses = {
 		readonly title: string;
 	}
 >;
-
-const EditorArtworkImportMenu = ({
-	onImportSerapackFn,
-	onImportFilesFn,
-	pending,
-}: EditorArtworkImportMenuProps) => {
-	const {
-		floatingStyles,
-		getFloatingProps: getFloatingPropsFn,
-		getReferenceProps: getReferencePropsFn,
-		open,
-		refs,
-		setOpenFn,
-	} = useEditorFloatingMenu();
-	const runImportFn = (importResourcesFn: () => void) => {
-		setOpenFn(false);
-		importResourcesFn();
-	};
-
-	return (
-		<>
-			<div
-				className="inline-flex h-10 min-h-0 shrink-0 overflow-hidden rounded-lg shadow-lg"
-				data-ui="EditorArtworkImportControl"
-			>
-				<PrimaryButton
-					className="h-10 min-h-0 gap-2 rounded-r-none px-3 py-0 text-sm shadow-none"
-					cursorIntent={pending ? "progress" : undefined}
-					data-ui="EditorArtworkImport"
-					disabled={pending}
-					onClick={onImportSerapackFn}
-				>
-					<PackageOpen className="size-4" />
-					<Tx label="Import artwork" />
-				</PrimaryButton>
-				<PrimaryButton
-					ref={refs.setReference}
-					className="size-10 min-h-0 min-w-0 rounded-l-none border-l border-accent-contrast/25 p-0 shadow-none"
-					cursorIntent={pending ? "progress" : undefined}
-					data-ui="EditorArtworkImportMenuTrigger"
-					disabled={pending}
-					{...getReferencePropsFn()}
-				>
-					<ChevronDown className="size-4" />
-				</PrimaryButton>
-			</div>
-			{open ? (
-				<FloatingPortal>
-					<div
-						ref={refs.setFloating}
-						style={floatingStyles}
-						className="z-50 grid w-80 max-w-[calc(100vw-1rem)] gap-1 rounded-xl border border-line-strong bg-surface p-1.5 shadow-2xl"
-						data-ui="EditorArtworkImportMenu"
-						{...getFloatingPropsFn()}
-					>
-						<Button
-							className="min-h-0 justify-start gap-3 border-0 bg-transparent px-2.5 py-2 text-left shadow-none"
-							data-ui="EditorArtworkImportSerapackOption"
-							onClick={() => runImportFn(onImportSerapackFn)}
-						>
-							<PackageOpen className="size-5 shrink-0 text-accent" />
-							<span>
-								<span className="block font-semibold">
-									<Tx label="From Serapack" />
-								</span>
-								<span className="mt-0.5 block text-xs font-normal leading-4 text-muted">
-									<Tx label="Artwork Serapack import summary" />
-								</span>
-							</span>
-						</Button>
-						<Button
-							className="min-h-0 justify-start gap-3 border-0 bg-transparent px-2.5 py-2 text-left shadow-none"
-							data-ui="EditorArtworkImportFilesOption"
-							onClick={() => runImportFn(onImportFilesFn)}
-						>
-							<Images className="size-5 shrink-0 text-accent" />
-							<span>
-								<span className="block font-semibold">
-									<Tx label="Visual files" />
-								</span>
-								<span className="mt-0.5 block text-xs font-normal leading-4 text-muted">
-									<Tx label="Artwork visual import summary" />
-								</span>
-							</span>
-						</Button>
-					</div>
-				</FloatingPortal>
-			) : null}
-		</>
-	);
-};
 
 const EditorArtworkOptimizationAlert = ({
 	message,
@@ -373,11 +271,16 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 		);
 	const importButton =
 		importCapability === undefined ? null : (
-			<EditorArtworkImportMenu
-				onImportSerapackFn={controller.openSerapackImportFn}
-				onImportFilesFn={controller.openFilesImportFn}
-				pending={busy}
-			/>
+			<PrimaryButton
+				className="h-10 min-h-0 gap-2 px-3 py-0 text-sm"
+				cursorIntent={busy ? "progress" : undefined}
+				data-ui="EditorArtworkImport"
+				disabled={busy}
+				onClick={controller.openFilesImportFn}
+			>
+				<Images className="size-4" />
+				<Tx label="Import artwork" />
+			</PrimaryButton>
 		);
 
 	return (
@@ -390,15 +293,6 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 							projectId: project.projectId,
 						}}
 						to="/editor/$projectId/editor/items/list"
-					/>
-					<input
-						ref={controller.serapackInputRef}
-						type="file"
-						accept=".serapack"
-						className="hidden"
-						data-ui="EditorArtworkSerapackInput"
-						disabled={busy}
-						onChange={controller.onSerapackChangeFn}
 					/>
 					<input
 						ref={controller.filesInputRef}

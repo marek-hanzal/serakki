@@ -163,13 +163,6 @@ const api: SerakkiElectronApi.Api = {
 			),
 		importJsonDirectoryFn: () =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.editorProjectImportJsonDirectory),
-		importSerapackFn: () =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.editorProjectImportSerapack),
-		importInstalledSerapackFn: (packageId) =>
-			ipcRenderer.invoke(
-				SerakkiElectronApi.channels.editorProjectImportInstalledSerapack,
-				packageId,
-			),
 		importResourcesFn: (request) =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.editorProjectImportResources, request),
 		listProjectsFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.editorProjectList),

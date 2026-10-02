@@ -4,8 +4,6 @@ import { describe, expect, it } from "@effect/vitest";
 
 import sharp from "sharp";
 import { extractSerapackFileFx } from "~/serapack-admission/fx/extractSerapackFileFx";
-import { copyExtractedProjectResourcesFx } from "~/project-authoring/filesystem/fx/copyExtractedProjectResourcesFx";
-import { createProjectPathsFx } from "~/project-authoring/filesystem/createProjectPathsFx";
 import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
 import {
@@ -21,7 +19,7 @@ import {
 
 describe("packDirectoryFx resource isolation", () => {
 	it.effect(
-		"packs, admits and imports visual WebP without rewriting sources or losing geometry and alpha",
+		"packs and admits visual WebP without rewriting sources or losing geometry and alpha",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;
@@ -44,18 +42,11 @@ describe("packDirectoryFx resource isolation", () => {
 					serapackPath: packed.serapack,
 					outputRoot: path.join(input, "extracted"),
 				});
-				const projectRoot = path.join(input, "imported");
-				yield* copyExtractedProjectResourcesFx({
-					root: projectRoot,
-					resources: extracted.resources,
-				});
-				const paths = yield* createProjectPathsFx(projectRoot);
 				for (const resource of extracted.resources) {
-					const target = yield* paths.resourceFileFx(resource);
-					expect(yield* fs.readFile(target)).toEqual(yield* fs.readFile(resource.path));
 					if (resource.type === "artwork" || resource.type === "image") {
-						expect(target.endsWith(".webp")).toBe(true);
-						const metadata = yield* Effect.promise(() => sharp(target).metadata());
+						const metadata = yield* Effect.promise(() =>
+							sharp(resource.path).metadata(),
+						);
 						expect(metadata).toMatchObject({
 							format: "webp",
 							width: 512,
@@ -63,7 +54,7 @@ describe("packDirectoryFx resource isolation", () => {
 							hasAlpha: true,
 						});
 						const pixels = yield* Effect.promise(() =>
-							sharp(target).ensureAlpha().raw().toBuffer(),
+							sharp(resource.path).ensureAlpha().raw().toBuffer(),
 						);
 						const alphaValues = new Set<number>();
 						for (let offset = 3; offset < pixels.byteLength; offset += 4)

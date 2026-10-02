@@ -1,6 +1,6 @@
 import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
 import type { Project } from "~/project-authoring/type/Project";
-import { Effect, FileSystem, Path, Semaphore } from "effect";
+import { Effect, Semaphore } from "effect";
 
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { ProjectState } from "../ProjectState";
@@ -11,8 +11,6 @@ import { createProjectCatalogFx } from "./createProjectCatalogFx";
 import { createBuildOperationsFx } from "./createBuildOperationsFx";
 import { createCommitOperationsFx } from "./createCommitOperationsFx";
 import { createLifecycleOperationsFx } from "./createLifecycleOperationsFx";
-import { extractSerapackFileFx } from "~/serapack-admission/fx/extractSerapackFileFx";
-import { randomUUID } from "node:crypto";
 
 export namespace createFilesystemEditorProjectRepositoryFx {
 	export interface Props {
@@ -25,8 +23,6 @@ export namespace createFilesystemEditorProjectRepositoryFx {
 export const createFilesystemEditorProjectRepositoryFx = Effect.fn(
 	"createFilesystemEditorProjectRepositoryFx",
 )(function* ({ catalogPath, projectsRoot }: createFilesystemEditorProjectRepositoryFx.Props) {
-	const fileSystem = yield* FileSystem.FileSystem;
-	const path = yield* Path.Path;
 	const operations = yield* Semaphore.make(1);
 	const filesystemWrite = yield* createFilesystemWriteFx();
 	const states = new Map<string, ProjectState>();
@@ -139,36 +135,6 @@ export const createFilesystemEditorProjectRepositoryFx = Effect.fn(
 		...builds,
 		...commits,
 		...notes,
-		importSerapackFileFx: (serapackPath: string) =>
-			Effect.gen(function* () {
-				const pending = path.join(
-					path.dirname(projectsRoot),
-					`.serapack-import-${randomUUID()}`,
-				);
-				return yield* extractSerapackFileFx({
-					serapackPath,
-					outputRoot: pending,
-				}).pipe(
-					Effect.flatMap(projects.createExtractedProjectFx),
-					Effect.ensuring(
-						fileSystem
-							.remove(pending, {
-								force: true,
-								recursive: true,
-							})
-							.pipe(Effect.ignore),
-					),
-					Effect.mapError((cause) =>
-						cause instanceof ProjectRepositoryError
-							? cause
-							: new ProjectRepositoryError({
-									operation: "import-serapack",
-									message: "The Serapack could not be imported into the Editor.",
-									cause,
-								}),
-					),
-				);
-			}),
 		closeFx: operations.withPermits(1)(Effect.void),
 	} satisfies OwnedEditorProjectRepository;
 	return repository;

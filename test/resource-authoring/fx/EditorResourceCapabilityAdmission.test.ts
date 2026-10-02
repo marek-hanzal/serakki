@@ -26,7 +26,6 @@ it("rejects omitted resource tools without native fallback or retaining write ad
 			runtime.runPromise(
 				importEditorResourcesFx({
 					projectId: "project",
-					source: "files",
 					type: "artwork",
 					files: [],
 				}),

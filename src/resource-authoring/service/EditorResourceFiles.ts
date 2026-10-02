@@ -8,7 +8,6 @@ export namespace EditorResourceFiles {
 	export interface ImportProps {
 		readonly files: ReadonlyArray<File>;
 		readonly projectId: string;
-		readonly source: "files" | "serapack";
 		readonly type: ResourceTypeSchema.Type;
 	}
 

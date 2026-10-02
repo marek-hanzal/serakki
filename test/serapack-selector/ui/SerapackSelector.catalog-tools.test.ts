@@ -10,18 +10,6 @@ import {
 	renderSerapackSelector,
 } from "~test/serapack-selector/ui/SerapackSelector.test/fixture";
 
-const openEditorSerapack = vi.hoisted(() => vi.fn());
-
-vi.mock("~/project-authoring/atom/openEditorSerapackAtom", async () => {
-	const { Effect } = await import("effect");
-	const Atom = await import("effect/reactivity/Atom");
-	return {
-		openEditorSerapackAtom: Atom.fn((packageId: string) =>
-			Effect.sync(() => openEditorSerapack(packageId)),
-		),
-	};
-});
-
 afterEach(async () => {
 	await cleanupSerapackSelectorTests();
 	vi.restoreAllMocks();
@@ -124,24 +112,6 @@ describe("SerapackSelector catalog tools", () => {
 		});
 		expect(refreshButton.disabled).toBe(false);
 		expect(folderButton.disabled).toBe(false);
-	});
-
-	it("opens the exact catalog package in Editor", async () => {
-		openEditorSerapack.mockReturnValue({
-			projectId: "serakki",
-		});
-		const { container, router } = await renderSerapackSelector({
-			catalog: createCatalog(),
-		});
-
-		await act(async () => {
-			buttonByText(container, "Editor").click();
-			await Promise.resolve();
-			await Promise.resolve();
-		});
-
-		expect(openEditorSerapack).toHaveBeenCalledWith("serakki");
-		expect(router.state.location.pathname).toBe("/editor/serakki/editor/items/list");
 	});
 
 	it("opens an existing Editor project folder from Your games", async () => {

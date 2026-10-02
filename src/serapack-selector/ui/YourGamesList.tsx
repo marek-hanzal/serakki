@@ -40,7 +40,6 @@ interface YourGamesListProps {
 		>,
 	) => void;
 	readonly onDismissInvalidProjectFn?: (root: string) => void;
-	readonly onOpenEditorSerapackFn?: (packageId: string) => void;
 	readonly onOpenProjectFolderFn?: (root: string) => void;
 	readonly onPlayProjectFn?: (projectId: string) => void;
 	readonly onRemoveSerapackFn: (packageId: string) => void;
@@ -54,7 +53,6 @@ export const YourGamesList = ({
 	state,
 	onDeleteProjectFn,
 	onDismissInvalidProjectFn,
-	onOpenEditorSerapackFn,
 	onOpenProjectFolderFn,
 	onPlayProjectFn,
 	onRemoveSerapackFn,
@@ -231,16 +229,6 @@ export const YourGamesList = ({
 										Editor
 									</LinkButtonLink>
 								</>
-							) : null}
-							{row.type === "serapack" && onOpenEditorSerapackFn !== undefined ? (
-								<LinkButton
-									className="inline-flex min-h-0 items-center justify-center gap-1.5 px-3 py-2 text-xs"
-									disabled={blocked}
-									onClick={() => onOpenEditorSerapackFn?.(row.serapack.packageId)}
-								>
-									<Sparkles className="size-4" />
-									Editor
-								</LinkButton>
 							) : null}
 							{row.type === "serapack" ? (
 								<PrimaryButtonLink

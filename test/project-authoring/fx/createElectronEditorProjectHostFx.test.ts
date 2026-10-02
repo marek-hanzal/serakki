@@ -19,13 +19,6 @@ const createApiFn = () => ({
 		type: "success" as const,
 		value: null,
 	})),
-	importInstalledSerapackFn: vi.fn(async () => ({
-		type: "failure" as const,
-		error: {
-			operation: "import-serapack" as const,
-			message: "Package unavailable.",
-		},
-	})),
 	exportJsonDirectoryFn: vi.fn(async () => ({
 		type: "success" as const,
 		value: null,

@@ -1,5 +1,5 @@
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import { app, BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent } from "electron";
+import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent } from "electron";
 import { Effect, FileSystem, Semaphore } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 
@@ -16,10 +16,6 @@ import { saveEditorProjectBuildFx } from "../saveEditorProjectBuildFx";
 import { createEditorProjectRequestParserFx } from "./createEditorProjectRequestParserFx";
 import { executeEditorProjectRepositoryFx } from "./executeEditorProjectRepositoryFx";
 import { registerEditorNoteIpcFx } from "./registerEditorNoteIpcFx";
-import { resolveSerapackFileFx } from "../../serapack/resolveSerapackFileFx";
-import { readSerapackFileFx } from "../../serapack/readSerapackFileFx";
-import { withSerapackFileLockFx } from "../../serapack/withSerapackFileLockFx";
-import { join } from "node:path";
 import { importEditorResourceFilesFx } from "../importEditorResourceFilesFx";
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -29,7 +25,6 @@ const readEditorWindowFx = (
 	operation:
 		| "export-json-directory"
 		| "import-json-directory"
-		| "import-serapack"
 		| "optimize-resources"
 		| "save-project-build",
 ) =>
@@ -50,23 +45,15 @@ let registered = false;
 
 export namespace registerEditorProjectIpcFx {
 	export interface Props {
-		readonly bundledSerapacksRoot?: string;
 		readonly diagnostics: DiagnosticLog;
 		readonly trustedRenderer: TrustedRenderer;
 		readonly ownership: EditorProjectServiceOwnership;
-		readonly userSerapacksRoot?: string;
 	}
 }
 
 /** Registers editor-only IPC even when Editor persistence is unavailable. */
 export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx")(
-	({
-		bundledSerapacksRoot = "",
-		diagnostics,
-		trustedRenderer,
-		ownership,
-		userSerapacksRoot = "",
-	}: registerEditorProjectIpcFx.Props) =>
+	({ diagnostics, trustedRenderer, ownership }: registerEditorProjectIpcFx.Props) =>
 		Effect.gen(function* () {
 			const shouldRegister = yield* Effect.sync(() => {
 				if (registered) return false;
@@ -280,132 +267,6 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 							}),
 					),
 				);
-				handleFn(SerakkiElectronApi.channels.editorProjectImportSerapack, (event) =>
-					executeEditorProjectRepositoryFx(
-						"import-serapack",
-						ownership,
-						diagnostics,
-						readEditorWindowFx(event, "import-serapack"),
-						(repository, window) =>
-							Effect.tryPromise({
-								try: () =>
-									dialog.showOpenDialog(window, {
-										properties: [
-											"openFile",
-										],
-										filters: [
-											{
-												name: "Serapack",
-												extensions: [
-													"serapack",
-												],
-											},
-										],
-									}),
-								catch: (cause) =>
-									new ProjectRepositoryError({
-										operation: "import-serapack",
-										message: "The Serapack picker could not be opened.",
-										cause,
-									}),
-							}).pipe(
-								Effect.flatMap((selection) => {
-									const serapackPath = selection.filePaths[0];
-									if (selection.canceled || serapackPath === undefined)
-										return Effect.succeed(null);
-									return repository.importSerapackFileFx(serapackPath).pipe(
-										Effect.map((project) => ({
-											projectId: project.projectId,
-											title: project.title,
-											version: project.version,
-											createdAtMs: project.createdAtMs,
-											updatedAtMs: project.updatedAtMs,
-										})),
-									);
-								}),
-							),
-					),
-				);
-				handleFn(
-					SerakkiElectronApi.channels.editorProjectImportInstalledSerapack,
-					(_event, candidate) =>
-						executeEditorProjectRepositoryFx(
-							"import-serapack",
-							ownership,
-							diagnostics,
-							requestParser.parseProjectIdFx(candidate),
-							(repository, packageId) => {
-								return Effect.gen(function* () {
-									const fileSystem = yield* FileSystem.FileSystem;
-									const user = yield* resolveSerapackFileFx({
-										root: userSerapacksRoot,
-										packageId,
-										source: "user",
-										fileSystem,
-									});
-									const file =
-										user ??
-										(yield* resolveSerapackFileFx({
-											root: bundledSerapacksRoot,
-											packageId,
-											source: "bundled",
-											fileSystem,
-										}));
-									if (file === null)
-										return yield* Effect.fail(
-											new Error(`Serapack ${packageId} is not installed.`),
-										);
-									const root =
-										file.source === "user"
-											? userSerapacksRoot
-											: bundledSerapacksRoot;
-									const importFx = (serapackPath: string) =>
-										Effect.gen(function* () {
-											const current = yield* readSerapackFileFx({
-												serapackPath,
-												fileSystem,
-												source: file.source,
-											});
-											if (current === null || current.packageId !== packageId)
-												return yield* Effect.fail(
-													new Error(
-														"The Serapack changed before Editor import.",
-													),
-												);
-											return yield* repository.importSerapackFileFx(
-												serapackPath,
-											);
-										});
-									const serapackPath = join(root, file.filename);
-									return yield* file.source === "user"
-										? withSerapackFileLockFx(
-												{
-													serapackPath,
-													fileSystem,
-												},
-												importFx,
-											)
-										: importFx(serapackPath);
-								}).pipe(
-									Effect.mapError(
-										(cause) =>
-											new ProjectRepositoryError({
-												operation: "import-serapack",
-												message: `Serapack ${packageId} could not be imported.`,
-												cause,
-											}),
-									),
-									Effect.map((project) => ({
-										projectId: project.projectId,
-										title: project.title,
-										version: project.version,
-										createdAtMs: project.createdAtMs,
-										updatedAtMs: project.updatedAtMs,
-									})),
-								);
-							},
-						),
-				);
 				handleFn(
 					SerakkiElectronApi.channels.editorProjectOpenDirectory,
 					(_event, candidate) =>
@@ -580,8 +441,6 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 					SerakkiElectronApi.channels.editorProjectSaveResourceMetadata,
 					SerakkiElectronApi.channels.editorProjectExportJsonDirectory,
 					SerakkiElectronApi.channels.editorProjectImportJsonDirectory,
-					SerakkiElectronApi.channels.editorProjectImportSerapack,
-					SerakkiElectronApi.channels.editorProjectImportInstalledSerapack,
 					SerakkiElectronApi.channels.editorProjectImportResources,
 					SerakkiElectronApi.channels.editorProjectList,
 					SerakkiElectronApi.channels.editorProjectOpenDirectory,

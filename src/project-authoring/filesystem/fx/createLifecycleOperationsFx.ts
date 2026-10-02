@@ -26,9 +26,6 @@ import { readProjectFilesFx } from "./readProjectFilesFx";
 import { readProjectNotesFx } from "./readProjectNotesFx";
 import { withProjectLockFx } from "./withProjectLockFx";
 import { writeProjectFilesFx } from "./writeProjectFilesFx";
-import { copyExtractedProjectResourcesFx } from "./copyExtractedProjectResourcesFx";
-import type { ExtractedSerapack } from "~/serapack-admission/type/ExtractedSerapack";
-import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 
 interface LifecycleOperations {
 	readonly dismissInvalidProjectFx: (
@@ -37,9 +34,6 @@ interface LifecycleOperations {
 
 	readonly createProjectFx: (
 		props: ProjectRepository.CreateProjectProps,
-	) => Effect.Effect<Project, ProjectRepositoryError, never>;
-	readonly createExtractedProjectFx: (
-		serapack: ExtractedSerapack,
 	) => Effect.Effect<Project, ProjectRepositoryError, never>;
 	readonly deleteProjectFx: (
 		projectId: string,
@@ -371,15 +365,11 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 			version,
 			config,
 			resources,
-			populatePendingFx,
 		}: {
 			readonly projectId: string;
 			readonly version: VersionPartsSchema.Type;
 			readonly config: GameConfigSchema.Type;
 			readonly resources: ReadonlyArray<ResourceSchema.Type>;
-			readonly populatePendingFx?: (
-				pendingRoot: string,
-			) => Effect.Effect<void, unknown, never>;
 		}) {
 			yield* assertUniqueLineUidsFx(prepareGameConfigFn(config), "create-project");
 			const nowMs = yield* Clock.currentTimeMillis;
@@ -420,8 +410,6 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 												resources,
 											},
 										});
-										if (populatePendingFx !== undefined)
-											yield* populatePendingFx(pendingRoot);
 										yield* fileSystem.rename(pendingRoot, root);
 										const entry = ProjectCatalogEntrySchema.parse({
 											root: yield* fileSystem.realPath(root),
@@ -494,21 +482,6 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				config,
 				resources,
 			});
-		});
-
-	const createExtractedProjectFx: LifecycleOperations["createExtractedProjectFx"] = (serapack) =>
-		createManagedProjectFx({
-			projectId: serapack.config.meta.id,
-			version: parseVersionFn(serapack.version),
-			config: serapack.config,
-			resources: [],
-			populatePendingFx: (pendingRoot) =>
-				providePlatformFx(
-					copyExtractedProjectResourcesFx({
-						resources: serapack.resources,
-						root: pendingRoot,
-					}),
-				),
 		});
 
 	const openProjectFx: LifecycleOperations["openProjectFx"] = ({ root: candidateRoot }) =>
@@ -681,7 +654,6 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 		);
 
 	return {
-		createExtractedProjectFx,
 		createProjectFx,
 		dismissInvalidProjectFx,
 		deleteProjectFx,

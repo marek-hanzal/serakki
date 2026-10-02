@@ -12,14 +12,6 @@ import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
 } from "./support/createProjectTestHarness";
-import { createTestSerapack } from "~test/serapack-support/fx/createTestSerapack";
-import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";
-import {
-	musicOgg,
-	sfxOgg,
-	writeGameProjectFixtureFx,
-} from "~test/serapack-artifact/fx/packDirectoryFx.test/gameProjectFixture";
-
 let harness: ProjectTestHarness;
 
 const realPath = (root: string) =>
@@ -37,97 +29,6 @@ beforeEach(async () => {
 afterEach(async () => harness.close());
 
 describe("filesystem Editor project lifecycle", () => {
-	it("imports nameless packed audio as fresh paired metadata without changing IDs, references or bytes", async () => {
-		const repository = await harness.openRepository();
-		const imported = await Effect.runPromise(
-			Effect.gen(function* () {
-				const source = yield* writeGameProjectFixtureFx();
-				const packed = yield* packDirectoryFx({
-					input: source,
-				});
-				return yield* repository.importSerapackFileFx(packed.serapack);
-			}).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
-		);
-		expect(imported.resources).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					uid: "theme",
-					type: "music",
-					title: "theme",
-				}),
-				expect.objectContaining({
-					uid: "job-start",
-					type: "sfx",
-					title: "job-start",
-				}),
-			]),
-		);
-		expect(imported.config.music?.playlist).toEqual([
-			"theme",
-		]);
-		expect(Object.values(imported.config.sfx?.events ?? {})).toContain("job-start");
-		const root = await Effect.runPromise(repository.readProjectRootFx(imported.projectId));
-		if (root === null) throw new Error("Imported project root missing.");
-		for (const [type, id, , bytes] of [
-			[
-				"music",
-				"theme",
-				"Theme",
-				musicOgg,
-			],
-			[
-				"sfx",
-				"job-start",
-				"Job Start",
-				sfxOgg,
-			],
-		] as const) {
-			expect(JSON.parse(await readFile(join(root, type, `${id}.json`), "utf8"))).toEqual({
-				title: id,
-			});
-			expect(new Uint8Array(await readFile(join(root, type, `${id}.ogg`)))).toEqual(
-				Uint8Array.from(bytes),
-			);
-		}
-		await harness.closeRepository(repository);
-		const reopened = await harness.openRepository();
-		expect(await Effect.runPromise(reopened.readProjectFx(imported.projectId))).toEqual(
-			imported,
-		);
-	});
-
-	it("imports an Serapack through the shared filesystem extraction pipeline", async () => {
-		const repository = await harness.openRepository();
-		const serapackPath = join(harness.temporaryDirectory, "import.serapack");
-		await writeFile(serapackPath, createTestSerapack());
-
-		const imported = await Effect.runPromise(repository.importSerapackFileFx(serapackPath));
-
-		expect(imported).toMatchObject({
-			projectId: "game:test",
-			config: {
-				meta: {
-					id: "game:test",
-				},
-			},
-		});
-		expect(imported.resources.map(({ uid }) => uid).sort()).toEqual([
-			"asset-water",
-			"hero",
-		]);
-		const hero = await Effect.runPromise(
-			repository.readResourceLocationFx({
-				projectId: imported.projectId,
-				resourceUid: "hero",
-			}),
-		);
-		expect(hero).not.toBeNull();
-		if (hero === null) throw new Error("Imported Hero is unavailable.");
-		expect(new Uint8Array(await readFile(hero.path))).toEqual(
-			editorTestPayload.resources[0]?.bytes,
-		);
-	});
-
 	it("creates and reopens a project with no authored items", async () => {
 		const repository = await harness.openRepository();
 		const created = await Effect.runPromise(

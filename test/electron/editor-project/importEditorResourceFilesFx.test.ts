@@ -1,5 +1,5 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { access, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
@@ -7,13 +7,8 @@ import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { importEditorResourceFilesFx } from "~electron/main/editor-project/importEditorResourceFilesFx";
-import { createTestSerapack } from "~test/serapack-support/fx/createTestSerapack";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import {
-	createEditorProjectIpcRepository,
-	editorProjectIpcProject,
-} from "./ipc/support/createEditorProjectIpcRepository";
+import { createEditorProjectIpcRepository } from "./ipc/support/createEditorProjectIpcRepository";
 
 const optimizeOggOpusResourceFileFxMock = vi.hoisted(() => vi.fn());
 
@@ -64,7 +59,6 @@ describe("importEditorResourceFilesFx", () => {
 							},
 						],
 						projectId: "project-one",
-						source: "files",
 						type: "music",
 					},
 				}).pipe(Effect.provide(NodeServices.layer)),
@@ -101,7 +95,6 @@ describe("importEditorResourceFilesFx", () => {
 							},
 						],
 						projectId: "project-one",
-						source: "files",
 						type: "sfx",
 					},
 				}).pipe(Effect.provide(NodeServices.layer)),
@@ -134,7 +127,6 @@ describe("importEditorResourceFilesFx", () => {
 						},
 					],
 					projectId: "project-one",
-					source: "files",
 					type: "music",
 				},
 			}).pipe(Effect.provide(NodeServices.layer)),
@@ -179,7 +171,6 @@ describe("importEditorResourceFilesFx", () => {
 							},
 						],
 						projectId: "project-one",
-						source: "files",
 						type: "image",
 					},
 				}).pipe(Effect.provide(NodeServices.layer)),
@@ -205,7 +196,6 @@ describe("importEditorResourceFilesFx", () => {
 				repository,
 				request: {
 					projectId: "project-one",
-					source: "files",
 					type: "image",
 					files: [
 						{
@@ -237,7 +227,6 @@ describe("importEditorResourceFilesFx", () => {
 							},
 						],
 						projectId: "project-one",
-						source: "files",
 						type: "artwork",
 					},
 				}).pipe(Effect.provide(NodeServices.layer)),
@@ -245,47 +234,5 @@ describe("importEditorResourceFilesFx", () => {
 		).rejects.toMatchObject({
 			message: expect.stringContaining("square WebP"),
 		});
-	});
-
-	it("extracts an Serapack to files that stay available through the repository write", async () => {
-		const serapackPath = join(root, "source.serapack");
-		await writeFile(serapackPath, createTestSerapack());
-		let extractedPaths: ReadonlyArray<string> = [];
-		const base = createEditorProjectIpcRepository();
-		const upsertResourceFilesFx = vi.fn<OwnedEditorProjectRepository["upsertResourceFilesFx"]>(
-			(props) =>
-				Effect.promise(async () => {
-					extractedPaths = props.resources.map(({ path }) => path);
-					await Promise.all(extractedPaths.map((path) => access(path)));
-					return editorProjectIpcProject;
-				}),
-		);
-		const repository = {
-			...base,
-			upsertResourceFilesFx,
-		};
-
-		const result = await Effect.runPromise(
-			importEditorResourceFilesFx({
-				repository,
-				request: {
-					files: [
-						{
-							name: "source.serapack",
-							path: serapackPath,
-						},
-					],
-					projectId: "project-one",
-					source: "serapack",
-					type: "artwork",
-				},
-			}).pipe(Effect.provide(NodeServices.layer)),
-		);
-
-		expect(result.resourceUids).toEqual([
-			"asset-water",
-		]);
-		expect(upsertResourceFilesFx).toHaveBeenCalledOnce();
-		for (const path of extractedPaths) await expect(access(path)).rejects.toBeDefined();
 	});
 });

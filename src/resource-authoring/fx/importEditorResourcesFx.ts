@@ -7,31 +7,17 @@ import { EditorResourceFiles } from "~/resource-authoring/service/EditorResource
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
 export namespace importEditorResourcesFx {
-	export type Props =
-		| {
-				readonly file: File;
-				readonly projectId: string;
-				readonly source: "serapack";
-				readonly type: ResourceTypeSchema.Type;
-		  }
-		| {
-				readonly files: ReadonlyArray<File>;
-				readonly projectId: string;
-				readonly source: "files";
-				readonly type: ResourceTypeSchema.Type;
-		  };
+	export interface Props {
+		readonly files: ReadonlyArray<File>;
+		readonly projectId: string;
+		readonly type: ResourceTypeSchema.Type;
+	}
 }
 
 /** Imports one semantic resource type by native path and publishes the resulting project. */
 export const importEditorResourcesFx = Effect.fn("importEditorResourcesFx")(function* (
 	props: importEditorResourcesFx.Props,
 ) {
-	const files =
-		props.source === "serapack"
-			? [
-					props.file,
-				]
-			: props.files;
 	const admission = yield* ProjectWriteAdmission;
 	return yield* admission.admitWriteFx(
 		"upsert-resource",
@@ -48,9 +34,8 @@ export const importEditorResourcesFx = Effect.fn("importEditorResourcesFx")(func
 						}),
 					);
 				const result = yield* resourceFiles.importResourcesFx({
-					files,
+					files: props.files,
 					projectId: props.projectId,
-					source: props.source,
 					type: props.type,
 				});
 				yield* publishEditorProjectFx(props.projectId, {

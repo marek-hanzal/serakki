@@ -63,8 +63,6 @@ export namespace SerakkiElectronApi {
 		editorProjectDeleteResource: "serakki:editor:project:delete-resource",
 		editorProjectExportJsonDirectory: "serakki:editor:project:export-json-directory",
 		editorProjectImportJsonDirectory: "serakki:editor:project:import-json-directory",
-		editorProjectImportSerapack: "serakki:editor:project:import-serapack",
-		editorProjectImportInstalledSerapack: "serakki:editor:project:import-installed-serapack",
 		editorProjectImportResources: "serakki:editor:project:import-resources",
 		editorProjectList: "serakki:editor:project:list",
 		editorProjectOpenDirectory: "serakki:editor:project:open-directory",
@@ -235,12 +233,6 @@ export namespace SerakkiElectronApi {
 			readonly importJsonDirectoryFn: () => Promise<
 				EditorProjectTransport.Result<EditorProjectTransport.Descriptor | null>
 			>;
-			readonly importSerapackFn: () => Promise<
-				EditorProjectTransport.Result<EditorProjectTransport.Descriptor | null>
-			>;
-			readonly importInstalledSerapackFn: (
-				packageId: string,
-			) => Promise<EditorProjectTransport.Result<EditorProjectTransport.Descriptor>>;
 			readonly importResourcesFn: (
 				request: EditorProjectTransport.ImportResourcesRequest,
 			) => Promise<

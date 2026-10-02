@@ -1,6 +1,6 @@
 # Native Serapack installations
 
-[`ARCHITECTURE.md`](../../../ARCHITECTURE.md#electron-and-security) owns retention, cross-process coordination and renderer lifetime. This map locates the concrete owners.
+[`ARCHITECTURE.md`](../../../ARCHITECTURE.md#electron-and-security) owns retention, cross-process coordination and renderer lifetime. This map locates the concrete owners. These operations install and play Game/Mini packages; they never reconstruct Editor source projects or resource libraries.
 
 | Owner | Boundary |
 | --- | --- |
@@ -15,6 +15,6 @@
 
 Changes here can affect installed-resource availability, catalog/install admission, native teardown and reclaimable disk use. They do not change gameplay transactions, portable project schemas, save retention, Editor resource ownership, or uninstall original packages.
 
-Source filenames are physical locators only. Admission reads `config.meta.id` from the exact file; a source containing multiple admitted files with the same ID fails discovery. Bundled distributions use `game.serapack`. A user file of that metadata ID overrides the bundle regardless of its filename. Reads, replacement, removal, retention, incident archives and Editor import resolve metadata identity and use the admitted filename; user mutation and reads revalidate identity under that exact file lock. Installation and save identities remain package ID/content hash. Maintenance requires a complete successful bounded source scan before treating a current hash as absent; unreadable or truncated discovery conservatively stops reclamation.
+Source filenames are physical locators only. Admission reads `config.meta.id` from the exact file; a source containing multiple admitted files with the same ID fails discovery. Bundled distributions use `game.serapack`. A user file of that metadata ID overrides the bundle regardless of its filename. Reads, replacement, removal, retention and incident archives resolve metadata identity and use the admitted filename; user mutation and reads revalidate identity under that exact file lock. Installation and save identities remain package ID/content hash. Maintenance requires a complete successful bounded source scan before treating a current hash as absent; unreadable or truncated discovery conservatively stops reclamation.
 
 Reclamation requires a complete fresh source scan: a truncated or unreadable catalog cannot prove absence. The bounded four-candidate maintenance pass can currently repeat that scan up to eight times, including final deletion checks; ordinary loading retains admitted file records and rechecks only the selected paths.

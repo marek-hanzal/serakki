@@ -47,8 +47,6 @@ Any transported incoming item:
   value: Any transported incoming item
 Artwork:
   value: Artwork
-Artwork Serapack import summary:
-  value: Import all Artwork. Matching resource IDs are replaced.
 Artwork catalog help:
   value: Browse square WebP Artwork used by Items. Import, inspect, rename, replace, optimize, or remove it here.
 Artwork delete available description:
@@ -75,8 +73,6 @@ Artwork usage empty description:
   value: No saved Item uses this Artwork.
 Artwork usage help:
   value: Shows every saved Item that references this Artwork.
-Artwork visual import summary:
-  value: Import square PNG or WebP files. PNGs become lossless WebP; filenames become Artwork titles.
 Assigned:
   value: Assigned
 Audio not found:
@@ -539,8 +535,6 @@ Force delete reference removal help:
     Other saved data still uses this item. Force delete removes those links and then deletes the item.
 Force delete…:
   value: Force delete…
-From Serapack:
-  value: From Serapack
 General:
   value: General
 Global playlist:
@@ -1844,8 +1838,6 @@ Visibility:
   value: Visibility
 Visible:
   value: Visible
-Visual files:
-  value: PNG / WebP files
 Volume:
   value: Volume
 Weight:

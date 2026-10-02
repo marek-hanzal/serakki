@@ -9,47 +9,55 @@ import { Effect } from "effect";
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { createElectronEditorResourceFilesFx } from "~/resource-authoring/fx/createElectronEditorResourceFilesFx";
-import { importEditorArtworkFx } from "~/artwork-authoring/fx/importEditorArtworkFx";
+import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorResourcesFx";
+import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 
-describe("Artwork Authoring importEditorArtworkFx from Serapack", () => {
-	it("passes the selected Serapack path to the native importer", async () => {
-		const project = {
-			projectId: "target-project",
-			title: editorTestPayload.config.meta.title,
-			version: {
-				major: 1,
-				minor: 0,
-			},
-			createdAtMs: 1,
-			updatedAtMs: 2,
-			revision: 2,
-			config: editorTestPayload.config,
-			resources: [],
-		};
+const project = {
+	projectId: "project",
+	title: editorTestPayload.config.meta.title,
+	version: {
+		major: 1,
+		minor: 0,
+	},
+	createdAtMs: 1,
+	updatedAtMs: 2,
+	revision: 2,
+	config: editorTestPayload.config,
+	resources: [],
+};
+
+afterEach(() => {
+	vi.unstubAllGlobals();
+});
+
+describe("Artwork Authoring importEditorResourcesFx from PNG files", () => {
+	it("passes only native paths over IPC and publishes the imported project", async () => {
 		const importResourcesFn = vi.fn<SerakkiElectronApi.Api["editor"]["importResourcesFn"]>(
 			async () => ({
 				type: "success",
 				value: {
 					project,
 					resourceUids: [
-						"hero",
+						"new-artwork",
+						"other-artwork",
 					],
 				},
 			}),
 		);
+		vi.stubGlobal("serakki", undefined);
 		Object.defineProperty(window, "serakki", {
 			configurable: true,
 			value: {
 				file: {
-					readPathFn: () => "/selected/source.serapack",
+					readPathFn: (file: File) => `/selected/${file.name}`,
 				},
 				editor: {
 					importResourcesFn,
@@ -59,12 +67,16 @@ describe("Artwork Authoring importEditorArtworkFx from Serapack", () => {
 		const registry = AtomRegistry.make({
 			scheduleTask,
 		});
+		const files = [
+			new File([], "New Artwork.png"),
+			new File([], "Other Artwork.png"),
+		];
 
-		await Effect.runPromise(
-			importEditorArtworkFx({
-				file: new File([], "source.serapack"),
-				projectId: "target-project",
-				source: "serapack",
+		const imported = await Effect.runPromise(
+			importEditorResourcesFx({
+				projectId: "project",
+				type: "artwork",
+				files,
 			}).pipe(
 				Effect.provideService(
 					EditorBoardGameResource,
@@ -102,14 +114,22 @@ describe("Artwork Authoring importEditorArtworkFx from Serapack", () => {
 		expect(importResourcesFn).toHaveBeenCalledWith({
 			files: [
 				{
-					name: "source.serapack",
-					path: "/selected/source.serapack",
+					name: "New Artwork.png",
+					path: "/selected/New Artwork.png",
+				},
+				{
+					name: "Other Artwork.png",
+					path: "/selected/Other Artwork.png",
 				},
 			],
-			projectId: "target-project",
-			source: "serapack",
+			projectId: "project",
 			type: "artwork",
 		});
+		expect(imported.resourceUids).toEqual([
+			"new-artwork",
+			"other-artwork",
+		]);
+		expect(registry.get(EditorProjectAtom("project"))?.revision).toBe(2);
 		registry.dispose();
 	});
 });

@@ -47,7 +47,6 @@ const response = {
 } as const;
 const props = {
 	projectId: "project",
-	source: "files",
 	type: "artwork",
 	files: [],
 } as const;

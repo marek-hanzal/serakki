@@ -17,7 +17,6 @@ describe("createEditorProjectRequestParserFx", () => {
 				},
 			],
 			projectId: "serakki",
-			source: "files" as const,
 			type,
 		};
 

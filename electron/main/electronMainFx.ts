@@ -362,13 +362,9 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		editorProjectServiceOwnership,
 	});
 	yield* registerEditorProjectIpcFx({
-		bundledSerapacksRoot: app.isPackaged
-			? join(process.resourcesPath, "game")
-			: resolve(".out/desktop/game"),
 		diagnostics,
 		trustedRenderer,
 		ownership: editorProjectServiceOwnership,
-		userSerapacksRoot: userDataPaths.game.serapacks,
 	});
 	yield* registerEditorMcpPreferencesIpcFx({
 		trustedRenderer,

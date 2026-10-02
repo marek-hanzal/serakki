@@ -600,7 +600,6 @@ describe("registerEditorProjectIpcFx", () => {
 			});
 			const importing = invoke(SerakkiElectronApi.channels.editorProjectImportResources, {
 				projectId: "project-one",
-				source: "files",
 				type: "artwork",
 				files: [
 					{
