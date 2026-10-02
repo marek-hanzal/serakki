@@ -9,9 +9,9 @@ const launcherPagePresentation = {
 		viewTransitionName: "serakki-panel-about",
 	},
 	serapacks: {
-		content: "flex min-h-0 flex-col overflow-hidden p-[var(--ak-panel-padding)]",
+		content: "flex h-full min-h-0 flex-col",
 		layout: "fixed-hero",
-		panel: "flex max-h-full w-full max-w-5xl flex-col overflow-hidden border border-line bg-surface shadow-2xl",
+		panel: "flex h-full max-h-full w-full max-w-5xl flex-col",
 		viewTransitionName: "serakki-panel-serapacks",
 	},
 	"main-menu": {

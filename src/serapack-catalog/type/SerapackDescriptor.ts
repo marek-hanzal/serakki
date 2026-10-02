@@ -9,6 +9,7 @@ export interface SerapackDescriptor {
 	readonly packageId: string;
 	readonly contentHash: string;
 	readonly title: string;
+	readonly iconUrl?: string;
 	readonly version: GameVersionSchema.Type;
 	readonly serakki: SerakkiVersionSchema.Type;
 	readonly projectRevision: number;

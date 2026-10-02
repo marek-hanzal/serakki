@@ -14,6 +14,11 @@ export const readSerapackDescriptorFn = (
 		packageId: file.packageId,
 		contentHash: file.contentHash,
 		title: file.title,
+		...(file.iconUrl === undefined
+			? {}
+			: {
+					iconUrl: file.iconUrl,
+				}),
 		version: version.data,
 		serakki: serakki.data,
 		projectRevision: file.projectRevision,

@@ -1,3 +1,4 @@
+import { createVisualThumbnailFx } from "~/game-config-resource/fx/createVisualThumbnailFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { match } from "ts-pattern";
 import { createId } from "@paralleldrive/cuid2";
@@ -202,6 +203,28 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 		);
 	const writeProjectFx = (props: Parameters<typeof writeProjectFilesFx>[0]) =>
 		providePlatformFx(writeProjectFilesFx(props));
+	const materializeCandidateFx = Effect.fn("ProjectCatalog.materializeCandidateFx")(function* (
+		state: ProjectState,
+	) {
+		const iconUid = state.project.config.resources.icon;
+		const iconUrl =
+			iconUid === undefined
+				? undefined
+				: yield* state.paths.artworkFileFx(iconUid).pipe(
+						Effect.flatMap(createVisualThumbnailFx),
+						Effect.catch(() => Effect.succeed(undefined)),
+					);
+		return {
+			type: "valid" as const,
+			ownership: state.catalog.ownership,
+			project: materializeDescriptorFn(state.project),
+			...(iconUrl === undefined
+				? {}
+				: {
+						iconUrl,
+					}),
+		};
+	});
 	const readCandidatesFx = Effect.gen(function* () {
 		const candidates: Array<ProjectCandidate> = [];
 		const listedRoots = new Set<string>();
@@ -220,11 +243,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					continue;
 				}
 				listedRoots.add(mounted.paths.root);
-				candidates.push({
-					type: "valid",
-					ownership: mounted.catalog.ownership,
-					project: materializeDescriptorFn(mounted.project),
-				});
+				candidates.push(yield* materializeCandidateFx(mounted));
 				continue;
 			}
 			if (!(yield* fileSystem.exists(path.resolve(entry.root)))) {
@@ -245,11 +264,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					state.catalog.ownership === entry.ownership,
 			);
 			if (existing !== undefined) {
-				candidates.push({
-					type: "valid",
-					ownership: existing.catalog.ownership,
-					project: materializeDescriptorFn(existing.project),
-				});
+				candidates.push(yield* materializeCandidateFx(existing));
 				continue;
 			}
 			const materialized = yield* materializeFx(entry).pipe(
@@ -292,11 +307,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				continue;
 			}
 			states.set(state.project.projectId, state);
-			candidates.push({
-				type: "valid",
-				ownership: state.catalog.ownership,
-				project: materializeDescriptorFn(state.project),
-			});
+			candidates.push(yield* materializeCandidateFx(state));
 		}
 		return candidates.sort((left, right) =>
 			match([

@@ -11,6 +11,7 @@ export const ProjectCandidateSchema = z
 				type: z.literal("valid"),
 				ownership: ProjectOwnershipSchema,
 				project: ProjectDescriptorSchema,
+				iconUrl: z.string().optional(),
 			})
 			.strict(),
 		z

@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { readSerapackDescriptorFn } from "~/serapack-catalog/fn/readSerapackDescriptorFn";
 import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 
-/** Lists validated package descriptors without loading installed resource bodies. */
+/** Lists validated package descriptors without installing package resources. */
 export const listSerapacksFx = Effect.fn("listSerapacksFx")(function* () {
 	const storage = yield* SerapackStorage;
 	const files = yield* storage.listFx;

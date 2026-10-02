@@ -39,7 +39,7 @@ afterEach(async () => {
 	else Object.defineProperty(window, "serakki", originalApi);
 });
 
-it("redirects Mini catalog and deep Editor entry before accessing authoring services", async () => {
+it("admits the Mini catalog while rejecting deep Editor entry without authoring access", async () => {
 	const authoringAccess = vi.fn(() => {
 		throw new Error("Mini accessed authoring.");
 	});
@@ -78,7 +78,9 @@ it("redirects Mini catalog and deep Editor entry before accessing authoring serv
 			}),
 		});
 		await router.load();
-		expect(router.state.location.pathname).toBe("/main-menu");
+		expect(router.state.location.pathname).toBe(
+			path === "/serapacks" ? "/serapacks" : "/main-menu",
+		);
 		expect(router.state.matches.at(-1)?.status).toBe("success");
 	}
 	expect(authoringAccess).not.toHaveBeenCalled();

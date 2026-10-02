@@ -17,6 +17,7 @@ export namespace listSerapackFilesFx {
 		readonly maxTotalBytes?: number;
 		readonly requireCompleteScan?: boolean;
 		readonly source: SerakkiElectronApi.SerapackFile["source"];
+		readonly includeIcons?: boolean;
 		readonly verifyProvenanceFx?: readSerapackFileFx.Props["verifyProvenanceFx"];
 	}
 }
@@ -31,6 +32,7 @@ export const listSerapackFilesFx = Effect.fn("listSerapackFilesFx")(
 		source,
 		requireCompleteScan = false,
 		verifyProvenanceFx,
+		includeIcons,
 	}: listSerapackFilesFx.Props) =>
 		Effect.gen(function* () {
 			if (source === "user") {
@@ -66,6 +68,7 @@ export const listSerapackFilesFx = Effect.fn("listSerapackFilesFx")(
 							fileSystem,
 							source,
 							verifyProvenanceFx,
+							includeIcon: includeIcons,
 						});
 						return file === null
 							? null

@@ -23,6 +23,7 @@ import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
+import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { Route as MainMenuRouteDefinition } from "~/@routes/_launcher/main-menu";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 
@@ -196,7 +197,7 @@ describe("MainMenu", () => {
 				{
 					value: registry,
 				},
-				createElement(MainMenuRoute),
+				createElement(TranslationTestProvider, undefined, createElement(MainMenuRoute)),
 			);
 		const rootRoute = createRootRoute({
 			component: App,
@@ -263,21 +264,9 @@ describe("MainMenu", () => {
 			expect(container.textContent).toContain(saved ? "Continue" : "New Game"),
 		);
 		const games = Array.from(container.querySelectorAll("a")).find(
-			(link) => link.textContent === "Your games",
+			(link) => link.textContent === "My Games",
 		);
-		if (mode === "game") expect(games?.getAttribute("href")).toBe("/serapacks");
-		else {
-			expect(games).toBeUndefined();
-			const shortcut = new KeyboardEvent("keydown", {
-				key: "g",
-				cancelable: true,
-			});
-			await act(async () => {
-				window.dispatchEvent(shortcut);
-			});
-			expect(shortcut.defaultPrevented).toBe(false);
-			expect(router.state.location.pathname).toBe("/main-menu");
-		}
+		expect(games?.getAttribute("href")).toBe("/serapacks");
 		expect(
 			Array.from(container.querySelectorAll("a")).some(
 				(link) => link.textContent?.trim() === (saved ? "Continue" : "New Game"),
@@ -296,7 +285,7 @@ describe("MainMenu", () => {
 		await vi.waitFor(() => {
 			expect(container.querySelector('a[href*="/action/load-game/"]')).toBeNull();
 		});
-		if (mode === "game") expect(container.querySelector('a[href="/serapacks"]')).not.toBeNull();
+		expect(container.querySelector('a[href="/serapacks"]')).not.toBeNull();
 		const continueShortcut = new KeyboardEvent("keydown", {
 			key: "c",
 			cancelable: true,

@@ -29,6 +29,41 @@ beforeEach(async () => {
 afterEach(async () => harness.close());
 
 describe("filesystem Editor project lifecycle", () => {
+	it("projects only the assigned current Artwork icon into the project catalog", async () => {
+		const repository = await harness.openRepository();
+		const project = await Effect.runPromise(
+			repository.createProjectFx({
+				version: parseVersionFn(editorTestPayload.version),
+				config: {
+					...editorTestPayload.config,
+					resources: {
+						...editorTestPayload.config.resources,
+						icon: "item-water",
+					},
+				},
+				resources: editorTestPayload.resources,
+			}),
+		);
+		const listed = await Effect.runPromise(repository.listProjectsFx);
+		expect(listed[0]?.type === "valid" && listed[0].iconUrl).toMatch(
+			/^data:image\/png;base64,/,
+		);
+		await Effect.runPromise(
+			repository.replaceConfigFx({
+				projectId: project.projectId,
+				expectedRevision: project.revision,
+				config: {
+					...editorTestPayload.config,
+					resources: {
+						hero: "hero",
+					},
+				},
+			}),
+		);
+		const cleared = await Effect.runPromise(repository.listProjectsFx);
+		expect(cleared[0]?.type === "valid" && cleared[0].iconUrl).toBeUndefined();
+	});
+
 	it("creates and reopens a project with no authored items", async () => {
 		const repository = await harness.openRepository();
 		const created = await Effect.runPromise(

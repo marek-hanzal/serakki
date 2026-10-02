@@ -1,4 +1,92 @@
-.ak-list-row[data-ui="YourGamesRow"]:hover {
-	background-color: color-mix(in srgb, var(--ak-accent) 30%, var(--ak-surface));
-	box-shadow: inset 4px 0 0 var(--ak-accent);
+[data-ui="YourGamesDeck"] {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	padding-bottom: 3.5rem;
+}
+
+[data-ui="YourGamesPanel"] {
+	position: absolute;
+	inset: 0 0 3.5rem;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	padding: var(--ak-panel-padding);
+	border: 1px solid var(--ak-line);
+	border-radius: 1rem;
+	background: var(--ak-surface);
+	box-shadow: 0 1.5rem 3rem #0005;
+	transition:
+		transform 300ms ease,
+		background-color 180ms ease;
+}
+
+[data-ui="YourGamesPanel"][data-ui-active="true"] {
+	z-index: 2;
+}
+
+[data-ui="YourGamesPanel"][data-ui-active="false"] {
+	z-index: 1;
+	transform: translateY(3.5rem) scaleX(0.96);
+	padding: 0;
+}
+
+[data-ui="YourGamesPanel"][data-ui-active="false"]:hover {
+	transform: translateY(3.25rem) scaleX(0.97);
+	background: var(--ak-surface-raised);
+}
+
+[data-ui="YourGamesPanelSwitch"] {
+	position: absolute;
+	inset: auto 0 0;
+	height: 3.5rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.625rem;
+	padding: 0;
+	border: 0;
+	border-radius: inherit;
+	background: transparent;
+	color: var(--ak-accent);
+	font-size: 0.875rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.your-games-card {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow: hidden;
+	border: 1px solid var(--ak-line);
+	border-radius: 0.875rem;
+	background: var(--ak-surface-raised);
+	transition:
+		border-color 180ms ease,
+		box-shadow 180ms ease;
+}
+
+.your-games-card:hover {
+	border-color: var(--ak-accent);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--ak-accent) 25%, transparent);
+}
+
+.your-games-preview {
+	display: grid;
+	height: 9rem;
+	place-items: center;
+	background: color-mix(in srgb, var(--ak-accent) 8%, var(--ak-canvas));
+}
+
+[data-ui="YourGamesList"] > button {
+	min-height: 17rem;
+	border: 1px dashed var(--ak-line-strong);
+	background: color-mix(in srgb, var(--ak-accent) 4%, var(--ak-surface));
+	box-shadow: none;
+}
+
+[data-ui="YourGamesList"] > button:hover:not(:disabled) {
+	border-color: var(--ak-accent);
+	background: color-mix(in srgb, var(--ak-accent) 10%, var(--ak-surface));
 }

@@ -111,6 +111,7 @@ export namespace SerakkiElectronApi {
 		readonly filename: string;
 		readonly contentHash: string;
 		readonly title: string;
+		readonly iconUrl?: string;
 		readonly version: string;
 		readonly serakki: string;
 		readonly projectRevision: number;

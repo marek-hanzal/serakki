@@ -137,6 +137,9 @@ describe("SerapackSelector catalog tools", () => {
 				importJsonDirectoryFn,
 			},
 		});
+		await act(async () =>
+			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
+		);
 		const openFolder = container.querySelector<HTMLButtonElement>(
 			'[data-ui="YourGamesOpenProjectFolder"]',
 		);

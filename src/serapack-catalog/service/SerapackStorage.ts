@@ -16,6 +16,7 @@ export namespace SerapackStorage {
 	export interface FilesystemFile extends Identity {
 		readonly contentHash: string;
 		readonly title: string;
+		readonly iconUrl?: string;
 		readonly version: string;
 		readonly serakki: string;
 		readonly projectRevision: number;

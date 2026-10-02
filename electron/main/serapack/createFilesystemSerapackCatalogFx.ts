@@ -133,6 +133,7 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 					maxTotalBytes: rootBudget,
 					source: "bundled",
 					verifyProvenanceFx,
+					includeIcons: true,
 				}),
 				user: listSerapackFilesFx({
 					root: userRoot,
@@ -141,6 +142,7 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 					maxTotalBytes: rootBudget,
 					source: "user",
 					verifyProvenanceFx,
+					includeIcons: true,
 				}),
 			},
 			{

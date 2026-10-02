@@ -10,12 +10,56 @@ import {
 	renderSerapackSelector,
 } from "~test/serapack-selector/ui/SerapackSelector.test/fixture";
 
+const build = vi.hoisted(
+	(): {
+		SERAKKI_MODE: "game" | "mini";
+	} => ({
+		SERAKKI_MODE: "game",
+	}),
+);
+vi.mock("~/application-build/constant/SerakkiBuild", () => ({
+	SerakkiBuild: build,
+}));
+
 afterEach(async () => {
+	build.SERAKKI_MODE = "game";
 	await cleanupSerapackSelectorTests();
 	vi.restoreAllMocks();
 });
 
 describe("SerapackSelector", () => {
+	it("keeps Mini catalog switching available without admitting authoring controls", async () => {
+		build.SERAKKI_MODE = "mini";
+		const catalog: SerapackCatalog = {
+			awaitIdleFx: Effect.void,
+			state: Effect.runSync(
+				SubscriptionRef.make<SerapackCatalog.State>({
+					type: "ready",
+					serapacks: [],
+				}),
+			),
+			refreshFx: Effect.void,
+			importFileFx: () => Effect.die("unused"),
+			installFx: () => Effect.die("unused"),
+			removeFx: () => Effect.die("unused"),
+		};
+		const { container, router } = await renderSerapackSelector({
+			catalog,
+		});
+		expect(container.querySelector('[data-ui="YourGamesSerapackImport"]')).not.toBeNull();
+		await act(async () =>
+			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
+		);
+		expect(container.querySelector('[data-ui="YourGamesEditorStatus"]')).not.toBeNull();
+		expect(container.querySelector('[data-ui="YourGamesProjectCreateOpen"]')).toBeNull();
+		expect(container.querySelector('[data-ui="YourGamesOpenProjectFolder"]')).toBeNull();
+		expect(router.state.location.pathname).toBe("/serapacks");
+		await act(async () =>
+			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
+		);
+		expect(container.querySelector('[data-ui="YourGamesSerapackImport"]')).not.toBeNull();
+	});
+
 	it("keeps Editor projects available when the Serapack catalog fails", async () => {
 		const catalog: SerapackCatalog = {
 			awaitIdleFx: Effect.void,
@@ -51,12 +95,15 @@ describe("SerapackSelector", () => {
 		});
 
 		expect(container.textContent).toContain("Package scan failed");
+		await act(async () =>
+			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
+		);
 		expect(container.querySelector('[data-ui="YourGamesRow"]')?.textContent).toContain(
 			"Editor game",
 		);
 	});
 
-	it("shows one Editor-first row for a shared identity and keeps package-only games", async () => {
+	it("keeps a shared package and project independently reachable through their own panels", async () => {
 		const projects: ReadonlyArray<ProjectCandidate> = [
 			{
 				type: "valid",
@@ -131,32 +178,30 @@ describe("SerapackSelector", () => {
 			catalog,
 			projects,
 		});
-		const rows = Array.from(
+		const packageRows = Array.from(
 			container.querySelectorAll<HTMLElement>('[data-ui="YourGamesRow"]'),
 		);
-
-		expect(rows).toHaveLength(3);
-		expect(rows.map((row) => row.dataset.rowKind)).toEqual([
-			"project",
-			"project",
-			"serapack",
-		]);
-		expect(rows[0]?.textContent).toContain("Editor title");
-		expect(rows[0]?.textContent).not.toContain("Packaged title");
+		expect(packageRows).toHaveLength(2);
+		expect(packageRows.every((row) => row.dataset.rowKind === "serapack")).toBe(true);
+		expect(container.querySelector('a[href="/action/load-game/game%3Ashared"]')).not.toBeNull();
+		expect(packageRows.map((row) => row.textContent).join(" ")).toContain("Packaged title");
+		await act(async () =>
+			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
+		);
+		const projectRows = Array.from(
+			container.querySelectorAll<HTMLElement>('[data-ui="YourGamesRow"]'),
+		);
+		expect(projectRows).toHaveLength(2);
+		expect(projectRows.every((row) => row.dataset.rowKind === "project")).toBe(true);
+		expect(projectRows[0]?.textContent).toContain("Editor title");
 		expect(
-			Array.from(rows[0]?.querySelectorAll("button") ?? []).some(
-				(button) => button.textContent?.trim() === "Play",
-			),
-		).toBe(true);
-		expect(
-			Array.from(rows[1]?.querySelectorAll("button") ?? []).some(
-				(button) => button.textContent?.trim() === "Play",
-			),
-		).toBe(true);
-		expect(
-			rows[1]?.querySelector('a[href="/editor/game%3Aproject-only/editor/items/list"]'),
+			container.querySelector('a[href="/editor/game%3Ashared/editor/items/list"]'),
 		).not.toBeNull();
-		expect(rows[2]?.textContent).toContain("Package only");
+		expect(container.querySelector('a[href="/action/load-game/game%3Ashared"]')).toBeNull();
+		await act(async () =>
+			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
+		);
+		expect(container.querySelector('a[href="/action/load-game/game%3Ashared"]')).not.toBeNull();
 	});
 
 	it("shows catalog provenance and returns to the main menu", async () => {

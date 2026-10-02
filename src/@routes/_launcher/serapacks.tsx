@@ -1,23 +1,18 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Effect, Exit } from "effect";
 
+import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
+import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { YourGames } from "~/serapack-selector/ui/YourGames";
-import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 
 export const Route = createFileRoute("/_launcher/serapacks")({
-	beforeLoad: () => {
-		if (SerakkiBuild.SERAKKI_MODE === "mini") {
-			throw redirect({
-				to: "/main-menu",
-				replace: true,
-			});
-		}
-	},
 	loader: ({ abortController, context }) =>
 		context.rendererRuntime.runPromise(
 			Effect.exit(
-				Effect.flatMap(ProjectRepository, (repository) => repository.listProjectsFx),
+				SerakkiBuild.SERAKKI_MODE === "mini"
+					? Effect.succeed<ReadonlyArray<ProjectCandidate>>([])
+					: Effect.flatMap(ProjectRepository, (repository) => repository.listProjectsFx),
 			),
 			{
 				signal: abortController.signal,

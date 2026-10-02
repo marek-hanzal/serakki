@@ -180,6 +180,8 @@ Available:
   value: Available
 Available for this job.:
   value: Available for this job.
+Available in full Serakki:
+  value: Available in full Serakki
 Back:
   value: Back
 Base artwork:
@@ -201,8 +203,6 @@ Board editing help:
     Use **Space** to switch between nonnegative space numbers. Editing this board changes the selected template, including every assignment that uses it. Save commits the assignments and template together. Unassigned spaces start empty with the project’s default dimensions.
 Board placement:
   value: Where to place
-Bring in a Serapack to play or edit:
-  value: Bring in a Serapack to play or edit
 Build:
   value: Build
 Build blocked by validation:
@@ -277,6 +277,8 @@ Clear:
 Close:
   value: Close
   dynamic: true
+Community:
+  value: Community
 Condition:
   value: Condition
   dynamic: true
@@ -425,6 +427,8 @@ Edit artwork:
   value: Edit artwork
 Edit image:
   value: Edit image
+Editor:
+  value: Editor
 Editor Board:
   value: Editor Board
 Editor Board help:
@@ -468,6 +472,10 @@ Editor game stopped:
   value: Editor game stopped
 Editor project could not be opened:
   value: Editor project could not be opened
+Editor projects:
+  value: Editor projects
+Editor projects could not be loaded.:
+  value: Editor projects could not be loaded.
 Editor unsaved changes description:
   value: "**Save** your changes before leaving, or **Discard** them to return to the saved version. Choose **Cancel** to keep editing."
 Enable:
@@ -816,8 +824,6 @@ Job completed:
 Job started:
   value: Job started
   dynamic: true
-Jump back into a game you're making:
-  value: Jump back into a game you're making
 Keep:
   value: Keep
 Keep at most one item.:
@@ -1063,6 +1069,17 @@ Must be at least {minimum}.:
 Must be at most {maximum}.:
   value: Must be at most {maximum}.
   dynamic: true
+My Games:
+  value: My Games
+My Games Editor description:
+  value: |
+    Make your own games, shape their economies, and share them as **Serapacks**.
+My Games create description:
+  value: Start from scratch and make it yours
+My Games import description:
+  value: Bring in a Serapack to play
+My Games open description:
+  value: Jump back into a game you're making
 Name:
   value: Name
 Near:
@@ -1194,12 +1211,16 @@ Nothing requires this item:
   dynamic: true
 Nothing to make right now.:
   value: Nothing to make right now.
+Official:
+  value: Official
 One batch is in progress. This is how long it has left.:
   value: One batch is in progress. This is how long it has left.
 Only part of the graph is shown.:
   value: Only part of the graph is shown.
 Open:
   value: Open
+Open Serapack folder:
+  value: Open Serapack folder
 Open artwork:
   value: Open artwork
 Open folder:
@@ -1243,6 +1264,8 @@ Output set:
   value: Output set
 Overlay artwork:
   value: Overlay artwork
+Package catalog failed.:
+  value: Package catalog failed.
 Page help:
   value: Page help
 Partly ready. More is available.:
@@ -1261,6 +1284,8 @@ Place items in nearby empty cells beside the producer.:
   value: Place items in nearby empty cells beside the producer.
 Place items near random cells on the current Board.:
   value: Place items near random cells on the current Board.
+Play:
+  value: Play
 Player hint:
   value: Player hint
 Playlist:
@@ -1269,6 +1294,8 @@ Preparing editor game…:
   value: Preparing editor game…
 Preparing image preview…:
   value: Preparing image preview…
+Preparing…:
+  value: Preparing…
 Preview icon:
   value: Preview icon
 Previous Space:
@@ -1385,15 +1412,21 @@ Random:
   value: Random
 Reading image…:
   value: Reading image…
+Reading local packages…:
+  value: Reading local packages…
 Ready for this job.:
   value: Ready for this job.
 Receiver:
   value: Receiver
 Receiver effect:
   value: Receiver effect
+Recent projects could not be refreshed.:
+  value: Recent projects could not be refreshed.
 Referenced by rules:
   value: Referenced by rules
   dynamic: true
+Refresh:
+  value: Refresh
 Refresh failed:
   value: Refresh failed
 Refresh from disk:
@@ -1647,8 +1680,6 @@ Start Local MCP:
   value: Start Local MCP
 Start Remote MCP:
   value: Start Remote MCP
-Start from scratch and make it yours:
-  value: Start from scratch and make it yours
 Starting configuration:
   value: Starting configuration
 Starting layout controls help:
@@ -1834,6 +1865,8 @@ Usage:
   value: Usage
 Use:
   value: Use
+User override:
+  value: User override
 Validation findings:
   value: Validation findings
 Version:
@@ -1968,6 +2001,10 @@ near-close:
   dynamic: true
 ngrok tunnel:
   value: ngrok tunnel
+official:
+  value: official
+projects:
+  value: projects
 random:
   value: random
 reference must be removed first.:
@@ -1982,6 +2019,8 @@ rules:
   value: rules
 self:
   value: self
+serapacks:
+  value: serapacks
 simple:
   value: simple
 space:
