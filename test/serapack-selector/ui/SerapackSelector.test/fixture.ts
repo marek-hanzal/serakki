@@ -60,11 +60,13 @@ export const renderSerapackSelector = async ({
 	openUserDirectory = () => Promise.resolve(),
 	selectImportFileFn = () => Promise.resolve("/selected/game.serapack"),
 	projects = [],
+	loadProjectsFn = () => projects,
 }: {
 	readonly catalog: SerapackCatalog;
 	readonly openUserDirectory?: () => Promise<void>;
 	readonly selectImportFileFn?: () => Promise<string | null>;
 	readonly projects?: ReadonlyArray<ProjectCandidate>;
+	readonly loadProjectsFn?: () => ReadonlyArray<ProjectCandidate>;
 }) => {
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
@@ -124,6 +126,7 @@ export const renderSerapackSelector = async ({
 	const selectorRoute = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/serapacks",
+		loader: () => loadProjectsFn(),
 		component: () =>
 			createElement(
 				TranslationTestProvider,
@@ -134,7 +137,7 @@ export const renderSerapackSelector = async ({
 						value: registry,
 					},
 					createElement(YourGames, {
-						projects,
+						projects: selectorRoute.useLoaderData(),
 					}),
 				),
 			),

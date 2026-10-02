@@ -4,6 +4,7 @@ import { Effect, SubscriptionRef } from "effect";
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
+import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
 import {
 	buttonByText,
 	cleanupSerapackSelectorTests,
@@ -115,22 +116,34 @@ describe("SerapackSelector catalog tools", () => {
 		expect(folderButton.disabled).toBe(false);
 	});
 
-	it("opens an existing Editor project folder from Your games", async () => {
-		const importJsonDirectoryFn = vi.fn(async () => ({
-			type: "success" as const,
-			value: {
-				projectId: "project-existing",
-				title: "Existing project",
-				version: {
-					major: 1,
-					minor: 0,
-				},
-				createdAtMs: 1,
-				updatedAtMs: 2,
+	it("refreshes the authoritative project list after folder import and stays in the catalog", async () => {
+		let projects: ReadonlyArray<ProjectCandidate> = [];
+		const project = {
+			projectId: "project-existing",
+			title: "Existing project",
+			version: {
+				major: 1,
+				minor: 0,
 			},
-		}));
+			createdAtMs: 1,
+			updatedAtMs: 2,
+		};
+		const importJsonDirectoryFn = vi.fn(async () => {
+			projects = [
+				{
+					type: "valid",
+					ownership: "external",
+					project,
+				},
+			];
+			return {
+				type: "success" as const,
+				value: project,
+			};
+		});
 		const { container, router } = await renderSerapackSelector({
 			catalog: createCatalog(),
+			loadProjectsFn: () => projects,
 		});
 		Object.defineProperty(window.serakki, "editor", {
 			configurable: true,
@@ -153,9 +166,16 @@ describe("SerapackSelector catalog tools", () => {
 
 		await vi.waitFor(() => {
 			expect(importJsonDirectoryFn).toHaveBeenCalledOnce();
-			expect(router.state.location.pathname).toBe(
-				"/editor/project-existing/editor/items/list",
-			);
+			expect(container.querySelector('[data-row-kind="project"]')).not.toBeNull();
+			expect(openFolder.disabled).toBe(false);
 		});
+		expect(router.state.location.pathname).toBe("/serapacks");
+		expect(container.querySelector('[data-ui="YourGamesOpenProjectFolder"]')).toBe(openFolder);
+		const projectLink = container.querySelector<HTMLAnchorElement>(
+			'a[href="/editor/project-existing/editor/items/list"]',
+		);
+		if (projectLink === null) throw new Error("Missing imported project.");
+		await act(async () => projectLink.click());
+		expect(router.state.location.pathname).toBe("/editor/project-existing/editor/items/list");
 	});
 });

@@ -236,8 +236,12 @@ export const YourGamesList = ({
 	];
 	return (
 		<div
-			className="grid grid-cols-3 gap-4"
-			data-ui="YourGamesList"
+			{...readDataUiFn({
+				dataUi: "YourGamesList",
+				state: {
+					emptyProjects: collection === "projects" && projects.length === 0,
+				},
+			})}
 		>
 			{actionCards}
 			{collection === "serapacks" ? (

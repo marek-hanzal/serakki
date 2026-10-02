@@ -36,19 +36,15 @@ export namespace ProjectCatalogCommandAtom {
 				readonly root: string;
 		  };
 
-	export type NavigationEvent =
+	export type RefreshEvent =
 		| {
-				readonly action: "navigation-started";
+				readonly action: "refresh-started";
 		  }
 		| {
-				readonly action: "navigation-complete";
-		  }
-		| {
-				readonly action: "navigation-failed";
-				readonly error: unknown;
+				readonly action: "refresh-complete";
 		  };
 
-	export type Input = Command | NavigationEvent;
+	export type Input = Command | RefreshEvent;
 
 	export type ReadyState =
 		| {
@@ -77,7 +73,7 @@ export namespace ProjectCatalogCommandAtom {
 		  }
 		| ReadyState
 		| {
-				readonly kind: "navigating";
+				readonly kind: "refreshing";
 				readonly action: Action;
 		  }
 		| {
@@ -184,7 +180,7 @@ const ProjectCatalogCommandRunnerAtom = RendererCommandRuntime.fn(
 ).pipe(Atom.keepAlive);
 
 const isCommandActiveFn = (state: ProjectCatalogCommandAtom.State) =>
-	state.kind === "pending" || state.kind === "ready" || state.kind === "navigating";
+	state.kind === "pending" || state.kind === "ready" || state.kind === "refreshing";
 
 /** Owns one synchronous project catalog command across React remounts. */
 export const ProjectCatalogCommandAtom = Atom.writable(
@@ -194,36 +190,24 @@ export const ProjectCatalogCommandAtom = Atom.writable(
 		match(input)
 			.with(
 				{
-					action: "navigation-started",
+					action: "refresh-started",
 				},
 				() => {
 					if (state.kind !== "ready") return;
 					context.set(ProjectCatalogCommandStateAtom, {
-						kind: "navigating",
+						kind: "refreshing",
 						action: state.action,
 					});
 				},
 			)
 			.with(
 				{
-					action: "navigation-complete",
+					action: "refresh-complete",
 				},
 				() => {
-					if (state.kind !== "navigating") return;
+					if (state.kind !== "refreshing") return;
 					context.set(ProjectCatalogCommandStateAtom, {
 						kind: "idle",
-					});
-				},
-			)
-			.with(
-				{
-					action: "navigation-failed",
-				},
-				({ error }) => {
-					if (state.kind !== "navigating") return;
-					context.set(ProjectCatalogCommandStateAtom, {
-						kind: "error",
-						error,
 					});
 				},
 			)

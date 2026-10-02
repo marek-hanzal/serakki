@@ -22,7 +22,7 @@ const capabilities = vi.hoisted(
 );
 
 const navigation = vi.hoisted(() => ({
-	invalidate: vi.fn(async () => undefined),
+	invalidate: vi.fn<() => Promise<void>>(async () => undefined),
 	navigate: vi.fn(),
 }));
 
@@ -94,8 +94,10 @@ vi.mock("~/project-authoring/fx/createFreshProjectFx", async () => {
 			Effect.succeed({
 				projectId,
 				title: "Created",
-				version: "1.0",
-				game: "created",
+				version: {
+					major: 1,
+					minor: 0,
+				},
 				createdAtMs: 1,
 				updatedAtMs: 1,
 			}),
@@ -130,13 +132,14 @@ afterEach(async () => {
 	for (const registry of registries.splice(0)) registry.dispose();
 	capabilities.mode = "native";
 	capabilities.deleted.length = 0;
-	navigation.invalidate.mockClear();
+	navigation.invalidate.mockReset().mockResolvedValue(undefined);
+	vi.unstubAllGlobals();
 	navigation.navigate.mockReset();
 	document.body.replaceChildren();
 });
 
 describe("ProjectCatalogCommandAtom", () => {
-	it("keeps domain work and navigation settlement in one synchronous authority", async () => {
+	it("keeps domain work and catalog refresh settlement in one synchronous authority", async () => {
 		const registry = makeRegistry();
 
 		registry.set(ProjectCatalogCommandAtom, {
@@ -153,10 +156,10 @@ describe("ProjectCatalogCommandAtom", () => {
 		});
 
 		registry.set(ProjectCatalogCommandAtom, {
-			action: "navigation-started",
+			action: "refresh-started",
 		});
 		expect(registry.get(ProjectCatalogCommandAtom)).toEqual({
-			kind: "navigating",
+			kind: "refreshing",
 			action: "create",
 		});
 
@@ -165,101 +168,99 @@ describe("ProjectCatalogCommandAtom", () => {
 			projectId: "ignored-while-busy",
 		});
 		expect(registry.get(ProjectCatalogCommandAtom)).toEqual({
-			kind: "navigating",
+			kind: "refreshing",
 			action: "create",
 		});
 
 		registry.set(ProjectCatalogCommandAtom, {
-			action: "navigation-complete",
+			action: "refresh-complete",
 		});
 		expect(registry.get(ProjectCatalogCommandAtom)).toEqual({
 			kind: "idle",
 		});
 	});
 
-	it("keeps navigation failures recoverable without a callback command payload", async () => {
-		const registry = makeRegistry();
-		registry.set(ProjectCatalogCommandAtom, {
-			action: "create",
-			projectId: "project-created",
-		});
-		await waitForState(registry, (state) => state.kind === "ready");
-		registry.set(ProjectCatalogCommandAtom, {
-			action: "navigation-started",
-		});
-		const error = new Error("Navigation failed");
-		registry.set(ProjectCatalogCommandAtom, {
-			action: "navigation-failed",
-			error,
-		});
-
-		expect(registry.get(ProjectCatalogCommandAtom)).toEqual({
-			kind: "error",
-			error,
-		});
-	});
-
-	it("settles caller-owned navigation after the game list unmounts", async () => {
-		const registry = makeRegistry();
-		let resolveNavigation: (() => void) | undefined;
-		navigation.navigate.mockReturnValue(
-			new Promise<void>((resolve) => {
-				resolveNavigation = resolve;
-			}),
-		);
-		const Probe = () => {
-			const actions = useProjectCatalogActions();
-			return createElement(
-				"button",
-				{
-					onClick: () => actions.createProjectFn("project-created"),
-					type: "button",
+	it.each([
+		"create",
+		"import-json",
+	] as const)(
+		"refreshes after %s without opening Editor and settles after the list unmounts",
+		async (mode) => {
+			vi.stubGlobal("serakki", {
+				editor: {
+					importJsonDirectoryFn: async () => ({
+						type: "success",
+						value: {
+							projectId: "project-created",
+							title: "Imported",
+							version: {
+								major: 1,
+								minor: 0,
+							},
+							createdAtMs: 1,
+							updatedAtMs: 1,
+						},
+					}),
 				},
-				actions.active ?? "idle",
+			});
+			const registry = makeRegistry();
+			let resolveRefresh: (() => void) | undefined;
+			navigation.invalidate.mockReturnValue(
+				new Promise<void>((resolve) => {
+					resolveRefresh = resolve;
+				}),
 			);
-		};
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-		await act(async () => {
-			root.render(
-				createElement(
-					RegistryContext.Provider,
+			const Probe = () => {
+				const actions = useProjectCatalogActions();
+				return createElement(
+					"button",
 					{
-						value: registry,
+						onClick: () =>
+							mode === "create"
+								? actions.createProjectFn("project-created")
+								: actions.importJsonDirectoryFn?.(),
+						type: "button",
 					},
-					createElement(Probe),
-				),
-			);
-		});
-		const button = container.querySelector("button");
-		if (!(button instanceof HTMLButtonElement)) throw new Error("Probe button missing.");
-		await act(async () => button.click());
+					actions.active ?? "idle",
+				);
+			};
+			const container = document.createElement("div");
+			document.body.append(container);
+			const root = createRoot(container);
+			roots.push(root);
+			await act(async () => {
+				root.render(
+					createElement(
+						RegistryContext.Provider,
+						{
+							value: registry,
+						},
+						createElement(Probe),
+					),
+				);
+			});
+			const button = container.querySelector("button");
+			if (!(button instanceof HTMLButtonElement)) throw new Error("Probe button missing.");
+			await act(async () => button.click());
 
-		await vi.waitFor(() => expect(navigation.navigate).toHaveBeenCalledTimes(1));
-		expect(navigation.navigate).toHaveBeenCalledWith({
-			to: "/editor/$projectId/project/form/$sectionId",
-			params: {
-				projectId: "project-created",
-				sectionId: "general",
-			},
-		});
-		expect(registry.get(ProjectCatalogCommandAtom)).toEqual({
-			kind: "navigating",
-			action: "create",
-		});
-
-		await act(async () => root.unmount());
-		roots.splice(roots.indexOf(root), 1);
-		resolveNavigation?.();
-
-		await vi.waitFor(() =>
+			await vi.waitFor(() => expect(navigation.invalidate).toHaveBeenCalledTimes(1));
+			expect(navigation.navigate).not.toHaveBeenCalled();
 			expect(registry.get(ProjectCatalogCommandAtom)).toEqual({
-				kind: "idle",
-			}),
-		);
-	});
+				kind: "refreshing",
+				action: mode,
+			});
+
+			await act(async () => root.unmount());
+			roots.splice(roots.indexOf(root), 1);
+			resolveRefresh?.();
+
+			await vi.waitFor(() =>
+				expect(registry.get(ProjectCatalogCommandAtom)).toEqual({
+					kind: "idle",
+				}),
+			);
+		},
+	);
 });
 
 describe("optional project host admission", () => {
@@ -289,7 +290,8 @@ describe("optional project host admission", () => {
 		expect(actions?.openProjectFolderFn).toBeUndefined();
 		expect(actions?.dismissInvalidProjectFn).toBeUndefined();
 		await act(async () => actions?.createProjectFn("without-native-host"));
-		await vi.waitFor(() => expect(navigation.navigate).toHaveBeenCalledTimes(1));
+		await vi.waitFor(() => expect(navigation.invalidate).toHaveBeenCalledTimes(1));
+		expect(navigation.navigate).not.toHaveBeenCalled();
 		await vi.waitFor(() => expect(registry.get(ProjectCatalogCommandAtom).kind).toBe("idle"));
 		await act(async () => actions?.deleteProjectFn("without-native-host"));
 		await vi.waitFor(() =>

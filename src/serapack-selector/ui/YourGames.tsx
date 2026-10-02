@@ -9,6 +9,7 @@ import {
 	type LucideIcon,
 } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
+import { motion } from "motion/react";
 
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -96,17 +97,35 @@ const CatalogActionCard = ({
 }) => {
 	const Icon = icon;
 	return (
-		<Button
-			className="flex-col gap-3 rounded-2xl"
-			disabled={blocked}
-			cursorIntent={blocked ? "progress" : undefined}
-			data-ui={dataUi}
-			onClick={onClickFn}
+		<motion.div
+			layout="position"
+			initial={false}
+			transition={{
+				layout: {
+					duration: 0.45,
+					ease: [
+						0.22,
+						1,
+						0.36,
+						1,
+					],
+				},
+			}}
+			className="your-games-action-card"
+			data-ui="YourGamesActionCard"
 		>
-			<Icon className="size-10 text-accent" />
-			<span className="text-lg">{title}</span>
-			<span className="max-w-56 text-xs font-medium text-muted">{description}</span>
-		</Button>
+			<Button
+				className="flex-col gap-3 rounded-2xl"
+				disabled={blocked}
+				cursorIntent={blocked ? "progress" : undefined}
+				data-ui={dataUi}
+				onClick={onClickFn}
+			>
+				<Icon className="size-10 text-accent" />
+				<span className="text-lg">{title}</span>
+				<span className="max-w-56 text-xs font-medium text-muted">{description}</span>
+			</Button>
+		</motion.div>
 	);
 };
 
@@ -126,6 +145,11 @@ export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => 
 		externallyBlocked: projectActions.blocked || createOpen || projectToDelete !== null,
 	});
 	const blocked = actions.blocked;
+	useEffect(() => {
+		if (projectActions.createCompleted) setCreateOpenFn(false);
+	}, [
+		projectActions.createCompleted,
+	]);
 	useSectionShortcuts({
 		enabled: !blocked,
 		options: [

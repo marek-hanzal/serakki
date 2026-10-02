@@ -138,14 +138,36 @@
 	bottom: 1rem;
 }
 
-[data-ui="YourGamesList"] > button {
+[data-ui="YourGamesList"] {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem;
+	min-height: 100%;
+	align-content: start;
+}
+
+[data-ui="YourGamesList"][data-ui-empty-projects="true"] {
+	grid-template-columns: none;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, calc((100% - 2rem) / 3));
+	justify-content: center;
+	align-content: center;
+}
+
+.your-games-action-card {
+	min-width: 0;
+}
+
+.your-games-action-card > button {
+	width: 100%;
+	height: 100%;
 	min-height: 17rem;
 	border: 1px dashed var(--ak-line-strong);
 	background: color-mix(in srgb, var(--ak-accent) 4%, var(--ak-surface));
 	box-shadow: none;
 }
 
-[data-ui="YourGamesList"] > button:hover:not(:disabled) {
+.your-games-action-card > button:hover:not(:disabled) {
 	border-color: var(--ak-accent);
 	background: color-mix(in srgb, var(--ak-accent) 10%, var(--ak-surface));
 }

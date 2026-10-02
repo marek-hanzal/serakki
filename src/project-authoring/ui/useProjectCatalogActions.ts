@@ -3,12 +3,12 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
 import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
 import { useAtom } from "@effect/atom-react";
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 
 import { ProjectCatalogCommandAtom } from "~/project-authoring/atom/ProjectCatalogCommandAtom";
 
-/** Owns project catalog commands and navigation across the Your games surface. */
+/** Owns project catalog commands and their authoritative list refresh. */
 export const useProjectCatalogActions = () => {
 	const transfer = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(EditorProjectTransfer)),
@@ -16,7 +16,6 @@ export const useProjectCatalogActions = () => {
 	const directories = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(EditorProjectDirectories)),
 	);
-	const navigateFn = useNavigate();
 	const router = useRouter();
 	const [state, runCommandFn] = useAtom(ProjectCatalogCommandAtom);
 	const [deletedProjectIds, setDeletedProjectIdsFn] = useState<ReadonlySet<string>>(
@@ -28,7 +27,7 @@ export const useProjectCatalogActions = () => {
 	const [projectRefreshError, setProjectRefreshErrorFn] = useState<unknown>();
 	const [refreshingProjects, setRefreshingProjectsFn] = useState(false);
 	const active =
-		state.kind === "pending" || state.kind === "ready" || state.kind === "navigating"
+		state.kind === "pending" || state.kind === "ready" || state.kind === "refreshing"
 			? state.action
 			: null;
 	const blocked = active !== null || refreshingProjects;
@@ -52,47 +51,18 @@ export const useProjectCatalogActions = () => {
 	useEffect(() => {
 		if (state.kind !== "ready") return;
 		runCommandFn({
-			action: "navigation-started",
+			action: "refresh-started",
 		});
-		if (state.action === "delete-project" || state.action === "dismiss-invalid-project") {
-			if (state.action === "delete-project")
-				setDeletedProjectIdsFn((current) => new Set(current).add(state.projectId));
-			else setDismissedProjectRootsFn((current) => new Set(current).add(state.root));
-			void refreshProjectsFn().finally(() =>
-				runCommandFn({
-					action: "navigation-complete",
-				}),
-			);
-			return;
-		}
-		const navigation =
-			state.action === "create"
-				? navigateFn({
-						to: "/editor/$projectId/project/form/$sectionId",
-						params: {
-							projectId: state.project.projectId,
-							sectionId: "general",
-						},
-					})
-				: navigateFn({
-						to: "/editor/$projectId/editor/items/list",
-						params: {
-							projectId: state.project.projectId,
-						},
-					});
-		void navigation.then(
-			() =>
-				runCommandFn({
-					action: "navigation-complete",
-				}),
-			(error: unknown) =>
-				runCommandFn({
-					action: "navigation-failed",
-					error,
-				}),
+		if (state.action === "delete-project")
+			setDeletedProjectIdsFn((current) => new Set(current).add(state.projectId));
+		if (state.action === "dismiss-invalid-project")
+			setDismissedProjectRootsFn((current) => new Set(current).add(state.root));
+		void refreshProjectsFn().finally(() =>
+			runCommandFn({
+				action: "refresh-complete",
+			}),
 		);
 	}, [
-		navigateFn,
 		refreshProjectsFn,
 		runCommandFn,
 		state,
@@ -168,6 +138,7 @@ export const useProjectCatalogActions = () => {
 		active,
 		blocked,
 		createProjectFn,
+		createCompleted: state.kind === "ready" && state.action === "create",
 		deletedProjectIds,
 		deleteProjectFn,
 		dismissInvalidProjectFn:
