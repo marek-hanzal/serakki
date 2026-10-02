@@ -11,13 +11,14 @@ const StageCommand = Command.make(
 	"stage",
 	{
 		source: Argument.File("source"),
+		additional: Flag.File("additional").pipe(Flag.atLeast(0)),
 		outputDirectory: Flag.String("output"),
 		expectedProvenance: Flag.Literals("expected-provenance", [
 			"community",
 			"official",
 		]),
 	},
-	({ source, outputDirectory, expectedProvenance }) =>
+	({ source, additional, outputDirectory, expectedProvenance }) =>
 		Effect.gen(function* () {
 			const configuration = yield* Effect.try(() =>
 				SerapackReleaseChannelInputSchema.parse({
@@ -38,6 +39,7 @@ const StageCommand = Command.make(
 			const staged = yield* stageBundledSerapackFx({
 				runtime: build.SERAKKI_MODE,
 				source,
+				additional,
 				outputDirectory,
 				expectedProvenance,
 				channel:
@@ -47,7 +49,11 @@ const StageCommand = Command.make(
 			});
 			yield* Console.log(`Staged ${staged}.`);
 		}),
-).pipe(Command.withDescription("Admit one Serapack and replace the selected bundle directory."));
+).pipe(
+	Command.withDescription(
+		"Admit the default and additional Serapacks and replace the bundle directory.",
+	),
+);
 
 const UpdateTrustedRootCommand = Command.make(
 	"update",

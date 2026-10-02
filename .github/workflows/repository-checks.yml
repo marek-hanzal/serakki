@@ -19,6 +19,7 @@ on:
       - CODE_GRAMMAR.md
       - CONFIG.md
       - CREDITS.md
+      - DEVELOPMENT.md
       - DOMAIN_ATLAS.md
       - GAME.MD
       - LICENSE

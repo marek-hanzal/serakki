@@ -10,6 +10,7 @@ describe("default bundled identity admission", () => {
 					candidates: [
 						{
 							packageId: "metadata-owned-game",
+							isDefault: true,
 							source: "user",
 							overridesBundled: true,
 						},
@@ -20,6 +21,7 @@ describe("default bundled identity admission", () => {
 						},
 						{
 							packageId: "metadata-owned-game",
+							isDefault: true,
 							source: "bundled",
 							overridesBundled: false,
 						},
@@ -36,15 +38,38 @@ describe("default bundled identity admission", () => {
 					candidates: [
 						{
 							packageId: "one",
+							isDefault: true,
 							source: "bundled",
 						},
 						{
 							packageId: "two",
+							isDefault: true,
 							source: "bundled",
 						},
 					],
 				}),
 			),
 		).rejects.toThrow("Expected one bundled default game");
+	});
+	it("keeps companion bundles and their overrides out of default selection", async () => {
+		expect(
+			await Effect.runPromise(
+				readDefaultPackageIdFx({
+					candidates: [
+						{
+							packageId: "companion",
+							source: "bundled",
+							isDefault: false,
+						},
+						{
+							packageId: "companion",
+							source: "user",
+							overridesBundled: true,
+							isDefault: false,
+						},
+					],
+				}),
+			),
+		).toBeNull();
 	});
 });

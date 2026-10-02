@@ -47,8 +47,11 @@ for types, and `argc check` for the complete repository gate.
 `argc build` compiles the desktop and verifies the selected game's Serapack.
 The project artifact lives in its `build/` directory; packaging stages the
 verified bundle at `.out/desktop/game/game.serapack` and embeds it in the
-application's `game/` resources. Build and preview stop when packing or
-admission fails.
+application's `game/` resources. Default full Serakki builds also include
+`game/serakki-mini` as `serakki-mini.serapack`; Mini and custom-project builds
+retain their selected default. Only `game.serapack` designates the default;
+other bundled `*.serapack` files are available through Your games. Build and
+preview stop when packing or admission fails.
 
 Native packaging commands are `argc package-macos`, `argc package-windows`,
 `argc package-linux`, and `argc package-linux-arm64`. They normally clean and
@@ -59,13 +62,18 @@ modes and verifying entrypoints and the exact CLI version.
 
 ## Release
 
-Commit `changelog/<ref>.md` on `main`, using the full tag in the filename.
-Start from a clean checkout containing `origin/main`:
+Start from clean `main` containing `origin/main`. Existing `changelog/<ref>.md`
+files must be committed, using the full tag in the filename:
 
 ```bash
 argc release v0.5.3
 argc release v0.5.3 --wait
 ```
+
+When the changelog is missing, the command copies `changelog/TEMPLATE.md`,
+opens `$EDITOR` (include any flag needed to wait), and asks `Y/n` after editing.
+Continuing commits only the new changelog; cancelling keeps the draft without
+starting the release.
 
 The command creates or verifies the immutable tag, atomically pushes `main`
 and the tag, dispatches GHA, and prints its exact run URL. `--wait` waits through
@@ -77,7 +85,8 @@ Both repositories use the unchanged tagged changelog as their release body and
 the tag alone as the title. [`changelog/README.md`](changelog/README.md) owns
 release-note conventions. [`.github/workflows/release.yml`](.github/workflows/release.yml)
 owns the game/platform matrix; add a game there as one project/mode pair.
-The source repository publishes every game, while `marek-hanzal/serakki-game`
+The full application embeds the same signed Mini Serapack as the standalone
+Mini application. The source repository publishes every game, while `marek-hanzal/serakki-game`
 receives only Mini. Configure `SERAKKI_GAME_RELEASE_TOKEN` in the source
 repository with Contents write access only to that public repository.
 

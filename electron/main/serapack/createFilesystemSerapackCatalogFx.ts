@@ -161,11 +161,15 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 			readonly user: ReadonlyArray<SerakkiElectronApi.SerapackFile>;
 		}) => {
 			const bundledIds = new Set(bundled.map(({ packageId }) => packageId));
+			const defaultIds = new Set(
+				bundled.filter((file) => file.isDefault).map(({ packageId }) => packageId),
+			);
 			return [
 				...bundled,
 				...user.map((file) => ({
 					...file,
 					overridesBundled: bundledIds.has(file.packageId),
+					isDefault: defaultIds.has(file.packageId),
 				})),
 			];
 		};
@@ -269,6 +273,7 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 										{
 											...user,
 											overridesBundled: bundled !== null,
+											isDefault: bundled?.isDefault ?? false,
 										},
 									]),
 						];
@@ -310,27 +315,34 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 			closeFx: installations.closeFx(),
 			importFx: Effect.fn("FilesystemSerapackCatalog.importFx")((sourcePath) =>
 				withCatalogStorageFx(
-					importUserSerapackFx({
-						fileSystem,
-						sourcePath,
-						stagingRoot: installationsRoot,
-						userRoot,
-						runtime,
-					}).pipe(
-						Effect.mapError(
-							(cause) =>
-								new ElectronMainError({
-									operation: "import user Serapack",
-									cause,
-								}),
-						),
-						Effect.tap(() =>
-							Effect.sync(() => {
-								eligibility = undefined;
-							}),
-						),
-						Effect.tap(() => installations.requestMaintenanceFx()),
-					),
+					Effect.gen(function* () {
+						const { bundled } = yield* scanFx;
+						const file = yield* importUserSerapackFx({
+							fileSystem,
+							sourcePath,
+							stagingRoot: installationsRoot,
+							userRoot,
+							runtime,
+						}).pipe(
+							Effect.mapError(
+								(cause) =>
+									new ElectronMainError({
+										operation: "import user Serapack",
+										cause,
+									}),
+							),
+						);
+						eligibility = undefined;
+						yield* installations.requestMaintenanceFx();
+						const bundledIdentity = bundled.find(
+							({ packageId }) => packageId === file.packageId,
+						);
+						return {
+							...file,
+							overridesBundled: bundledIdentity !== undefined,
+							isDefault: bundledIdentity?.isDefault ?? false,
+						};
+					}),
 				),
 			),
 			removeFx: Effect.fn("FilesystemSerapackCatalog.removeFx")((packageId) =>

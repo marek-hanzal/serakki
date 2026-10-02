@@ -1,9 +1,8 @@
 import { compareSerapackSourcesFn } from "~/serapack-catalog/fn/compareSerapackSourcesFn";
 import { Effect } from "effect";
 
-import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
+import { readSerapackDescriptorFn } from "~/serapack-catalog/fn/readSerapackDescriptorFn";
 import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
-import { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
 
 /** Lists validated package descriptors without loading installed resource bodies. */
 export const listSerapacksFx = Effect.fn("listSerapacksFx")(function* () {
@@ -21,25 +20,8 @@ export const listSerapacksFx = Effect.fn("listSerapacksFx")(function* () {
 				...candidates,
 			].sort((left, right) => compareSerapackSourcesFn(left.source, right.source));
 			for (const file of ordered) {
-				const descriptor = yield* Effect.sync(() => {
-					try {
-						return {
-							packageId: file.packageId,
-							contentHash: file.contentHash,
-							title: file.title,
-							version: GameVersionSchema.parse(file.version),
-							serakki: SerakkiVersionSchema.parse(file.serakki),
-							projectRevision: file.projectRevision,
-							provenance: file.provenance,
-							source: file.source,
-							overridesBundled: file.overridesBundled,
-							filename: file.filename,
-						};
-					} catch {
-						return null;
-					}
-				});
-				if (descriptor !== null) return descriptor;
+				const descriptor = readSerapackDescriptorFn(file);
+				if (descriptor !== undefined) return descriptor;
 			}
 			return null;
 		}),

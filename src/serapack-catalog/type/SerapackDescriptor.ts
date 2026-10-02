@@ -14,6 +14,8 @@ export interface SerapackDescriptor {
 	readonly projectRevision: number;
 	readonly provenance: SerapackProvenanceSchema.Type;
 	readonly source: SerapackSource;
+	/** Host designation of the fixed bundled game.serapack slot, inherited by its user override. */
+	readonly isDefault?: boolean;
 	readonly overridesBundled?: boolean;
 	readonly filename?: string;
 }

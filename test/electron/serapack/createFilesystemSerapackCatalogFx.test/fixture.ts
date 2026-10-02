@@ -51,11 +51,13 @@ export const writePackage = async ({
 export const readFileRecord = ({
 	filename,
 	overridesBundled = false,
+	isDefault,
 	packageId,
 	source,
 }: {
 	readonly filename?: string;
 	readonly overridesBundled?: boolean;
+	readonly isDefault?: boolean;
 	readonly packageId: string;
 	readonly source: SerakkiElectronApi.SerapackFile["source"];
 }): SerakkiElectronApi.SerapackFile => {
@@ -74,6 +76,7 @@ export const readFileRecord = ({
 		},
 		source,
 		overridesBundled,
+		isDefault: isDefault ?? (source === "bundled" && filename === "game.serapack"),
 	};
 };
 

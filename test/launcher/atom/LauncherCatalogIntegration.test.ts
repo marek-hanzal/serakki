@@ -99,6 +99,28 @@ afterEach(async () => {
 	else Object.defineProperty(window, "serakki", serakkiDescriptor);
 });
 
+const defaultDescriptor = {
+	packageId: "metadata-owned-game",
+	filename: "game.serapack",
+	contentHash: "a".repeat(64),
+	title: "Selected mini game",
+	version: "1.0",
+	serakki: "0.5.2",
+	projectRevision: 1,
+	provenance: {
+		type: "community" as const,
+	},
+	source: "bundled" as const,
+	isDefault: true,
+	overridesBundled: false,
+};
+const companionDescriptor = {
+	...defaultDescriptor,
+	packageId: "companion-mini",
+	filename: "serakki-mini.serapack",
+	isDefault: false,
+};
+
 describe("Launcher catalog integration", () => {
 	it.each([
 		{
@@ -109,22 +131,37 @@ describe("Launcher catalog integration", () => {
 		{
 			name: "default identity comes from bundled metadata",
 			candidates: [
+				defaultDescriptor,
+			],
+			expectedId: "metadata-owned-game",
+		},
+		{
+			name: "a bundled companion remains selectable without replacing the default",
+			candidates: [
+				companionDescriptor,
+				defaultDescriptor,
+			],
+			expectedId: "metadata-owned-game",
+		},
+		{
+			name: "a user override of the exact default remains selected with a companion",
+			candidates: [
+				companionDescriptor,
 				{
-					packageId: "metadata-owned-game",
-					filename: "metadata-owned-game.serapack",
-					contentHash: "a".repeat(64),
-					title: "Selected mini game",
-					version: "1.0",
-					serakki: "0.5.2",
-					projectRevision: 1,
-					provenance: {
-						type: "community" as const,
-					},
-					source: "bundled" as const,
-					overridesBundled: false,
+					...defaultDescriptor,
+					source: "user" as const,
+					filename: "custom download.serapack",
+					overridesBundled: true,
 				},
 			],
 			expectedId: "metadata-owned-game",
+		},
+		{
+			name: "a companion alone leaves the missing default repairable",
+			candidates: [
+				companionDescriptor,
+			],
+			expectedId: null,
 		},
 	])("$name", async ({ candidates, expectedId }) => {
 		const list = vi.fn(() => candidates);

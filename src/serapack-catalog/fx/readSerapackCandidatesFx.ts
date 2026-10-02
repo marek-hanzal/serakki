@@ -5,11 +5,12 @@ import { compareSerapackSourcesFn } from "~/serapack-catalog/fn/compareSerapackS
 import { Effect } from "effect";
 
 import { SerakkiVersionIncompatibleError } from "~/application-version/error/SerakkiVersionIncompatibleError";
-import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
+import { readSerapackDescriptorFn } from "~/serapack-catalog/fn/readSerapackDescriptorFn";
+import type { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 import type { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
+import type { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
 export interface LoadedSerapackResource {
@@ -49,22 +50,14 @@ export const readSerapackCandidatesFx = Effect.fn("readSerapackCandidatesFx")(fu
 						throw new Error(
 							`Serapack was addressed as package ${file.packageId}, but its config declares ${config.meta.id}.`,
 						);
+					const descriptor = readSerapackDescriptorFn(file);
+					if (descriptor === undefined)
+						throw new Error("Invalid Serapack descriptor versions.");
 					return {
-						descriptor: {
-							packageId: file.packageId,
-							contentHash: file.contentHash,
-							title: file.title,
-							version: GameVersionSchema.parse(file.version),
-							serakki: SerakkiVersionSchema.parse(file.serakki),
-							projectRevision: file.projectRevision,
-							provenance: file.provenance,
-							source: file.source,
-							overridesBundled: file.overridesBundled,
-							filename: file.filename,
-						},
+						descriptor,
 						payload: {
-							version: GameVersionSchema.parse(file.version),
-							serakki: SerakkiVersionSchema.parse(file.serakki),
+							version: descriptor.version,
+							serakki: descriptor.serakki,
 							config,
 							resources: file.resources,
 						},

@@ -251,6 +251,18 @@ jobs:
           artifacts=("$GITHUB_WORKSPACE"/.release/serapack/*.serapack)
           test "${#artifacts[@]}" = 1 && test -f "${artifacts[0]}"
           printf 'SERAKKI_PREBUILT_SERAPACK=%s\n' "${artifacts[0]}" >> "$GITHUB_ENV"
+      - name: Download Mini for the full application
+        if: matrix.game.mode == 'game'
+        uses: actions/download-artifact@v8
+        with:
+          name: release-${{ env.SERAKKI_RELEASE_TAG }}-serakki-mini-canonical
+          path: .release/additional
+      - name: Select the additional Mini Serapack
+        if: matrix.game.mode == 'game'
+        run: |
+          additional="$GITHUB_WORKSPACE/.release/additional/serakki-mini.serapack"
+          test -f "$additional"
+          printf 'SERAKKI_PREBUILT_MINI_SERAPACK=%s\n' "$additional" >> "$GITHUB_ENV"
       - name: Package release artifacts without recompiling
         run: ./Argcfile.sh "${{ matrix.platform.command }}" --reuse-desktop
       - name: Name the installer assets by game

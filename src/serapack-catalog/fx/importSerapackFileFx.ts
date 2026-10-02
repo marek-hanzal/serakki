@@ -20,6 +20,7 @@ export const importSerapackFileFx = Effect.fn("importSerapackFileFx")(function* 
 				provenance: imported.provenance,
 				source: imported.source,
 				overridesBundled: imported.overridesBundled,
+				isDefault: imported.isDefault,
 				filename: imported.filename,
 			};
 });

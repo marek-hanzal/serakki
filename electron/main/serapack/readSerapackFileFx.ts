@@ -43,6 +43,7 @@ export const readSerapackFileFx = Effect.fn("readSerapackFileFx")(
 				provenance,
 				source,
 				overridesBundled: false,
+				isDefault: source === "bundled" && basename(serapackPath) === "game.serapack",
 			} satisfies SerakkiElectronApi.SerapackFile;
 		}).pipe(
 			Effect.mapError(

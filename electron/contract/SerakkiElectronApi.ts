@@ -122,6 +122,8 @@ export namespace SerakkiElectronApi {
 					readonly type: "community";
 			  };
 		readonly source: "bundled" | "user";
+		/** Host designation of the fixed bundled game.serapack slot, inherited by its user override. */
+		readonly isDefault?: boolean;
 		readonly overridesBundled: boolean;
 	}
 

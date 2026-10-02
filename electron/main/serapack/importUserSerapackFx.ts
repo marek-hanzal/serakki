@@ -85,6 +85,7 @@ export const importUserSerapackFx = Effect.fn("importUserSerapackFx")(function* 
 			provenance: extracted.provenance,
 			source: "user",
 			overridesBundled: false,
+			isDefault: false,
 		} satisfies SerakkiElectronApi.SerapackFile;
 	}).pipe(
 		Effect.ensuring(

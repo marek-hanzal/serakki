@@ -2,8 +2,11 @@
 
 Each `<ref>.md` is the cumulative, English source for one GitHub Release.
 Use the complete release tag as the filename, for example `v0.5.3.md` for
-`v0.5.3`. Commit this file on `main`, then run `argc release v0.5.3` (optionally
-`--wait`). The command checks it, creates or verifies and pushes the immutable
+`v0.5.3`. Run `argc release v0.5.3` (optionally `--wait`) from clean `main`.
+If the file is missing, the command copies `TEMPLATE.md`, opens `$EDITOR`, and
+asks `Y/n` after the editor exits. Continuing commits only the new changelog;
+cancelling keeps the draft without tagging or publishing. Existing changelogs
+must already be committed. The command checks it, creates or verifies and pushes the immutable
 tag, and requests the hosted release. Tag pushes alone do not start Release.
 GHA checks the file again before building and uses its unchanged contents as
 the release body in both `serakki` and `serakki-game`. Both release titles are the tag itself; do not repeat the

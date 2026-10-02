@@ -157,6 +157,7 @@ describe("createFilesystemSerapackCatalogFx", () => {
 			source: "user",
 			filename: "renamed-user-copy.serapack",
 			overridesBundled: true,
+			isDefault: true,
 		});
 
 		expect(await Effect.runPromise(catalog.listFx)).toEqual([

@@ -4,19 +4,17 @@ import type { SerapackDescriptor } from "../type/SerapackDescriptor";
 export namespace readDefaultPackageIdFx {
 	export interface Props {
 		readonly candidates: ReadonlyArray<
-			Pick<SerapackDescriptor, "packageId" | "source" | "overridesBundled">
+			Pick<SerapackDescriptor, "packageId" | "source" | "overridesBundled" | "isDefault">
 		>;
 	}
 }
 
-/** Default identity belongs to the admitted bundled archive, including a user override of that identity. */
+/** Selects only the host-designated default; additional bundles and their overrides are ordinary games. */
 export const readDefaultPackageIdFx = Effect.fn("readDefaultPackageIdFx")(function* ({
 	candidates,
 }: readDefaultPackageIdFx.Props) {
 	const ids = new Set(
-		candidates
-			.filter((file) => file.source === "bundled" || file.overridesBundled)
-			.map((file) => file.packageId),
+		candidates.filter((file) => file.isDefault === true).map((file) => file.packageId),
 	);
 	if (ids.size > 1) return yield* Effect.fail(new Error("Expected one bundled default game."));
 	return ids.values().next().value ?? null;

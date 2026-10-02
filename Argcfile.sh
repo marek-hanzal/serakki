@@ -42,13 +42,18 @@ selected_serapack() {
 }
 
 bundled_serapack() {
-	local -a artifacts
-	artifacts=(.out/desktop/game/*.serapack)
-	if [[ ${#artifacts[@]} != 1 || ! -f "${artifacts[0]}" ]]; then
-		echo "Expected exactly one staged bundled Serapack." >&2
+	if [[ ! -f .out/desktop/game/game.serapack ]]; then
+		echo "Expected a staged default game.serapack." >&2
 		return 1
 	fi
-	printf '%s\n' "${artifacts[0]}"
+	printf '%s\n' .out/desktop/game/game.serapack
+}
+
+verify_packaged_serapacks() {
+	local artifact
+	for artifact in .out/desktop/game/*.serapack; do
+		cmp "$artifact" "$1/$(basename -- "$artifact")" || return $?
+	done
 }
 
 desktop_version() {
@@ -100,47 +105,72 @@ serapack-fingerprint() {
 		coreutils sha256sum | coreutils cut -d ' ' -f 1
 }
 
-install_game_serapack() {
-	local source target fingerprint cache record project
-	local -a pack_arguments pack_command
+install_game_serapack() (
+	local source target fingerprint cache record project index argument with_mini=0 silent=0
+	local -a pack_arguments pack_command projects prebuilt sources fingerprints stage_arguments
 	pack_command=(node .out/desktop/build/main/cli/serakki.js)
-	if [[ "${1:-}" == "--source-cli" ]]; then
-		pack_command=(tsx src/serakki-cli/serakki.ts)
-		shift
-	fi
-	project=${argc_project:-game/serakki}
+	for argument in "$@"; do
+		case "$argument" in
+			--source-cli) pack_command=(tsx src/serakki-cli/serakki.ts) ;;
+			--with-mini) with_mini=1 ;;
+			--silent) silent=1 ;;
+			*) echo "Unexpected bundled preparation argument: $argument" >&2; return 1 ;;
+		esac
+	done
 	# Failed selection/build must not leave another distribution ready for packaging.
 	rm -rf .out/desktop/game
-	pack_arguments=(game pack "$project")
-	if [[ "${1:-}" == "--silent" ]]; then
-		pack_arguments+=(--silent)
+	projects=("${argc_project:-game/serakki}")
+	prebuilt=("${SERAKKI_PREBUILT_SERAPACK:-}")
+	if [[ "$with_mini" == 1 && "$SERAKKI_MODE" == game &&
+		("${projects[0]}" == game/serakki || -n "${SERAKKI_PREBUILT_MINI_SERAPACK:-}") ]]; then
+		projects+=(game/serakki-mini)
+		prebuilt+=("${SERAKKI_PREBUILT_MINI_SERAPACK:-}")
+	elif [[ -n "${SERAKKI_PREBUILT_MINI_SERAPACK:-}" ]]; then
+		echo "An additional Mini Serapack is only accepted by full application preparation." >&2
+		return 1
 	fi
-	if [[ -z "${SERAKKI_PREBUILT_SERAPACK:-}" ]]; then
-		fingerprint=$(serapack-fingerprint) || return $?
-		target=$(selected_serapack 2>/dev/null) || target=
-		cache=$target.cache
-		record=
-		if [[ -n "$target" ]]; then
-			record=$(printf '%s\n' "$fingerprint"; coreutils sha256sum --binary "$target") || return $?
+	for index in "${!projects[@]}"; do
+		project=${projects[$index]}
+		argc_project=$project
+		pack_arguments=(game pack "$project")
+		if [[ "$silent" == 1 ]]; then
+			pack_arguments+=(--silent)
 		fi
-		if [[ "${SERAKKI_RELEASE_SIGN:-}" != 1 && -n "$target" && -f "$cache" &&
-			! -e "$project/editor.lock" && "$record" == "$(cat "$cache")" ]]; then
-			echo "Serapack unchanged; reusing $target."
-		else
-			"${pack_command[@]}" "${pack_arguments[@]}" || return $?
-			target=$(selected_serapack) || return $?
+		fingerprint=
+		if [[ -z "${prebuilt[$index]}" ]]; then
+			fingerprint=$(serapack-fingerprint) || return $?
+			target=$(selected_serapack 2>/dev/null) || target=
 			cache=$target.cache
+			record=
+			if [[ -n "$target" ]]; then
+				record=$(printf '%s\n' "$fingerprint"; coreutils sha256sum --binary "$target") || return $?
+			fi
+			if [[ "${SERAKKI_RELEASE_SIGN:-}" != 1 && -n "$target" && -f "$cache" &&
+				! -e "$project/editor.lock" && "$record" == "$(cat "$cache")" ]]; then
+				echo "Serapack unchanged; reusing $target."
+			else
+				"${pack_command[@]}" "${pack_arguments[@]}" || return $?
+				target=$(selected_serapack) || return $?
+			fi
+			source=$target
+		else
+			source=${prebuilt[$index]}
 		fi
-		source=$target
-	else
-		source=$SERAKKI_PREBUILT_SERAPACK
+		sources+=("$source")
+		fingerprints+=("$fingerprint")
+	done
+	stage_arguments=(serapack stage "${sources[0]}" --output .out/desktop/game
+		--expected-provenance "${SERAKKI_EXPECTED_PROVENANCE:-community}")
+	if [[ ${#sources[@]} == 2 ]]; then
+		stage_arguments+=(--additional "${sources[1]}")
 	fi
-	run_repo_utils serapack stage "$source" --output .out/desktop/game \
-		--expected-provenance "${SERAKKI_EXPECTED_PROVENANCE:-community}" || return $?
-	if [[ -z "${SERAKKI_PREBUILT_SERAPACK:-}" && "${SERAKKI_RELEASE_SIGN:-}" != 1 ]]; then
-		{ printf '%s\n' "$fingerprint"; coreutils sha256sum --binary "$target"; } > "$cache" || return $?
-	fi
-}
+	run_repo_utils "${stage_arguments[@]}" || return $?
+	for index in "${!sources[@]}"; do
+		if [[ -n "${fingerprints[$index]}" && "${SERAKKI_RELEASE_SIGN:-}" != 1 ]]; then
+			{ printf '%s\n' "${fingerprints[$index]}"; coreutils sha256sum --binary "${sources[$index]}"; } > "${sources[$index]}.cache" || return $?
+		fi
+	done
+)
 
 prepare_development() {
 	if [[ "${SERAKKI_RELEASE_SIGN:-}" == 1 ]]; then
@@ -148,7 +178,7 @@ prepare_development() {
 		return 1
 	fi
 	start:build
-	install_game_serapack --source-cli
+	install_game_serapack --source-cli --with-mini
 }
 
 format_check() {
@@ -182,8 +212,7 @@ package_macos_artifacts() {
 		--arm64 \
 		--publish never
 	"$packaged_cli" --version | grep -F "$version"
-	cmp "$bundled" \
-		".out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game/$(basename -- "$bundled")"
+	verify_packaged_serapacks .out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game
 	"$packaged_cli" serapack verify "$bundled" |
 		grep -Fx "{\"type\":\"${SERAKKI_EXPECTED_PROVENANCE:-community}\"}"
 	if grep -aEq '"[^"]+\.js\.map"' "$packaged_asar"; then
@@ -193,20 +222,18 @@ package_macos_artifacts() {
 }
 
 package_windows_artifacts() {
-	local bundled
-	bundled=$(bundled_serapack)
+	bundled_serapack >/dev/null
 	electron-builder \
 		--config electron-builder.yml \
 		--win \
 		--x64 \
 		--publish never
-	cmp "$bundled" \
-		".out/desktop/release/win-unpacked/resources/game/$(basename -- "$bundled")"
+	verify_packaged_serapacks .out/desktop/release/win-unpacked/resources/game
 }
 
 package_linux_artifacts() {
-	local architecture unpacked bundled
-	bundled=$(bundled_serapack)
+	local architecture unpacked
+	bundled_serapack >/dev/null
 	architecture=$1
 	unpacked=linux-unpacked
 	if [[ "$architecture" == "arm64" ]]; then
@@ -217,8 +244,7 @@ package_linux_artifacts() {
 		--linux AppImage \
 		"--$architecture" \
 		--publish never
-	cmp "$bundled" \
-		".out/desktop/release/$unpacked/resources/game/$(basename -- "$bundled")"
+	verify_packaged_serapacks ".out/desktop/release/$unpacked/resources/game"
 }
 
 # @cmd Install exact JavaScript dependencies from the lockfile
@@ -561,7 +587,7 @@ translations:check() {
 # @flag --wait Wait for the entire hosted release and return its result
 # @arg ref! Complete release tag, for example v0.5.3
 release() {
-	local ref commit repo remote_tag run_id
+	local ref commit repo remote_tag run_id notes answer
 	ref=$argc_ref
 	repo=marek-hanzal/serakki
 	if [[ ! "$ref" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
@@ -569,12 +595,41 @@ release() {
 		return 1
 	fi
 	commit=$(git rev-parse HEAD)
-	if [[ "$(git cat-file -t "$commit:changelog/$ref.md" 2>/dev/null)" != blob ]]; then
-		echo "Missing committed release changelog: changelog/$ref.md" >&2
+	if [[ "$(git symbolic-ref --short HEAD)" != main || -n "$(git status --porcelain)" ]]; then
+		echo "Start a release from a clean main checkout." >&2
 		return 1
 	fi
-	if [[ "$(git symbolic-ref --short HEAD)" != main || -n "$(git status --porcelain)" ]]; then
-		echo "Start a release from a clean main checkout with its changelog committed." >&2
+	notes="changelog/$ref.md"
+	if [[ ! -e "$notes" ]]; then
+		if [[ -z "${EDITOR:-}" ]]; then
+			echo "Set EDITOR to write the missing release changelog: $notes" >&2
+			return 1
+		fi
+		cp changelog/TEMPLATE.md "$notes"
+		bash -c "exec $EDITOR \"\$1\"" -- "$notes"
+		printf 'Continue with release %s? [Y/n] ' "$ref" >&2
+		if ! read -r answer; then
+			echo "Release cancelled; changelog kept at $notes." >&2
+			return 1
+		fi
+		case "$answer" in
+			""|[Yy]|[Yy][Ee][Ss]) ;;
+			*) echo "Release cancelled; changelog kept at $notes."; return 0 ;;
+		esac
+		if [[ "$(git symbolic-ref --short HEAD)" != main || "$(git rev-parse HEAD)" != "$commit" || -n "$(git status --porcelain -- . ":(exclude)$notes")" ]]; then
+			echo "Checkout changed while editing; commit the changelog and retry from clean main." >&2
+			return 1
+		fi
+		if [[ ! -f "$notes" ]]; then
+			echo "Missing release changelog after editing: $notes" >&2
+			return 1
+		fi
+		git add -- "$notes"
+		git commit -m "Add release notes for $ref" -m "- Prepare the changelog for the $ref release."
+		commit=$(git rev-parse HEAD)
+	fi
+	if [[ "$(git cat-file -t "$commit:$notes" 2>/dev/null)" != blob ]]; then
+		echo "Missing committed release changelog: $notes" >&2
 		return 1
 	fi
 	git fetch --no-tags origin main
@@ -753,7 +808,7 @@ game:pack() {
 build() (
 	select_mini "${argc_mini:-}"
 	desktop:build
-	game:pack
+	install_game_serapack --with-mini
 )
 
 assert_desktop() {
@@ -776,7 +831,7 @@ prepare_package() {
 	if [[ "${argc_reuse_desktop:-0}" == 1 ]]; then
 		assert_desktop
 		rm -rf .out/desktop/release
-		install_game_serapack
+		install_game_serapack --with-mini
 	else
 		clean_desktop
 		build
@@ -803,7 +858,7 @@ preview-macos() (
 			echo "Skipping bundled game Serapack packing and verification (--skip-serapack)."
 			mkdir -p .out/desktop/game
 		else
-			install_game_serapack
+			install_game_serapack --with-mini
 		fi
 		electron-builder \
 			--config electron-builder.yml \
@@ -985,9 +1040,9 @@ check() {
 	if [[ "${argc_skip_serapack:-0}" == 1 ]]; then
 		echo "Skipping bundled game Serapack packing and verification (--skip-serapack)."
 	elif [[ "${argc_silent:-0}" == 1 ]]; then
-		install_game_serapack --silent
+		install_game_serapack --with-mini --silent
 	else
-		install_game_serapack
+		install_game_serapack --with-mini
 	fi
 	dependency_check
 	copy_paste_check

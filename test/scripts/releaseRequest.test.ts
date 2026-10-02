@@ -10,6 +10,8 @@ const execFileFn = promisify(execFile);
 const changelog = "Release notes with `AVIF`, literal $HOME and český text.\n";
 let root: string;
 let headSha: string;
+let releaseInput: string;
+let editor: string;
 const gitFn = (...args: string[]) =>
 	execFileFn("git", args, {
 		cwd: root,
@@ -22,8 +24,8 @@ const callsFn = async () => {
 		.filter(Boolean)
 		.map((line) => z.array(z.string()).parse(JSON.parse(line)));
 };
-const releaseFn = (tag = "v1.2.3-dev.1", ...args: string[]) =>
-	execFileFn(
+const releaseFn = (tag = "v1.2.3-dev.1", ...args: string[]) => {
+	const command = execFileFn(
 		"bash",
 		[
 			"Argcfile.sh",
@@ -36,10 +38,15 @@ const releaseFn = (tag = "v1.2.3-dev.1", ...args: string[]) =>
 			env: {
 				...process.env,
 				SERAKKI_MISE_ACTIVE: "1",
+				EDITOR: editor,
+				EDITED_CHANGELOG: changelog,
 				PATH: `${join(root, "bin")}${delimiter}${process.env.PATH}`,
 			},
 		},
 	);
+	command.child.stdin?.end(releaseInput);
+	return command;
+};
 const commitFn = async () => {
 	await gitFn("add", "-A");
 	await gitFn("commit", "-qm", "Release fixture");
@@ -57,6 +64,13 @@ beforeEach(async () => {
 	await copyFile(resolve("Argcfile.sh"), join(root, "Argcfile.sh"));
 	await copyFile(resolve("test/scripts/releaseRequest.test/gh.mjs"), join(root, "bin/gh"));
 	await chmod(join(root, "bin/gh"), 0o755);
+	await copyFile(
+		resolve("test/scripts/releaseRequest.test/editor.mjs"),
+		join(root, "bin/release editor.mjs"),
+	);
+	await writeFile(join(root, "changelog/TEMPLATE.md"), "Template release notes\n");
+	releaseInput = "";
+	editor = `node "${join(root, "bin/release editor.mjs")}" --wait`;
 	await writeFile(join(root, ".gitignore"), "bin/\n.mock/\n.out/\norigin.git/\n");
 	for (const tag of [
 		"v1.2.3",
@@ -82,12 +96,79 @@ afterEach(async () => {
 });
 
 describe("repository hosted release request", () => {
+	it("edits a missing changelog and commits only its saved contents before tagging and dispatch", async () => {
+		releaseInput = "\n";
+		await releaseFn("v1.2.4");
+		expect(await readFile(join(root, ".mock/editor-template.md"), "utf8")).toBe(
+			"Template release notes\n",
+		);
+		const released = (await gitFn("rev-parse", "HEAD")).stdout.trim();
+		expect(released).not.toBe(headSha);
+		expect((await gitFn("show", "HEAD:changelog/v1.2.4.md")).stdout).toBe(changelog);
+		expect(
+			(await gitFn("diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD")).stdout,
+		).toBe("changelog/v1.2.4.md\n");
+		expect((await gitFn("rev-parse", "v1.2.4^{commit}")).stdout.trim()).toBe(released);
+		expect((await gitFn("ls-remote", "origin", "refs/heads/main")).stdout).toContain(released);
+		expect(await callsFn()).toHaveLength(1);
+	});
+
+	it.each([
+		[
+			"declined",
+			"n\n",
+		],
+		[
+			"unanswered",
+			"",
+		],
+	])("keeps a %s draft without commit, tag, push or dispatch", async (_, input) => {
+		releaseInput = input;
+		const result = releaseFn("v1.2.4");
+		if (input === "")
+			await expect(result).rejects.toMatchObject({
+				code: 1,
+			});
+		else await result;
+		expect(await readFile(join(root, "changelog/v1.2.4.md"), "utf8")).toBe(changelog);
+		expect((await gitFn("rev-parse", "HEAD")).stdout.trim()).toBe(headSha);
+		expect((await gitFn("tag", "--list")).stdout).toBe("");
+		expect((await gitFn("ls-remote", "origin", "refs/heads/main")).stdout).toContain(headSha);
+		expect(await callsFn()).toEqual([]);
+	});
+
+	it.each([
+		[
+			"editor failure",
+			{
+				editorExit: 7,
+			},
+			7,
+		],
+		[
+			"unrelated editor changes",
+			{
+				editorChangesCheckout: true,
+			},
+			1,
+		],
+	])("stops on %s before committing or publishing", async (_, state, code) => {
+		releaseInput = "Y\n";
+		await writeFile(join(root, ".mock/state.json"), JSON.stringify(state));
+		await expect(releaseFn("v1.2.4")).rejects.toMatchObject({
+			code,
+		});
+		expect((await gitFn("rev-parse", "HEAD")).stdout.trim()).toBe(headSha);
+		expect((await gitFn("tag", "--list")).stdout).toBe("");
+		expect(await callsFn()).toEqual([]);
+	});
+
 	it("requires the exact committed changelog before tag, push or dispatch", async () => {
 		await rm(join(root, "changelog/v1.2.3-dev.1.md"));
 		await writeFile(join(root, "changelog/1.2.3-dev.1.md"), changelog);
 		await commitFn();
 		await writeFile(join(root, "changelog/v1.2.3-dev.1.md"), changelog);
-		await expect(releaseFn()).rejects.toThrow(/changelog/);
+		await expect(releaseFn()).rejects.toThrow(/clean main/);
 		expect((await gitFn("tag", "--list")).stdout).toBe("");
 		expect((await gitFn("ls-remote", "--tags", "origin")).stdout).toBe("");
 		expect(await callsFn()).toEqual([]);

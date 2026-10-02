@@ -1,6 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Path } from "effect";
 import { describe, expect, it } from "vitest";
+import { match } from "ts-pattern";
 import { stageBundledSerapackFx } from "~/application-build/fx/stageBundledSerapackFx";
 import {
 	createTestSerapack,
@@ -145,6 +146,200 @@ describe("bundled Serapack publication", () => {
 						),
 					});
 					expect(yield* fs.readDirectory(staging)).toEqual([]);
+				}),
+			),
+		);
+	});
+});
+
+const createAdditionalFixtureFx = Effect.fn("createAdditionalFixtureFx")(function* () {
+	const fs = yield* FileSystem.FileSystem;
+	const path = yield* Path.Path;
+	const root = yield* fs.makeTempDirectoryScoped();
+	const source = path.join(root, "default.serapack");
+	const mini = path.join(root, "tiny-world.serapack");
+	const game = path.join(root, "creative-board.serapack");
+	const defaultBytes = createTestSerapack({
+		...testSerapackConfig,
+		meta: {
+			...testSerapackConfig.meta,
+			runtime: "game",
+			id: "game:default",
+		},
+	});
+	const miniBytes = createTestSerapack(testSerapackConfig, "game:mini");
+	const gameBytes = createTestSerapack({
+		...testSerapackConfig,
+		meta: {
+			...testSerapackConfig.meta,
+			runtime: "game",
+			id: "game:extra",
+		},
+	});
+	yield* fs.writeFile(source, defaultBytes);
+	yield* fs.writeFile(mini, miniBytes);
+	yield* fs.writeFile(game, gameBytes);
+	const staging = yield* fs.makeTempDirectoryScoped();
+	yield* fs.writeFileString(path.join(staging, "old.serapack"), "stale bytes");
+	return {
+		root,
+		source,
+		mini,
+		game,
+		staging,
+		defaultBytes,
+		miniBytes,
+		gameBytes,
+	};
+});
+
+describe("additional bundled archive admission", () => {
+	it("publishes arbitrary Game and Mini archives beside the fixed default with their exact bytes", async () => {
+		await runFn(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fs = yield* FileSystem.FileSystem;
+					const path = yield* Path.Path;
+					const fixture = yield* createAdditionalFixtureFx();
+					const target = yield* stageBundledSerapackFx({
+						source: fixture.source,
+						additional: [
+							fixture.mini,
+							fixture.game,
+						],
+						outputDirectory: fixture.staging,
+						runtime: "game",
+						expectedProvenance: "community",
+						channel: null,
+					});
+					expect(target).toBe(path.join(fixture.staging, "game.serapack"));
+					expect((yield* fs.readDirectory(fixture.staging)).sort()).toEqual([
+						"creative-board.serapack",
+						"game.serapack",
+						"tiny-world.serapack",
+					]);
+					expect(new Uint8Array(yield* fs.readFile(target))).toEqual(
+						fixture.defaultBytes,
+					);
+					expect(
+						new Uint8Array(
+							yield* fs.readFile(path.join(fixture.staging, "tiny-world.serapack")),
+						),
+					).toEqual(fixture.miniBytes);
+					expect(
+						new Uint8Array(
+							yield* fs.readFile(
+								path.join(fixture.staging, "creative-board.serapack"),
+							),
+						),
+					).toEqual(fixture.gameBytes);
+				}),
+			),
+		);
+	});
+
+	it.each([
+		"invalid envelope",
+		"invalid config",
+		"duplicate ID",
+		"reserved default",
+		"filename collision",
+		"wrong extension",
+	] as const)(
+		"rejects the second additional archive with %s and leaves no staging distribution",
+		async (reason) => {
+			await runFn(
+				Effect.scoped(
+					Effect.gen(function* () {
+						const fs = yield* FileSystem.FileSystem;
+						const path = yield* Path.Path;
+						const fixture = yield* createAdditionalFixtureFx();
+						const invalid = match(reason)
+							.with("invalid envelope", () => ({
+								path: fixture.mini,
+								bytes: new TextEncoder().encode("broken"),
+							}))
+							.with("invalid config", () => {
+								const bytes = Buffer.from(fixture.miniBytes);
+								const offset = bytes.indexOf('"runtime":"mini"');
+								expect(offset).toBeGreaterThanOrEqual(0);
+								bytes.write('"runtime":"nope"', offset);
+								return {
+									path: fixture.mini,
+									bytes,
+								};
+							})
+							.with("duplicate ID", () => ({
+								path: fixture.mini,
+								bytes: createTestSerapack(testSerapackConfig, "game:extra"),
+							}))
+							.with("reserved default", () => ({
+								path: path.join(fixture.root, "game.serapack"),
+								bytes: fixture.miniBytes,
+							}))
+							.with("wrong extension", () => ({
+								path: path.join(fixture.root, "notes.txt"),
+								bytes: fixture.miniBytes,
+							}))
+							.with("filename collision", () => ({
+								path: path.join(fixture.root, "other", "creative-board.serapack"),
+								bytes: fixture.miniBytes,
+							}))
+							.exhaustive();
+						yield* fs.makeDirectory(path.dirname(invalid.path), {
+							recursive: true,
+						});
+						yield* fs.writeFile(invalid.path, invalid.bytes);
+						const result = yield* Effect.result(
+							stageBundledSerapackFx({
+								source: fixture.source,
+								additional: [
+									fixture.game,
+									invalid.path,
+								],
+								outputDirectory: fixture.staging,
+								runtime: "game",
+								expectedProvenance: "community",
+								channel: null,
+							}),
+						);
+						expect(result._tag).toBe("Failure");
+						expect(yield* fs.readDirectory(fixture.staging)).toEqual([]);
+					}),
+				),
+			);
+		},
+	);
+
+	it("applies the compiled Mini runtime to additional archives as well as the default", async () => {
+		await runFn(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fs = yield* FileSystem.FileSystem;
+					const fixture = yield* createAdditionalFixtureFx();
+					yield* fs.writeFile(
+						fixture.source,
+						createTestSerapack(testSerapackConfig, "game:default"),
+					);
+					const result = yield* Effect.result(
+						stageBundledSerapackFx({
+							source: fixture.source,
+							additional: [
+								fixture.game,
+							],
+							outputDirectory: fixture.staging,
+							runtime: "mini",
+							expectedProvenance: "community",
+							channel: null,
+						}),
+					);
+					expect(result).toMatchObject({
+						_tag: "Failure",
+						failure: {
+							_tag: "SerapackRuntimeIncompatibleError",
+						},
+					});
+					expect(yield* fs.readDirectory(fixture.staging)).toEqual([]);
 				}),
 			),
 		);
