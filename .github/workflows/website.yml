@@ -54,7 +54,7 @@ jobs:
           name: website-static
           path: .out/website/client
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 1
 
   publish:
     needs: build
@@ -91,3 +91,22 @@ jobs:
           git commit -m 'Publish Serakki website' \
             -m '- Replace the public site with the selected static website build.'
           git push origin HEAD:gh-pages
+
+  cleanup:
+    name: Delete temporary website artifacts
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Delete temporary artifacts after website publication
+        shell: bash
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          artifact_ids=$(gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[].id')
+          for artifact_id in $artifact_ids; do
+            gh api --method DELETE "repos/$GH_REPO/actions/artifacts/$artifact_id"
+          done

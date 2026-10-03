@@ -100,7 +100,7 @@ jobs:
           path: desktop.tar
           compression-level: 1
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 1
 
   prepare_serapack:
     name: Sign ${{ matrix.game.project }} Serapack
@@ -171,7 +171,7 @@ jobs:
           compression-level: 0
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: ${{ contains(inputs.release_tag, '-') && 14 || 30 }}
+          retention-days: 1
 
   package:
     name: ${{ matrix.game.project }} · ${{ matrix.platform.name }}
@@ -282,7 +282,7 @@ jobs:
           compression-level: 0
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: ${{ contains(inputs.release_tag, '-') && 14 || 30 }}
+          retention-days: 1
 
   publish_release:
     needs: package
@@ -363,3 +363,22 @@ jobs:
             --latest \
             --title "$SERAKKI_RELEASE_TAG" \
             --notes-file "changelog/$SERAKKI_RELEASE_TAG.md"
+
+  cleanup:
+    name: Delete temporary release artifacts
+    needs: publish_mini
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Delete temporary artifacts after both publications
+        shell: bash
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          artifact_ids=$(gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[].id')
+          for artifact_id in $artifact_ids; do
+            gh api --method DELETE "repos/$GH_REPO/actions/artifacts/$artifact_id"
+          done
