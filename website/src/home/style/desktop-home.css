@@ -18,8 +18,9 @@
 		inset: -100px -200px 0;
 		z-index: -1;
 		background:
-			radial-gradient(ellipse at 72% 48%, var(--color-accent-soft), transparent 46%),
-			radial-gradient(ellipse at 25% 95%, var(--color-panel), transparent 60%);
+			radial-gradient(ellipse at 70% 52%, #aed37126, transparent 35%),
+			radial-gradient(ellipse at 60% 92%, #e7b87c20, transparent 38%),
+			radial-gradient(ellipse at 28% 65%, var(--color-panel), transparent 55%);
 	}
 	.hero-invitation {
 		--hero-copy-width: 365px;
@@ -71,12 +72,14 @@
 		filter: drop-shadow(0 35px 65px var(--color-media));
 	}
 	.hero-tree {
-		width: 480px;
-		height: 480px;
-		left: -290px;
-		bottom: -20px;
-		filter: blur(3px);
-		opacity: 0.65;
+		width: 550px;
+		height: 550px;
+		left: -340px;
+		bottom: -45px;
+		transform: rotate(8deg);
+		filter: blur(7px);
+		opacity: 0.45;
+		mask-image: linear-gradient(90deg, #000 40%, transparent 96%);
 	}
 	.hero-camp {
 		position: absolute;
@@ -123,6 +126,7 @@
 		pointer-events: none;
 		translate: 40% 0;
 		transform: rotate(8deg);
+		filter: drop-shadow(-16px 18px 22px #07040e80) drop-shadow(-6px -2px 24px #ed84be12);
 	}
 	.making-thought,
 	.making-workbench {
@@ -133,10 +137,36 @@
 		position: relative;
 		z-index: 1;
 	}
+	.making-thought h2 {
+		font-size: 70px;
+	}
+	.making-stitches {
+		position: absolute;
+		left: 28px;
+		bottom: -44px;
+		width: 200px;
+		height: 50px;
+		stroke: var(--color-accent);
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		opacity: 0.48;
+		pointer-events: none;
+	}
 	.making-workbench {
 		position: relative;
 		z-index: 1;
 		margin-top: 40px;
+	}
+	.making-workbench::before {
+		content: "";
+		position: absolute;
+		inset: 8px -10px 38px;
+		border: 1px solid #997f9630;
+		border-radius: 18px 28px 20px 12px;
+		background: linear-gradient(130deg, #49304655, #181121a6 55%);
+		box-shadow: 0 22px 40px -24px #06020d;
+		transform: rotate(-1.2deg);
+		pointer-events: none;
 	}
 	.home-making .production-demo {
 		position: relative;
@@ -184,7 +214,7 @@
 	}
 	.home-authoring {
 		position: relative;
-		padding: 110px 0 90px;
+		padding: 85px 0 70px;
 		background: radial-gradient(ellipse at 25% 35%, var(--color-accent-soft), transparent 65%);
 	}
 	.home-authoring::after {
@@ -206,23 +236,18 @@
 		position: relative;
 		z-index: 2;
 	}
-	.authoring-thought p {
-		max-width: 430px;
-		color: var(--color-muted);
-		margin-block: 30px;
-	}
 	.authoring-portal {
 		position: absolute;
-		width: 650px;
-		height: 650px;
-		top: 0;
-		left: calc(50% - 640px);
+		width: 580px;
+		height: 580px;
+		top: -10px;
+		left: calc(50% - 620px);
 		transform: rotate(-8deg);
-		opacity: 0.85;
+		filter: drop-shadow(12px 20px 28px #ad678c22);
 	}
 	.authoring-screen {
 		width: 1120px;
-		margin: 65px auto 0;
+		margin: 45px auto 0;
 		position: relative;
 		z-index: 1;
 		transform: rotate(-2deg);
@@ -230,12 +255,12 @@
 	.authoring-flying-pig {
 		position: absolute;
 		left: calc(50% - 850px);
-		top: 880px;
+		top: 700px;
 		width: 430px;
 		height: 430px;
 		object-fit: contain;
-		filter: blur(6px);
-		opacity: 0.5;
+		filter: blur(11px);
+		opacity: 0.28;
 		pointer-events: none;
 		z-index: 0;
 		scale: -1 1;
@@ -277,20 +302,22 @@
 		filter: blur(9px);
 	}
 	.arrival-flowers {
-		width: 270px;
-		height: 270px;
-		left: -155px;
-		bottom: -65px;
-		transform: rotate(24deg);
-		opacity: 0.35;
+		width: 410px;
+		height: 410px;
+		left: -250px;
+		bottom: -180px;
+		transform: rotate(32deg);
+		filter: blur(12px);
+		opacity: 0.26;
 	}
 	.arrival-tree {
-		width: 360px;
-		height: 360px;
-		right: -235px;
-		top: 75px;
-		transform: rotate(-12deg);
-		opacity: 0.3;
+		width: 620px;
+		height: 620px;
+		right: -440px;
+		top: -90px;
+		transform: rotate(-18deg);
+		filter: blur(18px);
+		opacity: 0.22;
 	}
 	.arrival-welcome {
 		display: grid;
@@ -318,11 +345,48 @@
 		font-size: 16px;
 	}
 	.authoring-steps {
+		position: relative;
 		width: 1050px;
-		margin: 55px auto 0;
+		margin: 45px auto 0;
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
 		gap: 50px;
+	}
+	.authoring-steps::before {
+		content: "";
+		position: absolute;
+		top: -14px;
+		inset-inline: 5px;
+		border-top: 1px dashed color-mix(in srgb, var(--color-accent) 30%, transparent);
+		pointer-events: none;
+	}
+	.authoring-steps article {
+		position: relative;
+	}
+	.authoring-steps article::before {
+		content: "";
+		position: absolute;
+		top: -18px;
+		left: 0;
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		background: var(--color-accent);
+		box-shadow: 0 0 13px var(--color-accent-soft);
+		pointer-events: none;
+	}
+	.authoring-steps article:not(:last-child)::after {
+		content: "";
+		position: absolute;
+		top: 26px;
+		right: -34px;
+		width: 22px;
+		height: 22px;
+		border-top: 1px solid var(--color-accent);
+		border-right: 1px solid var(--color-accent);
+		transform: rotate(45deg) scaleY(0.7);
+		opacity: 0.7;
+		pointer-events: none;
 	}
 	.authoring-steps h3 {
 		font-family: var(--font-display);

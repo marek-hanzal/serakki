@@ -40,11 +40,6 @@ export function DownloadChoices() {
 			data-ui="DownloadChoices"
 			className="download-choices"
 		>
-			<ul className="download-perks">
-				<li>A compact sandbox</li>
-				<li>Play offline</li>
-				<li>Room to experiment</li>
-			</ul>
 			<div
 				data-ui="DownloadPlatforms"
 				className="download-platforms"

@@ -8,7 +8,6 @@ html {
 }
 body {
 	margin: 0;
-	min-width: 1280px;
 	background: var(--color-canvas);
 	color: var(--color-paper);
 	font-family: var(--font-body);

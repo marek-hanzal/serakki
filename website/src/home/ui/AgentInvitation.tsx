@@ -28,9 +28,8 @@ export function AgentInvitation() {
 					/>
 					<span className="agent-stage">01 / Create</span>
 					<h3>
-						A wild idea.
-						<br />
-						Actual rules.
+						An idea on paper.
+						<br />A world with rules.
 					</h3>
 					<p>
 						Use MCP inside the Editor. Make items, recipes and whole boards with ChatGPT
@@ -76,6 +75,16 @@ export function AgentInvitation() {
 						markerEnd="url(#agent-arrowhead)"
 					/>
 				</svg>
+				<div className="agent-mechanism">
+					<ArtworkImage
+						className="agent-gear"
+						src={readWebsiteImageSourceFn("agent-gear")}
+						width="1254"
+						height="1254"
+						loading="lazy"
+						alt=""
+					/>
+				</div>
 
 				<div className="agent-partner">
 					<a
@@ -84,8 +93,8 @@ export function AgentInvitation() {
 					>
 						<img
 							src="/media/agents/openai-blossom-white.svg"
-							width="210"
-							height="210"
+							width="185"
+							height="185"
 							loading="lazy"
 							alt=""
 						/>
@@ -95,9 +104,9 @@ export function AgentInvitation() {
 					<p>Move items. Run production. Play what you’re making together.</p>
 				</div>
 				<article className="agent-observation">
-					<span className="agent-stage">03 / Look again</span>
+					<span className="agent-stage">03 / Inspect</span>
 					<h3>See it. Make it better.</h3>
-					<p>Read the state. Capture the Board. Then go back to the rules.</p>
+					<p>Read the state. Inspect the Board. Change the rules.</p>
 				</article>
 			</div>
 		</section>

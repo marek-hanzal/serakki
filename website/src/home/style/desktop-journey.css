@@ -2,8 +2,8 @@
 	.home-worlds {
 		padding: 45px 0 55px;
 		background:
-			radial-gradient(ellipse at 12% 55%, #b5d9a920, transparent 45%),
-			radial-gradient(ellipse at 88% 50%, #b8a0ff20, transparent 50%);
+			radial-gradient(ellipse at 45% 0%, #49374560, transparent 70%),
+			linear-gradient(180deg, transparent, #0b071030);
 	}
 	.world-discovery-track {
 		display: flex;
@@ -14,8 +14,10 @@
 	}
 	.world-discovery {
 		--destination-light: var(--color-meadow-glow);
+		--discovery-rise: 8px;
 		flex: 0 0 clamp(360px, 30vw, 560px);
 		text-align: center;
+		transform: translateY(var(--discovery-rise));
 	}
 	.world-discovery:first-child {
 		margin-left: auto;
@@ -25,12 +27,15 @@
 	}
 	.world-discovery[data-ui-tone="crystal"] {
 		--destination-light: var(--color-workshop-glow);
+		--discovery-rise: -12px;
 	}
 	.world-discovery[data-ui-tone="rose"] {
 		--destination-light: var(--color-accent);
+		--discovery-rise: 18px;
 	}
 	.world-discovery[data-ui-tone="gold"] {
 		--destination-light: var(--color-portal-glow);
+		--discovery-rise: -4px;
 	}
 	.world-discovery-art {
 		position: relative;
@@ -41,13 +46,23 @@
 	.world-discovery-art::before {
 		content: "";
 		position: absolute;
-		inset: 8% -10% -5%;
+		inset: 20% -5% -8%;
 		z-index: -1;
 		background: radial-gradient(
 			ellipse,
-			color-mix(in srgb, var(--destination-light) 18%, transparent),
+			color-mix(in srgb, var(--destination-light) 23%, transparent),
 			transparent 65%
 		);
+	}
+	.world-discovery-art::after {
+		content: "";
+		position: absolute;
+		inset: auto 24% 0;
+		height: 28px;
+		z-index: -1;
+		border-radius: 50%;
+		background: radial-gradient(ellipse, #060309a0, transparent 70%);
+		filter: blur(7px);
 	}
 	.world-discovery-composition {
 		width: 320px;
@@ -69,8 +84,8 @@
 		overflow: clip;
 		padding: 60px 0 80px;
 		background:
-			radial-gradient(ellipse at 80% 18%, #b8a0ff28, transparent 45%),
-			radial-gradient(ellipse at 10% 50%, #f3a0cc15, transparent 45%);
+			radial-gradient(ellipse at 85% 28%, #ad62321c, transparent 45%),
+			radial-gradient(ellipse at 12% 70%, #76519018, transparent 45%);
 	}
 	.experience-introduction {
 		width: 1120px;
@@ -97,46 +112,53 @@
 	}
 	.experience-portal {
 		position: absolute;
-		top: -315px;
+		top: -265px;
 		right: calc(50% - 685px);
-		width: 600px;
-		height: 600px;
+		width: 560px;
+		height: 560px;
 		max-width: none;
 		object-fit: contain;
 		pointer-events: none;
 		transform: rotate(5deg);
+		filter: drop-shadow(-20px 16px 40px #e68b3926);
 	}
 	.experience-playground {
 		position: relative;
 		isolation: isolate;
 	}
+	.experience-playground::before {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		top: -210px;
+		right: calc(50% - 700px);
+		width: 700px;
+		height: 580px;
+		background: radial-gradient(ellipse at 60% 40%, #ef9a382e, #e2692510 40%, transparent 70%);
+		pointer-events: none;
+	}
 	.experience-playground > picture > img:not(.experience-portal) {
 		position: absolute;
 		object-fit: contain;
 		pointer-events: none;
-		filter: blur(9px);
-		opacity: 0.24;
 	}
 	.experience-pickaxe {
-		width: 330px;
-		height: 330px;
-		left: -145px;
-		top: 45px;
-		transform: rotate(-28deg);
+		width: 400px;
+		height: 400px;
+		left: -125px;
+		top: 130px;
+		transform: rotate(-36deg);
+		filter: blur(6px);
+		opacity: 0.18;
 	}
 	.experience-crystal {
-		width: 270px;
-		height: 270px;
-		left: -115px;
-		bottom: 20px;
-		transform: rotate(18deg);
-	}
-	.experience-ghost {
-		width: 360px;
-		height: 360px;
-		right: -160px;
-		top: 220px;
-		transform: rotate(15deg);
+		width: 190px;
+		height: 190px;
+		left: -35px;
+		bottom: 50px;
+		transform: rotate(24deg);
+		filter: blur(3px);
+		opacity: 0.3;
 	}
 	.experience-board {
 		position: relative;
@@ -144,12 +166,26 @@
 		width: 1120px;
 		margin: 0 auto;
 	}
+	.experience-board::before {
+		content: "";
+		position: absolute;
+		z-index: 2;
+		top: 0;
+		right: 24px;
+		width: 65%;
+		height: 1px;
+		background: linear-gradient(90deg, transparent, #f6b45c75 76%, #ed92313b);
+		box-shadow: 0 -3px 20px #ed923135;
+		pointer-events: none;
+	}
 	.experience-board .demo-board-frame {
 		display: block;
 		width: 100%;
 		border-radius: 24px;
 		border: 1px solid var(--color-border-dark);
-		box-shadow: 0 30px 65px -25px #0008;
+		box-shadow:
+			0 30px 65px -25px #0008,
+			16px -12px 55px -35px #ef9a384d;
 	}
 	.experience-board .board-demo-controls button {
 		color: var(--color-accent);

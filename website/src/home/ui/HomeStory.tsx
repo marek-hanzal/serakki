@@ -15,14 +15,11 @@ const stories = {
 	authoring: {
 		title: "Your world.",
 		emphasis: "Your weird rules.",
-		description:
-			"The full game includes the Editor. Invent creatures, recipes and entire economies. Play your idea while you make it.",
 	},
 	arrival: {
 		title: "Serakki Mini",
 		emphasis: "Come on in.",
-		description:
-			"A compact Serakki experience, ready to explore. A free standalone player that keeps growing alongside the full game.",
+		description: "Your first little Serakki world. Free to download, yours to explore offline.",
 	},
 } satisfies Record<string, Story>;
 export function HomeStory({ story }: { readonly story: keyof typeof stories }) {

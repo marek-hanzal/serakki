@@ -41,13 +41,12 @@ export function PlayInvitation() {
 					Pick something up.
 					<br />
 					Drop it onto something else.
-					<span>Go on. This is the game.</span>
 				</p>
 			</div>
 			<div className="curiosity-playground">
 				<div className="curiosity-first">
 					<p className="curiosity-board-label">
-						<span>01</span> Follow your hunch.
+						<span>01</span> Your first move.
 					</p>
 					<Hydrate when={media(desktopMediaQuery)}>
 						<BoardDemo demo="home-01" />
@@ -68,10 +67,9 @@ export function PlayInvitation() {
 					<path d="M180 530 C285 660 515 650 660 550" />
 					<path d="M632 550 L660 550 L652 578" />
 				</svg>
-				<p className="curiosity-whisper">That’s how stories start.</p>
 				<div className="curiosity-second">
 					<p className="curiosity-board-label">
-						<span>02</span> Try another one.
+						<span>02</span> Another possibility.
 					</p>
 					<Hydrate when={media(desktopMediaQuery)}>
 						<BoardDemo demo="home-02" />

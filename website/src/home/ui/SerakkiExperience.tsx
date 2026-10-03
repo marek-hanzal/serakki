@@ -20,12 +20,8 @@ export function SerakkiExperience() {
 						<em>all the way.</em>
 					</h2>
 					<p>
-						The full game brings the original Serakki Experience — the world I’m
-						building, with all its discoveries and questionable combinations.
-					</p>
-					<p>
-						It also gives you the Editor. Make a world of your own, then let other
-						people loose in it.
+						The original Serakki world: more discoveries, stranger combinations — and
+						the Editor to make a world of your own.
 					</p>
 					<p className="experience-status">
 						The full game is in development.{" "}
@@ -53,14 +49,6 @@ export function SerakkiExperience() {
 				<ArtworkImage
 					className="experience-crystal"
 					src={readWebsiteImageSourceFn("world-amethyst")}
-					width="640"
-					height="640"
-					loading="lazy"
-					alt=""
-				/>
-				<ArtworkImage
-					className="experience-ghost"
-					src={readWebsiteImageSourceFn("world-ghost")}
 					width="640"
 					height="640"
 					loading="lazy"

@@ -9,8 +9,7 @@ export function HeroInvitation({ children }: { readonly children: ReactNode }) {
 				<em>…if?</em>
 			</h1>
 			<p className="hero-description">
-				A cozy offline game with a curious streak. Combine things. Follow the consequences.
-				Build a world that feels like yours.
+				A cozy offline game for curious minds. Combine things. See what happens.
 			</p>
 			<div className="hero-actions">{children}</div>
 		</>

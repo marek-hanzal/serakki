@@ -50,4 +50,5 @@ export const websiteImageWidths = {
 	marek: 480,
 	"world-industrial-portal": 1254,
 	"agent-quill": 640,
+	"agent-gear": 640,
 } satisfies Record<keyof WebsiteBindingsSchema.Type["images"], number>;

@@ -15,6 +15,7 @@ export const WebsiteBindingsSchema = z
 		images: z.record(
 			z.enum([
 				"agent-quill",
+				"agent-gear",
 				"world-amethyst-cow",
 				"world-amethyst",
 				"world-base-camp",

@@ -14,7 +14,8 @@ the browser Editor all consume that packed config and resource catalog. Large pa
 illustrations live in Images, alongside the Hero and author portrait.
 The web-only bindings are JSON in Project → Introduction, shipped inside the pack.
 `images` assigns named Image roles (`animal` and `animal-corrupted` are the landing
-poses); each role contains only an Image UID. Rendition sizes and layout belong to
+poses; `agent-quill` and `agent-gear` compose the Editor/MCP cooperation scene);
+each role contains only an Image UID. Rendition sizes and layout belong to
 the website, which generates URLs from the UID and its own role-specific limits.
 Every scene reads its role from this object. `boards` assigns Template UIDs to
 `home-01` through `home-04`, `gameplay`, and `editor`.

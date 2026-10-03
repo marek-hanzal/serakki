@@ -55,7 +55,8 @@ owns the discovery gallery and full-game section; `desktop-experiments.css` owns
 the final two playable paper strips. Their backings and copy tilt independently of
 the upright live canvas frames. `desktop-agents.css`
 owns the static MCP scene: an authored quill and paper invitation exchange ideas
-with the ChatGPT logo. The agent can author, play and inspect the result. It adds no runtime, automatic motion or expanding panels. `mobile-home.css`
+with the ChatGPT logo around an authored gear mechanism. The agent can author, play
+and inspect the result. It adds no runtime, automatic motion or expanding panels. `mobile-home.css`
 owns mobile layout. `ui/style/site.css` owns shared document and runtime presentation;
 `tokens.css` owns semantic colors, fonts, sizes and spacing. System fonts need no downloads.
 

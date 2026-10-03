@@ -66,8 +66,7 @@ function DesktopHomeContent() {
 					>
 						<HomeStory story="arrival" />
 						<p className="mini-boundary">
-							Play community worlds made for Mini, too. No Editor — just pick a world
-							and go.
+							Play community worlds, too. Mini plays them; the full Editor makes them.
 						</p>
 					</div>
 				</div>
@@ -87,6 +86,17 @@ function DesktopHomeContent() {
 			>
 				<div className="making-thought">
 					<HomeStory story="making" />
+					<svg
+						className="making-stitches"
+						viewBox="0 0 200 50"
+						fill="none"
+					>
+						<path
+							d="M4 8 Q95 15 196 48"
+							strokeOpacity="0.25"
+						/>
+						<path d="m28 5 12 12 m-13-1 14-10 m21 5 12 14 m-13-1 14-11 m21 6 12 14 m-13-1 14-11 m21 7 12 14 m-13-1 14-11 m21 6 12 14 m-13-1 14-11" />
+					</svg>
 				</div>
 				<div className="making-workbench">
 					<Hydrate when={media(desktopMediaQuery)}>
@@ -129,21 +139,16 @@ function DesktopHomeContent() {
 				<EditorPreview />
 				<div className="authoring-steps">
 					<article>
-						<h3>Make it.</h3>
-						<p>
-							Recipes, creatures, art and music. Make the rules as strange as you
-							like.
-						</p>
+						<h3>Invent it.</h3>
+						<p>Creatures, recipes, art and music. Give them your rules.</p>
 					</article>
 					<article>
-						<h3>Try it.</h3>
-						<p>The live Board runs your game while you work. Bad idea? Change it.</p>
+						<h3>Play it.</h3>
+						<p>The Board plays alongside your edits. Change a rule. Try again.</p>
 					</article>
 					<article>
-						<h3>Set it loose.</h3>
-						<p>
-							Build a game package. Other people can play your Mini worlds for free.
-						</p>
+						<h3>Pass it on.</h3>
+						<p>Build a Mini world for other people to play for free.</p>
 					</article>
 				</div>
 				<EdgeEasterEggPool

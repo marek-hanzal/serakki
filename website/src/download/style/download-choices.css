@@ -4,21 +4,6 @@
 	color: var(--color-ink);
 	text-align: left;
 }
-.download-perks {
-	display: flex;
-	justify-content: center;
-	flex-wrap: wrap;
-	gap: 8px 24px;
-	list-style: none;
-	padding: 0;
-	margin: 0 0 38px;
-	font-size: 15px;
-}
-.download-perks li::before {
-	content: "✦";
-	margin-right: 8px;
-	color: var(--color-accent-paper);
-}
 .download-platforms {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -42,6 +27,7 @@ html[data-ui-download-platform="mac"] .download-platform[data-ui-platform="mac"]
 html[data-ui-download-platform="windows"] .download-platform[data-ui-platform="windows"],
 html[data-ui-download-platform="linux"] .download-platform[data-ui-platform="linux"] {
 	--download-scale: 1.07;
+	--download-shadow: color-mix(in srgb, var(--color-accent-paper) 28%, transparent);
 	opacity: 1;
 	z-index: 1;
 }
@@ -72,7 +58,10 @@ html[data-ui-download-platform] .download-platform:hover {
 	border-radius: 5px 5px 42px 5px;
 	background: var(--download-paper);
 	color: var(--color-ink);
-	box-shadow: 0 18px 32px -20px color-mix(in srgb, var(--color-ink) 35%, transparent);
+	box-shadow:
+		0 2px 0 color-mix(in srgb, white 30%, transparent) inset,
+		0 22px 38px -20px
+		var(--download-shadow, color-mix(in srgb, var(--color-ink) 35%, transparent));
 	transition: background 200ms ease;
 }
 .download-platform-heading {
