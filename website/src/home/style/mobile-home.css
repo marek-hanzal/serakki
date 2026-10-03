@@ -41,12 +41,6 @@
 		margin: 24px auto;
 		font-size: 17px;
 	}
-	.hero-availability {
-		max-width: 290px;
-		font-size: 13px;
-		color: var(--color-muted);
-		margin: 18px auto 0;
-	}
 	.hero-world {
 		position: relative;
 		width: min(100%, 440px);

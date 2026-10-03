@@ -27,9 +27,29 @@
 }
 .download-platform {
 	--download-angle: -2deg;
+	--download-scale: 1;
 	--download-paper: color-mix(in srgb, var(--color-paper) 70%, var(--color-accent));
 	position: relative;
-	transform: rotate(var(--download-angle));
+	transform: rotate(var(--download-angle)) scale(var(--download-scale));
+	transition:
+		transform 180ms ease,
+		opacity 180ms ease;
+}
+html[data-ui-download-platform] .download-platform {
+	opacity: 0.76;
+}
+html[data-ui-download-platform="mac"] .download-platform[data-ui-platform="mac"],
+html[data-ui-download-platform="windows"] .download-platform[data-ui-platform="windows"],
+html[data-ui-download-platform="linux"] .download-platform[data-ui-platform="linux"] {
+	--download-scale: 1.07;
+	opacity: 1;
+	z-index: 1;
+}
+.download-platform:hover {
+	--download-scale: 1.025;
+}
+html[data-ui-download-platform] .download-platform:hover {
+	opacity: 1;
 }
 .download-platform:nth-child(2) {
 	--download-angle: 1.5deg;
@@ -46,7 +66,7 @@
 .download-action {
 	position: relative;
 	display: block;
-	min-height: 240px;
+	min-height: 254px;
 	padding: 28px 26px;
 	border: 1px solid var(--color-border-accent);
 	border-radius: 5px 5px 42px 5px;
@@ -65,10 +85,10 @@
 }
 .download-platform-glyph {
 	flex: none;
-	width: 60px;
+	width: 104px;
 	text-align: center;
 	font-family: monospace;
-	font-size: 56px;
+	font-size: 72px;
 	line-height: 1;
 	color: var(--color-accent-paper);
 }

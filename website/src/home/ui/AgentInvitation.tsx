@@ -9,18 +9,11 @@ export function AgentInvitation() {
 			data-ui="AgentInvitation"
 		>
 			<div className="agent-introduction">
-				<div>
-					<p className="agent-eyebrow">The Editor has an accomplice.</p>
-					<h2>
-						Make it together.
-						<br />
-						<em>Let it play.</em>
-					</h2>
-				</div>
-				<p className="agent-lead">
-					Your agent can create a game, play it and see what happened. Then make it
-					better.
-				</p>
+				<h2>
+					Make it together.
+					<br />
+					<em>Let it play.</em>
+				</h2>
 			</div>
 
 			<div className="agent-workbench">
@@ -40,21 +33,49 @@ export function AgentInvitation() {
 						Actual rules.
 					</h3>
 					<p>
-						Items, recipes, whole boards. Build with your agent, or let it take the
-						first pass.
+						Use MCP inside the Editor. Make items, recipes and whole boards with ChatGPT
+						or another compatible agent.
 					</p>
 				</article>
 
 				<svg
 					className="agent-exchange"
-					viewBox="0 0 1120 480"
+					viewBox="0 0 1120 690"
 					fill="none"
 				>
-					<path d="M430 155 C540 45 670 55 760 130 M735 110 L760 130 L732 138" />
-					<path d="M770 315 C655 425 540 425 445 325 M449 355 L445 325 L475 330" />
+					<defs>
+						<marker
+							id="agent-arrowhead"
+							viewBox="0 0 30 30"
+							refX="26"
+							refY="15"
+							markerWidth="30"
+							markerHeight="30"
+							markerUnits="userSpaceOnUse"
+							orient="auto"
+						>
+							<path d="M4 4 L26 15 L4 26" />
+						</marker>
+					</defs>
+					<path
+						id="agent-idea-path"
+						d="M430 155 C540 45 670 55 760 130"
+						markerEnd="url(#agent-arrowhead)"
+					/>
+					<text dy="-16">
+						<textPath
+							href="#agent-idea-path"
+							startOffset="50%"
+							textAnchor="middle"
+						>
+							Your wild idea.
+						</textPath>
+					</text>
+					<path
+						d="M790 440 C710 555 535 570 435 355"
+						markerEnd="url(#agent-arrowhead)"
+					/>
 				</svg>
-				<p className="agent-your-turn">Your wild idea.</p>
-				<p className="agent-another-pass">A better one, together.</p>
 
 				<div className="agent-partner">
 					<a
@@ -63,34 +84,21 @@ export function AgentInvitation() {
 					>
 						<img
 							src="/media/agents/openai-blossom-white.svg"
-							width="240"
-							height="240"
+							width="210"
+							height="210"
 							loading="lazy"
 							alt=""
 						/>
+						<span className="agent-stage">02 / Play</span>
 						ChatGPT
 					</a>
-					<p>Or your favourite MCP-compatible agent.</p>
+					<p>Move items. Run production. Play what you’re making together.</p>
 				</div>
-			</div>
-
-			<div className="agent-capabilities">
-				<article>
-					<span className="agent-stage">02 / Play</span>
-					<h3>It gets to play, too.</h3>
-					<p>Move items. Run production. Play the game you’re making together.</p>
-				</article>
-				<article>
+				<article className="agent-observation">
 					<span className="agent-stage">03 / Look again</span>
-					<h3>A second pair of eyes.</h3>
-					<p>
-						Read the state. Capture the Board. See what happened. Then change the rules.
-					</p>
+					<h3>See it. Make it better.</h3>
+					<p>Read the state. Capture the Board. Then go back to the rules.</p>
 				</article>
-			</div>
-
-			<div className="agent-connection">
-				<span className="agent-stage">Built into the Editor · MCP</span>
 			</div>
 		</section>
 	);

@@ -22,6 +22,7 @@
 			radial-gradient(ellipse at 25% 95%, var(--color-panel), transparent 60%);
 	}
 	.hero-invitation {
+		--hero-copy-width: 365px;
 		position: absolute;
 		left: max(70px, calc((100% - 1200px) / 2));
 		top: 46%;
@@ -37,15 +38,13 @@
 		margin-left: 1.8em;
 	}
 	.hero-description {
-		max-width: 365px;
+		max-width: var(--hero-copy-width);
 		color: var(--color-muted);
 		margin-block: 30px;
 		font-size: 17px;
 	}
-	.hero-availability {
-		font-size: 14px;
-		color: var(--color-muted);
-		margin-top: 18px;
+	.hero-actions {
+		width: var(--hero-copy-width);
 	}
 	.hero-invitation .button {
 		display: flex;
@@ -98,176 +97,11 @@
 		bottom: 75px;
 		z-index: 3;
 	}
-	.home-curiosity {
-		position: relative;
-		background:
-			radial-gradient(ellipse at 95% 70%, var(--color-accent-soft), transparent 48%),
-			radial-gradient(
-				ellipse at 5% 20%,
-				color-mix(in srgb, var(--color-accent-paper) 12%, transparent),
-				transparent 45%
-			),
-			var(--color-paper-tint);
-		color: var(--color-ink);
-		padding: 105px 0 80px;
-		border-radius: 90px 0 0 0;
-		display: flow-root;
-		isolation: isolate;
-	}
-	.home-curiosity > picture > img {
-		position: absolute;
-		object-fit: contain;
-		pointer-events: none;
-	}
-	.curiosity-sunflowers {
-		width: 340px;
-		height: 340px;
-		left: -205px;
-		top: 280px;
-		transform: rotate(28deg);
-		filter: blur(8px);
-		opacity: 0.65;
-	}
-	.curiosity-crystal {
-		width: 230px;
-		height: 230px;
-		right: -115px;
-		top: 440px;
-		transform: rotate(-24deg);
-		filter: blur(4px);
-		opacity: 0.75;
-	}
-	.curiosity-companions {
-		position: absolute;
-		pointer-events: none;
-		width: 310px;
-		height: 310px;
-		left: calc(50% + 220px);
-		bottom: 220px;
-		filter: drop-shadow(
-			0 24px 30px color-mix(in srgb, var(--color-accent-paper) 15%, transparent)
-		);
-	}
-	.curiosity-companions [data-ui-layer] > picture > [data-ui-artwork="background"] {
-		inset: auto;
-		right: -30%;
-		bottom: 3%;
-		width: 63%;
-		height: 63%;
-	}
-	.home-curiosity::before,
-	.home-curiosity::after {
-		content: "✦";
-		position: absolute;
-		color: var(--color-accent-paper);
-		pointer-events: none;
-	}
-	.home-curiosity::before {
-		font-size: 44px;
-		left: calc(50% + 410px);
-		bottom: 565px;
-		transform: rotate(15deg);
-		opacity: 0.5;
-	}
-	.home-curiosity::after {
-		font-size: 24px;
-		left: calc(50% + 195px);
-		bottom: 350px;
-		transform: rotate(-15deg);
-		opacity: 0.35;
-	}
-	.curiosity-thought {
-		width: 430px;
-		margin-left: calc(50% - 510px);
-		position: relative;
-		z-index: 1;
-	}
-	.home-curiosity em,
 	.home-arrival em {
 		color: var(--color-accent-paper);
 	}
-	.curiosity-thought h2 {
-		font-size: 64px;
-		white-space: nowrap;
-	}
-	.curiosity-fire {
-		width: 640px;
-		margin: -85px 0 0 calc(50% - 30px);
-		position: relative;
-		z-index: 1;
-	}
-	.curiosity-aside {
-		position: absolute;
-		left: calc(50% - 510px);
-		top: 380px;
-		font-family: var(--font-display);
-		font-size: 27px;
-		line-height: 1.65;
-		transform: rotate(-4deg);
-	}
-	.curiosity-aside span {
-		color: var(--color-accent-paper);
-		font-style: italic;
-	}
-	.curiosity-tools {
-		width: 620px;
-		margin: 60px 0 0 calc(50% - 510px);
-	}
 	& .demo-board-frame {
 		border-radius: var(--radius-home-scene);
-	}
-	.home-curiosity .board-demo {
-		position: relative;
-		isolation: isolate;
-	}
-	.home-curiosity .board-demo::before,
-	.home-curiosity .board-demo::after {
-		content: "";
-		position: absolute;
-		width: 64px;
-		height: 64px;
-		border: solid var(--color-accent-paper);
-		pointer-events: none;
-	}
-	.curiosity-fire .board-demo::before {
-		top: -14px;
-		left: -14px;
-		border-width: 2px 0 0 2px;
-		transform: rotate(-5deg);
-	}
-	.curiosity-fire .board-demo::after {
-		right: -14px;
-		bottom: 30px;
-		border-width: 0 2px 2px 0;
-		transform: rotate(-5deg);
-	}
-	.curiosity-tools .board-demo::before {
-		top: -14px;
-		right: -14px;
-		border-width: 2px 2px 0 0;
-		transform: rotate(5deg);
-	}
-	.curiosity-tools .board-demo::after {
-		left: -14px;
-		bottom: 30px;
-		border-width: 0 0 2px 2px;
-		transform: rotate(5deg);
-	}
-	.home-curiosity .demo-board-frame {
-		border: 1px solid color-mix(in srgb, var(--color-accent-paper) 25%, transparent);
-		border-radius: 12px;
-	}
-	.curiosity-fire .demo-board-frame {
-		box-shadow:
-			12px 18px 0 -7px color-mix(in srgb, var(--color-accent-paper) 12%, transparent),
-			0 28px 65px -20px color-mix(in srgb, var(--color-ink) 40%, transparent),
-			-35px -25px 100px 5px color-mix(in srgb, var(--color-portal-glow) 45%, transparent);
-	}
-	.curiosity-tools .demo-board-frame {
-		box-shadow:
-			-12px 18px 0 -7px color-mix(in srgb, var(--color-accent-paper) 12%, transparent),
-			0 28px 65px -20px color-mix(in srgb, var(--color-ink) 40%, transparent),
-			30px -20px 95px 5px color-mix(in srgb, var(--color-workshop-glow) 40%, transparent);
 	}
 	& .demo-board-controls {
 		padding-top: 20px;

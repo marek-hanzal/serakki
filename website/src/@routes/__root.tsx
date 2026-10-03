@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { SiteShell } from "../site-shell/ui/SiteShell";
 import stylesheetUrl from "../ui/style/site.css?url";
+import { DownloadPlatformScript } from "../download/ui/DownloadPlatformScript";
 
 export const Route = createRootRoute({
 	head: () => ({
@@ -57,8 +58,12 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { readonly children: React.ReactNode }) {
 	return (
-		<html lang="en">
+		<html
+			lang="en"
+			suppressHydrationWarning
+		>
 			<head>
+				<DownloadPlatformScript />
 				<HeadContent />
 			</head>
 			<body>

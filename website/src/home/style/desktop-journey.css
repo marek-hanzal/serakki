@@ -67,31 +67,28 @@
 	.home-experience {
 		position: relative;
 		overflow: clip;
-		padding: 90px 0 100px;
+		padding: 60px 0 80px;
 		background:
 			radial-gradient(ellipse at 80% 18%, #b8a0ff28, transparent 45%),
 			radial-gradient(ellipse at 10% 50%, #f3a0cc15, transparent 45%);
 	}
 	.experience-introduction {
 		width: 1120px;
-		margin: 0 auto 24px;
-		display: grid;
-		grid-template-columns: 500px 1fr;
-		align-items: center;
-		gap: 40px;
+		margin: 0 auto 28px;
 	}
 	.experience-copy {
 		position: relative;
 		z-index: 1;
+		width: 500px;
 	}
 	.experience-copy > p {
 		color: var(--color-muted);
 		max-width: 430px;
-		margin-top: 28px;
+		margin-top: 20px;
 	}
 	.experience-copy > .experience-status {
 		font-size: 15px;
-		margin-top: 26px;
+		margin-top: 22px;
 	}
 	.experience-status a {
 		color: var(--color-accent);
@@ -99,18 +96,21 @@
 		text-underline-offset: 4px;
 	}
 	.experience-portal {
-		width: 650px;
-		height: 650px;
+		position: absolute;
+		top: -315px;
+		right: calc(50% - 685px);
+		width: 600px;
+		height: 600px;
 		max-width: none;
 		object-fit: contain;
-		margin-left: -35px;
+		pointer-events: none;
 		transform: rotate(5deg);
 	}
 	.experience-playground {
 		position: relative;
 		isolation: isolate;
 	}
-	.experience-playground > picture > img {
+	.experience-playground > picture > img:not(.experience-portal) {
 		position: absolute;
 		object-fit: contain;
 		pointer-events: none;
@@ -153,123 +153,5 @@
 	}
 	.experience-board .board-demo-controls button {
 		color: var(--color-accent);
-	}
-	.home-experiments {
-		overflow: clip;
-		padding: 100px 0 85px;
-		background:
-			radial-gradient(ellipse at 90% 20%, #b5d9a960, transparent 65%), var(--color-paper);
-		color: var(--color-ink);
-		border-radius: 90px 0 0 0;
-	}
-	.experiments-introduction {
-		width: 1120px;
-		margin: 0 auto 55px;
-	}
-	.experiments-introduction h2 {
-		width: 720px;
-	}
-	.experiments-introduction em {
-		color: var(--color-accent-paper);
-	}
-	.experiments-boards {
-		width: 1120px;
-		margin-inline: auto;
-		display: flex;
-		flex-direction: column;
-		gap: 85px;
-	}
-	.experiment-strip {
-		--ribbon-origin: 100vw;
-		position: relative;
-		flex: none;
-		height: 460px;
-		margin: 0;
-		isolation: isolate;
-	}
-	.experiment-ribbon {
-		position: absolute;
-		top: 50px;
-		left: 0;
-		width: calc(100% + (100vw - 1120px) / 2);
-		height: 325px;
-		border-radius: 65px 0 0 65px;
-		background: var(--color-paper-tint);
-		display: flex;
-		align-items: center;
-		padding: 0 0 0 45px;
-	}
-	.experiment-copy {
-		width: 350px;
-	}
-	.experiments-boards h3 {
-		font-family: var(--font-display);
-		font-size: 36px;
-		font-weight: 500;
-	}
-	.experiments-boards p {
-		color: var(--color-muted-paper);
-		margin-bottom: 0;
-	}
-	.experiment-board {
-		position: absolute;
-		top: 0;
-		right: 0;
-		width: 620px;
-	}
-	.experiment-strip[data-ui-from="left"] {
-		--ribbon-origin: -100vw;
-	}
-	.experiment-strip[data-ui-from="left"] .experiment-ribbon {
-		left: auto;
-		right: 0;
-		border-radius: 0 65px 65px 0;
-		background: color-mix(in srgb, var(--color-paper) 70%, var(--color-meadow-glow));
-		justify-content: end;
-		padding: 0 45px 0 0;
-	}
-	.experiment-strip[data-ui-from="left"] .experiment-board {
-		left: 0;
-		right: auto;
-	}
-	/* Native documents remain complete when scripting or relational selectors are unavailable. */
-	@media (scripting: enabled) {
-		@supports selector(:has(*)) {
-			.experiment-ribbon {
-				transform: translateX(var(--ribbon-origin));
-				transition: transform 800ms cubic-bezier(0.2, 0.7, 0.2, 1);
-			}
-			.experiment-board {
-				opacity: 0;
-				pointer-events: none;
-				transition: opacity 500ms ease 800ms;
-			}
-			.experiment-strip[data-ui-entered="true"] .experiment-ribbon {
-				transform: translateX(0);
-			}
-			.experiment-strip[data-ui-entered="true"]
-				.experiment-board:has(
-					[data-ui-phase="ready"],
-					[data-ui="WebsiteBindingIssue"],
-					[data-ui="BoardFailure"]
-				) {
-				opacity: 1;
-				pointer-events: auto;
-			}
-		}
-	}
-	.experiments-farewell {
-		text-align: center;
-		margin-top: 70px;
-	}
-	.experiments-farewell p {
-		font-family: var(--font-display);
-		font-size: 32px;
-	}
-	.experiments-farewell .button {
-		background: var(--color-accent-paper);
-		color: var(--color-paper);
-		border-radius: 12px;
-		padding: 17px 25px;
 	}
 }

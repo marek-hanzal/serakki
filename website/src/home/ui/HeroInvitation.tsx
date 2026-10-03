@@ -12,10 +12,7 @@ export function HeroInvitation({ children }: { readonly children: ReactNode }) {
 				A cozy offline game with a curious streak. Combine things. Follow the consequences.
 				Build a world that feels like yours.
 			</p>
-			{children}
-			<p className="hero-availability">
-				Serakki Mini is available · Free for Mac, Windows &amp; Linux
-			</p>
+			<div className="hero-actions">{children}</div>
 		</>
 	);
 }

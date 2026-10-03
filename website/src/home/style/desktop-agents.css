@@ -1,34 +1,20 @@
 .home-desktop {
 	.home-agents {
-		padding: 45px 0 90px;
+		padding: 45px 0 65px;
 		background: radial-gradient(ellipse at 68% 50%, #b8a0ff20, transparent 65%);
 	}
 	.agent-introduction {
 		width: 1120px;
 		margin: 0 auto;
-		display: grid;
-		grid-template-columns: 740px 1fr;
-		gap: 40px;
-		align-items: end;
-	}
-	.agent-eyebrow {
-		color: var(--color-accent);
-		font-size: 15px;
-		margin-bottom: 20px;
 	}
 	.agent-introduction h2 {
 		font-size: 80px;
 	}
-	.agent-lead {
-		color: var(--color-muted);
-		font-size: 20px;
-		margin: 0 0 6px;
-	}
 	.agent-workbench {
 		position: relative;
 		width: 1120px;
-		height: 480px;
-		margin: 60px auto 0;
+		height: 690px;
+		margin: 40px auto 0;
 		isolation: isolate;
 	}
 	.agent-rules {
@@ -89,27 +75,14 @@
 		stroke-linecap: round;
 		stroke-linejoin: round;
 	}
-	.agent-your-turn,
-	.agent-another-pass {
-		position: absolute;
-		color: var(--color-accent);
+	.agent-exchange text {
+		fill: currentColor;
 		font-size: 24px;
 		font-style: italic;
-		margin: 0;
-	}
-	.agent-your-turn {
-		top: 40px;
-		left: 475px;
-		transform: rotate(4deg);
-	}
-	.agent-another-pass {
-		top: 410px;
-		left: 460px;
-		transform: rotate(-4deg);
 	}
 	.agent-partner {
 		position: absolute;
-		top: 60px;
+		top: 45px;
 		right: 0;
 		width: 360px;
 		text-align: center;
@@ -119,7 +92,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 25px;
+		gap: 12px;
 		font-family: var(--font-display);
 		font-size: 34px;
 		color: var(--color-paper);
@@ -128,34 +101,25 @@
 		display: block;
 	}
 	.agent-partner p {
-		margin: 12px 0 0;
-		font-size: 15px;
+		max-width: 300px;
+		margin: 12px auto 0;
+		font-size: 17px;
 		color: var(--color-muted);
 	}
-	.agent-capabilities {
-		width: 1120px;
-		margin: 35px auto 0;
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 100px;
+	.agent-observation {
+		position: absolute;
+		left: 430px;
+		top: 545px;
+		width: 380px;
+		text-align: center;
 	}
-	.agent-capabilities h3 {
-		font-size: 34px;
+	.agent-observation h3 {
+		font-size: 30px;
 		margin-block: 12px;
 	}
-	.agent-capabilities p {
+	.agent-observation p {
 		color: var(--color-muted);
 		margin: 0;
-		max-width: 440px;
-	}
-	.agent-connection {
-		width: 1120px;
-		margin: 45px auto 0;
-		padding-top: 30px;
-		border-top: 1px solid var(--color-border-dark);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		text-align: center;
+		font-size: 17px;
 	}
 }

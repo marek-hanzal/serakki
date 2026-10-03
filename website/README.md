@@ -23,7 +23,7 @@ The landing has no top menu. Its footer links the legal pages, community and con
 `home/ui/DesktopHome.tsx` owns the desktop journey:
 
 1. The illustrated hero and a direct anchor to the installer cards.
-2. Two interactive Boards, companions and the Bear/Beehive pool.
+2. A shared play island: a dominant first Board, a smaller second attempt, changing companions and the Bear/Beehive pool.
 3. A compact native gallery of farming, crafting, food and trade illustrations.
 4. Serakki Mini, the cat progression and all three desktop installer choices.
 5. The full Serakki Experience and a full-width gameplay Board.
@@ -47,8 +47,13 @@ availability. Each root has its own fragment targets; mobile uses `mobile-` pref
 `home/style/home-document.css` is a native render-blocking stylesheet assembled
 from the two scoped layouts and shared illustration styles. It selects the correct
 root before first paint and gives images their frames before deferred JavaScript
-loads. `desktop-home.css` owns existing illustrated scenes; `desktop-journey.css`
-owns the discovery gallery, full-game section and further experiments. `desktop-agents.css`
+loads. `desktop-home.css` owns existing illustrated scenes; `desktop-playground.css`
+owns the first play island composed by `home/ui/PlayInvitation.tsx`. Only its
+decorative backdrop tilts; both live canvas frames stay upright so pointer coordinates
+remain exact. `desktop-journey.css`
+owns the discovery gallery and full-game section; `desktop-experiments.css` owns
+the final two playable paper strips. Their backings and copy tilt independently of
+the upright live canvas frames. `desktop-agents.css`
 owns the static MCP scene: an authored quill and paper invitation exchange ideas
 with the ChatGPT logo. The agent can author, play and inspect the result. It adds no runtime, automatic motion or expanding panels. `mobile-home.css`
 owns mobile layout. `ui/style/site.css` owns shared document and runtime presentation;
@@ -68,7 +73,9 @@ the Board fades in after the ribbon settles and its live session is ready.
 CSS reads the existing Board phase and diagnostic markers instead of mirroring
 runtime readiness. Scrolling back preserves both the reveal and the played state.
 Without scripting or relational CSS selectors, both strips and reserved Board frames
-remain visible. Motion changes only transform and opacity, never document layout.
+remain visible. Motion changes only transform and opacity, never document layout. The closing
+illustrated invitation is one native `#download` link: its headline, download face
+and artwork all return to the Mini platform choices.
 
 ## Runtime and illustration lifecycle
 
@@ -194,8 +201,12 @@ vector logo. The logo links to ChatGPT and comes from the
 [brand guidelines](https://openai.com/brand/), without suggesting endorsement.
 
 Desktop download anchors target the Mini heading at `#download`, before the
-installer cards. Windows, Mac and Linux keep the same order and equal dimensions
-from native HTML through hydration; browser OS detection never reshuffles the layout.
+installer cards. Windows, Mac and Linux keep the same order and equal layout frames
+from native HTML through hydration. `download/ui/DownloadPlatformScript.tsx` sets a
+document-owned platform hint in the head before paint; React does not mirror it.
+CSS enlarges the matching card and gently dims the others, restoring their opacity
+on hover. Only visual transforms change; OS detection never reshuffles the layout.
+Without scripting or a recognized platform, all three choices remain equally visible.
 All alternatives remain available.
 Each card is a flat paper invitation rotated together with its contents. Its face
 links to the installer, with a faint download arrow; the alternative is a separate

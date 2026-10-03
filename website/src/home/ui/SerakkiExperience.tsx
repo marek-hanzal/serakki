@@ -32,6 +32,8 @@ export function SerakkiExperience() {
 						<a href="https://discord.gg/XtjRQgbdrK">Follow along ↗</a>
 					</p>
 				</div>
+			</div>
+			<div className="experience-playground">
 				<ArtworkImage
 					className="experience-portal"
 					src={readWebsiteImageSourceFn("world-industrial-portal")}
@@ -40,8 +42,6 @@ export function SerakkiExperience() {
 					loading="lazy"
 					alt="A glowing portal into Serakki’s machinery and workshops."
 				/>
-			</div>
-			<div className="experience-playground">
 				<ArtworkImage
 					className="experience-pickaxe"
 					src={readWebsiteImageSourceFn("world-pickaxe")}

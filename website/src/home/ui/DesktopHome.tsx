@@ -6,20 +6,18 @@ import { HomeStory } from "./HomeStory";
 import { DownloadChoices } from "../../download/ui/DownloadChoices";
 import { DownloadWorld } from "../../download/ui/DownloadWorld";
 import { AgentInvitation } from "./AgentInvitation";
-import { companionVariants } from "../config/homeArtwork";
-import { curiosityPool, makingPool, authoringPool, arrivalPool } from "./homeAnimationPools";
+import { makingPool, authoringPool, arrivalPool } from "./homeAnimationPools";
 import { Hydrate } from "@tanstack/react-start";
 import { media } from "@tanstack/react-start/hydration";
 import { desktopMediaQuery, useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { useCallback, useState } from "react";
-import { BoardDemo } from "../../board-demo/ui/BoardDemo";
 import { ProductionDemo } from "../../production-demo/ui/ProductionDemo";
 import { EditorPreview } from "../../editor-demo/ui/EditorPreview";
 import { DesktopHero } from "./DesktopHero";
 import { MakingBear } from "./MakingBear";
 import { EdgeEasterEggPool } from "./EdgeEasterEggPool";
-import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
+import { PlayInvitation } from "./PlayInvitation";
 
 export function DesktopHome() {
 	const desktop = useDesktopViewport(true);
@@ -37,58 +35,7 @@ function DesktopHomeContent() {
 			data-ui="DesktopHome"
 		>
 			<DesktopHero />
-			<section
-				className="home-curiosity"
-				id="game"
-				data-ui="HomeCuriosity"
-			>
-				<ArtworkImage
-					className="curiosity-sunflowers"
-					src={readWebsiteImageSourceFn("world-sunflowers")}
-					width="1254"
-					height="1254"
-					loading="lazy"
-					alt=""
-				/>
-				<ArtworkImage
-					className="curiosity-crystal"
-					src={readWebsiteImageSourceFn("world-amethyst")}
-					width="1254"
-					height="1254"
-					loading="lazy"
-					alt=""
-				/>
-				<ScrollArtwork
-					className="curiosity-companions"
-					initialSource={readWebsiteImageSourceFn("world-puppy-with-fawn")}
-					variants={companionVariants}
-				/>
-
-				<div className="curiosity-thought">
-					<HomeStory story="curiosity" />
-				</div>
-				<div className="curiosity-fire">
-					<Hydrate when={media(desktopMediaQuery)}>
-						<BoardDemo demo="home-01" />
-					</Hydrate>
-				</div>
-				<p className="curiosity-aside">
-					Some things just work.
-					<br />
-					Others surprise you.
-					<br />
-					<span>That’s why you try.</span>
-				</p>
-				<div className="curiosity-tools">
-					<Hydrate when={media(desktopMediaQuery)}>
-						<BoardDemo demo="home-02" />
-					</Hydrate>
-				</div>
-				<EdgeEasterEggPool
-					row="curiosity"
-					animations={curiosityPool}
-				/>
-			</section>
+			<PlayInvitation />
 			<WorldDiscoveries />
 			<section
 				className="home-arrival"
