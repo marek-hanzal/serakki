@@ -84,10 +84,8 @@ export default defineConfig({
 			// Enumerate canonical document URLs; discovery would also publish slashless aliases.
 			pages: [
 				"/",
-				"/game/",
-				"/editor/",
-				"/agents/",
-				"/download/",
+				"/license/",
+				"/privacy/",
 			].map((path) => ({
 				path,
 			})),

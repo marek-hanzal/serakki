@@ -39,7 +39,7 @@ const ProductionLines = ({ ownerItemId }: { readonly ownerItemId: string }) => {
 
 export default function LiveProductionDetail(props: useProductionDemoController.Props) {
 	const { session, ownerItemId, failed } = useProductionDemoController(props);
-	const binding = props.healing ? websitePlayground.lines.home : websitePlayground.lines.game;
+	const binding = websitePlayground.lines.home;
 	const owner =
 		binding === undefined ? undefined : websitePlayground.config.items[binding.itemUid];
 	let content = <p className="production-demo-status">Opening the workshop…</p>;
@@ -75,10 +75,7 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 						size="lg"
 					/>
 				)}
-				<div>
-					<h3>{owner?.title}</h3>
-					<p>{owner?.description}</p>
-				</div>
+				<h3>{owner?.description}</h3>
 			</header>
 			<div className="production-demo-lines">{content}</div>
 		</div>

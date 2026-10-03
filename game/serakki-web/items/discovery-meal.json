@@ -1,0 +1,14 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "discovery-meal",
+		"title": "Make a meal of it.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ypjcun0hc45xudmjs62lu3v8"
+			]
+		}
+	}
+}

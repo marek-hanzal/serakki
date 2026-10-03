@@ -8,7 +8,7 @@ export const Route = createFileRoute("/")({
 		const pageHead = readPageHeadFn(
 			"/",
 			"Serakki — A world of possibilities",
-			"Serakki is a cozy offline game about building your own world, trying unlikely combinations, and discovering recipes. Includes an Editor and MCP for AI agents.",
+			"An offline world of unlikely combinations. Try Serakki Mini, a free desktop player for a compact Serakki experience and community worlds. Make your own with the full game and Editor.",
 		);
 		return {
 			...pageHead,

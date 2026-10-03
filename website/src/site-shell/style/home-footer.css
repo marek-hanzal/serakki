@@ -73,6 +73,7 @@
 }
 .maker-letter {
 	max-width: 780px;
+	margin-inline: auto;
 }
 .maker-letter img {
 	width: 100px;
@@ -103,9 +104,14 @@
 }
 .maker-credits p {
 	margin-bottom: 16px;
+	margin-inline: auto;
 	max-width: 780px;
+	text-align: center;
 }
 .maker-credits dl {
+	display: flex;
+	justify-content: space-around;
+	text-align: center;
 	margin: 0;
 }
 .maker-credits dt {

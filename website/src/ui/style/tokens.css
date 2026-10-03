@@ -35,8 +35,8 @@
 	--color-danger: var(--color-board-danger);
 	--color-overlay: var(--color-canvas);
 	--color-overlay-foreground: var(--color-paper);
-	--font-body: Arial, Helvetica, sans-serif;
-	--font-display: Georgia, "Times New Roman", serif;
+	--font-body: "Avenir Next", Avenir, "Segoe UI", Arial, sans-serif;
+	--font-display: var(--font-body);
 	--container-page: 1200px;
 	--text-hero: 69px;
 	--text-home-hero: 92px;

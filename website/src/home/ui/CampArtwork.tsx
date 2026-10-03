@@ -1,6 +1,6 @@
 import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import { useEffect, useRef, useState } from "react";
-import { animate, motion, useMotionValue, useTransform } from "motion/react";
+import { animate, motion, useMotionValue } from "motion/react";
 import { readMobileArtworkSourceFn } from "../../artwork/fn/readMobileArtworkSourceFn";
 import { mobileMediaQuery } from "../../viewport/ui/useDesktopViewport";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -12,7 +12,6 @@ export function CampArtwork() {
 	const [daytime, setDaytime] = useState(true);
 	const [nightLoaded, setNightLoaded] = useState(false);
 	const nightOpacity = useMotionValue(0);
-	const dayOpacity = useTransform(() => 1 - nightOpacity.get());
 	useEffect(() => {
 		const animation = animate(nightOpacity, daytime ? 0 : 1, {
 			duration: 0.8,
@@ -80,7 +79,7 @@ export function CampArtwork() {
 					media={mobileMediaQuery}
 					srcSet={readMobileArtworkSourceFn(readWebsiteImageSourceFn("world-base-camp"))}
 				/>
-				<motion.img
+				<img
 					ref={dayRef}
 					src={readWebsiteImageSourceFn("world-base-camp")}
 					width="1254"
@@ -88,9 +87,6 @@ export function CampArtwork() {
 					alt=""
 					decoding="async"
 					data-ui-lighting="day"
-					style={{
-						opacity: dayOpacity,
-					}}
 				/>
 			</picture>
 			{nightLoaded && (

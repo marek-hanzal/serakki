@@ -9,8 +9,7 @@ import { readPlaygroundConfigFn } from "../../playground/fn/readPlaygroundConfig
 
 export namespace useProductionDemoController {
 	export interface Props {
-		readonly healing?: boolean;
-		readonly onCureFn?: () => void;
+		readonly onStartFn?: () => void;
 	}
 	export interface Output {
 		readonly session?: DemoGame;
@@ -21,12 +20,11 @@ export namespace useProductionDemoController {
 
 /** Holds one in-memory production session; navigation and restock dispose its command scope. */
 export const useProductionDemoController = ({
-	healing: healingScenario = false,
-	onCureFn,
+	onStartFn,
 }: useProductionDemoController.Props): useProductionDemoController.Output => {
 	const [session, setSession] = useState<DemoGame>();
 	const [failed, setFailed] = useState(false);
-	const binding = healingScenario ? websitePlayground.lines.home : websitePlayground.lines.game;
+	const binding = websitePlayground.lines.home;
 	useEffect(() => {
 		if (binding === undefined) return;
 		let active = true;
@@ -78,13 +76,13 @@ export const useProductionDemoController = ({
 						event.lineUid === binding?.onStartLineUid,
 				)
 			)
-				onCureFn?.();
+				onStartFn?.();
 		});
 	}, [
 		binding?.onStartLineUid,
 		session,
 		ownerItemId,
-		onCureFn,
+		onStartFn,
 	]);
 	return {
 		session,

@@ -31,7 +31,7 @@ export function About() {
 					Created by Marek Hanzal. Authorship and direction of the architecture, code and
 					product are mine, with help from these tools and resources.
 				</p>
-				<dl className="flex gap-12">
+				<dl>
 					<div>
 						<dt>Game assets</dt>
 						<dd>

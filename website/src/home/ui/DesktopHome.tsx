@@ -1,4 +1,7 @@
 import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
+import { WorldDiscoveries } from "./WorldDiscoveries";
+import { SerakkiExperience } from "./SerakkiExperience";
+import { FurtherExperiments } from "./FurtherExperiments";
 import { HomeStory } from "./HomeStory";
 import { DownloadChoices } from "../../download/ui/DownloadChoices";
 import { DownloadWorld } from "../../download/ui/DownloadWorld";
@@ -12,7 +15,7 @@ import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { useCallback, useState } from "react";
 import { BoardDemo } from "../../board-demo/ui/BoardDemo";
 import { ProductionDemo } from "../../production-demo/ui/ProductionDemo";
-import { EditorDemo } from "../../editor-demo/ui/EditorDemo";
+import { EditorPreview } from "../../editor-demo/ui/EditorPreview";
 import { DesktopHero } from "./DesktopHero";
 import { MakingBear } from "./MakingBear";
 import { EdgeEasterEggPool } from "./EdgeEasterEggPool";
@@ -64,31 +67,21 @@ function DesktopHomeContent() {
 				<div className="curiosity-thought">
 					<HomeStory story="curiosity" />
 				</div>
-				<div
-					className="curiosity-fire"
-					id="gameplay"
-				>
+				<div className="curiosity-fire">
 					<Hydrate when={media(desktopMediaQuery)}>
-						<BoardDemo
-							demo="home-01"
-							poster="/media/board-demo/home-01.webp"
-							alt="Firewood, flint and steel, paper and an extinguished campfire, ready to experiment with."
-						/>
+						<BoardDemo demo="home-01" />
 					</Hydrate>
 				</div>
 				<p className="curiosity-aside">
-					A spark becomes a fire.
-					<br />A sheet becomes ash.
+					Some things just work.
 					<br />
-					<span>A thought becomes “oh.”</span>
+					Others surprise you.
+					<br />
+					<span>That’s why you try.</span>
 				</p>
 				<div className="curiosity-tools">
 					<Hydrate when={media(desktopMediaQuery)}>
-						<BoardDemo
-							demo="home-02"
-							poster="/media/board-demo/home-02.webp"
-							alt="Scissors beside a dirty brush and fresh bristles."
-						/>
+						<BoardDemo demo="home-02" />
 					</Hydrate>
 				</div>
 				<EdgeEasterEggPool
@@ -96,31 +89,66 @@ function DesktopHomeContent() {
 					animations={curiosityPool}
 				/>
 			</section>
+			<WorldDiscoveries />
+			<section
+				className="home-arrival"
+				id="mini"
+				data-ui="HomeArrival"
+			>
+				<ArtworkImage
+					className="arrival-flowers"
+					src={readWebsiteImageSourceFn("world-sunflowers")}
+					width="1254"
+					height="1254"
+					loading="lazy"
+					alt=""
+				/>
+				<ArtworkImage
+					className="arrival-tree"
+					src={readWebsiteImageSourceFn("world-tree")}
+					width="1254"
+					height="1254"
+					loading="lazy"
+					alt=""
+				/>
+				<div className="arrival-welcome">
+					<DownloadWorld />
+					<div
+						className="arrival-thought"
+						id="download"
+					>
+						<HomeStory story="arrival" />
+						<p className="mini-boundary">
+							Play community worlds made for Mini, too. No Editor — just pick a world
+							and go.
+						</p>
+					</div>
+				</div>
+				<div className="arrival-downloads">
+					<DownloadChoices />
+				</div>
+				<EdgeEasterEggPool
+					row="arrival"
+					animations={arrivalPool}
+					repeatWhileVisible
+				/>
+			</section>
+			<SerakkiExperience />
 			<section
 				className="home-making"
 				data-ui="HomeMaking"
 			>
-				<MakingBear healed={bearHealed} />
-				<ArtworkImage
-					className="making-house"
-					src={readWebsiteImageSourceFn("world-house")}
-					width="1254"
-					height="1254"
-					loading="lazy"
-					alt="A pink-roofed home growing out of a good idea."
-				/>
 				<div className="making-thought">
 					<HomeStory story="making" />
 				</div>
 				<div className="making-workbench">
 					<Hydrate when={media(desktopMediaQuery)}>
 						<ProductionDemo
-							showPreview={false}
-							healing
-							onCureFn={healBearFn}
+							onStartFn={healBearFn}
 							onRestartFn={resetBearFn}
 						/>
 					</Hydrate>
+					<MakingBear healed={bearHealed} />
 				</div>
 				<EdgeEasterEggPool
 					row="making"
@@ -151,54 +179,34 @@ function DesktopHomeContent() {
 				<div className="authoring-thought">
 					<HomeStory story="authoring" />
 				</div>
-				<figure className="authoring-screen">
-					<Hydrate when={media(desktopMediaQuery)}>
-						<EditorDemo />
-					</Hydrate>
-					<figcaption>Your idea. Your rules. An actual game to try them in.</figcaption>
-				</figure>
-				<AgentInvitation />
+				<EditorPreview />
+				<div className="authoring-steps">
+					<article>
+						<h3>Make it.</h3>
+						<p>
+							Recipes, creatures, art and music. Make the rules as strange as you
+							like.
+						</p>
+					</article>
+					<article>
+						<h3>Try it.</h3>
+						<p>The live Board runs your game while you work. Bad idea? Change it.</p>
+					</article>
+					<article>
+						<h3>Set it loose.</h3>
+						<p>
+							Build a game package. Other people can play your Mini worlds for free.
+						</p>
+					</article>
+				</div>
 				<EdgeEasterEggPool
 					row="authoring"
 					animations={authoringPool}
 				/>
 			</section>
-			<section
-				className="home-arrival"
-				id="mini"
-				data-ui="HomeArrival"
-			>
-				<ArtworkImage
-					className="arrival-flowers"
-					src={readWebsiteImageSourceFn("world-sunflowers")}
-					width="1254"
-					height="1254"
-					loading="lazy"
-					alt=""
-				/>
-				<ArtworkImage
-					className="arrival-tree"
-					src={readWebsiteImageSourceFn("world-tree")}
-					width="1254"
-					height="1254"
-					loading="lazy"
-					alt=""
-				/>
-				<div className="arrival-welcome">
-					<DownloadWorld />
-					<div className="arrival-thought">
-						<HomeStory story="arrival" />
-					</div>
-				</div>
-				<div className="arrival-downloads">
-					<DownloadChoices />
-				</div>
-				<EdgeEasterEggPool
-					row="arrival"
-					animations={arrivalPool}
-					repeatWhileVisible
-				/>
-			</section>
+
+			<AgentInvitation />
+			<FurtherExperiments />
 		</div>
 	);
 }

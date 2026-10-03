@@ -4,7 +4,8 @@ import { Effect } from "effect";
 import sharp from "sharp";
 import type { ExtractedSerapack } from "~/serapack-admission/type/ExtractedSerapack";
 import { readWebsiteImageUrlFn } from "../../src/artwork/fn/readWebsiteImageUrlFn";
-import type { WebsiteBindingsSchema } from "../../src/playground/schema/WebsiteBindingsSchema";
+import { WebsiteBindingsSchema } from "../../src/playground/schema/WebsiteBindingsSchema";
+import { websiteImageWidths } from "../../src/artwork/config/websiteImageWidths";
 
 export namespace writeWebsiteMediaFx {
 	export interface Props {
@@ -38,16 +39,18 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(
 					);
 				}
 				const published = new Set<string>();
-				for (const image of Object.values(images)) {
-					const resource = resources.get(image.uid);
+				for (const role of WebsiteBindingsSchema.shape.images.keyType.options) {
+					const imageUid = images[role];
+					const renditionWidth = websiteImageWidths[role];
+					const resource = resources.get(imageUid);
 					if (resource?.type !== "image")
-						throw new Error(`Website needs Image ${image.uid}.`);
+						throw new Error(`Website needs Image ${imageUid}.`);
 					const metadata = await sharp(resource.path).metadata();
 					for (const width of [
-						image.width,
-						Math.min(image.width, 640),
+						renditionWidth,
+						Math.min(renditionWidth, 640),
 					]) {
-						const url = readWebsiteImageUrlFn(image.uid, width);
+						const url = readWebsiteImageUrlFn(imageUid, width);
 						if (published.has(url)) continue;
 						published.add(url);
 						const target = join(publicRoot, url.slice(1));

@@ -1,13 +1,6 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
-const imageBindingSchema = z
-	.object({
-		uid: IdSchema,
-		width: z.number().int().positive(),
-	})
-	.strict();
-
 const lineBindingSchema = z
 	.object({
 		boardUid: IdSchema,
@@ -21,6 +14,7 @@ export const WebsiteBindingsSchema = z
 	.object({
 		images: z.record(
 			z.enum([
+				"agent-quill",
 				"world-amethyst-cow",
 				"world-amethyst",
 				"world-base-camp",
@@ -39,6 +33,7 @@ export const WebsiteBindingsSchema = z
 				"world-fighting-british-shorthairs",
 				"world-flying-pig",
 				"world-forest-portal",
+				"world-industrial-portal",
 				"world-gem-mine",
 				"world-ghost",
 				"world-golden-goose",
@@ -67,19 +62,17 @@ export const WebsiteBindingsSchema = z
 				"cow",
 				"hero",
 				"marek",
-				"editor",
-				"gameplay",
 			]),
-			imageBindingSchema,
+			IdSchema,
 		),
+		discoveries: z.array(IdSchema),
 		boards: z.partialRecord(
 			z.enum([
 				"home-01",
 				"home-02",
-				"game-01",
-				"game-02",
-				"game-03",
-				"game-04",
+				"home-03",
+				"home-04",
+				"gameplay",
 				"editor",
 			]),
 			IdSchema,
@@ -87,7 +80,6 @@ export const WebsiteBindingsSchema = z
 		lines: z.partialRecord(
 			z.enum([
 				"home",
-				"game",
 			]),
 			lineBindingSchema,
 		),

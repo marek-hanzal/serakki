@@ -11,40 +11,20 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 	});
 	return (
 		<>
-			<header
-				data-ui="SiteHeader"
-				className="masthead wrap"
-			>
-				<a
-					className="wordmark"
-					href="/"
+			{!home && (
+				<header
+					data-ui="SiteHeader"
+					className="masthead wrap"
 				>
-					Serakki<span>✦</span>
-				</a>
-				<nav>
 					<a
-						className="nav-download nav-download-desktop"
-						href={home ? "#download" : "/download/"}
+						className="wordmark"
+						href="/"
 					>
-						Download ↓
+						Serakki<span>✦</span>
 					</a>
-					<a
-						className="nav-download nav-download-mobile"
-						href="/download/"
-					>
-						Serakki Mini
-					</a>
-					<a href="/game/">The game</a>
-					<a href="/editor/">The Editor</a>
-					<a href="/agents/">For your agent</a>
-				</nav>
-			</header>
-			<div className="release-strip">
-				<p className="wrap">
-					<strong>Serakki Mini is available</strong>
-					<span>A compact Serakki experience. Community games, free to play.</span>
-				</p>
-			</div>
+					<a href="/">Back to the world ↗</a>
+				</header>
+			)}
 			<main>{children}</main>
 			<div className="site-footer-region">
 				{home && (
@@ -80,6 +60,8 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 					>
 						Serakki<span>✦</span>
 					</a>
+					<a href="/license/">License</a>
+					<a href="/privacy/">Privacy Policy</a>
 					<a href="https://www.youtube.com/@Serakki-Game">YouTube ↗</a>
 					<a href="https://discord.gg/XtjRQgbdrK">Discord ↗</a>
 					<a href="mailto:support@serakki.dev">support@serakki.dev</a>

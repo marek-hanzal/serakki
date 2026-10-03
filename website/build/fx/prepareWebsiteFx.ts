@@ -10,7 +10,6 @@ import { WebsitePlaygroundSchema } from "../../src/playground/schema/WebsitePlay
 import { readWebsiteBindingIssueFn } from "../../src/playground/fn/readWebsiteBindingIssueFn";
 import { WebsiteBindingsSchema } from "../../src/playground/schema/WebsiteBindingsSchema";
 import { writeWebsiteMediaFx } from "./writeWebsiteMediaFx";
-import { writeWebsitePostersFx } from "./writeWebsitePostersFx";
 
 /** Authoring is input only: every shipped gameplay value and binary comes from the canonical pack. */
 export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
@@ -77,10 +76,10 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 				version: parseVersionFn(pack.version),
 				projectRevision: pack.projectRevision,
 			});
-			for (const [role, image] of Object.entries(data.images)) {
-				if (!pack.resources.some(({ uid, type }) => uid === image.uid && type === "image"))
+			for (const [role, imageUid] of Object.entries(data.images)) {
+				if (!pack.resources.some(({ uid, type }) => uid === imageUid && type === "image"))
 					throw new Error(
-						`Website Image role ${role} references missing Image ${image.uid}.`,
+						`Website Image role ${role} references missing Image ${imageUid}.`,
 					);
 			}
 			return data;
@@ -90,10 +89,9 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	for (const slot of [
 		"home-01",
 		"home-02",
-		"game-01",
-		"game-02",
-		"game-03",
-		"game-04",
+		"home-03",
+		"home-04",
+		"gameplay",
 		"editor",
 	] as const) {
 		const issue = readWebsiteBindingIssueFn(data, {
@@ -104,10 +102,16 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	}
 	for (const slot of [
 		"home",
-		"game",
 	] as const) {
 		const issue = readWebsiteBindingIssueFn(data, {
 			kind: "lines",
+			slot,
+		});
+		if (issue !== undefined) yield* Effect.logWarning(issue);
+	}
+	for (const [slot] of data.discoveries.entries()) {
+		const issue = readWebsiteBindingIssueFn(data, {
+			kind: "discovery",
 			slot,
 		});
 		if (issue !== undefined) yield* Effect.logWarning(issue);
@@ -116,12 +120,6 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 		pack,
 		publicRoot,
 		images: data.images,
-	});
-	yield* writeWebsitePostersFx({
-		pack,
-		publicRoot,
-		boards: data.boards,
-		lines: data.lines,
 	});
 	yield* Effect.tryPromise({
 		try: () => writeFile(join(outputRoot, "data.json"), `${JSON.stringify(data)}\n`),

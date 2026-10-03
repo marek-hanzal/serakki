@@ -11,8 +11,20 @@ export const readWebsiteBindingIssueFn = (
 		| {
 				readonly kind: "lines";
 				readonly slot: keyof WebsitePlaygroundSchema.Type["lines"];
+		  }
+		| {
+				readonly kind: "discovery";
+				readonly slot: number;
 		  },
 ): string | undefined => {
+	if (target.kind === "discovery") {
+		const uid = playground.discoveries[target.slot];
+		if (uid === undefined)
+			return `Missing binding: discoveries.${target.slot}. Set it in Serakki Web → Introduction.`;
+		return playground.config.items[uid] === undefined
+			? `discoveries.${target.slot}: Item ${uid} does not exist. Fix it in Serakki Web → Introduction.`
+			: undefined;
+	}
 	const location = `${target.kind === "board" ? "boards" : "lines"}.${target.slot}`;
 	const panel = target.kind === "lines" ? playground.lines[target.slot] : undefined;
 	const uid = target.kind === "board" ? playground.boards[target.slot] : panel?.boardUid;

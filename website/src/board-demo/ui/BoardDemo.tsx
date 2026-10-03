@@ -1,4 +1,3 @@
-import { DesktopDemoImage } from "../../viewport/ui/DesktopDemoImage";
 import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
 import { useNearViewportAdmission } from "../../viewport/ui/useNearViewportAdmission";
 import { CatchBoundary } from "@tanstack/react-router";
@@ -12,7 +11,7 @@ function BoardSession({ demo }: { readonly demo: DemoBoardKind }) {
 	// Remounting retries a rejected lazy import as well as replacing the session.
 	const [LiveBoard] = useState(() => lazy(() => import("./LiveBoard")));
 	return (
-		<Suspense fallback={<p className="demo-board-status">Loading the experiment…</p>}>
+		<Suspense fallback={<p className="demo-board-status">A little world is waking up…</p>}>
 			<LiveBoard demo={demo} />
 		</Suspense>
 	);
@@ -24,20 +23,12 @@ function BoardFailure() {
 			className="live-board"
 			data-ui="BoardFailure"
 		>
-			<p className="demo-board-status">The experiment hit a snag. Try resetting it.</p>
+			<p className="demo-board-status">This world hit a snag. Try resetting it.</p>
 		</div>
 	);
 }
 
-export function BoardDemo({
-	demo,
-	poster,
-	alt,
-}: {
-	readonly demo: DemoBoardKind;
-	readonly poster: string;
-	readonly alt: string;
-}) {
+export function BoardDemo({ demo }: { readonly demo: DemoBoardKind }) {
 	const desktop = useDesktopViewport();
 	const { hostRef, admitted } = useNearViewportAdmission(desktop);
 	const [generation, setGeneration] = useState(0);
@@ -46,15 +37,7 @@ export function BoardDemo({
 		kind: "board",
 		slot: demo,
 	});
-	let content = (
-		<DesktopDemoImage
-			src={poster}
-			width="1400"
-			height="907"
-			loading="lazy"
-			alt={alt}
-		/>
-	);
+	let content = <p className="demo-board-status">A little world is waking up…</p>;
 	if (issue !== undefined)
 		content = (
 			<div

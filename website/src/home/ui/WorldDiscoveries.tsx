@@ -1,0 +1,80 @@
+import { ItemArtwork } from "~/ui/ui/ItemArtwork";
+import {
+	readWebsiteResourceUrlFn,
+	websitePlayground,
+} from "../../playground/config/websitePlayground";
+import { readWebsiteBindingIssueFn } from "../../playground/fn/readWebsiteBindingIssueFn";
+import { useLayoutEffect, useRef } from "react";
+
+const tones = [
+	"meadow",
+	"crystal",
+	"rose",
+	"gold",
+] as const;
+
+/** Center once on admission; native scrolling owns every subsequent choice. */
+export function WorldDiscoveries() {
+	const trackRef = useRef<HTMLDivElement>(null);
+	useLayoutEffect(() => {
+		const track = trackRef.current;
+		if (track !== null) track.scrollLeft = (track.scrollWidth - track.clientWidth) / 2;
+	}, []);
+	return (
+		<section
+			className="home-worlds"
+			data-ui="WorldDiscoveries"
+			id="worlds"
+		>
+			<div
+				className="world-discovery-track"
+				ref={trackRef}
+			>
+				{websitePlayground.discoveries.map((itemUid, slot) => {
+					const item = websitePlayground.config.items[itemUid];
+					const issue = readWebsiteBindingIssueFn(websitePlayground, {
+						kind: "discovery",
+						slot,
+					});
+					return (
+						<article
+							className="world-discovery"
+							data-ui-tone={tones[slot % tones.length]}
+							key={`${itemUid}:${slot}`}
+						>
+							{item === undefined ? (
+								<p data-ui="WebsiteBindingIssue">{issue}</p>
+							) : (
+								<>
+									<div className="world-discovery-art">
+										<div
+											className="world-discovery-composition"
+											style={{
+												scale: item.artwork.scale,
+											}}
+										>
+											<ItemArtwork
+												className="size-full"
+												sourceUrl={readWebsiteResourceUrlFn(
+													item.artwork.default[0],
+												)}
+												compositeUrl={
+													item.artwork.default[1] === undefined
+														? undefined
+														: readWebsiteResourceUrlFn(
+																item.artwork.default[1],
+															)
+												}
+											/>
+										</div>
+									</div>
+									<h3>{item.title}</h3>
+								</>
+							)}
+						</article>
+					);
+				})}
+			</div>
+		</section>
+	);
+}

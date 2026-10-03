@@ -1,0 +1,14 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "discovery-grow",
+		"title": "Grow something.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"d001yrjh513oop7wixaf4c52"
+			]
+		}
+	}
+}

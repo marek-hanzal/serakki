@@ -3,17 +3,19 @@ import type { ReactNode } from "react";
 export function HeroInvitation({ children }: { readonly children: ReactNode }) {
 	return (
 		<>
-			<h1>
-				What if
+			<h1 className="hero-question">
+				What…
 				<br />
-				you tried <em>this?</em>
+				<em>…if?</em>
 			</h1>
 			<p className="hero-description">
-				A cozy offline game about following your curiosity. Put things together. See what
-				happens. Build a world of your own.
+				A cozy offline game with a curious streak. Combine things. Follow the consequences.
+				Build a world that feels like yours.
 			</p>
 			{children}
-			<p className="hero-availability">Serakki Mini · A free player for desktop</p>
+			<p className="hero-availability">
+				Serakki Mini is available · Free for Mac, Windows &amp; Linux
+			</p>
 		</>
 	);
 }

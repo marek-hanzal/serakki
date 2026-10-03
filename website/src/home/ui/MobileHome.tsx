@@ -140,12 +140,6 @@ function MobileHomeContent() {
 						alt=""
 					/>
 				</div>
-				<a
-					className="text-link"
-					href="/editor/"
-				>
-					Make your own kind of world ↗
-				</a>
 				<div
 					className="mobile-agent"
 					id="mobile-agents"
@@ -163,9 +157,9 @@ function MobileHomeContent() {
 					</p>
 					<a
 						className="text-link"
-						href="/agents/"
+						href="https://chatgpt.com/"
 					>
-						Bring your agent ↗
+						Meet ChatGPT ↗
 					</a>
 				</div>
 				<EdgeEasterEggPool
@@ -189,12 +183,6 @@ function MobileHomeContent() {
 						full game adds the original Serakki Experience and the Editor to make your
 						own worlds.
 					</p>
-					<a
-						className="text-link"
-						href="/game/#editions"
-					>
-						Discover Mini and the full game ↗
-					</a>
 				</div>
 				<DownloadWorld />
 				<p className="mobile-mini-note">Available for desktop: Mac, Windows &amp; Linux.</p>

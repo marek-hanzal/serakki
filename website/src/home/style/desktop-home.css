@@ -7,7 +7,7 @@
 	}
 	.home-hero {
 		position: relative;
-		height: 800px;
+		height: 820px;
 		max-width: 1800px;
 		margin-inline: auto;
 		isolation: isolate;
@@ -24,7 +24,7 @@
 	.hero-invitation {
 		position: absolute;
 		left: max(70px, calc((100% - 1200px) / 2));
-		top: 50%;
+		top: 46%;
 		translate: 0 -50%;
 		width: 650px;
 		z-index: 2;
@@ -33,6 +33,9 @@
 		font-size: var(--text-home-hero);
 		line-height: 0.98;
 	}
+	.hero-question em {
+		margin-left: 1.8em;
+	}
 	.hero-description {
 		max-width: 365px;
 		color: var(--color-muted);
@@ -40,9 +43,18 @@
 		font-size: 17px;
 	}
 	.hero-availability {
-		font-size: 12px;
+		font-size: 14px;
 		color: var(--color-muted);
 		margin-top: 18px;
+	}
+	.hero-invitation .button {
+		display: flex;
+		width: fit-content;
+		min-width: 206px;
+		margin-inline: auto;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
 	}
 	.hero-world > picture > img {
 		position: absolute;
@@ -176,22 +188,18 @@
 	}
 	.curiosity-thought h2 {
 		font-size: 64px;
-	}
-	.curiosity-thought p {
-		max-width: 360px;
-		color: var(--color-muted-paper);
-		margin-top: 30px;
+		white-space: nowrap;
 	}
 	.curiosity-fire {
-		width: 620px;
-		margin: -220px 0 0 calc(50% - 50px);
+		width: 640px;
+		margin: -85px 0 0 calc(50% - 30px);
 		position: relative;
 		z-index: 1;
 	}
 	.curiosity-aside {
 		position: absolute;
 		left: calc(50% - 510px);
-		top: 490px;
+		top: 380px;
 		font-family: var(--font-display);
 		font-size: 27px;
 		line-height: 1.65;
@@ -202,17 +210,64 @@
 		font-style: italic;
 	}
 	.curiosity-tools {
-		width: 650px;
+		width: 620px;
 		margin: 60px 0 0 calc(50% - 510px);
 	}
 	& .demo-board-frame {
 		border-radius: var(--radius-home-scene);
 	}
+	.home-curiosity .board-demo {
+		position: relative;
+		isolation: isolate;
+	}
+	.home-curiosity .board-demo::before,
+	.home-curiosity .board-demo::after {
+		content: "";
+		position: absolute;
+		width: 64px;
+		height: 64px;
+		border: solid var(--color-accent-paper);
+		pointer-events: none;
+	}
+	.curiosity-fire .board-demo::before {
+		top: -14px;
+		left: -14px;
+		border-width: 2px 0 0 2px;
+		transform: rotate(-5deg);
+	}
+	.curiosity-fire .board-demo::after {
+		right: -14px;
+		bottom: 30px;
+		border-width: 0 2px 2px 0;
+		transform: rotate(-5deg);
+	}
+	.curiosity-tools .board-demo::before {
+		top: -14px;
+		right: -14px;
+		border-width: 2px 2px 0 0;
+		transform: rotate(5deg);
+	}
+	.curiosity-tools .board-demo::after {
+		left: -14px;
+		bottom: 30px;
+		border-width: 0 0 2px 2px;
+		transform: rotate(5deg);
+	}
 	.home-curiosity .demo-board-frame {
+		border: 1px solid color-mix(in srgb, var(--color-accent-paper) 25%, transparent);
+		border-radius: 12px;
+	}
+	.curiosity-fire .demo-board-frame {
 		box-shadow:
-			0 12px 30px -12px color-mix(in srgb, var(--color-accent-paper) 35%, transparent),
-			0 32px 80px -10px color-mix(in srgb, var(--color-accent-paper) 24%, transparent),
-			0 0 100px 15px color-mix(in srgb, var(--color-accent) 28%, transparent);
+			12px 18px 0 -7px color-mix(in srgb, var(--color-accent-paper) 12%, transparent),
+			0 28px 65px -20px color-mix(in srgb, var(--color-ink) 40%, transparent),
+			-35px -25px 100px 5px color-mix(in srgb, var(--color-portal-glow) 45%, transparent);
+	}
+	.curiosity-tools .demo-board-frame {
+		box-shadow:
+			-12px 18px 0 -7px color-mix(in srgb, var(--color-accent-paper) 12%, transparent),
+			0 28px 65px -20px color-mix(in srgb, var(--color-ink) 40%, transparent),
+			30px -20px 95px 5px color-mix(in srgb, var(--color-workshop-glow) 40%, transparent);
 	}
 	& .demo-board-controls {
 		padding-top: 20px;
@@ -221,47 +276,41 @@
 	.home-making {
 		position: relative;
 		isolation: isolate;
-		padding: 100px 0 65px;
+		padding: 80px 0 65px;
 		background: radial-gradient(ellipse at 10% 5%, var(--color-panel), transparent 55%);
 	}
 	.making-bear {
 		position: absolute;
-		left: calc(50% + 300px);
-		top: 320px;
-		width: 620px;
-		height: 620px;
-		z-index: 0;
-		opacity: 0.65;
+		right: -30px;
+		top: -230px;
+		width: 430px;
+		height: 430px;
+		z-index: 1;
 		pointer-events: none;
+		translate: 40% 0;
 		transform: rotate(8deg);
 	}
+	.making-thought,
+	.making-workbench {
+		width: 1120px;
+		margin-inline: auto;
+	}
 	.making-thought {
-		width: 690px;
-		margin-left: calc(50% - 220px);
 		position: relative;
 		z-index: 1;
-	}
-	.making-thought p {
-		max-width: 530px;
-		margin-top: 30px;
-		color: var(--color-muted);
-	}
-	.making-house {
-		position: absolute;
-		width: 400px;
-		height: 400px;
-		left: calc(50% - 610px);
-		top: 65px;
-		transform: rotate(-8deg);
 	}
 	.making-workbench {
 		position: relative;
 		z-index: 1;
-		width: 1080px;
-		margin: 55px auto 0;
+		margin-top: 40px;
 	}
 	.home-making .production-demo {
+		position: relative;
+		z-index: 2;
 		margin: 0;
+	}
+	.home-making .production-demo-heading {
+		padding-right: 340px;
 	}
 	.home-making .production-demo-frame {
 		height: auto;
@@ -269,9 +318,7 @@
 		border: 1px solid var(--color-border-dark);
 		box-shadow: 0 35px 90px var(--color-media);
 	}
-	.home-making
-		[data-ui="ProductionDemo"][data-ui-healing="true"]
-		.production-demo-frame:has(.production-demo-status) {
+	.home-making [data-ui="ProductionDemo"] .production-demo-frame:has(.production-demo-status) {
 		/* Reserve the initial two recipes until acquisition; authored Hide can then shrink them. */
 		min-height: 744px;
 	}
@@ -304,16 +351,29 @@
 	.home-authoring {
 		position: relative;
 		padding: 110px 0 90px;
-		background: radial-gradient(ellipse at 75% 35%, var(--color-accent-soft), transparent 65%);
+		background: radial-gradient(ellipse at 25% 35%, var(--color-accent-soft), transparent 65%);
+	}
+	.home-authoring::after {
+		content: "";
+		position: absolute;
+		inset: auto 0 2px;
+		height: 1px;
+		background: linear-gradient(
+			90deg,
+			var(--color-border-dark),
+			color-mix(in srgb, var(--color-accent) 18%, transparent),
+			var(--color-border-dark)
+		);
+		pointer-events: none;
 	}
 	.authoring-thought {
 		width: 570px;
-		margin-left: calc(50% - 510px);
+		margin-left: calc(50% + 30px);
 		position: relative;
 		z-index: 2;
 	}
 	.authoring-thought p {
-		max-width: 450px;
+		max-width: 430px;
 		color: var(--color-muted);
 		margin-block: 30px;
 	}
@@ -322,20 +382,16 @@
 		width: 650px;
 		height: 650px;
 		top: 0;
-		left: calc(50% - 20px);
-		transform: rotate(12deg);
+		left: calc(50% - 640px);
+		transform: rotate(-8deg);
 		opacity: 0.85;
 	}
 	.authoring-screen {
-		width: 1050px;
-		margin: 65px 0 0 calc(50% - 470px);
+		width: 1120px;
+		margin: 65px auto 0;
 		position: relative;
 		z-index: 1;
 		transform: rotate(-2deg);
-		transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
-	}
-	.authoring-screen:hover {
-		transform: rotate(0deg) scale(1.035);
 	}
 	.authoring-flying-pig {
 		position: absolute;
@@ -352,7 +408,7 @@
 	}
 	.editor-demo {
 		width: 100%;
-		height: 656.25px;
+		height: 717.5px;
 		overflow: hidden;
 		background: var(--color-media);
 		border-radius: var(--radius-media);
@@ -362,40 +418,10 @@
 	.editor-demo iframe {
 		display: block;
 		width: 1280px;
-		height: 800px;
+		height: 820px;
 		border: 0;
-		transform: scale(0.8203125);
+		transform: scale(0.875);
 		transform-origin: top left;
-	}
-	.authoring-screen figcaption {
-		font-family: var(--font-display);
-		font-style: italic;
-		font-size: 20px;
-		color: var(--color-muted);
-		padding-top: 20px;
-	}
-	.authoring-agent {
-		width: 780px;
-		margin: 65px auto 0;
-		display: flex;
-		align-items: center;
-		gap: 50px;
-	}
-	.authoring-agent-mark {
-		padding: 25px;
-		flex: none;
-	}
-	.authoring-agent-mark img {
-		display: block;
-		width: 80px;
-		height: 80px;
-	}
-	.authoring-agent p {
-		color: var(--color-muted);
-		margin: 0;
-	}
-	.authoring-agent .text-link {
-		margin-top: 16px;
 	}
 	.home-arrival {
 		position: relative;
@@ -453,10 +479,30 @@
 		width: 1120px;
 		margin-inline: auto;
 	}
+	.arrival-thought .mini-boundary {
+		margin-top: -12px;
+		font-size: 16px;
+	}
+	.authoring-steps {
+		width: 1050px;
+		margin: 55px auto 0;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 50px;
+	}
+	.authoring-steps h3 {
+		font-family: var(--font-display);
+		font-size: 38px;
+		font-weight: normal;
+	}
+	.authoring-steps p {
+		color: var(--color-muted);
+		font-size: 16px;
+		margin: 0;
+	}
 	/* Decorative scroll motion never owns input or hides document content. */
 	@supports (animation-timeline: view()) {
 		.hero-tree,
-		.making-house,
 		.authoring-portal {
 			animation: desktop-world-passage linear both;
 			animation-timeline: view();

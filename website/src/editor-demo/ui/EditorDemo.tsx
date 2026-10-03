@@ -31,7 +31,7 @@ export function EditorDemo() {
 						title="Try the Serakki Editor"
 						loading="lazy"
 						width="1280"
-						height="800"
+						height="820"
 					/>
 				)
 			)}

@@ -10,73 +10,53 @@
 
 import { Route as rootRouteImport } from "./@routes/__root"
 import { Route as IndexRouteImport } from "./@routes/index"
-import { Route as AgentsRouteImport } from "./@routes/agents"
-import { Route as DownloadRouteImport } from "./@routes/download"
-import { Route as EditorRouteImport } from "./@routes/editor"
-import { Route as GameRouteImport } from "./@routes/game"
+import { Route as LicenseRouteImport } from "./@routes/license"
+import { Route as PrivacyRouteImport } from "./@routes/privacy"
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
   path: "/",
   getParentRoute: () => rootRouteImport,
 } as any)
-const AgentsRoute = AgentsRouteImport.update({
-  id: "/agents",
-  path: "/agents",
+const LicenseRoute = LicenseRouteImport.update({
+  id: "/license",
+  path: "/license",
   getParentRoute: () => rootRouteImport,
 } as any)
-const DownloadRoute = DownloadRouteImport.update({
-  id: "/download",
-  path: "/download",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EditorRoute = EditorRouteImport.update({
-  id: "/editor",
-  path: "/editor",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GameRoute = GameRouteImport.update({
-  id: "/game",
-  path: "/game",
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: "/privacy",
+  path: "/privacy",
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
-  "/agents": typeof AgentsRoute
-  "/download": typeof DownloadRoute
-  "/editor": typeof EditorRoute
-  "/game": typeof GameRoute
+  "/license": typeof LicenseRoute
+  "/privacy": typeof PrivacyRoute
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
-  "/agents": typeof AgentsRoute
-  "/download": typeof DownloadRoute
-  "/editor": typeof EditorRoute
-  "/game": typeof GameRoute
+  "/license": typeof LicenseRoute
+  "/privacy": typeof PrivacyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   "/": typeof IndexRoute
-  "/agents": typeof AgentsRoute
-  "/download": typeof DownloadRoute
-  "/editor": typeof EditorRoute
-  "/game": typeof GameRoute
+  "/license": typeof LicenseRoute
+  "/privacy": typeof PrivacyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: "/" | "/agents" | "/download" | "/editor" | "/game"
+  fullPaths: "/" | "/license" | "/privacy"
   fileRoutesByTo: FileRoutesByTo
-  to: "/" | "/agents" | "/download" | "/editor" | "/game"
-  id: "__root__" | "/" | "/agents" | "/download" | "/editor" | "/game"
+  to: "/" | "/license" | "/privacy"
+  id: "__root__" | "/" | "/license" | "/privacy"
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AgentsRoute: typeof AgentsRoute
-  DownloadRoute: typeof DownloadRoute
-  EditorRoute: typeof EditorRoute
-  GameRoute: typeof GameRoute
+  LicenseRoute: typeof LicenseRoute
+  PrivacyRoute: typeof PrivacyRoute
 }
 
 declare module "@tanstack/react-router" {
@@ -88,32 +68,18 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/agents": {
-      id: "/agents"
-      path: "/agents"
-      fullPath: "/agents"
-      preLoaderRoute: typeof AgentsRouteImport
+    "/license": {
+      id: "/license"
+      path: "/license"
+      fullPath: "/license"
+      preLoaderRoute: typeof LicenseRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/download": {
-      id: "/download"
-      path: "/download"
-      fullPath: "/download"
-      preLoaderRoute: typeof DownloadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/editor": {
-      id: "/editor"
-      path: "/editor"
-      fullPath: "/editor"
-      preLoaderRoute: typeof EditorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/game": {
-      id: "/game"
-      path: "/game"
-      fullPath: "/game"
-      preLoaderRoute: typeof GameRouteImport
+    "/privacy": {
+      id: "/privacy"
+      path: "/privacy"
+      fullPath: "/privacy"
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -121,10 +87,8 @@ declare module "@tanstack/react-router" {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AgentsRoute: AgentsRoute,
-  DownloadRoute: DownloadRoute,
-  EditorRoute: EditorRoute,
-  GameRoute: GameRoute,
+  LicenseRoute: LicenseRoute,
+  PrivacyRoute: PrivacyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

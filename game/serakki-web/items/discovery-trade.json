@@ -1,0 +1,14 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "discovery-trade",
+		"title": "Keep it moving.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"x1omocio8m2wimcr4osxfv8l"
+			]
+		}
+	}
+}

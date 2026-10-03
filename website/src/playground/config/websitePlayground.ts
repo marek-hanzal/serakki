@@ -1,5 +1,6 @@
 import { WebsitePlaygroundSchema } from "../schema/WebsitePlaygroundSchema";
 import { readWebsiteImageUrlFn } from "../../artwork/fn/readWebsiteImageUrlFn";
+import { websiteImageWidths } from "../../artwork/config/websiteImageWidths";
 
 /** The website build has already verified every placement and resource reference. */
 export const websitePlayground = WebsitePlaygroundSchema.parse(__WEBSITE_PLAYGROUND__);
@@ -16,6 +17,5 @@ export const readWebsiteResourceUrlFn = (uid: string): string => resourceUrls.ge
 export const readWebsiteImageSourceFn = (
 	role: keyof WebsitePlaygroundSchema.Type["images"],
 ): string => {
-	const image = websitePlayground.images[role];
-	return readWebsiteImageUrlFn(image.uid, image.width);
+	return readWebsiteImageUrlFn(websitePlayground.images[role], websiteImageWidths[role]);
 };

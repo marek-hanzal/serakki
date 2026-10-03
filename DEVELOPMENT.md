@@ -110,7 +110,7 @@ Boards, production and the browser Editor retain the packed gameplay catalog.
 - `argc website:prepare` rebuilds the project and generates web input/media.
 - `argc website:dev` prepares that input and starts Vite on http://127.0.0.1:4173/.
 - `argc website:format` formats only website source and build tooling.
-- `argc website:build` prepares input, prerenders the five public documents, builds
+- `argc website:build` prepares input, prerenders the three public documents, builds
   the independent Editor frame and typechecks both browser entries plus build tooling.
 - `argc website:check` runs Biome, build/typecheck, Dependency Cruiser and jscpd.
 - `argc website:preview --port 4175` builds and serves `.out/website/client` with a
@@ -118,7 +118,7 @@ Boards, production and the browser Editor retain the packed gameplay catalog.
 
 After editing the source project during a running dev session, restart
 `argc website:dev`. Vite captures the generated data when it loads its configuration. The Introduction JSON image/board/line binding contracts are documented in [website/README.md](website/README.md).
-A missing placement or Image binding stops the build before publication. Normal game
+Invalid Introduction JSON or missing Image resources stop the build. Missing Board or production placements appear as diagnostics at their page slots and build warnings. Normal game
 builds and the application do not depend on website content.
 
 The Website workflow publishes only by manual dispatch. Choose **Run workflow →

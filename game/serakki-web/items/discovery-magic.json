@@ -1,0 +1,14 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "discovery-magic",
+		"title": "Make it strange.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vbl5npg14dly4ebo7f5b76b8"
+			]
+		}
+	}
+}
