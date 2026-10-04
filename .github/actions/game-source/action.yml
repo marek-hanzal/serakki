@@ -40,8 +40,7 @@ runs:
       env:
         PROJECT_PATH: ${{ inputs.project }}
       run: |
-        printf '%s\n' '/*' '!/game/*' "/$PROJECT_PATH/" '!/website/' |
-          git sparse-checkout set --no-cone --stdin
+        git sparse-checkout add "/$PROJECT_PATH/"
 
     - name: Save original game source
       if: steps.source.outputs.cache-hit != 'true'

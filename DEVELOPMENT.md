@@ -131,8 +131,13 @@ builds remain unsigned Community without release configuration.
 
 ## Website
 
-`game/serakki-web` is the website's authored project. Edit it in the Editor. Web
-preparation runs the same config compiler/reference validation as `game validate`,
+`game/serakki-web` is the website's authored project. Edit it in the Editor.
+
+The Linux App source gate restores only this project through the shared game-source
+cache before building the website. A cache miss expands the caller's sparse checkout
+without removing its website sources; native checks and test shards retain no game tree.
+
+Web preparation runs the same config compiler/reference validation as `game validate`,
 then publishes browser input and media directly from the project under
 `.out/website-playground`; it never creates or extracts a Serapack. Both desktop
 and mobile use its illustrations; Boards, production and the browser Editor use
