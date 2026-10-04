@@ -83,23 +83,18 @@ function MobileHomeContent() {
 				className="mobile-farewell mobile-paper"
 				data-ui="MobileFarewell"
 			>
-				<div className="mobile-farewell-poster">
-					<ArtworkImage
-						className="mobile-farewell-camp"
-						src={readWebsiteImageSourceFn("world-lit-base-camp")}
-						width="1024"
-						height="1024"
-						loading="lazy"
-						alt=""
-					/>
-					<h2>
-						Your next “what if?”<em>starts here.</em>
-					</h2>
-					<p className="mobile-computer-note">
-						Yep, you can download it.<strong>On your computer.</strong>
-					</p>
-					<p>Serakki Mini is free to play. Offline. Mac, Windows &amp; Linux.</p>
-				</div>
+				<ArtworkImage
+					className="mobile-farewell-camp"
+					src={readWebsiteImageSourceFn("world-lit-base-camp")}
+					width="1024"
+					height="1024"
+					loading="lazy"
+					alt=""
+				/>
+				<h2>
+					Your journey starts<em>on your computer.</em>
+				</h2>
+				<p>Open serakki.dev on Mac, Windows or Linux. Your first adventure is waiting.</p>
 			</section>
 		</div>
 	);
@@ -169,12 +164,76 @@ function MobileHero() {
 						alt=""
 					/>
 				</div>
-				<span className="mobile-free">✦ Free to play</span>
-				<h2>Serakki Mini</h2>
-				<p className="mobile-computer-note">
-					Yep, you can download it.<strong>On your computer.</strong>
-				</p>
-				<p className="mobile-desktop-note">For Mac, Windows &amp; Linux.</p>
+				<div className="mobile-mini-heading">
+					<h2>Serakki Mini</h2>
+					<span className="mobile-free">Free to play</span>
+				</div>
+				<div className="mobile-mini-invitation">
+					<p className="mobile-computer-note">
+						Yep, you can download it.
+						<strong>
+							On your
+							<br />
+							computer.
+						</strong>
+					</p>
+					<svg
+						className="mobile-mini-computer"
+						viewBox="0 0 120 110"
+					>
+						<rect
+							x="12"
+							y="16"
+							width="100"
+							height="70"
+							rx="9"
+							fill="var(--color-accent-paper)"
+							opacity="0.25"
+						/>
+						<rect
+							x="6"
+							y="9"
+							width="100"
+							height="70"
+							rx="9"
+							fill="var(--color-ink)"
+						/>
+						<path
+							d="M46 79V96H66V79M30 100H82"
+							fill="none"
+							stroke="var(--color-ink)"
+							strokeWidth="5"
+							strokeLinecap="round"
+						/>
+						<path
+							d="M19 22H43V46H19ZM43 46H67V70H43ZM67 22H91V46H67Z"
+							fill="var(--color-accent)"
+							opacity="0.22"
+						/>
+						<path
+							d="M55 26L61 40L75 46L61 52L55 66L49 52L35 46L49 40Z"
+							fill="var(--color-portal-glow)"
+						/>
+						<path
+							d="M104 0L108 10L118 14L108 18L104 28L100 18L90 14L100 10Z"
+							fill="var(--color-accent-paper)"
+						/>
+					</svg>
+				</div>
+				<ul className="mobile-mini-platforms">
+					<li>
+						<span>⌘</span> Mac
+					</li>
+					<li>
+						<span>⊞</span> Windows
+					</li>
+					<li>
+						<svg viewBox="0 0 24 24">
+							<use href="/media/icons/linux.svg#linux" />
+						</svg>
+						Linux
+					</li>
+				</ul>
 				<p className="mobile-mini-boundary">{homeProductFacts.miniBoundary}</p>
 			</div>
 			<MobileCats />
@@ -197,9 +256,9 @@ function MobileCuriosity() {
 				Follow a hunch.<em>Make a mess.</em>
 			</h2>
 			<p className="mobile-story-copy">
-				Pick something up.
+				Ordinary things.
 				<br />
-				Drop it onto something else.
+				Unexpected combinations.
 			</p>
 			<div className="mobile-curiosity-scene">
 				<ArtworkImage
@@ -505,7 +564,6 @@ function MobileAgents() {
 				{homeProductFacts.agents.title}
 				<em>Let it play.</em>
 			</h2>
-			<p className="mobile-agent-context">{homeProductFacts.agents.context}</p>
 			<div className="mobile-agent-create">
 				<span className="mobile-step">01 / Create</span>
 				<h3>

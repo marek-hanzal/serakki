@@ -154,6 +154,7 @@ body:has(.home) footer {
 
 @media (width < 1280px) {
 	.footer-maker {
+		grid-column: 1 / -1;
 		width: 100%;
 		justify-items: center;
 		text-align: center;
