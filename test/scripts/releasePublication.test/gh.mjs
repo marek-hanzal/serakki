@@ -23,6 +23,19 @@ const release = state.releases[repo];
 
 if (args[0] === "api") {
 	if (!release) failFn("HTTP 404: release does not exist");
+	if (args.includes("DELETE")) {
+		if (!release.draft) failFn("Cannot delete a published fixture asset");
+		if (state.failDeleteAfter === 0) {
+			delete state.failDeleteAfter;
+			saveFn();
+			failFn("Connection lost during handoff deletion");
+		}
+		if (state.failDeleteAfter !== undefined) state.failDeleteAfter -= 1;
+		const id = Number(args.at(-1).split("/").at(-1));
+		release.assets = release.assets.filter((asset) => asset.id !== id);
+		saveFn();
+		process.exit(0);
+	}
 	console.log(
 		JSON.stringify({
 			...release,
@@ -77,6 +90,7 @@ if (args[0] === "api") {
 		const bytes = fs.readFileSync(file, "utf8");
 		release.assets = release.assets.filter((asset) => asset.name !== name);
 		release.assets.push({
+			id: Number.parseInt(createHash("sha256").update(name).digest("hex").slice(0, 12), 16),
 			name,
 			bytes,
 			size: Buffer.byteLength(bytes),

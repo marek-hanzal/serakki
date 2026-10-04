@@ -6,6 +6,7 @@ import {
 	completeReleaseFn,
 	createReleaseHarnessFn,
 	miniRepo,
+	runId,
 	sourceRepo,
 	tag,
 } from "./releasePublication.test/harness";
@@ -21,12 +22,27 @@ afterEach(async () => {
 	});
 });
 const sourceDraftFn = async (draft = true) => {
+	const installers = Object.values(harness.plan.assets).flat();
 	await harness.saveStateFn({
 		releases: {
-			[sourceRepo]: completeReleaseFn(Object.values(harness.plan.assets).flat(), draft),
+			[sourceRepo]: completeReleaseFn(
+				draft
+					? [
+							...handoffNames,
+							...installers,
+						]
+					: installers,
+				draft,
+			),
 		},
 	});
 };
+const handoffNames = [
+	`internal-${runId}-desktop-game.tar`,
+	`internal-${runId}-desktop-mini.tar`,
+	`internal-${runId}-serakki.serapack`,
+	`internal-${runId}-serakki-mini.serapack`,
+];
 const downloadMiniFn = () => harness.runFn("publish_mini", "Download Mini release assets");
 const publishMiniFn = (env: Record<string, string> = {}) =>
 	harness.runFn("publish_mini", "Publish Mini GitHub release", env);
@@ -50,6 +66,31 @@ const stageMacFn = async () => {
 const uploadFn = () => harness.runFn("package", "Upload installers directly to release draft");
 
 describe("release publication boundary", () => {
+	it("resumes interrupted handoff deletion and publishes only installers without modifying the published release", async () => {
+		await sourceDraftFn();
+		await harness.saveStateFn({
+			...(await harness.stateFn()),
+			failDeleteAfter: 2,
+		});
+		await expect(publishSourceFn()).rejects.toThrow("during handoff deletion");
+		const partial = (await harness.stateFn()).releases[sourceRepo];
+		expect(partial?.draft).toBe(true);
+		expect(partial?.assets.filter((asset) => handoffNames.includes(asset.name))).toHaveLength(
+			2,
+		);
+		await publishSourceFn();
+		const published = await harness.stateFn();
+		expect(published.releases[sourceRepo]?.assets.map((asset) => asset.name).sort()).toEqual(
+			Object.values(harness.plan.assets).flat().sort(),
+		);
+		expect(published.releases[sourceRepo]?.draft).toBe(false);
+		await publishSourceFn();
+		expect(await harness.stateFn()).toEqual(published);
+		expect(
+			(await harness.callsFn()).filter((call) => call.args.includes("DELETE")),
+		).toHaveLength(5);
+	});
+
 	it("rejects a missing exact tagged changelog before build planning", async () => {
 		await harness.runFn("plan", "Require release changelog");
 		await rm(join(harness.root, "changelog", `${tag}.md`));
@@ -213,6 +254,7 @@ describe("release publication boundary", () => {
 	it.each([
 		"missing",
 		"extra",
+		"foreign-handoff",
 		"unfinished",
 		"empty",
 	])(
@@ -223,9 +265,9 @@ describe("release publication boundary", () => {
 			const assets = state.releases[sourceRepo]?.assets;
 			if (!assets?.[0]) throw new Error("Missing fixture assets");
 			if (defect === "missing") assets.pop();
-			if (defect === "extra") {
+			if (defect === "extra" || defect === "foreign-handoff") {
 				const extra = completeReleaseFn([
-					"serakki.serapack",
+					defect === "extra" ? "serakki.serapack" : "internal-other-run-serakki.serapack",
 				]).assets[0];
 				if (!extra) throw new Error("Missing extra fixture asset");
 				assets.push(extra);

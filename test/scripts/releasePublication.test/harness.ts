@@ -37,6 +37,7 @@ const stateSchema = z.object({
 			body: z.string(),
 			assets: z.array(
 				z.object({
+					id: z.number(),
 					name: z.string(),
 					bytes: z.string(),
 					size: z.number(),
@@ -47,6 +48,7 @@ const stateSchema = z.object({
 		}),
 	),
 	failUploadAfter: z.number().optional(),
+	failDeleteAfter: z.number().optional(),
 	losePublishResponse: z.boolean().optional(),
 	corruptUpload: z.boolean().optional(),
 });
@@ -73,6 +75,7 @@ export const completeReleaseFn = (names: readonly string[], draft = true) => ({
 	assets: names.map((name) => {
 		const bytes = `immutable bytes: ${name}`;
 		return {
+			id: Number.parseInt(createHash("sha256").update(name).digest("hex").slice(0, 12), 16),
 			name,
 			bytes,
 			size: Buffer.byteLength(bytes),
@@ -103,6 +106,10 @@ export const createReleaseHarnessFn = async () => {
 	});
 	await writeFile(join(root, "calls.jsonl"), "");
 	let assets: Record<string, string[]> = {};
+	let games: Array<{
+		project: string;
+		mode: string;
+	}> = [];
 	const runFn = (job: string, name: string, env: Record<string, string> = {}) => {
 		const script = workflow.jobs[job]?.steps.find((step) => step.name === name)?.run;
 		if (!script) throw new Error(`Missing executable release step: ${job}/${name}`);
@@ -122,6 +129,10 @@ export const createReleaseHarnessFn = async () => {
 					PATH: `${join(root, "bin")}${delimiter}${process.env.PATH}`,
 					SERAKKI_RELEASE_TAG: tag,
 					SERAKKI_RELEASE_ASSETS: JSON.stringify(assets),
+					SERAKKI_RELEASE_GAMES: JSON.stringify(games),
+					SERAKKI_RELEASE_MODES: JSON.stringify([
+						...new Set(games.map((game) => game.mode)),
+					]),
 					GITHUB_OUTPUT: join(root, "output"),
 					GITHUB_RUN_ID: runId,
 					GH_REPO:
@@ -149,6 +160,7 @@ export const createReleaseHarnessFn = async () => {
 	);
 	const plan = planSchema.parse(values);
 	assets = plan.assets;
+	games = plan.games;
 	const callsFn = async () =>
 		z
 			.array(

@@ -335,13 +335,16 @@ jobs:
               [$modes[] | "internal-\($run)-desktop-\(.).tar"] +
               [$games[].project | "internal-\($run)-\(.).serapack"]')
             # Admit all installers before deleting handoffs; retries may find some already deleted.
-            jq -e --argjson expected "$SERAKKI_RELEASE_ASSETS" --argjson handoffs "$handoffs" '
+            if ! jq -e --argjson expected "$SERAKKI_RELEASE_ASSETS" --argjson handoffs "$handoffs" '
               [$expected[][]] as $installers |
               ($installers + $handoffs) as $allowed |
               ([.assets[].name | select(. as $name | $installers | index($name))] | sort) == ($installers | sort) and
               all(.assets[]; (.name as $name | $allowed | index($name)) != null and
                 .state == "uploaded" and .size > 0)
-            ' <<< "$release"
+            ' <<< "$release"; then
+              printf '::error::Release does not contain the complete game/platform installer matrix and only its own handoffs.\n'
+              exit 1
+            fi
             asset_ids=$(jq -r --argjson handoffs "$handoffs" '
               .assets[] | select(.name as $name | $handoffs | index($name)) | .id
             ' <<< "$release")
