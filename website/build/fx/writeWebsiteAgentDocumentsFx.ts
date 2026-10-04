@@ -67,7 +67,9 @@ function readHomeMarkdownFn() {
 		"Serakki Mini is free to download for Windows, Mac and Linux. It plays offline and does not include the Editor.",
 		desktopProductFacts.miniBoundary,
 		"## The full Serakki game",
-		desktopProductFacts.experienceDescription,
+		desktopProductFacts.experienceDescription
+			.map((part) => (typeof part === "string" ? part : part.emphasis))
+			.join(""),
 		desktopProductFacts.experienceFeatures
 			.map((feature) => `- ${feature.title}: ${feature.description}`)
 			.join("\n"),
@@ -109,7 +111,7 @@ function readLlmsIndexFn() {
 		`> ${siteIdentity.description}`,
 		`This file indexes the website's native Markdown references. ${homeProductFacts.experienceStatus} Desktop Editor MCP capabilities are separate from the browser previews.`,
 		"## Product",
-		`- [Serakki homepage reference](${siteIdentity.origin}/index.md): The full game, original worlds, DLC, the Editor, Mini, community worlds, MCP and desktop downloads.`,
+		`- [Serakki homepage reference](${siteIdentity.origin}/index.md): The full game, the original Serakki world, DLC, the Editor, Mini, community worlds, MCP and desktop downloads.`,
 		"## Downloads",
 		miniDownloadPlatforms
 			.map(

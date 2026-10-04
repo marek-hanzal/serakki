@@ -71,7 +71,15 @@ export function SerakkiExperience() {
 					</Hydrate>
 				</div>
 				<div className="experience-offer">
-					<p className="experience-lead">{desktopProductFacts.experienceDescription}</p>
+					<p className="experience-lead">
+						{desktopProductFacts.experienceDescription.map((part) =>
+							typeof part === "string" ? (
+								part
+							) : (
+								<em key={part.emphasis}>{part.emphasis}</em>
+							),
+						)}
+					</p>
 					<ul className="experience-includes">
 						{experienceFeatures.map((feature) => (
 							<li key={feature.title}>

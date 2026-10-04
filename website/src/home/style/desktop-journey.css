@@ -186,6 +186,9 @@
 		letter-spacing: -0.025em;
 		margin: 0 0 28px;
 	}
+	.experience-lead em {
+		font-style: normal;
+	}
 	.experience-includes {
 		list-style: none;
 		margin: 0;

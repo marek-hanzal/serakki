@@ -30,7 +30,7 @@ export const ItemProductionRow = ({
 }: ItemProductionRowProps) => {
 	return (
 		<article
-			className="group/production-row relative isolate px-3 transition-colors duration-300 ease-out data-[ui-clickable=true]:cursor-pointer hover:bg-surface-raised/30"
+			className="group/production-row relative isolate px-3 transition-colors duration-300 ease-out data-[ui-clickable=true]:cursor-pointer data-[ui-clickable=true]:hover:bg-surface-raised/35"
 			{...readDataUiFn({
 				dataUi: "ItemProductionRow",
 				state: {

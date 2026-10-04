@@ -7,13 +7,23 @@ export const desktopProductFacts = {
 		"Discover.",
 	],
 	miniBoundary:
-		"Mini is a complete, compact game with its own content and community worlds. Serakki goes bigger, with original worlds and the Editor.",
-	experienceDescription: "Mini is a complete, compact adventure. Serakki takes you further.",
+		"Mini is a complete, compact game with its own content and community worlds. Serakki goes bigger, with the original Serakki world and the Editor.",
+	experienceDescription: [
+		"Mini is a ",
+		{
+			emphasis: "complete",
+		},
+		", compact adventure. Serakki takes you ",
+		{
+			emphasis: "further",
+		},
+		".",
+	],
 	experienceFeatures: [
 		{
-			title: "Original worlds to explore",
+			title: "The Serakki experience",
 			description:
-				"Discover combinations, small dungeons and puzzles that unlock rare materials.",
+				"One rich world of combinations, small dungeons and puzzles hiding rare materials.",
 		},
 		{
 			title: "Free seasonal & paid DLC",
@@ -21,7 +31,8 @@ export const desktopProductFacts = {
 		},
 		{
 			title: "The World Editor, included",
-			description: "Make your own worlds, rules, creatures and recipes. Then share them.",
+			description:
+				"Create worlds others can play, with your own rules, creatures and recipes.",
 		},
 	],
 	agents: {

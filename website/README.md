@@ -25,7 +25,7 @@ The landing has no top menu. Its footer links the legal pages, community and con
 1. A composed “What… …if?” hero and its illustrated portal. “Merge. Craft. Build. Discover.” states the core activities below the brand. Three equal plum Mini installer buttons occupy a compact paper panel at its foot, with a faint blurred Packed Tent behind them.
 2. A centered “…why?” on plum, with changing cats beside it, links the download panel to the next paper scene with two compact experiments: spark/firewood and Puppy/Fawn, with changing companions.
 3. A compact illustrated chain: grain field → windmill → bakery → fresh bread basket, with short action captions and static arrows between the steps.
-4. A full-game Serakki poster on warm plum with an oversized, blurred Industrial Portal across its background. A large product heading and the pink-maned unicorn rise above the unchanged 700px Board; a treasure chest, haunted castle and architect's studio illustrate original worlds, planned DLC and the included Editor. Short descriptions explain dungeon/puzzle discoveries and free seasonal versus paid DLC. A centered “Coming to Steam” announcement with static gears and “In development” occupies the footer strip. It has no button surface, interaction or store link.
+4. A full-game Serakki poster on warm plum with an oversized, blurred Industrial Portal across its background. A large product heading and the pink-maned unicorn rise above the unchanged 700px Board; a treasure chest, haunted castle and architect's studio illustrate the original Serakki experience, planned DLC and the included Editor. The lead accents “complete” and “further”; short descriptions explain one complex base-game world, dungeon/puzzle discoveries and free seasonal versus paid DLC. A centered “Coming to Steam” announcement with static gears and “In development” occupies the footer strip. It has no button surface, interaction or store link.
 5. The canonical production panel and its scroll-reactive bear, without decorative stitches.
 6. The real browser Editor and the invent → play → share flow on warm paper.
 7. “You & your agent” frames a central illustrated engine and optional desktop Editor MCP tools. The create → play → inspect flow describes generating/importing artwork, authoring a world, playing it with or without the user, and inspecting actual artwork/Board screenshots before adjusting rules.
@@ -34,10 +34,11 @@ The landing has no top menu. Its footer links the legal pages, community and con
 Mini is a free, complete standalone game with its own content and a more compact
 experience than the full Serakki. It can also run community worlds shared by
 Editor authors, as can the full game. Mini does not include the Editor. The full
-game includes the original author-designed Serakki worlds and the Editor, with
-small dungeons and puzzle interactions for discovering rare materials. The full
-game remains in development. Free seasonal DLC and paid DLC are planned beyond
-the base game; do not imply that paid DLC is included in the base purchase.
+game includes one complex, author-designed world that defines the Serakki experience,
+and the Editor. Small dungeons and puzzle interactions belong to that world and
+offer rare materials. The full game remains in development. Further worlds and
+content are planned as free seasonal DLC and paid DLC beyond the base game; do not
+imply that paid DLC is included in the base purchase.
 Steam is the planned store; its panel is informational until the owner supplies the
 store URL. Do not invent availability, price or a store link.
 The browser playground is temporary and does not provide native import,
