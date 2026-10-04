@@ -133,7 +133,7 @@
 		text-shadow: 3px 4px 0 var(--color-paper);
 		transform: rotate(-6deg);
 	}
-	.hero-world > picture > img {
+	.hero-world > img {
 		position: absolute;
 		object-fit: contain;
 		pointer-events: none;

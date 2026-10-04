@@ -1,7 +1,5 @@
 import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import "../style/making-bear.css";
-import { mobileMediaQuery } from "../../viewport/ui/useDesktopViewport";
-import { readMobileArtworkSourcesFn } from "../../artwork/fn/readMobileArtworkSourcesFn";
 import { animate, motion, useMotionValue, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
 
@@ -59,44 +57,32 @@ export function MakingBear({ healed }: { readonly healed: boolean }) {
 			className="making-bear"
 			data-ui="MakingBear"
 		>
-			<picture data-ui="ArtworkImage">
-				<source
-					media={mobileMediaQuery}
-					srcSet={readMobileArtworkSourcesFn(readWebsiteImageSourceFn("animal")).src}
-				/>
-				<motion.img
-					src={readWebsiteImageSourceFn("animal")}
-					width="1254"
-					height="1254"
-					alt=""
-					loading="lazy"
-					decoding="async"
-					style={{
-						opacity: normalOpacity,
-					}}
-				/>
-			</picture>
-			<picture data-ui="ArtworkImage">
-				<source
-					media={mobileMediaQuery}
-					srcSet={
-						readMobileArtworkSourcesFn(readWebsiteImageSourceFn("animal-corrupted")).src
-					}
-				/>
-				<motion.img
-					ref={corruptedRef}
-					src={readWebsiteImageSourceFn("animal-corrupted")}
-					width="1254"
-					height="1254"
-					alt=""
-					loading="lazy"
-					decoding="async"
-					style={{
-						opacity: corruptedOpacity,
-					}}
-					onLoad={() => loaded.set(true)}
-				/>
-			</picture>
+			<motion.img
+				data-ui="ArtworkImage"
+				src={readWebsiteImageSourceFn("animal")}
+				width="1254"
+				height="1254"
+				alt=""
+				loading="lazy"
+				decoding="async"
+				style={{
+					opacity: normalOpacity,
+				}}
+			/>
+			<motion.img
+				data-ui="ArtworkImage"
+				ref={corruptedRef}
+				src={readWebsiteImageSourceFn("animal-corrupted")}
+				width="1254"
+				height="1254"
+				alt=""
+				loading="lazy"
+				decoding="async"
+				style={{
+					opacity: corruptedOpacity,
+				}}
+				onLoad={() => loaded.set(true)}
+			/>
 		</div>
 	);
 }

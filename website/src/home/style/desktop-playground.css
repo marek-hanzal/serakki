@@ -266,14 +266,14 @@
 		height: calc(var(--companion-size) * 1.1);
 		filter: drop-shadow(0 16px 12px #28192e20);
 	}
-	.curiosity-companions [data-ui-layer] > picture > img {
+	.curiosity-companions [data-ui-layer] > img {
 		inset: auto;
 		left: 0;
 		top: 0;
 		width: var(--companion-size);
 		height: var(--companion-size);
 	}
-	.curiosity-companions [data-ui-layer] > picture > [data-ui-artwork="background"] {
+	.curiosity-companions [data-ui-layer] > [data-ui-artwork="background"] {
 		left: calc(var(--companion-size) * 0.74);
 		top: calc(var(--companion-size) * 0.44);
 		width: calc(var(--companion-size) * 0.62);

@@ -51,7 +51,6 @@ export function MobileBear() {
 			>
 				<ArtworkImage
 					src={readWebsiteImageSourceFn("animal")}
-					mobileSizes="min(calc(94vw - 60.16px), 358px)"
 					width="1254"
 					height="1254"
 					loading="lazy"
@@ -67,7 +66,6 @@ export function MobileBear() {
 				<ArtworkImage
 					ref={corruptedRef}
 					src={readWebsiteImageSourceFn("animal-corrupted")}
-					mobileSizes="min(calc(94vw - 60.16px), 358px)"
 					width="1254"
 					height="1254"
 					loading="lazy"

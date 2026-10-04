@@ -15,14 +15,6 @@ export const WebsitePlaygroundSchema = z
 		resources: z.array(
 			ProjectResourceSchema.extend({
 				url: z.string().min(1),
-				renditions: z.array(
-					z
-						.object({
-							width: z.number().int().positive(),
-							url: z.string().min(1),
-						})
-						.strict(),
-				),
 			}),
 		),
 	})

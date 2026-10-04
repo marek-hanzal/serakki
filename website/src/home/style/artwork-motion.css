@@ -1,5 +1,5 @@
 [data-ui="CampArtwork"],
-[data-ui="CampArtwork"] > picture > img {
+[data-ui="CampArtwork"] > img {
 	position: absolute;
 	inset: 0;
 	width: 100%;

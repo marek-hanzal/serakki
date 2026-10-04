@@ -16,7 +16,6 @@ export function ScrollArtwork({
 	initialSource,
 	variants,
 	repeatRandomly,
-	mobileSizes,
 	seenRef,
 	offscreenRef,
 	className,
@@ -29,7 +28,6 @@ export function ScrollArtwork({
 		initialSource,
 		variants,
 		repeatRandomly,
-		mobileSizes,
 		seenRef,
 		offscreenRef,
 	});
@@ -47,7 +45,6 @@ export function ScrollArtwork({
 						artwork={artwork.artwork}
 						loading={loading}
 						fetchPriority={fetchPriority}
-						mobileSizes={mobileSizes}
 						alt={alt}
 					/>
 				)}
@@ -60,13 +57,11 @@ function ArtworkLayer({
 	artwork,
 	loading,
 	fetchPriority,
-	mobileSizes,
 	alt,
 }: {
 	readonly artwork: useScrollArtworkController.Artwork;
 	readonly loading: "eager" | "lazy";
 	readonly fetchPriority?: "high" | "low" | "auto";
-	readonly mobileSizes?: string;
 	readonly alt: string;
 }) {
 	return (
@@ -74,7 +69,6 @@ function ArtworkLayer({
 			{artwork.backgroundSource !== undefined && (
 				<ArtworkImage
 					src={artwork.backgroundSource}
-					mobileSizes={mobileSizes}
 					width="1254"
 					height="1254"
 					alt=""
@@ -84,7 +78,6 @@ function ArtworkLayer({
 			)}
 			<ArtworkImage
 				src={artwork.source}
-				mobileSizes={mobileSizes}
 				width="1254"
 				height="1254"
 				alt={alt}

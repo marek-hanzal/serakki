@@ -32,7 +32,7 @@ from the native Editor, checked in at `public/media/serakki-board-social.png`.
 It is metadata-only and adds no image element or download to the visible page.
 Dimensions and description belong to `siteIdentity`; Mini retains the Unicorn illustration.
 The sitemap includes that preferred image, rather than the decorative rendition inventory.
-Page image filenames use their authored resource titles, exact UIDs and widths.
+Page image filenames use their authored resource titles, exact UIDs.
 Decorative illustrations retain empty alt text; the product character and creator
 portrait describe their actual subjects.
 Each homepage composition uses the visible Serakki wordmark and “Merge. Craft. Build.
@@ -431,8 +431,8 @@ Each role selects exactly one Image whose authored `Title` matches it, such as
 also become resource metadata in Serapack exports; the website reads the same
 source titles directly. Only Images participate, so an Artwork with the same
 title cannot select a page illustration. Extra Images may remain unused.
-UIDs retain resource identity. The website owns rendition limits and layout;
-publication URLs derive from title, UID and width. `animal` and `animal-corrupted`
+UIDs retain resource identity. The website owns compression and layout;
+publication URLs derive from title, UID and published bytes. `animal` and `animal-corrupted`
 are interchangeable normal/corrupted poses.
 
 There are no authored UID maps for boards or lines. The website names its own slots:
@@ -470,33 +470,25 @@ Native Editor exit reloads only this frame; changes last for that document lifet
 
 Large illustrations are Images rather than Artwork so the packer's 512px limit does
 not resize them. The source project also owns the author portrait and Hero.
-`artwork/config/websiteImageWidths.ts` owns the role-specific publication limits shared
-by preparation and page URL selection; the authored project contains no page sizing values.
-`build/fx/writeWebsiteMediaFx.ts` publishes imported AVIF and Ogg/Opus under
-`/media/playground`. All web Artwork and Images are encoded directly from authored
-sources as lossy 4:4:4 AVIF at quality 60 and effort 6, retaining alpha. Board Artwork
-keeps its existing 512px ceiling; runtime Images keep their source dimensions.
-Audio is copied unchanged. The page's existing dimensions remain:
-portals retain 1254px, large scenes use 1024px, props 640px and highlights
-384px. `websiteMobileImageWidths` publishes 128, 256, 384 and 640px candidates,
-capped by each role's desktop width; equal UID/width requests share files.
-`ArtworkImage` uses native width descriptors and the scene's `mobileSizes` hint;
-unchanged scenes retain the 640px ceiling. The existing CSS still owns layout.
-Mobile hero layers, cats, companions, product character and feature icons, bear,
-flying pig and engine declare their existing slot sizes. Offscreen variant decoding
-uses the same candidates and size hint, so it does not fetch the 640px fallback
-before displaying a smaller rendition. Native selection works without JavaScript.
+`build/fx/writeWebsiteMediaFx.ts` publishes one AVIF per imported visual and
+unchanged Ogg/Opus under `/media/playground`. All web Artwork and Images are
+encoded directly from authored sources as lossy 4:4:4 AVIF at quality 60 and
+effort 4, retaining alpha. Board Artwork keeps its existing 512px ceiling;
+Images keep their source dimensions. Landing illustrations, Boards and the
+browser Editor share the same published resource URL. There are no role-specific
+size variants, mobile candidates or `srcset`; CSS owns displayed dimensions.
+`ArtworkImage` renders a native `img`, and offscreen variant decoding loads
+that same source.
 Desktop's secondary hero backdrop and camp use native lazy loading so their hidden
 server-rendered root does not start those downloads on mobile; the primary portals
 remain eager with high fetch priority in both compositions.
 Lazy decorative `ArtworkImage` instances default to low fetch priority; an explicit
-priority still wins. Native markup and JavaScript-free image selection remain intact.
+priority still wins. Native image markup remains available without JavaScript.
 Both discovery compositions pass native lazy loading to the shared `ItemArtwork`,
 including composite layers, so SSR does not preload their below-the-fold images.
-Imported visuals, audio and every page rendition use the SHA-256 of their final
-published bytes in the filename. Preparation returns these exact URLs and the
-per-Image width catalog; desktop selection, mobile `srcset` and offscreen decoding
-consume that catalog instead of reconstructing filenames. A byte change changes
+Imported visuals and audio use the SHA-256 of their final published bytes in the
+filename. Preparation returns one exact URL per resource; both compositions and
+offscreen decoding consume that catalog instead of reconstructing filenames. A byte change changes
 the URL even when UID, Title and dimensions stay the same. Hosting still owns
 cache headers; hashed filenames alone do not enable long-lived immutable caching.
 Unicorn/Icon generate Mini's JPEG illustration, PNG icons and ICO. The social

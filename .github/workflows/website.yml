@@ -51,7 +51,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .out/cache/website-media
-          key: website-media-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'package-lock.json') }}-${{ hashFiles('game/serakki-web/artwork/*.avif', 'game/serakki-web/image/*.avif', 'game/serakki-web/game.json', 'src/game-config-resource/**', 'website/build/fx/prepareWebsiteFx.ts', 'website/build/fx/writeWebsiteMediaFx.ts', 'website/src/artwork/config/websiteImageWidths.ts') }}
+          key: website-media-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'package-lock.json') }}-${{ hashFiles('game/serakki-web/artwork/*.avif', 'game/serakki-web/image/*.avif', 'game/serakki-web/game.json', 'src/game-config-resource/**', 'website/build/fx/prepareWebsiteFx.ts', 'website/build/fx/writeWebsiteMediaFx.ts') }}
           restore-keys: |
             website-media-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'package-lock.json') }}-
       - name: Validate and build static website

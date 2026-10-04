@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { dirname, extname, join } from "node:path";
+import { extname, join } from "node:path";
 import { Effect } from "effect";
 import sharp from "sharp";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -8,11 +8,7 @@ import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/Res
 import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
 import { writeCachedVisualResourceFx } from "~/game-config-resource/fx/writeCachedVisualResourceFx";
 import type { WebsitePlaygroundSchema } from "../../src/playground/schema/WebsitePlaygroundSchema";
-import { WebsiteImagesSchema } from "../../src/playground/schema/WebsiteImagesSchema";
-import {
-	websiteImageWidths,
-	websiteMobileImageWidths,
-} from "../../src/artwork/config/websiteImageWidths";
+import type { WebsiteImagesSchema } from "../../src/playground/schema/WebsiteImagesSchema";
 import { siteIdentity } from "../../src/site-head/config/siteIdentity";
 
 export namespace writeWebsiteMediaFx {
@@ -57,7 +53,10 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 	const publishedResources: WebsitePlaygroundSchema.Type["resources"] = [];
 	for (const resource of sourceResources) {
 		const extension = resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif";
-		const url = `/media/playground/${resource.uid}.${extension}`;
+		const url =
+			resource.type === "image"
+				? readWebsiteImageUrlFn(resource.uid, resource.title)
+				: `/media/playground/${resource.uid}.${extension}`;
 		const target = join(publicRoot, url.slice(1));
 		if (resource.type === "artwork" || resource.type === "image") {
 			const result = yield* writeCompressedImageFx({
@@ -84,55 +83,7 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 			type: resource.type,
 			title: resource.title,
 			...published,
-			renditions: [],
 		});
-	}
-	const publishedByUid = new Map(
-		publishedResources.map((resource) => [
-			resource.uid,
-			resource,
-		]),
-	);
-	const published = new Set<string>();
-	for (const role of WebsiteImagesSchema.keyType.options) {
-		const imageUid = images[role];
-		const renditionWidth = websiteImageWidths[role];
-		const resource = resources.get(imageUid);
-		const publishedResource = publishedByUid.get(imageUid);
-		if (resource?.type !== "image" || publishedResource === undefined)
-			return yield* Effect.fail(new Error(`Website needs Image ${imageUid}.`));
-		for (const width of [
-			renditionWidth,
-			...websiteMobileImageWidths.map((width) => Math.min(renditionWidth, width)),
-		]) {
-			const url = readWebsiteImageUrlFn(imageUid, width, resource.title);
-			if (published.has(url)) continue;
-			published.add(url);
-			const target = join(publicRoot, url.slice(1));
-			yield* Effect.tryPromise({
-				try: () =>
-					mkdir(dirname(target), {
-						recursive: true,
-					}),
-				catch: (cause) => cause,
-			});
-			const result = yield* writeCompressedImageFx({
-				source: resource.path,
-				target,
-				width,
-				cache,
-			});
-			if (result.cacheHit) hits += 1;
-			else misses += 1;
-			const rendition = yield* publishWebsiteMediaFileFx({
-				publicRoot,
-				url,
-			});
-			publishedResource.renditions.push({
-				width,
-				url: rendition.url,
-			});
-		}
 	}
 	yield* Effect.log(
 		`Website media: ${hits} cache hits, ${misses} encoded, ${copies} original copies.`,
@@ -211,8 +162,8 @@ const publishWebsiteMediaFileFx = Effect.fn("writeWebsiteMediaFx.publishWebsiteM
 		}),
 );
 
-/** Authored titles label staging paths; publication appends the exact rendition digest. */
-const readWebsiteImageUrlFn = (uid: string, width: number, title: string): string => {
+/** Authored titles label staging paths; publication appends the exact file digest. */
+const readWebsiteImageUrlFn = (uid: string, title: string): string => {
 	const name =
 		title
 			.normalize("NFKD")
@@ -220,7 +171,7 @@ const readWebsiteImageUrlFn = (uid: string, width: number, title: string): strin
 			.toLowerCase()
 			.replace(/[^a-z0-9]+/g, "-")
 			.replace(/^-|-$/g, "") || "image";
-	return `/media/images/${name}-${encodeURIComponent(uid)}-${width}.avif`;
+	return `/media/playground/${name}-${encodeURIComponent(uid)}.avif`;
 };
 
 const writeCompressedImageFx = Effect.fn("writeWebsiteMediaFx.writeCompressedImageFx")(
@@ -238,7 +189,7 @@ const writeCompressedImageFx = Effect.fn("writeWebsiteMediaFx.writeCompressedIma
 		const recipe = {
 			width,
 			quality: 60,
-			effort: 6,
+			effort: 4,
 			chromaSubsampling: "4:4:4",
 		} as const;
 		return writeCachedVisualResourceFx({

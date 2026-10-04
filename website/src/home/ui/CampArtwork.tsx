@@ -1,8 +1,6 @@
 import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue } from "motion/react";
-import { readMobileArtworkSourcesFn } from "../../artwork/fn/readMobileArtworkSourcesFn";
-import { mobileMediaQuery } from "../../viewport/ui/useDesktopViewport";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 /** Local wall-clock lighting ends when the camp yields to its next scroll illustration. */
@@ -36,10 +34,7 @@ export function CampArtwork() {
 			const image = day ? dayRef.current : (nightRef.current ?? new Image());
 			if (!day && nightRef.current === null && image !== null) {
 				// Daytime visitors do not download the lantern artwork just to keep it transparent.
-				image.src = window.matchMedia(mobileMediaQuery).matches
-					? readMobileArtworkSourcesFn(readWebsiteImageSourceFn("world-lit-base-camp"))
-							.src
-					: readWebsiteImageSourceFn("world-lit-base-camp");
+				image.src = readWebsiteImageSourceFn("world-lit-base-camp");
 			}
 			// Keep the previous layer intact if loading fails or a newer clock reading wins.
 			void image?.decode().then(
@@ -75,47 +70,31 @@ export function CampArtwork() {
 				},
 			})}
 		>
-			<picture data-ui="ArtworkImage">
-				<source
-					media={mobileMediaQuery}
-					srcSet={
-						readMobileArtworkSourcesFn(readWebsiteImageSourceFn("world-base-camp")).src
-					}
-				/>
-				<img
-					ref={dayRef}
-					src={readWebsiteImageSourceFn("world-base-camp")}
+			<img
+				data-ui="ArtworkImage"
+				ref={dayRef}
+				src={readWebsiteImageSourceFn("world-base-camp")}
+				width="1254"
+				height="1254"
+				alt=""
+				decoding="async"
+				loading="lazy"
+				data-ui-lighting="day"
+			/>
+			{nightLoaded && (
+				<motion.img
+					data-ui="ArtworkImage"
+					ref={nightRef}
+					src={readWebsiteImageSourceFn("world-lit-base-camp")}
 					width="1254"
 					height="1254"
 					alt=""
 					decoding="async"
-					loading="lazy"
-					data-ui-lighting="day"
+					data-ui-lighting="night"
+					style={{
+						opacity: nightOpacity,
+					}}
 				/>
-			</picture>
-			{nightLoaded && (
-				<picture data-ui="ArtworkImage">
-					<source
-						media={mobileMediaQuery}
-						srcSet={
-							readMobileArtworkSourcesFn(
-								readWebsiteImageSourceFn("world-lit-base-camp"),
-							).src
-						}
-					/>
-					<motion.img
-						ref={nightRef}
-						src={readWebsiteImageSourceFn("world-lit-base-camp")}
-						width="1254"
-						height="1254"
-						alt=""
-						decoding="async"
-						data-ui-lighting="night"
-						style={{
-							opacity: nightOpacity,
-						}}
-					/>
-				</picture>
 			)}
 		</div>
 	);
