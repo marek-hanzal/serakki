@@ -1,202 +1,323 @@
-import { execFile } from "node:child_process";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
-import { promisify } from "node:util";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { parse } from "yaml";
-import { z } from "zod";
+import {
+	changelog,
+	completeReleaseFn,
+	createReleaseHarnessFn,
+	miniRepo,
+	sourceRepo,
+	tag,
+} from "./releasePublication.test/harness";
 
-const execFileFn = promisify(execFile);
-const workflow = z
-	.object({
-		jobs: z.record(
-			z.string(),
-			z.object({
-				steps: z.array(
-					z.object({
-						name: z.string(),
-						run: z.string().optional(),
-					}),
-				),
-			}),
-		),
-	})
-	.parse(parse(await readFile(".github/workflows/release.yml", "utf8")));
-const stepFn = (job: string, name: string) => {
-	const script = workflow.jobs[job]?.steps.find((step) => step.name === name)?.run;
-	if (!script) throw new Error(`Missing executable release step: ${job}/${name}`);
-	return script;
-};
-let root: string;
-const changelog =
-	"Smaller downloads with `AVIF`, literal $HOME, and český text.\n\n## For players\n\n- Load your world.\n";
-const platforms = [
-	"macos-arm64.dmg",
-	"macos-arm64.zip",
-	"windows-x64.exe",
-	"windows-x64.zip",
-	"linux-x64.AppImage",
-	"linux-arm64.AppImage",
-];
-const assetsFn = (project: string) => [
-	`${project}.serapack`,
-	...platforms.map((platform) => `${project}-${platform}`),
-];
-const runFn = (job: string, name: string, tag: string, token = "test-token") =>
-	execFileFn(
-		"bash",
-		[
-			"-e",
-			"-o",
-			"pipefail",
-			"-c",
-			stepFn(job, name),
-		],
-		{
-			cwd: root,
-			env: {
-				...process.env,
-				PATH: `${join(root, "bin")}${delimiter}${process.env.PATH}`,
-				SERAKKI_RELEASE_TAG: tag,
-				GH_REPO:
-					job === "publish_mini" ? "marek-hanzal/serakki-game" : "marek-hanzal/serakki",
-				GH_TOKEN: token,
-			},
-		},
-	);
-const callFn = async () =>
-	z
-		.object({
-			repo: z.string(),
-			args: z.array(z.string()),
-			files: z.record(z.string(), z.string()),
-			title: z.string(),
-			notes: z.string(),
-		})
-		.parse(JSON.parse(await readFile(join(root, "gh-call.json"), "utf8")));
-
+let harness: Awaited<ReturnType<typeof createReleaseHarnessFn>>;
 beforeEach(async () => {
-	root = await mkdtemp(join(tmpdir(), "serakki-release-"));
-	await mkdir(join(root, "bin"));
-	await mkdir(join(root, "release"));
-	await mkdir(join(root, "changelog"));
-	for (const tag of [
-		"v1.2.3",
-		"v1.2.3-dev.1",
-	])
-		await writeFile(join(root, "changelog", `${tag}.md`), changelog);
-	await writeFile(
-		join(root, "bin/gh"),
-		`#!/usr/bin/env node
-const fs = require("node:fs");
-const args = process.argv.slice(2);
-const notesIndex = args.indexOf("--notes-file");
-const notes = fs.readFileSync(args[notesIndex + 1], "utf8");
-const title = args[args.indexOf("--title") + 1];
-const files = Object.fromEntries(args.filter((arg, index) => index !== notesIndex + 1 && fs.existsSync(arg) && fs.statSync(arg).isFile()).map(arg => [arg, fs.readFileSync(arg, "utf8")]));
-fs.writeFileSync("gh-call.json", JSON.stringify({repo: process.env.GH_REPO, args, files, title, notes}));
-`,
-		{
-			mode: 0o755,
-		},
-	);
-	for (const project of [
-		"serakki",
-		"serakki-mini",
-	]) {
-		for (const asset of assetsFn(project)) {
-			await writeFile(join(root, "release", asset), `immutable bytes: ${asset}`);
-		}
-	}
+	harness = await createReleaseHarnessFn();
 });
-
 afterEach(async () => {
-	await rm(root, {
+	await rm(harness.root, {
 		recursive: true,
 		force: true,
 	});
 });
+const sourceDraftFn = async (draft = true) => {
+	await harness.saveStateFn({
+		releases: {
+			[sourceRepo]: completeReleaseFn(Object.values(harness.plan.assets).flat(), draft),
+		},
+	});
+};
+const downloadMiniFn = () => harness.runFn("publish_mini", "Download Mini release assets");
+const publishMiniFn = (env: Record<string, string> = {}) =>
+	harness.runFn("publish_mini", "Publish Mini GitHub release", env);
+const publishSourceFn = () => harness.runFn("publish_release", "Publish GitHub release");
+const stageMacFn = async () => {
+	const directory = join(harness.root, ".out/desktop/release");
+	await mkdir(directory, {
+		recursive: true,
+	});
+	for (const extension of [
+		"dmg",
+		"zip",
+	])
+		await writeFile(join(directory, `Serakki.${extension}`), `installer ${extension}`);
+	await harness.runFn("package", "Name the installer assets by game", {
+		SERAKKI_RELEASE_PROJECT: "serakki",
+		SERAKKI_RELEASE_PLATFORM: "macos-arm64",
+		SERAKKI_RELEASE_EXTENSIONS: '["dmg","zip"]',
+	});
+};
+const uploadFn = () => harness.runFn("package", "Upload installers directly to release draft");
 
 describe("release publication boundary", () => {
 	it("rejects a missing exact tagged changelog before build planning", async () => {
-		await runFn("plan", "Require release changelog", "v1.2.3-dev.1");
-		await rm(join(root, "changelog/v1.2.3-dev.1.md"));
-		await writeFile(join(root, "changelog/1.2.3-dev.1.md"), changelog);
-		await expect(
-			runFn("plan", "Require release changelog", "v1.2.3-dev.1"),
-		).rejects.toMatchObject({
+		await harness.runFn("plan", "Require release changelog");
+		await rm(join(harness.root, "changelog", `${tag}.md`));
+		await writeFile(join(harness.root, "changelog/1.2.3-dev.1.md"), changelog);
+		await expect(harness.runFn("plan", "Require release changelog")).rejects.toMatchObject({
 			code: 1,
-			stdout: expect.stringContaining("changelog/v1.2.3-dev.1.md"),
+			stdout: expect.stringContaining(`changelog/${tag}.md`),
 		});
 	});
 
-	it("publishes the exact tagged changelog and title to both repositories", async () => {
-		await writeFile(join(root, "changelog/v1.2.3.md"), "Different release body");
-		for (const [job, name] of [
+	it("publishes every native installer to the source draft and copies only exact Mini bytes", async () => {
+		await harness.runFn("plan", "Create or resume release draft");
+		await harness.runFn("plan", "Create or resume release draft");
+		for (const game of harness.plan.games) {
+			for (const platform of harness.plan.platforms) {
+				const directory = join(harness.root, ".out/desktop/release");
+				await mkdir(directory, {
+					recursive: true,
+				});
+				for (const extension of platform.extensions)
+					await writeFile(
+						join(directory, `Serakki.${extension}`),
+						`installer ${game.project}/${platform.artifact}/${extension}`,
+					);
+				await writeFile(join(directory, "game.serapack"), "internal input");
+				await harness.runFn("package", "Name the installer assets by game", {
+					SERAKKI_RELEASE_PROJECT: game.project,
+					SERAKKI_RELEASE_PLATFORM: platform.artifact,
+					SERAKKI_RELEASE_EXTENSIONS: JSON.stringify(platform.extensions),
+				});
+				await uploadFn();
+				await rm(join(harness.root, ".release/packages"), {
+					recursive: true,
+				});
+			}
+		}
+		expect((await harness.stateFn()).releases[sourceRepo]?.draft).toBe(true);
+		await publishSourceFn();
+		await downloadMiniFn();
+		await writeFile(
+			join(harness.root, "release/serakki-mini-dlc-linux-x64.AppImage"),
+			"unrelated game",
+		);
+		await publishMiniFn();
+		const state = await harness.stateFn();
+		const source = state.releases[sourceRepo];
+		const mini = state.releases[miniRepo];
+		expect(source?.assets.map((asset) => asset.name).sort()).toEqual(
+			Object.values(harness.plan.assets).flat().sort(),
+		);
+		expect(mini?.assets).toEqual(
+			source?.assets.filter((asset) =>
+				harness.plan.assets["serakki-mini"]?.includes(asset.name),
+			),
+		);
+		for (const release of [
+			source,
+			mini,
+		])
+			expect(release).toMatchObject({
+				draft: false,
+				title: tag,
+				body: changelog,
+			});
+		const creates = (await harness.callsFn()).filter((call) => call.args[1] === "create");
+		expect(creates).toHaveLength(2);
+		expect(creates[0]?.args).toContain("--verify-tag");
+		expect(creates[1]?.args).not.toContain("--verify-tag");
+		expect(creates[1]?.args).not.toContain("--target");
+	});
+
+	it("rejects missing or ambiguous platform output before uploading a partial distribution", async () => {
+		const directory = join(harness.root, ".out/desktop/release");
+		await mkdir(directory, {
+			recursive: true,
+		});
+		const env = {
+			SERAKKI_RELEASE_PROJECT: "serakki",
+			SERAKKI_RELEASE_PLATFORM: "windows-x64",
+			SERAKKI_RELEASE_EXTENSIONS: '["exe","zip"]',
+		};
+		await writeFile(join(directory, "Serakki.exe"), "installer");
+		await expect(
+			harness.runFn("package", "Name the installer assets by game", env),
+		).rejects.toMatchObject({
+			code: 1,
+			stdout: expect.stringContaining("nonempty zip installer"),
+		});
+		await writeFile(join(directory, "Serakki.exe"), "installer");
+		await writeFile(join(directory, "duplicate.exe"), "another installer");
+		await expect(
+			harness.runFn("package", "Name the installer assets by game", env),
+		).rejects.toMatchObject({
+			code: 1,
+			stdout: expect.stringContaining("nonempty exe installer"),
+		});
+	});
+
+	it("resumes partial uploads in the same draft and refuses to replace published installers", async () => {
+		await harness.runFn("plan", "Create or resume release draft");
+		await stageMacFn();
+		await harness.saveStateFn({
+			...(await harness.stateFn()),
+			failUploadAfter: 1,
+		});
+		await expect(uploadFn()).rejects.toThrow("during upload");
+		expect((await harness.stateFn()).releases[sourceRepo]?.assets).toHaveLength(1);
+		await expect(publishSourceFn()).rejects.toMatchObject({
+			code: 1,
+			stdout: expect.stringContaining("complete game/platform"),
+		});
+		await uploadFn();
+		const state = await harness.stateFn();
+		expect(state.releases[sourceRepo]?.assets).toHaveLength(2);
+		const release = state.releases[sourceRepo];
+		if (!release) throw new Error("Missing draft");
+		release.draft = false;
+		await harness.saveStateFn(state);
+		await expect(uploadFn()).rejects.toThrow();
+		expect(await harness.stateFn()).toEqual(state);
+		await expect(harness.runFn("plan", "Create or resume release draft")).rejects.toMatchObject(
+			{
+				code: 1,
+				stdout: expect.stringContaining("already published"),
+			},
+		);
+	});
+
+	it("rejects another run's draft at planning, upload and finalization before mixing signing outputs", async () => {
+		await sourceDraftFn();
+		await stageMacFn();
+		const before = await harness.stateFn();
+		for (const [job, step] of [
+			[
+				"plan",
+				"Create or resume release draft",
+			],
+			[
+				"package",
+				"Upload installers directly to release draft",
+			],
 			[
 				"publish_release",
 				"Publish GitHub release",
 			],
-			[
-				"publish_mini",
-				"Publish Mini GitHub release",
-			],
 		]) {
-			await runFn(job, name, "v1.2.3-dev.1");
-			const call = await callFn();
-			expect(call.title).toBe("v1.2.3-dev.1");
-			expect(call.notes).toBe(changelog);
+			if (!job || !step) throw new Error("Missing draft owner fixture step");
+			await expect(
+				harness.runFn(job, step, {
+					GITHUB_RUN_ID: "67890",
+				}),
+			).rejects.toMatchObject({
+				code: 1,
+			});
+			expect(await harness.stateFn()).toEqual(before);
 		}
+		await publishSourceFn();
+		expect((await harness.stateFn()).releases[sourceRepo]?.draft).toBe(false);
 	});
 
-	it("retains every game in the source release", async () => {
-		await runFn("publish_release", "Publish GitHub release", "v1.2.3-dev.1");
-		const call = await callFn();
-		expect(call.repo).toBe("marek-hanzal/serakki");
-		expect(Object.keys(call.files).sort()).toEqual(
-			[
-				...assetsFn("serakki"),
-				...assetsFn("serakki-mini"),
-			]
-				.map((asset) => `release/${asset}`)
-				.sort(),
-		);
-		expect(call.args).toContain("--verify-tag");
-		expect(call.args).toContain("--latest");
-		expect(call.args).not.toContain("--prerelease");
-	});
+	it.each([
+		"missing",
+		"extra",
+		"unfinished",
+		"empty",
+	])(
+		"keeps the source draft unpublished when the matrix has an %s asset defect",
+		async (defect) => {
+			await sourceDraftFn();
+			const state = await harness.stateFn();
+			const assets = state.releases[sourceRepo]?.assets;
+			if (!assets?.[0]) throw new Error("Missing fixture assets");
+			if (defect === "missing") assets.pop();
+			if (defect === "extra") {
+				const extra = completeReleaseFn([
+					"serakki.serapack",
+				]).assets[0];
+				if (!extra) throw new Error("Missing extra fixture asset");
+				assets.push(extra);
+			}
+			if (defect === "unfinished") assets[0].state = "starter";
+			if (defect === "empty") assets[0].size = 0;
+			await harness.saveStateFn(state);
+			await expect(publishSourceFn()).rejects.toMatchObject({
+				code: 1,
+				stdout: expect.stringContaining("complete game/platform"),
+			});
+			expect(await harness.stateFn()).toEqual(state);
+		},
+	);
 
-	it("uploads only Mini even when the staging directory also contains the main game", async () => {
-		await writeFile(
-			join(root, "release/serakki-mini-dlc-linux-x64.AppImage"),
-			"private game with a similar prefix",
-		);
-		await runFn("publish_mini", "Publish Mini GitHub release", "v1.2.3-dev.1");
-		const call = await callFn();
-		expect(call.repo).toBe("marek-hanzal/serakki-game");
-		expect(call.files).toEqual(
-			Object.fromEntries(
-				assetsFn("serakki-mini").map((asset) => [
-					`release/${asset}`,
-					`immutable bytes: ${asset}`,
-				]),
-			),
-		);
-		expect(call.args).toContain("--latest");
-		expect(call.args).not.toContain("--prerelease");
-		expect(call.args).not.toContain("--verify-tag");
-		expect(call.args).not.toContain("--target");
-	});
-
-	it("rejects public publication without a complete Mini distribution or token", async () => {
+	it("retries lost source publication responses and failed Mini uploads without replacing published assets", async () => {
+		await sourceDraftFn();
+		await harness.saveStateFn({
+			...(await harness.stateFn()),
+			losePublishResponse: true,
+		});
+		await expect(publishSourceFn()).rejects.toThrow("after publication");
+		await publishSourceFn();
+		await downloadMiniFn();
 		await expect(
-			runFn("publish_mini", "Publish Mini GitHub release", "v1.2.3", ""),
+			publishMiniFn({
+				GH_TOKEN: "",
+			}),
 		).rejects.toThrow("SERAKKI_GAME_RELEASE_TOKEN");
-		await rm(join(root, "release/serakki-mini-linux-arm64.AppImage"));
-		await expect(
-			runFn("publish_mini", "Publish Mini GitHub release", "v1.2.3"),
-		).rejects.toThrow();
-		await expect(readFile(join(root, "gh-call.json"))).rejects.toThrow();
+		await harness.saveStateFn({
+			...(await harness.stateFn()),
+			failUploadAfter: 1,
+		});
+		await expect(publishMiniFn()).rejects.toThrow("during upload");
+		expect((await harness.stateFn()).releases[miniRepo]?.draft).toBe(true);
+		await harness.saveStateFn({
+			...(await harness.stateFn()),
+			losePublishResponse: true,
+		});
+		await expect(publishMiniFn()).rejects.toThrow("after publication");
+		const published = await harness.stateFn();
+		await publishMiniFn();
+		expect(await harness.stateFn()).toEqual(published);
+		const calls = await harness.callsFn();
+		expect(
+			calls.filter((call) => call.repo === sourceRepo && call.args.includes("--draft=false")),
+		).toHaveLength(1);
+		expect(
+			calls.filter((call) => call.repo === miniRepo && call.args[1] === "upload"),
+		).toHaveLength(2);
+	});
+
+	it("rejects changed downloaded Mini bytes before creating a public draft", async () => {
+		await sourceDraftFn(false);
+		await downloadMiniFn();
+		const files = await readdir(join(harness.root, "release"));
+		expect(files.sort()).toEqual(harness.plan.assets["serakki-mini"]?.slice().sort());
+		const file = files[0];
+		if (!file) throw new Error("Missing Mini fixture asset");
+		await writeFile(join(harness.root, "release", file), "corrupted download");
+		await expect(publishMiniFn()).rejects.toMatchObject({
+			code: 1,
+			stdout: expect.stringContaining("Downloaded Mini assets"),
+		});
+		expect((await harness.stateFn()).releases[miniRepo]).toBeUndefined();
+	});
+
+	it("keeps mismatching public uploads unpublished and refuses to overwrite mismatching published assets", async () => {
+		await sourceDraftFn(false);
+		await downloadMiniFn();
+		await harness.saveStateFn({
+			...(await harness.stateFn()),
+			corruptUpload: true,
+		});
+		await expect(publishMiniFn()).rejects.toMatchObject({
+			code: 1,
+			stdout: expect.stringContaining("Public Mini assets"),
+		});
+		const state = await harness.stateFn();
+		const mini = state.releases[miniRepo];
+		if (!mini) throw new Error("Missing public draft");
+		expect(mini.draft).toBe(true);
+		mini.draft = false;
+		delete state.corruptUpload;
+		await harness.saveStateFn(state);
+		await expect(publishMiniFn()).rejects.toMatchObject({
+			code: 1,
+			stdout: expect.stringContaining("Public Mini assets"),
+		});
+		expect(await harness.stateFn()).toEqual(state);
+		expect((await harness.callsFn()).filter((call) => call.args[1] === "upload")).toHaveLength(
+			1,
+		);
 	});
 });

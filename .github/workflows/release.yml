@@ -13,6 +13,10 @@ concurrency:
   group: release-${{ inputs.release_tag }}
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash
+
 env:
   SERAKKI_RELEASE_TAG: ${{ inputs.release_tag }}
   SERAKKI_RELEASE_ISSUER: https://token.actions.githubusercontent.com
@@ -20,13 +24,15 @@ env:
 
 jobs:
   plan:
-    name: Select release games and application modes
+    name: Plan release and prepare unpublished draft
     runs-on: ubuntu-24.04
     permissions:
-      contents: read
+      contents: write
     outputs:
       games: ${{ steps.matrix.outputs.games }}
       modes: ${{ steps.matrix.outputs.modes }}
+      platforms: ${{ steps.matrix.outputs.platforms }}
+      assets: ${{ steps.matrix.outputs.assets }}
     steps:
       - name: Check out release changelog
         uses: actions/checkout@v6
@@ -47,8 +53,43 @@ jobs:
         shell: bash
         run: |
           games='[{"project":"serakki","mode":"game"},{"project":"serakki-mini","mode":"mini"}]'
+          platforms='[
+            {"name":"macOS arm64","os":"macos-15","command":"package-macos","artifact":"macos-arm64","extensions":["dmg","zip"]},
+            {"name":"Windows x64","os":"windows-2025","command":"package-windows","artifact":"windows-x64","extensions":["exe","zip"]},
+            {"name":"Linux x64","os":"ubuntu-24.04","command":"package-linux","artifact":"linux-x64","extensions":["AppImage"]},
+            {"name":"Linux arm64","os":"ubuntu-24.04-arm","command":"package-linux-arm64","artifact":"linux-arm64","extensions":["AppImage"]}
+          ]'
           printf 'games=%s\n' "$games" >> "$GITHUB_OUTPUT"
           printf 'modes=%s\n' "$(jq -c '[.[].mode] | unique' <<< "$games")" >> "$GITHUB_OUTPUT"
+          printf 'platforms=%s\n' "$(jq -c . <<< "$platforms")" >> "$GITHUB_OUTPUT"
+          assets=$(jq -cn --argjson games "$games" --argjson platforms "$platforms" '
+            $games | map(.project as $project | {
+              key: $project,
+              value: [$platforms[] | .artifact as $platform | .extensions[] | "\($project)-\($platform).\(.)"]
+            }) | from_entries')
+          printf 'assets=%s\n' "$assets" >> "$GITHUB_OUTPUT"
+      - name: Create or resume release draft
+        shell: bash
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          draft_title="$SERAKKI_RELEASE_TAG (run $GITHUB_RUN_ID)"
+          if release=$(gh release view "$SERAKKI_RELEASE_TAG" --json isDraft,name); then
+            if [ "$(jq -r .isDraft <<< "$release")" != true ]; then
+              printf '::error::Release %s is already published; retry only failed publication jobs.\n' "$SERAKKI_RELEASE_TAG"
+              exit 1
+            fi
+            if [ "$(jq -r .name <<< "$release")" != "$draft_title" ]; then
+              printf '::error::This draft belongs to another run. Retry that run, or discard its unpublished draft before a fresh dispatch.\n'
+              exit 1
+            fi
+            gh release edit "$SERAKKI_RELEASE_TAG" --draft \
+              --title "$draft_title" --notes-file "changelog/$SERAKKI_RELEASE_TAG.md"
+          else
+            gh release create "$SERAKKI_RELEASE_TAG" --draft --verify-tag \
+              --title "$draft_title" --notes-file "changelog/$SERAKKI_RELEASE_TAG.md"
+          fi
 
   compile:
     name: Compile ${{ matrix.mode }} application
@@ -180,28 +221,12 @@ jobs:
     runs-on: ${{ matrix.platform.os }}
     timeout-minutes: 60
     permissions:
-      contents: read
+      contents: write
     strategy:
       fail-fast: false
       matrix:
         game: ${{ fromJSON(needs.plan.outputs.games) }}
-        platform:
-          - name: macOS arm64
-            os: macos-15
-            command: package-macos
-            artifact: macos-arm64
-          - name: Windows x64
-            os: windows-2025
-            command: package-windows
-            artifact: windows-x64
-          - name: Linux x64
-            os: ubuntu-24.04
-            command: package-linux
-            artifact: linux-x64
-          - name: Linux arm64
-            os: ubuntu-24.04-arm
-            command: package-linux-arm64
-            artifact: linux-arm64
+        platform: ${{ fromJSON(needs.plan.outputs.platforms) }}
     defaults:
       run:
         shell: bash
@@ -266,26 +291,35 @@ jobs:
       - name: Package release artifacts without recompiling
         run: ./Argcfile.sh "${{ matrix.platform.command }}" --reuse-desktop
       - name: Name the installer assets by game
+        env:
+          SERAKKI_RELEASE_PROJECT: ${{ matrix.game.project }}
+          SERAKKI_RELEASE_PLATFORM: ${{ matrix.platform.artifact }}
+          SERAKKI_RELEASE_EXTENSIONS: ${{ toJSON(matrix.platform.extensions) }}
         run: |
           shopt -s nullglob
-          artifacts=(.out/desktop/release/*.dmg .out/desktop/release/*.zip .out/desktop/release/*.exe .out/desktop/release/*.AppImage)
-          test "${#artifacts[@]}" -gt 0
           mkdir -p .release/packages
-          for artifact in "${artifacts[@]}"; do
-            cp "$artifact" ".release/packages/${{ matrix.game.project }}-${{ matrix.platform.artifact }}.${artifact##*.}"
-          done
-      - name: Upload release artifacts
-        uses: actions/upload-artifact@v6
-        with:
-          name: release-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.game.project }}-${{ matrix.platform.artifact }}
-          path: .release/packages/*
-          compression-level: 0
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
+          extensions=$(jq -er '.[]' <<< "$SERAKKI_RELEASE_EXTENSIONS")
+          while IFS= read -r extension; do
+            artifacts=(.out/desktop/release/*."$extension")
+            if [ "${#artifacts[@]}" != 1 ] || [ ! -s "${artifacts[0]}" ]; then
+              printf '::error::Expected exactly one nonempty %s installer.\n' "$extension"
+              exit 1
+            fi
+            mv "${artifacts[0]}" ".release/packages/$SERAKKI_RELEASE_PROJECT-$SERAKKI_RELEASE_PLATFORM.$extension"
+          done <<< "$extensions"
+      - name: Upload installers directly to release draft
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          release=$(gh release view "$SERAKKI_RELEASE_TAG" --json isDraft,name)
+          jq -e --arg title "$SERAKKI_RELEASE_TAG (run $GITHUB_RUN_ID)" \
+            '.isDraft == true and .name == $title' <<< "$release"
+          # Only this matrix cell owns these names; retries may replace unpublished uploads.
+          gh release upload "$SERAKKI_RELEASE_TAG" .release/packages/* --clobber
 
   publish_release:
-    needs: package
+    needs: [plan, package]
     if: ${{ !cancelled() && needs.package.result == 'success' }}
     name: Publish all games to source repository
     runs-on: ubuntu-24.04
@@ -298,30 +332,30 @@ jobs:
           ref: refs/tags/${{ env.SERAKKI_RELEASE_TAG }}
           sparse-checkout: /changelog/
           sparse-checkout-cone-mode: false
-      - name: Download all game release assets
-        uses: actions/download-artifact@v8
-        with:
-          pattern: release-${{ env.SERAKKI_RELEASE_TAG }}-*
-          merge-multiple: true
-          path: release
       - name: Publish GitHub release
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
+          SERAKKI_RELEASE_ASSETS: ${{ needs.plan.outputs.assets }}
         run: |
-          gh release create "$SERAKKI_RELEASE_TAG" \
-            release/*.dmg \
-            release/*.zip \
-            release/*.exe \
-            release/*.AppImage \
-            --verify-tag \
-            --latest \
-            --title "$SERAKKI_RELEASE_TAG" \
-            --notes-file "changelog/$SERAKKI_RELEASE_TAG.md"
+          release=$(gh api "repos/$GH_REPO/releases/tags/$SERAKKI_RELEASE_TAG")
+          if ! jq -e --argjson expected "$SERAKKI_RELEASE_ASSETS" '
+            ([.assets[].name] | sort) == ([$expected[][]] | sort) and
+            all(.assets[]; .state == "uploaded" and .size > 0)
+          ' <<< "$release"; then
+            printf '::error::Release does not contain exactly the complete game/platform installer matrix.\n'
+            exit 1
+          fi
+          # A successful publication whose response was lost must remain safely retryable.
+          if [ "$(jq -r .draft <<< "$release")" = true ]; then
+            test "$(jq -r .name <<< "$release")" = "$SERAKKI_RELEASE_TAG (run $GITHUB_RUN_ID)"
+            gh release edit "$SERAKKI_RELEASE_TAG" --draft=false --latest \
+              --title "$SERAKKI_RELEASE_TAG" --notes-file "changelog/$SERAKKI_RELEASE_TAG.md"
+          fi
 
   publish_mini:
     name: Publish Mini to public repository
-    needs: publish_release
+    needs: [plan, publish_release]
     if: ${{ !cancelled() && needs.publish_release.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
@@ -334,33 +368,69 @@ jobs:
           sparse-checkout: /changelog/
           sparse-checkout-cone-mode: false
       - name: Download Mini release assets
-        uses: actions/download-artifact@v8
-        with:
-          pattern: release-${{ env.SERAKKI_RELEASE_TAG }}-serakki-mini-*
-          merge-multiple: true
-          path: release
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          SERAKKI_RELEASE_ASSETS: ${{ needs.plan.outputs.assets }}
+        run: |
+          release=$(gh api "repos/$GH_REPO/releases/tags/$SERAKKI_RELEASE_TAG")
+          test "$(jq -r .draft <<< "$release")" = false
+          mkdir -p .release
+          jq --argjson expected "$SERAKKI_RELEASE_ASSETS" '
+            [.assets[] | select(.name as $name | $expected["serakki-mini"] | index($name)) |
+              {name, digest, size}] | sort_by(.name)
+          ' <<< "$release" > .release/mini-assets.json
+          names=$(jq -er '.["serakki-mini"][]' <<< "$SERAKKI_RELEASE_ASSETS")
+          patterns=()
+          while IFS= read -r name; do
+            patterns+=(--pattern "$name")
+          done <<< "$names"
+          gh release download "$SERAKKI_RELEASE_TAG" "${patterns[@]}" --dir release
       - name: Publish Mini GitHub release
         env:
           GH_REPO: marek-hanzal/serakki-game
           GH_TOKEN: ${{ secrets.SERAKKI_GAME_RELEASE_TOKEN }}
+          SERAKKI_RELEASE_ASSETS: ${{ needs.plan.outputs.assets }}
         run: |
           : "${GH_TOKEN:?Set the SERAKKI_GAME_RELEASE_TOKEN Actions secret in the source repository.}"
-          artifacts=(
-            release/serakki-mini-macos-arm64.dmg
-            release/serakki-mini-macos-arm64.zip
-            release/serakki-mini-windows-x64.exe
-            release/serakki-mini-windows-x64.zip
-            release/serakki-mini-linux-x64.AppImage
-            release/serakki-mini-linux-arm64.AppImage
+          names=$(jq -er '.["serakki-mini"][]' <<< "$SERAKKI_RELEASE_ASSETS")
+          artifacts=()
+          while IFS= read -r name; do
+            test -s "release/$name"
+            artifacts+=("release/$name")
+          done <<< "$names"
+          expected=$(
+            for artifact in "${artifacts[@]}"; do
+              checksum=$(sha256sum "$artifact")
+              jq -cn --arg name "${artifact##*/}" --arg digest "sha256:${checksum%% *}" \
+                --argjson size "$(wc -c < "$artifact")" '{name: $name, digest: $digest, size: $size}'
+            done | jq -s 'sort_by(.name)'
           )
-          for artifact in "${artifacts[@]}"; do
-            test -f "$artifact"
-          done
-          # This tag belongs to the public repository's own default branch, never the source commit.
-          gh release create "$SERAKKI_RELEASE_TAG" "${artifacts[@]}" \
-            --latest \
-            --title "$SERAKKI_RELEASE_TAG" \
-            --notes-file "changelog/$SERAKKI_RELEASE_TAG.md"
+          if ! jq -e --argjson expected "$expected" '. == $expected' .release/mini-assets.json; then
+            printf '::error::Downloaded Mini assets do not match the source release bytes.\n'
+            exit 1
+          fi
+          if ! gh release view "$SERAKKI_RELEASE_TAG" --json isDraft >/dev/null; then
+            # This tag belongs to the public repository's own default branch, never the source commit.
+            gh release create "$SERAKKI_RELEASE_TAG" --draft \
+              --title "$SERAKKI_RELEASE_TAG" --notes-file "changelog/$SERAKKI_RELEASE_TAG.md"
+          fi
+          release=$(gh api "repos/$GH_REPO/releases/tags/$SERAKKI_RELEASE_TAG")
+          if [ "$(jq -r .draft <<< "$release")" = true ]; then
+            gh release upload "$SERAKKI_RELEASE_TAG" "${artifacts[@]}" --clobber
+            release=$(gh api "repos/$GH_REPO/releases/tags/$SERAKKI_RELEASE_TAG")
+          fi
+          if ! jq -e --argjson expected "$expected" '
+            ([.assets[] | {name, digest, size}] | sort_by(.name)) == $expected and
+            all(.assets[]; .state == "uploaded")
+          ' <<< "$release"; then
+            printf '::error::Public Mini assets do not match the source release bytes.\n'
+            exit 1
+          fi
+          if [ "$(jq -r .draft <<< "$release")" = true ]; then
+            gh release edit "$SERAKKI_RELEASE_TAG" --draft=false --latest \
+              --title "$SERAKKI_RELEASE_TAG" --notes-file "changelog/$SERAKKI_RELEASE_TAG.md"
+          fi
 
   cleanup:
     name: Delete temporary release artifacts

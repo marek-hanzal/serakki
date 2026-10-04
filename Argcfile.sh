@@ -969,8 +969,13 @@ website:preview() {
 	python3 -m http.server "${argc_port:-4173}" --bind 127.0.0.1 --directory .out/website/client
 }
 
-# @cmd Format the repository
+# @cmd Format the repository, optionally filtered by paths
+# @arg filters~ File or directory filters
 format() {
+	if [[ -n "${argc_filters+x}" ]]; then
+		biome format --write "${argc_filters[@]}"
+		return
+	fi
 	biome format --write .
 }
 

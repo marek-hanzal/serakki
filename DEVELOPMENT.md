@@ -96,6 +96,28 @@ source repository publishes applications for every game, while `marek-hanzal/ser
 receives only the Mini application. Configure `SERAKKI_GAME_RELEASE_TOKEN` in the source
 repository with Contents write access only to that public repository.
 
+Release creates or resumes its run's unpublished source draft before compilation. Native
+packaging jobs upload installers directly into that draft; the game/platform matrix
+also defines the exact expected asset names and extensions. Publication requires
+every packaging job to succeed and every expected asset to be fully uploaded and
+nonempty, with no extra assets. Mini downloads only its exact installer names from
+the published source release and checks SHA-256 digests and sizes before publishing
+identical bytes through a public draft.
+
+Failed uploads leave drafts unpublished. Rerun failed jobs while the compiled
+application and signed Serapack handoffs remain available (one-day retention).
+Uploads may replace only draft assets; publication retries verify an already
+published release without replacing its assets. If source publication succeeded
+but Mini failed, rerun the failed Mini job. A fresh dispatch refuses an already
+published source tag before building. Cleanup removes only that run's internal
+Actions artifacts after both publications succeed. Installer files never pass
+through Actions artifacts.
+
+The source draft title includes its run ID until publication sets the tag alone.
+A new dispatch cannot take over another run's unfinished draft: retry the original
+run, or discard its unpublished draft before starting again when handoffs expire.
+This prevents packages from different canonical signing runs from being mixed.
+
 [`ARCHITECTURE.md`](ARCHITECTURE.md#hosted-validation-and-delivery) owns staging,
 hosted validation, caches, and distribution boundaries.
 [`VERSION.md`](VERSION.md) owns compatibility and release provenance; local
