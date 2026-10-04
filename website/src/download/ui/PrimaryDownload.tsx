@@ -1,5 +1,6 @@
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { miniDownloadPlatforms } from "../config/miniDownloadPlatforms";
+import { DownloadLicenseNotice } from "./DownloadLicenseNotice";
 import "../style/primary-download.css";
 
 /** The document's pre-paint platform hint selects native links without hydration. */
@@ -46,6 +47,7 @@ export function PrimaryDownload() {
 					</div>
 				</div>
 			))}
+			<DownloadLicenseNotice />
 		</div>
 	);
 }

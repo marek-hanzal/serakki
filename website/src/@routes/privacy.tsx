@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LegalPlaceholder } from "../legal/ui/LegalPlaceholder";
+import { serakkiPrivacyPolicy } from "../legal/config/serakkiPrivacyPolicy";
+import { PrivacyPolicy } from "../legal/ui/PrivacyPolicy";
 import { readPageHeadFn } from "../site-head/fn/readPageHeadFn";
 
 export const Route = createFileRoute("/privacy")({
@@ -7,7 +8,7 @@ export const Route = createFileRoute("/privacy")({
 		const pageHead = readPageHeadFn(
 			"/privacy/",
 			"Privacy Policy — Serakki",
-			"Privacy information for Serakki.",
+			serakkiPrivacyPolicy.description,
 		);
 		return {
 			...pageHead,
@@ -24,5 +25,5 @@ export const Route = createFileRoute("/privacy")({
 });
 
 function PrivacyPage() {
-	return <LegalPlaceholder title="Privacy Policy" />;
+	return <PrivacyPolicy />;
 }

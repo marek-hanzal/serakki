@@ -1,6 +1,7 @@
 import "../style/download-choices.css";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { miniDownloadPlatforms } from "../config/miniDownloadPlatforms";
+import { DownloadLicenseNotice } from "./DownloadLicenseNotice";
 
 /** Native installer links stay usable before hydration and without a release API request. */
 export function DownloadChoices() {
@@ -61,6 +62,7 @@ export function DownloadChoices() {
 					</article>
 				))}
 			</div>
+			<DownloadLicenseNotice />
 		</div>
 	);
 }

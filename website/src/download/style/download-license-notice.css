@@ -1,0 +1,17 @@
+.download-license-notice {
+	display: block;
+	margin-top: 18px;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--color-muted);
+}
+.download-license-notice a {
+	color: inherit;
+	font-weight: 600;
+	white-space: nowrap;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.download-choices .download-license-notice {
+	color: var(--color-muted-paper);
+}

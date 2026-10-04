@@ -3,7 +3,9 @@ import { dirname, join } from "node:path";
 import { Effect } from "effect";
 import { miniDownloadPlatforms } from "../../src/download/config/miniDownloadPlatforms";
 import { homeProductFacts } from "../../src/home/config/homeProductFacts";
-import { legalPlaceholder } from "../../src/legal/config/legalPlaceholder";
+import { serakkiLicense } from "../../src/legal/config/serakkiLicense";
+import { serakkiPrivacyPolicy } from "../../src/legal/config/serakkiPrivacyPolicy";
+import type { LegalSection } from "../../src/legal/type/LegalSection";
 import { siteIdentity } from "../../src/site-head/config/siteIdentity";
 
 /** Native files work on static hosting; the full reference composes the same page strings. */
@@ -12,8 +14,8 @@ export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocument
 		Effect.tryPromise({
 			try: async () => {
 				const home = readHomeMarkdownFn();
-				const license = readLegalMarkdownFn("License", "/license/");
-				const privacy = readLegalMarkdownFn("Privacy Policy", "/privacy/");
+				const license = readLicenseMarkdownFn();
+				const privacy = readPrivacyMarkdownFn();
 				const documents = [
 					[
 						"llms.txt",
@@ -86,6 +88,7 @@ function readHomeMarkdownFn() {
 		"Agent tools are an optional authoring feature. Artwork generation uses the connected agent's image tools; the Editor's MCP can import artwork, return actual artwork previews and capture Board screenshots.",
 		"MCP connections belong to the desktop Editor. The website's Editor preview uses a temporary in-memory project; it does not provide native project import, Build, filesystem access or an MCP server. The website's Boards are independent sessions; items cannot be transferred between them.",
 		"## Download Serakki Mini",
+		`${serakkiLicense.miniDownloadNotice} [License · ${serakkiLicense.version}](${siteIdentity.origin}/license/index.md).`,
 		miniDownloadPlatforms
 			.map(
 				(platform) =>
@@ -94,14 +97,51 @@ function readHomeMarkdownFn() {
 			.join("\n"),
 		"The Mac downloads are for Apple Silicon (ARM64). Windows downloads are x64. Linux has x64 and ARM64 AppImages. These links resolve the latest published Mini release; the full game is not offered as a download here.",
 		"## Creator and community",
+		`[${siteIdentity.madeIn.label}](${siteIdentity.madeIn.href}).`,
 		`Created by ${siteIdentity.author}.\n\n- [Discord](${siteIdentity.discord})\n- [YouTube](${siteIdentity.youtube})\n- [Contact support](${siteIdentity.contact})`,
 		"## Legal pages",
-		`- [License](${siteIdentity.origin}/license/index.md): ${legalPlaceholder.notice}\n- [Privacy Policy](${siteIdentity.origin}/privacy/index.md): ${legalPlaceholder.notice}`,
+		`- [License](${siteIdentity.origin}/license/index.md): Application end user license agreement.\n- [Privacy Policy](${siteIdentity.origin}/privacy/index.md): ${serakkiPrivacyPolicy.description}`,
 	].join("\n\n");
 }
 
-function readLegalMarkdownFn(title: string, path: string) {
-	return `# ${title}\n\nCanonical page: ${siteIdentity.origin}${path}\n\n${legalPlaceholder.notice}\n\nQuestions? [Contact support](${siteIdentity.contact}).\n\n[Back to Serakki](${siteIdentity.origin}/)`;
+function readLegalSectionsMarkdownFn(sections: readonly LegalSection[]) {
+	return sections.flatMap((section) => [
+		`## ${section.title}`,
+		...section.paragraphs,
+		...(section.items
+			? [
+					section.items.map((item) => `- ${item}`).join("\n"),
+				]
+			: []),
+		...(section.links
+			? [
+					section.links.map((link) => `[${link.label}](${link.href})`).join(" · "),
+				]
+			: []),
+	]);
+}
+
+function readPrivacyMarkdownFn() {
+	return [
+		`# ${serakkiPrivacyPolicy.title}`,
+		`Canonical page: ${siteIdentity.origin}/privacy/`,
+		`Last updated ${serakkiPrivacyPolicy.updatedAt}`,
+		serakkiPrivacyPolicy.summary,
+		...readLegalSectionsMarkdownFn(serakkiPrivacyPolicy.sections),
+		`Privacy contact: [support@serakki.dev](${siteIdentity.contact}).`,
+	].join("\n\n");
+}
+
+function readLicenseMarkdownFn() {
+	return [
+		`# ${serakkiLicense.title}`,
+		`Canonical page: ${siteIdentity.origin}/license/`,
+		`Version ${serakkiLicense.version}`,
+		serakkiLicense.applicationStart,
+		serakkiLicense.summary,
+		...readLegalSectionsMarkdownFn(serakkiLicense.sections),
+		`Contact: [support@serakki.dev](${siteIdentity.contact}). Official community: [Discord](${siteIdentity.discord}). Steam terms: [Steam Subscriber Agreement](https://store.steampowered.com/subscriber_agreement/). Consumer dispute resolution: [ČOI](https://coi.gov.cz/informace-o-adr/).`,
+	].join("\n\n");
 }
 
 function readLlmsIndexFn() {
@@ -112,6 +152,7 @@ function readLlmsIndexFn() {
 		"## Product",
 		`- [Serakki homepage reference](${siteIdentity.origin}/index.md): The full game, the original Serakki world, DLC, the Editor, Mini, community worlds, MCP and desktop downloads.`,
 		"## Downloads",
+		`${serakkiLicense.miniDownloadNotice} [License · ${serakkiLicense.version}](${siteIdentity.origin}/license/index.md).`,
 		miniDownloadPlatforms
 			.map(
 				(platform) =>
@@ -119,6 +160,6 @@ function readLlmsIndexFn() {
 			)
 			.join("\n"),
 		"## Optional",
-		`- [Complete website reference](${siteIdentity.origin}/llms-full.txt): Homepage and both legal pages in one text response.\n- [License](${siteIdentity.origin}/license/index.md): ${legalPlaceholder.notice}\n- [Privacy Policy](${siteIdentity.origin}/privacy/index.md): ${legalPlaceholder.notice}`,
+		`- [Complete website reference](${siteIdentity.origin}/llms-full.txt): Homepage and both legal pages in one text response.\n- [License](${siteIdentity.origin}/license/index.md): Application end user license agreement.\n- [Privacy Policy](${siteIdentity.origin}/privacy/index.md): ${serakkiPrivacyPolicy.description}`,
 	].join("\n\n");
 }

@@ -11,14 +11,17 @@ The public website has three native documents: `/`, `/license/` and `/privacy/`.
 `spa.enabled` is false. Each document has its own prerendered `index.html`, title,
 description, canonical URL and social metadata. Ordinary links work without
 JavaScript; unknown URLs receive a real 404. The former Game, Editor, Agents and
-Download documents are retired. License and Privacy currently contain explicit
-placeholders and are excluded from indexing until their public text is prepared.
+Download documents are retired. License contains the application EULA;
+Privacy describes website hosting, offline applications and voluntary support. Both are excluded from indexing while
+the legal rollout is prepared.
 
 `vite.config.ts` enumerates these three documents; `public/sitemap.xml` uses the
 correct sitemap namespace instead of this Start version's generated namespace.
 `src/@routes` composes domain-owned UI. `site-head/fn/readPageHeadFn.ts` owns SEO;
 `site-shell/ui/SiteShell.tsx` owns the footer and the legal documents' return link.
 The landing has no top menu. Its footer links the legal pages, community and contact.
+The shared footer adds “Proudly made in Karlovy Vary” beside the creator credit,
+linking to the city's official English tourist website on desktop and mobile.
 
 `home/ui/DesktopHome.tsx` owns the desktop journey:
 
@@ -118,7 +121,8 @@ public tree on every dev/build run. Vite publishes them unchanged beside native 
 - `/index.md`: the homepage's factual text reference, with product boundaries,
   Editor/MCP context, installer alternatives and community links. It is a reference,
   not a transcription of visual slogans or the live previews.
-- `/license/index.md` and `/privacy/index.md`: the current legal placeholders.
+- `/license/index.md`: the same application EULA as the native License page.
+- `/privacy/index.md`: the same Privacy Policy as the native Privacy page.
 - `/llms-full.txt`: a convenience compilation of those same three page references.
 
 `site-head/fn/readPageHeadFn.ts` advertises `/llms.txt` with `rel="describedby"`
@@ -131,7 +135,9 @@ runtime. Native static paths work on the existing Pages host; there is no claim 
 mobile and the factual text reference. The compositions share text data, never
 runtime or scroll state; each owns its presentation. `miniDownloadPlatforms`
 remains the installer URL owner;
-`legal/config/legalPlaceholder.ts` supplies the same notice to HTML and Markdown.
+`legal/config/serakkiLicense.ts` owns the application EULA for HTML and
+Markdown. `legal/config/serakkiPrivacyPolicy.ts` owns the Privacy Policy. Both
+use `legal/ui/LegalDocument.tsx` for native sections, contents and reference links.
 `site-head/config/siteIdentity.ts` owns canonical origin, homepage metadata and
 contact/community links. Additional factual context lives in the document renderer
 and must change when those product boundaries change. No files are manually mirrored
@@ -139,9 +145,93 @@ under `website/public`.
 
 These are public content references, not agent instructions, access permissions or
 a ranking guarantee. Existing `robots.txt`, native navigation and canonical HTML
-remain the crawling surface. Legal placeholders remain placeholders; the reference
-does not publish final policies. The internal `/editor-demo/` is not an indexed
+remain the crawling surface.
+The internal `/editor-demo/` is not an indexed
 document or a public MCP endpoint.
+
+## Privacy Policy
+
+`legal/config/serakkiPrivacyPolicy.ts` is the single text owner for HTML and
+Markdown, covering the website, Mini, full game and Editor. It distinguishes
+GitHub's hosting/security logs from developer access, automatic local diagnostic
+files from voluntary sharing, and user-submitted support from telemetry. No consent
+gate, tracking, upload or new retention mechanism is introduced by this notice.
+
+The website's browser audit on 4 October 2026 covered fresh desktop and mobile
+contexts and the Editor preview: requests stayed on the site origin, with no cookies,
+local/session storage, IndexedDB, CacheStorage or service workers. Browser previews
+use memory-only hosts. GitHub Pages documentation separately confirms visitor IP
+logging for security; the owner confirms no access to those logs.
+
+The standard menu export is owned by
+[`exportDiagnosticsBundleFx.ts`](../electron/main/diagnostics/exportDiagnosticsBundleFx.ts):
+a user-chosen local ZIP containing a technical manifest, filtered support logs and
+saves/backups for the last played official game. Community saves, Serapack bytes,
+Editor projects, detailed application/MCP logs and local incident snapshots are
+excluded. [`createDiagnosticLogFx.ts`](../electron/main/diagnostics/createDiagnosticLogFx.ts)
+owns the export whitelist, bounded local rotation and structured-field redaction.
+Do not describe the archive as guaranteed anonymous or the local diagnostic
+directory as equivalent to this filtered export. Nothing is automatically sent.
+
+The owner confirmed Webglobe for the support mailbox. Support correspondence and
+attachments are voluntary but may contain personal data. The policy describes
+purpose-based retention criteria, applicable lawful grounds and rights, and
+external store, community and optional agent/tunnel providers. It does not claim
+to verify the owner's mail-service contract, device security or deletion practices.
+Those operational obligations remain with the controller.
+
+Privacy references checked on 4 October 2026:
+
+- [GDPR, especially Articles 6, 12–13 and 15–21](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679).
+- [GitHub Pages: data collection](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) and [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- [Webglobe Privacy Policy](https://www.webglobe.cz/gdpr), [Discord Privacy Policy](https://discord.com/privacy) and [Steam Privacy Policy](https://store.steampowered.com/privacy_agreement/).
+- [ÚOOÚ: complaints](https://uoou.gov.cz/verejnost/stiznost-na-spravce-nebo-zpracovatele).
+
+## Application license
+
+The application EULA covers Mini, the full game, its Editor and lawfully obtained
+DLC. The provider is Marek Hanzal, a self-employed individual (sole trader)
+registered in the Czech Trade Licensing Register (živnostenský rejstřík). The
+agreement uses singular first-person wording; the owner supplied his business
+identification, VAT identification, business address and legal complaint contact. The agreement uses Czech law while preserving mandatory consumer rights;
+eligible paid consumer disputes with the provider may use ČOI's ADR process.
+It permits inspection/debugging/decompilation, supported world authoring and
+monetized screenshots, gameplay/Editor videos and streams, including the game's
+music and sound effects. It restricts standalone asset distribution (including
+assets captured from the running game), altered official builds, restriction
+bypasses and application redistribution. Mini has no voluntary support; full-game help through email or
+Discord is discretionary. Mandatory consumer remedies, required updates, lawful
+backup/inspection rights, third-party licenses and authorized store features take
+priority over conflicting restrictions. The repository's root `LICENSE` remains
+the separate source-available license and grants no application entitlement.
+
+The agreement is intended to accompany releases from the first public distribution.
+Its version date identifies the text; publication does not establish retroactive
+acceptance for previous downloads or replace an earlier accepted version.
+`download/ui/DownloadLicenseNotice.tsx` puts the same advance acceptance notice and
+versioned native License link beside both desktop download surfaces, including
+their installer/portable alternatives. The factual homepage and `llms.txt` include
+the same notice before their download links. These remain native links, without a
+JavaScript gate or acceptance tracking. Mobile has no installer actions.
+
+Explicit first-run acceptance in Mini and Steam's custom EULA setup remain release
+integration work; this website change does not implement or claim those flows.
+Archive each released version and supply it with its release. Browsing, a footer
+link or downloading without advance notice is not treated as proof of acceptance.
+The Privacy Policy is informational; the download license notice is not consent
+to personal-data processing.
+
+Drafting references checked on 4 October 2026:
+
+- [Factorio terms](https://www.factorio.com/terms-of-service), as a game-license structure example; its mod permissions and broad liability wording are not adopted.
+- [Directive 2009/24/EC, Articles 4–6 and 8](https://eur-lex.europa.eu/eli/dir/2009/24/oj/eng), for software rights and non-waivable exceptions.
+- [ČOI: digital-content defect liability](https://coi.gov.cz/faq/e-odpovednost-podnikatele-za-vady-digitalniho-obsahu-a-sluzby/), for the distinction between voluntary help and mandatory remedies/updates.
+- [Steam Subscriber Agreement](https://store.steampowered.com/subscriber_agreement/), for the separate store relationship and preserved statutory purchase rights.
+- [Directive 2000/31/EC, Article 5](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32000L0031), for provider and VAT-identification information.
+- [ČOI: consumer ADR](https://coi.gov.cz/informace-o-adr/) and [the European Commission's ADR body listing](https://consumer-redress.ec.europa.eu/list-alternative-dispute-resolution-adr-bodies/czechia-ceska-obchodni-inspekce_en), for the scope and contact of consumer dispute resolution.
+
+These references are evidence for the text, not a guarantee of enforceability or
+a substitute for qualified legal review before distribution.
 
 ## Runtime and illustration lifecycle
 

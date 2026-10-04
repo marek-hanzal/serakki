@@ -66,7 +66,15 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 					<a href={siteIdentity.youtube}>YouTube ↗</a>
 					<a href={siteIdentity.discord}>Discord ↗</a>
 					<a href={siteIdentity.contact}>support@serakki.dev</a>
-					<p>Made by {siteIdentity.author}.</p>
+					<div className="footer-maker">
+						<p>Made by {siteIdentity.author}.</p>
+						<a
+							className="footer-origin"
+							href={siteIdentity.madeIn.href}
+						>
+							<span>✦</span> {siteIdentity.madeIn.label} ↗
+						</a>
+					</div>
 				</footer>
 			</div>
 		</>

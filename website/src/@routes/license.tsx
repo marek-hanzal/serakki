@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LegalPlaceholder } from "../legal/ui/LegalPlaceholder";
+import { License } from "../legal/ui/License";
 import { readPageHeadFn } from "../site-head/fn/readPageHeadFn";
 
 export const Route = createFileRoute("/license")({
@@ -24,5 +24,5 @@ export const Route = createFileRoute("/license")({
 });
 
 function LicensePage() {
-	return <LegalPlaceholder title="License" />;
+	return <License />;
 }
