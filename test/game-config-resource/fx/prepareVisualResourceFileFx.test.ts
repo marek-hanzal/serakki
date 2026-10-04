@@ -72,6 +72,7 @@ it.each([
 				source,
 				target,
 				uid: "hero",
+				type: "image",
 			}),
 		);
 		expect(result.path).toBe(target);
@@ -114,6 +115,7 @@ it("admits AVIF without another encoding pass or a temporary copy", async () => 
 			source,
 			target,
 			uid: "hero",
+			type: "image",
 		}),
 	);
 	expect(result).toEqual({
@@ -143,6 +145,7 @@ it("rejects a non-ingestion codec before publishing a target", async () => {
 				source,
 				target,
 				uid: "hero",
+				type: "image",
 			}),
 		),
 	).rejects.toThrow("could not be prepared");

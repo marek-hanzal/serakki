@@ -5,7 +5,6 @@ import { compileGameDirectoryFx } from "~/game-config-compiler/fx/compileGameDir
 import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import { printGameDiagnosticsForCliFx } from "~/serakki-cli/fx/printGameDiagnosticsForCliFx";
-import { prepareSerapackPayloadFx } from "~/serapack-artifact/fx/prepareSerapackPayloadFx";
 
 export namespace ValidateCommand {
 	export interface Props {
@@ -26,23 +25,7 @@ const runValidateUnlockedFx = Effect.fn("runValidateCommandFx.unlocked")(functio
 		diagnostics: result.diagnostics,
 		silent,
 	});
-	const config = yield* assertGameConfigValidFx(result);
-	const identity = result.projectIdentity;
-	if (identity === undefined)
-		return yield* Effect.fail(new Error("Validated game has no project identity."));
-	yield* Effect.scoped(
-		Effect.gen(function* () {
-			const fileSystem = yield* FileSystem.FileSystem;
-			const temporary = yield* fileSystem.makeTempDirectoryScoped();
-			yield* prepareSerapackPayloadFx({
-				input,
-				temporary,
-				config,
-				resources: result.resources,
-				version: identity.version,
-			});
-		}),
-	);
+	yield* assertGameConfigValidFx(result);
 	yield* Console.log(`Validated ${input}.`);
 });
 

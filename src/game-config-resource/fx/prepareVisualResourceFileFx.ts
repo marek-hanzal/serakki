@@ -11,6 +11,7 @@ export namespace prepareVisualResourceFileFx {
 		readonly source: string;
 		readonly target: string;
 		readonly uid: string;
+		readonly type: "artwork" | "image";
 	}
 }
 
@@ -19,6 +20,7 @@ export const prepareVisualResourceFileFx = Effect.fn("prepareVisualResourceFileF
 	source,
 	target,
 	uid,
+	type,
 }: prepareVisualResourceFileFx.Props) {
 	const format = yield* Effect.tryPromise({
 		try: async () => {
@@ -39,6 +41,8 @@ export const prepareVisualResourceFileFx = Effect.fn("prepareVisualResourceFileF
 				throw new Error(
 					`Resource ${uid} must be a bounded static 8-bit PNG, WebP or AVIF.`,
 				);
+			if (type === "artwork" && metadata.width !== metadata.height)
+				throw new Error(`Artwork ${uid} must be square.`);
 			return metadata.format;
 		},
 		catch: (cause) =>

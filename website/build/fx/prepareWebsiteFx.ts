@@ -2,8 +2,10 @@ import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { Clock, Effect } from "effect";
-import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";
-import { extractSerapackFileFx } from "~/serapack-admission/fx/extractSerapackFileFx";
+import { compileGameDirectoryFx } from "~/game-config-compiler/fx/compileGameDirectoryFx";
+import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
+import { GameProjectManifestSchema } from "~/game-config-source/schema/GameProjectManifestSchema";
+import { GameProjectManifestFileName } from "~/game-config-source/constant/GameProjectReference";
 import { readResourceMetadataFx } from "~/game-config-resource/fx/readResourceMetadataFx";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { WebsitePlaygroundSchema } from "../../src/playground/schema/WebsitePlaygroundSchema";
@@ -31,34 +33,35 @@ const readVisualCacheVersionFx = Effect.fn("prepareWebsiteFx.readVisualCacheVers
 		}),
 );
 
-/** Authoring is input only: every shipped gameplay value and binary comes from the canonical pack. */
+/** CLI validation and the website use the same compiler; imported media needs no package round trip. */
 export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	const started = yield* Clock.currentTimeMillis;
 	const projectRoot = resolve("game/serakki-web");
 	const outputRoot = resolve(".out/website-playground");
 	const publicRoot = join(outputRoot, "public");
 	const cacheRoot = resolve(".out/cache/website-media");
-	const normalizationVersion = yield* readVisualCacheVersionFx([
-		"src/game-config-resource/fx/normalizeVisualResourceFileFx.ts",
-		"src/game-config-resource/fx/validateAvifResourceFileFx.ts",
-		"src/game-config-resource/fx/writeCachedVisualResourceFx.ts",
-		"src/game-config-resource/fn/hasSupportedVisualDimensionsFn.ts",
-		"src/game-config-resource/constant/ArtworkLimits.ts",
-		"src/game-config-resource/constant/VisualResourceLimits.ts",
-	]);
 	const renditionVersion = yield* readVisualCacheVersionFx([
+		"src/game-config-resource/fx/resizeVisualResourceFileFx.ts",
+		"src/game-config-resource/fx/writeCachedVisualResourceFx.ts",
+		"src/game-config-resource/constant/ArtworkLimits.ts",
 		"website/build/fx/writeWebsiteMediaFx.ts",
 	]);
-	const packStarted = yield* Clock.currentTimeMillis;
-	const artifact = yield* packDirectoryFx({
+	const compilation = yield* compileGameDirectoryFx({
 		input: projectRoot,
-		visualCache: {
-			directory: join(cacheRoot, "packed"),
-			version: normalizationVersion,
-		},
 	});
-	const packFinished = yield* Clock.currentTimeMillis;
-	yield* Effect.log(`Website preparation: pack ${packFinished - packStarted} ms.`);
+	const config = yield* assertGameConfigValidFx(compilation);
+	const identity = compilation.projectIdentity;
+	if (identity === undefined)
+		return yield* Effect.fail(new Error("Website project has no identity."));
+	const manifest = yield* Effect.tryPromise({
+		try: async () =>
+			GameProjectManifestSchema.parse(
+				JSON.parse(await readFile(join(projectRoot, GameProjectManifestFileName), "utf8")),
+			),
+		catch: (cause) => cause,
+	});
+	const compiled = yield* Clock.currentTimeMillis;
+	yield* Effect.log(`Website preparation: validation ${compiled - started} ms.`);
 	yield* Effect.tryPromise({
 		try: async () => {
 			await rm(outputRoot, {
@@ -75,55 +78,62 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 		catch: (cause) => cause,
 	});
 	yield* writeWebsiteAgentDocumentsFx(publicRoot);
-	const extractionStarted = yield* Clock.currentTimeMillis;
-	const pack = yield* extractSerapackFileFx({
-		serapackPath: artifact.serapack,
-		expectedPackageId: "serakki-web",
-		outputRoot: join(outputRoot, "unpacked"),
-	});
-	const extractionFinished = yield* Clock.currentTimeMillis;
-	yield* Effect.log(
-		`Website preparation: extraction ${extractionFinished - extractionStarted} ms.`,
-	);
 	const bindings = yield* Effect.try({
-		try: () => WebsiteBindingsSchema.parse(JSON.parse(pack.config.meta.introduction ?? "")),
+		try: () => WebsiteBindingsSchema.parse(JSON.parse(config.meta.introduction ?? "")),
 		catch: (cause) =>
 			new Error("Serakki Web Introduction must contain the website bindings JSON.", {
 				cause,
 			}),
 	});
+	const mediaStarted = yield* Clock.currentTimeMillis;
+	yield* writeWebsiteMediaFx({
+		config,
+		resources: compilation.resources,
+		publicRoot,
+		images: bindings.images,
+		cache: {
+			directory: join(cacheRoot, "renditions"),
+			version: renditionVersion,
+		},
+	});
+	const mediaFinished = yield* Clock.currentTimeMillis;
+	yield* Effect.log(`Website preparation: media ${mediaFinished - mediaStarted} ms.`);
 	const resources: WebsitePlaygroundSchema.Type["resources"] = [];
-	for (const resource of pack.resources) {
+	for (const resource of compilation.resources) {
 		const metadata = yield* readResourceMetadataFx(
 			join(projectRoot, resource.type, `${resource.uid}.json`),
 		);
-		const version = yield* Effect.tryPromise({
-			try: async () =>
-				createHash("sha256")
-					.update(await readFile(resource.path))
-					.digest("hex"),
+		const url = `/media/playground/${resource.uid}.${resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif"}`;
+		const published = join(publicRoot, url.slice(1));
+		const body = yield* Effect.tryPromise({
+			try: () => readFile(published),
 			catch: (cause) => cause,
 		});
+		const version = createHash("sha256").update(body).digest("hex");
 		resources.push({
 			uid: resource.uid,
 			type: resource.type,
 			title: metadata.title,
-			size: resource.size,
+			size: body.byteLength,
 			version,
-			url: `/media/playground/${resource.uid}.${resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif"}`,
+			url,
 		});
 	}
 	const data = yield* Effect.try({
 		try: () => {
 			const data = WebsitePlaygroundSchema.parse({
 				...bindings,
-				config: pack.config,
+				config,
 				resources,
-				version: parseVersionFn(pack.version),
-				projectRevision: pack.projectRevision,
+				version: parseVersionFn(identity.version),
+				projectRevision: manifest.revision,
 			});
 			for (const [role, imageUid] of Object.entries(data.images)) {
-				if (!pack.resources.some(({ uid, type }) => uid === imageUid && type === "image"))
+				if (
+					!compilation.resources.some(
+						({ uid, type }) => uid === imageUid && type === "image",
+					)
+				)
 					throw new Error(
 						`Website Image role ${role} references missing Image ${imageUid}.`,
 					);
@@ -151,24 +161,12 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 		});
 		if (issue !== undefined) yield* Effect.logWarning(issue);
 	}
-	const mediaStarted = yield* Clock.currentTimeMillis;
-	yield* writeWebsiteMediaFx({
-		pack,
-		publicRoot,
-		images: data.images,
-		cache: {
-			directory: join(cacheRoot, "renditions"),
-			version: renditionVersion,
-		},
-	});
-	const mediaFinished = yield* Clock.currentTimeMillis;
-	yield* Effect.log(`Website preparation: media ${mediaFinished - mediaStarted} ms.`);
 	yield* Effect.tryPromise({
 		try: () => writeFile(join(outputRoot, "data.json"), `${JSON.stringify(data)}\n`),
 		catch: (cause) => cause,
 	});
 	yield* Effect.log(
-		`Website playground: ${pack.resources.length} packed resources, ${artifact.bytes} bytes.`,
+		`Website playground: ${resources.length} source resources, ${resources.reduce((total, resource) => total + resource.size, 0)} bytes.`,
 	);
 	const finished = yield* Clock.currentTimeMillis;
 	yield* Effect.log(`Website preparation: total ${finished - started} ms.`);

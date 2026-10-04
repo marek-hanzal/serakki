@@ -5,7 +5,7 @@ import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { WebsiteBindingsSchema } from "./WebsiteBindingsSchema";
 
-/** Web placement references accompany canonical packed gameplay and resource bytes. */
+/** Web placement references accompany canonical compiled gameplay and published resource bytes. */
 export const WebsitePlaygroundSchema = WebsiteBindingsSchema.extend({
 	config: GameConfigSchema,
 	version: VersionPartsSchema,

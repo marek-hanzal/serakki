@@ -6,7 +6,6 @@ import { Effect } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 
 import { prepareEditorAudioFileFx } from "~/audio-authoring/fx/prepareEditorAudioFileFx";
-import { validateArtworkAvifFileFx } from "~/game-config-resource/fx/validateArtworkAvifFileFx";
 import { prepareVisualResourceFileFx } from "~/game-config-resource/fx/prepareVisualResourceFileFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
@@ -77,11 +76,8 @@ const prepareVisualFilesFx = Effect.fn("prepareVisualFilesFx")(function* (
 					source: file.path,
 					target: join(temporaryRoot, `${index}.avif`),
 					uid,
+					type,
 				}).pipe(Effect.mapError((cause) => failFn(cause.message, cause)));
-				if (type === "artwork")
-					yield* validateArtworkAvifFileFx(prepared.path, uid).pipe(
-						Effect.mapError((cause) => failFn(cause.message, cause)),
-					);
 				return {
 					uid,
 					type,

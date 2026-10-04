@@ -125,19 +125,19 @@ builds remain unsigned Community without release configuration.
 
 ## Website
 
-`game/serakki-web` is the website's authored project. Edit it in the Editor; the web
-build automatically creates `game/serakki-web/build/serakki-web.serapack`, validates
-and extracts it, then generates browser content and media under
-`.out/website-playground`. Both desktop and mobile use its illustrations; interactive
-Boards, production and the browser Editor retain the packed gameplay catalog.
-Unchanged visual resources reuse normalized AVIF and page renditions from
-`.out/cache/website-media`. Cache identity includes source bytes, conversion
-parameters, the current conversion source and Sharp/codec versions. Missing or
-damaged entries are encoded again; every run still compiles, validates and extracts
-the current Serapack. Delete this cache to measure a cold preparation. Preparation
-logs pack, extraction and media durations plus conversion cache hit/miss counts.
+`game/serakki-web` is the website's authored project. Edit it in the Editor. Web
+preparation runs the same config compiler/reference validation as `game validate`,
+then publishes browser input and media directly from the project under
+`.out/website-playground`; it never creates or extracts a Serapack. Both desktop
+and mobile use its illustrations; Boards, production and the browser Editor use
+the compiled gameplay catalog. Imported media is trusted. Only Board Artwork
+above 512px and page Images above their layout's width are resized, using lossless
+AVIF without another lossy compression pass. Already-small visuals and audio are
+copied unchanged. Resized outputs reuse `.out/cache/website-media/renditions`,
+keyed by source bytes, recipe, resize source and Sharp/codec versions. Preparation
+logs validation, media and total durations plus resize hit/miss/copy counts.
 
-- `argc website:prepare` rebuilds the project and generates web input/media.
+- `argc website:prepare` validates the project and generates web input/media.
 - `argc website:dev` prepares that input and starts Vite on http://127.0.0.1:4173/.
 - `argc website:format` formats only website source and build tooling.
 - `argc website:build` prepares input, prerenders the three public documents, builds

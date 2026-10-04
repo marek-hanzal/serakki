@@ -314,12 +314,13 @@ Decorative props have no ambient movement. Footer lighting is static.
 ## Authored playground and media
 
 [`game/serakki-web`](../game/serakki-web/README.md) is the only authored game input.
-The website builds and extracts its Serapack using canonical application owners;
-it does not change the application or package format. The admitted config, resource
-catalog, version/revision and web bindings become `.out/website-playground/data.json`,
-injected into both browser builds. The landing never downloads or unpacks the archive.
-Only resource-library display titles come from project sidecars. All gameplay
-values and every visual/audio binary come from the built Serapack.
+The website compiles and validates its authored project through the same application
+owners as CLI `game validate`, without creating or extracting a Serapack. The
+compiled config, resource catalog, version/revision and web bindings become
+`.out/website-playground/data.json`, injected into both browser builds. Gameplay
+values come from the canonical compiler; media comes directly from imported
+project resources. Resource-library titles come from project sidecars. Published
+resource sizes and content versions describe the actual served bytes.
 
 The project's **Introduction** holds the web-only JSON contract:
 
@@ -368,21 +369,22 @@ Large illustrations are Images rather than Artwork so the packer's 512px limit d
 not resize them. The source project also owns the author portrait and Hero.
 `artwork/config/websiteImageWidths.ts` owns the role-specific publication limits shared
 by preparation and page URL selection; Introduction contains no sizing values.
-`build/fx/writeWebsiteMediaFx.ts` publishes original packed AVIF and Ogg/Opus under
-`/media/playground`. Page images use original AVIF bytes when small enough, otherwise
-bounded quality-70, effort-4, 4:4:4 renditions with alpha. Portals retain 1254px,
-large scenes use 1024px, props 640px and highlights 384px. Native picture selection
-uses mobile renditions capped at 640px; equal UID/width requests share files. The
-separate renditions never feed back into authoring or runtime resources. Hero/Icon
-roles generate social JPEG, PNG icons and ICO. Sharp runs only at build time.
-Normalized pack visuals and resized page AVIF share the content-addressed conversion
-capability in `src/game-config-resource/fx/writeCachedVisualResourceFx.ts`. Website
-preparation opts into `.out/cache/website-media/packed` and `renditions`, outside the
-recreated playground tree. Keys bind source bytes, conversion parameters, conversion
-source and Sharp/codec versions; cached output checksums reject damaged entries.
-Cache misses encode normally. Every preparation still compiles, validates and
-extracts the current Serapack, and logs phase durations plus conversion hit/miss
-counts. Already-small page images remain direct copies of original packed bytes.
+`build/fx/writeWebsiteMediaFx.ts` publishes imported AVIF and Ogg/Opus under
+`/media/playground`. Board Artwork above 512px is resized; smaller Artwork, Images
+and audio are copied unchanged. Page images use exact source bytes when already
+small enough, otherwise lossless 4:4:4 AVIF resized directly from the source with
+effort 1. Portals retain 1254px, large scenes use 1024px, props 640px and highlights
+384px. Native picture selection caps mobile renditions at 640px; equal UID/width
+requests share files. Hero/Icon generate social JPEG, PNG icons and ICO. These
+presentation formats and sizes never feed back into authored resources.
+The shared `src/game-config-resource/fx/resizeVisualResourceFileFx.ts` owns resize
+and unchanged-copy behavior; media admission belongs only to CLI and Editor
+imports. Its content-addressed resize cache lives in
+`.out/cache/website-media/renditions`, outside the recreated playground tree.
+Keys bind source bytes, target width, resize source and Sharp/codec versions;
+cached checksums detect damaged derived entries without revalidating media.
+Every preparation still compiles and validates config/references and logs
+phase durations plus resize hit/miss/copy counts.
 
 Board presentation always uses the live canonical session. A fixed frame and one
 loading message reserve space until admission; no screenshot or generated poster stands

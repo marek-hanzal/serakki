@@ -118,14 +118,20 @@ describe("game pack CLI", () => {
 		expect(packed.stdout).toContain("Building Serapack");
 	}, 30_000);
 
-	it("rejects corrupt visual bytes even when trusted packing still needs to encode them", async () => {
+	it("trusts imported Image bytes during config validation and packing", async () => {
 		const root = await harness.createExternalProject("cli-media-admission");
 		await writeFile(join(root, "image", "broken.avif"), "not a AVIF");
 		await writeFile(join(root, "image", "broken.json"), '{"title":"Broken"}');
 
-		await expect(runValidate(root)).rejects.toBeDefined();
-		await expect(runPack(root)).rejects.toBeDefined();
-		await expect(runPack(root, false, true)).rejects.toBeDefined();
+		await expect(runValidate(root)).resolves.toMatchObject({
+			stdout: expect.stringContaining("Validated"),
+		});
+		await expect(runPack(root)).resolves.toMatchObject({
+			stdout: expect.stringContaining("Building Serapack"),
+		});
+		await expect(runPack(root, false, true)).resolves.toMatchObject({
+			stdout: expect.stringContaining("Building Serapack"),
+		});
 	}, 30_000);
 
 	it("skips semantic checks only when pack is explicitly trusted", async () => {

@@ -115,7 +115,6 @@ const packDirectoryUnlockedFx = Effect.fn("packDirectoryFx.unlocked")(function* 
 			config,
 			resources: compilation.resources,
 			version: identity.version,
-			skipValidation,
 			visualCache,
 		});
 		const stagedSerapack = path.join(temporary, filename);

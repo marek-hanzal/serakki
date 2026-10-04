@@ -37,6 +37,7 @@ it("rejects WebP bytes disguised as canonical AVIF", async () => {
 
 it("decodes the pixel body instead of admitting only readable AVIF metadata", async () => {
 	const path = join(root, "truncated.avif");
+	const source = join(root, "complete.avif");
 	const pixels = Buffer.from(
 		Array.from(
 			{
@@ -57,8 +58,8 @@ it("decodes the pixel body instead of admitting only readable AVIF metadata", as
 			chromaSubsampling: "4:4:4",
 			effort: 0,
 		})
-		.toFile(path);
-	const complete = await readFile(path);
+		.toFile(source);
+	const complete = await readFile(source);
 	const bytes = complete.subarray(0, complete.byteLength - 64);
 	await writeFile(path, bytes);
 	expect(await sharp(path).metadata()).toMatchObject({

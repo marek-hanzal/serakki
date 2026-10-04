@@ -1,10 +1,7 @@
-import { stat } from "node:fs/promises";
 import { Effect } from "effect";
 import sharp from "sharp";
 
 import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
-import { VisualResourceLimits } from "~/game-config-resource/constant/VisualResourceLimits";
-import { hasSupportedVisualDimensionsFn } from "~/game-config-resource/fn/hasSupportedVisualDimensionsFn";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 
 export namespace readArtworkPreviewFx {
@@ -44,23 +41,7 @@ export const readArtworkPreviewFx = Effect.fn("readArtworkPreviewFx")(function* 
 		);
 	const bytes = yield* Effect.tryPromise({
 		try: async () => {
-			const source = await stat(location.path);
-			if (source.size > VisualResourceLimits.maxBytes)
-				throw new Error("Artwork source exceeds the AVIF byte limit.");
-			const input = {
-				limitInputPixels: VisualResourceLimits.maxPixels,
-			};
-			const metadata = await sharp(location.path, input).metadata();
-			if (
-				metadata.format !== "heif" ||
-				metadata.compression !== "av1" ||
-				metadata.depth !== "uchar" ||
-				(metadata.pages ?? 1) !== 1 ||
-				!hasSupportedVisualDimensionsFn(metadata) ||
-				metadata.width !== metadata.height
-			)
-				throw new Error("Artwork source must decode as a supported square AVIF.");
-			return sharp(location.path, input)
+			return sharp(location.path)
 				.toColourspace("srgb")
 				.ensureAlpha()
 				.resize({

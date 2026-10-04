@@ -1,9 +1,8 @@
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
 import sharp from "sharp";
-import { VisualResourceLimits } from "../constant/VisualResourceLimits";
 
 export namespace writeCachedVisualResourceFx {
 	export interface Cache {
@@ -25,11 +24,7 @@ export const writeCachedVisualResourceFx = Effect.fn("writeCachedVisualResourceF
 	({ source, target, cache, recipe, encodeFn }: writeCachedVisualResourceFx.Props) =>
 		Effect.tryPromise({
 			try: async () => {
-				if ((await stat(source)).size > VisualResourceLimits.maxBytes)
-					throw new Error("Visual cache source exceeds the byte limit.");
 				const input = await readFile(source);
-				if (input.byteLength > VisualResourceLimits.maxBytes)
-					throw new Error("Visual cache source exceeds the byte limit.");
 				const key = createHash("sha256")
 					.update(
 						JSON.stringify([
@@ -43,27 +38,17 @@ export const writeCachedVisualResourceFx = Effect.fn("writeCachedVisualResourceF
 				const cached = join(cache.directory, `${key}.avif`);
 				const checksum = `${cached}.sha256`;
 				let output: Buffer | undefined;
-				// Cache damage and misses never relax source admission or prevent a fresh conversion.
+				// A damaged derived entry is disposable; source media was admitted at import.
 				try {
-					if (
-						(await stat(cached)).size <= VisualResourceLimits.maxBytes &&
-						(await stat(checksum)).size === 64
-					) {
-						const expected = await readFile(checksum, "utf8");
-						const candidate = await readFile(cached);
-						if (
-							candidate.byteLength <= VisualResourceLimits.maxBytes &&
-							createHash("sha256").update(candidate).digest("hex") === expected
-						)
-							output = candidate;
-					}
+					const expected = await readFile(checksum, "utf8");
+					const candidate = await readFile(cached);
+					if (createHash("sha256").update(candidate).digest("hex") === expected)
+						output = candidate;
 				} catch {
-					// The cache is disposable; the owned target write remains fallible below.
+					// Missing entries fall through to the owned resize.
 				}
 				const cacheHit = output !== undefined;
 				output ??= await encodeFn(input);
-				if (output.byteLength > VisualResourceLimits.maxBytes)
-					throw new Error("Visual cache output exceeds the byte limit.");
 				await writeFile(target, output, {
 					flag: "wx",
 				});

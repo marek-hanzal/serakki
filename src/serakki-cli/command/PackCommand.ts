@@ -82,7 +82,7 @@ export const PackCommand = ({ input, name = "pack" }: PackCommand.Props) =>
 			skipValidation: Flag.Boolean("skip-validation").pipe(
 				Flag.withDefault(false),
 				Flag.withDescription(
-					"Trust a prior validation of these exact sources and skip semantic and media checks.",
+					"Trust a prior validation of these exact sources and skip semantic and resource-reference checks.",
 				),
 			),
 		},

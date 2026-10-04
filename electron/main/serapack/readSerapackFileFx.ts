@@ -1,4 +1,3 @@
-import { VisualResourceLimits } from "~/game-config-resource/constant/VisualResourceLimits";
 import { open } from "node:fs/promises";
 import { createVisualThumbnailFx } from "~/game-config-resource/fx/createVisualThumbnailFx";
 import { Effect, type FileSystem } from "effect";
@@ -46,8 +45,7 @@ export const readSerapackFileFx = Effect.fn("readSerapackFileFx")(
 				(resource) =>
 					includeIcon &&
 					resource.uid === config.resources.icon &&
-					resource.type === "artwork" &&
-					resource.length <= VisualResourceLimits.maxBytes,
+					resource.type === "artwork",
 			);
 			const iconUrl =
 				icon === undefined

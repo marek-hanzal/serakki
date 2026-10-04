@@ -231,8 +231,7 @@ describe("importEditorResourceFilesFx", () => {
 					},
 				}).pipe(Effect.provide(NodeServices.layer)),
 			),
-		).rejects.toMatchObject({
-			message: expect.stringContaining("square AVIF"),
-		});
+		).rejects.toThrow();
+		expect(repository.upsertResourceFilesFx).toHaveBeenCalledTimes(2);
 	});
 });

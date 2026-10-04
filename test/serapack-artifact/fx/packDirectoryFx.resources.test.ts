@@ -185,7 +185,7 @@ describe("packDirectoryFx resource isolation", () => {
 			}).pipe(Effect.provide(NodeServices.layer)),
 	);
 
-	it.effect("keeps the previous artifact when the copied resource fails admission", () =>
+	it.effect("keeps the previous artifact when the Artwork resize operation fails", () =>
 		Effect.gen(function* () {
 			const fileSystem = yield* FileSystem.FileSystem;
 			const path = yield* Path.Path;
@@ -194,7 +194,7 @@ describe("packDirectoryFx resource isolation", () => {
 				input,
 			});
 			const previousBytes = yield* fileSystem.readFile(previous.serapack);
-			const source = path.join(input, "image", "hero.avif");
+			const source = path.join(input, "artwork", "item-water.avif");
 			yield* fileSystem.writeFileString(source, "incomplete external AVIF save");
 			const result = yield* Effect.result(
 				packDirectoryFx({

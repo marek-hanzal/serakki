@@ -1,12 +1,13 @@
 # Serakki Web
 
 This standalone Mini project owns the website's authored gameplay, Images,
-Artwork and Music. Builds pack it through the canonical Serapack owners; the
-website consumes only the resulting config and resources.
+Artwork and Music. The website uses the canonical config compiler and reference
+validation directly, then publishes imported source media with only target-size
+resizing. Website preparation never creates or extracts a Serapack.
 
 Project → Introduction contains only `images` (role → Image UID) and
 `discoveries` (ordered Item UIDs). Rendition sizing belongs to the website.
-The gallery consumes packed Item titles, default Artwork layers and scale.
+The gallery consumes compiled Item titles, default Artwork layers and scale.
 
 The website selects exactly one Template with each title:
 

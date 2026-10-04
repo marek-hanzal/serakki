@@ -928,7 +928,7 @@ package-linux-arm64() {
 	package_linux_artifacts arm64
 }
 
-# @cmd Build and extract the authored website playground and prepare web media
+# @cmd Validate the authored website project and prepare browser input/media
 website:prepare() {
 	tsx website/build/main.ts
 }

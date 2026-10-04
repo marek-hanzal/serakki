@@ -1,6 +1,5 @@
 import { stat } from "node:fs/promises";
 import { Effect, FileSystem, Path } from "effect";
-import { match } from "ts-pattern";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -8,15 +7,14 @@ import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameReso
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import type { writeCachedVisualResourceFx } from "~/game-config-resource/fx/writeCachedVisualResourceFx";
-import { normalizeVisualResourceFileFx } from "~/game-config-resource/fx/normalizeVisualResourceFileFx";
-import { validateOggOpusFileFx } from "~/game-config-resource/fx/validateOggOpusFileFx";
+import { resizeVisualResourceFileFx } from "~/game-config-resource/fx/resizeVisualResourceFileFx";
+import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
 
 export namespace stageSerapackResourcesFx {
 	export interface Props {
 		readonly config: GameConfigSchema.Type;
 		readonly resources: ReadonlyArray<ResourceDescriptorSchema.Type>;
 		readonly targetDirectory: string;
-		readonly skipValidation?: boolean;
 		readonly visualCache?: writeCachedVisualResourceFx.Cache;
 	}
 
@@ -36,12 +34,11 @@ const readStagedLengthFx = Effect.fn("stageSerapackResourcesFx.readStagedLengthF
 		}),
 );
 
-/** Owns the same selected, staged resource bytes for validation and packing. */
+/** Selects delivery resources; imported media is trusted and only oversized Artwork is resized. */
 export const stageSerapackResourcesFx = Effect.fn("stageSerapackResourcesFx")(function* ({
 	config,
 	resources,
 	targetDirectory,
-	skipValidation = false,
 	visualCache,
 }: stageSerapackResourcesFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
@@ -61,32 +58,24 @@ export const stageSerapackResourcesFx = Effect.fn("stageSerapackResourcesFx")(fu
 	for (let index = 0; index < selected.length; index += 1) {
 		const resource = selected[index];
 		const target = path.join(targetDirectory, String(index).padStart(6, "0"));
-		const visual = resource.type === "artwork" || resource.type === "image";
-		const stagedSource = visual ? `${target}.source` : target;
+		const artwork = resource.type === "artwork";
+		const stagedSource = artwork ? `${target}.source` : target;
 		yield* fileSystem.copyFile(resource.path, stagedSource);
-		const length = yield* match(resource.type)
-			.with("artwork", "image", (type) =>
-				normalizeVisualResourceFileFx(
-					stagedSource,
-					target,
-					resource.uid,
-					type,
-					visualCache,
-				).pipe(
-					Effect.map((result) => {
-						if (result.cacheHit) cacheHits += 1;
-						else cacheMisses += 1;
-						return result.bytes;
-					}),
-				),
-			)
-			.with("music", "sfx", () =>
-				skipValidation
-					? readStagedLengthFx(target)
-					: validateOggOpusFileFx(target, resource.uid),
-			)
-			.exhaustive();
-		if (visual) yield* fileSystem.remove(stagedSource);
+		let length;
+		if (artwork) {
+			const result = yield* resizeVisualResourceFileFx({
+				source: stagedSource,
+				target,
+				width: ArtworkLimits.packedMaxDimension,
+				cache: visualCache,
+			});
+			length = result.bytes;
+			if (!result.copied) {
+				if (result.cacheHit) cacheHits += 1;
+				else cacheMisses += 1;
+			}
+			yield* fileSystem.remove(stagedSource);
+		} else length = yield* readStagedLengthFx(target);
 		staged.push({
 			uid: resource.uid,
 			type: resource.type,
@@ -95,6 +84,8 @@ export const stageSerapackResourcesFx = Effect.fn("stageSerapackResourcesFx")(fu
 		});
 	}
 	if (visualCache !== undefined)
-		yield* Effect.log(`Packed visual cache: ${cacheHits} hits, ${cacheMisses} conversions.`);
+		yield* Effect.log(
+			`Packed Artwork resize cache: ${cacheHits} hits, ${cacheMisses} conversions.`,
+		);
 	return staged;
 });

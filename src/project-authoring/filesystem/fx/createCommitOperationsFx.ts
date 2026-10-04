@@ -28,7 +28,6 @@ import { GameProjectGameSchemaReference } from "~/game-config-source/constant/Ga
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { optimizeOggOpusResourceFileFx } from "~/game-config-resource/fx/optimizeOggOpusResourceFileFx";
 import { prepareVisualResourceFileFx } from "~/game-config-resource/fx/prepareVisualResourceFileFx";
-import { validateArtworkAvifFileFx } from "~/game-config-resource/fx/validateArtworkAvifFileFx";
 import { validateOggOpusFileFx } from "~/game-config-resource/fx/validateOggOpusFileFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
@@ -704,16 +703,15 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 				const fileResource = ProjectResourceFileReplacementSchema.safeParse(resource);
 				const prepared = fileResource.success
 					? yield* match(resource.type)
-							.with("artwork", "image", () =>
+							.with("artwork", "image", (type) =>
 								Effect.gen(function* () {
 									const temporary = yield* fileSystem.makeTempDirectoryScoped();
 									const visual = yield* prepareVisualResourceFileFx({
 										source: fileResource.data.path,
 										target: path.join(temporary, "replacement.avif"),
 										uid: resource.uid,
+										type,
 									});
-									if (resource.type === "artwork")
-										yield* validateArtworkAvifFileFx(visual.path, resource.uid);
 									return visual;
 								}),
 							)

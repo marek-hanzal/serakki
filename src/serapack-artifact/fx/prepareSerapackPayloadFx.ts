@@ -18,7 +18,6 @@ export namespace prepareSerapackPayloadFx {
 		readonly config: GameConfigSchema.Type;
 		readonly resources: ReadonlyArray<ResourceDescriptorSchema.Type>;
 		readonly version: string;
-		readonly skipValidation?: boolean;
 		readonly visualCache?: writeCachedVisualResourceFx.Cache;
 	}
 }
@@ -50,7 +49,6 @@ export const prepareSerapackPayloadFx = Effect.fn("prepareSerapackPayloadFx")(fu
 	config,
 	resources,
 	version,
-	skipValidation = false,
 	visualCache,
 }: prepareSerapackPayloadFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
@@ -69,7 +67,6 @@ export const prepareSerapackPayloadFx = Effect.fn("prepareSerapackPayloadFx")(fu
 		config,
 		resources,
 		targetDirectory: path.join(temporary, "resources"),
-		skipValidation,
 		visualCache,
 	});
 	const configPath = path.join(temporary, "config.json");
