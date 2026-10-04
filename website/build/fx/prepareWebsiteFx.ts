@@ -41,7 +41,6 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	const publicRoot = join(outputRoot, "public");
 	const cacheRoot = resolve(".out/cache/website-media");
 	const renditionVersion = yield* readVisualCacheVersionFx([
-		"src/game-config-resource/fx/resizeVisualResourceFileFx.ts",
 		"src/game-config-resource/fx/writeCachedVisualResourceFx.ts",
 		"src/game-config-resource/constant/ArtworkLimits.ts",
 		"website/build/fx/writeWebsiteMediaFx.ts",

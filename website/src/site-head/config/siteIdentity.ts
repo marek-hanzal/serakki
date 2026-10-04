@@ -3,7 +3,7 @@ export const siteIdentity = {
 	homeTitle: "Serakki — Offline Merge & Crafting Game",
 	description:
 		"Merge, craft, build and discover unexpected combinations. Download free Serakki Mini for Windows, macOS and Linux. The full game is in development.",
-	socialImagePath: "/media/hero-social.jpg",
+	socialImagePath: "/media/serakki-unicorn-social.jpg",
 	socialImageWidth: 1200,
 	socialImageHeight: 630,
 	socialImageDescription: "Pink-maned unicorn from Serakki's fantasy world.",

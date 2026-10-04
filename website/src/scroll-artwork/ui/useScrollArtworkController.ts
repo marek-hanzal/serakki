@@ -44,6 +44,7 @@ export function useScrollArtworkController({
 }: useScrollArtworkController.Props): useScrollArtworkController.Output {
 	const hostRef = useRef<HTMLDivElement>(null);
 	const [visible, setVisible] = useState(false);
+	const [nearViewport, setNearViewport] = useState(false);
 	const [enoughVisible, setEnoughVisible] = useState(false);
 	const [documentVisible, setDocumentVisible] = useState(false);
 	const [state, setState] = useState({
@@ -80,8 +81,17 @@ export function useScrollArtworkController({
 		);
 		observer.observe(offscreenTarget);
 		if (seenTarget !== offscreenTarget) observer.observe(seenTarget);
+		// Prepare another pose only near a possible return, never for a distant abandoned scene.
+		const preloadObserver = new IntersectionObserver(
+			([entry]) => setNearViewport(entry?.isIntersecting ?? false),
+			{
+				rootMargin: "600px 0px",
+			},
+		);
+		preloadObserver.observe(offscreenTarget);
 		return () => {
 			observer.disconnect();
+			preloadObserver.disconnect();
 			document.removeEventListener("visibilitychange", visibilityFn);
 		};
 	}, [
@@ -134,7 +144,7 @@ export function useScrollArtworkController({
 	]);
 
 	useEffect(() => {
-		if (!state.seen || state.failed || visible) return;
+		if (!state.seen || state.failed || visible || !nearViewport || !documentVisible) return;
 		const candidates = repeatRandomly
 			? variants.flatMap((variant, index) =>
 					variant.source === artwork.source
@@ -209,6 +219,8 @@ export function useScrollArtworkController({
 		state.failed,
 		mobileSizes,
 		visible,
+		nearViewport,
+		documentVisible,
 		offscreenRef,
 	]);
 

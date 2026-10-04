@@ -24,6 +24,10 @@ export function ArtworkImage({
 				src={src}
 				decoding="async"
 				{...props}
+				fetchPriority={
+					props.fetchPriority ??
+					(props.loading === "lazy" && props.alt === "" ? "low" : undefined)
+				}
 			/>
 		</picture>
 	);

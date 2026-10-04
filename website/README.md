@@ -25,6 +25,10 @@ offer; the full game has no offer, price or download. The homepage also declares
 its `WebPage` and preferred `ImageObject`; `max-image-preview:large` permits larger
 search previews. Social cards use the existing Unicorn illustration without
 embedded product promises; dimensions and description belong to `siteIdentity`.
+The sitemap includes that preferred image, rather than the decorative rendition inventory.
+Page image filenames use their authored resource titles, exact UIDs and widths.
+Decorative illustrations retain empty alt text; the product character and creator
+portrait describe their actual subjects.
 Neither game has invented ratings
 or reviews, so software rich-result eligibility is not claimed.
 `site-shell/ui/SiteShell.tsx` owns the footer and the legal documents' return link.
@@ -78,6 +82,9 @@ owns a reversible healthy/corrupted scroll blend without desktop crafting or its
 healing override. The shared 1280px
 admission boundary selects the native HTML root before paint and retires the old
 composition when it leaves that viewport. The desktop layout does not reflow.
+The visit controller prepares its next pose only in a visible document and within
+600px of the viewport, then applies it only after decoding and an offscreen check.
+A distant departure retains the current pose until a near offscreen opportunity.
 
 `home/style/home-document.css` is a native render-blocking stylesheet. Desktop
 scene owners are `desktop-home.css` (Hero, Mini, production and Editor),
@@ -383,10 +390,11 @@ not resize them. The source project also owns the author portrait and Hero.
 `artwork/config/websiteImageWidths.ts` owns the role-specific publication limits shared
 by preparation and page URL selection; Introduction contains no sizing values.
 `build/fx/writeWebsiteMediaFx.ts` publishes imported AVIF and Ogg/Opus under
-`/media/playground`. Board Artwork above 512px is resized; smaller Artwork, Images
-and audio are copied unchanged. Page images use exact source bytes when already
-small enough, otherwise lossless 4:4:4 AVIF resized directly from the source with
-effort 1. Portals retain 1254px, large scenes use 1024px, props 640px and highlights
+`/media/playground`. All web Artwork and Images are encoded directly from authored
+sources as lossy 4:4:4 AVIF at quality 70 and effort 6, retaining alpha. Board Artwork
+keeps its existing 512px ceiling; runtime Images keep their source dimensions.
+Audio is copied unchanged. The page's existing dimensions remain:
+portals retain 1254px, large scenes use 1024px, props 640px and highlights
 384px. `websiteMobileImageWidths` publishes 128, 256, 384 and 640px candidates,
 capped by each role's desktop width; equal UID/width requests share files.
 `ArtworkImage` uses native width descriptors and the scene's `mobileSizes` hint;
@@ -398,16 +406,19 @@ before displaying a smaller rendition. Native selection works without JavaScript
 Desktop's secondary hero backdrop and camp use native lazy loading so their hidden
 server-rendered root does not start those downloads on mobile; the primary portals
 remain eager with high fetch priority in both compositions.
+Lazy decorative `ArtworkImage` instances default to low fetch priority; an explicit
+priority still wins. Native markup and JavaScript-free image selection remain intact.
 Unicorn/Icon generate social JPEG, PNG icons and ICO. These
 presentation formats and sizes never feed back into authored resources.
-The shared `src/game-config-resource/fx/resizeVisualResourceFileFx.ts` owns resize
-and unchanged-copy behavior; media admission belongs only to CLI and Editor
-imports. Its content-addressed resize cache lives in
+The private `writeCompressedImageFx` in the web media writer owns this single
+compression recipe; it does not change authored files, game packaging or the shared
+lossless delivery operation. Media admission belongs only to CLI and Editor imports.
+The existing content-addressed visual cache lives in
 `.out/cache/website-media/renditions`, outside the recreated playground tree.
-Keys bind source bytes, target width, resize source and Sharp/codec versions;
+Keys bind source bytes, target width, the compression recipe, web policy and Sharp/codec versions;
 cached checksums detect damaged derived entries without revalidating media.
 Every preparation still compiles and validates config/references and logs
-phase durations plus resize hit/miss/copy counts.
+phase durations plus encode hit/miss and original audio copy counts.
 
 Board presentation always uses the live canonical session. A fixed frame and one
 loading message reserve space until admission; no screenshot or generated poster stands

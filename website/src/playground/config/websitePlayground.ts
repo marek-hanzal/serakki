@@ -5,17 +5,18 @@ import { websiteImageWidths } from "../../artwork/config/websiteImageWidths";
 /** The website build has already verified every placement and resource reference. */
 export const websitePlayground = WebsitePlaygroundSchema.parse(__WEBSITE_PLAYGROUND__);
 
-const resourceUrls = new Map(
-	websitePlayground.resources.map(({ uid, url }) => [
-		uid,
-		url,
+const resources = new Map(
+	websitePlayground.resources.map((resource) => [
+		resource.uid,
+		resource,
 	]),
 );
 
-export const readWebsiteResourceUrlFn = (uid: string): string => resourceUrls.get(uid) ?? "";
+export const readWebsiteResourceUrlFn = (uid: string): string => resources.get(uid)?.url ?? "";
 
 export const readWebsiteImageSourceFn = (
 	role: keyof WebsitePlaygroundSchema.Type["images"],
 ): string => {
-	return readWebsiteImageUrlFn(websitePlayground.images[role], websiteImageWidths[role]);
+	const uid = websitePlayground.images[role];
+	return readWebsiteImageUrlFn(uid, websiteImageWidths[role], resources.get(uid)?.title ?? role);
 };

@@ -4,9 +4,9 @@ import { Effect } from "effect";
 import sharp from "sharp";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
-import { resizeVisualResourceFileFx } from "~/game-config-resource/fx/resizeVisualResourceFileFx";
 import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
 import { writeCachedVisualResourceFx } from "~/game-config-resource/fx/writeCachedVisualResourceFx";
+import { readResourceMetadataFx } from "~/game-config-resource/fx/readResourceMetadataFx";
 import { readWebsiteImageUrlFn } from "../../src/artwork/fn/readWebsiteImageUrlFn";
 import { WebsiteBindingsSchema } from "../../src/playground/schema/WebsiteBindingsSchema";
 import {
@@ -25,7 +25,7 @@ export namespace writeWebsiteMediaFx {
 	}
 }
 
-/** Publishes trusted project media; Board Artwork and page illustrations resize directly from source. */
+/** Web delivery compresses trusted visuals directly from source; authored resources stay unchanged. */
 export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 	config,
 	resources: sourceResources,
@@ -50,18 +50,24 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 	let hits = 0;
 	let misses = 0;
 	let copies = 0;
+	const imageTitles = new Map<string, string>();
 	for (const resource of sourceResources) {
 		const extension = resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif";
 		const target = join(mediaRoot, "playground", `${resource.uid}.${extension}`);
-		if (resource.type === "artwork") {
-			const result = yield* resizeVisualResourceFileFx({
+		if (resource.type === "artwork" || resource.type === "image") {
+			if (resource.type === "image") {
+				const metadata = yield* readResourceMetadataFx(
+					join(dirname(resource.path), `${resource.uid}.json`),
+				);
+				imageTitles.set(resource.uid, metadata.title);
+			}
+			const result = yield* writeCompressedImageFx({
 				source: resource.path,
 				target,
-				width: ArtworkLimits.packedMaxDimension,
+				width: resource.type === "artwork" ? ArtworkLimits.packedMaxDimension : undefined,
 				cache,
 			});
-			if (result.copied) copies += 1;
-			else if (result.cacheHit) hits += 1;
+			if (result.cacheHit) hits += 1;
 			else misses += 1;
 		} else {
 			yield* Effect.tryPromise({
@@ -82,7 +88,7 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 			renditionWidth,
 			...websiteMobileImageWidths.map((width) => Math.min(renditionWidth, width)),
 		]) {
-			const url = readWebsiteImageUrlFn(imageUid, width);
+			const url = readWebsiteImageUrlFn(imageUid, width, imageTitles.get(imageUid) ?? role);
 			if (published.has(url)) continue;
 			published.add(url);
 			const target = join(publicRoot, url.slice(1));
@@ -93,14 +99,13 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 					}),
 				catch: (cause) => cause,
 			});
-			const result = yield* resizeVisualResourceFileFx({
+			const result = yield* writeCompressedImageFx({
 				source: resource.path,
 				target,
 				width,
 				cache,
 			});
-			if (result.copied) copies += 1;
-			else if (result.cacheHit) hits += 1;
+			if (result.cacheHit) hits += 1;
 			else misses += 1;
 		}
 	}
@@ -109,11 +114,11 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 	);
 	yield* Effect.tryPromise({
 		try: async () => {
-			const hero = resources.get(images["world-unicorn"]);
+			const socialArtwork = resources.get(images["world-unicorn"]);
 			const icon = resources.get(config.resources.icon ?? "");
-			if (hero === undefined || icon === undefined)
+			if (socialArtwork === undefined || icon === undefined)
 				throw new Error("Website requires its Unicorn Image and Icon role.");
-			await sharp(hero.path)
+			await sharp(socialArtwork.path)
 				.resize(siteIdentity.socialImageWidth, siteIdentity.socialImageHeight, {
 					fit: "contain",
 					background: "#181221",
@@ -124,7 +129,7 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 				.jpeg({
 					quality: 86,
 				})
-				.toFile(join(mediaRoot, "hero-social.jpg"));
+				.toFile(join(publicRoot, siteIdentity.socialImagePath.slice(1)));
 			for (const size of [
 				16,
 				32,
@@ -158,3 +163,45 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 		catch: (cause) => cause,
 	});
 });
+
+const writeCompressedImageFx = Effect.fn("writeWebsiteMediaFx.writeCompressedImageFx")(
+	({
+		source,
+		target,
+		width,
+		cache,
+	}: {
+		readonly source: string;
+		readonly target: string;
+		readonly width: number | undefined;
+		readonly cache: writeCachedVisualResourceFx.Cache;
+	}) => {
+		const recipe = {
+			width,
+			quality: 70,
+			effort: 6,
+			chromaSubsampling: "4:4:4",
+		} as const;
+		return writeCachedVisualResourceFx({
+			source,
+			target,
+			cache,
+			recipe,
+			encodeFn: (input) => {
+				const image = sharp(input);
+				if (width !== undefined)
+					image.resize({
+						width,
+						withoutEnlargement: true,
+					});
+				return image
+					.avif({
+						quality: recipe.quality,
+						effort: recipe.effort,
+						chromaSubsampling: recipe.chromaSubsampling,
+					})
+					.toBuffer();
+			},
+		});
+	},
+);

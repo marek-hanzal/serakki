@@ -130,12 +130,14 @@ preparation runs the same config compiler/reference validation as `game validate
 then publishes browser input and media directly from the project under
 `.out/website-playground`; it never creates or extracts a Serapack. Both desktop
 and mobile use its illustrations; Boards, production and the browser Editor use
-the compiled gameplay catalog. Imported media is trusted. Only Board Artwork
-above 512px and page Images above their layout's width are resized, using lossless
-AVIF without another lossy compression pass. Already-small visuals and audio are
-copied unchanged. Resized outputs reuse `.out/cache/website-media/renditions`,
-keyed by source bytes, recipe, resize source and Sharp/codec versions. Preparation
-logs validation, media and total durations plus resize hit/miss/copy counts.
+the compiled gameplay catalog. Imported media is trusted. Web visuals use one lossy
+AVIF profile at quality 70, effort 6 and 4:4:4, directly from the authored sources.
+Existing dimensions remain: Board Artwork is capped at 512px, page Images retain
+their role widths, and runtime Images retain source dimensions. Audio is copied
+unchanged. This website policy does not change authored files or Serapack delivery.
+Outputs reuse `.out/cache/website-media/renditions`, keyed by source bytes, recipe,
+web policy fingerprint and Sharp/codec versions. Preparation logs validation, media
+and total durations plus encode hit/miss and original audio copy counts.
 
 - `argc website:prepare` validates the project and generates web input/media.
 - `argc website:dev` prepares that input and starts Vite on http://127.0.0.1:4173/.
