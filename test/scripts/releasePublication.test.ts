@@ -66,6 +66,24 @@ const stageMacFn = async () => {
 const uploadFn = () => harness.runFn("package", "Upload installers directly to release draft");
 
 describe("release publication boundary", () => {
+	it("names installers when Windows jq emits CRLF-separated extensions", async () => {
+		await writeFile(
+			join(harness.root, "bin/jq"),
+			`#!/usr/bin/env bash
+export PATH="\${PATH#*:}"
+jq "$@" | awk '{ printf "%s\\r\\n", $0 }'
+`,
+			{
+				mode: 0o755,
+			},
+		);
+		await stageMacFn();
+		expect((await readdir(join(harness.root, ".release/packages"))).sort()).toEqual([
+			"serakki-macos-arm64.dmg",
+			"serakki-macos-arm64.zip",
+		]);
+	});
+
 	it("resumes interrupted handoff deletion and publishes only installers without modifying the published release", async () => {
 		await sourceDraftFn();
 		await harness.saveStateFn({

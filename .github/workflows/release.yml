@@ -285,7 +285,7 @@ jobs:
         run: |
           shopt -s nullglob
           mkdir -p .release/packages
-          extensions=$(jq -er '.[]' <<< "$SERAKKI_RELEASE_EXTENSIONS")
+          extensions=$(jq -er '.[]' <<< "$SERAKKI_RELEASE_EXTENSIONS" | tr -d '\r')
           while IFS= read -r extension; do
             artifacts=(.out/desktop/release/*."$extension")
             if [ "${#artifacts[@]}" != 1 ] || [ ! -s "${artifacts[0]}" ]; then
