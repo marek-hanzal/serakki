@@ -7,6 +7,7 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
+import type { writeCachedVisualResourceFx } from "~/game-config-resource/fx/writeCachedVisualResourceFx";
 import { normalizeVisualResourceFileFx } from "~/game-config-resource/fx/normalizeVisualResourceFileFx";
 import { validateOggOpusFileFx } from "~/game-config-resource/fx/validateOggOpusFileFx";
 
@@ -16,6 +17,7 @@ export namespace stageSerapackResourcesFx {
 		readonly resources: ReadonlyArray<ResourceDescriptorSchema.Type>;
 		readonly targetDirectory: string;
 		readonly skipValidation?: boolean;
+		readonly visualCache?: writeCachedVisualResourceFx.Cache;
 	}
 
 	export interface File {
@@ -40,6 +42,7 @@ export const stageSerapackResourcesFx = Effect.fn("stageSerapackResourcesFx")(fu
 	resources,
 	targetDirectory,
 	skipValidation = false,
+	visualCache,
 }: stageSerapackResourcesFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
@@ -52,6 +55,8 @@ export const stageSerapackResourcesFx = Effect.fn("stageSerapackResourcesFx")(fu
 	const selected = resources.filter(
 		(resource) => resource.type !== "music" || musicUids.has(resource.uid),
 	);
+	let cacheHits = 0;
+	let cacheMisses = 0;
 	const staged: stageSerapackResourcesFx.File[] = [];
 	for (let index = 0; index < selected.length; index += 1) {
 		const resource = selected[index];
@@ -61,7 +66,19 @@ export const stageSerapackResourcesFx = Effect.fn("stageSerapackResourcesFx")(fu
 		yield* fileSystem.copyFile(resource.path, stagedSource);
 		const length = yield* match(resource.type)
 			.with("artwork", "image", (type) =>
-				normalizeVisualResourceFileFx(stagedSource, target, resource.uid, type),
+				normalizeVisualResourceFileFx(
+					stagedSource,
+					target,
+					resource.uid,
+					type,
+					visualCache,
+				).pipe(
+					Effect.map((result) => {
+						if (result.cacheHit) cacheHits += 1;
+						else cacheMisses += 1;
+						return result.bytes;
+					}),
+				),
 			)
 			.with("music", "sfx", () =>
 				skipValidation
@@ -77,5 +94,7 @@ export const stageSerapackResourcesFx = Effect.fn("stageSerapackResourcesFx")(fu
 			length,
 		});
 	}
+	if (visualCache !== undefined)
+		yield* Effect.log(`Packed visual cache: ${cacheHits} hits, ${cacheMisses} conversions.`);
 	return staged;
 });

@@ -1,3 +1,4 @@
+import type { writeCachedVisualResourceFx } from "~/game-config-resource/fx/writeCachedVisualResourceFx";
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { open, stat } from "node:fs/promises";
@@ -17,6 +18,7 @@ export namespace packDirectoryFx {
 	export interface Props {
 		readonly input: string;
 		readonly skipValidation?: boolean;
+		readonly visualCache?: writeCachedVisualResourceFx.Cache;
 	}
 }
 
@@ -92,6 +94,7 @@ const writeSerapackFx = Effect.fn("packDirectoryFx.writeSerapackFx")(
 const packDirectoryUnlockedFx = Effect.fn("packDirectoryFx.unlocked")(function* ({
 	input,
 	skipValidation = false,
+	visualCache,
 }: packDirectoryFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
@@ -113,6 +116,7 @@ const packDirectoryUnlockedFx = Effect.fn("packDirectoryFx.unlocked")(function* 
 			resources: compilation.resources,
 			version: identity.version,
 			skipValidation,
+			visualCache,
 		});
 		const stagedSerapack = path.join(temporary, filename);
 		const artifact = yield* writeSerapackFx(

@@ -46,21 +46,22 @@ jobs:
         with:
           path: node_modules
           key: ${{ steps.dependencies.outputs.cache-primary-key }}
+      - name: Restore prepared visual resources
+        id: website-media
+        uses: actions/cache/restore@v6
+        with:
+          path: .out/cache/website-media
+          key: website-media-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'package-lock.json') }}-${{ hashFiles('game/serakki-web/artwork/*.avif', 'game/serakki-web/image/*.avif', 'game/serakki-web/game.json', 'src/game-config-resource/**', 'website/build/fx/writeWebsiteMediaFx.ts', 'website/src/artwork/config/websiteImageWidths.ts') }}
+          restore-keys: |
+            website-media-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'package-lock.json') }}-
       - name: Validate and build static website
         run: ./Argcfile.sh website:check
-      - name: Upload static documents
-        uses: actions/upload-artifact@v6
+      - name: Save prepared visual resources
+        if: steps.website-media.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
         with:
-          name: website-static
-          path: .out/website/client
-          if-no-files-found: error
-          retention-days: 1
-
-  publish:
-    needs: build
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
+          path: .out/cache/website-media
+          key: ${{ steps.website-media.outputs.cache-primary-key }}
       - name: Check out public Pages branch
         uses: actions/checkout@v6
         with:
@@ -68,16 +69,11 @@ jobs:
           ref: gh-pages
           token: ${{ secrets.SERAKKI_GAME_RELEASE_TOKEN }}
           path: public-site
-      - name: Download static documents
-        uses: actions/download-artifact@v8
-        with:
-          name: website-static
-          path: website-static
       - name: Publish static documents
         shell: bash
         run: |
-          test -f website-static/index.html
-          rsync -a --delete --exclude=.git/ website-static/ public-site/
+          test -f .out/website/client/index.html
+          rsync -a --delete --exclude=.git/ .out/website/client/ public-site/
           printf '%s\n' 'serakki.dev' > public-site/CNAME
           touch public-site/.nojekyll
           cd public-site
@@ -91,22 +87,3 @@ jobs:
           git commit -m 'Publish Serakki website' \
             -m '- Replace the public site with the selected static website build.'
           git push origin HEAD:gh-pages
-
-  cleanup:
-    name: Delete temporary website artifacts
-    needs: publish
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      actions: write
-    steps:
-      - name: Delete temporary artifacts after website publication
-        shell: bash
-        env:
-          GH_REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          artifact_ids=$(gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[].id')
-          for artifact_id in $artifact_ids; do
-            gh api --method DELETE "repos/$GH_REPO/actions/artifacts/$artifact_id"
-          done

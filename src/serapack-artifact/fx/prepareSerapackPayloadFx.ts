@@ -1,3 +1,4 @@
+import type { writeCachedVisualResourceFx } from "~/game-config-resource/fx/writeCachedVisualResourceFx";
 import { Effect, FileSystem, Path } from "effect";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -18,6 +19,7 @@ export namespace prepareSerapackPayloadFx {
 		readonly resources: ReadonlyArray<ResourceDescriptorSchema.Type>;
 		readonly version: string;
 		readonly skipValidation?: boolean;
+		readonly visualCache?: writeCachedVisualResourceFx.Cache;
 	}
 }
 
@@ -49,6 +51,7 @@ export const prepareSerapackPayloadFx = Effect.fn("prepareSerapackPayloadFx")(fu
 	resources,
 	version,
 	skipValidation = false,
+	visualCache,
 }: prepareSerapackPayloadFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
@@ -67,6 +70,7 @@ export const prepareSerapackPayloadFx = Effect.fn("prepareSerapackPayloadFx")(fu
 		resources,
 		targetDirectory: path.join(temporary, "resources"),
 		skipValidation,
+		visualCache,
 	});
 	const configPath = path.join(temporary, "config.json");
 	const configLength = yield* writeJsonFileFx(

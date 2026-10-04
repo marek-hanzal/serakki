@@ -355,13 +355,21 @@ large scenes use 1024px, props 640px and highlights 384px. Native picture select
 uses mobile renditions capped at 640px; equal UID/width requests share files. The
 separate renditions never feed back into authoring or runtime resources. Hero/Icon
 roles generate social JPEG, PNG icons and ICO. Sharp runs only at build time.
+Normalized pack visuals and resized page AVIF share the content-addressed conversion
+capability in `src/game-config-resource/fx/writeCachedVisualResourceFx.ts`. Website
+preparation opts into `.out/cache/website-media/packed` and `renditions`, outside the
+recreated playground tree. Keys bind source bytes, conversion parameters, conversion
+source and Sharp/codec versions; cached output checksums reject damaged entries.
+Cache misses encode normally. Every preparation still compiles, validates and
+extracts the current Serapack, and logs phase durations plus conversion hit/miss
+counts. Already-small page images remain direct copies of original packed bytes.
 
 Board presentation always uses the live canonical session. A fixed frame and one
 loading message reserve space until admission; no screenshot or generated poster stands
 in for gameplay. Without JavaScript, the native page copy and navigation remain,
 but playable Boards require JavaScript.
-Generated data/media live only under `.out/website-playground`; Vite publishes the
-staged public tree. `website/public` retains native documents and the local OpenAI
+Prepared browser data and public media live under `.out/website-playground`; Vite
+publishes the staged public tree. `website/public` retains native documents and the local OpenAI
 vector logo. The logo links to ChatGPT and comes from the
 [official logo pack](https://cdn.openai.com/brand/OpenAI-Logos-2025.zip), under OpenAI's
 [brand guidelines](https://openai.com/brand/), without suggesting endorsement.
@@ -395,5 +403,7 @@ imports website content. The website has no automated tests or content checkers.
 The owner accepts public copy and appearance. Biome, TypeScript, Dependency Cruiser
 and jscpd remain shared source gates. DC permits only Start's generated two-file
 type registration cycle between `_route.ts` and `router.tsx`; authored runtime
-cycles remain forbidden. The manual Website workflow checks the selected branch
-and publishes only `.out/website/client` to Pages; source pushes do not publish it.
+cycles remain forbidden. The manual Website workflow checks the selected branch,
+restores/saves the visual conversion cache and publishes only `.out/website/client`
+to Pages in the same job. It uses no uploaded Actions artifacts; source pushes do
+not publish it.

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
-import { Effect } from "effect";
+import { Clock, Effect } from "effect";
 import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";
 import { extractSerapackFileFx } from "~/serapack-admission/fx/extractSerapackFileFx";
 import { readResourceMetadataFx } from "~/game-config-resource/fx/readResourceMetadataFx";
@@ -13,14 +13,52 @@ import { WebsiteBindingsSchema } from "../../src/playground/schema/WebsiteBindin
 import { writeWebsiteMediaFx } from "./writeWebsiteMediaFx";
 import { writeWebsiteAgentDocumentsFx } from "./writeWebsiteAgentDocumentsFx";
 
+const readVisualCacheVersionFx = Effect.fn("prepareWebsiteFx.readVisualCacheVersionFx")(
+	(paths: ReadonlyArray<string>) =>
+		Effect.tryPromise({
+			try: async () => {
+				const version = createHash("sha256");
+				for (const path of paths) {
+					version
+						.update(path)
+						.update("\0")
+						.update(await readFile(path))
+						.update("\0");
+				}
+				return version.digest("hex");
+			},
+			catch: (cause) => cause,
+		}),
+);
+
 /** Authoring is input only: every shipped gameplay value and binary comes from the canonical pack. */
 export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
+	const started = yield* Clock.currentTimeMillis;
 	const projectRoot = resolve("game/serakki-web");
 	const outputRoot = resolve(".out/website-playground");
 	const publicRoot = join(outputRoot, "public");
+	const cacheRoot = resolve(".out/cache/website-media");
+	const normalizationVersion = yield* readVisualCacheVersionFx([
+		"src/game-config-resource/fx/normalizeVisualResourceFileFx.ts",
+		"src/game-config-resource/fx/validateAvifResourceFileFx.ts",
+		"src/game-config-resource/fx/writeCachedVisualResourceFx.ts",
+		"src/game-config-resource/fn/hasSupportedVisualDimensionsFn.ts",
+		"src/game-config-resource/constant/ArtworkLimits.ts",
+		"src/game-config-resource/constant/VisualResourceLimits.ts",
+	]);
+	const renditionVersion = yield* readVisualCacheVersionFx([
+		"website/build/fx/writeWebsiteMediaFx.ts",
+	]);
+	const packStarted = yield* Clock.currentTimeMillis;
 	const artifact = yield* packDirectoryFx({
 		input: projectRoot,
+		visualCache: {
+			directory: join(cacheRoot, "packed"),
+			version: normalizationVersion,
+		},
 	});
+	const packFinished = yield* Clock.currentTimeMillis;
+	yield* Effect.log(`Website preparation: pack ${packFinished - packStarted} ms.`);
 	yield* Effect.tryPromise({
 		try: async () => {
 			await rm(outputRoot, {
@@ -37,11 +75,16 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 		catch: (cause) => cause,
 	});
 	yield* writeWebsiteAgentDocumentsFx(publicRoot);
+	const extractionStarted = yield* Clock.currentTimeMillis;
 	const pack = yield* extractSerapackFileFx({
 		serapackPath: artifact.serapack,
 		expectedPackageId: "serakki-web",
 		outputRoot: join(outputRoot, "unpacked"),
 	});
+	const extractionFinished = yield* Clock.currentTimeMillis;
+	yield* Effect.log(
+		`Website preparation: extraction ${extractionFinished - extractionStarted} ms.`,
+	);
 	const bindings = yield* Effect.try({
 		try: () => WebsiteBindingsSchema.parse(JSON.parse(pack.config.meta.introduction ?? "")),
 		catch: (cause) =>
@@ -108,11 +151,18 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 		});
 		if (issue !== undefined) yield* Effect.logWarning(issue);
 	}
+	const mediaStarted = yield* Clock.currentTimeMillis;
 	yield* writeWebsiteMediaFx({
 		pack,
 		publicRoot,
 		images: data.images,
+		cache: {
+			directory: join(cacheRoot, "renditions"),
+			version: renditionVersion,
+		},
 	});
+	const mediaFinished = yield* Clock.currentTimeMillis;
+	yield* Effect.log(`Website preparation: media ${mediaFinished - mediaStarted} ms.`);
 	yield* Effect.tryPromise({
 		try: () => writeFile(join(outputRoot, "data.json"), `${JSON.stringify(data)}\n`),
 		catch: (cause) => cause,
@@ -120,4 +170,6 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	yield* Effect.log(
 		`Website playground: ${pack.resources.length} packed resources, ${artifact.bytes} bytes.`,
 	);
+	const finished = yield* Clock.currentTimeMillis;
+	yield* Effect.log(`Website preparation: total ${finished - started} ms.`);
 });

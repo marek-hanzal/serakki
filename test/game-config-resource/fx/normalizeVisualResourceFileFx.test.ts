@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
@@ -73,7 +73,7 @@ it.each([
 			normalizeVisualResourceFileFx(source, target, "hero", type),
 		);
 		const packed = await readFile(target);
-		expect(bytes).toBe(packed.byteLength);
+		expect(bytes.bytes).toBe(packed.byteLength);
 		expect(await sharp(packed).metadata()).toMatchObject({
 			format: "heif",
 			compression: "av1",
@@ -108,6 +108,73 @@ it("rejects rectangular Artwork while leaving the same shape valid for Image", a
 	await expect(
 		Effect.runPromise(
 			normalizeVisualResourceFileFx(source, join(root, "artwork.avif"), "hero", "artwork"),
+		),
+	).rejects.toThrow("could not be normalized");
+});
+
+it("keeps Artwork and Image conversion identities separate and still rejects a damaged current source", async () => {
+	const source = join(root, "source.avif");
+	await sharp({
+		create: {
+			width: 520,
+			height: 520,
+			channels: 4,
+			background: "red",
+		},
+	})
+		.avif({
+			effort: 0,
+		})
+		.toFile(source);
+	const cache = {
+		directory: join(root, "cache"),
+		version: "normalization-policy",
+	};
+	const artwork = await Effect.runPromise(
+		normalizeVisualResourceFileFx(
+			source,
+			join(root, "artwork.avif"),
+			"same-uid",
+			"artwork",
+			cache,
+		),
+	);
+	const image = await Effect.runPromise(
+		normalizeVisualResourceFileFx(source, join(root, "image.avif"), "same-uid", "image", cache),
+	);
+	expect(artwork.cacheHit).toBe(false);
+	expect(image.cacheHit).toBe(false);
+	expect(await sharp(join(root, "artwork.avif")).metadata()).toMatchObject({
+		width: 512,
+		height: 512,
+	});
+	expect(await sharp(join(root, "image.avif")).metadata()).toMatchObject({
+		width: 520,
+		height: 520,
+	});
+	expect(
+		(
+			await Effect.runPromise(
+				normalizeVisualResourceFileFx(
+					source,
+					join(root, "again.avif"),
+					"same-uid",
+					"image",
+					cache,
+				),
+			)
+		).cacheHit,
+	).toBe(true);
+	await writeFile(source, "damaged current source");
+	await expect(
+		Effect.runPromise(
+			normalizeVisualResourceFileFx(
+				source,
+				join(root, "invalid.avif"),
+				"same-uid",
+				"image",
+				cache,
+			),
 		),
 	).rejects.toThrow("could not be normalized");
 });

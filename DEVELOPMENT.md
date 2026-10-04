@@ -90,8 +90,10 @@ the tag alone as the title. [`changelog/README.md`](changelog/README.md) owns
 release-note conventions. [`.github/workflows/release.yml`](.github/workflows/release.yml)
 owns the game/platform matrix; add a game there as one project/mode pair.
 The full application embeds the same signed Mini Serapack as the standalone
-Mini application. The source repository publishes every game, while `marek-hanzal/serakki-game`
-receives only Mini. Configure `SERAKKI_GAME_RELEASE_TOKEN` in the source
+Mini application. GitHub Releases publish only application installers and portable
+binaries; standalone Serapacks remain temporary internal packaging inputs. The
+source repository publishes applications for every game, while `marek-hanzal/serakki-game`
+receives only the Mini application. Configure `SERAKKI_GAME_RELEASE_TOKEN` in the source
 repository with Contents write access only to that public repository.
 
 [`ARCHITECTURE.md`](ARCHITECTURE.md#hosted-validation-and-delivery) owns staging,
@@ -106,6 +108,12 @@ build automatically creates `game/serakki-web/build/serakki-web.serapack`, valid
 and extracts it, then generates browser content and media under
 `.out/website-playground`. Both desktop and mobile use its illustrations; interactive
 Boards, production and the browser Editor retain the packed gameplay catalog.
+Unchanged visual resources reuse normalized AVIF and page renditions from
+`.out/cache/website-media`. Cache identity includes source bytes, conversion
+parameters, the current conversion source and Sharp/codec versions. Missing or
+damaged entries are encoded again; every run still compiles, validates and extracts
+the current Serapack. Delete this cache to measure a cold preparation. Preparation
+logs pack, extraction and media durations plus conversion cache hit/miss counts.
 
 - `argc website:prepare` rebuilds the project and generates web input/media.
 - `argc website:dev` prepares that input and starts Vite on http://127.0.0.1:4173/.
@@ -127,6 +135,11 @@ The workflow must exist on the default branch for its manual trigger to be visib
 the selected branch must contain it. It checks and builds the selected commit,
 including `game/serakki-web`, then publishes only `.out/website/client` to
 `marek-hanzal/serakki-game` on `gh-pages` using `SERAKKI_GAME_RELEASE_TOKEN`.
+Build and publication run in one job without uploaded Actions artifacts. The
+workflow restores and saves the visual conversion cache between runs; individual
+entries remain authoritative about input and policy identity. Snapshot keys follow
+media inputs and conversion policy, so CSS/text-only deploys reuse the same cache
+without uploading another snapshot.
 That push triggers Pages. Publication preserves `CNAME` and `.nojekyll`; identical
 output creates no commit. Runs serialize without cancellation. Source pushes and
 game releases do not trigger Website. The site assumes origin-root hosting at
