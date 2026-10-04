@@ -152,10 +152,10 @@
 	.hero-detail {
 		position: absolute;
 		pointer-events: none;
-		width: 240px;
-		height: 240px;
-		right: -65px;
-		bottom: 5px;
+		width: 220px;
+		height: 220px;
+		right: -60px;
+		bottom: -5px;
 		z-index: 3;
 		transform: rotate(8deg);
 	}

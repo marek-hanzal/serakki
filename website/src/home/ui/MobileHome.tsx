@@ -1,15 +1,47 @@
-import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
-import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
+import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
-import { DownloadWorld } from "../../download/ui/DownloadWorld";
-import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
-import { companionVariants } from "../config/homeArtwork";
-import { HeroInvitation } from "./HeroInvitation";
-import { HeroWorld } from "./HeroWorld";
-import { MakingBear } from "./MakingBear";
+import {
+	readWebsiteImageSourceFn,
+	readWebsiteResourceUrlFn,
+	websitePlayground,
+} from "../../playground/config/websitePlayground";
+import { readWebsiteBindingIssueFn } from "../../playground/fn/readWebsiteBindingIssueFn";
+import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
 import { homeProductFacts } from "../config/homeProductFacts";
+import { MobileBear } from "./MobileBear";
+import { MobileExperienceCharacter } from "./MobileExperienceCharacter";
+import { useScrollArtworkController } from "../../scroll-artwork/ui/useScrollArtworkController";
+import { companionVariants, heroVariants } from "../config/homeArtwork";
+import { useRef } from "react";
+import { match } from "ts-pattern";
 
-/** Mobile owns its reading order and illustration frames; it never composes application demos. */
+const mobileCatSource = readWebsiteImageSourceFn("world-british-shorthair");
+const mobileShornCatSource = readWebsiteImageSourceFn("world-british-shorthair-shorn");
+const mobileCatVariants = [
+	{
+		source: readWebsiteImageSourceFn("world-fighting-british-shorthairs"),
+	},
+	{
+		source: mobileShornCatSource,
+	},
+];
+
+const mobileExperienceFeatures = [
+	{
+		source: readWebsiteImageSourceFn("world-treasure-chest"),
+		text: homeProductFacts.experienceFeatures[0],
+	},
+	{
+		source: readWebsiteImageSourceFn("world-haunted-castle"),
+		text: homeProductFacts.experienceFeatures[1],
+	},
+	{
+		source: readWebsiteImageSourceFn("world-architect"),
+		text: homeProductFacts.experienceFeatures[2],
+	},
+];
+
+/** Mobile owns its illustrated journey and story state independently of desktop demos. */
 export function MobileHome() {
 	const desktop = useDesktopViewport();
 	return desktop ? null : <MobileHomeContent />;
@@ -21,159 +53,477 @@ function MobileHomeContent() {
 			className="home-mobile"
 			data-ui="MobileHome"
 		>
+			<MobileHero />
+			<MobileCuriosity />
+			<MobileDiscoveryChain />
+			<MobileExperience />
 			<section
-				className="mobile-hero"
-				data-ui="MobileHero"
+				className="mobile-making"
+				data-ui="MobileMaking"
 			>
-				<div className="hero-invitation">
-					<HeroInvitation />
-					<p className="hero-description">
-						A cozy offline game for curious minds. Combine things. See what happens.
-					</p>
-					<div className="hero-actions">
-						<a
-							className="button"
-							href="#mobile-game"
-						>
-							Explore Serakki <span>↓</span>
-						</a>
-					</div>
+				<h2>
+					Cute on the surface…<em>…dark secrets underneath.</em>
+				</h2>
+				<div className="mobile-bear-scene">
+					<MobileBear />
+					<ArtworkImage
+						className="mobile-healing-kit"
+						src={readWebsiteResourceUrlFn("healing-kit")}
+						width="512"
+						height="512"
+						loading="lazy"
+						alt=""
+					/>
 				</div>
-				<HeroWorld />
 			</section>
+			<MobileAuthoring />
+			<MobileAgents />
 			<section
-				className="mobile-curiosity"
-				id="mobile-game"
-				data-ui="MobileCuriosity"
+				className="mobile-farewell mobile-paper"
+				data-ui="MobileFarewell"
+			>
+				<div className="mobile-farewell-poster">
+					<ArtworkImage
+						className="mobile-farewell-camp"
+						src={readWebsiteImageSourceFn("world-lit-base-camp")}
+						width="1024"
+						height="1024"
+						loading="lazy"
+						alt=""
+					/>
+					<h2>
+						Your next “what if?”<em>starts here.</em>
+					</h2>
+					<p className="mobile-computer-note">
+						Yep, you can download it.<strong>On your computer.</strong>
+					</p>
+					<p>Serakki Mini is free to play. Offline. Mac, Windows &amp; Linux.</p>
+				</div>
+			</section>
+		</div>
+	);
+}
+
+function MobileHero() {
+	const portal = useScrollArtworkController({
+		initialSource: readWebsiteImageSourceFn("world-forest-portal"),
+		variants: heroVariants.portal,
+	});
+	const camp = useScrollArtworkController({
+		initialSource: readWebsiteImageSourceFn("world-base-camp"),
+		variants: heroVariants.camp,
+	});
+	const detail = useScrollArtworkController({
+		initialSource: readWebsiteImageSourceFn("world-packed-tent"),
+		variants: heroVariants.detail,
+	});
+	return (
+		<section
+			className="mobile-hero"
+			data-ui="MobileHero"
+		>
+			<a
+				className="wordmark mobile-brand"
+				href="/"
+			>
+				Serakki<span>✦</span>
+			</a>
+			<div className="mobile-hero-scene">
+				<MobileVisitArtwork
+					className="mobile-hero-portal"
+					{...portal}
+					loading="eager"
+					fetchPriority="high"
+				/>
+				<MobileVisitArtwork
+					className="mobile-hero-camp"
+					{...camp}
+					loading="eager"
+				/>
+				<MobileVisitArtwork
+					className="mobile-hero-detail"
+					{...detail}
+					loading="eager"
+				/>
+				<h1>
+					<span>What…</span>
+					<em>…if?</em>
+				</h1>
+			</div>
+			<div
+				className="mobile-mini mobile-paper"
+				data-ui="MobileMini"
+			>
+				<div className="mobile-mini-atmosphere">
+					<ArtworkImage
+						src={readWebsiteImageSourceFn("world-packed-tent")}
+						width="640"
+						height="640"
+						loading="lazy"
+						alt=""
+					/>
+				</div>
+				<span className="mobile-free">✦ Free to play</span>
+				<h2>Serakki Mini</h2>
+				<p className="mobile-computer-note">
+					Yep, you can download it.<strong>On your computer.</strong>
+				</p>
+				<p className="mobile-desktop-note">For Mac, Windows &amp; Linux.</p>
+				<p className="mobile-mini-boundary">{homeProductFacts.miniBoundary}</p>
+			</div>
+			<MobileCats />
+		</section>
+	);
+}
+
+function MobileCuriosity() {
+	const companions = useScrollArtworkController({
+		initialSource: readWebsiteImageSourceFn("world-puppy-with-fawn"),
+		variants: companionVariants,
+	});
+	return (
+		<section
+			className="mobile-curiosity mobile-paper"
+			id="mobile-game"
+			data-ui="MobileCuriosity"
+		>
+			<h2>
+				Follow a hunch.<em>Make a mess.</em>
+			</h2>
+			<p className="mobile-story-copy">
+				Pick something up.
+				<br />
+				Drop it onto something else.
+			</p>
+			<div className="mobile-curiosity-scene">
+				<ArtworkImage
+					className="mobile-curiosity-spark"
+					src={readWebsiteResourceUrlFn("flint-and-steel")}
+					width="512"
+					height="512"
+					loading="lazy"
+					alt=""
+				/>
+				<MobileVisitArtwork
+					className="mobile-companions"
+					{...companions}
+				/>
+				<ArtworkImage
+					className="mobile-curiosity-firewood"
+					src={readWebsiteResourceUrlFn("firewood")}
+					width="512"
+					height="512"
+					loading="lazy"
+					alt=""
+				/>
+				<ArtworkImage
+					className="mobile-curiosity-fire"
+					src={readWebsiteResourceUrlFn("burning-campfire")}
+					width="512"
+					height="512"
+					loading="lazy"
+					alt=""
+				/>
+				<ArtworkImage
+					className="mobile-curiosity-paper"
+					src={readWebsiteResourceUrlFn("paper")}
+					width="512"
+					height="512"
+					loading="lazy"
+					alt=""
+				/>
+			</div>
+		</section>
+	);
+}
+
+function MobileCats() {
+	const seenRef = useRef<HTMLDivElement>(null);
+	const offscreenRef = useRef<HTMLDivElement>(null);
+	const cats = useScrollArtworkController({
+		initialSource: mobileCatSource,
+		variants: mobileCatVariants,
+		seenRef,
+		offscreenRef,
+	});
+	const pose = match(cats.artwork.source)
+		.with(mobileCatSource, () => "paired")
+		.with(mobileShornCatSource, () => "shorn")
+		.otherwise(() => "fighting");
+	return (
+		<div
+			ref={cats.hostRef}
+			className="mobile-why"
+			data-ui="MobileCats"
+			data-ui-cat-pose={pose}
+		>
+			<div
+				ref={seenRef}
+				className="mobile-cat-main"
 			>
 				<ArtworkImage
-					className="mobile-sunflowers"
-					src={readWebsiteImageSourceFn("world-sunflowers")}
+					src={cats.artwork.source}
+					width="640"
+					height="640"
+					loading="lazy"
+					alt=""
+				/>
+			</div>
+			<h2>
+				<em>…why?</em>
+			</h2>
+			{pose === "paired" && (
+				<ArtworkImage
+					className="mobile-cat-right"
+					src={mobileCatSource}
+					width="640"
+					height="640"
+					loading="lazy"
+					alt=""
+				/>
+			)}
+			<div
+				ref={offscreenRef}
+				className="mobile-cat-boundary"
+			/>
+		</div>
+	);
+}
+
+/** Mobile owns its layered image frame; the controller instance remains with each scene. */
+function MobileVisitArtwork({
+	hostRef,
+	artwork,
+	className,
+	loading = "lazy",
+	fetchPriority,
+}: useScrollArtworkController.Output & {
+	readonly className: string;
+	readonly loading?: "eager" | "lazy";
+	readonly fetchPriority?: "high";
+}) {
+	return (
+		<div
+			ref={hostRef}
+			className={`mobile-visit-artwork ${className}`}
+			data-ui="MobileVisitArtwork"
+		>
+			{artwork.backgroundSource !== undefined && (
+				<ArtworkImage
+					src={artwork.backgroundSource}
+					data-ui-artwork="background"
+					width="640"
+					height="640"
+					loading={loading}
+					alt=""
+				/>
+			)}
+			<ArtworkImage
+				src={artwork.source}
+				data-ui-artwork="foreground"
+				width="640"
+				height="640"
+				loading={loading}
+				fetchPriority={fetchPriority}
+				alt=""
+			/>
+		</div>
+	);
+}
+
+function MobileDiscoveryChain() {
+	return (
+		<section
+			className="mobile-discoveries"
+			data-ui="MobileDiscoveries"
+		>
+			<ol>
+				{websitePlayground.discoveries.map((itemUid, slot) => {
+					const item = websitePlayground.config.items[itemUid];
+					return (
+						<li key={`${itemUid}:${slot}`}>
+							{item === undefined ? (
+								<p data-ui="WebsiteBindingIssue">
+									{readWebsiteBindingIssueFn(websitePlayground, {
+										kind: "discovery",
+										slot,
+									})}
+								</p>
+							) : (
+								<>
+									<div
+										className="mobile-discovery-art"
+										style={{
+											scale: item.artwork.scale,
+										}}
+									>
+										<ItemArtwork
+											className="size-full"
+											sourceUrl={readWebsiteResourceUrlFn(
+												item.artwork.default[0],
+											)}
+											compositeUrl={
+												item.artwork.default[1] === undefined
+													? undefined
+													: readWebsiteResourceUrlFn(
+															item.artwork.default[1],
+														)
+											}
+										/>
+									</div>
+									<h3>
+										<span>0{slot + 1}</span>
+										{item.title}
+									</h3>
+								</>
+							)}
+						</li>
+					);
+				})}
+			</ol>
+		</section>
+	);
+}
+
+function MobileExperience() {
+	return (
+		<section
+			className="mobile-experience"
+			id="mobile-serakki"
+			data-ui="MobileExperience"
+		>
+			<div className="mobile-experience-atmosphere">
+				<ArtworkImage
+					src={readWebsiteImageSourceFn("world-industrial-portal")}
 					width="1254"
 					height="1254"
 					loading="lazy"
 					alt=""
 				/>
-				<div
-					className="mobile-story"
-					id="mobile-gameplay"
-				>
-					<h2>
-						Put things together.
-						<br />
-						<em>See what happens.</em>
-					</h2>
-					<p>
-						A spark, a sheet of paper, an idea. Some things work as you expect. Others
-						have a surprise in store.
-					</p>
-				</div>
-				<ScrollArtwork
-					className="mobile-companions"
-					initialSource={readWebsiteImageSourceFn("world-puppy-with-fawn")}
-					variants={companionVariants}
+			</div>
+			<MobileExperienceCharacter />
+			<p className="mobile-eyebrow">The full game</p>
+			<h2>
+				Serakki.<em>Go all in.</em>
+			</h2>
+			<p className="mobile-experience-lead">{homeProductFacts.experienceDescription}</p>
+			<ul className="mobile-experience-features">
+				{mobileExperienceFeatures.map((feature) => (
+					<li key={feature.text}>
+						<ArtworkImage
+							src={feature.source}
+							width="384"
+							height="384"
+							loading="lazy"
+							alt=""
+						/>
+						<span>{feature.text}</span>
+					</li>
+				))}
+			</ul>
+			<div className="mobile-steam">
+				<strong>{homeProductFacts.experienceSteam}</strong>
+			</div>
+		</section>
+	);
+}
+
+function MobileAuthoring() {
+	return (
+		<section
+			className="mobile-authoring mobile-paper"
+			id="mobile-editor"
+			data-ui="MobileAuthoring"
+		>
+			<h2>
+				Your world.<em>Your weird rules.</em>
+			</h2>
+			<div className="mobile-workshop-scene">
+				<ArtworkImage
+					className="mobile-workshop"
+					src={readWebsiteImageSourceFn("world-workshop-portal")}
+					width="1254"
+					height="1254"
+					loading="lazy"
+					alt=""
 				/>
-			</section>
-			<section
-				className="mobile-making"
-				data-ui="MobileMaking"
-			>
-				<div className="mobile-story">
-					<h2>
-						One idea grows.
-						<br />
-						<em>A world follows.</em>
-					</h2>
-					<p>
-						Trees become timber. Plans become workshops. Each recipe opens up something
-						new — and things can get wonderfully strange.
-					</p>
-				</div>
-				<div className="mobile-habitat">
-					<ArtworkImage
-						className="mobile-house"
-						src={readWebsiteImageSourceFn("world-house")}
-						width="1254"
-						height="1254"
-						loading="lazy"
-						alt="A pink-roofed home."
-					/>
-					<MakingBear healed={false} />
-				</div>
-			</section>
-			<section
-				className="mobile-authoring"
-				id="mobile-editor"
-				data-ui="MobileAuthoring"
-			>
-				<div className="mobile-story">
-					<h2>
-						What if the world
-						<br />
-						<em>worked your way?</em>
-					</h2>
-					<p>
-						Invent a creature. Change a recipe. Give your world a gloriously
-						unreasonable economy. The full game includes the Editor.
-					</p>
-				</div>
-				<div className="mobile-workshop-scene">
-					<ArtworkImage
-						className="mobile-workshop"
-						src={readWebsiteImageSourceFn("world-workshop-portal")}
-						width="1254"
-						height="1254"
-						loading="lazy"
-						alt="A glowing portal into your own workshop."
-					/>
-					<ArtworkImage
-						className="mobile-flying-pig"
-						src={readWebsiteImageSourceFn("world-flying-pig")}
-						width="1254"
-						height="1254"
-						loading="lazy"
-						alt=""
-					/>
-				</div>
-				<div
-					className="mobile-agent"
-					id="mobile-agents"
+				<ArtworkImage
+					className="mobile-flying-pig"
+					src={readWebsiteImageSourceFn("world-flying-pig")}
+					width="640"
+					height="640"
+					loading="lazy"
+					alt=""
+				/>
+			</div>
+			<div className="mobile-editor-steps">
+				<article>
+					<h3>Invent it.</h3>
+					<p>{homeProductFacts.editor.invent}</p>
+				</article>
+				<article>
+					<h3>Play it.</h3>
+					<p>{homeProductFacts.editor.play}</p>
+				</article>
+				<article>
+					<h3>Pass it on.</h3>
+					<p>{homeProductFacts.editor.share}</p>
+				</article>
+			</div>
+		</section>
+	);
+}
+
+function MobileAgents() {
+	return (
+		<section
+			className="mobile-agents"
+			id="mobile-agents"
+			data-ui="MobileAgents"
+		>
+			<h2>
+				Make it together.<em>Let it play.</em>
+			</h2>
+			<p className="mobile-desktop-note">Inside the desktop Editor.</p>
+			<div className="mobile-agent-create">
+				<span className="mobile-step">01 / Create</span>
+				<h3>
+					An idea on paper.
+					<br />A world with rules.
+				</h3>
+				<p>{homeProductFacts.agents.create}</p>
+			</div>
+			<div className="mobile-engine-scene">
+				<ArtworkImage
+					src={readWebsiteImageSourceFn("agent-gear")}
+					width="640"
+					height="640"
+					loading="lazy"
+					alt=""
+				/>
+			</div>
+			<div className="mobile-agent-play">
+				<span className="mobile-step">02 / Play</span>
+				<a
+					className="mobile-chatgpt"
+					href="https://chatgpt.com/"
 				>
 					<img
 						src="/media/agents/openai-blossom-white.svg"
-						width="48"
-						height="48"
+						width="36"
+						height="36"
 						loading="lazy"
-						alt="ChatGPT by OpenAI"
+						alt=""
 					/>
-					<p>
-						Bring company. Connect ChatGPT to the Editor, describe an idea and build it
-						together.
-					</p>
-					<a
-						className="text-link"
-						href="https://chatgpt.com/"
-					>
-						Meet ChatGPT ↗
-					</a>
-				</div>
-			</section>
-			<section
-				className="mobile-arrival"
-				id="mobile-download"
-				data-ui="MobileArrival"
-			>
-				<div className="mobile-story">
-					<h2>
-						Serakki Mini
-						<br />
-						<em>is available.</em>
-					</h2>
-					<p>A free, compact Serakki experience. {homeProductFacts.miniBoundary}</p>
-				</div>
-				<DownloadWorld />
-				<p className="mobile-mini-note">Available for desktop: Mac, Windows &amp; Linux.</p>
-			</section>
-		</div>
+					<h3>ChatGPT</h3>
+				</a>
+				<p>{homeProductFacts.agents.play}</p>
+			</div>
+			<div className="mobile-agent-inspect">
+				<span className="mobile-step">03 / Inspect</span>
+				<h3>See it. Make it better.</h3>
+				<p>{homeProductFacts.agents.inspect}</p>
+			</div>
+		</section>
 	);
 }

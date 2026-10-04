@@ -41,10 +41,21 @@ store URL. Do not invent availability, price or a store link.
 The browser playground is temporary and does not provide native import,
 Build, filesystem or MCP capabilities. Agent connections refer to the desktop Editor.
 
-`home/ui/Home.tsx` keeps the existing desktop and mobile roots. This redesign owns
-only the fixed desktop composition; the existing mobile reading page remains.
-The shared 1280px admission boundary selects the native HTML root before paint and
-retires its runtime when it leaves that viewport. No new responsive reflow is added.
+`home/ui/Home.tsx` keeps independent desktop and mobile roots. `MobileHome.tsx`
+owns an illustrated journey: Mini on a computer, playful discoveries, the
+full game and Steam, the bear, the Editor and agent collaboration. Mobile has no
+installer actions, live Boards, production demo or Editor iframe. It directs
+visitors to download Mini on their computer. Product facts, packed artwork and
+image primitives are shared with desktop; mobile owns its composition, styles
+and story state. Mobile hero props, cats and companions instantiate the canonical
+painted-visit controller independently, with the same finite artwork order as
+desktop. `MobileExperienceCharacter` owns another independent visit: Unicorn
+becomes Leprechaun only after a decoded, painted visit and offscreen departure,
+then remains until reload. `MobileBear`
+owns a reversible healthy/corrupted scroll blend without desktop crafting or its
+healing override. The shared 1280px
+admission boundary selects the native HTML root before paint and retires the old
+composition when it leaves that viewport. The desktop layout does not reflow.
 
 `home/style/home-document.css` is a native render-blocking stylesheet. Desktop
 scene owners are `desktop-home.css` (Hero, Mini, production and Editor),
@@ -53,7 +64,7 @@ full game), `desktop-agents.css` (the approved central engine/ChatGPT scene), an
 `desktop-experiments.css` (closing invitation). The two small Boards tilt with
 their frames; native Pixi hit testing and camera input share the transformed-canvas
 coordinate mapping owned by tile rendering. `mobile-home.css` owns the
-existing mobile composition. Shared colors and type live in `ui/style/tokens.css`.
+independent mobile composition. Shared colors and type live in `ui/style/tokens.css`.
 
 The canvas plum belongs to the page; desktop sections remain transparent, with
 four staggered surfaces painted above their page ornaments: warm plum for the
@@ -81,7 +92,7 @@ and small sketch marks around the existing Boards and changing companions. The
 props use already packed resources, introduce no runtime, and leave Board input
 exposed. The two small Boards are independent sessions;
 decoration never connects them or implies cross-Board transfer.
-The landing has exactly three playable Boards: two small experiments and the full
+The desktop landing has exactly three playable Boards: two small experiments and the full
 game slot. The latter's CSS frame is 700 × 500px; the authored Template remains
 responsible for actual grid dimensions and content. The owner will resize and fill
 that Template in the Editor. The website never overrides its packed grid.
@@ -140,7 +151,7 @@ and is actually painted with at least a quarter visible in the active document.
 Departure applies one next variant offscreen; returning must show it before another
 advance. Incoming layers decode first and geometry is rechecked before swapping.
 Failed decoding preserves the current image. Final variants persist until refresh.
-Hero Forest Portal → Mining Portal, Camp → Gem Mine and Cow → Stone Deposit have independent
+Hero Forest Portal → Mining Portal, Camp → Gem Mine and Packed Tent → Stone Deposit have independent
 visits; companions progress from Puppy/Fawn to Well Fed Beagle, then Beagle/Bio-Waste.
 The full-game character starts as Unicorn and becomes Leprechaun after its first
 painted visit and offscreen departure; the replacement stays until reload.
@@ -160,7 +171,7 @@ so the camp never becomes translucent. Replacing it with Gem Mine retires the cl
 `download/ui/DownloadWorld.tsx` places two mirrored British Shorthairs at the page
 edges beside the desktop “…why?” bridge. The fighting pair then appears just to
 the right of the bridge text; the final shorn cat sits just to its left. Mobile
-retains its compact download illustration. Admission observes the primary cat's
+owns its own pair → fighting → shorn visits beside the bridge. Admission observes the primary cat's
 actual frame, rather than the empty space between the initial pair. Offscreen
 replacement bounds the complete band of current and incoming poses. Merely seeing
 the download heading cannot advance them. No cat crosses the page or swaps while
@@ -172,7 +183,8 @@ shares the 1120px width of the surrounding content.
 Motion scroll values blend corruption reversibly. A successfully started engine job
 matching the `line-start` Line UID on the `line` Item blends the animal healthy; rejected input cannot
 change it. The healing override persists until page reload. The normal layer remains
-until the corrupted image loads. Mobile retains scroll blending without crafting.
+until the corrupted image loads. Mobile owns a separate `MobileBear` scroll blend
+and Healing Kit illustration; it never mounts this desktop controller.
 
 The space below the Hero download panel holds the standalone “…why?” bridge to the experiments.
 Decorative props have no ambient movement. Footer lighting is static.

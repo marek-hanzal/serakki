@@ -4,7 +4,7 @@ import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
 import { heroVariants } from "../config/homeArtwork";
 
-/** Both compositions share the portal's illustrated progression, not its placement. */
+/** Desktop owns these visit instances; mobile mounts independent illustrated visits. */
 export function HeroWorld() {
 	return (
 		<div
@@ -33,7 +33,7 @@ export function HeroWorld() {
 			/>
 			<ScrollArtwork
 				className="hero-detail"
-				initialSource={readWebsiteImageSourceFn("world-cow")}
+				initialSource={readWebsiteImageSourceFn("world-packed-tent")}
 				variants={heroVariants.detail}
 			/>
 		</div>
