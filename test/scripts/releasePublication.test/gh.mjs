@@ -22,6 +22,10 @@ const optionFn = (name) => args[args.indexOf(name) + 1];
 const release = state.releases[repo];
 
 if (args[0] === "api") {
+	if (args[1] === `repos/${repo}` && optionFn("--jq") === ".default_branch") {
+		console.log("public-main");
+		process.exit(0);
+	}
 	if (!release) failFn("HTTP 404: release does not exist");
 	const endpoint = args.at(-1);
 	const taggedEndpoint = `repos/${repo}/releases/tags/${process.env.SERAKKI_RELEASE_TAG}`;

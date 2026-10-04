@@ -428,7 +428,9 @@ jobs:
           fi
           if ! gh release view "$SERAKKI_RELEASE_TAG" --json isDraft >/dev/null; then
             # This tag belongs to the public repository's own default branch, never the source commit.
+            public_target=$(gh api "repos/$GH_REPO" --jq .default_branch)
             gh release create "$SERAKKI_RELEASE_TAG" --draft \
+              --target "$public_target" \
               --title "$SERAKKI_RELEASE_TAG" --notes-file "changelog/$SERAKKI_RELEASE_TAG.md"
           fi
           release_id=$(gh release view "$SERAKKI_RELEASE_TAG" --json databaseId --jq .databaseId)

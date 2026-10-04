@@ -177,7 +177,8 @@ jq "$@" | awk '{ printf "%s\\r\\n", $0 }'
 		expect(creates).toHaveLength(2);
 		expect(creates[0]?.args).toContain("--verify-tag");
 		expect(creates[1]?.args).not.toContain("--verify-tag");
-		expect(creates[1]?.args).not.toContain("--target");
+		expect(creates[1]?.args).toContain("--target");
+		expect(creates[1]?.args).toContain("public-main");
 	});
 
 	it("rejects missing or ambiguous platform output before uploading a partial distribution", async () => {
