@@ -3,6 +3,8 @@ import "../style/download-world.css";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { useRef } from "react";
 import { useScrollArtworkController } from "../../scroll-artwork/ui/useScrollArtworkController";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { match } from "ts-pattern";
 
 const initialCat = readWebsiteImageSourceFn("world-british-shorthair");
 const finalCat = readWebsiteImageSourceFn("world-british-shorthair-shorn");
@@ -24,27 +26,25 @@ export function DownloadWorld() {
 		seenRef: catsRef,
 		offscreenRef,
 	});
-	const paired = cats.artwork.source === initialCat;
+	const pose = match(cats.artwork.source)
+		.with(initialCat, () => "paired")
+		.with(finalCat, () => "shorn")
+		.otherwise(() => "fighting");
 	return (
 		<div
 			ref={cats.hostRef}
-			data-ui="DownloadWorld"
+			{...readDataUiFn({
+				dataUi: "DownloadWorld",
+				state: {
+					pose,
+				},
+			})}
 			className="download-world"
 		>
-			<ArtworkImage
-				className="download-world-portal"
-				src={readWebsiteImageSourceFn("world-homeland-portal")}
-				width="1254"
-				height="1254"
-				loading="lazy"
-				alt="A glowing doorway to a world of your own."
-			/>
 			<div
 				ref={catsRef}
 				className="download-world-cats"
 				data-ui="DownloadCats"
-				data-ui-paired={paired}
-				data-ui-final={cats.artwork.source === finalCat}
 			>
 				<ArtworkImage
 					className="download-world-cat"
@@ -54,28 +54,20 @@ export function DownloadWorld() {
 					loading="lazy"
 					alt=""
 				/>
-				{paired && (
-					<ArtworkImage
-						className="download-world-cat download-world-cat-mirror"
-						src={initialCat}
-						width="1254"
-						height="1254"
-						loading="lazy"
-						alt=""
-					/>
-				)}
 			</div>
+			{pose === "paired" && (
+				<ArtworkImage
+					className="download-world-cat download-world-cat-mirror"
+					src={initialCat}
+					width="1254"
+					height="1254"
+					loading="lazy"
+					alt=""
+				/>
+			)}
 			<div
 				ref={offscreenRef}
 				className="download-world-cat-boundary"
-			/>
-			<ArtworkImage
-				className="download-world-lantern"
-				src={readWebsiteImageSourceFn("world-lantern")}
-				width="1254"
-				height="1254"
-				loading="lazy"
-				alt=""
 			/>
 		</div>
 	);

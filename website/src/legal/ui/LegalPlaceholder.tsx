@@ -1,3 +1,6 @@
+import { legalPlaceholder } from "../config/legalPlaceholder";
+import { siteIdentity } from "../../site-head/config/siteIdentity";
+
 export function LegalPlaceholder({ title }: { readonly title: "License" | "Privacy Policy" }) {
 	return (
 		<div className="paper">
@@ -6,9 +9,9 @@ export function LegalPlaceholder({ title }: { readonly title: "License" | "Priva
 				className="wrap section"
 			>
 				<h1>{title}</h1>
-				<p className="mt-8">This page is being prepared.</p>
+				<p className="mt-8">{legalPlaceholder.notice}</p>
 				<p>
-					Questions? <a href="mailto:support@serakki.dev">support@serakki.dev</a>
+					Questions? <a href={siteIdentity.contact}>support@serakki.dev</a>
 				</p>
 				<a
 					className="button"

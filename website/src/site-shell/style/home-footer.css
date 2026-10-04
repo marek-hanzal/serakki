@@ -1,7 +1,7 @@
 .site-footer-region:has(.home-maker) {
 	position: relative;
 	isolation: isolate;
-	overflow: clip;
+	overflow-x: clip;
 	padding-top: 75px;
 }
 .home-maker {
@@ -10,10 +10,12 @@
 }
 .maker-atmosphere {
 	position: absolute;
-	inset: 0;
+	/* Fade before the upper clip edge while keeping the page-end artwork bounded. */
+	inset: -160px 0 0;
 	z-index: -1;
 	overflow: clip;
 	pointer-events: none;
+	mask-image: linear-gradient(180deg, transparent, #000 160px);
 }
 .maker-atmosphere::before {
 	content: "";
@@ -21,14 +23,14 @@
 	inset: 0;
 	background:
 		radial-gradient(
-			ellipse at 4% 30%,
+			ellipse 280px 240px at 4% 310px,
 			color-mix(in srgb, var(--color-portal-glow) 17%, transparent),
-			transparent 33%
+			transparent
 		),
 		radial-gradient(
-			ellipse at 98% 85%,
+			ellipse 380px 240px at 98% calc(100% - 260px),
 			color-mix(in srgb, var(--color-meadow-glow) 7%, transparent),
-			transparent 35%
+			transparent
 		);
 	opacity: 0.8;
 }
@@ -57,7 +59,7 @@
 	width: 430px;
 	height: 430px;
 	left: calc(50% - 955px);
-	top: -5px;
+	top: 155px;
 	transform: rotate(-15deg);
 	filter: blur(7px) drop-shadow(18px 20px 30px var(--color-media));
 	opacity: 0.24;
@@ -162,7 +164,7 @@ body:has(.home) footer {
 	}
 	.maker-lantern {
 		left: -110px;
-		top: 180px;
+		top: 340px;
 	}
 	.maker-tree {
 		right: -320px;

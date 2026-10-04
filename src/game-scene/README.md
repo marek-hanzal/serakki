@@ -74,6 +74,9 @@ hit geometry or admission. Hover grows only the tile art and yields smoothly to 
 blocked interaction and canonical travel. Pointer-anchored zoom preserves both hover and
 an active item drag.
 
+Pixi hit testing and camera gestures share Tile Rendering's live client-to-canvas mapping,
+including ancestor 2D CSS rotation and scale; the canvas is borderless and scroll stays in client space.
+
 A short left click opens Item Detail. Shift+left click admits the effective Default line when
 available, and Ctrl+left click fills its queue; both fall back to Detail when the line cannot
 be admitted or no Default line exists. Right drag remains camera pan.

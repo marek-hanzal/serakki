@@ -3,10 +3,7 @@ import { WorldDiscoveries } from "./WorldDiscoveries";
 import { SerakkiExperience } from "./SerakkiExperience";
 import { FurtherExperiments } from "./FurtherExperiments";
 import { HomeStory } from "./HomeStory";
-import { DownloadChoices } from "../../download/ui/DownloadChoices";
-import { DownloadWorld } from "../../download/ui/DownloadWorld";
 import { AgentInvitation } from "./AgentInvitation";
-import { makingPool, authoringPool, arrivalPool } from "./homeAnimationPools";
 import { Hydrate } from "@tanstack/react-start";
 import { media } from "@tanstack/react-start/hydration";
 import { desktopMediaQuery, useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
@@ -16,8 +13,9 @@ import { ProductionDemo } from "../../production-demo/ui/ProductionDemo";
 import { EditorPreview } from "../../editor-demo/ui/EditorPreview";
 import { DesktopHero } from "./DesktopHero";
 import { MakingBear } from "./MakingBear";
-import { EdgeEasterEggPool } from "./EdgeEasterEggPool";
 import { PlayInvitation } from "./PlayInvitation";
+import { PageArtwork } from "./PageArtwork";
+import { homeProductFacts } from "../config/homeProductFacts";
 
 export function DesktopHome() {
 	const desktop = useDesktopViewport(true);
@@ -28,57 +26,15 @@ export function DesktopHome() {
 function DesktopHomeContent() {
 	const [bearHealed, setBearHealed] = useState(false);
 	const healBearFn = useCallback(() => setBearHealed(true), []);
-	const resetBearFn = useCallback(() => setBearHealed(false), []);
 	return (
 		<div
 			className="home-desktop"
 			data-ui="DesktopHome"
 		>
+			<PageArtwork />
 			<DesktopHero />
 			<PlayInvitation />
 			<WorldDiscoveries />
-			<section
-				className="home-arrival"
-				id="mini"
-				data-ui="HomeArrival"
-			>
-				<ArtworkImage
-					className="arrival-flowers"
-					src={readWebsiteImageSourceFn("world-sunflowers")}
-					width="1254"
-					height="1254"
-					loading="lazy"
-					alt=""
-				/>
-				<ArtworkImage
-					className="arrival-tree"
-					src={readWebsiteImageSourceFn("world-tree")}
-					width="1254"
-					height="1254"
-					loading="lazy"
-					alt=""
-				/>
-				<div className="arrival-welcome">
-					<DownloadWorld />
-					<div
-						className="arrival-thought"
-						id="download"
-					>
-						<HomeStory story="arrival" />
-						<p className="mini-boundary">
-							Play community worlds, too. Mini plays them; the full Editor makes them.
-						</p>
-					</div>
-				</div>
-				<div className="arrival-downloads">
-					<DownloadChoices />
-				</div>
-				<EdgeEasterEggPool
-					row="arrival"
-					animations={arrivalPool}
-					repeatWhileVisible
-				/>
-			</section>
 			<SerakkiExperience />
 			<section
 				className="home-making"
@@ -86,31 +42,13 @@ function DesktopHomeContent() {
 			>
 				<div className="making-thought">
 					<HomeStory story="making" />
-					<svg
-						className="making-stitches"
-						viewBox="0 0 200 50"
-						fill="none"
-					>
-						<path
-							d="M4 8 Q95 15 196 48"
-							strokeOpacity="0.25"
-						/>
-						<path d="m28 5 12 12 m-13-1 14-10 m21 5 12 14 m-13-1 14-11 m21 6 12 14 m-13-1 14-11 m21 7 12 14 m-13-1 14-11 m21 6 12 14 m-13-1 14-11" />
-					</svg>
 				</div>
 				<div className="making-workbench">
 					<Hydrate when={media(desktopMediaQuery)}>
-						<ProductionDemo
-							onStartFn={healBearFn}
-							onRestartFn={resetBearFn}
-						/>
+						<ProductionDemo onStartFn={healBearFn} />
 					</Hydrate>
 					<MakingBear healed={bearHealed} />
 				</div>
-				<EdgeEasterEggPool
-					row="making"
-					animations={makingPool}
-				/>
 			</section>
 			<section
 				className="home-authoring"
@@ -125,14 +63,7 @@ function DesktopHomeContent() {
 					loading="lazy"
 					alt="A portal to a workshop full of possibilities."
 				/>
-				<ArtworkImage
-					className="authoring-flying-pig"
-					src={readWebsiteImageSourceFn("world-flying-pig")}
-					width="1254"
-					height="1254"
-					loading="lazy"
-					alt=""
-				/>
+
 				<div className="authoring-thought">
 					<HomeStory story="authoring" />
 				</div>
@@ -140,21 +71,17 @@ function DesktopHomeContent() {
 				<div className="authoring-steps">
 					<article>
 						<h3>Invent it.</h3>
-						<p>Creatures, recipes, art and music. Give them your rules.</p>
+						<p>{homeProductFacts.editor.invent}</p>
 					</article>
 					<article>
 						<h3>Play it.</h3>
-						<p>The Board plays alongside your edits. Change a rule. Try again.</p>
+						<p>{homeProductFacts.editor.play}</p>
 					</article>
 					<article>
 						<h3>Pass it on.</h3>
-						<p>Build a Mini world for other people to play for free.</p>
+						<p>{homeProductFacts.editor.share}</p>
 					</article>
 				</div>
-				<EdgeEasterEggPool
-					row="authoring"
-					animations={authoringPool}
-				/>
 			</section>
 
 			<AgentInvitation />

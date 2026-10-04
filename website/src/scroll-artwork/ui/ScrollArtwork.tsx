@@ -14,6 +14,9 @@ interface Props extends useScrollArtworkController.Props {
 export function ScrollArtwork({
 	initialSource,
 	variants,
+	repeatRandomly,
+	seenRef,
+	offscreenRef,
 	className,
 	initialIllustration,
 	loading = "lazy",
@@ -22,6 +25,9 @@ export function ScrollArtwork({
 	const artwork = useScrollArtworkController({
 		initialSource,
 		variants,
+		repeatRandomly,
+		seenRef,
+		offscreenRef,
 	});
 	return (
 		<div

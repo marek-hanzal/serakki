@@ -2,129 +2,106 @@
 	position: relative;
 	z-index: 1;
 	color: var(--color-ink);
-	text-align: left;
 }
 .download-platforms {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 30px;
-	align-items: center;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 14px;
 }
 .download-platform {
-	--download-angle: -2deg;
-	--download-scale: 1;
-	--download-paper: color-mix(in srgb, var(--color-paper) 70%, var(--color-accent));
+	--download-button-surface: var(--color-ink);
 	position: relative;
-	transform: rotate(var(--download-angle)) scale(var(--download-scale));
-	transition:
-		transform 180ms ease,
-		opacity 180ms ease;
-}
-html[data-ui-download-platform] .download-platform {
-	opacity: 0.76;
 }
 html[data-ui-download-platform="mac"] .download-platform[data-ui-platform="mac"],
 html[data-ui-download-platform="windows"] .download-platform[data-ui-platform="windows"],
 html[data-ui-download-platform="linux"] .download-platform[data-ui-platform="linux"] {
-	--download-scale: 1.07;
-	--download-shadow: color-mix(in srgb, var(--color-accent-paper) 28%, transparent);
-	opacity: 1;
-	z-index: 1;
-}
-.download-platform:hover {
-	--download-scale: 1.025;
-}
-html[data-ui-download-platform] .download-platform:hover {
-	opacity: 1;
-}
-.download-platform:nth-child(2) {
-	--download-angle: 1.5deg;
-}
-.download-platform:nth-child(3) {
-	--download-angle: -1deg;
-}
-.download-platform[data-ui-platform="windows"] {
-	--download-paper: color-mix(in srgb, var(--color-paper) 75%, var(--color-workshop-glow));
-}
-.download-platform[data-ui-platform="linux"] {
-	--download-paper: color-mix(in srgb, var(--color-paper) 70%, var(--color-meadow-glow));
+	--download-button-surface: var(--color-panel);
 }
 .download-action {
 	position: relative;
 	display: block;
-	min-height: 254px;
-	padding: 28px 26px;
-	border: 1px solid var(--color-border-accent);
-	border-radius: 5px 5px 42px 5px;
-	background: var(--download-paper);
-	color: var(--color-ink);
-	box-shadow:
-		0 2px 0 color-mix(in srgb, white 30%, transparent) inset,
-		0 22px 38px -20px
-		var(--download-shadow, color-mix(in srgb, var(--color-ink) 35%, transparent));
-	transition: background 200ms ease;
+	padding: 18px 76px 18px 18px;
+	background: var(--download-button-surface);
+	color: var(--color-paper);
+	border: 1px solid var(--color-border-dark);
+	border-radius: 14px 14px 24px 14px;
+	box-shadow: 0 5px 0 var(--color-accent-paper);
+	transition:
+		background 180ms ease,
+		transform 180ms ease,
+		box-shadow 180ms ease;
 }
 .download-platform-heading {
-	position: relative;
-	z-index: 1;
 	display: flex;
-	flex-direction: column;
 	align-items: center;
-	gap: 10px;
+	gap: 12px;
 }
 .download-platform-glyph {
+	width: 28px;
+	height: 28px;
+	display: grid;
+	place-items: center;
 	flex: none;
-	width: 104px;
-	text-align: center;
 	font-family: monospace;
-	font-size: 72px;
+	font-size: 28px;
+	color: var(--color-accent);
 	line-height: 1;
-	color: var(--color-accent-paper);
+}
+.download-platform-glyph svg {
+	width: 22px;
+	height: 22px;
+	fill: currentColor;
 }
 .download-platform h3 {
-	font-size: 30px;
-	font-weight: 600;
 	margin: 0;
+	font-size: 24px;
+	font-weight: 700;
 }
 .download-platform-arrow {
 	position: absolute;
 	right: 18px;
-	top: 45px;
-	font-size: 144px;
-	line-height: 1;
-	color: var(--color-accent-paper);
-	opacity: 0.14;
-	pointer-events: none;
-	transition:
-		transform 200ms ease,
-		opacity 200ms ease;
+	top: 25px;
+	display: grid;
+	place-items: center;
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+	background: var(--color-accent);
+	color: var(--color-ink);
+	transition: transform 180ms ease;
+}
+.download-platform-arrow svg {
+	width: 23px;
+	height: 23px;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 .download-platform-format {
-	position: relative;
-	z-index: 1;
 	display: block;
-	margin-top: 8px;
-	text-align: center;
+	margin: 5px 0 0 40px;
 	font-size: 12px;
-	color: var(--color-muted-paper);
+	color: var(--color-muted);
 }
 .download-platform-alternative {
-	position: absolute;
-	bottom: 24px;
-	left: 50%;
-	transform: translateX(-50%);
-	white-space: nowrap;
+	display: inline-block;
 	font-size: 12px;
-	line-height: 1.4;
 	color: var(--color-accent-paper);
 	text-decoration: underline;
-	text-underline-offset: 3px;
+	text-underline-offset: 4px;
+	margin: 14px 0 0 18px;
 }
 .download-action:hover {
-	background: color-mix(in srgb, var(--download-paper) 85%, white);
-	color: var(--color-ink);
+	background: var(--color-panel);
+	color: var(--color-paper);
+	transform: translateY(-2px);
+	box-shadow: 0 7px 0 var(--color-accent-paper);
 }
 .download-action:hover .download-platform-arrow {
-	opacity: 0.22;
-	transform: translateY(4px);
+	transform: translateY(2px);
+}
+.download-action:active {
+	transform: translateY(2px);
+	box-shadow: 0 3px 0 var(--color-accent-paper);
 }

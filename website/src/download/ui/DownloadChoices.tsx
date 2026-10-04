@@ -1,37 +1,6 @@
 import "../style/download-choices.css";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-
-// Release publishes these unversioned names; GitHub resolves the current Mini release.
-const latestRelease = "https://github.com/marek-hanzal/serakki-game/releases/latest";
-const platforms = [
-	{
-		id: "windows",
-		name: "Windows",
-		glyph: "⊞",
-		file: "serakki-mini-windows-x64.exe",
-		format: "EXE installer",
-		alternative: "serakki-mini-windows-x64.zip",
-		alternativeLabel: "Get the ZIP instead ↗",
-	},
-	{
-		id: "mac",
-		name: "Mac",
-		glyph: "⌘",
-		file: "serakki-mini-macos-arm64.dmg",
-		format: "DMG installer",
-		alternative: "serakki-mini-macos-arm64.zip",
-		alternativeLabel: "Get the ZIP instead ↗",
-	},
-	{
-		id: "linux",
-		name: "Linux",
-		glyph: "›_",
-		file: "serakki-mini-linux-x64.AppImage",
-		format: "AppImage",
-		alternative: "serakki-mini-linux-arm64.AppImage",
-		alternativeLabel: "On ARM64? Get that build ↗",
-	},
-] as const;
+import { miniDownloadPlatforms } from "../config/miniDownloadPlatforms";
 
 /** Native installer links stay usable before hydration and without a release API request. */
 export function DownloadChoices() {
@@ -44,7 +13,7 @@ export function DownloadChoices() {
 				data-ui="DownloadPlatforms"
 				className="download-platforms"
 			>
-				{platforms.map((platform) => (
+				{miniDownloadPlatforms.map((platform) => (
 					<article
 						key={platform.id}
 						className="download-platform"
@@ -57,18 +26,35 @@ export function DownloadChoices() {
 					>
 						<a
 							className="download-action"
-							href={`${latestRelease}/download/${platform.file}`}
+							href={platform.href}
 						>
 							<div className="download-platform-heading">
-								<span className="download-platform-glyph">{platform.glyph}</span>
+								<span className="download-platform-glyph">
+									{platform.id === "linux" ? (
+										<svg viewBox="0 0 24 24">
+											<use href="/media/icons/linux.svg#linux" />
+										</svg>
+									) : (
+										platform.glyph
+									)}
+								</span>
 								<h3>{platform.name}</h3>
 							</div>
-							<span className="download-platform-arrow">↓</span>
-							<span className="download-platform-format">{platform.format}</span>
+							<span className="download-platform-arrow">
+								<svg
+									viewBox="0 0 24 24"
+									fill="none"
+								>
+									<path d="M12 3V15M7 10L12 15L17 10M4 17V21H20V17" />
+								</svg>
+							</span>
+							<span className="download-platform-format">
+								Download {platform.format}
+							</span>
 						</a>
 						<a
 							className="download-platform-alternative"
-							href={`${latestRelease}/download/${platform.alternative}`}
+							href={platform.alternativeHref}
 						>
 							{platform.alternativeLabel}
 						</a>

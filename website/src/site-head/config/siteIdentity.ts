@@ -1,0 +1,10 @@
+export const siteIdentity = {
+	origin: "https://serakki.dev",
+	homeTitle: "Serakki — A world of possibilities",
+	description:
+		"Serakki is an offline game of unlikely combinations, with original worlds, DLC and a World Editor. Start with the free Serakki Mini.",
+	author: "Marek Hanzal",
+	contact: "mailto:support@serakki.dev",
+	discord: "https://discord.gg/XtjRQgbdrK",
+	youtube: "https://www.youtube.com/@Serakki-Game",
+};

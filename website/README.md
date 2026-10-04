@@ -22,61 +22,103 @@ The landing has no top menu. Its footer links the legal pages, community and con
 
 `home/ui/DesktopHome.tsx` owns the desktop journey:
 
-1. The illustrated hero and a direct anchor to the installer cards.
-2. A shared play island: a dominant first Board, a smaller second attempt, changing companions and the Bear/Beehive pool.
-3. A compact native gallery of farming, crafting, food and trade illustrations.
-4. Serakki Mini, the cat progression and all three desktop installer choices.
-5. The full Serakki Experience and a full-width gameplay Board.
-6. An authored production panel at the standard content width, with a scroll-reactive animal at its upper-right corner and Ghost/Pumpkin.
-7. The real browser Editor, the authoring flow and Wolf/Sheep.
-8. The agent's create → play → inspect loop, two further playable experiments, then the maker note.
+1. A composed “What… …if?” hero and its illustrated portal, with three equal plum Mini installer buttons across a compact paper panel at its foot. A faint blurred Packed Tent sits behind the download content.
+2. A centered “…why?” on plum, with changing cats beside it, links the download panel to the next paper scene with two compact experiments: spark/firewood and Puppy/Fawn, with changing companions.
+3. A compact illustrated chain: grain field → windmill → bakery → fresh bread basket, with short action captions and static arrows between the steps.
+4. A full-game Serakki poster on warm plum with an oversized, blurred Industrial Portal across its background. A large product heading and the pink-maned unicorn rise above the unchanged 700px Board; a treasure chest, haunted castle and architect's studio illustrate original worlds, DLC and the included Editor. A large, centered gold “Coming to Steam” seal occupies the footer strip for the future store action, with no surrounding copy or links.
+5. The canonical production panel and its scroll-reactive bear, without decorative stitches.
+6. The real browser Editor and the invent → play → share flow on warm paper.
+7. A central illustrated engine connecting the existing create → play → inspect copy and ChatGPT.
+8. An illustrated closing card with a direct platform installer and two links to the other platforms.
 
 Mini is a free standalone player with a compact experience based on Serakki. It
-can run community worlds made for Mini; it does not include the Editor. The full
+can run community worlds shared by Editor authors, as can the full game. Mini
+does not include the Editor. The full
 game includes the original author-designed Serakki Experience and the Editor.
-The full game remains in development. Do not invent availability, price or a store
-link. The browser playground is temporary and does not provide native import,
+The full game remains in development, with original worlds, DLC and more content.
+Steam is the planned store; its panel is informational until the owner supplies the
+store URL. Do not invent availability, price or a store link.
+The browser playground is temporary and does not provide native import,
 Build, filesystem or MCP capabilities. Agent connections refer to the desktop Editor.
 
-`home/ui/Home.tsx` keeps independent desktop and mobile roots. Desktop is the current
-design pass; mobile retains its illustrated reading order and shorter copy while
-its later redesign is pending. Below 1280px there are no application Boards,
-production panels, Editor frames or installer choices. Mobile announces desktop
-availability. Each root has its own fragment targets; mobile uses `mobile-` prefixes.
+`home/ui/Home.tsx` keeps the existing desktop and mobile roots. This redesign owns
+only the fixed desktop composition; the existing mobile reading page remains.
+The shared 1280px admission boundary selects the native HTML root before paint and
+retires its runtime when it leaves that viewport. No new responsive reflow is added.
 
-`home/style/home-document.css` is a native render-blocking stylesheet assembled
-from the two scoped layouts and shared illustration styles. It selects the correct
-root before first paint and gives images their frames before deferred JavaScript
-loads. `desktop-home.css` owns existing illustrated scenes; `desktop-playground.css`
-owns the first play island composed by `home/ui/PlayInvitation.tsx`. Only its
-decorative backdrop tilts; both live canvas frames stay upright so pointer coordinates
-remain exact. `desktop-journey.css`
-owns the discovery gallery and full-game section; `desktop-experiments.css` owns
-the final two playable paper strips. Their backings and copy tilt independently of
-the upright live canvas frames. `desktop-agents.css`
-owns the static MCP scene: an authored quill and paper invitation exchange ideas
-with the ChatGPT logo around an authored gear mechanism. The agent can author, play
-and inspect the result. It adds no runtime, automatic motion or expanding panels. `mobile-home.css`
-owns mobile layout. `ui/style/site.css` owns shared document and runtime presentation;
-`tokens.css` owns semantic colors, fonts, sizes and spacing. System fonts need no downloads.
+`home/style/home-document.css` is a native render-blocking stylesheet. Desktop
+scene owners are `desktop-home.css` (Hero, Mini, production and Editor),
+`desktop-playground.css` (the two experiments), `desktop-journey.css` (gallery and
+full game), `desktop-agents.css` (the approved central engine/ChatGPT scene), and
+`desktop-experiments.css` (closing invitation). The two small Boards tilt with
+their frames; native Pixi hit testing and camera input share the transformed-canvas
+coordinate mapping owned by tile rendering. `mobile-home.css` owns the
+existing mobile composition. Shared colors and type live in `ui/style/tokens.css`.
+
+The canvas plum belongs to the page; desktop sections remain transparent, with
+four staggered surfaces painted above their page ornaments: warm plum for the
+full game and paper for the experiments, Editor and closing invitation. Local
+artwork glows fade to transparent within their own bounds, without filling
+section-sized background strips.
+`home/ui/PageArtwork.tsx` owns the static, blurred page ornaments. Their irregular
+positions follow the complete desktop journey height, independently of section
+bounds; sizes, rotations and opacity vary in `page-artwork.css`. This passive
+backdrop sits below content and paper, without local clipping, input handling or
+layout measurement. The document clips only its sides. The available page gutter
+controls illustration size. Footer atmosphere continues with independently placed
+lantern/tree artwork, fading before its upper edge and clipping only at the page end.
+`home/ui/SceneEdges.tsx` keeps only the curiosity scene's changing illustrations:
+crop visits in the exposed left gutter and building visits in the right edge slot.
+The right illustration sits above paper and below content; the crop remains behind
+paper. Their local hosts preserve the existing visit geometry and progression.
 
 `home/ui/WorldDiscoveries.tsx` centers its native scroll track once when mounted.
-The clipped illustrations on either side invite exploration without a carousel,
-repeated cards or navigation copy. Large portals belong to one semantic scene each:
-Hero, Mini, the full game and Editor alternate right/left/right/left.
-The discovery strip reads its ordered Item UIDs from Introduction. Each packed Item
-supplies the title, complete default Artwork composition and authored scale; it adds
-no gameplay session. Changing those Items or the list changes the next website build.
+Its ordered Item UIDs come from Introduction; packed titles, default Artwork
+layers and scale supply the gallery. It starts no gameplay session.
 
-`home/ui/FurtherExperiments.tsx` stacks two reserved-height strips. Each ribbon
-enters once from the opposite page edge when its strip reaches the viewport;
-the Board fades in after the ribbon settles and its live session is ready.
-CSS reads the existing Board phase and diagnostic markers instead of mirroring
-runtime readiness. Scrolling back preserves both the reveal and the played state.
-Without scripting or relational CSS selectors, both strips and reserved Board frames
-remain visible. Motion changes only transform and opacity, never document layout. The closing
-illustrated invitation is one native `#download` link: its headline, download face
-and artwork all return to the Mini platform choices.
+The curiosity scene adds a static paper prop, a campfire/firewood/lantern vignette
+and small sketch marks around the existing Boards and changing companions. The
+props use already packed resources, introduce no runtime, and leave Board input
+exposed. The two small Boards are independent sessions;
+decoration never connects them or implies cross-Board transfer.
+The landing has exactly three playable Boards: two small experiments and the full
+game slot. The latter's CSS frame is 700 × 500px; the authored Template remains
+responsible for actual grid dimensions and content. The owner will resize and fill
+that Template in the Editor. The website never overrides its packed grid.
+The final illustrated invitation contains a direct platform installer link and
+two subtle native links to the other platforms.
+
+## Agent-readable documents
+
+`build/fx/writeWebsiteAgentDocumentsFx.ts` writes five UTF-8 files into the prepared
+public tree on every dev/build run. Vite publishes them unchanged beside native HTML:
+
+- `/llms.txt`: a short curated index following the [llms.txt v2 proposal](https://llmstxt.org/).
+- `/index.md`: the homepage's factual text reference, with product boundaries,
+  Editor/MCP context, installer alternatives and community links. It is a reference,
+  not a transcription of visual slogans or the live previews.
+- `/license/index.md` and `/privacy/index.md`: the current legal placeholders.
+- `/llms-full.txt`: a convenience compilation of those same three page references.
+
+`site-head/fn/readPageHeadFn.ts` advertises `/llms.txt` with `rel="describedby"`
+and each page's Markdown version with `rel="alternate" type="text/markdown"`.
+The index and references need no JavaScript, HTML conversion, API or crawler-specific
+runtime. Native static paths work on the existing Pages host; there is no claim of
+`Accept` content negotiation or custom HTTP headers.
+
+`home/config/homeProductFacts.ts` shares the illustrated page's product statements
+with the text reference. `miniDownloadPlatforms` remains the installer URL owner;
+`legal/config/legalPlaceholder.ts` supplies the same notice to HTML and Markdown.
+`site-head/config/siteIdentity.ts` owns canonical origin, homepage metadata and
+contact/community links. Additional factual context lives in the document renderer
+and must change when those product boundaries change. No files are manually mirrored
+under `website/public`.
+
+These are public content references, not agent instructions, access permissions or
+a ranking guarantee. Existing `robots.txt`, native navigation and canonical HTML
+remain the crawling surface. Legal placeholders remain placeholders; the reference
+does not publish final policies. The internal `/editor-demo/` is not an indexed
+document or a public MCP endpoint.
 
 ## Runtime and illustration lifecycle
 
@@ -88,8 +130,9 @@ because later parent updates can hydrate a deferred boundary early. Crossing the
 
 `viewport/ui/useNearViewportAdmission.ts` latches first Board, production and
 Editor acquisition within 600px of the viewport. Once acquired, scrolling away
-preserves sessions, jobs and edits. Reset and navigation close their scopes. A
-Board-local failure boundary allows reset to retry acquisition. Boards let native
+preserves sessions, jobs and edits. Unmount closes their scopes; reloading the page
+starts a fresh document and interactions. There are no reset or restock controls.
+A Board-local failure boundary isolates a failed scene; retry uses page reload. Boards let native
 page scrolling through instead of passing wheel input to the canvas camera.
 
 `scroll-artwork/ui/ScrollArtwork.tsx` advances only after its own artwork decodes
@@ -97,8 +140,15 @@ and is actually painted with at least a quarter visible in the active document.
 Departure applies one next variant offscreen; returning must show it before another
 advance. Incoming layers decode first and geometry is rechecked before swapping.
 Failed decoding preserves the current image. Final variants persist until refresh.
-Hero Forest Portal → Mining Portal, Camp → Gem Mine and Cow → Pickaxe have independent
+Hero Forest Portal → Mining Portal, Camp → Gem Mine and Cow → Stone Deposit have independent
 visits; companions progress from Puppy/Fawn to Well Fed Beagle, then Beagle/Bio-Waste.
+The full-game character starts as Unicorn and becomes Leprechaun after its first
+painted visit and offscreen departure; the replacement stays until reload.
+The blurred crop illustration admits visits through its exposed left gutter;
+its full rotated frame still controls offscreen replacement. It repeats indefinitely, choosing
+randomly from Corn, Pumpkin and Grapes after each painted visit, excluding the current crop.
+The blurred right building uses the same endless offscreen replacement, choosing from
+House, Vegetable Farm, Magic Forge, Food Market and Gem Mine without immediate repeats.
 
 `home/ui/CampArtwork.tsx` starts unlit in native HTML. Local visitor time selects
 day from 07:00 inclusive to 17:00 exclusive, night otherwise. A minute-scale timeout
@@ -107,30 +157,25 @@ only when needed; after decoding, it fades over the fully opaque unlit base over
 0.8 seconds with ease-in-out. Returning to daytime fades only that overlay out,
 so the camp never becomes translucent. Replacing it with Gem Mine retires the clock.
 
-`download/ui/DownloadWorld.tsx` progresses two mirrored British Shorthairs to the
-fighting pose, then the shorn cat midway down the portal path. Admission observes
-the current cats; offscreen replacement bounds both current and incoming cat poses,
-not the whole portal. Merely seeing the portal cannot advance them.
+`download/ui/DownloadWorld.tsx` places two mirrored British Shorthairs at the page
+edges beside the desktop “…why?” bridge. The fighting pair then appears just to
+the right of the bridge text; the final shorn cat sits just to its left. Mobile
+retains its compact download illustration. Admission observes the primary cat's
+actual frame, rather than the empty space between the initial pair. Offscreen
+replacement bounds the complete band of current and incoming poses. Merely seeing
+the download heading cannot advance them. No cat crosses the page or swaps while
+visible; each painted visit unlocks one subsequent offscreen replacement.
 
 `home/ui/MakingBear.tsx` layers Introduction-bound `animal` and `animal-corrupted`.
 Desktop anchors the animal to the production panel's upper-right corner; the panel
 shares the 1120px width of the surrounding content.
 Motion scroll values blend corruption reversibly. A successfully started engine job
-matching `lines.home.onStartLineUid` blends the animal healthy; rejected input cannot
-change it. Restart clears that override over 0.8 seconds. The normal layer remains
+matching the `line-start` Line UID on the `line` Item blends the animal healthy; rejected input cannot
+change it. The healing override persists until page reload. The normal layer remains
 until the corrupted image loads. Mobile retains scroll blending without crafting.
 
-`home/ui/EdgeEasterEggPool.tsx` selects one complete cassette randomly per admitted
-visit. `homeAnimationPools.ts` declares curiosity/Bear-Beehive, making/Ghost-Pumpkin,
-authoring/Wolf-Sheep and arrival/Livestock. Each scene owns its entire story and
-completion signal. Admission requires half the row inside the middle 60% of the
-active viewport, after image decoding and a fresh geometry check. Story scenes
-finish offscreen, never overlap, then unmount; leaving and returning rearms the row.
-Livestock repeats while any of its row remains visible, and unmounts immediately
-offscreen or in a hidden tab. Its animals have individual sizes, speeds and directions.
-Failed decoding skips that visit. Decorative props have no ambient movement.
-Optional native view timelines move selected illustrations with scroll; without
-support they remain in their composed positions. Footer lighting is static.
+The space below the Hero download panel holds the standalone “…why?” bridge to the experiments.
+Decorative props have no ambient movement. Footer lighting is static.
 
 ## Authored playground and media
 
@@ -147,21 +192,27 @@ The project's **Introduction** holds the web-only JSON contract:
 - `images`: named illustration roles → Image UIDs. The website owns rendition
   limits and layout; publication URLs derive from UID and the role's web limit. `animal` and
   `animal-corrupted` are interchangeable normal/corrupted poses.
-- `boards`: slots `home-01` through `home-04`, `gameplay` and `editor` → Template UIDs.
-- `discoveries`: ordered Item UIDs for the horizontal illustration strip. Item titles
-  are the labels; Artwork layers and scale come from the same packed definitions.
-- `lines.home`: `{ boardUid, itemUid, onStartLineUid? }`. The Template places exactly
-  one root Item, whose description supplies the panel heading alongside its artwork
-  and canonical Lines. The Item title stays in the Editor. The optional event Line
-  connects the owner's started job to the animal reaction.
+- `discoveries`: ordered Item UIDs for the illustration strip. Titles, Artwork and
+  scale come from those packed Items.
 
-`playground/schema/WebsiteBindingsSchema.ts` owns this contract. Invalid JSON or
-missing Image roles/resources stop the build. Missing discovery Items, Board/panel references,
-Templates, root Items or event Lines produce a visible diagnostic at that exact
-slot, including its path and UID, plus a build warning. Invalid slots start no
-runtime and never fall back silently. Fix Introduction or its Template and rebuild.
-Library title changes do not affect placement. The ordinary game treats Introduction
-as Markdown, so this website-specific project displays its JSON when opened as a game.
+Introduction has no `boards` or `lines` mapping. The website names its own slots:
+
+- Exactly one Template title per slot: `home-01`, `home-02`, `gameplay`, `editor`.
+  Titles select the Template; its UID remains the runtime identity.
+- One production Template titled `line`, placing Item UID `line` exactly once.
+  Its description and canonical Lines supply the production panel.
+- Line UID `line-start` on that root Item selects the successfully started job
+  that heals the bear. The displayed Line title remains ordinary player copy.
+
+`playground/schema/WebsiteBindingsSchema.ts` owns Introduction's JSON.
+`readWebsiteTemplateFn.ts` resolves exact, unique Template names;
+`readWebsiteLineBindingFn.ts` owns the one production binding. Invalid JSON or
+missing Image resources stop the build. Missing or ambiguous Template names,
+invalid production placement/event identity or missing discovery Items produce
+an exact visible diagnostic and build warning. Invalid slots start no runtime and
+never silently select replacement content. Fix the named Template or Item in the
+Editor, then rebuild. Image sidecar titles do not affect placement. The ordinary
+game treats Introduction as Markdown, so this project displays its JSON as a game.
 
 Each Board and production session selects its bound Template while retaining the
 full packed Item catalog. Sessions are independent. Production reuses the exact
@@ -173,7 +224,7 @@ the public sitemap. Its own Vite/TypeScript entry, Renderer Runtime, Atom regist
 router and application stylesheet cannot replace the landing's runtime or tokens.
 Its fixed desktop viewport scales into the centered illustrated frame.
 `editor-demo/ui/EditorPreview.tsx` presents a centered 1120px frame at a fixed
-two-degree tilt. Its size and position have no hover, resize or scroll behavior;
+one-degree tilt. Its size and position have no hover, resize or scroll behavior;
 the preview leaves the viewport with its section.
 Music playback,
 seeking and volume load packed audio only on request. There is no automatic playlist.
@@ -201,17 +252,22 @@ vector logo. The logo links to ChatGPT and comes from the
 [official logo pack](https://cdn.openai.com/brand/OpenAI-Logos-2025.zip), under OpenAI's
 [brand guidelines](https://openai.com/brand/), without suggesting endorsement.
 
-Desktop download anchors target the Mini heading at `#download`, before the
-installer cards. Windows, Mac and Linux keep the same order and equal layout frames
-from native HTML through hydration. `download/ui/DownloadPlatformScript.tsx` sets a
-document-owned platform hint in the head before paint; React does not mirror it.
-CSS enlarges the matching card and gently dims the others, restoring their opacity
-on hover. Only visual transforms change; OS detection never reshuffles the layout.
-Without scripting or a recognized platform, all three choices remain equally visible.
-All alternatives remain available.
-Each card is a flat paper invitation rotated together with its contents. Its face
-links to the installer, with a faint download arrow; the alternative is a separate
-sibling link above that face, never nested inside it. Native HTML keeps three equal cards.
+The Hero's download anchor targets `#download` above its installer row.
+Windows, Mac and Linux retain equal columns and their native order.
+`DownloadPlatformScript.tsx` sets a document-owned platform hint before paint;
+CSS gives that button a quiet plum background highlight without enlarging or dimming
+other choices. Without scripting all three links and their alternatives work.
+Installer and alternative links are siblings; neither link is nested in the other.
+The Linux tile uses a local [Simple Icons Linux SVG](https://github.com/simple-icons/simple-icons/blob/develop/icons/linux.svg),
+under [CC0](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md).
+It inherits the same accent color and compact icon slot as Windows and Mac.
+`download/config/miniDownloadPlatforms.ts` owns installer and alternative URLs for
+both download presentations. `PrimaryDownload.tsx` closes the page with the hinted
+platform's installer and only “for …” links to the other two platforms. Its native
+fallback is explicitly labelled Windows, with Mac and Linux links beneath; the
+render-blocking document stylesheet selects the detected platform before paint.
+The closing card itself is not a link, and clicking an installer never scrolls
+back to the Hero. The three platforms remain available without JavaScript.
 Links use the unversioned filenames under
 `marek-hanzal/serakki-game/releases/latest/download/`; there is no Releases API request,
 automatic download or general GitHub release-page link in the player flow.

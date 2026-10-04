@@ -7,8 +7,7 @@ import { companionVariants } from "../config/homeArtwork";
 import { HeroInvitation } from "./HeroInvitation";
 import { HeroWorld } from "./HeroWorld";
 import { MakingBear } from "./MakingBear";
-import { EdgeEasterEggPool } from "./EdgeEasterEggPool";
-import { curiosityPool, makingPool, authoringPool, arrivalPool } from "./homeAnimationPools";
+import { homeProductFacts } from "../config/homeProductFacts";
 
 /** Mobile owns its reading order and illustration frames; it never composes application demos. */
 export function MobileHome() {
@@ -27,14 +26,18 @@ function MobileHomeContent() {
 				data-ui="MobileHero"
 			>
 				<div className="hero-invitation">
-					<HeroInvitation>
+					<HeroInvitation />
+					<p className="hero-description">
+						A cozy offline game for curious minds. Combine things. See what happens.
+					</p>
+					<div className="hero-actions">
 						<a
 							className="button"
 							href="#mobile-game"
 						>
 							Explore Serakki <span>↓</span>
 						</a>
-					</HeroInvitation>
+					</div>
 				</div>
 				<HeroWorld />
 			</section>
@@ -70,10 +73,6 @@ function MobileHomeContent() {
 					initialSource={readWebsiteImageSourceFn("world-puppy-with-fawn")}
 					variants={companionVariants}
 				/>
-				<EdgeEasterEggPool
-					row="curiosity"
-					animations={curiosityPool}
-				/>
 			</section>
 			<section
 				className="mobile-making"
@@ -101,10 +100,6 @@ function MobileHomeContent() {
 					/>
 					<MakingBear healed={false} />
 				</div>
-				<EdgeEasterEggPool
-					row="making"
-					animations={makingPool}
-				/>
 			</section>
 			<section
 				className="mobile-authoring"
@@ -162,10 +157,6 @@ function MobileHomeContent() {
 						Meet ChatGPT ↗
 					</a>
 				</div>
-				<EdgeEasterEggPool
-					row="authoring"
-					animations={authoringPool}
-				/>
 			</section>
 			<section
 				className="mobile-arrival"
@@ -178,19 +169,10 @@ function MobileHomeContent() {
 						<br />
 						<em>is available.</em>
 					</h2>
-					<p>
-						A compact sandbox to explore, and a free player for community games. The
-						full game adds the original Serakki Experience and the Editor to make your
-						own worlds.
-					</p>
+					<p>A free, compact Serakki experience. {homeProductFacts.miniBoundary}</p>
 				</div>
 				<DownloadWorld />
 				<p className="mobile-mini-note">Available for desktop: Mac, Windows &amp; Linux.</p>
-				<EdgeEasterEggPool
-					row="arrival"
-					animations={arrivalPool}
-					repeatWhileVisible
-				/>
 			</section>
 		</div>
 	);

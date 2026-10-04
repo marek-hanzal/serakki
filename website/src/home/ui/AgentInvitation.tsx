@@ -1,5 +1,6 @@
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
+import { homeProductFacts } from "../config/homeProductFacts";
 
 export function AgentInvitation() {
 	return (
@@ -10,70 +11,23 @@ export function AgentInvitation() {
 		>
 			<div className="agent-introduction">
 				<h2>
-					Make it together.
-					<br />
+					<span>Make it together.</span>
 					<em>Let it play.</em>
 				</h2>
 			</div>
-
 			<div className="agent-workbench">
-				<article className="agent-rules">
-					<ArtworkImage
-						className="agent-quill"
-						src={readWebsiteImageSourceFn("agent-quill")}
-						width="1254"
-						height="1254"
-						loading="lazy"
-						alt=""
-					/>
-					<span className="agent-stage">01 / Create</span>
-					<h3>
-						An idea on paper.
-						<br />A world with rules.
-					</h3>
-					<p>
-						Use MCP inside the Editor. Make items, recipes and whole boards with ChatGPT
-						or another compatible agent.
-					</p>
-				</article>
-
 				<svg
-					className="agent-exchange"
-					viewBox="0 0 1120 690"
+					className="agent-transmission"
+					viewBox="0 0 1120 570"
 					fill="none"
 				>
-					<defs>
-						<marker
-							id="agent-arrowhead"
-							viewBox="0 0 30 30"
-							refX="26"
-							refY="15"
-							markerWidth="30"
-							markerHeight="30"
-							markerUnits="userSpaceOnUse"
-							orient="auto"
-						>
-							<path d="M4 4 L26 15 L4 26" />
-						</marker>
-					</defs>
-					<path
-						id="agent-idea-path"
-						d="M430 155 C540 45 670 55 760 130"
-						markerEnd="url(#agent-arrowhead)"
+					<path d="M305 245 H395 M725 245 H815 M560 345 V405" />
+					<circle
+						cx="560"
+						cy="245"
+						r="165"
 					/>
-					<text dy="-16">
-						<textPath
-							href="#agent-idea-path"
-							startOffset="50%"
-							textAnchor="middle"
-						>
-							Your wild idea.
-						</textPath>
-					</text>
-					<path
-						d="M790 440 C710 555 535 570 435 355"
-						markerEnd="url(#agent-arrowhead)"
-					/>
+					<path d="M380 237 L395 245 L380 253 M800 237 L815 245 L800 253 M552 390 L560 405 L568 390" />
 				</svg>
 				<div className="agent-mechanism">
 					<ArtworkImage
@@ -85,29 +39,38 @@ export function AgentInvitation() {
 						alt=""
 					/>
 				</div>
-
-				<div className="agent-partner">
-					<a
-						className="agent-chatgpt"
-						href="https://chatgpt.com/"
-					>
-						<img
-							src="/media/agents/openai-blossom-white.svg"
-							width="185"
-							height="185"
-							loading="lazy"
-							alt=""
-						/>
+				<div className="agent-stages">
+					<article className="agent-step agent-rules">
+						<span className="agent-stage">01 / Create</span>
+						<h3>
+							An idea on paper.
+							<br />A world with rules.
+						</h3>
+						<p>{homeProductFacts.agents.create}</p>
+					</article>
+					<article className="agent-step agent-partner">
 						<span className="agent-stage">02 / Play</span>
-						ChatGPT
-					</a>
-					<p>Move items. Run production. Play what you’re making together.</p>
+						<a
+							className="agent-chatgpt"
+							href="https://chatgpt.com/"
+						>
+							<img
+								src="/media/agents/openai-blossom-white.svg"
+								width="48"
+								height="48"
+								loading="lazy"
+								alt=""
+							/>
+							<h3>ChatGPT</h3>
+						</a>
+						<p>{homeProductFacts.agents.play}</p>
+					</article>
+					<article className="agent-step agent-observation">
+						<span className="agent-stage">03 / Inspect</span>
+						<h3>See it. Make it better.</h3>
+						<p>{homeProductFacts.agents.inspect}</p>
+					</article>
 				</div>
-				<article className="agent-observation">
-					<span className="agent-stage">03 / Inspect</span>
-					<h3>See it. Make it better.</h3>
-					<p>Read the state. Inspect the Board. Change the rules.</p>
-				</article>
 			</div>
 		</section>
 	);

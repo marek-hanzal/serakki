@@ -190,6 +190,7 @@ const createApplication = () => {
 			closeFx: Effect.void,
 			reportCriticalFailureFn: vi.fn(),
 		},
+		readCanvasPointFn: () => null,
 		addResizeListenerFx: () => Effect.succeed(() => {}),
 		closeFx: Effect.void,
 	} satisfies PixiApplicationOwner;

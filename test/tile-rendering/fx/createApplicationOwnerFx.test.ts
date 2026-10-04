@@ -18,6 +18,9 @@ vi.mock("pixi.js", () => {
 	class Application {
 		readonly canvas = document.createElement("canvas");
 		readonly renderer = {
+			events: {
+				mapPositionToPoint: vi.fn(),
+			},
 			resize: vi.fn(),
 		};
 		readonly screen = {
@@ -72,6 +75,40 @@ vi.mock("~/tile-rendering/fx/createDemandFrameLoopFx", () => ({
 import { createApplicationOwnerFx } from "~/tile-rendering/fx/createApplicationOwnerFx";
 
 describe("Pixi application owner", () => {
+	it("routes Pixi hit coordinates through the same live canvas mapper exposed to the camera", async () => {
+		const host = document.createElement("div");
+		const pending = Effect.runPromise(
+			createApplicationOwnerFx({
+				host,
+				reportCriticalFailureFn: vi.fn(),
+			}),
+		);
+		const instance = applicationState.instances.at(-1);
+		if (instance === undefined) throw new Error("Expected a Pixi application.");
+		instance.resolveInit();
+		const owner = await pending;
+		const bounds = vi
+			.spyOn(owner.app.canvas, "getBoundingClientRect")
+			.mockReturnValue(new DOMRect(20, 40, 200, 100));
+		const point = {
+			x: 0,
+			y: 0,
+		};
+		owner.app.renderer.events.mapPositionToPoint(point, 120, 65);
+		expect(point).toEqual(owner.readCanvasPointFn(120, 65));
+		expect(point).toEqual({
+			x: 0.5,
+			y: 0.25,
+		});
+		bounds.mockReturnValue(new DOMRect(20, -360, 200, 100));
+		owner.app.renderer.events.mapPositionToPoint(point, 120, -335);
+		expect(point).toEqual({
+			x: 0.5,
+			y: 0.25,
+		});
+		await Effect.runPromise(owner.closeFx);
+	});
+
 	it("never lets an older async initialization replace a newer host owner", async () => {
 		const host = document.createElement("div");
 		const first = Effect.runPromise(

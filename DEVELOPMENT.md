@@ -117,7 +117,7 @@ Boards, production and the browser Editor retain the packed gameplay catalog.
   plain static server. Native links and documents work without JavaScript.
 
 After editing the source project during a running dev session, restart
-`argc website:dev`. Vite captures the generated data when it loads its configuration. The Introduction JSON image/board/line binding contracts are documented in [website/README.md](website/README.md).
+`argc website:dev`. Vite captures the generated data when it loads its configuration. The Introduction JSON and named Template/Item/Line contracts are documented in [website/README.md](website/README.md).
 Invalid Introduction JSON or missing Image resources stop the build. Missing Board or production placements appear as diagnostics at their page slots and build warnings. Normal game
 builds and the application do not depend on website content.
 

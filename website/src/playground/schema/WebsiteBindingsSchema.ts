@@ -1,23 +1,15 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
-const lineBindingSchema = z
-	.object({
-		boardUid: IdSchema,
-		itemUid: IdSchema,
-		onStartLineUid: IdSchema.optional(),
-	})
-	.strict();
-
 /** The web project authors page roles in Introduction; only the website interprets them. */
 export const WebsiteBindingsSchema = z
 	.object({
 		images: z.record(
 			z.enum([
-				"agent-quill",
 				"agent-gear",
 				"world-amethyst-cow",
 				"world-amethyst",
+				"world-architect",
 				"world-base-camp",
 				"world-beagle",
 				"world-bear-chased-by-bees",
@@ -27,63 +19,58 @@ export const WebsiteBindingsSchema = z
 				"world-british-shorthair-shorn",
 				"world-british-shorthair",
 				"world-chicken",
+				"world-clay-deposit",
+				"world-coal-deposit",
 				"animal-corrupted",
 				"world-cow",
+				"world-corn",
 				"world-dirty-pig",
 				"world-faith-cow",
 				"world-fighting-british-shorthairs",
 				"world-flying-pig",
+				"world-food-market",
 				"world-forest-portal",
 				"world-industrial-portal",
 				"world-gem-mine",
 				"world-ghost",
 				"world-golden-goose",
 				"world-goose",
+				"world-grapes",
+				"world-haunted-castle",
 				"world-homeland-portal",
 				"world-house",
 				"world-jack-o-lantern",
 				"world-lantern",
+				"world-leprechaun",
 				"world-lit-base-camp",
 				"world-lit-carved-pumpkin",
+				"world-magic-forge",
 				"world-mining-portal",
+				"world-packed-tent",
 				"world-pickaxe",
 				"world-pig",
 				"world-puppy-with-fawn",
+				"world-pumpkin",
+				"world-sand-deposit",
 				"world-sheep",
 				"world-shorn-sheep",
+				"world-stone-deposit",
 				"world-sunflowers",
 				"animal",
 				"world-tree",
+				"world-treasure-chest",
+				"world-unicorn",
+				"world-vegetable-farm",
 				"world-well-fed-beagle",
 				"world-well-fed-wolf",
 				"world-wolf",
 				"world-workshop-portal",
-				"forest-portal",
-				"base-camp",
-				"cow",
 				"hero",
 				"marek",
 			]),
 			IdSchema,
 		),
 		discoveries: z.array(IdSchema),
-		boards: z.partialRecord(
-			z.enum([
-				"home-01",
-				"home-02",
-				"home-03",
-				"home-04",
-				"gameplay",
-				"editor",
-			]),
-			IdSchema,
-		),
-		lines: z.partialRecord(
-			z.enum([
-				"home",
-			]),
-			lineBindingSchema,
-		),
 	})
 	.strict();
 

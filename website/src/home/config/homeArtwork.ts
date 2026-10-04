@@ -10,9 +10,9 @@ export const heroVariants = {
 			source: readWebsiteImageSourceFn("world-gem-mine"),
 		},
 	],
-	cow: [
+	detail: [
 		{
-			source: readWebsiteImageSourceFn("world-pickaxe"),
+			source: readWebsiteImageSourceFn("world-stone-deposit"),
 		},
 	],
 };
@@ -24,5 +24,35 @@ export const companionVariants = [
 	{
 		source: readWebsiteImageSourceFn("world-beagle"),
 		backgroundSource: readWebsiteImageSourceFn("world-bio-waste"),
+	},
+];
+
+export const cropVariants = [
+	{
+		source: readWebsiteImageSourceFn("world-corn"),
+	},
+	{
+		source: readWebsiteImageSourceFn("world-pumpkin"),
+	},
+	{
+		source: readWebsiteImageSourceFn("world-grapes"),
+	},
+];
+
+export const buildingVariants = [
+	{
+		source: readWebsiteImageSourceFn("world-house"),
+	},
+	{
+		source: readWebsiteImageSourceFn("world-vegetable-farm"),
+	},
+	{
+		source: readWebsiteImageSourceFn("world-magic-forge"),
+	},
+	{
+		source: readWebsiteImageSourceFn("world-food-market"),
+	},
+	{
+		source: readWebsiteImageSourceFn("world-gem-mine"),
 	},
 ];

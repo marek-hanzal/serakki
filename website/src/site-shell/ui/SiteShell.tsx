@@ -4,6 +4,7 @@ import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import type { ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { About } from "../../about/ui/About";
+import { siteIdentity } from "../../site-head/config/siteIdentity";
 
 export function SiteShell({ children }: { readonly children: ReactNode }) {
 	const home = useRouterState({
@@ -62,10 +63,10 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 					</a>
 					<a href="/license/">License</a>
 					<a href="/privacy/">Privacy Policy</a>
-					<a href="https://www.youtube.com/@Serakki-Game">YouTube ↗</a>
-					<a href="https://discord.gg/XtjRQgbdrK">Discord ↗</a>
-					<a href="mailto:support@serakki.dev">support@serakki.dev</a>
-					<p>Made by Marek Hanzal.</p>
+					<a href={siteIdentity.youtube}>YouTube ↗</a>
+					<a href={siteIdentity.discord}>Discord ↗</a>
+					<a href={siteIdentity.contact}>support@serakki.dev</a>
+					<p>Made by {siteIdentity.author}.</p>
 				</footer>
 			</div>
 		</>

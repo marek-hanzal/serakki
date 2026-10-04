@@ -421,6 +421,7 @@ export const mountController = ({
 					app: pixiApplication,
 					closeFx: Effect.void,
 					frames,
+					readCanvasPointFn: () => null,
 					stage: stageContainer,
 				} satisfies PixiApplicationOwner,
 				cursorGrab,

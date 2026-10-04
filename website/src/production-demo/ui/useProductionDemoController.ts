@@ -1,3 +1,4 @@
+import { readWebsiteLineBindingFn } from "../../playground/fn/readWebsiteLineBindingFn";
 import { useEffect, useState } from "react";
 import { createDemoGameFx, type DemoGame } from "../../demo-game/fx/createDemoGameFx";
 import { WebsiteRuntime } from "../../website-runtime/service/WebsiteRuntime";
@@ -18,13 +19,13 @@ export namespace useProductionDemoController {
 	}
 }
 
-/** Holds one in-memory production session; navigation and restock dispose its command scope. */
+/** Holds one in-memory production session; unmount disposes its command scope. */
 export const useProductionDemoController = ({
 	onStartFn,
 }: useProductionDemoController.Props): useProductionDemoController.Output => {
 	const [session, setSession] = useState<DemoGame>();
 	const [failed, setFailed] = useState(false);
-	const binding = websitePlayground.lines.home;
+	const binding = readWebsiteLineBindingFn(websitePlayground.config);
 	useEffect(() => {
 		if (binding === undefined) return;
 		let active = true;
@@ -61,7 +62,7 @@ export const useProductionDemoController = ({
 		.items.find((item) => item.item.uid === binding?.itemUid)?.id;
 	useEffect(() => {
 		if (
-			binding?.onStartLineUid === undefined ||
+			binding?.startLineUid === undefined ||
 			session === undefined ||
 			ownerItemId === undefined
 		)
@@ -73,13 +74,13 @@ export const useProductionDemoController = ({
 					(event) =>
 						event.type === "job:started" &&
 						event.ownerItemId === ownerItemId &&
-						event.lineUid === binding?.onStartLineUid,
+						event.lineUid === binding?.startLineUid,
 				)
 			)
 				onStartFn?.();
 		});
 	}, [
-		binding?.onStartLineUid,
+		binding?.startLineUid,
 		session,
 		ownerItemId,
 		onStartFn,

@@ -5,7 +5,7 @@ import { readMobileArtworkSourceFn } from "../../artwork/fn/readMobileArtworkSou
 import { animate, motion, useMotionValue, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
 
-/** Cure blends out scroll-driven corruption; restock blends it back in. */
+/** A successful cure blends out scroll-driven corruption for this document visit. */
 export function MakingBear({ healed }: { readonly healed: boolean }) {
 	const hostRef = useRef<HTMLDivElement>(null);
 	const corruptedRef = useRef<HTMLImageElement>(null);
@@ -37,8 +37,8 @@ export function MakingBear({ healed }: { readonly healed: boolean }) {
 		],
 	);
 	useEffect(() => {
-		// Blend the live scroll contribution so scrolling during reset cannot cause a snap.
-		const animation = animate(healingBlend, healed ? 1 : 0, {
+		if (!healed) return;
+		const animation = animate(healingBlend, 1, {
 			duration: 0.8,
 			ease: "easeInOut",
 		});

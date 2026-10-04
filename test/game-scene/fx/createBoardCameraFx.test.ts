@@ -5,6 +5,7 @@ import { Container } from "pixi.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createBoardCameraFx } from "~/game-scene/fx/createBoardCameraFx";
+import { readCanvasPointFx } from "~/tile-rendering/fx/readCanvasPointFx";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import type { SurfaceLayout } from "~/game-scene/type/SceneLayout";
@@ -21,6 +22,7 @@ const mountFn = (
 		SurfaceLayout,
 		...SurfaceLayout[],
 	],
+	readPointFn?: PixiApplicationOwner["readCanvasPointFn"],
 ) => {
 	const canvas = document.createElement("canvas");
 	document.body.append(canvas);
@@ -55,6 +57,18 @@ const mountFn = (
 					screen,
 				},
 				stage,
+				readCanvasPointFn:
+					readPointFn ??
+					((clientX: number, clientY: number) =>
+						Effect.runSync(
+							readCanvasPointFx({
+								canvas,
+								width: screen.width,
+								height: screen.height,
+								clientX,
+								clientY,
+							}),
+						)),
 				frames: {
 					invalidateFx: Effect.void,
 					scheduleFx: (workFn: () => void) =>
@@ -471,4 +485,50 @@ it("retargets size fitting from the live camera and retires callbacks on close",
 	Effect.runSync(mounted.camera.closeFx);
 	second.onUpdateFn(1);
 	expect(mounted.stage.scale.x).toBe(liveScale);
+});
+
+it("uses the application's native mapping for rotated pan, zoom, hover and edge navigation", () => {
+	const mounted = mountFn(
+		[
+			mainLayout,
+		],
+		(clientX, clientY) => ({
+			x: clientY - 40,
+			y: 1020 - clientX,
+		}),
+	);
+	const anchor = mounted.stage.toLocal({
+		x: 200,
+		y: 700,
+	});
+	mounted.wheelFn();
+	const zoomed = mounted.stage.toLocal({
+		x: 200,
+		y: 700,
+	});
+	expect(zoomed.x).toBeCloseTo(anchor.x);
+	expect(zoomed.y).toBeCloseTo(anchor.y);
+	const before = {
+		x: mounted.stage.x,
+		y: mounted.stage.y,
+	};
+	mounted.pointerFn("pointerdown", 100, 100);
+	mounted.pointerFn("pointermove", 150, 120);
+	mounted.pointerFn("pointerup", 170, 120);
+	expect(mounted.stage.x).toBeCloseTo(before.x + 20);
+	expect(mounted.stage.y).toBeCloseTo(before.y - 70);
+	expect(mounted.refreshHoverAtFn).toHaveBeenLastCalledWith({
+		x: 80,
+		y: 850,
+	});
+	mounted.stage.scale.set(1);
+	mounted.stage.position.set(0, 0);
+	mounted.pointerFn("pointermove", 620, 1030, 0, 1);
+	mounted.frameFn();
+	expect(mounted.stage.x).toBeLessThan(0);
+	expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
+		pointerId: 1,
+		x: 990,
+		y: 400,
+	});
 });

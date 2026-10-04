@@ -12,8 +12,8 @@ export function HeroWorld() {
 			data-ui="HeroWorld"
 		>
 			<ArtworkImage
-				className="hero-tree"
-				src={readWebsiteImageSourceFn("world-tree")}
+				className="hero-backdrop"
+				src={readWebsiteImageSourceFn("world-vegetable-farm")}
 				width="1254"
 				height="1254"
 				alt=""
@@ -32,9 +32,9 @@ export function HeroWorld() {
 				variants={heroVariants.camp}
 			/>
 			<ScrollArtwork
-				className="hero-cow"
-				initialSource={readWebsiteImageSourceFn("world-amethyst-cow")}
-				variants={heroVariants.cow}
+				className="hero-detail"
+				initialSource={readWebsiteImageSourceFn("world-cow")}
+				variants={heroVariants.detail}
 			/>
 		</div>
 	);

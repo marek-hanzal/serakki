@@ -55,7 +55,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	const animationDriver = yield* AnimationDriver;
 	const context = yield* Effect.context();
 	const runSyncFn = Effect.runSyncWith(context);
-	const { app, stage, frames } = application;
+	const { app, stage, frames, readCanvasPointFn } = application;
 	const canvas = app.canvas;
 	const clock = yield* Clock.Clock;
 	let edgePointer: {
@@ -112,10 +112,8 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	};
 	const readEdgePositionFn = (deltaMs: number) => {
 		if (edgePointer === null || closed || blocked || pan !== null) return null;
-		const bounds = canvas.getBoundingClientRect();
-		if (bounds.width <= 0 || bounds.height <= 0) return null;
-		const pointerX = ((edgePointer.clientX - bounds.left) * width) / bounds.width;
-		const pointerY = ((edgePointer.clientY - bounds.top) * height) / bounds.height;
+		const pointer = readCanvasPointFn(edgePointer.clientX, edgePointer.clientY);
+		if (pointer === null) return null;
 		return readBoardEdgePanFn({
 			board: cameraSurface,
 			width,
@@ -123,8 +121,8 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			x: stage.x,
 			y: stage.y,
 			scale: stage.scale.x,
-			pointerX,
-			pointerY,
+			pointerX: pointer.x,
+			pointerY: pointer.y,
 			deltaMs,
 		});
 	};
@@ -136,14 +134,14 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		if (next === null || (next.x === stage.x && next.y === stage.y)) return;
 		stage.position.set(next.x, next.y);
 		if (edgePointer !== null && drag.refreshPointerFx !== undefined) {
-			const bounds = canvas.getBoundingClientRect();
-			runSyncFn(
-				drag.refreshPointerFx({
-					pointerId: edgePointer.pointerId,
-					x: ((edgePointer.clientX - bounds.left) * width) / bounds.width,
-					y: ((edgePointer.clientY - bounds.top) * height) / bounds.height,
-				}),
-			);
+			const pointer = readCanvasPointFn(edgePointer.clientX, edgePointer.clientY);
+			if (pointer !== null)
+				runSyncFn(
+					drag.refreshPointerFx({
+						pointerId: edgePointer.pointerId,
+						...pointer,
+					}),
+				);
 		}
 		invalidateFn();
 		cancelEdgeFrameFn = runSyncFn(frames.scheduleFx(edgeFrameFn));
@@ -271,10 +269,11 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		}
 		event.preventDefault();
 		event.stopImmediatePropagation();
-		const bounds = canvas.getBoundingClientRect();
-		if (bounds.width <= 0 || bounds.height <= 0) return;
-		stage.x += ((event.clientX - pan.x) * width) / bounds.width;
-		stage.y += ((event.clientY - pan.y) * height) / bounds.height;
+		const previous = readCanvasPointFn(pan.x, pan.y);
+		const pointer = readCanvasPointFn(event.clientX, event.clientY);
+		if (previous === null || pointer === null) return;
+		stage.x += pointer.x - previous.x;
+		stage.y += pointer.y - previous.y;
 		pan.x = event.clientX;
 		pan.y = event.clientY;
 		invalidateFn();
@@ -288,14 +287,8 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		finishPanFn();
 		stopEdgePanFn();
 		if (wasDragging && event.type === "pointerup") {
-			const bounds = canvas.getBoundingClientRect();
-			if (bounds.width > 0 && bounds.height > 0)
-				runSyncFn(
-					drag.refreshHoverAtFx({
-						x: ((event.clientX - bounds.left) * width) / bounds.width,
-						y: ((event.clientY - bounds.top) * height) / bounds.height,
-					}),
-				);
+			const pointer = readCanvasPointFn(event.clientX, event.clientY);
+			if (pointer !== null) runSyncFn(drag.refreshHoverAtFx(pointer));
 		}
 	};
 	const wheelFn = (event: WheelEvent) => {
@@ -304,10 +297,9 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		stopEdgePanFn();
 		event.preventDefault();
 		if (pan !== null) return;
-		const bounds = canvas.getBoundingClientRect();
-		if (bounds.width <= 0 || bounds.height <= 0) return;
-		const x = ((event.clientX - bounds.left) * width) / bounds.width;
-		const y = ((event.clientY - bounds.top) * height) / bounds.height;
+		const pointer = readCanvasPointFn(event.clientX, event.clientY);
+		if (pointer === null) return;
+		const { x, y } = pointer;
 		const delta =
 			event.deltaY *
 			match(event.deltaMode)

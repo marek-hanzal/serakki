@@ -3,6 +3,7 @@ import { Application, Ticker } from "pixi.js";
 
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import { createDemandFrameLoopFx } from "~/tile-rendering/fx/createDemandFrameLoopFx";
+import { readCanvasPointFx } from "~/tile-rendering/fx/readCanvasPointFx";
 
 export namespace createApplicationOwnerFx {
 	export interface Props {
@@ -83,6 +84,21 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(
 			app.canvas.dataset.ui = "PixiCanvas";
 			app.canvas.className = "block size-full touch-none";
 			host.replaceChildren(app.canvas);
+			const readCanvasPointFn = (clientX: number, clientY: number) =>
+				runSyncFn(
+					readCanvasPointFx({
+						canvas: app.canvas,
+						width: app.screen.width,
+						height: app.screen.height,
+						clientX,
+						clientY,
+					}),
+				);
+			app.renderer.events.mapPositionToPoint = (point, clientX, clientY) => {
+				const mapped = readCanvasPointFn(clientX, clientY);
+				point.x = mapped?.x ?? Number.NaN;
+				point.y = mapped?.y ?? Number.NaN;
+			};
 
 			const frames = yield* createDemandFrameLoopFx({
 				reportCriticalFailureFn,
@@ -112,6 +128,7 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(
 				app,
 				stage: app.stage,
 				frames,
+				readCanvasPointFn,
 				addResizeListenerFx: (listenerFn) =>
 					Effect.sync(() => {
 						resizeListeners.add(listenerFn);

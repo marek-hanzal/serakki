@@ -5,11 +5,14 @@
 @import "./desktop-journey.css";
 @import "./desktop-experiments.css";
 @import "./desktop-agents.css";
+@import "./scene-edges.css";
+@import "./page-artwork.css";
 @import "./artwork-motion.css";
 @import "./making-bear.css";
 @import "../../scroll-artwork/style/scroll-artwork.css";
 @import "../../download/style/download-world.css";
 @import "../../download/style/download-choices.css";
+@import "../../download/style/primary-download.css";
 
 .hero-question em {
 	display: inline-block;

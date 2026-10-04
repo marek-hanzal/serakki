@@ -1,8 +1,8 @@
-const origin = "https://serakki.dev";
+import { siteIdentity } from "../config/siteIdentity";
 
 export function readPageHeadFn(path: string, title: string, description: string) {
-	const url = `${origin}${path}`;
-	const image = `${origin}/media/hero-social.jpg`;
+	const url = `${siteIdentity.origin}${path}`;
+	const image = `${siteIdentity.origin}/media/hero-social.jpg`;
 	return {
 		meta: [
 			{
@@ -81,6 +81,16 @@ export function readPageHeadFn(path: string, title: string, description: string)
 			{
 				rel: "canonical",
 				href: url,
+			},
+			{
+				rel: "describedby",
+				type: "text/plain",
+				href: "/llms.txt",
+			},
+			{
+				rel: "alternate",
+				type: "text/markdown",
+				href: `${path}index.md`,
 			},
 		],
 	};

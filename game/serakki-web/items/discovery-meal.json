@@ -2,12 +2,12 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "discovery-meal",
-		"title": "Make a meal of it.",
+		"title": "Bake it.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"ypjcun0hc45xudmjs62lu3v8"
+				"3310e956edbc4f6c87c7ad78"
 			]
 		}
 	}

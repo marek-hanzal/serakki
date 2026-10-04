@@ -1,8 +1,8 @@
 {
 	"$schema": "../schema.json",
 	"item": {
-		"uid": "healing-workshop",
-		"title": "Production 01",
+		"uid": "line",
+		"title": "Healing workshop",
 		"description": "Good intentions won't fix everything. Pack a Healing Kit and help the bear.",
 		"ui": "default",
 		"artwork": {
@@ -124,7 +124,7 @@
 				]
 			},
 			{
-				"uid": "healing-cure",
+				"uid": "line-start",
 				"title": "Cure the bear",
 				"artwork": "teddy-bear",
 				"description": "Patch him up. Those stitches have seen enough.",

@@ -3,13 +3,14 @@ import { Effect } from "effect";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { createMemoryProjectRepositoryFx } from "~/project-authoring/memory/fx/createMemoryProjectRepositoryFx";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { readWebsiteTemplateFn } from "../../playground/fn/readWebsiteTemplateFn";
 import { websitePlayground } from "../../playground/config/websitePlayground";
 import { readWebsiteBindingIssueFn } from "../../playground/fn/readWebsiteBindingIssueFn";
 import { readPlaygroundConfigFn } from "../../playground/fn/readPlaygroundConfigFn";
 
 /** One browser-only editable projection of the packed playground; no native authoring host is installed. */
 export const createEditorDemoSeedFx = Effect.fn("createEditorDemoSeedFx")(function* () {
-	const uid = websitePlayground.boards.editor;
+	const uid = readWebsiteTemplateFn(websitePlayground.config, "editor")?.uid;
 	const issue = readWebsiteBindingIssueFn(websitePlayground, {
 		kind: "board",
 		slot: "editor",

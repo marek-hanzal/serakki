@@ -1,21 +1,12 @@
 import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
 import { useNearViewportAdmission } from "../../viewport/ui/useNearViewportAdmission";
 import { CatchBoundary } from "@tanstack/react-router";
-import { RotateCcw } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense } from "react";
 import type { DemoBoardKind } from "../fx/createDemoBoardFx";
 import { websitePlayground } from "../../playground/config/websitePlayground";
 import { readWebsiteBindingIssueFn } from "../../playground/fn/readWebsiteBindingIssueFn";
 
-function BoardSession({ demo }: { readonly demo: DemoBoardKind }) {
-	// Remounting retries a rejected lazy import as well as replacing the session.
-	const [LiveBoard] = useState(() => lazy(() => import("./LiveBoard")));
-	return (
-		<Suspense fallback={<p className="demo-board-status">A little world is waking up…</p>}>
-			<LiveBoard demo={demo} />
-		</Suspense>
-	);
-}
+const LiveBoard = lazy(() => import("./LiveBoard"));
 
 function BoardFailure() {
 	return (
@@ -23,7 +14,9 @@ function BoardFailure() {
 			className="live-board"
 			data-ui="BoardFailure"
 		>
-			<p className="demo-board-status">This world hit a snag. Try resetting it.</p>
+			<p className="demo-board-status">
+				This world hit a snag. Reload the page to try again.
+			</p>
 		</div>
 	);
 }
@@ -31,13 +24,11 @@ function BoardFailure() {
 export function BoardDemo({ demo }: { readonly demo: DemoBoardKind }) {
 	const desktop = useDesktopViewport();
 	const { hostRef, admitted } = useNearViewportAdmission(desktop);
-	const [generation, setGeneration] = useState(0);
-	const [started, setStarted] = useState(false);
 	const issue = readWebsiteBindingIssueFn(websitePlayground, {
 		kind: "board",
 		slot: demo,
 	});
-	let content = <p className="demo-board-status">A little world is waking up…</p>;
+	let content = <p className="demo-board-status">The world is waking up…</p>;
 	if (issue !== undefined)
 		content = (
 			<div
@@ -47,15 +38,16 @@ export function BoardDemo({ demo }: { readonly demo: DemoBoardKind }) {
 				<p className="demo-board-status">{issue}</p>
 			</div>
 		);
-	else if ((started || admitted) && desktop)
+	else if (admitted && desktop)
 		content = (
 			<CatchBoundary
-				key={`${demo}:${generation}`}
-				getResetKey={() => generation}
+				getResetKey={() => demo}
 				errorComponent={BoardFailure}
 				onCatch={(cause) => console.error("Demo Board failed.", cause)}
 			>
-				<BoardSession demo={demo} />
+				<Suspense fallback={<p className="demo-board-status">The world is waking up…</p>}>
+					<LiveBoard demo={demo} />
+				</Suspense>
 			</CatchBoundary>
 		);
 	return (
@@ -70,19 +62,6 @@ export function BoardDemo({ demo }: { readonly demo: DemoBoardKind }) {
 			}}
 		>
 			<div className="demo-board-frame">{content}</div>
-			<div className="board-demo-controls flex justify-end pt-1 pr-6">
-				<button
-					className="inline-flex items-center gap-1.5"
-					type="button"
-					onClick={() => {
-						setStarted(true);
-						setGeneration((current) => current + 1);
-					}}
-				>
-					<RotateCcw size={14} />
-					Reset
-				</button>
-			</div>
 		</div>
 	);
 }

@@ -7,9 +7,11 @@ import { extractSerapackFileFx } from "~/serapack-admission/fx/extractSerapackFi
 import { readResourceMetadataFx } from "~/game-config-resource/fx/readResourceMetadataFx";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { WebsitePlaygroundSchema } from "../../src/playground/schema/WebsitePlaygroundSchema";
+import { websiteBoardSlots } from "../../src/playground/fn/readWebsiteTemplateFn";
 import { readWebsiteBindingIssueFn } from "../../src/playground/fn/readWebsiteBindingIssueFn";
 import { WebsiteBindingsSchema } from "../../src/playground/schema/WebsiteBindingsSchema";
 import { writeWebsiteMediaFx } from "./writeWebsiteMediaFx";
+import { writeWebsiteAgentDocumentsFx } from "./writeWebsiteAgentDocumentsFx";
 
 /** Authoring is input only: every shipped gameplay value and binary comes from the canonical pack. */
 export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
@@ -34,6 +36,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 		},
 		catch: (cause) => cause,
 	});
+	yield* writeWebsiteAgentDocumentsFx(publicRoot);
 	const pack = yield* extractSerapackFileFx({
 		serapackPath: artifact.serapack,
 		expectedPackageId: "serakki-web",
@@ -86,29 +89,18 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 		},
 		catch: (cause) => cause,
 	});
-	for (const slot of [
-		"home-01",
-		"home-02",
-		"home-03",
-		"home-04",
-		"gameplay",
-		"editor",
-	] as const) {
+	for (const slot of websiteBoardSlots) {
 		const issue = readWebsiteBindingIssueFn(data, {
 			kind: "board",
 			slot,
 		});
 		if (issue !== undefined) yield* Effect.logWarning(issue);
 	}
-	for (const slot of [
-		"home",
-	] as const) {
-		const issue = readWebsiteBindingIssueFn(data, {
-			kind: "lines",
-			slot,
-		});
-		if (issue !== undefined) yield* Effect.logWarning(issue);
-	}
+	const lineIssue = readWebsiteBindingIssueFn(data, {
+		kind: "lines",
+	});
+	if (lineIssue !== undefined) yield* Effect.logWarning(lineIssue);
+
 	for (const [slot] of data.discoveries.entries()) {
 		const issue = readWebsiteBindingIssueFn(data, {
 			kind: "discovery",

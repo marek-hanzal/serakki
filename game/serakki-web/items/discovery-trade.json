@@ -2,12 +2,12 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "discovery-trade",
-		"title": "Keep it moving.",
+		"title": "Dig in.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"x1omocio8m2wimcr4osxfv8l"
+				"0bc876479331409380708f51"
 			]
 		}
 	}

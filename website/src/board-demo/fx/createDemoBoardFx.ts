@@ -9,9 +9,12 @@ import {
 	websitePlayground,
 } from "../../playground/config/websitePlayground";
 import { readPlaygroundConfigFn } from "../../playground/fn/readPlaygroundConfigFn";
-import type { WebsiteBindingsSchema } from "../../playground/schema/WebsiteBindingsSchema";
+import {
+	readWebsiteTemplateFn,
+	type WebsiteBoardSlot,
+} from "../../playground/fn/readWebsiteTemplateFn";
 
-export type DemoBoardKind = keyof WebsiteBindingsSchema.Type["boards"];
+export type DemoBoardKind = WebsiteBoardSlot;
 
 interface Props {
 	readonly host: HTMLElement;
@@ -28,9 +31,9 @@ export interface DemoBoard {
 export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
 	({ host, onFailureFn, dragThreshold, demo }: Props) =>
 		Effect.gen(function* () {
-			const templateUid = websitePlayground.boards[demo];
+			const templateUid = readWebsiteTemplateFn(websitePlayground.config, demo)?.uid;
 			if (templateUid === undefined)
-				return yield* Effect.fail(new Error(`Missing Board binding ${demo}.`));
+				return yield* Effect.fail(new Error(`Missing named Template ${demo}.`));
 			const scope = yield* Scope.make();
 			const acquireFx = Effect.gen(function* () {
 				const demoGame = yield* Effect.acquireRelease(

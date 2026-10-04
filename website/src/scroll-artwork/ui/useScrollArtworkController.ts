@@ -11,6 +11,7 @@ export namespace useScrollArtworkController {
 	export interface Props {
 		readonly initialSource: string;
 		readonly variants: readonly Artwork[];
+		readonly repeatRandomly?: boolean;
 		/** A moving subject may occupy only part of its fixed offscreen-swap frame. */
 		readonly seenRef?: RefObject<HTMLDivElement | null>;
 		/** Must enclose both the current and next pose so an offscreen swap cannot reveal either. */
@@ -35,6 +36,7 @@ const visibleRatioFn = (bounds: DOMRectReadOnly, width: number, height: number) 
 export function useScrollArtworkController({
 	initialSource,
 	variants,
+	repeatRandomly = false,
 	seenRef,
 	offscreenRef,
 }: useScrollArtworkController.Props): useScrollArtworkController.Output {
@@ -50,7 +52,6 @@ export function useScrollArtworkController({
 	const artwork = variants[state.index - 1] ?? {
 		source: initialSource,
 	};
-	const nextArtwork = variants[state.index];
 
 	useEffect(() => {
 		const host = hostRef.current;
@@ -131,7 +132,23 @@ export function useScrollArtworkController({
 	]);
 
 	useEffect(() => {
-		if (nextArtwork === undefined || !state.seen || state.failed || visible) return;
+		if (!state.seen || state.failed || visible) return;
+		const candidates = repeatRandomly
+			? variants.flatMap((variant, index) =>
+					variant.source === artwork.source
+						? []
+						: [
+								{
+									artwork: variant,
+									index: index + 1,
+								},
+							],
+				)
+			: [];
+		const candidate = candidates[Math.floor(Math.random() * candidates.length)];
+		const nextIndex = repeatRandomly ? candidate?.index : state.index + 1;
+		const nextArtwork = repeatRandomly ? candidate?.artwork : variants[state.index];
+		if (nextArtwork === undefined || nextIndex === undefined) return;
 		let cancelled = false;
 		const sources = [
 			nextArtwork.source,
@@ -160,11 +177,11 @@ export function useScrollArtworkController({
 					) > 0
 				)
 					return;
-				setState((current) => ({
-					index: current.index + 1,
+				setState({
+					index: nextIndex,
 					seen: false,
 					failed: false,
-				}));
+				});
 			},
 			(cause) => {
 				if (cancelled) return;
@@ -179,7 +196,10 @@ export function useScrollArtworkController({
 			cancelled = true;
 		};
 	}, [
-		nextArtwork,
+		variants,
+		repeatRandomly,
+		state.index,
+		artwork.source,
 		state.seen,
 		state.failed,
 		visible,

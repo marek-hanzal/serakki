@@ -1,3 +1,4 @@
+import { readWebsiteLineBindingFn } from "../../playground/fn/readWebsiteLineBindingFn";
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { ItemLines } from "~/item-detail/ui/ItemLines";
@@ -39,14 +40,14 @@ const ProductionLines = ({ ownerItemId }: { readonly ownerItemId: string }) => {
 
 export default function LiveProductionDetail(props: useProductionDemoController.Props) {
 	const { session, ownerItemId, failed } = useProductionDemoController(props);
-	const binding = websitePlayground.lines.home;
+	const binding = readWebsiteLineBindingFn(websitePlayground.config);
 	const owner =
 		binding === undefined ? undefined : websitePlayground.config.items[binding.itemUid];
 	let content = <p className="production-demo-status">Opening the workshop…</p>;
 	if (failed)
 		content = (
 			<p className="production-demo-status">
-				This workshop couldn’t start. Try restocking it.
+				This workshop couldn’t start. Reload the page to try again.
 			</p>
 		);
 	else if (session !== undefined && ownerItemId !== undefined)
