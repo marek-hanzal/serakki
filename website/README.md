@@ -113,8 +113,9 @@ The right illustration sits above paper and below content; the crop remains behi
 paper. Their local hosts preserve the existing visit geometry and progression.
 
 `home/ui/WorldDiscoveries.tsx` centers its native scroll track once when mounted.
-Its ordered Item UIDs come from Introduction; packed titles, default Artwork
-layers and scale supply the gallery. It starts no gameplay session.
+Its four ordered slots select exact Item Titles `discovery-01` through
+`discovery-04`; compiled descriptions, default Artwork layers and scale supply
+the gallery. It starts no gameplay session.
 
 The curiosity scene adds a static paper prop, a campfire/firewood/lantern vignette
 and small sketch marks around the existing Boards and changing companions. The
@@ -319,7 +320,7 @@ replacement bounds the complete band of current and incoming poses. Merely seein
 the download heading cannot advance them. No cat crosses the page or swaps while
 visible; each painted visit unlocks one subsequent offscreen replacement.
 
-`home/ui/MakingBear.tsx` layers Introduction-bound `animal` and `animal-corrupted`.
+`home/ui/MakingBear.tsx` layers Title-bound `animal` and `animal-corrupted`.
 Desktop anchors the animal to the production panel's upper-right corner; the panel
 shares the 1120px width of the surrounding content.
 Motion scroll values blend corruption reversibly. A successfully started engine job
@@ -342,15 +343,23 @@ values come from the canonical compiler; media comes directly from imported
 project resources. Resource-library titles come from project sidecars. Published
 resource sizes and content versions describe the actual served bytes.
 
-The project's **Introduction** holds the web-only JSON contract:
+The illustration strip selects exactly one Item with each Title, `discovery-01`
+through `discovery-04`, in that order. `playground/fn/readWebsiteDiscoveryFn.ts`
+owns these slots. Each Item's Description supplies its visible caption; Artwork
+and scale come from the same Item. UIDs retain the Items' runtime identities. Introduction has no binding JSON
+and remains available for ordinary project Markdown.
 
-- `images`: named illustration roles → Image UIDs. The website owns rendition
-  limits and layout; publication URLs derive from UID and the role's web limit. `animal` and
-  `animal-corrupted` are interchangeable normal/corrupted poses.
-- `discoveries`: ordered Item UIDs for the illustration strip. Titles, Artwork and
-  scale come from those packed Items.
+`playground/schema/WebsiteImagesSchema.ts` owns the exact illustration roles.
+Each role selects exactly one Image whose authored `Title` matches it, such as
+`hero`, `marek`, `animal`, `animal-corrupted` or `world-unicorn`. These sidecars
+also become resource metadata in Serapack exports; the website reads the same
+source titles directly. Only Images participate, so an Artwork with the same
+title cannot select a page illustration. Extra Images may remain unused.
+UIDs retain resource identity. The website owns rendition limits and layout;
+publication URLs derive from title, UID and width. `animal` and `animal-corrupted`
+are interchangeable normal/corrupted poses.
 
-Introduction has no `boards` or `lines` mapping. The website names its own slots:
+There are no authored UID maps for boards or lines. The website names its own slots:
 
 - Exactly one Template title per slot: `home-01`, `home-02`, `gameplay`, `editor`.
   Titles select the Template; its UID remains the runtime identity.
@@ -359,15 +368,13 @@ Introduction has no `boards` or `lines` mapping. The website names its own slots
 - Line UID `line-start` on that root Item selects the successfully started job
   that heals the bear. The displayed Line title remains ordinary player copy.
 
-`playground/schema/WebsiteBindingsSchema.ts` owns Introduction's JSON.
 `readWebsiteTemplateFn.ts` resolves exact, unique Template names;
-`readWebsiteLineBindingFn.ts` owns the one production binding. Invalid JSON or
-missing Image resources stop the build. Missing or ambiguous Template names,
-invalid production placement/event identity or missing discovery Items produce
+`readWebsiteLineBindingFn.ts` owns the one production binding.
+Missing or duplicate required Image titles stop the build. Missing or ambiguous
+Template names, invalid production placement/event identity or missing/ambiguous discovery Item titles produce
 an exact visible diagnostic and build warning. Invalid slots start no runtime and
 never silently select replacement content. Fix the named Template or Item in the
-Editor, then rebuild. Image sidecar titles do not affect placement. The ordinary
-game treats Introduction as Markdown, so this project displays its JSON as a game.
+Editor, then rebuild. Changing a required Image Title changes its page binding.
 
 Each Board and production session selects its bound Template while retaining the
 full packed Item catalog. Sessions are independent. Production reuses the exact
@@ -388,7 +395,7 @@ Native Editor exit reloads only this frame; changes last for that document lifet
 Large illustrations are Images rather than Artwork so the packer's 512px limit does
 not resize them. The source project also owns the author portrait and Hero.
 `artwork/config/websiteImageWidths.ts` owns the role-specific publication limits shared
-by preparation and page URL selection; Introduction contains no sizing values.
+by preparation and page URL selection; the authored project contains no page sizing values.
 `build/fx/writeWebsiteMediaFx.ts` publishes imported AVIF and Ogg/Opus under
 `/media/playground`. All web Artwork and Images are encoded directly from authored
 sources as lossy 4:4:4 AVIF at quality 70 and effort 6, retaining alpha. Board Artwork

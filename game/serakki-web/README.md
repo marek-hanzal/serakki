@@ -2,11 +2,20 @@
 
 This standalone Mini project owns the website's authored gameplay, Images,
 Artwork and Music. The website uses the canonical config compiler and reference
-validation directly, then publishes imported source media with only target-size
-resizing. Website preparation never creates or extracts a Serapack.
+validation directly, then publishes imported source media with website-owned
+lossy AVIF compression and rendition sizing. Website preparation never creates or extracts a Serapack.
 
-Project → Introduction contains only `images` (role → Image UID) and
-`discoveries` (ordered Item UIDs). Rendition sizing belongs to the website.
+There is no binding JSON in Project → Introduction. The gallery selects exactly
+one Item with each Title `discovery-01` through `discovery-04`, in that order.
+Each Item's Description supplies its visible caption, alongside its Artwork
+and scale. Item UIDs remain runtime identities. Missing or duplicate slot Titles
+produce a build warning and visible diagnostic rather than selecting a replacement.
+Each illustration binds to exactly one Image by its exact `Title`, using the
+website's role names (`hero`, `marek`, `animal`, `animal-corrupted`, `world-*`
+and `agent-gear`). The website reads the source sidecars whose titles are also
+retained in Serapack resource metadata. Missing or duplicate required titles
+stop the build; unused Images are allowed. UIDs remain resource identities.
+Rendition sizing belongs to the website.
 The gallery consumes compiled Item titles, default Artwork layers and scale.
 
 The website selects exactly one Template with each title:

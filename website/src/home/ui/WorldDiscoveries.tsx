@@ -1,3 +1,7 @@
+import {
+	readWebsiteDiscoveryFn,
+	websiteDiscoverySlots,
+} from "../../playground/fn/readWebsiteDiscoveryFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import {
 	readWebsiteResourceUrlFn,
@@ -30,17 +34,17 @@ export function WorldDiscoveries() {
 				className="world-discovery-track"
 				ref={trackRef}
 			>
-				{websitePlayground.discoveries.map((itemUid, slot) => {
-					const item = websitePlayground.config.items[itemUid];
+				{websiteDiscoverySlots.map((name, slot) => {
+					const item = readWebsiteDiscoveryFn(websitePlayground.config, name);
 					const issue = readWebsiteBindingIssueFn(websitePlayground, {
 						kind: "discovery",
-						slot,
+						slot: name,
 					});
 					return (
 						<article
 							className="world-discovery"
 							data-ui-tone={tones[slot % tones.length]}
-							key={`${itemUid}:${slot}`}
+							key={name}
 						>
 							{item === undefined ? (
 								<p data-ui="WebsiteBindingIssue">{issue}</p>
@@ -68,7 +72,7 @@ export function WorldDiscoveries() {
 											/>
 										</div>
 									</div>
-									<h3>{item.title}</h3>
+									<h3>{item.description}</h3>
 								</>
 							)}
 						</article>

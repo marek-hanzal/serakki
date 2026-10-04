@@ -2,13 +2,14 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "discovery-meal",
-		"title": "Bake it.",
+		"title": "discovery-03",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
 				"3310e956edbc4f6c87c7ad78"
 			]
-		}
+		},
+		"description": "Bake it."
 	}
 }

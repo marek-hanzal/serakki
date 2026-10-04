@@ -2,13 +2,14 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "discovery-grow",
-		"title": "Grow it.",
+		"title": "discovery-01",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
 				"ace6be400e7c412eb9bb1043"
 			]
-		}
+		},
+		"description": "Grow it."
 	}
 }

@@ -1,3 +1,7 @@
+import {
+	readWebsiteDiscoveryFn,
+	websiteDiscoverySlots,
+} from "../../playground/fn/readWebsiteDiscoveryFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import {
@@ -427,15 +431,15 @@ function MobileDiscoveryChain() {
 			data-ui="MobileDiscoveries"
 		>
 			<ol>
-				{websitePlayground.discoveries.map((itemUid, slot) => {
-					const item = websitePlayground.config.items[itemUid];
+				{websiteDiscoverySlots.map((name, slot) => {
+					const item = readWebsiteDiscoveryFn(websitePlayground.config, name);
 					return (
-						<li key={`${itemUid}:${slot}`}>
+						<li key={name}>
 							{item === undefined ? (
 								<p data-ui="WebsiteBindingIssue">
 									{readWebsiteBindingIssueFn(websitePlayground, {
 										kind: "discovery",
-										slot,
+										slot: name,
 									})}
 								</p>
 							) : (
@@ -462,7 +466,7 @@ function MobileDiscoveryChain() {
 									</div>
 									<h3>
 										<span>0{slot + 1}</span>
-										{item.title}
+										{item.description}
 									</h3>
 								</>
 							)}

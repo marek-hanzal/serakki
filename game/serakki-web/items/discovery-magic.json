@@ -2,13 +2,14 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "discovery-magic",
-		"title": "Mill it.",
+		"title": "discovery-02",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
 				"fcc33a003a2744e4877ebdde"
 			]
-		}
+		},
+		"description": "Mill it."
 	}
 }

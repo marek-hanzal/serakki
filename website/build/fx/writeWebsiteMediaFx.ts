@@ -6,9 +6,8 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
 import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
 import { writeCachedVisualResourceFx } from "~/game-config-resource/fx/writeCachedVisualResourceFx";
-import { readResourceMetadataFx } from "~/game-config-resource/fx/readResourceMetadataFx";
 import { readWebsiteImageUrlFn } from "../../src/artwork/fn/readWebsiteImageUrlFn";
-import { WebsiteBindingsSchema } from "../../src/playground/schema/WebsiteBindingsSchema";
+import { WebsiteImagesSchema } from "../../src/playground/schema/WebsiteImagesSchema";
 import {
 	websiteImageWidths,
 	websiteMobileImageWidths,
@@ -18,9 +17,13 @@ import { siteIdentity } from "../../src/site-head/config/siteIdentity";
 export namespace writeWebsiteMediaFx {
 	export interface Props {
 		readonly config: GameConfigSchema.Type;
-		readonly resources: ReadonlyArray<ResourceDescriptorSchema.Type>;
+		readonly resources: ReadonlyArray<
+			ResourceDescriptorSchema.Type & {
+				readonly title: string;
+			}
+		>;
 		readonly publicRoot: string;
-		readonly images: WebsiteBindingsSchema.Type["images"];
+		readonly images: WebsiteImagesSchema.Type;
 		readonly cache: writeCachedVisualResourceFx.Cache;
 	}
 }
@@ -55,12 +58,7 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 		const extension = resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif";
 		const target = join(mediaRoot, "playground", `${resource.uid}.${extension}`);
 		if (resource.type === "artwork" || resource.type === "image") {
-			if (resource.type === "image") {
-				const metadata = yield* readResourceMetadataFx(
-					join(dirname(resource.path), `${resource.uid}.json`),
-				);
-				imageTitles.set(resource.uid, metadata.title);
-			}
+			if (resource.type === "image") imageTitles.set(resource.uid, resource.title);
 			const result = yield* writeCompressedImageFx({
 				source: resource.path,
 				target,
@@ -78,7 +76,7 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 		}
 	}
 	const published = new Set<string>();
-	for (const role of WebsiteBindingsSchema.shape.images.keyType.options) {
+	for (const role of WebsiteImagesSchema.keyType.options) {
 		const imageUid = images[role];
 		const renditionWidth = websiteImageWidths[role];
 		const resource = resources.get(imageUid);

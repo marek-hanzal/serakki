@@ -11,7 +11,8 @@ import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { WebsitePlaygroundSchema } from "../../src/playground/schema/WebsitePlaygroundSchema";
 import { websiteBoardSlots } from "../../src/playground/fn/readWebsiteTemplateFn";
 import { readWebsiteBindingIssueFn } from "../../src/playground/fn/readWebsiteBindingIssueFn";
-import { WebsiteBindingsSchema } from "../../src/playground/schema/WebsiteBindingsSchema";
+import { WebsiteImagesSchema } from "../../src/playground/schema/WebsiteImagesSchema";
+import { websiteDiscoverySlots } from "../../src/playground/fn/readWebsiteDiscoveryFn";
 import { writeWebsiteMediaFx } from "./writeWebsiteMediaFx";
 import { writeWebsiteAgentDocumentsFx } from "./writeWebsiteAgentDocumentsFx";
 
@@ -77,19 +78,39 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 		catch: (cause) => cause,
 	});
 	yield* writeWebsiteAgentDocumentsFx(publicRoot);
-	const bindings = yield* Effect.try({
-		try: () => WebsiteBindingsSchema.parse(JSON.parse(config.meta.introduction ?? "")),
-		catch: (cause) =>
-			new Error("Serakki Web Introduction must contain the website bindings JSON.", {
-				cause,
-			}),
+	const sourceResources = [];
+	for (const resource of compilation.resources) {
+		const metadata = yield* readResourceMetadataFx(
+			join(projectRoot, resource.type, `${resource.uid}.json`),
+		);
+		sourceResources.push({
+			...resource,
+			title: metadata.title,
+		});
+	}
+	const imageBindings: Record<string, string> = {};
+	for (const role of WebsiteImagesSchema.keyType.options) {
+		const matches = sourceResources.filter(
+			(resource) => resource.type === "image" && resource.title === role,
+		);
+		if (matches.length !== 1)
+			return yield* Effect.fail(
+				new Error(
+					`Website Image role "${role}": expected exactly one Image with this title, found ${matches.length}. Fix its Title in Serakki Web → Images.`,
+				),
+			);
+		imageBindings[role] = matches[0].uid;
+	}
+	const images = yield* Effect.try({
+		try: () => WebsiteImagesSchema.parse(imageBindings),
+		catch: (cause) => cause,
 	});
 	const mediaStarted = yield* Clock.currentTimeMillis;
 	yield* writeWebsiteMediaFx({
 		config,
-		resources: compilation.resources,
+		resources: sourceResources,
 		publicRoot,
-		images: bindings.images,
+		images,
 		cache: {
 			directory: join(cacheRoot, "renditions"),
 			version: renditionVersion,
@@ -98,10 +119,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	const mediaFinished = yield* Clock.currentTimeMillis;
 	yield* Effect.log(`Website preparation: media ${mediaFinished - mediaStarted} ms.`);
 	const resources: WebsitePlaygroundSchema.Type["resources"] = [];
-	for (const resource of compilation.resources) {
-		const metadata = yield* readResourceMetadataFx(
-			join(projectRoot, resource.type, `${resource.uid}.json`),
-		);
+	for (const resource of sourceResources) {
 		const url = `/media/playground/${resource.uid}.${resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif"}`;
 		const published = join(publicRoot, url.slice(1));
 		const body = yield* Effect.tryPromise({
@@ -112,35 +130,24 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 		resources.push({
 			uid: resource.uid,
 			type: resource.type,
-			title: metadata.title,
+			title: resource.title,
 			size: body.byteLength,
 			version,
 			url,
 		});
 	}
 	const data = yield* Effect.try({
-		try: () => {
-			const data = WebsitePlaygroundSchema.parse({
-				...bindings,
+		try: () =>
+			WebsitePlaygroundSchema.parse({
+				images,
 				config,
 				resources,
 				version: parseVersionFn(identity.version),
 				projectRevision: manifest.revision,
-			});
-			for (const [role, imageUid] of Object.entries(data.images)) {
-				if (
-					!compilation.resources.some(
-						({ uid, type }) => uid === imageUid && type === "image",
-					)
-				)
-					throw new Error(
-						`Website Image role ${role} references missing Image ${imageUid}.`,
-					);
-			}
-			return data;
-		},
+			}),
 		catch: (cause) => cause,
 	});
+
 	for (const slot of websiteBoardSlots) {
 		const issue = readWebsiteBindingIssueFn(data, {
 			kind: "board",
@@ -153,7 +160,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	});
 	if (lineIssue !== undefined) yield* Effect.logWarning(lineIssue);
 
-	for (const [slot] of data.discoveries.entries()) {
+	for (const slot of websiteDiscoverySlots) {
 		const issue = readWebsiteBindingIssueFn(data, {
 			kind: "discovery",
 			slot,

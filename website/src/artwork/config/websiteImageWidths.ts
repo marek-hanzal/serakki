@@ -1,4 +1,4 @@
-import type { WebsiteBindingsSchema } from "../../playground/schema/WebsiteBindingsSchema";
+import type { WebsiteImagesSchema } from "../../playground/schema/WebsiteImagesSchema";
 
 /** Native mobile selection includes small slots and retains the existing 640px ceiling. */
 export const websiteMobileImageWidths = [
@@ -71,4 +71,4 @@ export const websiteImageWidths = {
 	marek: 480,
 	"world-industrial-portal": 1254,
 	"agent-gear": 640,
-} satisfies Record<keyof WebsiteBindingsSchema.Type["images"], number>;
+} satisfies Record<keyof WebsiteImagesSchema.Type, number>;

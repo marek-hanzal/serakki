@@ -2,13 +2,14 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "discovery-trade",
-		"title": "Dig in.",
+		"title": "discovery-04",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
 				"0bc876479331409380708f51"
 			]
-		}
+		},
+		"description": "Dig in."
 	}
 }
