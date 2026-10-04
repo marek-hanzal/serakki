@@ -176,7 +176,7 @@ const writeCompressedImageFx = Effect.fn("writeWebsiteMediaFx.writeCompressedIma
 	}) => {
 		const recipe = {
 			width,
-			quality: 70,
+			quality: 60,
 			effort: 6,
 			chromaSubsampling: "4:4:4",
 		} as const;

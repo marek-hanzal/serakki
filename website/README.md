@@ -398,7 +398,7 @@ not resize them. The source project also owns the author portrait and Hero.
 by preparation and page URL selection; the authored project contains no page sizing values.
 `build/fx/writeWebsiteMediaFx.ts` publishes imported AVIF and Ogg/Opus under
 `/media/playground`. All web Artwork and Images are encoded directly from authored
-sources as lossy 4:4:4 AVIF at quality 70 and effort 6, retaining alpha. Board Artwork
+sources as lossy 4:4:4 AVIF at quality 60 and effort 6, retaining alpha. Board Artwork
 keeps its existing 512px ceiling; runtime Images keep their source dimensions.
 Audio is copied unchanged. The page's existing dimensions remain:
 portals retain 1254px, large scenes use 1024px, props 640px and highlights
