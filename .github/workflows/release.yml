@@ -327,7 +327,9 @@ jobs:
           SERAKKI_RELEASE_GAMES: ${{ needs.plan.outputs.games }}
           SERAKKI_RELEASE_MODES: ${{ needs.plan.outputs.modes }}
         run: |
-          release=$(gh api "repos/$GH_REPO/releases/tags/$SERAKKI_RELEASE_TAG")
+          # The tag endpoint excludes drafts; resolve the authenticated draft's ID first.
+          release_id=$(gh release view "$SERAKKI_RELEASE_TAG" --json databaseId --jq .databaseId)
+          release=$(gh api "repos/$GH_REPO/releases/$release_id")
           if [ "$(jq -r .draft <<< "$release")" = true ]; then
             test "$(jq -r .name <<< "$release")" = "$SERAKKI_RELEASE_TAG (run $GITHUB_RUN_ID)"
             handoffs=$(jq -cn --arg run "$GITHUB_RUN_ID" \
@@ -351,7 +353,7 @@ jobs:
             for asset_id in $asset_ids; do
               gh api --method DELETE "repos/$GH_REPO/releases/assets/$asset_id"
             done
-            release=$(gh api "repos/$GH_REPO/releases/tags/$SERAKKI_RELEASE_TAG")
+            release=$(gh api "repos/$GH_REPO/releases/$release_id")
           fi
           if ! jq -e --argjson expected "$SERAKKI_RELEASE_ASSETS" '
             ([.assets[].name] | sort) == ([$expected[][]] | sort) and
@@ -429,10 +431,11 @@ jobs:
             gh release create "$SERAKKI_RELEASE_TAG" --draft \
               --title "$SERAKKI_RELEASE_TAG" --notes-file "changelog/$SERAKKI_RELEASE_TAG.md"
           fi
-          release=$(gh api "repos/$GH_REPO/releases/tags/$SERAKKI_RELEASE_TAG")
+          release_id=$(gh release view "$SERAKKI_RELEASE_TAG" --json databaseId --jq .databaseId)
+          release=$(gh api "repos/$GH_REPO/releases/$release_id")
           if [ "$(jq -r .draft <<< "$release")" = true ]; then
             gh release upload "$SERAKKI_RELEASE_TAG" "${artifacts[@]}" --clobber
-            release=$(gh api "repos/$GH_REPO/releases/tags/$SERAKKI_RELEASE_TAG")
+            release=$(gh api "repos/$GH_REPO/releases/$release_id")
           fi
           if ! jq -e --argjson expected "$expected" '
             ([.assets[] | {name, digest, size}] | sort_by(.name)) == $expected and

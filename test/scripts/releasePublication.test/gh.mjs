@@ -23,6 +23,10 @@ const release = state.releases[repo];
 
 if (args[0] === "api") {
 	if (!release) failFn("HTTP 404: release does not exist");
+	const endpoint = args.at(-1);
+	const taggedEndpoint = `repos/${repo}/releases/tags/${process.env.SERAKKI_RELEASE_TAG}`;
+	if (endpoint === taggedEndpoint && release.draft)
+		failFn("HTTP 404: the tag endpoint excludes unpublished drafts");
 	if (args.includes("DELETE")) {
 		if (!release.draft) failFn("Cannot delete a published fixture asset");
 		if (state.failDeleteAfter === 0) {
@@ -36,6 +40,8 @@ if (args[0] === "api") {
 		saveFn();
 		process.exit(0);
 	}
+	if (endpoint !== taggedEndpoint && endpoint !== `repos/${repo}/releases/123`)
+		failFn(`Unexpected release API endpoint: ${endpoint}`);
 	console.log(
 		JSON.stringify({
 			...release,
@@ -44,6 +50,10 @@ if (args[0] === "api") {
 	);
 } else if (args[0] === "release" && args[1] === "view") {
 	if (!release) failFn("HTTP 404: release does not exist");
+	if (optionFn("--jq") === ".databaseId") {
+		console.log(123);
+		process.exit(0);
+	}
 	console.log(
 		args.includes("--jq")
 			? release.draft
