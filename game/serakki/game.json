@@ -427,6 +427,244 @@
 			],
 			"uid": "6e70bb8a-f266-4e30-9887-f1adadfd8ee8",
 			"title": "Tutorial - 02"
+		},
+		{
+			"width": 13,
+			"height": 9,
+			"board": [
+				{
+					"x": 1,
+					"y": 1,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 4,
+					"y": 1,
+					"itemUid": "cgf3xd90ku1igebcgbe7nhct"
+				},
+				{
+					"x": 7,
+					"y": 1,
+					"itemUid": "yy6pm7gdqoc4sytkul8mu3y3"
+				},
+				{
+					"x": 10,
+					"y": 1,
+					"itemUid": "r37rbdbf8ntc3tt56yv1549n"
+				},
+				{
+					"x": 11,
+					"y": 1,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				},
+				{
+					"x": 1,
+					"y": 2,
+					"itemUid": "imrcxilbuisx6f02q5rt7pp3"
+				},
+				{
+					"x": 2,
+					"y": 2,
+					"itemUid": "imrcxilbuisx6f02q5rt7pp3"
+				},
+				{
+					"x": 3,
+					"y": 2,
+					"itemUid": "imrcxilbuisx6f02q5rt7pp3"
+				},
+				{
+					"x": 6,
+					"y": 2,
+					"itemUid": "g820g0sxzhyuon040x3j5qje"
+				},
+				{
+					"x": 8,
+					"y": 2,
+					"itemUid": "kbq806ubyrorojtlc7o9afki"
+				},
+				{
+					"x": 10,
+					"y": 2,
+					"itemUid": "y0la7sb6dzzmf0581cel6hg0"
+				},
+				{
+					"x": 1,
+					"y": 3,
+					"itemUid": "om31d2frwk86m6dhiirx7kw6"
+				},
+				{
+					"x": 2,
+					"y": 3,
+					"itemUid": "om31d2frwk86m6dhiirx7kw6"
+				},
+				{
+					"x": 3,
+					"y": 3,
+					"itemUid": "om31d2frwk86m6dhiirx7kw6"
+				},
+				{
+					"x": 5,
+					"y": 3,
+					"itemUid": "bttupkw06zzxn8xuvb4d27uu"
+				},
+				{
+					"x": 7,
+					"y": 3,
+					"itemUid": "jaem2mwc184a9wyurctnfvd1"
+				},
+				{
+					"x": 8,
+					"y": 3,
+					"itemUid": "p0deotdhek90rtgdkz7rb9c4"
+				},
+				{
+					"x": 10,
+					"y": 3,
+					"itemUid": "evbffbj4huu519hwjjwwce06"
+				},
+				{
+					"x": 11,
+					"y": 3,
+					"itemUid": "evbffbj4huu519hwjjwwce06"
+				},
+				{
+					"x": 1,
+					"y": 4,
+					"itemUid": "umbaslum2ylw4w0bysyhocou"
+				},
+				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "umbaslum2ylw4w0bysyhocou"
+				},
+				{
+					"x": 3,
+					"y": 4,
+					"itemUid": "ddeor1k6lkpv99p1m7ympi8p"
+				},
+				{
+					"x": 5,
+					"y": 4,
+					"itemUid": "fs7g7flliyj78y8bw6t3djrt"
+				},
+				{
+					"x": 6,
+					"y": 4,
+					"itemUid": "j6yw3lcs1v7er66t6lzsjed2"
+				},
+				{
+					"x": 8,
+					"y": 4,
+					"itemUid": "p0deotdhek90rtgdkz7rb9c4"
+				},
+				{
+					"x": 10,
+					"y": 4,
+					"itemUid": "akdfqjm4paxik6tsi93zurih"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "ybm9et9f0pph5amk9mml068q"
+				},
+				{
+					"x": 5,
+					"y": 5,
+					"itemUid": "ww797h0lugbws2jsb61ldy7g"
+				},
+				{
+					"x": 7,
+					"y": 5,
+					"itemUid": "aaj5jhmv6a2wsjg74yryd28r"
+				},
+				{
+					"x": 8,
+					"y": 5,
+					"itemUid": "oj9o0nu1zp9g79f1jqx11g9l"
+				},
+				{
+					"x": 10,
+					"y": 5,
+					"itemUid": "jfasoxfbquu6b1yfqtbukqj3"
+				},
+				{
+					"x": 11,
+					"y": 5,
+					"itemUid": "j6yw3lcs1v7er66t6lzsjed2"
+				},
+				{
+					"x": 1,
+					"y": 6,
+					"itemUid": "r2y0wgdu2zxdboof3lqs4bg0"
+				},
+				{
+					"x": 2,
+					"y": 6,
+					"itemUid": "wh5fvg4la9xioq59jj3tjv96"
+				},
+				{
+					"x": 3,
+					"y": 6,
+					"itemUid": "wh5fvg4la9xioq59jj3tjv96"
+				},
+				{
+					"x": 5,
+					"y": 6,
+					"itemUid": "rwgifjjoffgcix5149b6q6v1"
+				},
+				{
+					"x": 6,
+					"y": 6,
+					"itemUid": "our0pxaqz9ce08z8tdyhek44"
+				},
+				{
+					"x": 8,
+					"y": 6,
+					"itemUid": "evbffbj4huu519hwjjwwce06"
+				},
+				{
+					"x": 10,
+					"y": 6,
+					"itemUid": "r37rbdbf8ntc3tt56yv1549n"
+				},
+				{
+					"x": 1,
+					"y": 7,
+					"itemUid": "au9bewy483n7snilba2chlu4"
+				},
+				{
+					"x": 3,
+					"y": 7,
+					"itemUid": "fx0r01wptrxokr73p4iuez6d"
+				},
+				{
+					"x": 5,
+					"y": 7,
+					"itemUid": "ovdqj7txazzmjzi4kiq764sm"
+				},
+				{
+					"x": 6,
+					"y": 7,
+					"itemUid": "i767otw53htcjcc2y9zrw6it"
+				},
+				{
+					"x": 7,
+					"y": 7,
+					"itemUid": "i767otw53htcjcc2y9zrw6it"
+				},
+				{
+					"x": 9,
+					"y": 7,
+					"itemUid": "upghscvjnnxzp09urbuh5x0a"
+				},
+				{
+					"x": 11,
+					"y": 7,
+					"itemUid": "czmjliygl2qrfhjah60xo2me"
+				}
+			],
+			"uid": "e1nzdhk3y4717scq0la99lo6",
+			"title": "Website — Village Workshop"
 		}
 	],
 	"start": {
