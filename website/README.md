@@ -205,6 +205,26 @@ backup/inspection rights, third-party licenses and authorized store features tak
 priority over conflicting restrictions. The repository's root `LICENSE` remains
 the separate source-available license and grants no application entitlement.
 
+Section 6 explicitly covers community Serapacks and source-project ownership.
+Authors retain their content rights and choose additional sharing/publication
+terms within the EULA's limits. Packages may remain private or limited to a closed
+group; free distribution does not imply permission to republish. Commercial
+distribution by authors or redistributors is prohibited, including subscriptions,
+memberships and other disguised charges for packages, updates or access. Independent
+third-party platform fees and sharing within an existing, independently paid
+community/service are permitted when they do not disguise paid Serapack access.
+Authors make reasonable efforts within their chosen services; they do not have to
+guarantee third-party pricing or offer a separate public/free download. Serakki
+manages official content and does not take ownership of community content or set
+its author's additional distribution terms. Recipients may not unpack packages
+to obtain reusable source materials or extract/reuse/distribute their resources;
+permitted temporary inspection copies, authors' original source files, independent
+third-party licenses and mandatory legal rights retain their stated boundaries.
+Neither receiving a package nor the community-sharing permission authorizes
+redistributing the application, repackaging official content or bypassing edition
+and entitlement requirements. HTML and agent-readable License documents consume
+the same canonical text in `src/legal/config/serakkiLicense.ts`.
+
 The agreement is intended to accompany releases from the first public distribution.
 Its version date identifies the text; publication does not establish retroactive
 acceptance for previous downloads or replace an earlier accepted version.
