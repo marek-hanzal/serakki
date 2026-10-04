@@ -91,7 +91,8 @@ builds and both publications and returns the hosted result. GHA owns building,
 signing, packaging, and publication; the local command transfers no artifacts.
 Tag pushes alone do not start Release.
 
-Both repositories use the unchanged tagged changelog as their release body and
+The source release uses the unchanged tagged changelog as its body. Public Mini
+notes prepend the website download/sharing notice to that same changelog. Both use
 the tag alone as the title. [`changelog/README.md`](changelog/README.md) owns
 release-note conventions. [`.github/workflows/release.yml`](.github/workflows/release.yml)
 owns the game/platform matrix; add a game there as one project/mode pair.
@@ -110,18 +111,24 @@ nonempty, with no extra assets. Mini downloads only its exact installer names fr
 the published source release and checks SHA-256 digests and sizes before publishing
 identical bytes through a public draft.
 
-Failed uploads leave drafts unpublished. Rerun failed jobs while the compiled
-application and signed Serapack handoffs remain available (one-day retention).
+Compiled applications and signed Serapacks are temporary assets in the same unpublished
+source draft, with names scoped to its run ID. Signing and native packaging download
+those exact assets; Actions artifacts are not used. Publication first admits the complete
+installer matrix, deletes only that run's named internal assets, and rechecks that exactly
+the installers remain before making the draft public.
+
+Failed uploads leave drafts unpublished with their handoffs available for retry.
+Rerun failed jobs rather than dispatching a new run.
 Uploads may replace only draft assets; publication retries verify an already
 published release without replacing its assets. If source publication succeeded
 but Mini failed, rerun the failed Mini job. A fresh dispatch refuses an already
-published source tag before building. Cleanup removes only that run's internal
-Actions artifacts after both publications succeed. Installer files never pass
-through Actions artifacts.
+published source tag before building. A partially completed handoff deletion can be
+retried without rebuilding; already deleted internal assets are not required for
+publication. After source publication, Mini retries use the published installers.
 
 The source draft title includes its run ID until publication sets the tag alone.
 A new dispatch cannot take over another run's unfinished draft: retry the original
-run, or discard its unpublished draft before starting again when handoffs expire.
+run, or discard its unpublished draft before starting again.
 This prevents packages from different canonical signing runs from being mixed.
 
 [`ARCHITECTURE.md`](ARCHITECTURE.md#hosted-validation-and-delivery) owns staging,
@@ -131,8 +138,13 @@ builds remain unsigned Community without release configuration.
 
 ## Website
 
-`game/serakki-web` is the website's authored project. Edit it in the Editor. Web
-preparation runs the same config compiler/reference validation as `game validate`,
+`game/serakki-web` is the website's authored project. Edit it in the Editor.
+
+The Linux App source gate restores only this project through the shared game-source
+cache before building the website. A cache miss expands the caller's sparse checkout
+without removing its website sources; native checks and test shards retain no game tree.
+
+Web preparation runs the same config compiler/reference validation as `game validate`,
 then publishes browser input and media directly from the project under
 `.out/website-playground`; it never creates or extracts a Serapack. Both desktop
 and mobile use its illustrations; Boards, production and the browser Editor use

@@ -18,6 +18,8 @@ defaults:
     shell: bash
 
 env:
+  GH_REPO: ${{ github.repository }}
+  GH_TOKEN: ${{ github.token }}
   SERAKKI_RELEASE_TAG: ${{ inputs.release_tag }}
   SERAKKI_RELEASE_ISSUER: https://token.actions.githubusercontent.com
   SERAKKI_RELEASE_IDENTITY: ${{ github.server_url }}/${{ github.repository }}/.github/workflows/release.yml
@@ -97,7 +99,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      contents: read
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -133,15 +135,13 @@ jobs:
       - name: Compile application once for this mode
         run: ./Argcfile.sh desktop:build
       - name: Archive compiled application
-        run: ./Argcfile.sh desktop:archive desktop.tar
-      - name: Share compiled application with this release only
-        uses: actions/upload-artifact@v6
-        with:
-          name: desktop-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.mode }}
-          path: desktop.tar
-          compression-level: 1
-          if-no-files-found: error
-          retention-days: 1
+        run: ./Argcfile.sh desktop:archive "internal-$GITHUB_RUN_ID-desktop-${{ matrix.mode }}.tar"
+      - name: Upload compiled application to release draft
+        run: |
+          release=$(gh release view "$SERAKKI_RELEASE_TAG" --json isDraft,name)
+          jq -e --arg title "$SERAKKI_RELEASE_TAG (run $GITHUB_RUN_ID)" \
+            '.isDraft == true and .name == $title' <<< "$release"
+          gh release upload "$SERAKKI_RELEASE_TAG" "internal-$GITHUB_RUN_ID-desktop-${{ matrix.mode }}.tar" --clobber
 
   prepare_serapack:
     name: Sign ${{ matrix.game.project }} Serapack
@@ -149,7 +149,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
-      contents: read
+      contents: write
       id-token: write
     strategy:
       fail-fast: false
@@ -188,12 +188,9 @@ jobs:
       - name: Use tag version for release artifacts
         run: ./Argcfile.sh version --project "game/${{ matrix.game.project }}" "${SERAKKI_RELEASE_TAG#v}"
       - name: Download compiled application
-        uses: actions/download-artifact@v8
-        with:
-          name: desktop-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.game.mode }}
-          path: .release/desktop
+        run: gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar" --dir .release/desktop
       - name: Restore compiled application
-        run: ./Argcfile.sh desktop:restore .release/desktop/desktop.tar
+        run: ./Argcfile.sh desktop:restore ".release/desktop/internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar"
       - name: Pack, sign, and verify canonical Serapack
         env:
           SERAKKI_EXPECTED_PROVENANCE: official
@@ -203,16 +200,13 @@ jobs:
         run: |
           test -f .out/desktop/game/game.serapack
           mkdir -p .release
-          cp .out/desktop/game/game.serapack ".release/${{ matrix.game.project }}.serapack"
-      - name: Share canonical Serapack with packaging jobs
-        uses: actions/upload-artifact@v6
-        with:
-          name: serapack-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.game.project }}
-          path: .release/*.serapack
-          compression-level: 0
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
+          cp .out/desktop/game/game.serapack ".release/internal-$GITHUB_RUN_ID-${{ matrix.game.project }}.serapack"
+      - name: Upload canonical Serapack to release draft
+        run: |
+          release=$(gh release view "$SERAKKI_RELEASE_TAG" --json isDraft,name)
+          jq -e --arg title "$SERAKKI_RELEASE_TAG (run $GITHUB_RUN_ID)" \
+            '.isDraft == true and .name == $title' <<< "$release"
+          gh release upload "$SERAKKI_RELEASE_TAG" ".release/internal-$GITHUB_RUN_ID-${{ matrix.game.project }}.serapack" --clobber
 
   package:
     name: ${{ matrix.game.project }} · ${{ matrix.platform.name }}
@@ -258,19 +252,13 @@ jobs:
       - name: Use tag version for release artifacts
         run: ./Argcfile.sh version --skip-project "${SERAKKI_RELEASE_TAG#v}"
       - name: Download compiled application
-        uses: actions/download-artifact@v8
-        with:
-          name: desktop-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.game.mode }}
-          path: .release/desktop
+        run: gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar" --dir .release/desktop
       - name: Restore compiled application
-        run: ./Argcfile.sh desktop:restore .release/desktop/desktop.tar
+        run: ./Argcfile.sh desktop:restore ".release/desktop/internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar"
       - name: Smoke reused application on the native runner
         run: ./Argcfile.sh desktop:smoke
       - name: Download canonical Serapack
-        uses: actions/download-artifact@v8
-        with:
-          name: serapack-${{ env.SERAKKI_RELEASE_TAG }}-${{ matrix.game.project }}
-          path: .release/serapack
+        run: gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-${{ matrix.game.project }}.serapack" --dir .release/serapack
       - name: Select the canonical Serapack
         run: |
           artifacts=("$GITHUB_WORKSPACE"/.release/serapack/*.serapack)
@@ -278,10 +266,9 @@ jobs:
           printf 'SERAKKI_PREBUILT_SERAPACK=%s\n' "${artifacts[0]}" >> "$GITHUB_ENV"
       - name: Download Mini for the full application
         if: matrix.game.mode == 'game'
-        uses: actions/download-artifact@v8
-        with:
-          name: serapack-${{ env.SERAKKI_RELEASE_TAG }}-serakki-mini
-          path: .release/additional
+        run: |
+          mkdir -p .release/additional
+          gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-serakki-mini.serapack" --output .release/additional/serakki-mini.serapack
       - name: Select the additional Mini Serapack
         if: matrix.game.mode == 'game'
         run: |
@@ -298,7 +285,7 @@ jobs:
         run: |
           shopt -s nullglob
           mkdir -p .release/packages
-          extensions=$(jq -er '.[]' <<< "$SERAKKI_RELEASE_EXTENSIONS")
+          extensions=$(jq -er '.[]' <<< "$SERAKKI_RELEASE_EXTENSIONS" | tr -d '\r')
           while IFS= read -r extension; do
             artifacts=(.out/desktop/release/*."$extension")
             if [ "${#artifacts[@]}" != 1 ] || [ ! -s "${artifacts[0]}" ]; then
@@ -337,8 +324,37 @@ jobs:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
           SERAKKI_RELEASE_ASSETS: ${{ needs.plan.outputs.assets }}
+          SERAKKI_RELEASE_GAMES: ${{ needs.plan.outputs.games }}
+          SERAKKI_RELEASE_MODES: ${{ needs.plan.outputs.modes }}
         run: |
-          release=$(gh api "repos/$GH_REPO/releases/tags/$SERAKKI_RELEASE_TAG")
+          # The tag endpoint excludes drafts; resolve the authenticated draft's ID first.
+          release_id=$(gh release view "$SERAKKI_RELEASE_TAG" --json databaseId --jq .databaseId)
+          release=$(gh api "repos/$GH_REPO/releases/$release_id")
+          if [ "$(jq -r .draft <<< "$release")" = true ]; then
+            test "$(jq -r .name <<< "$release")" = "$SERAKKI_RELEASE_TAG (run $GITHUB_RUN_ID)"
+            handoffs=$(jq -cn --arg run "$GITHUB_RUN_ID" \
+              --argjson games "$SERAKKI_RELEASE_GAMES" --argjson modes "$SERAKKI_RELEASE_MODES" '
+              [$modes[] | "internal-\($run)-desktop-\(.).tar"] +
+              [$games[].project | "internal-\($run)-\(.).serapack"]')
+            # Admit all installers before deleting handoffs; retries may find some already deleted.
+            if ! jq -e --argjson expected "$SERAKKI_RELEASE_ASSETS" --argjson handoffs "$handoffs" '
+              [$expected[][]] as $installers |
+              ($installers + $handoffs) as $allowed |
+              ([.assets[].name | select(. as $name | $installers | index($name))] | sort) == ($installers | sort) and
+              all(.assets[]; (.name as $name | $allowed | index($name)) != null and
+                .state == "uploaded" and .size > 0)
+            ' <<< "$release"; then
+              printf '::error::Release does not contain the complete game/platform installer matrix and only its own handoffs.\n'
+              exit 1
+            fi
+            asset_ids=$(jq -r --argjson handoffs "$handoffs" '
+              .assets[] | select(.name as $name | $handoffs | index($name)) | .id
+            ' <<< "$release")
+            for asset_id in $asset_ids; do
+              gh api --method DELETE "repos/$GH_REPO/releases/assets/$asset_id"
+            done
+            release=$(gh api "repos/$GH_REPO/releases/$release_id")
+          fi
           if ! jq -e --argjson expected "$SERAKKI_RELEASE_ASSETS" '
             ([.assets[].name] | sort) == ([$expected[][]] | sort) and
             all(.assets[]; .state == "uploaded" and .size > 0)
@@ -418,13 +434,16 @@ jobs:
           fi
           if ! gh release view "$SERAKKI_RELEASE_TAG" --json isDraft >/dev/null; then
             # This tag belongs to the public repository's own default branch, never the source commit.
+            public_target=$(gh api "repos/$GH_REPO" --jq .default_branch)
             gh release create "$SERAKKI_RELEASE_TAG" --draft \
+              --target "$public_target" \
               --title "$SERAKKI_RELEASE_TAG" --notes-file .release/mini-notes.md
           fi
-          release=$(gh api "repos/$GH_REPO/releases/tags/$SERAKKI_RELEASE_TAG")
+          release_id=$(gh release view "$SERAKKI_RELEASE_TAG" --json databaseId --jq .databaseId)
+          release=$(gh api "repos/$GH_REPO/releases/$release_id")
           if [ "$(jq -r .draft <<< "$release")" = true ]; then
             gh release upload "$SERAKKI_RELEASE_TAG" "${artifacts[@]}" --clobber
-            release=$(gh api "repos/$GH_REPO/releases/tags/$SERAKKI_RELEASE_TAG")
+            release=$(gh api "repos/$GH_REPO/releases/$release_id")
           fi
           if ! jq -e --argjson expected "$expected" '
             ([.assets[] | {name, digest, size}] | sort_by(.name)) == $expected and
@@ -437,22 +456,3 @@ jobs:
             gh release edit "$SERAKKI_RELEASE_TAG" --draft=false --latest \
               --title "$SERAKKI_RELEASE_TAG" --notes-file .release/mini-notes.md
           fi
-
-  cleanup:
-    name: Delete temporary release artifacts
-    needs: publish_mini
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      actions: write
-    steps:
-      - name: Delete temporary artifacts after both publications
-        shell: bash
-        env:
-          GH_REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          artifact_ids=$(gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[].id')
-          for artifact_id in $artifact_ids; do
-            gh api --method DELETE "repos/$GH_REPO/actions/artifacts/$artifact_id"
-          done

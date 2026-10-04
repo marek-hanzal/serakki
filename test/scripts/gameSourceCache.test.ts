@@ -103,6 +103,14 @@ afterEach(async () => {
 });
 
 describe("raw game source Git tree cache", () => {
+	it("preserves caller-selected website sources when a cache miss adds the selected game", async () => {
+		await gitFn("sparse-checkout", "add", "/website/");
+		await runFn("Check out game source on cache miss");
+		expect(await readFile(join(root, "website/index.html"), "utf8")).toBe("website bytes");
+		expect(await readFile(join(root, project, "artwork/one.avif"))).toEqual(artwork);
+		await expect(readFile(join(root, "game/mini/project.json"))).rejects.toThrow();
+	});
+
 	it("derives the project tree from metadata and ignores engine commits while invalidating authored changes", async () => {
 		await expect(readFile(join(root, project, "project.json"))).rejects.toThrow();
 		const original = await keyFn();
