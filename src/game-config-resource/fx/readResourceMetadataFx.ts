@@ -2,7 +2,7 @@ import { Effect, FileSystem } from "effect";
 
 import { ResourceMetadataSchema } from "../schema/ResourceMetadataSchema";
 
-/** Reads the required Editor-only resource title without opening the audio body. */
+/** Reads the required resource sidecar without opening its binary body. */
 export const readResourceMetadataFx = Effect.fn("readResourceMetadataFx")(function* (path: string) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const source = yield* fileSystem.readFileString(path);

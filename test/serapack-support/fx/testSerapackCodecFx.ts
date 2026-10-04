@@ -9,6 +9,7 @@ import { SerapackLimits } from "~shared/SerapackLimits";
 import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
+import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
 
 const TestSerapackPayloadSchema = z
@@ -16,7 +17,9 @@ const TestSerapackPayloadSchema = z
 		version: GameVersionSchema,
 		serakki: SerakkiVersionSchema,
 		config: GameConfigSchema,
-		resources: ResourceSchema.array(),
+		resources: ResourceSchema.extend({
+			metadata: ResourceMetadataSchema,
+		}).array(),
 	})
 	.strict();
 
@@ -39,6 +42,7 @@ export const encodeTestSerapackPayloadFx = Effect.fn("encodeTestSerapackPayloadF
 						uid: resource.uid,
 						type: resource.type,
 						length: resource.bytes.byteLength,
+						metadata: resource.metadata,
 					})),
 				}),
 			);
@@ -94,6 +98,7 @@ export const decodeTestSerapackPayloadFx = Effect.fn("decodeTestSerapackPayloadF
 					uid: resource.uid,
 					type: resource.type,
 					bytes: resourceBytes,
+					metadata: resource.metadata,
 				};
 			});
 			return TestSerapackPayloadSchema.parse({

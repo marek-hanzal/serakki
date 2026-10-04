@@ -69,6 +69,7 @@ export const extractSerapackFileFx = Effect.fn("extractSerapackFileFx")(function
 			type: resource.type,
 			path,
 			size: resource.length,
+			metadata: resource.metadata,
 		});
 	}
 	return {

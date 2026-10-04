@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Editor-only resource metadata. The paired filename owns identity; Serapacks omit this file. */
+/** Resource sidecar shared by source files and Serapack entries; the containing identity owns UID. */
 export const ResourceMetadataSchema = z
 	.object({
 		title: z.string().trim().min(1, "Title is required."),
@@ -8,7 +8,7 @@ export const ResourceMetadataSchema = z
 	.strict()
 	.meta({
 		id: "ResourceMetadataSchema",
-		description: "Editor-only display title for one resource.",
+		description: "The display title for one resource.",
 	});
 
 export type ResourceMetadataSchema = typeof ResourceMetadataSchema;

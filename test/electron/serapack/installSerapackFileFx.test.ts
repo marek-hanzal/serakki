@@ -118,6 +118,14 @@ describe("installSerapackFileFx", () => {
 			}),
 		);
 		expect(first.resources).toHaveLength(2);
+		expect(first.resources.map(({ metadata }) => metadata)).toEqual([
+			{
+				title: "Hero",
+			},
+			{
+				title: "Water",
+			},
+		]);
 		const resourcePath = first.resources[0]?.path;
 		if (resourcePath === undefined) throw new Error("Expected an installed resource.");
 		await writeFile(resourcePath, "locally changed");
@@ -137,6 +145,7 @@ describe("installSerapackFileFx", () => {
 
 		expect(second.config.meta.runtime).toBe("mini");
 		expect(second.contentHash).toBe(first.contentHash);
+		expect(second.resources).toEqual(first.resources);
 		expect(second.resources[0]?.path).toBe(resourcePath);
 		expect(await readFile(resourcePath, "utf8")).toBe("locally changed");
 	});
@@ -158,6 +167,9 @@ describe("installSerapackFileFx", () => {
 					{
 						uid: "hero",
 						type: "image",
+						metadata: {
+							title: "Hero",
+						},
 						bytes: new Uint8Array([
 							1,
 							2,
@@ -167,6 +179,9 @@ describe("installSerapackFileFx", () => {
 					{
 						uid: "asset-water",
 						type: "artwork",
+						metadata: {
+							title: "Water",
+						},
 						bytes: new Uint8Array([
 							4,
 							5,
@@ -175,6 +190,9 @@ describe("installSerapackFileFx", () => {
 					{
 						uid: "theme",
 						type: "music",
+						metadata: {
+							title: "Theme",
+						},
 						bytes: new Uint8Array([
 							6,
 						]),
@@ -182,6 +200,9 @@ describe("installSerapackFileFx", () => {
 					{
 						uid: "job-start",
 						type: "sfx",
+						metadata: {
+							title: "Job start",
+						},
 						bytes: new Uint8Array(),
 					},
 				],

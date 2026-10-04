@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
+import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const InstallationSchema = z
@@ -18,6 +19,7 @@ export const InstallationSchema = z
 					type: ResourceTypeSchema,
 					path: z.string().min(1),
 					size: z.number().int().nonnegative(),
+					metadata: ResourceMetadataSchema,
 				})
 				.strict(),
 		),

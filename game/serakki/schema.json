@@ -2048,7 +2048,7 @@
 				"title"
 			],
 			"additionalProperties": false,
-			"description": "Editor-only display title for one resource."
+			"description": "The display title for one resource."
 		}
 	}
 }

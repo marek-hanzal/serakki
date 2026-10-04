@@ -7,6 +7,7 @@ import { decodeTestSerapackPayloadFx } from "~test/serapack-support/fx/testSerap
 import { decodeTestSerapackEnvelopeFx } from "~test/serapack-support/fx/testSerapackCodecFx";
 import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
+import { extractSerapackFileFx } from "~/serapack-admission/fx/extractSerapackFileFx";
 import {
 	assetAvif,
 	musicOgg,
@@ -140,7 +141,7 @@ describe("packDirectoryFx game-project contract", () => {
 	);
 
 	it.effect(
-		"keeps the packed payload and content hash identical after resource titles change",
+		"preserves all packed sidecars through extraction and hashes title edits without changing bodies",
 		() =>
 			Effect.gen(function* () {
 				const fileSystem = yield* FileSystem.FileSystem;
@@ -152,6 +153,7 @@ describe("packDirectoryFx game-project contract", () => {
 				const beforeEnvelope = yield* decodeTestSerapackEnvelopeFx(
 					yield* fileSystem.readFile(before.serapack),
 				);
+				const beforePayload = yield* decodeTestSerapackPayloadFx(beforeEnvelope.payload);
 				for (const relative of [
 					"image/hero.json",
 					"artwork/item-water.json",
@@ -161,7 +163,7 @@ describe("packDirectoryFx game-project contract", () => {
 					yield* fileSystem.writeFileString(
 						path.join(input, relative),
 						JSON.stringify({
-							title: "A completely different Editor title",
+							title: `${relative} — Nový název`,
 						}),
 					);
 				const after = yield* packDirectoryFx({
@@ -170,8 +172,27 @@ describe("packDirectoryFx game-project contract", () => {
 				const afterEnvelope = yield* decodeTestSerapackEnvelopeFx(
 					yield* fileSystem.readFile(after.serapack),
 				);
-				expect(afterEnvelope.payload).toEqual(beforeEnvelope.payload);
-				expect(after.contentHash).toBe(before.contentHash);
+				expect(afterEnvelope.payload).not.toEqual(beforeEnvelope.payload);
+				expect(after.contentHash).not.toBe(before.contentHash);
+				const afterPayload = yield* decodeTestSerapackPayloadFx(afterEnvelope.payload);
+				expect(afterPayload.config).toEqual(beforePayload.config);
+				expect(
+					afterPayload.resources.map(({ metadata: _metadata, ...body }) => body),
+				).toEqual(beforePayload.resources.map(({ metadata: _metadata, ...body }) => body));
+				const extracted = yield* extractSerapackFileFx({
+					serapackPath: after.serapack,
+					outputRoot: yield* fileSystem.makeTempDirectory(),
+				});
+				for (const resource of extracted.resources) {
+					expect(resource.metadata).toEqual({
+						title: `${resource.type}/${resource.uid}.json — Nový název`,
+					});
+					const packed = afterPayload.resources.find(({ uid }) => uid === resource.uid);
+					expect(resource.metadata).toEqual(packed?.metadata);
+					expect(Uint8Array.from(yield* fileSystem.readFile(resource.path))).toEqual(
+						packed?.bytes,
+					);
+				}
 			}).pipe(Effect.provide(NodeServices.layer)),
 	);
 
@@ -213,9 +234,6 @@ describe("packDirectoryFx game-project contract", () => {
 			const serapack = yield* fileSystem.readFile(result.serapack);
 			const envelope = yield* decodeTestSerapackEnvelopeFx(serapack);
 			const payload = yield* decodeTestSerapackPayloadFx(envelope.payload);
-			// Editor sidecars must never become package JSON or raw body entries.
-			expect(new TextDecoder().decode(envelope.payload)).not.toContain("Editor-only");
-
 			expect(result).toMatchObject({
 				filename: "project-game.serapack",
 				packageId: "project-game",
@@ -255,12 +273,18 @@ describe("packDirectoryFx game-project contract", () => {
 				uid: "theme",
 				type: "music",
 				bytes: musicOgg,
+				metadata: {
+					title: "Editor-only Dusty Plains",
+				},
 			});
 			expect(payload.resources.some(({ uid }) => uid === "unused-theme")).toBe(false);
 			expect(payload.resources).toContainEqual({
 				uid: "job-start",
 				type: "sfx",
 				bytes: sfxOgg,
+				metadata: {
+					title: "Editor-only Workshop Bell",
+				},
 			});
 			expect(itemWater).toMatchObject({
 				uid: "item-water",

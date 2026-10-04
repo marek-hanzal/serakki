@@ -86,11 +86,17 @@ export const createTestSerapack = (
 				{
 					uid: "hero",
 					type: "image",
+					metadata: {
+						title: "Hero",
+					},
 					bytes: createTestAvifBytes(),
 				},
 				{
 					uid: "asset-water",
 					type: "artwork",
+					metadata: {
+						title: "Water",
+					},
 					bytes: createTestAvifBytes(),
 				},
 			],

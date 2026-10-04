@@ -5,7 +5,8 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
-import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
+import type { ManifestResourceSchema } from "~/serapack-artifact/schema/ManifestResourceSchema";
+import { readResourceMetadataFx } from "~/game-config-resource/fx/readResourceMetadataFx";
 import type { writeCachedVisualResourceFx } from "~/game-config-resource/fx/writeCachedVisualResourceFx";
 import { resizeVisualResourceFileFx } from "~/game-config-resource/fx/resizeVisualResourceFileFx";
 import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
@@ -18,11 +19,8 @@ export namespace stageSerapackResourcesFx {
 		readonly visualCache?: writeCachedVisualResourceFx.Cache;
 	}
 
-	export interface File {
-		readonly uid: string;
-		readonly type: ResourceTypeSchema.Type;
+	export interface File extends ManifestResourceSchema.Type {
 		readonly path: string;
-		readonly length: number;
 	}
 }
 
@@ -57,6 +55,9 @@ export const stageSerapackResourcesFx = Effect.fn("stageSerapackResourcesFx")(fu
 	const staged: stageSerapackResourcesFx.File[] = [];
 	for (let index = 0; index < selected.length; index += 1) {
 		const resource = selected[index];
+		const metadata = yield* readResourceMetadataFx(
+			path.join(path.dirname(resource.path), `${resource.uid}.json`),
+		);
 		const target = path.join(targetDirectory, String(index).padStart(6, "0"));
 		const artwork = resource.type === "artwork";
 		const stagedSource = artwork ? `${target}.source` : target;
@@ -81,6 +82,7 @@ export const stageSerapackResourcesFx = Effect.fn("stageSerapackResourcesFx")(fu
 			type: resource.type,
 			path: target,
 			length,
+			metadata,
 		});
 	}
 	if (visualCache !== undefined)

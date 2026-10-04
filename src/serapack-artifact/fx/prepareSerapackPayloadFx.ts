@@ -82,10 +82,11 @@ export const prepareSerapackPayloadFx = Effect.fn("prepareSerapackPayloadFx")(fu
 		serakki: SerakkiVersionSchema.parse(SerakkiAppVersion),
 		projectRevision: projectManifest.revision,
 		length: configLength,
-		resources: stagedResources.map(({ uid, type, length }) => ({
+		resources: stagedResources.map(({ uid, type, length, metadata }) => ({
 			uid,
 			type,
 			length,
+			metadata,
 		})),
 	});
 	const manifestLength = yield* writeJsonFileFx(

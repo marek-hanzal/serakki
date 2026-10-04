@@ -1,10 +1,7 @@
 import type { ManifestSchema } from "~/serapack-artifact/schema/ManifestSchema";
-import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
+import type { ManifestResourceSchema } from "~/serapack-artifact/schema/ManifestResourceSchema";
 
-export interface SerapackFileResourceLayout {
-	readonly uid: string;
-	readonly type: ResourceTypeSchema.Type;
-	readonly length: number;
+export interface SerapackFileResourceLayout extends ManifestResourceSchema.Type {
 	readonly offset: number;
 }
 

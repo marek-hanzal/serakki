@@ -69,6 +69,9 @@ export const writeInstallationFn = async (root: string, hash = oldHash, retiredA
 					type: "image",
 					path: "asset.avif",
 					size: 16,
+					metadata: {
+						title: "Asset",
+					},
 				},
 			],
 			version: "1.0",

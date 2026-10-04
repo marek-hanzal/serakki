@@ -3,12 +3,14 @@ import type { SerakkiVersionSchema } from "~/application-version/schema/SerakkiV
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
+import type { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 
 export interface ExtractedSerapackResource {
 	readonly uid: string;
 	readonly type: ResourceTypeSchema.Type;
 	readonly path: string;
 	readonly size: number;
+	readonly metadata: ResourceMetadataSchema.Type;
 }
 
 /** One validated Serapack projected onto ordinary files without retaining binary bodies. */

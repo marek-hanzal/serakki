@@ -114,6 +114,7 @@ export const installSerapackFileFx = Effect.fn("installSerapackFileFx")(function
 				type: resource.type,
 				path: relative(pending, resource.path),
 				size: resource.size,
+				metadata: resource.metadata,
 			})),
 			version: extracted.version,
 		};

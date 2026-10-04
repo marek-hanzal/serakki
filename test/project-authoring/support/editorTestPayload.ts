@@ -4,7 +4,7 @@ import {
 } from "~/../test/serapack-support/fn/createTestAvifBytes";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import type { TestSerapackPayload } from "~test/serapack-support/fx/testSerapackCodecFx";
+import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 
 export const editorTestConfig = GameConfigSchema.parse({
 	resources: {
@@ -63,7 +63,7 @@ export const editorTestConfig = GameConfigSchema.parse({
 	},
 });
 
-export const editorTestPayload: TestSerapackPayload = {
+export const editorTestPayload = {
 	version: "1.0",
 	serakki: SerakkiAppVersion,
 	config: editorTestConfig,
@@ -78,7 +78,7 @@ export const editorTestPayload: TestSerapackPayload = {
 			type: "artwork",
 			bytes: createAlternateTestAvifBytes(),
 		},
-	],
+	] satisfies ReadonlyArray<ResourceSchema.Type>,
 };
 
 /** Renderer/repository projection of the same fixture's disk-backed AVIF files. */
