@@ -58,7 +58,13 @@ Native packaging commands are `argc package-macos`, `argc package-windows`,
 compile the desktop. `--reuse-desktop` packages the current compiled output
 without recompilation. Release jobs use `argc desktop:archive <file>` and
 `argc desktop:restore <file>` to transport compiled output, preserving file
-modes and verifying entrypoints and the exact CLI version.
+modes and verifying entrypoints and the exact CLI version. The build also copies
+the canonical `EULA.md` and `PRIVACY.md` unchanged into `.out/desktop/legal/`.
+Archive/restore requires and transports both files; each native package includes
+them in its `licenses/` resources and verifies their bytes alongside the staged
+Serapacks. The website pre-renders these same Markdown documents as native HTML.
+Mini has no first-run EULA dialog: the official website presents the notice before
+download.
 
 ## Release
 

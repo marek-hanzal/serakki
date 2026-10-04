@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { serakkiPrivacyPolicy } from "../legal/config/serakkiPrivacyPolicy";
+import serakkiPrivacyPolicy from "../../../PRIVACY.md?legal";
 import { PrivacyPolicy } from "../legal/ui/PrivacyPolicy";
 import { readPageHeadFn } from "../site-head/fn/readPageHeadFn";
 

@@ -1,19 +1,12 @@
-import { serakkiLicense } from "../config/serakkiLicense";
+import serakkiLicense from "../../../../EULA.md?legal";
 import { siteIdentity } from "../../site-head/config/siteIdentity";
 import { LegalDocument } from "./LegalDocument";
 
 export function License() {
 	return (
 		<LegalDocument
-			title={serakkiLicense.title}
-			metadata={
-				<>
-					<p className="legal-version">Version {serakkiLicense.version}</p>
-					<p className="legal-application-start">{serakkiLicense.applicationStart}</p>
-				</>
-			}
-			summary={serakkiLicense.summary}
-			sections={serakkiLicense.sections}
+			document={serakkiLicense}
+			versionLabel="Version"
 			footer={
 				<>
 					Contact: <a href={siteIdentity.contact}>support@serakki.dev</a>. Official

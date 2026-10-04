@@ -156,9 +156,15 @@ runtime. Native static paths work on the existing Pages host; there is no claim 
 mobile and the factual text reference. The compositions share text data, never
 runtime or scroll state; each owns its presentation. `miniDownloadPlatforms`
 remains the installer URL owner;
-`legal/config/serakkiLicense.ts` owns the application EULA.
-`legal/config/serakkiPrivacyPolicy.ts` owns the Privacy Policy. Both
-use `legal/ui/LegalDocument.tsx` for native sections, contents and reference links.
+`../EULA.md` and `../PRIVACY.md` own the legal text shared by the website and
+native distribution. Their YAML frontmatter supplies the title, dated version and
+description; EULA also owns the advance download notice. Level-two Markdown headings
+own the section titles. `build/fx/readLegalMarkdownDocumentFx.ts` validates metadata
+and prepares section data; `build/plugin/legalMarkdownPluginFn.ts` supplies imports
+ending in `.md?legal` at build time. The browser receives no filesystem reader or
+YAML parser. `legal/ui/LegalDocument.tsx` renders Markdown, native section anchors
+and contents during pre-render, so the complete legal pages work without JavaScript.
+Embedded HTML is not admitted. The agent-document build reads the same files.
 `site-head/config/siteIdentity.ts` owns canonical origin, homepage metadata and
 contact/community links. Additional factual context lives in the document renderer
 and must change when those product boundaries change. No files are manually mirrored
@@ -172,7 +178,7 @@ document or a public MCP endpoint.
 
 ## Privacy Policy
 
-`legal/config/serakkiPrivacyPolicy.ts` is the single text owner for the native page,
+`../PRIVACY.md` is the single text owner for the native page,
 covering the website, Mini, full game and Editor. It distinguishes
 GitHub's hosting/security logs from developer access, automatic local diagnostic
 files from voluntary sharing, and user-submitted support from telemetry. No consent
@@ -194,6 +200,23 @@ owns the export whitelist, bounded local rotation and structured-field redaction
 Do not describe the archive as guaranteed anonymous or the local diagnostic
 directory as equivalent to this filtered export. Nothing is automatically sent.
 
+The owner uses OpenAI Codex through a personal ChatGPT Plus/Pro account for
+support analysis. Only the standard diagnostic archive or relevant extracts are
+provided; correspondence, contact details, sender identity and other attachments
+are excluded. This developer-side use is separate from a player's optional MCP
+connection. The policy names OpenAI as a recipient and describes international
+processing and provider-controlled retention without promising anonymity,
+EU-only storage, zero retention or exclusion from model training. The owner's
+account data controls and applicable service/retention terms remain to be verified.
+
+The native export audit on 4 October 2026 used the published Mini
+`v0.5.2-dev.0` macOS arm64 installer, verified against its release SHA256.
+The sampled archive contained a technical manifest, two filtered support logs
+and five official-game saves, with no direct sender identity, credentials or
+home-directory paths found. Filesystem-path masking also has focused regression
+coverage; the native sample did not contain an error exposing such a path.
+This is evidence about the sampled export, not a guarantee about every archive.
+
 The owner confirmed Webglobe for the support mailbox. Support correspondence and
 attachments are voluntary but may contain personal data. The policy describes
 purpose-based retention criteria, applicable lawful grounds and rights, and
@@ -206,6 +229,7 @@ Privacy references checked on 4 October 2026:
 - [GDPR, especially Articles 6, 12–13 and 15–21](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679).
 - [GitHub Pages: data collection](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) and [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 - [Webglobe Privacy Policy](https://www.webglobe.cz/gdpr), [Discord Privacy Policy](https://discord.com/privacy) and [Steam Privacy Policy](https://store.steampowered.com/privacy_agreement/).
+- [OpenAI Europe Privacy Policy](https://openai.com/policies/eu-privacy-policy/), including provider retention and international processing.
 - [ÚOOÚ: complaints](https://uoou.gov.cz/verejnost/stiznost-na-spravce-nebo-zpracovatele).
 
 ## Application license
@@ -226,25 +250,30 @@ backup/inspection rights, third-party licenses and authorized store features tak
 priority over conflicting restrictions. The repository's root `LICENSE` remains
 the separate source-available license and grants no application entitlement.
 
-Section 6 explicitly covers community Serapacks and source-project ownership.
-Authors retain their content rights and choose additional sharing/publication
-terms within the EULA's limits. Packages may remain private or limited to a closed
-group; free distribution does not imply permission to republish. Commercial
-distribution by authors or redistributors is prohibited, including subscriptions,
-memberships and other disguised charges for packages, updates or access. Independent
-third-party platform fees and sharing within an existing, independently paid
-community/service are permitted when they do not disguise paid Serapack access.
-Authors make reasonable efforts within their chosen services; they do not have to
-guarantee third-party pricing or offer a separate public/free download. Serakki
-manages official content and does not take ownership of community content or set
-its author's additional distribution terms. Recipients may not unpack packages
-to obtain reusable source materials or extract/reuse/distribute their resources;
-permitted temporary inspection copies, authors' original source files, independent
-third-party licenses and mandatory legal rights retain their stated boundaries.
-Neither receiving a package nor the community-sharing permission authorizes
-redistributing the application, repackaging official content or bypassing edition
-and entitlement requirements. The native License document consumes the canonical
-text in `src/legal/config/serakkiLicense.ts`.
+Every Serapack is a playable world package, not a source or asset library,
+regardless of its author. Official resources are inside integrity-checked Official
+Serapacks, separately from application code. Neither project nor resource authoring
+imports those packages. Inspection permission grants no right to reuse their
+protected resources in community worlds or unrelated projects; independent licenses
+and mandatory rights keep their own scope. This is a product and rights boundary,
+not a promise that extraction is technically impossible.
+
+Section 6 leaves community authors in control of their original content and source
+projects, recipient groups, sharing, republication, modifications and resource
+licensing. Receiving a Serapack alone grants no resource-reuse rights, but its
+rights holders may expressly permit extraction and reuse or supply separately
+licensed source files. The overriding community restriction is sale or monetization
+of Serapacks, updates or access, including disguised subscriptions and memberships.
+Independent third-party service fees and existing paid communities retain the stated
+exceptions; authors need not guarantee third-party pricing or publish a separate
+free download. Authors cannot license official assets or third-party material they
+do not own. Application redistribution and edition/entitlement requirements remain
+separate from these author permissions.
+
+The limited browser Editor and interactive Boards are free product previews within
+their offered functionality. They grant no entitlement to the installed full game,
+its Editor, paid content or reuse of official assets. The native License document
+consumes the canonical application EULA directly.
 
 The agreement is intended to accompany releases from the first public distribution.
 Its version date identifies the text; publication does not establish retroactive
@@ -255,12 +284,34 @@ their installer/portable alternatives. The factual homepage and `llms.txt` inclu
 the same notice before their download links. These remain native links, without a
 JavaScript gate or acceptance tracking. Mobile has no installer actions.
 
-Explicit first-run acceptance in Mini and Steam's custom EULA setup remain release
-integration work; this website change does not implement or claim those flows.
-Archive each released version and supply it with its release. Browsing, a footer
-link or downloading without advance notice is not treated as proof of acceptance.
+Mini uses a best-effort distribution flow: advance notice on the official website
+and the corresponding EULA bundled in each new application distribution. There is
+no first-run acceptance dialog or technical download gate. The license identifies
+https://serakki.dev as the exclusive download entry point; sharing that link is
+permitted, whereas presenting direct asset links or GitHub Releases as an alternative
+entry point bypasses the notice. GitHub remains the authorized file-delivery host
+behind the website links. New public Mini release notes point readers to the website
+before the unchanged tagged changelog; existing published releases are not rewritten
+by this change. Steam's custom EULA setup for the paid full game remains store
+integration work.
+
+`argc desktop:build` copies `EULA.md` and `PRIVACY.md` unchanged into
+`.out/desktop/legal/`. Desktop archive/restore requires and transports both files,
+and native packages carry them under their `licenses/` resources beside third-party
+notices. Packaging verifies both documents' bytes as well as the staged Serapacks. This
+supplies the license; it does not track or prove acceptance. Browsing, a footer link
+or downloading without advance notice is not treated as proof of acceptance.
 The Privacy Policy is informational; the download license notice is not consent
 to personal-data processing.
+
+Review checkpoint: official/community resource rights, Mini distribution and
+acceptance, browser preview scope, and developer-side AI diagnostics have been
+reconciled with the agreed decisions. The diagnostic audit evidence and remaining
+OpenAI account checks are recorded above. The earlier website network/storage audit
+is recorded above. The next unreviewed text question is how the homepage describes
+Mini-compatible community worlds. Remaining owner-side work includes the OpenAI
+account controls, practical support-archive deletion and Steam EULA setup; these
+are not implemented by changing legal copy.
 
 Drafting references checked on 4 October 2026:
 

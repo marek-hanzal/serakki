@@ -112,8 +112,9 @@ describe("release publication boundary", () => {
 			expect(release).toMatchObject({
 				draft: false,
 				title: tag,
-				body: changelog,
 			});
+		expect(source?.body).toBe(changelog);
+		expect(mini?.body.endsWith(`\n\n${changelog}`)).toBe(true);
 		const creates = (await harness.callsFn()).filter((call) => call.args[1] === "create");
 		expect(creates).toHaveLength(2);
 		expect(creates[0]?.args).toContain("--verify-tag");

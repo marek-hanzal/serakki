@@ -12,10 +12,10 @@
 		color: var(--color-muted-paper);
 		font-size: 14px;
 	}
-	.legal-summary {
+	blockquote {
 		font-size: 19px;
 	}
-	.legal-application-start {
+	> p:not([class]) {
 		font-size: 15px;
 		color: var(--color-muted-paper);
 	}
@@ -39,12 +39,6 @@
 	}
 	.legal-section li {
 		margin: 12px 0;
-	}
-	.legal-references {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 12px 20px;
-		font-size: 15px;
 	}
 	.legal-contact {
 		margin: 40px 0 0;

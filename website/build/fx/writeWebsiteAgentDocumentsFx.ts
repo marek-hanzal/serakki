@@ -3,45 +3,56 @@ import { dirname, join } from "node:path";
 import { Effect } from "effect";
 import { miniDownloadPlatforms } from "../../src/download/config/miniDownloadPlatforms";
 import { homeProductFacts } from "../../src/home/config/homeProductFacts";
-import { serakkiLicense } from "../../src/legal/config/serakkiLicense";
-import { serakkiPrivacyPolicy } from "../../src/legal/config/serakkiPrivacyPolicy";
+import { fileURLToPath } from "node:url";
+import { readLegalMarkdownDocumentFx } from "./readLegalMarkdownDocumentFx";
+import type { LegalDocumentContent } from "../../src/legal/type/LegalDocumentContent";
 import { siteIdentity } from "../../src/site-head/config/siteIdentity";
 
 /** Legal text stays on noindex HTML pages; Pages cannot exclude raw copies with response headers. */
-export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocumentsFx")(
-	(publicRoot: string) =>
-		Effect.tryPromise({
-			try: async () => {
-				const home = readHomeMarkdownFn();
-				const documents = [
-					[
-						"llms.txt",
-						readLlmsIndexFn(),
-					],
-					[
-						"index.md",
-						home,
-					],
-					[
-						"llms-full.txt",
-						home,
-					],
-				] as const;
-				await Promise.all(
-					documents.map(async ([path, content]) => {
-						const target = join(publicRoot, path);
-						await mkdir(dirname(target), {
-							recursive: true,
-						});
-						await writeFile(target, `${content.trim()}\n`, "utf8");
-					}),
-				);
-			},
-			catch: (cause) => cause,
-		}),
-);
+export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocumentsFx")(function* (
+	publicRoot: string,
+) {
+	const serakkiLicense = yield* readLegalMarkdownDocumentFx(
+		fileURLToPath(new URL("../../../EULA.md", import.meta.url)),
+	);
+	const serakkiPrivacyPolicy = yield* readLegalMarkdownDocumentFx(
+		fileURLToPath(new URL("../../../PRIVACY.md", import.meta.url)),
+	);
+	return yield* Effect.tryPromise({
+		try: async () => {
+			const home = readHomeMarkdownFn(serakkiLicense, serakkiPrivacyPolicy);
+			const documents = [
+				[
+					"llms.txt",
+					readLlmsIndexFn(serakkiLicense, serakkiPrivacyPolicy),
+				],
+				[
+					"index.md",
+					home,
+				],
+				[
+					"llms-full.txt",
+					home,
+				],
+			] as const;
+			await Promise.all(
+				documents.map(async ([path, content]) => {
+					const target = join(publicRoot, path);
+					await mkdir(dirname(target), {
+						recursive: true,
+					});
+					await writeFile(target, `${content.trim()}\n`, "utf8");
+				}),
+			);
+		},
+		catch: (cause) => cause,
+	});
+});
 
-function readHomeMarkdownFn() {
+function readHomeMarkdownFn(
+	serakkiLicense: LegalDocumentContent,
+	serakkiPrivacyPolicy: LegalDocumentContent,
+) {
 	return [
 		"# Serakki",
 		`> ${siteIdentity.description}`,
@@ -73,7 +84,7 @@ function readHomeMarkdownFn() {
 		"Agent tools are an optional authoring feature. Artwork generation uses the connected agent's image tools; the Editor's MCP can import artwork, return actual artwork previews and capture Board screenshots.",
 		"MCP connections belong to the desktop Editor. The website's Editor preview uses a temporary in-memory project; it does not provide native project import, Build, filesystem access or an MCP server. The website's Boards are independent sessions; items cannot be transferred between them.",
 		"## Download Serakki Mini",
-		`${serakkiLicense.miniDownloadNotice} [License · ${serakkiLicense.version}](${siteIdentity.origin}/license/).`,
+		`${serakkiLicense.downloadNotice} [License · ${serakkiLicense.version}](${siteIdentity.origin}/license/).`,
 		miniDownloadPlatforms
 			.map(
 				(platform) =>
@@ -89,7 +100,10 @@ function readHomeMarkdownFn() {
 	].join("\n\n");
 }
 
-function readLlmsIndexFn() {
+function readLlmsIndexFn(
+	serakkiLicense: LegalDocumentContent,
+	serakkiPrivacyPolicy: LegalDocumentContent,
+) {
 	return [
 		"# Serakki",
 		`> ${siteIdentity.description}`,
@@ -97,7 +111,7 @@ function readLlmsIndexFn() {
 		"## Product",
 		`- [Serakki homepage reference](${siteIdentity.origin}/index.md): The full game, the original Serakki world, DLC, the Editor, Mini, community worlds, MCP and desktop downloads.`,
 		"## Downloads",
-		`${serakkiLicense.miniDownloadNotice} [License · ${serakkiLicense.version}](${siteIdentity.origin}/license/).`,
+		`${serakkiLicense.downloadNotice} [License · ${serakkiLicense.version}](${siteIdentity.origin}/license/).`,
 		miniDownloadPlatforms
 			.map(
 				(platform) =>

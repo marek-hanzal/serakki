@@ -393,6 +393,12 @@ jobs:
           SERAKKI_RELEASE_ASSETS: ${{ needs.plan.outputs.assets }}
         run: |
           : "${GH_TOKEN:?Set the SERAKKI_GAME_RELEASE_TOKEN Actions secret in the source repository.}"
+          mkdir -p .release
+          cat > .release/mini-notes.md <<'NOTICE'
+          Download Serakki Mini from [serakki.dev](https://serakki.dev/) after reading the license notice. To share Mini, link to the website rather than this release page or individual assets.
+
+          NOTICE
+          cat "changelog/$SERAKKI_RELEASE_TAG.md" >> .release/mini-notes.md
           names=$(jq -er '.["serakki-mini"][]' <<< "$SERAKKI_RELEASE_ASSETS")
           artifacts=()
           while IFS= read -r name; do
@@ -413,7 +419,7 @@ jobs:
           if ! gh release view "$SERAKKI_RELEASE_TAG" --json isDraft >/dev/null; then
             # This tag belongs to the public repository's own default branch, never the source commit.
             gh release create "$SERAKKI_RELEASE_TAG" --draft \
-              --title "$SERAKKI_RELEASE_TAG" --notes-file "changelog/$SERAKKI_RELEASE_TAG.md"
+              --title "$SERAKKI_RELEASE_TAG" --notes-file .release/mini-notes.md
           fi
           release=$(gh api "repos/$GH_REPO/releases/tags/$SERAKKI_RELEASE_TAG")
           if [ "$(jq -r .draft <<< "$release")" = true ]; then
@@ -429,7 +435,7 @@ jobs:
           fi
           if [ "$(jq -r .draft <<< "$release")" = true ]; then
             gh release edit "$SERAKKI_RELEASE_TAG" --draft=false --latest \
-              --title "$SERAKKI_RELEASE_TAG" --notes-file "changelog/$SERAKKI_RELEASE_TAG.md"
+              --title "$SERAKKI_RELEASE_TAG" --notes-file .release/mini-notes.md
           fi
 
   cleanup:

@@ -57,6 +57,11 @@ files:
     filter:
       - '**/*'
 extraResources:
+  - from: .out/desktop/legal
+    to: licenses
+    filter:
+      - EULA.md
+      - PRIVACY.md
   - from: .output
     to: start
     filter:

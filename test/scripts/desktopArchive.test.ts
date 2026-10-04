@@ -15,6 +15,14 @@ describe("compiled desktop archive", () => {
 			await writeFile(join(root, "package.json"), '{"version":"0.5.2-dev.1"}');
 			const files = new Map([
 				[
+					".out/desktop/legal/EULA.md",
+					Buffer.from("the license supplied with this build"),
+				],
+				[
+					".out/desktop/legal/PRIVACY.md",
+					Buffer.from("the privacy policy supplied with this build"),
+				],
+				[
 					".out/desktop/build/main/index.js",
 					Buffer.from("compiled main"),
 				],

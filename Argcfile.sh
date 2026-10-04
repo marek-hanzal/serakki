@@ -51,6 +51,9 @@ bundled_serapack() {
 
 verify_packaged_serapacks() {
 	local artifact
+	for artifact in .out/desktop/legal/*.md; do
+		cmp "$artifact" "$1/../licenses/$(basename -- "$artifact")" || return $?
+	done
 	for artifact in .out/desktop/game/*.serapack; do
 		cmp "$artifact" "$1/$(basename -- "$artifact")" || return $?
 	done
@@ -69,6 +72,8 @@ build_desktop() {
 	electron-vite build
 	cp .out/desktop/build/renderer/electron-renderer.html .out/desktop/build/renderer/index.html
 	node --check .out/desktop/build/main/index.js
+	mkdir -p .out/desktop/legal
+	cp EULA.md PRIVACY.md .out/desktop/legal/
 }
 
 # @cmd Print the canonical SHA-256 key for the repository game build
@@ -741,7 +746,7 @@ desktop:build() {
 # @arg output! Tar archive to write
 desktop:archive() {
 	assert_desktop
-	tar -cf - .out/desktop/build .output > "$argc_output"
+	tar -cf - .out/desktop/build .out/desktop/legal .output > "$argc_output"
 }
 
 # @cmd Smoke the compiled Start middleware and its renderer entry on this native runner
@@ -817,7 +822,8 @@ build() (
 assert_desktop() {
 	local file actual_version
 	for file in .out/desktop/build/main/index.js .out/desktop/build/main/cli/serakki.js \
-		.out/desktop/build/preload/index.cjs .out/desktop/build/renderer/index.html .output/server/index.mjs; do
+		.out/desktop/build/preload/index.cjs .out/desktop/build/renderer/index.html \
+		.out/desktop/legal/EULA.md .out/desktop/legal/PRIVACY.md .output/server/index.mjs; do
 		if [[ ! -f "$file" ]]; then
 			echo "Missing compiled desktop file: $file" >&2
 			return 1

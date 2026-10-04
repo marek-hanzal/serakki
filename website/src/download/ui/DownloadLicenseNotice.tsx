@@ -1,4 +1,4 @@
-import { serakkiLicense } from "../../legal/config/serakkiLicense";
+import serakkiLicense from "../../../../EULA.md?legal";
 import "../style/download-license-notice.css";
 
 /** Both installer surfaces give advance notice beside every native download choice. */
@@ -8,7 +8,7 @@ export function DownloadLicenseNotice() {
 			data-ui="DownloadLicenseNotice"
 			className="download-license-notice"
 		>
-			{serakkiLicense.miniDownloadNotice}{" "}
+			{serakkiLicense.downloadNotice}{" "}
 			<a href="/license/">License · {serakkiLicense.version}</a>
 		</small>
 	);
