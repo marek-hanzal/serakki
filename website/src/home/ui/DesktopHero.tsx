@@ -16,17 +16,19 @@ export function DesktopHero() {
 				<div className="hero-atmosphere" />
 				<HeroWorld />
 				<div className="hero-invitation">
-					<a
-						className="wordmark hero-brand"
-						href="/"
-					>
-						Serakki<span>✦</span>
-					</a>
-					<p className="hero-play-actions">
-						{homeProductFacts.playActions.map((action) => (
-							<span key={action}>{action}</span>
-						))}
-					</p>
+					<h1 className="hero-heading">
+						<a
+							className="wordmark hero-brand"
+							href="/"
+						>
+							Serakki<span data-nosnippet="">✦</span>
+						</a>
+						<span className="hero-play-actions">
+							{homeProductFacts.playActions.map((action) => (
+								<span key={action}>{action}</span>
+							))}
+						</span>
+					</h1>
 					<HeroInvitation />
 				</div>
 			</div>
@@ -62,7 +64,9 @@ export function DesktopHero() {
 			<div className="hero-bridge">
 				<DownloadWorld />
 				<h2 className="curiosity-bridge">
-					<em>…why?</em>
+					<em>
+						<span data-nosnippet="">…why?</span>
+					</em>
 				</h2>
 			</div>
 		</section>

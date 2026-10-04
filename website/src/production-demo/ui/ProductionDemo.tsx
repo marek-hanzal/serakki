@@ -14,16 +14,24 @@ export function ProductionDemo({ onStartFn }: useProductionDemoController.Props)
 	const issue = readWebsiteBindingIssueFn(websitePlayground, {
 		kind: "lines",
 	});
-	const pending = <p className="production-demo-status">Opening the workshop…</p>;
+	const pending = (
+		<div
+			className="production-demo-status"
+			data-nosnippet=""
+		>
+			Opening the workshop…
+		</div>
+	);
 	let content = pending;
 	if (issue !== undefined)
 		content = (
-			<p
+			<div
 				className="production-demo-status"
 				data-ui="WebsiteBindingIssue"
+				data-nosnippet=""
 			>
 				{issue}
-			</p>
+			</div>
 		);
 	else if (admitted && desktop)
 		content = (

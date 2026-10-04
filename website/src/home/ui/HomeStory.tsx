@@ -16,9 +16,11 @@ export function HomeStory({ story }: { readonly story: keyof typeof stories }) {
 	const content = stories[story];
 	return (
 		<h2>
-			{content.title}
-			<br />
-			<em>{content.emphasis}</em>
+			<span data-nosnippet="">
+				{content.title}
+				<br />
+				<em>{content.emphasis}</em>
+			</span>
 		</h2>
 	);
 }

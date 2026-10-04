@@ -12,7 +12,9 @@ export function AgentInvitation() {
 			<div className="agent-introduction">
 				<h2>
 					<span>{homeProductFacts.agents.title}</span>
-					<em>Let it play.</em>
+					<em>
+						<span data-nosnippet="">Let it play.</span>
+					</em>
 				</h2>
 				<p className="agent-context">{homeProductFacts.agents.context}</p>
 			</div>

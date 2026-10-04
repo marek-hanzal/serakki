@@ -51,7 +51,9 @@ export function SerakkiExperience() {
 					<p className="experience-eyebrow">The full game</p>
 					<h2>
 						Serakki.
-						<em>Go all in.</em>
+						<em>
+							<span data-nosnippet="">Go all in.</span>
+						</em>
 					</h2>
 				</div>
 				<ScrollArtwork

@@ -17,6 +17,10 @@ Both remain publicly linked with `noindex`; the sitemap lists only the homepage.
 
 `vite.config.ts` enumerates these three documents; `public/sitemap.xml` uses the
 correct sitemap namespace instead of this Start version's generated namespace.
+Its checked-in `lastmod` records the date of the homepage's last significant
+content, structured-data or link update. Update it alongside that change, using
+the actual date; rebuilds, toolchain-only changes and cosmetic edits leave it intact.
+Preparation copies this value unchanged into the published sitemap.
 `src/@routes` composes domain-owned UI. `site-head/fn/readPageHeadFn.ts` owns page metadata;
 `site-head/fn/readHomeStructuredDataFn.ts` describes the website, creator, free
 Mini application and full game in development as native homepage JSON-LD. Product
@@ -29,6 +33,12 @@ The sitemap includes that preferred image, rather than the decorative rendition 
 Page image filenames use their authored resource titles, exact UIDs and widths.
 Decorative illustrations retain empty alt text; the product character and creator
 portrait describe their actual subjects.
+Each homepage composition uses the visible Serakki wordmark and “Merge. Craft. Build.
+Discover.” as its H1. The illustrated “What… …if?” keeps its own typography as a
+div. `data-nosnippet` on native `div` and `span` elements excludes decorative
+slogans, demo loading/error messages and installer license notices from search
+snippets. Product descriptions, development status, discovery captions and platform
+information remain available; search engines choose the actual snippet.
 Neither game has invented ratings
 or reviews, so software rich-result eligibility is not claimed.
 `site-shell/ui/SiteShell.tsx` owns the footer and the legal documents' return link.
@@ -466,6 +476,14 @@ server-rendered root does not start those downloads on mobile; the primary porta
 remain eager with high fetch priority in both compositions.
 Lazy decorative `ArtworkImage` instances default to low fetch priority; an explicit
 priority still wins. Native markup and JavaScript-free image selection remain intact.
+Both discovery compositions pass native lazy loading to the shared `ItemArtwork`,
+including composite layers, so SSR does not preload their below-the-fold images.
+Imported visuals, audio and every page rendition use the SHA-256 of their final
+published bytes in the filename. Preparation returns these exact URLs and the
+per-Image width catalog; desktop selection, mobile `srcset` and offscreen decoding
+consume that catalog instead of reconstructing filenames. A byte change changes
+the URL even when UID, Title and dimensions stay the same. Hosting still owns
+cache headers; hashed filenames alone do not enable long-lived immutable caching.
 Unicorn/Icon generate social JPEG, PNG icons and ICO. These
 presentation formats and sizes never feed back into authored resources.
 The private `writeCompressedImageFx` in the web media writer owns this single

@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { twMerge } from "tailwind-merge";
 import { match } from "ts-pattern";
+import type { ComponentProps } from "react";
 
 const artworkSizeClassName = {
 	input: "size-[var(--ak-control-min-height)]",
@@ -18,6 +19,7 @@ export interface ItemArtworkProps {
 	readonly onImageErrorFn?: () => void;
 	readonly size?: keyof typeof artworkSizeClassName;
 	readonly sourceUrl: string;
+	readonly loading?: ComponentProps<"img">["loading"];
 	/** Fraction of the artwork revealed in color from the bottom, with a feathered boundary. */
 	readonly colorFraction?: number;
 }
@@ -31,6 +33,7 @@ export const ItemArtwork = ({
 	onImageErrorFn,
 	size = "sm",
 	sourceUrl,
+	loading,
 	colorFraction,
 }: ItemArtworkProps) => {
 	const layered = compositeUrl !== undefined;
@@ -49,6 +52,7 @@ export const ItemArtwork = ({
 					imageClassName,
 				)}
 				src={sourceUrl}
+				loading={loading}
 				alt=""
 				draggable={false}
 				onError={onImageErrorFn}
@@ -61,6 +65,7 @@ export const ItemArtwork = ({
 						imageClassName,
 					)}
 					src={compositeUrl}
+					loading={loading}
 					alt=""
 					draggable={false}
 					onError={onImageErrorFn}

@@ -106,7 +106,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 		catch: (cause) => cause,
 	});
 	const mediaStarted = yield* Clock.currentTimeMillis;
-	yield* writeWebsiteMediaFx({
+	const resources = yield* writeWebsiteMediaFx({
 		config,
 		resources: sourceResources,
 		publicRoot,
@@ -118,24 +118,6 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	});
 	const mediaFinished = yield* Clock.currentTimeMillis;
 	yield* Effect.log(`Website preparation: media ${mediaFinished - mediaStarted} ms.`);
-	const resources: WebsitePlaygroundSchema.Type["resources"] = [];
-	for (const resource of sourceResources) {
-		const url = `/media/playground/${resource.uid}.${resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif"}`;
-		const published = join(publicRoot, url.slice(1));
-		const body = yield* Effect.tryPromise({
-			try: () => readFile(published),
-			catch: (cause) => cause,
-		});
-		const version = createHash("sha256").update(body).digest("hex");
-		resources.push({
-			uid: resource.uid,
-			type: resource.type,
-			title: resource.title,
-			size: body.byteLength,
-			version,
-			url,
-		});
-	}
 	const data = yield* Effect.try({
 		try: () =>
 			WebsitePlaygroundSchema.parse({

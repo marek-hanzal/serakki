@@ -76,7 +76,9 @@ function MobileHomeContent() {
 				data-ui="MobileMaking"
 			>
 				<h2>
-					Cute on the surface…<em>…dark secrets underneath.</em>
+					<span data-nosnippet="">
+						Cute on the surface…<em>…dark secrets underneath.</em>
+					</span>
 				</h2>
 				<div className="mobile-bear-scene">
 					<MobileBear />
@@ -105,9 +107,14 @@ function MobileHomeContent() {
 					alt=""
 				/>
 				<h2>
-					Your journey starts<em>on your computer.</em>
+					<span data-nosnippet="">
+						Your journey starts<em>on your computer.</em>
+					</span>
 				</h2>
-				<p>Open serakki.dev on Mac, Windows or Linux. Your first adventure is waiting.</p>
+				<p>
+					Open serakki.dev on Mac, Windows or Linux.{" "}
+					<span data-nosnippet="">Your first adventure is waiting.</span>
+				</p>
 			</section>
 		</div>
 	);
@@ -134,17 +141,19 @@ function MobileHero() {
 			className="mobile-hero"
 			data-ui="MobileHero"
 		>
-			<a
-				className="wordmark mobile-brand"
-				href="/"
-			>
-				Serakki<span>✦</span>
-			</a>
-			<p className="mobile-play-actions">
-				{homeProductFacts.playActions.map((action) => (
-					<span key={action}>{action}</span>
-				))}
-			</p>
+			<h1 className="mobile-heading">
+				<a
+					className="wordmark mobile-brand"
+					href="/"
+				>
+					Serakki<span data-nosnippet="">✦</span>
+				</a>
+				<span className="mobile-play-actions">
+					{homeProductFacts.playActions.map((action) => (
+						<span key={action}>{action}</span>
+					))}
+				</span>
+			</h1>
 			<div className="mobile-hero-scene">
 				<MobileVisitArtwork
 					className="mobile-hero-portal"
@@ -165,10 +174,13 @@ function MobileHero() {
 					mobileSizes={mobileArtworkSizes.detail}
 					loading="eager"
 				/>
-				<h1>
+				<div
+					className="mobile-hero-question"
+					data-nosnippet=""
+				>
 					<span>What…</span>
 					<em>…if?</em>
-				</h1>
+				</div>
 			</div>
 			<div
 				className="mobile-mini mobile-paper"
@@ -189,12 +201,14 @@ function MobileHero() {
 				</div>
 				<div className="mobile-mini-invitation">
 					<p className="mobile-computer-note">
-						Yep, you can download it.
-						<strong>
-							On your
-							<br />
-							computer.
-						</strong>
+						<span data-nosnippet="">
+							Yep, you can download it.
+							<strong>
+								On your
+								<br />
+								computer.
+							</strong>
+						</span>
 					</p>
 					<svg
 						className="mobile-mini-computer"
@@ -273,12 +287,16 @@ function MobileCuriosity() {
 			data-ui="MobileCuriosity"
 		>
 			<h2>
-				Follow a hunch.<em>Make a mess.</em>
+				<span data-nosnippet="">
+					Follow a hunch.<em>Make a mess.</em>
+				</span>
 			</h2>
 			<p className="mobile-story-copy">
-				Ordinary things.
-				<br />
-				Unexpected combinations.
+				<span data-nosnippet="">
+					Ordinary things.
+					<br />
+					Unexpected combinations.
+				</span>
 			</p>
 			<div className="mobile-curiosity-scene">
 				<ArtworkImage
@@ -358,7 +376,9 @@ function MobileCats() {
 				/>
 			</div>
 			<h2>
-				<em>…why?</em>
+				<em>
+					<span data-nosnippet="">…why?</span>
+				</em>
 			</h2>
 			{pose === "paired" && (
 				<ArtworkImage
@@ -437,10 +457,12 @@ function MobileDiscoveryChain() {
 						<li key={name}>
 							{item === undefined ? (
 								<p data-ui="WebsiteBindingIssue">
-									{readWebsiteBindingIssueFn(websitePlayground, {
-										kind: "discovery",
-										slot: name,
-									})}
+									<span data-nosnippet="">
+										{readWebsiteBindingIssueFn(websitePlayground, {
+											kind: "discovery",
+											slot: name,
+										})}
+									</span>
 								</p>
 							) : (
 								<>
@@ -452,6 +474,7 @@ function MobileDiscoveryChain() {
 									>
 										<ItemArtwork
 											className="size-full"
+											loading="lazy"
 											sourceUrl={readWebsiteResourceUrlFn(
 												item.artwork.default[0],
 											)}
@@ -497,7 +520,10 @@ function MobileExperience() {
 			<MobileExperienceCharacter />
 			<p className="mobile-eyebrow">The full game</p>
 			<h2>
-				Serakki.<em>Go all in.</em>
+				Serakki.
+				<em>
+					<span data-nosnippet="">Go all in.</span>
+				</em>
 			</h2>
 			<p className="mobile-experience-lead">
 				{homeProductFacts.experienceDescription.map((part) =>
@@ -544,7 +570,9 @@ function MobileAuthoring() {
 			data-ui="MobileAuthoring"
 		>
 			<h2>
-				Your world.<em>Your weird rules.</em>
+				<span data-nosnippet="">
+					Your world.<em>Your weird rules.</em>
+				</span>
 			</h2>
 			<div className="mobile-workshop-scene">
 				<ArtworkImage
@@ -592,7 +620,9 @@ function MobileAgents() {
 		>
 			<h2>
 				{homeProductFacts.agents.title}
-				<em>Let it play.</em>
+				<em>
+					<span data-nosnippet="">Let it play.</span>
+				</em>
 			</h2>
 			<div className="mobile-agent-create">
 				<span className="mobile-step">01 / Create</span>

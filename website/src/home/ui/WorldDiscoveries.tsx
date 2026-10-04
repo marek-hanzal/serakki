@@ -47,7 +47,9 @@ export function WorldDiscoveries() {
 							key={name}
 						>
 							{item === undefined ? (
-								<p data-ui="WebsiteBindingIssue">{issue}</p>
+								<p data-ui="WebsiteBindingIssue">
+									<span data-nosnippet="">{issue}</span>
+								</p>
 							) : (
 								<>
 									<div className="world-discovery-art">
@@ -59,6 +61,7 @@ export function WorldDiscoveries() {
 										>
 											<ItemArtwork
 												className="size-full"
+												loading="lazy"
 												sourceUrl={readWebsiteResourceUrlFn(
 													item.artwork.default[0],
 												)}

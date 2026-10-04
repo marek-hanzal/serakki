@@ -16,8 +16,10 @@ export function FurtherExperiments() {
 			>
 				<div className="farewell-copy">
 					<h3>
-						Your next “what if?”
-						<em>starts here.</em>
+						<span data-nosnippet="">
+							Your next “what if?”
+							<em>starts here.</em>
+						</span>
 					</h3>
 					<p>Free to play. Offline. Mac, Windows & Linux.</p>
 					<PrimaryDownload />

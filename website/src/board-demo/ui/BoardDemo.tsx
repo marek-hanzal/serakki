@@ -14,9 +14,12 @@ function BoardFailure() {
 			className="live-board"
 			data-ui="BoardFailure"
 		>
-			<p className="demo-board-status">
+			<div
+				className="demo-board-status"
+				data-nosnippet=""
+			>
 				This world hit a snag. Reload the page to try again.
-			</p>
+			</div>
 		</div>
 	);
 }
@@ -28,14 +31,26 @@ export function BoardDemo({ demo }: { readonly demo: DemoBoardKind }) {
 		kind: "board",
 		slot: demo,
 	});
-	let content = <p className="demo-board-status">The world is waking up…</p>;
+	let content = (
+		<div
+			className="demo-board-status"
+			data-nosnippet=""
+		>
+			The world is waking up…
+		</div>
+	);
 	if (issue !== undefined)
 		content = (
 			<div
 				className="live-board"
 				data-ui="WebsiteBindingIssue"
 			>
-				<p className="demo-board-status">{issue}</p>
+				<div
+					className="demo-board-status"
+					data-nosnippet=""
+				>
+					{issue}
+				</div>
 			</div>
 		);
 	else if (admitted && desktop)
@@ -45,7 +60,16 @@ export function BoardDemo({ demo }: { readonly demo: DemoBoardKind }) {
 				errorComponent={BoardFailure}
 				onCatch={(cause) => console.error("Demo Board failed.", cause)}
 			>
-				<Suspense fallback={<p className="demo-board-status">The world is waking up…</p>}>
+				<Suspense
+					fallback={
+						<div
+							className="demo-board-status"
+							data-nosnippet=""
+						>
+							The world is waking up…
+						</div>
+					}
+				>
 					<LiveBoard demo={demo} />
 				</Suspense>
 			</CatchBoundary>

@@ -1,12 +1,13 @@
-import { copyFile, mkdir, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { createHash } from "node:crypto";
+import { copyFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { dirname, extname, join } from "node:path";
 import { Effect } from "effect";
 import sharp from "sharp";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
 import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
 import { writeCachedVisualResourceFx } from "~/game-config-resource/fx/writeCachedVisualResourceFx";
-import { readWebsiteImageUrlFn } from "../../src/artwork/fn/readWebsiteImageUrlFn";
+import type { WebsitePlaygroundSchema } from "../../src/playground/schema/WebsitePlaygroundSchema";
 import { WebsiteImagesSchema } from "../../src/playground/schema/WebsiteImagesSchema";
 import {
 	websiteImageWidths,
@@ -53,12 +54,12 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 	let hits = 0;
 	let misses = 0;
 	let copies = 0;
-	const imageTitles = new Map<string, string>();
+	const publishedResources: WebsitePlaygroundSchema.Type["resources"] = [];
 	for (const resource of sourceResources) {
 		const extension = resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif";
-		const target = join(mediaRoot, "playground", `${resource.uid}.${extension}`);
+		const url = `/media/playground/${resource.uid}.${extension}`;
+		const target = join(publicRoot, url.slice(1));
 		if (resource.type === "artwork" || resource.type === "image") {
-			if (resource.type === "image") imageTitles.set(resource.uid, resource.title);
 			const result = yield* writeCompressedImageFx({
 				source: resource.path,
 				target,
@@ -74,19 +75,37 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 			});
 			copies += 1;
 		}
+		const published = yield* publishWebsiteMediaFileFx({
+			publicRoot,
+			url,
+		});
+		publishedResources.push({
+			uid: resource.uid,
+			type: resource.type,
+			title: resource.title,
+			...published,
+			renditions: [],
+		});
 	}
+	const publishedByUid = new Map(
+		publishedResources.map((resource) => [
+			resource.uid,
+			resource,
+		]),
+	);
 	const published = new Set<string>();
 	for (const role of WebsiteImagesSchema.keyType.options) {
 		const imageUid = images[role];
 		const renditionWidth = websiteImageWidths[role];
 		const resource = resources.get(imageUid);
-		if (resource?.type !== "image")
+		const publishedResource = publishedByUid.get(imageUid);
+		if (resource?.type !== "image" || publishedResource === undefined)
 			return yield* Effect.fail(new Error(`Website needs Image ${imageUid}.`));
 		for (const width of [
 			renditionWidth,
 			...websiteMobileImageWidths.map((width) => Math.min(renditionWidth, width)),
 		]) {
-			const url = readWebsiteImageUrlFn(imageUid, width, imageTitles.get(imageUid) ?? role);
+			const url = readWebsiteImageUrlFn(imageUid, width, resource.title);
 			if (published.has(url)) continue;
 			published.add(url);
 			const target = join(publicRoot, url.slice(1));
@@ -105,6 +124,14 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 			});
 			if (result.cacheHit) hits += 1;
 			else misses += 1;
+			const rendition = yield* publishWebsiteMediaFileFx({
+				publicRoot,
+				url,
+			});
+			publishedResource.renditions.push({
+				width,
+				url: rendition.url,
+			});
 		}
 	}
 	yield* Effect.log(
@@ -160,7 +187,41 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 		},
 		catch: (cause) => cause,
 	});
+	return publishedResources;
 });
+
+/** URL identity follows exact delivered bytes, including same-size recipe changes. */
+const publishWebsiteMediaFileFx = Effect.fn("writeWebsiteMediaFx.publishWebsiteMediaFileFx")(
+	({ publicRoot, url }: { readonly publicRoot: string; readonly url: string }) =>
+		Effect.tryPromise({
+			try: async () => {
+				const path = join(publicRoot, url.slice(1));
+				const body = await readFile(path);
+				const version = createHash("sha256").update(body).digest("hex");
+				const extension = extname(url);
+				const publishedUrl = `${url.slice(0, -extension.length)}.${version}${extension}`;
+				await rename(path, join(publicRoot, publishedUrl.slice(1)));
+				return {
+					url: publishedUrl,
+					version,
+					size: body.byteLength,
+				};
+			},
+			catch: (cause) => cause,
+		}),
+);
+
+/** Authored titles label staging paths; publication appends the exact rendition digest. */
+const readWebsiteImageUrlFn = (uid: string, width: number, title: string): string => {
+	const name =
+		title
+			.normalize("NFKD")
+			.replace(/[\u0300-\u036f]/g, "")
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, "-")
+			.replace(/^-|-$/g, "") || "image";
+	return `/media/images/${name}-${encodeURIComponent(uid)}-${width}.avif`;
+};
 
 const writeCompressedImageFx = Effect.fn("writeWebsiteMediaFx.writeCompressedImageFx")(
 	({

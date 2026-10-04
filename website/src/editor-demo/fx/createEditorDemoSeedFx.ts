@@ -34,7 +34,7 @@ export const createEditorDemoSeedFx = Effect.fn("createEditorDemoSeedFx")(functi
 				revision: websitePlayground.projectRevision,
 				config,
 				resources: websitePlayground.resources.map(
-					({ url: _url, ...resource }) => resource,
+					({ url: _url, renditions: _renditions, ...resource }) => resource,
 				),
 			}),
 		catch: (cause) =>

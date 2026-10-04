@@ -150,9 +150,12 @@ export function PlayInvitation() {
 					/>
 				</div>
 				<div className="curiosity-first">
-					<p className="curiosity-board-label">
+					<div
+						className="curiosity-board-label"
+						data-nosnippet=""
+					>
 						<span>01</span> Your first move.
-					</p>
+					</div>
 					<Hydrate when={media(desktopMediaQuery)}>
 						<BoardDemo demo="home-01" />
 					</Hydrate>
@@ -165,9 +168,12 @@ export function PlayInvitation() {
 					/>
 				</div>
 				<div className="curiosity-second">
-					<p className="curiosity-board-label">
+					<div
+						className="curiosity-board-label"
+						data-nosnippet=""
+					>
 						<span>02</span> Another possibility.
-					</p>
+					</div>
 					<Hydrate when={media(desktopMediaQuery)}>
 						<BoardDemo demo="home-02" />
 					</Hydrate>

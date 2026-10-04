@@ -43,12 +43,22 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 	const binding = readWebsiteLineBindingFn(websitePlayground.config);
 	const owner =
 		binding === undefined ? undefined : websitePlayground.config.items[binding.itemUid];
-	let content = <p className="production-demo-status">Opening the workshop…</p>;
+	let content = (
+		<div
+			className="production-demo-status"
+			data-nosnippet=""
+		>
+			Opening the workshop…
+		</div>
+	);
 	if (failed)
 		content = (
-			<p className="production-demo-status">
+			<div
+				className="production-demo-status"
+				data-nosnippet=""
+			>
 				This workshop couldn’t start. Reload the page to try again.
-			</p>
+			</div>
 		);
 	else if (session !== undefined && ownerItemId !== undefined)
 		content = (

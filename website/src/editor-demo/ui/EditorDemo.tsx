@@ -17,12 +17,13 @@ export function EditorDemo() {
 			data-ui="EditorDemo"
 		>
 			{issue !== undefined ? (
-				<p
+				<div
 					className="demo-board-status"
 					data-ui="WebsiteBindingIssue"
+					data-nosnippet=""
 				>
 					{issue}
-				</p>
+				</div>
 			) : (
 				desktop &&
 				admitted && (

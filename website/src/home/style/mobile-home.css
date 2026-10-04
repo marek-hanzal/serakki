@@ -35,6 +35,10 @@
 		margin: auto;
 		color: var(--color-muted);
 	}
+	.mobile-heading {
+		font: inherit;
+		letter-spacing: inherit;
+	}
 	.mobile-play-actions {
 		display: flex;
 		flex-wrap: wrap;
@@ -42,6 +46,7 @@
 		width: min(100%, 520px);
 		margin: 6px auto 0;
 		font-size: 11px;
+		line-height: 1.6;
 		font-weight: 600;
 		color: var(--color-muted);
 	}
@@ -94,21 +99,25 @@
 		right: 1.5%;
 		bottom: 20%;
 	}
-	.mobile-hero h1 {
+	.mobile-hero-question {
 		position: absolute;
 		inset: 0;
+		margin: 0;
+		font-family: var(--font-display);
+		font-weight: 700;
+		letter-spacing: -0.045em;
 		font-size: clamp(70px, 19vw, 110px);
 		line-height: 1;
 		text-shadow: 3px 4px 0 var(--color-accent-paper);
 		pointer-events: none;
 	}
-	.mobile-hero h1 span {
+	.mobile-hero-question span {
 		position: absolute;
 		left: -2%;
 		top: 7%;
 		transform: rotate(-5deg);
 	}
-	.mobile-hero h1 em {
+	.mobile-hero-question em {
 		position: absolute;
 		right: -1%;
 		bottom: 31%;
@@ -118,7 +127,7 @@
 			0 6px 14px #191122b3;
 		transform: rotate(-5deg);
 	}
-	.mobile-hero h1 em::before {
+	.mobile-hero-question em::before {
 		content: "";
 		position: absolute;
 		inset: -18% -12% -28%;

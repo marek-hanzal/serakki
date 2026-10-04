@@ -84,6 +84,12 @@
 		color: var(--color-muted);
 		margin: 0;
 	}
+	.hero-heading {
+		position: absolute;
+		inset: 0;
+		font: inherit;
+		letter-spacing: inherit;
+	}
 	.hero-brand:hover {
 		color: var(--color-link-hover);
 	}
@@ -98,12 +104,12 @@
 		font-weight: 600;
 		color: var(--color-muted);
 	}
-	& h1 {
+	.hero-question {
+		font-family: var(--font-display);
+		font-weight: 700;
 		font-size: 128px;
 		line-height: 0.9;
 		letter-spacing: -0.065em;
-	}
-	.hero-question {
 		position: absolute;
 		inset: 0;
 		margin: 0;

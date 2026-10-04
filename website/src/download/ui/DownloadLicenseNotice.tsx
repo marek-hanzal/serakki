@@ -8,8 +8,10 @@ export function DownloadLicenseNotice() {
 			data-ui="DownloadLicenseNotice"
 			className="download-license-notice"
 		>
-			{serakkiLicense.downloadNotice}{" "}
-			<a href="/license/">License · {serakkiLicense.version}</a>
+			<span data-nosnippet="">
+				{serakkiLicense.downloadNotice}{" "}
+				<a href="/license/">License · {serakkiLicense.version}</a>
+			</span>
 		</small>
 	);
 }
