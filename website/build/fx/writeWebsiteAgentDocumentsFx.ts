@@ -5,17 +5,14 @@ import { miniDownloadPlatforms } from "../../src/download/config/miniDownloadPla
 import { homeProductFacts } from "../../src/home/config/homeProductFacts";
 import { serakkiLicense } from "../../src/legal/config/serakkiLicense";
 import { serakkiPrivacyPolicy } from "../../src/legal/config/serakkiPrivacyPolicy";
-import type { LegalSection } from "../../src/legal/type/LegalSection";
 import { siteIdentity } from "../../src/site-head/config/siteIdentity";
 
-/** Native files work on static hosting; the full reference composes the same page strings. */
+/** Legal text stays on noindex HTML pages; Pages cannot exclude raw copies with response headers. */
 export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocumentsFx")(
 	(publicRoot: string) =>
 		Effect.tryPromise({
 			try: async () => {
 				const home = readHomeMarkdownFn();
-				const license = readLicenseMarkdownFn();
-				const privacy = readPrivacyMarkdownFn();
 				const documents = [
 					[
 						"llms.txt",
@@ -26,20 +23,8 @@ export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocument
 						home,
 					],
 					[
-						"license/index.md",
-						license,
-					],
-					[
-						"privacy/index.md",
-						privacy,
-					],
-					[
 						"llms-full.txt",
-						[
-							home,
-							license,
-							privacy,
-						].join("\n\n---\n\n"),
+						home,
 					],
 				] as const;
 				await Promise.all(
@@ -88,7 +73,7 @@ function readHomeMarkdownFn() {
 		"Agent tools are an optional authoring feature. Artwork generation uses the connected agent's image tools; the Editor's MCP can import artwork, return actual artwork previews and capture Board screenshots.",
 		"MCP connections belong to the desktop Editor. The website's Editor preview uses a temporary in-memory project; it does not provide native project import, Build, filesystem access or an MCP server. The website's Boards are independent sessions; items cannot be transferred between them.",
 		"## Download Serakki Mini",
-		`${serakkiLicense.miniDownloadNotice} [License · ${serakkiLicense.version}](${siteIdentity.origin}/license/index.md).`,
+		`${serakkiLicense.miniDownloadNotice} [License · ${serakkiLicense.version}](${siteIdentity.origin}/license/).`,
 		miniDownloadPlatforms
 			.map(
 				(platform) =>
@@ -100,47 +85,7 @@ function readHomeMarkdownFn() {
 		`[${siteIdentity.madeIn.label}](${siteIdentity.madeIn.href}).`,
 		`Created by ${siteIdentity.author}.\n\n- [Discord](${siteIdentity.discord})\n- [YouTube](${siteIdentity.youtube})\n- [Contact support](${siteIdentity.contact})`,
 		"## Legal pages",
-		`- [License](${siteIdentity.origin}/license/index.md): Application end user license agreement.\n- [Privacy Policy](${siteIdentity.origin}/privacy/index.md): ${serakkiPrivacyPolicy.description}`,
-	].join("\n\n");
-}
-
-function readLegalSectionsMarkdownFn(sections: readonly LegalSection[]) {
-	return sections.flatMap((section) => [
-		`## ${section.title}`,
-		...section.paragraphs,
-		...(section.items
-			? [
-					section.items.map((item) => `- ${item}`).join("\n"),
-				]
-			: []),
-		...(section.links
-			? [
-					section.links.map((link) => `[${link.label}](${link.href})`).join(" · "),
-				]
-			: []),
-	]);
-}
-
-function readPrivacyMarkdownFn() {
-	return [
-		`# ${serakkiPrivacyPolicy.title}`,
-		`Canonical page: ${siteIdentity.origin}/privacy/`,
-		`Last updated ${serakkiPrivacyPolicy.updatedAt}`,
-		serakkiPrivacyPolicy.summary,
-		...readLegalSectionsMarkdownFn(serakkiPrivacyPolicy.sections),
-		`Privacy contact: [support@serakki.dev](${siteIdentity.contact}).`,
-	].join("\n\n");
-}
-
-function readLicenseMarkdownFn() {
-	return [
-		`# ${serakkiLicense.title}`,
-		`Canonical page: ${siteIdentity.origin}/license/`,
-		`Version ${serakkiLicense.version}`,
-		serakkiLicense.applicationStart,
-		serakkiLicense.summary,
-		...readLegalSectionsMarkdownFn(serakkiLicense.sections),
-		`Contact: [support@serakki.dev](${siteIdentity.contact}). Official community: [Discord](${siteIdentity.discord}). Steam terms: [Steam Subscriber Agreement](https://store.steampowered.com/subscriber_agreement/). Consumer dispute resolution: [ČOI](https://coi.gov.cz/informace-o-adr/).`,
+		`- [License](${siteIdentity.origin}/license/): Application end user license agreement.\n- [Privacy Policy](${siteIdentity.origin}/privacy/): ${serakkiPrivacyPolicy.description}`,
 	].join("\n\n");
 }
 
@@ -148,11 +93,11 @@ function readLlmsIndexFn() {
 	return [
 		"# Serakki",
 		`> ${siteIdentity.description}`,
-		`This file indexes the website's native Markdown references. ${homeProductFacts.experienceStatus} Desktop Editor MCP capabilities are separate from the browser previews.`,
+		`This file indexes the homepage's Markdown reference and native legal documents. ${homeProductFacts.experienceStatus} Desktop Editor MCP capabilities are separate from the browser previews.`,
 		"## Product",
 		`- [Serakki homepage reference](${siteIdentity.origin}/index.md): The full game, the original Serakki world, DLC, the Editor, Mini, community worlds, MCP and desktop downloads.`,
 		"## Downloads",
-		`${serakkiLicense.miniDownloadNotice} [License · ${serakkiLicense.version}](${siteIdentity.origin}/license/index.md).`,
+		`${serakkiLicense.miniDownloadNotice} [License · ${serakkiLicense.version}](${siteIdentity.origin}/license/).`,
 		miniDownloadPlatforms
 			.map(
 				(platform) =>
@@ -160,6 +105,6 @@ function readLlmsIndexFn() {
 			)
 			.join("\n"),
 		"## Optional",
-		`- [Complete website reference](${siteIdentity.origin}/llms-full.txt): Homepage and both legal pages in one text response.\n- [License](${siteIdentity.origin}/license/index.md): Application end user license agreement.\n- [Privacy Policy](${siteIdentity.origin}/privacy/index.md): ${serakkiPrivacyPolicy.description}`,
+		`- [Full homepage reference](${siteIdentity.origin}/llms-full.txt): The homepage's factual text; legal documents are linked separately.\n- [License](${siteIdentity.origin}/license/): Application end user license agreement, available as native HTML.\n- [Privacy Policy](${siteIdentity.origin}/privacy/): ${serakkiPrivacyPolicy.description} Available as native HTML.`,
 	].join("\n\n");
 }

@@ -17,6 +17,7 @@ export function HeroWorld() {
 				width="1254"
 				height="1254"
 				alt=""
+				loading="lazy"
 			/>
 			<ScrollArtwork
 				className="hero-portal"

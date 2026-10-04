@@ -1,7 +1,7 @@
 import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue } from "motion/react";
-import { readMobileArtworkSourceFn } from "../../artwork/fn/readMobileArtworkSourceFn";
+import { readMobileArtworkSourcesFn } from "../../artwork/fn/readMobileArtworkSourcesFn";
 import { mobileMediaQuery } from "../../viewport/ui/useDesktopViewport";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
@@ -37,7 +37,8 @@ export function CampArtwork() {
 			if (!day && nightRef.current === null && image !== null) {
 				// Daytime visitors do not download the lantern artwork just to keep it transparent.
 				image.src = window.matchMedia(mobileMediaQuery).matches
-					? readMobileArtworkSourceFn(readWebsiteImageSourceFn("world-lit-base-camp"))
+					? readMobileArtworkSourcesFn(readWebsiteImageSourceFn("world-lit-base-camp"))
+							.src
 					: readWebsiteImageSourceFn("world-lit-base-camp");
 			}
 			// Keep the previous layer intact if loading fails or a newer clock reading wins.
@@ -77,7 +78,9 @@ export function CampArtwork() {
 			<picture data-ui="ArtworkImage">
 				<source
 					media={mobileMediaQuery}
-					srcSet={readMobileArtworkSourceFn(readWebsiteImageSourceFn("world-base-camp"))}
+					srcSet={
+						readMobileArtworkSourcesFn(readWebsiteImageSourceFn("world-base-camp")).src
+					}
 				/>
 				<img
 					ref={dayRef}
@@ -86,6 +89,7 @@ export function CampArtwork() {
 					height="1254"
 					alt=""
 					decoding="async"
+					loading="lazy"
 					data-ui-lighting="day"
 				/>
 			</picture>
@@ -93,9 +97,11 @@ export function CampArtwork() {
 				<picture data-ui="ArtworkImage">
 					<source
 						media={mobileMediaQuery}
-						srcSet={readMobileArtworkSourceFn(
-							readWebsiteImageSourceFn("world-lit-base-camp"),
-						)}
+						srcSet={
+							readMobileArtworkSourcesFn(
+								readWebsiteImageSourceFn("world-lit-base-camp"),
+							).src
+						}
 					/>
 					<motion.img
 						ref={nightRef}

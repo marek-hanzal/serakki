@@ -12,12 +12,21 @@ The public website has three native documents: `/`, `/license/` and `/privacy/`.
 description, canonical URL and social metadata. Ordinary links work without
 JavaScript; unknown URLs receive a real 404. The former Game, Editor, Agents and
 Download documents are retired. License contains the application EULA;
-Privacy describes website hosting, offline applications and voluntary support. Both are excluded from indexing while
-the legal rollout is prepared.
+Privacy describes website hosting, offline applications and voluntary support.
+Both remain publicly linked with `noindex`; the sitemap lists only the homepage.
 
 `vite.config.ts` enumerates these three documents; `public/sitemap.xml` uses the
 correct sitemap namespace instead of this Start version's generated namespace.
-`src/@routes` composes domain-owned UI. `site-head/fn/readPageHeadFn.ts` owns SEO;
+`src/@routes` composes domain-owned UI. `site-head/fn/readPageHeadFn.ts` owns page metadata;
+`site-head/fn/readHomeStructuredDataFn.ts` describes the website, creator, free
+Mini application and full game in development as native homepage JSON-LD. Product
+copy and downloads come from their existing owners. Only Mini has a zero-price
+offer; the full game has no offer, price or download. The homepage also declares
+its `WebPage` and preferred `ImageObject`; `max-image-preview:large` permits larger
+search previews. Social cards use the existing Unicorn illustration without
+embedded product promises; dimensions and description belong to `siteIdentity`.
+Neither game has invented ratings
+or reviews, so software rich-result eligibility is not claimed.
 `site-shell/ui/SiteShell.tsx` owns the footer and the legal documents' return link.
 The landing has no top menu. Its footer links the legal pages, community and contact.
 The shared footer adds “Proudly made in Karlovy Vary” beside the creator credit,
@@ -114,19 +123,23 @@ two subtle native links to the other platforms.
 
 ## Agent-readable documents
 
-`build/fx/writeWebsiteAgentDocumentsFx.ts` writes five UTF-8 files into the prepared
+`build/fx/writeWebsiteAgentDocumentsFx.ts` writes three UTF-8 files into the prepared
 public tree on every dev/build run. Vite publishes them unchanged beside native HTML:
 
 - `/llms.txt`: a short curated index following the [llms.txt v2 proposal](https://llmstxt.org/).
 - `/index.md`: the homepage's factual text reference, with product boundaries,
   Editor/MCP context, installer alternatives and community links. It is a reference,
   not a transcription of visual slogans or the live previews.
-- `/license/index.md`: the same application EULA as the native License page.
-- `/privacy/index.md`: the same Privacy Policy as the native Privacy page.
-- `/llms-full.txt`: a convenience compilation of those same three page references.
+- `/llms-full.txt`: the full homepage reference, with links to the native legal pages.
+
+License and Privacy remain complete native HTML documents with `noindex`, readable
+without JavaScript. GitHub Pages cannot configure `X-Robots-Tag` for raw text, so
+their separate Markdown copies are not published and their bodies are not included
+in the full text reference. Search robots must remain able to see the HTML `noindex`
+and the removed copies' 404 responses; `robots.txt` does not block those paths.
 
 `site-head/fn/readPageHeadFn.ts` advertises `/llms.txt` with `rel="describedby"`
-and each page's Markdown version with `rel="alternate" type="text/markdown"`.
+and only the homepage's Markdown version with `rel="alternate" type="text/markdown"`.
 The index and references need no JavaScript, HTML conversion, API or crawler-specific
 runtime. Native static paths work on the existing Pages host; there is no claim of
 `Accept` content negotiation or custom HTTP headers.
@@ -135,8 +148,8 @@ runtime. Native static paths work on the existing Pages host; there is no claim 
 mobile and the factual text reference. The compositions share text data, never
 runtime or scroll state; each owns its presentation. `miniDownloadPlatforms`
 remains the installer URL owner;
-`legal/config/serakkiLicense.ts` owns the application EULA for HTML and
-Markdown. `legal/config/serakkiPrivacyPolicy.ts` owns the Privacy Policy. Both
+`legal/config/serakkiLicense.ts` owns the application EULA.
+`legal/config/serakkiPrivacyPolicy.ts` owns the Privacy Policy. Both
 use `legal/ui/LegalDocument.tsx` for native sections, contents and reference links.
 `site-head/config/siteIdentity.ts` owns canonical origin, homepage metadata and
 contact/community links. Additional factual context lives in the document renderer
@@ -151,8 +164,8 @@ document or a public MCP endpoint.
 
 ## Privacy Policy
 
-`legal/config/serakkiPrivacyPolicy.ts` is the single text owner for HTML and
-Markdown, covering the website, Mini, full game and Editor. It distinguishes
+`legal/config/serakkiPrivacyPolicy.ts` is the single text owner for the native page,
+covering the website, Mini, full game and Editor. It distinguishes
 GitHub's hosting/security logs from developer access, automatic local diagnostic
 files from voluntary sharing, and user-submitted support from telemetry. No consent
 gate, tracking, upload or new retention mechanism is introduced by this notice.
@@ -222,8 +235,8 @@ permitted temporary inspection copies, authors' original source files, independe
 third-party licenses and mandatory legal rights retain their stated boundaries.
 Neither receiving a package nor the community-sharing permission authorizes
 redistributing the application, repackaging official content or bypassing edition
-and entitlement requirements. HTML and agent-readable License documents consume
-the same canonical text in `src/legal/config/serakkiLicense.ts`.
+and entitlement requirements. The native License document consumes the canonical
+text in `src/legal/config/serakkiLicense.ts`.
 
 The agreement is intended to accompany releases from the first public distribution.
 Its version date identifies the text; publication does not establish retroactive
@@ -374,8 +387,18 @@ by preparation and page URL selection; Introduction contains no sizing values.
 and audio are copied unchanged. Page images use exact source bytes when already
 small enough, otherwise lossless 4:4:4 AVIF resized directly from the source with
 effort 1. Portals retain 1254px, large scenes use 1024px, props 640px and highlights
-384px. Native picture selection caps mobile renditions at 640px; equal UID/width
-requests share files. Hero/Icon generate social JPEG, PNG icons and ICO. These
+384px. `websiteMobileImageWidths` publishes 128, 256, 384 and 640px candidates,
+capped by each role's desktop width; equal UID/width requests share files.
+`ArtworkImage` uses native width descriptors and the scene's `mobileSizes` hint;
+unchanged scenes retain the 640px ceiling. The existing CSS still owns layout.
+Mobile hero layers, cats, companions, product character and feature icons, bear,
+flying pig and engine declare their existing slot sizes. Offscreen variant decoding
+uses the same candidates and size hint, so it does not fetch the 640px fallback
+before displaying a smaller rendition. Native selection works without JavaScript.
+Desktop's secondary hero backdrop and camp use native lazy loading so their hidden
+server-rendered root does not start those downloads on mobile; the primary portals
+remain eager with high fetch priority in both compositions.
+Unicorn/Icon generate social JPEG, PNG icons and ICO. These
 presentation formats and sizes never feed back into authored resources.
 The shared `src/game-config-resource/fx/resizeVisualResourceFileFx.ts` owns resize
 and unchanged-copy behavior; media admission belongs only to CLI and Editor

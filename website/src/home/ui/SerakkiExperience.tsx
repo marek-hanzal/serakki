@@ -56,6 +56,7 @@ export function SerakkiExperience() {
 				</div>
 				<ScrollArtwork
 					className="experience-character"
+					alt="A fantasy character from Serakki's world."
 					initialSource={readWebsiteImageSourceFn("world-unicorn")}
 					variants={experienceCharacterVariants}
 				/>

@@ -7,7 +7,7 @@ export const homeProductFacts = {
 		"Discover.",
 	],
 	miniBoundary:
-		"Mini is a complete, compact game with its own content and community worlds. Serakki goes bigger, with the original Serakki world and the Editor.",
+		"Mini is a complete, compact offline merge and crafting game with its own content and community worlds. Serakki goes bigger, with the original Serakki world and the Editor.",
 	experienceDescription: [
 		"Mini is a ",
 		{

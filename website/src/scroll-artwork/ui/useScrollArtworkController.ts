@@ -1,4 +1,4 @@
-import { readMobileArtworkSourceFn } from "../../artwork/fn/readMobileArtworkSourceFn";
+import { readMobileArtworkSourcesFn } from "../../artwork/fn/readMobileArtworkSourcesFn";
 import { mobileMediaQuery } from "../../viewport/ui/useDesktopViewport";
 import { useEffect, useRef, useState, type RefObject } from "react";
 
@@ -12,6 +12,7 @@ export namespace useScrollArtworkController {
 		readonly initialSource: string;
 		readonly variants: readonly Artwork[];
 		readonly repeatRandomly?: boolean;
+		readonly mobileSizes?: string;
 		/** A moving subject may occupy only part of its fixed offscreen-swap frame. */
 		readonly seenRef?: RefObject<HTMLDivElement | null>;
 		/** Must enclose both the current and next pose so an offscreen swap cannot reveal either. */
@@ -37,6 +38,7 @@ export function useScrollArtworkController({
 	initialSource,
 	variants,
 	repeatRandomly = false,
+	mobileSizes = "640px",
 	seenRef,
 	offscreenRef,
 }: useScrollArtworkController.Props): useScrollArtworkController.Output {
@@ -157,9 +159,12 @@ export function useScrollArtworkController({
 		void Promise.all(
 			sources.map((source) => {
 				const image = new Image();
-				image.src = window.matchMedia(mobileMediaQuery).matches
-					? readMobileArtworkSourceFn(source)
-					: source;
+				if (window.matchMedia(mobileMediaQuery).matches) {
+					const mobile = readMobileArtworkSourcesFn(source);
+					image.sizes = mobileSizes;
+					image.srcset = mobile.srcSet ?? "";
+					image.src = mobile.src;
+				} else image.src = source;
 				return image.decode();
 			}),
 		).then(
@@ -202,6 +207,7 @@ export function useScrollArtworkController({
 		artwork.source,
 		state.seen,
 		state.failed,
+		mobileSizes,
 		visible,
 		offscreenRef,
 	]);

@@ -9,7 +9,11 @@ import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
 import { writeCachedVisualResourceFx } from "~/game-config-resource/fx/writeCachedVisualResourceFx";
 import { readWebsiteImageUrlFn } from "../../src/artwork/fn/readWebsiteImageUrlFn";
 import { WebsiteBindingsSchema } from "../../src/playground/schema/WebsiteBindingsSchema";
-import { websiteImageWidths } from "../../src/artwork/config/websiteImageWidths";
+import {
+	websiteImageWidths,
+	websiteMobileImageWidths,
+} from "../../src/artwork/config/websiteImageWidths";
+import { siteIdentity } from "../../src/site-head/config/siteIdentity";
 
 export namespace writeWebsiteMediaFx {
 	export interface Props {
@@ -76,7 +80,7 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 			return yield* Effect.fail(new Error(`Website needs Image ${imageUid}.`));
 		for (const width of [
 			renditionWidth,
-			Math.min(renditionWidth, 640),
+			...websiteMobileImageWidths.map((width) => Math.min(renditionWidth, width)),
 		]) {
 			const url = readWebsiteImageUrlFn(imageUid, width);
 			if (published.has(url)) continue;
@@ -105,12 +109,12 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 	);
 	yield* Effect.tryPromise({
 		try: async () => {
-			const hero = resources.get(config.resources.hero ?? "");
+			const hero = resources.get(images["world-unicorn"]);
 			const icon = resources.get(config.resources.icon ?? "");
 			if (hero === undefined || icon === undefined)
-				throw new Error("Website requires Hero and Icon roles.");
+				throw new Error("Website requires its Unicorn Image and Icon role.");
 			await sharp(hero.path)
-				.resize(1200, 630, {
+				.resize(siteIdentity.socialImageWidth, siteIdentity.socialImageHeight, {
 					fit: "contain",
 					background: "#181221",
 				})

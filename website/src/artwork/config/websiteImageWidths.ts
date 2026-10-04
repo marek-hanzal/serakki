@@ -1,5 +1,13 @@
 import type { WebsiteBindingsSchema } from "../../playground/schema/WebsiteBindingsSchema";
 
+/** Native mobile selection includes small slots and retains the existing 640px ceiling. */
+export const websiteMobileImageWidths = [
+	128,
+	256,
+	384,
+	640,
+] as const;
+
 /** Page roles own rendition limits; the authored project only selects their resources. */
 export const websiteImageWidths = {
 	"world-amethyst-cow": 640,

@@ -27,6 +27,15 @@ const mobileCatVariants = [
 	},
 ];
 
+// These native image hints follow the existing capped frames in mobile-home.css.
+const mobileArtworkSizes = {
+	portal: "min(calc(94vw - 37.6px), 489px)",
+	camp: "min(calc(46vw - 18.4px), 239px)",
+	detail: "min(calc(24vw - 9.6px), 125px)",
+	cats: "min(calc(33vw - 13.2px), 172px)",
+	companions: "min(calc(78vw - 37.44px), 328px)",
+};
+
 const mobileExperienceFeatures = [
 	{
 		source: readWebsiteImageSourceFn("world-treasure-chest"),
@@ -104,14 +113,17 @@ function MobileHero() {
 	const portal = useScrollArtworkController({
 		initialSource: readWebsiteImageSourceFn("world-forest-portal"),
 		variants: heroVariants.portal,
+		mobileSizes: mobileArtworkSizes.portal,
 	});
 	const camp = useScrollArtworkController({
 		initialSource: readWebsiteImageSourceFn("world-base-camp"),
 		variants: heroVariants.camp,
+		mobileSizes: mobileArtworkSizes.camp,
 	});
 	const detail = useScrollArtworkController({
 		initialSource: readWebsiteImageSourceFn("world-packed-tent"),
 		variants: heroVariants.detail,
+		mobileSizes: mobileArtworkSizes.detail,
 	});
 	return (
 		<section
@@ -133,17 +145,20 @@ function MobileHero() {
 				<MobileVisitArtwork
 					className="mobile-hero-portal"
 					{...portal}
+					mobileSizes={mobileArtworkSizes.portal}
 					loading="eager"
 					fetchPriority="high"
 				/>
 				<MobileVisitArtwork
 					className="mobile-hero-camp"
 					{...camp}
+					mobileSizes={mobileArtworkSizes.camp}
 					loading="eager"
 				/>
 				<MobileVisitArtwork
 					className="mobile-hero-detail"
 					{...detail}
+					mobileSizes={mobileArtworkSizes.detail}
 					loading="eager"
 				/>
 				<h1>
@@ -245,6 +260,7 @@ function MobileCuriosity() {
 	const companions = useScrollArtworkController({
 		initialSource: readWebsiteImageSourceFn("world-puppy-with-fawn"),
 		variants: companionVariants,
+		mobileSizes: mobileArtworkSizes.companions,
 	});
 	return (
 		<section
@@ -272,6 +288,7 @@ function MobileCuriosity() {
 				<MobileVisitArtwork
 					className="mobile-companions"
 					{...companions}
+					mobileSizes={mobileArtworkSizes.companions}
 				/>
 				<ArtworkImage
 					className="mobile-curiosity-firewood"
@@ -308,6 +325,7 @@ function MobileCats() {
 	const cats = useScrollArtworkController({
 		initialSource: mobileCatSource,
 		variants: mobileCatVariants,
+		mobileSizes: mobileArtworkSizes.cats,
 		seenRef,
 		offscreenRef,
 	});
@@ -328,6 +346,7 @@ function MobileCats() {
 			>
 				<ArtworkImage
 					src={cats.artwork.source}
+					mobileSizes={mobileArtworkSizes.cats}
 					width="640"
 					height="640"
 					loading="lazy"
@@ -341,6 +360,7 @@ function MobileCats() {
 				<ArtworkImage
 					className="mobile-cat-right"
 					src={mobileCatSource}
+					mobileSizes="min(calc(27vw - 10.8px), 141px)"
 					width="640"
 					height="640"
 					loading="lazy"
@@ -362,10 +382,12 @@ function MobileVisitArtwork({
 	className,
 	loading = "lazy",
 	fetchPriority,
+	mobileSizes,
 }: useScrollArtworkController.Output & {
 	readonly className: string;
 	readonly loading?: "eager" | "lazy";
 	readonly fetchPriority?: "high";
+	readonly mobileSizes: string;
 }) {
 	return (
 		<div
@@ -376,6 +398,7 @@ function MobileVisitArtwork({
 			{artwork.backgroundSource !== undefined && (
 				<ArtworkImage
 					src={artwork.backgroundSource}
+					mobileSizes={mobileSizes}
 					data-ui-artwork="background"
 					width="640"
 					height="640"
@@ -385,6 +408,7 @@ function MobileVisitArtwork({
 			)}
 			<ArtworkImage
 				src={artwork.source}
+				mobileSizes={mobileSizes}
 				data-ui-artwork="foreground"
 				width="640"
 				height="640"
@@ -481,6 +505,7 @@ function MobileExperience() {
 					<li key={feature.title}>
 						<ArtworkImage
 							src={feature.source}
+							mobileSizes="64px"
 							width="384"
 							height="384"
 							loading="lazy"
@@ -529,6 +554,7 @@ function MobileAuthoring() {
 				<ArtworkImage
 					className="mobile-flying-pig"
 					src={readWebsiteImageSourceFn("world-flying-pig")}
+					mobileSizes="min(calc(49vw - 23.52px), 177px)"
 					width="640"
 					height="640"
 					loading="lazy"
@@ -575,6 +601,7 @@ function MobileAgents() {
 			<div className="mobile-engine-scene">
 				<ArtworkImage
 					src={readWebsiteImageSourceFn("agent-gear")}
+					mobileSizes="min(calc(88vw - 56.32px), 280px)"
 					width="640"
 					height="640"
 					loading="lazy"

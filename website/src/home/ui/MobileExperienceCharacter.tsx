@@ -3,6 +3,7 @@ import { readWebsiteImageSourceFn } from "../../playground/config/websitePlaygro
 import { useScrollArtworkController } from "../../scroll-artwork/ui/useScrollArtworkController";
 
 const initialSource = readWebsiteImageSourceFn("world-unicorn");
+const mobileSizes = "clamp(145px, 39vw, 195px)";
 const variants = [
 	{
 		source: readWebsiteImageSourceFn("world-leprechaun"),
@@ -14,6 +15,7 @@ export function MobileExperienceCharacter() {
 	const character = useScrollArtworkController({
 		initialSource,
 		variants,
+		mobileSizes,
 	});
 	return (
 		<div
@@ -26,10 +28,15 @@ export function MobileExperienceCharacter() {
 		>
 			<ArtworkImage
 				src={character.artwork.source}
+				mobileSizes={mobileSizes}
 				width="640"
 				height="640"
 				loading="lazy"
-				alt=""
+				alt={
+					character.artwork.source === initialSource
+						? "Pink-maned unicorn from Serakki's fantasy world."
+						: "Leprechaun from Serakki's fantasy world."
+				}
 			/>
 		</div>
 	);

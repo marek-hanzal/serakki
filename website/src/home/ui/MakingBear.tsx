@@ -1,7 +1,7 @@
 import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import "../style/making-bear.css";
 import { mobileMediaQuery } from "../../viewport/ui/useDesktopViewport";
-import { readMobileArtworkSourceFn } from "../../artwork/fn/readMobileArtworkSourceFn";
+import { readMobileArtworkSourcesFn } from "../../artwork/fn/readMobileArtworkSourcesFn";
 import { animate, motion, useMotionValue, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
 
@@ -62,7 +62,7 @@ export function MakingBear({ healed }: { readonly healed: boolean }) {
 			<picture data-ui="ArtworkImage">
 				<source
 					media={mobileMediaQuery}
-					srcSet={readMobileArtworkSourceFn(readWebsiteImageSourceFn("animal"))}
+					srcSet={readMobileArtworkSourcesFn(readWebsiteImageSourceFn("animal")).src}
 				/>
 				<motion.img
 					src={readWebsiteImageSourceFn("animal")}
@@ -79,7 +79,9 @@ export function MakingBear({ healed }: { readonly healed: boolean }) {
 			<picture data-ui="ArtworkImage">
 				<source
 					media={mobileMediaQuery}
-					srcSet={readMobileArtworkSourceFn(readWebsiteImageSourceFn("animal-corrupted"))}
+					srcSet={
+						readMobileArtworkSourcesFn(readWebsiteImageSourceFn("animal-corrupted")).src
+					}
 				/>
 				<motion.img
 					ref={corruptedRef}

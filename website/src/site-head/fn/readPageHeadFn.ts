@@ -2,7 +2,7 @@ import { siteIdentity } from "../config/siteIdentity";
 
 export function readPageHeadFn(path: string, title: string, description: string) {
 	const url = `${siteIdentity.origin}${path}`;
-	const image = `${siteIdentity.origin}/media/hero-social.jpg`;
+	const image = `${siteIdentity.origin}${siteIdentity.socialImagePath}`;
 	return {
 		meta: [
 			{
@@ -46,15 +46,15 @@ export function readPageHeadFn(path: string, title: string, description: string)
 			},
 			{
 				property: "og:image:width",
-				content: "1200",
+				content: String(siteIdentity.socialImageWidth),
 			},
 			{
 				property: "og:image:height",
-				content: "785",
+				content: String(siteIdentity.socialImageHeight),
 			},
 			{
 				property: "og:image:alt",
-				content: "Serakki fantasy artwork with pink-maned unicorns and golden machinery.",
+				content: siteIdentity.socialImageDescription,
 			},
 			{
 				name: "twitter:card",
@@ -74,7 +74,7 @@ export function readPageHeadFn(path: string, title: string, description: string)
 			},
 			{
 				name: "twitter:image:alt",
-				content: "Serakki fantasy artwork with pink-maned unicorns and golden machinery.",
+				content: siteIdentity.socialImageDescription,
 			},
 		],
 		links: [
@@ -87,11 +87,15 @@ export function readPageHeadFn(path: string, title: string, description: string)
 				type: "text/plain",
 				href: "/llms.txt",
 			},
-			{
-				rel: "alternate",
-				type: "text/markdown",
-				href: `${path}index.md`,
-			},
+			...(path === "/"
+				? [
+						{
+							rel: "alternate",
+							type: "text/markdown",
+							href: "/index.md",
+						},
+					]
+				: []),
 		],
 	};
 }
