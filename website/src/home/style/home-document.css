@@ -12,6 +12,7 @@
 @import "../../scroll-artwork/style/scroll-artwork.css";
 @import "../../download/style/download-world.css";
 @import "../../download/style/download-choices.css";
+@import "../../download/style/download-license-notice.css";
 @import "../../download/style/primary-download.css";
 
 .hero-question em {
