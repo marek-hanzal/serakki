@@ -75,6 +75,8 @@ I may use OpenAI Codex to analyse standard diagnostic archives you voluntarily s
 
 Standard diagnostic archives contain the filtered technical logs, application and system information, and available official-game saves described above. Session identifiers identify individual game sessions, not an account or a persistent player profile. The application creates the archive locally; exporting it does not automatically send anything to me or OpenAI.
 
+I use a personal OpenAI account with contributions to model improvement enabled. With this setting, OpenAI may also use content processed through the account to improve and train its models under its applicable terms and data controls.
+
 ## 10. Optional agents and external services
 
 The Editor can connect to an agent through MCP if you enable and configure it. A connected client can receive project information, artwork previews and Board screenshots, and use the tools you make available. A remote connection can also involve a tunnel provider. Those connections are your explicit choice; they are not telemetry sent to me. The connected agent and other providers may process the supplied content under their own terms and privacy policies.
@@ -101,7 +103,7 @@ Local application logs rotate within fixed size and file-count limits; an incide
 
 For information you send me, retention depends on whether the enquiry or investigation remains open, whether follow-up is needed and whether the information is still necessary to resolve the problem. I delete personal data when it is no longer needed for these purposes. Material needed for a legal obligation or claim may be kept for the applicable statutory retention or limitation period. Where possible, a technical defect record is kept without unnecessary sender information.
 
-Diagnostic archives and related analysis that I retain for support are subject to the retention criteria described in this policy. OpenAI applies its own applicable retention rules to content processed through its services.
+I keep submitted diagnostic archives only while analysing the reported issue and, where applicable, developing a fix. Once that work is complete, I delete the archive, whether it results in a bugfix or no change. I do not retain it for later support. OpenAI applies its own applicable retention rules to content processed through its services.
 
 Hosting and communication providers apply their own retention and backup rules. I cannot access or delete GitHub Pages visitor logs; requests about GitHub's own processing should be addressed to GitHub.
 

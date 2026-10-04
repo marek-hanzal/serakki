@@ -216,8 +216,18 @@ provided; correspondence, contact details, sender identity and other attachments
 are excluded. This developer-side use is separate from a player's optional MCP
 connection. The policy names OpenAI as a recipient and describes international
 processing and provider-controlled retention without promising anonymity,
-EU-only storage, zero retention or exclusion from model training. The owner's
-account data controls and applicable service/retention terms remain to be verified.
+EU-only storage, zero retention or exclusion from model training. On 4 October 2026,
+the personal account showed Pro with model-improvement sharing enabled; the owner
+chose to keep it enabled. The policy presents this as an account setting and explains
+the possible additional use by OpenAI, while troubleshooting remains the owner's
+purpose for receiving diagnostics. OpenAI's published data controls apply the
+ChatGPT training choice to Codex tasks. The separate `Include environments` control
+was not found in the current account UI, so its state remains unverified.
+
+The owner keeps submitted diagnostic ZIPs only for issue analysis and any resulting
+fix. Once that work is complete, the archive is deleted, including investigations
+that produce no change. Archives are not retained for later support. Provider
+copies remain subject to the applicable service's retention rules.
 
 The native export audit on 4 October 2026 used the published Mini
 `v0.5.2-dev.0` macOS arm64 installer, verified against its release SHA256.
@@ -240,6 +250,7 @@ Privacy references checked on 4 October 2026:
 - [GitHub Pages: data collection](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) and [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 - [Webglobe Privacy Policy](https://www.webglobe.cz/gdpr), [Discord Privacy Policy](https://discord.com/privacy) and [Steam Privacy Policy](https://store.steampowered.com/privacy_agreement/).
 - [OpenAI Europe Privacy Policy](https://openai.com/policies/eu-privacy-policy/), including provider retention and international processing.
+- [OpenAI data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt), including the personal-account training setting for Codex tasks.
 - [ÚOOÚ: complaints](https://uoou.gov.cz/verejnost/stiznost-na-spravce-nebo-zpracovatele).
 
 ## Application license
@@ -318,10 +329,12 @@ Review checkpoint: official/community resource rights, Mini distribution and
 acceptance, browser preview scope, and developer-side AI diagnostics have been
 reconciled with the agreed decisions. The diagnostic audit evidence and remaining
 OpenAI account checks are recorded above. The earlier website network/storage audit
-is recorded above. The next unreviewed text question is how the homepage describes
-Mini-compatible community worlds. Remaining owner-side work includes the OpenAI
-account controls, practical support-archive deletion and Steam EULA setup; these
-are not implemented by changing legal copy.
+is recorded above. The shared homepage copy now explicitly limits Mini to
+Mini-compatible community worlds; other worlds require the full game.
+The owner confirmed deletion of diagnostic ZIPs after analysis and any resulting
+fix, including no-change outcomes, and chose to keep OpenAI model-improvement sharing
+enabled. The unverified separate environment-sharing control is recorded above.
+Steam EULA setup remains owner-side work and is not implemented by changing legal copy.
 
 Drafting references checked on 4 October 2026:
 

@@ -49,6 +49,13 @@ The official download entry point for Mini is exclusively https://serakki.dev, w
 
 ## 6. Community Serapacks, your content and supported tools
 
+For authors:
+
+- You may keep your world private or share it only with chosen recipients.
+- You must not sell or monetize community Serapacks, their updates or access to them, subject to the exceptions below.
+- You decide the sharing, modification and resource-reuse permissions for your own original content.
+- Official Serapacks do not grant permission to reuse their assets.
+
 Changing settings, managing saves through supported features, loading compatible community worlds, and creating, editing, building and sharing your own worlds through the Editor are permitted. The build-integrity restrictions concern the distributed applications and bundled official content, not these supported authoring features. The Editor and its documented MCP tools may be operated by you or an agent acting on your behalf within the permissions of your licensed edition.
 
 Official artwork, images, music, sound effects and world configuration are supplied as resources inside the official Serapacks, separately from the application code. Those packages are subject to integrity and provenance checks and are not source projects or resource libraries for import into the Editor. Supported authoring uses your own or separately licensed resources; this agreement does not grant permission to extract or reuse official Serapack resources in a community world or another project. The inspection permission in section 4, independent third-party licenses and mandatory legal rights retain their stated scope.

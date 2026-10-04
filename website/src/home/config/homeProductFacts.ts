@@ -40,7 +40,7 @@ export const homeProductFacts = {
 	editor: {
 		invent: "Creatures, recipes, art and music. Give them your rules.",
 		play: "The Board plays alongside your edits. Change a rule. Try again.",
-		share: "Share your world with anyone using Serakki or Serakki Mini.",
+		share: "Share your worlds with other players. Mini-compatible worlds run in Serakki Mini; other worlds require the full Serakki game.",
 	},
 	agents: {
 		title: "You & your agent.",
