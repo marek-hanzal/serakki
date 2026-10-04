@@ -27,8 +27,10 @@ Mini application and full game in development as native homepage JSON-LD. Produc
 copy and downloads come from their existing owners. Only Mini has a zero-price
 offer; the full game has no offer, price or download. The homepage also declares
 its `WebPage` and preferred `ImageObject`; `max-image-preview:large` permits larger
-search previews. Social cards use the existing Unicorn illustration without
-embedded product promises; dimensions and description belong to `siteIdentity`.
+search previews. Social cards and the full game's image use a staged Board screenshot
+from the native Editor, checked in at `public/media/serakki-board-social.png`.
+It is metadata-only and adds no image element or download to the visible page.
+Dimensions and description belong to `siteIdentity`; Mini retains the Unicorn illustration.
 The sitemap includes that preferred image, rather than the decorative rendition inventory.
 Page image filenames use their authored resource titles, exact UIDs and widths.
 Decorative illustrations retain empty alt text; the product character and creator
@@ -497,7 +499,9 @@ per-Image width catalog; desktop selection, mobile `srcset` and offscreen decodi
 consume that catalog instead of reconstructing filenames. A byte change changes
 the URL even when UID, Title and dimensions stay the same. Hosting still owns
 cache headers; hashed filenames alone do not enable long-lived immutable caching.
-Unicorn/Icon generate social JPEG, PNG icons and ICO. These
+Unicorn/Icon generate Mini's JPEG illustration, PNG icons and ICO. The social
+Board screenshot is copied unchanged from `website/public`, without a game project
+or screenshot capture dependency during build. These
 presentation formats and sizes never feed back into authored resources.
 The private `writeCompressedImageFx` in the web media writer owns this single
 compression recipe; it does not change authored files, game packaging or the shared

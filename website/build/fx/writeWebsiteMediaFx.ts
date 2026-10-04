@@ -144,7 +144,7 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 			if (socialArtwork === undefined || icon === undefined)
 				throw new Error("Website requires its Unicorn Image and Icon role.");
 			await sharp(socialArtwork.path)
-				.resize(siteIdentity.socialImageWidth, siteIdentity.socialImageHeight, {
+				.resize(1200, 630, {
 					fit: "contain",
 					background: "#181221",
 				})
@@ -154,7 +154,7 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 				.jpeg({
 					quality: 86,
 				})
-				.toFile(join(publicRoot, siteIdentity.socialImagePath.slice(1)));
+				.toFile(join(publicRoot, siteIdentity.miniImagePath.slice(1)));
 			for (const size of [
 				16,
 				32,

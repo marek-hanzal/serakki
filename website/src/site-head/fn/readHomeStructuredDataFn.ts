@@ -76,7 +76,7 @@ export function readHomeStructuredDataFn() {
 				name: "Serakki Mini",
 				url,
 				description: homeProductFacts.miniBoundary,
-				image,
+				image: `${siteIdentity.origin}${siteIdentity.miniImagePath}`,
 				creator,
 				applicationCategory: "GameApplication",
 				operatingSystem: miniDownloadPlatforms.map((platform) =>
