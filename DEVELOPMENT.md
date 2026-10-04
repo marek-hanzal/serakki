@@ -104,18 +104,24 @@ nonempty, with no extra assets. Mini downloads only its exact installer names fr
 the published source release and checks SHA-256 digests and sizes before publishing
 identical bytes through a public draft.
 
-Failed uploads leave drafts unpublished. Rerun failed jobs while the compiled
-application and signed Serapack handoffs remain available (one-day retention).
+Compiled applications and signed Serapacks are temporary assets in the same unpublished
+source draft, with names scoped to its run ID. Signing and native packaging download
+those exact assets; Actions artifacts are not used. Publication first admits the complete
+installer matrix, deletes only that run's named internal assets, and rechecks that exactly
+the installers remain before making the draft public.
+
+Failed uploads leave drafts unpublished with their handoffs available for retry.
+Rerun failed jobs rather than dispatching a new run.
 Uploads may replace only draft assets; publication retries verify an already
 published release without replacing its assets. If source publication succeeded
 but Mini failed, rerun the failed Mini job. A fresh dispatch refuses an already
-published source tag before building. Cleanup removes only that run's internal
-Actions artifacts after both publications succeed. Installer files never pass
-through Actions artifacts.
+published source tag before building. A partially completed handoff deletion can be
+retried without rebuilding; already deleted internal assets are not required for
+publication. After source publication, Mini retries use the published installers.
 
 The source draft title includes its run ID until publication sets the tag alone.
 A new dispatch cannot take over another run's unfinished draft: retry the original
-run, or discard its unpublished draft before starting again when handoffs expire.
+run, or discard its unpublished draft before starting again.
 This prevents packages from different canonical signing runs from being mixed.
 
 [`ARCHITECTURE.md`](ARCHITECTURE.md#hosted-validation-and-delivery) owns staging,
