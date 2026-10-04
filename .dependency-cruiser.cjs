@@ -1,10 +1,10 @@
-const activeCodePattern = "^(?:src|electron|shared|website/src)(?:/|$)";
-const activeCodeAndTestsPattern = "^(?:src|electron|shared|test|website/src)(?:/|$)";
+const activeCodePattern = "^(?:src|electron|shared|website/(?:src|build))(?:/|$)";
+const activeCodeAndTestsPattern = "^(?:src|electron|shared|test|website/(?:src|build))(?:/|$)";
 const repositoryToolingPattern =
-	"^src/(?:serakki-utils|translation-tooling|application-build/plugin)(?:/|$)";
+	"^(?:src/(?:serakki-utils|translation-tooling|application-build/plugin)|website/build)(?:/|$)";
 const applicationEntrypointPattern = "^src/(?:main|createSerakkiRouterFx|_route)[.]tsx?$";
-const fnOperationPattern = "^(?:website/)?src/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
-const fxOperationPattern = "^(?:website/)?src/[^\\n]*(?:/fx/|Fx[.]tsx?$)";
+const fnOperationPattern = "^(?:src|website/(?:src|build))/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
+const fxOperationPattern = "^(?:src|website/(?:src|build))/[^\\n]*(?:/fx/|Fx[.]tsx?$)";
 const uiModulePattern = "^(?:website/)?src/[^\\n]*/ui(?:/|$)";
 const routeModulePattern = "^(?:website/)?src/@routes(?:/|$)";
 const routeCompositionPattern =
@@ -53,6 +53,8 @@ module.exports = {
 					applicationEntrypointPattern,
 					"^website/src/router[.]tsx$",
 					"^website/src/editor-demo/ui/main[.]tsx$",
+					"^website/build/main[.]ts$",
+					"^website/(?:vite|editor-demo[.]vite)[.]config[.]ts$",
 					"^src/serakki-cli/serakki[.]ts$",
 					"^electron/(?:main|preload)/index[.]ts$",
 					"^electron/builder/beforeBuild[.]mjs$",
@@ -209,7 +211,7 @@ module.exports = {
 				path: filesystemWritePattern,
 			},
 			to: {
-				path: "^(?:src|electron|shared|website/src)(?:/|$)",
+				path: activeCodePattern,
 				pathNot: [
 					filesystemWritePattern,
 				],

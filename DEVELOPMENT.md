@@ -149,7 +149,7 @@ then publishes browser input and media directly from the project under
 `.out/website-playground`; it never creates or extracts a Serapack. Both desktop
 and mobile use its illustrations; Boards, production and the browser Editor use
 the compiled gameplay catalog. Imported media is trusted. Web visuals use one lossy
-AVIF profile at quality 70, effort 6 and 4:4:4, directly from the authored sources.
+AVIF profile at quality 60, effort 6 and 4:4:4, directly from the authored sources.
 Existing dimensions remain: Board Artwork is capped at 512px, page Images retain
 their role widths, and runtime Images retain source dimensions. Audio is copied
 unchanged. This website policy does not change authored files or Serapack delivery.

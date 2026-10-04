@@ -172,7 +172,7 @@ remains the installer URL owner;
 native distribution. Their YAML frontmatter supplies the title, dated version and
 description; EULA also owns the advance download notice. Level-two Markdown headings
 own the section titles. `build/fx/readLegalMarkdownDocumentFx.ts` validates metadata
-and prepares section data; `build/plugin/legalMarkdownPluginFn.ts` supplies imports
+and prepares section data; `build/plugin/legalMarkdownPlugin.ts` supplies imports
 ending in `.md?legal` at build time. The browser receives no filesystem reader or
 YAML parser. `legal/ui/LegalDocument.tsx` renders Markdown, native section anchors
 and contents during pre-render, so the complete legal pages work without JavaScript.

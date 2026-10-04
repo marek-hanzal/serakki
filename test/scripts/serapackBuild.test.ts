@@ -98,6 +98,8 @@ fi
 		await writeFile(join(root, file), "{}");
 	}
 	await writeFile(join(root, "package.json"), '{"version":"0.5.2-dev.1"}');
+	await writeFile(join(root, "EULA.md"), "# Synthetic license\n\nLicense bytes.\n");
+	await writeFile(join(root, "PRIVACY.md"), "# Synthetic privacy\n\nPrivacy bytes.\n");
 	await writeFile(join(root, "mise.toml"), "");
 	await writeFile(join(root, "electron.vite.config.ts"), "export default {};");
 	await writeFile(join(root, "vite.config.ts"), "export default {};");
@@ -143,8 +145,13 @@ case "$*" in
 esac
 mkdir -p "$destination"
 cp -R .out/desktop/game "$destination/"
+mkdir -p "$destination/licenses"
+cp .out/desktop/legal/*.md "$destination/licenses/"
 if [[ -n "\${TAMPER_MINI:-}" ]]; then
 	printf changed >> "$destination/game/serakki-mini.serapack"
+fi
+if [[ -n "\${TAMPER_LEGAL:-}" ]]; then
+	printf changed >> "$destination/licenses/EULA.md"
 fi
 `,
 		{
@@ -559,6 +566,16 @@ describe("repository Serapack build cache", () => {
 				"utf8",
 			),
 		).toBe("prebuilt release bytes");
+		for (const file of [
+			"EULA.md",
+			"PRIVACY.md",
+		]) {
+			expect(
+				await readFile(
+					join(root, ".out/desktop/release/linux-unpacked/resources/licenses", file),
+				),
+			).toEqual(await readFile(join(root, file)));
+		}
 		const invocation = await readFile(join(root, "package-invocations"), "utf8");
 		expect(invocation).toBe(
 			"--config electron-builder.yml --linux AppImage --x64 --publish never\n",
@@ -570,6 +587,24 @@ describe("repository Serapack build cache", () => {
 			}),
 		).rejects.toThrow();
 		expect(await readFile(join(root, "package-invocations"), "utf8")).toBe(invocation);
+	});
+
+	it("rejects a package whose legal bytes differ from the compiled handoff", async () => {
+		const input = join(root, "cached.serapack");
+		await writeFile(input, "prebuilt release bytes");
+		await expect(
+			runFn("package-linux", {
+				SERAKKI_MODE: "mini",
+				SERAKKI_PREBUILT_SERAPACK: input,
+				TAMPER_LEGAL: "1",
+			}),
+		).rejects.toThrow();
+		expect(
+			await readFile(
+				join(root, ".out/desktop/release/linux-unpacked/resources/licenses/EULA.md"),
+				"utf8",
+			),
+		).toBe(`${await readFile(join(root, "EULA.md"), "utf8")}changed`);
 	});
 
 	it("reuses one compilation for different Serapacks and stops packaging on admission failure", async () => {
@@ -636,6 +671,8 @@ describe("repository Serapack build cache", () => {
 			".out/desktop/build/main/cli/serakki.js",
 			".out/desktop/build/preload/index.cjs",
 			".out/desktop/build/renderer/index.html",
+			".out/desktop/legal/EULA.md",
+			".out/desktop/legal/PRIVACY.md",
 			".output/server/index.mjs",
 		]) {
 			const bytes = await readFile(join(root, file));

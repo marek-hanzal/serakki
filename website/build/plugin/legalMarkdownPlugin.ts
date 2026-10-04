@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import type { Plugin } from "vite";
 import { readLegalMarkdownDocumentFx } from "../fx/readLegalMarkdownDocumentFx";
 
-export const legalMarkdownPluginFn = (): Plugin => ({
+export const legalMarkdownPlugin: Plugin = {
 	name: "serakki:legal-markdown",
 	enforce: "pre",
 	async load(id) {
@@ -12,4 +12,4 @@ export const legalMarkdownPluginFn = (): Plugin => ({
 		const document = await Effect.runPromise(readLegalMarkdownDocumentFx(file));
 		return `export default ${JSON.stringify(document)};`;
 	},
-});
+};

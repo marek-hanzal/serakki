@@ -32,22 +32,33 @@ on:
       - game/serakki/image/**
       - game/serakki/music/**
       - game/serakki/sfx/**
-
-env:
-  PROJECT_PATH: game/${{ inputs.project || 'serakki' }}
+      - game/serakki-mini/game.json
+      - game/serakki-mini/project.json
+      - game/serakki-mini/schema.json
+      - game/serakki-mini/items/**
+      - game/serakki-mini/artwork/**
+      - game/serakki-mini/image/**
+      - game/serakki-mini/music/**
+      - game/serakki-mini/sfx/**
 
 permissions:
   contents: read
 
 concurrency:
-  group: game-${{ github.ref }}-${{ inputs.project || 'serakki' }}
+  group: game-${{ github.ref }}-${{ inputs.project || 'bundled' }}
   cancel-in-progress: true
 
 jobs:
   game:
-    name: Validate game
+    name: Validate ${{ matrix.project }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('[{0}]', toJSON(inputs.project)) || '["serakki", "serakki-mini"]') }}
+    env:
+      PROJECT_PATH: game/${{ matrix.project }}
     defaults:
       run:
         shell: bash

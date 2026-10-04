@@ -196,8 +196,9 @@ lint_check() {
 
 dependency_check() {
 	depcruise \
-		src electron shared test website/src \
+		src electron shared test website/src website/build \
 		electron.vite.config.ts vite.config.ts vitest.config.ts \
+		website/vite.config.ts website/editor-demo.vite.config.ts \
 		--output-type err-long
 }
 
@@ -959,8 +960,9 @@ website:check() {
 	biome format website
 	biome lint website
 	website:build
-	depcruise website/src website/vite.config.ts --ts-config "$PWD/website/tsconfig.json" --output-type err-long
-	jscpd --config jscpd.json website/src
+	depcruise website/src website/build website/vite.config.ts website/editor-demo.vite.config.ts \
+		--ts-config "$PWD/website/tsconfig.json" --output-type err-long
+	jscpd --config jscpd.json website/src website/build website/vite.config.ts website/editor-demo.vite.config.ts
 }
 
 # @cmd Format website source and build tooling
