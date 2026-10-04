@@ -1,8 +1,8 @@
+import { homeProductFacts } from "../config/homeProductFacts";
 import { HeroInvitation } from "./HeroInvitation";
 import { HeroWorld } from "./HeroWorld";
 import { DownloadChoices } from "../../download/ui/DownloadChoices";
 import { DownloadWorld } from "../../download/ui/DownloadWorld";
-import { desktopProductFacts } from "../config/desktopProductFacts";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 
@@ -23,7 +23,7 @@ export function DesktopHero() {
 						Serakki<span>✦</span>
 					</a>
 					<p className="hero-play-actions">
-						{desktopProductFacts.playActions.map((action) => (
+						{homeProductFacts.playActions.map((action) => (
 							<span key={action}>{action}</span>
 						))}
 					</p>
@@ -57,7 +57,7 @@ export function DesktopHero() {
 					</span>
 				</div>
 				<DownloadChoices />
-				<p className="hero-mini-boundary">{desktopProductFacts.miniBoundary}</p>
+				<p className="hero-mini-boundary">{homeProductFacts.miniBoundary}</p>
 			</div>
 			<div className="hero-bridge">
 				<DownloadWorld />

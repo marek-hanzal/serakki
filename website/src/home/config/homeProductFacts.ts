@@ -1,11 +1,39 @@
-/** Current mobile copy and shared Editor/store facts; desktop copy has its own review pass. */
+/** Approved product facts shared by independent desktop and mobile compositions. */
 export const homeProductFacts = {
-	miniBoundary: "Mini plays community worlds. Serakki adds original worlds, DLC and the Editor.",
-	experienceDescription: "Mini is your first taste. Serakki is the full adventure.",
+	playActions: [
+		"Merge.",
+		"Craft.",
+		"Build.",
+		"Discover.",
+	],
+	miniBoundary:
+		"Mini is a complete, compact game with its own content and community worlds. Serakki goes bigger, with the original Serakki world and the Editor.",
+	experienceDescription: [
+		"Mini is a ",
+		{
+			emphasis: "complete",
+		},
+		", compact adventure. Serakki takes you ",
+		{
+			emphasis: "further",
+		},
+		".",
+	],
 	experienceFeatures: [
-		"Original worlds & deeper discoveries",
-		"DLC worlds & more content",
-		"The World Editor, included",
+		{
+			title: "The Serakki experience",
+			description:
+				"A rich world of combinations, small dungeons and puzzles hiding rare materials.",
+		},
+		{
+			title: "Free seasonal content & paid DLC",
+			description: "More worlds and content are planned beyond the base game.",
+		},
+		{
+			title: "The World Editor, included",
+			description:
+				"Create worlds others can play, with your own rules, creatures and recipes.",
+		},
 	],
 	experienceStatus: "The full game is in development.",
 	experienceSteam: "Coming to Steam",
@@ -15,8 +43,11 @@ export const homeProductFacts = {
 		share: "Share your world with anyone using Serakki or Serakki Mini.",
 	},
 	agents: {
-		create: "Use MCP inside the Editor. Make items, recipes and whole boards with ChatGPT or another compatible agent.",
-		play: "Move items. Run production. Play what you’re making together.",
-		inspect: "See what happens. Tweak the rules. Try again.",
+		title: "You & your agent.",
+		context: "Optional MCP tools for the desktop Editor.",
+		create: "Give it an idea. Your agent can generate and import artwork, then build items, recipes and whole Boards with MCP.",
+		play: "Your agent moves items and runs production. Work together, or let it play on its own.",
+		inspect:
+			"It sees real artwork and Board screenshots, checks the outcome and adjusts the rules.",
 	},
 };

@@ -50,7 +50,12 @@ the Editor MCP imports artwork and exposes actual artwork previews and Board scr
 owns an illustrated journey: Mini on a computer, playful discoveries, the
 full game and Steam, the bear, the Editor and agent collaboration. Mobile has no
 installer actions, live Boards, production demo or Editor iframe. It directs
-visitors to download Mini on their computer. Product facts, packed artwork and
+visitors to download Mini on their computer. Its hero states “Merge. Craft. Build.
+Discover.”; the full-game offer explains Mini's own content, the single Serakki
+world, planned free seasonal and paid DLC, and the included Editor. Static gears
+and “In development” accompany its centered Steam announcement without a button
+surface. The optional agent section describes the same create, play and inspect
+capabilities as desktop. Product facts, packed artwork and
 image primitives are shared with desktop; mobile owns its composition, styles
 and story state. Mobile hero props, cats and companions instantiate the canonical
 painted-visit controller independently, with the same finite artwork order as
@@ -122,11 +127,10 @@ The index and references need no JavaScript, HTML conversion, API or crawler-spe
 runtime. Native static paths work on the existing Pages host; there is no claim of
 `Accept` content negotiation or custom HTTP headers.
 
-`home/config/desktopProductFacts.ts` owns the desktop copy under review and supplies
-the updated text reference. Mobile deliberately keeps its current copy in
-`home/config/homeProductFacts.ts` until its separate review pass; shared Editor and
-store facts remain there too. Do not transfer desktop copy or presentation changes
-to mobile implicitly. `miniDownloadPlatforms` remains the installer URL owner;
+`home/config/homeProductFacts.ts` owns the approved product copy for desktop,
+mobile and the factual text reference. The compositions share text data, never
+runtime or scroll state; each owns its presentation. `miniDownloadPlatforms`
+remains the installer URL owner;
 `legal/config/legalPlaceholder.ts` supplies the same notice to HTML and Markdown.
 `site-head/config/siteIdentity.ts` owns canonical origin, homepage metadata and
 contact/community links. Additional factual context lives in the document renderer

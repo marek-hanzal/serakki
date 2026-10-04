@@ -3,7 +3,6 @@ import { dirname, join } from "node:path";
 import { Effect } from "effect";
 import { miniDownloadPlatforms } from "../../src/download/config/miniDownloadPlatforms";
 import { homeProductFacts } from "../../src/home/config/homeProductFacts";
-import { desktopProductFacts } from "../../src/home/config/desktopProductFacts";
 import { legalPlaceholder } from "../../src/legal/config/legalPlaceholder";
 import { siteIdentity } from "../../src/site-head/config/siteIdentity";
 
@@ -61,16 +60,16 @@ function readHomeMarkdownFn() {
 		`> ${siteIdentity.description}`,
 		`Canonical page: ${siteIdentity.origin}/\n\nThis is the factual text reference for the illustrated homepage.`,
 		"## Play and experiment",
-		desktopProductFacts.playActions.join(" "),
+		homeProductFacts.playActions.join(" "),
 		"Serakki is an offline, data-driven economy game for desktop. Combine items on a Board, discover recipes and run production. The website includes interactive Board, production and Editor previews; these require JavaScript. The native desktop game is a separate application.",
 		"## Serakki Mini",
 		"Serakki Mini is free to download for Windows, Mac and Linux. It plays offline and does not include the Editor.",
-		desktopProductFacts.miniBoundary,
+		homeProductFacts.miniBoundary,
 		"## The full Serakki game",
-		desktopProductFacts.experienceDescription
+		homeProductFacts.experienceDescription
 			.map((part) => (typeof part === "string" ? part : part.emphasis))
 			.join(""),
-		desktopProductFacts.experienceFeatures
+		homeProductFacts.experienceFeatures
 			.map((feature) => `- ${feature.title}: ${feature.description}`)
 			.join("\n"),
 		homeProductFacts.experienceStatus,
@@ -80,10 +79,10 @@ function readHomeMarkdownFn() {
 		homeProductFacts.editor.play,
 		homeProductFacts.editor.share,
 		"## Agents and MCP",
-		desktopProductFacts.agents.context,
-		desktopProductFacts.agents.create,
-		desktopProductFacts.agents.play,
-		desktopProductFacts.agents.inspect,
+		homeProductFacts.agents.context,
+		homeProductFacts.agents.create,
+		homeProductFacts.agents.play,
+		homeProductFacts.agents.inspect,
 		"Agent tools are an optional authoring feature. Artwork generation uses the connected agent's image tools; the Editor's MCP can import artwork, return actual artwork previews and capture Board screenshots.",
 		"MCP connections belong to the desktop Editor. The website's Editor preview uses a temporary in-memory project; it does not provide native project import, Build, filesystem access or an MCP server. The website's Boards are independent sessions; items cannot be transferred between them.",
 		"## Download Serakki Mini",

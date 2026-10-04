@@ -1,6 +1,6 @@
+import { homeProductFacts } from "../config/homeProductFacts";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
-import { desktopProductFacts } from "../config/desktopProductFacts";
 
 export function AgentInvitation() {
 	return (
@@ -11,10 +11,10 @@ export function AgentInvitation() {
 		>
 			<div className="agent-introduction">
 				<h2>
-					<span>{desktopProductFacts.agents.title}</span>
+					<span>{homeProductFacts.agents.title}</span>
 					<em>Let it play.</em>
 				</h2>
-				<p className="agent-context">{desktopProductFacts.agents.context}</p>
+				<p className="agent-context">{homeProductFacts.agents.context}</p>
 			</div>
 			<div className="agent-workbench">
 				<svg
@@ -47,7 +47,7 @@ export function AgentInvitation() {
 							Your idea.
 							<br />A world with rules.
 						</h3>
-						<p>{desktopProductFacts.agents.create}</p>
+						<p>{homeProductFacts.agents.create}</p>
 					</article>
 					<article className="agent-step agent-partner">
 						<span className="agent-stage">02 / Your agent plays</span>
@@ -64,12 +64,12 @@ export function AgentInvitation() {
 							/>
 							<h3>ChatGPT</h3>
 						</a>
-						<p>{desktopProductFacts.agents.play}</p>
+						<p>{homeProductFacts.agents.play}</p>
 					</article>
 					<article className="agent-step agent-observation">
 						<span className="agent-stage">03 / Inspect</span>
 						<h3>See it. Make it better.</h3>
-						<p>{desktopProductFacts.agents.inspect}</p>
+						<p>{homeProductFacts.agents.inspect}</p>
 					</article>
 				</div>
 			</div>

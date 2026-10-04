@@ -1,7 +1,7 @@
 .home-desktop {
 	--scene-inset: 48px;
 	--scene-edge-size: clamp(280px, calc((100cqw - 1120px) / 2 + 180px), 540px);
-	--scene-shadow: 0 10px 22px -4px #64346eb3, 0 24px 44px 0 #81518c99;
+	--scene-shadow: 0 10px 22px -4px #64346e98, 0 24px 44px 0 #81518c82;
 	container-type: inline-size;
 	position: relative;
 	isolation: isolate;

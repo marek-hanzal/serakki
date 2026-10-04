@@ -6,7 +6,6 @@ import { media } from "@tanstack/react-start/hydration";
 import { BoardDemo } from "../../board-demo/ui/BoardDemo";
 import { desktopMediaQuery } from "../../viewport/ui/useDesktopViewport";
 import { homeProductFacts } from "../config/homeProductFacts";
-import { desktopProductFacts } from "../config/desktopProductFacts";
 import { Cog } from "lucide-react";
 
 const experienceCharacterVariants = [
@@ -17,15 +16,15 @@ const experienceCharacterVariants = [
 
 const experienceFeatures = [
 	{
-		...desktopProductFacts.experienceFeatures[0],
+		...homeProductFacts.experienceFeatures[0],
 		source: readWebsiteImageSourceFn("world-treasure-chest"),
 	},
 	{
-		...desktopProductFacts.experienceFeatures[1],
+		...homeProductFacts.experienceFeatures[1],
 		source: readWebsiteImageSourceFn("world-haunted-castle"),
 	},
 	{
-		...desktopProductFacts.experienceFeatures[2],
+		...homeProductFacts.experienceFeatures[2],
 		source: readWebsiteImageSourceFn("world-architect"),
 	},
 ];
@@ -72,7 +71,7 @@ export function SerakkiExperience() {
 				</div>
 				<div className="experience-offer">
 					<p className="experience-lead">
-						{desktopProductFacts.experienceDescription.map((part) =>
+						{homeProductFacts.experienceDescription.map((part) =>
 							typeof part === "string" ? (
 								part
 							) : (

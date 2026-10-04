@@ -14,6 +14,7 @@ import { useScrollArtworkController } from "../../scroll-artwork/ui/useScrollArt
 import { companionVariants, heroVariants } from "../config/homeArtwork";
 import { useRef } from "react";
 import { match } from "ts-pattern";
+import { Cog } from "lucide-react";
 
 const mobileCatSource = readWebsiteImageSourceFn("world-british-shorthair");
 const mobileShornCatSource = readWebsiteImageSourceFn("world-british-shorthair-shorn");
@@ -29,15 +30,15 @@ const mobileCatVariants = [
 const mobileExperienceFeatures = [
 	{
 		source: readWebsiteImageSourceFn("world-treasure-chest"),
-		text: homeProductFacts.experienceFeatures[0],
+		...homeProductFacts.experienceFeatures[0],
 	},
 	{
 		source: readWebsiteImageSourceFn("world-haunted-castle"),
-		text: homeProductFacts.experienceFeatures[1],
+		...homeProductFacts.experienceFeatures[1],
 	},
 	{
 		source: readWebsiteImageSourceFn("world-architect"),
-		text: homeProductFacts.experienceFeatures[2],
+		...homeProductFacts.experienceFeatures[2],
 	},
 ];
 
@@ -128,6 +129,11 @@ function MobileHero() {
 			>
 				Serakki<span>✦</span>
 			</a>
+			<p className="mobile-play-actions">
+				{homeProductFacts.playActions.map((action) => (
+					<span key={action}>{action}</span>
+				))}
+			</p>
 			<div className="mobile-hero-scene">
 				<MobileVisitArtwork
 					className="mobile-hero-portal"
@@ -406,10 +412,14 @@ function MobileExperience() {
 			<h2>
 				Serakki.<em>Go all in.</em>
 			</h2>
-			<p className="mobile-experience-lead">{homeProductFacts.experienceDescription}</p>
+			<p className="mobile-experience-lead">
+				{homeProductFacts.experienceDescription.map((part) =>
+					typeof part === "string" ? part : <em key={part.emphasis}>{part.emphasis}</em>,
+				)}
+			</p>
 			<ul className="mobile-experience-features">
 				{mobileExperienceFeatures.map((feature) => (
-					<li key={feature.text}>
+					<li key={feature.title}>
 						<ArtworkImage
 							src={feature.source}
 							width="384"
@@ -417,11 +427,21 @@ function MobileExperience() {
 							loading="lazy"
 							alt=""
 						/>
-						<span>{feature.text}</span>
+						<div>
+							<h3>{feature.title}</h3>
+							<p>{feature.description}</p>
+						</div>
 					</li>
 				))}
 			</ul>
 			<div className="mobile-steam">
+				<div className="mobile-steam-development">
+					<div className="mobile-steam-gears">
+						<Cog strokeWidth={1.4} />
+						<Cog strokeWidth={1.4} />
+					</div>
+					<span>In development</span>
+				</div>
 				<strong>{homeProductFacts.experienceSteam}</strong>
 			</div>
 		</section>
@@ -482,13 +502,14 @@ function MobileAgents() {
 			data-ui="MobileAgents"
 		>
 			<h2>
-				Make it together.<em>Let it play.</em>
+				{homeProductFacts.agents.title}
+				<em>Let it play.</em>
 			</h2>
-			<p className="mobile-desktop-note">Inside the desktop Editor.</p>
+			<p className="mobile-agent-context">{homeProductFacts.agents.context}</p>
 			<div className="mobile-agent-create">
 				<span className="mobile-step">01 / Create</span>
 				<h3>
-					An idea on paper.
+					Your idea.
 					<br />A world with rules.
 				</h3>
 				<p>{homeProductFacts.agents.create}</p>
@@ -503,7 +524,7 @@ function MobileAgents() {
 				/>
 			</div>
 			<div className="mobile-agent-play">
-				<span className="mobile-step">02 / Play</span>
+				<span className="mobile-step">02 / Your agent plays</span>
 				<a
 					className="mobile-chatgpt"
 					href="https://chatgpt.com/"
