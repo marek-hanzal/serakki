@@ -16,7 +16,7 @@ export const miniDownloadPlatforms = [
 		name: "Mac",
 		glyph: "⌘",
 		href: `${latestDownload}/serakki-mini-macos-arm64.dmg`,
-		format: "DMG installer",
+		format: "DMG · Apple Silicon",
 		alternativeHref: `${latestDownload}/serakki-mini-macos-arm64.zip`,
 		alternativeLabel: "Get the ZIP instead ↗",
 	},

@@ -23,7 +23,10 @@ export function PrimaryDownload() {
 					>
 						<span className="primary-download-label">
 							Download Serakki Mini
-							<small>for {platform.name}</small>
+							<small>
+								for {platform.name}
+								{platform.id === "mac" && " · Apple Silicon"}
+							</small>
 						</span>
 						<span className="primary-download-arrow">↓</span>
 					</a>
@@ -37,6 +40,7 @@ export function PrimaryDownload() {
 									href={other.href}
 								>
 									for {other.name}
+									{other.id === "mac" && " · Apple Silicon"}
 								</a>
 							))}
 					</div>

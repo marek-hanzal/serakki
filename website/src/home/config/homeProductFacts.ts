@@ -1,4 +1,4 @@
-/** Public product statements shared by the illustrated page and its text reference. */
+/** Current mobile copy and shared Editor/store facts; desktop copy has its own review pass. */
 export const homeProductFacts = {
 	miniBoundary: "Mini plays community worlds. Serakki adds original worlds, DLC and the Editor.",
 	experienceDescription: "Mini is your first taste. Serakki is the full adventure.",

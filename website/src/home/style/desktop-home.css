@@ -87,6 +87,17 @@
 	.hero-brand:hover {
 		color: var(--color-link-hover);
 	}
+	.hero-play-actions {
+		position: absolute;
+		left: 40px;
+		top: 86px;
+		display: flex;
+		gap: 14px;
+		margin: 0;
+		font-size: 18px;
+		font-weight: 600;
+		color: var(--color-muted);
+	}
 	& h1 {
 		font-size: 128px;
 		line-height: 0.9;

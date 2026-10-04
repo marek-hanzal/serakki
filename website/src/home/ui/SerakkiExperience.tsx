@@ -6,6 +6,8 @@ import { media } from "@tanstack/react-start/hydration";
 import { BoardDemo } from "../../board-demo/ui/BoardDemo";
 import { desktopMediaQuery } from "../../viewport/ui/useDesktopViewport";
 import { homeProductFacts } from "../config/homeProductFacts";
+import { desktopProductFacts } from "../config/desktopProductFacts";
+import { Cog } from "lucide-react";
 
 const experienceCharacterVariants = [
 	{
@@ -15,15 +17,15 @@ const experienceCharacterVariants = [
 
 const experienceFeatures = [
 	{
-		text: homeProductFacts.experienceFeatures[0],
+		...desktopProductFacts.experienceFeatures[0],
 		source: readWebsiteImageSourceFn("world-treasure-chest"),
 	},
 	{
-		text: homeProductFacts.experienceFeatures[1],
+		...desktopProductFacts.experienceFeatures[1],
 		source: readWebsiteImageSourceFn("world-haunted-castle"),
 	},
 	{
-		text: homeProductFacts.experienceFeatures[2],
+		...desktopProductFacts.experienceFeatures[2],
 		source: readWebsiteImageSourceFn("world-architect"),
 	},
 ];
@@ -69,10 +71,10 @@ export function SerakkiExperience() {
 					</Hydrate>
 				</div>
 				<div className="experience-offer">
-					<p className="experience-lead">{homeProductFacts.experienceDescription}</p>
+					<p className="experience-lead">{desktopProductFacts.experienceDescription}</p>
 					<ul className="experience-includes">
 						{experienceFeatures.map((feature) => (
-							<li key={feature.text}>
+							<li key={feature.title}>
 								<ArtworkImage
 									src={feature.source}
 									width="1254"
@@ -80,7 +82,10 @@ export function SerakkiExperience() {
 									loading="lazy"
 									alt=""
 								/>
-								<span>{feature.text}</span>
+								<div>
+									<strong>{feature.title}</strong>
+									<p>{feature.description}</p>
+								</div>
 							</li>
 						))}
 					</ul>
@@ -88,7 +93,14 @@ export function SerakkiExperience() {
 			</div>
 			<div className="experience-store">
 				<div className="experience-steam">
-					<strong>{homeProductFacts.experienceSteam}</strong>
+					<div className="experience-steam-gears">
+						<Cog strokeWidth={1.4} />
+						<Cog strokeWidth={1.4} />
+					</div>
+					<div>
+						<span>In development</span>
+						<strong>{homeProductFacts.experienceSteam}</strong>
+					</div>
 				</div>
 			</div>
 		</section>

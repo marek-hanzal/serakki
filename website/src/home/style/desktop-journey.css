@@ -210,6 +210,17 @@
 		object-fit: contain;
 		filter: drop-shadow(0 8px 12px #190e2380);
 	}
+	.experience-includes strong {
+		display: block;
+		font-weight: 600;
+	}
+	.experience-includes p {
+		font-size: 14px;
+		font-weight: 400;
+		line-height: 1.45;
+		color: var(--color-muted);
+		margin: 6px 0 0;
+	}
 	.experience-store {
 		position: relative;
 		z-index: 1;
@@ -222,19 +233,49 @@
 		border-top: 1px solid #ffe1a450;
 		text-align: center;
 	}
+	.experience-steam {
+		display: flex;
+		align-items: center;
+		gap: 24px;
+		padding: 8px 0;
+		text-align: left;
+	}
+	.experience-steam-gears {
+		position: relative;
+		width: 88px;
+		height: 78px;
+		color: var(--color-accent);
+	}
+	.experience-steam-gears svg:first-child {
+		position: absolute;
+		width: 60px;
+		height: 60px;
+		left: 0;
+		top: 0;
+		transform: rotate(-12deg);
+	}
+	.experience-steam-gears svg:last-child {
+		position: absolute;
+		width: 42px;
+		height: 42px;
+		right: 0;
+		bottom: 0;
+	}
+	.experience-steam span {
+		display: block;
+		font-size: 12px;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--color-muted);
+		margin-bottom: 4px;
+	}
 	.experience-steam strong {
 		display: block;
-		padding: 18px 50px;
-		border: 1px solid var(--color-portal-glow);
-		border-radius: 60px;
-		background: var(--color-portal-glow);
-		color: var(--color-ink);
+		color: var(--color-portal-glow);
 		font-size: 48px;
 		font-weight: 750;
+		line-height: 1.1;
 		letter-spacing: -0.03em;
-		box-shadow:
-			0 8px 0 #aa805e60,
-			0 12px 45px #ffe1a435;
-		transform: rotate(-2deg);
 	}
 }

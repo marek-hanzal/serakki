@@ -22,24 +22,28 @@ The landing has no top menu. Its footer links the legal pages, community and con
 
 `home/ui/DesktopHome.tsx` owns the desktop journey:
 
-1. A composed “What… …if?” hero and its illustrated portal, with three equal plum Mini installer buttons across a compact paper panel at its foot. A faint blurred Packed Tent sits behind the download content.
+1. A composed “What… …if?” hero and its illustrated portal. “Merge. Craft. Build. Discover.” states the core activities below the brand. Three equal plum Mini installer buttons occupy a compact paper panel at its foot, with a faint blurred Packed Tent behind them.
 2. A centered “…why?” on plum, with changing cats beside it, links the download panel to the next paper scene with two compact experiments: spark/firewood and Puppy/Fawn, with changing companions.
 3. A compact illustrated chain: grain field → windmill → bakery → fresh bread basket, with short action captions and static arrows between the steps.
-4. A full-game Serakki poster on warm plum with an oversized, blurred Industrial Portal across its background. A large product heading and the pink-maned unicorn rise above the unchanged 700px Board; a treasure chest, haunted castle and architect's studio illustrate original worlds, DLC and the included Editor. A large, centered gold “Coming to Steam” seal occupies the footer strip for the future store action, with no surrounding copy or links.
+4. A full-game Serakki poster on warm plum with an oversized, blurred Industrial Portal across its background. A large product heading and the pink-maned unicorn rise above the unchanged 700px Board; a treasure chest, haunted castle and architect's studio illustrate original worlds, planned DLC and the included Editor. Short descriptions explain dungeon/puzzle discoveries and free seasonal versus paid DLC. A centered “Coming to Steam” announcement with static gears and “In development” occupies the footer strip. It has no button surface, interaction or store link.
 5. The canonical production panel and its scroll-reactive bear, without decorative stitches.
 6. The real browser Editor and the invent → play → share flow on warm paper.
-7. A central illustrated engine connecting the existing create → play → inspect copy and ChatGPT.
+7. “You & your agent” frames a central illustrated engine and optional desktop Editor MCP tools. The create → play → inspect flow describes generating/importing artwork, authoring a world, playing it with or without the user, and inspecting actual artwork/Board screenshots before adjusting rules.
 8. An illustrated closing card with a direct platform installer and two links to the other platforms.
 
-Mini is a free standalone player with a compact experience based on Serakki. It
-can run community worlds shared by Editor authors, as can the full game. Mini
-does not include the Editor. The full
-game includes the original author-designed Serakki Experience and the Editor.
-The full game remains in development, with original worlds, DLC and more content.
+Mini is a free, complete standalone game with its own content and a more compact
+experience than the full Serakki. It can also run community worlds shared by
+Editor authors, as can the full game. Mini does not include the Editor. The full
+game includes the original author-designed Serakki worlds and the Editor, with
+small dungeons and puzzle interactions for discovering rare materials. The full
+game remains in development. Free seasonal DLC and paid DLC are planned beyond
+the base game; do not imply that paid DLC is included in the base purchase.
 Steam is the planned store; its panel is informational until the owner supplies the
 store URL. Do not invent availability, price or a store link.
 The browser playground is temporary and does not provide native import,
-Build, filesystem or MCP capabilities. Agent connections refer to the desktop Editor.
+Build, filesystem or MCP capabilities. Optional agent connections refer to the
+desktop Editor. Artwork generation belongs to the connected agent's image tools;
+the Editor MCP imports artwork and exposes actual artwork previews and Board screenshots.
 
 `home/ui/Home.tsx` keeps independent desktop and mobile roots. `MobileHome.tsx`
 owns an illustrated journey: Mini on a computer, playful discoveries, the
@@ -117,8 +121,11 @@ The index and references need no JavaScript, HTML conversion, API or crawler-spe
 runtime. Native static paths work on the existing Pages host; there is no claim of
 `Accept` content negotiation or custom HTTP headers.
 
-`home/config/homeProductFacts.ts` shares the illustrated page's product statements
-with the text reference. `miniDownloadPlatforms` remains the installer URL owner;
+`home/config/desktopProductFacts.ts` owns the desktop copy under review and supplies
+the updated text reference. Mobile deliberately keeps its current copy in
+`home/config/homeProductFacts.ts` until its separate review pass; shared Editor and
+store facts remain there too. Do not transfer desktop copy or presentation changes
+to mobile implicitly. `miniDownloadPlatforms` remains the installer URL owner;
 `legal/config/legalPlaceholder.ts` supplies the same notice to HTML and Markdown.
 `site-head/config/siteIdentity.ts` owns canonical origin, homepage metadata and
 contact/community links. Additional factual context lives in the document renderer
@@ -280,6 +287,8 @@ fallback is explicitly labelled Windows, with Mac and Linux links beneath; the
 render-blocking document stylesheet selects the detected platform before paint.
 The closing card itself is not a link, and clicking an installer never scrolls
 back to the Hero. The three platforms remain available without JavaScript.
+Mac installers and closing download labels explicitly identify Apple Silicon;
+there is no Intel Mac build or compatibility path.
 Links use the unversioned filenames under
 `marek-hanzal/serakki-game/releases/latest/download/`; there is no Releases API request,
 automatic download or general GitHub release-page link in the player flow.
