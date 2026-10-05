@@ -29,6 +29,8 @@ or macOS preview:
 
 ```bash
 argc preview-macos --build
+argc preview-macos --build --install
+argc preview-macos --build --install "$HOME/Applications"
 argc preview-macos --build --mini serakki-mini
 SERAKKI_MODE=mini argc build --project game/serakki-mini
 ```
@@ -38,6 +40,21 @@ process and shares regular preview output and user data paths. Use a distinct
 `--port` for concurrent previews; return to the regular application with
 `argc preview-macos --build`. macOS preview accepts `--skip-serapack` when no
 bundled game is needed.
+
+Use `--install` to copy the complete build bundle to
+`/Applications/Serakki Preview.app`, replacing the previous preview, and launch
+that installed copy. The released `Serakki.app` remains untouched.
+An optional directory selects another location;
+relative directories resolve from the current checkout. Installation inside
+`.out/desktop` is rejected. Installed previews keep their server modules, client
+assets and bundled Serapacks when later builds or CLI imports clean desktop
+output. Without `--install`, preview still launches from the shared build output.
+
+Close the installed application before installing another preview into the same
+directory. The command does not check running processes or ports before replacing
+the bundle; a port clash at startup cannot protect files already replaced.
+Installation preserves the existing application identity, user data and launch
+arguments, including `--port` and Mini mode.
 
 ## Checks and packaging
 

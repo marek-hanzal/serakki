@@ -883,12 +883,13 @@ prepare_package() {
 
 # @cmd Open the unpacked macOS arm64 application
 # @flag --build Force a rebuild before opening the application
+# @option --install <DIR?> Replace Serakki Preview.app in this directory (defaults to /Applications) and open it; close the installed app first
 # @flag --skip-serapack Skip bundled game Serapack packing and verification
 # @option --port Port for the local app server (defaults to 32310)
 # @option --mini <NAME> Preview Mini mode from game/<NAME> (always rebuilds the app)
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
 preview-macos() (
-	local application
+	local application install_directory desktop_directory
 	if [[ -n "${argc_mini:-}" ]]; then
 		select_mini "$argc_mini"
 		argc_build=1
@@ -909,6 +910,21 @@ preview-macos() (
 			--arm64 \
 			--dir \
 			--publish never
+	fi
+	if [[ -n "${argc_install+x}" ]]; then
+		install_directory=${argc_install:-/Applications}
+		mkdir -p "$install_directory"
+		install_directory=$(cd "$install_directory" && pwd -P)
+		desktop_directory=$(cd .out/desktop && pwd -P)
+		case "$install_directory/" in
+		"$desktop_directory/"*)
+			echo "Install preview outside .out/desktop so later builds cannot delete it." >&2
+			return 1
+			;;
+		esac
+		rm -rf "$install_directory/Serakki Preview.app"
+		cp -a "$application" "$install_directory/Serakki Preview.app"
+		application="$install_directory/Serakki Preview.app"
 	fi
 	if [[ -n "${argc_port:-}" ]]; then
 		open -n "$application" --args --port "$argc_port" --serakki-parallel-preview
