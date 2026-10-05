@@ -24,6 +24,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             website
+            .github/actions/website-media-cache
             game/serakki-web
             src
             shared
@@ -48,12 +49,7 @@ jobs:
           key: ${{ steps.dependencies.outputs.cache-primary-key }}
       - name: Restore prepared visual resources
         id: website-media
-        uses: actions/cache/restore@v6
-        with:
-          path: .out/cache/website-media
-          key: website-media-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'package-lock.json') }}-${{ hashFiles('game/serakki-web/artwork/*.avif', 'game/serakki-web/image/*.avif', 'game/serakki-web/game.json', 'src/game-config-resource/**', 'website/build/fx/prepareWebsiteFx.ts', 'website/build/fx/writeWebsiteMediaFx.ts') }}
-          restore-keys: |
-            website-media-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'package-lock.json') }}-
+        uses: ./.github/actions/website-media-cache
       - name: Validate and build static website
         run: ./Argcfile.sh website:check
       - name: Save prepared visual resources

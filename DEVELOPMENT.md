@@ -159,6 +159,9 @@ archive generation, signing and verification still run on every release.
 The Linux App source gate restores only this project through the shared game-source
 cache before building the website. A cache miss expands the caller's sparse checkout
 without removing its website sources; native checks and test shards retain no game tree.
+The App gate and Website delivery restore the same `.out/cache/website-media`
+conversion cache through `.github/actions/website-media-cache` and save exact misses.
+Every run still validates current config and builds its browser outputs.
 
 Web preparation runs the same config compiler/reference validation as `game validate`,
 then publishes browser input and media directly from the project under

@@ -97,6 +97,11 @@ jobs:
           path: node_modules
           key: ${{ steps.dependencies.outputs.cache-primary-key }}
 
+      - name: Restore prepared website visuals
+        if: matrix.command == 'check'
+        id: website-media
+        uses: ./.github/actions/website-media-cache
+
       - name: Run repository gate
         run: |
           if [[ "${{ matrix.command }}" == check ]]; then
@@ -104,6 +109,13 @@ jobs:
           else
             ./Argcfile.sh platform-check
           fi
+
+      - name: Save prepared website visuals
+        if: matrix.command == 'check' && steps.website-media.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .out/cache/website-media
+          key: ${{ steps.website-media.outputs.cache-primary-key }}
 
   tests:
     name: Tests ${{ matrix.shard }}/4
