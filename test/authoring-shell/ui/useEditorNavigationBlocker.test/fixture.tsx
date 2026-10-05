@@ -142,7 +142,7 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 		loader: ({ params }) =>
 			params.projectId === "project-two" ? navigationLoader?.() : undefined,
 	});
-	const leaf = (path: "draft") =>
+	const leaf = (path: "draft" | "board") =>
 		createRoute({
 			getParentRoute: () => editor,
 			path,
@@ -152,6 +152,7 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 		routeTree: rootRoute.addChildren([
 			editor.addChildren([
 				leaf("draft"),
+				leaf("board"),
 			]),
 		]),
 		history: createMemoryHistory({

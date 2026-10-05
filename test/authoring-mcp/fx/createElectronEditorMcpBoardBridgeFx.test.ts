@@ -23,6 +23,19 @@ it("cancels the exact native request and stops command producers before shutdown
 				onBoardCommandCancelFn,
 				respondBoardCommandFn,
 			},
+			unsavedChanges: {
+				requestLeaveFn: async () => true,
+			},
+			writeAdmission: {
+				isNavigationBlockedFn: () => false,
+			},
+			router: {
+				state: {
+					status: "idle",
+					matches: [],
+				},
+				navigate: async () => undefined,
+			},
 			owner: {
 				runCommandsFx: () =>
 					Effect.die("This cancellation test must not execute Board commands."),
@@ -92,6 +105,19 @@ it("releases an admitted request stream when cancellation stream registration fa
 						throw failure;
 					},
 					respondBoardCommandFn: () => undefined,
+				},
+				unsavedChanges: {
+					requestLeaveFn: async () => true,
+				},
+				writeAdmission: {
+					isNavigationBlockedFn: () => false,
+				},
+				router: {
+					state: {
+						status: "idle",
+						matches: [],
+					},
+					navigate: async () => undefined,
 				},
 				owner: {
 					runCommandsFx: () => Effect.die("No Board execution expected."),

@@ -1,8 +1,13 @@
 import { RegistryContext } from "@effect/atom-react";
 import { RouterProvider } from "@tanstack/react-router";
-import { Cause, Effect, Exit } from "effect";
+import { Cause, Effect, Exit, Scope } from "effect";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+
+import { createElectronEditorMcpBoardBridgeFx } from "~/authoring-mcp/fx/createElectronEditorMcpBoardBridgeFx";
+import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
+import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 
 import { SerakkiWindowTitle } from "~/application-build/constant/SerakkiWindowTitle";
 import { bootstrapSerapackCatalogFx } from "~/serapack-catalog/fx/bootstrapSerapackCatalogFx";
@@ -76,6 +81,22 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 				const router = yield* createSerakkiRouterFx({
 					rendererRuntime: RendererRuntime,
 				});
+				const boardOwner = yield* Effect.sync(() =>
+					RendererRuntime.runSync(EditorBoardGameResource),
+				);
+				// Register after router creation in the host Scope: native producers stop before Board disposal.
+				yield* Effect.acquireRelease(
+					createElectronEditorMcpBoardBridgeFx({
+						api: window.serakki.editorMcp,
+						owner: boardOwner,
+						router,
+						unsavedChanges: RendererRuntime.runSync(EditorUnsavedChanges),
+						writeAdmission: RendererRuntime.runSync(ProjectWriteAdmission),
+						runEffectFn: (effect, options) =>
+							RendererRuntime.runPromise(effect, options),
+					}),
+					(bridge) => bridge.shutdownFx,
+				).pipe(Effect.provideService(Scope.Scope, RendererRuntime.scope));
 				yield* bootstrapRendererControlledCloseFx({
 					lifecycle: window.serakki.lifecycle,
 					rendererRuntime: RendererRuntime,

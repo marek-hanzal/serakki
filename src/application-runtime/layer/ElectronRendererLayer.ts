@@ -1,3 +1,4 @@
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect, Layer } from "effect";
 import { EditorLayer } from "~/authoring-session/layer/EditorLayer";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
@@ -11,10 +12,8 @@ import { ProjectRepository } from "~/project-authoring/service/ProjectRepository
 import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
 import { createElectronEditorBuildRepositoryFx } from "~/editor-build/fx/createElectronEditorBuildRepositoryFx";
 import { createElectronProjectRepositoryFx } from "~/project-authoring/fx/createElectronProjectRepositoryFx";
-import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
 import { createElectronSerapackStorageFx } from "~/serapack-catalog/fx/createElectronSerapackStorageFx";
@@ -28,7 +27,6 @@ import { EditorProjectDirectories } from "~/project-authoring/service/EditorProj
 import { createElectronEditorProjectDirectoriesFx } from "~/project-authoring/fx/createElectronEditorProjectDirectoriesFx";
 import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
 import { createElectronEditorMcpFx } from "~/authoring-mcp/fx/createElectronEditorMcpFx";
-import { createElectronEditorMcpBoardBridgeFx } from "~/authoring-mcp/fx/createElectronEditorMcpBoardBridgeFx";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { createElectronEditorResourceFilesFx } from "~/resource-authoring/fx/createElectronEditorResourceFilesFx";
 import { EditorResourceSourcePath } from "~/resource-authoring/service/EditorResourceSourcePath";
@@ -212,25 +210,7 @@ const PreferencesLayer = Layer.mergeAll(
 	),
 );
 
-// The native producer depends on the shared Board Layer, so Scope closes its
-// streams and cancels admitted requests before the Board authority is released.
-const EditorMcpBoardBridgeLayer = Layer.effectDiscard(
-	Effect.gen(function* () {
-		const owner = yield* EditorBoardGameResource;
-		const api = typeof window === "undefined" ? undefined : window.serakki?.editorMcp;
-		if (api?.onBoardCommandFn === undefined) return;
-		yield* Effect.acquireRelease(
-			createElectronEditorMcpBoardBridgeFx({
-				api,
-				owner,
-				runEffectFn: (effect, options) => RendererRuntime.runPromise(effect, options),
-			}),
-			(bridge) => bridge.shutdownFx,
-		);
-	}),
-);
-
-const EditorDesktopLayer = Layer.merge(EditorCapabilitiesLayer, EditorMcpBoardBridgeLayer).pipe(
+const EditorDesktopLayer = EditorCapabilitiesLayer.pipe(
 	Layer.provideMerge(EditorLayer),
 	Layer.provideMerge(RendererPlatformCapabilitiesLayer),
 	Layer.provideMerge(Layer.effect(ProjectResourceUrls, createElectronProjectResourceUrlsFx())),

@@ -1,6 +1,9 @@
 import { Effect } from "effect";
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 
+import type { EditorUnsavedChangesService } from "~/authoring-session/service/EditorUnsavedChanges";
+import type { ProjectWriteAdmissionService } from "~/project-authoring/service/ProjectWriteAdmission";
+
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
@@ -12,6 +15,24 @@ export interface EditorMcpBoardBridge {
 	readonly shutdownFx: Effect.Effect<void>;
 }
 
+interface BoardRouter {
+	readonly state: {
+		readonly status: string;
+		readonly matches: ReadonlyArray<{
+			readonly routeId: string;
+			readonly params: object;
+			readonly status: string;
+		}>;
+	};
+	readonly navigate: (options: {
+		readonly to: "/editor/$projectId/board";
+		readonly ignoreBlocker: true;
+		readonly params: {
+			readonly projectId: string;
+		};
+	}) => Promise<unknown>;
+}
+
 export namespace createElectronEditorMcpBoardBridgeFx {
 	export interface Props {
 		readonly api: Pick<
@@ -19,6 +40,9 @@ export namespace createElectronEditorMcpBoardBridgeFx {
 			"onBoardCommandFn" | "respondBoardCommandFn" | "onBoardCommandCancelFn"
 		>;
 		readonly owner: Pick<EditorBoardGameResource, "runCommandsFx">;
+		readonly router: BoardRouter;
+		readonly unsavedChanges: Pick<EditorUnsavedChangesService, "requestLeaveFn">;
+		readonly writeAdmission: Pick<ProjectWriteAdmissionService, "isNavigationBlockedFn">;
 		readonly runEffectFn: (
 			effect: Effect.Effect<BoardCommandBatchResult, unknown, ProjectRepository>,
 			options: {
@@ -31,58 +55,146 @@ export namespace createElectronEditorMcpBoardBridgeFx {
 /** Owns native Board request admission, cancellation and transport response settlement. */
 export const createElectronEditorMcpBoardBridgeFx = Effect.fn(
 	"createElectronEditorMcpBoardBridgeFx",
-)(({ api, owner, runEffectFn }: createElectronEditorMcpBoardBridgeFx.Props) =>
-	Effect.gen(function* () {
-		const activeCommands = new Map<string, AbortController>();
-		const unsubscribeFn = yield* Effect.sync(() =>
-			api.onBoardCommandFn((request) => {
-				const controller = new AbortController();
-				activeCommands.set(request.id, controller);
-				void runEffectFn(
-					Effect.gen(function* () {
-						const input = BoardCommandSchema.parse({
-							commands: request.commands,
-						});
-						const project = yield* readProjectFx({
-							projectId: request.projectId,
-						});
-						return yield* owner.runCommandsFx(project, input.commands);
-					}),
-					{
-						signal: controller.signal,
-					},
-				)
-					.then(
-						(result) =>
-							api.respondBoardCommandFn({
-								id: request.id,
-								result,
-							}),
-						(cause) =>
-							api.respondBoardCommandFn({
-								id: request.id,
-								error: cause instanceof Error ? cause.message : String(cause),
-							}),
+)(
+	({
+		api,
+		owner,
+		router,
+		unsavedChanges,
+		writeAdmission,
+		runEffectFn,
+	}: createElectronEditorMcpBoardBridgeFx.Props) =>
+		Effect.gen(function* () {
+			const ownsProjectFn = (state: BoardRouter["state"], projectId: string) =>
+				state.matches.some(
+					(match) =>
+						match.routeId === "/editor/$projectId" &&
+						"projectId" in match.params &&
+						match.params.projectId === projectId &&
+						match.status === "success",
+				);
+			const isBoardOpenFn = (state: BoardRouter["state"], projectId: string) =>
+				state.matches.some(
+					(match) =>
+						match.routeId === "/editor/$projectId/board" &&
+						"projectId" in match.params &&
+						match.params.projectId === projectId &&
+						match.status === "success",
+				);
+			const assertCurrentProjectFx = (projectId: string) =>
+				Effect.suspend(() => {
+					if (router.state.status === "pending")
+						return Effect.fail(
+							new Error(
+								"Editor navigation is already in progress. Retry once it settles.",
+							),
+						);
+					if (!ownsProjectFn(router.state, projectId))
+						return Effect.fail(
+							new Error("This project is no longer open in the Editor."),
+						);
+					return Effect.void;
+				});
+			const openBoardFx = Effect.fn("EditorMcpBoardBridge.openBoardFx")(function* (
+				projectId: string,
+			) {
+				yield* assertCurrentProjectFx(projectId);
+				if (isBoardOpenFn(router.state, projectId)) return;
+				if (writeAdmission.isNavigationBlockedFn())
+					return yield* Effect.fail(
+						new Error(
+							"Editor Board navigation is blocked by a project operation. No Board commands ran.",
+						),
+					);
+				const allowed = yield* Effect.tryPromise({
+					try: () => unsavedChanges.requestLeaveFn(),
+					catch: (cause) => cause,
+				});
+				if (!allowed)
+					return yield* Effect.fail(
+						new Error("Editor Board navigation was cancelled. No Board commands ran."),
+					);
+				yield* assertCurrentProjectFx(projectId);
+				if (writeAdmission.isNavigationBlockedFn())
+					return yield* Effect.fail(
+						new Error(
+							"Editor Board navigation is blocked by a project operation. No Board commands ran.",
+						),
+					);
+				// The shared leave decision and live write admission have just allowed this transition.
+				// Re-running the history blocker would leave Router's commit Promise pending on rejection.
+				yield* Effect.tryPromise({
+					try: () =>
+						router.navigate({
+							to: "/editor/$projectId/board",
+							params: {
+								projectId,
+							},
+							ignoreBlocker: true,
+						}),
+					catch: (cause) => cause,
+				});
+				yield* assertCurrentProjectFx(projectId);
+				if (!isBoardOpenFn(router.state, projectId))
+					return yield* Effect.fail(
+						new Error(
+							"Editor Board navigation did not finish successfully. No Board commands ran.",
+						),
+					);
+			});
+			const activeCommands = new Map<string, AbortController>();
+			const unsubscribeFn = yield* Effect.sync(() =>
+				api.onBoardCommandFn((request) => {
+					const controller = new AbortController();
+					activeCommands.set(request.id, controller);
+					void runEffectFn(
+						Effect.gen(function* () {
+							const input = BoardCommandSchema.parse({
+								commands: request.commands,
+							});
+
+							yield* openBoardFx(request.projectId);
+							// A successful Save during navigation may have published a newer revision.
+							const project = yield* readProjectFx({
+								projectId: request.projectId,
+							});
+							return yield* owner.runCommandsFx(project, input.commands);
+						}),
+						{
+							signal: controller.signal,
+						},
 					)
-					.finally(() => activeCommands.delete(request.id));
-			}),
-		);
-		const unsubscribeCancelFn = yield* Effect.sync(() =>
-			api.onBoardCommandCancelFn((id) => activeCommands.get(id)?.abort()),
-		).pipe(
-			Effect.onError(() =>
-				Effect.sync(() => {
+						.then(
+							(result) =>
+								api.respondBoardCommandFn({
+									id: request.id,
+									result,
+								}),
+							(cause) =>
+								api.respondBoardCommandFn({
+									id: request.id,
+									error: cause instanceof Error ? cause.message : String(cause),
+								}),
+						)
+						.finally(() => activeCommands.delete(request.id));
+				}),
+			);
+			const unsubscribeCancelFn = yield* Effect.sync(() =>
+				api.onBoardCommandCancelFn((id) => activeCommands.get(id)?.abort()),
+			).pipe(
+				Effect.onError(() =>
+					Effect.sync(() => {
+						unsubscribeFn();
+						for (const command of activeCommands.values()) command.abort();
+					}),
+				),
+			);
+			return {
+				shutdownFx: Effect.sync(() => {
 					unsubscribeFn();
+					unsubscribeCancelFn();
 					for (const command of activeCommands.values()) command.abort();
 				}),
-			),
-		);
-		return {
-			shutdownFx: Effect.sync(() => {
-				unsubscribeFn();
-				unsubscribeCancelFn();
-				for (const command of activeCommands.values()) command.abort();
-			}),
-		} satisfies EditorMcpBoardBridge;
-	}),
+			} satisfies EditorMcpBoardBridge;
+		}),
 );

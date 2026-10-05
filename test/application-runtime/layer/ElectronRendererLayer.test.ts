@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 
-import { Effect, Exit, ManagedRuntime } from "effect";
+import { Effect, ManagedRuntime, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
+import { createElectronEditorMcpBoardBridgeFx } from "~/authoring-mcp/fx/createElectronEditorMcpBoardBridgeFx";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
 import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
@@ -62,6 +64,31 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 		},
 	},
 }));
+const startBridgeFx = Effect.gen(function* () {
+	const owner = yield* EditorBoardGameResource;
+	return yield* Effect.acquireRelease(
+		createElectronEditorMcpBoardBridgeFx({
+			api: window.serakki.editorMcp,
+			owner,
+			unsavedChanges: {
+				requestLeaveFn: async () => true,
+			},
+			writeAdmission: {
+				isNavigationBlockedFn: () => false,
+			},
+			router: {
+				state: {
+					status: "idle",
+					matches: [],
+				},
+				navigate: async () => undefined,
+			},
+			runEffectFn: (effect, options) => RendererRuntime.runPromise(effect, options),
+		}),
+		(bridge) => bridge.shutdownFx,
+	);
+});
+
 afterEach(() => {
 	lifecycle.events.length = 0;
 	lifecycle.signals.length = 0;
@@ -93,6 +120,9 @@ it("shares admission and closes native producers and requests before its one sha
 	const runtime = ManagedRuntime.make(ElectronRendererLayer);
 	try {
 		const owner = runtime.runSync(EditorBoardGameResource);
+		await runtime.runPromise(
+			startBridgeFx.pipe(Effect.provideService(Scope.Scope, runtime.scope)),
+		);
 		expect(RendererAtomRegistry.get(EditorBoardGameResourceOwnerAtom)).toBe(owner);
 		const admission = runtime.runSync(ProjectWriteAdmission);
 		const releaseFx = runtime.runSync(
@@ -147,8 +177,15 @@ it("rolls back a partly registered native bridge and releases the shared Board e
 	});
 	const runtime = ManagedRuntime.make(ElectronRendererLayer);
 	try {
-		const exit = runtime.runSyncExit(EditorBoardGameResource);
-		expect(Exit.isFailure(exit)).toBe(true);
+		await expect(
+			runtime.runPromise(
+				startBridgeFx.pipe(Effect.provideService(Scope.Scope, runtime.scope)),
+			),
+		).rejects.toThrow("Cancel subscription failed.");
+		expect(lifecycle.events).toEqual([
+			"request-stream-closed",
+		]);
+		await runtime.dispose();
 		expect(lifecycle.events).toEqual([
 			"request-stream-closed",
 			"board-shutdown",
