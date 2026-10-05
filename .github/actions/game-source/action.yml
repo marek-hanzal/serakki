@@ -32,7 +32,7 @@ runs:
           .split("\0")
           .filter((entry) => /\t[^\t]+\/(?:artwork|image)\/[^/]+\.avif$|\t[^\t]+\/(?:music|sfx)\/[^/]+\.ogg$/u.test(entry));
         const hash = createHash("sha256").update(entries.join("\0")).digest("hex");
-        console.log(`key=source-media-v1-${project}-${hash}`);
+        console.log(`key=source-media-${project}-${hash}`);
         console.log(`has-media=${entries.length !== 0}`);
         NODE
 

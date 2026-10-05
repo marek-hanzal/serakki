@@ -10,8 +10,9 @@ delete lock.version;
 delete lock.packages[""].version;
 
 const fingerprint = createHash("sha256")
-	// Bump this epoch when argc install changes its npm ci policy.
-	.update("npm-ci-v1\0")
+	// Include the dependency setup and normalization owners instead of a manual generation.
+	.update(await readFile(new URL("action.yml", import.meta.url)))
+	.update(await readFile(new URL(import.meta.url)))
 	.update(JSON.stringify(manifest))
 	.update("\0")
 	.update(JSON.stringify(lock))

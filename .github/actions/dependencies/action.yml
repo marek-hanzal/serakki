@@ -41,6 +41,9 @@ runs:
     - name: Install repository toolchain
       if: inputs.lookup-only != 'true' || steps.cache.outputs.cache-hit != 'true'
       uses: jdx/mise-action@3c2e0cf82a5b2e5249f0d3635a4d83d0ae861518 # v4.2.5
+      with:
+        cache_key_prefix: mise
+        cache_save: ${{ inputs.save }}
 
     - name: Install dependencies
       if: steps.cache.outputs.cache-hit != 'true'
