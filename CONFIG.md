@@ -50,7 +50,7 @@ CLI resource import is a supported exception to the external-edit restriction: w
 
 There is no free-form recursive JSON-fragment grammar. JSON outside the exact root and item paths is excluded from gameplay assembly; resource sidecars have their own strict metadata validation, and a missing/invalid marker, schema, root, path identity, or reference is a diagnostic.
 
-Generated `schema.json` and MCP `schema_json` publish representable Config admission rules, including `uniqueItems` for Music playlist IDs. `x-serakki-canonical-validation` marks local checks that standard JSON Schema cannot express: unique initial Space assignments, unique Template UIDs and Quantity `max >= min`. These checks remain in their owning schemas and run during canonical parsing; a structural JSON Schema match alone does not prove complete admission.
+Generated `schema.json` and MCP `schema_json` publish representable Config admission rules, including `uniqueItems` for Music playlist IDs. `x-serakki-canonical-validation` marks local checks that standard JSON Schema cannot express: unique initial Space assignments, unique Template UIDs and Quantity `max >= min`. These checks remain in their owning schemas and run during canonical parsing; a structural JSON Schema match alone does not prove complete admission. MCP schema names identify one authored contract across bundles; the catalog publishes named references without comparing definitions. `schema_json` responses, including optional reference expansion, are bounded to 64 KiB of UTF-8 JSON. An oversized response fails with instructions to lower `resolveDepth` or read referenced schemas separately.
 
 ## Compile and pack
 

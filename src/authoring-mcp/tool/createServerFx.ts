@@ -497,9 +497,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 			// per listener factory, not per request/server or across listener lifetimes.
 			const schemas = yield* Effect.try({
 				try: () => {
-					// Electron and Start evaluate some source schemas in separate bundles.
-					// Keep Zod's canonical ID map while inlining the duplicate instances
-					// referenced by the other bundle, with their metadata intact.
+					// Registry names own schema identity across Electron and Start bundles.
+					// Each ID emits one document; other instances reference that same document.
 					const catalog = z.registry<{
 						id?: string;
 					}>();
@@ -507,60 +506,33 @@ export const createServerFx = Effect.fn("createServerFx")(
 						catalog.add(schema, {
 							id,
 						});
-					const comparisonMetadata = new Proxy(z.globalRegistry, {
+					const references = new Proxy(catalog, {
 						get(target, property, receiver) {
 							if (property !== "get") return Reflect.get(target, property, receiver);
 							return (schema: z.core.$ZodType) => {
-								const value = target.get(schema);
-								if (value?.id === undefined) return value;
-								const withoutId = {
-									...value,
-								};
-								delete withoutId.id;
-								return withoutId;
+								const id = z.globalRegistry.get(schema)?.id;
+								return id !== undefined && target._idmap.has(id)
+									? {
+											id,
+										}
+									: undefined;
 							};
 						},
 					});
-					const shapes = new WeakMap<z.core.$ZodType, string>();
+					// External references carry registry IDs. Metadata keeps the authored
+					// constraints and annotations without assigning IDs to individual instances.
 					const metadata = new Proxy(z.globalRegistry, {
 						get(target, property, receiver) {
 							if (property !== "get") return Reflect.get(target, property, receiver);
 							return (schema: z.core.$ZodType) => {
 								const value = target.get(schema);
 								if (value?.id === undefined) return value;
-								const canonical = catalog._idmap.get(value.id);
-								if (canonical === undefined || canonical === schema) return value;
-								for (const candidate of [
-									schema,
-									canonical,
-								]) {
-									if (shapes.has(candidate)) continue;
-									shapes.set(
-										candidate,
-										JSON.stringify(
-											z.toJSONSchema(candidate, {
-												io: "input",
-												metadata: comparisonMetadata,
-												reused: "inline",
-												target: "draft-2020-12",
-												unrepresentable: "any",
-											}),
-										),
-									);
-								}
-								if (shapes.get(schema) !== shapes.get(canonical))
-									throw new Error(
-										`Conflicting schema id ${JSON.stringify(value.id)}.`,
-									);
-								const duplicate = {
-									...value,
-								};
-								delete duplicate.id;
-								return duplicate;
+								const { id: _id, ...annotations } = value;
+								return annotations;
 							};
 						},
 					});
-					return z.toJSONSchema(catalog, {
+					return z.toJSONSchema(references, {
 						io: "input",
 						metadata,
 						reused: "inline",
@@ -844,7 +816,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read one JSON Schema by its exact case-sensitive Zod registry ID. Optional resolveDepth (integer 0–2, default 0) expands that many registered $ref edges, independently in each branch. Cycles, unknown references and references at the depth limit remain as $ref. Local fragment references in embedded schemas retain their original resource ID. Depth limits nesting, not total response size. This tool does not require an open project.",
+							"Read one JSON Schema by its exact case-sensitive Zod registry ID. Optional resolveDepth (integer 0–2, default 0) expands that many registered $ref edges, independently in each branch. Cycles, unknown references and references at the depth limit remain as $ref. Local fragment references in embedded schemas retain their original resource ID. Responses are limited to 64 KiB of UTF-8 JSON, including expansion. If the limit is exceeded, request a lower resolveDepth or read remaining $ref IDs separately. This tool does not require an open project.",
 						inputSchema: SchemaJsonInputSchema,
 					},
 					async ({ id, resolveDepth }) =>

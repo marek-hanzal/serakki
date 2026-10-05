@@ -1,7 +1,9 @@
+import { Buffer } from "node:buffer";
 import { Effect } from "effect";
 
-// ItemSchema reaches megabytes at deeper expansion; callers can read remaining refs separately.
+// Reference expansion and UTF-8 output share one bounded schema response.
 export const schemaDetailResolveDepthLimit = 2;
+const schemaDetailByteLimit = 64 * 1024;
 
 const schemaMaps = new Set([
 	"$defs",
@@ -31,85 +33,149 @@ const schemaChildren = new Set([
 const isObjectFn = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** Depth counts reference edges only. The ancestor path is branch-local, so siblings expand independently. */
-const resolveSchemaFn = (
+interface SchemaScope {
+	readonly depth: number;
+	readonly path: ReadonlySet<string>;
+	readonly resourceUid: string;
+	readonly inline: boolean;
+}
+interface JsonToken {
+	readonly text: string;
+	readonly quoted?: boolean;
+}
+
+/** Appends an expanded $ref target without copying the existing allOf siblings. */
+function* schemaArrayTextFn(
+	values: readonly unknown[],
+	schemas: Readonly<Record<string, unknown>>,
+	scope: SchemaScope | undefined,
+	level: number,
+	appended?: {
+		readonly value: unknown;
+		readonly scope: SchemaScope;
+	},
+): Generator<JsonToken> {
+	yield {
+		text: "[",
+	};
+	for (const [index, child] of values.entries()) {
+		yield {
+			text: `${index === 0 ? "" : ","}\n${"  ".repeat(level + 1)}`,
+		};
+		yield* schemaTextFn(child, schemas, scope, level + 1);
+	}
+	if (appended !== undefined) {
+		yield {
+			text: `${values.length === 0 ? "" : ","}\n${"  ".repeat(level + 1)}`,
+		};
+		yield* schemaTextFn(appended.value, schemas, appended.scope, level + 1);
+	}
+	yield {
+		text: `${values.length === 0 && appended === undefined ? "" : `\n${"  ".repeat(level)}`}]`,
+	};
+}
+
+/** Resolves references while emitting JSON tokens, without building an expanded document. */
+function* schemaTextFn(
 	value: unknown,
 	schemas: Readonly<Record<string, unknown>>,
-	depth: number,
-	path: ReadonlySet<string>,
-	resourceUid: string,
-	inline: boolean,
-): unknown => {
-	if (Array.isArray(value))
-		return value.map((child) =>
-			resolveSchemaFn(child, schemas, depth, path, resourceUid, inline),
-		);
-	if (!isObjectFn(value)) return value;
+	scope: SchemaScope | undefined,
+	level = 0,
+	schemaMap = false,
+): Generator<JsonToken> {
+	if (typeof value === "string") {
+		yield {
+			text: value,
+			quoted: true,
+		};
+		return;
+	}
+	if (Array.isArray(value)) {
+		yield* schemaArrayTextFn(value, schemas, scope, level);
+		return;
+	}
+	if (!isObjectFn(value)) {
+		yield {
+			text: JSON.stringify(value) ?? "null",
+		};
+		return;
+	}
 	const ref = value.$ref;
 	const expand =
-		typeof ref === "string" && depth > 0 && !path.has(ref) && Object.hasOwn(schemas, ref);
-	const siblings = Object.fromEntries(
-		Object.entries(value).flatMap(([key, child]) => {
-			if (expand && key === "$ref") return [];
-			// Embedded copies must not register duplicate resource IDs. Local refs retain their original resource scope.
-			if (inline && (key === "$id" || key === "$schema")) return [];
-			if (inline && key === "$ref" && typeof child === "string" && child.startsWith("#"))
-				return [
-					[
-						key,
-						`${resourceUid}${child}`,
-					],
-				];
-			if (schemaMaps.has(key) && isObjectFn(child))
-				return [
-					[
-						key,
-						Object.fromEntries(
-							Object.entries(child).map(([name, schema]) => [
-								name,
-								resolveSchemaFn(schema, schemas, depth, path, resourceUid, inline),
-							]),
-						),
-					],
-				];
-			if (schemaChildren.has(key))
-				return [
-					[
-						key,
-						resolveSchemaFn(child, schemas, depth, path, resourceUid, inline),
-					],
-				];
-			// Defaults, examples, enums and extension values are data, even when they contain a literal $ref.
-			return [
-				[
-					key,
-					child,
-				],
-			];
-		}),
+		scope !== undefined &&
+		!schemaMap &&
+		typeof ref === "string" &&
+		scope.depth > 0 &&
+		!scope.path.has(ref) &&
+		Object.hasOwn(schemas, ref);
+	const expandedScope = expand
+		? {
+				depth: scope.depth - 1,
+				path: new Set([
+					...scope.path,
+					ref,
+				]),
+				resourceUid: ref,
+				inline: true,
+			}
+		: undefined;
+	const entries = Object.entries(value).filter(
+		([key, child]) =>
+			child !== undefined &&
+			!(expand && key === "$ref") &&
+			!(scope?.inline && !schemaMap && (key === "$id" || key === "$schema")),
 	);
-	if (!expand) return siblings;
-	const resolved = resolveSchemaFn(
-		schemas[ref],
-		schemas,
-		depth - 1,
-		new Set([
-			...path,
-			ref,
-		]),
-		ref,
-		true,
-	);
-	if (Object.keys(siblings).length === 0) return resolved;
-	// $ref siblings are conjunctive; object spread would overwrite constraints. Keep unevaluated* at the outer scope.
-	return {
-		...siblings,
-		allOf: [
-			...(Array.isArray(siblings.allOf) ? siblings.allOf : []),
-			resolved,
-		],
+	if (expandedScope !== undefined && entries.length === 0) {
+		yield* schemaTextFn(schemas[expandedScope.resourceUid], schemas, expandedScope, level);
+		return;
+	}
+	if (expand && !entries.some(([key]) => key === "allOf"))
+		entries.push([
+			"allOf",
+			undefined,
+		]);
+	yield {
+		text: "{",
 	};
-};
+	for (const [index, [key, child]] of entries.entries()) {
+		yield {
+			text: `${index === 0 ? "" : ","}\n${"  ".repeat(level + 1)}`,
+		};
+		yield {
+			text: key,
+			quoted: true,
+		};
+		yield {
+			text: ": ",
+		};
+		if (key === "allOf" && expandedScope !== undefined) {
+			// $ref siblings are conjunctive. Preserve their scope, including unevaluated*.
+			yield* schemaArrayTextFn(Array.isArray(child) ? child : [], schemas, scope, level + 1, {
+				value: schemas[expandedScope.resourceUid],
+				scope: expandedScope,
+			});
+		} else if (schemaMap) {
+			yield* schemaTextFn(child, schemas, scope, level + 1);
+		} else if (scope !== undefined && schemaMaps.has(key) && isObjectFn(child)) {
+			yield* schemaTextFn(child, schemas, scope, level + 1, true);
+		} else if (scope !== undefined && schemaChildren.has(key)) {
+			yield* schemaTextFn(child, schemas, scope, level + 1);
+		} else {
+			// Annotation values remain literal data; embedded fragment refs keep their resource scope.
+			const literal =
+				scope?.inline &&
+				key === "$ref" &&
+				typeof child === "string" &&
+				child.startsWith("#")
+					? `${scope.resourceUid}${child}`
+					: child;
+			yield* schemaTextFn(literal, schemas, undefined, level + 1);
+		}
+	}
+	yield {
+		text: `${entries.length === 0 ? "" : `\n${"  ".repeat(level)}`}}`,
+	};
+}
 
 /** Reads from the HTTP factory catalog without generating schemas or changing their constraints. */
 export const readSchemaDetailTextFx = Effect.fn("readSchemaDetailTextFx")(
@@ -126,22 +192,31 @@ export const readSchemaDetailTextFx = Effect.fn("readSchemaDetailTextFx")(
 					);
 				if (!Object.hasOwn(schemas, id))
 					throw new Error(`Schema ${JSON.stringify(id)} is not registered.`);
-				return JSON.stringify(
-					resolveDepth === 0
-						? schemas[id]
-						: resolveSchemaFn(
-								schemas[id],
-								schemas,
-								resolveDepth,
-								new Set([
-									id,
-								]),
-								id,
-								false,
-							),
-					null,
-					2,
-				);
+				const chunks: string[] = [];
+				let bytes = 0;
+				const scope = {
+					depth: resolveDepth,
+					path: new Set([
+						id,
+					]),
+					resourceUid: id,
+					inline: false,
+				};
+				for (const token of schemaTextFn(schemas[id], schemas, scope)) {
+					// Check raw strings before escaping, so a large annotation cannot allocate a huge token.
+					if (Buffer.byteLength(token.text, "utf8") > schemaDetailByteLimit - bytes)
+						throw new Error(
+							"Schema response exceeds 64 KiB. Use a lower resolveDepth or read remaining $ref IDs separately.",
+						);
+					const text = token.quoted ? JSON.stringify(token.text) : token.text;
+					bytes += Buffer.byteLength(text, "utf8");
+					if (bytes > schemaDetailByteLimit)
+						throw new Error(
+							"Schema response exceeds 64 KiB. Use a lower resolveDepth or read remaining $ref IDs separately.",
+						);
+					chunks.push(text);
+				}
+				return chunks.join("");
 			},
 			catch: (cause) => cause,
 		}),
