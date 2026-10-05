@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "m2vyde4ms688cb0nht5fse6p",
+		"title": "Extinguished Fire Ring",
+		"description": "The campfire has burned out. The stones stay; the firewood is gone.",
+		"keywords": "homepage home demo campfire",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"embers"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

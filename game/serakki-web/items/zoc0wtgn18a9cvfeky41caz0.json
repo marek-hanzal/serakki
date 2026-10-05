@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zoc0wtgn18a9cvfeky41caz0",
+		"title": "Secret Pillow",
+		"description": "A soft place to hide some loose change.",
+		"keywords": "homepage home demo campfire puppy secret",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ztbonhywedoqgmicl8cs9s17"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

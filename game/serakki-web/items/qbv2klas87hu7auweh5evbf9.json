@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "qbv2klas87hu7auweh5evbf9",
+		"title": "Curious Puppy",
+		"description": "Looks trustworthy. Probably likes pillows.",
+		"keywords": "homepage home demo campfire puppy secret",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"puppy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

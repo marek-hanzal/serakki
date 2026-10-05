@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ywkzczx3u03bbd0epskakt1n",
+		"title": "Pillow Fluff",
+		"description": "The pillow has been professionally dismantled. By a puppy.",
+		"keywords": "homepage home demo puppy secret",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"fhhxmuy75p5rikp1cnagmpgv"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

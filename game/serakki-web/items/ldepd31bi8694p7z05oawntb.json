@@ -1,0 +1,29 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ldepd31bi8694p7z05oawntb",
+		"title": "Pocket Change",
+		"description": "Try hiding this loose change in the pillow.",
+		"keywords": "homepage home demo campfire puppy secret",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qourb40ah1634ub0w9xmicue"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "zoc0wtgn18a9cvfeky41caz0"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "lypnthu2englrpiffxrq97zw"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

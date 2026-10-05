@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "n31j5lvwmiwct63x5ce2c54n",
+		"title": "Prepared Campfire",
+		"description": "The wood is ready. Drop Flint and Steel onto it to start the fire.",
+		"keywords": "homepage home demo campfire puppy secret",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"campfire"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

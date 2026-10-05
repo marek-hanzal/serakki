@@ -115,14 +115,6 @@ export function PlayInvitation() {
 						))}
 					</g>
 				</svg>
-				<ArtworkImage
-					className="curiosity-paper"
-					src={readWebsiteResourceUrlFn("paper")}
-					width="512"
-					height="512"
-					loading="lazy"
-					alt=""
-				/>
 				<div className="curiosity-camp">
 					<ArtworkImage
 						className="curiosity-firewood"

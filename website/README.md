@@ -51,7 +51,7 @@ linking to the city's official English tourist website on desktop and mobile.
 `home/ui/DesktopHome.tsx` owns the desktop journey:
 
 1. A composed “What… …if?” hero and its illustrated portal. “Merge. Craft. Build. Discover.” states the core activities below the brand. Three equal plum Mini installer buttons occupy a compact paper panel at its foot, with a faint blurred Packed Tent behind them.
-2. A centered “…why?” on plum, with changing cats beside it, links the download panel to the next paper scene with two compact experiments: spark/firewood and Puppy/Fawn, with changing companions.
+2. A centered “…why?” on plum, with changing cats beside it, links the download panel to the next paper scene with two compact experiments: chopping and lighting a campfire that burns for three seconds before leaving ash and an extinguished fire ring, and a puppy tearing a sewn pillow for two seconds before dropping cotton wool and two coins, with changing companions.
 3. A compact illustrated chain: grain field → windmill → bakery → fresh bread basket, with short action captions and static arrows between the steps.
 4. A full-game Serakki poster on warm plum with an oversized, blurred Industrial Portal across its background. A large product heading and the pink-maned unicorn rise above the unchanged 700px Board; a treasure chest, haunted castle and architect's studio illustrate the original Serakki experience, planned DLC and the included Editor. The lead accents “complete” and “further”; short descriptions explain one complex base-game world, dungeon/puzzle discoveries and free seasonal versus paid DLC. A centered “Coming to Steam” announcement with static gears and “In development” occupies the footer strip. It has no button surface, interaction or store link.
 5. The canonical production panel and its scroll-reactive bear, without decorative stitches.
@@ -129,7 +129,7 @@ Its four ordered slots select exact Item Titles `discovery-01` through
 `discovery-04`; compiled descriptions, default Artwork layers and scale supply
 the gallery. It starts no gameplay session.
 
-The curiosity scene adds a static paper prop, a campfire/firewood/lantern vignette
+The curiosity scene adds a campfire/firewood/lantern vignette
 and small sketch marks around the existing Boards and changing companions. The
 props use already packed resources, introduce no runtime, and leave Board input
 exposed. The two small Boards are independent sessions;
@@ -437,7 +437,7 @@ are interchangeable normal/corrupted poses.
 
 There are no authored UID maps for boards or lines. The website names its own slots:
 
-- Exactly one Template title per slot: `home-01`, `home-02`, `gameplay`, `editor`.
+- Exactly one Template title per slot: `home-01`, `home-02`, `gameplay`.
   Titles select the Template; its UID remains the runtime identity.
 - One production Template titled `line`, placing Item UID `line` exactly once.
   Its description and canonical Lines supply the production panel.
@@ -455,7 +455,8 @@ Editor, then rebuild. Changing a required Image Title changes its page binding.
 Each Board and production session selects its bound Template while retaining the
 full packed Item catalog. Sessions are independent. Production reuses the exact
 Item Detail controls and engine commands. The browser Editor uses the same packed
-config/resources in a temporary memory project; saves update its live Board.
+config/resources in a temporary memory project, preserving the project's authored
+start spaces. It requires no named `editor` Template; saves update its live Board.
 
 `/editor-demo/` is a separate internal static document, excluded from indexing and
 the public sitemap. Its own Vite/TypeScript entry, Renderer Runtime, Atom registry,

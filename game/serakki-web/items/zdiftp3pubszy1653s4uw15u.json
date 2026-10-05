@@ -1,0 +1,29 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zdiftp3pubszy1653s4uw15u",
+		"title": "Chopped Firewood",
+		"description": "Drop onto the empty stone fire ring to prepare a campfire.",
+		"keywords": "homepage home demo campfire puppy secret",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"firewood"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "x6imb22ns8s9hz6w0j15ffjp"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "n31j5lvwmiwct63x5ce2c54n"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

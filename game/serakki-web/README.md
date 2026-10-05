@@ -20,16 +20,24 @@ The gallery consumes compiled Item titles, default Artwork layers and scale.
 
 The website selects exactly one Template with each title:
 
-- `home-01`: the spark/firewood experiment.
-- `home-02`: the Puppy/Fawn experiment.
+- `home-01`: Axe on Wood makes Firewood; Firewood on the empty fire ring prepares
+  a Campfire; Flint and Steel on that Campfire lights it. The fire burns for three
+  seconds of Board time, then leaves an extinguished fire ring and one pile of
+  ash. Tools survive their use.
+- `home-02`: Coins in a Pillow, Needle on that stuffed pillow, then the sewn
+  Pillow on the Puppy. The puppy tears it for two seconds of Board time, then
+  returns to its normal state and drops two tufts of cotton wool and two coins.
+  This compact adaptation uses Serakki's original hidden-coins pillow artwork.
 - `gameplay`: the larger experience. The page reserves a 700 × 500px frame for
   the Ghost Inn's eight columns and six rows. The owner resizes and fills the actual Template;
   the website preserves authored dimensions and content.
-- `editor`: the browser Editor's initial Template.
 - `line`: the production Template. Place Item UID `line` exactly once alongside
   its supplies. That Item owns the real production Lines; successful job start
   for Line UID `line-start` triggers the healthy bear. Display titles remain
   player-facing copy and do not identify the production root or event.
+
+The browser Editor loads the complete project and its authored start spaces. It
+requires no Template titled `editor`.
 
 There are no board or line UID maps in Introduction. Template UIDs retain their
 runtime identity; titles identify the web slots. Other Templates may remain in

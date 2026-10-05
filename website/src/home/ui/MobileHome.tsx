@@ -311,14 +311,6 @@ function MobileCuriosity() {
 					loading="lazy"
 					alt=""
 				/>
-				<ArtworkImage
-					className="mobile-curiosity-paper"
-					src={readWebsiteResourceUrlFn("paper")}
-					width="512"
-					height="512"
-					loading="lazy"
-					alt=""
-				/>
 			</div>
 		</section>
 	);

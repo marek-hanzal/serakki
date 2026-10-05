@@ -29,46 +29,28 @@
 			"height": 3,
 			"board": [
 				{
-					"x": 2,
-					"y": 0,
-					"itemUid": "flint-and-steel"
-				},
-				{
 					"x": 1,
 					"y": 1,
-					"itemUid": "firewood"
+					"itemUid": "e16c9tz8ts5v9ccz5gwwzx77"
 				},
 				{
 					"x": 2,
 					"y": 1,
-					"itemUid": "embers"
+					"itemUid": "x6imb22ns8s9hz6w0j15ffjp"
 				},
 				{
-					"x": 2,
-					"y": 2,
-					"itemUid": "paper"
+					"x": 0,
+					"y": 1,
+					"itemUid": "emr4t30fqrib8lmjcwuuuind"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "zbbqibkd1lwabrdebjlfl194"
 				}
 			],
 			"uid": "campfire-demo",
 			"title": "home-01"
-		},
-		{
-			"width": 4,
-			"height": 3,
-			"board": [
-				{
-					"x": 1,
-					"y": 1,
-					"itemUid": "water-bucket"
-				},
-				{
-					"x": 2,
-					"y": 1,
-					"itemUid": "empty-well"
-				}
-			],
-			"uid": "water-demo",
-			"title": "Board 03"
 		},
 		{
 			"width": 4,
@@ -114,138 +96,32 @@
 			"title": "line"
 		},
 		{
-			"width": 8,
-			"height": 6,
-			"board": [
-				{
-					"x": 0,
-					"y": 0,
-					"itemUid": "lumber-camp"
-				},
-				{
-					"x": 2,
-					"y": 0,
-					"itemUid": "stonemason-camp"
-				},
-				{
-					"x": 4,
-					"y": 0,
-					"itemUid": "house"
-				},
-				{
-					"x": 1,
-					"y": 2,
-					"itemUid": "editor-workshop"
-				},
-				{
-					"x": 0,
-					"y": 2,
-					"itemUid": "wood"
-				},
-				{
-					"x": 0,
-					"y": 3,
-					"itemUid": "wood"
-				},
-				{
-					"x": 0,
-					"y": 4,
-					"itemUid": "wood"
-				},
-				{
-					"x": 2,
-					"y": 2,
-					"itemUid": "paper"
-				},
-				{
-					"x": 2,
-					"y": 3,
-					"itemUid": "paper"
-				},
-				{
-					"x": 2,
-					"y": 4,
-					"itemUid": "paper"
-				},
-				{
-					"x": 1,
-					"y": 3,
-					"itemUid": "stone"
-				},
-				{
-					"x": 1,
-					"y": 4,
-					"itemUid": "stone"
-				},
-				{
-					"x": 6,
-					"y": 1,
-					"itemUid": "flint-and-steel"
-				},
-				{
-					"x": 5,
-					"y": 2,
-					"itemUid": "firewood"
-				},
-				{
-					"x": 6,
-					"y": 2,
-					"itemUid": "embers"
-				},
-				{
-					"x": 6,
-					"y": 3,
-					"itemUid": "paper"
-				},
-				{
-					"x": 4,
-					"y": 5,
-					"itemUid": "scissors"
-				},
-				{
-					"x": 5,
-					"y": 5,
-					"itemUid": "dirty-brush"
-				},
-				{
-					"x": 6,
-					"y": 5,
-					"itemUid": "bristles"
-				}
-			],
-			"uid": "editor-playground",
-			"title": "editor"
-		},
-		{
 			"width": 4,
 			"height": 3,
 			"board": [
 				{
 					"x": 1,
 					"y": 1,
-					"itemUid": "puppy"
+					"itemUid": "zoc0wtgn18a9cvfeky41caz0"
 				},
 				{
 					"x": 2,
 					"y": 1,
-					"itemUid": "fawn"
+					"itemUid": "qbv2klas87hu7auweh5evbf9"
+				},
+				{
+					"x": 0,
+					"y": 1,
+					"itemUid": "ldepd31bi8694p7z05oawntb"
+				},
+				{
+					"x": 1,
+					"y": 0,
+					"itemUid": "itpbnm1c824tgpx452j5stoo"
 				}
 			],
 			"uid": "9b3713a1-26ae-4c35-87dd-ba2d3e5e85f3",
 			"title": "home-02"
-		},
-		{
-			"width": 5,
-			"height": 3,
-			"board": [
-				{
-					"x": 1,
-					"y": 1,
-					"itemUid": "healing-complete"
-				}
-			],
-			"uid": "4b17d981-405e-4fff-a330-82251329650d",
-			"title": "Board 02"
 		},
 		{
 			"width": 8,

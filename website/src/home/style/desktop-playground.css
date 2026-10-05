@@ -145,17 +145,6 @@
 		stroke: var(--color-muted-paper);
 		opacity: 0.4;
 	}
-	.curiosity-paper {
-		position: absolute;
-		z-index: 1;
-		left: -24px;
-		top: 106px;
-		width: 124px;
-		height: 124px;
-		transform: rotate(-24deg);
-		filter: drop-shadow(0 8px 10px #28192e18);
-		pointer-events: none;
-	}
 	.curiosity-camp {
 		position: absolute;
 		z-index: 3;

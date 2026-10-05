@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ud0z5g5c8cda6wsl9tk9o9mk",
+		"title": "Campfire Ash",
+		"description": "The fire is out. A little ash is all that is left of the wood.",
+		"keywords": "homepage home demo campfire",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ash"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

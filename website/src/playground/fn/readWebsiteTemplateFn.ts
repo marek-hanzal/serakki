@@ -5,7 +5,6 @@ export const websiteBoardSlots = [
 	"home-01",
 	"home-02",
 	"gameplay",
-	"editor",
 ] as const;
 export type WebsiteBoardSlot = (typeof websiteBoardSlots)[number];
 
