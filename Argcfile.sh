@@ -979,11 +979,15 @@ website:dev() {
 	(cd website && vite --host 127.0.0.1 --port 4173 --strictPort)
 }
 
-# @cmd Prerender and typecheck the static website
-website:build() {
+build_website() {
 	website:prepare || return $?
 	(cd website && vite build)
 	(cd website && vite build --config editor-demo.vite.config.ts)
+}
+
+# @cmd Prerender and typecheck the static website
+website:build() {
+	build_website
 	tsc -p website/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p website/tsconfig.editor-demo.json --noEmit --noUnusedLocals --noUnusedParameters
 }
@@ -1095,7 +1099,7 @@ platform-check() {
 check() {
 	format_check
 	lint_check
-	website:build
+	build_website
 	translations:check
 	typecheck
 	build_desktop

@@ -12,11 +12,15 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Identify installed media dependencies
+      id: dependencies
+      shell: bash
+      run: printf 'fingerprint=%s\n' "$(node .github/actions/dependencies/fingerprint.mjs)" >> "$GITHUB_OUTPUT"
     - name: Restore prepared website visuals
       id: media
       uses: actions/cache/restore@v6
       with:
         path: .out/cache/website-media
-        key: website-media-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'package-lock.json') }}-${{ hashFiles('game/serakki-web/artwork/*.avif', 'game/serakki-web/image/*.avif', 'game/serakki-web/game.json', 'src/game-config-resource/**', 'website/build/fx/prepareWebsiteFx.ts', 'website/build/fx/writeWebsiteMediaFx.ts') }}
+        key: website-media-${{ runner.os }}-${{ runner.arch }}-${{ steps.dependencies.outputs.fingerprint }}-${{ hashFiles('game/serakki-web/artwork/*.avif', 'game/serakki-web/image/*.avif', 'src/game-config-resource/fx/prepareCachedVisualResourceFx.ts', 'src/game-config-resource/constant/ArtworkLimits.ts', 'website/build/fx/writeWebsiteMediaFx.ts') }}
         restore-keys: |
-          website-media-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'package-lock.json') }}-
+          website-media-${{ runner.os }}-${{ runner.arch }}-${{ steps.dependencies.outputs.fingerprint }}-

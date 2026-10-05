@@ -28,17 +28,8 @@ runs:
       run: |
         node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
         import { createHash } from "node:crypto";
-        import { readFile } from "node:fs/promises";
         import { execFileSync } from "node:child_process";
-        const lock = JSON.parse(await readFile("package-lock.json", "utf8"));
-        // Release stamping changes application versions, not the installed encoder.
-        delete lock.version;
-        delete lock.packages[""].version;
-        const hash = createHash("sha256")
-          .update(JSON.stringify(lock))
-          .update(await readFile("mise.toml"))
-          .digest("hex");
-        console.log(`hash=${hash}`);
+        console.log(`hash=${execFileSync("node", [".github/actions/dependencies/fingerprint.mjs"], { encoding: "utf8" }).trim()}`);
         // Git blob identities allow an exact lookup before downloading authored media.
         const artwork = execFileSync("git", ["ls-tree", "-rz", "HEAD", "--", `${process.env.PROJECT_PATH}/artwork`], { encoding: "utf8" })
           .split("\0")

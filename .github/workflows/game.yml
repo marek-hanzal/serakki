@@ -13,6 +13,7 @@ on:
       - main
     paths:
       - .github/actions/game-source/**
+      - .github/actions/dependencies/**
       - .github/workflows/game.yml
       - Argcfile.sh
       - mise.toml
@@ -50,15 +51,11 @@ concurrency:
 
 jobs:
   game:
-    name: Validate ${{ matrix.project }}
+    name: Validate authored games
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        project: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('[{0}]', toJSON(inputs.project)) || '["serakki", "serakki-mini"]') }}
     env:
-      PROJECT_PATH: game/${{ matrix.project }}
+      PROJECT_PATH: game/${{ inputs.project || 'serakki' }}
     defaults:
       run:
         shell: bash
@@ -72,31 +69,23 @@ jobs:
             !/website/
           sparse-checkout-cone-mode: false
 
-      - name: Prepare game source
+      - name: Prepare repository dependencies
+        uses: ./.github/actions/dependencies
+
+      - name: Prepare selected game source
         uses: ./.github/actions/game-source
         with:
           project: ${{ env.PROJECT_PATH }}
 
-      - name: Install repository toolchain
-        uses: jdx/mise-action@3c2e0cf82a5b2e5249f0d3635a4d83d0ae861518 # v4.2.5
+      - name: Validate selected game
+        run: argc game:validate --project "$PROJECT_PATH" --silent
 
-      - name: Restore dependencies
-        id: dependencies
-        uses: actions/cache/restore@v6
+      - name: Prepare bundled Mini source
+        if: github.event_name != 'workflow_dispatch'
+        uses: ./.github/actions/game-source
         with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'package-lock.json') }}
+          project: game/serakki-mini
 
-      - name: Install dependencies
-        if: steps.dependencies.outputs.cache-hit != 'true'
-        run: ./Argcfile.sh install
-
-      - name: Save dependencies
-        if: steps.dependencies.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: node_modules
-          key: ${{ steps.dependencies.outputs.cache-primary-key }}
-
-      - name: Validate game
-        run: ./Argcfile.sh game:validate --project "$PROJECT_PATH" --silent
+      - name: Validate bundled Mini
+        if: github.event_name != 'workflow_dispatch'
+        run: argc game:validate --project game/serakki-mini --silent

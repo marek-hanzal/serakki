@@ -112,8 +112,9 @@ the published source release and checks SHA-256 digests and sizes before publish
 identical bytes through a public draft.
 
 Compiled applications and signed Serapacks are temporary assets in the same unpublished
-source draft, with names scoped to its run ID. Signing and native packaging download
-those exact assets; Actions artifacts are not used. Publication first admits the complete
+source draft, with names scoped to its run ID. Native packaging downloads those exact
+assets; signing uses the freshly compiled CLI in its prepare runner. Actions artifacts
+are not used. Publication first admits the complete
 installer matrix, deletes only that run's named internal assets, and rechecks that exactly
 the installers remain before making the draft public.
 
@@ -137,28 +138,37 @@ hosted validation, caches, and distribution boundaries.
 builds remain unsigned Community without release configuration.
 
 `argc game:cache-artwork --project game/serakki` prepares only missing 512px
-Artwork derivatives in the project's `.serakki-cache/artwork`; it does not compile
-config, build the application or create a Serapack. The **Serapack Artwork cache**
-workflow seeds Serakki and Mini on `main` when Artwork, conversion policy or
-encoder dependencies change. Manual dispatch on a development branch can verify
-the cache there; only default-branch entries are shared across release tags.
-An exact seed hit uses Git blob identities and lookup-only: no authored-media or
-derived-cache download, dependency setup or conversion.
+Artwork derivatives in `.serakki-cache/artwork`; it does not compile config,
+build the application or create a Serapack. The **Media cache** workflow seeds
+Serakki, Mini and web media on `main`; Serakki and Mini also seed packed Artwork.
+Exact seed hits are lookup-only and download no media, dependencies or toolchain.
+Only default-branch entries are shared across release tags. Custom projects use
+manual Game validation and populate original-media cache when used.
 
-Release restores that same cache before fresh packing and saves additions afterward.
-The transport key includes OS/architecture, project, conversion owners, encoder
-dependencies and AVIF source bytes, excluding authored JSON and application-version
-stamping. A changed Artwork set restores the previous compatible snapshot, and the
-per-image content cache converts only missing entries. Current config compilation,
-archive generation, signing and verification still run on every release.
+Original AVIF/Ogg bodies are cached together per project by exact Git path/mode/blob
+identity. Small JSON, sidecars and Notes always come from the selected checkout.
+JSON/title/version changes reuse the same binary snapshot. Media changes create a
+new whole snapshot; no per-resource transport cache or stale-source fallback exists.
+
+The shared dependency action uses OS/architecture, toolchain, normalized lock and
+manifest including install policy. Only root application versions are ignored.
+Dependency warmers seed all four native platforms on `main`; test shards and release
+jobs restore without duplicate uploads.
+
+Release restores Artwork derivatives before fresh packing and saves additions.
+Transport keys use normalized dependencies, exact conversion owners and AVIF
+sources. A changed visual set restores a compatible prior snapshot; the per-image
+content cache converts only missing entries. Config compilation, archive generation,
+signing and verification still run on every release. Each release project compiles
+and signs on one prepare runner; native packaging reuses exact handoffs.
 
 ## Website
 
 `game/serakki-web` is the website's authored project. Edit it in the Editor.
 
-The Linux App source gate restores only this project through the shared game-source
-cache before building the website. A cache miss expands the caller's sparse checkout
-without removing its website sources; native checks and test shards retain no game tree.
+The Linux App gate and Website delivery restore this project through the shared
+original-media action. A miss fetches the selected project bodies without removing
+the caller's other sparse sources; native checks and test shards retain no game tree.
 The App gate and Website delivery restore the same `.out/cache/website-media`
 conversion cache through `.github/actions/website-media-cache` and save exact misses.
 Every run still validates current config and builds its browser outputs.
