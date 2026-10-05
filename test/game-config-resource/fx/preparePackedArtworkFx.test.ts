@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import sharp from "sharp";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { resizeVisualResourceFileFx } from "~/game-config-resource/fx/resizeVisualResourceFileFx";
+import { preparePackedArtworkFx } from "~/game-config-resource/fx/preparePackedArtworkFx";
 
 let root = "";
 beforeEach(async () => {
@@ -38,20 +38,19 @@ it("preserves exact AVIF bytes when the delivery target needs no resize", async 
 		})
 		.toFile(source);
 	const original = await readFile(source);
-	const target = join(root, "target.avif");
 	const result = await Effect.runPromise(
-		resizeVisualResourceFileFx({
+		preparePackedArtworkFx({
 			source,
-			target,
 			width: 512,
 		}),
 	);
 	expect(result).toMatchObject({
-		copied: true,
+		resized: false,
 		cacheHit: false,
 		bytes: original.byteLength,
 	});
-	expect(await readFile(target)).toEqual(original);
+	expect(result.source).toBe(source);
+	expect(await readFile(source)).toEqual(original);
 });
 
 it("only resizes admitted pixels and reuses that exact resized output", async () => {
@@ -78,29 +77,28 @@ it("only resizes admitted pixels and reuses that exact resized output", async ()
 		})
 		.toFile(source);
 	const original = await readFile(source);
-	const target = join(root, "first.avif");
+
 	const cache = {
 		directory: join(root, "cache"),
 		version: "resize-policy",
 	};
 	const result = await Effect.runPromise(
-		resizeVisualResourceFileFx({
+		preparePackedArtworkFx({
 			source,
-			target,
 			width: 512,
 			cache,
 		}),
 	);
 	expect(result).toMatchObject({
-		copied: false,
+		resized: true,
 		cacheHit: false,
 	});
-	expect(await sharp(target).metadata()).toMatchObject({
+	expect(await sharp(result.source).metadata()).toMatchObject({
 		width: 512,
 		height: 512,
 		hasAlpha: true,
 	});
-	expect(await sharp(target).raw().toBuffer()).toEqual(
+	expect(await sharp(result.source).raw().toBuffer()).toEqual(
 		await sharp(source)
 			.resize({
 				width: 512,
@@ -109,20 +107,17 @@ it("only resizes admitted pixels and reuses that exact resized output", async ()
 			.raw()
 			.toBuffer(),
 	);
-	const second = join(root, "second.avif");
-	expect(
-		await Effect.runPromise(
-			resizeVisualResourceFileFx({
-				source,
-				target: second,
-				width: 512,
-				cache,
-			}),
-		),
-	).toMatchObject({
-		copied: false,
+	const second = await Effect.runPromise(
+		preparePackedArtworkFx({
+			source,
+			width: 512,
+			cache,
+		}),
+	);
+	expect(second).toMatchObject({
+		resized: true,
 		cacheHit: true,
 	});
-	expect(await readFile(second)).toEqual(await readFile(target));
+	expect(second.source).toBe(result.source);
 	expect(await readFile(source)).toEqual(original);
 });

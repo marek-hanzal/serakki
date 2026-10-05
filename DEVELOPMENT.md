@@ -157,10 +157,13 @@ unchanged. This website policy does not change authored files or Serapack delive
 Outputs reuse `.out/cache/website-media/renditions`, keyed by source bytes, recipe,
 web policy fingerprint and Sharp/codec versions. Preparation logs validation, media
 and total durations plus encode hit/miss and original audio copy counts.
-Serapack resource staging and website media
-publication run at most four resource operations concurrently, retaining source
-order in their output catalogs. Accepted native writes settle before a failed or
-interrupted batch releases its staging lifetime.
+Serapack resource preparation and website media publication run at most four
+resource operations concurrently, retaining source order. Accepted native writes
+settle before a failed or interrupted batch returns. Explicit Serapack Build clears
+`build/` first and writes the final archive directly from sources or cached Artwork
+derivatives. Keep project sources unchanged and do not overlap builds or authoring
+writes until Build settles; it uses no project lock or media staging. Failure may
+leave an empty build directory or an incomplete archive.
 
 - `argc website:prepare` validates the project and generates web input/media.
 - `argc website:dev` prepares that input and starts Vite on http://127.0.0.1:4173/.

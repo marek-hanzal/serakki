@@ -7,7 +7,7 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
 import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
 import { ResourceProcessingConcurrency } from "~/game-config-resource/constant/ResourceProcessingConcurrency";
-import { writeCachedVisualResourceFx } from "~/game-config-resource/fx/writeCachedVisualResourceFx";
+import { prepareCachedVisualResourceFx } from "~/game-config-resource/fx/prepareCachedVisualResourceFx";
 import type { WebsiteImagesSchema } from "../../src/playground/schema/WebsiteImagesSchema";
 import { siteIdentity } from "../../src/site-head/config/siteIdentity";
 
@@ -21,7 +21,7 @@ export namespace writeWebsiteMediaFx {
 		>;
 		readonly publicRoot: string;
 		readonly images: WebsiteImagesSchema.Type;
-		readonly cache: writeCachedVisualResourceFx.Cache;
+		readonly cache: prepareCachedVisualResourceFx.Cache;
 	}
 }
 
@@ -61,7 +61,7 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 						? readWebsiteImageUrlFn(resource.uid, resource.title)
 						: `/media/playground/${resource.uid}.${extension}`;
 				const target = join(publicRoot, url.slice(1));
-				let written: writeCachedVisualResourceFx.Output | undefined;
+				let written: prepareCachedVisualResourceFx.Output | undefined;
 				if (resource.type === "artwork" || resource.type === "image") {
 					written = yield* writeCompressedImageFx({
 						source: resource.path,
@@ -165,12 +165,12 @@ const publishWebsiteMediaFileFx = Effect.fn("writeWebsiteMediaFx.publishWebsiteM
 	}: {
 		readonly publicRoot: string;
 		readonly url: string;
-		readonly written?: writeCachedVisualResourceFx.Output;
+		readonly written?: prepareCachedVisualResourceFx.Output;
 	}) =>
 		Effect.tryPromise({
 			try: async () => {
 				const path = join(publicRoot, url.slice(1));
-				let identity: Pick<writeCachedVisualResourceFx.Output, "bytes" | "contentHash">;
+				let identity: Pick<prepareCachedVisualResourceFx.Output, "bytes" | "contentHash">;
 				if (written === undefined) {
 					const body = await readFile(path);
 					identity = {
@@ -213,34 +213,42 @@ const writeCompressedImageFx = Effect.fn("writeWebsiteMediaFx.writeCompressedIma
 		readonly source: string;
 		readonly target: string;
 		readonly width: number | undefined;
-		readonly cache: writeCachedVisualResourceFx.Cache;
-	}) => {
-		const recipe = {
-			width,
-			quality: 60,
-			effort: 4,
-			chromaSubsampling: "4:4:4",
-		} as const;
-		return writeCachedVisualResourceFx({
-			source,
-			target,
-			cache,
-			recipe,
-			encodeFn: (input) => {
-				const image = sharp(input);
-				if (width !== undefined)
-					image.resize({
-						width,
-						withoutEnlargement: true,
-					});
-				return image
-					.avif({
-						quality: recipe.quality,
-						effort: recipe.effort,
-						chromaSubsampling: recipe.chromaSubsampling,
-					})
-					.toBuffer();
-			},
-		});
-	},
+		readonly cache: prepareCachedVisualResourceFx.Cache;
+	}) =>
+		Effect.gen(function* () {
+			const recipe = {
+				width,
+				quality: 60,
+				effort: 4,
+				chromaSubsampling: "4:4:4",
+			} as const;
+			const prepared = yield* prepareCachedVisualResourceFx({
+				source,
+				cache,
+				recipe,
+				encodeFn: (input) => {
+					const image = sharp(input);
+					if (width !== undefined)
+						image.resize({
+							width,
+							withoutEnlargement: true,
+						});
+					return image
+						.avif({
+							quality: recipe.quality,
+							effort: recipe.effort,
+							chromaSubsampling: recipe.chromaSubsampling,
+						})
+						.toBuffer();
+				},
+			});
+			yield* Effect.tryPromise({
+				try: () =>
+					writeFile(target, prepared.body, {
+						flag: "wx",
+					}),
+				catch: (cause) => cause,
+			});
+			return prepared;
+		}),
 );

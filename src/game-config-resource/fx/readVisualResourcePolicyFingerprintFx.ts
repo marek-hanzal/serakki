@@ -9,8 +9,8 @@ export const readVisualResourcePolicyFingerprintFx = (sourceDirectory: string) =
 		try: async () => {
 			const hash = createHash("sha256");
 			for (const file of [
-				"fx/resizeVisualResourceFileFx.ts",
-				"fx/writeCachedVisualResourceFx.ts",
+				"fx/preparePackedArtworkFx.ts",
+				"fx/prepareCachedVisualResourceFx.ts",
 				"constant/ArtworkLimits.ts",
 			]) {
 				hash.update(file)

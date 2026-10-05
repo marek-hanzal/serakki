@@ -267,7 +267,7 @@ describe("filesystem Editor project build", () => {
 		expect(await readFile(join(root, "build", "project%2Ebuild.serapack"))).toEqual(content);
 	});
 
-	it("rejects changed bytes and preserves a user's existing gitignore content", async () => {
+	it("rejects changed artifact bytes without editing the project gitignore", async () => {
 		const root = await harness.createExternalProject("project-tamper");
 		await writeFile(join(root, ".gitignore"), "custom-output/\n");
 		const repository = await harness.openRepository();
@@ -315,9 +315,7 @@ describe("filesystem Editor project build", () => {
 				message: "The current Editor build does not match the requested artifact.",
 			}),
 		});
-		expect(await readFile(join(root, ".gitignore"), "utf8")).toBe(
-			"custom-output/\n/.serakki-cache/\n/build/\n/editor.lock\n",
-		);
+		expect(await readFile(join(root, ".gitignore"), "utf8")).toBe("custom-output/\n");
 	});
 
 	it("preserves blocking diagnostics with project-relative provenance", async () => {
@@ -426,11 +424,16 @@ describe("filesystem Editor project build", () => {
 		).resolves.toHaveLength(artifact.size);
 	});
 
-	it("rejects structurally invalid saved source through compilation", async () => {
+	it("rejects invalid saved source and never reuses the artifact cleared by a failed rebuild", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository, "project.invalid-external-change");
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Project root is missing.");
+		await Effect.runPromise(
+			repository.buildProjectFx({
+				projectId: project.projectId,
+			}),
+		);
 		await writeFile(join(root, "game.json"), "{ invalid json");
 
 		await expect(
@@ -442,6 +445,16 @@ describe("filesystem Editor project build", () => {
 		).rejects.toMatchObject({
 			operation: "build-project",
 		});
-		await expect(readdir(join(root, "build"))).rejects.toBeDefined();
+		expect(await readdir(join(root, "build"))).toEqual([]);
+		await expect(
+			Effect.runPromise(
+				repository.buildProjectFx({
+					projectId: project.projectId,
+					reuseCurrent: true,
+				}),
+			),
+		).rejects.toMatchObject({
+			operation: "build-project",
+		});
 	});
 });

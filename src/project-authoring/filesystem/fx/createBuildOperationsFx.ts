@@ -16,7 +16,6 @@ import { GameValidationError } from "~/game-config-diagnostic/error/GameValidati
 import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { readSerapackArtifactNameFn } from "~/serapack-artifact/fn/readSerapackArtifactNameFn";
 import { withProjectLockFx } from "./withProjectLockFx";
-import { ensureProjectGitignoreFx } from "./ensureProjectGitignoreFx";
 import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { GameFileSchema } from "~/game-config-source/schema/GameFileSchema";
@@ -182,70 +181,61 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 		projectId,
 		reuseCurrent,
 	}) =>
-		operations.withPermits(1)(
-			Effect.gen(function* () {
-				const state = yield* readStateFx(projectId);
-				const previousBuild = builtProjects.get(state.project);
-				if (reuseCurrent && previousBuild !== undefined)
-					return structuredClone(previousBuild);
-				const build = yield* providePlatformFx(
-					withProjectLockFx(
-						filesystemWrite,
-						state.paths.root,
-						Effect.gen(function* () {
-							yield* ensureProjectGitignoreFx(state.paths);
-							const visualCache = yield* createSerapackVisualCacheFx(
-								state.paths.root,
-							);
-							return yield* packDirectoryFx({
-								input: state.paths.root,
-								visualCache,
-							}).pipe(
-								Effect.mapError((cause) =>
-									cause instanceof GameValidationError
-										? new GameValidationError({
-												diagnostics: GameDiagnosticsSchema.parse(
-													cause.diagnostics.map((diagnostic) =>
-														relativeDiagnosticProvenanceFn(
-															state.paths.root,
-															diagnostic,
-														),
-													),
+		Effect.gen(function* () {
+			const state = yield* readStateFx(projectId);
+			const previousBuild = builtProjects.get(state.project);
+			if (reuseCurrent && previousBuild !== undefined) return structuredClone(previousBuild);
+			builtProjects.delete(state.project);
+			const build = yield* providePlatformFx(
+				Effect.gen(function* () {
+					const visualCache = yield* createSerapackVisualCacheFx(state.paths.root);
+					return yield* packDirectoryFx({
+						input: state.paths.root,
+						visualCache,
+					}).pipe(
+						Effect.mapError((cause) =>
+							cause instanceof GameValidationError
+								? new GameValidationError({
+										diagnostics: GameDiagnosticsSchema.parse(
+											cause.diagnostics.map((diagnostic) =>
+												relativeDiagnosticProvenanceFn(
+													state.paths.root,
+													diagnostic,
 												),
-											})
-										: cause,
-								),
-							);
-						}),
-					),
-				);
-				if (build.packageId !== projectId)
-					return yield* Effect.fail(
-						new EditorProjectBuildOperationError({
-							message: `The built package identity ${build.packageId} does not match Editor project ${projectId}.`,
-						}),
-					);
-				const artifact = EditorProjectBuildSchema.parse({
-					projectId,
-					revision: build.projectRevision,
-					contentHash: build.contentHash,
-					version: build.version,
-					size: build.bytes,
-					diagnostics: GameDiagnosticsSchema.parse(
-						build.diagnostics.map((diagnostic) =>
-							relativeDiagnosticProvenanceFn(state.paths.root, diagnostic),
+											),
+										),
+									})
+								: cause,
 						),
+					);
+				}),
+			);
+			if (build.packageId !== projectId)
+				return yield* Effect.fail(
+					new EditorProjectBuildOperationError({
+						message: `The built package identity ${build.packageId} does not match Editor project ${projectId}.`,
+					}),
+				);
+			const artifact = EditorProjectBuildSchema.parse({
+				projectId,
+				revision: build.projectRevision,
+				contentHash: build.contentHash,
+				version: build.version,
+				size: build.bytes,
+				diagnostics: GameDiagnosticsSchema.parse(
+					build.diagnostics.map((diagnostic) =>
+						relativeDiagnosticProvenanceFn(state.paths.root, diagnostic),
 					),
-				});
-				builtProjects.set(state.project, structuredClone(artifact));
-				return artifact;
-			}).pipe(
-				Effect.mapError((cause) =>
-					createBuildErrorFn(
-						"build-project",
-						`Editor project ${projectId} could not be built.`,
-						cause,
-					),
+				),
+			});
+			builtProjects.set(state.project, structuredClone(artifact));
+			return artifact;
+		}).pipe(
+			Effect.mapError((cause) =>
+				createBuildErrorFn(
+					"build-project",
+					`Editor project ${projectId} could not be built.`,
+					cause,
 				),
 			),
 		);

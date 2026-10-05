@@ -1049,7 +1049,7 @@ platform-check() {
 		test/application-build/fx/stageBundledSerapackFx.test.ts \
 		test/game-config-source/fx/collectSourceFilesFx.test.ts \
 		test/game-config-resource/fx/transcodeAudioResourceFileFx.test.ts \
-		test/game-config-resource/fx/writeCachedVisualResourceFx.test.ts \
+		test/game-config-resource/fx/prepareCachedVisualResourceFx.test.ts \
 		test/serapack-artifact/fx/verifySerapackProvenanceFx.electron.test.ts \
 		test/scripts/desktopArchive.test.ts
 }

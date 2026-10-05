@@ -9,8 +9,8 @@ it("policy identity follows exact conversion bytes without depending on the chec
 	const temporary = await mkdtemp(join(tmpdir(), "serakki-resize-policy-"));
 	try {
 		const files = [
-			"fx/resizeVisualResourceFileFx.ts",
-			"fx/writeCachedVisualResourceFx.ts",
+			"fx/preparePackedArtworkFx.ts",
+			"fx/prepareCachedVisualResourceFx.ts",
 			"constant/ArtworkLimits.ts",
 		];
 		const roots = [

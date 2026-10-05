@@ -9,7 +9,6 @@ import { SerapackDistributionChannel } from "~/serapack-artifact/constant/Serapa
 import { SerapackSigningError } from "~/serapack-artifact/error/SerapackSigningError";
 import { createSerapackVisualCacheFx } from "~/game-config-resource/fx/createSerapackVisualCacheFx";
 import { createProjectPathsFx } from "~/project-authoring/filesystem/createProjectPathsFx";
-import { ensureProjectGitignoreFx } from "~/project-authoring/filesystem/fx/ensureProjectGitignoreFx";
 
 export namespace PackCommand {
 	export interface Props {
@@ -40,7 +39,6 @@ const runPackCommandFx = Effect.fn("runPackCommandFx")(function* ({
 			}),
 		);
 	const paths = yield* createProjectPathsFx(input);
-	yield* ensureProjectGitignoreFx(paths);
 	const visualCache = yield* createSerapackVisualCacheFx(paths.root);
 	const result = yield* packDirectoryFx({
 		input,

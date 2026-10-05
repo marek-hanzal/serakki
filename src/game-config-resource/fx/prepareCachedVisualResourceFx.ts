@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import sharp from "sharp";
 
-export namespace writeCachedVisualResourceFx {
+export namespace prepareCachedVisualResourceFx {
 	export interface Cache {
 		readonly directory: string;
 		/** The caller fingerprints the code owning the conversion policy. */
@@ -13,7 +13,6 @@ export namespace writeCachedVisualResourceFx {
 	export interface Props {
 		/** A supplied buffer is a caller-owned snapshot kept unchanged until this operation settles. */
 		readonly source: string | Buffer;
-		readonly target: string;
 		readonly cache: Cache;
 		readonly recipe: unknown;
 		readonly encodeFn: (source: Buffer) => Promise<Buffer>;
@@ -22,12 +21,14 @@ export namespace writeCachedVisualResourceFx {
 		readonly cacheHit: boolean;
 		readonly bytes: number;
 		readonly contentHash: string;
+		readonly body: Buffer;
+		readonly cachePath: string | undefined;
 	}
 }
 
 /** Reuses derived visual bytes only for the same source snapshot, policy and native encoder. */
-export const writeCachedVisualResourceFx = Effect.fn("writeCachedVisualResourceFx")(
-	({ source, target, cache, recipe, encodeFn }: writeCachedVisualResourceFx.Props) =>
+export const prepareCachedVisualResourceFx = Effect.fn("prepareCachedVisualResourceFx")(
+	({ source, cache, recipe, encodeFn }: prepareCachedVisualResourceFx.Props) =>
 		Effect.tryPromise({
 			try: async () => {
 				const input = typeof source === "string" ? await readFile(source) : source;
@@ -60,9 +61,7 @@ export const writeCachedVisualResourceFx = Effect.fn("writeCachedVisualResourceF
 				const cacheHit = output !== undefined;
 				output ??= await encodeFn(input);
 				contentHash ??= createHash("sha256").update(output).digest("hex");
-				await writeFile(target, output, {
-					flag: "wx",
-				});
+				let cachePath = cacheHit ? cached : undefined;
 				if (!cacheHit) {
 					let temporary: string | undefined;
 					try {
@@ -74,6 +73,7 @@ export const writeCachedVisualResourceFx = Effect.fn("writeCachedVisualResourceF
 						await writeFile(join(temporary, "checksum"), contentHash);
 						await rename(join(temporary, "image"), cached);
 						await rename(join(temporary, "checksum"), checksum);
+						cachePath = cached;
 					} catch {
 						// Read-only/full cache storage must not fail an otherwise valid build.
 					} finally {
@@ -88,7 +88,9 @@ export const writeCachedVisualResourceFx = Effect.fn("writeCachedVisualResourceF
 					cacheHit,
 					bytes: output.byteLength,
 					contentHash,
-				} satisfies writeCachedVisualResourceFx.Output;
+					body: output,
+					cachePath,
+				} satisfies prepareCachedVisualResourceFx.Output;
 			},
 			catch: (cause) => cause,
 		}),

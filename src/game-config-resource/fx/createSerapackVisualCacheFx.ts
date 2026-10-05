@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
 import { readVisualResourcePolicyFingerprintFx } from "./readVisualResourcePolicyFingerprintFx";
-import type { writeCachedVisualResourceFx } from "./writeCachedVisualResourceFx";
+import type { prepareCachedVisualResourceFx } from "./prepareCachedVisualResourceFx";
 
 declare const __SERAKKI_VISUAL_CACHE_POLICY__: string;
 
@@ -21,5 +21,5 @@ export const createSerapackVisualCacheFx = Effect.fn("createSerapackVisualCacheF
 		: ({
 				directory: join(projectRoot, ".serakki-cache", "artwork"),
 				version,
-			} satisfies writeCachedVisualResourceFx.Cache);
+			} satisfies prepareCachedVisualResourceFx.Cache);
 });
