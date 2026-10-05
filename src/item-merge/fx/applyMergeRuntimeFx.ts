@@ -440,7 +440,8 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 	if (rule.outcome !== undefined) {
 		const outcome = yield* resolveOutcomeTableFx({
 			ownerItemId: owner.id,
-			origin: owner.location,
+			// The interaction happens at the receiver, even when its identity was removed.
+			origin: target.location,
 			outcome: rule.outcome,
 		});
 		const [placement, withOutcome] = yield* applyOutcomeTableFx({

@@ -90,7 +90,7 @@ A receiver-owned Space Merge transports any dragged Item to a Space or its Inven
 
 Hint: Item Outcome, Move Outcome, Space Outcome, Template Outcome, Roll Order
 
-Line and Merge Outcomes create Items, move their existing owner, navigate the player to a numbered Space, Previous Space, or Inventory, or apply a Template. Item outputs land in the owner's origin Space even after navigation; a Template outcome without `space` also targets that origin.
+Line and Merge Outcomes create Items, move their existing owner, navigate the player to a numbered Space, Previous Space, or Inventory, or apply a Template. Line outputs and spatial rules use the owner's physical origin. Merge outputs and spatial rules use the receiving target's captured Board location, including after its removal or replacement: a saw dragged onto a tree emits wood around the tree, not around the saw's previous cell. Merge outcome ownership stays with the dragged source (or receiver for Space transport), so Move and Inventory still act on that owner. Item outputs remain in the origin Space even after navigation; a Template outcome without `space` also targets that origin.
 
 Move chooses a random eligible cell at its authored Chebyshev distance within the same Board. An empty cell relocates the same Item instance without resetting its state. An occupied cell is eligible when the moving Item owns a matching explicit Merge or the receiver owns a Space Merge; the source-owned match takes precedence. Landing there runs that Merge with the mover as source, so receiver-owned transport can carry the existing instance to another Space or Inventory. Without an eligible cell, Move does nothing.
 
