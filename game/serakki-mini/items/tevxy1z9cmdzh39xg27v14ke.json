@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tevxy1z9cmdzh39xg27v14ke",
+		"title": "Spoiled Raw Game Meat",
+		"description": "This meat has gone bad.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lp4c1dqnccd7tf3pepvikil5"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

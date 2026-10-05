@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vk3npczykm7kes9ixza7ddbc",
+		"title": "Animal Bones",
+		"description": "Bones left after an animal burns.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"l01ixd0i73gx6ove75zqpwrl"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

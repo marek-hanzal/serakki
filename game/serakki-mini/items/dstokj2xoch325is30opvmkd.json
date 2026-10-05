@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "dstokj2xoch325is30opvmkd",
+		"title": "Spoiled Apple",
+		"description": "A shrivelled mouldy apple. It has seen better days.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"sdoy41fsf8zrkxwzq9lcqvly"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,109 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "hr8p0fx87k74vpru36vb5re3",
+		"title": "Magpie",
+		"description": "A cheeky magpie with an eye for shiny things.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"dc4szcfad8jr6fvfym8pcwkv"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "t6nhtruneeejfr29vtossni8"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "ne8x68xsxv4ioy613xnhhg8p"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "tp2czz8817ofrev1taxyho6f"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "qogec6jkw8tqci1380wcfxgm",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			}
+		],
+		"interval": {
+			"intervalMs": 1500
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "swpq4b8n2dy6ajc6a94ra28w",
+				"title": "Hop Around",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "chance",
+								"chance": 0.01,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kyzzcr48eoouxuhx2785j5qc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							},
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

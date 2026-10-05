@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "bamw90pb6g4byocoar2igt97",
+		"title": "Burnt-Out Torch",
+		"description": "The wrapping has burnt out, but the stick is still sound. Wrap it with fresh fabric.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"h8zv7fs90yph1nifp11rb9jq"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

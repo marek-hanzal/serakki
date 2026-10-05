@@ -1,0 +1,59 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "e0eym9rijh5cdmmpmx4ww0ib",
+		"title": "Roasted Magpie On Stick",
+		"description": "This magpie looks ready to jump off its stick.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"frs2jt2dgpqwxfzrzvv53qeb"
+			]
+		},
+		"lifetime": {
+			"durationMs": 3000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "qas3ohyfpne0qcjun8nbzz20",
+				"title": "Jump Off",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "oli70x83yd4f4t7c5abu1m9v",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

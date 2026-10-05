@@ -1,0 +1,92 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "w0isv214zpxid59666675odm",
+		"title": "Apple On Stick",
+		"description": "A fresh apple on a wooden stick. Hold it over a campfire, or offer it to a hungry magpie.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"r4iz6tncz6rasrh5odpcog95"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "tp2czz8817ofrev1taxyho6f"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "krrbu36xphycobwg2cxos0l5",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ne8x68xsxv4ioy613xnhhg8p"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "t6nhtruneeejfr29vtossni8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "lg1fhoz3ve52m5561guo3kr8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "z9i33cpmry9ggs6m43r35enr"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

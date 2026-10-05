@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "b54m10bpto2i8hsmwoglsh92",
+		"title": "Locked Chest",
+		"description": "A small locked supply chest. The lock looks familiar to someone nearby.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lw9h2mzltueymzvm98srehvm"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

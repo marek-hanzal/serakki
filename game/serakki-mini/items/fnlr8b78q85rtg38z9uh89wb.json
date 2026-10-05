@@ -11,6 +11,100 @@
 				"m3s2vp8j3wbq4ax6pyat9qtv"
 			]
 		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "p3g5kh9rzoo7bdr826gcb54c"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "xyz7dxp07e9f6buhwohp8r0s"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hr8p0fx87k74vpru36vb5re3"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "fnlr8b78q85rtg38z9uh89wb",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "zt0iufvs7w75pultr82cgxxw"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ne8x68xsxv4ioy613xnhhg8p"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "fnlr8b78q85rtg38z9uh89wb",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "t6nhtruneeejfr29vtossni8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "zt0iufvs7w75pultr82cgxxw"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "oli70x83yd4f4t7c5abu1m9v"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "exa84c3jroaoteil8jl66ttx"
+			}
+		],
 		"maxQueueSize": 1,
 		"lines": []
 	}

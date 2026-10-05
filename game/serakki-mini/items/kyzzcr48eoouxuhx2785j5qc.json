@@ -1,0 +1,89 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kyzzcr48eoouxuhx2785j5qc",
+		"title": "Feather",
+		"description": "A soft feather shed by a magpie. Make a little duster, or burn it away.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ur1zh3i896331cy2ays50sd5"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "tq07vy6zkci0f62jifltrg9b"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "p6q15wrnq6xhioq021b0sy9t",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "spend"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lg1fhoz3ve52m5561guo3kr8"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "p6q15wrnq6xhioq021b0sy9t",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "spend"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "tp2czz8817ofrev1taxyho6f"
+				},
+				"action": "consume",
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

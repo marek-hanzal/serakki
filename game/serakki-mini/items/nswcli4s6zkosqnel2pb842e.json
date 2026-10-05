@@ -1,0 +1,177 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "nswcli4s6zkosqnel2pb842e",
+		"title": "Lit Torch",
+		"description": "A burning torch. Try it on timber or a wooden barricade.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ou8lzg3gtx05gooueyhsybjf"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "pq85fwc5jogp4uogpkq98rka"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "bamw90pb6g4byocoar2igt97",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							},
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "d95ia1wikdp4qcrv34rnktr8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "pxthajgs1nny8aa8uh41ryaf"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "qonsh6mo74civmxos5pum145"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "bamw90pb6g4byocoar2igt97",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							},
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "d95ia1wikdp4qcrv34rnktr8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "pxthajgs1nny8aa8uh41ryaf"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vcivubq9aqitet35qge1dje4"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "bamw90pb6g4byocoar2igt97",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "yiptcv08746fwpeqow1m33fa"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "xyz7dxp07e9f6buhwohp8r0s"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "bamw90pb6g4byocoar2igt97",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "tp2czz8817ofrev1taxyho6f"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

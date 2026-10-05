@@ -1,0 +1,70 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "krrbu36xphycobwg2cxos0l5",
+		"title": "Roasted Apple On Stick",
+		"description": "A roasted apple on a charred stick. Surprisingly good at putting out a campfire.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"utl49r4jp9xzylr6vqzgsr8h"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "tp2czz8817ofrev1taxyho6f"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "rdkirnoepceuwpzpkg71gqs8"
+			}
+		],
+		"lifetime": {
+			"durationMs": 180000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "h7tkmls39rrt1ids3ugq1qaz",
+				"title": "Spoil",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "flf9lqonxme3rftvrncb93yy",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

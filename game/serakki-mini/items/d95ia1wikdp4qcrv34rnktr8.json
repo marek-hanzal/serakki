@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "d95ia1wikdp4qcrv34rnktr8",
+		"title": "Clutter",
+		"description": "Broken bits left behind after smashing things.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"a7iniue789hl3cnsd2w9e95o"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

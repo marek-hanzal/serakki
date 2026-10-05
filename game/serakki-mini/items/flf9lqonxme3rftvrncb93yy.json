@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "flf9lqonxme3rftvrncb93yy",
+		"title": "Bio-Waste",
+		"description": "Stuff produced by life. From the other side.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"agil7itu2bcmhwdl9guvotk3"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

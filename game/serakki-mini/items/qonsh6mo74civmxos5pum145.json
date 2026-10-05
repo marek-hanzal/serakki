@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "qonsh6mo74civmxos5pum145",
+		"title": "Partly Unboarded Portal",
+		"description": "Some boards have broken away. The passage is still blocked.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"idjf97lz14jat1gdjr2cb3qu"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

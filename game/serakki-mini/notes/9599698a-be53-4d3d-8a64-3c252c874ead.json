@@ -1,0 +1,25 @@
+{
+	"content": "# Serakki Mini — jablko na tyčce\n\nImplementováno 6. 10. 2026. Malá ruční interakce u ohniště, bez budov a bez nové schopnosti obyčejného jablka.\n\n## Recept a opékání\n\n- Apple → Wooden Sticks: spotřebovat celé jablko, odečíst právě **1 Unit** cílových tyček, vydat **1 Apple On Stick**. Stejné platí pro samostatnou Wooden Stick s 1 Unit. Svazek má dál 4 Units; po posledním použití zmizí. Opačný směr tyčky → jablko není přidaný.\n- Apple On Stick → Campfire Burning: spotřebovat špíz, ohniště zachovat včetně identity a zbývajícího Lifetime, vydat 1 Roasted Apple On Stick. Okamžitý směrový merge, žádný výrobní čas; ohniště jako zdroj nepřidává reverzní opékání.\n- Roasted Apple On Stick má Lifetime **180000 ms**, skrytou nulovou expired Line → přesně **1 Bio-Waste**. Celý špíz včetně ohněm poškozené tyčky propadne; nevrací tyčku ani svazek.\n- Roasted Apple On Stick → Campfire Burning: špíz spotřebovat, ohniště nahradit Campfire Extinguished. Žádný další drop; původní časovač ohně končí. Vyhaslé ohniště dál vyžaduje Firewood před novým zapálením.\n- Syrové Apple On Stick zatím nemá Lifetime ani žádnou speciální schopnost kromě opékání a nakrmení straky. Obyčejné Apple má původní 180000 ms → Spoiled Apple a původní krmení.\n\n## Straka a vrácená tyčka\n\nApple On Stick ↔ Magpie With Key v obou směrech, včetně autonomního Move: jablko sníst, straku změnit na Well Fed Magpie, vydat právě 1 Chest Key a **1 Wooden Stick s 1 Unit**. Existující chování nasycené straky (20 s na místě → Bio-Waste + běžná straka) se zachovává. Opečený špíz straka zatím nepřijímá.\n\nSamostatná Wooden Stick `lg1fhoz3ve52m5561guo3kr8` je nutná, protože Item Outcome neumí přepsat počáteční Units a vrácení běžného svazku by rozmnožovalo 1 tyčku na 4. Používá stávající Artwork Wooden Sticks; jednotky určují skutečný počet použití. Vrácenou tyčku lze znovu použít na Apple nebo s Cotton Fabric (v obou směrech, 1 Unit od každého) na Unlit Torch. Neobnovuje celý svazek.\n\n## Položky a artwork\n\n- Apple On Stick Item `w0isv214zpxid59666675odm`, Artwork Mini `r4iz6tncz6rasrh5odpcog95`, převzaté AVIF bytes z hlavní `bpq8amq7o7ffc62x1944hfe6`.\n- Roasted Apple On Stick Item `krrbu36xphycobwg2cxos0l5`, Artwork Mini `utl49r4jp9xzylr6vqzgsr8h`, hlavní `i628jqkfehqoz0k90jjvf3ax`.\n\nOba obrázky vizuálně zkontrolované a ověřené na Boardu, 1254 × 1254 s nativní alfou. CLI import se projevil v MCP bez Refresh. Na startovní šablonu nepřidávat žádný hotový špíz ani jednotlivou tyčku.\n\n## Ověření\n\nČtyři jablka do jednoho svazku: Units 4 → 3 → 2 → 1 → odstraněno, přesně 4 syrové špízy. Krmení ručně v obou směrech vrací po 1 Unit tyčky a klíči. Vynucený autonomní hop na špíz vytvořil právě 1 Well Fed, 1 klíč a 1 tyčku. Vrácená tyčka znovu funguje na špíz i louč, při obou směrech s látkou se odečítá právě jedna její Unit. Opékání ponechalo ohništím 59900 ms bez resetu. Opečený špíz uhasil přesnou instanci ohně, ostatní oheň zůstal nedotčený. Skutečně vyrobený druhý opečený špíz měl v 179900 ms ještě 100 ms; v 180100 ms vzniklo právě 1 Bio-Waste bez tyčky. Uhašené ohniště nevydalo po původním termínu další duplikát.",
+	"itemUids": [
+		"lg1fhoz3ve52m5561guo3kr8",
+		"w0isv214zpxid59666675odm",
+		"krrbu36xphycobwg2cxos0l5",
+		"r4dbe9xqa3m2jzh2n235d0ys",
+		"tq07vy6zkci0f62jifltrg9b",
+		"tp2czz8817ofrev1taxyho6f",
+		"rdkirnoepceuwpzpkg71gqs8",
+		"ne8x68xsxv4ioy613xnhhg8p",
+		"z9i33cpmry9ggs6m43r35enr",
+		"t6nhtruneeejfr29vtossni8",
+		"flf9lqonxme3rftvrncb93yy",
+		"iqow57rja8fvdzlemz8zueas",
+		"s1rq65ptnl5j7flubbe0j6v0"
+	],
+	"resourceUids": [
+		"r4iz6tncz6rasrh5odpcog95",
+		"utl49r4jp9xzylr6vqzgsr8h",
+		"vlr0rl1dwlv0e94rvork18ka"
+	],
+	"createdAtMs": 1791238061283,
+	"updatedAtMs": 1791238061283
+}

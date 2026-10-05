@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vosv8s8yeqaymmamrcm9bp2n",
+		"title": "Stone-Encased Chest",
+		"description": "Something wooden is trapped inside this stone shell.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"t39j1wjecz7n8p5y134g88gy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

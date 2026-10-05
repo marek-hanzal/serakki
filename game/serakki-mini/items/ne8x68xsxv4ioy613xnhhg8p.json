@@ -1,0 +1,175 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ne8x68xsxv4ioy613xnhhg8p",
+		"title": "Magpie With Key",
+		"description": "A cheeky magpie guarding something shiny. Perhaps it is hungry.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"dc4szcfad8jr6fvfym8pcwkv",
+				"effbsdv13qoss7v2ryuhhs9l"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "r4dbe9xqa3m2jzh2n235d0ys"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "z9i33cpmry9ggs6m43r35enr",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "t6nhtruneeejfr29vtossni8"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "w0isv214zpxid59666675odm"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "z9i33cpmry9ggs6m43r35enr",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "lg1fhoz3ve52m5561guo3kr8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "t6nhtruneeejfr29vtossni8"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "tp2czz8817ofrev1taxyho6f"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "qogec6jkw8tqci1380wcfxgm",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			}
+		],
+		"interval": {
+			"intervalMs": 1500
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "gkd5ljgsgbvmotqx7wwy5olw",
+				"title": "Hop Around",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "chance",
+								"chance": 0.01,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kyzzcr48eoouxuhx2785j5qc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							},
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

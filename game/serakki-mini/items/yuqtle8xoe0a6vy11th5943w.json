@@ -1,0 +1,112 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yuqtle8xoe0a6vy11th5943w",
+		"title": "Magpie On Stick",
+		"description": "A very offended magpie tied to a wooden stick. It will wriggle free in ten seconds.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"w9k7la4xvlm79py3v59zg6t2"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "tp2czz8817ofrev1taxyho6f"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "e0eym9rijh5cdmmpmx4ww0ib",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "ac8vdqdycvqrh429oez74bbh",
+										"quantity": {
+											"min": 3,
+											"max": 3
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			}
+		],
+		"lifetime": {
+			"durationMs": 10000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "spu7q01bgkb2pql0outqdf4u",
+				"title": "Wriggle Free",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "hr8p0fx87k74vpru36vb5re3",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "lg1fhoz3ve52m5561guo3kr8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

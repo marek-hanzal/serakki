@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xyz7dxp07e9f6buhwohp8r0s",
+		"title": "Campfire",
+		"description": "A pile of stone and firewood waiting for a spark.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"z2a3uyirdf5dfk7joob7f2e9"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

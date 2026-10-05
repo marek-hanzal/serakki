@@ -1,0 +1,18 @@
+{
+	"content": "# Serakki Mini — kámen na straku\n\nImplementováno a živě ověřeno 6. 10. 2026. Stone je zdroj merge, straka jeho cíl. Bez dalších Corruption, popela nebo Clutter.\n\n## Běžná a klíčová straka\n\nStone → Magpie nebo Magpie With Key spotřebuje hozený kámen a nahradí straku Magpie Matrix Dodge. Výstupem je právě 1 Stone s `placement: random`: uhnutý kámen dopadne na náhodné místo stejného Boardu. U klíčové verze navíc právě 1 Chest Key s `placement: random`; už jej nenese.\n\nMatrix póza nemá Interval ani pohyb, Lifetime **3000 ms**. Expired Line vytvoří právě 1 normální Magpie bez klíče kolem původní pozice. Pak zase platí běžné hopsání, vzácné peří a možnost sebrat klíč. Key se nekopíruje při návratu.\n\n## Opečená straka\n\nStone → Roasted Magpie spotřebuje kámen a nahradí straku Roasted Magpie Holding Stone. Kámen je nyní součást stavu, hned nevypadne. Lifetime **6000 ms**, Interval **1500 ms**, Hop Around zachovává stejnou živou identitu při pohybu. Bez peří a jiných dropů.\n\nPo expired se vrátí právě 1 běžná Roasted Magpie a právě 1 Stone s `placement: random`. Skončení nechá aktuální intervalovou práci doběhnout (výchozí loose-kill); nový stav i odhození se mohou usadit o jeden Tick později. Vrácená opečená straka opět hopsá a léčí se jablkem podle původních merge. Dočasný stav držící kámen zatím další merge nemá.\n\n## Identity a média\n\n| Stav | Item Mini | Artwork Mini | Artwork hlavní Serakki |\n| --- | --- | --- | --- |\n| Matrix | `zt0iufvs7w75pultr82cgxxw` | `lbdiyq3e530c7jc1861u19o2` | `no3a50rczxepkw4qvbjvi4jx` |\n| Drží kámen | `exa84c3jroaoteil8jl66ttx` | `ojwanh38tj7ol34h4l2yba65` | `nri0kqrnrkf4wnzuzfdlrjgv` |\n\nAVIF převzaté z hlavní Serakki, totožné bytes, nativní alfa 1254 × 1254. Zkontrolované oba subjekty a čitelnost na Boardu.\n\n## Ověření\n\nNa čisté 15 × 9 scéně hozeny 3 Stone: na běžnou, klíčovou a opečenou straku. Ihned právě 2 matrix pózy, 1 straka držící kámen, 2 volné kameny a 1 volný klíč. Klíč (7,6) byl náhodně daleko od klíčové straky (13,1), uhnuté kameny (10,8) a (2,6). Pózy ve 2900 ms stále stály na původních místech s 100 ms; po 3100 ms právě 2 normální straky.\n\nDržící opečená straka změnila pozici se stejnou identitou. Ve 5900 ms měla 100 ms, po expiraci a dokončení intervalové práce (6200 ms) zmizela a vznikla právě 1 Roasted Magpie + 1 Stone na (7,3). Výsledné počty: 3 kameny, 1 klíč, žádný další bordel.\n\n`argc game:validate --project game/serakki-mini`: 0 chyb, 3 očekávaná upozornění (batoh a stromy bez obnovy, připravený nepoužitý Well Fed Roasted Magpie artwork). Board po ověření vrácen na čistý start a Default režim.",
+	"itemUids": [
+		"fnlr8b78q85rtg38z9uh89wb",
+		"hr8p0fx87k74vpru36vb5re3",
+		"ne8x68xsxv4ioy613xnhhg8p",
+		"oli70x83yd4f4t7c5abu1m9v",
+		"t6nhtruneeejfr29vtossni8",
+		"zt0iufvs7w75pultr82cgxxw",
+		"exa84c3jroaoteil8jl66ttx"
+	],
+	"resourceUids": [
+		"lbdiyq3e530c7jc1861u19o2",
+		"ojwanh38tj7ol34h4l2yba65"
+	],
+	"createdAtMs": 1791240182274,
+	"updatedAtMs": 1791240182274
+}

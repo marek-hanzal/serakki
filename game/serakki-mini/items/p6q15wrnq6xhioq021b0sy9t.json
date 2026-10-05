@@ -1,0 +1,27 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "p6q15wrnq6xhioq021b0sy9t",
+		"title": "Feather Duster",
+		"description": "A little feather brush. Sweep away Clutter and keep the duster.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hyz9s5cnvhzrg0fcrqt7asb3"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "d95ia1wikdp4qcrv34rnktr8"
+				},
+				"action": "use",
+				"effect": "remove"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

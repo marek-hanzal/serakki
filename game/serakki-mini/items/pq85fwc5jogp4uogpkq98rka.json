@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "pq85fwc5jogp4uogpkq98rka",
+		"title": "Boarded Portal",
+		"description": "A mysterious gateway sealed with nailed planks. Find a way through.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bcr0w1r5k5t7pwl1w8qqrgta"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,50 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "clbgw2l30pu62mysfvfu1qud",
+		"title": "Open Portal",
+		"description": "The barricade is gone. Step through when you are ready.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"pf5qt328jj3x0lf4dfhoylwf"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "zxweqiuj75fmbtuofjr0ctri",
+				"title": "Enter",
+				"artwork": "pf5qt328jj3x0lf4dfhoylwf",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "template",
+										"templateUid": "ocorn4h6vnhdzj601ydz39h8",
+										"space": 0,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

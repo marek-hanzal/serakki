@@ -1,0 +1,61 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "t6nhtruneeejfr29vtossni8",
+		"title": "Chest Key",
+		"description": "A shiny little key. Someone has been collecting things that are not theirs.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"effbsdv13qoss7v2ryuhhs9l"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "b54m10bpto2i8hsmwoglsh92"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "iqow57rja8fvdzlemz8zueas",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "oevbu0b1hnmrvvosuvi84zjb",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "dmcih85xbzz8gud40578j71k"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

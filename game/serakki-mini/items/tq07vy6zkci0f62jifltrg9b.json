@@ -1,0 +1,94 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tq07vy6zkci0f62jifltrg9b",
+		"title": "Wooden Sticks",
+		"description": "A bundle of four wooden sticks. Spend one on a torch, skewer or little duster.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vlr0rl1dwlv0e94rvork18ka"
+			]
+		},
+		"units": {
+			"amount": 4
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "iqow57rja8fvdzlemz8zueas"
+				},
+				"action": "spend",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "s1rq65ptnl5j7flubbe0j6v0",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "spend"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hr8p0fx87k74vpru36vb5re3"
+				},
+				"action": "spend",
+				"effect": "replace",
+				"result": "yuqtle8xoe0a6vy11th5943w"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ne8x68xsxv4ioy613xnhhg8p"
+				},
+				"action": "spend",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "t6nhtruneeejfr29vtossni8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "yuqtle8xoe0a6vy11th5943w"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

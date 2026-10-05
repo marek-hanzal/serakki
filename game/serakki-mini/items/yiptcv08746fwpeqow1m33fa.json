@@ -1,0 +1,60 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yiptcv08746fwpeqow1m33fa",
+		"title": "Burning Tree",
+		"description": "The tree is burning. Soon only loose ash will remain.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bk5wbtk3j7og8snu0sljvo42",
+				"x4vk23ldhsfmhxbv5sclb6cu"
+			]
+		},
+		"lifetime": {
+			"durationMs": 3000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "kxh2nd7djkuwzntrd1pb61cj",
+				"title": "Burn to Ash",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "jqdx2ous07lj9wny51zw99rh",
+										"quantity": {
+											"min": 3,
+											"max": 3
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}
