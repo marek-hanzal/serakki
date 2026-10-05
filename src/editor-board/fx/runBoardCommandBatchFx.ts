@@ -13,6 +13,7 @@ import { readRuntimeSnapshotFn } from "~/editor-board/fn/readRuntimeSnapshotFn";
 import { readRuntimeInstancesFn } from "~/editor-board/fn/readRuntimeInstancesFn";
 import { readBoardLineStatusTextFx } from "~/editor-board/fx/readBoardLineStatusTextFx";
 import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
+import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
 import { readGridLocationClaimAtFn } from "~/item-location/fn/readGridLocationClaimAtFn";
@@ -147,6 +148,35 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							location: created.location,
 						},
 						text: `Spawned item ${itemUid} [instance:${created.id}] at Space ${space} (${x}, ${y}).`,
+					};
+				}
+				case "remove_item": {
+					if (readModeFn() !== "manual")
+						return yield* Effect.fail(
+							new Error("Switch the Board to manual mode before removing an item."),
+						);
+					const runtime = yield* session.runFx(
+						RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
+					);
+					const item = runtime.items.find((item) => item.id === command.data.itemId);
+					if (item === undefined)
+						return yield* Effect.fail(
+							new Error(`Item instance ${command.data.itemId} does not exist.`),
+						);
+					const removed = yield* session.runFx(
+						removeCheatItemFx({
+							itemId: item.id,
+							revision: item.revision,
+						}),
+					);
+					return {
+						type: "remove_item" as const,
+						result: {
+							itemId: removed.id,
+							itemUid: removed.item.uid,
+							previousLocation: removed.location,
+						},
+						text: `Removed item ${removed.item.uid} [instance:${removed.id}].`,
 					};
 				}
 				case "enqueue_line": {

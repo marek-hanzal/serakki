@@ -70,6 +70,17 @@ export const BoardCommandSchema = z
 					z
 						.object({
 							id: IdSchema,
+							type: z.literal("remove_item"),
+							data: z
+								.object({
+									itemId: IdSchema,
+								})
+								.strict(),
+						})
+						.strict(),
+					z
+						.object({
+							id: IdSchema,
 							type: z.literal("enqueue_line"),
 							data: z
 								.object({

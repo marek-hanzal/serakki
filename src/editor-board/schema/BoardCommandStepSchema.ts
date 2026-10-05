@@ -2,6 +2,7 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import { LocationSchema } from "~/item-location/schema/LocationSchema";
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
 import { RuntimeInstancesSchema } from "~/editor-board/schema/RuntimeInstancesSchema";
@@ -56,6 +57,16 @@ const SuccessSchema = z.discriminatedUnion("type", [
 				itemId: IdSchema,
 				itemUid: IdSchema,
 				location: BoardLocationSchema,
+			})
+			.strict(),
+	}).strict(),
+	SuccessBaseSchema.extend({
+		type: z.literal("remove_item"),
+		result: z
+			.object({
+				itemId: IdSchema,
+				itemUid: IdSchema,
+				previousLocation: LocationSchema,
 			})
 			.strict(),
 	}).strict(),
