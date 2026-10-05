@@ -6,8 +6,8 @@ import sharp from "sharp";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
 import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
+import { ResourceProcessingConcurrency } from "~/game-config-resource/constant/ResourceProcessingConcurrency";
 import { writeCachedVisualResourceFx } from "~/game-config-resource/fx/writeCachedVisualResourceFx";
-import type { WebsitePlaygroundSchema } from "../../src/playground/schema/WebsitePlaygroundSchema";
 import type { WebsiteImagesSchema } from "../../src/playground/schema/WebsiteImagesSchema";
 import { siteIdentity } from "../../src/site-head/config/siteIdentity";
 
@@ -50,41 +50,54 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 	let hits = 0;
 	let misses = 0;
 	let copies = 0;
-	const publishedResources: WebsitePlaygroundSchema.Type["resources"] = [];
-	for (const resource of sourceResources) {
-		const extension = resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif";
-		const url =
-			resource.type === "image"
-				? readWebsiteImageUrlFn(resource.uid, resource.title)
-				: `/media/playground/${resource.uid}.${extension}`;
-		const target = join(publicRoot, url.slice(1));
-		if (resource.type === "artwork" || resource.type === "image") {
-			const result = yield* writeCompressedImageFx({
-				source: resource.path,
-				target,
-				width: resource.type === "artwork" ? ArtworkLimits.packedMaxDimension : undefined,
-				cache,
-			});
-			if (result.cacheHit) hits += 1;
-			else misses += 1;
-		} else {
-			yield* Effect.tryPromise({
-				try: () => copyFile(resource.path, target),
-				catch: (cause) => cause,
-			});
-			copies += 1;
-		}
-		const published = yield* publishWebsiteMediaFileFx({
-			publicRoot,
-			url,
-		});
-		publishedResources.push({
-			uid: resource.uid,
-			type: resource.type,
-			title: resource.title,
-			...published,
-		});
-	}
+	const publishedResources = yield* Effect.forEach(
+		sourceResources,
+		(resource) =>
+			Effect.gen(function* () {
+				const extension =
+					resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif";
+				const url =
+					resource.type === "image"
+						? readWebsiteImageUrlFn(resource.uid, resource.title)
+						: `/media/playground/${resource.uid}.${extension}`;
+				const target = join(publicRoot, url.slice(1));
+				if (resource.type === "artwork" || resource.type === "image") {
+					const result = yield* writeCompressedImageFx({
+						source: resource.path,
+						target,
+						width:
+							resource.type === "artwork"
+								? ArtworkLimits.packedMaxDimension
+								: undefined,
+						cache,
+					});
+					if (result.cacheHit) hits += 1;
+					else misses += 1;
+				} else {
+					yield* Effect.tryPromise({
+						try: () => copyFile(resource.path, target),
+						catch: (cause) => cause,
+					});
+					copies += 1;
+				}
+				const published = yield* publishWebsiteMediaFileFx({
+					publicRoot,
+					url,
+				});
+				return {
+					uid: resource.uid,
+					type: resource.type,
+					title: resource.title,
+					...published,
+				};
+			}).pipe(
+				// Keep accepted native writes joined when a sibling fails or preparation is interrupted.
+				Effect.uninterruptible,
+			),
+		{
+			concurrency: ResourceProcessingConcurrency,
+		},
+	);
 	yield* Effect.log(
 		`Website media: ${hits} cache hits, ${misses} encoded, ${copies} original copies.`,
 	);

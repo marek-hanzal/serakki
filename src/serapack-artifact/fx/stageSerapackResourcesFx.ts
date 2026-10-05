@@ -10,6 +10,7 @@ import { readResourceMetadataFx } from "~/game-config-resource/fx/readResourceMe
 import type { writeCachedVisualResourceFx } from "~/game-config-resource/fx/writeCachedVisualResourceFx";
 import { resizeVisualResourceFileFx } from "~/game-config-resource/fx/resizeVisualResourceFileFx";
 import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
+import { ResourceProcessingConcurrency } from "~/game-config-resource/constant/ResourceProcessingConcurrency";
 
 export namespace stageSerapackResourcesFx {
 	export interface Props {
@@ -52,39 +53,47 @@ export const stageSerapackResourcesFx = Effect.fn("stageSerapackResourcesFx")(fu
 	);
 	let cacheHits = 0;
 	let cacheMisses = 0;
-	const staged: stageSerapackResourcesFx.File[] = [];
-	for (let index = 0; index < selected.length; index += 1) {
-		const resource = selected[index];
-		const metadata = yield* readResourceMetadataFx(
-			path.join(path.dirname(resource.path), `${resource.uid}.json`),
-		);
-		const target = path.join(targetDirectory, String(index).padStart(6, "0"));
-		const artwork = resource.type === "artwork";
-		const stagedSource = artwork ? `${target}.source` : target;
-		yield* fileSystem.copyFile(resource.path, stagedSource);
-		let length;
-		if (artwork) {
-			const result = yield* resizeVisualResourceFileFx({
-				source: stagedSource,
-				target,
-				width: ArtworkLimits.packedMaxDimension,
-				cache: visualCache,
-			});
-			length = result.bytes;
-			if (!result.copied) {
-				if (result.cacheHit) cacheHits += 1;
-				else cacheMisses += 1;
-			}
-			yield* fileSystem.remove(stagedSource);
-		} else length = yield* readStagedLengthFx(target);
-		staged.push({
-			uid: resource.uid,
-			type: resource.type,
-			path: target,
-			length,
-			metadata,
-		});
-	}
+	const staged = yield* Effect.forEach(
+		selected,
+		(resource, index) =>
+			Effect.gen(function* () {
+				const metadata = yield* readResourceMetadataFx(
+					path.join(path.dirname(resource.path), `${resource.uid}.json`),
+				);
+				const target = path.join(targetDirectory, String(index).padStart(6, "0"));
+				const artwork = resource.type === "artwork";
+				const stagedSource = artwork ? `${target}.source` : target;
+				yield* fileSystem.copyFile(resource.path, stagedSource);
+				let length;
+				if (artwork) {
+					const result = yield* resizeVisualResourceFileFx({
+						source: stagedSource,
+						target,
+						width: ArtworkLimits.packedMaxDimension,
+						cache: visualCache,
+					});
+					length = result.bytes;
+					if (!result.copied) {
+						if (result.cacheHit) cacheHits += 1;
+						else cacheMisses += 1;
+					}
+					yield* fileSystem.remove(stagedSource);
+				} else length = yield* readStagedLengthFx(target);
+				return {
+					uid: resource.uid,
+					type: resource.type,
+					path: target,
+					length,
+					metadata,
+				} satisfies stageSerapackResourcesFx.File;
+			}).pipe(
+				// Native encoders and filesystem promises must settle before batch failure removes staging.
+				Effect.uninterruptible,
+			),
+		{
+			concurrency: ResourceProcessingConcurrency,
+		},
+	);
 	if (visualCache !== undefined)
 		yield* Effect.log(
 			`Packed Artwork resize cache: ${cacheHits} hits, ${cacheMisses} conversions.`,
