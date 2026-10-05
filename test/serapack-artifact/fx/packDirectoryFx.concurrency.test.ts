@@ -90,6 +90,13 @@ it.effect(
 			const fs = yield* FileSystem.FileSystem;
 			const path = yield* Path.Path;
 			const input = yield* writeGameProjectFixtureFx();
+			yield* fs.writeFile(path.join(input, "image", "extra.avif"), avif);
+			yield* fs.writeFileString(
+				path.join(input, "image", "extra.json"),
+				JSON.stringify({
+					title: "Extra",
+				}),
+			);
 			const previous = yield* packDirectoryFx({
 				input,
 			});

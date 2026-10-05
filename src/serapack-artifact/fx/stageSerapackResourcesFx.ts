@@ -62,12 +62,10 @@ export const stageSerapackResourcesFx = Effect.fn("stageSerapackResourcesFx")(fu
 				);
 				const target = path.join(targetDirectory, String(index).padStart(6, "0"));
 				const artwork = resource.type === "artwork";
-				const stagedSource = artwork ? `${target}.source` : target;
-				yield* fileSystem.copyFile(resource.path, stagedSource);
 				let length;
 				if (artwork) {
 					const result = yield* resizeVisualResourceFileFx({
-						source: stagedSource,
+						source: resource.path,
 						target,
 						width: ArtworkLimits.packedMaxDimension,
 						cache: visualCache,
@@ -77,8 +75,10 @@ export const stageSerapackResourcesFx = Effect.fn("stageSerapackResourcesFx")(fu
 						if (result.cacheHit) cacheHits += 1;
 						else cacheMisses += 1;
 					}
-					yield* fileSystem.remove(stagedSource);
-				} else length = yield* readStagedLengthFx(target);
+				} else {
+					yield* fileSystem.copyFile(resource.path, target);
+					length = yield* readStagedLengthFx(target);
+				}
 				return {
 					uid: resource.uid,
 					type: resource.type,

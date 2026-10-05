@@ -1,5 +1,4 @@
-import { constants } from "node:fs";
-import { copyFile, readFile, stat, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { Effect } from "effect";
 import sharp from "sharp";
 import { writeCachedVisualResourceFx } from "./writeCachedVisualResourceFx";
@@ -13,22 +12,30 @@ export namespace resizeVisualResourceFileFx {
 	}
 }
 
-/** Import owns pixel admission; delivery only reduces width and otherwise preserves exact source bytes. */
+/** One owned source snapshot supplies metadata, cache identity and output; import owns pixel admission. */
 export const resizeVisualResourceFileFx = Effect.fn("resizeVisualResourceFileFx")(function* ({
 	source,
 	target,
 	width,
 	cache,
 }: resizeVisualResourceFileFx.Props) {
+	const input = yield* Effect.tryPromise({
+		try: () => readFile(source),
+		catch: (cause) => cause,
+	});
 	const metadata = yield* Effect.tryPromise({
-		try: () => sharp(source).metadata(),
+		try: () => sharp(input).metadata(),
 		catch: (cause) => cause,
 	});
 	const copied = metadata.width !== undefined && metadata.width <= width;
 	let cacheHit = false;
+	let bytes = input.byteLength;
 	if (copied) {
 		yield* Effect.tryPromise({
-			try: () => copyFile(source, target, constants.COPYFILE_EXCL),
+			try: () =>
+				writeFile(target, input, {
+					flag: "wx",
+				}),
 			catch: (cause) => cause,
 		});
 	} else {
@@ -53,7 +60,7 @@ export const resizeVisualResourceFileFx = Effect.fn("resizeVisualResourceFileFx"
 		const result =
 			cache !== undefined
 				? yield* writeCachedVisualResourceFx({
-						source,
+						source: input,
 						target,
 						cache,
 						recipe,
@@ -61,21 +68,20 @@ export const resizeVisualResourceFileFx = Effect.fn("resizeVisualResourceFileFx"
 					})
 				: yield* Effect.tryPromise({
 						try: async () => {
-							await writeFile(target, await encodeFn(await readFile(source)), {
+							const output = await encodeFn(input);
+							await writeFile(target, output, {
 								flag: "wx",
 							});
 							return {
 								cacheHit: false,
+								bytes: output.byteLength,
 							};
 						},
 						catch: (cause) => cause,
 					});
 		cacheHit = result.cacheHit;
+		bytes = result.bytes;
 	}
-	const bytes = yield* Effect.tryPromise({
-		try: async () => (await stat(target)).size,
-		catch: (cause) => cause,
-	});
 	return {
 		bytes,
 		cacheHit,

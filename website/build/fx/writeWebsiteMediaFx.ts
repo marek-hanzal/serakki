@@ -61,8 +61,9 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 						? readWebsiteImageUrlFn(resource.uid, resource.title)
 						: `/media/playground/${resource.uid}.${extension}`;
 				const target = join(publicRoot, url.slice(1));
+				let written: writeCachedVisualResourceFx.Output | undefined;
 				if (resource.type === "artwork" || resource.type === "image") {
-					const result = yield* writeCompressedImageFx({
+					written = yield* writeCompressedImageFx({
 						source: resource.path,
 						target,
 						width:
@@ -71,7 +72,7 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 								: undefined,
 						cache,
 					});
-					if (result.cacheHit) hits += 1;
+					if (written.cacheHit) hits += 1;
 					else misses += 1;
 				} else {
 					yield* Effect.tryPromise({
@@ -83,6 +84,7 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 				const published = yield* publishWebsiteMediaFileFx({
 					publicRoot,
 					url,
+					written,
 				});
 				return {
 					uid: resource.uid,
@@ -156,19 +158,33 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 
 /** URL identity follows exact delivered bytes, including same-size recipe changes. */
 const publishWebsiteMediaFileFx = Effect.fn("writeWebsiteMediaFx.publishWebsiteMediaFileFx")(
-	({ publicRoot, url }: { readonly publicRoot: string; readonly url: string }) =>
+	({
+		publicRoot,
+		url,
+		written,
+	}: {
+		readonly publicRoot: string;
+		readonly url: string;
+		readonly written?: writeCachedVisualResourceFx.Output;
+	}) =>
 		Effect.tryPromise({
 			try: async () => {
 				const path = join(publicRoot, url.slice(1));
-				const body = await readFile(path);
-				const version = createHash("sha256").update(body).digest("hex");
+				let identity: Pick<writeCachedVisualResourceFx.Output, "bytes" | "contentHash">;
+				if (written === undefined) {
+					const body = await readFile(path);
+					identity = {
+						bytes: body.byteLength,
+						contentHash: createHash("sha256").update(body).digest("hex"),
+					};
+				} else identity = written;
 				const extension = extname(url);
-				const publishedUrl = `${url.slice(0, -extension.length)}.${version}${extension}`;
+				const publishedUrl = `${url.slice(0, -extension.length)}.${identity.contentHash}${extension}`;
 				await rename(path, join(publicRoot, publishedUrl.slice(1)));
 				return {
 					url: publishedUrl,
-					version,
-					size: body.byteLength,
+					version: identity.contentHash,
+					size: identity.bytes,
 				};
 			},
 			catch: (cause) => cause,

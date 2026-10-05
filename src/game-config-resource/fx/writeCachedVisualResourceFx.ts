@@ -11,11 +11,17 @@ export namespace writeCachedVisualResourceFx {
 		readonly version: string;
 	}
 	export interface Props {
-		readonly source: string;
+		/** A supplied buffer is a caller-owned snapshot kept unchanged until this operation settles. */
+		readonly source: string | Buffer;
 		readonly target: string;
 		readonly cache: Cache;
 		readonly recipe: unknown;
 		readonly encodeFn: (source: Buffer) => Promise<Buffer>;
+	}
+	export interface Output {
+		readonly cacheHit: boolean;
+		readonly bytes: number;
+		readonly contentHash: string;
 	}
 }
 
@@ -24,7 +30,7 @@ export const writeCachedVisualResourceFx = Effect.fn("writeCachedVisualResourceF
 	({ source, target, cache, recipe, encodeFn }: writeCachedVisualResourceFx.Props) =>
 		Effect.tryPromise({
 			try: async () => {
-				const input = await readFile(source);
+				const input = typeof source === "string" ? await readFile(source) : source;
 				const key = createHash("sha256")
 					.update(
 						JSON.stringify([
@@ -38,17 +44,22 @@ export const writeCachedVisualResourceFx = Effect.fn("writeCachedVisualResourceF
 				const cached = join(cache.directory, `${key}.avif`);
 				const checksum = `${cached}.sha256`;
 				let output: Buffer | undefined;
+				let contentHash: string | undefined;
 				// A damaged derived entry is disposable; source media was admitted at import.
 				try {
 					const expected = await readFile(checksum, "utf8");
 					const candidate = await readFile(cached);
-					if (createHash("sha256").update(candidate).digest("hex") === expected)
+					const actual = createHash("sha256").update(candidate).digest("hex");
+					if (actual === expected) {
 						output = candidate;
+						contentHash = actual;
+					}
 				} catch {
 					// Missing entries fall through to the owned resize.
 				}
 				const cacheHit = output !== undefined;
 				output ??= await encodeFn(input);
+				contentHash ??= createHash("sha256").update(output).digest("hex");
 				await writeFile(target, output, {
 					flag: "wx",
 				});
@@ -60,10 +71,7 @@ export const writeCachedVisualResourceFx = Effect.fn("writeCachedVisualResourceF
 						});
 						temporary = await mkdtemp(join(cache.directory, ".pending-"));
 						await writeFile(join(temporary, "image"), output);
-						await writeFile(
-							join(temporary, "checksum"),
-							createHash("sha256").update(output).digest("hex"),
-						);
+						await writeFile(join(temporary, "checksum"), contentHash);
 						await rename(join(temporary, "image"), cached);
 						await rename(join(temporary, "checksum"), checksum);
 					} catch {
@@ -78,7 +86,9 @@ export const writeCachedVisualResourceFx = Effect.fn("writeCachedVisualResourceF
 				}
 				return {
 					cacheHit,
-				};
+					bytes: output.byteLength,
+					contentHash,
+				} satisfies writeCachedVisualResourceFx.Output;
 			},
 			catch: (cause) => cause,
 		}),

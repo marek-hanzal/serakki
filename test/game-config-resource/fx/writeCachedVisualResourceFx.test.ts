@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -34,7 +35,7 @@ afterEach(async () => {
 	});
 });
 
-it("reuses identical source bytes across locators without invoking the encoder", async () => {
+it("reuses identical source bytes across locators and snapshots without invoking the encoder", async () => {
 	const encodeFn = vi.fn((input: Buffer) =>
 		sharp(input)
 			.resize(8)
@@ -55,15 +56,17 @@ it("reuses identical source bytes across locators without invoking the encoder",
 		encodeFn,
 	};
 	const first = join(root, "first.avif");
-	expect(
-		await Effect.runPromise(
-			writeCachedVisualResourceFx({
-				...props,
-				target: first,
-			}),
-		),
-	).toEqual({
+	const initial = await Effect.runPromise(
+		writeCachedVisualResourceFx({
+			...props,
+			target: first,
+		}),
+	);
+	const body = await readFile(first);
+	expect(initial).toEqual({
 		cacheHit: false,
+		bytes: body.byteLength,
+		contentHash: createHash("sha256").update(body).digest("hex"),
 	});
 	const otherSource = join(root, "other-source.avif");
 	await writeFile(otherSource, await readFile(source));
@@ -72,11 +75,12 @@ it("reuses identical source bytes across locators without invoking the encoder",
 		await Effect.runPromise(
 			writeCachedVisualResourceFx({
 				...props,
-				source: otherSource,
+				source: await readFile(otherSource),
 				target: second,
 			}),
 		),
 	).toEqual({
+		...initial,
 		cacheHit: true,
 	});
 	expect(encodeFn).toHaveBeenCalledTimes(1);
@@ -160,7 +164,7 @@ it.each([
 		},
 		target: join(root, "changed.avif"),
 	};
-	expect(await Effect.runPromise(writeCachedVisualResourceFx(changed))).toEqual({
+	expect(await Effect.runPromise(writeCachedVisualResourceFx(changed))).toMatchObject({
 		cacheHit: false,
 	});
 	expect(
@@ -170,7 +174,7 @@ it.each([
 				target: join(root, "again.avif"),
 			}),
 		),
-	).toEqual({
+	).toMatchObject({
 		cacheHit: true,
 	});
 	expect(
@@ -180,7 +184,7 @@ it.each([
 				target: join(root, "untouched-again.avif"),
 			}),
 		),
-	).toEqual({
+	).toMatchObject({
 		cacheHit: true,
 	});
 	expect(encodeFn).toHaveBeenCalledTimes(3);
@@ -226,7 +230,7 @@ it("rebuilds a damaged entry instead of serving a different valid AVIF", async (
 				target: repaired,
 			}),
 		),
-	).toEqual({
+	).toMatchObject({
 		cacheHit: false,
 	});
 	expect(await readFile(repaired)).toEqual(await readFile(first));
@@ -237,7 +241,7 @@ it("rebuilds a damaged entry instead of serving a different valid AVIF", async (
 				target: join(root, "again.avif"),
 			}),
 		),
-	).toEqual({
+	).toMatchObject({
 		cacheHit: true,
 	});
 	expect(encodeFn).toHaveBeenCalledTimes(2);
@@ -262,7 +266,7 @@ it("keeps a valid target when cache storage is unavailable, but never overwrites
 				})
 				.toBuffer(),
 	};
-	expect(await Effect.runPromise(writeCachedVisualResourceFx(props))).toEqual({
+	expect(await Effect.runPromise(writeCachedVisualResourceFx(props))).toMatchObject({
 		cacheHit: false,
 	});
 	const original = await readFile(target);
@@ -302,7 +306,7 @@ it("encodes the exact source snapshot used to identify its cache entry", async (
 				encodeFn,
 			}),
 		),
-	).toEqual({
+	).toMatchObject({
 		cacheHit: true,
 	});
 	expect(encodeFn).not.toHaveBeenCalled();
