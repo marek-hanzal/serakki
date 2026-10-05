@@ -1,0 +1,33 @@
+{
+	"content": "# Serakki Mini — dohoda a aktuální stav\n\nAktualizováno 5. 10. 2026. Úvod s batůžkem a ručními nástroji je schválený a implementovaný. Další ekonomickou vrstvu navrhneme společně.\n\n## Směr hry\n\nPřibližně 90 minut gameplaye založeného na objevování a zkoušení merge. Výrobní časy mají být krátké; délku nenatahovat timery ani povinným opakováním známých receptů ve velkém. Postupujeme po vrstvách: ekonomika a merge, potom dungeony/puzzle, později entity a autonomní chování. Finální cíl (např. monument nebo portál do velké Serakki) ještě není vybraný.\n\nTajné kombinace, vtipy a zkratky jsou opakující se koncept. Mohou obnovit zásoby nebo obejít běžné omezení a fungovat opakovaně jako odměna za hledání kombinací. Ekonomika má sloužit objevování; přesná bilance zásob není cíl.\n\n## Pracovní postup a média\n\nPracovní projekt je `game/serakki-mini/`, ID `serakki-mini`. Images chat `01a0b4f4-337c-7711-885d-1a34cad60888` (local) generuje artwork a importuje do hlavní Serakki. Mini přebírá potřebná média z `game/serakki/`; zdrojem je i tamní hudba a SFX. CLI import nyní automaticky publikuje nové zdroje do běžícího Editoru a MCP; ruční Refresh není potřeba. CLI zůstává samostatné bez aplikace. Obecná metadata běhu Editoru jsou v `~/.serakki/editor/runtime.json` (port, PID, token); discovery respektuje skutečný port. Podporujeme jednu instanci aplikace. Před dalším zápisem vždy načíst aktuální zdroje a revizi. Průběžné technické nálezy MCP jsou v kořenovém `MCP_FINDINGS.md`, vyřešené položky odmazávat. MCP je omezený na právě otevřený projekt.\n\nČeské Markdown poznámky jsou společná paměť. Oddělovat implementovaný stav od návrhů, odbavené úkoly odmazávat a užitečné dohody zestručnit. Nevyrábět dlouhý historický deník.\n\n## Implementovaný začátek\n\nStartovní šablona `1ddb68e4-065e-4d57-8430-41505811798c`, Space 0, rozměr 9 × 9. Fallback projektu 15 × 9 není rozměr této mapy.\n\n- Batůžek na (4,4). Jednorázová Default akce Unpack, runtime 3000 ms, spotřebuje jeho jedinou Unit a vydá přesně 1 Axe, 1 Hand Saw, 1 Pickaxe a 1 Stone Chisel. Batůžek poté zmizí.\n- Tři stromy na (1,2), (2,5), (1,7); dvě skaliska na (6,2), (7,6). Každý zdroj má 6 Units. Výchozí zásoby jsou 18 kusů dřeva a 12 kamenů; tajná kombinace s Excalixe může zásobu skaliska obnovit. Hodnoty jsou výchozí pro ladění.\n- Axe → Tree: nástroj zůstává, strom ztratí 1 Unit, vznikne 1 Wood.\n- Hand Saw → Wood: nástroj zůstává, dřevo se změní v 1 Planks.\n- Pickaxe → Stone Outcrop: nástroj zůstává, skalisko ztratí 1 Unit, vznikne 1 Stone.\n- Stone Chisel → Stone: nástroj zůstává, kámen se změní v 1 Stone Block.\n\nMerge jsou směrové: táhne se nástroj na zdroj/materiál. Ve standardních receptech se nářadí neopotřebovává. Vyčerpaný zdroj zmizí. Mapa má při startu 75 volných polí. Původní Bucket With Ice zůstává v katalogu, ale není na startovní mapě.\n\nDo Mini bylo importováno 12 potřebných artworků. Nový batůžek a dláto jsou také v hlavní Serakki, ostatní média byla převzata z její knihovny.\n\n## Implementovaný vtip: Stone Excalixe\n\nPřevzatý artwork a kombinace z hlavní Serakki:\n\n- Axe → Stone Outcrop: sekera se spotřebuje, ložisko se změní na Stone Excalixe se zaseknutou sekerou.\n- Pickaxe → Stone Excalixe: krumpáč zůstává, vrátí se jedna Axe a vznikne nové Stone Outcrop s plnými 6 Units.\n\nNa startovní mapě Excalixe přímo neleží; hráč ji objeví kombinací. Reset zásob je schválená odměna a zkratka, ne ekonomická chyba.\n\n## Ověření\n\nKanonická MCP validace a `argc game:validate --project game/serakki-mini`: 0 chyb. Dvě očekávaná upozornění na chybějící obnovu se týkají stromu a jednorázového batůžku. Živý Board průchod ověřil jednorázové rozbalení, šest těžeb stromu i skaliska včetně vyčerpání, oba zpracovací merge a zachování přesných identit všech čtyř nástrojů. Vizuálně zkontrolována startovní mapa i použité artworky. Rozbalení ověřeno také na hranici 2900/3000 ms. Excalixe ověřena na částečně vytěženém ložisku: spotřebování sekery, změna obrázku, vytažení krumpáčem, návrat jedné sekery a plná zásoba nového ložiska. Samostatná read-only review původního úvodu nenašla herní závadu. Produkční kód se neměnil.",
+	"itemUids": [
+		"ny4pcki0ul2d2jy2gr6icue8",
+		"djk61p51hmr1p93h07wb6968",
+		"fnlr8b78q85rtg38z9uh89wb",
+		"la7ai7nm3j7rq98as7tsc73p",
+		"vcivubq9aqitet35qge1dje4",
+		"mfdfdpexfx7pfgxs7erclzuc",
+		"v7itehpyrxop89t4hhpyz2z7",
+		"rayixo9xp0iw60h90b4adlos",
+		"tx35xndd2lzxk5f1p3l4a5r6",
+		"trvw5lpizj3ohjpqy8w3acwo",
+		"ninr1qaarxvi0itx0icmczw2",
+		"zojl8egm3z7vx5k01ufugjft"
+	],
+	"resourceUids": [
+		"p8ww9l64w4zjhjej3znw8iay",
+		"buyot7enzkligykrenw8k4ts",
+		"xyaxfmmejbcsywt7ru3x34z6",
+		"bk5wbtk3j7og8snu0sljvo42",
+		"calaph3m6l93q64l8dhp8d39",
+		"uny9u4zzbrafhdv38xzpv35p",
+		"y3aew2l2wokj1ihz6nh2hohn",
+		"m3s2vp8j3wbq4ax6pyat9qtv",
+		"kt4b6xy0wgbv20w40so1lxod",
+		"isg4gztv3ugo6a4oeqmavpak",
+		"miub8q24qt7n04h9dusp3z5m",
+		"k5z8pspqxidxoih57hbmg20l"
+	],
+	"createdAtMs": 1791223830677,
+	"updatedAtMs": 1791227241480
+}

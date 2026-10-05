@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "djk61p51hmr1p93h07wb6968",
+		"title": "Planks",
+		"description": "Straight wooden boards, ready for building.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"y3aew2l2wokj1ihz6nh2hohn"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

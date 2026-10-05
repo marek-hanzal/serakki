@@ -1,0 +1,20 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mfdfdpexfx7pfgxs7erclzuc",
+		"title": "Stone Outcrop",
+		"description": "A rocky outcrop with a limited supply of stone.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"calaph3m6l93q64l8dhp8d39"
+			]
+		},
+		"units": {
+			"amount": 6
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

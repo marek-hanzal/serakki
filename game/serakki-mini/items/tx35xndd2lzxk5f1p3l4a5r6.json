@@ -1,0 +1,82 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tx35xndd2lzxk5f1p3l4a5r6",
+		"title": "Pickaxe",
+		"description": "A sturdy pickaxe for breaking rock. It can be used again.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xyaxfmmejbcsywt7ru3x34z6"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "mfdfdpexfx7pfgxs7erclzuc"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "fnlr8b78q85rtg38z9uh89wb",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "spend"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "zojl8egm3z7vx5k01ufugjft"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "v7itehpyrxop89t4hhpyz2z7",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "mfdfdpexfx7pfgxs7erclzuc"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

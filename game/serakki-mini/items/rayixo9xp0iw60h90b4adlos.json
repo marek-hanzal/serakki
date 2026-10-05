@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "rayixo9xp0iw60h90b4adlos",
+		"title": "Hand Saw",
+		"description": "A hand saw for shaping timber. It can be used again.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"buyot7enzkligykrenw8k4ts"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ny4pcki0ul2d2jy2gr6icue8"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "djk61p51hmr1p93h07wb6968"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "trvw5lpizj3ohjpqy8w3acwo",
+		"title": "Stone Chisel",
+		"description": "A chisel and mallet for shaping stone. They can be used again.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"miub8q24qt7n04h9dusp3z5m"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "la7ai7nm3j7rq98as7tsc73p"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

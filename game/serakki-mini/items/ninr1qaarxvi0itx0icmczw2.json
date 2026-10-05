@@ -1,0 +1,102 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ninr1qaarxvi0itx0icmczw2",
+		"title": "Starter Tool Backpack",
+		"description": "Your journey starts here. Open the backpack and see what you brought.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"isg4gztv3ugo6a4oeqmavpak"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "x13pbulxhhnkhp0jyp853wl3",
+				"title": "Unpack",
+				"artwork": "isg4gztv3ugo6a4oeqmavpak",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ninr1qaarxvi0itx0icmczw2"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "v7itehpyrxop89t4hhpyz2z7",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "rayixo9xp0iw60h90b4adlos",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "tx35xndd2lzxk5f1p3l4a5r6",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "trvw5lpizj3ohjpqy8w3acwo",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

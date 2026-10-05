@@ -1,0 +1,20 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vcivubq9aqitet35qge1dje4",
+		"title": "Tree",
+		"description": "A healthy tree with a limited supply of timber.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bk5wbtk3j7og8snu0sljvo42"
+			]
+		},
+		"units": {
+			"amount": 6
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "fnlr8b78q85rtg38z9uh89wb",
+		"title": "Stone",
+		"description": "A rough piece of stone.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"m3s2vp8j3wbq4ax6pyat9qtv"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}
