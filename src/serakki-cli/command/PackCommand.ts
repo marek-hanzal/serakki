@@ -7,6 +7,9 @@ import { printGameDiagnosticsForCliFx } from "~/serakki-cli/fx/printGameDiagnost
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 import { SerapackDistributionChannel } from "~/serapack-artifact/constant/SerapackDistributionChannel";
 import { SerapackSigningError } from "~/serapack-artifact/error/SerapackSigningError";
+import { createSerapackVisualCacheFx } from "~/game-config-resource/fx/createSerapackVisualCacheFx";
+import { createProjectPathsFx } from "~/project-authoring/filesystem/createProjectPathsFx";
+import { ensureProjectGitignoreFx } from "~/project-authoring/filesystem/fx/ensureProjectGitignoreFx";
 
 export namespace PackCommand {
 	export interface Props {
@@ -36,9 +39,13 @@ const runPackCommandFx = Effect.fn("runPackCommandFx")(function* ({
 				message: "Release signing requires a configured release channel.",
 			}),
 		);
+	const paths = yield* createProjectPathsFx(input);
+	yield* ensureProjectGitignoreFx(paths);
+	const visualCache = yield* createSerapackVisualCacheFx(paths.root);
 	const result = yield* packDirectoryFx({
 		input,
 		skipValidation,
+		visualCache,
 	}).pipe(
 		Effect.catch((error) =>
 			error instanceof GameValidationError

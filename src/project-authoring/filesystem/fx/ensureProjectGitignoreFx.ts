@@ -7,7 +7,7 @@ import { assertProjectFileFx } from "./assertProjectFileFx";
 
 const encoder = new TextEncoder();
 
-/** Preserves the user file while ensuring the one derived project-build exclusion. */
+/** Preserves the user file while excluding disposable builds, media cache and the project lock. */
 export const ensureProjectGitignoreFx = Effect.fn("ensureProjectGitignoreFx")(function* (
 	paths: ProjectPaths,
 ) {

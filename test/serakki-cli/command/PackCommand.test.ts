@@ -1,6 +1,6 @@
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { execFile } from "node:child_process";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { Effect } from "effect";
@@ -11,6 +11,12 @@ import {
 	type ProjectTestHarness,
 } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
 import { createTestAvifBytes } from "~test/serapack-support/fn/createTestAvifBytes";
+import sharp from "sharp";
+import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
+import {
+	decodeTestSerapackEnvelopeFx,
+	decodeTestSerapackPayloadFx,
+} from "~test/serapack-support/fx/testSerapackCodecFx";
 
 const execFileAsync = promisify(execFile);
 let harness: ProjectTestHarness;
@@ -67,6 +73,58 @@ const runValidate = (root: string, silent = false) =>
 	);
 
 describe("game pack CLI", () => {
+	it("reuses resized Artwork after deleting build while compiling fresh config, sidecars and revision", async () => {
+		const root = await harness.createExternalProject("cli-resize-cache");
+		await writeFile(
+			join(root, "artwork", "item-water.avif"),
+			await sharp({
+				create: {
+					width: 520,
+					height: 520,
+					channels: 4,
+					background: "red",
+				},
+			})
+				.avif({
+					lossless: true,
+					effort: 0,
+				})
+				.toBuffer(),
+		);
+		expect((await runPack(root)).stdout).toContain("0 hits, 1 conversions");
+		const cacheDirectory = join(root, ".serakki-cache", "artwork");
+		const entries = await readdir(cacheDirectory);
+		expect(entries.filter((entry) => entry.endsWith(".avif"))).toHaveLength(1);
+		await rm(join(root, "build"), {
+			recursive: true,
+		});
+		const gamePath = join(root, "game.json");
+		const game = JSON.parse(await readFile(gamePath, "utf8"));
+		game.meta.title = "Fresh config";
+		await writeFile(gamePath, JSON.stringify(game));
+		const markerPath = join(root, "project.json");
+		const marker = JSON.parse(await readFile(markerPath, "utf8"));
+		marker.revision += 1;
+		await writeFile(markerPath, JSON.stringify(marker));
+		await writeFile(
+			join(root, "artwork", "item-water.json"),
+			JSON.stringify({
+				title: "Fresh Artwork",
+			}),
+		);
+		expect((await runPack(root)).stdout).toContain("1 hits, 0 conversions");
+		expect(await readdir(cacheDirectory)).toEqual(entries);
+		const artifact = join(root, "build", "cli-resize-cache.serapack");
+		const layout = await Effect.runPromise(readSerapackFileLayoutFx(artifact));
+		expect(layout.manifest.projectRevision).toBe(marker.revision);
+		const envelope = Effect.runSync(decodeTestSerapackEnvelopeFx(await readFile(artifact)));
+		const payload = Effect.runSync(decodeTestSerapackPayloadFx(envelope.payload));
+		expect(payload.config.meta.title).toBe("Fresh config");
+		expect(payload.resources.find(({ uid }) => uid === "item-water")?.metadata.title).toBe(
+			"Fresh Artwork",
+		);
+		expect(await readFile(join(root, ".gitignore"), "utf8")).toContain("/.serakki-cache/\n");
+	}, 30_000);
 	it("builds the current project directly before and after saved changes", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository, "cli-pack-head");

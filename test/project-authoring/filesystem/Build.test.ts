@@ -316,7 +316,7 @@ describe("filesystem Editor project build", () => {
 			}),
 		});
 		expect(await readFile(join(root, ".gitignore"), "utf8")).toBe(
-			"custom-output/\n/build/\n/editor.lock\n",
+			"custom-output/\n/.serakki-cache/\n/build/\n/editor.lock\n",
 		);
 	});
 

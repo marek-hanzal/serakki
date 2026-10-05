@@ -10,6 +10,7 @@ import type { ReadEditorBuildProps } from "~/editor-build/service/EditorBuildRep
 import { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";
+import { createSerapackVisualCacheFx } from "~/game-config-resource/fx/createSerapackVisualCacheFx";
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
@@ -193,8 +194,12 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 						state.paths.root,
 						Effect.gen(function* () {
 							yield* ensureProjectGitignoreFx(state.paths);
+							const visualCache = yield* createSerapackVisualCacheFx(
+								state.paths.root,
+							);
 							return yield* packDirectoryFx({
 								input: state.paths.root,
+								visualCache,
 							}).pipe(
 								Effect.mapError((cause) =>
 									cause instanceof GameValidationError
