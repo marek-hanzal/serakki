@@ -27,8 +27,8 @@ import { renameItemFx } from "./renameItemFx";
 import { resolveSchemaId } from "./resolveSchemaId";
 import { updateStartSpaceFx } from "./updateStartSpaceFx";
 
-const RevisionSchema = z.number().int().nonnegative().meta({
-	id: "RevisionSchema",
+const McpProjectRevisionSchema = z.number().int().nonnegative().meta({
+	id: "McpProjectRevisionSchema",
 	description: "The exact project revision returned by the preceding read tool.",
 });
 
@@ -56,7 +56,7 @@ const RenameItemInputSchema = z
 	.object({
 		itemUid: IdSchema.describe("The current exact item UID."),
 		title: TitleSchema,
-		revision: RevisionSchema.optional(),
+		revision: McpProjectRevisionSchema.optional(),
 	})
 	.strict()
 	.meta({
@@ -79,7 +79,7 @@ const ItemDeleteImpactInputSchema = z
 const DeleteItemInputSchema = z
 	.object({
 		itemUid: IdSchema.describe("The exact item UID inspected by item_delete_impact."),
-		revision: RevisionSchema,
+		revision: McpProjectRevisionSchema,
 		force: z
 			.boolean()
 			.default(false)
@@ -94,7 +94,7 @@ const DeleteItemInputSchema = z
 
 const EditProjectLayoutInputSchema = z
 	.object({
-		revision: RevisionSchema,
+		revision: McpProjectRevisionSchema,
 		board: EditorProjectSizeSchema.describe("The complete replacement board size."),
 	})
 	.strict()
@@ -107,7 +107,7 @@ const EditProjectLayoutInputSchema = z
 
 const SetStartSpaceInputSchema = z
 	.object({
-		revision: RevisionSchema,
+		revision: McpProjectRevisionSchema,
 		space: NonNegativeIntegerSchema,
 		templateUid: IdSchema,
 	})
@@ -120,7 +120,7 @@ const SetStartSpaceInputSchema = z
 	});
 const RemoveStartSpaceInputSchema = z
 	.object({
-		revision: RevisionSchema,
+		revision: McpProjectRevisionSchema,
 		space: NonNegativeIntegerSchema,
 	})
 	.strict()

@@ -13,7 +13,7 @@ export namespace cancelItemJobFx {
 	}
 }
 
-/** Cancels only the displayed job; completion or replacement before admission makes the click a no-op. */
+/** Cancels only the displayed job; completion or replacement before admission makes the click a no-op. Returns whether this exact job was cancelled in the committed transaction. */
 export const cancelItemJobFx = Effect.fn("cancelItemJobFx")(function* ({
 	ownerItemId,
 	jobId,
@@ -25,7 +25,7 @@ export const cancelItemJobFx = Effect.fn("cancelItemJobFx")(function* ({
 			);
 			if (job === undefined)
 				return [
-					undefined,
+					false,
 					runtime,
 				] as const;
 			const aborted = yield* abortJobRuntimeFx({
@@ -43,7 +43,7 @@ export const cancelItemJobFx = Effect.fn("cancelItemJobFx")(function* ({
 						});
 			if (terminal?.type === "blocked") return yield* Effect.fail(terminal.error);
 			return [
-				undefined,
+				true,
 				terminal?.runtime ?? aborted.runtime,
 				[
 					...aborted.facts,

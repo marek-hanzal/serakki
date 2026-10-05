@@ -477,11 +477,18 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					id: "mode-6",
 					type: "mode",
 					status: "success",
+					result: {
+						mode: "manual",
+					},
 				},
 				{
 					id: "apply_template-7",
 					type: "apply_template",
 					status: "success",
+					result: {
+						templateUid: "initial",
+						space: 1,
+					},
 				},
 				{
 					id: "apply_template-8",

@@ -1,3 +1,5 @@
+import { BoardCommandStepSchema } from "~/editor-board/schema/BoardCommandStepSchema";
+import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { EditorToolAnnotations } from "./EditorToolAnnotations";
 import { registerGraphToolsFn } from "./registerGraphToolsFn";
@@ -23,7 +25,7 @@ import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { ProjectGraphSnapshot } from "~/graph/type/ProjectGraphSnapshot";
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
-import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
+import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 import { CreateItemInputSchema } from "./CreateItemInputSchema";
 import { EditItemLinesInputSchema } from "./EditItemLinesInputSchema";
 import { editLinesFx } from "~/item-authoring/fx/editLinesFx";
@@ -475,7 +477,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 		readonly boardCommandFx: (
 			projectId: string,
 			commands: BoardCommandSchema.Type["commands"],
-		) => Effect.Effect<BoardCommandBatchResult, unknown, never>;
+		) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
 		readonly writeDownloadDiagnosticFx?: (body: string) => Effect.Effect<void, unknown, never>;
 
 		readonly runPromiseFn: <Value, Error>(
@@ -619,8 +621,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					"board_command",
 					{
 						annotations: EditorToolAnnotations.replace,
-						description:
-							"Run up to 64 ordered commands against the ephemeral Editor Board. Before any step, automatically open the Board page of the currently open project, preserving its runtime and mode. An already open Board is reused. Unsaved edits require the Editor Save / Discard / Cancel decision; commands wait for that decision. Cancel, blocked or failed navigation, an existing route transition, or a project that is no longer open rejects the request before any step runs. This tool does not switch projects. Every command requires a unique top-level id within the batch; the Markdown log echoes that id with each result, failure, or skipped step. reset restarts the Board from its authored start state. Set mode to manual before mutating actions or tick. spawn_item cheats an item onto an exact free Space/x/y cell; move uses the player's drop interaction, including merge and swap. enqueue_line clicks a live owner's authored manual line, or its current Default when lineUid is omitted. It admits queue intent only; tick later dispatches Autofill and Jobs. autofill_input schedules material delivery for one zero-based input index without enqueuing a Job. withdraw_input returns one buffered item by default, or all with amount=all, and clears pending work for that line. clear_queue removes pending requests for an owner, optionally narrowed by lineUid and/or requestId, without cancelling active Jobs. cancel_job cancels only the exact active jobId for its owner and does not refund consumed material. line_status reads active Job IDs and captured work times, committed material counts, pending request IDs, and separate input coverage for a new start without advancing time. One tick accepts up to 600000 ms in whole 100 ms steps. board and runtime return full text snapshots; runtime data.itemId focuses one live instance. screenshot waits for artwork loading and finite state-change feedback (merge travel, artwork crossfade and Board transitions), then captures the full visible Editor Board canvas after a rendered frame, without surrounding Editor UI or cropping; the Board page opens automatically before execution and must stay visible for capture. Hover and recurring pulses do not block capture. The step fails if the scene or artwork is unavailable or capture does not finish within 15 seconds. Up to four screenshot steps return image/png blocks paired by command ID and public URLs, so multiple screenshots can make the response large. Writes through other authoring tools refresh the Board and reset its runtime, though Manual mode stays selected. On the first failed step, earlier steps remain committed and later steps are skipped. The response sets isError for execution or screenshot publication failure and includes structuredContent with overall status, executionStatus, ordered steps (id, type, status and error for failed/skipped steps), and screenshotPublicationErrors. A failed step may have applied effects before failing; read a snapshot before retrying.",
+						description: `Run up to 64 ordered commands against the ephemeral Editor Board. Before any step, automatically open the Board page of the currently open project, preserving its runtime and mode. An already open Board is reused. Unsaved edits require the Editor Save / Discard / Cancel decision; commands wait for that decision. Cancel, blocked or failed navigation, an existing route transition, or a project that is no longer open rejects the request before any step runs. This tool does not switch projects. Every command requires a unique top-level id within the batch; the Markdown log echoes that id with each result, failure, or skipped step. reset restarts the Board from its authored start state. Set mode to manual before mutating actions or tick. spawn_item cheats an item onto an exact free Space/x/y cell; move uses the player's drop interaction, including merge and swap. enqueue_line clicks a live owner's authored manual line, or its current Default when lineUid is omitted. It admits queue intent only; tick later dispatches Autofill and Jobs. autofill_input schedules material delivery for one zero-based input index without enqueuing a Job. withdraw_input returns one buffered item by default, or all with amount=all, and clears pending work for that line. clear_queue removes pending requests for an owner, optionally narrowed by lineUid and/or requestId, without cancelling active Jobs. cancel_job cancels only the exact active jobId for its owner and does not refund consumed material. line_status reads active Job IDs and captured work times, committed material counts, pending request IDs, and separate input coverage for a new start without advancing time. One tick accepts up to 600000 ms in whole 100 ms steps. board returns an ASCII snapshot; runtime returns full diagnostic data in steps[].result and data.itemId focuses one live instance. instances returns compact live instances without hydrated definitions, optionally filtered by data.itemIds, itemUid and current Board space; missing requested identities are reported in missingItemIds. screenshot waits for artwork loading and finite state-change feedback (merge travel, artwork crossfade and Board transitions), then captures the full visible Editor Board canvas after a rendered frame, without surrounding Editor UI or cropping; the Board page opens automatically before execution and must stay visible for capture. Hover and recurring pulses do not block capture. The step fails if the scene or artwork is unavailable or capture does not finish within 15 seconds. Up to four screenshot steps return image/png blocks paired by command ID and public URLs, so multiple screenshots can make the response large. Writes through other authoring tools refresh the Board and reset its runtime, though Manual mode stays selected. On the first failed step, earlier steps remain committed and later steps are skipped. The response sets isError for execution or screenshot publication failure and includes structuredContent with overall status, executionStatus, ordered steps (id, type, status, typed result for success and error for failed/skipped steps), and screenshotPublicationErrors. Successful step results are captured at that step, before later commands can mutate or reset the runtime. Read spawn_item.result.itemId and enqueue_line.result.requestId directly for subsequent commands; move.result is the exact move/swap/merge/ignored outcome. Other mutations return concrete counts or identities. A failed step may have applied effects before failing; read a snapshot before retrying. Read schema ${JSON.stringify(resolveSchemaId(BoardCommandStepSchema))} through schema_json for the exact result variants.`,
 						inputSchema: BoardCommandSchema,
 					},
 					async (input) => {
@@ -766,7 +767,78 @@ export const createServerFx = Effect.fn("createServerFx")(
 												itemId: input.itemId,
 											},
 										},
-									]).pipe(Effect.map((result) => result.text)),
+									]).pipe(
+										Effect.flatMap((result) => {
+											const step = result.steps[0];
+											if (
+												step?.status !== "success" ||
+												step.type !== "runtime"
+											)
+												return Effect.fail(
+													new Error(
+														step !== undefined &&
+															step.status !== "success"
+															? step.error
+															: "Runtime snapshot did not settle.",
+													),
+												);
+											const heading =
+												input.itemId === undefined
+													? "Complete runtime snapshot (all canonical fields):"
+													: `Runtime details for live item instance ${JSON.stringify(input.itemId)}:`;
+											return Effect.succeed(
+												`${heading}\n${JSON.stringify(step.result, null, 2)}`,
+											);
+										}),
+									),
+								),
+							),
+						),
+				);
+				server.registerTool(
+					"runtime_instances_json",
+					{
+						annotations: EditorToolAnnotations.readOnly,
+						description:
+							"Read compact live Board runtime instances without advancing time or repeating hydrated Item definitions. Returns one JSON document with instances (itemId, itemUid, title, actual location, effective remainingUnits, remainingDurationMs, termination) and missingItemIds. Intersects optional itemIds, itemUid and space filters. Space selects only current Board locations, excluding held, delivery and terminal instances. Missing IDs mean absent from the runtime, not excluded by other filters. Null Units means no Units capability; null duration means no Lifetime schedule; termination describes a reached boundary, including owners draining work. Omitted filters read all live instances. Automatically opens the current project’s Board under the same draft/navigation policy as board_command. Use an instances batch step for a snapshot between mutations; use runtime_snapshot for full diagnostic state.",
+						// A tool-root resource ID must not change fragment scope inside the batch schema.
+						inputSchema: z.object(RuntimeInstancesInputSchema.shape).strict().meta({
+							$id: "urn:serakki:schema:mcp:runtime-instances-json-input",
+							title: "Compact live Runtime instance input",
+							description:
+								"Intersect optional exact live identities, Item UID and current Board Space filters.",
+						}),
+					},
+					async (input) =>
+						runToolFn(
+							readProjectFx().pipe(
+								Effect.flatMap((project) =>
+									boardCommandFx(project.projectId, [
+										{
+											id: "runtime-instances",
+											type: "instances",
+											data: input,
+										},
+									]).pipe(
+										Effect.flatMap((result) => {
+											const step = result.steps[0];
+											if (
+												step?.status !== "success" ||
+												step.type !== "instances"
+											)
+												return Effect.fail(
+													new Error(
+														step !== undefined &&
+															step.status !== "success"
+															? step.error
+															: "Runtime instances did not settle.",
+													),
+												);
+											return Effect.succeed(
+												JSON.stringify(step.result, null, 2),
+											);
+										}),
+									),
 								),
 							),
 						),

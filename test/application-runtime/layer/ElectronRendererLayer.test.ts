@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { createElectronEditorMcpBoardBridgeFx } from "~/authoring-mcp/fx/createElectronEditorMcpBoardBridgeFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
+import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
@@ -49,7 +49,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 			},
 		) => {
 			lifecycle.signals.push(signal);
-			return new Promise<BoardCommandBatchResult>((_resolveFn, rejectFn) =>
+			return new Promise<BoardCommandBatchResultSchema.Type>((_resolveFn, rejectFn) =>
 				signal.addEventListener(
 					"abort",
 					() => {

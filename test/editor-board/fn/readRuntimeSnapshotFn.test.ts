@@ -2,13 +2,13 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 
-import { readRuntimeSnapshotTextFn } from "~/editor-board/fn/readRuntimeSnapshotTextFn";
+import { readRuntimeSnapshotFn } from "~/editor-board/fn/readRuntimeSnapshotFn";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 
-describe("readRuntimeSnapshotTextFn", () => {
+describe("readRuntimeSnapshotFn", () => {
 	it.effect(
 		"returns every canonical field and follows one item's inputs, jobs, and inventory",
 		() =>
@@ -112,12 +112,12 @@ describe("readRuntimeSnapshotTextFn", () => {
 					},
 				});
 
-				const full = readRuntimeSnapshotTextFn(runtime);
-				expect(JSON.parse(full!.slice(full!.indexOf("{")))).toEqual(
-					JSON.parse(JSON.stringify(runtime)),
-				);
-				const focused = readRuntimeSnapshotTextFn(runtime, owner.id);
-				const detail = JSON.parse(focused!.slice(focused!.indexOf("{")));
+				const full = readRuntimeSnapshotFn(runtime);
+				expect(full).toEqual(runtime);
+				const focused = readRuntimeSnapshotFn(runtime, owner.id);
+				if (focused === undefined || !("selectedItem" in focused))
+					throw new Error("Focused snapshot is missing.");
+				const detail = focused;
 				expect(detail.selectedItem.id).toBe(owner.id);
 				expect(detail.inputItems.map((item: { id: string }) => item.id)).toEqual([
 					"input-material",
@@ -141,7 +141,7 @@ describe("readRuntimeSnapshotTextFn", () => {
 					space: 2,
 				});
 				expect(detail.defaultLineByOwnerItemId[owner.id]).toBe("line");
-				expect(readRuntimeSnapshotTextFn(runtime, "missing")).toBeUndefined();
+				expect(readRuntimeSnapshotFn(runtime, "missing")).toBeUndefined();
 				yield* session.disposeWithoutSaveFx;
 			}),
 	);

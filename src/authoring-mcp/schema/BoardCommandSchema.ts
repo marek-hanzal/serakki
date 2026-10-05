@@ -1,3 +1,4 @@
+import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
 import { z } from "zod";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -16,6 +17,13 @@ export const BoardCommandSchema = z
 		commands: z
 			.array(
 				z.discriminatedUnion("type", [
+					z
+						.object({
+							id: IdSchema,
+							type: z.literal("instances"),
+							data: RuntimeInstancesInputSchema.optional(),
+						})
+						.strict(),
 					z
 						.object({
 							id: IdSchema,

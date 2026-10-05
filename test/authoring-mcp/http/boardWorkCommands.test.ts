@@ -1,3 +1,8 @@
+import { z } from "zod";
+import { BoardCommandStepSchema } from "~/editor-board/schema/BoardCommandStepSchema";
+const SettlementSchema = z.object({
+	steps: z.array(BoardCommandStepSchema),
+});
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 
@@ -120,31 +125,43 @@ it("controls one owner's inputs, pending requests and exact active Job through p
 		"Autofill source coverage for a new start: complete; 1 Board source item(s) selected",
 	);
 	expect(initialStatus).toContain("Inputs by zero-based index: 0=");
-	const fill = textFn(
-		await client.callTool({
-			name: "board_command",
-			arguments: {
-				commands: [
-					{
-						id: "fill-slot",
-						type: "autofill_input",
-						data: {
-							ownerItemId,
-							lineUid: "line:water:stone",
-							inputIndex: 0,
-						},
+	const fillResponse = await client.callTool({
+		name: "board_command",
+		arguments: {
+			commands: [
+				{
+					id: "fill-slot",
+					type: "autofill_input",
+					data: {
+						ownerItemId,
+						lineUid: "line:water:stone",
+						inputIndex: 0,
 					},
-					{
-						id: "in-transit",
-						type: "runtime",
-					},
-				],
-			},
-		}),
-	);
+				},
+				{
+					id: "in-transit",
+					type: "runtime",
+				},
+			],
+		},
+	});
+	const fill = textFn(fillResponse);
+	const fillSteps = SettlementSchema.parse(fillResponse.structuredContent).steps;
 	expect(fill).toContain("Autofill scheduled 1 item(s) for input 0");
-	expect(fill).toContain('"scope": "delivery"');
-	expect(fill).toContain('"jobQueue": []');
+	const delivery = fillSteps[1];
+	if (
+		delivery?.status !== "success" ||
+		delivery.type !== "runtime" ||
+		!("items" in delivery.result)
+	)
+		throw new Error("Delivery snapshot missing.");
+	expect(fillSteps[0]).toMatchObject({
+		result: {
+			scheduledItemCount: 1,
+		},
+	});
+	expect(delivery.result.items.some((item) => item.location.scope === "delivery")).toBe(true);
+	expect(delivery.result.jobQueue).toEqual([]);
 	const settled = textFn(
 		await client.callTool({
 			name: "board_command",
@@ -169,140 +186,184 @@ it("controls one owner's inputs, pending requests and exact active Job through p
 		}),
 	);
 	expect(settled).toContain("inputs ready for a new start: true");
-	const withdrawn = textFn(
-		await client.callTool({
-			name: "board_command",
-			arguments: {
-				commands: [
-					{
-						id: "queued",
-						type: "enqueue_line",
-						data: {
-							ownerItemId,
-							lineUid: "line:water:stone",
-						},
+	const withdrawnResponse = await client.callTool({
+		name: "board_command",
+		arguments: {
+			commands: [
+				{
+					id: "queued",
+					type: "enqueue_line",
+					data: {
+						ownerItemId,
+						lineUid: "line:water:stone",
 					},
-					{
-						id: "withdraw",
-						type: "withdraw_input",
-						data: {
-							ownerItemId,
-							lineUid: "line:water:stone",
-							inputIndex: 0,
-						},
+				},
+				{
+					id: "withdraw",
+					type: "withdraw_input",
+					data: {
+						ownerItemId,
+						lineUid: "line:water:stone",
+						inputIndex: 0,
 					},
-					{
-						id: "after-withdraw",
-						type: "runtime",
-					},
-				],
-			},
-		}),
-	);
+				},
+				{
+					id: "after-withdraw",
+					type: "runtime",
+				},
+			],
+		},
+	});
+	const withdrawn = textFn(withdrawnResponse);
+	const withdrawnSteps = SettlementSchema.parse(withdrawnResponse.structuredContent).steps;
 	expect(withdrawn).toContain("Withdrew 1 buffered item(s)");
-	expect(withdrawn).toContain('"jobQueue": []');
-	expect(withdrawn).toContain('"scope": "board"');
-	const queued = textFn(
-		await client.callTool({
-			name: "board_command",
-			arguments: {
-				commands: [
-					{
-						id: "enqueue-again",
-						type: "enqueue_line",
-						data: {
-							ownerItemId,
-						},
+	const afterWithdraw = withdrawnSteps[2];
+	if (
+		afterWithdraw?.status !== "success" ||
+		afterWithdraw.type !== "runtime" ||
+		!("items" in afterWithdraw.result)
+	)
+		throw new Error("Withdrawal snapshot missing.");
+	expect(withdrawnSteps[1]).toMatchObject({
+		result: {
+			withdrawnItemCount: 1,
+		},
+	});
+	expect(afterWithdraw.result.jobQueue).toEqual([]);
+	expect(
+		afterWithdraw.result.items.some(
+			(item) => item.item.uid === "stone" && item.location.scope === "board",
+		),
+	).toBe(true);
+	const queuedResponse = await client.callTool({
+		name: "board_command",
+		arguments: {
+			commands: [
+				{
+					id: "enqueue-again",
+					type: "enqueue_line",
+					data: {
+						ownerItemId,
 					},
-					{
-						id: "autofill-on-tick",
-						type: "tick",
-						data: {
-							elapsedMs: 100,
-						},
+				},
+				{
+					id: "autofill-on-tick",
+					type: "tick",
+					data: {
+						elapsedMs: 100,
 					},
-				],
-			},
-		}),
-	);
-	const requestId = queued.match(/Queued request ([^ ]+) for item instance/)?.[1];
+				},
+			],
+		},
+	});
+	const queuedSteps = SettlementSchema.parse(queuedResponse.structuredContent).steps;
+	const queuedStep = queuedSteps[0];
+	if (queuedStep?.status !== "success" || queuedStep.type !== "enqueue_line")
+		throw new Error("Queue result missing.");
+	const requestId = queuedStep.result.requestId;
 	expect(requestId).toBeDefined();
-	const cleared = textFn(
-		await client.callTool({
-			name: "board_command",
-			arguments: {
-				commands: [
-					{
-						id: "clear-exact",
-						type: "clear_queue",
-						data: {
-							ownerItemId,
-							requestId,
-						},
+	const clearedResponse = await client.callTool({
+		name: "board_command",
+		arguments: {
+			commands: [
+				{
+					id: "clear-exact",
+					type: "clear_queue",
+					data: {
+						ownerItemId,
+						requestId,
 					},
-					{
-						id: "after-clear",
-						type: "runtime",
-					},
-				],
-			},
-		}),
-	);
+				},
+				{
+					id: "after-clear",
+					type: "runtime",
+				},
+			],
+		},
+	});
+	const clearedSteps = SettlementSchema.parse(clearedResponse.structuredContent).steps;
+	const cleared = textFn(clearedResponse);
 	expect(cleared).toContain(
 		`Cleared 1 pending request(s) for item instance ${ownerItemId}: ${requestId}.`,
 	);
-	expect(cleared).toContain('"jobQueue": []');
-	const running = textFn(
-		await client.callTool({
-			name: "board_command",
-			arguments: {
-				commands: [
-					{
-						id: "enqueue-free",
-						type: "enqueue_line",
-						data: {
-							ownerItemId,
-							lineUid: "line:water:free",
-						},
+	expect(clearedSteps[0]).toMatchObject({
+		result: {
+			ownerItemId,
+			clearedRequestIds: [
+				requestId,
+			],
+		},
+	});
+	expect(clearedSteps[1]).toMatchObject({
+		result: {
+			jobQueue: [],
+		},
+	});
+	const runningResponse = await client.callTool({
+		name: "board_command",
+		arguments: {
+			commands: [
+				{
+					id: "enqueue-free",
+					type: "enqueue_line",
+					data: {
+						ownerItemId,
+						lineUid: "line:water:free",
 					},
-					{
-						id: "start",
-						type: "tick",
-						data: {
-							elapsedMs: 100,
-						},
+				},
+				{
+					id: "start",
+					type: "tick",
+					data: {
+						elapsedMs: 100,
 					},
-					{
-						id: "running",
-						type: "runtime",
-					},
-				],
-			},
-		}),
-	);
-	const jobId = running.match(/"jobs": \[\s*\{\s*"id": "([^"]+)"/)?.[1];
+				},
+				{
+					id: "running",
+					type: "runtime",
+				},
+			],
+		},
+	});
+
+	const runningSteps = SettlementSchema.parse(runningResponse.structuredContent).steps;
+	const active = runningSteps[2];
+	if (active?.status !== "success" || active.type !== "runtime" || !("jobs" in active.result))
+		throw new Error("Active Job snapshot missing.");
+	const jobId = active.result.jobs[0]?.id;
 	expect(jobId).toBeDefined();
-	const cancelled = textFn(
-		await client.callTool({
-			name: "board_command",
-			arguments: {
-				commands: [
-					{
-						id: "cancel-exact",
-						type: "cancel_job",
-						data: {
-							ownerItemId,
-							jobId,
-						},
+	const cancelledResponse = await client.callTool({
+		name: "board_command",
+		arguments: {
+			commands: [
+				{
+					id: "cancel-exact",
+					type: "cancel_job",
+					data: {
+						ownerItemId,
+						jobId,
 					},
-					{
-						id: "after-cancel",
-						type: "runtime",
-					},
-				],
-			},
-		}),
-	);
+				},
+				{
+					id: "after-cancel",
+					type: "runtime",
+				},
+			],
+		},
+	});
+	const cancelled = textFn(cancelledResponse);
+	const cancelledSteps = SettlementSchema.parse(cancelledResponse.structuredContent).steps;
 	expect(cancelled).toContain(`Cancelled active Job ${jobId}`);
-	expect(cancelled).toContain('"jobs": []');
+	expect(cancelledSteps[0]).toMatchObject({
+		result: {
+			ownerItemId,
+			jobId,
+			cancelled: true,
+		},
+	});
+	expect(cancelledSteps[1]).toMatchObject({
+		result: {
+			jobs: [],
+		},
+	});
 });

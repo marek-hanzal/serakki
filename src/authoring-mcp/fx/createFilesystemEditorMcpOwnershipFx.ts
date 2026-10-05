@@ -4,7 +4,7 @@ import { Effect, Exit, FiberSet, Scope } from "effect";
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
-import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
+import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 import {
 	createEditorMcpOwnershipFx,
 	type ServerOwnership,
@@ -25,7 +25,7 @@ export namespace createFilesystemEditorMcpOwnershipFx {
 		readonly boardCommandFx: (
 			projectId: string,
 			commands: BoardCommandSchema.Type["commands"],
-		) => Effect.Effect<BoardCommandBatchResult, unknown, never>;
+		) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
 	}
 }
 

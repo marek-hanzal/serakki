@@ -43,6 +43,7 @@ describe("main drag controller: commands", () => {
 			target: {
 				...source,
 				itemId: "runtime:target",
+				itemUid: item.itemUid,
 				current: {
 					...source.current,
 					itemId: "runtime:target",

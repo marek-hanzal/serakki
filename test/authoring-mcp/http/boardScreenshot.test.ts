@@ -49,10 +49,13 @@ it("pairs Board screenshots with command IDs and serves their PNG bytes only for
 		(_projectId, commands) =>
 			Effect.succeed({
 				status: "success",
-				steps: commands.map(({ id, type }) => ({
+				steps: commands.map(({ id }) => ({
 					id,
-					type,
+					type: "screenshot" as const,
 					status: "success" as const,
+					result: {
+						mimeType: "image/png" as const,
+					},
 				})),
 				text: '# Board command log\n\nID: "before"\n\nID: "after"',
 				screenshots: commands.flatMap((command) =>
@@ -175,10 +178,13 @@ it("keeps the committed command log when publishing a captured image fails", asy
 		(_projectId, commands) =>
 			Effect.succeed({
 				status: "success",
-				steps: commands.map(({ id, type }) => ({
+				steps: commands.map(({ id }) => ({
 					id,
-					type,
+					type: "screenshot" as const,
 					status: "success" as const,
+					result: {
+						mimeType: "image/png" as const,
+					},
 				})),
 				text: '# Board command log\n\nID: "move-1"\n\nStatus: success',
 				screenshots: [
@@ -222,6 +228,9 @@ it("keeps the committed command log when publishing a captured image fails", asy
 				id: "image-2",
 				type: "screenshot",
 				status: "success",
+				result: {
+					mimeType: "image/png",
+				},
 			},
 		],
 		screenshotPublicationErrors: [

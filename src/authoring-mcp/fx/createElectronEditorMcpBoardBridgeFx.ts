@@ -6,7 +6,7 @@ import type { ProjectWriteAdmissionService } from "~/project-authoring/service/P
 
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
-import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
+import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 import { readProjectFx } from "~/project-authoring/fx/readProjectFx";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
@@ -44,11 +44,11 @@ export namespace createElectronEditorMcpBoardBridgeFx {
 		readonly unsavedChanges: Pick<EditorUnsavedChangesService, "requestLeaveFn">;
 		readonly writeAdmission: Pick<ProjectWriteAdmissionService, "isNavigationBlockedFn">;
 		readonly runEffectFn: (
-			effect: Effect.Effect<BoardCommandBatchResult, unknown, ProjectRepository>,
+			effect: Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, ProjectRepository>,
 			options: {
 				readonly signal: AbortSignal;
 			},
-		) => Promise<BoardCommandBatchResult>;
+		) => Promise<BoardCommandBatchResultSchema.Type>;
 	}
 }
 

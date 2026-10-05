@@ -73,7 +73,9 @@ interface DropMergedResult {
 	readonly effect: TargetEffectSchema.Type;
 	readonly resultItemUid?: IdSchema.Type;
 	readonly source: DropMergedActor;
-	readonly target: DropMergedActor;
+	readonly target: DropMergedActor & {
+		readonly itemUid: IdSchema.Type;
+	};
 }
 
 interface DropIgnoredResult {

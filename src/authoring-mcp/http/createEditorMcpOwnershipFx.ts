@@ -9,7 +9,7 @@ import type { EditorMcpRemoteStatusSchema } from "~/authoring-mcp/schema/EditorM
 import type { EditorMcpStatus } from "~/authoring-mcp/schema/EditorMcpStatusSchema";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
-import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
+import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 import { createRemoteHandlerFx } from "../auth/createRemoteHandlerFx";
 import type { McpStorage } from "../storage/McpStorage";
 import type { McpTunnel, McpTunnelSession } from "../tunnel/McpTunnel";
@@ -48,7 +48,7 @@ export namespace createEditorMcpOwnershipFx {
 		readonly boardCommandFx: (
 			projectId: string,
 			commands: BoardCommandSchema.Type["commands"],
-		) => Effect.Effect<BoardCommandBatchResult, unknown, never>;
+		) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
 		readonly notifyOverviewChangedFn: (overview: EditorMcpOverviewSchema.Type) => void;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly storage: McpStorage;

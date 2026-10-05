@@ -1,45 +1,10 @@
 import { ipcMain, type WebContents } from "electron";
 import { Effect } from "effect";
 import { randomUUID } from "node:crypto";
-import { z } from "zod";
 
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
-import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
-
-const BoardResponseSchema: z.ZodType<BoardCommandBatchResult> = z.object({
-	status: z.enum([
-		"success",
-		"failed",
-	]),
-	steps: z
-		.array(
-			z.object({
-				id: z.string(),
-				type: z.union(
-					BoardCommandSchema.shape.commands.element.options.map(
-						(command) => command.shape.type,
-					),
-				),
-				status: z.enum([
-					"success",
-					"failed",
-					"skipped",
-				]),
-				error: z.string().optional(),
-			}),
-		)
-		.max(64),
-	text: z.string(),
-	screenshots: z
-		.array(
-			z.object({
-				id: z.string(),
-				dataUrl: z.string().max(24 * 1024 * 1024),
-			}),
-		)
-		.max(4),
-});
+import { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 
 type BoardSender = Pick<WebContents, "send" | "isDestroyed">;
 
@@ -49,7 +14,7 @@ export interface EditorBoardMcpBridge {
 	readonly runFx: (
 		projectId: string,
 		commands: BoardCommandSchema.Type["commands"],
-	) => Effect.Effect<BoardCommandBatchResult, unknown, never>;
+	) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
 	readonly closeFn: () => void;
 }
 
@@ -66,7 +31,7 @@ export const createEditorBoardMcpBridgeFx = Effect.sync((): EditorBoardMcpBridge
 		{
 			sender: BoardSender;
 			projectId: string;
-			resolveFn: (result: BoardCommandBatchResult) => void;
+			resolveFn: (result: BoardCommandBatchResultSchema.Type) => void;
 			rejectFn: (error: Error) => void;
 			cleanupFn: () => void;
 		}
@@ -105,7 +70,7 @@ export const createEditorBoardMcpBridgeFx = Effect.sync((): EditorBoardMcpBridge
 		if ("error" in candidate && typeof candidate.error === "string")
 			request.rejectFn(new Error(candidate.error));
 		else {
-			const result = BoardResponseSchema.safeParse(
+			const result = BoardCommandBatchResultSchema.safeParse(
 				"result" in candidate ? candidate.result : undefined,
 			);
 			if (result.success) request.resolveFn(result.data);
@@ -126,7 +91,7 @@ export const createEditorBoardMcpBridgeFx = Effect.sync((): EditorBoardMcpBridge
 		runFx: (projectId, commands) =>
 			Effect.tryPromise({
 				try: (signal) =>
-					new Promise<BoardCommandBatchResult>((resolveFn, rejectFn) => {
+					new Promise<BoardCommandBatchResultSchema.Type>((resolveFn, rejectFn) => {
 						const target = owner;
 						if (
 							target === undefined ||

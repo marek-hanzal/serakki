@@ -128,3 +128,74 @@ it("times out an unanswered renderer and cancels its command", async () => {
 	);
 	bridge.closeFn();
 });
+
+it.each([
+	false,
+	true,
+])("validates structured spawn data at native IPC (malformed: %s)", async (malformed) => {
+	const bridge = Effect.runSync(createEditorBoardMcpBridgeFx);
+	const sender = makeSenderFn();
+	bridge.setOwnerFn(sender, "A");
+	const result = Effect.runPromise(
+		bridge.runFx("A", [
+			{
+				id: "spawn",
+				type: "spawn_item",
+				data: {
+					itemUid: "water",
+					space: 0,
+					x: 1,
+					y: 2,
+				},
+			},
+		]),
+	);
+	const rejection = malformed
+		? expect(result).rejects.toThrow("Invalid Editor Board response")
+		: undefined;
+	await vi.waitFor(() => expect(sender.send).toHaveBeenCalledOnce());
+	const request: unknown = sender.send.mock.calls[0]?.[1];
+	if (
+		typeof request !== "object" ||
+		request === null ||
+		!("id" in request) ||
+		typeof request.id !== "string"
+	)
+		throw new Error("Missing request.");
+	const outcome = {
+		status: "success",
+		steps: [
+			{
+				id: "spawn",
+				type: "spawn_item",
+				status: "success",
+				result: {
+					itemId: malformed ? 123 : "live-water",
+					itemUid: "water",
+					location: {
+						scope: "board",
+						space: 0,
+						position: {
+							x: 1,
+							y: 2,
+						},
+					},
+				},
+			},
+		],
+		text: "spawned",
+		screenshots: [],
+	};
+	electron.listeners.get(SerakkiElectronApi.channels.editorMcpBoardResponse)?.(
+		{
+			sender,
+		},
+		{
+			id: request.id,
+			result: outcome,
+		},
+	);
+	if (rejection !== undefined) await rejection;
+	else await expect(result).resolves.toEqual(outcome);
+	bridge.closeFn();
+});

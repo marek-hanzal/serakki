@@ -32,6 +32,7 @@ describe("editor MCP server", () => {
 			"board_command",
 			"board_snapshot",
 			"runtime_snapshot",
+			"runtime_instances_json",
 			"line_status",
 			"knowledge",
 			"schema_json",

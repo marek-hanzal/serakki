@@ -15,7 +15,7 @@ import { match } from "ts-pattern";
 
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
-import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
+import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 import type { RemoteHandler } from "../auth/createRemoteHandlerFx";
 import { createServerFx } from "../tool/createServerFx";
 
@@ -51,7 +51,7 @@ export namespace createMcpHttpHandlerFx {
 		readonly boardCommandFx: (
 			projectId: string,
 			commands: BoardCommandSchema.Type["commands"],
-		) => Effect.Effect<BoardCommandBatchResult, unknown, never>;
+		) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectContextFn: () => string | undefined;
 

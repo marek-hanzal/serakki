@@ -1,11 +1,14 @@
+import type { RuntimeSnapshotSchema } from "~/editor-board/schema/RuntimeSnapshotSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readRuntimeOwnershipClosureFn } from "~/game-runtime/fn/readRuntimeOwnershipClosureFn";
 import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
 
 /** Projects canonical runtime data without truncation; an item focus follows its live ownership tree. */
-export const readRuntimeSnapshotTextFn = (runtime: RuntimeSchema.Type, itemId?: string) => {
-	if (itemId === undefined)
-		return `Complete runtime snapshot (all canonical fields):\n${JSON.stringify(runtime, null, 2)}`;
+export const readRuntimeSnapshotFn = (
+	runtime: RuntimeSchema.Type,
+	itemId?: string,
+): RuntimeSnapshotSchema.Type | undefined => {
+	if (itemId === undefined) return runtime;
 	const item = runtime.items.find((entry) => entry.id === itemId);
 	if (item === undefined) return undefined;
 
@@ -89,5 +92,5 @@ export const readRuntimeSnapshotTextFn = (runtime: RuntimeSchema.Type, itemId?: 
 			),
 		),
 	};
-	return `Runtime details for live item instance ${JSON.stringify(itemId)}:\n${JSON.stringify(snapshot, null, 2)}`;
+	return snapshot;
 };

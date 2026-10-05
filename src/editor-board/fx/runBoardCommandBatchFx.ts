@@ -7,9 +7,10 @@ import type { GameSession } from "~/game-session/type/GameSession";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
-import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
+import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 import { readBoardSnapshotTextFn } from "~/editor-board/fn/readBoardSnapshotTextFn";
-import { readRuntimeSnapshotTextFn } from "~/editor-board/fn/readRuntimeSnapshotTextFn";
+import { readRuntimeSnapshotFn } from "~/editor-board/fn/readRuntimeSnapshotFn";
+import { readRuntimeInstancesFn } from "~/editor-board/fn/readRuntimeInstancesFn";
 import { readBoardLineStatusTextFx } from "~/editor-board/fx/readBoardLineStatusTextFx";
 import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
@@ -47,7 +48,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 	captureBoardFx,
 }: runBoardCommandBatchFx.Props) {
 	let session = initialSession;
-	const steps: Array<BoardCommandBatchResult["steps"][number]> = [];
+	const steps: Array<BoardCommandBatchResultSchema.Type["steps"][number]> = [];
 	const screenshots: Array<{
 		id: string;
 		dataUrl: string;
@@ -77,16 +78,30 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 		].join("\n\n");
 	};
 	for (const [index, command] of commands.entries()) {
-		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One ordered command dispatcher keeps each Board mutation and its result text adjacent to the failure boundary.
+		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One ordered dispatcher keeps each Board operation, typed result and human summary beside the shared stop/skip boundary.
 		const step = Effect.gen(function* () {
 			// biome-ignore lint/plugin/no-switch: Commands execute distinct Effect programs with yield and session mutation; a switch keeps their ordering and narrowed payloads local.
 			switch (command.type) {
 				case "reset":
 					session = yield* resetSessionFx();
-					return "Board reset to its authored start state.";
+					return {
+						type: "reset" as const,
+						result: {
+							currentSpace: (yield* session.runFx(
+								RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
+							)).currentSpace,
+						},
+						text: "Board reset to its authored start state.",
+					};
 				case "mode":
 					yield* setModeFx(command.data.mode);
-					return `Mode: ${readModeFn()}`;
+					return {
+						type: "mode" as const,
+						result: {
+							mode: readModeFn(),
+						},
+						text: `Mode: ${readModeFn()}`,
+					};
 				case "apply_template":
 					if (readModeFn() !== "manual")
 						return yield* Effect.fail(
@@ -95,7 +110,13 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							),
 						);
 					yield* session.runFx(applyBoardTemplateFx(command.data));
-					return `Applied template ${command.data.templateUid} to Space ${command.data.space}.`;
+					return {
+						type: "apply_template" as const,
+						result: {
+							...command.data,
+						},
+						text: `Applied template ${command.data.templateUid} to Space ${command.data.space}.`,
+					};
 				case "spawn_item": {
 					if (readModeFn() !== "manual")
 						return yield* Effect.fail(
@@ -118,7 +139,15 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					const created = plan.spawn[0];
 					if (created === undefined)
 						return yield* Effect.die("A successful cheat spawn created no item.");
-					return `Spawned item ${itemUid} [instance:${created.id}] at Space ${space} (${x}, ${y}).`;
+					return {
+						type: "spawn_item" as const,
+						result: {
+							itemId: created.id,
+							itemUid: created.item.uid,
+							location: created.location,
+						},
+						text: `Spawned item ${itemUid} [instance:${created.id}] at Space ${space} (${x}, ${y}).`,
+					};
 				}
 				case "enqueue_line": {
 					if (readModeFn() !== "manual")
@@ -176,7 +205,15 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 								`Material coverage now: incomplete; ${value.plan.remainingMissingQuantity} material item(s) missing after available Autofill sources.`,
 						)
 						.exhaustive();
-					return `Queued request ${request.id} for item instance ${ownerItemId}, line ${request.lineUid}. ${materialStatus} No Job or Autofill has run yet; use tick to dispatch.`;
+					return {
+						type: "enqueue_line" as const,
+						result: {
+							requestId: request.id,
+							ownerItemId,
+							lineUid: request.lineUid,
+						},
+						text: `Queued request ${request.id} for item instance ${ownerItemId}, line ${request.lineUid}. ${materialStatus} No Job or Autofill has run yet; use tick to dispatch.`,
+					};
 				}
 				case "autofill_input": {
 					if (readModeFn() !== "manual")
@@ -184,7 +221,14 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							new Error("Switch the Board to manual mode before filling an input."),
 						);
 					const scheduled = yield* session.runFx(autofillLineInputFx(command.data));
-					return `Autofill scheduled ${scheduled} item(s) for input ${command.data.inputIndex} of line ${command.data.lineUid} on item instance ${command.data.ownerItemId}. No Job was enqueued or started; use tick to advance delivery.`;
+					return {
+						type: "autofill_input" as const,
+						result: {
+							...command.data,
+							scheduledItemCount: scheduled,
+						},
+						text: `Autofill scheduled ${scheduled} item(s) for input ${command.data.inputIndex} of line ${command.data.lineUid} on item instance ${command.data.ownerItemId}. No Job was enqueued or started; use tick to advance delivery.`,
+					};
 				}
 				case "withdraw_input": {
 					if (readModeFn() !== "manual")
@@ -200,7 +244,14 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							amount,
 						}),
 					);
-					return `Withdrew ${result.withdrawnItemCount} buffered item(s) from input ${target.inputIndex} of line ${target.lineUid} on item instance ${target.ownerItemId}; pending requests for this line were cleared.`;
+					return {
+						type: "withdraw_input" as const,
+						result: {
+							...target,
+							withdrawnItemCount: result.withdrawnItemCount,
+						},
+						text: `Withdrew ${result.withdrawnItemCount} buffered item(s) from input ${target.inputIndex} of line ${target.lineUid} on item instance ${target.ownerItemId}; pending requests for this line were cleared.`,
+					};
 				}
 				case "clear_queue": {
 					if (readModeFn() !== "manual")
@@ -210,25 +261,31 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							),
 						);
 					const cleared = yield* session.runFx(clearItemJobQueueFx(command.data));
-					return `Cleared ${cleared.length} pending request(s) for item instance ${command.data.ownerItemId}${cleared.length === 0 ? "." : `: ${cleared.map((request) => request.id).join(", ")}.`} Active Jobs were not cancelled.`;
+					return {
+						type: "clear_queue" as const,
+						result: {
+							ownerItemId: command.data.ownerItemId,
+							clearedRequestIds: cleared.map((request) => request.id),
+						},
+						text: `Cleared ${cleared.length} pending request(s) for item instance ${command.data.ownerItemId}${cleared.length === 0 ? "." : `: ${cleared.map((request) => request.id).join(", ")}.`} Active Jobs were not cancelled.`,
+					};
 				}
 				case "cancel_job": {
 					if (readModeFn() !== "manual")
 						return yield* Effect.fail(
 							new Error("Switch the Board to manual mode before cancelling a Job."),
 						);
-					const before = yield* session.runFx(
-						RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
-					);
-					const active = before.jobs.some(
-						(job) =>
-							job.id === command.data.jobId &&
-							job.ownerItemId === command.data.ownerItemId,
-					);
-					yield* session.runFx(cancelItemJobFx(command.data));
-					return active
-						? `Cancelled active Job ${command.data.jobId} on item instance ${command.data.ownerItemId}. Committed consumed material is not refunded; pending requests remain unless the owner ended.`
-						: `No active Job ${command.data.jobId} belongs to item instance ${command.data.ownerItemId}; nothing changed.`;
+					const cancelled = yield* session.runFx(cancelItemJobFx(command.data));
+					return {
+						type: "cancel_job" as const,
+						result: {
+							...command.data,
+							cancelled,
+						},
+						text: cancelled
+							? `Cancelled active Job ${command.data.jobId} on item instance ${command.data.ownerItemId}. Committed consumed material is not refunded; pending requests remain unless the owner ended.`
+							: `No active Job ${command.data.jobId} belongs to item instance ${command.data.ownerItemId}; nothing changed.`,
+					};
 				}
 				case "move": {
 					if (readModeFn() !== "manual")
@@ -284,7 +341,11 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					);
 					if (result.kind === DropItemResultKind.Reject)
 						return yield* Effect.fail(new Error(`Move rejected: ${result.reason}.`));
-					return `Player drop result: ${JSON.stringify(result)}`;
+					return {
+						type: "move" as const,
+						result: result,
+						text: `Player drop result: ${result.kind}.`,
+					};
 				}
 				case "tick":
 					if (readModeFn() !== "manual")
@@ -296,38 +357,79 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							elapsedMs: command.data.elapsedMs,
 						}),
 					);
-					return `Advanced ${command.data.elapsedMs} ms (${command.data.elapsedMs / 100} simulation steps).`;
+					return {
+						type: "tick" as const,
+						result: {
+							elapsedMs: command.data.elapsedMs,
+							steps: command.data.elapsedMs / 100,
+						},
+						text: `Advanced ${command.data.elapsedMs} ms (${command.data.elapsedMs / 100} simulation steps).`,
+					};
 				case "board": {
 					const runtime = yield* session.runFx(
 						RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
 					);
-					return readBoardSnapshotTextFn({
+					const text = readBoardSnapshotTextFn({
 						config: project.config,
 						runtime,
 						space: command.data.space ?? runtime.currentSpace,
 					});
+					return {
+						type: "board" as const,
+						result: {
+							space: command.data.space ?? runtime.currentSpace,
+							text,
+						},
+						text,
+					};
 				}
 				case "line_status": {
 					const runtime = yield* session.runFx(
 						RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
 					);
-					return yield* session.runFx(
+					const text = yield* session.runFx(
 						readBoardLineStatusTextFx({
 							ownerItemId: command.data.ownerItemId,
 							runtime,
 						}),
 					);
+					return {
+						type: "line_status" as const,
+						result: {
+							ownerItemId: command.data.ownerItemId,
+							text,
+						},
+						text,
+					};
 				}
 				case "runtime": {
 					const runtime = yield* session.runFx(
 						RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
 					);
-					const snapshot = readRuntimeSnapshotTextFn(runtime, command.data?.itemId);
+					const snapshot = readRuntimeSnapshotFn(runtime, command.data?.itemId);
 					if (snapshot === undefined)
 						return yield* Effect.fail(
 							new Error(`Live item instance ${command.data?.itemId} does not exist.`),
 						);
-					return snapshot;
+					return {
+						type: "runtime" as const,
+						result: snapshot,
+						text:
+							command.data?.itemId === undefined
+								? "Complete runtime snapshot is in this step’s structured result."
+								: `Runtime details for live item instance ${JSON.stringify(command.data.itemId)} are in this step’s structured result.`,
+					};
+				}
+				case "instances": {
+					const runtime = yield* session.runFx(
+						RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
+					);
+					const result = readRuntimeInstancesFn(runtime, command.data ?? {});
+					return {
+						type: "instances" as const,
+						result,
+						text: `Read ${result.instances.length} live instance(s); ${result.missingItemIds.length} requested identity/identities missing. See this step’s structured result.`,
+					};
 				}
 				case "screenshot": {
 					if (captureBoardFx === undefined)
@@ -339,7 +441,13 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						id: command.id,
 						dataUrl,
 					});
-					return "Captured the current visible Board canvas as PNG.";
+					return {
+						type: "screenshot" as const,
+						result: {
+							mimeType: "image/png" as const,
+						},
+						text: "Captured the current visible Board canvas as PNG.",
+					};
 				}
 			}
 		});
@@ -367,12 +475,13 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 			output.push("Earlier successful commands remain committed.");
 			break;
 		}
+		const { text, ...outcome } = result.value;
 		steps.push({
 			id: command.id,
-			type: command.type,
+			...outcome,
 			status: "success",
 		});
-		output.push(sectionFn(index, command, "success", result.value));
+		output.push(sectionFn(index, command, "success", text));
 	}
 	const failedStep = steps.find((step) => step.status === "failed");
 	const status = failedStep === undefined ? "success" : "failed";
@@ -392,5 +501,5 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 		steps,
 		text: output.join("\n\n"),
 		screenshots,
-	} satisfies BoardCommandBatchResult;
+	} satisfies BoardCommandBatchResultSchema.Type;
 });

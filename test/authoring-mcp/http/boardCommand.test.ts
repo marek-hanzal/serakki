@@ -1,3 +1,8 @@
+import { z } from "zod";
+import { BoardCommandStepSchema } from "~/editor-board/schema/BoardCommandStepSchema";
+const BoardSettlementSchema = z.object({
+	steps: z.array(BoardCommandStepSchema),
+});
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 
@@ -159,31 +164,53 @@ it("exposes the same ordered manual Board batch through the MCP HTTP handler", a
 				id: "apply_template-1",
 				type: "apply_template",
 				status: "success",
+				result: {
+					templateUid: "initial",
+					space: 1,
+				},
 			},
 			{
 				id: "placed",
 				type: "board",
 				status: "success",
+				result: {
+					space: 1,
+					text: expect.any(String),
+				},
 			},
 			{
 				id: "tick-3",
 				type: "tick",
 				status: "success",
+				result: {
+					elapsedMs: 100,
+					steps: 1,
+				},
 			},
 			{
 				id: "after",
 				type: "runtime",
 				status: "success",
+				result: expect.objectContaining({
+					currentSpace: 0,
+				}),
 			},
 			{
 				id: "reset-5",
 				type: "reset",
 				status: "success",
+				result: {
+					currentSpace: 0,
+				},
 			},
 			{
 				id: "after-reset",
 				type: "board",
 				status: "success",
+				result: {
+					space: 1,
+					text: expect.any(String),
+				},
 			},
 		],
 		screenshotPublicationErrors: [],
@@ -254,11 +281,27 @@ it("exposes the same ordered manual Board batch through the MCP HTTP handler", a
 				id: "spawn_item-7",
 				type: "spawn_item",
 				status: "success",
+				result: {
+					itemId: expect.any(String),
+					itemUid: "water",
+					location: {
+						scope: "board",
+						space: 1,
+						position: {
+							x: 1,
+							y: 1,
+						},
+					},
+				},
 			},
 			{
 				id: "with-water",
 				type: "board",
 				status: "success",
+				result: {
+					space: 1,
+					text: expect.any(String),
+				},
 			},
 			{
 				id: "spawn_item-9",
@@ -281,7 +324,14 @@ it("exposes the same ordered manual Board batch through the MCP HTTP handler", a
 	expect(spawnText).toContain('## 3. spawn_item\n\nID: "spawn_item-9"\n\nStatus: failed');
 	expect(spawnText).toContain("Space 1 position (1, 1) is occupied");
 	expect(spawnText).toContain('## 4. board\n\nID: "must-not-run"\n\nStatus: skipped');
-	const waterId = spawnText.match(/Spawned item water \[instance:([^\]]+)\]/)?.[1];
+	const spawnedStep = BoardSettlementSchema.parse(spawn.structuredContent).steps[0];
+	if (
+		spawnedStep === undefined ||
+		spawnedStep.status !== "success" ||
+		spawnedStep.type !== "spawn_item"
+	)
+		throw new Error("Spawn did not settle.");
+	const waterId = spawnedStep.result.itemId;
 	expect(waterId).toBeDefined();
 	const focusedRuntime = await client.callTool({
 		name: "runtime_snapshot",
@@ -299,8 +349,9 @@ it("exposes the same ordered manual Board batch through the MCP HTTP handler", a
 			itemId: "missing",
 		},
 	});
+	expect(missingRuntimeItem.isError).toBe(true);
 	expect(missingRuntimeItem.content.find((part) => part.type === "text")?.text).toContain(
-		"Status: failed",
+		"does not exist",
 	);
 	const freeMove = await client.callTool({
 		name: "board_command",
@@ -329,9 +380,21 @@ it("exposes the same ordered manual Board batch through the MCP HTTP handler", a
 			],
 		},
 	});
-	const freeMoveText = freeMove.content.find((part) => part.type === "text")?.text ?? "";
-	expect(freeMoveText).toContain('Player drop result: {"kind":"move"');
-	const stoneId = freeMoveText.match(/Spawned item stone \[instance:([^\]]+)\]/)?.[1];
+	expect(BoardSettlementSchema.parse(freeMove.structuredContent).steps[0]).toMatchObject({
+		status: "success",
+		type: "move",
+		result: {
+			kind: "move",
+		},
+	});
+	const stoneStep = BoardSettlementSchema.parse(freeMove.structuredContent).steps[1];
+	if (
+		stoneStep === undefined ||
+		stoneStep.status !== "success" ||
+		stoneStep.type !== "spawn_item"
+	)
+		throw new Error("Stone spawn did not settle.");
+	const stoneId = stoneStep.result.itemId;
 	expect(stoneId).toBeDefined();
 	const merged = await client.callTool({
 		name: "board_command",
@@ -360,9 +423,21 @@ it("exposes the same ordered manual Board batch through the MCP HTTP handler", a
 			],
 		},
 	});
-	const mergedText = merged.content.find((part) => part.type === "text")?.text ?? "";
-	expect(mergedText).toContain('Player drop result: {"kind":"merge"');
-	const newWaterId = mergedText.match(/Spawned item water \[instance:([^\]]+)\]/)?.[1];
+	expect(BoardSettlementSchema.parse(merged.structuredContent).steps[0]).toMatchObject({
+		status: "success",
+		type: "move",
+		result: {
+			kind: "merge",
+		},
+	});
+	const newWaterStep = BoardSettlementSchema.parse(merged.structuredContent).steps[1];
+	if (
+		newWaterStep === undefined ||
+		newWaterStep.status !== "success" ||
+		newWaterStep.type !== "spawn_item"
+	)
+		throw new Error("Water spawn did not settle.");
+	const newWaterId = newWaterStep.result.itemId;
 	expect(newWaterId).toBeDefined();
 	const swapped = await client.callTool({
 		name: "board_command",
@@ -396,13 +471,25 @@ it("exposes the same ordered manual Board batch through the MCP HTTP handler", a
 		},
 	});
 	const swappedText = swapped.content.find((part) => part.type === "text")?.text ?? "";
-	expect(swappedText).toContain('Player drop result: {"kind":"swap"');
+	expect(BoardSettlementSchema.parse(swapped.structuredContent).steps[0]).toMatchObject({
+		status: "success",
+		type: "move",
+		result: {
+			kind: "swap",
+		},
+	});
 	expect(swappedText).toContain('## 2. move\n\nID: "move-16"\n\nStatus: failed');
 	expect(swappedText).toContain("Move rejected: invalid-target.");
 	expect(swappedText).toContain(
 		'## 3. runtime\n\nID: "must-not-run-after-reject"\n\nStatus: skipped',
 	);
-	expect(swappedText).toContain(newWaterId);
+	expect(BoardSettlementSchema.parse(swapped.structuredContent).steps[0]).toMatchObject({
+		result: {
+			target: {
+				itemId: newWaterId,
+			},
+		},
+	});
 	const edited = await client.callTool({
 		name: "edit_project_layout",
 		arguments: {
@@ -592,8 +679,34 @@ it("enqueues the player's manual line click and reports material coverage before
 	expect(waitingText).toContain("line line:water:stone");
 	expect(waitingText).toContain("Material coverage now: incomplete; 1 material item(s) missing");
 	expect(waitingText).toContain("No Job or Autofill has run yet; use tick to dispatch.");
-	expect(waitingText).toContain('"queuedJobs": [');
-	expect(waitingText).toContain('"jobs": []');
+	const waitingSteps = BoardSettlementSchema.parse(waiting.structuredContent).steps;
+	const queuedRequest = waitingSteps[0];
+	if (queuedRequest?.status !== "success" || queuedRequest.type !== "enqueue_line")
+		throw new Error("Queue result missing.");
+	expect(queuedRequest.result).toMatchObject({
+		ownerItemId,
+		lineUid: "line:water:stone",
+	});
+	expect(waitingSteps[1]).toMatchObject({
+		result: {
+			jobs: [],
+			queuedJobs: [
+				{
+					id: queuedRequest.result.requestId,
+				},
+			],
+		},
+	});
+	expect(waitingSteps[3]).toMatchObject({
+		result: {
+			jobs: [],
+			queuedJobs: [
+				{
+					id: queuedRequest.result.requestId,
+				},
+			],
+		},
+	});
 	const queueFull = await client.callTool({
 		name: "board_command",
 		arguments: {
@@ -649,9 +762,24 @@ it("enqueues the player's manual line click and reports material coverage before
 	});
 	const autofillText = autofill.content.find((part) => part.type === "text")?.text ?? "";
 	expect(autofillText).toContain('ID: "dispatch-autofill"\n\nStatus: success');
-	expect(autofillText).toContain('"scope": "delivery"');
-	expect(autofillText).toContain('"phase": "outbound"');
-	expect(autofillText).toContain('"jobQueue": [');
+	const inTransit = BoardSettlementSchema.parse(autofill.structuredContent).steps[2];
+	if (
+		inTransit?.status !== "success" ||
+		inTransit.type !== "runtime" ||
+		!("items" in inTransit.result)
+	)
+		throw new Error("Runtime missing.");
+	expect(inTransit.result.items).toEqual(
+		expect.arrayContaining([
+			expect.objectContaining({
+				location: expect.objectContaining({
+					scope: "delivery",
+					phase: "outbound",
+				}),
+			}),
+		]),
+	);
+	expect(inTransit.result.jobQueue).toHaveLength(1);
 	await client.callTool({
 		name: "board_command",
 		arguments: {
@@ -703,6 +831,13 @@ it("enqueues the player's manual line click and reports material coverage before
 	expect(readyText).toContain(
 		"Material coverage now: complete; 0 Board source item(s) available",
 	);
-	expect(readyText).toContain('"jobs": [');
-	expect(readyText).toContain('"lineUid": "line:water:free"');
+	expect(BoardSettlementSchema.parse(ready.structuredContent).steps[2]).toMatchObject({
+		result: {
+			jobs: [
+				expect.objectContaining({
+					lineUid: "line:water:free",
+				}),
+			],
+		},
+	});
 });

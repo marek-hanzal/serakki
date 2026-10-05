@@ -35,10 +35,11 @@ it("cancels exact active work without refunding consumed material or cancelling 
 			expect(job).toBeDefined();
 			const consumed = before.items.filter((item) => item.location.scope === "job");
 			expect(consumed.length).toBe(3);
-			yield* cancelItemJobFx({
+			const cancelled = yield* cancelItemJobFx({
 				ownerItemId: owner.id,
 				jobId: job.id,
 			});
+			expect(cancelled).toBe(true);
 			const after = yield* readRuntimeFx();
 			expect(after.jobs).toHaveLength(0);
 			expect(after.jobQueue).toEqual(before.jobQueue);
@@ -72,14 +73,16 @@ it("ignores stale or foreign job identities instead of cancelling another active
 	Effect.runSync(
 		Effect.gen(function* () {
 			const before = yield* readRuntimeFx();
-			yield* cancelItemJobFx({
+			const stale = yield* cancelItemJobFx({
 				ownerItemId: "runtime:forge:primary",
 				jobId: "already-completed",
 			});
-			yield* cancelItemJobFx({
+			const foreign = yield* cancelItemJobFx({
 				ownerItemId: "runtime:forge:other",
 				jobId: "job:active",
 			});
+			expect(stale).toBe(false);
+			expect(foreign).toBe(false);
 			expect(yield* readRuntimeFx()).toEqual(before);
 		}).pipe(
 			useGameFx({

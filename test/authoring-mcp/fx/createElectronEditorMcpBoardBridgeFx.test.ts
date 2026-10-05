@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { createElectronEditorMcpBoardBridgeFx } from "~/authoring-mcp/fx/createElectronEditorMcpBoardBridgeFx";
-import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
+import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 
 it("cancels the exact native request and stops command producers before shutdown aborts remaining work", async () => {
 	const unsubscribeFn = vi.fn();
@@ -42,7 +42,7 @@ it("cancels the exact native request and stops command producers before shutdown
 			},
 			runEffectFn: (_effect, { signal }) => {
 				signals.push(signal);
-				return new Promise<BoardCommandBatchResult>((_resolveFn, rejectFn) =>
+				return new Promise<BoardCommandBatchResultSchema.Type>((_resolveFn, rejectFn) =>
 					signal.addEventListener(
 						"abort",
 						() => rejectFn(new Error("Request cancelled.")),
