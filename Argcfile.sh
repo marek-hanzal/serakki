@@ -805,6 +805,39 @@ game:validate() {
 	tsx src/serakki-cli/serakki.ts "${validate_arguments[@]}"
 }
 
+# @cmd Prepare only missing Serapack Artwork derivatives without building an archive
+# @option --project <PATH> Portable project directory (defaults to game/serakki)
+game:cache-artwork() {
+	SERAKKI_ARTWORK_CACHE_PROJECT="${argc_project:-game/serakki}" tsx --input-type=module <<'NODE'
+import { mkdir, readdir } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { Effect } from "effect";
+import { ArtworkLimits } from "./src/game-config-resource/constant/ArtworkLimits.ts";
+import { ResourceProcessingConcurrency } from "./src/game-config-resource/constant/ResourceProcessingConcurrency.ts";
+import { createSerapackVisualCacheFx } from "./src/game-config-resource/fx/createSerapackVisualCacheFx.ts";
+import { preparePackedArtworkFx } from "./src/game-config-resource/fx/preparePackedArtworkFx.ts";
+
+const project = resolve(process.env.SERAKKI_ARTWORK_CACHE_PROJECT);
+const cache = await Effect.runPromise(createSerapackVisualCacheFx(project));
+if (cache === undefined) throw new Error("Serapack Artwork cache policy is unavailable.");
+await mkdir(cache.directory, { recursive: true });
+const directory = join(project, "artwork");
+const files = (await readdir(directory, { withFileTypes: true }))
+  .filter((file) => file.isFile() && file.name.endsWith(".avif"));
+const prepared = await Effect.runPromise(Effect.forEach(files, (file) =>
+  preparePackedArtworkFx({
+    source: join(directory, file.name),
+    width: ArtworkLimits.packedMaxDimension,
+    cache,
+  }).pipe(Effect.uninterruptible),
+  { concurrency: ResourceProcessingConcurrency },
+));
+const hits = prepared.filter((resource) => resource.cacheHit).length;
+const conversions = prepared.filter((resource) => resource.resized && !resource.cacheHit).length;
+console.log(`Packed Artwork resize cache: ${hits} hits, ${conversions} conversions, ${prepared.length - hits - conversions} unchanged sources.`);
+NODE
+}
+
 # @cmd Build or verify the game Serapack using the compiled CLI
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
 game:pack() {

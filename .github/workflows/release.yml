@@ -191,11 +191,22 @@ jobs:
         run: gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar" --dir .release/desktop
       - name: Restore compiled application
         run: ./Argcfile.sh desktop:restore ".release/desktop/internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar"
+      - name: Restore prepared Artwork
+        id: artwork
+        uses: ./.github/actions/serapack-artwork-cache
+        with:
+          project: game/${{ matrix.game.project }}
       - name: Pack, sign, and verify canonical Serapack
         env:
           SERAKKI_EXPECTED_PROVENANCE: official
           SERAKKI_RELEASE_SIGN: "1"
         run: ./Argcfile.sh game:pack --project "game/${{ matrix.game.project }}"
+      - name: Save prepared Artwork
+        if: steps.artwork.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: game/${{ matrix.game.project }}/.serakki-cache/artwork
+          key: ${{ steps.artwork.outputs.cache-primary-key }}
       - name: Name the canonical packaging input by game
         run: |
           test -f .out/desktop/game/game.serapack

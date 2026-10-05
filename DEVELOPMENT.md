@@ -136,6 +136,22 @@ hosted validation, caches, and distribution boundaries.
 [`VERSION.md`](VERSION.md) owns compatibility and release provenance; local
 builds remain unsigned Community without release configuration.
 
+`argc game:cache-artwork --project game/serakki` prepares only missing 512px
+Artwork derivatives in the project's `.serakki-cache/artwork`; it does not compile
+config, build the application or create a Serapack. The **Serapack Artwork cache**
+workflow seeds Serakki and Mini on `main` when Artwork, conversion policy or
+encoder dependencies change. Manual dispatch on a development branch can verify
+the cache there; only default-branch entries are shared across release tags.
+An exact seed hit uses Git blob identities and lookup-only: no authored-media or
+derived-cache download, dependency setup or conversion.
+
+Release restores that same cache before fresh packing and saves additions afterward.
+The transport key includes OS/architecture, project, conversion owners, encoder
+dependencies and AVIF source bytes, excluding authored JSON and application-version
+stamping. A changed Artwork set restores the previous compatible snapshot, and the
+per-image content cache converts only missing entries. Current config compilation,
+archive generation, signing and verification still run on every release.
+
 ## Website
 
 `game/serakki-web` is the website's authored project. Edit it in the Editor.
