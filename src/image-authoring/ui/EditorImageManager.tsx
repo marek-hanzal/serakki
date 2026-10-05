@@ -123,7 +123,7 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 		emptyState = {
 			icon: Images,
 			title: "No images yet",
-			description: "Import PNG, WebP or AVIF images to start the library.",
+			description: "Import images to start the library.",
 		};
 	} else if (
 		!controller.notesLoading &&
@@ -174,7 +174,7 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 					<input
 						ref={controller.fileInputRef}
 						type="file"
-						accept="image/png,image/webp,image/avif,.png,.webp,.avif"
+						accept="image/*"
 						multiple
 						className="hidden"
 						data-ui="EditorImageImportInput"

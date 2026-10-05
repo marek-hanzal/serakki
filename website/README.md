@@ -473,7 +473,7 @@ not resize them. The source project also owns the author portrait and Hero.
 `build/fx/writeWebsiteMediaFx.ts` publishes one AVIF per imported visual and
 unchanged Ogg/Opus under `/media/playground`. All web Artwork and Images are
 encoded directly from authored sources as lossy 4:4:4 AVIF at quality 60 and
-effort 4, retaining alpha. Board Artwork keeps its existing 512px ceiling;
+effort 2, retaining alpha. Board Artwork keeps its existing 512px ceiling;
 Images keep their source dimensions. Landing illustrations, Boards and the
 browser Editor share the same published resource URL. There are no role-specific
 size variants, mobile candidates or `srcset`; CSS owns displayed dimensions.
@@ -497,7 +497,8 @@ or screenshot capture dependency during build. These
 presentation formats and sizes never feed back into authored resources.
 The private `writeCompressedImageFx` in the web media writer owns this single
 compression recipe; it does not change authored files, game packaging or the shared
-lossless delivery operation. Media admission belongs only to CLI and Editor imports.
+lossless delivery operation. CLI and Editor imports convert image inputs and check
+only square Artwork dimensions; web delivery trusts those source bytes.
 The existing content-addressed visual cache lives in
 `.out/cache/website-media/renditions`, outside the recreated playground tree.
 Keys bind source bytes, target width, the compression recipe, web policy and Sharp/codec versions;

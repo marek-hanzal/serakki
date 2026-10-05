@@ -8,8 +8,6 @@ import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import { editEditorVisualFx } from "~/resource-authoring/fx/editEditorVisualFx";
-import { validateEditorImageFileFx } from "~/image-authoring/fx/validateEditorImageFileFx";
-import { validateEditorArtworkFileFx } from "~/artwork-authoring/fx/validateEditorArtworkFileFx";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
@@ -27,14 +25,10 @@ interface EditEditorVisualCommandProps {
 	readonly resourceUid: string;
 }
 
-const validateEditorVisualDraftFx = Effect.fn("validateEditorVisualDraftFx")(function* ({
-	file,
-	resourceUid,
+const validateEditorVisualTitleFx = Effect.fn("validateEditorVisualTitleFx")(function* ({
 	title,
 	type,
 }: {
-	readonly file?: File;
-	readonly resourceUid: string;
 	readonly title: string;
 	readonly type: "artwork" | "image";
 }) {
@@ -50,10 +44,6 @@ const validateEditorVisualDraftFx = Effect.fn("validateEditorVisualDraftFx")(fun
 				cause,
 			}),
 	});
-	if (file !== undefined) {
-		if (type === "artwork") yield* validateEditorArtworkFileFx(file, resourceUid);
-		else yield* validateEditorImageFileFx(file, resourceUid);
-	}
 });
 
 const editEditorVisualCommandAtom = Atom.family((projectId: string) => {
@@ -87,7 +77,6 @@ export namespace useEditorVisualEditController {
 		readonly discardFn: () => Promise<void>;
 		readonly error: unknown;
 		readonly file?: File;
-		readonly fileError?: string;
 		readonly title: string;
 		readonly projectId: string;
 		readonly resourceFound: boolean;
@@ -157,17 +146,14 @@ export const useEditorVisualEditController = ({
 	}, [
 		resetSessionFn,
 	]);
-	const [validationIssue, setValidationIssueFn] = useState<{
-		readonly field: "title" | "file";
-		readonly message: string;
-	}>();
+	const [titleError, setTitleErrorFn] = useState<string>();
 	const setTitleFn = useCallback(
 		(value: string) => {
 			if (pendingSaveRef.current !== undefined || result.waiting) return;
 			commandCurrentRef.current = undefined;
 			session.clearErrorFn();
 			setTitleStateFn(value);
-			setValidationIssueFn((current) => (current?.field === "title" ? undefined : current));
+			setTitleErrorFn(undefined);
 		},
 		[
 			result.waiting,
@@ -180,30 +166,22 @@ export const useEditorVisualEditController = ({
 			commandCurrentRef.current = undefined;
 			session.clearErrorFn();
 			setFileStateFn(value);
-			setValidationIssueFn((current) => (current?.field === "file" ? undefined : current));
 		},
 		[
 			result.waiting,
 			session.clearErrorFn,
 		],
 	);
-	const showValidationIssueFn = useCallback(
-		(issue: { readonly field: "title" | "file"; readonly message: string }) => {
-			setValidationIssueFn(issue);
-			const focusInvalidFieldFn = () =>
-				document
-					.querySelector<HTMLElement>(
-						"input[data-ui-invalid='true'], button[data-ui-invalid='true']",
-					)
-					?.focus();
-			if (typeof requestAnimationFrame === "function") {
-				requestAnimationFrame(focusInvalidFieldFn);
-			} else {
-				setTimeout(focusInvalidFieldFn, 0);
-			}
-		},
-		[],
-	);
+	const showTitleErrorFn = useCallback((message: string) => {
+		setTitleErrorFn(message);
+		const focusInvalidFieldFn = () =>
+			document.querySelector<HTMLElement>("input[data-ui-invalid='true']")?.focus();
+		if (typeof requestAnimationFrame === "function") {
+			requestAnimationFrame(focusInvalidFieldFn);
+		} else {
+			setTimeout(focusInvalidFieldFn, 0);
+		}
+	}, []);
 	const persistFn = useCallback(async () => {
 		const isCurrentFn = captureFn();
 		if (!isCurrentFn() || !isDirtyFn() || !canSave) return false;
@@ -212,9 +190,7 @@ export const useEditorVisualEditController = ({
 		setSavingFn(true);
 		try {
 			const validation = await RendererRuntime.runPromise(
-				validateEditorVisualDraftFx({
-					file,
-					resourceUid,
+				validateEditorVisualTitleFx({
 					title,
 					type,
 				}).pipe(
@@ -229,17 +205,10 @@ export const useEditorVisualEditController = ({
 			// Validation is outside the command Atom: a discarded draft must never submit later.
 			if (!isCurrentFn()) return false;
 			if ("issue" in validation) {
-				showValidationIssueFn({
-					field:
-						validation.issue.reason === "invalid-artwork" ||
-						validation.issue.reason === "invalid-image"
-							? "file"
-							: "title",
-					message: validation.issue.message,
-				});
+				showTitleErrorFn(validation.issue.message);
 				return false;
 			}
-			setValidationIssueFn(undefined);
+			setTitleErrorFn(undefined);
 			const nextTitle = title.trim();
 			try {
 				commandCurrentRef.current = isCurrentFn;
@@ -303,7 +272,7 @@ export const useEditorVisualEditController = ({
 		settleFn,
 		resourceUid,
 		result.waiting,
-		showValidationIssueFn,
+		showTitleErrorFn,
 		type,
 	]);
 	const saveFn = useCallback(async () => {
@@ -342,7 +311,7 @@ export const useEditorVisualEditController = ({
 		setBaselineTitleFn(resource?.title ?? "");
 		setTitleStateFn(resource?.title ?? "");
 		setFileStateFn(undefined);
-		setValidationIssueFn(undefined);
+		setTitleErrorFn(undefined);
 	}, [
 		invalidateSaveFn,
 		resource?.title,
@@ -398,9 +367,7 @@ export const useEditorVisualEditController = ({
 			canSave &&
 			Exit.isSuccess(
 				await RendererRuntime.runPromiseExit(
-					validateEditorVisualDraftFx({
-						file,
-						resourceUid,
+					validateEditorVisualTitleFx({
 						title,
 						type,
 					}),
@@ -421,20 +388,17 @@ export const useEditorVisualEditController = ({
 			? settledError
 			: undefined;
 	const error =
-		validationIssue === undefined
-			? (session.error ?? persistenceError)
-			: `${validationIssue.field === "title" ? "Title" : "Image"}: ${validationIssue.message}`;
+		titleError === undefined ? (session.error ?? persistenceError) : `Title: ${titleError}`;
 	const resourceFound = resource !== undefined;
 
 	return {
 		confirmation: session.confirmation,
-		titleError: validationIssue?.field === "title" ? validationIssue.message : undefined,
+		titleError,
 		currentUrl,
 		dirty,
 		discardFn,
 		error,
 		file,
-		fileError: validationIssue?.field === "file" ? validationIssue.message : undefined,
 		title,
 		projectId: project.projectId,
 		resourceFound,

@@ -3,8 +3,6 @@ import { request } from "node:https";
 import { BlockList } from "node:net";
 import { Effect } from "effect";
 
-import { VisualResourceLimits } from "~/game-config-resource/constant/VisualResourceLimits";
-
 // Node BlockList also matches IPv4 against IPv4-mapped IPv6 subnets.
 // Keep the families separate so ::ffff:0:0/96 cannot reject every IPv4 host.
 const blockedIpv4Addresses = new BlockList();
@@ -160,7 +158,7 @@ const readPublicUrlFx = Effect.fn("readPublicArtworkUrlFx")(function* (
 						signal,
 						timeout: 15_000,
 						headers: {
-							accept: "image/png,image/webp,image/avif",
+							accept: "image/*",
 						},
 						lookup: (_hostname, options, callbackFn) => {
 							if (options.all)
@@ -197,22 +195,13 @@ const readPublicUrlFx = Effect.fn("readPublicArtworkUrlFx")(function* (
 								response.destroy();
 								throw new Error(`Artwork download returned HTTP ${status}.`);
 							}
-							const declaredSize = Number(response.headers["content-length"]);
-							if (declaredSize > VisualResourceLimits.maxBytes) {
-								response.destroy();
-								throw new Error("Artwork download exceeds the visual byte limit.");
-							}
+
 							let size = 0;
 							const chunks: Buffer[] = [];
 							for await (const chunk of response) {
 								const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
 								size += bytes.byteLength;
-								if (size > VisualResourceLimits.maxBytes) {
-									response.destroy();
-									throw new Error(
-										"Artwork download exceeds the visual byte limit.",
-									);
-								}
+
 								chunks.push(bytes);
 							}
 							resolveFn({
@@ -232,7 +221,7 @@ const readPublicUrlFx = Effect.fn("readPublicArtworkUrlFx")(function* (
 	});
 });
 
-/** Downloads a bounded image from a pinned public HTTPS address, checking each redirect anew. */
+/** Downloads an image from a pinned public HTTPS address, checking each redirect anew. */
 export const downloadEditorArtworkFileFx = Effect.fn("downloadEditorArtworkFileFx")(
 	(
 		downloadUrl: string,

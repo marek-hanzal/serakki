@@ -2,9 +2,7 @@ import { Effect, Option } from "effect";
 import { EditorResourceSourcePath } from "~/resource-authoring/service/EditorResourceSourcePath";
 
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
-import { validateEditorArtworkFileFx } from "~/artwork-authoring/fx/validateEditorArtworkFileFx";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
-import { validateEditorImageFileFx } from "~/image-authoring/fx/validateEditorImageFileFx";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -70,9 +68,9 @@ export const editEditorVisualFx = Effect.fn("editEditorVisualFx")(function* ({
 								title,
 							}
 						: {
-								...(type === "artwork"
-									? yield* validateEditorArtworkFileFx(file, resourceUid)
-									: yield* validateEditorImageFileFx(file, resourceUid)),
+								type,
+								uid: resourceUid,
+								size: file.size,
 								path: yield* Effect.flatMap(
 									Effect.serviceOption(EditorResourceSourcePath),
 									(source) =>

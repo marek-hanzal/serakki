@@ -139,7 +139,6 @@ export const EditorVisualEdit = ({
 							}
 						/>
 					}
-					error={controller.fileError}
 				>
 					{replacementCapability === undefined ? (
 						<img
@@ -151,7 +150,6 @@ export const EditorVisualEdit = ({
 						<EditorVisualDropZone
 							dataUi={artwork ? "EditorArtworkImageDropZone" : "EditorImageDropZone"}
 							currentUrl={controller.currentUrl}
-							error={controller.fileError}
 							file={controller.file}
 							onFileFn={controller.setFileFn}
 						/>

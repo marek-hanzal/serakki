@@ -219,7 +219,7 @@ const writeCompressedImageFx = Effect.fn("writeWebsiteMediaFx.writeCompressedIma
 			const recipe = {
 				width,
 				quality: 60,
-				effort: 4,
+				effort: 2,
 				chromaSubsampling: "4:4:4",
 			} as const;
 			const prepared = yield* prepareCachedVisualResourceFx({

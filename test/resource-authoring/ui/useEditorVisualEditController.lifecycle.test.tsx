@@ -24,10 +24,6 @@ import type { ProjectWriteAdmission as ProjectWriteAdmissionContext } from "~/pr
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import type { EditorUnsavedChangesSession } from "~/authoring-session/service/EditorUnsavedChanges";
 import {
-	createTestPngBytes,
-	installTestPngDecoder,
-} from "~test/serapack-support/fn/createTestPngBytes";
-import {
 	editorTestResources,
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
@@ -217,7 +213,6 @@ const mountEditor = async () => {
 		resources: editorTestResources,
 	};
 	state.replaceResource.mockImplementation(() => EffectModule.succeed(projectFn()));
-	installTestPngDecoder();
 	const registry = AtomRegistry.make({
 		scheduleTask,
 	});
@@ -262,62 +257,6 @@ const mountEditor = async () => {
 		unmount: () => root.render(null),
 	};
 };
-
-it.each([
-	"discard",
-	"unmount",
-] as const)(
-	"cancels artwork preflight on %s before it can mutate a replacement",
-	async (boundary) => {
-		const editor = await mountEditor();
-		const bytes = createTestPngBytes();
-		let release!: (bitmap: ImageBitmap) => void;
-		const decode = vi.mocked(createImageBitmap).mockImplementation(
-			() =>
-				new Promise<ImageBitmap>((resolve) => {
-					release = resolve;
-				}),
-		);
-		const file = new File(
-			[
-				bytes,
-			],
-			"replacement.png",
-			{
-				type: "image/png",
-			},
-		);
-		await act(async () => editor.read().setFileFn(file));
-		let saving!: Promise<boolean>;
-		await act(async () => {
-			saving = editor.read().saveFn();
-			await Promise.resolve();
-		});
-		expect(editor.read().saving).toBe(true);
-		expect(await editor.read().saveFn()).toBe(false);
-		expect(decode).toHaveBeenCalledOnce();
-		await act(async () => {
-			if (boundary === "discard") sessionFn().discardFn();
-			else editor.unmount();
-			state.project = {
-				...projectFn(),
-				revision: 4,
-			};
-		});
-		release({
-			width: 1,
-			height: 1,
-			close: vi.fn(),
-		} satisfies ImageBitmap);
-		await act(async () => expect(await saving).toBe(false));
-		expect(state.replaceResource).not.toHaveBeenCalled();
-		expect(state.navigate).not.toHaveBeenCalled();
-		if (boundary === "discard") {
-			expect(editor.read().saving).toBe(false);
-			expect(editor.read().dirty).toBe(false);
-		}
-	},
-);
 
 it("keeps an admitted title edit fixed while preserving identity", async () => {
 	const editor = await mountEditor();

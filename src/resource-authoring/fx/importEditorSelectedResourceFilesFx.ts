@@ -67,10 +67,6 @@ const prepareVisualFilesFx = Effect.fn("prepareVisualFilesFx")(function* (
 		files,
 		(file, index) =>
 			Effect.gen(function* () {
-				if (!/\.(?:png|webp|avif)$/i.test(file.name))
-					return yield* Effect.fail(
-						failFn(`${type} ${file.name} must be a PNG, WebP or AVIF.`),
-					);
 				const uid = createId();
 				const prepared = yield* prepareVisualResourceFileFx({
 					source: file.path,

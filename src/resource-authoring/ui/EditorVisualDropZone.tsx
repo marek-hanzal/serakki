@@ -44,7 +44,7 @@ export const EditorVisualDropZone = ({
 			<input
 				ref={inputRef}
 				type="file"
-				accept="image/png,image/webp,image/avif,.png,.webp,.avif"
+				accept="image/*"
 				className="hidden"
 				onChange={(event) => {
 					onFileFn(event.currentTarget.files?.[0]);

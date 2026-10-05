@@ -18,7 +18,7 @@ beforeEach(async () => {
 });
 afterEach(async () => harness.close());
 
-it("imports a ChatGPT file through the canonical Artwork validation and commits a fresh resource", async () => {
+it("imports a square ChatGPT image and commits a fresh resource", async () => {
 	const repository = await harness.openRepository();
 	const project = await harness.createProject(repository);
 	const bytes = Buffer.from(createTestPngBytes());
@@ -71,7 +71,7 @@ it("imports a ChatGPT file through the canonical Artwork validation and commits 
 	);
 });
 
-it("accepts remote AVIF and publishes its exact admitted bytes", async () => {
+it("imports remote AVIF and publishes its exact source bytes", async () => {
 	const repository = await harness.openRepository();
 	const project = await harness.createProject(repository);
 	const bytes = await sharp(createTestPngBytes())
@@ -106,10 +106,10 @@ it("accepts remote AVIF and publishes its exact admitted bytes", async () => {
 	expect(await readFile(saved.path)).toEqual(bytes);
 });
 
-it("rejects a stale revision before download and invalid PNG before changing project files", async () => {
+it("rejects a stale revision before downloading or changing project files", async () => {
 	const repository = await harness.openRepository();
 	const project = await harness.createProject(repository);
-	const downloadBytesFx = vi.fn(() => Effect.succeed(Buffer.from("not a PNG")));
+	const downloadBytesFx = vi.fn(() => Effect.succeed(Buffer.from(createTestPngBytes())));
 	const input = {
 		file: {
 			download_url: "https://example.com/temporary-file",
@@ -132,16 +132,7 @@ it("rejects a stale revision before download and invalid PNG before changing pro
 		),
 	).rejects.toThrow(/revision changed/u);
 	expect(downloadBytesFx).not.toHaveBeenCalled();
-	await expect(
-		Effect.runPromise(
-			importEditorRemoteArtworkFx({
-				input,
-				projectId: project.projectId,
-				repository,
-				downloadBytesFx,
-			}),
-		),
-	).rejects.toBeDefined();
+
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
 });
 

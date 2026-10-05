@@ -89,7 +89,7 @@ it.each([
 	},
 );
 
-it("admits AVIF without another encoding pass or a temporary copy", async () => {
+it("preserves AVIF without decoding, another encoding pass or a temporary copy", async () => {
 	const bytes = await sharp({
 		create: {
 			width: 3,
@@ -126,7 +126,7 @@ it("admits AVIF without another encoding pass or a temporary copy", async () => 
 	await expect(access(target)).rejects.toBeDefined();
 });
 
-it("rejects a non-ingestion codec before publishing a target", async () => {
+it("rejects non-square Artwork before publishing a converted target", async () => {
 	const source = join(root, "input.jpg");
 	const target = join(root, "unused.avif");
 	await sharp({
@@ -145,7 +145,7 @@ it("rejects a non-ingestion codec before publishing a target", async () => {
 				source,
 				target,
 				uid: "hero",
-				type: "image",
+				type: "artwork",
 			}),
 		),
 	).rejects.toThrow("could not be prepared");

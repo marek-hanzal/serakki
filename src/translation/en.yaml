@@ -56,7 +56,7 @@ Artwork delete help:
 Artwork editing help:
   value: Rename the Artwork, replace its square image, or do both in one save.
 Artwork image replacement help:
-  value: Choose a square PNG, WebP or AVIF to replace the current Artwork bytes.
+  value: Choose a square image to replace the current Artwork bytes.
 Artwork missing description:
   value: This Artwork is not present in the project. Return to Artwork and choose an available entry.
 Artwork not found:
@@ -572,7 +572,7 @@ Image delete help:
 Image editing help:
   value: Rename the Image, replace its image, or do both in one save.
 Image editing replacement help:
-  value: Choose a PNG, WebP or AVIF of any supported aspect ratio to replace the current Image bytes.
+  value: Choose an image of any aspect ratio to replace the current Image bytes.
 Image missing description:
   value: This Image is not present in the project. Return to Images and choose an available entry.
 Image not found:
@@ -590,7 +590,7 @@ Image usage help:
 Images:
   value: Images
 Images catalog help:
-  value: Browse PNG Images independently of their Project roles. Import, inspect, rename, replace, annotate, or safely delete them here. Unused shows Images with no Hero or About avatar assignment; With note shows Images linked to an authoring Note.
+  value: Browse AVIF Images independently of their Project roles. Import, inspect, rename, replace, annotate, or safely delete them here. Unused shows Images with no Hero or About avatar assignment; With note shows Images linked to an authoring Note.
 Import SFX:
   value: Import SFX
 Import artwork:

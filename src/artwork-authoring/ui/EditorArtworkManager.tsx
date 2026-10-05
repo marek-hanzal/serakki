@@ -61,7 +61,7 @@ const artworkFilters = [
 const artworkCatalogStatuses = {
 	empty: {
 		dataUi: "EditorArtworkEmpty",
-		description: "Import PNG, WebP or AVIF files to start the Artwork library.",
+		description: "Import square images to start the Artwork library.",
 		icon: Images,
 		title: "No artwork yet",
 	},
@@ -184,7 +184,7 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 					<input
 						ref={controller.filesInputRef}
 						type="file"
-						accept="image/png,image/webp,image/avif,.png,.webp,.avif"
+						accept="image/*"
 						multiple
 						className="hidden"
 						data-ui="EditorArtworkImportInput"

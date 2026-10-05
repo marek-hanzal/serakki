@@ -71,7 +71,7 @@ const importTypeCommandFn = (type: importEditorSelectedResourceFilesFx.Props["ty
 	).pipe(
 		Command.withDescription(
 			type === "artwork" || type === "image"
-				? `Import PNG, WebP or AVIF ${type} files; PNG and WebP input become lossless AVIF.`
+				? `Import ${type} images; AVIF filenames keep their bytes, other inputs become lossless AVIF.${type === "artwork" ? " Artwork must be square." : ""}`
 				: `Import ${type} files into an Editor project.`,
 		),
 	);

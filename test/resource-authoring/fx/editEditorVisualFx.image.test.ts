@@ -48,15 +48,7 @@ it("commits an Image title and native-aspect PNG together while preserving the c
 	registry.set(projectAtom, {
 		project,
 	});
-	const bitmap = {
-		width: 1200,
-		height: 600,
-		close: vi.fn(),
-	} satisfies ImageBitmap;
-	vi.stubGlobal(
-		"createImageBitmap",
-		vi.fn(async () => bitmap),
-	);
+
 	vi.stubGlobal("window", {
 		serakki: {
 			file: {
@@ -148,7 +140,6 @@ it("commits an Image title and native-aspect PNG together while preserving the c
 			},
 		});
 		expect(registry.get(projectAtom)?.revision).toBe(4);
-		expect(bitmap.close).toHaveBeenCalledOnce();
 	} finally {
 		registry.dispose();
 		vi.unstubAllGlobals();

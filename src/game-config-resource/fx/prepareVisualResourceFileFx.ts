@@ -1,10 +1,7 @@
 import { stat } from "node:fs/promises";
+import { extname } from "node:path";
 import { Effect } from "effect";
 import sharp from "sharp";
-
-import { VisualResourceLimits } from "~/game-config-resource/constant/VisualResourceLimits";
-import { hasSupportedVisualDimensionsFn } from "~/game-config-resource/fn/hasSupportedVisualDimensionsFn";
-import { validateAvifResourceFileFx } from "~/game-config-resource/fx/validateAvifResourceFileFx";
 
 export namespace prepareVisualResourceFileFx {
 	export interface Props {
@@ -15,50 +12,44 @@ export namespace prepareVisualResourceFileFx {
 	}
 }
 
-/** PNG/WebP are ingestion-only; admitted AVIF keeps its exact bytes without another encoding pass. */
+/** Only Artwork shape is checked; AVIF filenames retain their source bytes. */
 export const prepareVisualResourceFileFx = Effect.fn("prepareVisualResourceFileFx")(function* ({
 	source,
 	target,
 	uid,
 	type,
 }: prepareVisualResourceFileFx.Props) {
-	const format = yield* Effect.tryPromise({
-		try: async () => {
-			const file = await stat(source);
-			if (file.size > VisualResourceLimits.maxBytes)
-				throw new Error(`Resource ${uid} exceeds the visual byte limit.`);
-			const metadata = await sharp(source, {
-				limitInputPixels: VisualResourceLimits.maxPixels,
-			}).metadata();
-			if (
-				(metadata.format !== "png" &&
-					metadata.format !== "webp" &&
-					!(metadata.format === "heif" && metadata.compression === "av1")) ||
-				metadata.depth !== "uchar" ||
-				(metadata.pages ?? 1) !== 1 ||
-				!hasSupportedVisualDimensionsFn(metadata)
-			)
-				throw new Error(
-					`Resource ${uid} must be a bounded static 8-bit PNG, WebP or AVIF.`,
-				);
-			if (type === "artwork" && metadata.width !== metadata.height)
-				throw new Error(`Artwork ${uid} must be square.`);
-			return metadata.format;
-		},
-		catch: (cause) =>
-			new Error(`Resource ${uid} could not be prepared.`, {
-				cause,
-			}),
-	});
-	if (format === "heif")
+	if (type === "artwork") {
+		yield* Effect.tryPromise({
+			try: async () => {
+				const { width, height } = await sharp(source, {
+					limitInputPixels: false,
+				}).metadata();
+				if (width !== height) throw new Error(`Artwork ${uid} must be square.`);
+			},
+			catch: (cause) =>
+				new Error(`Artwork ${uid} could not be prepared.`, {
+					cause,
+				}),
+		});
+	}
+	if (extname(source).toLowerCase() === ".avif") {
+		const size = yield* Effect.tryPromise({
+			try: async () => (await stat(source)).size,
+			catch: (cause) =>
+				new Error(`Resource ${uid} could not be read.`, {
+					cause,
+				}),
+		});
 		return {
 			path: source,
-			size: yield* validateAvifResourceFileFx(source, uid),
+			size,
 		};
-	yield* Effect.tryPromise({
+	}
+	const result = yield* Effect.tryPromise({
 		try: () =>
 			sharp(source, {
-				limitInputPixels: VisualResourceLimits.maxPixels,
+				limitInputPixels: false,
 			})
 				.avif({
 					lossless: true,
@@ -74,6 +65,6 @@ export const prepareVisualResourceFileFx = Effect.fn("prepareVisualResourceFileF
 	});
 	return {
 		path: target,
-		size: yield* validateAvifResourceFileFx(target, uid),
+		size: result.size,
 	};
 });

@@ -7,7 +7,6 @@ import {
 } from "node:http";
 import { once } from "node:events";
 import { Effect, Exit } from "effect";
-import { VisualResourceLimits } from "~/game-config-resource/constant/VisualResourceLimits";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { downloadEditorArtworkFileFx } from "~/resource-authoring/fx/downloadEditorArtworkFileFx";
@@ -185,33 +184,6 @@ it.each([
 			).rejects.toThrow(message);
 			expect(responses).toHaveLength(requests);
 			expect(responses.every((response) => response.destroyed)).toBe(true);
-		},
-	);
-});
-
-it.each([
-	true,
-	false,
-])("closes an oversized successful body (declared size: %s)", async (declared) => {
-	await withDownloadServerFn(
-		(_request, response) => {
-			response.writeHead(
-				200,
-				declared
-					? {
-							"content-length": VisualResourceLimits.maxBytes + 1,
-						}
-					: {},
-			);
-			response.write(
-				declared ? "too large" : Buffer.alloc(VisualResourceLimits.maxBytes + 1),
-			);
-		},
-		async (responses) => {
-			await expect(
-				Effect.runPromise(downloadEditorArtworkFileFx("https://20.209.105.193/large")),
-			).rejects.toThrow("visual byte limit");
-			expect(responses[0]?.destroyed).toBe(true);
 		},
 	);
 });
