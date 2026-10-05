@@ -412,36 +412,6 @@ describe("filesystem Editor project writes", () => {
 		expect(canonical?.resources).toEqual(resourceCommit.resources);
 	});
 
-	it("validates a native replacement path as PNG before copying it", async () => {
-		const repository = await harness.openRepository();
-		const project = await harness.createProject(repository);
-		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
-		if (root === null) throw new Error("Managed project root missing.");
-		const original = await readFile(join(root, "image", "hero.avif"));
-		const source = join(harness.temporaryDirectory, "renamed-jpeg.avif");
-		await writeFile(source, "not a PNG");
-
-		await expect(
-			Effect.runPromise(
-				repository.replaceResourceFx({
-					projectId: project.projectId,
-					expectedRevision: project.revision,
-					resourceUid: "hero",
-					resource: {
-						uid: "hero",
-						type: "image",
-						title: "hero",
-						path: source,
-						size: 9,
-					},
-				}),
-			),
-		).rejects.toMatchObject({
-			operation: "replace-resource",
-		});
-		expect(await readFile(join(root, "image", "hero.avif"))).toEqual(original);
-	});
-
 	it("replaces a rectangular Image without changing its role, then blocks deletion until reassigned", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);

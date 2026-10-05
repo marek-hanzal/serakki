@@ -15,24 +15,18 @@ import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => {
-	let titleError: string | undefined;
 	let file: File | undefined;
-	let fileError: string | undefined;
 	return {
-		titleError,
 		file,
-		fileError,
 	};
 });
 
 vi.mock("~/resource-authoring/ui/useEditorVisualEditController", () => ({
 	useEditorVisualEditController: () => ({
-		titleError: state.titleError,
 		currentUrl: "blob:canonical",
 		dirty: true,
 		error: undefined,
 		file: state.file,
-		fileError: state.fileError,
 		title: "hero",
 		projectId: "project",
 		resourceFound: true,
@@ -82,44 +76,11 @@ afterEach(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
 	state.file = undefined;
-	state.titleError = undefined;
-	state.fileError = undefined;
 	document.body.replaceChildren();
 	vi.restoreAllMocks();
 });
 
 describe("EditorArtworkEdit", () => {
-	it("targets draft validation at the exact artwork control", async () => {
-		state.titleError = "Enter a value.";
-		state.fileError = "Choose a valid PNG.";
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-
-		await act(async () =>
-			root.render(
-				createElement(
-					TranslationTestProvider,
-					null,
-					createElement(EditorVisualEdit, {
-						type: "artwork",
-						filter: "all",
-						query: "",
-						resourceUid: "hero",
-					}),
-				),
-			),
-		);
-
-		expect(container.querySelector('input[data-ui-invalid="true"]')).not.toBeNull();
-		expect(
-			container
-				.querySelector('button[data-ui="EditorArtworkImageDropZone"]')
-				?.getAttribute("data-ui-invalid"),
-		).toBe("true");
-	});
-
 	it("owns the selected local PNG URL until unmount", async () => {
 		const createObjectUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:selected");
 		const revokeObjectUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});

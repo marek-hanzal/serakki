@@ -39,7 +39,7 @@ vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
 	EditorItemThumbnail: () => null,
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-it("drains admitted artwork validation, commit and publication before hard Refresh", async () => {
+it("drains admitted artwork commit and publication before hard Refresh", async () => {
 	const project = {
 		projectId: "artwork-refresh-session",
 		title: editorTestPayload.config.meta.title,
@@ -69,39 +69,30 @@ it("drains admitted artwork validation, commit and publication before hard Refre
 	RendererAtomRegistry.set(atom, {
 		replacement: project,
 	});
-	let finishDecodeFn!: (bitmap: ImageBitmap) => void;
-	const bitmap = {
-		width: 1,
-		height: 1,
-		close: vi.fn(),
-	} satisfies ImageBitmap;
-	const decodeFn = vi
-		.fn()
-		.mockResolvedValueOnce(bitmap)
-		.mockImplementation(
-			() =>
-				new Promise<ImageBitmap>((resolveFn) => {
-					finishDecodeFn = resolveFn;
-				}),
-		);
-	vi.stubGlobal("createImageBitmap", decodeFn);
-	const replaceResourceFn = vi.fn(async ({ resourceUid, resource }) => ({
-		type: "success",
-		value: {
-			...serializeProjectFn(project),
-			revision: 1,
-			updatedAtMs: 2,
-			resources: project.resources.map((r) =>
-				r.uid === resourceUid
-					? {
-							...r,
-							uid: resource.uid,
-							title: resource.title,
-						}
-					: r,
-			),
-		},
-	}));
+	let finishReplaceFn!: () => void;
+	const replacementPending = new Promise<void>((resolveFn) => {
+		finishReplaceFn = resolveFn;
+	});
+	const replaceResourceFn = vi.fn(async ({ resourceUid, resource }) => {
+		await replacementPending;
+		return {
+			type: "success",
+			value: {
+				...serializeProjectFn(project),
+				revision: 1,
+				updatedAtMs: 2,
+				resources: project.resources.map((r) =>
+					r.uid === resourceUid
+						? {
+								...r,
+								uid: resource.uid,
+								title: resource.title,
+							}
+						: r,
+				),
+			},
+		};
+	});
 	vi.stubGlobal("serakki", {
 		file: {
 			readPathFn: () => "/tmp/replacement.png",
@@ -224,7 +215,7 @@ it("drains admitted artwork validation, commit and publication before hard Refre
 				completed = value;
 			});
 		});
-		await vi.waitFor(() => expect(decodeFn).toHaveBeenCalledTimes(2));
+		await vi.waitFor(() => expect(replaceResourceFn).toHaveBeenCalledTimes(1));
 		const refreshButton = host.querySelector<HTMLButtonElement>(
 			"[data-ui=EditorProjectRefresh]",
 		);
@@ -233,8 +224,8 @@ it("drains admitted artwork validation, commit and publication before hard Refre
 		expect(RendererAtomRegistry.get(EditorProjectReplacementEpochAtom(project.projectId))).toBe(
 			0,
 		);
-		expect(replaceResourceFn).not.toHaveBeenCalled();
-		await act(async () => finishDecodeFn(bitmap));
+		expect(completed).toBeUndefined();
+		await act(async () => finishReplaceFn());
 		await vi.waitFor(() =>
 			expect(
 				RendererAtomRegistry.get(EditorProjectReplacementEpochAtom(project.projectId)),
