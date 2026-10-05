@@ -26,7 +26,10 @@ export default defineConfig({
 		outDir: fileURLToPath(new URL("../.out/website/client", import.meta.url)),
 		emptyOutDir: false,
 		rolldownOptions: {
-			input: fileURLToPath(new URL("./editor-demo/index.html", import.meta.url)),
+			input: [
+				fileURLToPath(new URL("./editor-demo/index.html", import.meta.url)),
+				fileURLToPath(new URL("./board-demo/index.html", import.meta.url)),
+			],
 		},
 	},
 	plugins: [

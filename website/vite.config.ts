@@ -9,26 +9,31 @@ import { viteYamlPluginFn } from "../src/application-build/plugin/viteYamlPlugin
 import { legalMarkdownPlugin } from "./build/plugin/legalMarkdownPlugin";
 
 // Start owns public documents; this separate client entry must bypass its unknown-route handler in dev.
-const editorDemoDocumentPlugin: Plugin = {
-	name: "serakki:editor-demo-document",
+const demoDocumentPlugin: Plugin = {
+	name: "serakki:demo-document",
 	enforce: "pre",
 	configureServer(server) {
 		server.middlewares.use(async (request, response, nextFn) => {
 			const pathname = request.url?.split("?")[0];
-			if (
-				pathname !== "/editor-demo/" &&
-				pathname !== "/editor-demo" &&
-				pathname !== "/editor-demo/index.html"
-			) {
+			const document = [
+				"editor-demo",
+				"board-demo",
+			].find(
+				(name) =>
+					pathname === `/${name}/` ||
+					pathname === `/${name}` ||
+					pathname === `/${name}/index.html`,
+			);
+			if (document === undefined) {
 				nextFn();
 				return;
 			}
 			try {
 				const source = await readFile(
-					new URL("./editor-demo/index.html", import.meta.url),
+					new URL(`./${document}/index.html`, import.meta.url),
 					"utf8",
 				);
-				const html = await server.transformIndexHtml("/editor-demo/index.html", source);
+				const html = await server.transformIndexHtml(`/${document}/index.html`, source);
 				response.statusCode = 200;
 				response.setHeader("Content-Type", "text/html; charset=utf-8");
 				response.end(html);
@@ -59,7 +64,7 @@ export default defineConfig({
 		emptyOutDir: true,
 	},
 	plugins: [
-		editorDemoDocumentPlugin,
+		demoDocumentPlugin,
 		legalMarkdownPlugin,
 		viteYamlPluginFn(),
 		tanstackStart({

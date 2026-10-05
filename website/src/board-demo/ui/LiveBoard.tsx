@@ -1,89 +1,46 @@
-import { useEffect, useRef, useState } from "react";
-import { PointerDragThreshold } from "~/ui/constant/PointerDragThreshold";
-import { createDemoBoardFx, type DemoBoard, type DemoBoardKind } from "../fx/createDemoBoardFx";
-import { WebsiteRuntime } from "../../website-runtime/service/WebsiteRuntime";
-import { BoardControls } from "./BoardControls";
-import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { MainActivationIntent } from "~/tile-interaction/type/MainActivationIntent";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { WebsiteBoardSlot } from "../../playground/fn/readWebsiteTemplateFn";
 
-export default function LiveBoard({ demo }: { readonly demo: DemoBoardKind }) {
+const viewport = {
+	width: 1120,
+	height: 720,
+};
+
+/** Scale the complete native Game document; landing styles never enter it. */
+export default function LiveBoard({ demo }: { readonly demo: WebsiteBoardSlot }) {
 	const hostRef = useRef<HTMLDivElement>(null);
-	const activationRef =
-		useRef<(item: TileActorItem, intent: MainActivationIntent, origin: HTMLElement) => void>(
-			undefined,
-		);
-	const [session, setSession] = useState<DemoBoard>();
-	const [phase, setPhase] = useState<"loading" | "ready">("loading");
-	const [failure, setFailure] = useState<Error | null>(null);
-	useEffect(() => {
+	const [scale, setScaleFn] = useState(1);
+	useLayoutEffect(() => {
 		const host = hostRef.current;
 		if (host === null) return;
-		let cancelled = false;
-		let board: DemoBoard | null = null;
-		const failFn = (cause?: unknown) => {
-			if (!cancelled)
-				setFailure(
-					new Error("Demo Board failed.", {
-						cause,
-					}),
-				);
-		};
-		void WebsiteRuntime.runPromise(
-			createDemoBoardFx({
-				host,
-				onFailureFn: failFn,
-				dragThreshold: PointerDragThreshold,
-				demo,
-				onActivateFn: (...args) => {
-					if (!cancelled) activationRef.current?.(...args);
-				},
-			}),
-		)
-			.then((created) => {
-				if (cancelled) return WebsiteRuntime.runPromise(created.closeFx);
-				board = created;
-				setSession(created);
-				setPhase("ready");
-			})
-			.catch(failFn);
-		return () => {
-			cancelled = true;
-			if (board !== null)
-				void WebsiteRuntime.runPromise(board.closeFx).catch((cause) =>
-					console.error("Demo Board failed to close.", cause),
-				);
-		};
-	}, [
-		demo,
-	]);
-	// The board-local boundary unmounts this owner, releasing even a failed live scene.
-	if (failure !== null) throw failure;
+		const observer = new ResizeObserver(([entry]) => {
+			if (entry === undefined) return;
+			setScaleFn(
+				Math.min(
+					1,
+					entry.contentRect.width / viewport.width,
+					entry.contentRect.height / viewport.height,
+				),
+			);
+		});
+		observer.observe(host);
+		return () => observer.disconnect();
+	}, []);
 	return (
 		<div
+			ref={hostRef}
 			className="live-board"
 			data-ui="LiveBoard"
-			data-ui-phase={phase}
-			onContextMenu={(event) => event.preventDefault()}
 		>
-			<div
-				ref={hostRef}
-				className="demo-board-host"
+			<iframe
+				src={`/board-demo/?board=${demo}`}
+				title={`Play ${demo}`}
+				width={viewport.width}
+				height={viewport.height}
+				style={{
+					transform: `scale(${scale})`,
+				}}
 			/>
-			{session !== undefined && (
-				<BoardControls
-					key={demo}
-					game={session.game}
-					activationRef={activationRef}
-				/>
-			)}
-			{phase === "loading" && (
-				<div
-					className="demo-board-status"
-					data-nosnippet=""
-				>
-					The world is waking up…
-				</div>
-			)}
 		</div>
 	);
 }

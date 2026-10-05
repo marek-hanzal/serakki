@@ -1,0 +1,11 @@
+@import "../../../../src/main.css";
+@source "../../../../src";
+
+body {
+	overscroll-behavior: auto;
+}
+
+/* Wheel belongs to the landing document rather than the embedded camera. */
+* {
+	overscroll-behavior-y: auto;
+}

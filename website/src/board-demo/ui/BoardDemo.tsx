@@ -2,7 +2,7 @@ import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
 import { useNearViewportAdmission } from "../../viewport/ui/useNearViewportAdmission";
 import { CatchBoundary } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
-import type { DemoBoardKind } from "../fx/createDemoBoardFx";
+import type { WebsiteBoardSlot } from "../../playground/fn/readWebsiteTemplateFn";
 import { websitePlayground } from "../../playground/config/websitePlayground";
 import { readWebsiteBindingIssueFn } from "../../playground/fn/readWebsiteBindingIssueFn";
 
@@ -24,7 +24,7 @@ function BoardFailure() {
 	);
 }
 
-export function BoardDemo({ demo }: { readonly demo: DemoBoardKind }) {
+export function BoardDemo({ demo }: { readonly demo: WebsiteBoardSlot }) {
 	const desktop = useDesktopViewport();
 	const { hostRef, admitted } = useNearViewportAdmission(desktop);
 	const issue = readWebsiteBindingIssueFn(websitePlayground, {
@@ -80,10 +80,6 @@ export function BoardDemo({ demo }: { readonly demo: DemoBoardKind }) {
 			className="board-demo"
 			data-ui="BoardDemo"
 			data-ui-demo={demo}
-			onWheelCapture={(event) => {
-				// Stop the canvas camera before it prevents the native document scroll.
-				event.stopPropagation();
-			}}
 		>
 			<div className="demo-board-frame">{content}</div>
 		</div>

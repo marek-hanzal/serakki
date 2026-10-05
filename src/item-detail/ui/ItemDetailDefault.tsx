@@ -10,7 +10,7 @@ interface ItemDetailDefaultProps {
 	readonly target: ItemDetailTarget;
 }
 
-/** Item facts precede production; the scene initially scrolls to the lines. */
+/** Item facts and production fit together in the shared detail scene. */
 export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetailDefaultProps) => (
 	<div data-ui="ItemDetailDefault">
 		<ItemInfo

@@ -41,7 +41,10 @@ export const useItemDetailFocus = ({
 
 	useEffect(() => {
 		const overlay = overlayRef.current;
-		overlay?.querySelector<HTMLElement>(overlayFocusableSelector)?.focus();
+		// Focus must not scroll a scaled embedded viewport or its parent document.
+		overlay?.querySelector<HTMLElement>(overlayFocusableSelector)?.focus({
+			preventScroll: true,
+		});
 		return () => {
 			if (!restoreFocusRef.current) return;
 			const latestOrigin = originRef.current;
@@ -56,18 +59,24 @@ export const useItemDetailFocus = ({
 				latestOrigin.style.visibility !== "hidden" &&
 				latestOrigin.style.pointerEvents !== "none"
 			) {
-				latestOrigin.focus();
+				latestOrigin.focus({
+					preventScroll: true,
+				});
 				return;
 			}
 			// biome-ignore-end lint/plugin/review-long-condition: Previous-target focus eligibility ends here.
-			document.querySelector<HTMLElement>('[data-ui="GameShell"]')?.focus();
+			document.querySelector<HTMLElement>('[data-ui="GameShell"]')?.focus({
+				preventScroll: true,
+			});
 		};
 	}, []);
 
 	useEffect(() => {
 		if (phase !== "open") return;
 		const overlay = overlayRef.current;
-		overlay?.querySelector<HTMLElement>(overlayFocusableSelector)?.focus();
+		overlay?.querySelector<HTMLElement>(overlayFocusableSelector)?.focus({
+			preventScroll: true,
+		});
 	}, [
 		focusKey,
 		phase,

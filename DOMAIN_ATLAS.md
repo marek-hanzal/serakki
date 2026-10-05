@@ -85,7 +85,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-scene` | Concrete Board scene, transition sequencing and feedback requests | [`src/game-scene/README.md`](src/game-scene/README.md) |
 | `item-detail-read` | Shared framework-neutral detail reads | [`src/item-detail-read/fx/readItemDetailQueueFx.ts`](src/item-detail-read/fx/readItemDetailQueueFx.ts) |
 | `item-detail-frame` | Visible detail target and modal lifecycle | [`src/item-detail-frame/fx/createItemDetailControllerFx.ts`](src/item-detail-frame/fx/createItemDetailControllerFx.ts) |
-| `item-detail` | Item Detail shell, live Lines and Info in one scroll | [`src/item-detail/ui/ItemDetailModal.tsx`](src/item-detail/ui/ItemDetailModal.tsx), [`ItemLines.tsx`](src/item-detail/ui/ItemLines.tsx) |
+| `item-detail` | Item Detail shell, fitted Info and live Lines | [`src/item-detail/ui/ItemDetailModal.tsx`](src/item-detail/ui/ItemDetailModal.tsx), [`ItemLines.tsx`](src/item-detail/ui/ItemLines.tsx) |
 | `game-presentation` | Mounted-Game React capability and command settlement | [`src/game-presentation/ui/GameEngineProvider.tsx`](src/game-presentation/ui/GameEngineProvider.tsx) |
 | `game-audio` | Streamed random Music, bounded lazy SFX, committed-event cues and direct presentation cues | [`src/game-audio/fx/createGameAudioRuntimeFx.ts`](src/game-audio/fx/createGameAudioRuntimeFx.ts) |
 | `sfx-event` | Assignable SFX vocabulary across committed gameplay and explicit presentation interactions | [`src/sfx-event/schema/SfxEventEnumSchema.ts`](src/sfx-event/schema/SfxEventEnumSchema.ts) |

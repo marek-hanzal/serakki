@@ -3,30 +3,50 @@ import { ItemDetailSimple } from "~/item-detail/ui/ItemDetailSimple";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { Tx } from "~/translation/ui/Tx";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { match } from "ts-pattern";
 
 interface ItemDetailSceneProps extends useItemDetailSceneController.Props {
 	readonly disabled: boolean;
 }
 
+/** Measure unscaled desktop content so resizing never changes its layout or creates scrolling. */
+const useItemDetailFit = () => {
+	const panelRef = useRef<HTMLDivElement>(null);
+	const contentRef = useRef<HTMLDivElement>(null);
+	const [scale, setScaleFn] = useState(0);
+	useLayoutEffect(() => {
+		const panel = panelRef.current;
+		const content = contentRef.current;
+		if (panel === null || content === null) return;
+		const measureFn = () => {
+			setScaleFn(
+				Math.min(
+					1,
+					panel.clientWidth / Math.max(1, content.offsetWidth, content.scrollWidth),
+					panel.clientHeight / Math.max(1, content.offsetHeight, content.scrollHeight),
+				),
+			);
+		};
+		const observer = new ResizeObserver(measureFn);
+		observer.observe(panel);
+		observer.observe(content);
+		measureFn();
+		return () => observer.disconnect();
+	}, []);
+	return {
+		panelRef,
+		contentRef,
+		scale,
+	};
+};
+
 /** Composes the shared item frame and its player-facing sections. */
 export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
 	const controller = useItemDetailSceneController({
 		target,
 	});
-	const panelRef = useRef<HTMLDivElement>(null);
-	const targetKey = target.kind === "runtime" ? target.itemId : target.itemUid;
-	useLayoutEffect(() => {
-		if (controller.detail?.ui !== "default") return;
-		const panel = panelRef.current;
-		const lines = panel?.querySelector<HTMLElement>('[data-ui="ItemLines"]');
-		if (panel === null || lines === null || lines === undefined) return;
-		panel.scrollTop += lines.getBoundingClientRect().top - panel.getBoundingClientRect().top;
-	}, [
-		targetKey,
-		controller.detail?.ui,
-	]);
+	const fit = useItemDetailFit();
 	const detailContent = match(controller.detail)
 		.with(
 			{
@@ -65,8 +85,8 @@ export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
 			data-ui="ItemDetailScene"
 		>
 			<div
-				ref={panelRef}
-				className="min-h-0 flex-1 overflow-auto [container-type:size] transition-opacity duration-300 data-[ui-stale=true]:opacity-45"
+				ref={fit.panelRef}
+				className="flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden [container-type:size] transition-opacity duration-300 data-[ui-stale=true]:opacity-45"
 				{...readDataUiFn({
 					dataUi: "ItemDetailPanel",
 					state: {
@@ -75,7 +95,16 @@ export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
 					},
 				})}
 			>
-				{detailContent}
+				<div
+					ref={fit.contentRef}
+					className="w-[1200px] shrink-0"
+					data-ui="ItemDetailContent"
+					style={{
+						transform: `scale(${fit.scale})`,
+					}}
+				>
+					{detailContent}
+				</div>
 			</div>
 		</div>
 	);

@@ -137,18 +137,6 @@ footer p {
 	margin: 0;
 }
 
-.board-demo {
-	--ak-accent: var(--color-accent);
-	--ak-danger: var(--color-board-danger);
-	--ak-success: var(--color-board-success);
-	--ak-foreground: var(--color-paper);
-	--ak-tile-grid-slot-surface-a: var(--color-canvas);
-	--ak-tile-grid-slot-surface-b: var(--color-panel);
-	--ak-line: var(--color-muted);
-	--ak-overlay: var(--color-ink);
-	--ak-overlay-foreground: var(--color-paper);
-	--ak-surface: var(--color-media);
-}
 .demo-board-frame {
 	position: relative;
 	aspect-ratio: 2348 / 1520;
@@ -159,27 +147,15 @@ footer p {
 .live-board {
 	height: 100%;
 	position: relative;
-}
-.demo-board-host {
-	width: 100%;
-	height: 100%;
-}
-.demo-board-detail {
-	position: absolute;
-	inset: 0;
 	display: flex;
-	flex-direction: column;
-	min-height: 0;
-	background: var(--color-media);
-	color: var(--color-paper);
-	--ak-foreground: var(--color-paper);
-	--ak-overlay: var(--color-media);
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
 }
-.demo-board-detail-close {
-	align-self: flex-end;
-	padding: 12px 20px;
-	cursor: pointer;
-	color: var(--color-paper);
+.live-board iframe {
+	display: block;
+	flex-shrink: 0;
+	border: 0;
 }
 .demo-board-status {
 	position: absolute;

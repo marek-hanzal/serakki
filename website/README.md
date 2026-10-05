@@ -512,12 +512,25 @@ loading message reserve space until admission; no screenshot or generated poster
 in for gameplay. Without JavaScript, the native page copy and navigation remain,
 but playable Boards require JavaScript.
 The public browser entry installs the renderer host and process Atom registry
-before hydration. Boards open the shared Item Detail scene on plain left click;
+before hydration. Boards run in their own `/board-demo/?board=…` document using
+native application styles, `Canvas`, `PlayableGameShell` and `PixiBoardSurface`.
+Landing typography and color tokens cannot cascade into Game or Editor documents.
+The full native Game viewport is centered and scales uniformly from a maximum
+1120 × 720px to fit both parent dimensions, without a minimum scale or reflow.
+Inside that viewport, the shared Item Detail scene fits its entire fixed desktop
+content into the modal by uniform scaling, with no detail scrollbar; sizing belongs
+to the Game component and is identical in Editor.
+Board and modal stay in the same coordinate system. The native close button,
+backdrop, motion, blocking and Detail lifecycle are unchanged; there is no website
+Detail wrapper or close copy. Boards open native Item Detail on plain left click.
+Detail focus handoff and return preserve scroll position, including the embedding
+document, so opening and closing a modal do not reposition the preview.
 Shift+left enqueues the effective Default Line and Ctrl+left fills its queue,
 falling back to Detail when unavailable. Detail provides recipe hints and the
-canonical production controls. Its frame disables immediately on Space changes
-and leaves after the Board's 360ms transition. The Editor iframe owns its own
-renderer host in a separate document.
+canonical production controls. It disables immediately on Space changes and
+leaves after the Board's 360ms transition. Game demos allow gameplay controls
+without starting audio playback. Each Board document and the Editor iframe own
+their own renderer host in separate documents.
 Prepared browser data and public media live under `.out/website-playground`; Vite
 publishes the staged public tree. `website/public` retains native documents and the local OpenAI
 vector logo. The logo links to ChatGPT and comes from the
