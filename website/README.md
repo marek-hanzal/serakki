@@ -515,8 +515,8 @@ The public browser entry installs the renderer host and process Atom registry
 before hydration. Boards run in their own `/board-demo/?board=…` document using
 native application styles, `Canvas`, `PlayableGameShell` and `PixiBoardSurface`.
 Landing typography and color tokens cannot cascade into Game or Editor documents.
-The full native Game viewport is centered and scales uniformly from a maximum
-1120 × 720px to fit both parent dimensions, without a minimum scale or reflow.
+The native Game viewport fills the frame's actual width and height, preserving
+the frame's aspect ratio without letterboxing or scaling the entire document.
 Inside that viewport, the shared Item Detail scene fits its entire fixed desktop
 content into the modal by uniform scaling, with no detail scrollbar; sizing belongs
 to the Game component and is identical in Editor.
