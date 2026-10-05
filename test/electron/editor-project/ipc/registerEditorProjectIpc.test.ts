@@ -140,6 +140,7 @@ const register = (
 	Effect.runSync(
 		registerEditorProjectIpcFx({
 			diagnostics,
+			sourceTransfers: Effect.runSync(Semaphore.make(1)),
 			ownership,
 			trustedRenderer,
 		}),

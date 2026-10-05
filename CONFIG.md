@@ -34,6 +34,8 @@ Portable projects support ordinary files and directories only. Symlinks anywhere
 
 An open Editor project has one writer. Changing its files outside the Editor while it remains open is unsupported; close it before editing files externally and reopen it afterward. Refresh does not provide external-write synchronization or conflict recovery.
 
+CLI resource import is a supported exception to the external-edit restriction: when the desktop application is running, `editor import` sends native source paths to its authenticated loopback import API. The application commits through its existing repository and publishes the change to the mounted Editor and MCP without hard Refresh or discarding drafts. This API is independent of MCP enablement. With no live application endpoint, CLI imports directly through its own repository. After dispatch, failure never falls back to another writer or retries an uncertain import. The single-application-instance contract also applies to CLI imports.
+
 - `project.json` is the root marker and contains Serakki writer provenance plus current project revision.
 - `schema.json` is generated from the current source schema and must expose stable root/definition identity.
 - `game.json` is the strict complete non-item root and owns `$schema`, package metadata/ID, structured output version, resources, and start state.

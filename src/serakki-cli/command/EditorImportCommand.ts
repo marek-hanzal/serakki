@@ -6,6 +6,7 @@ import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSera
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
 import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
+import { requestEditorCliImportFx } from "~/resource-authoring/fx/requestEditorCliImportFx";
 
 const toUserErrorFn = (cause: unknown) =>
 	new CliError.UserError({
@@ -27,6 +28,22 @@ const importFilesFx = Effect.fn("importEditorFilesCliFx")(function* ({
 		catch: (cause) => cause,
 	});
 	const paths = yield* resolveSerakkiUserDataPathsFx;
+	const request = {
+		files: files.map((file) => ({
+			name: basename(file),
+			path: resolve(file),
+		})),
+		projectId,
+		type,
+	};
+	const live = yield* requestEditorCliImportFx({
+		runtimeMetadataPath: paths.editor.runtime,
+		request,
+	});
+	if (live !== null) {
+		yield* Console.log(live.resources.map(({ uid, title }) => `${title}\t${uid}`).join("\n"));
+		return;
+	}
 	return yield* Effect.scoped(
 		Effect.gen(function* () {
 			const repository = yield* Effect.acquireRelease(
@@ -37,13 +54,8 @@ const importFilesFx = Effect.fn("importEditorFilesCliFx")(function* ({
 				(repository) => repository.closeFx,
 			);
 			const imported = yield* importEditorSelectedResourceFilesFx({
-				files: files.map((file) => ({
-					name: basename(file),
-					path: resolve(file),
-				})),
-				projectId,
+				...request,
 				repository,
-				type,
 			});
 			yield* Console.log(
 				imported.resources.map(({ uid, title }) => `${title}\t${uid}`).join("\n"),

@@ -1,5 +1,5 @@
 import type { IpcMainInvokeEvent } from "electron";
-import { Effect } from "effect";
+import { Effect, Semaphore } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
@@ -73,6 +73,7 @@ describe("editor project-note IPC", () => {
 		Effect.runSync(
 			registerEditorProjectIpcFx({
 				diagnostics,
+				sourceTransfers: Effect.runSync(Semaphore.make(1)),
 				ownership: {
 					type: "ready",
 					repository,
@@ -138,6 +139,7 @@ describe("editor project-note IPC", () => {
 		Effect.runSync(
 			registerEditorProjectIpcFx({
 				diagnostics,
+				sourceTransfers: Effect.runSync(Semaphore.make(1)),
 				ownership: {
 					type: "unavailable",
 					message: "Editor database could not be opened.",

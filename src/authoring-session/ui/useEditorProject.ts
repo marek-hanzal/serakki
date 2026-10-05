@@ -63,7 +63,7 @@ export const EditorProjectProvider = ({
 					Effect.tap((fresh) =>
 						writeApplicationLogFx({
 							level: "info",
-							message: "Editor project changed through MCP",
+							message: "Editor project changed through a native write",
 							body: JSON.stringify({
 								projectId,
 								revision: fresh.revision,
@@ -82,7 +82,7 @@ export const EditorProjectProvider = ({
 				})
 				.catch((cause) =>
 					console.error(
-						"Serakki editor project could not refresh after an MCP write.",
+						"Serakki editor project could not publish a native write.",
 						cause,
 					),
 				);

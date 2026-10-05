@@ -3,7 +3,7 @@ import { app, BrowserWindow, dialog, nativeTheme, protocol } from "electron";
 import { fileURLToPath } from "node:url";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { basename, dirname, join, resolve } from "node:path";
-import { Effect } from "effect";
+import { Effect, Semaphore } from "effect";
 import { toFetchHandler } from "srvx/node";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
@@ -38,6 +38,7 @@ import {
 } from "./consumeApplicationHardResetFx";
 import { registerCliIpcFx } from "./cli/registerCliIpcFx";
 import { startLocalStartServerFx } from "./startLocalStartServerFx";
+import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
 
 export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	const parallelPreview =
@@ -204,12 +205,48 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	const soundPreferences = yield* createFilesystemSoundPreferencesFx({
 		root: userDataPaths.game.preferences,
 	});
+	const notifyProjectChangedFn = (projectId: string) => {
+		for (const window of BrowserWindow.getAllWindows()) {
+			if (window.isDestroyed()) continue;
+			window.webContents.send(SerakkiElectronApi.channels.editorProjectChanged, projectId);
+		}
+	};
+	const sourceTransfers = yield* Semaphore.make(1);
 	const localServer = yield* startLocalStartServerFx({
 		argv: process.argv,
 		root: app.isPackaged
 			? join(process.resourcesPath, "start")
 			: resolve(process.cwd(), ".output"),
 		packaged: app.isPackaged,
+		runtimeMetadataPath: userDataPaths.editor.runtime,
+		cliImport:
+			editorProjectServiceOwnership.type === "ready"
+				? {
+						importFn: (request) =>
+							ElectronMainRuntime.runPromise(
+								sourceTransfers
+									.withPermits(1)(
+										importEditorSelectedResourceFilesFx({
+											...request,
+											repository: editorProjectServiceOwnership.repository,
+										}),
+									)
+									.pipe(
+										Effect.tap(() =>
+											Effect.sync(() =>
+												notifyProjectChangedFn(request.projectId),
+											),
+										),
+										Effect.map(({ resources }) => ({
+											resources: resources.map(({ uid, title }) => ({
+												uid,
+												title,
+											})),
+										})),
+									),
+							),
+					}
+				: undefined,
 	});
 	yield* Effect.sync(() => app.once("will-quit", localServer.closeFn));
 	const boardMcpBridge = yield* createEditorBoardMcpBridgeFx;
@@ -227,15 +264,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 				);
 			}
 		},
-		notifyProjectChangedFn: (projectId) => {
-			for (const window of BrowserWindow.getAllWindows()) {
-				if (window.isDestroyed()) continue;
-				window.webContents.send(
-					SerakkiElectronApi.channels.editorProjectChanged,
-					projectId,
-				);
-			}
-		},
+		notifyProjectChangedFn,
 		root: userDataPaths.editor.root,
 	});
 	// Start routes own the paths; srvx carries the existing Node MCP/OAuth handler across the Fetch boundary.
@@ -365,6 +394,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		diagnostics,
 		trustedRenderer,
 		ownership: editorProjectServiceOwnership,
+		sourceTransfers,
 	});
 	yield* registerEditorMcpPreferencesIpcFx({
 		trustedRenderer,

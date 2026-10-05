@@ -1,6 +1,6 @@
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent } from "electron";
-import { Effect, FileSystem, Semaphore } from "effect";
+import { Effect, FileSystem, type Semaphore } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
@@ -48,12 +48,18 @@ export namespace registerEditorProjectIpcFx {
 		readonly diagnostics: DiagnosticLog;
 		readonly trustedRenderer: TrustedRenderer;
 		readonly ownership: EditorProjectServiceOwnership;
+		readonly sourceTransfers: Semaphore.Semaphore;
 	}
 }
 
 /** Registers editor-only IPC even when Editor persistence is unavailable. */
 export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx")(
-	({ diagnostics, trustedRenderer, ownership }: registerEditorProjectIpcFx.Props) =>
+	({
+		diagnostics,
+		trustedRenderer,
+		ownership,
+		sourceTransfers,
+	}: registerEditorProjectIpcFx.Props) =>
 		Effect.gen(function* () {
 			const shouldRegister = yield* Effect.sync(() => {
 				if (registered) return false;
@@ -67,7 +73,6 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 				trustedRenderer,
 			});
 			const requestParser = yield* createEditorProjectRequestParserFx();
-			const sourceTransfers = yield* Semaphore.make(1);
 			yield* Effect.sync(() => {
 				const runAuthorizedFn = <Value>(
 					event: IpcMainInvokeEvent,

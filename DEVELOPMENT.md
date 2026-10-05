@@ -21,6 +21,13 @@ the current directory; authoring and resource import are documented in
 [`CONFIG.md`](CONFIG.md). Repository utilities run from source and are excluded
 from shipped applications.
 
+`editor import` works standalone. A running desktop application takes
+over the import through its local API so an open Editor sees the new resources
+automatically. No MCP connection or manual Refresh is needed. The private
+`~/.serakki/editor/runtime.json` advertises the process, port and authentication
+token; it is removed on normal shutdown. A failed dispatched import is reported
+without retrying, since it may already have committed.
+
 ## Project selection and previews
 
 Repository commands default to `game/serakki`; `--project <path>` selects another

@@ -16,6 +16,7 @@ export interface SerakkiUserDataPaths {
 		readonly root: string;
 		readonly catalog: string;
 		readonly projects: string;
+		readonly runtime: string;
 	};
 }
 
@@ -39,6 +40,7 @@ export const createSerakkiUserDataPathsFn = (homePath: string): SerakkiUserDataP
 			root: editorRoot,
 			catalog: join(editorRoot, "projects.json"),
 			projects: join(editorRoot, "projects"),
+			runtime: join(editorRoot, "runtime.json"),
 		},
 	};
 };
