@@ -10,6 +10,8 @@ export interface PresentationTarget {
 
 /** Owns live gameplay feedback requests, never canonical gameplay or pointer gestures. */
 export interface PresentationRuntime {
+	/** Finite state-change feedback only; hover and recurring actor feedback are independent. */
+	readonly isSettledFx: Effect.Effect<boolean, never, never>;
 	readonly arriveFromFx: (props: {
 		readonly actor: PixiTileActor;
 		readonly origin: PresentationTarget;

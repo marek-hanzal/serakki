@@ -47,6 +47,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 	captureBoardFx,
 }: runBoardCommandBatchFx.Props) {
 	let session = initialSession;
+	const steps: Array<BoardCommandBatchResult["steps"][number]> = [];
 	const screenshots: Array<{
 		id: string;
 		dataUrl: string;
@@ -344,24 +345,51 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 		});
 		const result = yield* Effect.exit(step);
 		if (Exit.isFailure(result)) {
-			output.push(sectionFn(index, command, "failed", String(Cause.squash(result.cause))));
+			const error = String(Cause.squash(result.cause));
+			steps.push({
+				id: command.id,
+				type: command.type,
+				status: "failed",
+				error,
+			});
+			output.push(sectionFn(index, command, "failed", error));
 			for (const [skippedIndex, skippedCommand] of commands.entries()) {
 				if (skippedIndex <= index) continue;
-				output.push(
-					sectionFn(
-						skippedIndex,
-						skippedCommand,
-						"skipped",
-						`Skipped after command ${JSON.stringify(command.id)} failed.`,
-					),
-				);
+				const error = `Skipped after command ${JSON.stringify(command.id)} failed.`;
+				steps.push({
+					id: skippedCommand.id,
+					type: skippedCommand.type,
+					status: "skipped",
+					error,
+				});
+				output.push(sectionFn(skippedIndex, skippedCommand, "skipped", error));
 			}
 			output.push("Earlier successful commands remain committed.");
 			break;
 		}
+		steps.push({
+			id: command.id,
+			type: command.type,
+			status: "success",
+		});
 		output.push(sectionFn(index, command, "success", result.value));
 	}
+	const failedStep = steps.find((step) => step.status === "failed");
+	const status = failedStep === undefined ? "success" : "failed";
+	output.splice(
+		1,
+		0,
+		`Batch status: ${status}`,
+		`Steps: ${steps.filter((step) => step.status === "success").length} succeeded, ${steps.filter((step) => step.status === "failed").length} failed, ${steps.filter((step) => step.status === "skipped").length} skipped.`,
+		...(failedStep === undefined
+			? []
+			: [
+					`Failed command: ${JSON.stringify(failedStep.id)}. Earlier successful commands remain committed; failed steps may have applied effects before failing. Later steps were not run. Read a snapshot before retrying.`,
+				]),
+	);
 	return {
+		status,
+		steps,
 		text: output.join("\n\n"),
 		screenshots,
 	} satisfies BoardCommandBatchResult;

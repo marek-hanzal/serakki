@@ -242,6 +242,7 @@ describe("scene presentation requests", () => {
 
 	it("starts the pop only after the artwork is ready and admits hits after landing", () => {
 		const scene = harness();
+		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(true);
 		const actor = scene.createActor("runtime:loading", false);
 		actor.container.eventMode = "static";
 		Effect.runSync(
@@ -253,6 +254,7 @@ describe("scene presentation requests", () => {
 		expect(actor.lifecycleLayer.scale.x).toBe(0.8);
 		expect(actor.container.eventMode).toBe("none");
 		expect(scene.tweens).toHaveLength(0);
+		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(false);
 
 		Effect.runSync(
 			runVisualReadinessFx({
@@ -264,8 +266,10 @@ describe("scene presentation requests", () => {
 		expect(scene.tweens).toHaveLength(2);
 		scene.tweens[0]?.completeFn();
 		expect(actor.container.eventMode).toBe("none");
+		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(false);
 		scene.tweens[1]?.completeFn();
 		expect(actor.container.eventMode).toBe("static");
+		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(true);
 	});
 
 	it("keeps the outgoing actor visible until the incoming artwork is ready", () => {
@@ -420,6 +424,7 @@ describe("scene presentation requests", () => {
 		const exitComplete = vi.fn();
 		const enterComplete = vi.fn();
 		Effect.runSync(scene.presentation.exitBoardFx(exitComplete));
+		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(false);
 		scene.tweens[0]?.updateFn(0.5);
 		Effect.runSync(scene.presentation.enterBoardFx(enterComplete));
 		scene.tweens[1]?.updateFn(0);
@@ -427,11 +432,13 @@ describe("scene presentation requests", () => {
 		expect(scene.boardPresentationLayer.y).toBe(-40);
 		scene.tweens[0]?.completeFn();
 		expect(exitComplete).not.toHaveBeenCalled();
+		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(false);
 		scene.tweens[1]?.updateFn(1);
 		scene.tweens[1]?.completeFn();
 		expect(scene.boardPresentationLayer.alpha).toBe(1);
 		expect(scene.boardPresentationLayer.y).toBe(0);
 		expect(enterComplete).toHaveBeenCalledOnce();
+		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(true);
 	});
 
 	it("follows a target that moves during travel without a position jump", () => {

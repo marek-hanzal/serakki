@@ -142,6 +142,8 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 				};
 
 				return {
+					// The post-exit render barrier has no active tween but is still an unfinished Board change.
+					isSettledFx: Effect.sync(() => !closed && phase === "visible"),
 					presentFn,
 					refreshFn,
 					setInteractionBlockedFx: (blocked: boolean) =>

@@ -150,7 +150,44 @@ it("exposes the same ordered manual Board batch through the MCP HTTP handler", a
 			],
 		},
 	});
-	expect(response.isError).not.toBe(true);
+	expect(response.isError).toBe(false);
+	expect(response.structuredContent).toEqual({
+		status: "success",
+		executionStatus: "success",
+		steps: [
+			{
+				id: "apply_template-1",
+				type: "apply_template",
+				status: "success",
+			},
+			{
+				id: "placed",
+				type: "board",
+				status: "success",
+			},
+			{
+				id: "tick-3",
+				type: "tick",
+				status: "success",
+			},
+			{
+				id: "after",
+				type: "runtime",
+				status: "success",
+			},
+			{
+				id: "reset-5",
+				type: "reset",
+				status: "success",
+			},
+			{
+				id: "after-reset",
+				type: "board",
+				status: "success",
+			},
+		],
+		screenshotPublicationErrors: [],
+	});
 	const text = response.content.find((part) => part.type === "text")?.text ?? "";
 	expect(text).toContain("# Board command log");
 	expect(text).toContain("Board mode at start: manual");
@@ -207,6 +244,36 @@ it("exposes the same ordered manual Board batch through the MCP HTTP handler", a
 				},
 			],
 		},
+	});
+	expect(spawn.isError).toBe(true);
+	expect(spawn.structuredContent).toEqual({
+		status: "failed",
+		executionStatus: "failed",
+		steps: [
+			{
+				id: "spawn_item-7",
+				type: "spawn_item",
+				status: "success",
+			},
+			{
+				id: "with-water",
+				type: "board",
+				status: "success",
+			},
+			{
+				id: "spawn_item-9",
+				type: "spawn_item",
+				status: "failed",
+				error: expect.stringContaining("is occupied"),
+			},
+			{
+				id: "must-not-run",
+				type: "board",
+				status: "skipped",
+				error: 'Skipped after command "spawn_item-9" failed.',
+			},
+		],
+		screenshotPublicationErrors: [],
 	});
 	const spawnText = spawn.content.find((part) => part.type === "text")?.text ?? "";
 	expect(spawnText).toContain("Spawned item water [instance:");
@@ -548,6 +615,7 @@ it("enqueues the player's manual line click and reports material coverage before
 			],
 		},
 	});
+	expect(queueFull.isError).toBe(true);
 	const queueFullText = queueFull.content.find((part) => part.type === "text")?.text ?? "";
 	expect(queueFullText).toContain('ID: "again"\n\nStatus: failed');
 	expect(queueFullText).toContain('ID: "skipped"\n\nStatus: skipped');

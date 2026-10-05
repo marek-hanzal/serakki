@@ -53,6 +53,8 @@ const boardMcpBridge: EditorBoardMcpBridge = {
 	clearOwnerFn: () => undefined,
 	runFx: () =>
 		Effect.succeed({
+			status: "success",
+			steps: [],
 			text: "",
 			screenshots: [],
 		}),

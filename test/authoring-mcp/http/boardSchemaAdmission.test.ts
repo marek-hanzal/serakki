@@ -16,6 +16,8 @@ const openBoardFn = async () => {
 	const boardCommandFx = vi.fn(
 		(_projectId: string, _commands: BoardCommandSchema.Type["commands"]) =>
 			Effect.succeed({
+				status: "success" as const,
+				steps: [],
 				text: "Admitted",
 				screenshots: [],
 			}),

@@ -648,7 +648,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.replace,
 						description:
-							"Run up to 64 ordered commands against the ephemeral Editor Board. Every command requires a unique top-level id within the batch; the Markdown log echoes that id with each result, failure, or skipped step. reset restarts the Board from its authored start state. Set mode to manual before mutating actions or tick. spawn_item cheats an item onto an exact free Space/x/y cell; move uses the player's drop interaction, including merge and swap. enqueue_line clicks a live owner's authored manual line, or its current Default when lineUid is omitted. It admits queue intent only; tick later dispatches Autofill and Jobs. autofill_input schedules material delivery for one zero-based input index without enqueuing a Job. withdraw_input returns one buffered item by default, or all with amount=all, and clears pending work for that line. clear_queue removes pending requests for an owner, optionally narrowed by lineUid and/or requestId, without cancelling active Jobs. cancel_job cancels only the exact active jobId for its owner and does not refund consumed material. line_status reads active Job IDs and captured work times, committed material counts, pending request IDs, and separate input coverage for a new start without advancing time. One tick accepts up to 600000 ms in whole 100 ms steps. board and runtime return full text snapshots; runtime data.itemId focuses one live instance. screenshot captures the full visible Editor Board canvas after a rendered frame, without surrounding Editor UI or cropping; the Board page must be open. Up to four screenshot steps return image/png blocks paired by command ID and public URLs, so multiple screenshots can make the response large. Writes through other authoring tools refresh the Board and reset its runtime, though Manual mode stays selected. On the first failed step, earlier steps remain committed and later steps are skipped.",
+							"Run up to 64 ordered commands against the ephemeral Editor Board. Every command requires a unique top-level id within the batch; the Markdown log echoes that id with each result, failure, or skipped step. reset restarts the Board from its authored start state. Set mode to manual before mutating actions or tick. spawn_item cheats an item onto an exact free Space/x/y cell; move uses the player's drop interaction, including merge and swap. enqueue_line clicks a live owner's authored manual line, or its current Default when lineUid is omitted. It admits queue intent only; tick later dispatches Autofill and Jobs. autofill_input schedules material delivery for one zero-based input index without enqueuing a Job. withdraw_input returns one buffered item by default, or all with amount=all, and clears pending work for that line. clear_queue removes pending requests for an owner, optionally narrowed by lineUid and/or requestId, without cancelling active Jobs. cancel_job cancels only the exact active jobId for its owner and does not refund consumed material. line_status reads active Job IDs and captured work times, committed material counts, pending request IDs, and separate input coverage for a new start without advancing time. One tick accepts up to 600000 ms in whole 100 ms steps. board and runtime return full text snapshots; runtime data.itemId focuses one live instance. screenshot waits for artwork loading and finite state-change feedback (merge travel, artwork crossfade and Board transitions), then captures the full visible Editor Board canvas after a rendered frame, without surrounding Editor UI or cropping; the Board page must be open. Hover and recurring pulses do not block capture. The step fails if the scene or artwork is unavailable or capture does not finish within 15 seconds. Up to four screenshot steps return image/png blocks paired by command ID and public URLs, so multiple screenshots can make the response large. Writes through other authoring tools refresh the Board and reset its runtime, though Manual mode stays selected. On the first failed step, earlier steps remain committed and later steps are skipped. The response sets isError for execution or screenshot publication failure and includes structuredContent with overall status, executionStatus, ordered steps (id, type, status and error for failed/skipped steps), and screenshotPublicationErrors. A failed step may have applied effects before failing; read a snapshot before retrying.",
 						inputSchema: BoardCommandSchema,
 					},
 					async (input) => {
@@ -681,7 +681,10 @@ export const createServerFx = Effect.fn("createServerFx")(
 									text: result.text,
 								},
 							];
-							let imagePublicationFailed = false;
+							const screenshotPublicationErrors: Array<{
+								id: string;
+								error: string;
+							}> = [];
 							for (const screenshot of result.screenshots) {
 								try {
 									const stored = storeBoardScreenshotFn(
@@ -705,16 +708,33 @@ export const createServerFx = Effect.fn("createServerFx")(
 										mimeType: "image/png",
 									});
 								} catch (cause) {
-									imagePublicationFailed = true;
+									screenshotPublicationErrors.push({
+										id: screenshot.id,
+										error: errorTextFn(cause),
+									});
 									content.push({
 										type: "text",
 										text: `Screenshot for command ID ${JSON.stringify(screenshot.id)} could not be published: ${errorTextFn(cause)}. Earlier successful commands remain committed.`,
 									});
 								}
 							}
+							const status =
+								result.status === "failed" || screenshotPublicationErrors.length > 0
+									? "failed"
+									: "success";
+							content[0] = {
+								type: "text",
+								text: `Result status: ${status}\n\nBoard execution status: ${result.status}\n\n${result.text}`,
+							};
 							return {
 								content,
-								isError: imagePublicationFailed,
+								isError: status === "failed",
+								structuredContent: {
+									status,
+									executionStatus: result.status,
+									steps: result.steps,
+									screenshotPublicationErrors,
+								},
 							};
 						} catch (cause) {
 							return {

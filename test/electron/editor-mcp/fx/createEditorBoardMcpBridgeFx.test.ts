@@ -54,7 +54,17 @@ it("does not cancel project B when project A clears the same renderer later", as
 	const sender = makeSenderFn();
 	bridge.setOwnerFn(sender, "A");
 	bridge.setOwnerFn(sender, "B");
-	const result = Effect.runPromise(bridge.runFx("B", []));
+	const result = Effect.runPromise(
+		bridge.runFx("B", [
+			{
+				id: "read",
+				type: "runtime",
+				data: {
+					itemId: "missing",
+				},
+			},
+		]),
+	);
 	await vi.waitFor(() => expect(sender.send).toHaveBeenCalledOnce());
 	const request: unknown = vi.mocked(sender.send).mock.calls[0]?.[1];
 	if (
@@ -72,13 +82,31 @@ it("does not cancel project B when project A clears the same renderer later", as
 		{
 			id: request.id,
 			result: {
-				text: "B is ready",
+				status: "failed",
+				steps: [
+					{
+						id: "read",
+						type: "runtime",
+						status: "failed",
+						error: "Missing item",
+					},
+				],
+				text: "B failed",
 				screenshots: [],
 			},
 		},
 	);
 	await expect(result).resolves.toEqual({
-		text: "B is ready",
+		status: "failed",
+		steps: [
+			{
+				id: "read",
+				type: "runtime",
+				status: "failed",
+				error: "Missing item",
+			},
+		],
+		text: "B failed",
 		screenshots: [],
 	});
 	bridge.closeFn();

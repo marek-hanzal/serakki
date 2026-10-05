@@ -77,6 +77,8 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 		setModeFx: () => Effect.void,
 		runCommandsFx: () =>
 			Effect.succeed({
+				status: "success" as const,
+				steps: [],
 				text: "",
 				screenshots: [],
 			}),

@@ -48,6 +48,7 @@ const harness = () => {
 		travelFx: () => Effect.void,
 		cancelActorFx: () => Effect.void,
 		isTravelingFx: () => Effect.succeed(false),
+		isSettledFx: Effect.succeed(true),
 		closeFx: Effect.void,
 		cancelAllFx: Effect.sync(() => {
 			cancellations += 1;
@@ -103,6 +104,7 @@ const harness = () => {
 describe("Board transition presenter", () => {
 	it("keeps one outgoing Board live and reveals only the latest destination", () => {
 		const scene = harness();
+		expect(Effect.runSync(scene.presenter.isSettledFx)).toBe(true);
 		scene.presentFn(transition(1, 1));
 		scene.presentFn(transition(2, 1));
 		scene.presentFn(transition(3, 2));
@@ -115,12 +117,16 @@ describe("Board transition presenter", () => {
 		expect(scene.blocked).toEqual([
 			true,
 		]);
+		expect(Effect.runSync(scene.presenter.isSettledFx)).toBe(false);
 		scene.finishExitFn();
+		expect(Effect.runSync(scene.presenter.isSettledFx)).toBe(false);
 		expect(scene.applied).toHaveLength(3);
 		scene.renderBarrierFn();
+		expect(Effect.runSync(scene.presenter.isSettledFx)).toBe(false);
 		expect(scene.cancellations).toBe(1);
 		expect(scene.applied.at(-1)).toBe("3:2:board-arrive");
 		scene.finishEnterFn();
+		expect(Effect.runSync(scene.presenter.isSettledFx)).toBe(true);
 		expect(scene.blocked).toEqual([
 			true,
 			false,

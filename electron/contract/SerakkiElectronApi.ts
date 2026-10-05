@@ -14,6 +14,7 @@ import type { EditorMcpCommandSchema } from "~/authoring-mcp/schema/EditorMcpCom
 import type { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
+import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
 import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import type { WindowModeSchema } from "./window/WindowModeSchema";
 import type { SoundChannel, SoundSettings } from "./sound/SoundSettings";
@@ -318,13 +319,7 @@ export namespace SerakkiElectronApi {
 			) => () => void;
 			readonly respondBoardCommandFn: (response: {
 				readonly id: string;
-				readonly result?: {
-					readonly text: string;
-					readonly screenshots: ReadonlyArray<{
-						readonly id: string;
-						readonly dataUrl: string;
-					}>;
-				};
+				readonly result?: BoardCommandBatchResult;
 				readonly error?: string;
 			}) => void;
 			readonly onBoardCommandCancelFn: (listenerFn: (id: string) => void) => () => void;

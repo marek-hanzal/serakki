@@ -283,6 +283,9 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 				});
 
 				return {
+					isSettledFx: Effect.sync(
+						() => !closed && activeBySlot.size === 0 && boardControl === null,
+					),
 					arriveFromFx: Effect.fn("PresentationRuntime.arriveFromFx")(function* ({
 						actor,
 						onCompleteFn,

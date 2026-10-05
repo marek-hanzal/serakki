@@ -4,10 +4,32 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
-import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
+import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { BoardCommandBatchResult } from "~/editor-board/type/BoardCommandBatchResult";
 
 const BoardResponseSchema: z.ZodType<BoardCommandBatchResult> = z.object({
+	status: z.enum([
+		"success",
+		"failed",
+	]),
+	steps: z
+		.array(
+			z.object({
+				id: z.string(),
+				type: z.union(
+					BoardCommandSchema.shape.commands.element.options.map(
+						(command) => command.shape.type,
+					),
+				),
+				status: z.enum([
+					"success",
+					"failed",
+					"skipped",
+				]),
+				error: z.string().optional(),
+			}),
+		)
+		.max(64),
 	text: z.string(),
 	screenshots: z
 		.array(

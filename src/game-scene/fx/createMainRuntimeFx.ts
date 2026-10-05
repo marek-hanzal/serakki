@@ -361,53 +361,86 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 						),
 					);
 				pendingCaptures.add(unavailableFn);
-				cancelFrameFn = runSyncFn(
-					application.frames.scheduleAfterRenderFx(() => {
-						if (settled) return;
-						if (closed) {
-							unavailableFn();
+				const captureAfterRenderFn = () => {
+					if (settled) return;
+					if (closed || document.hidden) {
+						unavailableFn();
+						return;
+					}
+					try {
+						const fatalError = game.getFatalErrorFn();
+						if (fatalError !== null)
+							throw new Error("The Board scene failed before capture.", {
+								cause: fatalError,
+							});
+						let visualsReady = true;
+						for (const actor of actorStore.actors.values()) {
+							const visual = actor.pendingVisual ?? actor.currentVisual;
+							if (
+								visual.textureState === "failed" ||
+								visual.textureState === "destroyed"
+							)
+								throw new Error("The Board artwork is unavailable.");
+							if (
+								actor.pendingVisual !== null ||
+								visual.textureState !== "ready" ||
+								runSyncFn(animator.isChannelActiveFx(actor, "artwork-color"))
+							)
+								visualsReady = false;
+						}
+						// A fresh frame can still show a held merge target or a loading replacement.
+						// Recheck the exact owners until their finite feedback and textures settle.
+						if (
+							!visualsReady ||
+							!runSyncFn(presentation.isSettledFx) ||
+							!runSyncFn(transitionPresenter.isSettledFx)
+						) {
+							cancelFrameFn = runSyncFn(
+								application.frames.scheduleAfterRenderFx(captureAfterRenderFn),
+							);
 							return;
 						}
+						const { width, height } = application.app.screen;
+						const resolution = Math.min(1, 1920 / Math.max(width, height));
+						const target = RenderTexture.create({
+							width,
+							height,
+							resolution,
+							antialias: true,
+						});
 						try {
-							const { width, height } = application.app.screen;
-							const resolution = Math.min(1, 1920 / Math.max(width, height));
-							const target = RenderTexture.create({
-								width,
-								height,
-								resolution,
-								antialias: true,
+							// Extracting the stage as a Container replaces its camera transform.
+							// Render into a viewport-sized target with the live camera instead.
+							application.app.renderer.render({
+								container: application.stage,
+								transform: application.stage.localTransform.clone(),
+								target,
+								clear: true,
+								clearColor: [
+									0,
+									0,
+									0,
+									0,
+								],
 							});
-							try {
-								// Extracting the stage as a Container replaces its camera transform.
-								// Render into a viewport-sized target with the live camera instead.
-								application.app.renderer.render({
-									container: application.stage,
-									transform: application.stage.localTransform.clone(),
+							if (settled) return;
+							void application.app.renderer.extract
+								.base64({
 									target,
-									clear: true,
-									clearColor: [
-										0,
-										0,
-										0,
-										0,
-									],
-								});
-								if (settled) return;
-								void application.app.renderer.extract
-									.base64({
-										target,
-										format: "png",
-									})
-									.then((dataUrl) => settleFn(Effect.succeed(dataUrl)), failFn);
-							} finally {
-								// Pixi reads WebGL pixels or submits its WebGPU canvas copy before encoding.
-								// Encoding can outlive the scene; its GPU target cannot.
-								target.destroy(true);
-							}
-						} catch (cause) {
-							failFn(cause);
+									format: "png",
+								})
+								.then((dataUrl) => settleFn(Effect.succeed(dataUrl)), failFn);
+						} finally {
+							// Pixi reads WebGL pixels or submits its WebGPU canvas copy before encoding.
+							// Encoding can outlive the scene; its GPU target cannot.
+							target.destroy(true);
 						}
-					}),
+					} catch (cause) {
+						failFn(cause);
+					}
+				};
+				cancelFrameFn = runSyncFn(
+					application.frames.scheduleAfterRenderFx(captureAfterRenderFn),
 				);
 				runSyncFn(application.frames.invalidateFx);
 				return Effect.sync(() => {

@@ -8,6 +8,8 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { GameTransition } from "~/game-session/type/GameSession";
+import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
+import { createDemandFrameLoopFx } from "~/tile-rendering/fx/createDemandFrameLoopFx";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
@@ -16,6 +18,10 @@ import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 
 const state = vi.hoisted(() => ({
 	closed: Array<string>(),
+	actors: new Map<string, PixiTileActor>(),
+	presentationSettled: true,
+	boardSettled: true,
+	colorActive: false,
 	failAt: "",
 	failure: new Error("scene acquisition failed"),
 	resizeFn: (): void => undefined,
@@ -31,6 +37,12 @@ const state = vi.hoisted(() => ({
 	identities: Array<unknown>(),
 	owners: new Map<string, unknown>(),
 }));
+
+export const captureControl: {
+	fatalError: ReturnType<GameEngine["getFatalErrorFn"]>;
+} = {
+	fatalError: null,
+};
 
 export const closeControl: {
 	barrierFx: Effect.Effect<void>;
@@ -101,7 +113,15 @@ vi.mock("~/tile-rendering/fx/readScenePaletteFx", () => ({
 	readScenePaletteFx: () => Effect.succeed({}),
 }));
 vi.mock("~/tile-rendering/fx/createMainActorStoreFx", () => ({
-	createMainActorStoreFx: () => ownerFx("actors"),
+	createMainActorStoreFx: () =>
+		Effect.map(ownerFx("actors"), (owner) => {
+			const actors = {
+				...owner,
+				actors: state.actors,
+			};
+			state.owners.set("actors", actors);
+			return actors;
+		}),
 }));
 vi.mock("~/tile-rendering/fx/createAnimationDriverFx", () => ({
 	createAnimationDriverFx: () =>
@@ -111,7 +131,15 @@ vi.mock("~/tile-rendering/fx/createAnimationDriverFx", () => ({
 		}),
 }));
 vi.mock("~/tile-rendering/fx/createActorAnimatorFx", () => ({
-	createActorAnimatorFx: () => ownerFx("animator"),
+	createActorAnimatorFx: () =>
+		Effect.map(ownerFx("animator"), (owner) => {
+			const animator = {
+				...owner,
+				isChannelActiveFx: () => Effect.sync(() => state.colorActive),
+			};
+			state.owners.set("animator", animator);
+			return animator;
+		}),
 }));
 vi.mock("~/game-scene/fx/createDropFeedbackFx", () => ({
 	createDropFeedbackFx: () => ownerFx("feedback"),
@@ -142,7 +170,15 @@ vi.mock("~/tile-interaction/fx/createDropSubmissionFx", () => ({
 	createDropSubmissionFx: () => ownerFx("submission"),
 }));
 vi.mock("~/game-scene/fx/createPresentationRuntimeFx", () => ({
-	createPresentationRuntimeFx: () => ownerFx("presentation"),
+	createPresentationRuntimeFx: () =>
+		Effect.map(ownerFx("presentation"), (owner) => {
+			const presentation = {
+				...owner,
+				isSettledFx: Effect.sync(() => state.presentationSettled),
+			};
+			state.owners.set("presentation", presentation);
+			return presentation;
+		}),
 }));
 vi.mock("~/tile-interaction/fx/createMainDragControllerFx", () => ({
 	createMainDragControllerFx: () => ownerFx("drag"),
@@ -176,6 +212,7 @@ vi.mock("~/game-scene/fx/createBoardTransitionPresenterFx", () => ({
 		Effect.map(ownerFx("transition-presenter"), (owner) => ({
 			...owner,
 			presentFn: state.present,
+			isSettledFx: Effect.sync(() => state.boardSettled),
 			setInteractionBlockedFx: () => Effect.void,
 		})),
 }));
@@ -232,7 +269,7 @@ const game = {
 	committedTransitionAtom: Atom.make(transition),
 	getSnapshotFn: () => transition.runtime,
 	getTransitionSnapshotFn: () => transition,
-	getFatalErrorFn: () => null,
+	getFatalErrorFn: () => captureControl.fatalError,
 	failStopFn: unavailable,
 	subscribeFatalErrorFn: () => () => undefined,
 	readFn: unavailable,
@@ -260,3 +297,62 @@ export const createFx = () =>
 	});
 
 export { state };
+
+export const resetSceneMocksFn = () => {
+	vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+	vi.clearAllMocks();
+	state.closed = [];
+	state.actors.clear();
+	state.presentationSettled = true;
+	state.boardSettled = true;
+	state.colorActive = false;
+	captureControl.fatalError = null;
+	state.identities = [];
+	state.failAt = "";
+	closeControl.barrierFx = Effect.void;
+	applicationControl.frames = frames;
+	state.captureRender.mockReset();
+	state.captureExtract.mockReset().mockResolvedValue("data:image/png;base64,captured");
+	vi.stubGlobal(
+		"MutationObserver",
+		class {
+			constructor(callbackFn: () => void) {
+				state.appearanceFn = callbackFn;
+			}
+			observe() {}
+			disconnect() {
+				state.closed.push("appearance");
+			}
+		},
+	);
+};
+
+export const useCaptureFramesFn = () => {
+	let nextId = 0;
+	const callbacks = new Map<number, FrameRequestCallback>();
+	const failureFn = vi.fn();
+	applicationControl.frames = Effect.runSync(
+		createDemandFrameLoopFx({
+			requestFrameFn: (callbackFn) => {
+				const handle = ++nextId;
+				callbacks.set(handle, callbackFn);
+				return handle;
+			},
+			cancelFrameFn: (handle) => {
+				callbacks.delete(handle);
+			},
+			renderFn: () => undefined,
+			reportCriticalFailureFn: failureFn,
+		}),
+	);
+	return {
+		callbacks,
+		failureFn,
+		runNextFn: () => {
+			const entry = callbacks.entries().next().value;
+			if (entry === undefined) throw new Error("No frame is queued.");
+			callbacks.delete(entry[0]);
+			entry[1](0);
+		},
+	};
+};

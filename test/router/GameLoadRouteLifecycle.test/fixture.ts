@@ -114,6 +114,8 @@ export const createEditorBoardGameOwner = (
 		setModeFx: () => Effect.void,
 		runCommandsFx: () =>
 			Effect.succeed({
+				status: "success" as const,
+				steps: [],
 				text: "",
 				screenshots: [],
 			}),

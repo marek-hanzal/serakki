@@ -7,6 +7,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Clock, Deferred, Effect, Exit, Fiber, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { afterEach, vi } from "vitest";
+import { TestClock } from "effect/testing";
 
 import type { Project } from "~/project-authoring/type/Project";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
@@ -199,6 +200,76 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 		unregisterOldFn();
 		await Effect.runPromise(owner.releaseCurrentFx);
 	});
+
+	it.effect(
+		"fails and retires an unsettled screenshot at its deadline, skipping the later Board command",
+		() =>
+			Effect.gen(function* () {
+				const owner = yield* createEditorBoardGameResourceFx().pipe(
+					Effect.provideService(
+						ProjectResourceUrls,
+						Effect.runSync(createElectronProjectResourceUrlsFx()),
+					),
+					Effect.provideService(
+						ApplicationDiagnostics,
+						Effect.runSync(createElectronApplicationDiagnosticsFx(() => undefined)),
+					),
+				);
+				const project = createProject(1);
+				yield* owner.syncFx(project);
+				const state = yield* SubscriptionRef.get(owner.state);
+				if (state.type !== "ready") throw new Error("Board is missing.");
+				const entered = yield* Deferred.make<void>();
+				let cancelled = false;
+				const unregisterFn = owner.registerSceneCaptureFn(
+					state.resource.game,
+					Deferred.succeed(entered, undefined).pipe(
+						Effect.andThen(Effect.never),
+						Effect.ensuring(
+							Effect.sync(() => {
+								cancelled = true;
+							}),
+						),
+					),
+				);
+				const batch = yield* Effect.forkChild(
+					owner.runCommandsFx(project, [
+						{
+							id: "unsettled-image",
+							type: "screenshot",
+						},
+						{
+							id: "later-board",
+							type: "board",
+							data: {},
+						},
+					]),
+				);
+				yield* Deferred.await(entered);
+				yield* TestClock.adjust(14999);
+				expect(batch.pollUnsafe()).toBeUndefined();
+				yield* TestClock.adjust(1);
+				const result = yield* Fiber.join(batch);
+				expect(result.status).toBe("failed");
+				expect(result.steps).toMatchObject([
+					{
+						id: "unsettled-image",
+						status: "failed",
+						error: expect.stringContaining(
+							"The Board screenshot did not finish rendering.",
+						),
+					},
+					{
+						id: "later-board",
+						status: "skipped",
+					},
+				]);
+				expect(result.screenshots).toEqual([]);
+				expect(cancelled).toBe(true);
+				unregisterFn();
+				yield* owner.releaseCurrentFx;
+			}),
+	);
 
 	it.effect(
 		"captures ordered Board screenshots from the scene registered for the live session",
@@ -398,6 +469,31 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					id: "must-not-run",
 					type: "board",
 					data: {},
+				},
+			]);
+			expect(result.status).toBe("failed");
+			expect(result.steps).toEqual([
+				{
+					id: "mode-6",
+					type: "mode",
+					status: "success",
+				},
+				{
+					id: "apply_template-7",
+					type: "apply_template",
+					status: "success",
+				},
+				{
+					id: "apply_template-8",
+					type: "apply_template",
+					status: "failed",
+					error: "TemplateNotFoundError",
+				},
+				{
+					id: "must-not-run",
+					type: "board",
+					status: "skipped",
+					error: 'Skipped after command "apply_template-8" failed.',
 				},
 			]);
 			expect(result.text).toContain(

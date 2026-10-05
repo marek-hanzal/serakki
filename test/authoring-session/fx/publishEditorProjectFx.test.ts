@@ -63,6 +63,8 @@ describe("publishEditorProjectFx", () => {
 			setModeFx: () => Effect.void,
 			runCommandsFx: () =>
 				Effect.succeed({
+					status: "success" as const,
+					steps: [],
 					text: "",
 					screenshots: [],
 				}),

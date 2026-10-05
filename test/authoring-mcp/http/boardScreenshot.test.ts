@@ -48,6 +48,12 @@ it("pairs Board screenshots with command IDs and serves their PNG bytes only for
 		undefined,
 		(_projectId, commands) =>
 			Effect.succeed({
+				status: "success",
+				steps: commands.map(({ id, type }) => ({
+					id,
+					type,
+					status: "success" as const,
+				})),
 				text: '# Board command log\n\nID: "before"\n\nID: "after"',
 				screenshots: commands.flatMap((command) =>
 					command.type === "screenshot"
@@ -166,8 +172,14 @@ it("keeps the committed command log when publishing a captured image fails", asy
 		Effect.runPromise,
 		undefined,
 		undefined,
-		() =>
+		(_projectId, commands) =>
 			Effect.succeed({
+				status: "success",
+				steps: commands.map(({ id, type }) => ({
+					id,
+					type,
+					status: "success" as const,
+				})),
 				text: '# Board command log\n\nID: "move-1"\n\nStatus: success',
 				screenshots: [
 					{
@@ -202,6 +214,23 @@ it("keeps the committed command log when publishing a captured image fails", asy
 		},
 	});
 	expect(result.isError).toBe(true);
+	expect(result.structuredContent).toEqual({
+		status: "failed",
+		executionStatus: "success",
+		steps: [
+			{
+				id: "image-2",
+				type: "screenshot",
+				status: "success",
+			},
+		],
+		screenshotPublicationErrors: [
+			{
+				id: "image-2",
+				error: "The Board screenshot is not PNG data.",
+			},
+		],
+	});
 	expect(result.content[0]).toMatchObject({
 		type: "text",
 		text: expect.stringContaining('ID: "move-1"'),

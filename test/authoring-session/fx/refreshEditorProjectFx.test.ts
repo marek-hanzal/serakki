@@ -59,6 +59,8 @@ const runRefresh = async (
 		setModeFx: () => Effect.void,
 		runCommandsFx: () =>
 			Effect.succeed({
+				status: "success" as const,
+				steps: [],
 				text: "",
 				screenshots: [],
 			}),
