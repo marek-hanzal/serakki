@@ -1,0 +1,29 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "iz7ee22yfrvuv7r4eaay4p6r",
+		"title": "Guest's Small Key",
+		"description": "Merge two small keys into the Inn Treasury Key.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hp8y6dd1q3x354a9ful2as58"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "iz7ee22yfrvuv7r4eaay4p6r"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "f1rloiyod1fsbztwu7bbcslr"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

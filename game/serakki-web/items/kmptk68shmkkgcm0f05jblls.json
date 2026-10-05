@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kmptk68shmkkgcm0f05jblls",
+		"title": "Unlit Guest Candle",
+		"description": "Light with flint and steel, then put the burning candle into the lantern.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bbfzpz7fy46tmir2yy15da5q"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

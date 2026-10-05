@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cmuyqd2cceboajekqutu9t2c",
+		"title": "Guest Bed with Teddy",
+		"description": "Drop a ghost here to settle it comfortably and earn a small key.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vbda6m9wc6pgs4jql26wwd2r"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

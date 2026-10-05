@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "h2w7v58h7se2hpylq9k8jfm3",
+		"title": "Woodland Log",
+		"description": "Two logs build the Carpenter. The Carpenter turns each log into two planks.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hzgy418nxmqmapwtgw8yfit9"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

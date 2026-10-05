@@ -1,0 +1,90 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cxr5908p5glxohe514ftoloo",
+		"title": "Inn Carpenter",
+		"description": "Click with a log nearby to saw two planks. Drop one plank onto another to assemble a bed.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"iba83i07gzmwm0f2bow4tqj5"
+			]
+		},
+		"maxQueueSize": 2,
+		"lines": [
+			{
+				"uid": "noz4jbvwhwqtvseuep4gm23z",
+				"title": "Saw two planks",
+				"artwork": "qud54xyf49cxjosjci8qos91",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 4000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "lsmmu2z0mjxy0fennzfk2p27",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "Use or send away some of the existing supplies first.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "lsmmu2z0mjxy0fennzfk2p27"
+									},
+									"distance": "far"
+								},
+								"type": "range",
+								"min": 6,
+								"max": 9999
+							}
+						],
+						"type": "disable"
+					}
+				]
+			}
+		]
+	}
+}

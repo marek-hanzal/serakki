@@ -1,0 +1,29 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "qo5hsoqmfmud38gjgqnproro",
+		"title": "Soft Yarn",
+		"description": "Drop onto another ball of yarn to weave cloth. Use cloth for teddy bears or candle wicks.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lve385wg0a74ayd5278jlwre"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "qo5hsoqmfmud38gjgqnproro"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "sn4ym5arwf19ujn6vm2bv842"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

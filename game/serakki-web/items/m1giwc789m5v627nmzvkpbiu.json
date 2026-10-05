@@ -1,0 +1,74 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "m1giwc789m5v627nmzvkpbiu",
+		"title": "Woodland Tree",
+		"description": "Click to gather two logs. The woodland grows back; take only what your workshops need.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xx0cuauhcb24ircbz45748x3"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "d083mnds79opl7qxf3jb92z5",
+				"title": "Gather two logs",
+				"artwork": "hzgy418nxmqmapwtgw8yfit9",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 2500,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "h2w7v58h7se2hpylq9k8jfm3",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "Use or send away some of the existing supplies first.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+									},
+									"distance": "far"
+								},
+								"type": "range",
+								"min": 6,
+								"max": 9999
+							}
+						],
+						"type": "disable"
+					}
+				]
+			}
+		]
+	}
+}

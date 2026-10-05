@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "sn4ym5arwf19ujn6vm2bv842",
+		"title": "Guestroom Cloth",
+		"description": "Drop wool here to sew a teddy bear. Scissors turn this cloth into two wicks.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"z6sn7h8jwpww0njb3jzcc0id"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

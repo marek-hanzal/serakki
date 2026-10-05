@@ -1,0 +1,71 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "f1rloiyod1fsbztwu7bbcslr",
+		"title": "Inn Treasury Key",
+		"description": "Drop onto the illuminated treasury chest to claim the inn's opening gift.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"uu6isy4hlz9jz9e4062q0jkv"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "bkfdzuejije3s3w2zebli81g"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "cxvzsexaaa0ahkabm9xtmjti",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "ld9hkys2vkv0ahyqm32t1ytt",
+										"quantity": {
+											"min": 3,
+											"max": 3
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "s7lrf44cltn5d438vsoa7vt6",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "remove"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -23,7 +23,7 @@ The website selects exactly one Template with each title:
 - `home-01`: the spark/firewood experiment.
 - `home-02`: the Puppy/Fawn experiment.
 - `gameplay`: the larger experience. The page reserves a 700 × 500px frame for
-  seven columns and five rows. The owner resizes and fills the actual Template;
+  the Ghost Inn's eight columns and six rows. The owner resizes and fills the actual Template;
   the website preserves authored dimensions and content.
 - `editor`: the browser Editor's initial Template.
 - `line`: the production Template. Place Item UID `line` exactly once alongside
@@ -44,3 +44,28 @@ portrait remain project resources. No screenshots replace live Boards.
 See [website ownership](../../website/README.md#authored-playground-and-media)
 and [development commands](../../DEVELOPMENT.md#website). Website output never
 becomes a new source project.
+
+## Ghost Inn
+
+The `gameplay` start owns a workshop and two Inventory portals. Woodland supplies
+renewable wood, wool and wax; Guestrooms keep their state when revisited. Drag
+cargo onto a portal to send it through, then activate the portal to follow it.
+The return portal leads to the workshop. The two construction plans consume
+their own single Unit when they finish, leaving permanent workshops.
+
+Wood feeds the Carpenter; two planks merge into a bed. Wool feeds the Loom;
+two yarn merge into cloth, and wool on cloth makes a teddy bear. A teddy on a
+bed prepares it for a guest. A bare bed becomes haunted; its guest escapes
+after 18 seconds unless a teddy settles it. Each settled guest gives one key;
+two keys merge into the chest key.
+
+Scissors on cloth cut wicks. Wick on wax makes an unlit candle; flint lights
+it, and the candle fills the empty lantern. The reusable lantern lights the
+chest, which then accepts the merged key. The chest pays a guaranteed Loom
+upgrade, three coins and a toy. Apply the upgrade to an idle Loom for twice
+the yarn per wool and faster production. Coins on the beehive buy one of two
+supply bundles; toys on settled guests earn wool.
+
+All 38 Ghost Inn Items are separate from the existing website slot Items.
+Their descriptions contain discovery hints. Start opens `gameplay`; the
+additional rooms are initialized lazily by their owning portals.

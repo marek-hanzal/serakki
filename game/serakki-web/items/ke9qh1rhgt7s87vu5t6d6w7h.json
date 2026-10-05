@@ -1,0 +1,29 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ke9qh1rhgt7s87vu5t6d6w7h",
+		"title": "Innkeeper's Flint and Steel",
+		"description": "Drop onto an unlit candle to light it. This tool is reusable.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zv8rg1l94n9n07hg0v28qbmj"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "kmptk68shmkkgcm0f05jblls"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "yeiapq3xzvi13mid2c1tl0ce"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

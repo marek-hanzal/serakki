@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "toe7sz9rc0eetf2gn2x196zc",
+		"title": "Empty Guest Lantern",
+		"description": "Drop a burning candle here. Send the finished lantern to the Ghost Inn.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"y7mpu8iblvzb8ybvc6u5ljqb"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

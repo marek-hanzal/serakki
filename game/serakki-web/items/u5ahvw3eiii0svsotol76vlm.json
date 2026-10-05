@@ -1,0 +1,89 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "u5ahvw3eiii0svsotol76vlm",
+		"title": "Loom Plans",
+		"description": "Click with two planks nearby to build the Loom. Building consumes these plans.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"tk77kp9805k5qpy3ndx3e4n0",
+				"vzrehnyp64dwd27b34o44h79"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "mty2jjz9aqswrkgalwuoygmx",
+				"title": "Build the Loom",
+				"artwork": "tk77kp9805k5qpy3ndx3e4n0",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 5000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "lsmmu2z0mjxy0fennzfk2p27"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 2,
+							"max": 2
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "u5ahvw3eiii0svsotol76vlm"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "wcvyartk4ovnb7jnle6mr76h",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

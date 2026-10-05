@@ -510,6 +510,13 @@ Board presentation always uses the live canonical session. A fixed frame and one
 loading message reserve space until admission; no screenshot or generated poster stands
 in for gameplay. Without JavaScript, the native page copy and navigation remain,
 but playable Boards require JavaScript.
+The public browser entry installs the renderer host and process Atom registry
+before hydration. Boards open the shared Item Detail scene on plain left click;
+Shift+left enqueues the effective Default Line and Ctrl+left fills its queue,
+falling back to Detail when unavailable. Detail provides recipe hints and the
+canonical production controls. Its frame disables immediately on Space changes
+and leaves after the Board's 360ms transition. The Editor iframe owns its own
+renderer host in a separate document.
 Prepared browser data and public media live under `.out/website-playground`; Vite
 publishes the staged public tree. `website/public` retains native documents and the local OpenAI
 vector logo. The logo links to ChatGPT and comes from the

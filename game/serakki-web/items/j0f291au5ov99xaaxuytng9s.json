@@ -1,0 +1,63 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "j0f291au5ov99xaaxuytng9s",
+		"title": "Ghost Inn",
+		"description": "Two ghosts need beds and teddy bears. Click to visit; drop furniture or a lantern here to deliver it.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"svdp9jh1bebxypwt1zty9447"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": {
+					"type": "inventory",
+					"templateUid": "ng1z600etliyugp5d98dfioq"
+				},
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "ivix8p26gkmr10409mce6m5o",
+				"title": "Visit the Ghost Inn",
+				"artwork": "svdp9jh1bebxypwt1zty9447",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": {
+											"type": "inventory",
+											"templateUid": "ng1z600etliyugp5d98dfioq"
+										},
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cxvzsexaaa0ahkabm9xtmjti",
+		"title": "Enchanted Loom Plans",
+		"description": "Drop onto an idle Inn Loom to upgrade it. Finish its current job first. The enchantment doubles yarn output.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"yzx6kstg9vxurmf7hi0xqobe",
+				"vzrehnyp64dwd27b34o44h79"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "wcvyartk4ovnb7jnle6mr76h"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "vn0zx5ux88l44xfrn0wab4zj"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

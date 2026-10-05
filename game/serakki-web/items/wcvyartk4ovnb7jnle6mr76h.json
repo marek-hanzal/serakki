@@ -1,0 +1,90 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "wcvyartk4ovnb7jnle6mr76h",
+		"title": "Inn Loom",
+		"description": "Click with wool nearby to spin two balls of yarn. Merge two balls into cloth.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"tk77kp9805k5qpy3ndx3e4n0"
+			]
+		},
+		"maxQueueSize": 2,
+		"lines": [
+			{
+				"uid": "x088ju52r0yxtwaii8xb060o",
+				"title": "Spin two balls of yarn",
+				"artwork": "lve385wg0a74ayd5278jlwre",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 5000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "cghr4y1g4r9wu4o3bothgcmj"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "qo5hsoqmfmud38gjgqnproro",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "Use or send away some of the existing supplies first.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "qo5hsoqmfmud38gjgqnproro"
+									},
+									"distance": "far"
+								},
+								"type": "range",
+								"min": 6,
+								"max": 9999
+							}
+						],
+						"type": "disable"
+					}
+				]
+			}
+		]
+	}
+}

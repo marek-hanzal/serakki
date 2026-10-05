@@ -1,0 +1,74 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "prcez577by3m5hi6u4v7pe4m",
+		"title": "Woodland Beehive",
+		"description": "Click to collect beeswax for candles. Please leave the bees their house.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"moawlkbazpdtbr6wbx2m9pn0"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "ixkoll4gvdwmccpilib69hkz",
+				"title": "Collect beeswax",
+				"artwork": "z1pya02t17lubxl4q8uvdjca",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ow8akld4d75sswi5wgkbcl25",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "Use or send away some of the existing supplies first.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "ow8akld4d75sswi5wgkbcl25"
+									},
+									"distance": "far"
+								},
+								"type": "range",
+								"min": 3,
+								"max": 9999
+							}
+						],
+						"type": "disable"
+					}
+				]
+			}
+		]
+	}
+}

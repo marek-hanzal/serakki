@@ -1,0 +1,29 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yeiapq3xzvi13mid2c1tl0ce",
+		"title": "Burning Guest Candle",
+		"description": "Drop into an empty lantern. Keep the flame away from your guests' bedding.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"l6og7znbj6ajccytlsqq5inm"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "toe7sz9rc0eetf2gn2x196zc"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "ur4yte8at9kw8gvn6mnl7yvw"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

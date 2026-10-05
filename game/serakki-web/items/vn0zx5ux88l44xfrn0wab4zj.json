@@ -1,0 +1,90 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vn0zx5ux88l44xfrn0wab4zj",
+		"title": "Enchanted Inn Loom",
+		"description": "Click with wool nearby to spin four balls of yarn in three seconds. Cloth, toys and candles become much easier.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"yzx6kstg9vxurmf7hi0xqobe"
+			]
+		},
+		"maxQueueSize": 2,
+		"lines": [
+			{
+				"uid": "wbjdy44vmzpsghs5dcm7u5i9",
+				"title": "Spin four balls of yarn",
+				"artwork": "lve385wg0a74ayd5278jlwre",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "cghr4y1g4r9wu4o3bothgcmj"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "qo5hsoqmfmud38gjgqnproro",
+										"quantity": {
+											"min": 4,
+											"max": 4
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "Use or send away some of the existing supplies first.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "qo5hsoqmfmud38gjgqnproro"
+									},
+									"distance": "far"
+								},
+								"type": "range",
+								"min": 8,
+								"max": 9999
+							}
+						],
+						"type": "disable"
+					}
+				]
+			}
+		]
+	}
+}

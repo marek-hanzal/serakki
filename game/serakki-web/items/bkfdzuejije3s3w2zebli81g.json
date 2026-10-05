@@ -1,0 +1,19 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "bkfdzuejije3s3w2zebli81g",
+		"title": "Illuminated Treasury Chest",
+		"description": "Open with the Inn Treasury Key for enchanted Loom plans, coins and a little surprise.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"mufs149m7ychjiwi093hqctp",
+				"yj9xjziaun0eh1pkgszvjram"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

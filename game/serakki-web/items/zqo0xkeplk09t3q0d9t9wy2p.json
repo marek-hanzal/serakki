@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zqo0xkeplk09t3q0d9t9wy2p",
+		"title": "Happy Overnight Guest",
+		"description": "A book, a bed and a teddy bear. This guest is staying, and has left you a small key.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"snboherwjymr0kl3jgelidmc"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

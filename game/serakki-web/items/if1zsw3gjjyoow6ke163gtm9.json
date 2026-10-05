@@ -1,0 +1,29 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "if1zsw3gjjyoow6ke163gtm9",
+		"title": "Candle Wick",
+		"description": "Drop onto beeswax to make a candle.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"h2wm2og3o31bsbj1khaltu8m"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ow8akld4d75sswi5wgkbcl25"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "kmptk68shmkkgcm0f05jblls"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

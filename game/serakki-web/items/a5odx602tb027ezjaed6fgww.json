@@ -1,0 +1,83 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "a5odx602tb027ezjaed6fgww",
+		"title": "Innkeeper's Scissors",
+		"description": "Drop onto a woolly sheep to shear it. Drop onto cloth to cut two candle wicks. The scissors stay yours.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"n172xrdxlfrmymkk11enf7by"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ft14zypl6q6f7j8knx9hdwel"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "cfznq7k62gylkkvmiwt66jt3"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "sn4ym5arwf19ujn6vm2bv842"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "if1zsw3gjjyoow6ke163gtm9",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "remove"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

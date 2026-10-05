@@ -1,0 +1,57 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "jgnr3oehp7p82cgl1c6xu6s0",
+		"title": "Homeward Portal",
+		"description": "Click to return home. Drop cargo onto the portal to send it home before you follow.",
+		"keywords": "ghost inn gameplay",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"f6we97er19p92doqfom7j3ao"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 0,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "cj0t9qe7npl4x4g3rijz2j7w",
+				"title": "Return home",
+				"artwork": "f6we97er19p92doqfom7j3ao",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 0,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -250,9 +250,116 @@
 		{
 			"width": 8,
 			"height": 6,
-			"board": [],
+			"board": [
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "g3gsuf9jvzrnqjclhydy4buv"
+				},
+				{
+					"x": 7,
+					"y": 5,
+					"itemUid": "j0f291au5ov99xaaxuytng9s"
+				},
+				{
+					"x": 1,
+					"y": 1,
+					"itemUid": "fwb895oqulkvjbycykgfyfmi"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "u5ahvw3eiii0svsotol76vlm"
+				},
+				{
+					"x": 0,
+					"y": 2,
+					"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+				},
+				{
+					"x": 1,
+					"y": 2,
+					"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+				},
+				{
+					"x": 4,
+					"y": 3,
+					"itemUid": "a5odx602tb027ezjaed6fgww"
+				},
+				{
+					"x": 5,
+					"y": 3,
+					"itemUid": "ke9qh1rhgt7s87vu5t6d6w7h"
+				},
+				{
+					"x": 5,
+					"y": 1,
+					"itemUid": "toe7sz9rc0eetf2gn2x196zc"
+				}
+			],
 			"uid": "gameplay-playground",
 			"title": "gameplay"
+		},
+		{
+			"width": 8,
+			"height": 6,
+			"board": [
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "jgnr3oehp7p82cgl1c6xu6s0"
+				},
+				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "m1giwc789m5v627nmzvkpbiu"
+				},
+				{
+					"x": 5,
+					"y": 2,
+					"itemUid": "ft14zypl6q6f7j8knx9hdwel"
+				},
+				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "prcez577by3m5hi6u4v7pe4m"
+				}
+			],
+			"uid": "y6343qj3uogoyw7kv2ll45j8",
+			"title": "Ghost Inn Woodland"
+		},
+		{
+			"width": 8,
+			"height": 6,
+			"board": [
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "jgnr3oehp7p82cgl1c6xu6s0"
+				},
+				{
+					"x": 2,
+					"y": 2,
+					"itemUid": "q9p2cb9pczxujhrm7vmjan4o"
+				},
+				{
+					"x": 5,
+					"y": 2,
+					"itemUid": "q9p2cb9pczxujhrm7vmjan4o"
+				},
+				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "qnq9ozf02kcos7yx12kuue6z"
+				},
+				{
+					"x": 6,
+					"y": 4,
+					"itemUid": "x6eunzy161cvuvpfgzlyigku"
+				}
+			],
+			"uid": "ng1z600etliyugp5d98dfioq",
+			"title": "Ghost Inn Guestrooms"
 		}
 	],
 	"start": {
@@ -260,7 +367,7 @@
 		"spaces": [
 			{
 				"space": 0,
-				"templateUid": "editor-playground"
+				"templateUid": "gameplay-playground"
 			}
 		]
 	}
