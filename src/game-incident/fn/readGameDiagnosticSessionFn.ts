@@ -77,10 +77,17 @@ export const readGameDiagnosticSessionFn = ({
 		identity: {
 			sessionId,
 			applicationVersion: started.data.applicationVersion,
-			packageId: started.data.packageId,
-			contentHash: started.data.contentHash,
-			gameVersion: started.data.gameVersion,
-			serakkiVersion: started.data.serakki,
+			...("packageId" in started.data
+				? {
+						packageId: started.data.packageId,
+						contentHash: started.data.contentHash,
+						gameVersion: started.data.gameVersion,
+						serakkiVersion: started.data.serakki,
+					}
+				: {
+						projectId: started.data.projectId,
+						projectRevision: started.data.projectRevision,
+					}),
 			restored: started.data.restored,
 			startedAt: started.data.startedAt,
 		},

@@ -33,10 +33,17 @@ const formatSummaryFn = (session: GameDiagnosticSession) => {
 		"",
 		`- Session: ${identity.sessionId}`,
 		`- Serakki application: ${identity.applicationVersion}`,
-		`- Package: ${identity.packageId}`,
-		`- Content hash: ${identity.contentHash}`,
-		`- Game version: ${identity.gameVersion}`,
-		`- Serakki writer: ${identity.serakkiVersion}`,
+		...("packageId" in identity
+			? [
+					`- Package: ${identity.packageId}`,
+					`- Content hash: ${identity.contentHash}`,
+					`- Game version: ${identity.gameVersion}`,
+					`- Serakki writer: ${identity.serakkiVersion}`,
+				]
+			: [
+					`- Editor project: ${identity.projectId}`,
+					`- Project revision: ${identity.projectRevision}`,
+				]),
 		`- Restored save: ${identity.restored ? "yes" : "no"}`,
 		`- Started: ${identity.startedAt}`,
 		...(failure === null

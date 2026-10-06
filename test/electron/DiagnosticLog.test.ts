@@ -5,6 +5,10 @@ import { Effect } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import type {
+	DiagnosticRecord,
+	DiagnosticValue,
+} from "~electron/contract/diagnostics/DiagnosticRecord";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const electron = vi.hoisted(() => ({
@@ -39,6 +43,96 @@ afterEach(() => {
 });
 
 describe("Diagnostic log", () => {
+	const nonofficialIdentities: ReadonlyArray<Record<string, DiagnosticValue>> = [
+		{
+			provenance: "community",
+			packageId: "custom-game",
+			contentHash: "b".repeat(64),
+			gameVersion: "1.0.0",
+			serakki: "0.5.2",
+		},
+		{
+			projectId: "private-editor-project",
+			projectRevision: 17,
+		},
+	];
+	it.each(nonofficialIdentities)(
+		"retains nonofficial failure evidence for export and CLI inspection: %j",
+		async (identity) => {
+			const directory = mkdtempSync(join(tmpdir(), "serakki-session-diagnostics-"));
+			temporaryDirectories.push(directory);
+			const diagnostics = Effect.runSync(createDiagnosticLogFx(directory));
+			try {
+				const records: ReadonlyArray<Pick<DiagnosticRecord, "event" | "data">> = [
+					{
+						event: "session-started",
+						data: {
+							...identity,
+							applicationVersion: SerakkiAppVersion,
+							restored: false,
+							startedAt: "2026-10-06T09:00:00.000Z",
+						},
+					},
+					{
+						event: "session-failed",
+						data: {
+							source: "presentation",
+							error: "private failure at /Users/player/project",
+							errorTruncated: false,
+							sequence: 7,
+							lastCommitted: null,
+							lastCommittedTruncated: false,
+							relatedItems: [],
+							relatedItemsTruncated: false,
+						},
+					},
+				];
+				for (const record of records) {
+					Effect.runSync(
+						diagnostics.writeFx({
+							category: [
+								"game",
+								"session",
+							],
+							level: "info",
+							sessionId: "session:custom",
+							...record,
+						}),
+					);
+				}
+				const files = await Effect.runPromise(diagnostics.snapshotFx);
+				const support = files
+					.map(({ bytes }) => new TextDecoder().decode(bytes))
+					.join("\n");
+				expect(support).toContain("session:custom");
+				expect(support).not.toContain("private failure");
+				expect(support).not.toContain("private-editor-project");
+				const session = await Effect.runPromise(
+					readGameDiagnosticLogSessionFx({
+						input: directory,
+						requestedSessionId: "session:custom",
+					}).pipe(Effect.provide(NodeServices.layer)),
+				);
+				expect(session.failure).toMatchObject({
+					source: "presentation",
+					sequence: 7,
+					error: "<redacted>",
+				});
+				expect(session.identity).toMatchObject(
+					"packageId" in identity
+						? {
+								packageId: "custom-game",
+							}
+						: {
+								projectId: "<redacted>",
+								projectRevision: 17,
+							},
+				);
+			} finally {
+				await Effect.runPromise(diagnostics.closeFx);
+			}
+		},
+	);
 	it("preserves renderer fatal evidence locally while excluding it from support snapshots", async () => {
 		const directory = mkdtempSync(join(tmpdir(), "serakki-renderer-fatal-"));
 		temporaryDirectories.push(directory);
@@ -212,6 +306,10 @@ describe("Diagnostic log", () => {
 				sessionId: "session:community",
 				data: {
 					provenance: "community",
+					packageId: "community-game",
+					contentHash: "b".repeat(64),
+					gameVersion: "2.0.0",
+					serakki: "0.5.2",
 					projectId: "private-player-project",
 				},
 			}),
@@ -226,12 +324,20 @@ describe("Diagnostic log", () => {
 				level: "info",
 				data: {
 					itemId: "private-player-item",
+					commitProjectId: "private-commit-project",
+					navigation: {
+						pathname: "/private/editor/project",
+					},
 				},
 			}),
 		);
 		const snapshot = await Effect.runPromise(diagnostics.snapshotFx);
 		await expect(Effect.runPromise(diagnostics.readLastGameFx)).resolves.toEqual({
 			provenance: "community",
+			packageId: "community-game",
+			contentHash: "b".repeat(64),
+			version: "2.0.0",
+			serakki: "0.5.2",
 		});
 		expect(snapshot.map(({ name }) => name)).toEqual([
 			"support.jsonl",
@@ -297,7 +403,7 @@ describe("Diagnostic log", () => {
 			.trim()
 			.split("\n")
 			.map((line) => z.record(z.string(), z.unknown()).parse(JSON.parse(line)));
-		expect(currentRecords.at(-1)).toMatchObject({
+		expect(currentRecords.find((record) => record.message === "session-failed")).toMatchObject({
 			level: "FATAL",
 			logger: "serakki.game.session",
 			message: "session-failed",
@@ -309,8 +415,21 @@ describe("Diagnostic log", () => {
 		});
 		expect(JSON.stringify(currentRecords)).toContain('"error":"<redacted>"');
 		expect(JSON.stringify(currentRecords)).not.toContain("private failure text");
-		expect(JSON.stringify(currentRecords)).not.toContain("session:community");
-		expect(JSON.stringify(currentRecords)).not.toContain("private-player-item");
+		expect(JSON.stringify(currentRecords)).toContain("session:community");
+		expect(JSON.stringify(currentRecords)).toContain("private-player-item");
+		expect(JSON.stringify(currentRecords)).not.toContain("private-player-project");
+		expect(JSON.stringify(currentRecords)).not.toContain("private-commit-project");
+		expect(JSON.stringify(currentRecords)).not.toContain("/private/editor/project");
+		expect(
+			currentRecords.find((record) => record.message === "item-save-started"),
+		).toMatchObject({
+			properties: {
+				commitProjectId: "<redacted>",
+				navigation: {
+					pathname: "<redacted>",
+				},
+			},
+		});
 		await expect(
 			Effect.runPromise(
 				readGameDiagnosticLogSessionFx({

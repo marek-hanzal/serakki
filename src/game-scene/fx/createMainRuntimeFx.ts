@@ -1,6 +1,6 @@
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
 import { Context, Effect, Exit, Scope } from "effect";
-import { RenderTexture } from "pixi.js";
+import { copyRenderedCanvasPngFx } from "~/game-scene/fx/copyRenderedCanvasPngFx";
 import { match } from "ts-pattern";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
@@ -34,6 +34,7 @@ import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { MainSurface } from "~/game-scene/service/MainSurface";
 import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
+import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
 
 interface CreateMainRuntimeProps {
 	readonly dragThreshold: number;
@@ -48,6 +49,7 @@ interface CreateMainRuntimeProps {
 	readonly onDropFn: (command: DropItemCommand) => PromiseLike<DropItemResult>;
 	readonly textures: TextureStore;
 	readonly showGridLines?: boolean;
+	readonly onCaptureDiagnosticFn?: (record: DiagnosticRecord) => void;
 }
 
 /**
@@ -66,9 +68,11 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	onRejectedDropFn,
 	textures,
 	showGridLines,
+	onCaptureDiagnosticFn,
 }: CreateMainRuntimeProps) {
 	const context = yield* Effect.context<never>();
 	const runSyncFn = Effect.runSyncWith(context);
+	const runPromiseFn = Effect.runPromiseWith(context);
 	const reportCriticalFailureFn = (cause: unknown) =>
 		game.reportCriticalFailureFn("game-presentation", cause);
 	const scope = yield* Scope.make();
@@ -331,6 +335,50 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		});
 		registerRollbackFn(Effect.sync(() => unsubscribeTransitionsFn()));
 
+		// Observe the visible frame only; diagnostics never participate in capture settlement.
+		const recordCaptureDiagnosticFx = Effect.sync(() => {
+			if (onCaptureDiagnosticFn === undefined) return;
+			onCaptureDiagnosticFn({
+				category: [
+					"game",
+					"presentation",
+				],
+				event: "board-screenshot-frame",
+				level: "info",
+				sessionId: game.diagnosticSessionId,
+				data: {
+					sequence: latestTransition.sequence,
+					space: latestTransition.runtime.currentSpace,
+					expectedItemIds: latestTransition.runtime.items
+						.filter(
+							(item) =>
+								item.location.scope === "board" &&
+								item.location.space === latestTransition.runtime.currentSpace,
+						)
+						.map((item) => item.id),
+					actors: Array.from(actorStore.actors.values(), (actor) => ({
+						itemId: actor.item.id,
+						instanceId: actor.instanceId,
+						parent: actor.container.parent?.label ?? null,
+						alpha: actor.container.getGlobalAlpha(),
+						scaleX: actor.container.worldTransform.a,
+						scaleY: actor.container.worldTransform.d,
+						includeInBuild: actor.container.includeInBuild,
+						displayStatus: actor.container.globalDisplayStatus,
+						visualAlpha: actor.currentVisual.primary.getGlobalAlpha(),
+						visualX: actor.currentVisual.primary.worldTransform.tx,
+						visualY: actor.currentVisual.primary.worldTransform.ty,
+						visualScaleX: actor.currentVisual.primary.worldTransform.a,
+						visualScaleY: actor.currentVisual.primary.worldTransform.d,
+						textureState: actor.currentVisual.textureState,
+						textureUid: actor.currentVisual.primary.texture.uid,
+						sourceUid: actor.currentVisual.primary.texture.source.uid,
+						textureDestroyed: actor.currentVisual.primary.texture.destroyed,
+					})),
+				},
+			});
+		}).pipe(Effect.catchCause(() => Effect.void));
+
 		return {
 			canvas: application.app.canvas,
 			capturePngFx: Effect.callback<string, Error>((resumeFn) => {
@@ -401,40 +449,14 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 							return;
 						}
 						const { width, height } = application.app.screen;
-						const resolution = Math.min(1, 1920 / Math.max(width, height));
-						const target = RenderTexture.create({
-							width,
-							height,
-							resolution,
-							antialias: true,
-						});
-						try {
-							// Extracting the stage as a Container replaces its camera transform.
-							// Render into a viewport-sized target with the live camera instead.
-							application.app.renderer.render({
-								container: application.stage,
-								transform: application.stage.localTransform.clone(),
-								target,
-								clear: true,
-								clearColor: [
-									0,
-									0,
-									0,
-									0,
-								],
-							});
-							if (settled) return;
-							void application.app.renderer.extract
-								.base64({
-									target,
-									format: "png",
-								})
-								.then((dataUrl) => settleFn(Effect.succeed(dataUrl)), failFn);
-						} finally {
-							// Pixi reads WebGL pixels or submits its WebGPU canvas copy before encoding.
-							// Encoding can outlive the scene; its GPU target cannot.
-							target.destroy(true);
-						}
+						runSyncFn(recordCaptureDiagnosticFx);
+						void runPromiseFn(
+							copyRenderedCanvasPngFx({
+								canvas: application.app.canvas,
+								width,
+								height,
+							}),
+						).then((dataUrl) => settleFn(Effect.succeed(dataUrl)), failFn);
 					} catch (cause) {
 						failFn(cause);
 					}

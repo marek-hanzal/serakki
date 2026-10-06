@@ -15,6 +15,8 @@ import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
 import { PointerDragThreshold } from "~/ui/constant/PointerDragThreshold";
 import { usePixiGameRuntime } from "~/game-scene/ui/PixiGameRuntime";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";
+import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
+import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
 
 /**
  * Mounts the one Pixi-native Board scene into the React-owned game shell.
@@ -77,6 +79,18 @@ export const PixiBoardSurface = ({
 	const createRuntimeFx = useCallback(
 		(host: HTMLElement) =>
 			createMainRuntimeFx({
+				onCaptureDiagnosticFn: (record) => {
+					const frame = toDiagnosticValueResultFn(record.data, 48 * 1024);
+					RendererRuntime.runSync(
+						writeDiagnosticRecordFx({
+							...record,
+							data: {
+								frame: frame.value,
+								frameTruncated: frame.truncated,
+							},
+						}),
+					);
+				},
 				dragThreshold: PointerDragThreshold,
 				game,
 				host,

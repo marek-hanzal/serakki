@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { Effect, Exit, Fiber } from "effect";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
-import { RenderTexture } from "pixi.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	captureControl,
@@ -22,6 +21,34 @@ afterEach(() => {
 });
 
 describe("settled Board capture", () => {
+	it("records the exact captured frame without allowing a diagnostic failure to reject capture", async () => {
+		const scheduled = useCaptureFramesFn();
+		const diagnostics = vi.fn(() => {
+			throw new Error("diagnostics unavailable");
+		});
+		const runtime = await Effect.runPromise(createFx(diagnostics));
+		const actor = createDragActor(createItem("visible", 0));
+		state.actors.set(actor.item.id, actor);
+		actor.currentVisual.textureState = "ready";
+		const pending = Effect.runFork(runtime.capturePngFx);
+		scheduled.runNextFn();
+		expect(await Effect.runPromise(Fiber.join(pending))).toBe("data:image/png;base64,captured");
+		expect(state.captureRender).not.toHaveBeenCalled();
+		expect(diagnostics).toHaveBeenCalledWith(
+			expect.objectContaining({
+				event: "board-screenshot-frame",
+				data: expect.objectContaining({
+					actors: [
+						expect.objectContaining({
+							itemId: actor.item.id,
+							textureState: "ready",
+						}),
+					],
+				}),
+			}),
+		);
+		await Effect.runPromise(runtime.closeFx);
+	});
 	it("settles a capture discarded by real frame-loop closure without delivering its frame", async () => {
 		const scheduled = useCaptureFramesFn();
 		const runtime = await Effect.runPromise(createFx());
@@ -54,9 +81,8 @@ describe("settled Board capture", () => {
 		expect(state.captureExtract).toHaveBeenCalledOnce();
 		await Effect.runPromise(runtime.closeFx);
 	});
-	it("releases the extraction target before encoding settles and rejects a late native result after close", async () => {
+	it("rejects a late encoded pixel copy after scene close", async () => {
 		const scheduled = useCaptureFramesFn();
-		const destroy = vi.spyOn(RenderTexture.prototype, "destroy");
 		let resolveEncodingFn: (value: string) => void = () => undefined;
 		state.captureExtract.mockImplementation(
 			() =>
@@ -67,7 +93,6 @@ describe("settled Board capture", () => {
 		const runtime = await Effect.runPromise(createFx());
 		const pending = Effect.runFork(runtime.capturePngFx);
 		scheduled.runNextFn();
-		expect(destroy).toHaveBeenCalledExactlyOnceWith(true);
 		expect(pending.pollUnsafe()).toBeUndefined();
 		await Effect.runPromise(runtime.closeFx);
 		expect(pending.pollUnsafe()).toBeDefined();
@@ -81,13 +106,11 @@ describe("settled Board capture", () => {
 		resolveEncodingFn("data:image/png;base64,late");
 		await Promise.resolve();
 		expect(pending.pollUnsafe()).toBe(result);
-		expect(destroy).toHaveBeenCalledExactlyOnceWith(true);
 		expect(scheduled.failureFn).not.toHaveBeenCalled();
 	});
-	it("releases a partial target when native extraction throws without poisoning the frame loop", async () => {
+	it("rejects a failed canvas copy without poisoning the frame loop", async () => {
 		const scheduled = useCaptureFramesFn();
-		const destroy = vi.spyOn(RenderTexture.prototype, "destroy");
-		const cause = new Error("native extraction failed");
+		const cause = new Error("native canvas copy failed");
 		state.captureExtract.mockImplementationOnce(() => {
 			throw cause;
 		});
@@ -95,21 +118,20 @@ describe("settled Board capture", () => {
 		const pending = Effect.runFork(runtime.capturePngFx);
 		scheduled.runNextFn();
 		const result = await Effect.runPromise(Fiber.await(pending));
-		if (!Exit.isFailure(result)) throw new Error("A failed extraction succeeded.");
+		if (!Exit.isFailure(result)) throw new Error("A failed canvas copy succeeded.");
 		expect(result.cause.reasons[0]).toMatchObject({
 			error: {
 				message: "The Board canvas could not be captured.",
 				cause,
 			},
 		});
-		expect(destroy).toHaveBeenCalledExactlyOnceWith(true);
 		expect(scheduled.failureFn).not.toHaveBeenCalled();
 		const retry = Effect.runFork(runtime.capturePngFx);
 		scheduled.runNextFn();
 		expect(await Effect.runPromise(Fiber.join(retry))).toBe("data:image/png;base64,captured");
 		await Effect.runPromise(runtime.closeFx);
 	});
-	it("waits through loading replacement, merge feedback, Board barrier and units color before extracting", async () => {
+	it("waits through loading replacement, merge feedback, Board barrier and units color before copying", async () => {
 		const scheduled = useCaptureFramesFn();
 		const actor = createDragActor(createItem("merge-target", 0));
 		const replacement = createDragActor(createItem("new-artwork", 0)).currentVisual;

@@ -25,21 +25,32 @@ export namespace GameDiagnosticLogRecordSchema {
 	export type Type = z.infer<typeof GameDiagnosticLogRecordSchema>;
 }
 
-export const GameDiagnosticSessionStartedDataSchema = z
-	.object({
-		applicationVersion: z.string().min(1),
-		packageId: z.string().min(1),
-		contentHash: z.string().min(1),
-		provenance: z.enum([
-			"official",
-			"community",
-		]),
-		serakki: z.string().min(1),
-		gameVersion: z.string().min(1),
-		restored: z.boolean(),
-		startedAt: z.iso.datetime(),
-	})
-	.strict();
+const sessionStartedSchema = z.object({
+	applicationVersion: z.string().min(1),
+	restored: z.boolean(),
+	startedAt: z.iso.datetime(),
+});
+
+export const GameDiagnosticSessionStartedDataSchema = z.union([
+	sessionStartedSchema
+		.extend({
+			packageId: z.string().min(1),
+			contentHash: z.string().min(1),
+			provenance: z.enum([
+				"official",
+				"community",
+			]),
+			serakki: z.string().min(1),
+			gameVersion: z.string().min(1),
+		})
+		.strict(),
+	sessionStartedSchema
+		.extend({
+			projectId: z.string().min(1),
+			projectRevision: z.number().int().nonnegative(),
+		})
+		.strict(),
+]);
 
 export const GameDiagnosticRuntimeCommittedDataSchema = z
 	.object({

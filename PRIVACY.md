@@ -1,6 +1,6 @@
 ---
 title: "Serakki Privacy Policy"
-version: "2026-10-04"
+version: "2026-10-06"
 description: "No tracking or telemetry. Local diagnostics and voluntary support explained."
 ---
 
@@ -41,17 +41,16 @@ Export Diagnostics in the application menu opens a save dialog and creates a ZIP
 The archive contains the following:
 
 - A manifest with the export time, application version, operating-system platform and release, CPU architecture, and display dimensions and scale factor.
-- Filtered support logs: timestamps, severity and technical summaries; for official games, session identifiers, game/package versions, gameplay events and performance or failure information needed to reproduce a problem. Session identifiers are not an account or a persistent player identifier.
-- If your last played game was an official game: its package identifier, version and content hash, plus its available save slots and backups. Saves contain gameplay progress and state.
-- If your last played game was a community game: only that classification is recorded in the manifest; community saves are not included.
+- Filtered support logs: timestamps, severity and technical summaries; for official games, community games and Editor Board sessions, session identifiers, game/package or project versions, gameplay events and performance or failure information needed to reproduce a problem. Session identifiers are not an account or a persistent player identifier.
+- The last played game's official/community classification, package identifier, version and content hash, plus its available save slots and backups. Saves contain gameplay progress and state; community saves may also contain authored game content.
 
 ## 6. What the standard export leaves out
 
-The standard ZIP does not include game packages or artwork/audio bundles, private Editor projects, community saves, detailed application logs, MCP tool logs or the local incident snapshot. It includes only the support-log files and official-game saves described above.
+The standard ZIP does not include game packages or artwork/audio bundles, private Editor project files, detailed application logs, MCP tool logs or the local incident snapshot. It includes the support-log files and last-played game saves described above, including community games.
 
-Detailed error bodies are omitted from the support log. Structured support events redact fields designated for email addresses, paths, project identifiers, credentials, tokens and raw errors. The export is designed for technical troubleshooting, not to collect contact details or sensitive personal data. This filtering is not a guarantee that every possible piece of personal information is removed. An archive may constitute personal data in my support records when associated with its sender.
+Detailed error bodies are omitted from the support log. Structured support events redact fields designated for email addresses, paths, project identifiers, credentials, tokens and raw errors. Community and Editor Board support logs can still contain authored Item and production Line names and identifiers, gameplay events and state; saves can contain authored game content. Excluding complete Editor project files does not remove this content from the technical evidence. The export is designed for technical troubleshooting, not to collect contact details or sensitive personal data. This filtering is not a guarantee that every possible piece of personal information is removed. An archive may constitute personal data in my support records when associated with its sender.
 
-Review files before sharing them. Detailed local logs or files you attach separately may contain filesystem paths, project content or other information that the standard export excludes. Do not send passwords, access tokens or unnecessary personal information.
+Review files before sharing them, including authored content in support logs and saves. Detailed local logs or files you attach separately may additionally contain filesystem paths, raw errors or complete project files that the standard export excludes. Do not send passwords, access tokens or unnecessary personal information.
 
 ## 7. Contact and voluntary support
 
@@ -73,7 +72,7 @@ Under the GDPR, the legal grounds depend on the request: legitimate interests in
 
 I may use OpenAI Codex to analyse standard diagnostic archives you voluntarily send me, solely to investigate technical problems and develop fixes. From your support submission, I provide only the diagnostic archive or relevant extracts from it. I do not provide your email or Discord correspondence, contact details, sender identity or other attachments, and I do not add information identifying you to the analysis.
 
-Standard diagnostic archives contain the filtered technical logs, application and system information, and available official-game saves described above. Session identifiers identify individual game sessions, not an account or a persistent player profile. The application creates the archive locally; exporting it does not automatically send anything to me or OpenAI.
+Standard diagnostic archives contain the filtered technical logs, application and system information, and available last-played game saves described above, including community games. Session identifiers identify individual game sessions, not an account or a persistent player profile. The application creates the archive locally; exporting it does not automatically send anything to me or OpenAI.
 
 I use a personal OpenAI account with contributions to model improvement enabled. With this setting, OpenAI may also use content processed through the account to improve and train its models under its applicable terms and data controls.
 

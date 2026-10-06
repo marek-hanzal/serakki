@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { Matrix, type RenderTexture } from "pixi.js";
+import { Matrix } from "pixi.js";
 import { vi } from "vitest";
 
 import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
@@ -33,7 +33,7 @@ const state = vi.hoisted(() => ({
 	present: vi.fn(),
 	textureClose: vi.fn(),
 	captureRender: vi.fn<() => void>(),
-	captureExtract: vi.fn<(options: { target: RenderTexture }) => Promise<string>>(),
+	captureExtract: vi.fn<() => Promise<string>>(),
 	identities: Array<unknown>(),
 	owners: new Map<string, unknown>(),
 }));
@@ -81,6 +81,14 @@ export const applicationControl: {
 	frames,
 };
 
+vi.mock("~/game-scene/fx/copyRenderedCanvasPngFx", () => ({
+	copyRenderedCanvasPngFx: () =>
+		Effect.tryPromise({
+			try: () => state.captureExtract(),
+			catch: (cause) => cause,
+		}),
+}));
+
 vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", () => ({
 	createApplicationOwnerFx: () =>
 		Effect.succeed({
@@ -92,9 +100,6 @@ vi.mock("~/tile-rendering/fx/createApplicationOwnerFx", () => ({
 				},
 				renderer: {
 					render: state.captureRender,
-					extract: {
-						base64: state.captureExtract,
-					},
 				},
 			},
 			stage: {
@@ -283,8 +288,11 @@ const game = {
 		return () => state.closed.push("transitions");
 	},
 } satisfies GameEngine;
-export const createFx = () =>
+export const createFx = (
+	onCaptureDiagnosticFn?: Parameters<typeof createMainRuntimeFx>[0]["onCaptureDiagnosticFn"],
+) =>
 	createMainRuntimeFx({
+		onCaptureDiagnosticFn,
 		dragThreshold: 6,
 		game,
 		host: document.createElement("div"),

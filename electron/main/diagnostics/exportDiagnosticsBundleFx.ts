@@ -46,7 +46,7 @@ const zipFilesFx = (files: AsyncZippable) =>
 		catch: (cause) => cause,
 	});
 
-/** Zips the already support-safe diagnostics plus saves for the last Official game. */
+/** Zips the already support-safe diagnostics plus saves for the last played game. */
 export const exportDiagnosticsBundleFx = Effect.fn("exportDiagnosticsBundleFx")(
 	({ diagnostics, display, saves, window }: exportDiagnosticsBundleFx.Props) =>
 		Effect.gen(function* () {
@@ -88,7 +88,7 @@ export const exportDiagnosticsBundleFx = Effect.fn("exportDiagnosticsBundleFx")(
 				readonly savedAt: string;
 				readonly slot: string;
 			}> = [];
-			if (lastGame?.provenance === "official") {
+			if (lastGame !== null) {
 				const directory = encodeGameProjectFileStemFn(lastGame.packageId);
 				for (const save of yield* saves.snapshotFx({
 					packageId: lastGame.packageId,

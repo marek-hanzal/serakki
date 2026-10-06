@@ -14,6 +14,7 @@ import { runBoardCommandBatchFx } from "~/editor-board/fx/runBoardCommandBatchFx
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
 
 export namespace createEditorBoardGameResourceFx {
 	export interface Dependencies {
@@ -254,7 +255,8 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 									"Editor Board could not load the current project revision.",
 								),
 							);
-						return yield* runBoardCommandBatchFx({
+						const initialSessionId = current.game.diagnosticSessionId;
+						const result = yield* runBoardCommandBatchFx({
 							project,
 							session: current.game,
 							commands,
@@ -307,6 +309,26 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 									}),
 								),
 						});
+						const evidence = toDiagnosticValueResultFn({
+							commands,
+							steps: result.steps,
+						});
+						yield* diagnostics.writeDiagnosticRecordFx({
+							category: [
+								"editor",
+								"board",
+							],
+							event: "board-command-batch-completed",
+							level: result.status === "success" ? "info" : "warning",
+							sessionId: current?.game.diagnosticSessionId,
+							data: {
+								initialSessionId: initialSessionId ?? null,
+								status: result.status,
+								evidence: evidence.value,
+								evidenceTruncated: evidence.truncated,
+							},
+						});
+						return result;
 					}),
 				);
 

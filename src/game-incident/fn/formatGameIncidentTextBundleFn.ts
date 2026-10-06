@@ -89,9 +89,17 @@ export const formatGameIncidentTextBundleFn = (
 		`- Captured: ${report.capturedAt}`,
 		`- Serakki application: ${identity.applicationVersion}`,
 		`- Session: ${identity.sessionId}`,
-		`- Package: ${identity.packageId}`,
-		`- Content hash: ${identity.contentHash}`,
-		`- Game version: ${identity.gameVersion}`,
+		...("packageId" in identity
+			? [
+					`- Package: ${identity.packageId}`,
+					`- Content hash: ${identity.contentHash}`,
+					`- Game version: ${identity.gameVersion}`,
+					`- Serakki writer: ${identity.serakkiVersion}`,
+				]
+			: [
+					`- Editor project: ${identity.projectId}`,
+					`- Project revision: ${identity.projectRevision}`,
+				]),
 		`- Restored save: ${identity.restored ? "yes" : "no"}`,
 		...(failure === null
 			? [

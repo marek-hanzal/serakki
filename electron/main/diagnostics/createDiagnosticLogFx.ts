@@ -46,17 +46,13 @@ export namespace DiagnosticLog {
 		readonly bytes: Uint8Array;
 	}
 
-	export type LastGame =
-		| {
-				readonly provenance: "official";
-				readonly packageId: string;
-				readonly contentHash: string;
-				readonly version: string;
-				readonly serakki: string;
-		  }
-		| {
-				readonly provenance: "community";
-		  };
+	export interface LastGame {
+		readonly provenance: "official" | "community";
+		readonly packageId: string;
+		readonly contentHash: string;
+		readonly version: string;
+		readonly serakki: string;
+	}
 }
 
 const MAX_FILE_BYTES = 5 * 1_024 * 1_024;
@@ -70,28 +66,26 @@ const sensitiveDiagnosticKeys = new Set([
 	"message",
 	"path",
 	"projectid",
+	"commitprojectid",
+	"pathname",
 	"root",
 	"secret",
 	"stack",
 	"token",
 ]);
 
-const LastGameSchema = z.discriminatedUnion("provenance", [
-	z
-		.object({
-			provenance: z.literal("official"),
-			packageId: z.string().min(1),
-			contentHash: z.string().min(1),
-			version: z.string().min(1),
-			serakki: z.string().min(1),
-		})
-		.strict(),
-	z
-		.object({
-			provenance: z.literal("community"),
-		})
-		.strict(),
-]);
+const LastGameSchema = z
+	.object({
+		provenance: z.enum([
+			"official",
+			"community",
+		]),
+		packageId: z.string().min(1),
+		contentHash: z.string().min(1),
+		version: z.string().min(1),
+		serakki: z.string().min(1),
+	})
+	.strict();
 
 const redactDiagnosticValueFn = (value: DiagnosticValue, key?: string): DiagnosticValue => {
 	if (key !== undefined && sensitiveDiagnosticKeys.has(key.toLowerCase())) return "<redacted>";
@@ -171,10 +165,6 @@ const writeApplicationRecordFn = (logger: Logger, record: ApplicationLogRecordSc
 
 const readLastGameFn = (record: DiagnosticRecord): DiagnosticLog.LastGame | undefined => {
 	if (record.event !== "session-started") return undefined;
-	if (record.data?.provenance === "community")
-		return {
-			provenance: "community",
-		};
 	const candidate = {
 		provenance: record.data?.provenance,
 		packageId: record.data?.packageId,
@@ -262,7 +252,6 @@ export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")((directo
 		});
 		const logger = getLogger("serakki");
 		const applicationLogger = getLogger("serakkiApplication");
-		const officialSessions = new Set<string>();
 		const lastGamePath = join(directoryPath, DiagnosticLogFiles.lastGame);
 		let closed = false;
 
@@ -274,14 +263,7 @@ export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")((directo
 					const lastGame = readLastGameFn(record);
 					if (lastGame !== undefined)
 						writeFileSync(lastGamePath, `${JSON.stringify(lastGame, null, 2)}\n`);
-					if (record.sessionId === undefined) return;
-					if (record.event === "session-started") {
-						if (record.data?.provenance !== "official") return;
-						officialSessions.add(record.sessionId);
-					} else if (!officialSessions.has(record.sessionId)) return;
 					writeRecordFn(logger, sanitizeDiagnosticRecordFn(record));
-					if (record.event === "session-ended" && record.sessionId !== undefined)
-						officialSessions.delete(record.sessionId);
 				}),
 			writeEditorMcpFx: (record) =>
 				Effect.try(() => {

@@ -205,7 +205,7 @@ logging for security; the owner confirms no access to those logs.
 The standard menu export is owned by
 [`exportDiagnosticsBundleFx.ts`](../electron/main/diagnostics/exportDiagnosticsBundleFx.ts):
 a user-chosen local ZIP containing a technical manifest, filtered support logs and
-saves/backups for the last played official game. Community saves, Serapack bytes,
+saves/backups for the last played game, including community games. Serapack bytes,
 Editor projects, detailed application/MCP logs and local incident snapshots are
 excluded. [`createDiagnosticLogFx.ts`](../electron/main/diagnostics/createDiagnosticLogFx.ts)
 owns the export whitelist, bounded local rotation and structured-field redaction.
