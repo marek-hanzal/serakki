@@ -35,6 +35,16 @@
 										},
 										"placement": "drop",
 										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "kyzzcr48eoouxuhx2785j5qc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
 									}
 								]
 							}
@@ -91,7 +101,30 @@
 				},
 				"action": "consume",
 				"effect": "replace",
-				"result": "z9i33cpmry9ggs6m43r35enr"
+				"result": "z9i33cpmry9ggs6m43r35enr",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kyzzcr48eoouxuhx2785j5qc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				]
 			}
 		],
 		"lifetime": {

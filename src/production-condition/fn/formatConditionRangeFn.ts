@@ -1,0 +1,10 @@
+import type { RangeSchema } from "~/production-condition/schema/RangeSchema";
+
+/** Presents authored inclusive bounds, including an empty range while editing a draft. */
+export const formatConditionRangeFn = ({
+	min,
+	max,
+}: Pick<RangeSchema.Type, "min" | "max">): string => {
+	if (min === undefined) return max === undefined ? "—" : `≤ ${max}`;
+	return max === undefined ? `≥ ${min}` : `${min}–${max}`;
+};

@@ -5,6 +5,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { whenFx } from "~/production-condition/fx/whenFx";
 
 const config = GameConfigSchema.parse({
@@ -220,3 +221,125 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 		rejected: false,
 	});
 });
+
+it.each([
+	{
+		quantity: 0,
+		bounds: {
+			max: 0,
+		},
+		accepted: true,
+	},
+	{
+		quantity: 1,
+		bounds: {
+			max: 0,
+		},
+		accepted: false,
+	},
+	{
+		quantity: 0,
+		bounds: {
+			min: 0,
+		},
+		accepted: true,
+	},
+	{
+		quantity: 0,
+		bounds: {
+			min: 2,
+		},
+		accepted: false,
+	},
+	{
+		quantity: 1,
+		bounds: {
+			min: 2,
+		},
+		accepted: false,
+	},
+	{
+		quantity: 2,
+		bounds: {
+			min: 2,
+		},
+		accepted: true,
+	},
+	{
+		quantity: 7,
+		bounds: {
+			min: 2,
+		},
+		accepted: true,
+	},
+	{
+		quantity: 1,
+		bounds: {
+			max: 2,
+		},
+		accepted: true,
+	},
+	{
+		quantity: 2,
+		bounds: {
+			max: 2,
+		},
+		accepted: true,
+	},
+	{
+		quantity: 3,
+		bounds: {
+			max: 2,
+		},
+		accepted: false,
+	},
+])(
+	"evaluates one-sided count bounds inclusively at $quantity matching items with $bounds",
+	({ quantity, bounds, accepted }) => {
+		const when = RangeSchema.parse({
+			type: "range",
+			query: {
+				distance: "far",
+				selector: {
+					type: "item",
+					itemUid: "tree",
+				},
+			},
+			...bounds,
+		});
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				for (let index = 0; index < quantity; index++) {
+					yield* placeItemFx({
+						id: `tree-${index}`,
+						itemUid: "tree",
+						location: {
+							scope: "board",
+							space: 0,
+							position: {
+								x: index,
+								y: 0,
+							},
+						},
+					});
+				}
+				return yield* whenFx({
+					origin: {
+						scope: "board",
+						space: 0,
+						position: {
+							x: 5,
+							y: 5,
+						},
+					},
+					when,
+				});
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+		expect(result).toBe(accepted);
+	},
+);

@@ -881,22 +881,35 @@
 					"description": "Identifies this condition as an inclusive item-query quantity range check."
 				},
 				"min": {
-					"description": "The smallest item quantity accepted by this condition.",
+					"description": "The smallest item quantity accepted; omitted means no lower bound.",
 					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
 				},
 				"max": {
-					"description": "The largest item quantity accepted by this condition.",
+					"description": "The largest item quantity accepted; omitted means no upper bound.",
 					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
 				}
 			},
 			"required": [
 				"query",
-				"type",
-				"min",
-				"max"
+				"type"
 			],
 			"additionalProperties": false,
-			"description": "A condition that checks an item query against an inclusive quantity range."
+			"description": "An inclusive item-query count range with at least one bound. Omitted bounds are unbounded. Canonical validation requires max >= min when both are present.",
+			"anyOf": [
+				{
+					"required": [
+						"min"
+					]
+				},
+				{
+					"required": [
+						"max"
+					]
+				}
+			],
+			"x-serakki-canonical-validation": [
+				"count-range-bound-ordering"
+			]
 		},
 		"outcome.rule.DisableSchema": {
 			"type": "object",

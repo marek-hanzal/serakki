@@ -45,7 +45,9 @@ export const whenFx = Effect.fn("whenFx")(function* ({ origin, when }: whenFx.Pr
 				type: TypeSchema.enum.Range,
 			},
 			({ max, min }) => {
-				return quantity >= min && quantity <= max;
+				return (
+					(min === undefined || quantity >= min) && (max === undefined || quantity <= max)
+				);
 			},
 		)
 		.exhaustive();

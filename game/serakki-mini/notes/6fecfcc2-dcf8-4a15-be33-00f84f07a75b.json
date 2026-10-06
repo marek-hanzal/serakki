@@ -1,17 +1,19 @@
 {
-	"content": "# Serakki Mini — další ekonomická vrstva a odložená obnova\n\nRozpracované směry k diskusi, 5. 10. 2026. Úvodní batůžek, čtyři nástroje, konečné zdroje a startovní mapa už jsou implementované; jejich aktuální stav je v poznámce Serakki Mini — dohoda a aktuální stav.\n\n## Další návrh, zatím neimplementovat\n\nPrkna už slouží na tyčky, louče a jablka na tyčce; první další použití opracovaného kamene a způsob získání prvních budov zatím vybrat. Budovy mají podporovat objevování a experimentování přísunem materiálů; vybrané ruční recepty zůstávají alternativní cestou. Žádný tvrdý globální townhall gating velké Serakki.\n\nArchitekt, jeho upgrady a konkrétní blueprinty jsou kandidát na srozumitelný postup. Počet artworků neurčuje počet potřebných herních tierů. Rozestavěné budovy mohou přijímat materiály postupnými merges a měnit stav; lokální přítomnost budovy může tvořit přirozenou podmínku. Přidat jíl/cihly a kov jen tehdy, když přinesou zajímavé nové kombinace a použití. Konkrétní budovy, náklady a recepty ještě nejsou schválené.\n\n## Běžná obnova zdrojů — odložená\n\nZdroje při běžné těžbě ubývají a po čtvrtém použití zmizí. Obecnou obnovu (např. výsadbu stromů nebo nové ložisko) nyní nepřidáváme; konkrétní cesta ještě není vybraná.\n\nVýslovně schválená výjimka je už implementovaný vtip Stone Excalixe: sekera se zasekne do existujícího ložiska, krumpáč ji vrátí a ložisko dostane plných 4 Units. Reset je odměna za objevení kombinace. Podobné opakovatelné vtipy a zkratky jsou obecný směr Mini; nepovažovat je za chybu přesné ekonomiky.\n\nPři navazujícím návrhu vyřešit běžnou obnovu tak, aby nevyžadovala poslední kus vyčerpané suroviny. Excalixe funguje pouze s existujícím ložiskem; již zmizelé ložisko sama nevrátí. Chybějící obecná obnova je zatím známý obsahový limit, ne požadavek teď přidávat další mechaniku.\n\n## Další vrstvy\n\nDungeony a puzzle jsou zásadní druhá vrstva. Ve velké Serakki už jsou barevné koule, prázdné i obsazené podstavce a zavřená/otevřená brána. Potvory můžeme řešit směrovým merge se speciálním předmětem, kořistí a intervalovým pohybem. Skutečné switche nebo blokování průchodu plotem nepředpokládat bez ověření možností enginu. Finální monument/portál a jeho stavební stavy zůstávají otevřenou volbou.",
+	"content": "# Serakki Mini — otevřené návrhy a odložená obnova\n\nTato poznámka obsahuje směry k další dohodě, nikoli implementační zadání. Hotové recepty jsou v tematických poznámkách.\n\n## Další ekonomická vrstva za portálem\n\nRozestavět Homeland pro první budovy a produkční řetězce. Konkrétní budovy, náklady a blueprinty nejsou schválené. Budovy mají pomáhat s přísunem materiálů; část ručních merge zůstane alternativou. Žádný tvrdý globální townhall gating jako ve velké Serakki.\n\nArchitekt a jeho upgrady jsou kandidát na zpřístupňování blueprintů. Přítomnost budovy v řetězci může být přirozená podmínka. Jíl/cihly nebo kov přidat, až přinesou zajímavé kombinace; množství artworku neurčuje počet herních tierů. Stone Block už lze krumpáčem vrátit na Stone, jeho stavební použití ještě není vybrané.\n\n## Běžná obnova zdrojů — odložená\n\nTree a Stone Outcrop se běžnou těžbou vyčerpají po 4 použitích. Výsadbu stromů ani vznik nového ložiska zatím neimplementovat. Budoucí cesta nesmí vyžadovat poslední kus suroviny, který už mohl hráč spotřebovat.\n\nStone Excalixe je schválená opakovatelná výjimka: obnoví existující ložisko na 4 Units, ale již zmizelé ložisko nevrátí. Reset nebo jiná zkratka jsou odměna za objev, přesná ekonomika není cíl.\n\n## Dungeony, puzzle a finále\n\nDungeony a puzzle jsou zásadní další vrstva: odměna, odemknutí nebo postup k finálnímu cíli. Potvoru lze porazit speciálním předmětem přes merge; pohyblivé entity mohou předměty sebrat nebo vydat kořist. Pro ploty, branky a switche nejdřív ověřit potřebnou logiku enginu.\n\nFinální monument nebo nadportál a například šest konzistentních stavebních stavů zůstávají otevřenou volbou. Tutorialový portál není tento finální cíl. Easter eggy navrhuje hlavně autor; nové nápady mu nabídnout.\n\n## Další nevyřešené použití\n\n- Animal Bones a Charred Game Meat: zatím pasivní bez dalších receptů.\n- Dirty Feather Duster: lze spálit, očištění není navržené.\n- Corruption: zatím bez očisty; dopady a případné protiopatření domluvit.\n- Well Fed Roasted Magpie: připravený Artwork, žádný Item nebo merge.\n- Bucket With Ice: pasivní Item v katalogu, mimo start a bez získávacího nebo interakčního řetězce.\n- Hráčská úvodní instrukce/úkol a výsledný herní cíl dosud nedotažené; meta.introduction zatím obsahuje pracovní text.",
 	"itemUids": [
 		"vcivubq9aqitet35qge1dje4",
 		"mfdfdpexfx7pfgxs7erclzuc",
-		"ny4pcki0ul2d2jy2gr6icue8",
-		"djk61p51hmr1p93h07wb6968",
-		"fnlr8b78q85rtg38z9uh89wb",
-		"la7ai7nm3j7rq98as7tsc73p",
 		"zojl8egm3z7vx5k01ufugjft",
-		"v7itehpyrxop89t4hhpyz2z7",
-		"tx35xndd2lzxk5f1p3l4a5r6"
+		"la7ai7nm3j7rq98as7tsc73p",
+		"vwdxddcg2jguxo972y5sacft",
+		"vk3npczykm7kes9ixza7ddbc",
+		"i9r8e3ithirhn2zcraipnopz",
+		"ac8vdqdycvqrh429oez74bbh",
+		"w991x2bd6yo20vbgmndlsl80"
 	],
-	"resourceUids": [],
+	"resourceUids": [
+		"xeo8vju5c1nmq18ckw8ub796"
+	],
 	"createdAtMs": 1791223830705,
-	"updatedAtMs": 1791239031509
+	"updatedAtMs": 1791271708152
 }

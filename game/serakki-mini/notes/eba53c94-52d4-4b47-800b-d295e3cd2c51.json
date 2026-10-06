@@ -1,15 +1,19 @@
 {
-	"content": "# Serakki Mini — Dirty Feather Duster\n\nČisté Feather Duster použité na Bio-Waste se zašpiní: původní smetátko se spotřebuje, vedle Bio-Waste vypadne jedno Dirty Feather Duster. Bio-Waste zůstane. Je to neúspěšný pokus uklidit těžkou špínu.\n\n- Item Dirty Feather Duster: `i9r8e3ithirhn2zcraipnopz`.\n- Artwork Mini: `lmf07tt6l0o42lm22vf3tm2f`, název Dirty Feather Duster.\n- Zdroj Artwork hlavní Serakki: `zsp9ed5iztsy3n3te5qf0t7e` (Poop Soiled Feather Duster), převzaty stejné AVIF bytes.\n- Dirty Feather Duster → Burning Campfire: smetátko se spotřebuje a vedle ohniště vypadne 1 Loose Ash. Hořící ohniště si zachová instanci i zbývající čas; neuhasí se ani se neprodlouží jeho hoření.\n- Špinavé smetátko nemá Units, Lifetime ani úklidové merge. Způsob očištění zatím nezadaný.\n- Čisté Feather Duster → Clutter / Loose Ash: cíl odstranit, zachovat stejné čisté smetátko, bez dalších výstupů. Corruption nemá úklidový merge.\n\nVizuálně ověřený subjekt, nativní alfa 1254 × 1254. Import se projevil v MCP automaticky.",
+	"content": "# Serakki Mini — smetátko a úklid\n\n- Feather → Wooden Stick: spotřebovat peří i tyčku, vydat 1 Feather Duster.\n- Feather Duster → Clutter / Loose Ash: odstranit cíl bez výstupu, zachovat stejný čistý nástroj.\n- Feather Duster → Bio-Waste: hovno zůstane, čisté smetátko se spotřebuje a vedle cíle vznikne 1 Dirty Feather Duster. Je to neúspěšný pokus uklidit těžkou špínu.\n- Dirty Feather Duster → Campfire Burning: špinavé smetátko spotřebovat, vydat 1 Loose Ash. Ohniště zachová přesnou instanci a zbývající čas.\n- Špinavé smetátko nic neuklízí a nemá Units ani Lifetime. Způsob očištění není zadaný.\n- Corruption nemá žádný úklidový merge.\n\nDirty Feather Duster používá Artwork Mini lmf07tt6l0o42lm22vf3tm2f převzatý z hlavní Serakki zsp9ed5iztsy3n3te5qf0t7e. Název v Mini je obecný, ne Poop Soiled. Likvidace samotného Bio-Waste ohněm a hašení popelem jsou v poznámce loučí a ohniště.",
 	"itemUids": [
-		"i9r8e3ithirhn2zcraipnopz",
+		"kyzzcr48eoouxuhx2785j5qc",
+		"tq07vy6zkci0f62jifltrg9b",
 		"p6q15wrnq6xhioq021b0sy9t",
+		"i9r8e3ithirhn2zcraipnopz",
+		"d95ia1wikdp4qcrv34rnktr8",
+		"jqdx2ous07lj9wny51zw99rh",
 		"flf9lqonxme3rftvrncb93yy",
 		"tp2czz8817ofrev1taxyho6f",
-		"jqdx2ous07lj9wny51zw99rh"
+		"ac8vdqdycvqrh429oez74bbh"
 	],
 	"resourceUids": [
 		"lmf07tt6l0o42lm22vf3tm2f"
 	],
 	"createdAtMs": 1791269669702,
-	"updatedAtMs": 1791270401068
+	"updatedAtMs": 1791271302036
 }

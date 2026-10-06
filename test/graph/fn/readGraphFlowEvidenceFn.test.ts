@@ -43,6 +43,16 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 											max: 3,
 											query: queryFn("input", "near"),
 										},
+										{
+											type: "range",
+											min: 2,
+											query: queryFn("input", "far"),
+										},
+										{
+											type: "range",
+											max: 10,
+											query: queryFn("plague", "far"),
+										},
 									],
 								},
 							],
@@ -149,7 +159,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 		"input [item:input]; distance=close; ×2–4; mode=reserve; units cost=3; paid by=self",
 	);
 	expect(text).toContain(
-		"Operation rule 1: runtime adjustment=-0.2s when ALL (Plague [item:plague]; distance=self; quantity = 0) AND (input [item:input]; distance=near; quantity in 1–3 inclusive)",
+		"Operation rule 1: runtime adjustment=-0.2s when ALL (Plague [item:plague]; distance=self; quantity = 0) AND (input [item:input]; distance=near; quantity in 1–3 inclusive) AND (input [item:input]; distance=far; quantity ≥ 2) AND (Plague [item:plague]; distance=far; quantity ≤ 10)",
 	);
 	expect(text).toContain("Output set 1/2; relative weight=7");
 	expect(text).toContain(

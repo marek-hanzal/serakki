@@ -21,23 +21,51 @@ export const RangeSchema = z
 		/**
 		 * Smallest item quantity accepted by this condition.
 		 */
-		min: NonNegativeIntegerSchema.describe(
-			"The smallest item quantity accepted by this condition.",
+		min: NonNegativeIntegerSchema.optional().describe(
+			"The smallest item quantity accepted; omitted means no lower bound.",
 		),
 		/**
 		 * Largest item quantity accepted by this condition.
 		 */
-		max: NonNegativeIntegerSchema.describe(
-			"The largest item quantity accepted by this condition.",
+		max: NonNegativeIntegerSchema.optional().describe(
+			"The largest item quantity accepted; omitted means no upper bound.",
 		),
 	})
 	.strict()
-	.refine((value) => value.max >= value.min, {
-		message: "max must be greater than or equal to min",
+	.refine((value) => value.min !== undefined || value.max !== undefined, {
+		message: "Provide at least one count bound.",
+		path: [
+			"min",
+		],
 	})
+	.refine(
+		(value) => value.min === undefined || value.max === undefined || value.max >= value.min,
+		{
+			message: "max must be greater than or equal to min",
+			path: [
+				"max",
+			],
+		},
+	)
 	.meta({
 		id: "when.RangeSchema",
-		description: "A condition that checks an item query against an inclusive quantity range.",
+		description:
+			"An inclusive item-query count range with at least one bound. Omitted bounds are unbounded. Canonical validation requires max >= min when both are present.",
+		anyOf: [
+			{
+				required: [
+					"min",
+				],
+			},
+			{
+				required: [
+					"max",
+				],
+			},
+		],
+		"x-serakki-canonical-validation": [
+			"count-range-bound-ordering",
+		],
 	});
 
 export type RangeSchema = typeof RangeSchema;

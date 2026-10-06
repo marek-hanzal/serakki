@@ -77,8 +77,7 @@
 									"distance": "far"
 								},
 								"type": "range",
-								"min": 6,
-								"max": 9999
+								"min": 6
 							}
 						],
 						"type": "disable"

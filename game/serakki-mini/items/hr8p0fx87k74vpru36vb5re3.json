@@ -75,6 +75,16 @@
 										},
 										"placement": "drop",
 										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "kyzzcr48eoouxuhx2785j5qc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
 									}
 								]
 							}
@@ -91,7 +101,30 @@
 				},
 				"action": "consume",
 				"effect": "replace",
-				"result": "z9i33cpmry9ggs6m43r35enr"
+				"result": "z9i33cpmry9ggs6m43r35enr",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kyzzcr48eoouxuhx2785j5qc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				]
 			}
 		],
 		"interval": {
@@ -115,8 +148,38 @@
 						"rules": [],
 						"roll": [
 							{
-								"type": "chance",
-								"chance": 0.04,
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "31add2cd-e0d8-438c-8500-3bb0c636833b",
+				"title": "Ask For A Feather",
+				"description": "Ask politely. The magpie shares a feather.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 1000,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
 								"outcome": [
 									{
 										"type": "item",
@@ -126,16 +189,6 @@
 											"max": 1
 										},
 										"placement": "drop",
-										"rules": []
-									}
-								]
-							},
-							{
-								"type": "guaranteed",
-								"outcome": [
-									{
-										"type": "move",
-										"distance": "close",
 										"rules": []
 									}
 								]

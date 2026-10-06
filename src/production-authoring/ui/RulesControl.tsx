@@ -37,7 +37,8 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import type { ReactNode } from "react";
 import type { ActionMenuOption } from "~/ui/ui/ActionMenu";
-import { QuantityFields } from "~/production-authoring/ui/QuantityControl";
+import { ConditionRangeControl } from "~/production-authoring/ui/ConditionRangeControl";
+import { formatConditionRangeFn } from "~/production-condition/fn/formatConditionRangeFn";
 import { EditorCollectionOption } from "~/editor-control/ui/EditorCollectionOption";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
@@ -265,7 +266,7 @@ const readConditionSummaryFn = (
 			{
 				type: "range",
 			},
-			({ min, max }) => `${querySummary} · ${min}–${max}`,
+			(range) => `${querySummary} · ${formatConditionRangeFn(range)}`,
 		)
 		.exhaustive();
 };
@@ -379,28 +380,12 @@ const WhenControl = ({
 						type: "range",
 					},
 					(when) => (
-						<div className="grid grid-cols-2 gap-3">
-							<QuantityFields
-								minimumError={readEditorFormValidationErrorFn(
-									validationIssues,
-									"min",
-								)}
-								maximumError={readEditorFormValidationErrorFn(
-									validationIssues,
-									"max",
-								)}
-								minimumLabel={translator.textFn("Minimum count")}
-								maximumLabel={translator.textFn("Maximum count")}
-								minimumValue={0}
-								value={when}
-								onChangeFn={(range) =>
-									onChangeFn({
-										...when,
-										...range,
-									})
-								}
-							/>
-						</div>
+						<ConditionRangeControl
+							minimumError={readEditorFormValidationErrorFn(validationIssues, "min")}
+							maximumError={readEditorFormValidationErrorFn(validationIssues, "max")}
+							value={when}
+							onChangeFn={onChangeFn}
+						/>
 					),
 				)
 				.exhaustive()}

@@ -60,7 +60,11 @@ const rulesFn = (
 					{
 						type: "range",
 					},
-					({ min, max }) => `quantity in ${min}–${max} inclusive`,
+					({ min, max }) => {
+						if (min === undefined) return `quantity ≤ ${max}`;
+						if (max === undefined) return `quantity ≥ ${min}`;
+						return `quantity in ${min}–${max} inclusive`;
+					},
 				)
 				.exhaustive();
 			return `(${queryFn(condition.query, nodes)}; ${comparison})`;

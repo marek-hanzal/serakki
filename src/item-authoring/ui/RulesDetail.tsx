@@ -1,3 +1,4 @@
+import { formatConditionRangeFn } from "~/production-condition/fn/formatConditionRangeFn";
 import { GitBranch } from "lucide-react";
 import { match } from "ts-pattern";
 import type { RuleSchema } from "~/production-line/schema/RuleSchema";
@@ -100,7 +101,7 @@ const WhenDetail = ({
 			},
 			(condition) => (
 				<>
-					<Tx label="Count range" /> · {condition.min}–{condition.max}
+					<Tx label="Count range" /> · {formatConditionRangeFn(condition)}
 				</>
 			),
 		)

@@ -96,6 +96,42 @@
 					}
 				],
 				"rules": []
+			},
+			{
+				"uid": "4c95314c-6dee-4f54-8757-664f740ce2d2",
+				"title": "Ask For A Feather",
+				"description": "Ask politely. The magpie shares a feather.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 1000,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kyzzcr48eoouxuhx2785j5qc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
 			}
 		]
 	}
