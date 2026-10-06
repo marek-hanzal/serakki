@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "rl33mllo3lzgmbu70qkpuzgr",
+		"title": "Tucked-In Castle Porter",
+		"description": "His terrifying secret: he wanted a blanket and an early night.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gymd7251icuk7b7ujg80tavl",
+				"cqdb5wzr5e4566k5fvfflq8t"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

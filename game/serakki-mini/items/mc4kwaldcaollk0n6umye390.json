@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mc4kwaldcaollk0n6umye390",
+		"title": "Cistern Survey Tablet",
+		"description": "A clay survey of old waterworks. Its channels continue into the Abandoned Mine. The Archaeologist can trace the route without consuming this tablet.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"iu3kj2bqxgqn7bief56wjoxb"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

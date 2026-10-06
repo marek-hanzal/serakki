@@ -84,6 +84,105 @@
 				],
 				"effect": "replace",
 				"result": "b54m10bpto2i8hsmwoglsh92"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "w6vq9yw5xx4jtckgszv6g4yg"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "qumkdyy8xizwhvs28mdouy8v"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "g5xr7si72tau7ne19ybe1npc"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "saa0hmaif7v8sptzi3tarn4c"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ou6ad00ngc8fb2s7xvp98zxk"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "zul81uz6tmkp4rhajb389zdn"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "dsv7h2jmas38me5mod3w1mu9"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "wl5s2jkr5jf009rl3rglra5d"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "zo3lsvdn9wam6cbk49x77h86"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "h4l5smwktzfwqo5kkytlx7d3"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "exf9niinqvdb9gox8v48orx4"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "r7iubq0y4knwac5bjln17kh1"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "u4gcqmxkqlzteew40jyq1xcr"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "nlghiey9a334j7of20ygiu0d"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "e9h68shsjlncc2veti2p63z7"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "tn84hjsqq8n0ed5nohdhbq2g"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "u68za6p176hgc0ltu03jdksl"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "je6nlz69j9i0l0zqlqnjyc3q"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "zsl5kqodrvb2k04zkg2w3zy9"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "kflup7b54l081rc4q4ibolls"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ze16jvupjjpydaypjtjgxs6m"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "yxd3osfum1pgz7jk9x6syktb"
 			}
 		],
 		"maxQueueSize": 1,

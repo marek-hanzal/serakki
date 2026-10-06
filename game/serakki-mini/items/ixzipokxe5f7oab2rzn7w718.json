@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ixzipokxe5f7oab2rzn7w718",
+		"title": "Unfocused Silver Mirror",
+		"description": "Silver reflects the world, but this old projection rig needs a lens before a star chart will line up. Fit the blue lens into its ring.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bzbvejwvbepcplel6ei8vp1t"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

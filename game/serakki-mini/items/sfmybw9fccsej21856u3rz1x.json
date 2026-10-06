@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "sfmybw9fccsej21856u3rz1x",
+		"title": "Off-Duty Castle Porter",
+		"description": "The key is handed over. His shift ended three centuries ago.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gymd7251icuk7b7ujg80tavl"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

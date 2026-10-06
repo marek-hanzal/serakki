@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "oju5flryf8acnzh1kla3b99r",
+		"title": "Strange Fossil Slab",
+		"description": "A curled outline hides under the stone. Place this slab onto the Fossil Preparation Table, then use a chisel and a brush.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rb6fwmlkfg6ny27zpqrhqp3e"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vlqq4wwdsichj8pxxx4qlmm4"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "ze16jvupjjpydaypjtjgxs6m"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

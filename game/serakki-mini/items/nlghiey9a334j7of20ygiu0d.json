@@ -1,0 +1,100 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "nlghiey9a334j7of20ygiu0d",
+		"title": "Dormant Gallery Portal",
+		"description": "An empty arch, waiting for the light of an orb seated in the old stonework.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xbci0rm01we19m5utl85d7yw"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 1000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "vbxg9chfxu55cmjgvua62qzn",
+				"title": "Absorb The Seated Orb",
+				"artwork": "qv7ymqkh041lnwc2sugn6fqo",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "nlghiey9a334j7of20ygiu0d"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "glpewnsqqy0osxts2j75quvu"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xt0kdq8l14ychslboxgxwtvf",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "wl5s2jkr5jf009rl3rglra5d",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

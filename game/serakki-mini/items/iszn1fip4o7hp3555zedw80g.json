@@ -1,0 +1,672 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "iszn1fip4o7hp3555zedw80g",
+		"title": "Archaeologist",
+		"description": "Bring recovered surveys and relics here to reveal the next forgotten place. Each three-second expedition returns its clue. Keep clues to restore missing entrances; their rooms retain everything you changed.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hcrrrq8dh7gmtfcya6z35j00"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "u168q7j5ihmoc6k1odui3gdf",
+				"title": "Trace The Ruined Observatory",
+				"artwork": "z5r0dii13tqm1r2jssc8avlc",
+				"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "pz24h2xjelsaayvwauha3bsq"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "pajqk8h3a7ormf8no4dnie3d",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "pz24h2xjelsaayvwauha3bsq"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "pajqk8h3a7ormf8no4dnie3d"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "pajqk8h3a7ormf8no4dnie3d"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "s3ktszyu8yfmgjrooyomsnwk",
+				"title": "Trace The Overgrown Shrine",
+				"artwork": "yaucs6ujz5h4vtwwseyaj0ws",
+				"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "cmi9xu6fuz8758zl3rc9oh2f"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "q0lku9x86y32q801n8cm8mwj",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cmi9xu6fuz8758zl3rc9oh2f"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "q0lku9x86y32q801n8cm8mwj"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "q0lku9x86y32q801n8cm8mwj"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "mmo87xbzcpkn15vsxmpqapqi"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "mmo87xbzcpkn15vsxmpqapqi"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "t9qj3bg2aky76vrg6lcg84nn"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "t9qj3bg2aky76vrg6lcg84nn"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "lrl4norhxesbyg3yvx2rlwju",
+				"title": "Trace The Sunken Cistern",
+				"artwork": "ybn6o91nfymlezjin6b797qm",
+				"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "o90qivvswjqw64fz97uvrflr"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kqvmlurf1rvr5s476uwa1jma",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "o90qivvswjqw64fz97uvrflr"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "kqvmlurf1rvr5s476uwa1jma"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "kqvmlurf1rvr5s476uwa1jma"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "ec4zy6qusynla09ct9j876dx",
+				"title": "Trace The Abandoned Mine",
+				"artwork": "m3ykyimbh3jvodugon1cqec2",
+				"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "mc4kwaldcaollk0n6umye390"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "zsphlpeasn7zdjijechhq66l",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "mc4kwaldcaollk0n6umye390"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "zsphlpeasn7zdjijechhq66l"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "zsphlpeasn7zdjijechhq66l"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "jbu4vxagglsupgx2gpw3f8o0",
+				"title": "Trace The Forgotten Library",
+				"artwork": "cx5lypa71so27xu8k9xgi6l8",
+				"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "rqusx3k88yb2z1ta63fjsu6v"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xpyhxvuzl9qydi2aebpnldw8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "rqusx3k88yb2z1ta63fjsu6v"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "xpyhxvuzl9qydi2aebpnldw8"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "xpyhxvuzl9qydi2aebpnldw8"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "k5g6qfols90r1rbqlbjupsxb",
+				"title": "Trace The Haunted Castle",
+				"artwork": "tgbgsc1ln5fqqlheefugx4mx",
+				"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "umz6u56az3xyx4lhjt6doks1"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "njlpjy4rrbdxi07ersu508b0",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "umz6u56az3xyx4lhjt6doks1"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "njlpjy4rrbdxi07ersu508b0"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "njlpjy4rrbdxi07ersu508b0"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			}
+		]
+	}
+}

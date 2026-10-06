@@ -8,7 +8,7 @@
 		"id": "serakki-mini",
 		"title": "Serakki Mini",
 		"runtime": "mini",
-		"introduction": "Blah blah blah",
+		"introduction": "Open your backpack, experiment with what you find, and discover a way through the boarded gateway.",
 		"board": {
 			"width": 15,
 			"height": 9
@@ -68,6 +68,11 @@
 					"x": 2,
 					"y": 1,
 					"itemUid": "ne8x68xsxv4ioy613xnhhg8p"
+				},
+				{
+					"x": 5,
+					"y": 1,
+					"itemUid": "mobfnashzmnya5hyhc1rkik1"
 				}
 			],
 			"uid": "1ddb68e4-065e-4d57-8430-41505811798c",
@@ -96,10 +101,538 @@
 					"x": 9,
 					"y": 4,
 					"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "e5q441m1zarxzufguenz2tzk"
+				},
+				{
+					"x": 7,
+					"y": 2,
+					"itemUid": "p579j88mkmg0an0nij1qhlsn"
+				},
+				{
+					"x": 3,
+					"y": 0,
+					"itemUid": "n0e8pyna7d5t6weve4gd8ces"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "vcivubq9aqitet35qge1dje4"
+				},
+				{
+					"x": 12,
+					"y": 5,
+					"itemUid": "vcivubq9aqitet35qge1dje4"
+				},
+				{
+					"x": 2,
+					"y": 7,
+					"itemUid": "mfdfdpexfx7pfgxs7erclzuc"
+				},
+				{
+					"x": 12,
+					"y": 7,
+					"itemUid": "mfdfdpexfx7pfgxs7erclzuc"
 				}
 			],
 			"uid": "ocorn4h6vnhdzj601ydz39h8",
 			"title": "Homeland"
+		},
+		{
+			"width": 5,
+			"height": 5,
+			"board": [
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "h2ah3zogepoazd3snjagmprf"
+				},
+				{
+					"x": 2,
+					"y": 3,
+					"itemUid": "erouwd1yj3bmwr8kvj40rxdb"
+				},
+				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "w6vq9yw5xx4jtckgszv6g4yg"
+				},
+				{
+					"x": 4,
+					"y": 0,
+					"itemUid": "r7iubq0y4knwac5bjln17kh1"
+				},
+				{
+					"x": 4,
+					"y": 3,
+					"itemUid": "u68za6p176hgc0ltu03jdksl"
+				}
+			],
+			"uid": "eea4ji6oldrvsey05chdy148",
+			"title": "Colour Galleries — Arrival"
+		},
+		{
+			"width": 7,
+			"height": 7,
+			"board": [
+				{
+					"x": 1,
+					"y": 5,
+					"itemUid": "lnlmfg4l71xyu09fksbmd6mq"
+				},
+				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "e243idyaayy6jdkzgbvj848i"
+				},
+				{
+					"x": 4,
+					"y": 4,
+					"itemUid": "woce6nyexj9cbwtnlyk78sfi"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "wl5s2jkr5jf009rl3rglra5d"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "nlghiey9a334j7of20ygiu0d"
+				}
+			],
+			"uid": "r86jygt85vi8cgtx9wwq1fnp",
+			"title": "Colour Galleries — Pigments"
+		},
+		{
+			"width": 7,
+			"height": 7,
+			"board": [
+				{
+					"x": 1,
+					"y": 5,
+					"itemUid": "lk88j58zk31n8pyty3k9rpv8"
+				},
+				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "erouwd1yj3bmwr8kvj40rxdb"
+				},
+				{
+					"x": 4,
+					"y": 3,
+					"itemUid": "fl4km35bb3x7gwsvn26hxt3x"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "h4l5smwktzfwqo5kkytlx7d3"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "tn84hjsqq8n0ed5nohdhbq2g"
+				},
+				{
+					"x": 0,
+					"y": 2,
+					"itemUid": "am94qd89s6t40uvvbafeqq5a"
+				},
+				{
+					"x": 0,
+					"y": 3,
+					"itemUid": "kflup7b54l081rc4q4ibolls"
+				}
+			],
+			"uid": "f9myjv2l7gs3e8u7bzdp7yfq",
+			"title": "Colour Galleries — Forgotten Plans"
+		},
+		{
+			"width": 7,
+			"height": 5,
+			"board": [
+				{
+					"x": 0,
+					"y": 2,
+					"itemUid": "ij5brdu61npdgux8z8zfyyj3"
+				},
+				{
+					"x": 3,
+					"y": 2,
+					"itemUid": "cgmj1aeeufe4l2a4o7zsm40z"
+				},
+				{
+					"x": 1,
+					"y": 1,
+					"itemUid": "l4v5r63nu240njmzn21rqf97"
+				},
+				{
+					"x": 1,
+					"y": 3,
+					"itemUid": "v3hwn1vbjln2qt7yo3gcol71"
+				},
+				{
+					"x": 6,
+					"y": 2,
+					"itemUid": "zyu9rr1dxslparosgfuhp5lb"
+				}
+			],
+			"uid": "p2fpw4cel3xoz1cny63rzq6t",
+			"title": "Haunted Castle — Vestibule"
+		},
+		{
+			"width": 7,
+			"height": 5,
+			"board": [
+				{
+					"x": 0,
+					"y": 2,
+					"itemUid": "afx3fekuzqjcsdgd31ze4q0j"
+				},
+				{
+					"x": 4,
+					"y": 2,
+					"itemUid": "c3e2lonxl906qrcf1s19o35u"
+				},
+				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "vhue4sj67wlczds0zze5x4mu"
+				},
+				{
+					"x": 6,
+					"y": 4,
+					"itemUid": "hufyv1275mulor3w4f2fevop"
+				}
+			],
+			"uid": "a7fehnu101zvy5j5cq9qkk8f",
+			"title": "Haunted Castle — Royal Nursery"
+		},
+		{
+			"width": 7,
+			"height": 5,
+			"board": [
+				{
+					"x": 0,
+					"y": 2,
+					"itemUid": "x275aan79uwga3rdknvyo044"
+				},
+				{
+					"x": 3,
+					"y": 2,
+					"itemUid": "qhqx6g47v3ctwrusxtcwbd2f"
+				},
+				{
+					"x": 5,
+					"y": 3,
+					"itemUid": "z7zxei0oj4bfh3tpyynav04g"
+				}
+			],
+			"uid": "dop64hyuc7m0p78aokn60rg4",
+			"title": "Ruined Observatory — Lens Workshop"
+		},
+		{
+			"width": 7,
+			"height": 5,
+			"board": [
+				{
+					"x": 0,
+					"y": 2,
+					"itemUid": "ldx2konnq24dppoa4ky20nyv"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "ixzipokxe5f7oab2rzn7w718"
+				},
+				{
+					"x": 6,
+					"y": 2,
+					"itemUid": "m6f56wseybyspabohn8tqad1"
+				},
+				{
+					"x": 6,
+					"y": 4,
+					"itemUid": "lw6nmpv0fi4o4hdc7k7zmwh9"
+				}
+			],
+			"uid": "rdq9mjf7q8n5a2c5s78w1lvi",
+			"title": "Ruined Observatory — Mirror Archive"
+		},
+		{
+			"width": 5,
+			"height": 5,
+			"board": [
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "pwfn1z80bid8q4ubji165c7d"
+				},
+				{
+					"x": 1,
+					"y": 1,
+					"itemUid": "y8xnaau0pafd48d0mkq0redd"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "omfco2p3qzskyd22d1b9xlzf"
+				},
+				{
+					"x": 3,
+					"y": 3,
+					"itemUid": "gb6g8sbn4syufd9okn17lsso"
+				},
+				{
+					"x": 0,
+					"y": 4,
+					"itemUid": "np2t7p9gytmwfdw0hn4kow2u"
+				}
+			],
+			"uid": "rn7q1m49x8rf8z8gvpr32ugf",
+			"title": "Sunken Cistern — Inlet"
+		},
+		{
+			"width": 5,
+			"height": 5,
+			"board": [
+				{
+					"x": 0,
+					"y": 4,
+					"itemUid": "ycuqaf293iv6qwew6uvap9hw"
+				},
+				{
+					"x": 2,
+					"y": 2,
+					"itemUid": "yl3n458w8clb22dmgi712q9z"
+				},
+				{
+					"x": 4,
+					"y": 1,
+					"itemUid": "fxl9jkn4ubi0qkhtgrksmei5"
+				},
+				{
+					"x": 4,
+					"y": 4,
+					"itemUid": "md50gvczxy3so5mb1a7b3gl1"
+				}
+			],
+			"uid": "d40j8hycdsiyontbqenr6haz",
+			"title": "Sunken Cistern — Jar Sump"
+		},
+		{
+			"width": 9,
+			"height": 7,
+			"board": [
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "nunmdj48qdgpvzi7cz6076l6"
+				},
+				{
+					"x": 1,
+					"y": 3,
+					"itemUid": "vkcp4rovni6z09xnvzu17o5s"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "x701lt7z3ms5tu79k5sd5ekz"
+				},
+				{
+					"x": 1,
+					"y": 6,
+					"itemUid": "u7hi3e1t7pii753pjwz9hzlv"
+				},
+				{
+					"x": 6,
+					"y": 2,
+					"itemUid": "kdjz6x9arzmmd0dkqdj53m3v"
+				},
+				{
+					"x": 6,
+					"y": 6,
+					"itemUid": "eraa14uoa0pcs5pah63v1ztg"
+				}
+			],
+			"uid": "rlmb8qiq3rpox8aglz2vkx89",
+			"title": "Shrine Root Antechamber"
+		},
+		{
+			"width": 9,
+			"height": 7,
+			"board": [
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "mtyuq85i17t0shg3p933mt63"
+				},
+				{
+					"x": 4,
+					"y": 3,
+					"itemUid": "zi197fywjmcxdlaa5chjgc19"
+				}
+			],
+			"uid": "aaiw8nqguzmimhmskdhcouco",
+			"title": "Shrine Ritual Garden"
+		},
+		{
+			"width": 9,
+			"height": 7,
+			"board": [
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "nky5jpiph8yf7skjqssgojuw"
+				},
+				{
+					"x": 4,
+					"y": 3,
+					"itemUid": "erehv7bxygfoplzjwgt6n1vk"
+				},
+				{
+					"x": 7,
+					"y": 6,
+					"itemUid": "atnsimb4lfgfj5jx1buf3i1t"
+				}
+			],
+			"uid": "sc1k9y691eg8m9ivgu8kjx5v",
+			"title": "Shrine Heart Chamber"
+		},
+		{
+			"width": 7,
+			"height": 5,
+			"board": [
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "plgjni83gnqer2cq08obhj0k"
+				},
+				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "g11b7h9o1pcavu3zx52ejr0g"
+				},
+				{
+					"x": 4,
+					"y": 1,
+					"itemUid": "yd45r8m2aa6f2hm51upbol0a"
+				},
+				{
+					"x": 1,
+					"y": 3,
+					"itemUid": "b091dqrb1h3nql4xxscpo6jw"
+				},
+				{
+					"x": 5,
+					"y": 3,
+					"itemUid": "am0aoufj2b9wkoyxxu8z7r66"
+				},
+				{
+					"x": 6,
+					"y": 2,
+					"itemUid": "v0xpifywbnqcnmqkzb2qtno7"
+				},
+				{
+					"x": 6,
+					"y": 4,
+					"itemUid": "xyf79hi3nc6sw90g8amvgfhi"
+				}
+			],
+			"uid": "wfm15xzzaca7cafliozhb5ue",
+			"title": "Forgotten Library — Catalogue Hall"
+		},
+		{
+			"width": 7,
+			"height": 5,
+			"board": [
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "eh8yucuunc4175bhh4sd04oe"
+				},
+				{
+					"x": 2,
+					"y": 2,
+					"itemUid": "ob5zobfjgwm9tzytcqa02hoi"
+				},
+				{
+					"x": 1,
+					"y": 4,
+					"itemUid": "s5o637svnunfledxtfm6he38"
+				},
+				{
+					"x": 5,
+					"y": 2,
+					"itemUid": "e561ojnt8g2abwxplurhnjxb"
+				}
+			],
+			"uid": "b5svse536a9ltyz74wqo3wig",
+			"title": "Forgotten Library — Copyists' Archive"
+		},
+		{
+			"width": 5,
+			"height": 5,
+			"board": [
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "my0wlzwwkva8v7gpqraeho0e"
+				},
+				{
+					"x": 2,
+					"y": 0,
+					"itemUid": "acb8k65dwzx64wsj5qwr8k4n"
+				},
+				{
+					"x": 1,
+					"y": 2,
+					"itemUid": "sw3mzrix6hutszu2hgvioo62"
+				},
+				{
+					"x": 3,
+					"y": 2,
+					"itemUid": "xdkwo6h8jngckdjface2ut3p"
+				},
+				{
+					"x": 0,
+					"y": 3,
+					"itemUid": "djk61p51hmr1p93h07wb6968"
+				},
+				{
+					"x": 4,
+					"y": 4,
+					"itemUid": "ci5ksjwmemsprkjymxpshcpp"
+				}
+			],
+			"uid": "xyaz1myv0nnjb64df59entsy",
+			"title": "Abandoned Mine — Pithead"
+		},
+		{
+			"width": 5,
+			"height": 5,
+			"board": [
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "ywziiy4sh7ip9z6mili7phqt"
+				},
+				{
+					"x": 3,
+					"y": 2,
+					"itemUid": "v3ie80fygu6eeddsnopqa4qd"
+				},
+				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "vlqq4wwdsichj8pxxx4qlmm4"
+				}
+			],
+			"uid": "jjh3ldv6bcwu5chp36lkee8c",
+			"title": "Abandoned Mine — Fossil Gallery"
 		}
 	],
 	"start": {
@@ -108,6 +641,74 @@
 			{
 				"space": 0,
 				"templateUid": "1ddb68e4-065e-4d57-8430-41505811798c"
+			},
+			{
+				"space": 1,
+				"templateUid": "ocorn4h6vnhdzj601ydz39h8"
+			},
+			{
+				"space": 2,
+				"templateUid": "eea4ji6oldrvsey05chdy148"
+			},
+			{
+				"space": 3,
+				"templateUid": "r86jygt85vi8cgtx9wwq1fnp"
+			},
+			{
+				"space": 4,
+				"templateUid": "f9myjv2l7gs3e8u7bzdp7yfq"
+			},
+			{
+				"space": 60,
+				"templateUid": "p2fpw4cel3xoz1cny63rzq6t"
+			},
+			{
+				"space": 61,
+				"templateUid": "a7fehnu101zvy5j5cq9qkk8f"
+			},
+			{
+				"space": 20,
+				"templateUid": "rn7q1m49x8rf8z8gvpr32ugf"
+			},
+			{
+				"space": 21,
+				"templateUid": "d40j8hycdsiyontbqenr6haz"
+			},
+			{
+				"space": 10,
+				"templateUid": "dop64hyuc7m0p78aokn60rg4"
+			},
+			{
+				"space": 11,
+				"templateUid": "rdq9mjf7q8n5a2c5s78w1lvi"
+			},
+			{
+				"space": 40,
+				"templateUid": "rlmb8qiq3rpox8aglz2vkx89"
+			},
+			{
+				"space": 41,
+				"templateUid": "aaiw8nqguzmimhmskdhcouco"
+			},
+			{
+				"space": 42,
+				"templateUid": "sc1k9y691eg8m9ivgu8kjx5v"
+			},
+			{
+				"space": 30,
+				"templateUid": "xyaz1myv0nnjb64df59entsy"
+			},
+			{
+				"space": 31,
+				"templateUid": "jjh3ldv6bcwu5chp36lkee8c"
+			},
+			{
+				"space": 50,
+				"templateUid": "wfm15xzzaca7cafliozhb5ue"
+			},
+			{
+				"space": 51,
+				"templateUid": "b5svse536a9ltyz74wqo3wig"
 			}
 		]
 	}

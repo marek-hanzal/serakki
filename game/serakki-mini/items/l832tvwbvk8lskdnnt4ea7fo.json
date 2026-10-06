@@ -1,0 +1,23 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "l832tvwbvk8lskdnnt4ea7fo",
+		"title": "Burning Note For The Road",
+		"description": "Some advice is best taken with a pinch of salt. Some is best set on fire.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kglit1jlj80b4a9dtxdgiyz0",
+				"x4vk23ldhsfmhxbv5sclb6cu"
+			]
+		},
+		"lifetime": {
+			"durationMs": 3000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,283 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "za8pcgp6nzizyb2dkdgxcvxb",
+		"title": "Chromatic Scriptorium",
+		"description": "Turn one stone into a coloured orb using the recovered chromatic plans. Choose a colour; each orb takes three seconds.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"g581xbcvpj43gwti12gelt6n"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "j35to8h28stwvajozaycg7o0",
+				"title": "Inscribe Blue Orb",
+				"artwork": "t3aefr3v5e117rkvlpoxg5r8",
+				"description": "One stone becomes one Blue Orb.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "e243idyaayy6jdkzgbvj848i",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "bc3x9gx6wa2vdp1acchcv029",
+				"title": "Inscribe Red Orb",
+				"artwork": "xcqkrrl1eda6ctbp296pvmkw",
+				"description": "One stone becomes one Red Orb.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "erouwd1yj3bmwr8kvj40rxdb",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "k83rm7o1dvii0u6m6wmycsov",
+				"title": "Inscribe Yellow Orb",
+				"artwork": "tteve43jeib1mryo5o9v6tlu",
+				"description": "One stone becomes one Yellow Orb.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "woce6nyexj9cbwtnlyk78sfi",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "bnyhuxurppqpz10i4m4899hq",
+				"title": "Inscribe Green Orb",
+				"artwork": "jmn0ghslzserkxuia136z51t",
+				"description": "One stone becomes one Green Orb.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "lmqhjqasfkennt7lk2kgb1og",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "nk1s55zn2ay97jqg7qhntjjt",
+				"title": "Inscribe Purple Orb",
+				"artwork": "g77kxiijkwcfw6f3fskdyf91",
+				"description": "One stone becomes one Purple Orb.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "mm5kiirlkuc01639fd69ihy1",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

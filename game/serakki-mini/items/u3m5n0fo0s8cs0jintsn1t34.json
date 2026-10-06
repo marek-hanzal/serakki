@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "u3m5n0fo0s8cs0jintsn1t34",
+		"title": "Gardeners Root Passage",
+		"description": "Apparently roots do not require a completed ritual form. The passage leads straight to the heart chamber.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"u7iosom67m0idkdldlnwgn0q"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 42,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "rujhfsihn7jpf1kia7w7jofn",
+				"title": "Take The Gardeners Passage",
+				"artwork": "u7iosom67m0idkdldlnwgn0q",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 42,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

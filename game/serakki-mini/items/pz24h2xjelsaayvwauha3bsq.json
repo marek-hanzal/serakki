@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "pz24h2xjelsaayvwauha3bsq",
+		"title": "Gallery Survey",
+		"description": "A route hidden in the Colour Galleries' plans. Bring this survey to the Archaeologist to find the Ruined Observatory. The survey can be reused.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kzazsu74qqtfpkxzwq9hudeq",
+				"ftjyf8s4gtthrln3tizl22fj"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

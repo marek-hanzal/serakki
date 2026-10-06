@@ -58,6 +58,56 @@
 				},
 				"action": "use",
 				"effect": "remove"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "mobfnashzmnya5hyhc1rkik1"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "vj1wvy1x3rj5qawcfrgfbx8f"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "fl4km35bb3x7gwsvn26hxt3x"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "uzho88jz6hg7wqx9f2876qxh"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "yxd3osfum1pgz7jk9x6syktb"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rqusx3k88yb2z1ta63fjsu6v",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "p8b7bc0h3121u2ycwz1sxi3b"
 			}
 		],
 		"maxQueueSize": 1,

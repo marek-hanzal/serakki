@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mm5kiirlkuc01639fd69ihy1",
+		"title": "Purple Orb",
+		"description": "Red and blue, somehow sharing one sphere.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"g77kxiijkwcfw6f3fskdyf91"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "h4l5smwktzfwqo5kkytlx7d3"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "osv82tutlknkkx1xa3hcs840"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

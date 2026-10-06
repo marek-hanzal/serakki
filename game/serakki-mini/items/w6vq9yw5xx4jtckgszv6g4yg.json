@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "w6vq9yw5xx4jtckgszv6g4yg",
+		"title": "Broken Orb Pedestal",
+		"description": "A broken socket. A fine stoneworking tool might uncover its old markings.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"mgxqgi053cl1b805qyjcfgkn"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

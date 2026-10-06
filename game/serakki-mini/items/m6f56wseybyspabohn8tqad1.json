@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "m6f56wseybyspabohn8tqad1",
+		"title": "Sealed Celestial Cabinet",
+		"description": "The astronomer marked the star lock: 'Only a sky chart read true may open my compass cabinet. The telescope gives the world backwards; let silver make it right.'",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rnl81of6h7a5hsjk7usn0msz"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

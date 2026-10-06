@@ -1,0 +1,142 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "e561ojnt8g2abwxplurhnjxb",
+		"title": "Sealed Survey Archive",
+		"description": "Use the index slip to find the lost survey. The catalogue and quill are borrowed, the slip and last drop of ink are spent.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"f5j6vmldxgq3y5ecq2yfep1g",
+				"fghdnzt1ks4k2macx71fis5v"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "chry5vvgqohle9j7d5kc4j63",
+				"title": "Recover The Lost Survey",
+				"artwork": "dpqqrmd8ht4j3ck8gxoekcx3",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "cur3s79k5cnd79p4rt57w5iy"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "b091dqrb1h3nql4xxscpo6jw"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "wzg4inkjpouazwnntm5jwaai"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "target"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "yd45r8m2aa6f2hm51upbol0a"
+							},
+							"distance": "far"
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "e561ojnt8g2abwxplurhnjxb"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "wcoa8bw0x3ujb7rh7ow8ynyt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "umz6u56az3xyx4lhjt6doks1",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

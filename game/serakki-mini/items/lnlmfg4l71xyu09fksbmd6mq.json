@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lnlmfg4l71xyu09fksbmd6mq",
+		"title": "Return To The Previous Chamber",
+		"description": "Step back into the first gallery chamber. Loose items can be sent through separately.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rb46zbk8exjw2r5jr2kcq2a2"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 2,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "mp3aj0er8ztn44481i3iy16g",
+				"title": "Return To The Previous Chamber",
+				"artwork": "rb46zbk8exjw2r5jr2kcq2a2",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 2,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

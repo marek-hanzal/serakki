@@ -1,0 +1,55 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "if8kl5l9twa2hxs40afxeqb9",
+		"title": "Repaired Mine Support",
+		"description": "A preserved passage. Send your equipment through by dragging it onto the opening.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ghbtity0ntp7ugbxoutfk0hg"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 31,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "zsx9ypezmrj7aode5pgd1szk",
+				"title": "Go Through The Passage",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 31,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

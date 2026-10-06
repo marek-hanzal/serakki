@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "plgjni83gnqer2cq08obhj0k",
+		"title": "Return To The Courtyard",
+		"description": "Return to the courtyard. Send loose items through separately.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"cx5lypa71so27xu8k9xgi6l8"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 1,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "bd27vfynuglnfal965x76icb",
+				"title": "Return To The Courtyard",
+				"artwork": "cx5lypa71so27xu8k9xgi6l8",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 1,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

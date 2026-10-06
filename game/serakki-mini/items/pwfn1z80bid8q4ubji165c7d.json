@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "pwfn1z80bid8q4ubji165c7d",
+		"title": "Reservoir Keeper's Sign",
+		"description": "WATER DOES THREE JOBS: loosen what is dry, lift what is sealed, reveal what is buried. Bring the bucket onward. Final flushing, draining the basin and washing the tablet each leave one heap of clayey sediment. Move the Clay aside or carry it home through the stairs. PLEASE DO NOT KNOCK THE JAR.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xf42ijt468pze79t8mml04yy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

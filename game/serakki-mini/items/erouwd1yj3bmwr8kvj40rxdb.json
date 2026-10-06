@@ -1,0 +1,46 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "erouwd1yj3bmwr8kvj40rxdb",
+		"title": "Red Orb",
+		"description": "A polished red sphere. Perhaps it belongs somewhere.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xcqkrrl1eda6ctbp296pvmkw"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "qumkdyy8xizwhvs28mdouy8v"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "zhg9sl74arw89bpnhnr4rr52"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "e243idyaayy6jdkzgbvj848i"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "mm5kiirlkuc01639fd69ihy1"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "am94qd89s6t40uvvbafeqq5a"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "futmqfyc3283m9u0bxmg4zx3"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

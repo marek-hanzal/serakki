@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "v0xpifywbnqcnmqkzb2qtno7",
+		"title": "Sealed Stacks Door",
+		"description": "The lock resembles the catalogue's faded seal. A legible original may open it without surrendering the book.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"f5j6vmldxgq3y5ecq2yfep1g"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "njlpjy4rrbdxi07ersu508b0",
+		"title": "Haunted Castle",
+		"description": "The porter dislikes darkness. The family upstairs dislikes an audience.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"tgbgsc1ln5fqqlheefugx4mx"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 60,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "tiiowm9l9zoerd7z3y4bd871",
+				"title": "Enter The Haunted Castle",
+				"artwork": "tgbgsc1ln5fqqlheefugx4mx",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 60,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

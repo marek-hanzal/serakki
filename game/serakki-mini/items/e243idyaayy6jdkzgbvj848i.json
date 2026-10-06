@@ -1,0 +1,46 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "e243idyaayy6jdkzgbvj848i",
+		"title": "Blue Orb",
+		"description": "A blue sphere. Colours may have more than one use.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"t3aefr3v5e117rkvlpoxg5r8"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "erouwd1yj3bmwr8kvj40rxdb"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "mm5kiirlkuc01639fd69ihy1"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "woce6nyexj9cbwtnlyk78sfi"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "lmqhjqasfkennt7lk2kgb1og"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "saa0hmaif7v8sptzi3tarn4c"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "bsic4vwrfzhab97bthhsq13m"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

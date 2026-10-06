@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "k1ho83wcewultmg8qczb7fc2",
+		"title": "Clay",
+		"description": "Clayey sediment washed out of the cistern. Move the heap aside or carry it through the maintenance stairs to Homeland; clearing the waterway does not make this material disappear.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"r3tw2iqglkavnqto9yxh66xh"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

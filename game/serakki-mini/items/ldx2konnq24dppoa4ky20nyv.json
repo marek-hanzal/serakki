@@ -1,0 +1,55 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ldx2konnq24dppoa4ky20nyv",
+		"title": "Return To The Lens Workshop",
+		"description": "Return to the previous chamber. Items follow this same fixed route.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"tp7rzo2kgjgt27tlqlv5x4zr"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 10,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "izj8iyh219vs854brhv9zauq",
+				"title": "Go Through",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 10,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

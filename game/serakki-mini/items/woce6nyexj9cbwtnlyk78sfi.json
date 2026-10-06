@@ -1,0 +1,37 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "woce6nyexj9cbwtnlyk78sfi",
+		"title": "Yellow Orb",
+		"description": "A yellow sphere. Colours may have more than one use.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"tteve43jeib1mryo5o9v6tlu"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "e243idyaayy6jdkzgbvj848i"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "lmqhjqasfkennt7lk2kgb1og"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "zul81uz6tmkp4rhajb389zdn"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "a5pemll0gcik11sixcqtegs2"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

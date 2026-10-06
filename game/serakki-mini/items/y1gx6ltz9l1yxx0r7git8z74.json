@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "y1gx6ltz9l1yxx0r7git8z74",
+		"title": "Spectral Family Seal",
+		"description": "An archaeological clue from the castle's last family. Take it to the Archaeologist.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ieo45v2ox68clrku9xrfjr5f"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

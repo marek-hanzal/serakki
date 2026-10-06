@@ -1,0 +1,103 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lzi5ek8wgrhdq3afq0g78yva",
+		"title": "Sawmill Blueprint",
+		"description": "A recovered drawing for your first workshop. Build it with two planks and one stone block.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kzazsu74qqtfpkxzwq9hudeq",
+				"d6dpiltrpwclgm5frlsygs94"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "x8ckfbqhf4ogdxkbp8velje5",
+				"title": "Build Sawmill",
+				"artwork": "d6dpiltrpwclgm5frlsygs94",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "lzi5ek8wgrhdq3afq0g78yva"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "djk61p51hmr1p93h07wb6968"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 2,
+							"max": 2
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "la7ai7nm3j7rq98as7tsc73p"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "h5r6ozd1io8jepi3i2xfa37b",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

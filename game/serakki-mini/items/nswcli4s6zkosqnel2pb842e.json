@@ -169,6 +169,56 @@
 				],
 				"effect": "replace",
 				"result": "tp2czz8817ofrev1taxyho6f"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "aijobhx5er2fsg26d2sdsfk2"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "l832tvwbvk8lskdnnt4ea7fo"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "futmqfyc3283m9u0bxmg4zx3"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "erouwd1yj3bmwr8kvj40rxdb",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "am94qd89s6t40uvvbafeqq5a"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "iqow57rja8fvdzlemz8zueas"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "c8q6pqu1m1l9lfh6tjgjjg9c"
 			}
 		],
 		"maxQueueSize": 1,

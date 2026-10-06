@@ -1,0 +1,103 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cw19sxfb696ylpa3lafdvx8x",
+		"title": "Ritual Pitcher With Dew",
+		"description": "An offering for thirsty roots. Pour it onto the dry gate, or use it in the living ritual.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"z6aano965gijn91mg1ityk9h"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "kdjz6x9arzmmd0dkqdj53m3v"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "x701lt7z3ms5tu79k5sd5ekz",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "bv3u53bvqn41d9idttjtjl6a"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hchh565wla14yssiw20kzji6"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "l9b6n26whko2swcas1dv8spt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "x701lt7z3ms5tu79k5sd5ekz",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "n6ipdpcoz3wsze9ksjjgr9im"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

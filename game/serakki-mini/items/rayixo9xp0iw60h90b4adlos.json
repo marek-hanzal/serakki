@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "rayixo9xp0iw60h90b4adlos",
 		"title": "Hand Saw",
-		"description": "A reusable hand saw. Fell a tree instantly for 3 Wood and an Apple, or cut Wood into Planks.",
+		"description": "A reusable hand saw. Fell a tree instantly for 3 Wood and an Apple, or cut Wood into Planks. Carefully dismantle a portal barricade to salvage its Planks.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -327,6 +327,90 @@
 					}
 				],
 				"effect": "remove"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "pq85fwc5jogp4uogpkq98rka"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "djk61p51hmr1p93h07wb6968",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "d95ia1wikdp4qcrv34rnktr8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "clbgw2l30pu62mysfvfu1qud"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "qonsh6mo74civmxos5pum145"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "djk61p51hmr1p93h07wb6968",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "d95ia1wikdp4qcrv34rnktr8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "clbgw2l30pu62mysfvfu1qud"
 			}
 		],
 		"maxQueueSize": 1,

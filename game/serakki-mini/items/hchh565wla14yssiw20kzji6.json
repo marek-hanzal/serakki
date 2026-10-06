@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "hchh565wla14yssiw20kzji6",
+		"title": "Altar With First Flowers",
+		"description": "The first bloom rests in the bowl. Offer a pitcher of dew to renew the living rite.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"pu672oz0521jbg4z8wp5q8y7",
+				"x0zz9k7h5d4bc2dkk7rrfv8f"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

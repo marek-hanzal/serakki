@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "u4gcqmxkqlzteew40jyq1xcr",
+		"title": "Broken Gallery Portal",
+		"description": "The arch has collapsed and its light is gone. Fine stonework could mend the frame.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ovlxyb6t4osaalr0i6ym4ekg"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

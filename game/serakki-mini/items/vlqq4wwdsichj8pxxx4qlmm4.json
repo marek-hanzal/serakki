@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vlqq4wwdsichj8pxxx4qlmm4",
+		"title": "Fossil Preparation Table",
+		"description": "A flat stone rest for fragile finds. Place the strange slab onto it, then work with either chisel. Brush the exposed carving afterwards.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kt4b6xy0wgbv20w40so1lxod",
+				"miub8q24qt7n04h9dusp3z5m"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

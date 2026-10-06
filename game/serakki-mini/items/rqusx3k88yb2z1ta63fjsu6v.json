@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "rqusx3k88yb2z1ta63fjsu6v",
+		"title": "Ancient Trilobite Seal",
+		"description": "A carved trilobite wraps around an old archive mark. Take it to the Archaeologist to locate the Forgotten Library. The seal is returned after study.",
+		"keywords": "Abandoned Mine archaeology fossil reward",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kf7h3lzvfkw186lj4unw7zgn"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

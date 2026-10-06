@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "bm58jst70kkbs7zjs5h0e784",
+		"title": "Open Stacks Door",
+		"description": "The catalogue has opened the stacks. Send the book, quill and inkwell through separately.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"wn2asdc6p6up2u5bimfpmzxj"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 51,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "na2kzh2thpxpe6d0fwvpafni",
+				"title": "Open Stacks Door",
+				"artwork": "wn2asdc6p6up2u5bimfpmzxj",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 51,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

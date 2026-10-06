@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "dww7h9jvdwn95z95zdqo8kqa",
+		"title": "Surveyed Observatory Telescope",
+		"description": "The night sky has been recorded. The lens was removed for use upstairs; the telescope has no new observation to offer.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"m5rqm4d8y85fef36831m6rrb"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "b091dqrb1h3nql4xxscpo6jw",
+		"title": "Library Quill",
+		"description": "A perfectly reusable quill. Copyists borrow it for their work and return it beside their desk.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"f2w3cikfj0g2rkqcm4ayzm7g"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

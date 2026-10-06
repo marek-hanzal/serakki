@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "erehv7bxygfoplzjwgt6n1vk",
+		"title": "Sealed Shrine Heart Cradle",
+		"description": "A stone cradle holds the architects heart. It accepts the old ritual offering, but the carving shows the first flowers, without a bowl.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"t39j1wjecz7n8p5y134g88gy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "saa0hmaif7v8sptzi3tarn4c",
+		"title": "Blue Pedestal",
+		"description": "A blue socket waiting for its matching orb.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"j3yiz8v7xf5qzah7v4vu384e"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

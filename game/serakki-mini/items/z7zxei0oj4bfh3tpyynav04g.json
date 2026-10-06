@@ -1,0 +1,46 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "z7zxei0oj4bfh3tpyynav04g",
+		"title": "Observatory Lens",
+		"description": "A polished blue lens in a brass rim. Fit it into the incomplete telescope or silver mirror. Its glass reverses an image; not every projection needs a whole machine.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"el5yw2og1b35uls9dt1whodp"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "qhqx6g47v3ctwrusxtcwbd2f"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "h9nkjztr1jotyzllejlmv60i"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ixzipokxe5f7oab2rzn7w718"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "zhnk7yzz6v9lzym3bficpau8"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vkosa1yhqugr324q1q7fprqp"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "pfndyvwhrd8aedrrbhxinnld"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

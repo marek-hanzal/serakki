@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "m0l3k3tdic8j119dd8a39x9i",
+		"title": "Empty Shrine Heart Cradle",
+		"description": "The heart and its inscription have been recovered. This cradle has nothing left to give.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"u4iw05q9nihd7sdh2nzydyws"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

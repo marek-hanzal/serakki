@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "bv3u53bvqn41d9idttjtjl6a",
+		"title": "Living Root Arch",
+		"description": "The roots bend aside. A first bloom remembers the way back to the shrine heart.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"u7iosom67m0idkdldlnwgn0q"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 41,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "aeqfc7s3crixsvjtm5y86m38",
+				"title": "Follow The Living Roots",
+				"artwork": "u7iosom67m0idkdldlnwgn0q",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 41,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

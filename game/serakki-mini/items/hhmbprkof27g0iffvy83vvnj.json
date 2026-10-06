@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "hhmbprkof27g0iffvy83vvnj",
+		"title": "Floating Stoppered Jar",
+		"description": "The sealed jar has risen to the rim. Catch it with the empty bucket before taking the handle it hides.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"v06hubbdoqz5hxheqo1dsrg3"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "r9609jsyw8j43flki9s6tig1",
+		"title": "Ancient Drawing Compass",
+		"description": "A drafting instrument recovered from the Ruined Observatory. Fit it into Ancient Architect Restoration I before installing the shrine's Crystal Heart.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"orarky417d4du92iysna6mda"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "skwpehi4k7jod4ep3yykq2fz"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "fkdaw9q5dmyr9abgskvdzj65"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

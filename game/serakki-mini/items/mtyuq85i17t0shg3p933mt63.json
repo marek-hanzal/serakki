@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mtyuq85i17t0shg3p933mt63",
+		"title": "Return To The Root Antechamber",
+		"description": "Return one chamber, with a separate route for loose supplies.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"u7iosom67m0idkdldlnwgn0q"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 40,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "xuo103hi16zeveab92c6na6i",
+				"title": "Return To The Root Antechamber",
+				"artwork": "u7iosom67m0idkdldlnwgn0q",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 40,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

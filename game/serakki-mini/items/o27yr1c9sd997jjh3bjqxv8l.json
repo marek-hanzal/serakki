@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "o27yr1c9sd997jjh3bjqxv8l",
+		"title": "Used Chromatic Drafting Table",
+		"description": "The chromatic plans have been used. The sturdy table, quill and inkwell remain, but the parchment is blank.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"mwvyx01wig5m510azyolt26p"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "r0kr1gkb79j844cx9em8006l",
+		"title": "Altar With Shrine Ash",
+		"description": "The root ash rests in the bowl. Offer one sacred ember to complete the fire rite.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"pu672oz0521jbg4z8wp5q8y7",
+				"wjm8rwaxcc8gflbc9ouhpyqr"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

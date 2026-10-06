@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "nky5jpiph8yf7skjqssgojuw",
+		"title": "Return To The Ritual Garden",
+		"description": "Return one chamber. Loose items can be sent through separately.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"u7iosom67m0idkdldlnwgn0q"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 41,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "lhvffnvz5lmaruao3l0an17s",
+				"title": "Return To The Ritual Garden",
+				"artwork": "u7iosom67m0idkdldlnwgn0q",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 41,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

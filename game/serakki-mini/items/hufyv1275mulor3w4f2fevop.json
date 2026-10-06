@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "hufyv1275mulor3w4f2fevop",
+		"title": "Servants' Stair To Homeland",
+		"description": "A narrow servants' stair leads safely home. Send the family seal ahead, then follow.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"nkgjr0h227p3kkwxprk6odzx"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 1,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "uwn81294lu57eu5whhqemjm3",
+				"title": "Take The Servants' Stair Home",
+				"artwork": "nkgjr0h227p3kkwxprk6odzx",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 1,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

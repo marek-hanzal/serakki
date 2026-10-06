@@ -1,0 +1,187 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "skwpehi4k7jod4ep3yykq2fz",
+		"title": "Ancient Architect Restoration I",
+		"description": "The gallery keystone is fitted. Build the Archaeologist with one plank and one stone block; its Gallery Survey expedition reveals the Ruined Observatory. Fit the Ancient Drawing Compass next.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"r5eg6ox067nuthm3f6vk11af"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "gtc6412q4zhzkdcqdw9wbtle",
+				"title": "Draw Sawmill Blueprint",
+				"artwork": "d6dpiltrpwclgm5frlsygs94",
+				"description": "Recover the first workshop design.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "lzi5ek8wgrhdq3afq0g78yva",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "There is already a sawmill or its blueprint in this courtyard.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "lzi5ek8wgrhdq3afq0g78yva"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					},
+					{
+						"hint": "There is already a sawmill or its blueprint in this courtyard.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "h5r6ozd1io8jepi3i2xfa37b"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "o39mvuzwqes83njlv9cjhwsy",
+				"title": "Build Archaeologist",
+				"artwork": "hcrrrq8dh7gmtfcya6z35j00",
+				"description": "One plank and one stone block build an archaeological workstation. Bring the Gallery Survey to its first expedition.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "djk61p51hmr1p93h07wb6968"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "la7ai7nm3j7rq98as7tsc73p"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "iszn1fip4o7hp3555zedw80g",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "iszn1fip4o7hp3555zedw80g"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "iszn1fip4o7hp3555zedw80g"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			}
+		]
+	}
+}

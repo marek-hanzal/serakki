@@ -1,0 +1,186 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "hasrssd49ip74w13a6ee20q9",
+		"title": "Cistern Water Bucket",
+		"description": "Enough water for a careful pour. The bucket returns empty after washing sediment or raising a sealed jar.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"mr0bqw0z74b6jrgcwa1hm5tg"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "gb6g8sbn4syufd9okn17lsso"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "omfco2p3qzskyd22d1b9xlzf",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "u3i6382cvjqrjb5lh4jyzztb"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "u3i6382cvjqrjb5lh4jyzztb"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "omfco2p3qzskyd22d1b9xlzf",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "k1ho83wcewultmg8qczb7fc2",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "pd6f6wfsd9z4zw0g1ozfxmp2"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "yl3n458w8clb22dmgi712q9z"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "omfco2p3qzskyd22d1b9xlzf",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "hhmbprkof27g0iffvy83vvnj"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "my4vir5xba2xrshkd1eoetbu"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "omfco2p3qzskyd22d1b9xlzf",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "mc4kwaldcaollk0n6umye390",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "fnlr8b78q85rtg38z9uh89wb",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "k1ho83wcewultmg8qczb7fc2",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "remove"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

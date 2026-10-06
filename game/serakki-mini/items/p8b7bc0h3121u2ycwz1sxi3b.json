@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "p8b7bc0h3121u2ycwz1sxi3b",
+		"title": "Studied Fossil Table",
+		"description": "An empty outline records the recovered trilobite. There is only one survey seal; it has already been lifted.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kt4b6xy0wgbv20w40so1lxod"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

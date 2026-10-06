@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "y8xnaau0pafd48d0mkq0redd",
+		"title": "Cistern Inlet",
+		"description": "A shallow inlet fed by the reservoir. An empty vessel can scoop water here.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"jmycx5qiuukirk7i84akwqsh"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

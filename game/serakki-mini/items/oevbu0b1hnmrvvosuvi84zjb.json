@@ -32,6 +32,24 @@
 				"action": "spend",
 				"effect": "replace",
 				"result": "tp2czz8817ofrev1taxyho6f"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "aijobhx5er2fsg26d2sdsfk2"
+				},
+				"action": "spend",
+				"effect": "replace",
+				"result": "l832tvwbvk8lskdnnt4ea7fo"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "iqow57rja8fvdzlemz8zueas"
+				},
+				"action": "spend",
+				"effect": "replace",
+				"result": "c8q6pqu1m1l9lfh6tjgjjg9c"
 			}
 		],
 		"maxQueueSize": 1,

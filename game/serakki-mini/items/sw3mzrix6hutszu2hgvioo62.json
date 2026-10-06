@@ -1,0 +1,85 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "sw3mzrix6hutszu2hgvioo62",
+		"title": "Mine Carpenter's Bench",
+		"description": "The old survey drawing shows two short props cut from one plank. Bring a Hand Saw; it will be returned after the cut.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"y3aew2l2wokj1ihz6nh2hohn",
+				"buyot7enzkligykrenw8k4ts"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "gbhqxm4z2c6pa2kxmeh4t3cn",
+				"title": "Cut Two Timber Braces",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 2000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "djk61p51hmr1p93h07wb6968"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "rayixo9xp0iw60h90b4adlos"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "vs26wfydiexp3hlibssq6j98",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

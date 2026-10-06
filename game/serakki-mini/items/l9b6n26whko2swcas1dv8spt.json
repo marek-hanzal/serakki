@@ -1,0 +1,73 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "l9b6n26whko2swcas1dv8spt",
+		"title": "Living Shrine Offering",
+		"description": "A bowl of blessed flowers. The stone cradle accepts this memory of renewal.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xy89l3221p6aq8fzn9e032bl",
+				"x0zz9k7h5d4bc2dkk7rrfv8f"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "erehv7bxygfoplzjwgt6n1vk"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "y6anuyp5oc383dbhea1jw4rj",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "o90qivvswjqw64fz97uvrflr",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "wt3snxfmsj8jzywo2iwu0hq2",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 1,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "m0l3k3tdic8j119dd8a39x9i"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

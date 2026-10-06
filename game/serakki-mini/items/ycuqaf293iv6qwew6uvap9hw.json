@@ -1,0 +1,55 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ycuqaf293iv6qwew6uvap9hw",
+		"title": "Upper Sluice Stair",
+		"description": "Return to the inlet chamber. Drop items here to send them upstairs.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"v4jfkopdb221rnd145hla8se"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 20,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "o9f5i0ny4y72kpgd47j6uhun",
+				"title": "Follow the maintenance stair",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 20,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

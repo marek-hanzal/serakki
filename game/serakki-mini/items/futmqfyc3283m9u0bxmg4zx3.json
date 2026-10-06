@@ -1,0 +1,120 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "futmqfyc3283m9u0bxmg4zx3",
+		"title": "Ghost With Red Orb",
+		"description": "A gallery visitor with a suspiciously solid souvenir. It still drifts through the old passages.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gymd7251icuk7b7ujg80tavl",
+				"xcqkrrl1eda6ctbp296pvmkw"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "r7iubq0y4knwac5bjln17kh1"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "am94qd89s6t40uvvbafeqq5a",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "h4po6mra8eairpng5bqj2wan"
+			}
+		],
+		"interval": {
+			"intervalMs": 5000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "c6nevwyc99n9u011hj2i43zb",
+				"title": "Drift",
+				"artwork": "gymd7251icuk7b7ujg80tavl",
+				"description": "The restless ghost drifts one tile away.",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "o0jxgdgrqepxquu7c8igdglz",
+				"title": "Hop",
+				"artwork": "gymd7251icuk7b7ujg80tavl",
+				"description": "The restless ghost hops two tiles away.",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "near",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

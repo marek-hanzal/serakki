@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "m7ccjrzzacuh74y15hxir5v9",
+		"title": "Shrine Ash Sign",
+		"description": "Ash from the cleared roots. The neglected altar accepts it with one more sacred ember.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"wjm8rwaxcc8gflbc9ouhpyqr"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "zi197fywjmcxdlaa5chjgc19"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "r0kr1gkb79j844cx9em8006l"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

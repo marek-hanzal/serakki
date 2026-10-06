@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lmqhjqasfkennt7lk2kgb1og",
+		"title": "Green Orb",
+		"description": "Blue and yellow, somehow sharing one sphere.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"jmn0ghslzserkxuia136z51t"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "wl5s2jkr5jf009rl3rglra5d"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "glpewnsqqy0osxts2j75quvu"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

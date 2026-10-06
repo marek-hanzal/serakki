@@ -1,0 +1,84 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "noiy1kmtuk9riedptq1s7ypv",
+		"title": "Sacred Ember",
+		"description": "The old rite used fire to clear dead growth. Drop it onto dry roots; the offering is consumed.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"uu99s3t3ifzbzupgcekp22c4",
+				"x4vk23ldhsfmhxbv5sclb6cu"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "kdjz6x9arzmmd0dkqdj53m3v"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "m7ccjrzzacuh74y15hxir5v9",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "setbrvbon1or2va5on3fnbzq"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "r0kr1gkb79j844cx9em8006l"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "p9humgc2zdsxdaxheoi8zbtv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "brhrdheaul5rg6kcp2lmtxd6"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

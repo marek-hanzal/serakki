@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ewl616nthgp0wdhtlh05wan2",
+		"title": "Architect Keystone",
+		"description": "A carved stone from the Colour Galleries. It fits the courtyard workshop's broken arch.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"fownmecll9t0386jx1s4scs3"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "p579j88mkmg0an0nij1qhlsn"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "skwpehi4k7jod4ep3yykq2fz"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

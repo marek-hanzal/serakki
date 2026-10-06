@@ -1,0 +1,55 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kqvmlurf1rvr5s476uwa1jma",
+		"title": "Sunken Cistern",
+		"description": "A stone stair descends beneath the old reservoir. Send supplies ahead by dropping them onto the entrance.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ybn6o91nfymlezjin6b797qm"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 20,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "k1nwpdtr8nvsbiy4u9vdgury",
+				"title": "Follow the maintenance stair",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 20,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

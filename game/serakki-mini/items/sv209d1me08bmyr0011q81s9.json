@@ -1,0 +1,271 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "sv209d1me08bmyr0011q81s9",
+		"title": "Ancient Architect Restoration III",
+		"description": "All three ancient parts are fitted. Finish the workshop with two planks and one stone block.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hpgu383zuoj1sybtsg0ydrcm"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "ej7xlq3pgmduoa06waut56jp",
+				"title": "Draw Sawmill Blueprint",
+				"artwork": "d6dpiltrpwclgm5frlsygs94",
+				"description": "Recover the first workshop design.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "lzi5ek8wgrhdq3afq0g78yva",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "There is already a sawmill or its blueprint in this courtyard.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "lzi5ek8wgrhdq3afq0g78yva"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					},
+					{
+						"hint": "There is already a sawmill or its blueprint in this courtyard.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "h5r6ozd1io8jepi3i2xfa37b"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "nrmb32fb5ipee19b1f5yck7p",
+				"title": "Complete The Ancient Workshop",
+				"artwork": "s3af4ft7tnb8dj9zjptq59lw",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "sv209d1me08bmyr0011q81s9"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "djk61p51hmr1p93h07wb6968"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 2,
+							"max": 2
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "la7ai7nm3j7rq98as7tsc73p"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "qu5pt2aqgx8aulbk4yrkagqx",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "t8vkit7jtdlxn71mke7loxfi",
+				"title": "Build Archaeologist",
+				"artwork": "hcrrrq8dh7gmtfcya6z35j00",
+				"description": "One plank and one stone block build an archaeological workstation. Bring the Gallery Survey to its first expedition.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "djk61p51hmr1p93h07wb6968"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "la7ai7nm3j7rq98as7tsc73p"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "iszn1fip4o7hp3555zedw80g",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "iszn1fip4o7hp3555zedw80g"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "iszn1fip4o7hp3555zedw80g"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			}
+		]
+	}
+}

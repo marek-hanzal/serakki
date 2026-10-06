@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "h4l5smwktzfwqo5kkytlx7d3",
+		"title": "Purple Pedestal",
+		"description": "An empty violet pedestal.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"e7j8ih56eh25lvm6gj1281wl"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

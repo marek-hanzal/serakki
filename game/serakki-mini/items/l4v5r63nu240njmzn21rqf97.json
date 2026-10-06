@@ -1,0 +1,72 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "l4v5r63nu240njmzn21rqf97",
+		"title": "Castle Nightlight — Unlit",
+		"description": "Its flame does not burn away. Light it, carry it, or put it out.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ozxln2vdg9aadkt4z4trbc0b"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "d0fnxt474k7ffygfhar7w26d",
+				"title": "Light The Nightlight",
+				"artwork": "ozxln2vdg9aadkt4z4trbc0b",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "l4v5r63nu240njmzn21rqf97"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "vhue4sj67wlczds0zze5x4mu",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

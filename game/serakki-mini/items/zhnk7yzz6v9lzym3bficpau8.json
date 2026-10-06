@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zhnk7yzz6v9lzym3bficpau8",
+		"title": "Focused Silver Mirror",
+		"description": "A lens is fitted into the silver mirror's frame. Lay the reversed star chart against it to recover the correct orientation and take the lens back.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bzbvejwvbepcplel6ei8vp1t",
+				"el5yw2og1b35uls9dt1whodp"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,70 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "h5r6ozd1io8jepi3i2xfa37b",
+		"title": "Sawmill",
+		"description": "One log becomes two planks. Let the mill do the repeated work while you explore.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"d6dpiltrpwclgm5frlsygs94"
+			]
+		},
+		"maxQueueSize": 3,
+		"lines": [
+			{
+				"uid": "l3hx5x6ipc48ork1feqjiueb",
+				"title": "Saw Planks",
+				"artwork": "y3aew2l2wokj1ihz6nh2hohn",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ny4pcki0ul2d2jy2gr6icue8"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "djk61p51hmr1p93h07wb6968",
+										"quantity": {
+											"min": 2,
+											"max": 2
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,55 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "n0e8pyna7d5t6weve4gd8ces",
+		"title": "The Colour Galleries",
+		"description": "Three small chambers guard a piece of the ancient workshop.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vwoy5ujggcsxpartu9s53zl0"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 2,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "rgcip1d96crh1g4yglazagoh",
+				"title": "Enter The Colour Galleries",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 2,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

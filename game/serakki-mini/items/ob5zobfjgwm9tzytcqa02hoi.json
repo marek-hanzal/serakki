@@ -1,0 +1,141 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ob5zobfjgwm9tzytcqa02hoi",
+		"title": "Copyist's Desk",
+		"description": "Borrow the original and quill, spend a blank sheet and one drop of ink. You only need one index; the originals return beside the desk.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"km509pii5f4yc4i72xm74meu"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "xilkbg467mi1dm1hhbbo0bqb",
+				"title": "Write One Archive Index",
+				"artwork": "km509pii5f4yc4i72xm74meu",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "cur3s79k5cnd79p4rt57w5iy"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "b091dqrb1h3nql4xxscpo6jw"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s5o637svnunfledxtfm6he38"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "target"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "yd45r8m2aa6f2hm51upbol0a"
+							},
+							"distance": "far"
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ob5zobfjgwm9tzytcqa02hoi"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "u2xblcut4rjfgu82pp67tci8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "wzg4inkjpouazwnntm5jwaai",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

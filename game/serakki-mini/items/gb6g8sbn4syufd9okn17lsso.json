@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "gb6g8sbn4syufd9okn17lsso",
+		"title": "Silt-Choked Sluice",
+		"description": "Dry sediment has plugged the passage. Water might soften it before the next pour carries it away.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ubgphvq1nfuqb5dlutq3obfm"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xt0kdq8l14ychslboxgxwtvf",
+		"title": "Active Gallery Portal",
+		"description": "The ancient arch is awake. The way to the next chamber is open.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qv7ymqkh041lnwc2sugn6fqo"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 4,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "hir305xj12us2x6egex4u5v5",
+				"title": "Enter The Next Chamber",
+				"artwork": "qv7ymqkh041lnwc2sugn6fqo",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 4,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

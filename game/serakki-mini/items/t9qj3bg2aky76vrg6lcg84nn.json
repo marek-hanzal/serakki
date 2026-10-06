@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "t9qj3bg2aky76vrg6lcg84nn",
+		"title": "The Ember Shrine",
+		"description": "The fire rite has opened the shrine. Its heart has already been claimed.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"v2shz2stxgfukdivuuem7mro"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 40,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "hxlez8jzmbcrpgilpk6m6p6f",
+				"title": "Revisit The Overgrown Shrine",
+				"artwork": "v2shz2stxgfukdivuuem7mro",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 40,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "brhrdheaul5rg6kcp2lmtxd6",
+		"title": "Fired Ritual Altar",
+		"description": "The offering has burned cleanly. A path opens toward the heart chamber; no sacrifice was needed.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"nl91nri8x85hn1nxz7z2mgwe"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 42,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "spjdwar6cb4bo9zsi46x1ldg",
+				"title": "Enter The Heart Chamber",
+				"artwork": "nl91nri8x85hn1nxz7z2mgwe",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 42,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,23 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "c8q6pqu1m1l9lfh6tjgjjg9c",
+		"title": "Burning Cotton Fabric",
+		"description": "The cotton is burning away.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"j8jie8lagckt1m7u341020ty",
+				"x4vk23ldhsfmhxbv5sclb6cu"
+			]
+		},
+		"lifetime": {
+			"durationMs": 3000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

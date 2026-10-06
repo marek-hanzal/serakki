@@ -1,0 +1,96 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "am94qd89s6t40uvvbafeqq5a",
+		"title": "Ghost",
+		"description": "An old gallery visitor. Walls are less of a problem when you have no body.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gymd7251icuk7b7ujg80tavl"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "erouwd1yj3bmwr8kvj40rxdb"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "futmqfyc3283m9u0bxmg4zx3"
+			}
+		],
+		"interval": {
+			"intervalMs": 5000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "gxpyyie48kw9flqmeyz83q9d",
+				"title": "Drift",
+				"artwork": "gymd7251icuk7b7ujg80tavl",
+				"description": "The restless ghost drifts one tile away.",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "or4sjiay8oppp3dez4bpixkq",
+				"title": "Hop",
+				"artwork": "gymd7251icuk7b7ujg80tavl",
+				"description": "The restless ghost hops two tiles away.",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "near",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

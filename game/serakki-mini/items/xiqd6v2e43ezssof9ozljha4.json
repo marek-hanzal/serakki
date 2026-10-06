@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xiqd6v2e43ezssof9ozljha4",
+		"title": "Royal Nursery Key",
+		"description": "The porter only had one. Opens the locked stair in the vestibule.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"effbsdv13qoss7v2ryuhhs9l"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "zyu9rr1dxslparosgfuhp5lb"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "htk8xica59w90amiec3mfbwh"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,50 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "aijobhx5er2fsg26d2sdsfk2",
+		"title": "A Note For The Road",
+		"description": "Find a way through the boarded gateway. Your backpack holds tools; drag them onto things and see what happens. Try combining what you make, too.\n\nSome things have their own actions. Click a tree or a creature and look around. Food spoils, supplies run out, and curious creatures may help themselves to whatever you leave lying around.\n\nThere is more than one solution. A clever shortcut counts. The portal leads onward, and you can always come back to this clearing.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kglit1jlj80b4a9dtxdgiyz0"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "tp2czz8817ofrev1taxyho6f"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "l832tvwbvk8lskdnnt4ea7fo",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

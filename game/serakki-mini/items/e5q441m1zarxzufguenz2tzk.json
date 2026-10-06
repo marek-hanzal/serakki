@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "e5q441m1zarxzufguenz2tzk",
+		"title": "Return Portal",
+		"description": "A familiar clearing lies on the other side. Step back whenever you like, or toss an item through. Everything you left there is still there.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"pf5qt328jj3x0lf4dfhoylwf"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 0,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "an3tna646y7u2e8yvt04lmwm",
+				"title": "Return To The Clearing",
+				"artwork": "pf5qt328jj3x0lf4dfhoylwf",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 0,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

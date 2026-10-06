@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xdkwo6h8jngckdjface2ut3p",
+		"title": "Cracked Mine Support",
+		"description": "The roof sags over the entrance. A short timber brace would carry the weight. Hammering the rock first is how this mine got abandoned.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ihtfuv38f3a6gi5ampqgc7q9"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

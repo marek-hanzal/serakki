@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "acb8k65dwzx64wsj5qwr8k4n",
+		"title": "Mine Foreman's Warning",
+		"description": "FIRST THE PROP, THEN THE ROCK. Two short braces from one plank. Take the spare inside. If the rock looks back at you, set it on the stone rest and use a chisel, then a brush. The lunchbox is strictly optional.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xf42ijt468pze79t8mml04yy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

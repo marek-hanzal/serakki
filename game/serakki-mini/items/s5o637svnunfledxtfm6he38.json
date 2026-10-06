@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "s5o637svnunfledxtfm6he38",
+		"title": "Blank Archive Sheet",
+		"description": "Fresh paper for one indexed copy. Unlike the catalogue and quill, this sheet is consumed.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"erfk68rlcuzqfuskenskokxy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

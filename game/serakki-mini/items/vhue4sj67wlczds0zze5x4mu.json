@@ -1,0 +1,72 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vhue4sj67wlczds0zze5x4mu",
+		"title": "Castle Nightlight — Lit",
+		"description": "The porter holds still within one tile of this light. An old confession needs darkness instead.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"djoin8uho0xzfhcbz5ncv15j"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "aavgdt3n5gcgb60o6r1iiznx",
+				"title": "Put Out The Nightlight",
+				"artwork": "djoin8uho0xzfhcbz5ncv15j",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "vhue4sj67wlczds0zze5x4mu"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "l4v5r63nu240njmzn21rqf97",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

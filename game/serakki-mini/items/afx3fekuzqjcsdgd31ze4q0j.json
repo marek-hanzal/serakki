@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "afx3fekuzqjcsdgd31ze4q0j",
+		"title": "Stair Down To Vestibule",
+		"description": "Return one chamber down. The shy spirit cannot cross this threshold.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"nkgjr0h227p3kkwxprk6odzx"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 60,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "wfpcq0uyh8jtvrmw629hajq0",
+				"title": "Return To The Vestibule",
+				"artwork": "nkgjr0h227p3kkwxprk6odzx",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 60,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

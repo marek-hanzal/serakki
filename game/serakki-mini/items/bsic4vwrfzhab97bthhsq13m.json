@@ -1,0 +1,83 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "bsic4vwrfzhab97bthhsq13m",
+		"title": "Awakened Blue Pedestal",
+		"description": "The blue orb has found its place.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vxc52dl2gx85uq7r0j7ytt2z"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "arnan9valwcs7widse1jmexx",
+				"title": "Remove The Orb",
+				"artwork": "vxc52dl2gx85uq7r0j7ytt2z",
+				"description": "Lift the orb out of its pedestal.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "bsic4vwrfzhab97bthhsq13m"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "saa0hmaif7v8sptzi3tarn4c",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "e243idyaayy6jdkzgbvj848i",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

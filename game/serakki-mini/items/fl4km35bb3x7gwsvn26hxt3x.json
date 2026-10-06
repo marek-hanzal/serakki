@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "fl4km35bb3x7gwsvn26hxt3x",
+		"title": "Dusty Chromatic Drafting Table",
+		"description": "An old drafting table buried in dust. The quill, inkwell and parchment hide a diagram of coloured orbs and a little workshop. Bring a feather duster.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"r4b271d600ackjt6819zbaga"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

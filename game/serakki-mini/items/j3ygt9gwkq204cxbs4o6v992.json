@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "j3ygt9gwkq204cxbs4o6v992",
+		"title": "Cold Ritual Brazier",
+		"description": "Both offerings have been taken. The shrine is quiet.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"b9e4cwpvf90fllwep386l5t7"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

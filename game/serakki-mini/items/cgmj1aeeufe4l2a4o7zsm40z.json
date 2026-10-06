@@ -1,0 +1,184 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cgmj1aeeufe4l2a4o7zsm40z",
+		"title": "Restless Castle Porter",
+		"description": "Wanders in darkness and blows out Castle Nightlights he bumps into. Bring one close before asking for the key. He also looks desperately sleepy.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gymd7251icuk7b7ujg80tavl"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ij5brdu61npdgux8z8zfyyj3"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "afx3fekuzqjcsdgd31ze4q0j"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hufyv1275mulor3w4f2fevop"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vhue4sj67wlczds0zze5x4mu"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "l4v5r63nu240njmzn21rqf97"
+			}
+		],
+		"interval": {
+			"intervalMs": 4000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "opdaiygl2ghgfu9fu5g5bfff",
+				"title": "Ask For The Nursery Key",
+				"artwork": "gymd7251icuk7b7ujg80tavl",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "cgmj1aeeufe4l2a4o7zsm40z"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xiqd6v2e43ezssof9ozljha4",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "sfmybw9fccsej21856u3rz1x",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "A light within one tile settles his nerves.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "vhue4sj67wlczds0zze5x4mu"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "hcporterdrift1791303490573",
+				"title": "Haunt The Vestibule",
+				"artwork": "gymd7251icuk7b7ujg80tavl",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "near-close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "vhue4sj67wlczds0zze5x4mu"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			}
+		]
+	}
+}

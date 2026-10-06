@@ -1,0 +1,61 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lnuc1x4zcq8czg8z8gjuewux",
+		"title": "Cistern Valve Handle",
+		"description": "A patinated bronze handle. It fits the bare stem on the lower sluice. The keeper apparently stored it in a jar.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ks9kwxlpoeic2fhiwpx2ft01"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "fxl9jkn4ubi0qkhtgrksmei5"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "my4vir5xba2xrshkd1eoetbu",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "k1ho83wcewultmg8qczb7fc2",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "jtuwg8oten9lcv1ack2kf3ys"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

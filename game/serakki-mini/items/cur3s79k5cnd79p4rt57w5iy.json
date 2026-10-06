@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cur3s79k5cnd79p4rt57w5iy",
+		"title": "Revealed Library Catalogue",
+		"description": "The original points to a lost survey. Borrow it while making copies; do not sacrifice it to the archive.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"dpqqrmd8ht4j3ck8gxoekcx3"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "v0xpifywbnqcnmqkzb2qtno7"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "bm58jst70kkbs7zjs5h0e784"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

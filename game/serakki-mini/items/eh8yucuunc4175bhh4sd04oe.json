@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "eh8yucuunc4175bhh4sd04oe",
+		"title": "Return To The Catalogue Hall",
+		"description": "Return to the catalogue hall; its books and doors stay as you left them.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"wn2asdc6p6up2u5bimfpmzxj"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 50,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "nb2t344kojjxmeiflid53i9f",
+				"title": "Return To The Catalogue Hall",
+				"artwork": "wn2asdc6p6up2u5bimfpmzxj",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 50,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

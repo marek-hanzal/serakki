@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "clbgw2l30pu62mysfvfu1qud",
 		"title": "Open Portal",
-		"description": "The barricade is gone. Step through when you are ready.",
+		"description": "The barricade is gone. Step through to Homeland, or toss something through first. This clearing will still be here when you return.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -11,6 +11,13 @@
 				"pf5qt328jj3x0lf4dfhoylwf"
 			]
 		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 1,
+				"effect": "keep"
+			}
+		],
 		"maxQueueSize": 1,
 		"lines": [
 			{
@@ -33,9 +40,8 @@
 								"type": "guaranteed",
 								"outcome": [
 									{
-										"type": "template",
-										"templateUid": "ocorn4h6vnhdzj601ydz39h8",
-										"space": 0,
+										"type": "space",
+										"space": 1,
 										"rules": []
 									}
 								]

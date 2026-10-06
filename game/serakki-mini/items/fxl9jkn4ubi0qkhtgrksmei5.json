@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "fxl9jkn4ubi0qkhtgrksmei5",
+		"title": "Seized Lower Sluice",
+		"description": "Silt has seized the archive drain. The keeper's bronze handle will open it and wash a buried slab onto the walkway.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ubgphvq1nfuqb5dlutq3obfm"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

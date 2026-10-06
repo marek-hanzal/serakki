@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mmo87xbzcpkn15vsxmpqapqi",
+		"title": "The Living Shrine",
+		"description": "Living roots cradle the awakened shrine. Its heart has already been claimed.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"cjtnxx7h4pzwyqur7f4xffua"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 40,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "wx2v1fdm0vy2loh1w6zylq4j",
+				"title": "Revisit The Overgrown Shrine",
+				"artwork": "cjtnxx7h4pzwyqur7f4xffua",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 40,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xyf79hi3nc6sw90g8amvgfhi",
+		"title": "Complaint Ledger",
+		"description": "The library has no staff, but still insists on paperwork. Submit your overdue notice here: an official complaint earns a shortcut and a spare bottle of ink.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"giraa7o01j6r84qekehx6msv",
+				"erfk68rlcuzqfuskenskokxy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

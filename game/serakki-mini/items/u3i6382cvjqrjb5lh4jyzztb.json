@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "u3i6382cvjqrjb5lh4jyzztb",
+		"title": "Softened Silt Sluice",
+		"description": "The first pour softened the plug. A second should wash the loosened silt away.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vbvq5f9njb83gpu046vu6kxt"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

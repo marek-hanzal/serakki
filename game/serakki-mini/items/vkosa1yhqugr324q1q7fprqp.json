@@ -1,0 +1,61 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vkosa1yhqugr324q1q7fprqp",
+		"title": "Reversed Star Chart",
+		"description": "The telescope has copied a constellation backwards. Could a focused reflection reverse it again?\n\nOn the back: 'Three pies. One spoon. No more mapping before lunch.' Apparently astronomy is hungry work.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ftjyf8s4gtthrln3tizl22fj"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "zhnk7yzz6v9lzym3bficpau8"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "pfndyvwhrd8aedrrbhxinnld",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "z7zxei0oj4bfh3tpyynav04g",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "ixzipokxe5f7oab2rzn7w718"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

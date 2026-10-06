@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ze16jvupjjpydaypjtjgxs6m",
+		"title": "Stone-Bound Fossil Table",
+		"description": "The curled fossil is on a solid stone rest. Use either Stone Chisel or Inspired Stone Chisel to expose it. The pickaxe belongs back in the ore gallery.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kt4b6xy0wgbv20w40so1lxod",
+				"rb6fwmlkfg6ny27zpqrhqp3e"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

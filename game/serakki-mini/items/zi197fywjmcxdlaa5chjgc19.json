@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zi197fywjmcxdlaa5chjgc19",
+		"title": "Neglected Ritual Altar",
+		"description": "Carvings show two offerings: first flowers, then water; or root ash, then one ember. Place the offerings directly onto the altar.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"pu672oz0521jbg4z8wp5q8y7"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yl3n458w8clb22dmgi712q9z",
+		"title": "Sunken Stoppered Jar",
+		"description": "A sealed jar is stuck at the bottom of a small sump. Add water to float it up. The old keeper wrote: PLEASE DO NOT KNOCK.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"asur7eica8ku38llfyld4fsy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

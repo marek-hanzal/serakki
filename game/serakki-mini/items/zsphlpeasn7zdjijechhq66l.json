@@ -1,0 +1,55 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zsphlpeasn7zdjijechhq66l",
+		"title": "Abandoned Mine",
+		"description": "Repair the timber before you touch the rock. An abandoned seam hides something older than the mine.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"m3ykyimbh3jvodugon1cqec2"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 30,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "ln7rtmb4t8nz2xdbekc9wn7z",
+				"title": "Go Through The Passage",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 30,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

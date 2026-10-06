@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kdjz6x9arzmmd0dkqdj53m3v",
+		"title": "Thirsting Root Gate",
+		"description": "Brittle roots seal the arch. Water may wake them; fire may clear them.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hpz7xovvt7awgogep3vv6460"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}
