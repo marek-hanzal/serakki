@@ -3,30 +3,19 @@ import { readFile, stat } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect } from "effect";
-import { z } from "zod";
 
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { readResourceContentTypeFn } from "~/game-config-resource/fn/readResourceContentTypeFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { readByteRangeFn } from "../protocol/readByteRangeFn";
+import { InstallationSchema } from "./serapack/schema/InstallationSchema";
 
-const InstallationResourceSchema = z
-	.object({
-		contentHash: z.string().regex(/^[a-f0-9]{64}$/),
-		packageId: z.string().min(1),
-		resources: z.array(
-			z
-				.object({
-					uid: IdSchema,
-					type: ResourceTypeSchema,
-					path: z.string(),
-					size: z.number().int().nonnegative(),
-				})
-				.strict(),
-		),
-	})
-	.passthrough();
+// Resource requests use canonical records; config admission belongs to installation.
+const InstallationResourceSchema = InstallationSchema.pick({
+	contentHash: true,
+	packageId: true,
+	resources: true,
+}).passthrough();
 
 export namespace createGameResourceProtocolFx {
 	export interface Props {

@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,6 +14,9 @@ vi.mock("electron", () => ({
 
 import { createGameResourceProtocolFx } from "~electron/main/createGameResourceProtocolFx";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
+import type { InstallationSchema } from "~electron/main/serapack/schema/InstallationSchema";
+import { installSerapackFileFx } from "~electron/main/serapack/installSerapackFileFx";
+import { createTestSerapack } from "~test/serapack-support/fx/createTestSerapack";
 
 let root = "";
 
@@ -59,7 +62,10 @@ describe("Game resource protocol", () => {
 							type: "image",
 							path: "resources/000000",
 							size: 6,
-						},
+							metadata: {
+								title: "Range image",
+							},
+						} satisfies InstallationSchema.Type["resources"][number],
 					],
 				}),
 			);
@@ -105,4 +111,43 @@ describe("Game resource protocol", () => {
 			);
 		},
 	);
+
+	it("serves Artwork from fresh and cached metadata-bearing Serapack installations", async () => {
+		const packageId = "package:protocol";
+		const serapackPath = join(root, "source.serapack");
+		const installationsRoot = join(root, "installed");
+		await writeFile(serapackPath, createTestSerapack(undefined, packageId));
+		netFetch.mockImplementation(
+			async (url: string) => new Response(Uint8Array.from(await readFile(new URL(url)))),
+		);
+		const protocol = await Effect.runPromise(
+			createGameResourceProtocolFx({
+				installationsRoot,
+				isTrustedUrlFn: () => true,
+			}),
+		);
+		for (let attempt = 0; attempt < 2; attempt += 1) {
+			const installed = await Effect.runPromise(
+				installSerapackFileFx({
+					serapackPath,
+					installationsRoot,
+					expectedPackageId: packageId,
+					runtime: "mini",
+				}),
+			);
+			const resource = installed.resources.find(({ uid }) => uid === "asset-water");
+			if (resource === undefined) throw new Error("Missing installed Artwork.");
+			const url = new URL("serakki://app/game/resource");
+			url.searchParams.set("packageId", JSON.stringify(packageId));
+			url.searchParams.set("contentHash", installed.contentHash);
+			url.searchParams.set("resourceUid", JSON.stringify(resource.uid));
+			const response = await Effect.runPromise(protocol.handleRequestFx(new Request(url)));
+			expect(response.status).toBe(200);
+			expect(response.headers.get("Content-Type")).toBe("image/avif");
+			expect(new Uint8Array(await response.arrayBuffer())).toEqual(
+				Uint8Array.from(await readFile(resource.path)),
+			);
+		}
+		expect(netFetch).toHaveBeenCalledTimes(2);
+	});
 });

@@ -1,6 +1,6 @@
 import type { WebsiteBoardSlot } from "../../playground/fn/readWebsiteTemplateFn";
 
-/** The native Game viewport fills its frame; Item Detail owns its content scaling. */
+/** The native Game viewport fills its frame; its web document owns control sizing. */
 export default function LiveBoard({ demo }: { readonly demo: WebsiteBoardSlot }) {
 	return (
 		<div

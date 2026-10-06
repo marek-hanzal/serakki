@@ -4,7 +4,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi, beforeAll, beforeEach, afterAll } from "vitest";
+import { expect, it, vi, beforeAll, afterAll } from "vitest";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { ItemDetailScene } from "~/item-detail/ui/ItemDetailScene";
 import type { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineStatusesFn";
@@ -12,10 +12,6 @@ import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { lineRunRuntime } from "~test/production-line/support/lineRunTestRuntime";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-const resizeObservers: {
-	readonly resizeFn: () => void;
-	readonly disconnectFn: ReturnType<typeof vi.fn>;
-}[] = [];
 const state = vi.hoisted(
 	(): {
 		runtime: RuntimeSchema.Type | null;
@@ -541,96 +537,9 @@ it("shows remaining units on artwork only when the item holds multiple units", a
 	}
 });
 
-it("fits changing content and parent dimensions without a minimum scale and releases observation", async () => {
-	const host = document.createElement("div");
-	document.body.append(host);
-	const root = createRoot(host);
-	state.runtime = lineRunRuntime({});
-	const owner = state.runtime.items[0];
-	try {
-		await act(async () =>
-			root.render(
-				<TranslationTestProvider>
-					<ItemDetailScene
-						disabled={false}
-						target={{
-							kind: "runtime",
-							itemId: owner.id,
-							origin: null,
-						}}
-					/>
-				</TranslationTestProvider>,
-			),
-		);
-		const panel = host.querySelector('[data-ui="ItemDetailPanel"]');
-		const content = host.querySelector('[data-ui="ItemDetailContent"]');
-		if (!(panel instanceof HTMLElement) || !(content instanceof HTMLElement))
-			throw new Error("Missing detail sizing boundary.");
-		const observer = resizeObservers.at(-1);
-		if (observer === undefined) throw new Error("Missing resize observation.");
-		let parentWidth = 600;
-		let parentHeight = 300;
-		let contentHeight = 600;
-		Object.defineProperties(panel, {
-			clientWidth: {
-				get: () => parentWidth,
-			},
-			clientHeight: {
-				get: () => parentHeight,
-			},
-		});
-		Object.defineProperties(content, {
-			offsetWidth: {
-				value: 1200,
-			},
-			offsetHeight: {
-				get: () => contentHeight,
-			},
-		});
-		await act(async () => observer.resizeFn());
-		expect(content.style.transform).toBe("scale(0.5)");
-		contentHeight = 1200;
-		await act(async () => observer.resizeFn());
-		expect(content.style.transform).toBe("scale(0.25)");
-		parentWidth = 1;
-		parentHeight = 1;
-		await act(async () => observer.resizeFn());
-		expect(content.style.transform).toBe(`scale(${1 / 1200})`);
-		parentWidth = 2400;
-		parentHeight = 2400;
-		await act(async () => observer.resizeFn());
-		expect(content.style.transform).toBe("scale(1)");
-		await act(async () => root.unmount());
-		expect(observer.disconnectFn).toHaveBeenCalledOnce();
-	} finally {
-		await act(async () => root.unmount());
-		host.remove();
-	}
-});
-
-beforeEach(() =>
-	vi.stubGlobal(
-		"ResizeObserver",
-		class implements ResizeObserver {
-			readonly disconnect = vi.fn();
-			constructor(callback: ResizeObserverCallback) {
-				resizeObservers.push({
-					resizeFn: () => callback([], this),
-					disconnectFn: this.disconnect,
-				});
-			}
-			observe() {}
-			unobserve() {}
-		},
-	),
-);
-
 beforeAll(() => {
 	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
 	RendererRuntime.runSync(Effect.void);
 });
 
-afterAll(() => {
-	vi.unstubAllGlobals();
-	return RendererRuntime.dispose();
-});
+afterAll(() => RendererRuntime.dispose());

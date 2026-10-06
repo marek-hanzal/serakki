@@ -517,9 +517,13 @@ native application styles, `Canvas`, `PlayableGameShell` and `PixiBoardSurface`.
 Landing typography and color tokens cannot cascade into Game or Editor documents.
 The native Game viewport fills the frame's actual width and height, preserving
 the frame's aspect ratio without letterboxing or scaling the entire document.
-Inside that viewport, the shared Item Detail scene fits its entire fixed desktop
-content into the modal by uniform scaling, with no detail scrollbar; sizing belongs
-to the Game component and is identical in Editor.
+The Board document alone scales rem-based controls against a 1120 × 720 reference
+viewport, capped at native size. This web-only rule follows frame dimensions, never
+Item Detail content height or the number of Lines. The shared Item Detail uses the
+available modal width and height, with full-width production rows and scrolling
+when content overflows; opening Default detail scrolls to its Lines. The browser
+Editor retains its existing whole-document frame scaling. Website responsiveness
+must never change native Game or Editor UI; adaptations stay under `website/`.
 Board and modal stay in the same coordinate system. The native close button,
 backdrop, motion, blocking and Detail lifecycle are unchanged; there is no website
 Detail wrapper or close copy. Boards open native Item Detail on plain left click.

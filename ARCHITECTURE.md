@@ -36,6 +36,7 @@ Semantic ownership is not access control. Import an exact well-designed owner di
 
 The stable graph-wide constraints are:
 
+- The website may reuse application owners, but owns its frame scaling and responsive presentation. Website-only layout requirements must never change native Game or Editor UI; keep those adaptations under `website/`.
 - Non-UI code never imports a `ui/` module.
 - Platform-neutral domains do not import Electron transport or process code.
 - Renderer code may consume only the pure `electron/contract` seam, never Electron main/preload or the Electron package.
