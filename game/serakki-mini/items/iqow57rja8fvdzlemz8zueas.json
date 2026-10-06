@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "iqow57rja8fvdzlemz8zueas",
 		"title": "Cotton Fabric",
-		"description": "A handful of fabric scraps with three uses. One strip wraps or restores a torch.",
+		"description": "A piece of cotton fabric. Wrap a new torch or restore a burnt-out one.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -11,16 +11,13 @@
 				"j8jie8lagckt1m7u341020ty"
 			]
 		},
-		"units": {
-			"amount": 3
-		},
 		"merge": [
 			{
 				"target": {
 					"type": "item",
 					"itemUid": "tq07vy6zkci0f62jifltrg9b"
 				},
-				"action": "spend",
+				"action": "consume",
 				"outcome": [
 					{
 						"weight": 1,
@@ -44,47 +41,16 @@
 						]
 					}
 				],
-				"effect": "spend"
+				"effect": "remove"
 			},
 			{
 				"target": {
 					"type": "item",
 					"itemUid": "bamw90pb6g4byocoar2igt97"
 				},
-				"action": "spend",
+				"action": "consume",
 				"effect": "replace",
 				"result": "s1rq65ptnl5j7flubbe0j6v0"
-			},
-			{
-				"target": {
-					"type": "item",
-					"itemUid": "lg1fhoz3ve52m5561guo3kr8"
-				},
-				"action": "spend",
-				"outcome": [
-					{
-						"weight": 1,
-						"rules": [],
-						"roll": [
-							{
-								"type": "guaranteed",
-								"outcome": [
-									{
-										"type": "item",
-										"itemUid": "s1rq65ptnl5j7flubbe0j6v0",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									}
-								]
-							}
-						]
-					}
-				],
-				"effect": "spend"
 			}
 		],
 		"maxQueueSize": 1,

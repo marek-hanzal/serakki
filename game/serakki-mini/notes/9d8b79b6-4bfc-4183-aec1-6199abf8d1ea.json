@@ -1,0 +1,22 @@
+{
+	"content": "# Serakki Mini — odpad, hašení a drobné objevy\n\nImplementováno a živě ověřeno 6. 10. 2026. Pouze existující Itemy a artwork, žádné nové čekání nebo obnova zdrojů.\n\n## Zapojené kombinace\n\n- Loose Ash → Campfire Burning: popel spotřebovat, cílové ohniště změnit na Campfire Extinguished. Bez výstupů; původní časovač se ruší.\n- Spoiled Apple / Bio-Waste → Campfire Burning: zdroj spotřebovat, vydat právě 1 Loose Ash u ohniště. Ohniště zachová identitu, polohu i zbývající Lifetime. Popel lze uklidit čistým Feather Duster nebo použít k uhašení.\n- Spoiled Raw Game Meat → Campfire Burning: maso spotřebovat, vydat 1 Charred Game Meat. Ohniště i jeho čas zachovat, stejně jako při spálení čerstvého masa.\n- Pickaxe → Stone Block: nástroj zachovat, blok změnit na 1 Stone na stejném poli. Bez dalších dropů; kámen lze dál použít na ohniště nebo znovu opracovat dlátem.\n- Apple ↔ běžná Magpie bez klíče: jablko sníst a vytvořit Well Fed Magpie, bez klíče, tyčky nebo dalších dropů. Oba směry včetně autonomního Hop Around. Nasycená 20000 ms stojí, pak vydá 1 Bio-Waste a 1 běžnou Magpie. Krmení straky s klíčem a špízem zůstává zachované.\n\n## Ověření\n\nTři spalovací merge spotřebovaly původní předměty a vydaly právě 2 Loose Ash + 1 Charred Game Meat; přesná instance ohniště stále měla 55000 ms. Popel ji uhasil bez dalšího outputu; ani po původním termínu nevzniklo druhé ohniště. Krumpáč zůstal stejnou instancí a na místě bloku vznikl Stone.\n\nKrmení obyčejné straky ověřeno Apple → Magpie, Magpie → Apple a autonomním hopem na jablko: právě tři napapané straky, žádná zbylá jablka, klíče ani tyčky. Po trávení právě tři normální straky + tři Bio-Waste. CLI validace prošla s 0 chybami a 3 již známými upozorněními (obnova batohu/stromu a nepoužitý obrázek napapané opečené straky).",
+	"itemUids": [
+		"jqdx2ous07lj9wny51zw99rh",
+		"tp2czz8817ofrev1taxyho6f",
+		"rdkirnoepceuwpzpkg71gqs8",
+		"dstokj2xoch325is30opvmkd",
+		"flf9lqonxme3rftvrncb93yy",
+		"tevxy1z9cmdzh39xg27v14ke",
+		"vwdxddcg2jguxo972y5sacft",
+		"tx35xndd2lzxk5f1p3l4a5r6",
+		"la7ai7nm3j7rq98as7tsc73p",
+		"fnlr8b78q85rtg38z9uh89wb",
+		"r4dbe9xqa3m2jzh2n235d0ys",
+		"hr8p0fx87k74vpru36vb5re3",
+		"z9i33cpmry9ggs6m43r35enr",
+		"p6q15wrnq6xhioq021b0sy9t"
+	],
+	"resourceUids": [],
+	"createdAtMs": 1791270796171,
+	"updatedAtMs": 1791270796171
+}

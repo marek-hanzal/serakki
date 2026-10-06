@@ -32,7 +32,25 @@
 				"outcome": [
 					{
 						"weight": 1,
-						"rules": [],
+						"rules": [
+							{
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "r4dbe9xqa3m2jzh2n235d0ys"
+											},
+											"distance": "far"
+										},
+										"type": "range",
+										"min": 2,
+										"max": 6
+									}
+								],
+								"type": "disable"
+							}
+						],
 						"roll": [
 							{
 								"type": "chance",

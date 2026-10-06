@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "tq07vy6zkci0f62jifltrg9b",
-		"title": "Wooden Sticks",
-		"description": "A bundle of four wooden sticks. Spend one on a torch, skewer or little duster.",
+		"title": "Wooden Stick",
+		"description": "A wooden stick. Use one for a torch, skewer or feather duster.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -11,16 +11,13 @@
 				"vlr0rl1dwlv0e94rvork18ka"
 			]
 		},
-		"units": {
-			"amount": 4
-		},
 		"merge": [
 			{
 				"target": {
 					"type": "item",
 					"itemUid": "iqow57rja8fvdzlemz8zueas"
 				},
-				"action": "spend",
+				"action": "consume",
 				"outcome": [
 					{
 						"weight": 1,
@@ -44,14 +41,14 @@
 						]
 					}
 				],
-				"effect": "spend"
+				"effect": "remove"
 			},
 			{
 				"target": {
 					"type": "item",
 					"itemUid": "hr8p0fx87k74vpru36vb5re3"
 				},
-				"action": "spend",
+				"action": "consume",
 				"effect": "replace",
 				"result": "yuqtle8xoe0a6vy11th5943w"
 			},
@@ -60,7 +57,7 @@
 					"type": "item",
 					"itemUid": "ne8x68xsxv4ioy613xnhhg8p"
 				},
-				"action": "spend",
+				"action": "consume",
 				"outcome": [
 					{
 						"weight": 1,

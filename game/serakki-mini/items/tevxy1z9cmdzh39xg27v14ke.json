@@ -11,6 +11,39 @@
 				"lp4c1dqnccd7tf3pepvikil5"
 			]
 		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "tp2czz8817ofrev1taxyho6f"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "vwdxddcg2jguxo972y5sacft",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			}
+		],
 		"maxQueueSize": 1,
 		"lines": []
 	}

@@ -51,6 +51,47 @@
 					}
 				],
 				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "w0isv214zpxid59666675odm"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tq07vy6zkci0f62jifltrg9b",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "z9i33cpmry9ggs6m43r35enr"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "r4dbe9xqa3m2jzh2n235d0ys"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "z9i33cpmry9ggs6m43r35enr"
 			}
 		],
 		"interval": {
@@ -75,7 +116,7 @@
 						"roll": [
 							{
 								"type": "chance",
-								"chance": 0.01,
+								"chance": 0.04,
 								"outcome": [
 									{
 										"type": "item",

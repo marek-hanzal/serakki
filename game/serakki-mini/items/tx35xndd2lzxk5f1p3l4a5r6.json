@@ -427,6 +427,15 @@
 					}
 				],
 				"effect": "remove"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "la7ai7nm3j7rq98as7tsc73p"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "fnlr8b78q85rtg38z9uh89wb"
 			}
 		],
 		"maxQueueSize": 1,

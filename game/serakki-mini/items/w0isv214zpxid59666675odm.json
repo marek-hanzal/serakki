@@ -69,7 +69,39 @@
 									},
 									{
 										"type": "item",
-										"itemUid": "lg1fhoz3ve52m5561guo3kr8",
+										"itemUid": "tq07vy6zkci0f62jifltrg9b",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "z9i33cpmry9ggs6m43r35enr"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hr8p0fx87k74vpru36vb5re3"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "tq07vy6zkci0f62jifltrg9b",
 										"quantity": {
 											"min": 1,
 											"max": 1
@@ -86,7 +118,59 @@
 				"result": "z9i33cpmry9ggs6m43r35enr"
 			}
 		],
+		"lifetime": {
+			"durationMs": 180000,
+			"enable": true,
+			"rules": []
+		},
 		"maxQueueSize": 1,
-		"lines": []
+		"lines": [
+			{
+				"uid": "k57w5n7z4n6jraw0cfbsbzze",
+				"title": "Spoil",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dstokj2xoch325is30opvmkd",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "tq07vy6zkci0f62jifltrg9b",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
 	}
 }

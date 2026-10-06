@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "p6q15wrnq6xhioq021b0sy9t",
 		"title": "Feather Duster",
-		"description": "A little feather brush. Sweep away Clutter and keep the duster.",
+		"description": "A little feather brush. Sweep away Clutter and Loose Ash, and keep the duster.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -16,6 +16,45 @@
 				"target": {
 					"type": "item",
 					"itemUid": "d95ia1wikdp4qcrv34rnktr8"
+				},
+				"action": "use",
+				"effect": "remove"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "flf9lqonxme3rftvrncb93yy"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "i9r8e3ithirhn2zcraipnopz",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "jqdx2ous07lj9wny51zw99rh"
 				},
 				"action": "use",
 				"effect": "remove"
