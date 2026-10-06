@@ -262,7 +262,7 @@ it("edits and clears the optional target space on a Template outcome", async () 
 		const spaceInput = Array.from(
 			container.querySelectorAll<HTMLInputElement>('input[type="number"]'),
 		).find((input) =>
-			input.closest('[data-ui="EditorValueField"]')?.textContent?.startsWith("Space"),
+			input.closest('[data-ui="EditorValueField"]')?.textContent?.startsWith("Target space"),
 		);
 		if (spaceInput === undefined) throw new Error("Missing Template target Space control.");
 		expect(spaceInput.value).toBe("4");

@@ -1,3 +1,4 @@
+import type { InventorySpaceUnavailableError } from "~/space/error/InventorySpaceUnavailableError";
 import type { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
 import { Context, type Effect } from "effect";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -56,7 +57,8 @@ type MergeRuntimeError =
 	| JobNotReadyError
 	| JobQueueFullError
 	| PreviousSpaceUnavailableError
-	| MergeTransportUnavailableError;
+	| MergeTransportUnavailableError
+	| InventorySpaceUnavailableError;
 
 interface MergeRuntimeFxService {
 	readonly applyFx: (

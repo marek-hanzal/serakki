@@ -230,7 +230,7 @@ export const readGraphFlowEvidenceFn = (
 						type: "item",
 					},
 					(value) =>
-						`Output: ${labelFn(nodes, output.to)} ${quantityFn(value.quantity)}; placement=${value.placement}${value.quantity.min === value.quantity.max ? "" : "; quantity is randomly selected within the inclusive range"}`,
+						`Output: ${labelFn(nodes, output.to)} ${quantityFn(value.quantity)}; placement=${value.placement}${value.space === undefined ? "" : `; space=${value.space}`}${value.quantity.min === value.quantity.max ? "" : "; quantity is randomly selected within the inclusive range"}`,
 				)
 				.with(
 					{

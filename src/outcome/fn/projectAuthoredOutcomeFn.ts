@@ -83,6 +83,11 @@ const projectOutcomeFn = (
 				activeRuleHints: [],
 				itemUid: outcome.itemUid,
 				placement: outcome.placement,
+				...(outcome.space === undefined
+					? {}
+					: {
+							space: outcome.space,
+						}),
 				quantity: outcome.quantity,
 				rules: outcome.rules,
 				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,

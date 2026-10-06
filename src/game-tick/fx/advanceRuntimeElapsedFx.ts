@@ -1,3 +1,4 @@
+import type { InventorySpaceUnavailableError } from "~/space/error/InventorySpaceUnavailableError";
 import type { TemplateNotFoundError } from "~/board-template/error/TemplateNotFoundError";
 import { Effect } from "effect";
 
@@ -51,7 +52,8 @@ export type AdvanceRuntimeElapsedError =
 	| JobQueueFullError
 	| InputRunPlanInvalidError
 	| JobNotFoundError
-	| JobNotReadyError;
+	| JobNotReadyError
+	| InventorySpaceUnavailableError;
 
 /** Replays one whole simulation-time budget inside one runtime transaction. */
 export const advanceRuntimeElapsedFx: (

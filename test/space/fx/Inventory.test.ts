@@ -215,7 +215,7 @@ describe("Inventory", () => {
 		);
 		expect(result.before.items.every((item) => item.inventories === undefined)).toBe(true);
 		expect(result.before.templateUidBySpace).toEqual({});
-		expect(result.first.currentSpace).not.toBe(0);
+		expect(result.first.currentSpace).toBe(20_000);
 		expect(result.first.items.find((item) => item.id === "first")?.inventories?.room).toBe(
 			result.first.currentSpace,
 		);
@@ -230,7 +230,7 @@ describe("Inventory", () => {
 					item.location.space === result.first.currentSpace,
 			),
 		).toEqual([]);
-		expect(result.second.currentSpace).not.toBe(result.first.currentSpace);
+		expect(result.second.currentSpace).toBe(20_001);
 		expect(
 			readBoardSizeFn({
 				config: prepareGameConfigFn(config),
@@ -288,7 +288,7 @@ describe("Inventory", () => {
 		);
 	});
 
-	it("reserves empty authored destinations before allocating an Inventory Space address", () => {
+	it("allocates Inventories in their own range independently of authored destinations", () => {
 		const config = inventoryTestConfigFn();
 		config.items.token!.merge = [
 			{

@@ -1,11 +1,11 @@
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { z } from "zod";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 
 /** An authored destination; previous is resolved from committed navigation history. */
 export const SpaceDestinationSchema = z
 	.union([
-		NonNegativeIntegerSchema,
+		AuthoredSpaceSchema,
 		z.literal("previous"),
 		z
 			.object({

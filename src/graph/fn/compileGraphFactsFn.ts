@@ -266,7 +266,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						outcomeIndex,
 						outcome,
 						boardLocal:
-							outcome.type === "item" ||
+							(outcome.type === "item" && outcome.space === undefined) ||
 							outcome.type === "move" ||
 							(outcome.type === "template" && outcome.space === undefined),
 					};

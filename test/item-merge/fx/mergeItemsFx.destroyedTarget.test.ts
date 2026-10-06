@@ -75,7 +75,7 @@ it.each([
 		]);
 		expect(result.after.runtime.jobs).toEqual([]);
 		expect(result.after.runtime.jobQueue).toEqual([]);
-		expect(result.after.runtime.templateUidBySpace["1"]).toBeUndefined();
+		expect(result.after.runtime.templateUidBySpace["20000"]).toBeUndefined();
 		expect(result.after.runtime.previousSpace).toBeUndefined();
 		expect(result.after.runtime.currentSpace).toBe(0);
 		expect(result.after.events.filter((event) => event.type === "item:merged")).toHaveLength(1);

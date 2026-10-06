@@ -204,7 +204,7 @@ export const prepareFx = Effect.fn("prepareSelfInventoryFx")(function* (
 	});
 	const outside = yield* readRuntimeFx();
 	expect(outside.currentSpace).toBe(0);
-	expect(outside.previousSpace).toBe(1);
+	expect(outside.previousSpace).toBe(20_000);
 	// Receiver-owned Previous Space transport takes the box into its own room.
 	const source = outside.items.find((item) => item.id === "moving")!;
 	const portal = outside.items.find((item) => item.id === "portal")!;
@@ -224,7 +224,7 @@ export const prepareFx = Effect.fn("prepareSelfInventoryFx")(function* (
 	});
 	expect(runtime.items.find((item) => item.id === "moving")!.location).toEqual({
 		scope: "board",
-		space: 1,
+		space: 20_000,
 		position: {
 			x: 1,
 			y: 0,

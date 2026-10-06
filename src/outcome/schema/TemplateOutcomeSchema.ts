@@ -2,7 +2,7 @@ import { z } from "zod";
 import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
 import { OutcomeRuleSchema } from "./OutcomeRuleSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 
 export const TemplateOutcomeSchema = z
 	.object({
@@ -10,7 +10,7 @@ export const TemplateOutcomeSchema = z
 			"Template",
 		]),
 		templateUid: IdSchema.describe("The board template applied by this outcome."),
-		space: NonNegativeIntegerSchema.optional().describe(
+		space: AuthoredSpaceSchema.optional().describe(
 			"Optional explicit Board space replaced by this template; omission uses the outcome origin space.",
 		),
 		rules: z.array(OutcomeRuleSchema),

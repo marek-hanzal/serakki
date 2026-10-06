@@ -1,18 +1,18 @@
 import { z } from "zod";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
 /** Authored initial spaces bind reusable templates without duplicating their layout. */
 export const StartSchema = z
 	.object({
-		currentSpace: NonNegativeIntegerSchema.describe(
+		currentSpace: AuthoredSpaceSchema.describe(
 			"The board space presented when a new game starts.",
 		),
 		spaces: z
 			.array(
 				z
 					.object({
-						space: NonNegativeIntegerSchema,
+						space: AuthoredSpaceSchema,
 						templateUid: IdSchema,
 					})
 					.strict(),

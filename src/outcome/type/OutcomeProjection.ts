@@ -16,6 +16,7 @@ export namespace OutcomeProjection {
 	export interface Item {
 		readonly type: "item";
 		readonly itemUid: IdSchema.Type;
+		readonly space?: number;
 		readonly title: string;
 		readonly quantity: Readonly<QuantitySchema.Type>;
 		readonly activeRuleHints: readonly string[];

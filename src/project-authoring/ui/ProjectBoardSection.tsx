@@ -1,3 +1,4 @@
+import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { match, P } from "ts-pattern";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useStore } from "@tanstack/react-form";
@@ -57,9 +58,10 @@ export const ProjectBoardSection = ({ initialSpace }: { readonly initialSpace?: 
 				<EditorNumberControl
 					label={translator.textFn("Space")}
 					min={0}
+					max={AuthoredSpaceSchema.maxValue ?? undefined}
 					value={selectedSpace}
 					onChangeFn={(space) => {
-						if (Number.isSafeInteger(space) && space >= 0) setSelectedSpaceFn(space);
+						if (AuthoredSpaceSchema.safeParse(space).success) setSelectedSpaceFn(space);
 					}}
 				/>
 				<TemplateSelector

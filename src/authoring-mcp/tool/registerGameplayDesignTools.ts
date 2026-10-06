@@ -1,3 +1,4 @@
+import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { AudioCollectionInputSchema } from "./AudioCollectionInputSchema";
 import { readAudioCollectionTextFn } from "./fn/readAudioCollectionTextFn";
 import { EditorToolAnnotations } from "./EditorToolAnnotations";
@@ -13,7 +14,6 @@ import type {
 } from "~/project-authoring/service/ProjectRepository";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { EditorProjectSizeSchema } from "~/project-authoring/schema/ProjectFormSchema";
 import { deleteItemFx } from "./deleteItemFx";
 import { EditProjectInputSchema } from "./EditProjectInputSchema";
@@ -108,7 +108,7 @@ const EditProjectLayoutInputSchema = z
 const SetStartSpaceInputSchema = z
 	.object({
 		revision: McpProjectRevisionSchema,
-		space: NonNegativeIntegerSchema,
+		space: AuthoredSpaceSchema,
 		templateUid: IdSchema,
 	})
 	.strict()
@@ -121,7 +121,7 @@ const SetStartSpaceInputSchema = z
 const RemoveStartSpaceInputSchema = z
 	.object({
 		revision: McpProjectRevisionSchema,
-		space: NonNegativeIntegerSchema,
+		space: AuthoredSpaceSchema,
 	})
 	.strict()
 	.meta({

@@ -1,11 +1,11 @@
 import { Effect } from "effect";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { applyBoardTemplateRuntimeFx } from "~/board-template/fx/applyBoardTemplateRuntimeFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
-import { readAuthoredSpaceIdsFn } from "~/space/fn/readAuthoredSpaceIdsFn";
+import { InventorySpaceMin, InventorySpaceMax } from "~/space/schema/InventorySpaceSchema";
+import { InventorySpaceUnavailableError } from "~/space/error/InventorySpaceUnavailableError";
 import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
 import type { AppliedOutcome } from "~/game-event/type/EngineFact";
 
@@ -40,8 +40,7 @@ export const resolveInventoryFx = Effect.fn("resolveInventoryFx")(function* ({
 			runtime,
 			initialization: undefined,
 		} satisfies resolveInventoryFx.Result;
-	const config = yield* GameConfigFx;
-	const occupied = new Set(readAuthoredSpaceIdsFn(config));
+	const occupied = new Set<number>();
 	const snapshot = yield* (yield* RuntimeFx).read;
 	for (const state of [
 		snapshot,
@@ -58,8 +57,9 @@ export const resolveInventoryFx = Effect.fn("resolveInventoryFx")(function* ({
 				occupied.add(item.location.returnFrom.space);
 		}
 	}
-	let space = 0;
-	while (occupied.has(space)) space += 1;
+	let space = InventorySpaceMin;
+	while (space <= InventorySpaceMax && occupied.has(space)) space += 1;
+	if (space > InventorySpaceMax) return yield* new InventorySpaceUnavailableError();
 	const initialized = yield* applyBoardTemplateRuntimeFx({
 		runtime,
 		space,

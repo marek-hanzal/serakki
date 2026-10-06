@@ -78,10 +78,10 @@ it("consuming a container destroys its interior producer and detached job reserv
 		}),
 	];
 	const state = inventoryStateFn([]);
-	state.currentSpace = 1;
+	state.currentSpace = 20_000;
 	state.previousSpace = 0;
 	state.templateUidBySpace = {
-		1: "room",
+		20_000: "room",
 	};
 	state.jobs = [
 		{
@@ -97,7 +97,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 			id: "container",
 			itemUid: "warehouse",
 			inventories: {
-				room: 1,
+				room: 20_000,
 			},
 			location: {
 				scope: "job",
@@ -110,7 +110,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 			itemUid: "token",
 			location: {
 				scope: "board",
-				space: 1,
+				space: 20_000,
 				position: {
 					x: 0,
 					y: 0,
@@ -154,7 +154,7 @@ it("consuming a container destroys its interior producer and detached job reserv
 	expect(result.settled.jobQueue).toEqual([]);
 	expect(result.settled.templateUidBySpace).toEqual({});
 	expect(result.settled.currentSpace).toBe(0);
-	expect(result.settled.previousSpace).not.toBe(1);
+	expect(result.settled.previousSpace).not.toBe(20_000);
 	expect(result.transition.events.some((event) => event.type === "item:placed")).toBe(false);
 	expect(result.later.items).toEqual([]);
 });
@@ -210,10 +210,10 @@ it("removing a container releases its passive input but destroys the room after 
 		},
 	]);
 	state.items[0]!.inventories = {
-		room: 1,
+		room: 20_000,
 	};
 	state.templateUidBySpace = {
-		1: "room",
+		20_000: "room",
 	};
 	state.items.push(
 		{
@@ -231,7 +231,7 @@ it("removing a container releases its passive input but destroys the room after 
 			itemUid: "token",
 			location: {
 				scope: "board",
-				space: 1,
+				space: 20_000,
 				position: {
 					x: 0,
 					y: 0,

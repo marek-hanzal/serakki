@@ -58,7 +58,7 @@ export const readOutcomePresentationFn = ({
 						value.itemUid,
 						readItemLabelFn(value.itemUid, ""),
 					],
-					summary: `${quantity} · ${placement}${ruleSummary}`,
+					summary: `${quantity} · ${placement}${value.space === undefined ? "" : ` · ${translator.textFn("Space")} ${value.space}`}${ruleSummary}`,
 				};
 			},
 		)

@@ -1,3 +1,4 @@
+import type { InventorySpaceUnavailableError } from "~/space/error/InventorySpaceUnavailableError";
 import { Data } from "effect";
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 
@@ -5,5 +6,5 @@ import type { PlacementUnavailableError } from "~/item-placement/error/Placement
 export class MergeTransportUnavailableError extends Data.TaggedError(
 	"MergeTransportUnavailableError",
 )<{
-	readonly cause: PlacementUnavailableError;
+	readonly cause: PlacementUnavailableError | InventorySpaceUnavailableError;
 }> {}

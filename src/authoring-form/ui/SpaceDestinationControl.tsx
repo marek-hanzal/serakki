@@ -1,3 +1,4 @@
+import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
 import type { ReactNode } from "react";
@@ -36,6 +37,7 @@ export const SpaceDestinationControl = ({
 					label={translator.textFn("Space number")}
 					description={<Mx label="Space number help" />}
 					min={0}
+					max={AuthoredSpaceSchema.maxValue ?? undefined}
 					value={space}
 					onChangeFn={onChangeFn}
 					error={error}
