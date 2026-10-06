@@ -44,7 +44,7 @@ export const ItemDetailDialog = ({ state }: useItemDetailMotion.Props) => {
 		>
 			<motion.div
 				ref={focus.overlayRef}
-				className="relative flex h-[90%] max-h-full w-[90%] max-w-full cursor-default flex-col overflow-hidden rounded-2xl border border-line/50 bg-modal p-[var(--ak-panel-padding)] text-foreground shadow-[0_2rem_5rem_color-mix(in_srgb,var(--ak-overlay)_58%,transparent)]"
+				className="relative flex h-[90%] max-h-full w-[90%] max-w-full cursor-default flex-col overflow-hidden rounded-2xl border border-line/50 bg-modal text-foreground shadow-[0_2rem_5rem_color-mix(in_srgb,var(--ak-overlay)_58%,transparent)]"
 				data-ui="ItemDetailModal"
 				onContextMenu={(event) => {
 					event.preventDefault();
