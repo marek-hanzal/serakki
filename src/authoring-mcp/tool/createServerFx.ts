@@ -12,6 +12,7 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { Project } from "~/project-authoring/type/Project";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { ArtworkCollectionInputSchema } from "./ArtworkCollectionInputSchema";
@@ -71,6 +72,21 @@ const ArtworkPreviewInputSchema = z
 		$id: "urn:serakki:schema:mcp:artwork-preview-input",
 		title: "Artwork preview tool input",
 		description: "One existing Artwork resource in the currently open project.",
+	});
+
+const RenameArtworkInputSchema = z
+	.object({
+		artworkId: IdSchema.describe("The exact Artwork UID returned by artwork_collection."),
+		title: ResourceMetadataSchema.shape.title,
+		revision: NonNegativeIntegerSchema.describe(
+			"The exact project revision returned by project or artwork_collection.",
+		),
+	})
+	.strict()
+	.meta({
+		$id: "urn:serakki:schema:mcp:rename-artwork-input",
+		title: "Rename Artwork tool input",
+		description: "An Artwork title change guarded by the current project revision.",
 	});
 
 const BoardSnapshotInputSchema = z
@@ -1141,6 +1157,46 @@ export const createServerFx = Effect.fn("createServerFx")(
 									readArtworkCollectionTextFn(project, input),
 								),
 							),
+						),
+				);
+				server.registerTool(
+					"rename_artwork",
+					{
+						annotations: EditorToolAnnotations.guardedReplace,
+						description:
+							"Change the display title of one existing Artwork resource in the open project. Pass artworkId from artwork_collection, a non-empty title and the latest project revision from project or artwork_collection. Trims surrounding whitespace and writes only canonical resource metadata; preserves the UID, image bytes and all references. Rejects missing or non-Artwork resources and stale revisions. Returns the Artwork UID, saved title and new project revision. This authoring write refreshes the Editor and resets an existing Board runtime like other project writes.",
+						inputSchema: RenameArtworkInputSchema,
+					},
+					async ({ artworkId, title, revision }) =>
+						runToolFn(
+							Effect.gen(function* () {
+								const project = yield* readProjectFx();
+								const artwork = project.resources.find(
+									({ uid }) => uid === artworkId,
+								);
+								if (artwork?.type !== "artwork")
+									return yield* Effect.fail(
+										new Error(
+											`Artwork ${artworkId} does not exist in the open project.`,
+										),
+									);
+								const saved = yield* repository.saveResourceMetadataFx({
+									projectId: project.projectId,
+									resourceUid: artworkId,
+									title,
+									expectedRevision: revision,
+								});
+								yield* notifyProjectChangedFx(
+									notifyProjectChangedFn,
+									project.projectId,
+								);
+								return [
+									"Renamed Artwork.",
+									`Artwork UID: ${artworkId}`,
+									`Title: ${JSON.stringify(title)}`,
+									`Revision: ${saved.revision}`,
+								].join("\n");
+							}),
 						),
 				);
 				server.registerTool(

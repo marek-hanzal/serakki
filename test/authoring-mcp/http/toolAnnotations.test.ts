@@ -57,6 +57,7 @@ it.each([
 			"set_start_space",
 			"remove_start_space",
 			"rename_item",
+			"rename_artwork",
 			"delete_item",
 			"edit_template",
 			"edit_template_cells",
