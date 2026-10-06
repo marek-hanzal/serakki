@@ -58,7 +58,6 @@ export const ItemDetailDialog = ({ state }: useItemDetailMotion.Props) => {
 				}
 				initial={{
 					opacity: 0,
-					y: 10,
 				}}
 				animate={motionState.dialog}
 				transition={transition}

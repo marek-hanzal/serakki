@@ -7,12 +7,10 @@ import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailContro
 
 const visibleDialog = {
 	opacity: 1,
-	y: 0,
 };
 
 const exitingDialog = {
 	opacity: 0,
-	y: 8,
 };
 
 export const itemDetailTransition = {
