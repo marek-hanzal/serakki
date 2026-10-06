@@ -1,3 +1,4 @@
+import type { InventorySpaceUnavailableError } from "~/space/error/InventorySpaceUnavailableError";
 import { Effect, Random } from "effect";
 import { MoveCascadeFx } from "~/outcome/context/MoveCascadeFx";
 import { ItemJobScopedError } from "~/game-runtime/error/ItemJobScopedError";
@@ -56,7 +57,8 @@ type MoveOutcomeError =
 	| InputRunPlanInvalidError
 	| JobNotFoundError
 	| JobNotReadyError
-	| JobQueueFullError;
+	| JobQueueFullError
+	| InventorySpaceUnavailableError;
 
 /** Picks one legal Board cell uniformly, then uses canonical movement or directional merge settlement. */
 export const applyMoveOutcomeFx: (props: {

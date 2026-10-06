@@ -1,3 +1,4 @@
+import type { InventorySpaceUnavailableError } from "~/space/error/InventorySpaceUnavailableError";
 import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -15,7 +16,7 @@ export namespace attemptJobCompletionFx {
 	export type Result =
 		| {
 				type: "blocked";
-				error: PlacementUnavailableError;
+				error: PlacementUnavailableError | InventorySpaceUnavailableError;
 				runtime: RuntimeSchema.Type;
 		  }
 		| {
@@ -42,12 +43,19 @@ export const attemptJobCompletionFx = Effect.fn("attemptJobCompletionFx")(functi
 					runtime: completion.runtime,
 				}) satisfies attemptJobCompletionFx.Result,
 		),
-		Effect.catchTag("PlacementUnavailableError", (error) =>
-			Effect.succeed({
-				type: "blocked",
-				error,
-				runtime,
-			} satisfies attemptJobCompletionFx.Result),
-		),
+		Effect.catchTags({
+			PlacementUnavailableError: (error) =>
+				Effect.succeed({
+					type: "blocked",
+					error,
+					runtime,
+				} satisfies attemptJobCompletionFx.Result),
+			InventorySpaceUnavailableError: (error) =>
+				Effect.succeed({
+					type: "blocked",
+					error,
+					runtime,
+				} satisfies attemptJobCompletionFx.Result),
+		}),
 	);
 });

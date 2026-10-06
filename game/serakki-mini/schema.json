@@ -315,12 +315,19 @@
 			"maximum": 9007199254740991,
 			"description": "A whole number greater than or equal to zero."
 		},
+		"AuthoredSpaceSchema": {
+			"type": "integer",
+			"minimum": 0,
+			"maximum": 9999,
+			"description": "An authored world space from 0 through 9999.",
+			"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+		},
 		"StartSchema": {
 			"type": "object",
 			"properties": {
 				"currentSpace": {
 					"description": "The board space presented when a new game starts.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+					"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
 				},
 				"spaces": {
 					"type": "array",
@@ -328,7 +335,7 @@
 						"type": "object",
 						"properties": {
 							"space": {
-								"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+								"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
 							},
 							"templateUid": {
 								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
@@ -1026,6 +1033,10 @@
 					"description": "The board-placement strategy for this outcome; defaults to a local Manhattan-distance drop.",
 					"$ref": "urn:serakki:schema:project#/$defs/PlacementSchema"
 				},
+				"space": {
+					"description": "Optional destination world space; omission places around the outcome origin, an explicit destination places around its Board center without navigation.",
+					"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
+				},
 				"rules": {
 					"type": "array",
 					"items": {
@@ -1136,7 +1147,7 @@
 		"SpaceDestinationSchema": {
 			"anyOf": [
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+					"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
 				},
 				{
 					"type": "string",
@@ -1177,7 +1188,7 @@
 				},
 				"space": {
 					"description": "Optional explicit Board space replaced by this template; omission uses the outcome origin space.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+					"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
 				},
 				"rules": {
 					"type": "array",

@@ -1,3 +1,4 @@
+import type { InventorySpaceUnavailableError } from "~/space/error/InventorySpaceUnavailableError";
 import { Effect } from "effect";
 import { isLineAdmissionOpenFn } from "~/production-line/fn/isLineAdmissionOpenFn";
 
@@ -24,7 +25,11 @@ export namespace attemptQueuedLineStartFx {
 		  }
 		| {
 				type: "blocked";
-				error: ItemNotOnBoardError | LineRunUnavailableError | PlacementUnavailableError;
+				error:
+					| ItemNotOnBoardError
+					| LineRunUnavailableError
+					| PlacementUnavailableError
+					| InventorySpaceUnavailableError;
 				runtime: RuntimeSchema.Type;
 		  }
 		| {
@@ -109,6 +114,12 @@ export const attemptQueuedLineStartFx = Effect.fn("attemptQueuedLineStartFx")(fu
 		Effect.catchTags({
 			// Final-unit spending may need Board capacity for the payer's terminal
 			// settlement. Keep that rejected candidate local to this request too.
+			InventorySpaceUnavailableError: (error) =>
+				Effect.succeed({
+					type: "blocked",
+					error,
+					runtime,
+				} satisfies attemptQueuedLineStartFx.Result),
 			PlacementUnavailableError: (error) =>
 				Effect.succeed({
 					type: "blocked",

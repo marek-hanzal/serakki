@@ -43,7 +43,7 @@ Other surviving spaces and global switches remain unchanged; an already admitted
 
 A Template outcome invokes this operation in its optional explicit `space`, creating that addressed space from the selected template when it has no runtime state yet; without `space` it resets the outcome origin space, even while another space is viewed. Outcomes retain authored order: earlier item outputs are discarded by a later reset of their space; later item outputs settle against the resulting boards. Captured cleanup obligations for identities destroyed by the reset are dropped, never resurrected.
 
-Board-relative distance, placement, merge and outcome remain in their origin space. Unit payers always belong to their producer’s home space. Material Autofill always stays in its producer’s home space, independently of the currently viewed space. Items have no authored storage scope.
+Board-relative queries and merge admission remain in their origin space. Item outcomes may explicitly address another world Space for placement, while their rules retain the origin. Unit payers always belong to their producer’s home space. Material Autofill always stays in its producer’s home space, independently of the currently viewed space. Items have no authored storage scope.
 
 Queries have one `distance`:
 
@@ -87,7 +87,7 @@ Only after required material has settled may a later queue pass create the job a
 
 ## Space outcomes
 
-Space destinations may be an exact number, `"previous"`, or `{ type: "inventory", templateUid }`. Runtime and saves retain one optional `previousSpace`: the space last left by a successful committed navigation. A new game has no history.
+Authored world Spaces use addresses **0–9999**. Item-owned Inventory Spaces allocate exclusively within **20000–29999**; the other addresses are reserved. Space destinations may be an exact world-space number, `"previous"`, or `{ type: "inventory", templateUid }`. Runtime and saves retain one optional `previousSpace`: the space last left by a successful committed navigation. A new game has no history.
 
 A command records only its final change from its original current space. Each complete fixed simulation step uses the same history boundary: elapsed replay settles history between steps under one lock, then publishes the final Runtime once. Draft hops, same-space outcomes and net-zero round trips within one boundary leave history unchanged; rejected transactions publish none of their steps. Destruction clears references to deleted rooms, and a deleted original current room is never recorded as previous.
 
@@ -97,7 +97,7 @@ Previous Space outcomes resolve against settled history in the operation snapsho
 
 ### Item-owned Inventory spaces
 
-Inventory is a shorter name for a Space owned by one exact live runtime item identity: the definition owner for outcomes and receiver for transport. Each owner has at most one Inventory Space per referenced template UID. Its first successful interaction allocates a free numeric address and expands that template once, with fresh item identities and the template's dimensions. Every authored numeric destination, start assignment and occupied runtime address is reserved. Spawning the owner does not create its rooms; self-referencing templates therefore remain lazy.
+Inventory is a shorter name for a Space owned by one exact live runtime item identity: the definition owner for outcomes and receiver for transport. Each owner has at most one Inventory Space per referenced template UID. Its first successful interaction allocates the lowest free Inventory address and expands that template once, with fresh item identities and the template's dimensions. Allocation excludes occupied addresses in both the pinned Runtime and evolving draft. Exhausting the Inventory range rejects the owning operation atomically; ordinary Jobs retain their ready completion for retry. Spawning the owner does not create its rooms; self-referencing templates therefore remain lazy.
 
 Outcome navigation and receiver transport referencing the same template share the room regardless of which happens first; repeated outcomes with that template also share it without resetting contents. Different template UIDs create different rooms, even when their layouts are identical. Runtime and saves bind each creating template UID to its numeric Space; a later Template replacement inside that Space changes its active template, not its binding key.
 
@@ -109,7 +109,7 @@ If the viewed Space disappears, navigation falls back to a surviving Previous Sp
 
 Navigation is an ordinary `space` outcome. Portals use a default zero-duration production line and the same queue, input admission, rules, unit settlement and completion lifecycle as every other line. Player activation uses this ordinary line lifecycle. Item transport is authored independently as a receiver-owned Space merge.
 
-Every successfully resolved Space outcome selects its authored space, including outcomes from automated production, merge, depletion and expiry. Authored order and existing lifecycle settlement order determine precedence: the last successful Space outcome wins. A transaction publishes only the final transition from its original space. Item outcomes remain anchored to the definition owner's captured physical origin regardless of navigation. An ordinary placement failure rolls back the whole operation, including navigation.
+Every successfully resolved Space outcome selects its authored space, including outcomes from automated production, merge, depletion and expiry. Authored order and existing lifecycle settlement order determine precedence: the last successful Space outcome wins. A transaction publishes only the final transition from its original space. Item outcomes use the definition owner's captured physical origin regardless of navigation, unless an explicit authored `space` selects their placement Board. Conditions still use the captured origin. An ordinary placement failure rolls back the whole operation, including navigation.
 
 An otherwise eligible occupied-target drop first uses the dragged item's matching explicit merge, then the receiver's Space merge, otherwise swap; a selected merge rejection never falls through. Production inputs never accept dragged items. A successful swap emits one `item:swapped` event for both items, with their identities and original locations, instead of separate placement events. Rejected Board drops use the shared `item-drop:rejected` presentation SFX; ignored drops and cancelled gestures stay silent.
 
@@ -251,7 +251,7 @@ Every roll in the selected set resolves in authored order: Guaranteed includes a
 
 Each roll first resolves into one complete ordered list, including concrete Item quantities, Move owner/range, fixed or previous Space destinations, owner/template identities for Inventory, and the concrete target space plus Template identity for every Template outcome, **before any outcome in that roll is applied**. An omitted Template `space` resolves to the captured outcome origin. Inventory allocation waits until its application, when the exact owner must still exist. One shared application boundary applies Item placement, Move, Space navigation, and Template replacement in authored order. This boundary is per roll, not an aggregation across rolls, operations or Tick.
 
-Item outcomes own quantity and placement; Move outcomes own a non-self Chebyshev range and select uniformly from empty or mergeable cells in their owner's current Board, resolving source-owned explicit merges before target-owned Space merges; Space outcomes own the navigation destination; Template outcomes own the selected template and optional authored target space. All four own availability rules.
+Item outcomes own quantity, placement and an optional explicit world `space`; Move outcomes own a non-self Chebyshev range and select uniformly from empty or mergeable cells in their owner's current Board, resolving source-owned explicit merges before target-owned Space merges; Space outcomes own the navigation destination; Template outcomes own the selected template and optional authored target space. All four own availability rules.
 
 A Move into an empty cell preserves the runtime identity and its state; a Move into an occupied eligible cell settles the authored directional merge. With no legal destination, Move changes nothing. A receiver whose transport destination has no free cell is not a legal Move destination: its provisional room initialization is abandoned and Move tries remaining candidates without replacement. This rejection is distinct from capacity failure in target effects or authored merge output, which still blocks and rolls back the owning settlement. Direct player transport retains its ordinary placement rejection.
 
@@ -278,7 +278,7 @@ apply Board placement strategy
 → require the complete quantity
 ```
 
-Initial placement uses exact authored Board cells. Runtime placement stays in the physical origin's Board space and chooses empty cells nearest-first against the evolving draft. `random` chooses a fresh Board origin for every resolved outcome item, including occupied cells. No outcome falls back to another Board space. Every existing item return preserves its identity and needs one empty cell. Ordinary placement requires enough cells for the complete outcome or return; a capacity failure rolls back the owning mutation.
+Initial placement uses exact authored Board cells. Runtime Item outcomes without `space` choose empty cells nearest-first around the physical origin. An explicit `space` uses that Board's center cell (`floor(width / 2)`, `floor(height / 2)`) as its drop origin, even when it equals the origin Space; dimensions come from the target's active template or project fallback. Placement uses the evolving draft and does not navigate the player. `random` chooses a fresh Board origin for every resolved outcome item, including occupied cells. An Item outcome never falls back from its selected Board to another Space. Every existing item return preserves its identity and needs one empty cell. Ordinary placement requires enough cells for the complete outcome or return; a capacity failure rolls back the owning mutation.
 
 ### Directional merge
 

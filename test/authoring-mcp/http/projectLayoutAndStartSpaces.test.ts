@@ -43,11 +43,22 @@ it("edits fallback dimensions without resizing templates, and revision-guards in
 		height: 1,
 	});
 	const uid = resizedProject.config.templates![0]!.uid;
+	const reserved = await client.callTool({
+		name: "set_start_space",
+		arguments: {
+			revision: resizedProject.revision,
+			space: 20000,
+			templateUid: uid,
+		},
+	});
+	expect(reserved.isError).toBe(true);
+	expect((await readFn())!.revision).toBe(resizedProject.revision);
+
 	const assigned = await client.callTool({
 		name: "set_start_space",
 		arguments: {
 			revision: resizedProject.revision,
-			space: 77007,
+			space: 9999,
 			templateUid: uid,
 		},
 	});
@@ -59,7 +70,7 @@ it("edits fallback dimensions without resizing templates, and revision-guards in
 			templateUid: uid,
 		},
 		{
-			space: 77007,
+			space: 9999,
 			templateUid: uid,
 		},
 	]);
@@ -68,7 +79,7 @@ it("edits fallback dimensions without resizing templates, and revision-guards in
 		name: "remove_start_space",
 		arguments: {
 			revision: resizedProject.revision,
-			space: 77007,
+			space: 9999,
 		},
 	});
 	expect(stale.isError).toBe(true);
@@ -86,7 +97,7 @@ it("edits fallback dimensions without resizing templates, and revision-guards in
 		name: "remove_start_space",
 		arguments: {
 			revision: assignedProject.revision,
-			space: 77007,
+			space: 9999,
 		},
 	});
 	expect(removed.isError).not.toBe(true);

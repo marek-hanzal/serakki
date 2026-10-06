@@ -415,6 +415,12 @@ export const GraphEdgeRow = ({
 						)}
 						{annotations.outcome?.type === "item" ? (
 							<DetailFacts>
+								{annotations.outcome.space === undefined ? null : (
+									<DetailFact
+										label={translator.textFn("Target space")}
+										value={annotations.outcome.space}
+									/>
+								)}
 								<DetailFact
 									label={translator.textFn("Board placement")}
 									value={translator.textFn(

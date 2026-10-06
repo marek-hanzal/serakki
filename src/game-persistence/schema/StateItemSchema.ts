@@ -1,3 +1,4 @@
+import { InventorySpaceSchema } from "~/space/schema/InventorySpaceSchema";
 import { z } from "zod";
 import { ScheduleStateSchema } from "~/item-schedule/schema/ScheduleStateSchema";
 
@@ -12,7 +13,7 @@ export const StateItemSchema = z
 	.object({
 		schedule: ScheduleStateSchema.optional(),
 		inventories: z
-			.record(IdSchema, NonNegativeIntegerSchema)
+			.record(IdSchema, InventorySpaceSchema)
 			.optional()
 			.describe("Item-owned Inventory Spaces keyed by their creating template UID."),
 		mergeSequence: NonNegativeIntegerSchema.optional().describe(

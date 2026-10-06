@@ -1,7 +1,7 @@
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { InventoryIssueSchema } from "~/space/schema/InventoryIssueSchema";
-import { readAuthoredSpaceIdsFn } from "~/space/fn/readAuthoredSpaceIdsFn";
+import { InventorySpaceMin, InventorySpaceMax } from "~/space/schema/InventorySpaceSchema";
 import { match } from "ts-pattern";
 
 /** Saved bindings are exclusive, initialized, and separate from all authored numeric addresses. */
@@ -12,7 +12,6 @@ export const checkInventoriesFn = ({
 	readonly runtime: RuntimeSchema.Type;
 	readonly config: GameConfig;
 }): readonly InventoryIssueSchema.Type[] => {
-	const reserved = readAuthoredSpaceIdsFn(config);
 	const templateUids = new Set(config.templates?.map(({ uid }) => uid) ?? []);
 	const owners = new Set<number>();
 	const issues: InventoryIssueSchema.Type[] = [];
@@ -21,7 +20,7 @@ export const checkInventoriesFn = ({
 			const activeTemplateUid = runtime.templateUidBySpace[space];
 			const reason = match({
 				owned: owners.has(space),
-				reserved: reserved.has(space),
+				outOfRange: space < InventorySpaceMin || space > InventorySpaceMax,
 				templatesPresent:
 					activeTemplateUid !== undefined &&
 					templateUids.has(activeTemplateUid) &&
@@ -35,9 +34,9 @@ export const checkInventoriesFn = ({
 				)
 				.with(
 					{
-						reserved: true,
+						outOfRange: true,
 					},
-					() => "authored-address" as const,
+					() => "invalid-address" as const,
 				)
 				.with(
 					{

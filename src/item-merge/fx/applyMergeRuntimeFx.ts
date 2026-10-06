@@ -336,7 +336,15 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 								ownerItemId: owner.id,
 								templateUid: rule.space.templateUid,
 								runtime,
-							})
+							}).pipe(
+								Effect.catchTag("InventorySpaceUnavailableError", (cause) =>
+									Effect.fail(
+										new MergeTransportUnavailableError({
+											cause,
+										}),
+									),
+								),
+							)
 						: undefined;
 				const space = match(rule.space)
 					.with(

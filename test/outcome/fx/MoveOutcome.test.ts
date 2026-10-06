@@ -464,9 +464,9 @@ describe("Move outcome", () => {
 		);
 		expect(result.runtime.items.find((item) => item.id === "moving")?.location).toEqual({
 			...locationFn(1, 0),
-			space: 1,
+			space: 20_000,
 		});
-		expect(result.runtime.templateUidBySpace["1"]).toBe("room");
+		expect(result.runtime.templateUidBySpace["20000"]).toBe("room");
 		expect(result.runtime.currentSpace).toBe(0);
 	});
 

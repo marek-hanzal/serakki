@@ -13,7 +13,10 @@ export const readAuthoredSpaceIdsFn = (config: GameConfig): ReadonlySet<number> 
 				for (const outcome of roll.outcome) {
 					if (outcome.type === "space" && typeof outcome.space === "number")
 						spaces.add(outcome.space);
-					if (outcome.type === "template" && outcome.space !== undefined)
+					if (
+						(outcome.type === "template" || outcome.type === "item") &&
+						outcome.space !== undefined
+					)
 						spaces.add(outcome.space);
 				}
 	};

@@ -44,6 +44,11 @@ const OutcomeItem = <Item extends OutcomeProjection.Item>({
 				×<QuantityValue quantity={item.quantity} />
 			</span>
 		</div>
+		{item.space === undefined ? null : (
+			<p className="text-xs text-muted">
+				<Tx label="Target space" />: {item.space}
+			</p>
+		)}
 		{item.activeRuleHints.map((hint, index) => (
 			<p
 				className="flex items-start gap-1.5 text-xs text-muted"

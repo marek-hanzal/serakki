@@ -24,6 +24,11 @@ export const resolveItemOutcomeFx = Effect.fn("resolveItemOutcomeFx")(function* 
 		type: "item",
 		itemUid: outcome.itemUid,
 		placement: outcome.placement,
+		...(outcome.space === undefined
+			? {}
+			: {
+					space: outcome.space,
+				}),
 		quantity: yield* rollQuantityFx({
 			quantity: outcome.quantity,
 		}),

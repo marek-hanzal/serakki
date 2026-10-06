@@ -24,14 +24,14 @@ describe("readRuntimeSnapshotFn", () => {
 				const owner = {
 					...source,
 					inventories: {
-						room: 2,
+						room: 20_000,
 					},
 				};
 				const runtime = RuntimeSchema.parse({
 					...base,
 					templateUidBySpace: {
 						...base.templateUidBySpace,
-						2: "initial",
+						20_000: "initial",
 					},
 					items: [
 						owner,
@@ -59,7 +59,7 @@ describe("readRuntimeSnapshotFn", () => {
 							id: "room-item",
 							location: {
 								scope: "board",
-								space: 2,
+								space: 20_000,
 								position: {
 									x: 0,
 									y: 0,
@@ -138,7 +138,7 @@ describe("readRuntimeSnapshotFn", () => {
 					"queued-1",
 				]);
 				expect(detail.ownedInventorySpaces[0]).toMatchObject({
-					space: 2,
+					space: 20_000,
 				});
 				expect(detail.defaultLineByOwnerItemId[owner.id]).toBe("line");
 				expect(readRuntimeSnapshotFn(runtime, "missing")).toBeUndefined();

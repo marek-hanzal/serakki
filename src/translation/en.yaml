@@ -793,6 +793,11 @@ Item sent through portal:
 Item spawned:
   value: Item spawned
   dynamic: true
+Item target space help:
+  value: |
+    Leave empty to place output around its origin. Set a world Space from 0 to 9999 to place output around that Board's center without navigating the player.
+
+    If the complete output cannot fit, ordinary job completion waits and retries. Terminal discard rules still apply.
 Item unavailable:
   value: Item unavailable
 Item units empty title:
@@ -1649,7 +1654,7 @@ Space number:
   value: Space number
 Space number help:
   value: |
-    For item transport, this is the space the dropped item moves to. A Space outcome navigates the player to its own destination.
+    World Space numbers range from 0 to 9999. For item transport, this is the space the dropped item moves to. A Space outcome navigates the player to its own destination.
 
     Usually, use the same number here and in the related Space outcome so the item and the player arrive in the same space.
 Space output:

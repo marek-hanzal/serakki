@@ -7,36 +7,32 @@ import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 
 it.each([
 	"duplicate-owner",
-	"authored-address",
+	"invalid-address",
 	"missing-template",
 ] as const)("rejects corrupted saved Inventory bindings: %s", (reason) => {
 	const config = inventoryTestConfigFn();
 	const state = inventoryStateFn();
 	state.items[0]!.inventories = {
-		room: 1,
+		room: 20_000,
 	};
 	state.templateUidBySpace = {
-		1: "room",
+		20_000: "room",
 	};
 	// biome-ignore lint/plugin/no-switch: Each corruption case mutates a different fixture owner before the same hydration assertion.
 	switch (reason) {
 		case "duplicate-owner":
 			state.items[1]!.inventories = {
-				room: 1,
+				room: 20_000,
 			};
 			break;
-		case "authored-address":
-			config.items.token!.merge = [
-				{
-					action: "space",
-					space: 1,
-					effect: "keep",
-				},
-			];
+		case "invalid-address":
+			state.items[0]!.inventories = {
+				room: 10_000,
+			};
 			break;
 		case "missing-template":
 			state.templateUidBySpace = {
-				1: "absent",
+				20_000: "absent",
 			};
 			break;
 	}
@@ -54,7 +50,7 @@ it.each([
 					{
 						type: "space:inventory",
 						itemId: reason === "duplicate-owner" ? "second" : "first",
-						space: 1,
+						space: reason === "invalid-address" ? 10_000 : 20_000,
 						reason,
 					},
 				]),

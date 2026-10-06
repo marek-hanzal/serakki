@@ -31,6 +31,7 @@ export namespace ResolvedOutcome {
 		readonly itemUid: IdSchema.Type;
 		readonly quantity: PositiveIntegerSchema.Type;
 		readonly placement: PlacementSchema.Type;
+		readonly space?: number;
 	}
 	export interface Space {
 		readonly type: "space";

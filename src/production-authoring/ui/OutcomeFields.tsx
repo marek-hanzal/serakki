@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { match } from "ts-pattern";
 
@@ -25,6 +27,42 @@ interface OutcomeFieldProps<Value extends ProductionDraft.Outcome> {
 	readonly onChangeFn: (outcome: ProductionDraft.Outcome) => void;
 	readonly value: Value;
 }
+
+const OutcomeTargetSpaceControl = ({
+	onChangeFn,
+	value,
+	description,
+}: OutcomeFieldProps<
+	ProductionDraft.Outcome<ItemOutcomeSchema.Type | TemplateOutcomeSchema.Type>
+> & {
+	readonly description: ReactNode;
+}) => {
+	const translator = useTranslator();
+	const validationIssues = useFormValidationIssues(value);
+	return (
+		<EditorNumberControl
+			label={translator.textFn("Target space")}
+			description={description}
+			required={false}
+			min={0}
+			max={AuthoredSpaceSchema.maxValue ?? undefined}
+			value={value.space ?? Number.NaN}
+			clearLabel={translator.textFn("Clear")}
+			error={readEditorFormValidationErrorFn(validationIssues, "space")}
+			onChangeFn={(space) => {
+				if (Number.isNaN(space)) {
+					const { space: _space, ...next } = value;
+					onChangeFn(next);
+					return;
+				}
+				onChangeFn({
+					...value,
+					space,
+				});
+			}}
+		/>
+	);
+};
 
 const ItemOutcomeFields = ({
 	onChangeFn,
@@ -55,6 +93,11 @@ const ItemOutcomeFields = ({
 						quantity,
 					})
 				}
+			/>
+			<OutcomeTargetSpaceControl
+				value={value}
+				onChangeFn={onChangeFn}
+				description={<Mx label="Item target space help" />}
 			/>
 		</>
 	);
@@ -137,7 +180,6 @@ const TemplateOutcomeFields = ({
 	value,
 }: OutcomeFieldProps<ProductionDraft.Outcome<TemplateOutcomeSchema.Type>>) => {
 	const project = useEditorProject();
-	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<div className="grid min-w-0 grid-cols-2 gap-x-[var(--ak-panel-padding)]">
@@ -152,25 +194,10 @@ const TemplateOutcomeFields = ({
 					})
 				}
 			/>
-			<EditorNumberControl
-				label={translator.textFn("Space")}
+			<OutcomeTargetSpaceControl
+				value={value}
+				onChangeFn={onChangeFn}
 				description={<Mx label="Template target space help" />}
-				required={false}
-				min={0}
-				value={value.space ?? Number.NaN}
-				clearLabel={translator.textFn("Clear")}
-				error={readEditorFormValidationErrorFn(validationIssues, "space")}
-				onChangeFn={(space) => {
-					if (Number.isNaN(space)) {
-						const { space: _space, ...next } = value;
-						onChangeFn(next);
-						return;
-					}
-					onChangeFn({
-						...value,
-						space,
-					});
-				}}
 			/>
 		</div>
 	);

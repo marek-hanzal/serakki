@@ -139,14 +139,14 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 	// outer job's pinned rule snapshot. That must not newly activate the veto.
 	expect(result.items.find((item) => item.item.uid === "output")?.location).toMatchObject({
 		scope: "board",
-		space: 1,
+		space: 20_000,
 	});
 	expect(result.items.find((item) => item.id === "portal")?.inventories).toEqual({
-		room: 1,
+		room: 20_000,
 	});
 	expect(result.items.find((item) => item.id === "moving")?.location).toMatchObject({
 		scope: "board",
-		space: 1,
+		space: 20_000,
 	});
 });
 
@@ -179,5 +179,5 @@ it("retains newborn room ownership from before target effects, not just from out
 		),
 	);
 	expect(result.items).toEqual([]);
-	expect(Object.keys(result.templateUidBySpace)).not.toContain("1");
+	expect(Object.keys(result.templateUidBySpace)).not.toContain("20000");
 });

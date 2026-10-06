@@ -12,7 +12,7 @@ export const InventoryIssueSchema = z
 		space: NonNegativeIntegerSchema,
 		reason: z.enum([
 			"duplicate-owner",
-			"authored-address",
+			"invalid-address",
 			"missing-template",
 		]),
 	})
