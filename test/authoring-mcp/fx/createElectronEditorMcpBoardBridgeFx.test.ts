@@ -78,7 +78,19 @@ it("cancels the exact native request and stops command producers before shutdown
 	await vi.waitFor(() =>
 		expect(respondBoardCommandFn).toHaveBeenCalledWith({
 			id: "first",
-			error: "Request cancelled.",
+			result: {
+				status: "failed",
+				steps: [],
+				screenshots: [],
+				text: "Request cancelled.",
+				failure: {
+					requestId: "first",
+					code: "cancelled",
+					executionStatus: "not_started",
+					cancellation: "confirmed",
+					message: "Request cancelled.",
+				},
+			},
 		}),
 	);
 	await Effect.runPromise(bridge.shutdownFx);
@@ -88,7 +100,19 @@ it("cancels the exact native request and stops command producers before shutdown
 	await vi.waitFor(() =>
 		expect(respondBoardCommandFn).toHaveBeenCalledWith({
 			id: "second",
-			error: "Request cancelled.",
+			result: {
+				status: "failed",
+				steps: [],
+				screenshots: [],
+				text: "Request cancelled.",
+				failure: {
+					requestId: "second",
+					code: "cancelled",
+					executionStatus: "not_started",
+					cancellation: "confirmed",
+					message: "Request cancelled.",
+				},
+			},
 		}),
 	);
 });

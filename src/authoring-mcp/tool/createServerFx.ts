@@ -1,3 +1,4 @@
+import { BoardCommandRequestFailureSchema } from "~/editor-board/schema/BoardCommandRequestFailureSchema";
 import { BoardCommandStepSchema } from "~/editor-board/schema/BoardCommandStepSchema";
 import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -597,6 +598,12 @@ export const createServerFx = Effect.fn("createServerFx")(
 						return snapshot;
 					}),
 				);
+			// Board readers must reject request failures before projecting text or step data.
+			const readSettledBoardResultFx = (result: BoardCommandBatchResultSchema.Type) => {
+				if ("failure" in result) return Effect.fail(new Error(result.failure.message));
+				if (result.status === "failed") return Effect.fail(new Error(result.text));
+				return Effect.succeed(result);
+			};
 			const createServerFn = (requestOrigin: string | undefined) => {
 				const runToolFn = async (
 					effect: Effect.Effect<string, unknown, ProjectRepository>,
@@ -637,20 +644,20 @@ export const createServerFx = Effect.fn("createServerFx")(
 					"board_command",
 					{
 						annotations: EditorToolAnnotations.replace,
-						description: `Run up to 64 ordered commands against the ephemeral Editor Board. Before any step, automatically open the Board page of the currently open project, preserving its runtime and mode. An already open Board is reused. Unsaved edits require the Editor Save / Discard / Cancel decision; commands wait for that decision. Cancel, blocked or failed navigation, an existing route transition, or a project that is no longer open rejects the request before any step runs. This tool does not switch projects. Every command requires a unique top-level id within the batch; the Markdown log echoes that id with each result, failure, or skipped step. reset restarts the Board from its authored start state. Set mode to manual before mutating actions or tick. spawn_item cheats an item onto an exact free Space/x/y cell. remove_item takes a live itemId and performs canonical cheat removal in Manual mode: ordinary active or queued Jobs block removal (use cancel_job and clear_queue first); terminal work is cancelled, buffered inputs return through ordinary placement, and owned Inventories are destroyed with their contents. Job-consumed or reserved material cannot be targeted. Missing IDs or blocked input returns fail without changing runtime. Removal does not run termination lines, advance time, reset Board or edit the project. Its result identifies the removed itemId, itemUid and previousLocation. move uses the player's drop interaction, including merge and swap. enqueue_line clicks a live owner's authored manual line, or its current Default when lineUid is omitted. It admits queue intent only; tick later dispatches Autofill and Jobs. autofill_input schedules material delivery for one zero-based input index without enqueuing a Job. withdraw_input returns one buffered item by default, or all with amount=all, and clears pending work for that line. clear_queue removes pending requests for an owner, optionally narrowed by lineUid and/or requestId, without cancelling active Jobs. cancel_job cancels only the exact active jobId for its owner and does not refund consumed material. line_status reads active Job IDs and captured work times, committed material counts, pending request IDs, and separate input coverage for a new start without advancing time. One tick accepts up to 600000 ms in whole 100 ms steps. board returns an ASCII snapshot; runtime returns full diagnostic data in steps[].result and data.itemId focuses one live instance. instances returns compact live instances without hydrated definitions, optionally filtered by data.itemIds, itemUid and current Board space; missing requested identities are reported in missingItemIds. screenshot waits for artwork loading and finite state-change feedback (merge travel, artwork crossfade and Board transitions), then captures the full visible Editor Board canvas after a rendered frame, without surrounding Editor UI or cropping; the Board page opens automatically before execution and must stay visible for capture. Hover and recurring pulses do not block capture. The step fails if the scene or artwork is unavailable or capture does not finish within 15 seconds. Up to four screenshot steps return image/png blocks paired by command ID and public URLs, so multiple screenshots can make the response large. Writes through other authoring tools refresh the Board and reset its runtime, though Manual mode stays selected. On the first failed step, earlier steps remain committed and later steps are skipped. The response sets isError for execution or screenshot publication failure and includes structuredContent with overall status, executionStatus, ordered steps (id, type, status, typed result for success and error for failed/skipped steps), and screenshotPublicationErrors. Successful step results are captured at that step, before later commands can mutate or reset the runtime. Read spawn_item.result.itemId and enqueue_line.result.requestId directly for subsequent commands; move.result is the exact move/swap/merge/ignored outcome. Other mutations return concrete counts or identities. A failed step may have applied effects before failing; read a snapshot before retrying. Read schema ${JSON.stringify(resolveSchemaId(BoardCommandStepSchema))} through schema_json for the exact result variants.`,
+						description: `Run up to 64 ordered commands against the ephemeral Editor Board. Before any step, automatically open the Board page of the currently open project, preserving its runtime and mode. An already open Board is reused. Unsaved edits require the Editor Save / Discard / Cancel decision; commands wait for that decision. Cancel, blocked or failed navigation, an existing route transition, or a project that is no longer open rejects the request before any step runs. This tool does not switch projects. Every command requires a unique top-level id within the batch; the Markdown log echoes that id with each result, failure, or skipped step. reset restarts the Board from its authored start state. Set mode to manual before mutating actions or tick. spawn_item cheats an item onto an exact free Space/x/y cell. remove_item takes a live itemId and performs canonical cheat removal in Manual mode: ordinary active or queued Jobs block removal (use cancel_job and clear_queue first); terminal work is cancelled, buffered inputs return through ordinary placement, and owned Inventories are destroyed with their contents. Job-consumed or reserved material cannot be targeted. Missing IDs or blocked input returns fail without changing runtime. Removal does not run termination lines, advance time, reset Board or edit the project. Its result identifies the removed itemId, itemUid and previousLocation. move uses the player's drop interaction, including merge and swap. enqueue_line clicks a live owner's authored manual line, or its current Default when lineUid is omitted. It admits queue intent only; tick later dispatches Autofill and Jobs. autofill_input schedules material delivery for one zero-based input index without enqueuing a Job. withdraw_input returns one buffered item by default, or all with amount=all, and clears pending work for that line. clear_queue removes pending requests for an owner, optionally narrowed by lineUid and/or requestId, without cancelling active Jobs. cancel_job cancels only the exact active jobId for its owner and does not refund consumed material. line_status reads active Job IDs and captured work times, committed material counts, pending request IDs, and separate input coverage for a new start without advancing time. One tick accepts up to 600000 ms in whole 100 ms steps. board returns an ASCII snapshot; runtime returns full diagnostic data in steps[].result and data.itemId focuses one live instance. instances returns compact live instances without hydrated definitions, optionally filtered by data.itemIds, itemUid and current Board space; missing requested identities are reported in missingItemIds. screenshot waits for artwork loading and finite state-change feedback (merge travel, artwork crossfade and Board transitions), then captures the full visible Editor Board canvas after a rendered frame, without surrounding Editor UI or cropping; the Board page opens automatically before execution and must stay visible for capture. Hover and recurring pulses do not block capture. The step fails if the scene or artwork is unavailable or capture does not finish within 15 seconds. Up to four screenshot steps return image/png blocks paired by command ID and public URLs, so multiple screenshots can make the response large. Writes through other authoring tools refresh the Board and reset its runtime, though Manual mode stays selected. On the first failed step, earlier steps remain committed and later steps are skipped. The response sets isError for execution or screenshot publication failure and includes structuredContent with overall status, executionStatus, ordered steps (id, type, status, typed result for success and error for failed/skipped steps), and screenshotPublicationErrors. Successful step results are captured at that step, before later commands can mutate or reset the runtime. Read spawn_item.result.itemId and enqueue_line.result.requestId directly for subsequent commands; move.result is the exact move/swap/merge/ignored outcome. Other mutations return concrete counts or identities. A failed step may have applied effects before failing; read a snapshot before retrying. Request failures include failure with code, message, optional native requestId and cancellation (not_requested | requested | confirmed). executionStatus is not_started when admission prevented execution, or unknown when settlement cannot be confirmed; both have empty steps and do not invent committed or skipped steps. Native requests time out after 120 seconds. A requested cancellation does not confirm renderer shutdown. Read schema ${JSON.stringify(resolveSchemaId(BoardCommandRequestFailureSchema))} for request failures and schema ${JSON.stringify(resolveSchemaId(BoardCommandStepSchema))} through schema_json for the exact result variants.`,
 						inputSchema: BoardCommandSchema,
 					},
 					async (input) => {
+						let dispatched = false;
 						try {
 							const { projectId, result } = await runPromiseFn(
 								Effect.gen(function* () {
 									const project = yield* readProjectFx();
+									const commands = BoardCommandSchema.parse(input).commands;
+									dispatched = true;
 									return {
 										projectId: project.projectId,
-										result: yield* boardCommandFx(
-											project.projectId,
-											BoardCommandSchema.parse(input).commands,
-										),
+										result: yield* boardCommandFx(project.projectId, commands),
 									};
 								}),
 							);
@@ -711,27 +718,47 @@ export const createServerFx = Effect.fn("createServerFx")(
 								result.status === "failed" || screenshotPublicationErrors.length > 0
 									? "failed"
 									: "success";
+							const failure = "failure" in result ? result.failure : undefined;
+							const executionStatus = failure?.executionStatus ?? result.status;
 							content[0] = {
 								type: "text",
-								text: `Result status: ${status}\n\nBoard execution status: ${result.status}\n\n${result.text}`,
+								text: `Result status: ${status}\n\nBoard execution status: ${executionStatus}\n\n${result.text}`,
 							};
 							return {
 								content,
 								isError: status === "failed",
 								structuredContent: {
 									status,
-									executionStatus: result.status,
+									executionStatus,
+									...(failure === undefined
+										? {}
+										: {
+												failure,
+											}),
 									steps: result.steps,
 									screenshotPublicationErrors,
 								},
 							};
 						} catch (cause) {
+							const failure = {
+								code: dispatched ? "transport" : "admission",
+								executionStatus: dispatched ? "unknown" : "not_started",
+								cancellation: "not_requested",
+								message: errorTextFn(cause),
+							} satisfies BoardCommandRequestFailureSchema.Type;
 							return {
 								isError: true,
+								structuredContent: {
+									status: "failed",
+									executionStatus: failure.executionStatus,
+									steps: [],
+									screenshotPublicationErrors: [],
+									failure,
+								},
 								content: [
 									{
 										type: "text" as const,
-										text: `Editor operation failed: ${errorTextFn(cause)}`,
+										text: `Result status: failed\n\nBoard execution status: ${failure.executionStatus}\n\nEditor operation failed: ${failure.message}`,
 									},
 								],
 							};
@@ -758,7 +785,10 @@ export const createServerFx = Effect.fn("createServerFx")(
 												space: input.space,
 											},
 										},
-									]).pipe(Effect.map((result) => result.text)),
+									]).pipe(
+										Effect.flatMap(readSettledBoardResultFx),
+										Effect.map((result) => result.text),
+									),
 								),
 							),
 						),
@@ -784,6 +814,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 											},
 										},
 									]).pipe(
+										Effect.flatMap(readSettledBoardResultFx),
 										Effect.flatMap((result) => {
 											const step = result.steps[0];
 											if (
@@ -836,6 +867,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 											data: input,
 										},
 									]).pipe(
+										Effect.flatMap(readSettledBoardResultFx),
 										Effect.flatMap((result) => {
 											const step = result.steps[0];
 											if (
@@ -879,7 +911,10 @@ export const createServerFx = Effect.fn("createServerFx")(
 												ownerItemId: input.ownerItemId,
 											},
 										},
-									]).pipe(Effect.map((result) => result.text)),
+									]).pipe(
+										Effect.flatMap(readSettledBoardResultFx),
+										Effect.map((result) => result.text),
+									),
 								),
 							),
 						),

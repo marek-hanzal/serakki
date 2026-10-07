@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 
 import type { EditorUnsavedChangesService } from "~/authoring-session/service/EditorUnsavedChanges";
@@ -146,6 +147,7 @@ export const createElectronEditorMcpBoardBridgeFx = Effect.fn(
 			const unsubscribeFn = yield* Effect.sync(() =>
 				api.onBoardCommandFn((request) => {
 					const controller = new AbortController();
+					let executionStarted = false;
 					activeCommands.set(request.id, controller);
 					void runEffectFn(
 						Effect.gen(function* () {
@@ -158,7 +160,8 @@ export const createElectronEditorMcpBoardBridgeFx = Effect.fn(
 							const project = yield* readProjectFx({
 								projectId: request.projectId,
 							});
-							return yield* owner.runCommandsFx(project, input.commands);
+							executionStarted = true;
+							return yield* owner.runCommandsFx(project, input.commands, request.id);
 						}),
 						{
 							signal: controller.signal,
@@ -173,7 +176,43 @@ export const createElectronEditorMcpBoardBridgeFx = Effect.fn(
 							(cause) =>
 								api.respondBoardCommandFn({
 									id: request.id,
-									error: cause instanceof Error ? cause.message : String(cause),
+									result: {
+										status: "failed",
+										steps: [],
+										screenshots: [],
+										text:
+											cause instanceof Error ? cause.message : String(cause),
+										failure: {
+											requestId: request.id,
+											executionStatus: executionStarted
+												? "unknown"
+												: "not_started",
+											code: match({
+												aborted: controller.signal.aborted,
+												executionStarted,
+											})
+												.with(
+													{
+														aborted: true,
+													},
+													() => "cancelled" as const,
+												)
+												.with(
+													{
+														executionStarted: true,
+													},
+													() => "execution" as const,
+												)
+												.otherwise(() => "admission" as const),
+											cancellation: controller.signal.aborted
+												? "confirmed"
+												: "not_requested",
+											message:
+												cause instanceof Error
+													? cause.message
+													: String(cause),
+										},
+									},
 								}),
 						)
 						.finally(() => activeCommands.delete(request.id));

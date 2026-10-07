@@ -241,7 +241,11 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 				});
 			const setModeFx: EditorBoardGameResource["setModeFx"] = (mode) =>
 				lifecycle.withPermits(1)(setModeOwnedFx(mode));
-			const runCommandsFx: EditorBoardGameResource["runCommandsFx"] = (project, commands) =>
+			const runCommandsFx: EditorBoardGameResource["runCommandsFx"] = (
+				project,
+				commands,
+				requestId,
+			) =>
 				lifecycle.withPermits(1)(
 					Effect.gen(function* () {
 						if (routedProjectId !== project.projectId)
@@ -260,6 +264,12 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 							project,
 							session: current.game,
 							commands,
+							requestId,
+							writeDiagnosticRecordFx: (record) =>
+								diagnostics.writeDiagnosticRecordFx({
+									...record,
+									sessionId: current?.game.diagnosticSessionId,
+								}),
 							readModeFn,
 							resetSessionFx: () =>
 								Effect.gen(function* () {
@@ -322,6 +332,7 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 							level: result.status === "success" ? "info" : "warning",
 							sessionId: current?.game.diagnosticSessionId,
 							data: {
+								requestId: requestId ?? null,
 								initialSessionId: initialSessionId ?? null,
 								status: result.status,
 								evidence: evidence.value,

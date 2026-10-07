@@ -320,7 +320,6 @@ export namespace SerakkiElectronApi {
 			readonly respondBoardCommandFn: (response: {
 				readonly id: string;
 				readonly result?: BoardCommandBatchResultSchema.Type;
-				readonly error?: string;
 			}) => void;
 			readonly onBoardCommandCancelFn: (listenerFn: (id: string) => void) => () => void;
 		};

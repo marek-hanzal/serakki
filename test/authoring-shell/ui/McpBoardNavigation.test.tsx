@@ -126,7 +126,7 @@ it("waits for a successful dirty-draft Save before opening Board and executing t
 		}),
 	);
 	expect(fixture.router.state.location.pathname).toBe("/editor/project-one/board");
-	expect(fixture.runCommandsFx).toHaveBeenCalledWith(savedProject, commands);
+	expect(fixture.runCommandsFx).toHaveBeenCalledWith(savedProject, commands, "save");
 });
 
 it("reports cancelled dirty navigation without running any Board command", async () => {
@@ -154,7 +154,19 @@ it("reports cancelled dirty navigation without running any Board command", async
 	await vi.waitFor(() =>
 		expect(fixture.respondBoardCommandFn).toHaveBeenCalledWith({
 			id: "cancel",
-			error: expect.stringContaining("navigation was cancelled"),
+			result: {
+				status: "failed",
+				steps: [],
+				screenshots: [],
+				text: expect.stringContaining("navigation was cancelled"),
+				failure: {
+					requestId: "cancel",
+					code: "admission",
+					executionStatus: "not_started",
+					cancellation: "not_requested",
+					message: expect.stringContaining("navigation was cancelled"),
+				},
+			},
 		}),
 	);
 	expect(fixture.runCommandsFx).not.toHaveBeenCalled();
@@ -177,7 +189,21 @@ it("rejects replacement-blocked navigation and skips navigation when Board is al
 		await vi.waitFor(() =>
 			expect(fixture.respondBoardCommandFn).toHaveBeenCalledWith({
 				id: "blocked",
-				error: expect.stringContaining("navigation is blocked by a project operation"),
+				result: {
+					status: "failed",
+					steps: [],
+					screenshots: [],
+					text: expect.stringContaining("navigation is blocked by a project operation"),
+					failure: {
+						requestId: "blocked",
+						code: "admission",
+						executionStatus: "not_started",
+						cancellation: "not_requested",
+						message: expect.stringContaining(
+							"navigation is blocked by a project operation",
+						),
+					},
+				},
 			}),
 		);
 		expect(fixture.runCommandsFx).not.toHaveBeenCalled();

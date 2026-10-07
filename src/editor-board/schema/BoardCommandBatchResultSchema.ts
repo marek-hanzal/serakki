@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { BoardCommandStepSchema } from "~/editor-board/schema/BoardCommandStepSchema";
-export const BoardCommandBatchResultSchema = z
+import { BoardCommandRequestFailureSchema } from "~/editor-board/schema/BoardCommandRequestFailureSchema";
+const SettledBatchSchema = z
 	.object({
 		status: z.enum([
 			"success",
@@ -20,7 +21,29 @@ export const BoardCommandBatchResultSchema = z
 			)
 			.max(4),
 	})
-	.strict()
+	.strict();
+export const BoardCommandBatchResultSchema = z
+	.union([
+		SettledBatchSchema,
+		z
+			.object({
+				status: z.literal("failed"),
+				steps: z.array(BoardCommandStepSchema).length(0),
+				text: z.string(),
+				screenshots: z
+					.array(
+						z
+							.object({
+								id: IdSchema,
+								dataUrl: z.string(),
+							})
+							.strict(),
+					)
+					.length(0),
+				failure: BoardCommandRequestFailureSchema,
+			})
+			.strict(),
+	])
 	.meta({
 		id: "BoardCommandBatchResultSchema",
 		description:

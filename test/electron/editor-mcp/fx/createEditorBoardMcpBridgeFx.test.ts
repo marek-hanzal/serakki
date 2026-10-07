@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
+import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { createEditorBoardMcpBridgeFx } from "~electron/main/editor-mcp/fx/createEditorBoardMcpBridgeFx";
 
@@ -50,7 +51,11 @@ const makeSenderFn = () => ({
 });
 
 it("does not cancel project B when project A clears the same renderer later", async () => {
-	const bridge = Effect.runSync(createEditorBoardMcpBridgeFx);
+	const bridge = Effect.runSync(
+		createEditorBoardMcpBridgeFx({
+			writeDiagnosticRecordFx: () => Effect.void,
+		}),
+	);
 	const sender = makeSenderFn();
 	bridge.setOwnerFn(sender, "A");
 	bridge.setOwnerFn(sender, "B");
@@ -112,20 +117,98 @@ it("does not cancel project B when project A clears the same renderer later", as
 	bridge.closeFn();
 });
 
-it("times out an unanswered renderer and cancels its command", async () => {
+it("reports timeout cancellation as requested and retains late acknowledgement without resettling", async () => {
 	vi.useFakeTimers();
-	const bridge = Effect.runSync(createEditorBoardMcpBridgeFx);
+	const records: DiagnosticRecord[] = [];
+	const bridge = Effect.runSync(
+		createEditorBoardMcpBridgeFx({
+			writeDiagnosticRecordFx: (record) =>
+				Effect.sync(() => {
+					records.push(record);
+				}),
+		}),
+	);
 	const sender = makeSenderFn();
 	bridge.setOwnerFn(sender, "A");
 	const result = Effect.runPromise(bridge.runFx("A", []));
-	const rejection = expect(result).rejects.toThrow("timed out");
 	await vi.advanceTimersByTimeAsync(1);
 	await vi.advanceTimersByTimeAsync(120_000);
-	await rejection;
+	const settlement = await result;
+	expect(settlement).toMatchObject({
+		status: "failed",
+		steps: [],
+		failure: {
+			code: "timeout",
+			executionStatus: "unknown",
+			cancellation: "requested",
+		},
+	});
+	const request: unknown = sender.send.mock.calls[0]?.[1];
+	if (
+		typeof request !== "object" ||
+		request === null ||
+		!("id" in request) ||
+		typeof request.id !== "string"
+	)
+		throw new Error("Missing request ID.");
 	expect(sender.send).toHaveBeenCalledWith(
 		SerakkiElectronApi.channels.editorMcpBoardCancel,
-		expect.any(String),
+		request.id,
 	);
+	electron.listeners.get(SerakkiElectronApi.channels.editorMcpBoardResponse)?.(
+		{
+			sender,
+		},
+		{
+			id: request.id,
+			result: {
+				status: "failed",
+				steps: [],
+				screenshots: [],
+				text: "Interrupted",
+				failure: {
+					code: "cancelled",
+					executionStatus: "unknown",
+					requestId: request.id,
+					cancellation: "confirmed",
+					message: "Interrupted",
+				},
+			},
+		},
+	);
+	await vi.advanceTimersByTimeAsync(1);
+	expect(records.filter((record) => record.event === "board-request-failed")).toHaveLength(1);
+	expect(records.find((record) => record.event === "board-request-late-response")?.data).toEqual({
+		requestId: request.id,
+		executionStatus: "unknown",
+		cancellation: "confirmed",
+	});
+	expect(settlement).toMatchObject({
+		failure: {
+			cancellation: "requested",
+		},
+	});
+	bridge.closeFn();
+});
+
+it("settles native admission even when the diagnostic observer defects", async () => {
+	const writeFn = vi.fn(() => Effect.die("Diagnostic failure"));
+	const bridge = Effect.runSync(
+		createEditorBoardMcpBridgeFx({
+			writeDiagnosticRecordFx: writeFn,
+		}),
+	);
+	const result = await Effect.runPromise(bridge.runFx("missing", []));
+	expect(result).toMatchObject({
+		status: "failed",
+		steps: [],
+		failure: {
+			code: "admission",
+			executionStatus: "not_started",
+			cancellation: "not_requested",
+		},
+	});
+	expect(writeFn).toHaveBeenCalledTimes(2);
 	bridge.closeFn();
 });
 
@@ -133,7 +216,11 @@ it.each([
 	false,
 	true,
 ])("validates structured spawn data at native IPC (malformed: %s)", async (malformed) => {
-	const bridge = Effect.runSync(createEditorBoardMcpBridgeFx);
+	const bridge = Effect.runSync(
+		createEditorBoardMcpBridgeFx({
+			writeDiagnosticRecordFx: () => Effect.void,
+		}),
+	);
 	const sender = makeSenderFn();
 	bridge.setOwnerFn(sender, "A");
 	const result = Effect.runPromise(
@@ -151,7 +238,13 @@ it.each([
 		]),
 	);
 	const rejection = malformed
-		? expect(result).rejects.toThrow("Invalid Editor Board response")
+		? expect(result).resolves.toMatchObject({
+				status: "failed",
+				failure: {
+					code: "invalid_response",
+					executionStatus: "unknown",
+				},
+			})
 		: undefined;
 	await vi.waitFor(() => expect(sender.send).toHaveBeenCalledOnce());
 	const request: unknown = sender.send.mock.calls[0]?.[1];

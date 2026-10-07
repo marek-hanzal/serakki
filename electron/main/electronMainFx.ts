@@ -249,7 +249,9 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 				: undefined,
 	});
 	yield* Effect.sync(() => app.once("will-quit", localServer.closeFn));
-	const boardMcpBridge = yield* createEditorBoardMcpBridgeFx;
+	const boardMcpBridge = yield* createEditorBoardMcpBridgeFx({
+		writeDiagnosticRecordFx: diagnostics.writeFx,
+	});
 	const editorMcpOwnership = yield* createFilesystemEditorMcpOwnershipFx({
 		port: localServer.port,
 		boardCommandFx: boardMcpBridge.runFx,

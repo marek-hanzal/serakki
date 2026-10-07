@@ -1,4 +1,5 @@
 import { Cause, Effect, Exit } from "effect";
+import type { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { match } from "ts-pattern";
 
 import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
@@ -31,6 +32,8 @@ export namespace runBoardCommandBatchFx {
 		readonly project: Project;
 		readonly session: GameSession;
 		readonly commands: BoardCommandSchema.Type["commands"];
+		readonly requestId?: string;
+		readonly writeDiagnosticRecordFx?: ApplicationDiagnostics["writeDiagnosticRecordFx"];
 		readonly readModeFn: () => BoardCommandSchema.Mode;
 		readonly resetSessionFx: () => Effect.Effect<GameSession, unknown, never>;
 		readonly setModeFx: (mode: BoardCommandSchema.Mode) => Effect.Effect<void, unknown, never>;
@@ -47,6 +50,8 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 	resetSessionFx,
 	setModeFx,
 	captureBoardFx,
+	requestId,
+	writeDiagnosticRecordFx,
 }: runBoardCommandBatchFx.Props) {
 	let session = initialSession;
 	const steps: Array<BoardCommandBatchResultSchema.Type["steps"][number]> = [];
@@ -78,7 +83,32 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 			`${fence}text\n${result}\n${fence}`,
 		].join("\n\n");
 	};
+	const recordStepFx = (
+		command: BoardCommandSchema.Command,
+		index: number,
+		status: "started" | "success" | "failed" | "interrupted",
+	) =>
+		Effect.suspend(
+			() =>
+				writeDiagnosticRecordFx?.({
+					category: [
+						"editor",
+						"board",
+					],
+					event: "board-command-step",
+					level: status === "failed" || status === "interrupted" ? "warning" : "info",
+					data: {
+						requestId: requestId ?? null,
+						commandId: command.id.slice(0, 8192),
+						commandIdTruncated: command.id.length > 8192,
+						commandType: command.type,
+						index,
+						status,
+					},
+				}) ?? Effect.void,
+		).pipe(Effect.catchCause(() => Effect.void));
 	for (const [index, command] of commands.entries()) {
+		yield* recordStepFx(command, index, "started");
 		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One ordered dispatcher keeps each Board operation, typed result and human summary beside the shared stop/skip boundary.
 		const step = Effect.gen(function* () {
 			// biome-ignore lint/plugin/no-switch: Commands execute distinct Effect programs with yield and session mutation; a switch keeps their ordering and narrowed payloads local.
@@ -481,7 +511,10 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 				}
 			}
 		});
-		const result = yield* Effect.exit(step);
+		const result = yield* Effect.exit(
+			step.pipe(Effect.onInterrupt(() => recordStepFx(command, index, "interrupted"))),
+		);
+		yield* recordStepFx(command, index, Exit.isFailure(result) ? "failed" : "success");
 		if (Exit.isFailure(result)) {
 			const error = String(Cause.squash(result.cause));
 			steps.push({

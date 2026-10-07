@@ -276,3 +276,81 @@ it("caps diagnostic capture without truncating the response delivered to the cli
 		await observed.close();
 	}
 });
+
+it("retains bounded non-graph tool error text and missing structured-result evidence", async () => {
+	const records: createMcpDiagnosticHandlerFx.Record[] = [];
+	const handler = createMcpHandler(
+		() =>
+			new McpServer({
+				name: "diagnostics-test",
+				version: "1",
+			}),
+	);
+	const payload = {
+		jsonrpc: "2.0",
+		id: 1,
+		result: {
+			isError: true,
+			content: [
+				{
+					type: "text",
+					text: "Renderer timeout " + "e".repeat(20000),
+				},
+				{
+					type: "image",
+					data: "PRIVATE_IMAGE",
+					mimeType: "image/png",
+				},
+			],
+		},
+	};
+	const observed = Effect.runSync(
+		createMcpDiagnosticHandlerFx({
+			handler: {
+				...handler,
+				fetch: async () =>
+					new Response(JSON.stringify(payload), {
+						headers: {
+							"content-type": "application/json",
+						},
+					}),
+			},
+			readProjectContextFn: () => undefined,
+			runPromiseFn: Effect.runPromise,
+			writeMcpLogFx: (record) =>
+				Effect.sync(() => {
+					records.push(record);
+				}),
+		}),
+	);
+	try {
+		const response = await observed.fetch(
+			new Request("http://localhost/api/mcp", {
+				method: "POST",
+				body: JSON.stringify({
+					jsonrpc: "2.0",
+					id: 1,
+					method: "tools/call",
+					params: {
+						name: "board_command",
+						arguments: {
+							commands: "PRIVATE_INPUT",
+						},
+					},
+				}),
+			}),
+		);
+		expect(await response.json()).toEqual(payload);
+		await expect
+			.poll(() => records.some((record) => record.message === "Editor MCP tool completed"))
+			.toBe(true);
+		const end = records.find((record) => record.message === "Editor MCP tool completed");
+		expect(end?.body).toContain("Structured result: absent");
+		expect(end?.body).toContain("Renderer timeout");
+		expect(end?.body.length).toBeLessThan(17000);
+		expect(JSON.stringify(records)).not.toContain("PRIVATE_IMAGE");
+		expect(JSON.stringify(records)).not.toContain("PRIVATE_INPUT");
+	} finally {
+		await observed.close();
+	}
+});

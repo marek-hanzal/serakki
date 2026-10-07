@@ -172,6 +172,46 @@ const parseJsonFn = (text: string): unknown => {
 	}
 };
 
+const readResponseDiagnosticDetailFn = (
+	messages: ReadonlyArray<Record<string, unknown> | undefined>,
+	graph: boolean,
+): string => {
+	const details: string[] = [];
+	for (const message of messages) {
+		const error = objectFn(message?.error);
+		if (typeof error?.message === "string")
+			details.push(`Protocol error ${String(error.code)}: ${error.message}`);
+		const result = objectFn(message?.result);
+		if (result !== undefined)
+			details.push(
+				`Structured result: ${result.structuredContent === undefined ? "absent" : "present"}`,
+			);
+		if (!Array.isArray(result?.content)) continue;
+		for (const entry of result.content) {
+			const content = objectFn(entry);
+			if (content?.type !== "text" || typeof content.text !== "string") continue;
+			if (result.isError === true) details.push(content.text);
+			else if (graph) {
+				let inError = false;
+				for (const line of content.text.split("\n")) {
+					if (
+						/^(Project:|Revision:|Snapshot:|Query:|Status:|Reasons:|Error:)/u.test(line)
+					) {
+						details.push(line);
+						inError = line.startsWith("Error:");
+					} else if (inError && line.startsWith("  ")) details.push(line);
+					else inError = false;
+				}
+			}
+		}
+	}
+	const detail = details.join("\n");
+	const truncation = "\n[Diagnostic detail truncated]";
+	return detail.length > MAX_DETAIL_LENGTH
+		? detail.slice(0, MAX_DETAIL_LENGTH - truncation.length) + truncation
+		: detail;
+};
+
 const responseSummaryFn = (text: string | undefined, eventStream: boolean, graph: boolean) => {
 	if (text === undefined)
 		return {
@@ -205,35 +245,9 @@ const responseSummaryFn = (text: string | undefined, eventStream: boolean, graph
 	const failed = messages.some(
 		(message) => message?.error !== undefined || objectFn(message?.result)?.isError === true,
 	);
-	const details: string[] = [];
-	for (const message of messages) {
-		const error = objectFn(message?.error);
-		if (typeof error?.message === "string")
-			details.push(`Protocol error ${String(error.code)}: ${error.message}`);
-		if (!graph) continue;
-		const result = objectFn(message?.result);
-		if (!Array.isArray(result?.content)) continue;
-		for (const entry of result.content) {
-			const content = objectFn(entry);
-			if (content?.type !== "text" || typeof content.text !== "string") continue;
-			if (result.isError === true) details.push(content.text);
-			else {
-				let inError = false;
-				for (const line of content.text.split("\n")) {
-					if (
-						/^(Project:|Revision:|Snapshot:|Query:|Status:|Reasons:|Error:)/u.test(line)
-					) {
-						details.push(line);
-						inError = line.startsWith("Error:");
-					} else if (inError && line.startsWith("  ")) details.push(line);
-					else inError = false;
-				}
-			}
-		}
-	}
 	return {
 		outcome: failed ? "tool error" : "completed",
-		detail: details.join("\n").slice(0, MAX_DETAIL_LENGTH),
+		detail: readResponseDiagnosticDetailFn(messages, graph),
 	};
 };
 

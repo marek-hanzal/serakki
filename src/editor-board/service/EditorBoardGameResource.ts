@@ -38,6 +38,7 @@ export interface EditorBoardGameResource {
 	readonly runCommandsFx: (
 		project: Project,
 		commands: BoardCommandSchema.Type["commands"],
+		requestId?: string,
 	) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
 	/** Registers the mounted Pixi scene for its exact game; teardown removes only that registration. */
 	readonly registerSceneCaptureFn: (
