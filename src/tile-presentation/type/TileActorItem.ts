@@ -10,10 +10,6 @@ export interface TileActorItem extends TileActorVisual {
 	readonly revision: string;
 	readonly location: BoardLocationSchema.Type;
 	readonly progressRatio?: number;
-	readonly clockPulse?: {
-		readonly intervalMs: number;
-		readonly remainingMs: number;
-	};
 	/** Waiting-cursor presentation; instant jobs never flash a wait. */
 	readonly running: boolean;
 	readonly primaryAction: readRuntimeItemPrimaryActionFx.Result;

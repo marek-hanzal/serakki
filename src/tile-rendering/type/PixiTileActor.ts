@@ -10,7 +10,6 @@ export interface PixiTileActor {
 	readonly hoverLayer: Container;
 	readonly visualLayer: Container;
 	readonly progressBar: Graphics;
-	readonly clockRing: Graphics;
 	readonly visuals: Set<ActorVisual>;
 	currentVisual: ActorVisual;
 	pendingVisual: ActorVisual | null;
@@ -18,7 +17,6 @@ export interface PixiTileActor {
 	size: number;
 	visualTransitionGeneration: number;
 	dragging: boolean;
-	hovered: boolean;
 	dragOffsetX: number;
 	dragOffsetY: number;
 	onPointerDownFn: ((event: FederatedPointerEvent) => void) | null;

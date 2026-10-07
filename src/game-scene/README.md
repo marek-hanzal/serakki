@@ -39,7 +39,7 @@ The optional capture diagnostic callback observes the exact visible frame before
   identities in one slot, or travel toward a live target. Artwork
   replacement waits for a complete texture and then
   crossfades through the same presentation owner, including merges that keep their runtime ID.
-  A newer replacement continues from the visible blend. Progress and Clock rings follow the current snapshot.
+  A newer replacement continues from the visible blend. Job and lifetime progress follow the current snapshot. Interval clocks appear only in Item Detail artwork previews.
 - Committed `item:spawned` and `item:placed` facts give new Board items a visible origin while that
   origin remains on the Board with a live actor. They pop while moving away from it, fly to their
   live destination, then settle. If the origin leaves the Board in that commit or has no live actor,

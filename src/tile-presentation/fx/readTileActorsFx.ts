@@ -9,7 +9,6 @@ import { readTileActorVisualFx } from "~/tile-presentation/fx/readTileActorVisua
 import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
 import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
 import { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema";
-import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { resolveLineRunFx } from "~/production-line/fx/resolveLineRunFx";
 import { readLineInputDeliveryClaimsFn } from "~/production-delivery/fn/readLineInputDeliveryClaimsFn";
@@ -135,16 +134,6 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 				activeJob,
 				item,
 			});
-			const intervalMs = item.item.interval?.intervalMs;
-			const clockPulse =
-				item.location.scope !== LocationScopeEnumSchema.enum.Board ||
-				intervalMs === undefined ||
-				item.schedule?.remainingDurationMs === 0
-					? undefined
-					: {
-							intervalMs,
-							remainingMs: item.schedule?.remainingIntervalMs ?? intervalMs,
-						};
 
 			return {
 				...visual,
@@ -162,11 +151,6 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 				revision: item.revision,
 				location: item.location,
 				running: running && activeJob !== undefined && activeJob.durationMs > 0,
-				...(clockPulse === undefined
-					? {}
-					: {
-							clockPulse,
-						}),
 				...(progressRatio === undefined
 					? {}
 					: {

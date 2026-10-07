@@ -51,11 +51,6 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				label: `TileActorProgress:${item.id}:${instanceId}`,
 			});
 			progressBar.visible = false;
-			const clockRing = new Graphics({
-				eventMode: "none",
-				label: `TileActorClock:${item.id}:${instanceId}`,
-			});
-			clockRing.visible = false;
 			const currentVisual = yield* createActorVisualFx({
 				frames,
 				item,
@@ -67,7 +62,7 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				currentVisual,
 			]);
 			visualLayer.addChild(currentVisual.container);
-			hoverLayer.addChild(visualLayer, progressBar, clockRing);
+			hoverLayer.addChild(visualLayer, progressBar);
 			lifecycleLayer.addChild(hoverLayer);
 			container.addChild(lifecycleLayer);
 
@@ -78,7 +73,6 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				hoverLayer,
 				visualLayer,
 				progressBar,
-				clockRing,
 				visuals,
 				currentVisual,
 				pendingVisual: null,
@@ -86,7 +80,6 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				size: 0,
 				visualTransitionGeneration: 0,
 				dragging: false,
-				hovered: false,
 				dragOffsetX: 0,
 				dragOffsetY: 0,
 				onPointerDownFn: null,

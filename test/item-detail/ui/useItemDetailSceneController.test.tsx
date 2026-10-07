@@ -293,8 +293,14 @@ it("retains the terminal commit across batched updates and detaches when the tar
 	const owner = {
 		...base.items[0],
 		remainingUnits: 1,
+		schedule: {
+			remainingIntervalMs: 7_500,
+		},
 		item: {
 			...base.items[0].item,
+			interval: {
+				intervalMs: 10_000,
+			},
 			units: {
 				amount: 8,
 			},
@@ -330,6 +336,10 @@ it("retains the terminal commit across batched updates and detaches when the tar
 	try {
 		await act(async () => root.render(<Probe id={owner.id} />));
 		expect(output?.detail?.units?.remaining).toBe(1);
+		expect(output?.detail?.interval).toEqual({
+			remainingMs: 7_500,
+			durationMs: 10_000,
+		});
 		const removal = CommittedTransitionSchema.parse({
 			sequence: 1,
 			previousRuntime: state.runtime,
@@ -375,6 +385,7 @@ it("retains the terminal commit across batched updates and detaches when the tar
 				},
 			},
 		});
+		expect(output?.detail?.interval).toBeUndefined();
 		await act(async () => root.render(<Probe id="different-instance" />));
 		expect(output?.detail).toBeUndefined();
 		expect(output?.removalReason).toBeUndefined();

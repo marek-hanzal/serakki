@@ -58,28 +58,16 @@ describe("main drag controller: pointer", () => {
 
 	it("restores hover at the released pointer after a right camera pan", () => {
 		const mounted = mountController();
-		mounted.actor.item = {
-			...mounted.actor.item,
-			clockPulse: {
-				intervalMs: 1_000,
-				remainingMs: 500,
-			},
-		};
 		mounted.setOccupant(mounted.actor.item);
-		expect(mounted.actor.clockRing.visible).toBe(false);
 		mounted.actorEvents.emit("pointerenter", pointer(10, 20));
-		expect(mounted.actor.clockRing.visible).toBe(true);
 		expect(mounted.animations.at(-1)).toMatchObject({
 			channel: "hover-scale",
 			toScale: 1.08,
 		});
 		mounted.actorEvents.emit("pointerleave", pointer(10, 20));
-		expect(mounted.actor.clockRing.visible).toBe(false);
 		mounted.actorEvents.emit("pointerenter", pointer(10, 20));
-		expect(mounted.actor.clockRing.visible).toBe(true);
 
 		Effect.runSync(mounted.controller.setInteractionBlockedFx(true));
-		expect(mounted.actor.clockRing.visible).toBe(false);
 		expect(mounted.animations.at(-1)).toMatchObject({
 			channel: "hover-scale",
 			toScale: 1,
@@ -91,7 +79,6 @@ describe("main drag controller: pointer", () => {
 				y: 20,
 			}),
 		);
-		expect(mounted.actor.clockRing.visible).toBe(true);
 		expect(mounted.animations.at(-1)).toMatchObject({
 			channel: "hover-scale",
 			toScale: 1.08,

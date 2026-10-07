@@ -197,7 +197,6 @@ export const createActor = (item: TileActorItem): PixiTileActor => {
 		hoverLayer,
 		visualLayer,
 		progressBar,
-		clockRing: new Graphics(),
 		visuals: new Set([
 			currentVisual,
 		]),
@@ -207,7 +206,6 @@ export const createActor = (item: TileActorItem): PixiTileActor => {
 		size: 80,
 		visualTransitionGeneration: 0,
 		dragging: false,
-		hovered: false,
 		dragOffsetX: 0,
 		dragOffsetY: 0,
 		onPointerDownFn: null,

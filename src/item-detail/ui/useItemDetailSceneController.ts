@@ -50,6 +50,10 @@ export namespace useItemDetailSceneController {
 			readonly remainingMs: number;
 			readonly totalMs: number;
 		};
+		readonly interval?: {
+			readonly remainingMs: number;
+			readonly durationMs: number;
+		};
 		readonly activeJob?: {
 			readonly remainingMs: number;
 			readonly durationMs: number;
@@ -296,6 +300,18 @@ export const useItemDetailSceneController = ({
 									runtimeItem?.schedule?.remainingDurationMs ??
 									lifetimeDurationMs,
 								totalMs: lifetimeDurationMs,
+							},
+				interval:
+					runtimeItem === undefined ||
+					finalSnapshot !== undefined ||
+					item.interval === undefined ||
+					runtimeItem.schedule?.remainingDurationMs === 0
+						? undefined
+						: {
+								remainingMs:
+									runtimeItem.schedule?.remainingIntervalMs ??
+									item.interval.intervalMs,
+								durationMs: item.interval.intervalMs,
 							},
 				activeJob:
 					activeJob === undefined

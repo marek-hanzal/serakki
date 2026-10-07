@@ -1,3 +1,4 @@
+import { ItemClockProgress } from "~/item-detail/ui/ItemClockProgress";
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
@@ -118,6 +119,13 @@ export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
 						compositeUrl={detail.compositeUrl}
 						colorFraction={colorFraction}
 					/>
+					{!stale && detail.interval !== undefined ? (
+						<ItemClockProgress
+							className="absolute top-8 left-8 z-30 size-12"
+							remainingMs={detail.interval.remainingMs}
+							durationMs={detail.interval.durationMs}
+						/>
+					) : null}
 					{!simple && !stale && detail.units !== undefined && detail.units.total > 1 ? (
 						<span
 							className="pointer-events-none absolute top-8 right-8 z-30 rounded-full bg-selection/75 px-3.5 py-2 text-base font-semibold tabular-nums text-foreground backdrop-blur-md"

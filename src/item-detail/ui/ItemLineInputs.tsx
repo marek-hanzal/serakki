@@ -1,3 +1,4 @@
+import { ItemClockProgress } from "~/item-detail/ui/ItemClockProgress";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { match, P } from "ts-pattern";
 import { X } from "lucide-react";
@@ -206,7 +207,11 @@ export const ItemLineInputs = ({
 								/>
 							</span>
 							{input.clock !== undefined ? (
-								<ItemLineInputClock clock={input.clock} />
+								<ItemClockProgress
+									className="absolute -top-1 -left-1 z-30 size-6"
+									remainingMs={input.clock.remainingMs}
+									durationMs={input.clock.durationMs}
+								/>
 							) : null}
 							{total > 1 ? (
 								<span className="pointer-events-none absolute right-2 bottom-2 z-30 rounded-full bg-surface px-1.5 py-0.5 text-xs font-semibold text-foreground shadow-sm">
@@ -242,46 +247,5 @@ export const ItemLineInputs = ({
 				);
 			})}
 		</div>
-	);
-};
-
-/** Mirrors the Board clock's track and hands without exposing an exact countdown. */
-const ItemLineInputClock = ({
-	clock,
-}: {
-	readonly clock: NonNullable<readItemLineInputsFx.Input["clock"]>;
-}) => {
-	const progress = Math.max(0, Math.min(1, 1 - clock.remainingMs / clock.durationMs));
-	return (
-		<svg
-			data-ui="ItemLineInputClock"
-			className="pointer-events-none absolute -top-1 -left-1 z-30 size-6 rounded-full bg-overlay/70 text-overlay-foreground"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth={1.6}
-		>
-			<circle
-				cx={12}
-				cy={12}
-				r={9}
-				opacity={0.2}
-			/>
-			<circle
-				cx={12}
-				cy={12}
-				r={9}
-				pathLength={100}
-				strokeDasharray={100}
-				strokeDashoffset={(1 - progress) * 100}
-				transform="rotate(-90 12 12)"
-				className="transition-[stroke-dashoffset] duration-100 ease-linear"
-			/>
-			<path
-				d="M12 7.5 V12 l3.15 1.8"
-				strokeLinecap="round"
-				strokeLinejoin="round"
-			/>
-		</svg>
 	);
 };
