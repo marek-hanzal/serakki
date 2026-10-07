@@ -100,8 +100,6 @@
 					"itemUid": "r4dbe9xqa3m2jzh2n235d0ys"
 				},
 				"action": "consume",
-				"effect": "replace",
-				"result": "z9i33cpmry9ggs6m43r35enr",
 				"outcome": [
 					{
 						"weight": 1,
@@ -124,7 +122,18 @@
 							}
 						]
 					}
-				]
+				],
+				"effect": "replace",
+				"result": "z9i33cpmry9ggs6m43r35enr"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "cp9ljb89klnl27ycgni4gnxi"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "h617a3axy9idgi61vbnjuq9n"
 			}
 		],
 		"interval": {

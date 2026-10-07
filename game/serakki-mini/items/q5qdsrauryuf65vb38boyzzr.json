@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "q5qdsrauryuf65vb38boyzzr",
+		"title": "Painter's Rinsing Bucket",
+		"description": "A bucket of water beside the canvas. Rinse a dirty brush here before dipping it in fresh paint.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"mr0bqw0z74b6jrgcwa1hm5tg"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

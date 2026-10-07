@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "rbwapj9vkrvzlywrr6lw6bo3",
+		"title": "Shrine Stone Pillar",
+		"description": "A weathered stone pillar watches over the shrine. Small flowers gather at its foot.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"x56c4vnk87fekfdwc7b38c6g"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

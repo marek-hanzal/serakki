@@ -1,31 +1,37 @@
 {
 	"$schema": "../schema.json",
 	"item": {
-		"uid": "ninr1qaarxvi0itx0icmczw2",
-		"title": "Starter Tool Backpack",
-		"description": "Your journey starts here. Open the backpack and see what you brought.",
+		"uid": "h617a3axy9idgi61vbnjuq9n",
+		"title": "Magpie In Wooden Crate",
+		"description": "The magpie has found a surprisingly comfortable seat. It will hop out in five seconds, or you can let it out sooner.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"isg4gztv3ugo6a4oeqmavpak"
+				"it405pxlw0idc808t8jj8d20"
 			]
 		},
 		"units": {
 			"amount": 1
 		},
+		"lifetime": {
+			"durationMs": 5000,
+			"enable": true,
+			"rules": []
+		},
 		"maxQueueSize": 1,
 		"lines": [
 			{
-				"uid": "x13pbulxhhnkhp0jyp853wl3",
-				"title": "Unpack",
-				"artwork": "isg4gztv3ugo6a4oeqmavpak",
+				"uid": "b5wtt7d6vowwqpsmcmkbqnxd",
+				"title": "Let The Magpie Out",
+				"artwork": "it405pxlw0idc808t8jj8d20",
+				"description": "Give the magpie its freedom and keep the empty crate.",
 				"trigger": "manual",
 				"weight": 1,
 				"default": true,
 				"show": true,
 				"enable": true,
-				"runtimeMs": 3000,
+				"runtimeMs": 0,
 				"input": [
 					{
 						"units": {
@@ -36,7 +42,7 @@
 						"query": {
 							"selector": {
 								"type": "item",
-								"itemUid": "ninr1qaarxvi0itx0icmczw2"
+								"itemUid": "h617a3axy9idgi61vbnjuq9n"
 							},
 							"distance": "self"
 						}
@@ -52,7 +58,7 @@
 								"outcome": [
 									{
 										"type": "item",
-										"itemUid": "v7itehpyrxop89t4hhpyz2z7",
+										"itemUid": "cp9ljb89klnl27ycgni4gnxi",
 										"quantity": {
 											"min": 1,
 											"max": 1
@@ -62,7 +68,43 @@
 									},
 									{
 										"type": "item",
-										"itemUid": "rayixo9xp0iw60h90b4adlos",
+										"itemUid": "hr8p0fx87k74vpru36vb5re3",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "x9x0epvltb9zhl3hgga754j8",
+				"title": "Hop Out Of The Crate",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "cp9ljb89klnl27ycgni4gnxi",
 										"quantity": {
 											"min": 1,
 											"max": 1
@@ -72,27 +114,7 @@
 									},
 									{
 										"type": "item",
-										"itemUid": "tx35xndd2lzxk5f1p3l4a5r6",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									},
-									{
-										"type": "item",
-										"itemUid": "cburrdq5quiut4gj9xfwynhu",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									},
-									{
-										"type": "item",
-										"itemUid": "aijobhx5er2fsg26d2sdsfk2",
+										"itemUid": "hr8p0fx87k74vpru36vb5re3",
 										"quantity": {
 											"min": 1,
 											"max": 1

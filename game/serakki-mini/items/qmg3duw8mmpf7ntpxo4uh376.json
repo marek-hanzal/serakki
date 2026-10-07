@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "qmg3duw8mmpf7ntpxo4uh376",
+		"title": "Clay Vase With Flowers",
+		"description": "Someone left fresh flowers beside the old workshop.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gvisn9cg981s5wtkjhde0cz4"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,50 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "gz4obmew60a01b7jtrndqvme",
+		"title": "Clean Painter's Brush",
+		"description": "Clean bristles, ready for fresh paint. The barrels in the pigment room offer the blue this canvas needs.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"h3gcit7m4kq3fxx54um6qpcx"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "xdsuk2mnaddflbvksl59i2y3"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ng0hb9mpfq6xc25htos47fri",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

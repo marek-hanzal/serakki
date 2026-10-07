@@ -8,7 +8,7 @@
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"pf5qt328jj3x0lf4dfhoylwf"
+				"hk4e8ywhk9rw8xfza8wgc78x"
 			]
 		},
 		"merge": [
@@ -23,7 +23,7 @@
 			{
 				"uid": "an3tna646y7u2e8yvt04lmwm",
 				"title": "Return To The Clearing",
-				"artwork": "pf5qt328jj3x0lf4dfhoylwf",
+				"artwork": "hk4e8ywhk9rw8xfza8wgc78x",
 				"trigger": "manual",
 				"weight": 1,
 				"default": true,

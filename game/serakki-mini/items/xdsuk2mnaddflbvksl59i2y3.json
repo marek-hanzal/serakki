@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xdsuk2mnaddflbvksl59i2y3",
+		"title": "Yellow Paint Barrels",
+		"description": "Three colourful paint barrels. The yellow one looks deep enough to swallow a stone.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rjgplvzca67sm4i1bl9r3ayq"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

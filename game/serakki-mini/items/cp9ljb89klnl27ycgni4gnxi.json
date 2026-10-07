@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cp9ljb89klnl27ycgni4gnxi",
+		"title": "Empty Wooden Crate",
+		"description": "An empty crate waiting for the next expedition.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"tkecnac923irx30phdybqbb1"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

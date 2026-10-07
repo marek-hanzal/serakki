@@ -1,0 +1,129 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "a7971cye81omc3u9dz3oxui3",
+		"title": "Underworld Pumpkin Crate",
+		"description": "Replacement pumpkins and loan equipment. Ask for one thing at a time. Return scooped seeds here for compost; the crate keeps no count of favours.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"iqnraopr2163zsy8noi7falp"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "u0agu6u6v1i501a2rct7h3mh",
+				"title": "Request A Pumpkin",
+				"artwork": "qdztzabn0rdckmb7a85x0ir2",
+				"description": "One at a time. There is no waiting list in the afterlife.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 1000,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "yysfssairwqs76mbrzi6ytf1",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "djluovv3qb6gya76ljk85z5x",
+				"title": "Borrow A Carving Spoon",
+				"artwork": "wlrgwcchulbs1pjekrxyg4ww",
+				"description": "One at a time. There is no waiting list in the afterlife.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 1000,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "n8dz0gp1ea0375raqokfmgxm",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "ql5jldaynydyyjn24ewz9zrt",
+				"title": "Borrow An Everlasting Candle",
+				"artwork": "gajb9e08yyk7njw0n1luk4c0",
+				"description": "One at a time. There is no waiting list in the afterlife.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 1000,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ya63qhksbrj71vsq2u8i0rmz",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

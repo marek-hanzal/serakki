@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ft2ckp86ge2ovoiq2ungof86",
+		"title": "Back To The Waiting Room",
+		"description": "Return to the pumpkin waiting room. Drag belongings here to send them to the same place.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"a6p5c0wnfflze3aobaqib7zg"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 70,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "etfabcl4qv81v2ywohpn69xy",
+				"title": "Return To The Waiting Room",
+				"artwork": "a6p5c0wnfflze3aobaqib7zg",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 70,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ew6w5wyygh95u8520d25vv0v",
+		"title": "Back To Perfectly Ordinary Problems",
+		"description": "Leave the Underworld for the main workshop. The tutorial remains reachable from there. Drag belongings here to send them home.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hk4e8ywhk9rw8xfza8wgc78x"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 1,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "gnngd1fpoj6bq69rwehrk4wz",
+				"title": "Return To The Workshop",
+				"artwork": "hk4e8ywhk9rw8xfza8wgc78x",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 1,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

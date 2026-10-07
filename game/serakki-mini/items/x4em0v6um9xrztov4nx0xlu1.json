@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "x4em0v6um9xrztov4nx0xlu1",
+		"title": "Chipped Observatory Stone Bench",
+		"description": "The astronomers' stone bench is chipped from years of use. Gold stars still catch the light along its edge.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gwgsvjj6zxhwwfz1v1kn7xzk"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

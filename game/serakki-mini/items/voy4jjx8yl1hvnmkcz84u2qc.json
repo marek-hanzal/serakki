@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "voy4jjx8yl1hvnmkcz84u2qc",
+		"title": "Gallery Painter's Easel",
+		"description": "Someone was painting circles before the gallery fell quiet. The palette and oversized brush are still waiting.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ys90nd5v0ex4xp5onie9lav6"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ity0a4fafchmc7i0b7gyzq51",
+		"title": "Painter's Dirty Rinsing Bucket",
+		"description": "Cloudy rinse water, stained with old paint. Brushes can still be rinsed here, but the mess stays.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"x7a54rclave4qnf8jdr1rzwm"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

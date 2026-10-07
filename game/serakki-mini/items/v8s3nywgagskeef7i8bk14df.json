@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "v8s3nywgagskeef7i8bk14df",
+		"title": "Medal Of Mild Inconvenience",
+		"description": "For services to dramatic lighting. There is exactly one in this lounge; bring it home if you want a souvenir.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rrdxng6zgvyh09da4322krvq"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

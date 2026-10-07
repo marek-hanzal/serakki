@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "pnwcu8v3xilh1eajdyeehr4t",
+		"title": "The Slightly Inconvenient Underworld",
+		"description": "A ghost and a magpie have opened a very small administrative inconvenience. Enter the waiting room; dragged items follow the same route.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"a6p5c0wnfflze3aobaqib7zg"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 70,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "z9nlaohzbwcqepx4bp6y47pr",
+				"title": "Enter The Underworld",
+				"artwork": "a6p5c0wnfflze3aobaqib7zg",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 70,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

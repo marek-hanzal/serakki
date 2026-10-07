@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lxqgg6zxdh1whnwsf3bx85t1",
+		"title": "Dusty Book Pile",
+		"description": "Old leather volumes wait in a crooked stack, their titles buried beneath dust.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"k3cxj7nvtytcf9lltcyum63y"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

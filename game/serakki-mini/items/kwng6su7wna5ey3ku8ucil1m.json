@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kwng6su7wna5ey3ku8ucil1m",
+		"title": "Reservoir Keeper's Bench",
+		"description": "A stone bench with copper edging and the reservoir keeper's folded cloth. A quiet place beside the old cistern.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"s93boqg9qeopotc12s408bzw"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

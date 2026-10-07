@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ya63qhksbrj71vsq2u8i0rmz",
+		"title": "Everlasting Candle",
+		"description": "A small flame with a remarkably relaxed work schedule. Drag it onto a carved pumpkin; the candle stays lit and reusable.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gajb9e08yyk7njw0n1luk4c0"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ikoy137s4rkgt4x3no21bfvt"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "s6u1jukw513u6xkdtb243y2e"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "k55bangjscx7y142v9tq8ij6",
+		"title": "Grim",
+		"description": "The magpie has been promoted. Grim is technically in charge, but mostly waves at visitors. Nothing here is particularly dreadful.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"eke23k68c4ynerugfj0h60w0"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

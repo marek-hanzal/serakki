@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "sc0f9fm5en15zseu0792vx4r",
+		"title": "Sleepy Ancestor Portrait",
+		"description": "A royal ancestor perfecting the art of ruling with his eyes closed.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"j53bupbczywldpete3o24irz"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

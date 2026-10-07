@@ -1,0 +1,60 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ng0hb9mpfq6xc25htos47fri",
+		"title": "Painter's Brush",
+		"description": "A brush loaded with blue paint. Painting a circle leaves it dirty; rinse it and dip it again.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"wbs00cnxozbq4qkjanx4k6zo"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "voy4jjx8yl1hvnmkcz84u2qc"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "fecaf8wip9r6lgv9m5djy4a1",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "e243idyaayy6jdkzgbvj848i",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}
