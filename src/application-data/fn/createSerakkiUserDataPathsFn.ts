@@ -1,6 +1,6 @@
 import { join } from "node:path";
 
-/** Canonical filesystem roots owned by one Serakki installation for one system user. */
+/** Canonical filesystem paths below the selected Serakki data root. */
 export interface SerakkiUserDataPaths {
 	readonly root: string;
 	readonly diagnostics: string;
@@ -20,9 +20,8 @@ export interface SerakkiUserDataPaths {
 	};
 }
 
-/** Resolves every Serakki-owned namespace directly below one system home directory. */
-export const createSerakkiUserDataPathsFn = (homePath: string): SerakkiUserDataPaths => {
-	const root = join(homePath, ".serakki");
+/** Resolves every Serakki-owned namespace directly below the supplied data root. */
+export const createSerakkiUserDataPathsFn = (root: string): SerakkiUserDataPaths => {
 	const gameRoot = join(root, "game");
 	const editorRoot = join(root, "editor");
 	return {

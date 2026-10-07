@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const harness = vi.hoisted(
 	(): {
@@ -45,7 +45,9 @@ import { consumeApplicationHardResetFx } from "~electron/main/consumeApplication
 import { requestApplicationHardResetFx } from "~electron/main/requestApplicationHardResetFx";
 
 const originalArgv = process.argv;
+beforeEach(() => vi.stubEnv("SERAKKI_DATA_ROOT", undefined));
 afterEach(async () => {
+	vi.unstubAllEnvs();
 	process.argv = originalArgv;
 	harness.removalFailure = undefined;
 	vi.clearAllMocks();
@@ -58,6 +60,26 @@ afterEach(async () => {
 });
 
 describe("application hard reset", () => {
+	it("resets the overridden root while preserving the default profile", async () => {
+		harness.home = await mkdtemp(join(tmpdir(), "serakki-reset-"));
+		const defaultRoot = join(harness.home, ".serakki");
+		const selectedRoot = join(harness.home, "selected-profile");
+		await mkdir(defaultRoot);
+		await mkdir(selectedRoot);
+		await writeFile(join(defaultRoot, "save"), "keep default data");
+		await writeFile(join(selectedRoot, "save"), "remove selected data");
+		vi.stubEnv("SERAKKI_DATA_ROOT", selectedRoot);
+		process.argv = [
+			"electron",
+			"--serakki-hard-reset",
+		];
+
+		await Effect.runPromise(consumeApplicationHardResetFx);
+
+		await expect(readFile(join(selectedRoot, "save"))).rejects.toThrow();
+		expect(await readFile(join(defaultRoot, "save"), "utf8")).toBe("keep default data");
+	});
+
 	it("removes only the canonical root once on the next launch", async () => {
 		harness.home = await mkdtemp(join(tmpdir(), "serakki-reset-"));
 		const root = join(harness.home, ".serakki");

@@ -177,7 +177,7 @@ Development admits only the configured loopback Vite origin. Packaged builds adm
 
 ## Persistence and Editor
 
-Serakki-owned data is resolved independently from Electron below the effective system user's home:
+Serakki-owned data is resolved independently from Electron. By default it lives below the effective system user's home:
 
 ```text
 ~/.serakki/diagnostics/  application logs
@@ -186,6 +186,8 @@ Serakki-owned data is resolved independently from Electron below the effective s
 ```
 
 `src/application-data` is the only owner of that root and complete path tree. Electron's `userData` remains private Chromium storage and is never an Serakki persistence root.
+
+`SERAKKI_DATA_ROOT` overrides the complete Serakki data root for both desktop and CLI. It names the root itself, without an appended `.serakki`; relative paths resolve against the process working directory. An empty or whitespace-only value fails explicitly. All namespaces and hard reset use that selected root. The override does not relocate external Editor projects or Chromium storage, migrate existing data, or change Electron's single-instance admission. Desktop and CLI must use the same root for project discovery and live resource import.
 
 Electron main writes application diagnostics to two bounded rotating files under that root. Local `application.md` preserves the supplied diagnostic body, including failure messages, causes, stack frames and paths; `support.md` retains only the event header and runtime identity. Both rotate at 5 MiB with at most four archives. The support snapshot and export admit only `support.md`, `support.jsonl` and their rotations, so local application evidence and `editor-mcp.md` never enter the support bundle. Structured `support.jsonl` records include official, community and Editor Board sessions without provenance admission; designated sensitive fields remain redacted. The last-played metadata and available saves are exported for both official and community games. Editor project files remain excluded. Editor Board native request start/failure/settlement and per-step start/result/interruption records share a request identity; late responses remain diagnostic evidence, never a second settlement. Board batches record ordered commands and results, and screenshot capture records the rendered actor state under the exact session; this evidence is bounded and excludes image bytes. Renderer log writes remain best effort and do not replace the product failure being reported.
 

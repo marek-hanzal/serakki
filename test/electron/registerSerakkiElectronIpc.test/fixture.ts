@@ -62,7 +62,7 @@ export const createRegisteredIpcHarness = async (
 
 	const userDataPath = await mkdtemp(join(tmpdir(), "serakki-ipc-"));
 	electronHarness.userDataPath.value = userDataPath;
-	const userDataPaths = createSerakkiUserDataPathsFn(userDataPath);
+	const userDataPaths = createSerakkiUserDataPathsFn(join(userDataPath, ".serakki"));
 	const assertTrustedIpcSenderFx = vi.fn((event: IpcMainInvokeEvent) =>
 		event.senderFrame?.url.startsWith("serakki://app/")
 			? Effect.void

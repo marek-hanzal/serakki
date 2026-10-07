@@ -28,6 +28,21 @@ automatically. No MCP connection or manual Refresh is needed. The private
 token; it is removed on normal shutdown. A failed dispatched import is reported
 without retrying, since it may already have committed.
 
+Set `SERAKKI_DATA_ROOT` before launching desktop or CLI to replace the default
+`~/.serakki` root, including Game data, Editor catalog and runtime metadata,
+preferences, and diagnostics:
+
+```bash
+SERAKKI_DATA_ROOT="$HOME/serakki-sandbox" argc dev
+SERAKKI_DATA_ROOT="$HOME/serakki-sandbox" argc preview-cli -- project list
+```
+
+The value is the data root itself; `.serakki` is not appended. Relative paths
+resolve against the process working directory; use an absolute path when sharing
+the root between desktop and CLI. Empty values fail. Existing data is not moved.
+Hard reset clears the selected root. This setting leaves Chromium storage and
+Electron's single-instance admission unchanged.
+
 ## Project selection and previews
 
 Repository commands default to `game/serakki`; `--project <path>` selects another
