@@ -250,7 +250,7 @@ it("explains invalid create_item lines without persisting a candidate or changin
 	});
 	expect(canonicalRead.isError).not.toBe(true);
 	expect(canonicalRead.content[0]).toMatchObject({
-		text: expect.stringContaining('"trigger": "manual"'),
+		text: expect.stringContaining('"trigger":"manual"'),
 	});
 	const validation = await client.callTool({
 		name: "validate_project",

@@ -56,22 +56,18 @@ it("returns ordered canonical batch configs and missing IDs from one revision, w
 	expect(response.content).toEqual([
 		{
 			type: "text",
-			text: JSON.stringify(
-				{
-					revision: snapshot!.revision,
-					items: [
-						snapshot!.config.itemById.get("tool"),
-						snapshot!.config.itemById.get("forge"),
-					],
-					missingItemUids: [
-						"missing",
-						"absent",
-						"toString",
-					],
-				},
-				null,
-				2,
-			),
+			text: JSON.stringify({
+				revision: snapshot!.revision,
+				items: [
+					snapshot!.config.itemById.get("tool"),
+					snapshot!.config.itemById.get("forge"),
+				],
+				missingItemUids: [
+					"missing",
+					"absent",
+					"toString",
+				],
+			}),
 		},
 	]);
 	expect(readSpy).toHaveBeenCalledExactlyOnceWith("batch-config-project");
@@ -96,15 +92,11 @@ it("returns ordered canonical batch configs and missing IDs from one revision, w
 	expect(duplicates.content).toEqual([
 		{
 			type: "text",
-			text: JSON.stringify(
-				{
-					revision: snapshot!.revision,
-					items: [],
-					missingItemUids: fiftyIds,
-				},
-				null,
-				2,
-			),
+			text: JSON.stringify({
+				revision: snapshot!.revision,
+				items: [],
+				missingItemUids: fiftyIds,
+			}),
 		},
 	]);
 	expect(readSpy).toHaveBeenCalledOnce();
@@ -148,7 +140,7 @@ it("returns ordered canonical batch configs and missing IDs from one revision, w
 	expect(inheritedLine.isError).not.toBe(true);
 	expect(inheritedLine.content).toMatchObject([
 		{
-			text: expect.stringContaining('"reason": "item-not-found"'),
+			text: expect.stringContaining('"reason":"item-not-found"'),
 		},
 	]);
 });

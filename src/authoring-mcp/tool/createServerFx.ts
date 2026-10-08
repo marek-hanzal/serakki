@@ -315,14 +315,10 @@ const readItemDetailTextFx = Effect.fn("readItemDetailTextFx")(
 const readItemJsonFx = Effect.fn("readItemJsonFx")((project: Project, itemUid: string) =>
 	Effect.gen(function* () {
 		const item = yield* readItemFx(project, itemUid);
-		return JSON.stringify(
-			{
-				revision: project.revision,
-				item,
-			},
-			null,
-			2,
-		);
+		return JSON.stringify({
+			revision: project.revision,
+			item,
+		});
 	}),
 );
 
@@ -335,15 +331,11 @@ const readItemLineJsonFx = Effect.fn("readItemLineJsonFx")(
 				return yield* Effect.fail(
 					new Error(`Line ${lineUid} does not exist on item ${itemUid}.`),
 				);
-			return JSON.stringify(
-				{
-					revision: project.revision,
-					itemUid,
-					line,
-				},
-				null,
-				2,
-			);
+			return JSON.stringify({
+				revision: project.revision,
+				itemUid,
+				line,
+			});
 		}),
 );
 
@@ -407,39 +399,29 @@ const readItemLinesJsonFn = (project: Project, references: ReadonlyArray<ItemLin
 			line,
 		});
 	}
-	return JSON.stringify(
-		{
-			revision: project.revision,
-			lines,
-			issues,
-		},
-		null,
-		2,
-	);
+	return JSON.stringify({
+		revision: project.revision,
+		lines,
+		issues,
+	});
 };
 
 const readItemsJsonFn = (project: Project, itemUids: ReadonlyArray<string>) => {
 	const uniqueItemUids = [
 		...new Set(itemUids),
 	];
-	return JSON.stringify(
-		{
-			revision: project.revision,
-			items: uniqueItemUids.flatMap((itemUid) => {
-				const item = project.config.itemById.get(itemUid);
-				return item === undefined
-					? []
-					: [
-							item,
-						];
-			}),
-			missingItemUids: uniqueItemUids.filter(
-				(itemUid) => !project.config.itemById.has(itemUid),
-			),
-		},
-		null,
-		2,
-	);
+	return JSON.stringify({
+		revision: project.revision,
+		items: uniqueItemUids.flatMap((itemUid) => {
+			const item = project.config.itemById.get(itemUid);
+			return item === undefined
+				? []
+				: [
+						item,
+					];
+		}),
+		missingItemUids: uniqueItemUids.filter((itemUid) => !project.config.itemById.has(itemUid)),
+	});
 };
 
 const readCurrentProjectIdFx = (readProjectContextFn: () => string | undefined) =>
@@ -850,7 +832,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 													? "Complete runtime snapshot (all canonical fields):"
 													: `Runtime details for live item instance ${JSON.stringify(input.itemId)}:`;
 											return Effect.succeed(
-												`${heading}\n${JSON.stringify(step.result, null, 2)}`,
+												`${heading}\n${JSON.stringify(step.result)}`,
 											);
 										}),
 									),
@@ -900,9 +882,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 															: "Runtime instances did not settle.",
 													),
 												);
-											return Effect.succeed(
-												JSON.stringify(step.result, null, 2),
-											);
+											return Effect.succeed(JSON.stringify(step.result));
 										}),
 									),
 								),

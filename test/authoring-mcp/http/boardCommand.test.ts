@@ -110,7 +110,7 @@ it("exposes the same ordered manual Board batch through the MCP HTTP handler", a
 	});
 	const fullRuntimeText = fullRuntime.content.find((part) => part.type === "text")?.text ?? "";
 	expect(fullRuntimeText).toContain("Complete runtime snapshot (all canonical fields):");
-	expect(fullRuntimeText).toContain('"currentSpace": 0');
+	expect(fullRuntimeText).toContain('"currentSpace":0');
 	const response = await client.callTool({
 		name: "board_command",
 		arguments: {

@@ -185,7 +185,7 @@ it("exposes Pointer selection through MCP and rejects invalid lookups without an
 		expect(example.content).toEqual([
 			{
 				type: "text",
-				text: '{\n  "$ref": "pointer.HttpRoot"\n}',
+				text: '{"$ref":"pointer.HttpRoot"}',
 			},
 		]);
 		for (const pointer of [

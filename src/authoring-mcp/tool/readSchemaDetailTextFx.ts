@@ -157,7 +157,6 @@ function* schemaArrayTextFn(
 	values: readonly unknown[],
 	schemas: Readonly<Record<string, unknown>>,
 	scope: SchemaScope | undefined,
-	level: number,
 	appended?: {
 		readonly value: unknown;
 		readonly scope: SchemaScope;
@@ -168,18 +167,18 @@ function* schemaArrayTextFn(
 	};
 	for (const [index, child] of values.entries()) {
 		yield {
-			text: `${index === 0 ? "" : ","}\n${"  ".repeat(level + 1)}`,
+			text: index === 0 ? "" : ",",
 		};
-		yield* schemaTextFn(child, schemas, scope, level + 1);
+		yield* schemaTextFn(child, schemas, scope);
 	}
 	if (appended !== undefined) {
 		yield {
-			text: `${values.length === 0 ? "" : ","}\n${"  ".repeat(level + 1)}`,
+			text: values.length === 0 ? "" : ",",
 		};
-		yield* schemaTextFn(appended.value, schemas, appended.scope, level + 1);
+		yield* schemaTextFn(appended.value, schemas, appended.scope);
 	}
 	yield {
-		text: `${values.length === 0 && appended === undefined ? "" : `\n${"  ".repeat(level)}`}]`,
+		text: "]",
 	};
 }
 
@@ -188,7 +187,6 @@ function* schemaTextFn(
 	value: unknown,
 	schemas: Readonly<Record<string, unknown>>,
 	scope: SchemaScope | undefined,
-	level = 0,
 	schemaMap = false,
 ): Generator<JsonToken> {
 	if (typeof value === "string") {
@@ -199,7 +197,7 @@ function* schemaTextFn(
 		return;
 	}
 	if (Array.isArray(value)) {
-		yield* schemaArrayTextFn(value, schemas, scope, level);
+		yield* schemaArrayTextFn(value, schemas, scope);
 		return;
 	}
 	if (!isObjectFn(value)) {
@@ -235,7 +233,7 @@ function* schemaTextFn(
 			!(scope?.inline && !schemaMap && (key === "$id" || key === "$schema")),
 	);
 	if (expandedScope !== undefined && entries.length === 0) {
-		yield* schemaTextFn(schemas[expandedScope.resourceUid], schemas, expandedScope, level);
+		yield* schemaTextFn(schemas[expandedScope.resourceUid], schemas, expandedScope);
 		return;
 	}
 	if (expand && !entries.some(([key]) => key === "allOf"))
@@ -248,27 +246,27 @@ function* schemaTextFn(
 	};
 	for (const [index, [key, child]] of entries.entries()) {
 		yield {
-			text: `${index === 0 ? "" : ","}\n${"  ".repeat(level + 1)}`,
+			text: index === 0 ? "" : ",",
 		};
 		yield {
 			text: key,
 			quoted: true,
 		};
 		yield {
-			text: ": ",
+			text: ":",
 		};
 		if (key === "allOf" && expandedScope !== undefined) {
 			// $ref siblings are conjunctive. Preserve their scope, including unevaluated*.
-			yield* schemaArrayTextFn(Array.isArray(child) ? child : [], schemas, scope, level + 1, {
+			yield* schemaArrayTextFn(Array.isArray(child) ? child : [], schemas, scope, {
 				value: schemas[expandedScope.resourceUid],
 				scope: expandedScope,
 			});
 		} else if (schemaMap) {
-			yield* schemaTextFn(child, schemas, scope, level + 1);
+			yield* schemaTextFn(child, schemas, scope);
 		} else if (scope !== undefined && schemaMaps.has(key) && isObjectFn(child)) {
-			yield* schemaTextFn(child, schemas, scope, level + 1, true);
+			yield* schemaTextFn(child, schemas, scope, true);
 		} else if (scope !== undefined && schemaChildren.has(key)) {
-			yield* schemaTextFn(child, schemas, scope, level + 1);
+			yield* schemaTextFn(child, schemas, scope);
 		} else {
 			// Annotation values remain literal data; embedded fragment refs keep their resource scope.
 			const literal =
@@ -278,11 +276,11 @@ function* schemaTextFn(
 				child.startsWith("#")
 					? `${scope.resourceUid}${child}`
 					: child;
-			yield* schemaTextFn(literal, schemas, undefined, level + 1);
+			yield* schemaTextFn(literal, schemas, undefined);
 		}
 	}
 	yield {
-		text: `${entries.length === 0 ? "" : `\n${"  ".repeat(level)}`}}`,
+		text: "}",
 	};
 }
 
@@ -331,7 +329,6 @@ export const readSchemaDetailTextFx = Effect.fn("readSchemaDetailTextFx")(
 					selected,
 					schemas,
 					context === "literal" ? undefined : scope,
-					0,
 					context === "map",
 				)) {
 					// Check raw strings before escaping, so a large annotation cannot allocate a huge token.

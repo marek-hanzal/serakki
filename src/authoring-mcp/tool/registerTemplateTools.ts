@@ -257,14 +257,10 @@ export const registerTemplateToolsFn = ({
 					Effect.flatMap((project) =>
 						readTemplateFx(project, templateUid).pipe(
 							Effect.map((template) =>
-								JSON.stringify(
-									{
-										revision: project.revision,
-										template,
-									},
-									null,
-									2,
-								),
+								JSON.stringify({
+									revision: project.revision,
+									template,
+								}),
 							),
 						),
 					),

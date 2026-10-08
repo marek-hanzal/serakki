@@ -143,14 +143,14 @@ it("keeps active work, pending intent and next-start supplies distinct across bo
 			},
 		}),
 	);
-	const jobId = focused.match(/"jobs": \[\s*\{\s*"id": "([^"]+)"/)?.[1];
-	const remainingMs = focused.match(/"jobs": \[\s*\{[^}]*"remainingMs": (\d+)/)?.[1];
+	const jobId = focused.match(/"jobs":\s*\[\s*\{\s*"id":\s*"([^"]+)"/)?.[1];
+	const remainingMs = focused.match(/"jobs":\s*\[\s*\{[^}]*"remainingMs":\s*(\d+)/)?.[1];
 	expect(jobId).toBeDefined();
 	expect(remainingMs).toBeDefined();
 	expect(batchStatus).toContain(`Job ${jobId}; owner: ${ownerItemId}; line: Build [line:build]`);
 	expect(batchStatus).toContain(`Work duration: 2000 ms; work remaining: ${remainingMs} ms`);
 	expect(focused).toContain(materialDescription);
-	expect(focused).toContain('"jobItems": [');
+	expect(focused).toContain('"jobItems":[');
 	const progressed = textFn(
 		await client.callTool({
 			name: "board_command",
@@ -220,6 +220,6 @@ it("keeps active work, pending intent and next-start supplies distinct across bo
 			},
 		}),
 	);
-	expect(finalSnapshot).toContain('"jobs": []');
-	expect(finalSnapshot).toContain('"jobItems": []');
+	expect(finalSnapshot).toContain('"jobs":[]');
+	expect(finalSnapshot).toContain('"jobItems":[]');
 });

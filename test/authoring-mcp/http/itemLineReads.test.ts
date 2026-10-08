@@ -127,35 +127,31 @@ it("reads canonical line pairs once from one snapshot, retaining request order a
 	expect(response.content).toEqual([
 		{
 			type: "text",
-			text: JSON.stringify(
-				{
-					revision: snapshot.revision,
-					lines: [
-						{
-							itemUid: "forge",
-							line: snapshot.config.itemById.get("forge")!.lines[1],
-						},
-						{
-							itemUid: "forge",
-							line: snapshot.config.itemById.get("forge")!.lines[0],
-						},
-					],
-					issues: [
-						{
-							itemUid: "absent",
-							lineUid: "first",
-							reason: "item-not-found",
-						},
-						{
-							itemUid: "forge",
-							lineUid: "missing",
-							reason: "line-not-found",
-						},
-					],
-				},
-				null,
-				2,
-			),
+			text: JSON.stringify({
+				revision: snapshot.revision,
+				lines: [
+					{
+						itemUid: "forge",
+						line: snapshot.config.itemById.get("forge")!.lines[1],
+					},
+					{
+						itemUid: "forge",
+						line: snapshot.config.itemById.get("forge")!.lines[0],
+					},
+				],
+				issues: [
+					{
+						itemUid: "absent",
+						lineUid: "first",
+						reason: "item-not-found",
+					},
+					{
+						itemUid: "forge",
+						lineUid: "missing",
+						reason: "line-not-found",
+					},
+				],
+			}),
 		},
 	]);
 	expect(readSpy).toHaveBeenCalledExactlyOnceWith(projectId);

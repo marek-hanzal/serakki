@@ -133,16 +133,12 @@ const RemoveStartSpaceInputSchema = z
 
 const readProjectConfigTextFn = (project: Project) => {
 	const { itemById: _items, $schema: _schema, ...config } = project.config;
-	return JSON.stringify(
-		{
-			projectId: project.projectId,
-			revision: project.revision,
-			version: formatVersionFn(project.version),
-			config,
-		},
-		null,
-		2,
-	);
+	return JSON.stringify({
+		projectId: project.projectId,
+		revision: project.revision,
+		version: formatVersionFn(project.version),
+		config,
+	});
 };
 
 const formatListFn = (values: ReadonlyArray<string>) =>

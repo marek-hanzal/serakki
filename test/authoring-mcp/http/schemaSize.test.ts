@@ -7,13 +7,9 @@ import { readSchemaDetailTextFx } from "~/authoring-mcp/tool/readSchemaDetailTex
 it("admits exactly 64 KiB of UTF-8 JSON and rejects the next multibyte character", () => {
 	const limit = 64 * 1024;
 	const overhead = Buffer.byteLength(
-		JSON.stringify(
-			{
-				description: "",
-			},
-			null,
-			2,
-		),
+		JSON.stringify({
+			description: "",
+		}),
 	);
 	const available = limit - overhead;
 	const description = "ž".repeat(Math.floor(available / 2)) + "a".repeat(available % 2);
@@ -29,7 +25,7 @@ it("admits exactly 64 KiB of UTF-8 JSON and rejects the next multibyte character
 		),
 	);
 	expect(Buffer.byteLength(text, "utf8")).toBe(limit);
-	expect(text).toBe(JSON.stringify(schema, null, 2));
+	expect(text).toBe(JSON.stringify(schema));
 	expect(() =>
 		Effect.runSync(
 			readSchemaDetailTextFx(
@@ -59,9 +55,7 @@ it("counts JSON escapes in the byte limit and preserves literal annotation refer
 			type: "number",
 		},
 	};
-	expect(Effect.runSync(readSchemaDetailTextFx(catalog, "Root", 2))).toBe(
-		JSON.stringify(schema, null, 2),
-	);
+	expect(Effect.runSync(readSchemaDetailTextFx(catalog, "Root", 2))).toBe(JSON.stringify(schema));
 	const escaped = {
 		description: "\n".repeat(32768),
 	};
@@ -103,13 +97,13 @@ it("bounds repeated reference expansion and stops before a later target is visit
 		},
 	};
 	expect(Effect.runSync(readSchemaDetailTextFx(catalog, "Root", 0))).toBe(
-		JSON.stringify(catalog.Root, null, 2),
+		JSON.stringify(catalog.Root),
 	);
 	expect(() => Effect.runSync(readSchemaDetailTextFx(catalog, "Root", 1))).toThrow(
 		"Schema response exceeds 64 KiB",
 	);
 	expect(readLaterFn).not.toHaveBeenCalled();
 	expect(Effect.runSync(readSchemaDetailTextFx(catalog, "Leaf"))).toBe(
-		JSON.stringify(catalog.Leaf, null, 2),
+		JSON.stringify(catalog.Leaf),
 	);
 });

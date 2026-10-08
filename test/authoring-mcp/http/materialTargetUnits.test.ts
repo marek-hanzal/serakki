@@ -623,7 +623,7 @@ it("keeps separate Material, self Units and target Units inputs readable and pro
 		},
 	});
 	expect(newItem.content[0]).toMatchObject({
-		text: expect.stringContaining('"type": "materials"'),
+		text: expect.stringContaining('"type":"materials"'),
 	});
 	const validation = await client.callTool({
 		name: "validate_project",
