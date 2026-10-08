@@ -8,6 +8,14 @@ import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import { McpServer } from "@modelcontextprotocol/server";
 import { Context, Effect, Semaphore } from "effect";
 import { z } from "zod";
+import { KnowledgeInputSchema } from "./KnowledgeInputSchema";
+import { KnowledgeSearchInputSchema } from "./KnowledgeSearchInputSchema";
+import { createKnowledgeFx } from "~/authoring-mcp/fx/createKnowledgeFx";
+import knowledgeOverview from "../knowledge.md?raw";
+import knowledgeAuthoring from "../knowledge-authoring.md?raw";
+import knowledgeGameplay from "../knowledge-gameplay.md?raw";
+import knowledgePatterns from "../knowledge-patterns.md?raw";
+import knowledgeBoard from "../knowledge-board.md?raw";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { Project } from "~/project-authoring/type/Project";
@@ -56,12 +64,6 @@ const ProjectInputSchema = z.object({}).strict().meta({
 	$id: "urn:serakki:schema:mcp:project-input",
 	title: "Project tool input",
 	description: "The project summary tool accepts no arguments.",
-});
-
-const KnowledgeInputSchema = z.object({}).strict().meta({
-	$id: "urn:serakki:schema:mcp:knowledge-input",
-	title: "Knowledge handbook tool input",
-	description: "The knowledge handbook tool accepts no arguments.",
 });
 
 const ArtworkPreviewInputSchema = z
@@ -568,6 +570,13 @@ export const createServerFx = Effect.fn("createServerFx")(
 				catch: (cause) => cause,
 			});
 			const graph = yield* createProjectGraphFx();
+			const knowledge = yield* createKnowledgeFx({
+				overview: knowledgeOverview,
+				authoring: knowledgeAuthoring,
+				gameplay: knowledgeGameplay,
+				patterns: knowledgePatterns,
+				board: knowledgeBoard,
+			});
 			const admission = yield* Semaphore.make(1);
 			let accepted:
 				| {
@@ -642,7 +651,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					},
 					{
 						instructions:
-							"Every project tool targets only the project currently open in the Serakki editor. Read knowledge before non-trivial content authoring or reasoning about combined game systems; use schema for concise field and constraint inspection, and schema_json for exact data shapes. Tools without a format suffix return concise formatted text. Tools ending in _json return one valid JSON document; plural names hold multiple results with shared metadata. No JSONL tools are exposed. Structurally large create and edit inputs are serialized JSON strings: retrieve the exact schema named by their tool description through schema_json with optional resolveDepth (0–2) to inline registered references. Remaining $refs can be read through schema_json again. Create and edit tools persist canonical saved editor state. For board templates, start with template_collection, then template_detail (text) or template_json (canonical JSON); use focused template mutations instead of replacing the project templates array.",
+							"Every project tool targets only the project currently open in the Serakki editor. Read knowledge before non-trivial authoring: omission returns a short overview; select topic authoring, gameplay, patterns or board for focused semantics and examples. Use knowledge_search for short section discovery, then knowledge excerpts for multiple exact 1-based inclusive line ranges. Use schema for concise field and constraint inspection, and schema_json for exact data shapes. Tools without a format suffix return concise formatted text. Tools ending in _json return one valid JSON document; plural names hold multiple results with shared metadata. No JSONL tools are exposed. Structurally large create and edit inputs are serialized JSON strings: retrieve the exact schema named by their tool description through schema_json with optional resolveDepth (0–2) to inline registered references. Remaining $refs can be read through schema_json again. Create and edit tools persist canonical saved editor state. For board templates, start with template_collection, then template_detail (text) or template_json (canonical JSON); use focused template mutations instead of replacing the project templates array.",
 					},
 				);
 				const readProjectFx = () => readCurrentProjectFx(readProjectContextFn);
@@ -930,15 +939,20 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Returns the Serakki gameplay/authoring knowledge handbook. Read it before performing non-trivial content authoring or reasoning about how multiple game systems should be combined. Schemas remain authoritative for exact data shapes; this document describes semantics, conventions, compound patterns, invariants and common authoring pitfalls.",
+							"Read the Serakki handbook before non-trivial authoring. Omit arguments for the overview, select topic authoring/gameplay/patterns/board for a complete topic, or pass excerpts [{topic,startLine,endLine}] for up to 12 exact ranges across any topics. Lines are 1-based, both bounds inclusive. Choose topic or excerpts, not both. Overlapping ranges merge; topics follow first-request order and ranges are ascending within each topic. Each excerpt is labelled and line-numbered. Invalid bounds or combined output over 32 KiB fail without partial content. Use knowledge_search to find section ranges first. Addresses belong to the handbook bundled with this running server; repeat discovery after a new build. Schemas remain authoritative. Available without an open project.",
 						inputSchema: KnowledgeInputSchema,
 					},
-					async () =>
-						runToolFn(
-							Effect.promise(
-								async () => (await import("../knowledge.md?raw")).default,
-							),
-						),
+					async (input) => runToolFn(knowledge.readFx(input)),
+				);
+				server.registerTool(
+					"knowledge_search",
+					{
+						annotations: EditorToolAnnotations.readOnly,
+						description:
+							"Find relevant handbook sections across every knowledge topic by 1–6 alternative fuzzy queries. Uses Editor exact-first fuzzy search on headings, Hint terms and content; short English phrases work best. Queries run independently and results interleave by rank, without duplicate sections; repeated queries are ignored. Returns a bounded discovery overview: topic, heading path, exact 1-based inclusive start/end lines, matched query numbers and short source preview. Limit defaults to 6 (max 12); output is capped at 8 KiB and omitted matches are explicit. Fetch selected ranges together through knowledge({excerpts:[{topic,startLine,endLine}]}). Fuzzy matching is lexical, not semantic translation. Available without an open project.",
+						inputSchema: KnowledgeSearchInputSchema,
+					},
+					async (input) => runToolFn(knowledge.searchFx(input)),
 				);
 				server.registerTool(
 					"schema",

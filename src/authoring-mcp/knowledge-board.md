@@ -1,0 +1,93 @@
+# Live Board verification
+
+Use `board_command` to operate the ephemeral Editor Board. Before executing the batch, the tool automatically opens the Board page of the currently open project without resetting its runtime or changing mode; an already open Board is reused. You do not need to ask the user to open Board first. Unsaved drafts require the existing Save / Discard / Cancel decision in the Editor; the batch waits for that decision. Cancel, blocked or failed navigation, an already pending route transition, or a project that is no longer open returns an admission error and runs no steps. The tool does not open another project or automatically save/discard drafts. If a draft prompt is unanswered, execution remains pending until a decision, cancellation, or request timeout. Once Board is open, use the commands to: switch the visible Editor Board to Manual, apply a Template to an explicit Space, cheat one Item onto an exact free Space/x/y cell with `spawn_item`, enqueue one production request with `enqueue_line`, drop a live Item instance onto a Space/x/y cell with `move`, advance simulation time with `tick`, reset to the authored start state with `reset`, and request Board text, full Runtime data, or compact live instances in one ordered batch. Give every command a unique top-level `id`. Read successful data from `structuredContent.steps[].result`, narrowed by step `type`; failed/skipped steps contain `error`. Use `spawn_item.result.itemId` and `enqueue_line.result.requestId` directly for subsequent calls. Each result describes its exact step, before later commands change the runtime. Full runtime data is in the structured result; the Markdown log remains concise. Read `schema_json({id: "BoardCommandStepSchema"})` for exact result shapes. Request-level failures still have structuredContent: status failed, executionStatus not_started (no commands admitted) or unknown (execution settlement unconfirmed), empty steps, and failure with code, message, optional native requestId and cancellation state. Read BoardCommandRequestFailureSchema for that shape. Native requests time out after 120 seconds. cancellation requested only means cancel was sent; confirmed requires a renderer response after its operation stopped. Unknown execution may have committed effects, so do not blindly retry or assume the runtime mutation slot is free. Late renderer responses are recorded in diagnostics separately. `spawn_item` rejects an occupied, reserved, or out-of-bounds cell without moving or removing another Item. `enqueue_line` takes `ownerItemId` from a Runtime snapshot and optionally `lineUid` for one authored manual line; omit `lineUid` to use the owner's current Default line. It calls the same queue admission as a player click and reports the request ID plus current material and Autofill source coverage. This click does not advance time, run Autofill, or start a Job; follow it with `tick` to dispatch and inspect the Runtime afterward. An accepted request may wait when material is missing. `move` takes an instance ID from `spawn_item` or a Runtime snapshot and follows the player's drop rules: move into a free cell, merge or swap with an occupied cell, or reject an invalid drop. `screenshot` captures the visible Pixi Board canvas after rendering; the automatically opened Board page must remain visible during capture. It includes the Board viewport without Editor controls, accepts no crop coordinates, and returns a PNG image block plus a public download URL paired with the command ID. You may request up to four screenshots in a batch; each image can make the response large. The URL is available while the MCP listener runs and the same project remains open. Commands after `reset` use the fresh Board. A failed step stops the batch without undoing prior steps. Authoring writes through other MCP tools refresh the Board from the new project revision and reset its runtime; Manual mode stays selected. Full snapshots are not cropped, so requesting several can produce a very large response.
+
+`remove_item` takes `data: { itemId }` with an exact live instance ID, including IDs returned by `spawn_item`, and requires Manual mode. It uses canonical cheat removal, returning the removed `itemId`, `itemUid` and `previousLocation` only after the runtime transition commits. Ordinary active or queued Jobs block removal; use `cancel_job` and `clear_queue` first. Queued or running terminal work is cancelled without running termination Lines. Buffered inputs return through ordinary placement, and owned Inventory Spaces and their contents are destroyed. Job-consumed and reserved material cannot be targeted. A missing identity or blocked input return fails the step without changing the runtime. Removal neither advances time, resets the Board nor changes authored project data.
+
+For production, use read-only `line_status` with a live Board `ownerItemId` to distinguish active Jobs with captured work duration and remaining time, pending requests, and input coverage for a new start. It also shows evaluated manual lines, zero-based input indexes, queue capacity, and exact IDs. Missing material for another start does not mean an active Job lacks its committed inputs; a pending request has not committed material. Use focused `runtime_snapshot` when exact committed material identities are needed. The same read can be an ordered `line_status` step in `board_command`. `autofill_input` targets one `ownerItemId`, `lineUid`, and `inputIndex`: it schedules ordinary delivery without enqueueing a Job. `withdraw_input` returns one buffered material Item by default (`amount: "all"` returns all), and also clears pending requests for that line. `clear_queue` removes pending requests for the owner, optionally narrowed by `lineUid` or exact `requestId`; active Jobs stay. `cancel_job` requires an exact active `jobId` and its `ownerItemId`; committed consumed material is not refunded. These four mutations require Manual mode. Use a later `tick` and snapshot to observe delivery or Job progress.
+
+Use `runtime_instances_json` for compact live identities, definition UIDs/titles, real locations, effective remaining Units, remaining Lifetime duration and termination state, without repeating Item definitions. Optional `itemIds`, `itemUid` and Board `space` filters intersect. `missingItemIds` lists requested identities absent from runtime; filtered-out existing identities are not missing. Space excludes held, delivery and terminal scopes. Null Units means no Units capability; null duration means no Lifetime schedule. A reached termination boundary may still retain the owner while work drains. Use an ordered `instances` batch step for the same projection between mutations.
+
+Use the read-only `board_snapshot` and `runtime_snapshot` tools when no simulation action or ordered intermediate snapshot is needed. `board_snapshot` shows the current Space by default or a requested Space; it distinguishes an active Board, a Space defined in project references but not yet created, and an unknown Space. Its complete ASCII grid labels x/y axes and maps each symbol to an exact live item instance or delivery reservation. `runtime_snapshot` without arguments returns the complete canonical runtime, including every live Item and Job field. Pass a live instance `itemId` to inspect that Item's full state with its inputs, jobs, job materials, queued work, inbound deliveries, and owned Inventory Spaces. The `runtime` step in `board_command` also accepts `data.itemId` for this focused view. These outputs can be very large.
+
+# Cookbook: typed live proof
+
+Input schema: `urn:serakki:schema:mcp:board-command-input`, published directly as `board_command.inputSchema` in `tools/list`.
+
+Schemas: `BoardCommandStepSchema` (per-step result), `BoardCommandRequestFailureSchema` (request failure), read through `schema_json`. MCP `structuredContent` includes `executionStatus` and `screenshotPublicationErrors` alongside those steps. Tool arguments are direct objects, not serialized `input`. Bind definition UIDs from project reads and live instance IDs from successful steps. Cookbook resets are deliberate fresh-start tests: coordinate with anyone sharing this Board before running them.
+
+## Activate a container's Default Line and observe completion
+
+Read `knowledge({ topic: 'gameplay' })` for the container authoring values. This helper requires a fully successful batch; when it throws, inspect the original structured response before deciding what to retry.
+
+```js
+function settled(response) {
+  const batch = response.structuredContent;
+  if (!batch || response.isError || batch.status !== 'success'
+      || batch.executionStatus !== 'success'
+      || batch.steps.some(step => step.status !== 'success')
+      || batch.screenshotPublicationErrors.length) {
+    throw new Error('Board batch needs inspection; do not blindly retry');
+  }
+  return batch;
+}
+const setup = settled(await board_command({ commands: [
+  { id: 'fresh-start', type: 'reset' },
+  { id: 'manual-mode', type: 'mode', data: { mode: 'manual' } },
+  { id: 'find-bag', type: 'instances', data: { space: 0, itemUid: bagUid } }
+] }));
+const bags = setup.steps.find(step => step.id === 'find-bag');
+if (bags?.status !== 'success' || bags.type !== 'instances'
+    || bags.result.instances.length !== 1) throw new Error('Select one exact bag instance');
+const ownerItemId = bags.result.instances[0].itemId;
+const observed = settled(await board_command({ commands: [
+  { id: 'open-bag', type: 'enqueue_line', data: { ownerItemId } },
+  { id: 'dispatch', type: 'tick', data: { elapsedMs: 100 } },
+  { id: 'read-board', type: 'board', data: {} },
+  { id: 'read-items', type: 'instances', data: {} },
+  { id: 'capture', type: 'screenshot' }
+] }));
+```
+
+**Pitfall:** omitting `lineUid` uses the live owner's Default Line, which must exist and be available. `enqueue_line.result.requestId` proves queue admission, rather than completion. Even a zero-runtime Line needs dispatch. The 100 ms Tick is one canonical step; timed Lines, deliveries or missing materials may need further observation with `line_status` and additional whole 100 ms steps. With no explicit Space filter, the `board` step's `result.space` identifies the current Board; compare it and instance locations with the intended Inventory, rather than merely accepting the helper's execution success. `instances` filters intersect; use singular `itemUid`. Authoring writes/reset invalidate previously observed runtime identities. Every command has a unique ID; `board` requires `data: {}`.
+
+## Spawn an adaptive fixture, then use its returned identity
+
+Select a genuinely free, unreserved, in-bounds cell for `{ space, x, y }` and an intentional drop destination `{ targetSpace, targetX, targetY }`. This assumes Manual mode was selected. Reuse `settled` from the preceding example.
+
+```js
+const fixture = settled(await board_command({ commands: [
+  { id: 'spawn-fixture', type: 'spawn_item', data: { itemUid: sourceUid, space, x, y } }
+] }));
+const spawned = fixture.steps.find(step => step.id === 'spawn-fixture');
+if (spawned?.status !== 'success' || spawned.type !== 'spawn_item') {
+  throw new Error('Spawn did not return an instance identity');
+}
+const proof = settled(await board_command({ commands: [
+  { id: 'drop-fixture', type: 'move', data: {
+    itemId: spawned.result.itemId, space: targetSpace, x: targetX, y: targetY
+  } },
+  { id: 'inspect-target', type: 'instances', data: { space: targetSpace } },
+  { id: 'capture-result', type: 'screenshot' }
+] }));
+const dropped = proof.steps.find(step => step.id === 'drop-fixture');
+if (dropped?.status !== 'success' || dropped.type !== 'move') throw new Error('Drop failed');
+const interaction = dropped.result;
+```
+
+**Pitfall:** a command cannot refer to a future result symbol inside the same submitted batch. Split after spawn and copy its `result.itemId`. A successful `move` can be a free-cell move or swap: narrow `interaction.kind` and inspect exact participants/effects in the result schema before claiming a Merge happened. Then verify receiver replacement, expected output identities/locations and preserved unrelated Items. Screenshots show appearance; typed runtime proves identity and state. A random movement sample does not prove authored 70/25/5 weights—verify those in canonical Line config. Inspect encoded PNG content independently if the client preview contradicts runtime or appears stale.
+
+## Failure and cleanup
+
+A step failure leaves earlier successful steps committed and later ones skipped; even a failing step may have applied effects. Read the runtime before recovery. Screenshot publication errors are separate from execution and do not turn successful steps into failed execution. Request `executionStatus: 'not_started'` proves no command execution was admitted; `'unknown'` leaves settlement unconfirmed. Cancellation `requested` is not `confirmed`. Do not retry unknown execution or assume another mutation can safely run yet.
+
+To clean up one surviving fixture in Manual mode, use `{ id: 'remove-fixture', type: 'remove_item', data: { itemId } }` with its exact live identity. Ordinary queued/active work blocks removal: clear its queue and cancel exact Jobs first. Destroying a container also destroys its owned rooms and contents. For an intentionally disposable whole-Board test, finish with reset and restore Default mode:
+
+```js
+await board_command({ commands: [
+  { id: 'restore-start', type: 'reset' },
+  { id: 'restore-mode', type: 'mode', data: { mode: 'default' } }
+] });
+```
+
+Automatic Board opening preserves runtime and mode. The existing draft Save / Discard / Cancel decision can hold admission pending; Cancel, blocked navigation, a pending route transition or a changed open project rejects it. Screenshots need the opened Board page to stay visible during capture. No authoring write is needed to test or clean up ephemeral runtime.

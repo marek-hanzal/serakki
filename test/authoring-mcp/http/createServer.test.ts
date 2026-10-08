@@ -35,6 +35,7 @@ describe("editor MCP server", () => {
 			"runtime_instances_json",
 			"line_status",
 			"knowledge",
+			"knowledge_search",
 			"schema",
 			"schema_json",
 			"create_item",

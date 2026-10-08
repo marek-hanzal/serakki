@@ -1,0 +1,201 @@
+# Core Model
+
+## Items
+
+Hint: Item Definition, Runtime Instance, Item UI
+
+An Item definition sets behavior and presentation; each placed copy is an independent instance. Its Units, Lifetime, Interval, Inventories, and production state are not shared with other copies.
+
+Item `ui` changes presentation only. Use `default` when players should see all Lines, and check whether titles reveal spoilers or jokes. Use `simple` for compact details; it still shows the effective Default Line's title and required materials, plus facts such as remaining Units.
+
+## Item Artwork
+
+Hint: Artwork, Item State, Base and Overlay
+
+An Item's `artwork.default` is its complete visual composition: one required base Artwork UID, optionally followed by one overlay Artwork UID, in back-to-front order. The Editor calls these **Base artwork** and **Overlay artwork**. When both are present, the renderer places the base toward the upper left and the overlay toward the lower right, with each occupying about three quarters of the artwork canvas. `artwork.scale` (0.25–1) scales the whole composition inside the tile; it does not change Board occupancy.
+
+Use this composition to express authored Item states without generating a new image with the overlay baked in every time. Several Item definitions can reuse one base Artwork and choose different transparent overlays—for example, an empty container and variants holding different contents. Each definition selects its own fixed composition; a Merge target replacement or a lifecycle outcome producing a different Item can change what the player sees. The engine does **not** choose a new overlay automatically as Units, Lifetime, or production progress changes. Generate separate artwork only when the silhouette or visual state cannot be expressed clearly by the available base-and-overlay composition, and inspect the combined preview before committing to it.
+
+## Spaces
+
+Hint: Space, Board
+
+Each Space is an isolated Board with its own contents. All Spaces continue simulating, including those the player is not currently viewing.
+
+## Inventories
+
+Hint: Item Instance, Space
+
+An Inventory is a Space owned by one Item instance: two boxes never share contents. Each instance creates at most one room per Template UID, initialized on first use and preserved on later visits. Destroying the owner recursively destroys its Inventories and their contents. Nested or self-referential Inventories are allowed.
+
+## Board Templates
+
+Hint: Start Space, Template Outcome, Inventory, Board Capacity
+
+A Board Template defines the size and Item layout used to create or remake a Space's Board. Assign Templates through `start.spaces`; the selected `start.currentSpace` needs one before Build. Other Spaces may use different Templates; unmapped ones start empty at the project's fallback size. Reusing a Template creates independent Items in each Space.
+
+A Template outcome can replace a Board while the player is elsewhere. Replacement destroys that Space's Items and work, then creates fresh Items. Board area is a gameplay resource: leave cells for outputs, deliveries, returned inputs, and movement. A full Board can block an otherwise valid interaction; resizing with a Template can tighten or expand those possibilities.
+
+# Operations
+
+## Lines
+
+Hint: Line Trigger, Default Line, Job Queue
+
+An Item can own multiple Lines with separate inputs, runtime, rules, weight, and outcomes. Each Line has one `trigger`: `manual` accepts player requests, `clock-interval` joins selection at configured Interval pulses, and `item-termination` joins selection when finite Lifetime expires or Units deplete. Interval Lines need `interval.intervalMs`; termination Lines require `terminationCause: "expired"` for Lifetime or `"depleted"` for Units. These are separate weighted pools with one shared execution path. Only manual Lines can be `default`, at most one per Item. Visibility controls what players see; availability rules control what can run.
+
+For visible Lines on a `default` UI Item, actively choose fitting Artwork for `line.artwork` instead of leaving this optional field empty by default. It gives the Line a visual backdrop in Item Detail and makes its production row look substantially better in the game.
+
+Mark a manual Line `default` only when direct Board activation is intentional, such as an Item's sole or main action.
+
+Manual requests can wait for missing materials and Autofill; no Units are spent until a Job starts. `maxQueueSize` includes the active Job and pending requests across all Lines. A Interval pulse with missing inputs is skipped, without a waiting request. On lifetime expiry or depletion, `loose-kill` lets accepted work finish before removal; `kill-switch` cancels it. Other removal, including Merge consumption, does not run a termination Line.
+
+Use `consume` for ingredients: completion or abort destroys them without triggering terminal Lines. Use `reserve` for tools: the same instance returns near the producer, so leave a free cell or completion waits.
+
+## Merges
+
+Hint: Space Merge, Source Action, Target Effect
+
+An explicit Merge belongs to the dragged source: `use` keeps it without spending Units, `consume` destroys it, and `spend` removes one Unit. The target effect independently keeps, removes, replaces, or spends one Unit from the receiver. A surviving source is placed near the target; `use` preserves its identity, timers, remaining Units, Default selection, stored inputs, and outbound deliveries. Active or queued production blocks `use`. Merge direction is not inferred in reverse.
+
+Use that direction deliberately for puzzles or humor: dragging a Key onto a Door can unlock it, while dragging the Door onto the Key does nothing unless the Door owns a separate matching Merge.
+
+A receiver-owned Space Merge transports any dragged Item to a Space or its Inventory, unless the source has a matching explicit Merge. Transport does not move the player; `space: "previous"` rejects the drop when no previous Space exists.
+
+## Outcomes
+
+Hint: Item Outcome, Move Outcome, Space Outcome, Template Outcome, Roll Order
+
+Line and Merge Outcomes create Items, move their existing owner, navigate the player to a numbered Space, Previous Space, or Inventory, or apply a Template. Line outputs and spatial rules use the owner's physical origin. Merge outputs and spatial rules use the receiving target's captured Board location, including after its removal or replacement: a saw dragged onto a tree emits wood around the tree, not around the saw's previous cell. Merge outcome ownership stays with the dragged source (or receiver for Space transport), so Move and Inventory still act on that owner. Item outputs without `space` remain in the origin Space even after navigation; an explicit Item `space` (0–9999) places on that Board around its center without navigating, retaining origin-based rules and ordinary pending/discard policies; a Template outcome without `space` also targets that origin.
+
+Move chooses a random eligible cell at its authored Chebyshev distance within the same Board. An empty cell relocates the same Item instance without resetting its state. An occupied cell is eligible when the moving Item owns a matching explicit Merge or the receiver owns a Space Merge; the source-owned match takes precedence. Landing there runs that Merge with the mover as source, so receiver-owned transport can carry the existing instance to another Space or Inventory. Without an eligible cell, Move does nothing.
+
+One available weighted set is chosen; if none qualifies, nothing is emitted. Its guaranteed and chance rolls resolve in authored order. One chance check gates its entire roll, and outcome Rules may discard results without rerolling. Order matters: a Template reset erases earlier Item outputs in its Space, while later outputs use the new Board. The last successful Space outcome wins. `space: "previous"` refers only to the last committed navigation; without one, it does nothing.
+
+## Rules
+
+Hint: Item Query, Enable/Disable, Line Selection
+
+Rules test Item queries with `exists`, exact `count`, or inclusive `range`. A count range requires at least one of optional `min` and `max`; an omitted bound is unbounded (`min: 2` means ≥2, `max: 10` means ≤10). Both bounds must be nonnegative integers, with `max >= min` when both are present. Input and outcome quantities still require both positive bounds. Query distances use Chebyshev steps (diagonals count) within the owner's Space: `self` is its cell, `close` one step, `near-close` one or two, `near` exactly two, and `far` any positive distance. Use `enable` to admit conditional behavior and `disable` to veto it; Line Rules can also change visibility or runtime, Lifetime Rules may pause its timer, and outcome Rules gate sets or results. Serakki's sheep adds a weighted `Disease Exposure` interval Line only when Disease is nearby; Forester Lines require a nearby Forest. Eligibility does not guarantee selection or successful production.
+
+Item definitions have no global instance cap. To limit a building's creation, gate its production Line with an `exists` or `count` query over the intended Board distance. The limit applies to that query's scope, not globally across Spaces.
+
+## Units
+
+Hint: Item Units, Units Input, Merge Spend, Item Termination
+
+`units.amount` is finite supply per Item instance; outcome `quantity` creates separate instances. Lines author whole-Item delivery (`materials`: consume or reserve) and Unit payment (`units`: spend from owner `self` or queried Board `target`) as **separate inputs**, each with its own query and distance. Every Units input explicitly needs `units.cost` and `units.from`; there is no payment default. A self Units input uses the owner's UID and `distance: "self"` (bound on save); do not embed Unit cost in `materials`. A recipe can consume Wood and spend one owner Unit, while a Lumber camp can spend a nearby Tree Unit without consuming the Tree. Merge `spend` removes one Unit from source or target. Zero triggers termination; Serakki's Tree then produces a seed.
+
+## Lifetime and Interval
+
+Hint: Interval, Lifetime
+
+`interval.intervalMs` pulses select eligible `clock-interval` Lines by weight; `lifetime.durationMs` gives an Item a finite lifetime. Lifetime may pause through its own `enable` and rules; Interval always advances, while each interval line controls its own availability. Time continues even when the Item is stored or its Space is not visible, but interval pulses outside the Board cannot start production or queue catch-up work. Lifetime expiry uses the shared termination behavior under Lines; Units depletion can trigger it without Lifetime configured.
+
+# Cookbook: concrete compound behavior
+
+The JavaScript fragments below are authoring values, rather than tool calls. Bind symbolic UIDs from current project reads, then insert the values with a revision-guarded `edit_item` or UID-free Line mutation. For saved write examples, request `knowledge({ topic: 'authoring' })`. Read each named schema through `schema_json` before adapting a fragment.
+
+## Weighted single movement or one/two sequential hops
+
+Schemas: `OutcomeTableSchema`, `MoveOutcomeSchema`, `roll.GuaranteedSchema`, `roll.ChanceSchema`.
+
+```js
+const weightedMove = [[70, 'close'], [25, 'near'], [5, 'far']].map(([weight, distance]) => ({
+  weight, rules: [],
+  roll: [{ type: 'guaranteed', outcome: [{ type: 'move', distance, rules: [] }] }]
+}));
+const oneOrTwoHops = [{
+  weight: 1, rules: [],
+  roll: [
+    { type: 'guaranteed', outcome: [{ type: 'move', distance: 'close', rules: [] }] },
+    { type: 'chance', chance: 0.5, outcome: [{ type: 'move', distance: 'close', rules: [] }] }
+  ]
+}];
+```
+
+**Pitfall:** weighted sets choose one alternative; two rolls in one selected set execute sequentially. `close` means one Chebyshev step, `near` exactly two, `near-close` one or two, and `far` any positive distance including adjacent cells. Two hops may return to the original cell. A hop can invoke a directional Merge or receiver transport; the next roll observes its resulting identity/location. A Move with no eligible cell does nothing. These values replace a Line's `outcome`, while its trigger, inputs, rules and other fields are preserved.
+
+## Wash a tool while replacing its receiver
+
+Schemas: `MergeSchema` / `merge.ReplaceSchema`, `ItemOutcomeSchema`. Append the following branch to the **dirty brush's** current Merge array, preserving painting and other washing branches.
+
+```js
+const washBrush = {
+  target: { type: 'item', itemUid: waterUid },
+  action: 'consume', effect: 'replace', result: dirtyWaterUid,
+  outcome: [{
+    weight: 1, rules: [],
+    roll: [{ type: 'guaranteed', outcome: [{
+      type: 'item', itemUid: cleanBrushUid,
+      quantity: { min: 1, max: 1 }, placement: 'drop', rules: []
+    }] }]
+  }]
+};
+```
+
+**Pitfall:** the source action consumes the dragged brush; the target effect replaces Water with Dirty Water. `result` belongs only to a replace effect. The clean brush is a new output around the receiver's captured cell, and needs Board capacity. Reverse dragging requires a separately authored branch. A Dirty Bucket washing branch can use the same structure with its own exact target and replacement UIDs.
+
+## A portable container with separate Item and player routes
+
+Schemas: `MergeSchema`, `SpaceDestinationSchema`, `SpaceOutcomeSchema`, `CompleteItemLineSchema`.
+
+```js
+const destination = { type: 'inventory', templateUid: bagTemplateUid };
+const bagTransport = { action: 'space', space: destination, effect: 'keep' };
+const enterBag = {
+  title: 'Open bag', trigger: 'manual', default: true, show: true, enable: true,
+  runtimeMs: 0, input: [], rules: [],
+  outcome: [{ weight: 1, rules: [], roll: [{
+    type: 'guaranteed', outcome: [{ type: 'space', space: destination, rules: [] }]
+  }] }]
+};
+const windowTransport = { action: 'space', space: 'previous', effect: 'keep' };
+const leaveBag = {
+  title: 'Look outside', trigger: 'manual', default: true, show: true, enable: true,
+  runtimeMs: 0, input: [], rules: [],
+  outcome: [{ weight: 1, rules: [], roll: [{
+    type: 'guaranteed', outcome: [{ type: 'space', space: 'previous', rules: [] }]
+  }] }]
+};
+```
+
+Put `bagTransport` in the bag's Merge array and `enterBag` in its Lines; put the exit counterparts on a window Item placed in that Inventory Template. Check existing Default Lines before assigning a new one.
+
+**Pitfall:** receiver-owned transport moves the incoming Item; a Space outcome moves the player. The room is lazy and keyed by exact owner instance plus Template UID. Later use preserves its contents and identities. Destroying the bag recursively destroys the room and its contents. Never author runtime Inventory addresses 20000–29999 as numeric destinations. `previous` is the last committed navigation, not a return stack; a route through several rooms needs an intentional return design.
+
+## Send a physical completion marker to another world Space
+
+Schema: `ItemOutcomeSchema`.
+
+```js
+const notifyHome = {
+  type: 'item', itemUid: noticeUid,
+  quantity: { min: 1, max: 1 }, placement: 'drop', space: 1, rules: []
+};
+```
+
+**Pitfall:** explicit `space` places around the destination Board's center without player navigation or a Template reset; capacity still matters. Omitting `space` uses the captured physical origin, even when a preceding outcome navigates the player. Choose the actual home Space from project data; `1` is only an example. To emit once, give the producer one Unit and a Line input spending one self Unit, rather than relying on room revisits to reset state. The marker must have a consumer in its destination Space.
+
+## An interval actor retires when that marker arrives
+
+Schemas: `CompleteItemLineSchema`, `InputSchema`, `line.RuleSchema`, `QuerySchema`. Give actor and marker `units: { amount: 1 }`; configure the actor's `interval.intervalMs` (at least 100 ms). Preserve its other fields. Here `actorUid` is that actor definition, and the marker must be on its Board at a positive distance.
+
+```js
+const noticeQuery = { selector: { type: 'item', itemUid: noticeUid }, distance: 'far' };
+const retire = {
+  title: 'Task finished', trigger: 'clock-interval', default: false, show: true, enable: false,
+  runtimeMs: 0,
+  input: [
+    { type: 'units', units: { cost: 1, from: 'target' }, query: noticeQuery },
+    { type: 'units', units: { cost: 1, from: 'self' },
+      query: { selector: { type: 'item', itemUid: actorUid }, distance: 'self' } }
+  ],
+  rules: [{ type: 'enable', when: [{ type: 'exists', query: noticeQuery }] }]
+};
+const stopMoving = { type: 'disable', when: [{ type: 'exists', query: noticeQuery }] };
+```
+
+Append `stopMoving` to each competing movement Line's existing rules. The presence gate admits retirement, and the immediate Line spends the marker and owner's final Units together. Leave `outcome` omitted when there is no output.
+
+**Pitfall:** an interval pulse selects an eligible Line once; missing inputs consume the pulse instead of trying another Line. Gate input presence before selection. Dynamic Line enablement also affects running work: spending a marker at start can make its own positive-duration Job pause. Zero runtime fits this immediate retirement transaction; it is not a general fix for timed production. All configured positive enable rules must match; disable vetoes them. Query counts count instances rather than remaining Units. Depleted loose-kill owners may remain visible while accepted work settles; inspect runtime before claiming disappearance. `outcome: []` is invalid, so omit it.
