@@ -330,6 +330,8 @@ Thus the configured acceleration is *a target under load, not a guarantee*; norm
 
 Serializable State contains items with their optional inventory bindings, deliveries, jobs, queues, current space, optional previous space, and gameplay cheat state—not wall-clock timestamps, Tick observation cursors, transient events, or UI state. Hydration strictly validates the current shape and invariants. Matching-major compatibility is defined only by [`VERSION.md`](VERSION.md).
 
+Hydration and Runtime commits admit only world addresses 0–9999 or Inventory addresses 20000–29999 owned by one live item and initialized with an active template. This applies to current and previous Space, active-template metadata, Board locations, Delivery origins and return origins, and departed Terminal origins. Unmapped world Spaces remain valid independently of the loaded configuration.
+
 [`src/game-event`](src/game-event) owns strict transient facts projected from already-applied transition results. Event-only commits do not mutate Runtime. Transition subscribers observe current-plus-tail, while event subscribers discard that current replay. Slow presentation callbacks cannot delay Runtime, Tick, save, or another subscriber. A failing callback cannot roll back or stall its triggering commit or peer delivery; afterward, the existing fatal session fail-stop applies.
 
 Presentation may trail canonical Runtime and may redirect, shorten, collapse, or skip choreography. It never determines readiness, validity, placement, queue/job state, Tick progress, save, or event publication; a new subscriber never receives old events merely because another surface is still animating them.

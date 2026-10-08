@@ -395,6 +395,44 @@ describe("createElectronProjectRepositoryFx", () => {
 		});
 	});
 
+	it("admits readable maximum Note dates and rejects unusable IPC timestamps before renderer projection", async () => {
+		const editor = createEditorApi();
+		const note = {
+			noteId: "note-one",
+			projectId: "project-one",
+			content: "Maximum date",
+			itemUids: [],
+			resourceUids: [],
+			createdAtMs: 1,
+			updatedAtMs: 8_640_000_000_000_000,
+		};
+		vi.mocked(editor.listNotesFn)
+			.mockResolvedValueOnce(
+				success([
+					{
+						...note,
+						updatedAtMs: note.updatedAtMs + 1,
+					},
+				]),
+			)
+			.mockResolvedValueOnce(
+				success([
+					note,
+				]),
+			);
+		const { repository } = createRepository(editor);
+		const failure = await readTypedFailure(repository.listNotesFx(note.projectId));
+		expect(failure).toMatchObject({
+			operation: "list-notes",
+			message: "The editor IPC response is invalid.",
+		});
+		const notes = await Effect.runPromise(repository.listNotesFx(note.projectId));
+		expect(notes).toEqual([
+			note,
+		]);
+		expect(new Date(notes[0]!.updatedAtMs).toISOString()).toBe("+275760-09-13T00:00:00.000Z");
+	});
+
 	it("rejects note responses that escape the requested project or note identity", async () => {
 		const editor = createEditorApi();
 		vi.mocked(editor.listNotesFn).mockResolvedValueOnce(

@@ -5,25 +5,7 @@ import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
-import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-
-const queryItemsFn = ({
-	items,
-	selector,
-}: {
-	readonly items: ReadonlyArray<RuntimeItemSchema.Type>;
-	readonly selector: SelectorSchema.Type;
-}) => {
-	const selectedItemUids = new Set(
-		selectItemsFn({
-			items: items.map((item) => item.item),
-			selector,
-		}).map((item) => item.uid),
-	);
-	return items.filter((item) => selectedItemUids.has(item.item.uid));
-};
+import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 
 interface Props {
 	readonly origin: BoardLocationSchema.Type;
@@ -42,8 +24,10 @@ export const queryFx = Effect.fn("queryFx")(function* ({ origin, query }: Props)
 		}),
 	);
 
-	return queryItemsFn({
-		items,
-		selector: query.selector,
-	});
+	return items.filter((item) =>
+		matchesItemSelectorFn({
+			item: item.item,
+			selector: query.selector,
+		}),
+	);
 });

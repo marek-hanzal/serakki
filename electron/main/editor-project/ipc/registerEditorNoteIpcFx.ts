@@ -4,7 +4,6 @@ import { z } from "zod";
 
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { NoteContentSchema, NoteSchema } from "~/project-note/schema/NoteSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
@@ -29,7 +28,7 @@ const noteKeySchema = z
 	.strict();
 const deleteNoteSchema = noteKeySchema
 	.extend({
-		expectedUpdatedAtMs: NonNegativeIntegerSchema,
+		expectedUpdatedAtMs: NoteSchema.shape.updatedAtMs,
 	})
 	.strict();
 const updateNoteSchema = deleteNoteSchema

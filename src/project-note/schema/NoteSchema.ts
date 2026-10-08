@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import { NoteTimestampSchema } from "~/project-note/schema/NoteTimestampSchema";
 
 export const NoteContentMaxLength = 20_000;
 
@@ -21,8 +21,8 @@ export const NoteSchema = z
 		resourceUids: IdSchema.array().refine((ids) => new Set(ids).size === ids.length, {
 			message: "Each linked resource ID must be unique.",
 		}),
-		createdAtMs: NonNegativeIntegerSchema,
-		updatedAtMs: NonNegativeIntegerSchema,
+		createdAtMs: NoteTimestampSchema,
+		updatedAtMs: NoteTimestampSchema,
 	})
 	.strict();
 

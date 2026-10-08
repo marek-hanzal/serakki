@@ -9,7 +9,6 @@ import type {
 	ProjectRepositoryService,
 } from "~/project-authoring/service/ProjectRepository";
 import type { Project } from "~/project-authoring/type/Project";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { NoteContentSchema, NoteSchema } from "~/project-note/schema/NoteSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { notifyProjectChangedFx } from "./notifyProjectChangedFx";
@@ -72,7 +71,7 @@ const CreateNoteInputSchema = z
 const noteMutationSchema = z
 	.object({
 		noteId: IdSchema.describe("The exact note ID returned by note_collection."),
-		expectedUpdatedAtMs: NonNegativeIntegerSchema.describe(
+		expectedUpdatedAtMs: NoteSchema.shape.updatedAtMs.describe(
 			"The exact updatedAtMs returned by note_detail or note_collection.",
 		),
 	})

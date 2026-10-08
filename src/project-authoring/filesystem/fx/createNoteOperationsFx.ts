@@ -1,6 +1,6 @@
 import { assertProjectNoteLinksFx } from "~/project-note/fx/assertProjectNoteLinksFx";
 import { randomUUID } from "node:crypto";
-import { Clock, FileSystem } from "effect";
+import { Clock, FileSystem, Result } from "effect";
 import { Effect, type Semaphore } from "effect";
 
 import type { ProjectState } from "../ProjectState";
@@ -9,7 +9,7 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 import { NoteFileSchema } from "~/project-note/schema/NoteFileSchema";
 import { NoteContentSchema, NoteSchema } from "~/project-note/schema/NoteSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import { readNextNoteTimestampFn } from "~/project-note/fn/readNextNoteTimestampFn";
 import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
 import { withProjectLockFx } from "./withProjectLockFx";
 
@@ -135,9 +135,13 @@ export const createNoteOperationsFx = Effect.fn("createNoteOperationsFx")(functi
 						resourceUids,
 						"create-note",
 					);
-					const latest = notes[0]?.updatedAtMs;
-					const createdAtMs =
-						latest === undefined ? clockMs : Math.max(clockMs, latest + 1);
+					const timestamp = readNextNoteTimestampFn({
+						nowMs: clockMs,
+						latestUpdatedAtMs: notes[0]?.updatedAtMs,
+					});
+					if (Result.isFailure(timestamp))
+						return yield* Effect.fail(errorFn("create-note", timestamp.failure));
+					const createdAtMs = timestamp.success;
 					const note = NoteSchema.parse({
 						noteId: randomUUID(),
 						projectId,
@@ -198,7 +202,7 @@ export const createNoteOperationsFx = Effect.fn("createNoteOperationsFx")(functi
 						content: NoteContentSchema.parse(candidate),
 						itemUids: NoteSchema.shape.itemUids.parse(candidateItemUids),
 						resourceUids: NoteSchema.shape.resourceUids.parse(candidateResourceUids),
-						expectedUpdatedAtMs: NonNegativeIntegerSchema.parse(
+						expectedUpdatedAtMs: NoteSchema.shape.updatedAtMs.parse(
 							candidateExpectedUpdatedAtMs,
 						),
 					}),
@@ -232,13 +236,18 @@ export const createNoteOperationsFx = Effect.fn("createNoteOperationsFx")(functi
 						resourceUids,
 						"update-note",
 					);
-					const latest = notes[0]?.updatedAtMs ?? previous.updatedAtMs;
+					const timestamp = readNextNoteTimestampFn({
+						nowMs: clockMs,
+						latestUpdatedAtMs: notes[0]?.updatedAtMs ?? previous.updatedAtMs,
+					});
+					if (Result.isFailure(timestamp))
+						return yield* Effect.fail(errorFn("update-note", timestamp.failure));
 					const note = NoteSchema.parse({
 						...previous,
 						content,
 						itemUids,
 						resourceUids,
-						updatedAtMs: Math.max(clockMs, latest + 1),
+						updatedAtMs: timestamp.success,
 					});
 					const target = yield* state.paths.noteFileFx(noteId);
 					yield* withProjectLockFx(
@@ -282,7 +291,7 @@ export const createNoteOperationsFx = Effect.fn("createNoteOperationsFx")(functi
 			const { noteId, expectedUpdatedAtMs } = yield* Effect.try({
 				try: () => ({
 					noteId: IdSchema.parse(candidateId),
-					expectedUpdatedAtMs: NonNegativeIntegerSchema.parse(
+					expectedUpdatedAtMs: NoteSchema.shape.updatedAtMs.parse(
 						candidateExpectedUpdatedAtMs,
 					),
 				}),

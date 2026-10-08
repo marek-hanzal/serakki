@@ -1,4 +1,7 @@
+import { Result } from "effect";
+
 import type { GameConfig } from "~/game-config/type/GameConfig";
+import { readNextNoteTimestampFn } from "~/project-note/fn/readNextNoteTimestampFn";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 
 /** Reconcile links against the completed config, including force-delete cascades. */
@@ -12,13 +15,9 @@ export const reconcileProjectNotesFn = ({
 	readonly notes: readonly NoteSchema.Type[];
 	readonly nowMs: number;
 	readonly resourceDelete?: string;
-}): readonly NoteSchema.Type[] => {
+}): Result.Result<readonly NoteSchema.Type[], string> => {
 	const remainingItemUids = new Set(Array.from(config.itemById.values()).map((item) => item.uid));
-	const noteUpdatedAtMs = notes.reduce(
-		(latest, note) => Math.max(latest, note.updatedAtMs + 1),
-		nowMs,
-	);
-	return notes.map((note) => {
+	const reconciled = notes.map((note) => {
 		const itemUids = note.itemUids.filter((uid) => remainingItemUids.has(uid));
 		const reconciledResourceUids =
 			resourceDelete === undefined
@@ -36,7 +35,22 @@ export const reconcileProjectNotesFn = ({
 					...note,
 					itemUids,
 					resourceUids,
-					updatedAtMs: noteUpdatedAtMs,
 				};
 	});
+	if (reconciled.every((note, index) => note === notes[index])) return Result.succeed(reconciled);
+	const timestamp = readNextNoteTimestampFn({
+		nowMs,
+		latestUpdatedAtMs: notes.reduce((latest, note) => Math.max(latest, note.updatedAtMs), 0),
+	});
+	if (Result.isFailure(timestamp)) return Result.fail(timestamp.failure);
+	return Result.succeed(
+		reconciled.map((note, index) =>
+			note === notes[index]
+				? note
+				: {
+						...note,
+						updatedAtMs: timestamp.success,
+					},
+		),
+	);
 };

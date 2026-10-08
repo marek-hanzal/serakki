@@ -3,7 +3,6 @@ import { expect, it, vi } from "vitest";
 import { createElectronLastPlayedPackageFx } from "~/installed-game/fx/createElectronLastPlayedPackageFx";
 import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 import { readLastPackageIdFx } from "~/installed-game/fx/readLastPackageIdFx";
-import { writeLastPackageIdFx } from "~/installed-game/fx/writeLastPackageIdFx";
 import { LastPackageIdError } from "~/installed-game/error/LastPackageIdError";
 
 it("validates an injected native last-package response and preserves read/write transport errors", async () => {
@@ -25,11 +24,7 @@ it("validates an injected native last-package response and preserves read/write 
 	expect(readFailure.value).toMatchObject({
 		operation: "read",
 	});
-	const writeExit = await Effect.runPromiseExit(
-		writeLastPackageIdFx("package:selected").pipe(
-			Effect.provideService(LastPlayedPackage, preference),
-		),
-	);
+	const writeExit = await Effect.runPromiseExit(preference.writeFx("package:selected"));
 	if (Exit.isSuccess(writeExit)) throw new Error("Expected failed native preference write");
 	const writeError = Cause.findErrorOption(writeExit.cause);
 	if (Option.isNone(writeError)) throw new Error("Expected typed write rejection");

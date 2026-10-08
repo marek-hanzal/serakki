@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { Cause, Deferred, Effect, Option } from "effect";
+import { Cause, Deferred, Effect, Option, Result } from "effect";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { createTestGameSession } from "~test/support/createTestGameSession";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 import { createHarness, makeResource, runtimes } from "./GameEngineResourceFx.test/fixture";
 
@@ -144,41 +147,58 @@ describe("GameEngineResourceFx / finalization", () => {
 		await failedOtherPackage.close();
 		await failedOwner.close();
 	});
-	it("preserves a mixed finalization Cause inside one canonical fail-stop error", async () => {
+	it("preserves a real session's mixed final-save Cause inside one canonical fail-stop error", async () => {
 		const finalSaveFailure = new Error("final save failed");
 		const finalSaveDefect = new Error("final save defect");
 		const finalSaveCause = Cause.combine(
 			Cause.fail(finalSaveFailure),
 			Cause.die(finalSaveDefect),
 		);
+		const session = await createTestGameSession({
+			config: prepareGameConfigFn(createJobTestConfig()),
+			tickIntervalMs: 60_000,
+			save: {
+				intervalMs: 60_000,
+				writeFx: () => Effect.failCause(finalSaveCause),
+			},
+		});
 		const resource = makeResource({
 			packageId: "package:mixed-finalization",
-			disposeFx: Effect.failCause(finalSaveCause),
+			disposeFx: session.disposeFx,
 		});
 		const harness = createHarness(() => Effect.succeed(resource));
 		const owner = harness.startLease("package:mixed-finalization");
-		await harness.adopt(await owner.promise);
+		try {
+			await harness.adopt(await owner.promise);
 
-		const releaseFailure = await harness.release(resource).then(
-			() => undefined,
-			(cause: unknown) => cause,
-		);
-		expect(releaseFailure).toBeInstanceOf(CriticalGameLifecycleError);
-		if (!(releaseFailure instanceof CriticalGameLifecycleError))
-			throw new Error("Expected critical lifecycle failure.");
-		expect(releaseFailure.operation).toBe("game-leave");
-		const preservedCause = releaseFailure.cause;
-		expect(Cause.isCause(preservedCause)).toBe(true);
-		if (Cause.isCause(preservedCause)) {
-			expect(Cause.hasDies(preservedCause)).toBe(true);
-			expect(Cause.findErrorOption(preservedCause)).toEqual(Option.some(finalSaveFailure));
+			const releaseFailure = await harness.release(resource).then(
+				() => undefined,
+				(cause: unknown) => cause,
+			);
+			expect(releaseFailure).toBeInstanceOf(CriticalGameLifecycleError);
+			if (!(releaseFailure instanceof CriticalGameLifecycleError))
+				throw new Error("Expected critical lifecycle failure.");
+			expect(releaseFailure.operation).toBe("game-leave");
+			const preservedCause = releaseFailure.cause;
+			expect(Cause.isCause(preservedCause)).toBe(true);
+			if (Cause.isCause(preservedCause)) {
+				expect(preservedCause.reasons).toHaveLength(2);
+				const failure = Cause.findErrorOption(preservedCause);
+				const defect = Cause.findDefect(preservedCause);
+				expect(Option.isSome(failure)).toBe(true);
+				if (Option.isSome(failure)) expect(failure.value).toBe(finalSaveFailure);
+				expect(Result.isSuccess(defect)).toBe(true);
+				if (Result.isSuccess(defect)) expect(defect.success).toBe(finalSaveDefect);
+			}
+			expect(() => resource.assertUsableFn()).toThrow(releaseFailure);
+			await expect(harness.close(resource)).resolves.toEqual({
+				type: "finalization-failed",
+				cause: releaseFailure,
+			});
+		} finally {
+			await owner.close();
+			await Effect.runPromise(session.disposeWithoutSaveFx);
 		}
-		expect(() => resource.assertUsableFn()).toThrow(releaseFailure);
-		await expect(harness.close(resource)).resolves.toEqual({
-			type: "finalization-failed",
-			cause: releaseFailure,
-		});
-		await owner.close();
 	});
 	it("lets native close join an in-flight reset without running final save", async () => {
 		const discardStarted = vi.fn();

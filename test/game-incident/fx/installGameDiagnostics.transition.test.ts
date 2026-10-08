@@ -1,6 +1,6 @@
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
-import { Effect } from "effect";
+import { Clock, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
 import {
@@ -24,6 +24,7 @@ afterEach(() => {
 const createDiagnosticSessionFn = async (
 	itemCount: number,
 	writeFn: (record: DiagnosticRecord) => Promise<void>,
+	clock = Effect.runSync(Clock.Clock),
 ) => {
 	vi.stubGlobal("window", {
 		serakki: {
@@ -70,6 +71,7 @@ const createDiagnosticSessionFn = async (
 			restored: false,
 			runRendererEffectFn: (effect) => Effect.runSync(effect),
 		}).pipe(
+			Effect.provideService(Clock.Clock, clock),
 			Effect.provideService(
 				ApplicationDiagnostics,
 				Effect.runSync(
@@ -210,3 +212,55 @@ it.each([
 		}
 	},
 );
+
+it("keeps transition and fatal observations on the exact construction Clock", async () => {
+	let nowMs = 1_234_000;
+	const readTimeFn = vi.fn(() => nowMs);
+	const nativeClock = Effect.runSync(Clock.Clock);
+	const clock: Clock.Clock = {
+		currentTimeMillis: Effect.sync(readTimeFn),
+		currentTimeMillisUnsafe: readTimeFn,
+		currentTimeNanos: Effect.sync(() => BigInt(nowMs) * 1_000_000n),
+		currentTimeNanosUnsafe: () => BigInt(nowMs) * 1_000_000n,
+		monotonicTimeNanos: nativeClock.monotonicTimeNanos,
+		monotonicTimeNanosUnsafe: () => nativeClock.monotonicTimeNanosUnsafe(),
+		sleep: (duration) => nativeClock.sleep(duration),
+	};
+	const records: DiagnosticRecord[] = [];
+	const { session, diagnostics } = await createDiagnosticSessionFn(
+		1,
+		(record) => {
+			records.push(record);
+			return Promise.resolve();
+		},
+		clock,
+	);
+	try {
+		expect(records.find((record) => record.event === "session-started")?.data?.startedAt).toBe(
+			new Date(nowMs).toISOString(),
+		);
+		const initial = records.find((record) => record.event === "runtime-committed");
+		expect(
+			GameDiagnosticRuntimeCommittedDataSchema.parse(initial?.data).history.observedAt,
+		).toBe(new Date(nowMs).toISOString());
+		nowMs += 1_000;
+		await session.runFn(startFx());
+		await vi.waitFor(() =>
+			expect(records.some((record) => record.data?.sequence === 1)).toBe(true),
+		);
+		const committed = records.find(
+			(record) => record.event === "runtime-committed" && record.data?.sequence === 1,
+		);
+		expect(
+			GameDiagnosticRuntimeCommittedDataSchema.parse(committed?.data).history.observedAt,
+		).toBe(new Date(nowMs).toISOString());
+		nowMs += 1_000;
+		const reads = readTimeFn.mock.calls.length;
+		session.failStopFn("ui", new Error("Product failure"));
+		expect(readTimeFn).toHaveBeenCalledTimes(reads + 1);
+		expect(records.some((record) => record.event === "session-failed")).toBe(true);
+	} finally {
+		diagnostics.close("discarded");
+		await Effect.runPromise(session.disposeWithoutSaveFx);
+	}
+});

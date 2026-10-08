@@ -19,7 +19,7 @@ export interface EditorBuildRepositoryService {
 	}) => Effect.Effect<VersionPartsSchema.Type, ProjectRepositoryError, never>;
 	readonly buildProjectFx: (props: {
 		readonly projectId: string;
-		/** Play may reuse an artifact from this exact native Project publication. Explicit Build compiles disk. */
+		/** Cache reuse requires this exact native Project publication. Explicit Build compiles disk. */
 		readonly reuseCurrent?: boolean;
 	}) => Effect.Effect<EditorProjectBuildSchema.Type, ProjectRepositoryError, never>;
 }

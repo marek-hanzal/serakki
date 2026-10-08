@@ -2,9 +2,10 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { InventoryIssueSchema } from "~/space/schema/InventoryIssueSchema";
 import { InventorySpaceMin, InventorySpaceMax } from "~/space/schema/InventorySpaceSchema";
-import { match } from "ts-pattern";
+import { AuthoredSpaceMax } from "~/space/schema/AuthoredSpaceSchema";
+import { match, P } from "ts-pattern";
 
-/** Saved bindings are exclusive, initialized, and separate from all authored numeric addresses. */
+/** Every Inventory has one initialized owner; every live Space reference is world or owned Inventory. */
 export const checkInventoriesFn = ({
 	runtime,
 	config,
@@ -15,7 +16,7 @@ export const checkInventoriesFn = ({
 	const templateUids = new Set(config.templates?.map(({ uid }) => uid) ?? []);
 	const owners = new Set<number>();
 	const issues: InventoryIssueSchema.Type[] = [];
-	for (const item of runtime.items) {
+	for (const [index, item] of runtime.items.entries()) {
 		for (const [creatingTemplateUid, space] of Object.entries(item.inventories ?? {})) {
 			const activeTemplateUid = runtime.templateUidBySpace[space];
 			const reason = match({
@@ -51,9 +52,118 @@ export const checkInventoriesFn = ({
 					type: "space:inventory",
 					itemId: item.id,
 					space,
+					path: [
+						"items",
+						index,
+						"inventories",
+						creatingTemplateUid,
+					],
 					reason,
 				});
 		}
+	}
+	const checkReferenceFn = (
+		space: number,
+		path: InventoryIssueSchema.Type["path"],
+		itemId?: string,
+	) => {
+		if (space <= AuthoredSpaceMax) return;
+		const reason = match({
+			outOfRange: space < InventorySpaceMin || space > InventorySpaceMax,
+			owned: owners.has(space),
+		})
+			.with(
+				{
+					outOfRange: true,
+				},
+				() => "invalid-address" as const,
+			)
+			.with(
+				{
+					owned: false,
+				},
+				() => "missing-owner" as const,
+			)
+			.otherwise(() => undefined);
+		if (reason !== undefined)
+			issues.push({
+				type: "space:inventory",
+				...(itemId === undefined
+					? {}
+					: {
+							itemId,
+						}),
+				space,
+				path,
+				reason,
+			});
+	};
+	checkReferenceFn(runtime.currentSpace, [
+		"currentSpace",
+	]);
+	if (runtime.previousSpace !== undefined)
+		checkReferenceFn(runtime.previousSpace, [
+			"previousSpace",
+		]);
+	for (const space of Object.keys(runtime.templateUidBySpace))
+		checkReferenceFn(Number(space), [
+			"templateUidBySpace",
+			space,
+		]);
+	for (const [index, item] of runtime.items.entries()) {
+		match(item.location)
+			.with(
+				{
+					scope: "board",
+				},
+				({ space }) =>
+					checkReferenceFn(
+						space,
+						[
+							"items",
+							index,
+							"location",
+							"space",
+						],
+						item.id,
+					),
+			)
+			.with(
+				{
+					scope: P.union("delivery", "terminal"),
+				},
+				({ origin }) =>
+					checkReferenceFn(
+						origin.space,
+						[
+							"items",
+							index,
+							"location",
+							"origin",
+							"space",
+						],
+						item.id,
+					),
+			)
+			.with(
+				{
+					scope: P.union("input", "job", "reserved"),
+				},
+				() => undefined,
+			)
+			.exhaustive();
+		if (item.location.scope === "delivery" && item.location.phase === "returning")
+			checkReferenceFn(
+				item.location.returnFrom.space,
+				[
+					"items",
+					index,
+					"location",
+					"returnFrom",
+					"space",
+				],
+				item.id,
+			);
 	}
 	return issues;
 };

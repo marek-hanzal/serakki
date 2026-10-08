@@ -219,14 +219,18 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 				const initializeFx = Effect.gen(function* () {
 					const runManagedFx = <Result, Error>(
 						effect: Effect.Effect<Result, Error, GameSessionServices>,
-					): Effect.Effect<Result, unknown, never> =>
-						Effect.tryPromise({
-							try: (signal) =>
-								managed.runPromise(effect, {
-									signal,
-								}),
-							catch: (cause) => cause,
-						});
+					) =>
+						Effect.uninterruptibleMask((restoreFx) =>
+							Effect.sync(() => managed.runFork(effect)).pipe(
+								Effect.flatMap((delegate) =>
+									// Attach caller cancellation before it can escape acquisition.
+									// Joining preserves Cause and settles accepted masked writes.
+									restoreFx(Fiber.join(delegate)).pipe(
+										Effect.onInterrupt(() => Fiber.interrupt(delegate)),
+									),
+								),
+							),
+						);
 					const sessionScope = yield* Scope.fork(ownerScope, "sequential");
 					const commandScope = yield* Scope.fork(ownerScope, "sequential");
 					const transitionSubscriptions = yield* runManagedFx(
@@ -263,7 +267,11 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 						if (fatalQuiesceStarted) return;
 						fatalQuiesceStarted = true;
 						managed.runFork(
-							stopGameLoopFx.pipe(
+							// Freeze and first-failure publication stay synchronous. Defer Scope
+							// closure out of the failing callback so an already-committed sibling
+							// notification can settle without reentrant listener teardown.
+							Effect.yieldNow.pipe(
+								Effect.andThen(stopGameLoopFx),
 								Effect.andThen(stopCommandsFx),
 								Effect.andThen(stopTransitionSubscriptionsFx),
 							),

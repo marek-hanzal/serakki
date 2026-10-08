@@ -1,6 +1,6 @@
 import { prepareProjectItemUpsertFx } from "~/project-authoring/fx/prepareProjectItemUpsertFx";
 import { prepareProjectItemDeletionFx } from "~/project-authoring/fx/prepareProjectItemDeletionFx";
-import { Clock, Effect, Random, Semaphore } from "effect";
+import { Clock, Effect, Random, Result, Semaphore } from "effect";
 
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -10,7 +10,6 @@ import { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
@@ -30,6 +29,7 @@ import { NoteFileSchema } from "~/project-note/schema/NoteFileSchema";
 import { NoteContentSchema, NoteSchema } from "~/project-note/schema/NoteSchema";
 import { assertProjectNoteLinksFx } from "~/project-note/fx/assertProjectNoteLinksFx";
 import { reconcileProjectNotesFn } from "~/project-note/fn/reconcileProjectNotesFn";
+import { readNextNoteTimestampFn } from "~/project-note/fn/readNextNoteTimestampFn";
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
 
 interface MemoryProjectState {
@@ -276,6 +276,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					);
 
 		const commitFx = Effect.fn("commitMemoryProjectFx")(function* (
+			operation: ProjectRepositoryOperation,
 			state: MemoryProjectState,
 			config: GameConfig,
 			projectResources: Project["resources"],
@@ -306,12 +307,15 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					...projectResources,
 				].sort((left, right) => left.uid.localeCompare(right.uid)),
 			};
-			const nextNotes = reconcileProjectNotesFn({
+			const reconciled = reconcileProjectNotesFn({
 				config,
 				notes: state.notes,
 				nowMs,
 				resourceDelete,
 			});
+			if (Result.isFailure(reconciled))
+				return yield* Effect.fail(errorFn(operation, reconciled.failure));
+			const nextNotes = reconciled.success;
 			const nextState: MemoryProjectState = {
 				project,
 				notes: cloneNotesFn(
@@ -427,7 +431,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						yield* assertRevisionFx(state, expectedRevision, "upsert-item");
 					const config = yield* prepareProjectItemUpsertFx(state.project.config, item);
 					return projectCommitFn(
-						yield* commitFx(state, config, state.project.resources),
+						yield* commitFx("upsert-item", state, config, state.project.resources),
 						state.project.revision,
 					);
 				}),
@@ -459,7 +463,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						"replace-config",
 					);
 					return projectCommitFn(
-						yield* commitFx(state, config, state.project.resources),
+						yield* commitFx("replace-config", state, config, state.project.resources),
 						state.project.revision,
 					);
 				}),
@@ -482,7 +486,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 							force,
 						});
 						return projectCommitFn(
-							yield* commitFx(state, config, state.project.resources),
+							yield* commitFx("delete-item", state, config, state.project.resources),
 							state.project.revision,
 						);
 					}),
@@ -528,6 +532,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					});
 					return cloneProjectFn(
 						yield* commitFx(
+							"save-resource-metadata",
 							state,
 							state.project.config,
 							state.project.resources.map((resource) =>
@@ -583,6 +588,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						);
 					return cloneProjectFn(
 						yield* commitFx(
+							"replace-resource",
 							state,
 							state.project.config,
 							state.project.resources.map((entry) =>
@@ -612,7 +618,13 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						resourceUid,
 					);
 					return cloneProjectFn(
-						yield* commitFx(state, next.config, next.resources, next.resourceDelete),
+						yield* commitFx(
+							"delete-resource",
+							state,
+							next.config,
+							next.resources,
+							next.resourceDelete,
+						),
 					);
 				}),
 			);
@@ -641,10 +653,13 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						fields.resourceUids,
 						"create-note",
 					);
-					const createdAtMs = Math.max(
-						clock.currentTimeMillisUnsafe(),
-						(state.notes[0]?.updatedAtMs ?? -1) + 1,
-					);
+					const timestamp = readNextNoteTimestampFn({
+						nowMs: clock.currentTimeMillisUnsafe(),
+						latestUpdatedAtMs: state.notes[0]?.updatedAtMs,
+					});
+					if (Result.isFailure(timestamp))
+						return yield* Effect.fail(errorFn("create-note", timestamp.failure));
+					const createdAtMs = timestamp.success;
 					let noteId: string;
 					do {
 						noteId = yield* allocateIdentityFx;
@@ -673,7 +688,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					const fields = yield* Effect.try({
 						try: () => ({
 							noteId: IdSchema.parse(props.noteId),
-							expectedUpdatedAtMs: NonNegativeIntegerSchema.parse(
+							expectedUpdatedAtMs: NoteSchema.shape.updatedAtMs.parse(
 								props.expectedUpdatedAtMs,
 							),
 							content: NoteContentSchema.parse(props.content),
@@ -706,15 +721,18 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						fields.resourceUids,
 						"update-note",
 					);
+					const timestamp = readNextNoteTimestampFn({
+						nowMs: clock.currentTimeMillisUnsafe(),
+						latestUpdatedAtMs: state.notes[0]?.updatedAtMs ?? previous.updatedAtMs,
+					});
+					if (Result.isFailure(timestamp))
+						return yield* Effect.fail(errorFn("update-note", timestamp.failure));
 					const note = {
 						...previous,
 						content: fields.content,
 						itemUids: fields.itemUids,
 						resourceUids: fields.resourceUids,
-						updatedAtMs: Math.max(
-							clock.currentTimeMillisUnsafe(),
-							(state.notes[0]?.updatedAtMs ?? previous.updatedAtMs) + 1,
-						),
+						updatedAtMs: timestamp.success,
 					};
 					states.set(props.projectId, {
 						...state,
@@ -733,7 +751,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					const key = yield* Effect.try({
 						try: () => ({
 							noteId: IdSchema.parse(props.noteId),
-							expectedUpdatedAtMs: NonNegativeIntegerSchema.parse(
+							expectedUpdatedAtMs: NoteSchema.shape.updatedAtMs.parse(
 								props.expectedUpdatedAtMs,
 							),
 						}),

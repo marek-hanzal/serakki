@@ -64,8 +64,9 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 	const { config, restored, runRendererEffectFn, session } = props;
 	const diagnostics = yield* ApplicationDiagnostics;
 	const writeRecordFx = diagnostics.writeDiagnosticRecordFx;
+	const clock = yield* Clock.Clock;
 	const sessionId = crypto.randomUUID();
-	const startedAtMs = yield* Clock.currentTimeMillis;
+	const startedAtMs = yield* clock.currentTimeMillis;
 	const startedAt = new Date(startedAtMs).toISOString();
 	let closed = false;
 	let latestSequence = 0;
@@ -129,7 +130,7 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 			const signature = readGameDiagnosticTransitionSignatureFn(transition);
 			if (signature === previousSignature && transition.events.length === 0) return;
 			previousSignature = signature;
-			const observedAtMs = runRendererEffectFn(Clock.currentTimeMillis);
+			const observedAtMs = clock.currentTimeMillisUnsafe();
 			const entry = readGameDiagnosticHistoryEntryFn({
 				config,
 				elapsedSincePreviousMs:
@@ -212,7 +213,7 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 		try {
 			const fatal = session.getFatalErrorFn();
 			const transition = session.getTransitionSnapshotFn();
-			const observedAtMs = runRendererEffectFn(Clock.currentTimeMillis);
+			const observedAtMs = clock.currentTimeMillisUnsafe();
 			const observedAt = new Date(observedAtMs).toISOString();
 			const error = toDiagnosticValueResultFn(fatal, fatalErrorDiagnosticLengthLimit);
 			const relatedItems = readGameDiagnosticRelatedItemsResultFn({

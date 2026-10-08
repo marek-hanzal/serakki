@@ -14,7 +14,7 @@ import {
 } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
-import { Clock, FileSystem, Path } from "effect";
+import { Clock, FileSystem, Path, Result } from "effect";
 import { Effect, type Semaphore } from "effect";
 
 import type { ProjectState } from "../ProjectState";
@@ -147,12 +147,15 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 				...resources,
 			].sort((left, right) => left.uid.localeCompare(right.uid)),
 		};
-		const notes = reconcileProjectNotesFn({
+		const reconciled = reconcileProjectNotesFn({
 			config: canonicalConfig,
 			notes: state.notes,
 			nowMs,
 			resourceDelete,
 		});
+		if (Result.isFailure(reconciled))
+			return yield* Effect.fail(errorFn("replace-config", reconciled.failure));
+		const notes = reconciled.success;
 		const noteUpdates = notes.filter((note, index) => note !== state.notes[index]);
 		const committedResources = yield* writeProjectFx({
 			root: state.paths.root,

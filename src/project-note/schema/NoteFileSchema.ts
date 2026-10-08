@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { NoteContentSchema, NoteSchema } from "~/project-note/schema/NoteSchema";
 
 /** Portable note body whose project identity is owned by its containing directory. */
@@ -9,8 +8,8 @@ export const NoteFileSchema = z
 		content: NoteContentSchema,
 		itemUids: NoteSchema.shape.itemUids.optional().default([]),
 		resourceUids: NoteSchema.shape.resourceUids.optional().default([]),
-		createdAtMs: NonNegativeIntegerSchema,
-		updatedAtMs: NonNegativeIntegerSchema,
+		createdAtMs: NoteSchema.shape.createdAtMs,
+		updatedAtMs: NoteSchema.shape.updatedAtMs,
 	})
 	.strict()
 	.refine(({ createdAtMs, updatedAtMs }) => updatedAtMs >= createdAtMs, {

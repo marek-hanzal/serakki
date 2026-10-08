@@ -8,12 +8,19 @@ export const InventoryIssueSchema = z
 		type: RuntimeCheckIssueEnumSchema.extract([
 			"Inventory",
 		]),
-		itemId: IdSchema,
+		itemId: IdSchema.optional(),
 		space: NonNegativeIntegerSchema,
+		path: z.array(
+			z.union([
+				z.string(),
+				NonNegativeIntegerSchema,
+			]),
+		),
 		reason: z.enum([
 			"duplicate-owner",
 			"invalid-address",
 			"missing-template",
+			"missing-owner",
 		]),
 	})
 	.strict()

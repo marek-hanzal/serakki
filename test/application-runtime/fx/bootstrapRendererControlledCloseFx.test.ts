@@ -41,13 +41,14 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		const lifecycle = createLifecycle();
 		const router = createRouter();
 		const frames = frameHarness();
-		const remove = rendererRuntime.runSync(
+		const closeScope = Effect.runSync(Scope.make());
+		rendererRuntime.runSync(
 			bootstrapRendererControlledCloseFx({
 				lifecycle: lifecycle.lifecycle,
 				requestEditorLeaveFx: Effect.succeed(true),
 				rendererRuntime,
 				router: router.router,
-			}),
+			}).pipe(Effect.provideService(Scope.Scope, closeScope)),
 		);
 
 		await lifecycle.readBeforeClose()();
@@ -78,7 +79,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		await presentation;
 		expect(ready).toBe(true);
 
-		remove();
+		await Effect.runPromise(Scope.close(closeScope, Exit.void));
 		expect(lifecycle.removeBeforeClose).toHaveBeenCalledOnce();
 		expect(lifecycle.removeBeforeCloseReady).toHaveBeenCalledOnce();
 	});
@@ -91,13 +92,14 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		const lifecycle = createLifecycle();
 		const router = createRouter();
 		const frames = frameHarness();
-		const remove = rendererRuntime.runSync(
+		const closeScope = Effect.runSync(Scope.make());
+		rendererRuntime.runSync(
 			bootstrapRendererControlledCloseFx({
 				lifecycle: lifecycle.lifecycle,
 				requestEditorLeaveFx: Effect.succeed(true),
 				rendererRuntime,
 				router: router.router,
-			}),
+			}).pipe(Effect.provideService(Scope.Scope, closeScope)),
 		);
 
 		await lifecycle.readBeforeClose()();
@@ -105,7 +107,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 
 		expect(router.navigate).not.toHaveBeenCalled();
 		expect(frames.requestAnimationFrame).not.toHaveBeenCalled();
-		remove();
+		await Effect.runPromise(Scope.close(closeScope, Exit.void));
 	});
 
 	it("cancels native close before joining writes when an editor draft stays unsaved", async () => {
@@ -115,18 +117,19 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		runtimes.push(rendererRuntime);
 		const lifecycle = createLifecycle();
 		const router = createRouter();
-		const remove = rendererRuntime.runSync(
+		const closeScope = Effect.runSync(Scope.make());
+		rendererRuntime.runSync(
 			bootstrapRendererControlledCloseFx({
 				lifecycle: lifecycle.lifecycle,
 				requestEditorLeaveFx: Effect.succeed(false),
 				rendererRuntime,
 				router: router.router,
-			}),
+			}).pipe(Effect.provideService(Scope.Scope, closeScope)),
 		);
 
 		await expect(lifecycle.readBeforeClose()()).rejects.toThrow("unsaved changes");
 		expect(router.navigate).not.toHaveBeenCalled();
-		remove();
+		await Effect.runPromise(Scope.close(closeScope, Exit.void));
 	});
 
 	it("waits for admitted editor operations before selecting an active Game exit route", async () => {
@@ -153,13 +156,14 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		vi.useFakeTimers();
 		const lifecycle = createLifecycle();
 		const router = createRouter();
-		const remove = rendererRuntime.runSync(
+		const closeScope = Effect.runSync(Scope.make());
+		rendererRuntime.runSync(
 			bootstrapRendererControlledCloseFx({
 				lifecycle: lifecycle.lifecycle,
 				requestEditorLeaveFx: Effect.succeed(true),
 				rendererRuntime,
 				router: router.router,
-			}),
+			}).pipe(Effect.provideService(Scope.Scope, closeScope)),
 		);
 
 		let closed = false;
@@ -180,7 +184,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 			},
 			replace: true,
 		});
-		remove();
+		await Effect.runPromise(Scope.close(closeScope, Exit.void));
 	});
 
 	it("joins pending singleton creation before selecting the exact exit route", async () => {
@@ -205,13 +209,14 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		);
 		const lifecycle = createLifecycle();
 		const router = createRouter();
-		const remove = rendererRuntime.runSync(
+		const closeScope = Effect.runSync(Scope.make());
+		rendererRuntime.runSync(
 			bootstrapRendererControlledCloseFx({
 				lifecycle: lifecycle.lifecycle,
 				requestEditorLeaveFx: Effect.succeed(true),
 				rendererRuntime,
 				router: router.router,
-			}),
+			}).pipe(Effect.provideService(Scope.Scope, closeScope)),
 		);
 
 		const beforeClose = lifecycle.readBeforeClose()();
@@ -229,6 +234,6 @@ describe("bootstrapRendererControlledCloseFx", () => {
 			replace: true,
 		});
 		await Effect.runPromise(Scope.close(scope, Exit.void));
-		remove();
+		await Effect.runPromise(Scope.close(closeScope, Exit.void));
 	});
 });

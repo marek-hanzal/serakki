@@ -52,6 +52,8 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 	Effect.gen(function* () {
 		const rootElement = yield* readRendererRootFx;
 		const root = yield* Effect.sync(() => createRoot(rootElement));
+		// All bootstrap producers retire together before the host, including failed partial admission.
+		const bootstrapScope = yield* Scope.fork(yield* Scope.Scope);
 
 		yield* renderRendererFx({
 			onCloseFn: () => window.serakki.lifecycle.forceCloseFn(),
@@ -70,10 +72,13 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 					);
 
 				yield* bootstrapSerapackCatalogFx();
-				yield* refreshEditorServiceStatusFx.pipe(Effect.forkDetach);
-				yield* installRendererNativeDragGuardFx({
-					root: rootElement,
-				});
+				yield* refreshEditorServiceStatusFx.pipe(Effect.forkScoped);
+				yield* Effect.acquireRelease(
+					installRendererNativeDragGuardFx({
+						root: rootElement,
+					}),
+					(removeFn) => Effect.sync(removeFn),
+				);
 				yield* bootstrapRendererLifecycleFx();
 				yield* bootstrapWindowModeSyncFx();
 				yield* bootstrapLauncherFx();
@@ -96,7 +101,7 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 							RendererRuntime.runPromise(effect, options),
 					}),
 					(bridge) => bridge.shutdownFx,
-				).pipe(Effect.provideService(Scope.Scope, RendererRuntime.scope));
+				);
 				yield* bootstrapRendererControlledCloseFx({
 					lifecycle: window.serakki.lifecycle,
 					rendererRuntime: RendererRuntime,
@@ -114,8 +119,11 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 						</TranslationContext.Provider>
 					</StrictMode>
 				);
-			}),
-		});
+			}).pipe(
+				Effect.provideService(Scope.Scope, bootstrapScope),
+				Effect.onError((cause) => Scope.close(bootstrapScope, Exit.failCause(cause))),
+			),
+		}).pipe(Effect.onError((cause) => Scope.close(bootstrapScope, Exit.failCause(cause))));
 	}).pipe(
 		Effect.onExit((exit) =>
 			Exit.isFailure(exit) ? forceCloseUnrenderableRendererFx : Effect.void,

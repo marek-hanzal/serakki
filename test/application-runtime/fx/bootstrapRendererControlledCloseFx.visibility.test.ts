@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { Effect } from "effect";
+import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 
 import { bootstrapRendererControlledCloseFx } from "~/application-runtime/fx/bootstrapRendererControlledCloseFx";
@@ -30,7 +30,8 @@ const openCloseFn = async (saveError?: Error) => {
 			Effect.flatMap(GameEngineResourceFx, (owner) => owner.closeFx(resource)),
 		);
 	});
-	const removeFn = rendererRuntime.runSync(
+	const closeScope = Effect.runSync(Scope.make());
+	rendererRuntime.runSync(
 		bootstrapRendererControlledCloseFx({
 			lifecycle: lifecycle.lifecycle,
 			requestEditorLeaveFx: Effect.succeed(true),
@@ -38,7 +39,7 @@ const openCloseFn = async (saveError?: Error) => {
 			router: {
 				navigate,
 			},
-		}),
+		}).pipe(Effect.provideService(Scope.Scope, closeScope)),
 	);
 	await lifecycle.readBeforeClose()();
 	vi.useFakeTimers();
@@ -49,7 +50,7 @@ const openCloseFn = async (saveError?: Error) => {
 		frames,
 		cancelFrameFn,
 		navigate,
-		removeFn,
+		removeFn: () => Effect.runPromise(Scope.close(closeScope, Exit.void)),
 	};
 };
 
@@ -79,7 +80,7 @@ it.each([
 		type,
 	});
 	await completion;
-	removeFn();
+	await removeFn();
 });
 
 it.each([
@@ -108,5 +109,5 @@ it.each([
 	expect(cancelFrameFn).toHaveBeenCalledTimes(completedFrames < 2 ? 1 : 0);
 	expect(removeListenerFn).toHaveBeenCalledWith("visibilitychange", expect.any(Function));
 	await completion;
-	removeFn();
+	await removeFn();
 });

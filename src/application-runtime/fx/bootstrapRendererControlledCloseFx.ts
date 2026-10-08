@@ -1,4 +1,4 @@
-import { Effect, Exit, type ManagedRuntime, Option } from "effect";
+import { Effect, Exit, type ManagedRuntime, Option, Scope } from "effect";
 
 import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -88,56 +88,71 @@ export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererCo
 		rendererRuntime,
 		router,
 	}: Props) =>
-		Effect.sync(() => {
-			let exitPresentationRequired = false;
-			const awaitEditorOperationsFn = async () => {
-				await rendererRuntime.runPromise(
-					Effect.flatMap(ProjectRepository, (repository) => repository.awaitIdleFx),
-				);
-				await rendererRuntime.runPromise(
-					SerapackCatalog.pipe(Effect.flatMap((catalog) => catalog.awaitIdleFx)),
-				);
-			};
+		Effect.gen(function* () {
+			const scope = yield* Scope.fork(yield* Scope.Scope);
+			yield* Effect.gen(function* () {
+				let exitPresentationRequired = false;
+				const awaitEditorOperationsFn = async () => {
+					await rendererRuntime.runPromise(
+						Effect.flatMap(ProjectRepository, (repository) => repository.awaitIdleFx),
+					);
+					await rendererRuntime.runPromise(
+						SerapackCatalog.pipe(Effect.flatMap((catalog) => catalog.awaitIdleFx)),
+					);
+				};
 
-			const removeBeforeCloseFn = lifecycle.onBeforeCloseFn(async () => {
-				exitPresentationRequired = false;
-				const exit = await rendererRuntime.runPromiseExit(
-					GameEngineResourceFx.pipe(Effect.flatMap((service) => service.claimForCloseFx)),
+				yield* Effect.acquireRelease(
+					Effect.sync(() =>
+						lifecycle.onBeforeCloseFn(async () => {
+							exitPresentationRequired = false;
+							const exit = await rendererRuntime.runPromiseExit(
+								GameEngineResourceFx.pipe(
+									Effect.flatMap((service) => service.claimForCloseFx),
+								),
+							);
+							if (Exit.isFailure(exit)) {
+								const failure = readExactCauseFailureFn(exit.cause);
+								throw Option.isSome(failure) ? failure.value : exit.cause;
+							}
+							const resource = exit.value;
+							if (resource === null) {
+								if (!(await rendererRuntime.runPromise(requestEditorLeaveFx))) {
+									throw new Error(
+										"Native close was canceled because the editor has unsaved changes.",
+									);
+								}
+								await awaitEditorOperationsFn();
+								return;
+							}
+							await awaitEditorOperationsFn();
+							exitPresentationRequired = true;
+							// Route ownership keeps finalization identical for UI-requested and native close.
+							await router.navigate({
+								to: "/game/$packageId/action/exit",
+								params: {
+									packageId: resource.game.serapack.packageId,
+								},
+								replace: true,
+							});
+						}),
+					),
+					(removeFn) => Effect.sync(removeFn),
 				);
-				if (Exit.isFailure(exit)) {
-					const failure = readExactCauseFailureFn(exit.cause);
-					throw Option.isSome(failure) ? failure.value : exit.cause;
-				}
-				const resource = exit.value;
-				if (resource === null) {
-					if (!(await rendererRuntime.runPromise(requestEditorLeaveFx))) {
-						throw new Error(
-							"Native close was canceled because the editor has unsaved changes.",
-						);
-					}
-					await awaitEditorOperationsFn();
-					return;
-				}
-				await awaitEditorOperationsFn();
-				exitPresentationRequired = true;
-				// Route ownership keeps finalization identical for UI-requested and native close.
-				await router.navigate({
-					to: "/game/$packageId/action/exit",
-					params: {
-						packageId: resource.game.serapack.packageId,
-					},
-					replace: true,
-				});
-			});
-			const removeBeforeCloseReadyFn = lifecycle.onBeforeCloseReadyFn(async () => {
-				if (!exitPresentationRequired) return;
-				// Visible close retains the completed paint; hidden close can finish without renderer frames.
-				await rendererRuntime.runPromise(waitForActionLoadingCompletionFrameFx());
-			});
-
-			return () => {
-				removeBeforeCloseFn();
-				removeBeforeCloseReadyFn();
-			};
+				yield* Effect.acquireRelease(
+					Effect.sync(() =>
+						lifecycle.onBeforeCloseReadyFn(async () => {
+							if (!exitPresentationRequired) return;
+							// Visible close retains the completed paint; hidden close can finish without renderer frames.
+							await rendererRuntime.runPromise(
+								waitForActionLoadingCompletionFrameFx(),
+							);
+						}),
+					),
+					(removeFn) => Effect.sync(removeFn),
+				);
+			}).pipe(
+				Effect.provideService(Scope.Scope, scope),
+				Effect.onError((cause) => Scope.close(scope, Exit.failCause(cause))),
+			);
 		}),
 );
