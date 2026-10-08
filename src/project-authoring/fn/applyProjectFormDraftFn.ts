@@ -8,13 +8,13 @@ import {
 } from "~/project-authoring/schema/ProjectFormSchema";
 import type { Project } from "~/project-authoring/type/Project";
 
-const equalTemplateFn = (left: TemplateSchema.Type, right: TemplateSchema.Type): boolean =>
-	left.title === right.title &&
-	left.width === right.width &&
-	left.height === right.height &&
-	left.board.length === right.board.length &&
-	left.board.every((cell, index) => {
-		const other = right.board[index];
+const equalTemplateBoardFn = (
+	left: TemplateSchema.Type["board"],
+	right: TemplateSchema.Type["board"],
+): boolean =>
+	left.length === right.length &&
+	left.every((cell, index) => {
+		const other = right[index];
 		return (
 			other !== undefined &&
 			cell.itemUid === other.itemUid &&
@@ -22,6 +22,12 @@ const equalTemplateFn = (left: TemplateSchema.Type, right: TemplateSchema.Type):
 			cell.y === other.y
 		);
 	});
+
+const equalTemplateFn = (left: TemplateSchema.Type, right: TemplateSchema.Type): boolean =>
+	left.title === right.title &&
+	left.width === right.width &&
+	left.height === right.height &&
+	equalTemplateBoardFn(left.board, right.board);
 
 export namespace applyProjectFormDraftFn {
 	export interface Output {
@@ -80,7 +86,15 @@ export const applyProjectFormDraftFn = (
 					];
 		if (draft === undefined) return [];
 		return [
-			equalTemplateFn(previous, draft) ? template : draft,
+			{
+				...template,
+				title: draft.title === previous.title ? template.title : draft.title,
+				width: draft.width === previous.width ? template.width : draft.width,
+				height: draft.height === previous.height ? template.height : draft.height,
+				board: equalTemplateBoardFn(previous.board, draft.board)
+					? template.board
+					: draft.board,
+			},
 		];
 	});
 	for (const template of value.templates) {

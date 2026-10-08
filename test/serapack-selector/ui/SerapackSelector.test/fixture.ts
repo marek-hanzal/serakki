@@ -23,7 +23,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import * as Reactivity from "effect/reactivity/Reactivity";
 
-import { act, createElement } from "react";
+import { act, Component, createElement, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
@@ -38,6 +38,24 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
+class SelectorFailureBoundary extends Component<
+	PropsWithChildren,
+	{
+		failed: boolean;
+	}
+> {
+	state = {
+		failed: false,
+	};
+	static getDerivedStateFromError() {
+		return {
+			failed: true,
+		};
+	}
+	render() {
+		return this.state.failed ? null : this.props.children;
+	}
+}
 export const cleanupSerapackSelectorTests = async () => {
 	await act(async () => {
 		for (const root of roots.splice(0)) root.unmount();
@@ -61,12 +79,14 @@ export const renderSerapackSelector = async ({
 	selectImportFileFn = () => Promise.resolve("/selected/game.serapack"),
 	projects = [],
 	loadProjectsFn = () => projects,
+	serapackStorage,
 }: {
 	readonly catalog: SerapackCatalog;
 	readonly openUserDirectory?: () => Promise<void>;
 	readonly selectImportFileFn?: () => Promise<string | null>;
 	readonly projects?: ReadonlyArray<ProjectCandidate>;
 	readonly loadProjectsFn?: () => ReadonlyArray<ProjectCandidate>;
+	readonly serapackStorage?: SerapackStorage;
 }) => {
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
@@ -95,10 +115,12 @@ export const renderSerapackSelector = async ({
 				RendererCommandRuntime.layer,
 				Layer.mergeAll(
 					Layer.succeed(SerapackCatalog, selectedSerapackCatalog0),
-					Layer.effect(
-						SerapackStorage,
-						createElectronSerapackStorageFx(() => window.serakki.serapack),
-					),
+					serapackStorage === undefined
+						? Layer.effect(
+								SerapackStorage,
+								createElectronSerapackStorageFx(() => window.serakki.serapack),
+							)
+						: Layer.succeed(SerapackStorage, serapackStorage),
 					Layer.effect(
 						EditorProjectHost,
 						createElectronEditorProjectHostFx(() => window.serakki.editor),
@@ -136,9 +158,13 @@ export const renderSerapackSelector = async ({
 					{
 						value: registry,
 					},
-					createElement(YourGames, {
-						projects: selectorRoute.useLoaderData(),
-					}),
+					createElement(
+						SelectorFailureBoundary,
+						null,
+						createElement(YourGames, {
+							projects: selectorRoute.useLoaderData(),
+						}),
+					),
 				),
 			),
 	});
@@ -174,7 +200,10 @@ export const renderSerapackSelector = async ({
 
 	const container = document.createElement("div");
 	document.body.append(container);
-	const root = createRoot(container);
+	const caughtFn = vi.fn();
+	const root = createRoot(container, {
+		onCaughtError: caughtFn,
+	});
 	roots.push(root);
 	await act(async () => {
 		root.render(
@@ -186,5 +215,6 @@ export const renderSerapackSelector = async ({
 	return {
 		container,
 		router,
+		caughtFn,
 	};
 };

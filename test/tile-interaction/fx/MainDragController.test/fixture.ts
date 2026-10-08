@@ -6,6 +6,7 @@ import { vi } from "vitest";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
+import type { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import {
@@ -36,11 +37,13 @@ const previewState = vi.hoisted(
 		kind: "ignored" | "move" | "reject" | "swap";
 		reads: number;
 		readsByActorId: Map<string, number>;
+		readPreviewFn: ((command: DropItemCommand) => readDropItemPreviewFx.Result) | null;
 	} => ({
 		actorKinds: new Map<string, "merge" | "move" | "reject" | "swap">(),
 		kind: "move",
 		reads: 0,
 		readsByActorId: new Map<string, number>(),
+		readPreviewFn: null,
 	}),
 );
 
@@ -58,8 +61,9 @@ vi.mock("~/game-cheat/fx/removeCheatItemFx", () => ({
 }));
 
 vi.mock("~/tile-interaction/fx/readTileDropPreviewFx", () => ({
-	readTileDropPreviewFx: ({ target }: { readonly target: DropItemCommand["target"] }) =>
+	readTileDropPreviewFx: (command: DropItemCommand) =>
 		Effect.sync(() => {
+			const { target } = command;
 			previewState.reads += 1;
 			const actorId =
 				target.kind === "slot" && target.occupant !== null ? target.occupant.itemId : null;
@@ -69,6 +73,7 @@ vi.mock("~/tile-interaction/fx/readTileDropPreviewFx", () => ({
 					(previewState.readsByActorId.get(actorId) ?? 0) + 1,
 				);
 			}
+			if (previewState.readPreviewFn !== null) return previewState.readPreviewFn(command);
 			return {
 				kind:
 					target.kind === "slot" && target.occupant !== null
@@ -168,6 +173,7 @@ export const mountController = ({
 	previewState.actorKinds.clear();
 	previewState.reads = 0;
 	previewState.readsByActorId.clear();
+	previewState.readPreviewFn = null;
 	removalState.remove.mockClear();
 	const stageContainer = new Container();
 	const stage = new FakeEmitter(stageContainer);
@@ -227,6 +233,7 @@ export const mountController = ({
 	const onActivate = vi.fn();
 	const onSettledDrop = vi.fn();
 	const reportCriticalFailureFn = vi.fn();
+	const dropFeedback = vi.fn();
 	const isPoseActive = vi.fn(() => false);
 	const isTraveling = vi.fn(() => false);
 	const releasePointerCapture = vi.fn();
@@ -365,7 +372,7 @@ export const mountController = ({
 							: null,
 				};
 			}),
-		renderDropFeedbackFx: () => Effect.void,
+		renderDropFeedbackFx: (target, kind) => Effect.sync(() => dropFeedback(target, kind)),
 		transientActorLayer,
 	} satisfies MainInteractionSurface;
 	const onRejectedDrop = vi.fn();
@@ -466,6 +473,7 @@ export const mountController = ({
 		controller,
 		dropPresentation,
 		dropSubmission,
+		dropFeedback,
 		dropTargetReads,
 		finishCursorGrab,
 		flushFrame,

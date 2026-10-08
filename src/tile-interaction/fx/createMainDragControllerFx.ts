@@ -636,6 +636,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		requestRefreshFx: Effect.gen(function* () {
 			const drag = activeDrag;
 			if (drag === null || drag.phase !== "dragging") return;
+			// Delivery leases can change empty-slot admission without revising either actor.
+			drag.previewSource = null;
 			yield* pointerSampler.scheduleFallbackFx({
 				pointerId: drag.pointerId,
 				x: drag.lastPointerX,

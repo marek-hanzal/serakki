@@ -13,7 +13,9 @@ import {
 import { DateTime } from "luxon";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Cause, Exit, Option } from "effect";
 
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { Game } from "~/installed-game/type/Game";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
@@ -56,6 +58,8 @@ export const GameSaveMenu = ({
 	const [open, setOpenFn] = useState(false);
 	const [saves, setSavesFn] = useState<readonly GameSaveStorage.Slot[]>();
 	const [error, setErrorFn] = useState<string>();
+	const [failureCause, setFailureCauseFn] = useState<Cause.Cause<unknown>>();
+	if (failureCause !== undefined) throw failureCause;
 	const { context, floatingStyles, refs } = useFloating({
 		open,
 		onOpenChange: setOpenFn,
@@ -81,14 +85,22 @@ export const GameSaveMenu = ({
 		let active = true;
 		setSavesFn(undefined);
 		setErrorFn(undefined);
-		void RendererRuntime.runPromise(game.listSavesFx).then(
-			(value) => {
-				if (active) setSavesFn(value);
-			},
-			(cause) => {
-				if (active) setErrorFn(cause instanceof Error ? cause.message : String(cause));
-			},
-		);
+		void RendererRuntime.runPromiseExit(game.listSavesFx).then((exit) => {
+			if (!active) return;
+			if (Exit.isSuccess(exit)) {
+				setSavesFn(exit.value);
+				return;
+			}
+			const failure = readExactCauseFailureFn(exit.cause);
+			if (Option.isSome(failure)) {
+				setErrorFn(
+					failure.value instanceof Error ? failure.value.message : String(failure.value),
+				);
+				return;
+			}
+			if (!Cause.hasInterruptsOnly(exit.cause)) game.failStopFn("ui", exit.cause);
+			setFailureCauseFn(exit.cause);
+		});
 		return () => {
 			active = false;
 		};

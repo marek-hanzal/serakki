@@ -63,10 +63,12 @@ export const useGameMenuActions = ({
 	const [commandResult, runCommandFn] = useAtom(commandAtom);
 	const [confirmingReset, setConfirmingResetFn] = useState(false);
 	const [navigationError, setNavigationErrorFn] = useState<unknown>();
+	const [navigationCause, setNavigationCauseFn] = useState<Cause.Cause<unknown>>();
 	const savePending = menu.activeAction === "save";
 	const saveAndExitPending = menu.activeAction === "save-and-exit";
 	const pending = menu.activeAction !== null || commandResult.waiting;
 	const actionDisabled = phase !== "open" || pending;
+	if (navigationCause !== undefined) throw navigationCause;
 	if (AsyncResult.isFailure(commandResult) && !commandResult.waiting) {
 		throw commandResult.cause;
 	}
@@ -163,9 +165,26 @@ export const useGameMenuActions = ({
 	const requestLoadFn = (slot: GameSaveSlotSchema.Type) =>
 		requestNavigationFn("load", async () => {
 			const owner = ownerRef.current;
-			const saves = await RendererRuntime.runPromise(game.listSavesFx);
+			const exit = await RendererRuntime.runPromiseExit(game.listSavesFx);
 			if (owner === null || ownerRef.current !== owner) return;
-			if (!saves.some((save) => save.slot === slot && save.savedAt !== null)) {
+			if (Exit.isFailure(exit)) {
+				const failure = readExactCauseFailureFn(exit.cause);
+				if (Option.isSome(failure)) {
+					setNavigationErrorFn(failure.value);
+					return;
+				}
+				if (!Cause.hasInterruptsOnly(exit.cause)) game.failStopFn("ui", exit.cause);
+				setNavigationCauseFn(exit.cause);
+				return;
+			}
+			if (!exit.value.some((save) => save.slot === slot && save.savedAt !== null)) {
+				setNavigationErrorFn(
+					new Error(
+						slot === "manual"
+							? "Manual save is unavailable."
+							: "Selected save is unavailable.",
+					),
+				);
 				return;
 			}
 			return navigateFn({

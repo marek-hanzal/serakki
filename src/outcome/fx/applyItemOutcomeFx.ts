@@ -8,6 +8,8 @@ import { applyPlacementPlanFn } from "~/item-placement/fn/applyPlacementPlanFn";
 import type { PlacementPlan } from "~/item-placement/type/PlacementPlan";
 import { planDropPlacementFx } from "~/item-placement/fx/planDropPlacementFx";
 import { planBestEffortDropPlacementFx } from "~/item-placement/fx/planBestEffortDropPlacementFx";
+import { assertDropPlacementCapacityFx } from "~/item-placement/fx/assertDropPlacementCapacityFx";
+import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 
 export namespace applyItemOutcomeFx {
 	export interface Props {
@@ -46,59 +48,63 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 					runtime,
 				});
 	}
-	const drops =
-		usesRandomBoardPlacement && drop.quantity > 1
-			? Array.from(
-					{
-						length: drop.quantity,
-					},
-					() => ({
-						...drop,
-						quantity: 1 as const,
-					}),
-				)
-			: [
-					drop,
-				];
-	const placement = yield* Effect.reduce(
-		drops,
-		(): ItemPlacementState => ({
-			draft: runtime,
-			results: [],
-			discarded: [],
-		}),
-		(state, resolvedDrop) =>
-			Effect.gen(function* () {
-				const props = {
-					drop: resolvedDrop,
-					origin: placementOrigin,
-					runtime: state.draft,
-				};
-				const planned =
-					overflow === "discard"
-						? yield* planBestEffortDropPlacementFx(props)
-						: {
-								plan: yield* planDropPlacementFx(props),
-								discarded: [],
-							};
-
-				const draft = applyPlacementPlanFn({
-					plan: planned.plan,
-					runtime: state.draft,
+	const placement: ItemPlacementState = {
+		draft: runtime,
+		results: [],
+		discarded: [],
+	};
+	let quantity = drop.quantity;
+	if (usesRandomBoardPlacement) {
+		const item = yield* resolveItemFx({
+			itemUid: drop.itemUid,
+		});
+		// Bound individual random origins by canonical Board capacity before any draws or IDs.
+		yield* assertDropPlacementCapacityFx({
+			drop,
+			item,
+			origin: placementOrigin,
+			runtime,
+		}).pipe(
+			Effect.catchTag("PlacementUnavailableError", (error) => {
+				if (overflow !== "discard") return Effect.fail(error);
+				return Effect.sync(() => {
+					quantity -= error.remainingQuantity;
+					placement.discarded.push({
+						itemUid: drop.itemUid,
+						quantity: error.remainingQuantity,
+						reason: error.reason,
+					});
 				});
-				return {
-					draft,
-					discarded: [
-						...state.discarded,
-						...planned.discarded,
-					],
-					results: [
-						...state.results,
-						planned.plan,
-					],
-				};
 			}),
-	);
+		);
+	}
+	const resolvedDrop = usesRandomBoardPlacement
+		? {
+				...drop,
+				quantity: 1,
+			}
+		: drop;
+	while (quantity > 0) {
+		const props = {
+			drop: resolvedDrop,
+			origin: placementOrigin,
+			runtime: placement.draft,
+		};
+		const planned =
+			overflow === "discard"
+				? yield* planBestEffortDropPlacementFx(props)
+				: {
+						plan: yield* planDropPlacementFx(props),
+						discarded: [],
+					};
+		placement.draft = applyPlacementPlanFn({
+			plan: planned.plan,
+			runtime: placement.draft,
+		});
+		placement.results.push(planned.plan);
+		placement.discarded.push(...planned.discarded);
+		quantity -= resolvedDrop.quantity;
+	}
 
 	return [
 		{

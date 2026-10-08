@@ -19,9 +19,18 @@ describe("applyProjectFormDraftFn", () => {
 			template.uid === "first"
 				? {
 						...template,
-						title: "Local template",
+						board: [
+							{
+								itemUid: "water",
+								x: 2,
+								y: 2,
+							},
+						],
 					}
-				: template,
+				: {
+						...template,
+						title: "Local template",
+					},
 		);
 		const canonical = serializeGameConfigFn(boardSpaceProject.config);
 		canonical.meta = {
@@ -50,6 +59,15 @@ describe("applyProjectFormDraftFn", () => {
 			...(canonical.templates ?? []).map((template) => ({
 				...template,
 				title: `Agent ${template.uid}`,
+				width: template.width + 1,
+				height: template.height + 1,
+				board: [
+					{
+						itemUid: "water",
+						x: 0,
+						y: 1,
+					},
+				],
 			})),
 			{
 				uid: "third",
@@ -101,23 +119,39 @@ describe("applyProjectFormDraftFn", () => {
 			"avatar-02": "agent-avatar-two",
 		});
 		expect(result.config.items.water?.title).toBe("Agent item");
-		expect(
-			result.config.templates?.map(({ uid, title }) => ({
-				uid,
-				title,
-			})),
-		).toEqual([
+		expect(result.config.templates).toEqual([
 			{
 				uid: "first",
-				title: "Local template",
+				title: "Agent first",
+				width: 4,
+				height: 4,
+				board: [
+					{
+						itemUid: "water",
+						x: 2,
+						y: 2,
+					},
+				],
 			},
 			{
 				uid: "second",
-				title: "Agent second",
+				title: "Local template",
+				width: 5,
+				height: 3,
+				board: [
+					{
+						itemUid: "water",
+						x: 0,
+						y: 1,
+					},
+				],
 			},
 			{
 				uid: "third",
 				title: "Agent added",
+				width: 2,
+				height: 2,
+				board: [],
 			},
 		]);
 		expect(result.config.start).toEqual({

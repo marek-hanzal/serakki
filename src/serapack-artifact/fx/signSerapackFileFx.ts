@@ -96,7 +96,9 @@ export const signSerapackFileFx = Effect.fn("signSerapackFileFx")(function* ({
 					}),
 				);
 			const payloadEnd = layout.payloadOffset + layout.payloadLength;
-			yield* writeProofFx(serapackPath, payloadEnd, proof);
+			yield* writeProofFx(serapackPath, payloadEnd, proof)
+				// Keep the artifact lock until the accepted native writer has closed.
+				.pipe(Effect.uninterruptible);
 			return payloadEnd + proof.byteLength;
 		}),
 	);

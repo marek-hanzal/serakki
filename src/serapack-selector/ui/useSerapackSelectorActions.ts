@@ -1,7 +1,9 @@
 import { useAtomSet } from "@effect/atom-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Exit, Option, type Cause } from "effect";
 
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { selectSerapackImportFileAtom } from "~/serapack-selector/atom/selectSerapackImportFileAtom";
 import { importSerapackFileAtom } from "~/serapack-selector/atom/importSerapackFileAtom";
 import { openUserSerapackDirectoryAtom } from "~/serapack-selector/atom/openUserSerapackDirectoryAtom";
@@ -19,7 +21,7 @@ export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) =
 	// Promise-mode command results are atom-wide, so the selector claims one exclusive action
 	// before invoking a setter and owns the complete awaited catalog or storage action.
 	const selectFileFn = useAtomSet(selectSerapackImportFileAtom, {
-		mode: "promise",
+		mode: "promiseExit",
 	});
 	const importFileFn = useAtomSet(importSerapackFileAtom, {
 		mode: "promise",
@@ -31,7 +33,7 @@ export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) =
 		mode: "promise",
 	});
 	const openUserDirectoryFn = useAtomSet(openUserSerapackDirectoryAtom, {
-		mode: "promise",
+		mode: "promiseExit",
 	});
 	const navigateFn = useNavigate();
 	const router = useRouter();
@@ -39,7 +41,16 @@ export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) =
 	const importSequenceRef = useRef(0);
 	const [importCard, setImportCardFn] = useState<useSerapackSelectorActions.ImportCard>(null);
 	const [actionError, setActionErrorFn] = useState<unknown>();
+	const [actionCause, setActionCauseFn] = useState<Cause.Cause<unknown>>();
 	const { active, claimFn, releaseFn } = useExclusiveAction<ActiveAction>();
+	if (actionCause !== undefined) throw actionCause;
+
+	const settleAuxiliaryFailureFn = useCallback((cause: Cause.Cause<unknown>) => {
+		if (!mountedRef.current) return;
+		const failure = readExactCauseFailureFn(cause);
+		if (Option.isSome(failure)) setActionErrorFn(failure.value);
+		else setActionCauseFn(cause);
+	}, []);
 
 	useEffect(() => {
 		mountedRef.current = true;
@@ -88,7 +99,12 @@ export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) =
 		}
 		setActionErrorFn(undefined);
 		try {
-			const sourcePath = await selectFileFn(undefined);
+			const selection = await selectFileFn(undefined);
+			if (Exit.isFailure(selection)) {
+				settleAuxiliaryFailureFn(selection.cause);
+				return;
+			}
+			const sourcePath = selection.value;
 			if (sourcePath === null || !mountedRef.current) return;
 			const sequence = ++importSequenceRef.current;
 			setImportCardFn({
@@ -120,6 +136,7 @@ export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) =
 		externallyBlocked,
 		importFileFn,
 		selectFileFn,
+		settleAuxiliaryFailureFn,
 		releaseFn,
 		state,
 	]);
@@ -164,10 +181,15 @@ export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) =
 	);
 
 	const openSerapackDirectoryFn = useCallback(
-		() => runBusyActionFn("open-directory", () => openUserDirectoryFn()),
+		() =>
+			runBusyActionFn("open-directory", async () => {
+				const exit = await openUserDirectoryFn();
+				if (Exit.isFailure(exit)) settleAuxiliaryFailureFn(exit.cause);
+			}),
 		[
 			openUserDirectoryFn,
 			runBusyActionFn,
+			settleAuxiliaryFailureFn,
 		],
 	);
 

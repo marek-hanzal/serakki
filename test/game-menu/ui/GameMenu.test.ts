@@ -12,8 +12,8 @@ import {
 	Outlet,
 	RouterProvider,
 } from "@tanstack/react-router";
-import { Effect } from "effect";
-import { act, createElement, useSyncExternalStore } from "react";
+import { Cause, Effect, Exit } from "effect";
+import { act, Component, createElement, type PropsWithChildren, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi, beforeAll, afterAll } from "vitest";
 
@@ -27,6 +27,8 @@ import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransi
 import { motionTestRuntime } from "~test/ui/support/motionReactMock";
 import { testGameRead } from "~test/support/testGameRead";
 import { testGameRuntime } from "~test/support/testGameRuntime";
+import { createTestGameSession } from "~test/support/createTestGameSession";
+import type { GameSession } from "~/game-session/type/GameSession";
 
 vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
 
@@ -50,7 +52,27 @@ const deferred = () => {
 };
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
+const sessions: GameSession[] = [];
 const viewTransitionStartPhases: Array<string | null> = [];
+
+class MenuFailureBoundary extends Component<
+	PropsWithChildren,
+	{
+		failed: boolean;
+	}
+> {
+	state = {
+		failed: false,
+	};
+	static getDerivedStateFromError() {
+		return {
+			failed: true,
+		};
+	}
+	render() {
+		return this.state.failed ? null : this.props.children;
+	}
+}
 
 const gameSnapshots = {
 	disabled: {
@@ -110,6 +132,20 @@ const createGame = (
 	subscribeEventsFn: () => () => undefined,
 });
 
+const createLiveGameFn = async (listSavesFx: Game["listSavesFx"]): Promise<Game> => {
+	const game = createGame();
+	const session = await createTestGameSession({
+		config: game.config,
+		tickIntervalMs: 60_000,
+	});
+	sessions.push(session);
+	return {
+		...game,
+		...session,
+		listSavesFx,
+	};
+};
+
 beforeEach(() => {
 	motionTestRuntime.reset();
 	motionTestRuntime.autoComplete = false;
@@ -152,6 +188,7 @@ afterEach(async () => {
 	await act(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
+	for (const session of sessions.splice(0)) await Effect.runPromise(session.disposeWithoutSaveFx);
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
 	document.body.replaceChildren();
@@ -177,26 +214,43 @@ const renderMenu = async ({
 			waitUntilVisibleFn: () => Promise.resolve(performance.now()),
 		},
 	});
-	let menuMounted = true;
+	let menuSnapshot = {
+		mounted: true,
+		game,
+	};
 	const menuMountListeners = new Set<() => void>();
 	const setMenuMounted = (mounted: boolean) => {
-		if (menuMounted === mounted) return;
-		menuMounted = mounted;
+		if (menuSnapshot.mounted === mounted) return;
+		menuSnapshot = {
+			...menuSnapshot,
+			mounted,
+		};
+		for (const listener of Array.from(menuMountListeners)) listener();
+	};
+	const setGameFn = (nextGame: Game) => {
+		menuSnapshot = {
+			...menuSnapshot,
+			game: nextGame,
+		};
 		for (const listener of Array.from(menuMountListeners)) listener();
 	};
 	const GameMenuMount = () => {
-		const mounted = useSyncExternalStore(
+		const snapshot = useSyncExternalStore(
 			(listener) => {
 				menuMountListeners.add(listener);
 				return () => menuMountListeners.delete(listener);
 			},
-			() => menuMounted,
-			() => menuMounted,
+			() => menuSnapshot,
+			() => menuSnapshot,
 		);
-		return mounted
-			? createElement(GameMenu, {
-					game,
-				})
+		return snapshot.mounted
+			? createElement(
+					MenuFailureBoundary,
+					null,
+					createElement(GameMenu, {
+						game: snapshot.game,
+					}),
+				)
 			: null;
 	};
 	const GamePage = () =>
@@ -284,7 +338,10 @@ const renderMenu = async ({
 		}),
 	});
 	await router.load();
-	const root = createRoot(container);
+	const caughtFn = vi.fn();
+	const root = createRoot(container, {
+		onCaughtError: caughtFn,
+	});
 	roots.push(root);
 	await act(async () => {
 		root.render(
@@ -297,6 +354,8 @@ const renderMenu = async ({
 		container,
 		router,
 		setMenuMounted,
+		setGameFn,
+		caughtFn,
 	};
 };
 
@@ -416,13 +475,11 @@ describe("GameMenu", () => {
 		});
 	});
 
-	it("silently keeps the game running when quick-load has no manual save", async () => {
+	it("reports an absent manual save and keeps the exact game running without navigation", async () => {
 		const readSavesFn = vi.fn(() => []);
+		const game = await createLiveGameFn(Effect.sync(readSavesFn));
 		const { container, router } = await renderMenu({
-			game: {
-				...createGame(),
-				listSavesFx: Effect.sync(readSavesFn),
-			},
+			game,
 		});
 		await act(async () => {
 			window.dispatchEvent(
@@ -437,9 +494,208 @@ describe("GameMenu", () => {
 		await act(async () => {
 			await Promise.resolve();
 		});
-		expect(container.querySelector('[data-ui="GameSaveNotice"]')).toBeNull();
+		expect(container.querySelector('[data-ui="GameSaveNotice"]')?.textContent).toContain(
+			"Manual save is unavailable.",
+		);
 		expect(router.state.location.pathname).toBe("/game/package:menu/board");
 		expect(container.querySelector('[data-ui="GameMenu"]')).toBeNull();
+		expect(game.getFatalErrorFn()).toBeNull();
+		expect(await Effect.runPromise(game.runFx(Effect.succeed("running")))).toBe("running");
+	});
+
+	it("keeps a sole typed save lookup failure recoverable at the mounted quick-load action", async () => {
+		const game = await createLiveGameFn(Effect.fail(new Error("Save storage unavailable")));
+		const { container, router, caughtFn } = await renderMenu({
+			game,
+		});
+		await act(async () =>
+			window.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "F9",
+					cancelable: true,
+				}),
+			),
+		);
+		expect(container.querySelector('[data-ui="GameSaveNotice"]')?.textContent).toContain(
+			"Save storage unavailable",
+		);
+		expect(caughtFn).not.toHaveBeenCalled();
+		expect(game.getFatalErrorFn()).toBeNull();
+		expect(router.state.location.pathname).toBe("/game/package:menu/board");
+		expect(await Effect.runPromise(game.runFx(Effect.succeed("running")))).toBe("running");
+	});
+
+	it.each([
+		[
+			"defect",
+			Cause.die(new Error("Save lookup defect")),
+		],
+		[
+			"composite failures",
+			Cause.combine(Cause.fail("first"), Cause.fail("second")),
+		],
+		[
+			"failure with interruption",
+			Cause.combine(Cause.fail("failed"), Cause.interrupt()),
+		],
+	] as const)(
+		"fail-stops the exact Game and raises the original %s Cause at mounted quick-load",
+		async (_name, cause) => {
+			const game = await createLiveGameFn(Effect.failCause(cause));
+			const failStopFn = vi.spyOn(game, "failStopFn");
+			const { container, router, caughtFn } = await renderMenu({
+				game,
+			});
+			await act(async () =>
+				window.dispatchEvent(
+					new KeyboardEvent("keydown", {
+						key: "F9",
+						cancelable: true,
+					}),
+				),
+			);
+			expect(failStopFn).toHaveBeenCalledExactlyOnceWith("ui", cause);
+			expect(game.getFatalErrorFn()?.cause).toBe(cause);
+			expect(caughtFn).toHaveBeenCalledOnce();
+			expect(caughtFn.mock.calls[0][0]).toBe(cause);
+			expect(container.querySelector('[data-ui="GameSaveNotice"]')).toBeNull();
+			expect(router.state.location.pathname).toBe("/game/package:menu/board");
+			const exit = await Effect.runPromiseExit(game.runFx(Effect.succeed("running")));
+			expect(Exit.isFailure(exit)).toBe(true);
+		},
+	);
+
+	it("preserves a pure quick-load interruption as lifecycle without fail-stop or recoverable notice", async () => {
+		const cause = Cause.interrupt();
+		const game = await createLiveGameFn(Effect.failCause(cause));
+		const failStopFn = vi.spyOn(game, "failStopFn");
+		const { container, router, caughtFn } = await renderMenu({
+			game,
+		});
+		await act(async () =>
+			window.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "F9",
+					cancelable: true,
+				}),
+			),
+		);
+		expect(caughtFn).toHaveBeenCalledOnce();
+		expect(caughtFn.mock.calls[0][0]).toBe(cause);
+		expect(failStopFn).not.toHaveBeenCalled();
+		expect(game.getFatalErrorFn()).toBeNull();
+		expect(container.querySelector('[data-ui="GameSaveNotice"]')).toBeNull();
+		expect(router.state.location.pathname).toBe("/game/package:menu/board");
+	});
+
+	it("keeps a sole typed lookup failure recoverable in the mounted save picker", async () => {
+		const game = await createLiveGameFn(Effect.fail(new Error("Save storage unavailable")));
+		const { container, caughtFn } = await renderMenu({
+			game,
+		});
+		await openMenu(container);
+		await act(async () => buttonByText(container, "Load").click());
+		expect(document.querySelector('[data-ui="GameSaveMenu"]')?.textContent).toContain(
+			"Save storage unavailable",
+		);
+		expect(caughtFn).not.toHaveBeenCalled();
+		expect(game.getFatalErrorFn()).toBeNull();
+		expect(await Effect.runPromise(game.runFx(Effect.succeed("running")))).toBe("running");
+	});
+
+	it.each([
+		[
+			"defect",
+			Cause.die(new Error("Save picker defect")),
+			true,
+		],
+		[
+			"composite failures",
+			Cause.combine(Cause.fail("first"), Cause.fail("second")),
+			true,
+		],
+		[
+			"failure with interruption",
+			Cause.combine(Cause.fail("failed"), Cause.interrupt()),
+			true,
+		],
+		[
+			"pure interruption",
+			Cause.interrupt(),
+			false,
+		],
+	] as const)(
+		"raises the original %s Cause in the mounted save picker with exact lifecycle handling",
+		async (_name, cause, fatal) => {
+			const game = await createLiveGameFn(Effect.failCause(cause));
+			const failStopFn = vi.spyOn(game, "failStopFn");
+			const { container, caughtFn } = await renderMenu({
+				game,
+			});
+			await openMenu(container);
+			await act(async () => buttonByText(container, "Load").click());
+			expect(caughtFn).toHaveBeenCalledOnce();
+			expect(caughtFn.mock.calls[0][0]).toBe(cause);
+			expect(document.querySelector('[data-ui="GameSaveMenu"]')).toBeNull();
+			if (fatal) {
+				expect(failStopFn).toHaveBeenCalledExactlyOnceWith("ui", cause);
+				expect(game.getFatalErrorFn()?.cause).toBe(cause);
+				expect(Exit.isFailure(await Effect.runPromiseExit(game.runFx(Effect.void)))).toBe(
+					true,
+				);
+			} else {
+				expect(failStopFn).not.toHaveBeenCalled();
+				expect(game.getFatalErrorFn()).toBeNull();
+			}
+		},
+	);
+
+	it.each([
+		"close",
+		"reopen",
+		"replace Game",
+	] as const)("suppresses a stale save picker defect after %s", async (retirement) => {
+		const gate = deferred();
+		const cause = Cause.die(new Error("Stale picker lookup"));
+		let reads = 0;
+		const available = [
+			{
+				slot: "manual" as const,
+				savedAt: 1_700_000_000_000,
+			},
+		];
+		const game = await createLiveGameFn(
+			Effect.suspend(() => {
+				reads += 1;
+				return reads === 1
+					? Effect.promise(() => gate.promise).pipe(
+							Effect.andThen(Effect.failCause(cause)),
+						)
+					: Effect.succeed(available);
+			}),
+		);
+		const nextGame = await createLiveGameFn(Effect.succeed(available));
+		const { container, caughtFn, setGameFn } = await renderMenu({
+			game,
+		});
+		await openMenu(container);
+		await act(async () => buttonByText(container, "Load").click());
+		if (retirement === "replace Game") await act(async () => setGameFn(nextGame));
+		else {
+			await act(async () => buttonByText(container, "Load").click());
+			if (retirement === "reopen")
+				await act(async () => buttonByText(container, "Load").click());
+		}
+		await act(async () => {
+			gate.resolve();
+			await gate.promise;
+		});
+		expect(caughtFn).not.toHaveBeenCalled();
+		expect(game.getFatalErrorFn()).toBeNull();
+		expect(nextGame.getFatalErrorFn()).toBeNull();
+		const picker = document.querySelector('[data-ui="GameSaveMenu"]');
+		if (retirement === "close") expect(picker).toBeNull();
+		else expect(picker?.querySelector("button")?.disabled).toBe(false);
 	});
 
 	it("does not navigate after an in-flight save lookup outlives its menu owner", async () => {
