@@ -642,7 +642,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					},
 					{
 						instructions:
-							"Every project tool targets only the project currently open in the Serakki editor. Read knowledge before non-trivial content authoring or reasoning about combined game systems; use schema_json for exact data shapes. Tools without a format suffix return concise formatted text. Tools ending in _json return one valid JSON document; plural names hold multiple results with shared metadata. No JSONL tools are exposed. Structurally large create and edit inputs are serialized JSON strings: retrieve the exact schema named by their tool description through schema_json with optional resolveDepth (0–2) to inline registered references. Remaining $refs can be read through schema_json again. Create and edit tools persist canonical saved editor state. For board templates, start with template_collection, then template_detail (text) or template_json (canonical JSON); use focused template mutations instead of replacing the project templates array.",
+							"Every project tool targets only the project currently open in the Serakki editor. Read knowledge before non-trivial content authoring or reasoning about combined game systems; use schema for concise field and constraint inspection, and schema_json for exact data shapes. Tools without a format suffix return concise formatted text. Tools ending in _json return one valid JSON document; plural names hold multiple results with shared metadata. No JSONL tools are exposed. Structurally large create and edit inputs are serialized JSON strings: retrieve the exact schema named by their tool description through schema_json with optional resolveDepth (0–2) to inline registered references. Remaining $refs can be read through schema_json again. Create and edit tools persist canonical saved editor state. For board templates, start with template_collection, then template_detail (text) or template_json (canonical JSON); use focused template mutations instead of replacing the project templates array.",
 					},
 				);
 				const readProjectFx = () => readCurrentProjectFx(readProjectContextFn);
@@ -938,6 +938,19 @@ export const createServerFx = Effect.fn("createServerFx")(
 							Effect.promise(
 								async () => (await import("../knowledge.md?raw")).default,
 							),
+						),
+				);
+				server.registerTool(
+					"schema",
+					{
+						annotations: EditorToolAnnotations.readOnly,
+						description:
+							"Read a concise text overview of one registered JSON Schema. Uses the same id, RFC 6901 pointer and resolveDepth (0–2) as schema_json: select before expanding references, without following $ref during lookup. Shows fields, local required/optional labels, defaults, constraints and conditional branches; annotations and unrecognized keywords retain their literal JSON. Field labels reflect only that object's required list; combinations and conditions can add requirements. A selected fragment omits parent constraints. Reference IDs remain complete for subsequent reads. Both the resolved source JSON and text response are limited to 64 KiB; select a smaller fragment or lower resolveDepth on overflow. Use schema_json for the exact JSON document. No open project is required.",
+						inputSchema: SchemaJsonInputSchema,
+					},
+					async ({ id, resolveDepth, pointer }) =>
+						runToolFn(
+							readSchemaDetailTextFx(schemas, id, resolveDepth, pointer, "text"),
 						),
 				);
 				server.registerTool(

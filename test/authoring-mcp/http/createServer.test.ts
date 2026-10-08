@@ -35,6 +35,7 @@ describe("editor MCP server", () => {
 			"runtime_instances_json",
 			"line_status",
 			"knowledge",
+			"schema",
 			"schema_json",
 			"create_item",
 			"edit_item",
@@ -178,6 +179,7 @@ describe("editor MCP server", () => {
 			.filter(({ name }) => !jsonInputToolNames.has(name))
 			.forEach(({ inputSchema, name }) => {
 				const expectedId = match(name)
+					.with("schema", () => "urn:serakki:schema:mcp:schema-json-input")
 					.with(
 						"template_detail",
 						"template_json",

@@ -10,6 +10,7 @@ For instance, a central objective could be represented by an Item with a finite 
 
 # MCP Authoring Workflow
 
+- Start with `schema({ id, resolveDepth: 0 })` for concise fields, defaults and constraints. Use `schema_json` for exact JSON shapes.
 - Add `pointer: "/properties/input/items"` to read only that part of the original schema before expansion. Pointer lookup does not follow `$ref`; fragments omit parent constraints. Read the original schema for complete admission rules.
 
 Read the current project revision before editing, use focused Item, Line, and Template tools, and consult `schema_json` for exact write shapes. For Board authoring, find a Template with `template_collection`, inspect its map and free cells with `template_detail`, edit individual placements with `edit_template_cells`, and assign a starting Template with `set_start_space`. A stale revision requires a fresh read.
