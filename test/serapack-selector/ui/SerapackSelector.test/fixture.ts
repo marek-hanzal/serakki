@@ -32,6 +32,8 @@ import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
 import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
 import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
 import { YourGames } from "~/serapack-selector/ui/YourGames";
+import { Route as EditorProjectRoute } from "~/@routes/editor/$projectId";
+import { Route as LoadGameRoute } from "~/@routes/action/load-game/$packageId";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -176,11 +178,21 @@ export const renderSerapackSelector = async ({
 	const loadRoute = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/action/load-game/$packageId",
+		params: LoadGameRoute.options.params,
 		component: () => createElement("p", null, "Load destination"),
 	});
-	const editorRoute = createRoute({
+	const editorParentRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId/editor/items/list",
+		path: "/editor",
+	});
+	const editorProjectRoute = createRoute({
+		getParentRoute: () => editorParentRoute,
+		path: "/$projectId",
+		params: EditorProjectRoute.options.params,
+	});
+	const editorRoute = createRoute({
+		getParentRoute: () => editorProjectRoute,
+		path: "/editor/items/list",
 		component: () => createElement("p", null, "Editor destination"),
 	});
 	const router = createRouter({
@@ -188,7 +200,11 @@ export const renderSerapackSelector = async ({
 			selectorRoute,
 			mainMenuRoute,
 			loadRoute,
-			editorRoute,
+			editorParentRoute.addChildren([
+				editorProjectRoute.addChildren([
+					editorRoute,
+				]),
+			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [

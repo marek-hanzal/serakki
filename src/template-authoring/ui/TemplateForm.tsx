@@ -9,6 +9,7 @@ import { EditorTextControl, EditorNumberControl } from "~/editor-control/ui/Edit
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useTemplateFormController } from "~/template-authoring/ui/useTemplateFormController";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import { SizeSchema } from "~/item-location/schema/SizeSchema";
 
 export const TemplateForm = ({
 	template,
@@ -35,6 +36,10 @@ export const TemplateForm = ({
 	});
 	const { project, value, setValueFn, touchFieldFn, dirty, saving, saveFn, error, issues } =
 		controller;
+	const dimensions = SizeSchema.safeParse({
+		width: value.width,
+		height: value.height,
+	});
 	const fieldErrorFn = (name: string) => issues.find((issue) => issue.path[0] === name)?.message;
 	if (controller.missing && !controller.retainDraft)
 		return <p>{translator.textFn("Template not found.")}</p>;
@@ -45,23 +50,34 @@ export const TemplateForm = ({
 				<TemplateSectionBar
 					section={section}
 					projectId={project.projectId}
-					templateUid={template?.uid ?? "new"}
-					destination="form"
+					{...(template === undefined
+						? {
+								destination: "new" as const,
+							}
+						: {
+								destination: "form" as const,
+								templateUid: template.uid,
+							})}
 				/>
 			}
 			leading={
-				<EditorHistoryBackButton
-					to={
-						template === undefined
-							? "/editor/$projectId/templates"
-							: "/editor/$projectId/templates/$templateUid/detail/$sectionId"
-					}
-					params={{
-						projectId: project.projectId,
-						templateUid: template?.uid ?? "new",
-						sectionId: section,
-					}}
-				/>
+				template === undefined ? (
+					<EditorHistoryBackButton
+						to="/editor/$projectId/templates"
+						params={{
+							projectId: project.projectId,
+						}}
+					/>
+				) : (
+					<EditorHistoryBackButton
+						to="/editor/$projectId/templates/$templateUid/detail/$sectionId"
+						params={{
+							projectId: project.projectId,
+							templateUid: template.uid,
+							sectionId: section,
+						}}
+					/>
+				)
 			}
 			title={
 				<h1 className="text-xl font-semibold">
@@ -127,7 +143,6 @@ export const TemplateForm = ({
 									label={translator.textFn("Width")}
 									value={value.width}
 									min={1}
-									max={42}
 									error={fieldErrorFn("width")}
 									onChangeFn={(width) => {
 										touchFieldFn("width");
@@ -141,7 +156,6 @@ export const TemplateForm = ({
 									label={translator.textFn("Height")}
 									value={value.height}
 									min={1}
-									max={42}
 									error={fieldErrorFn("height")}
 									onChangeFn={(height) => {
 										touchFieldFn("height");
@@ -158,17 +172,12 @@ export const TemplateForm = ({
 							{fieldErrorFn("board") === undefined ? null : (
 								<p className="text-danger">{fieldErrorFn("board")}</p>
 							)}
-							{Number.isInteger(value.width) &&
-							value.width > 0 &&
-							value.width <= 42 &&
-							Number.isInteger(value.height) &&
-							value.height > 0 &&
-							value.height <= 42 ? (
+							{dimensions.success ? (
 								<BoardGrid
 									mode="edit"
 									cells={value.board}
-									width={value.width}
-									height={value.height}
+									width={dimensions.data.width}
+									height={dimensions.data.height}
 									onCellsChangeFn={(board) => {
 										touchFieldFn("board");
 										setValueFn({

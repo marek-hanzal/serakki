@@ -1,3 +1,6 @@
+import { Result } from "effect";
+import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
+import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
 import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
 
 import { z } from "zod";
@@ -33,6 +36,17 @@ const loadGameRouteFx = Effect.fn("loadGameRouteFx")((packageId: string) =>
  * here, preventing two live resources from overlapping.
  */
 export const Route = createFileRoute("/action/load-game/$packageId")({
+	params: {
+		parse: ({ packageId }) => ({
+			packageId: Result.getOrThrowWith(
+				decodeRouteIdFn(packageId),
+				(message) => new Error(message),
+			),
+		}),
+		stringify: ({ packageId }) => ({
+			packageId: encodeRouteIdFn(packageId),
+		}),
+	},
 	validateSearch: z.object({
 		newGame: z.boolean().optional(),
 	}),

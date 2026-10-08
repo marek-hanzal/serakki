@@ -2,7 +2,7 @@ import type { lineRuleFx } from "~/production-line/fx/lineRuleFx";
 import { Effect, Option } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { TimeSchema } from "~/game-value/schema/TimeSchema";
+import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { resolveInputRunFx } from "~/production-input/fx/resolveInputRunFx";
 import type { InputRun } from "~/production-input/type/InputRun";
 import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
@@ -41,9 +41,10 @@ const planLineRunFn = ({
 	readonly input: readonly InputRun.Resolution[];
 	readonly lineUid: IdSchema.Type;
 	readonly ownerItemId: IdSchema.Type;
-	readonly runtimeMs: TimeSchema.Type;
+	readonly runtimeMs: TimeSchema.Type | undefined;
 }) => {
-	if (!enable || input.some(({ resolution }) => !resolution.ready)) return undefined;
+	if (runtimeMs === undefined || !enable || input.some(({ resolution }) => !resolution.ready))
+		return undefined;
 
 	const inputPlans: InputRun.Plan[] = [];
 	for (const { plan } of input) {
@@ -80,10 +81,10 @@ const resolveLineRuntimeFn = ({
 		0,
 	);
 
-	return Math.max(
-		0,
-		Math.ceil(line.runtimeMs * multiplier + adjustmentMs),
-	) satisfies TimeSchema.Type;
+	const runtimeMs = Math.max(0, Math.ceil(line.runtimeMs * multiplier + adjustmentMs));
+	// Authored operands are valid independently; their active combination may exceed time's range.
+	const parsed = TimeSchema.safeParse(runtimeMs);
+	return parsed.success ? parsed.data : undefined;
 };
 
 /**

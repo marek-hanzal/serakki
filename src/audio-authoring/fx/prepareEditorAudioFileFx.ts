@@ -1,10 +1,9 @@
 import { Effect, Option } from "effect";
 
-import { optimizeOggOpusResourceFileFx } from "~/game-config-resource/fx/optimizeOggOpusResourceFileFx";
 import { validateOggOpusFileFx } from "~/game-config-resource/fx/validateOggOpusFileFx";
 import { transcodeAudioResourceFileFx } from "~/game-config-resource/fx/transcodeAudioResourceFileFx";
 
-/** Produces canonical Ogg/Opus while trimming only detected silent edges through FFmpeg. */
+/** Keeps canonical Ogg/Opus unchanged; only conversion needs FFmpeg and trims silent edges. */
 export const prepareEditorAudioFileFx = Effect.fn("prepareEditorAudioFileFx")(function* ({
 	uid,
 	source,
@@ -16,10 +15,9 @@ export const prepareEditorAudioFileFx = Effect.fn("prepareEditorAudioFileFx")(fu
 }) {
 	const canonical = yield* validateOggOpusFileFx(source, uid).pipe(Effect.option);
 	if (Option.isSome(canonical)) {
-		const optimized = yield* optimizeOggOpusResourceFileFx(source, target, uid);
 		return {
-			path: optimized.path,
-			size: optimized.optimizedBytes,
+			path: source,
+			size: canonical.value,
 		};
 	}
 	yield* transcodeAudioResourceFileFx({

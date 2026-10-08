@@ -18,7 +18,8 @@ export namespace LineRun {
 		readonly show: boolean;
 		readonly enable: boolean;
 		readonly rules: ReadonlyArray<lineRuleFx.Result>;
-		readonly runtimeMs: TimeSchema.Type;
+		/** Absent when the active rule combination cannot produce a canonical whole time. */
+		readonly runtimeMs: TimeSchema.Type | undefined;
 		readonly input: readonly InputRun.Resolution[];
 		readonly ready: boolean;
 		readonly plan?: Plan;

@@ -13,7 +13,7 @@ export const readProjectResourceUrlFn = ({
 	version,
 }: readProjectResourceUrlFn.Props): string =>
 	`serakki://app/editor/resource?${new URLSearchParams({
-		projectId,
-		resourceUid,
+		projectId: JSON.stringify(projectId),
+		resourceUid: JSON.stringify(resourceUid),
 		version,
 	})}`;

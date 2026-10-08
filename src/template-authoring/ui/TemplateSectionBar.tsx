@@ -9,18 +9,23 @@ import { LinkButtonLink } from "~/ui/ui/LinkButton";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 
-export const TemplateSectionBar = ({
-	actions,
-	projectId,
-	templateUid,
-	destination,
-}: {
+type TemplateSectionBarProps = {
 	readonly actions?: ReactNode;
 	readonly projectId: string;
-	readonly templateUid: string;
 	readonly section: "general" | "board" | "delete";
-	readonly destination: "detail" | "form";
-}) => {
+} & (
+	| {
+			readonly destination: "new";
+			readonly templateUid?: never;
+	  }
+	| {
+			readonly destination: "detail" | "form";
+			readonly templateUid: string;
+	  }
+);
+
+export const TemplateSectionBar = (props: TemplateSectionBarProps) => {
+	const { actions, projectId, destination } = props;
 	const translator = useTranslator();
 	const navigateFn = useNavigate();
 	const options = [
@@ -44,18 +49,31 @@ export const TemplateSectionBar = ({
 				]
 			: []),
 	];
-	const to =
-		destination === "detail"
-			? "/editor/$projectId/templates/$templateUid/detail/$sectionId"
-			: "/editor/$projectId/templates/$templateUid/form/$sectionId";
+	const navigation =
+		props.destination === "new"
+			? {
+					to: "/editor/$projectId/templates/new/$sectionId" as const,
+					params: {
+						projectId,
+					},
+				}
+			: {
+					to:
+						props.destination === "detail"
+							? ("/editor/$projectId/templates/$templateUid/detail/$sectionId" as const)
+							: ("/editor/$projectId/templates/$templateUid/form/$sectionId" as const),
+					params: {
+						projectId,
+						templateUid: props.templateUid,
+					},
+				};
 	useSectionShortcuts({
 		options,
 		onSelectFn: (option) => {
 			void navigateFn({
-				to,
+				to: navigation.to,
 				params: {
-					projectId,
-					templateUid,
+					...navigation.params,
 					sectionId: option.value,
 				},
 			});
@@ -74,10 +92,9 @@ export const TemplateSectionBar = ({
 			{options.map((option) => (
 				<LinkButtonLink
 					key={option.value}
-					to={to}
+					to={navigation.to}
 					params={{
-						projectId,
-						templateUid,
+						...navigation.params,
 						sectionId: option.value,
 					}}
 					activeOptions={{

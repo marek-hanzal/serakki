@@ -196,12 +196,17 @@ it("lets a pristine deleted template disappear and never seeds an unknown existi
 	await fixture.publishFn(projectFn(2, []));
 	expect(fixture.host.querySelector('[data-ui="TemplateForm"]')).toBeNull();
 	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
-	await act(async () =>
-		fixture?.router.navigate({
-			href: "/editor/template-publication/templates/unknown/form/general",
-		}),
-	);
-	expect(fixture.host.querySelector('[data-ui="TemplateForm"]')).toBeNull();
+	for (const templateUid of [
+		"unknown",
+		"new",
+	]) {
+		await act(async () =>
+			fixture?.router.navigate({
+				href: `/editor/template-publication/templates/${templateUid}/form/general`,
+			}),
+		);
+		expect(fixture.host.querySelector('[data-ui="TemplateForm"]')).toBeNull();
+	}
 	expect(fixture.replaceConfigFn).not.toHaveBeenCalled();
 });
 
@@ -297,6 +302,119 @@ it("keeps the draft when a fresh repository read discovers deletion before publi
 	expect(controls.title?.value).toBe("Local title");
 	expect(fixture.host.querySelector('[data-ui="EditorDraftConflictDialog"]')).toBeNull();
 	expect(fixture.replaceConfigFn).not.toHaveBeenCalled();
+});
+
+it("edits and saves an accepted 43-column board through its existing template form", async () => {
+	fixture = await mountFormFn({
+		project: projectFn(1, [
+			{
+				...template,
+				width: 43,
+			},
+		]),
+	});
+	await fixture.sectionFn("board");
+	const board = controls.board;
+	if (board?.mode !== "edit") throw new Error("Missing editable 43-column Board.");
+	expect(board.width).toBe(43);
+	await act(async () =>
+		board.onCellsChangeFn([
+			{
+				itemUid: "water",
+				x: 42,
+				y: 1,
+			},
+		]),
+	);
+	await act(async () => expect(await pageFn().saveFn()).toBe(true));
+	expect(fixture.replaceConfigFn).toHaveBeenCalledWith(
+		expect.objectContaining({
+			config: expect.objectContaining({
+				templates: [
+					{
+						...template,
+						width: 43,
+						board: [
+							{
+								itemUid: "water",
+								x: 42,
+								y: 1,
+							},
+						],
+					},
+				],
+			}),
+		}),
+	);
+	expect(fixture.router.state.location.pathname).toBe(
+		"/editor/template-publication/templates/template/detail/board",
+	);
+});
+
+it("edits UID new separately from creation and retains a fresh draft across its section routes", async () => {
+	const existing = {
+		...template,
+		uid: "new",
+		title: "Existing new",
+	};
+	fixture = await mountFormFn({
+		templateUid: "new",
+		project: projectFn(1, [
+			existing,
+		]),
+	});
+	expect(controls.title?.value).toBe("Existing new");
+	await editTitleFn("Edited new");
+	await act(async () => expect(await pageFn().saveFn()).toBe(true));
+	const edited = {
+		...existing,
+		title: "Edited new",
+	};
+	expect(fixture.replaceConfigFn.mock.lastCall?.[0].config.templates).toEqual([
+		edited,
+	]);
+	expect(fixture.router.state.location.pathname).toBe(
+		"/editor/template-publication/templates/new/detail/general",
+	);
+	await act(async () =>
+		fixture?.router.navigate({
+			href: "/editor/template-publication/templates/new/general",
+		}),
+	);
+	expect(controls.title?.value).toBe("");
+	await editDraftFn();
+	expect(
+		await fixture.owner.requestLeaveFn({
+			routeId: "/editor/$projectId/templates/new/$sectionId",
+			fullPath: "/editor/$projectId/templates/new/$sectionId",
+			params: {
+				projectId: "template-publication",
+				sectionId: "general",
+			},
+			pathname: "/editor/template-publication/templates/new/general",
+			search: {},
+		}),
+	).toBe(true);
+	expect(fixture.owner.getSnapshotFn().promptOpen).toBe(false);
+	await fixture.sectionFn("general");
+	expectDraftFn();
+	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
+	await act(async () => expect(await pageFn().saveFn()).toBe(true));
+	const saved = fixture.replaceConfigFn.mock.lastCall?.[0].config.templates;
+	const created = saved?.[1];
+	if (created === undefined) throw new Error("Missing saved new template.");
+	expect(saved).toHaveLength(2);
+	expect(saved?.[0]).toEqual(edited);
+	expect(created).toMatchObject({
+		title: "Local title",
+		width: 4,
+		height: 3,
+		board: controls.board?.cells,
+	});
+	expect(created.uid).not.toBe("new");
+	expect(fixture.router.state.location.pathname).toBe(
+		`/editor/template-publication/templates/${created.uid}/detail/general`,
+	);
 });
 
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));

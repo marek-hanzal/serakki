@@ -30,6 +30,14 @@ export const assertLineEnqueueConditionsFx = Effect.fn("assertLineEnqueueConditi
 		lineUid: resolution.lineUid,
 		runtime,
 	});
+	if (resolution.run.runtimeMs === undefined)
+		return yield* Effect.fail(
+			new LineRunUnavailableError({
+				ownerItemId: resolution.ownerItemId,
+				lineUid: resolution.lineUid,
+				reason: "invalid-runtime",
+			}),
+		);
 	const reservedUnits = new Map<IdSchema.Type, number>();
 	let missingConcreteInputsOnly = resolution.run.enable;
 	for (const [inputIndex, runInput] of resolution.run.input.entries()) {

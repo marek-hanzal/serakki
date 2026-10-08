@@ -163,10 +163,9 @@ export const Templates = () => {
 					/>
 					<PrimaryButtonLink
 						className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
-						to="/editor/$projectId/templates/$templateUid/form/$sectionId"
+						to="/editor/$projectId/templates/new/$sectionId"
 						params={{
 							projectId: project.projectId,
-							templateUid: "new",
 							sectionId: "general",
 						}}
 					>
@@ -211,10 +210,9 @@ export const Templates = () => {
 						action={
 							emptyState.canCreate ? (
 								<PrimaryButtonLink
-									to="/editor/$projectId/templates/$templateUid/form/$sectionId"
+									to="/editor/$projectId/templates/new/$sectionId"
 									params={{
 										projectId: project.projectId,
-										templateUid: "new",
 										sectionId: "general",
 									}}
 								>

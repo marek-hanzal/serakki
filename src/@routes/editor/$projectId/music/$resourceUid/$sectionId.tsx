@@ -1,7 +1,9 @@
+import { EditorAudioResourceRouteParams } from "~/audio-authoring/route/EditorAudioResourceRouteParams";
 import { match } from "ts-pattern";
 import { createFileRoute, redirect, getRouteApi } from "@tanstack/react-router";
 import { EditorAudioResourceDetail } from "~/audio-authoring/ui/EditorAudioResourceDetail";
 export const Route = createFileRoute("/editor/$projectId/music/$resourceUid/$sectionId")({
+	params: EditorAudioResourceRouteParams,
 	beforeLoad: ({ params }) => {
 		if (
 			![

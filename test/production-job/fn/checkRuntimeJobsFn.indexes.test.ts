@@ -114,6 +114,7 @@ describe("job checker snapshot indexes", () => {
 					jobId: job.id,
 					durationMs: 1000,
 					remainingMs: 2000,
+					reason: "remaining-exceeds-duration",
 				}),
 			),
 		]);

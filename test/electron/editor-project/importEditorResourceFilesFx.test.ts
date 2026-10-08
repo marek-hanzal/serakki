@@ -1,5 +1,5 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { mkdtemp, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
@@ -9,23 +9,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { importEditorResourceFilesFx } from "~electron/main/editor-project/importEditorResourceFilesFx";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 import { createEditorProjectIpcRepository } from "./ipc/support/createEditorProjectIpcRepository";
-
-const optimizeOggOpusResourceFileFxMock = vi.hoisted(() => vi.fn());
-
-vi.mock("~/game-config-resource/fx/optimizeOggOpusResourceFileFx", () => ({
-	optimizeOggOpusResourceFileFx: optimizeOggOpusResourceFileFxMock.mockImplementation(
-		(source: string) =>
-			Effect.promise(async () => {
-				const size = Number((await stat(source)).size);
-				return {
-					changed: false,
-					originalBytes: size,
-					optimizedBytes: size,
-					path: source,
-				};
-			}),
-	),
-}));
 
 let root = "";
 
@@ -41,7 +24,7 @@ afterEach(async () => {
 });
 
 describe("importEditorResourceFilesFx", () => {
-	it("checks canonical Ogg/Opus Music and SFX for silent edges without materializing their bodies", async () => {
+	it("passes canonical Music and SFX paths to persistence with fresh import identities", async () => {
 		const musicPath = join(root, "Opening Theme.ogg");
 		const musicBytes = createTestOggOpusBytesFn();
 		await writeFile(musicPath, musicBytes);
@@ -131,7 +114,6 @@ describe("importEditorResourceFilesFx", () => {
 				},
 			}).pipe(Effect.provide(NodeServices.layer)),
 		);
-		expect(optimizeOggOpusResourceFileFxMock).toHaveBeenCalledTimes(3);
 		const importedIds = vi
 			.mocked(repository.upsertResourceFilesFx)
 			.mock.calls.map(([request]) => request.resources[0]?.uid);

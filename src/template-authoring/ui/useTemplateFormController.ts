@@ -126,16 +126,14 @@ export const useTemplateFormController = ({
 							expectedRevision: token,
 							config: {
 								...serializeGameConfigFn(fresh.config),
-								templates: (fresh.config.templates ?? []).some(
-									(entry) => entry.uid === value.uid,
-								)
-									? fresh.config.templates!.map((entry) =>
-											entry.uid === value.uid ? parsed.data : entry,
-										)
-									: [
+								templates: initial.isNew
+									? [
 											...(fresh.config.templates ?? []),
 											parsed.data,
-										],
+										]
+									: (fresh.config.templates ?? []).map((entry) =>
+											entry.uid === value.uid ? parsed.data : entry,
+										),
 							},
 						}),
 					),
@@ -195,10 +193,15 @@ export const useTemplateFormController = ({
 		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => session.canSave && validation.success,
 		ownsRouteFn: (location) =>
-			(location.routeId === "/editor/$projectId/templates/$templateUid/form" ||
-				location.routeId === "/editor/$projectId/templates/$templateUid/form/$sectionId") &&
-			location.params.projectId === project.projectId &&
-			location.params.templateUid === (template === undefined ? "new" : value.uid),
+			initial.isNew
+				? (location.routeId === "/editor/$projectId/templates/new" ||
+						location.routeId === "/editor/$projectId/templates/new/$sectionId") &&
+					location.params.projectId === project.projectId
+				: (location.routeId === "/editor/$projectId/templates/$templateUid/form" ||
+						location.routeId ===
+							"/editor/$projectId/templates/$templateUid/form/$sectionId") &&
+					location.params.projectId === project.projectId &&
+					location.params.templateUid === value.uid,
 		saveFn: saveDraftFn,
 	});
 	return {

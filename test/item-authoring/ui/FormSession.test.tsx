@@ -514,7 +514,7 @@ describe("item section form session", () => {
 				container.querySelectorAll<HTMLImageElement>(
 					'[data-ui="EditorItemHeaderTitle"] img',
 				),
-				(image) => new URL(image.src).searchParams.get("resourceUid"),
+				(image) => JSON.parse(new URL(image.src).searchParams.get("resourceUid") ?? "null"),
 			);
 		expect(headerResourcesFn()).toEqual([
 			"artwork:water",

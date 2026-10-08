@@ -17,6 +17,7 @@ vi.mock("electron", () => ({
 import { createEditorResourceProtocolFx } from "~electron/main/createEditorResourceProtocolFx";
 import { readProjectResourceUrlFn } from "~/project-authoring/fn/readProjectResourceUrlFn";
 import { readProjectResourceVersionFn } from "~/project-authoring/filesystem/fn/readProjectResourceVersionFn";
+import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
 
 let root = "";
 const locations = new Map<
@@ -146,13 +147,98 @@ describe("Editor resource protocol", () => {
 
 	it("rejects unknown project and resource identities", async () => {
 		const url = await registerFn("asset", "abcd");
-		expect((await requestFn(url.replace("projectId=project", "projectId=other"))).status).toBe(
-			404,
-		);
-		expect(
-			(await requestFn(url.replace("resourceUid=asset", "resourceUid=..%2Fsecret"))).status,
-		).toBe(404);
+		const unknownProject = new URL(url);
+		unknownProject.searchParams.set("projectId", JSON.stringify("other"));
+		expect((await requestFn(unknownProject.href)).status).toBe(404);
+		const unknownResource = new URL(url);
+		unknownResource.searchParams.set("resourceUid", JSON.stringify("../secret"));
+		expect((await requestFn(unknownResource.href)).status).toBe(404);
 		expect(netFetch).not.toHaveBeenCalled();
+	});
+
+	it("streams exact native project identities without collapsing unpaired UTF-16 surrogates", async () => {
+		const harness = await createProjectTestHarness("serakki-resource-exact-identity-");
+		try {
+			const repository = await harness.openRepository();
+			const readLocationFx = vi.fn(repository.readResourceLocationFx);
+			protocol = await Effect.runPromise(
+				createEditorResourceProtocolFx({
+					readResourceLocationFx: readLocationFx,
+					isTrustedUrlFn: () => true,
+				}).pipe(Effect.provide(NodeServices.layer)),
+			);
+			for (const projectId of [
+				"\ud800",
+				"\udc00",
+				"\ufffd",
+			]) {
+				const project = await harness.createProject(repository, projectId);
+				const resource = project.resources.find(({ uid }) => uid === "hero");
+				if (resource === undefined) throw new Error("Native image is missing.");
+				const response = await requestFn(
+					readProjectResourceUrlFn({
+						projectId,
+						resourceUid: resource.uid,
+						version: resource.version,
+					}),
+				);
+				expect(response.status).toBe(200);
+				expect((await response.arrayBuffer()).byteLength).toBe(resource.size);
+				expect(readLocationFx).toHaveBeenLastCalledWith({
+					projectId,
+					resourceUid: resource.uid,
+				});
+			}
+		} finally {
+			await harness.close();
+		}
+	});
+
+	it("preserves exact resource identity and rejects malformed envelopes before lookup", async () => {
+		await registerFn("asset", "abcd");
+		const location = locations.get("asset");
+		if (location === undefined) throw new Error("Resource location is missing.");
+		const resourceUid = "resource:\udc00";
+		const readLocationFx = vi.fn(
+			({
+				projectId,
+				resourceUid: requestedUid,
+			}: {
+				projectId: string;
+				resourceUid: string;
+			}) =>
+				Effect.succeed(
+					projectId === "project" && requestedUid === resourceUid ? location : null,
+				),
+		);
+		protocol = await Effect.runPromise(
+			createEditorResourceProtocolFx({
+				readResourceLocationFx: readLocationFx,
+				isTrustedUrlFn: () => true,
+			}).pipe(Effect.provide(NodeServices.layer)),
+		);
+		const url = readProjectResourceUrlFn({
+			projectId: "project",
+			resourceUid,
+			version: location.version,
+		});
+		expect(await (await requestFn(url)).text()).toBe("abcd");
+		expect(readLocationFx).toHaveBeenCalledExactlyOnceWith({
+			projectId: "project",
+			resourceUid,
+		});
+		for (const value of [
+			"broken",
+			"null",
+			"42",
+			'""',
+			"[]",
+		]) {
+			const malformed = new URL(url);
+			malformed.searchParams.set("projectId", value);
+			expect((await requestFn(malformed.href)).status).toBe(404);
+		}
+		expect(readLocationFx).toHaveBeenCalledTimes(1);
 	});
 
 	it("permits trusted renderer image fetches but rejects foreign origins and mutations", async () => {

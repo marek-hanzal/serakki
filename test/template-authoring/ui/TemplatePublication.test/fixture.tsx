@@ -13,6 +13,8 @@ import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
 
 import { Route as TemplateFormRoute } from "~/@routes/editor/$projectId/templates/$templateUid/form";
+import { Route as NewTemplateRoute } from "~/@routes/editor/$projectId/templates/new";
+import { Route as NewTemplateSectionRoute } from "~/@routes/editor/$projectId/templates/new/$sectionId";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
@@ -60,13 +62,23 @@ export const projectFn = (
 	revision,
 	config: prepareGameConfigFn({
 		...editorTestConfig,
+		meta: {
+			...editorTestConfig.meta,
+			id: "template-publication",
+		},
 		templates,
 	}),
 	resources: editorTestResources,
 });
 
-export const mountFormFn = async (templateUid = template.uid) => {
-	let current = projectFn(1);
+export const mountFormFn = async ({
+	templateUid = template.uid,
+	project = projectFn(1),
+}: {
+	readonly templateUid?: string;
+	readonly project?: Project;
+} = {}) => {
+	let current = project;
 	let changedFn: ((projectId: string) => void) | undefined;
 	const replaceConfigFn = vi.fn(
 		async ({
@@ -168,6 +180,21 @@ export const mountFormFn = async (templateUid = template.uid) => {
 		getParentRoute: () => form,
 		path: "$sectionId",
 	});
+	const newTemplate = createRoute({
+		getParentRoute: () => editor,
+		path: "templates/new",
+		component: NewTemplateRoute.options.component,
+	});
+	const newSection = createRoute({
+		getParentRoute: () => newTemplate,
+		path: "$sectionId",
+		component: NewTemplateSectionRoute.options.component,
+	});
+	const detail = createRoute({
+		getParentRoute: () => editor,
+		path: "templates/$templateUid/detail/$sectionId",
+		component: () => null,
+	});
 	const list = createRoute({
 		getParentRoute: () => editor,
 		path: "templates",
@@ -179,6 +206,10 @@ export const mountFormFn = async (templateUid = template.uid) => {
 				form.addChildren([
 					section,
 				]),
+				newTemplate.addChildren([
+					newSection,
+				]),
+				detail,
 				list,
 			]),
 		]),
@@ -224,9 +255,12 @@ export const mountFormFn = async (templateUid = template.uid) => {
 			});
 		},
 		sectionFn: async (sectionId: "general" | "board") => {
+			const creating = router.state.matches.some((match) => match.routeId === newTemplate.id);
 			await act(async () =>
 				router.navigate({
-					href: `/editor/${loaded.projectId}/templates/${templateUid}/form/${sectionId}`,
+					href: creating
+						? `/editor/${loaded.projectId}/templates/new/${sectionId}`
+						: `/editor/${loaded.projectId}/templates/${templateUid}/form/${sectionId}`,
 				}),
 			);
 		},

@@ -1,8 +1,22 @@
+import { Result } from "effect";
+import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
+import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
 import { createFileRoute, getRouteApi, useParams } from "@tanstack/react-router";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorRetainedSource } from "~/authoring-session/ui/useEditorRetainedSource";
 import { TemplateForm } from "~/template-authoring/ui/TemplateForm";
 export const Route = createFileRoute("/editor/$projectId/templates/$templateUid/form")({
+	params: {
+		parse: ({ templateUid }) => ({
+			templateUid: Result.getOrThrowWith(
+				decodeRouteIdFn(templateUid),
+				(message) => new Error(message),
+			),
+		}),
+		stringify: ({ templateUid }) => ({
+			templateUid: encodeRouteIdFn(templateUid),
+		}),
+	},
 	component: () => {
 		const { templateUid } = getRouteApi(
 			"/editor/$projectId/templates/$templateUid/form",
@@ -20,7 +34,7 @@ export const Route = createFileRoute("/editor/$projectId/templates/$templateUid/
 			]),
 			template,
 		);
-		if (seed === undefined && templateUid !== "new") return <p>Template not found.</p>;
+		if (seed === undefined) return <p>Template not found.</p>;
 		return (
 			<TemplateForm
 				key={templateUid}

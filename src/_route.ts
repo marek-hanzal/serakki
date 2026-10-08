@@ -60,6 +60,7 @@ import { Route as EditorProjectIdProjectDetailRouteImport } from "./@routes/edit
 import { Route as EditorProjectIdProjectFormRouteImport } from "./@routes/editor/$projectId/project/form"
 import { Route as EditorProjectIdSfxIndexRouteImport } from "./@routes/editor/$projectId/sfx/index"
 import { Route as EditorProjectIdTemplatesIndexRouteImport } from "./@routes/editor/$projectId/templates/index"
+import { Route as EditorProjectIdTemplatesNewRouteImport } from "./@routes/editor/$projectId/templates/new"
 import { Route as GamePackageIdSceneBoardRouteImport } from "./@routes/game/$packageId/_scene/board"
 import { Route as GamePackageIdActionExitRouteImport } from "./@routes/game/$packageId/action/exit"
 import { Route as GamePackageIdActionLeaveRouteImport } from "./@routes/game/$packageId/action/leave"
@@ -79,6 +80,7 @@ import { Route as EditorProjectIdProjectFormIndexRouteImport } from "./@routes/e
 import { Route as EditorProjectIdProjectFormSectionIdRouteImport } from "./@routes/editor/$projectId/project/form/$sectionId"
 import { Route as EditorProjectIdSfxResourceUidSectionIdRouteImport } from "./@routes/editor/$projectId/sfx/$resourceUid/$sectionId"
 import { Route as EditorProjectIdTemplatesTemplateUidFormRouteImport } from "./@routes/editor/$projectId/templates/$templateUid/form"
+import { Route as EditorProjectIdTemplatesNewSectionIdRouteImport } from "./@routes/editor/$projectId/templates/new/$sectionId"
 import { Route as EditorProjectIdArtworkResourceUidDetailIndexRouteImport } from "./@routes/editor/$projectId/artwork/$resourceUid/detail/index"
 import { Route as EditorProjectIdArtworkResourceUidDetailDeleteRouteImport } from "./@routes/editor/$projectId/artwork/$resourceUid/detail/delete"
 import { Route as EditorProjectIdArtworkResourceUidDetailNotesRouteImport } from "./@routes/editor/$projectId/artwork/$resourceUid/detail/notes"
@@ -365,6 +367,12 @@ const EditorProjectIdTemplatesIndexRoute =
     path: "/",
     getParentRoute: () => EditorProjectIdTemplatesRoute,
   } as any)
+const EditorProjectIdTemplatesNewRoute =
+  EditorProjectIdTemplatesNewRouteImport.update({
+    id: "/new",
+    path: "/new",
+    getParentRoute: () => EditorProjectIdTemplatesRoute,
+  } as any)
 const GamePackageIdSceneBoardRoute = GamePackageIdSceneBoardRouteImport.update({
   id: "/board",
   path: "/board",
@@ -475,6 +483,12 @@ const EditorProjectIdTemplatesTemplateUidFormRoute =
     id: "/$templateUid/form",
     path: "/$templateUid/form",
     getParentRoute: () => EditorProjectIdTemplatesRoute,
+  } as any)
+const EditorProjectIdTemplatesNewSectionIdRoute =
+  EditorProjectIdTemplatesNewSectionIdRouteImport.update({
+    id: "/$sectionId",
+    path: "/$sectionId",
+    getParentRoute: () => EditorProjectIdTemplatesNewRoute,
   } as any)
 const EditorProjectIdArtworkResourceUidDetailIndexRoute =
   EditorProjectIdArtworkResourceUidDetailIndexRouteImport.update({
@@ -620,6 +634,7 @@ export interface FileRoutesByFullPath {
   "/editor/$projectId/project/$sectionId": typeof EditorProjectIdProjectSectionIdRoute
   "/editor/$projectId/project/detail": typeof EditorProjectIdProjectDetailRouteWithChildren
   "/editor/$projectId/project/form": typeof EditorProjectIdProjectFormRouteWithChildren
+  "/editor/$projectId/templates/new": typeof EditorProjectIdTemplatesNewRouteWithChildren
   "/game/$packageId/board": typeof GamePackageIdSceneBoardRoute
   "/game/$packageId/action/exit": typeof GamePackageIdActionExitRoute
   "/game/$packageId/action/leave": typeof GamePackageIdActionLeaveRoute
@@ -646,6 +661,7 @@ export interface FileRoutesByFullPath {
   "/editor/$projectId/project/form/$sectionId": typeof EditorProjectIdProjectFormSectionIdRoute
   "/editor/$projectId/sfx/$resourceUid/$sectionId": typeof EditorProjectIdSfxResourceUidSectionIdRoute
   "/editor/$projectId/templates/$templateUid/form": typeof EditorProjectIdTemplatesTemplateUidFormRouteWithChildren
+  "/editor/$projectId/templates/new/$sectionId": typeof EditorProjectIdTemplatesNewSectionIdRoute
   "/editor/$projectId/project/detail/": typeof EditorProjectIdProjectDetailIndexRoute
   "/editor/$projectId/project/form/": typeof EditorProjectIdProjectFormIndexRoute
   "/editor/$projectId/artwork/$resourceUid/detail/delete": typeof EditorProjectIdArtworkResourceUidDetailDeleteRoute
@@ -693,6 +709,7 @@ export interface FileRoutesByTo {
   "/editor/$projectId/images/$resourceUid": typeof EditorProjectIdImagesResourceUidRouteWithChildren
   "/editor/$projectId/mcp/$sectionId": typeof EditorProjectIdMcpSectionIdRoute
   "/editor/$projectId/project/$sectionId": typeof EditorProjectIdProjectSectionIdRoute
+  "/editor/$projectId/templates/new": typeof EditorProjectIdTemplatesNewRouteWithChildren
   "/game/$packageId/board": typeof GamePackageIdSceneBoardRoute
   "/game/$packageId/action/exit": typeof GamePackageIdActionExitRoute
   "/game/$packageId/action/leave": typeof GamePackageIdActionLeaveRoute
@@ -717,6 +734,7 @@ export interface FileRoutesByTo {
   "/editor/$projectId/project/form/$sectionId": typeof EditorProjectIdProjectFormSectionIdRoute
   "/editor/$projectId/sfx/$resourceUid/$sectionId": typeof EditorProjectIdSfxResourceUidSectionIdRoute
   "/editor/$projectId/templates/$templateUid/form": typeof EditorProjectIdTemplatesTemplateUidFormRouteWithChildren
+  "/editor/$projectId/templates/new/$sectionId": typeof EditorProjectIdTemplatesNewSectionIdRoute
   "/editor/$projectId/project/detail": typeof EditorProjectIdProjectDetailIndexRoute
   "/editor/$projectId/project/form": typeof EditorProjectIdProjectFormIndexRoute
   "/editor/$projectId/artwork/$resourceUid/detail/delete": typeof EditorProjectIdArtworkResourceUidDetailDeleteRoute
@@ -780,6 +798,7 @@ export interface FileRoutesById {
   "/editor/$projectId/project/$sectionId": typeof EditorProjectIdProjectSectionIdRoute
   "/editor/$projectId/project/detail": typeof EditorProjectIdProjectDetailRouteWithChildren
   "/editor/$projectId/project/form": typeof EditorProjectIdProjectFormRouteWithChildren
+  "/editor/$projectId/templates/new": typeof EditorProjectIdTemplatesNewRouteWithChildren
   "/game/$packageId/_scene/board": typeof GamePackageIdSceneBoardRoute
   "/game/$packageId/action/exit": typeof GamePackageIdActionExitRoute
   "/game/$packageId/action/leave": typeof GamePackageIdActionLeaveRoute
@@ -806,6 +825,7 @@ export interface FileRoutesById {
   "/editor/$projectId/project/form/$sectionId": typeof EditorProjectIdProjectFormSectionIdRoute
   "/editor/$projectId/sfx/$resourceUid/$sectionId": typeof EditorProjectIdSfxResourceUidSectionIdRoute
   "/editor/$projectId/templates/$templateUid/form": typeof EditorProjectIdTemplatesTemplateUidFormRouteWithChildren
+  "/editor/$projectId/templates/new/$sectionId": typeof EditorProjectIdTemplatesNewSectionIdRoute
   "/editor/$projectId/project/detail/": typeof EditorProjectIdProjectDetailIndexRoute
   "/editor/$projectId/project/form/": typeof EditorProjectIdProjectFormIndexRoute
   "/editor/$projectId/artwork/$resourceUid/detail/delete": typeof EditorProjectIdArtworkResourceUidDetailDeleteRoute
@@ -869,6 +889,7 @@ export interface FileRouteTypes {
     | "/editor/$projectId/project/$sectionId"
     | "/editor/$projectId/project/detail"
     | "/editor/$projectId/project/form"
+    | "/editor/$projectId/templates/new"
     | "/game/$packageId/board"
     | "/game/$packageId/action/exit"
     | "/game/$packageId/action/leave"
@@ -895,6 +916,7 @@ export interface FileRouteTypes {
     | "/editor/$projectId/project/form/$sectionId"
     | "/editor/$projectId/sfx/$resourceUid/$sectionId"
     | "/editor/$projectId/templates/$templateUid/form"
+    | "/editor/$projectId/templates/new/$sectionId"
     | "/editor/$projectId/project/detail/"
     | "/editor/$projectId/project/form/"
     | "/editor/$projectId/artwork/$resourceUid/detail/delete"
@@ -942,6 +964,7 @@ export interface FileRouteTypes {
     | "/editor/$projectId/images/$resourceUid"
     | "/editor/$projectId/mcp/$sectionId"
     | "/editor/$projectId/project/$sectionId"
+    | "/editor/$projectId/templates/new"
     | "/game/$packageId/board"
     | "/game/$packageId/action/exit"
     | "/game/$packageId/action/leave"
@@ -966,6 +989,7 @@ export interface FileRouteTypes {
     | "/editor/$projectId/project/form/$sectionId"
     | "/editor/$projectId/sfx/$resourceUid/$sectionId"
     | "/editor/$projectId/templates/$templateUid/form"
+    | "/editor/$projectId/templates/new/$sectionId"
     | "/editor/$projectId/project/detail"
     | "/editor/$projectId/project/form"
     | "/editor/$projectId/artwork/$resourceUid/detail/delete"
@@ -1028,6 +1052,7 @@ export interface FileRouteTypes {
     | "/editor/$projectId/project/$sectionId"
     | "/editor/$projectId/project/detail"
     | "/editor/$projectId/project/form"
+    | "/editor/$projectId/templates/new"
     | "/game/$packageId/_scene/board"
     | "/game/$packageId/action/exit"
     | "/game/$packageId/action/leave"
@@ -1054,6 +1079,7 @@ export interface FileRouteTypes {
     | "/editor/$projectId/project/form/$sectionId"
     | "/editor/$projectId/sfx/$resourceUid/$sectionId"
     | "/editor/$projectId/templates/$templateUid/form"
+    | "/editor/$projectId/templates/new/$sectionId"
     | "/editor/$projectId/project/detail/"
     | "/editor/$projectId/project/form/"
     | "/editor/$projectId/artwork/$resourceUid/detail/delete"
@@ -1447,6 +1473,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof EditorProjectIdTemplatesIndexRouteImport
       parentRoute: typeof EditorProjectIdTemplatesRoute
     }
+    "/editor/$projectId/templates/new": {
+      id: "/editor/$projectId/templates/new"
+      path: "/new"
+      fullPath: "/editor/$projectId/templates/new"
+      preLoaderRoute: typeof EditorProjectIdTemplatesNewRouteImport
+      parentRoute: typeof EditorProjectIdTemplatesRoute
+    }
     "/game/$packageId/_scene/board": {
       id: "/game/$packageId/_scene/board"
       path: "/board"
@@ -1579,6 +1612,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/editor/$projectId/templates/$templateUid/form"
       preLoaderRoute: typeof EditorProjectIdTemplatesTemplateUidFormRouteImport
       parentRoute: typeof EditorProjectIdTemplatesRoute
+    }
+    "/editor/$projectId/templates/new/$sectionId": {
+      id: "/editor/$projectId/templates/new/$sectionId"
+      path: "/$sectionId"
+      fullPath: "/editor/$projectId/templates/new/$sectionId"
+      preLoaderRoute: typeof EditorProjectIdTemplatesNewSectionIdRouteImport
+      parentRoute: typeof EditorProjectIdTemplatesNewRoute
     }
     "/editor/$projectId/artwork/$resourceUid/detail/": {
       id: "/editor/$projectId/artwork/$resourceUid/detail/"
@@ -2056,6 +2096,21 @@ const EditorProjectIdSfxRouteChildren: EditorProjectIdSfxRouteChildren = {
 const EditorProjectIdSfxRouteWithChildren =
   EditorProjectIdSfxRoute._addFileChildren(EditorProjectIdSfxRouteChildren)
 
+interface EditorProjectIdTemplatesNewRouteChildren {
+  EditorProjectIdTemplatesNewSectionIdRoute: typeof EditorProjectIdTemplatesNewSectionIdRoute
+}
+
+const EditorProjectIdTemplatesNewRouteChildren: EditorProjectIdTemplatesNewRouteChildren =
+  {
+    EditorProjectIdTemplatesNewSectionIdRoute:
+      EditorProjectIdTemplatesNewSectionIdRoute,
+  }
+
+const EditorProjectIdTemplatesNewRouteWithChildren =
+  EditorProjectIdTemplatesNewRoute._addFileChildren(
+    EditorProjectIdTemplatesNewRouteChildren,
+  )
+
 interface EditorProjectIdTemplatesTemplateUidFormRouteChildren {
   EditorProjectIdTemplatesTemplateUidFormSectionIdRoute: typeof EditorProjectIdTemplatesTemplateUidFormSectionIdRoute
 }
@@ -2072,6 +2127,7 @@ const EditorProjectIdTemplatesTemplateUidFormRouteWithChildren =
   )
 
 interface EditorProjectIdTemplatesRouteChildren {
+  EditorProjectIdTemplatesNewRoute: typeof EditorProjectIdTemplatesNewRouteWithChildren
   EditorProjectIdTemplatesIndexRoute: typeof EditorProjectIdTemplatesIndexRoute
   EditorProjectIdTemplatesTemplateUidFormRoute: typeof EditorProjectIdTemplatesTemplateUidFormRouteWithChildren
   EditorProjectIdTemplatesTemplateUidDetailSectionIdRoute: typeof EditorProjectIdTemplatesTemplateUidDetailSectionIdRoute
@@ -2079,6 +2135,8 @@ interface EditorProjectIdTemplatesRouteChildren {
 
 const EditorProjectIdTemplatesRouteChildren: EditorProjectIdTemplatesRouteChildren =
   {
+    EditorProjectIdTemplatesNewRoute:
+      EditorProjectIdTemplatesNewRouteWithChildren,
     EditorProjectIdTemplatesIndexRoute: EditorProjectIdTemplatesIndexRoute,
     EditorProjectIdTemplatesTemplateUidFormRoute:
       EditorProjectIdTemplatesTemplateUidFormRouteWithChildren,

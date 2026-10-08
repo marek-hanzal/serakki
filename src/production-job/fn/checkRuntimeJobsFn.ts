@@ -14,6 +14,7 @@ import type { JobConsumedMaterialStateIssueSchema } from "~/production-job/schem
 import type { JobMaterialInputIssueSchema } from "~/production-job/schema/JobMaterialInputIssueSchema";
 import type { JobMaterialOrphanIssueSchema } from "~/production-job/schema/JobMaterialOrphanIssueSchema";
 import type { JobTimeInvalidIssueSchema } from "~/production-job/schema/JobTimeInvalidIssueSchema";
+import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { readItemQueueSizeFn } from "~/production-job/fn/readItemQueueSizeFn";
 import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
@@ -123,6 +124,27 @@ const readIndexedValuesFn = <Value>(
 		.sort((left, right) => left.position - right.position)
 		.map((indexed) => indexed.value);
 
+const readDiagnosticTimeFn = (value: number): JobTimeInvalidIssueSchema.Type["durationMs"] => {
+	if (Number.isFinite(value)) return value;
+	if (Number.isNaN(value)) return "NaN";
+	return value > 0 ? "Infinity" : "-Infinity";
+};
+
+const readJobTimeIssueFn = (job: JobSchema.Type) => {
+	let reason: JobTimeInvalidIssueSchema.Type["reason"];
+	if (!TimeSchema.safeParse(job.durationMs).success) reason = "invalid-duration";
+	else if (!TimeSchema.safeParse(job.remainingMs).success) reason = "invalid-remaining";
+	else if (job.remainingMs > job.durationMs) reason = "remaining-exceeds-duration";
+	else return undefined;
+	return {
+		jobId: job.id,
+		durationMs: readDiagnosticTimeFn(job.durationMs),
+		remainingMs: readDiagnosticTimeFn(job.remainingMs),
+		reason,
+		type: RuntimeCheckIssueEnumSchema.enum.JobTimeInvalid,
+	} satisfies JobTimeInvalidIssueSchema.Type;
+};
+
 const readJobEntryIssuesFn = (
 	index: JobCheckIndex,
 	entries: ReadonlyArray<
@@ -147,13 +169,9 @@ const readJobEntryIssuesFn = (
 
 		// Duplicate diagnostics still resolve the first occurrence, as Array.find did.
 		const job = index.jobsById.get(entry.id)?.[0]?.value;
-		if (job !== undefined && job.remainingMs > job.durationMs) {
-			timeIssues.push({
-				jobId: job.id,
-				durationMs: job.durationMs,
-				remainingMs: job.remainingMs,
-				type: RuntimeCheckIssueEnumSchema.enum.JobTimeInvalid,
-			});
+		if (job !== undefined) {
+			const timeIssue = readJobTimeIssueFn(job);
+			if (timeIssue !== undefined) timeIssues.push(timeIssue);
 		}
 		const owner = index.itemsById.get(entry.ownerItemId)?.[0]?.value;
 		if (owner === undefined) {

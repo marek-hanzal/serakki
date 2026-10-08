@@ -15,6 +15,7 @@ import { useEditorItemSearchOptions } from "~/authoring-form/ui/useEditorItemSea
 import { BoardItemPicker } from "~/board-authoring/ui/BoardItemPicker";
 import type { BoardGridCell, BoardGridPosition } from "~/board-authoring/type/BoardGridCell";
 import { useBoardGridDrag } from "~/board-authoring/ui/useBoardGridDrag";
+import { EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ButtonLink } from "~/ui/ui/Button";
 
@@ -37,6 +38,14 @@ interface BoardGridEditProps extends BoardGridCommonProps {
 }
 
 type BoardGridProps = BoardGridDetailProps | BoardGridEditProps;
+
+const BoardGridWindowSize = 64;
+
+const clampBoardGridOriginFn = (value: number, dimension: number) =>
+	Math.min(
+		Math.max(0, dimension - BoardGridWindowSize),
+		Math.max(0, Number.isFinite(value) ? Math.trunc(value) : 0),
+	);
 
 const positionKeyFn = ({ x, y }: BoardGridPosition) => `${x}:${y}`;
 
@@ -115,7 +124,7 @@ const BoardGridSlot = ({
 				dragSource: isDragSource,
 				dragTarget: isDragTarget,
 				invalid,
-				alternate: (position.x + position.y) % 2 === 1,
+				alternate: ((position.x % 2) + (position.y % 2)) % 2 === 1,
 			},
 		})}
 		onClick={(event) => {
@@ -194,6 +203,17 @@ const BoardGridSurface = ({
 	readonly items: ReadonlyMap<string, ItemSchema.Type>;
 	readonly projectId?: string;
 }) => {
+	const [requestedOrigin, setRequestedOriginFn] = useState({
+		x: 0,
+		y: 0,
+	});
+	const origin = {
+		x: clampBoardGridOriginFn(requestedOrigin.x, width),
+		y: clampBoardGridOriginFn(requestedOrigin.y, height),
+	};
+	// Bound rendered cells while preserving absolute authored coordinates for every gesture.
+	const visibleWidth = Math.max(0, Math.min(BoardGridWindowSize, width - origin.x));
+	const visibleHeight = Math.max(0, Math.min(BoardGridWindowSize, height - origin.y));
 	const cellsByPosition = new Map(
 		cells.map((cell) => [
 			positionKeyFn(cell),
@@ -202,11 +222,11 @@ const BoardGridSurface = ({
 	);
 	const positions = Array.from(
 		{
-			length: Math.max(0, width * height),
+			length: visibleWidth * visibleHeight,
 		},
 		(_, index) => ({
-			x: index % Math.max(1, width),
-			y: Math.floor(index / Math.max(1, width)),
+			x: origin.x + (index % Math.max(1, visibleWidth)),
+			y: origin.y + Math.floor(index / Math.max(1, visibleWidth)),
 		}),
 	);
 	return (
@@ -215,16 +235,59 @@ const BoardGridSurface = ({
 			data-ui="EditorBoardGrid"
 			data-mode={edit === undefined ? "detail" : "edit"}
 		>
+			{width > BoardGridWindowSize || height > BoardGridWindowSize ? (
+				<div
+					className="mb-3 grid gap-3"
+					data-ui="EditorBoardGridWindow"
+				>
+					<p className="text-sm text-subtle">
+						{width} × {height} · X {origin.x}–{origin.x + visibleWidth - 1} · Y{" "}
+						{origin.y}–{origin.y + visibleHeight - 1}
+					</p>
+					<div className="flex gap-3">
+						{width > BoardGridWindowSize ? (
+							<EditorNumberControl
+								label="X"
+								max={width - BoardGridWindowSize}
+								min={0}
+								name="board-window-x"
+								onChangeFn={(value) =>
+									setRequestedOriginFn({
+										...origin,
+										x: clampBoardGridOriginFn(value, width),
+									})
+								}
+								value={origin.x}
+							/>
+						) : null}
+						{height > BoardGridWindowSize ? (
+							<EditorNumberControl
+								label="Y"
+								max={height - BoardGridWindowSize}
+								min={0}
+								name="board-window-y"
+								onChangeFn={(value) =>
+									setRequestedOriginFn({
+										...origin,
+										y: clampBoardGridOriginFn(value, height),
+									})
+								}
+								value={origin.y}
+							/>
+						) : null}
+					</div>
+				</div>
+			) : null}
 			<div
 				className="mx-auto grid overflow-hidden border border-line bg-surface/78"
 				data-ui="EditorBoardGridSurface"
 				ref={edit?.gridRef}
 				style={{
-					gridTemplateColumns: `repeat(${Math.max(1, width)}, minmax(0, 1fr))`,
+					gridTemplateColumns: `repeat(${Math.max(1, visibleWidth)}, minmax(0, 1fr))`,
 					// Fit square cells to the panel width and a viewport-bounded preview height.
-					width: `min(100%, calc(70dvh / ${Math.max(1, height)} * ${Math.max(1, width)}))`,
+					width: `min(100%, calc(70dvh / ${Math.max(1, visibleHeight)} * ${Math.max(1, visibleWidth)}))`,
 					// Gameplay rounds the outer board by 16 px per 512 px world cell.
-					borderRadius: `${100 / (32 * Math.max(1, width))}% / ${100 / (32 * Math.max(1, height))}%`,
+					borderRadius: `${100 / (32 * Math.max(1, visibleWidth))}% / ${100 / (32 * Math.max(1, visibleHeight))}%`,
 				}}
 			>
 				{positions.map((position) => {
@@ -246,7 +309,7 @@ const BoardGridSurface = ({
 								{...readDataUiFn({
 									dataUi: "EditorBoardGridSlot",
 									state: {
-										alternate: (position.x + position.y) % 2 === 1,
+										alternate: ((position.x % 2) + (position.y % 2)) % 2 === 1,
 									},
 								})}
 								key={key}
@@ -266,7 +329,7 @@ const BoardGridSurface = ({
 								{...readDataUiFn({
 									dataUi: "EditorBoardGridSlot",
 									state: {
-										alternate: (position.x + position.y) % 2 === 1,
+										alternate: ((position.x % 2) + (position.y % 2)) % 2 === 1,
 									},
 								})}
 								key={key}

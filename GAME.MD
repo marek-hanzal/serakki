@@ -129,6 +129,8 @@ terminalCause? (depleted)
 
 Runnable jobs decrement by one step, clamped at zero; paused jobs do not. Completions settle in stable job-ID order. Work admitted during that boundary receives no retroactive time.
 
+Active runtime multipliers apply before signed runtime adjustments, and the final whole-millisecond duration is clamped at zero. The result must remain a non-negative safe integer. An out-of-range active combination makes the line unavailable: it admits no new request, spends no inputs or Units, and starts no Job. Previously accepted requests retain their identity and wait until the active combination becomes valid; already running Jobs keep their captured duration.
+
 Item Detail offers exact active-job cancellation on an interactive owner. **Active-job cancellation** consumes committed material without refunds or line outcome, returns reservations through ordinary placement, and preserves pending intent unless owner depletion removes the owner. Failed placement rolls the cancellation back; a stale job identity is a no-op. Material expiry and cheat-only forced owner removal also use the shared abort settlement.
 
 Timer state belongs to the exact item identity. A finite lifetime persists `schedule.remainingDurationMs`, initialized from `lifetime.durationMs`. Enabled identities present at both step boundaries age by that step in every location scope. Moving an identity between scopes neither pauses nor resets its schedule. Job outcome created in the current step starts at full duration.

@@ -5,6 +5,7 @@ import type { OwnedEditorProjectRepository } from "~/project-authoring/service/E
 import { SerakkiProtocolError } from "../protocol/SerakkiProtocolError";
 import { readByteRangeFn } from "../protocol/readByteRangeFn";
 import { readResourceContentTypeFn } from "~/game-config-resource/fn/readResourceContentTypeFn";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace createEditorResourceProtocolFx {
 	export interface Props {
@@ -50,8 +51,17 @@ export const createEditorResourceProtocolFx = Effect.fn("createEditorResourcePro
 						});
 					}
 					const url = new URL(request.url);
-					const projectId = url.searchParams.get("projectId");
-					const resourceUid = url.searchParams.get("resourceUid");
+					const { projectId, resourceUid } = yield* Effect.try({
+						try: () => ({
+							projectId: IdSchema.parse(
+								JSON.parse(url.searchParams.get("projectId") ?? "null"),
+							),
+							resourceUid: IdSchema.parse(
+								JSON.parse(url.searchParams.get("resourceUid") ?? "null"),
+							),
+						}),
+						catch: unavailableFn,
+					});
 					const version = url.searchParams.get("version");
 					if (
 						// biome-ignore lint/plugin/review-long-condition: A resource URL is accepted only with the exact route, credential-free authority, and three required query fields.

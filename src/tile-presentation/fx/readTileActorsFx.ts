@@ -47,7 +47,7 @@ const readQueueBadgeCountFx = Effect.fn("readTileActorsFx.readQueueBadgeCountFx"
 		}
 		const run = resolved.success;
 		if (
-			run.runtimeMs > 0 ||
+			run.runtimeMs !== 0 ||
 			!run.ready ||
 			readLineInputDeliveryClaimsFn({
 				ownerItemId: item.id,

@@ -1,3 +1,6 @@
+import { Result } from "effect";
+import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
+import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
 
@@ -13,6 +16,17 @@ import type { PackageGameEngine, InstalledGameEngineResource } from "~/installed
  * reachable after normal scene use has been intentionally forbidden.
  */
 export const Route = createFileRoute("/game/$packageId")({
+	params: {
+		parse: ({ packageId }) => ({
+			packageId: Result.getOrThrowWith(
+				decodeRouteIdFn(packageId),
+				(message) => new Error(message),
+			),
+		}),
+		stringify: ({ packageId }) => ({
+			packageId: encodeRouteIdFn(packageId),
+		}),
+	},
 	beforeLoad: ({
 		context,
 		matches,

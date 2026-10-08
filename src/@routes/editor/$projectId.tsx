@@ -1,3 +1,6 @@
+import { Result } from "effect";
+import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
+import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
 import { EditorGraphProvider } from "~/graph/ui/EditorGraphProvider";
 import { Tx } from "~/translation/ui/Tx";
 import { createFileRoute, getRouteApi, Outlet } from "@tanstack/react-router";
@@ -27,6 +30,17 @@ const syncRoutedEditorBoardGameFx = Effect.fn("syncRoutedEditorBoardGameFx")(fun
 
 /** Loads the canonical project before any editor tool mounts. */
 export const Route = createFileRoute("/editor/$projectId")({
+	params: {
+		parse: ({ projectId }) => ({
+			projectId: Result.getOrThrowWith(
+				decodeRouteIdFn(projectId),
+				(message) => new Error(message),
+			),
+		}),
+		stringify: ({ projectId }) => ({
+			projectId: encodeRouteIdFn(projectId),
+		}),
+	},
 	loader: {
 		handler: ({ abortController, context, params }) =>
 			context.rendererRuntime.runPromise(
