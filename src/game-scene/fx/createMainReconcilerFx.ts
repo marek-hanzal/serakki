@@ -913,7 +913,8 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		for (const [index, arrival] of arrivals.entries()) {
 			yield* presentation.appearFx({
 				actor: arrival.actor,
-				delayMs: 120 + Math.min(index * 12, 150),
+				delayMs: 72 + Math.min(index * 7.2, 90),
+				durationMs: 96,
 			});
 		}
 		yield* drag.requestRefreshFx;
@@ -924,6 +925,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		for (const actor of actorStore.actors.values())
 			yield* presentation.disappearFx({
 				actor,
+				durationMs: 78,
 			});
 	});
 

@@ -22,10 +22,12 @@ export interface PresentationRuntime {
 	readonly appearFx: (props: {
 		readonly actor: PixiTileActor;
 		readonly delayMs?: number;
+		readonly durationMs?: number;
 		readonly onCompleteFn?: () => void;
 	}) => Effect.Effect<void, never, never>;
 	readonly disappearFx: (props: {
 		readonly actor: PixiTileActor;
+		readonly durationMs?: number;
 		readonly onCompleteFn?: () => void;
 	}) => Effect.Effect<void, never, never>;
 	readonly crossfadeFx: (props: {

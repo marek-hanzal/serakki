@@ -23,7 +23,7 @@ interface ActiveActorRequest {
 const enterDurationMs = 160;
 const exitDurationMs = 130;
 const crossfadeDurationMs = 500;
-const boardDurationMs = 155;
+const boardDurationMs = 93;
 const boardOffsetPx = 40;
 
 /** One owner for replaceable gameplay feedback; rendering and engine truth stay elsewhere. */
@@ -393,6 +393,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					appearFx: Effect.fn("PresentationRuntime.appearFx")(function* ({
 						actor,
 						delayMs,
+						durationMs = enterDurationMs,
 						onCompleteFn,
 					}) {
 						const request = yield* beginFx(
@@ -430,7 +431,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 									actor,
 									channel: "lifecycle-opacity",
 									delayMs,
-									durationMs: enterDurationMs,
+									durationMs,
 									onCompleteFn: finishFn,
 									ownerKey: request.keys[0],
 									toAlpha: 1,
@@ -439,7 +440,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 									actor,
 									channel: "lifecycle-scale",
 									delayMs,
-									durationMs: enterDurationMs,
+									durationMs,
 									onCompleteFn: finishFn,
 									ownerKey: request.keys[1],
 									toScale: 1,
@@ -449,6 +450,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					}),
 					disappearFx: Effect.fn("PresentationRuntime.disappearFx")(function* ({
 						actor,
+						durationMs = exitDurationMs,
 						onCompleteFn,
 					}) {
 						const request = yield* beginFx(
@@ -469,7 +471,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						yield* animator.animateFx({
 							actor,
 							channel: "lifecycle-opacity",
-							durationMs: exitDurationMs,
+							durationMs,
 							onCompleteFn: finishFn,
 							ownerKey: request.keys[0],
 							toAlpha: 0,
@@ -477,7 +479,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						yield* animator.animateFx({
 							actor,
 							channel: "lifecycle-scale",
-							durationMs: exitDurationMs,
+							durationMs,
 							onCompleteFn: finishFn,
 							ownerKey: request.keys[1],
 							toScale: 0.8,
