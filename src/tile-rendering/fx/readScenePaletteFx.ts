@@ -2,11 +2,11 @@ import { Effect } from "effect";
 
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 
-const readResolvedCssColorFn = (
+const readResolvedCssColorFx = Effect.fnUntraced(function* (
 	probe: HTMLElement,
 	context: CanvasRenderingContext2D,
 	property: string,
-) => {
+) {
 	probe.style.color = `var(${property})`;
 	const value = getComputedStyle(probe).color;
 	context.clearRect(0, 0, 1, 1);
@@ -14,11 +14,11 @@ const readResolvedCssColorFn = (
 	context.fillRect(0, 0, 1, 1);
 	const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
 	return ((red ?? 0) << 16) | ((green ?? 0) << 8) | (blue ?? 0);
-};
+});
 
 /** Resolves the active semantic colors for native Pixi drawing. */
 export const readScenePaletteFx = Effect.fn("readScenePaletteFx")((host: HTMLElement) =>
-	Effect.sync((): PixiScenePalette => {
+	Effect.gen(function* (): Effect.fn.Return<PixiScenePalette> {
 		const probe = document.createElement("span");
 		probe.style.display = "none";
 		const canvas = document.createElement("canvas");
@@ -29,22 +29,31 @@ export const readScenePaletteFx = Effect.fn("readScenePaletteFx")((host: HTMLEle
 		});
 		if (context === null) throw new Error("Pixi CSS color resolver has no Canvas 2D context.");
 		host.append(probe);
-		try {
-			const readFn = (property: string) => readResolvedCssColorFn(probe, context, property);
+		return yield* Effect.gen(function* () {
 			return {
-				accent: readFn("--ak-accent"),
-				danger: readFn("--ak-danger"),
-				foreground: readFn("--ak-foreground"),
-				gridA: readFn("--ak-tile-grid-slot-surface-a"),
-				gridB: readFn("--ak-tile-grid-slot-surface-b"),
-				line: readFn("--ak-line"),
-				overlay: readFn("--ak-overlay"),
-				overlayForeground: readFn("--ak-overlay-foreground"),
-				success: readFn("--ak-success"),
-				surface: readFn("--ak-surface"),
+				accent: yield* readResolvedCssColorFx(probe, context, "--ak-accent"),
+				danger: yield* readResolvedCssColorFx(probe, context, "--ak-danger"),
+				foreground: yield* readResolvedCssColorFx(probe, context, "--ak-foreground"),
+				gridA: yield* readResolvedCssColorFx(
+					probe,
+					context,
+					"--ak-tile-grid-slot-surface-a",
+				),
+				gridB: yield* readResolvedCssColorFx(
+					probe,
+					context,
+					"--ak-tile-grid-slot-surface-b",
+				),
+				line: yield* readResolvedCssColorFx(probe, context, "--ak-line"),
+				overlay: yield* readResolvedCssColorFx(probe, context, "--ak-overlay"),
+				overlayForeground: yield* readResolvedCssColorFx(
+					probe,
+					context,
+					"--ak-overlay-foreground",
+				),
+				success: yield* readResolvedCssColorFx(probe, context, "--ak-success"),
+				surface: yield* readResolvedCssColorFx(probe, context, "--ak-surface"),
 			};
-		} finally {
-			probe.remove();
-		}
+		}).pipe(Effect.ensuring(Effect.sync(() => probe.remove())));
 	}),
 );

@@ -11,6 +11,10 @@ type SettingsDirectoryCommandState =
 	| {
 			readonly kind: "error";
 			readonly error: unknown;
+	  }
+	| {
+			readonly kind: "fatal";
+			readonly cause: Cause.Cause<unknown>;
 	  };
 
 /** Builds one independent Settings-owned directory command with shared lifecycle semantics. */
@@ -30,18 +34,25 @@ export const createSettingsDirectoryCommandAtomFx = Effect.fn(
 					(_: void) =>
 						Effect.gen(function* () {
 							const result = yield* Effect.exit(openDirectoryFx);
-							if (Exit.isFailure(result)) {
-								if (Cause.hasInterruptsOnly(result.cause))
-									yield* Effect.failCause(result.cause);
-								const failure = readExactCauseFailureFn(result.cause);
+							if (Exit.isSuccess(result)) {
 								yield* Atom.set(stateAtom, {
-									kind: "error",
-									error: Option.isSome(failure) ? failure.value : result.cause,
+									kind: "idle",
 								});
 								return;
 							}
-							yield* Atom.set(stateAtom, {
-								kind: "idle",
+							if (Cause.hasInterruptsOnly(result.cause))
+								return yield* Effect.failCause(result.cause);
+							return yield* Option.match(readExactCauseFailureFn(result.cause), {
+								onSome: (error) =>
+									Atom.set(stateAtom, {
+										kind: "error",
+										error,
+									}),
+								onNone: () =>
+									Atom.set(stateAtom, {
+										kind: "fatal",
+										cause: result.cause,
+									}).pipe(Effect.andThen(Effect.failCause(result.cause))),
 							});
 						}),
 					{
@@ -51,9 +62,14 @@ export const createSettingsDirectoryCommandAtomFx = Effect.fn(
 				.pipe(Atom.keepAlive);
 
 			return Atom.writable(
-				(get) => get(stateAtom),
+				(get) => {
+					const state = get(stateAtom);
+					if (state.kind === "fatal") throw state.cause;
+					return state;
+				},
 				(context) => {
-					if (context.get(stateAtom).kind === "pending") return;
+					const state = context.get(stateAtom);
+					if (state.kind === "pending" || state.kind === "fatal") return;
 					context.set(stateAtom, {
 						kind: "pending",
 					});

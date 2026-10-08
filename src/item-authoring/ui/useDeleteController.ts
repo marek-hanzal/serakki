@@ -47,7 +47,7 @@ const deleteCommandAtom = Atom.family((projectId: string) =>
 									: onDeletedFn(),
 							catch: (cause) => cause,
 						}).pipe(
-							Effect.ensuring(
+							Effect.onExit(() =>
 								publishEditorProjectFx(projectId, {
 									commit,
 								}),

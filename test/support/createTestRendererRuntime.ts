@@ -240,6 +240,7 @@ export const createTestRendererRuntime = ({
 							),
 							(owner) =>
 								owner.shutdownFx.pipe(
+									Effect.catchCause((cause) => Effect.die(cause)),
 									Effect.ensuring(
 										Atom.set(EditorBoardGameResourceOwnerAtom, undefined),
 									),

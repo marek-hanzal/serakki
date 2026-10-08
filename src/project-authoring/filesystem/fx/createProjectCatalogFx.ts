@@ -24,10 +24,9 @@ const createErrorFn = (message: string, cause?: unknown) =>
 		cause,
 	});
 
-const parseCatalogFn = (candidate: unknown) => ProjectCatalogSchema.parse(candidate);
 const parseStoredCatalogFn = (source: string) => {
 	try {
-		return parseCatalogFn(JSON.parse(source));
+		return ProjectCatalogSchema.parse(JSON.parse(source));
 	} catch {
 		return null;
 	}

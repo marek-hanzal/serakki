@@ -115,6 +115,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 			navigateFn,
 			requestExitFn,
 		]);
+		if (diagnosticsExportState.kind === "fatal") throw diagnosticsExportState.cause;
 
 		return (
 			<LauncherPageLayout

@@ -13,6 +13,7 @@ import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteA
 import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
 import { syncEditorBoardGameFx } from "~/editor-board/fx/syncEditorBoardGameFx";
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 export namespace refreshEditorProjectFx {
 	export interface Props {
@@ -70,7 +71,13 @@ export const refreshEditorProjectFx = Effect.fn("refreshEditorProjectFx")(functi
 							Effect.tapError(() =>
 								current === undefined
 									? Effect.void
-									: syncEditorBoardGameFx(current).pipe(Effect.ignore),
+									: syncEditorBoardGameFx(current).pipe(
+											Effect.catchCause((cause) =>
+												Option.isSome(readExactCauseFailureFn(cause))
+													? Effect.void
+													: Effect.failCause(cause),
+											),
+										),
 							),
 						);
 						refreshedRevision = fresh.revision;

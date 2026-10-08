@@ -1,5 +1,7 @@
 import type { EditorGraphSnapshot } from "~/graph/worker/createEditorGraphWorkerFx";
+import { Cause, Exit, Option } from "effect";
 import { useEffect, useState } from "react";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorGraphSession } from "~/graph/ui/EditorGraphProvider";
@@ -28,38 +30,35 @@ export const useEditorGraphQuery = (query: GraphQuerySchema.Type): EditorGraphQu
 		readonly project: Project;
 		readonly worker: EditorGraphSnapshot;
 		readonly query: GraphQuerySchema.Type;
-		readonly state: EditorGraphQueryState;
+		readonly state:
+			| EditorGraphQueryState
+			| {
+					readonly status: "failure";
+					readonly cause: Cause.Cause<unknown>;
+			  };
 	}>();
 	useEffect(() => {
 		if (session.status !== "ready") return;
 		const controller = new AbortController();
-		void RendererRuntime.runPromise(session.worker.queryFx(query), {
+		void RendererRuntime.runPromiseExit(session.worker.queryFx(query), {
 			signal: controller.signal,
-		})
-			.then((result) => {
-				if (!controller.signal.aborted)
-					setSettledFn({
-						project,
-						worker: session.worker,
-						query,
-						state: {
+		}).then((exit) => {
+			if (controller.signal.aborted) return;
+			setSettledFn({
+				project,
+				worker: session.worker,
+				query,
+				state: Exit.isSuccess(exit)
+					? {
 							status: "ready",
-							result,
+							result: exit.value,
+						}
+					: {
+							status: "failure",
+							cause: exit.cause,
 						},
-					});
-			})
-			.catch((cause: unknown) => {
-				if (!controller.signal.aborted)
-					setSettledFn({
-						project,
-						worker: session.worker,
-						query,
-						state: {
-							status: "error",
-							message: cause instanceof Error ? cause.message : String(cause),
-						},
-					});
 			});
+		});
 		return () => controller.abort();
 	}, [
 		project,
@@ -67,11 +66,19 @@ export const useEditorGraphQuery = (query: GraphQuerySchema.Type): EditorGraphQu
 		session,
 	]);
 	if (session.status !== "ready") return session;
-	return settled?.project === project &&
-		settled.worker === session.worker &&
-		settled.query === query
-		? settled.state
-		: {
-				status: "loading",
-			};
+	if (
+		settled?.project !== project ||
+		settled.worker !== session.worker ||
+		settled.query !== query
+	)
+		return {
+			status: "loading",
+		};
+	if (settled.state.status !== "failure") return settled.state;
+	const failure = readExactCauseFailureFn(settled.state.cause);
+	if (Option.isNone(failure)) throw settled.state.cause;
+	return {
+		status: "error",
+		message: failure.value instanceof Error ? failure.value.message : String(failure.value),
+	};
 };

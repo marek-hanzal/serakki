@@ -42,6 +42,7 @@ export const useEditorBuildInstallController = ({
 	artifact,
 }: useEditorBuildInstallController.Props): useEditorBuildInstallController.Output => {
 	const catalogState = useAtomValue(CatalogAtom);
+	if (catalogState.type === "fatal") throw catalogState.cause;
 	const installPlan =
 		artifact !== undefined && catalogState.type === "ready"
 			? readEditorBuildInstallPlanFn({

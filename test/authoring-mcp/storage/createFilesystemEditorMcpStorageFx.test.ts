@@ -218,6 +218,27 @@ describe("createFilesystemEditorMcpStorageFx", () => {
 		expect(JSON.parse(readFileSync(path, "utf8")).accessTokens).toEqual([]);
 	});
 
+	it("resets the complete auth state when persisted identities are duplicated", async () => {
+		const first = await createStorage();
+		const password = await Effect.runPromise(first.storage.ensureSecretFx);
+		await first.storage.model.registerClient?.(clientFn("duplicated-client"));
+		const path = join(first.root, "mcp.json");
+		const stored = JSON.parse(readFileSync(path, "utf8"));
+		stored.clients.push(stored.clients[0]);
+		writeFileSync(path, JSON.stringify(stored));
+		const reopened = await Effect.runPromise(
+			createFilesystemEditorMcpStorageFx({
+				root: first.root,
+				runPromiseFn: Effect.runPromise,
+			}).pipe(Effect.provide(NodeServices.layer)),
+		);
+
+		expect(await reopened.model.getClient("duplicated-client")).toBeUndefined();
+		expect(await Effect.runPromise(reopened.ensureSecretFx)).not.toBe(password);
+		expect(await Effect.runPromise(reopened.verifySecretFx(password))).toBe(false);
+		expect(JSON.parse(readFileSync(path, "utf8")).clients).toEqual([]);
+	});
+
 	it("consumes authorization codes and refresh tokens once without cross-client invalidation", async () => {
 		const { storage } = await createStorage();
 		await storage.model.saveAuthorizationCode?.(authorizationCode(), clientFn("client-one"));

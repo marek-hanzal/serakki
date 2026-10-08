@@ -1,14 +1,15 @@
 import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 // @vitest-environment jsdom
-import { Effect } from "effect";
-import { act } from "react";
+import { Cause, Effect } from "effect";
+import { act, Component, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Project } from "~/project-authoring/type/Project";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 import type { EditorGraphSnapshot } from "~/graph/worker/createEditorGraphWorkerFx";
+import { GraphWorkerError } from "~/graph/error/GraphWorkerError";
 
 const state = vi.hoisted<{
 	project: Project | undefined;
@@ -57,10 +58,80 @@ const Harness = ({ query }: { readonly query: GraphQuerySchema.Type }) => {
 	return (
 		<div
 			data-status={result.status}
+			data-error={result.status === "error" ? result.message : undefined}
 			data-revision={result.status === "ready" ? result.result.revision : undefined}
 		/>
 	);
 };
+
+class FailureBoundary extends Component<
+	PropsWithChildren,
+	{
+		failed: boolean;
+	}
+> {
+	state = {
+		failed: false,
+	};
+	static getDerivedStateFromError() {
+		return {
+			failed: true,
+		};
+	}
+	render() {
+		return this.state.failed ? null : this.props.children;
+	}
+}
+
+it("projects an isolated Graph Worker failure as a recoverable query error", async () => {
+	state.worker = {
+		queryFx: () =>
+			Effect.fail(
+				new GraphWorkerError({
+					message: "Query rejected",
+				}),
+			),
+	};
+	const container = document.createElement("div");
+	const root = createRoot(container);
+	roots.push(root);
+	await act(async () => root.render(<Harness query={readItemConnectionQueryFn("A", "all")} />));
+	expect(container.firstElementChild?.getAttribute("data-status")).toBe("error");
+	expect(container.firstElementChild?.getAttribute("data-error")).toBe("Query rejected");
+});
+
+it.each([
+	Cause.die(new Error("Query defect")),
+	Cause.interrupt(),
+	Cause.combine(
+		Cause.fail(
+			new GraphWorkerError({
+				message: "Query rejected",
+			}),
+		),
+		Cause.die(new Error("Query defect")),
+	),
+])("preserves a nonrecoverable query Cause at the mounted render boundary: %s", async (cause) => {
+	state.worker = {
+		queryFx: () => Effect.failCause(cause),
+	};
+	const caughtFn = vi.fn();
+	const container = document.createElement("div");
+	const root = createRoot(container, {
+		onCaughtError: caughtFn,
+	});
+	roots.push(root);
+	await act(async () =>
+		root.render(
+			<FailureBoundary>
+				<Harness query={readItemConnectionQueryFn("A", "all")} />
+			</FailureBoundary>,
+		),
+	);
+	expect(caughtFn).toHaveBeenCalledOnce();
+	expect(caughtFn.mock.calls[0][0]).toEqual(cause);
+	expect(container.firstElementChild).toBeNull();
+});
 
 it("hides a settled old revision immediately, aborts obsolete queries, and rejects their late completions", async () => {
 	const pending: Array<{

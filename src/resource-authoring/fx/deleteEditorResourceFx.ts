@@ -28,7 +28,7 @@ export const deleteEditorResourceFx = Effect.fn("deleteEditorResourceFx")(functi
 							: (onDeletedFn?.() ?? Promise.resolve()),
 					catch: (cause) => cause,
 				}).pipe(
-					Effect.ensuring(
+					Effect.onExit(() =>
 						publishEditorProjectFx(props.projectId, {
 							project,
 						}),

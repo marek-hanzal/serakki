@@ -1,13 +1,23 @@
 import * as NodePath from "@effect/platform-node/NodePath";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { Deferred, Effect, Fiber, FileSystem, Option, PlatformError } from "effect";
+import { Deferred, Effect, Exit, Fiber, FileSystem, Option, PlatformError } from "effect";
 import { spawn } from "node:child_process";
 import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { lock as acquireLock } from "proper-lockfile";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { FilesystemWriteError } from "~/filesystem-write/error/FilesystemWriteError";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
+
+vi.mock("proper-lockfile", async (importOriginal) => {
+	const original = await importOriginal<typeof import("proper-lockfile")>();
+	return {
+		...original,
+		lock: vi.fn(original.lock),
+	};
+});
 
 const helper = join(import.meta.dirname, "FilesystemWrite.test", "lock-holder.ts");
 const tsx = join(process.cwd(), "node_modules", "tsx", "dist", "cli.mjs");
@@ -47,6 +57,118 @@ afterEach(async () => {
 });
 
 describe("FilesystemWrite", () => {
+	it("joins an accepted write after compromise and rejects caught reentrant attempts before release", async () => {
+		let compromiseFn: ((cause: Error) => void) | undefined;
+		const releaseFn = vi.fn(async () => undefined);
+		vi.mocked(acquireLock).mockImplementationOnce(async (_lock, options) => {
+			compromiseFn = options?.onCompromised;
+			return releaseFn;
+		});
+		const owner = await createWrite();
+		const lock = join(root, ".compromised.lock");
+		const entered = Effect.runSync(Deferred.make<void>());
+		const finishWrite = Effect.runSync(Deferred.make<void>());
+		const recovered: FilesystemWriteError[] = [];
+		let settled = false;
+		let published = false;
+		let reentered = false;
+		const result = Effect.runPromiseExit(
+			owner
+				.withLockFx(
+					lock,
+					Effect.gen(function* () {
+						yield* owner.withLockFx(lock, Deferred.succeed(entered, undefined));
+						yield* Deferred.await(finishWrite);
+						for (let attempt = 0; attempt < 2; attempt += 1) {
+							yield* owner
+								.withLockFx(
+									lock,
+									Effect.sync(() => {
+										reentered = true;
+									}),
+								)
+								.pipe(
+									Effect.catch((error) =>
+										Effect.sync(() => {
+											recovered.push(error);
+										}),
+									),
+								);
+						}
+					}).pipe(Effect.uninterruptible),
+				)
+				.pipe(
+					Effect.tap(() =>
+						Effect.sync(() => {
+							published = true;
+						}),
+					),
+				),
+		).then((exit) => {
+			settled = true;
+			return exit;
+		});
+		await Effect.runPromise(Deferred.await(entered));
+		expect(compromiseFn).toBeDefined();
+		expect(() => compromiseFn?.(new Error("heartbeat lost"))).not.toThrow();
+		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		expect(settled).toBe(false);
+		expect(releaseFn).not.toHaveBeenCalled();
+		Effect.runSync(Deferred.succeed(finishWrite, undefined));
+		const exit = await result;
+		expect(Exit.isFailure(exit) && exit.cause.reasons).toEqual([
+			expect.objectContaining({
+				_tag: "Fail",
+				error: expect.any(FilesystemWriteError),
+			}),
+		]);
+		expect(recovered).toHaveLength(2);
+		expect(reentered).toBe(false);
+		expect(published).toBe(false);
+		expect(releaseFn).toHaveBeenCalledOnce();
+		expect(acquireLock).toHaveBeenCalledOnce();
+	});
+
+	it("interrupts active work through a typed compromise and releases exactly once", async () => {
+		let compromiseFn: ((cause: Error) => void) | undefined;
+		const releaseFn = vi.fn(async () => {
+			throw Object.assign(new Error("released"), {
+				code: "ERELEASED",
+			});
+		});
+		vi.mocked(acquireLock).mockImplementationOnce(async (_lock, options) => {
+			compromiseFn = options?.onCompromised;
+			return releaseFn;
+		});
+		const owner = await createWrite();
+		const entered = Effect.runSync(Deferred.make<void>());
+		let interrupted = false;
+		const result = Effect.runPromiseExit(
+			owner.withLockFx(
+				join(root, ".compromised.lock"),
+				Deferred.succeed(entered, undefined).pipe(
+					Effect.andThen(Effect.never),
+					Effect.onInterrupt(() =>
+						Effect.sync(() => {
+							interrupted = true;
+						}),
+					),
+				),
+			),
+		);
+		await Effect.runPromise(Deferred.await(entered));
+		expect(() => compromiseFn?.(new Error("heartbeat lost"))).not.toThrow();
+		const exit = await result;
+		expect(Exit.isFailure(exit) && exit.cause.reasons).toEqual([
+			expect.objectContaining({
+				_tag: "Fail",
+				error: expect.any(FilesystemWriteError),
+			}),
+		]);
+		expect(interrupted).toBe(true);
+		expect(releaseFn).toHaveBeenCalledOnce();
+	});
+
 	it("serializes distinct instances by canonical lock while other locks proceed", async () => {
 		const nodeFileSystem = await readNodeFileSystem();
 		const firstEntered = Effect.runSync(Deferred.make<void>());
@@ -109,6 +231,21 @@ describe("FilesystemWrite", () => {
 			firstWrite,
 			sameWrite,
 		]);
+	});
+
+	it("retains same-operation reentrancy across a second nested lock", async () => {
+		const owner = await createWrite();
+		const first = join(root, ".first.lock");
+		const second = join(root, ".second.lock");
+		await expect(
+			Effect.runPromise(
+				owner.withLockFx(
+					first,
+					owner.withLockFx(second, owner.withLockFx(first, Effect.succeed("nested"))),
+				),
+			),
+		).resolves.toBe("nested");
+		expect(acquireLock).toHaveBeenCalledTimes(2);
 	});
 
 	it("reports a failed direct replacement and allows a retry", async () => {

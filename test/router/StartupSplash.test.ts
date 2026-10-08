@@ -2,7 +2,7 @@ import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRende
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 // @vitest-environment jsdom
 
-import { Effect, SubscriptionRef } from "effect";
+import { Cause, Effect, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import type { Root } from "react-dom/client";
@@ -52,6 +52,49 @@ afterEach(async () => {
 });
 
 describe("StartupSplash", () => {
+	it.each([
+		{
+			visualReady: false,
+			cause: Cause.die(new Error("startup defect")),
+		},
+		{
+			visualReady: true,
+			cause: Cause.combine(
+				Cause.fail(new Error("startup rejected")),
+				Cause.die(new Error("startup defect")),
+			),
+		},
+		{
+			visualReady: false,
+			cause: Cause.interrupt(),
+		},
+		{
+			visualReady: true,
+			cause: Cause.combine(Cause.fail(new Error("startup rejected")), Cause.interrupt()),
+		},
+	])(
+		"raises settled nonrecoverable startup Cause instead of exposing Retry: %s",
+		async ({ visualReady, cause }) => {
+			vi.spyOn(console, "error").mockImplementation(() => undefined);
+			vi.spyOn(console, "warn").mockImplementation(() => undefined);
+			const caughtFn = vi.fn();
+			const harness = await Effect.runPromise(
+				renderStartupSplashFx({
+					bootstrapFx: Effect.failCause(cause),
+					catalog,
+					visualReady,
+					onFailureFn: caughtFn,
+				}),
+			);
+			roots.push(harness.root);
+			registries.push(harness.registry);
+			await vi.waitFor(() => expect(caughtFn).toHaveBeenCalled());
+			expect(caughtFn.mock.calls[0][0]).toEqual(cause);
+			expect(harness.container.querySelector("[data-fatal]")).not.toBeNull();
+			expect(harness.container.textContent).not.toContain("Retry");
+		},
+	);
+
 	it("keeps startup loading until the splash is ready before starting its minimum display time", async () => {
 		let resolveBootstrapFn!: (result: typeof readyResult) => void;
 		const bootstrap = new Promise<typeof readyResult>((resolve) => {

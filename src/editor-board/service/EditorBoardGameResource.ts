@@ -1,4 +1,4 @@
-import { Context, type Effect, type SubscriptionRef } from "effect";
+import { type Cause, Context, type Effect, type SubscriptionRef } from "effect";
 
 import type { Project } from "~/project-authoring/type/Project";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
@@ -27,6 +27,12 @@ export namespace EditorBoardGameResource {
 				readonly error: unknown;
 				readonly projectId: string;
 				readonly projectRevision: number;
+		  }
+		| {
+				readonly type: "fatal";
+				readonly cause: Cause.Cause<unknown>;
+				readonly projectId: string;
+				readonly projectRevision: number;
 		  };
 }
 
@@ -49,18 +55,18 @@ export interface EditorBoardGameResource {
 	readonly resetFx: (
 		project: Project,
 		expectedGame: EditorBoardGame,
-	) => Effect.Effect<void, never, never>;
+	) => Effect.Effect<void, unknown, never>;
 	/** Claims the routed project before synchronizing its latest loaded revision. */
-	readonly syncFx: (project: Project) => Effect.Effect<void, never, never>;
+	readonly syncFx: (project: Project) => Effect.Effect<void, unknown, never>;
 	/** Synchronizes a committed revision only while its project still owns the route. */
-	readonly publishFx: (project: Project) => Effect.Effect<void, never, never>;
+	readonly publishFx: (project: Project) => Effect.Effect<void, unknown, never>;
 	/** Advances a non-gameplay authoring revision without replacing its game session. */
 	readonly advanceNoopFx: (
 		project: Project,
 		expectedPreviousRevision: number,
-	) => Effect.Effect<void, never, never>;
+	) => Effect.Effect<void, unknown, never>;
 	readonly releaseCurrentFx: Effect.Effect<void, unknown, never>;
-	readonly shutdownFx: Effect.Effect<void, never, never>;
+	readonly shutdownFx: Effect.Effect<void, unknown, never>;
 }
 
 /** Required lifecycle capability; UI owner atoms only project this exact service. */

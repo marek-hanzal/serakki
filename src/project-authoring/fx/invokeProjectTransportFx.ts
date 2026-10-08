@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Effect, Result } from "effect";
 
 import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
 import {
@@ -9,12 +9,12 @@ import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagn
 
 const parseEnvelopeFn = <Value>(
 	candidate: EditorProjectTransport.Result<Value>,
-): EditorProjectTransport.Result<Value> => {
+): Result.Result<EditorProjectTransport.Result<Value>, Error> => {
 	if (typeof candidate !== "object" || candidate === null || !("type" in candidate)) {
-		throw new Error("Editor IPC returned no result envelope.");
+		return Result.fail(new Error("Editor IPC returned no result envelope."));
 	}
 	if (candidate.type === "success" && "value" in candidate) {
-		return candidate;
+		return Result.succeed(candidate);
 	}
 	// biome-ignore-start lint/plugin/review-long-condition: A failure envelope is usable only with a structured operation and message.
 	if (
@@ -27,10 +27,10 @@ const parseEnvelopeFn = <Value>(
 		typeof candidate.error.operation === "string" &&
 		typeof candidate.error.message === "string"
 	) {
-		return candidate;
+		return Result.succeed(candidate);
 	}
 	// biome-ignore-end lint/plugin/review-long-condition: Failure envelope admission ends here.
-	throw new Error("Editor IPC returned an invalid result envelope.");
+	return Result.fail(new Error("Editor IPC returned an invalid result envelope."));
 };
 
 export const invokeProjectTransportFx = <Value, Output>({
@@ -56,15 +56,16 @@ export const invokeProjectTransportFx = <Value, Output>({
 			}),
 	}).pipe(
 		Effect.flatMap((candidate) =>
-			Effect.try({
-				try: () => parseEnvelopeFn<Value>(candidate),
-				catch: (cause) =>
-					new ProjectRepositoryError({
-						operation,
-						message: responseMessage,
-						cause,
-					}),
-			}),
+			Effect.fromResult(parseEnvelopeFn<Value>(candidate)).pipe(
+				Effect.mapError(
+					(cause) =>
+						new ProjectRepositoryError({
+							operation,
+							message: responseMessage,
+							cause,
+						}),
+				),
+			),
 		),
 		Effect.flatMap((result) => {
 			if (result.type === "success") {

@@ -1,4 +1,4 @@
-import type { Effect } from "effect";
+import { Cause, Effect, Exit } from "effect";
 import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -34,36 +34,45 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 	useLayoutEffect(() => {
 		const host = hostRef.current;
 		if (host === null) return;
-		let cancelled = false;
-		let runtime: Runtime | null = null;
+		const controller = new AbortController();
 		let unregisterInteractionFn: () => void = () => undefined;
 		let unregisterRuntimeFn: () => void = () => undefined;
-		void RendererRuntime.runPromise(createRuntimeFx(host))
-			.then((created) => {
-				if (cancelled) return RendererRuntime.runPromise(created.closeFx);
-				runtime = created;
-				runtimeRef.current = created;
-				RendererRuntime.runSync(created.setInteractionBlockedFx(blockedRef.current));
-				unregisterInteractionFn = RendererRuntime.runSync(
-					interaction.registerFx(() =>
+		void RendererRuntime.runPromiseExit(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const created = yield* Effect.acquireRelease(
+						createRuntimeFx(host),
+						(runtime) =>
+							Effect.gen(function* () {
+								unregisterInteractionFn();
+								unregisterRuntimeFn();
+								if (runtimeRef.current === runtime) runtimeRef.current = null;
+								yield* runtime.closeFx;
+							}),
+						{
+							interruptible: true,
+						},
+					);
+					runtimeRef.current = created;
+					yield* created.setInteractionBlockedFx(blockedRef.current);
+					unregisterInteractionFn = yield* interaction.registerFx(() =>
 						RendererRuntime.runSync(created.cancelInteractionFx),
-					),
-				);
-				unregisterRuntimeFn = onRuntimeReadyFn?.(created) ?? (() => undefined);
-			})
-			.catch((cause) => {
-				if (!cancelled) game.reportCriticalFailureFn("game-presentation", cause);
-			});
-		return () => {
-			cancelled = true;
-			unregisterInteractionFn();
-			unregisterRuntimeFn();
-			if (runtimeRef.current === runtime) runtimeRef.current = null;
-			if (runtime !== null)
-				void RendererRuntime.runPromise(runtime.closeFx).catch((cause) =>
-					console.error("Pixi board scene failed to close.", cause),
-				);
-		};
+					);
+					unregisterRuntimeFn = onRuntimeReadyFn?.(created) ?? (() => undefined);
+					yield* Effect.never;
+				}),
+			),
+			{
+				signal: controller.signal,
+			},
+		).then((exit) => {
+			if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
+				if (controller.signal.aborted)
+					console.error("Pixi board scene failed to close.", exit.cause);
+				else game.reportCriticalFailureFn("game-presentation", exit.cause);
+			}
+		});
+		return () => controller.abort();
 	}, [
 		createRuntimeFx,
 		game,

@@ -1,8 +1,9 @@
-import { Cause, Effect, Exit } from "effect";
+import { Cause, Effect, Exit, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 type ExportDiagnosticsState =
 	| {
@@ -11,6 +12,10 @@ type ExportDiagnosticsState =
 	| {
 			readonly kind: "error";
 			readonly error: unknown;
+	  }
+	| {
+			readonly kind: "fatal";
+			readonly cause: Cause.Cause<unknown>;
 	  };
 
 const stateAtom = Atom.make<ExportDiagnosticsState>({
@@ -23,10 +28,20 @@ const runnerAtom = RendererCommandRuntime.fn((_: void) =>
 		const result = yield* Effect.exit(diagnostics.exportFx);
 		if (Exit.isFailure(result)) {
 			if (Cause.hasInterruptsOnly(result.cause)) return yield* Effect.failCause(result.cause);
-			yield* Atom.set(stateAtom, {
-				kind: "error",
-				error: Cause.squash(result.cause),
-			});
+			const failure = readExactCauseFailureFn(result.cause);
+			yield* Atom.set(
+				stateAtom,
+				Option.isSome(failure)
+					? {
+							kind: "error",
+							error: failure.value,
+						}
+					: {
+							kind: "fatal",
+							cause: result.cause,
+						},
+			);
+			if (Option.isNone(failure)) return yield* Effect.failCause(result.cause);
 			return;
 		}
 		yield* Atom.set(stateAtom, {
@@ -39,7 +54,8 @@ const runnerAtom = RendererCommandRuntime.fn((_: void) =>
 export const ExportDiagnosticsAtom = Atom.writable(
 	(get) => get(stateAtom),
 	(context) => {
-		if (context.get(stateAtom).kind === "pending") return;
+		const state = context.get(stateAtom);
+		if (state.kind === "pending" || state.kind === "fatal") return;
 		context.set(stateAtom, {
 			kind: "pending",
 		});

@@ -512,7 +512,13 @@ loading message reserve space until admission; no screenshot or generated poster
 in for gameplay. Without JavaScript, the native page copy and navigation remain,
 but playable Boards require JavaScript.
 The public browser entry installs the renderer host and process Atom registry
-before hydration. Boards run in their own `/board-demo/?board=…` document using
+before hydration. Each document uses that one `RendererRuntime` execution root;
+Board and production mounts own scoped acquisitions under it. Unmount interrupts
+pending acquisition and closes admitted sessions, while non-persisted `pagehide`
+unmounts the document and joins renderer disposal. Canonical Game Sessions retain
+their deliberate child runtimes. Native Pixi initialization joins its uncancellable
+settlement before rollback can destroy the application.
+Boards run in their own `/board-demo/?board=…` document using
 native application styles, `Canvas`, `PlayableGameShell` and `PixiBoardSurface`.
 Landing typography and color tokens cannot cascade into Game or Editor documents.
 The native Game viewport fills the frame's actual width and height, preserving

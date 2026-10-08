@@ -24,6 +24,10 @@ type CliState<Status> =
 			readonly kind: "error";
 			readonly message: string;
 			readonly status?: Status;
+	  }
+	| {
+			readonly kind: "fatal";
+			readonly cause: Cause.Cause<unknown>;
 	  };
 
 type CliStatus =
@@ -88,9 +92,14 @@ export const createCliCommandAtomFx = Effect.fn("createCliCommandAtomFx")(
 								return yield* Effect.failCause(result.cause);
 							}
 							const exactFailure = readExactCauseFailureFn(result.cause);
-							const failure = Option.isSome(exactFailure)
-								? exactFailure.value
-								: result.cause;
+							if (Option.isNone(exactFailure)) {
+								yield* Atom.set(stateAtom, {
+									kind: "fatal",
+									cause: result.cause,
+								});
+								return yield* Effect.failCause(result.cause);
+							}
+							const failure = exactFailure.value;
 							yield* Atom.set(stateAtom, {
 								kind: "error",
 								message:
@@ -109,9 +118,14 @@ export const createCliCommandAtomFx = Effect.fn("createCliCommandAtomFx")(
 				.pipe(Atom.keepAlive);
 
 			return Atom.writable(
-				(get) => get(stateAtom),
+				(get) => {
+					const state = get(stateAtom);
+					if (state.kind === "fatal") throw state.cause;
+					return state;
+				},
 				(context, command: CliCommand) => {
 					const state = context.get(stateAtom);
+					if (state.kind === "fatal") return;
 					if (command === "read") {
 						if (state.kind !== "uninitialized" && state.kind !== "error") return;
 						if (state.kind === "error" && state.status !== undefined) return;

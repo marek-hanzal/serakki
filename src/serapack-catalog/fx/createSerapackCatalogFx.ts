@@ -3,6 +3,7 @@ import type { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog
 import { importSerapackFileFx } from "~/serapack-catalog/fx/importSerapackFileFx";
 import { listSerapacksFx } from "~/serapack-catalog/fx/listSerapacksFx";
 import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 /** Creates one shared catalog owner over authoritative Serapack storage operations. */
 export const createSerapackCatalogFx = Effect.fn("createSerapackCatalogFx")(
@@ -54,20 +55,38 @@ export const createSerapackCatalogFx = Effect.fn("createSerapackCatalogFx")(
 							] as const,
 					),
 			);
-			const recoverCatalogFx = Effect.fn("SerapackCatalog.recoverCatalogFx")((cause) =>
+			const publishFailureFx = (cause: Cause.Cause<unknown>) =>
 				Effect.gen(function* () {
+					if (Cause.hasInterruptsOnly(cause)) return yield* Effect.failCause(cause);
+					const failure = readExactCauseFailureFn(cause);
+					if (Option.isNone(failure)) {
+						yield* publishStateFx({
+							type: "fatal",
+							cause,
+						});
+						return yield* Effect.failCause(cause);
+					}
 					yield* publishStateFx({
 						type: "failed",
-						error: Cause.squash(cause),
+						error: failure.value,
 					});
-					const recovery = yield* Effect.exit(listFx);
-					if (Exit.isFailure(recovery)) return false;
-					yield* publishStateFx({
-						type: "ready",
-						serapacks: recovery.value,
-					});
-					return true;
-				}),
+				});
+			const recoverCatalogFx = Effect.fn("SerapackCatalog.recoverCatalogFx")(
+				(cause: Cause.Cause<unknown>) =>
+					Effect.gen(function* () {
+						yield* publishFailureFx(cause);
+						const recovery = yield* Effect.exit(listFx);
+						if (Exit.isFailure(recovery)) {
+							if (Option.isNone(readExactCauseFailureFn(recovery.cause)))
+								return yield* publishFailureFx(recovery.cause);
+							return false;
+						}
+						yield* publishStateFx({
+							type: "ready",
+							serapacks: recovery.value,
+						});
+						return true;
+					}),
 			);
 			const runCatalogOperationFx = <Result>(
 				operationFx: Effect.Effect<Result, unknown, never>,
@@ -75,32 +94,32 @@ export const createSerapackCatalogFx = Effect.fn("createSerapackCatalogFx")(
 				publishLoading = true,
 			) =>
 				lock.withPermits(1)(
-					admissionFx.pipe(
-						Effect.andThen(
-							Effect.gen(function* () {
-								if (publishLoading)
-									yield* publishStateFx({
-										type: "loading",
-									});
-								const operation = yield* Effect.exit(operationFx);
-								if (Exit.isFailure(operation)) {
-									yield* recoverCatalogFx(operation.cause);
-									return yield* Effect.failCause(operation.cause);
-								}
-								const catalog = yield* Effect.exit(listFx);
-								if (Exit.isFailure(catalog)) {
-									if (yield* recoverCatalogFx(catalog.cause))
-										return operation.value;
-									return yield* Effect.failCause(catalog.cause);
-								}
+					Effect.gen(function* () {
+						const current = yield* SubscriptionRef.get(state);
+						if (current.type === "fatal") return yield* Effect.failCause(current.cause);
+						yield* admissionFx;
+						return yield* Effect.gen(function* () {
+							if (publishLoading)
 								yield* publishStateFx({
-									type: "ready",
-									serapacks: catalog.value,
+									type: "loading",
 								});
-								return operation.value;
-							}).pipe(Effect.uninterruptible),
-						),
-					),
+							const operation = yield* Effect.exit(operationFx);
+							if (Exit.isFailure(operation)) {
+								yield* recoverCatalogFx(operation.cause);
+								return yield* Effect.failCause(operation.cause);
+							}
+							const catalog = yield* Effect.exit(listFx);
+							if (Exit.isFailure(catalog)) {
+								if (yield* recoverCatalogFx(catalog.cause)) return operation.value;
+								return yield* Effect.failCause(catalog.cause);
+							}
+							yield* publishStateFx({
+								type: "ready",
+								serapacks: catalog.value,
+							});
+							return operation.value;
+						}).pipe(Effect.uninterruptible);
+					}),
 				);
 			const admitInstallFx = Effect.fn("SerapackCatalog.admitInstallFx")(
 				({

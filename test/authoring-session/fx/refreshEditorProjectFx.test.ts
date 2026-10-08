@@ -45,6 +45,7 @@ const project = {
 const runRefresh = async (
 	mode: "failure" | "renamed" | "same" | "unavailable" = "same",
 	writeAdmission: ProjectWriteAdmissionService = Effect.runSync(createProjectWriteAdmissionFx),
+	recoveryCause?: Cause.Cause<unknown>,
 ) => {
 	const events: string[] = [];
 	const registry = AtomRegistry.make();
@@ -67,7 +68,11 @@ const runRefresh = async (
 		registerSceneCaptureFn: () => () => undefined,
 		resetFx: () => Effect.void,
 		syncFx: (nextProject) =>
-			Effect.sync(() => events.push(`board-sync-${nextProject.revision}`)),
+			Effect.sync(() => events.push(`board-sync-${nextProject.revision}`)).pipe(
+				Effect.andThen(
+					recoveryCause === undefined ? Effect.void : Effect.failCause(recoveryCause),
+				),
+			),
 		publishFx: (nextProject) =>
 			Effect.sync(() => events.push(`board-publish-${nextProject.revision}`)),
 		advanceNoopFx: () => Effect.void,
@@ -215,6 +220,32 @@ describe("refreshEditorProjectFx", () => {
 	it("restores the mounted Board when filesystem refresh fails", async () => {
 		const result = await runRefresh("failure");
 		expect(Exit.isFailure(result.exit)).toBe(true);
+		expect(result.events).toEqual([
+			"idle",
+			"board-release",
+			"refresh",
+			"board-sync-9",
+		]);
+		expect(result.published?.revision).toBe(9);
+		expect(result.replacementEpoch).toBe(0);
+	});
+
+	it("preserves a mixed Board recovery Cause after a typed filesystem refresh rejection", async () => {
+		const rejection = new Error("Board recovery rejected");
+		const defect = new Error("Board recovery defect");
+		const cause = Cause.combine(Cause.fail(rejection), Cause.die(defect));
+		const result = await runRefresh("failure", undefined, cause);
+		if (Exit.isSuccess(result.exit)) throw new Error("Expected Board recovery failure.");
+		expect(
+			result.exit.cause.reasons
+				.filter(Cause.isDieReason)
+				.some((reason) => reason.defect === defect),
+		).toBe(true);
+		expect(
+			result.exit.cause.reasons
+				.filter(Cause.isFailReason)
+				.some((reason) => reason.error === rejection),
+		).toBe(true);
 		expect(result.events).toEqual([
 			"idle",
 			"board-release",

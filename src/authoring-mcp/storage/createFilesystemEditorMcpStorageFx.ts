@@ -1,5 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
-import { createId } from "@paralleldrive/cuid2";
+import { randomBytes, timingSafeEqual } from "node:crypto";
 import { Effect, FileSystem, Path, Semaphore } from "effect";
 import {
 	OAuthClientInformationFullSchema,
@@ -90,15 +89,19 @@ interface State {
 	readonly refreshTokens: Map<string, RefreshToken>;
 }
 
-const createPasswordFn = () => `serakki_mcp_${createId()}`;
+// Authentication entropy belongs to native crypto, independently of seeded gameplay Random.
+const createPasswordFx = Effect.try({
+	try: () => `serakki_mcp_${randomBytes(32).toString("base64url")}`,
+	catch: (cause) => cause,
+});
 
-const createStateFn = (ngrok?: StoredNgrok): State => ({
+const createStateFn = (password: string, ngrok?: StoredNgrok): State => ({
 	...(ngrok === undefined
 		? {}
 		: {
 				ngrok,
 			}),
-	password: createPasswordFn(),
+	password,
 	clients: new Map(),
 	authorizationCodes: new Map(),
 	accessTokens: new Map(),
@@ -108,11 +111,7 @@ const createStateFn = (ngrok?: StoredNgrok): State => ({
 const isRecordFn = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
 
-const indexedMapFn = <Value>(
-	values: ReadonlyArray<Value>,
-	readIdFn: (value: Value) => string,
-	label: string,
-) => {
+const indexedMapFn = <Value>(values: ReadonlyArray<Value>, readIdFn: (value: Value) => string) => {
 	const entries = values.map(
 		(value) =>
 			[
@@ -120,64 +119,80 @@ const indexedMapFn = <Value>(
 				value,
 			] as const,
 	);
-	if (new Set(entries.map(([id]) => id)).size !== entries.length)
-		throw new Error(`Duplicate persisted ${label} identity.`);
+	if (new Set(entries.map(([id]) => id)).size !== entries.length) return null;
 	return new Map(entries);
 };
 
-const parseStateFn = (stored: string): State => {
-	const value: unknown = JSON.parse(stored);
-	// biome-ignore-start lint/plugin/review-long-condition: The persisted envelope needs a nonempty password and all four collections before any record is parsed.
-	if (
-		!isRecordFn(value) ||
-		typeof value.password !== "string" ||
-		value.password === "" ||
-		!Array.isArray(value.clients) ||
-		!Array.isArray(value.authorizationCodes) ||
-		!Array.isArray(value.accessTokens) ||
-		!Array.isArray(value.refreshTokens)
-	)
-		throw new Error("Invalid MCP storage.");
-	// biome-ignore-end lint/plugin/review-long-condition: Persisted envelope admission ends here.
-	let ngrok: StoredNgrok | undefined;
-	if (value.ngrok !== undefined) {
-		// biome-ignore-start lint/plugin/review-long-condition: Stored ngrok settings require both nonempty credential fields as one optional value.
+const parseStateFn = (stored: string): State | null => {
+	try {
+		const value: unknown = JSON.parse(stored);
+		// biome-ignore-start lint/plugin/review-long-condition: The persisted envelope needs a nonempty password and all four collections before any record is parsed.
 		if (
-			!isRecordFn(value.ngrok) ||
-			typeof value.ngrok.authtoken !== "string" ||
-			typeof value.ngrok.domain !== "string" ||
-			value.ngrok.authtoken === "" ||
-			value.ngrok.domain === ""
+			!isRecordFn(value) ||
+			typeof value.password !== "string" ||
+			value.password === "" ||
+			!Array.isArray(value.clients) ||
+			!Array.isArray(value.authorizationCodes) ||
+			!Array.isArray(value.accessTokens) ||
+			!Array.isArray(value.refreshTokens)
 		)
-			throw new Error("Invalid MCP ngrok storage.");
-		// biome-ignore-end lint/plugin/review-long-condition: Optional ngrok admission ends here.
-		ngrok = {
-			authtoken: value.ngrok.authtoken,
-			domain: value.ngrok.domain,
-		};
-	}
-	const clients = value.clients.map((client) => OAuthClientInformationFullSchema.parse(client));
-	const authorizationCodes = value.authorizationCodes.map((code) =>
-		StoredAuthorizationCodeSchema.parse(code),
-	);
-	const accessTokens = value.accessTokens.map((token) => StoredAccessTokenSchema.parse(token));
-	const refreshTokens = value.refreshTokens.map((token) => StoredRefreshTokenSchema.parse(token));
-	return {
-		...(ngrok === undefined
-			? {}
-			: {
-					ngrok,
-				}),
-		password: value.password,
-		clients: indexedMapFn(clients, (client) => client.client_id, "OAuth client"),
-		authorizationCodes: indexedMapFn(
-			authorizationCodes,
+			return null;
+		// biome-ignore-end lint/plugin/review-long-condition: Persisted envelope admission ends here.
+		let ngrok: StoredNgrok | undefined;
+		if (value.ngrok !== undefined) {
+			// biome-ignore-start lint/plugin/review-long-condition: Stored ngrok settings require both nonempty credential fields as one optional value.
+			if (
+				!isRecordFn(value.ngrok) ||
+				typeof value.ngrok.authtoken !== "string" ||
+				typeof value.ngrok.domain !== "string" ||
+				value.ngrok.authtoken === "" ||
+				value.ngrok.domain === ""
+			)
+				return null;
+			// biome-ignore-end lint/plugin/review-long-condition: Optional ngrok admission ends here.
+			ngrok = {
+				authtoken: value.ngrok.authtoken,
+				domain: value.ngrok.domain,
+			};
+		}
+		const clients = indexedMapFn(
+			value.clients.map((client) => OAuthClientInformationFullSchema.parse(client)),
+			(client) => client.client_id,
+		);
+		const authorizationCodes = indexedMapFn(
+			value.authorizationCodes.map((code) => StoredAuthorizationCodeSchema.parse(code)),
 			(code) => code.authorizationCode,
-			"authorization code",
-		),
-		accessTokens: indexedMapFn(accessTokens, (token) => token.token, "access token"),
-		refreshTokens: indexedMapFn(refreshTokens, (token) => token.token, "refresh token"),
-	};
+		);
+		const accessTokens = indexedMapFn(
+			value.accessTokens.map((token) => StoredAccessTokenSchema.parse(token)),
+			(token) => token.token,
+		);
+		const refreshTokens = indexedMapFn(
+			value.refreshTokens.map((token) => StoredRefreshTokenSchema.parse(token)),
+			(token) => token.token,
+		);
+		if (
+			clients === null ||
+			authorizationCodes === null ||
+			accessTokens === null ||
+			refreshTokens === null
+		)
+			return null;
+		return {
+			...(ngrok === undefined
+				? {}
+				: {
+						ngrok,
+					}),
+			password: value.password,
+			clients,
+			authorizationCodes,
+			accessTokens,
+			refreshTokens,
+		};
+	} catch {
+		return null;
+	}
 };
 
 const serializeStateFn = (state: State): StoredState => ({
@@ -238,15 +253,11 @@ export const createFilesystemEditorMcpStorageFx = Effect.fn("createFilesystemEdi
 			const stored = (yield* fileSystem.exists(path))
 				? yield* fileSystem.readFileString(path)
 				: undefined;
-			let rewrite = stored === undefined;
-			let loaded: State;
-			try {
-				loaded = stored === undefined ? createStateFn() : parseStateFn(stored);
-			} catch {
-				loaded = createStateFn();
-				rewrite = true;
+			let loaded = stored === undefined ? null : parseStateFn(stored);
+			if (loaded === null) {
+				loaded = createStateFn(yield* createPasswordFx);
+				yield* writeStateFx(loaded);
 			}
-			if (rewrite) yield* writeStateFx(loaded);
 			state = loaded;
 			return loaded;
 		});
@@ -411,7 +422,7 @@ export const createFilesystemEditorMcpStorageFx = Effect.fn("createFilesystemEdi
 					lock,
 					Effect.gen(function* () {
 						const current = yield* readDiskFx;
-						const next = createStateFn(current.ngrok);
+						const next = createStateFn(yield* createPasswordFx, current.ngrok);
 						yield* writeStateFx(next);
 						state = next;
 						return next.password;

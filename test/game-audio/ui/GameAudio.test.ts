@@ -155,7 +155,6 @@ const createAudioHarness = ({
 		prepareFx: prepareFx ?? Effect.sync(() => prepare()),
 		unlockFx: unlockFx ?? Effect.sync(() => unlock()),
 		playFx: playFx ?? ((cues) => Effect.sync(() => play(cues))),
-		playMusicFx: () => Effect.void,
 		requestDetailMusicFx: (resourceUid) => Effect.sync(() => requestDetailMusic(resourceUid)),
 		setSoundFx: (sound) => Effect.sync(() => setSound(sound)),
 		closeFx: closeFx ?? Effect.sync(() => close()),

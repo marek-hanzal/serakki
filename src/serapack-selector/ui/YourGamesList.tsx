@@ -190,6 +190,7 @@ export const YourGamesList = ({
 }: YourGamesListProps) => {
 	const translator = useTranslator();
 	const matchRouteFn = useMatchRoute();
+	if (state.type === "fatal") throw state.cause;
 	const openingProject = matchRouteFn({
 		to: "/editor/$projectId",
 		pending: true,

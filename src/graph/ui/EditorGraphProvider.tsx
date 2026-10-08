@@ -1,6 +1,7 @@
-import { Effect, Fiber, Scope } from "effect";
+import { Cause, Effect, Exit, Fiber, Option, Scope } from "effect";
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import type { Project } from "~/project-authoring/type/Project";
 import {
@@ -25,20 +26,24 @@ const LoadingSession: GraphSession = {
 	status: "loading",
 };
 const EditorGraphContext = createContext<GraphSession>(LoadingSession);
+interface FailedSession {
+	readonly status: "failure";
+	readonly cause: Cause.Cause<unknown>;
+}
 
 /** One route-owned worker under the renderer root; Project publication stays lazy and scoped. */
 export const EditorGraphProvider = ({ children }: PropsWithChildren) => {
 	const project = useEditorProject();
 	const [owner, setOwnerFn] = useState<EditorGraphWorker>();
-	const [failure, setFailureFn] = useState<GraphSession>();
+	const [failure, setFailureFn] = useState<FailedSession>();
 	const [published, setPublishedFn] = useState<{
 		readonly project: Project;
 		readonly owner: EditorGraphWorker;
-		readonly session: GraphSession;
+		readonly session: GraphSession | FailedSession;
 	}>();
 	useEffect(() => {
 		const controller = new AbortController();
-		void RendererRuntime.runPromise(
+		void RendererRuntime.runPromiseExit(
 			Effect.gen(function* () {
 				const worker = yield* createEditorGraphWorkerFx();
 				setOwnerFn(worker);
@@ -47,11 +52,11 @@ export const EditorGraphProvider = ({ children }: PropsWithChildren) => {
 			{
 				signal: controller.signal,
 			},
-		).catch((cause: unknown) => {
-			if (!controller.signal.aborted)
+		).then((exit) => {
+			if (!controller.signal.aborted && Exit.isFailure(exit))
 				setFailureFn({
-					status: "error",
-					message: cause instanceof Error ? cause.message : String(cause),
+					status: "failure",
+					cause: exit.cause,
 				});
 		});
 		return () => controller.abort();
@@ -59,7 +64,7 @@ export const EditorGraphProvider = ({ children }: PropsWithChildren) => {
 	useEffect(() => {
 		if (owner === undefined) return;
 		const controller = new AbortController();
-		void RendererRuntime.runPromise(
+		void RendererRuntime.runPromiseExit(
 			Effect.gen(function* () {
 				const scope = yield* Scope.Scope;
 				// Cache the scope-owned fiber, not the first query's interruptible wait.
@@ -88,14 +93,14 @@ export const EditorGraphProvider = ({ children }: PropsWithChildren) => {
 			{
 				signal: controller.signal,
 			},
-		).catch((cause: unknown) => {
-			if (!controller.signal.aborted)
+		).then((exit) => {
+			if (!controller.signal.aborted && Exit.isFailure(exit))
 				setPublishedFn({
 					project,
 					owner,
 					session: {
-						status: "error",
-						message: cause instanceof Error ? cause.message : String(cause),
+						status: "failure",
+						cause: exit.cause,
 					},
 				});
 		});
@@ -104,11 +109,19 @@ export const EditorGraphProvider = ({ children }: PropsWithChildren) => {
 		owner,
 		project,
 	]);
-	const session =
+	let session =
 		failure ??
 		(published?.project === project && published.owner === owner
 			? published.session
 			: LoadingSession);
+	if (session.status === "failure") {
+		const failure = readExactCauseFailureFn(session.cause);
+		if (Option.isNone(failure)) throw session.cause;
+		session = {
+			status: "error",
+			message: failure.value instanceof Error ? failure.value.message : String(failure.value),
+		};
+	}
 	return <EditorGraphContext value={session}>{children}</EditorGraphContext>;
 };
 

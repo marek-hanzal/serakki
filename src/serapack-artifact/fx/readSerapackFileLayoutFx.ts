@@ -169,6 +169,10 @@ export const readSerapackFileLayoutFx = Effect.fn("readSerapackFileLayoutFx")(fu
 					size,
 				} satisfies SerapackFileLayout;
 			}),
-		(file) => Effect.promise(() => file.close()).pipe(Effect.ignore),
+		(file) =>
+			Effect.tryPromise({
+				try: () => file.close(),
+				catch: (cause) => cause,
+			}).pipe(Effect.ignore),
 	);
 });

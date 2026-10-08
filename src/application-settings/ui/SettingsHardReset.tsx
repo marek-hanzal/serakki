@@ -8,6 +8,7 @@ import { DangerButton } from "~/ui/ui/Button";
 export const SettingsHardReset = () => {
 	const [armed, setArmedFn] = useState(false);
 	const [state, resetFn] = useAtom(SettingsHardResetAtom);
+	if (state.kind === "fatal") throw state.cause;
 	const pending = state.kind === "pending";
 	return (
 		<div

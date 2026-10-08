@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { createMemoryHistory } from "@tanstack/react-router";
-import { Deferred, Effect, Exit, Layer, Scope, SubscriptionRef } from "effect";
+import { Cause, Deferred, Effect, Exit, Layer, Scope, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
@@ -22,6 +22,29 @@ import {
 	editorTestResources,
 } from "~test/project-authoring/support/editorTestPayload";
 import type { Project } from "~/project-authoring/type/Project";
+
+const boardRelease = vi.hoisted(
+	(): {
+		cause?: Cause.Cause<unknown>;
+	} => ({}),
+);
+vi.mock("~/editor-board/fx/createEditorBoardGameResourceFx", async (importOriginal) => {
+	const original =
+		await importOriginal<typeof import("~/editor-board/fx/createEditorBoardGameResourceFx")>();
+	return {
+		createEditorBoardGameResourceFx: () =>
+			original.createEditorBoardGameResourceFx().pipe(
+				Effect.map((owner) => ({
+					...owner,
+					releaseCurrentFx: Effect.suspend(() =>
+						boardRelease.cause === undefined
+							? owner.releaseCurrentFx
+							: Effect.failCause(boardRelease.cause),
+					),
+				})),
+			),
+	};
+});
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeEach(() =>
@@ -229,6 +252,37 @@ it("cancels a pending successor load and joins the active Board before retiring 
 	expect(await RendererRuntime.runPromise(SubscriptionRef.get(owner.state))).toMatchObject({
 		type: "idle",
 	});
+});
+
+it("retains the entire Board release Cause at the mounted Editor Scope boundary", async () => {
+	const { router, scope } = await mountFn("/editor/independent%20project/editor/items/list");
+	await act(async () => {
+		await router.load();
+	});
+	const owner = RendererRuntime.runSync(EditorBoardGameResource);
+	const cause = Cause.combine(
+		Cause.fail(new Error("Route disposal rejected")),
+		Cause.die(new Error("Route disposal defect")),
+	);
+	boardRelease.cause = cause;
+	try {
+		const exit = await act(async () => Effect.runPromiseExit(Scope.close(scope, Exit.void)));
+		if (Exit.isSuccess(exit)) throw new Error("Expected route finalizer defect.");
+		const payload = exit.cause.reasons.find(Cause.isDieReason)?.defect;
+		if (!Cause.isCause(payload)) throw new Error("Expected entire Cause as defect payload.");
+		expect(payload.reasons.map((reason) => reason.toJSON())).toEqual(
+			cause.reasons.map((reason) => reason.toJSON()),
+		);
+		expect(payload.reasons.find(Cause.isFailReason)?.error).toBe(
+			cause.reasons.find(Cause.isFailReason)?.error,
+		);
+		expect(payload.reasons.find(Cause.isDieReason)?.defect).toBe(
+			cause.reasons.find(Cause.isDieReason)?.defect,
+		);
+	} finally {
+		delete boardRelease.cause;
+		await RendererRuntime.runPromise(owner.releaseCurrentFx);
+	}
 });
 
 it("keeps actual Editor navigation isolated after the desktop router initializes the shared file routes", async () => {

@@ -28,6 +28,8 @@ const EditorBoardGameLayer = Layer.effect(
 		),
 		(owner) =>
 			owner.shutdownFx.pipe(
+				// Scope finalizers have no typed error channel; retain the entire fatal Cause as their defect.
+				Effect.catchCause((cause) => Effect.die(cause)),
 				Effect.ensuring(Atom.set(EditorBoardGameResourceOwnerAtom, undefined)),
 			),
 	),

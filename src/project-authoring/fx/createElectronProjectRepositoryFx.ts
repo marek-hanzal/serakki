@@ -16,8 +16,6 @@ import {
 import { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
 
-const parseCommitFn = (candidate: unknown) => ProjectCommitPayloadSchema.parse(candidate);
-const parseProjectFn = (candidate: unknown) => ProjectPayloadSchema.parse(candidate);
 const callFx = <Value, Parsed>(
 	operation: ProjectRepositoryOperation,
 	callFn: () => Promise<EditorProjectTransport.Result<Value>>,
@@ -70,7 +68,7 @@ export const createElectronProjectRepositoryFx = (
 					callFx(
 						"create-project",
 						() => readApiFn().createProjectFn(request.config.meta.id),
-						parseProjectFn,
+						ProjectPayloadSchema.parse,
 					),
 				),
 			deleteProjectFx: (projectId) =>
@@ -110,7 +108,11 @@ export const createElectronProjectRepositoryFx = (
 			deleteItemFx: (request) =>
 				writeFx(
 					"delete-item",
-					callFx("delete-item", () => readApiFn().deleteItemFn(request), parseCommitFn),
+					callFx(
+						"delete-item",
+						() => readApiFn().deleteItemFn(request),
+						ProjectCommitPayloadSchema.parse,
+					),
 				),
 			saveResourceMetadataFx: (request) =>
 				writeFx(
@@ -118,7 +120,7 @@ export const createElectronProjectRepositoryFx = (
 					callFx(
 						"save-resource-metadata",
 						() => readApiFn().saveResourceMetadataFn(request),
-						parseProjectFn,
+						ProjectPayloadSchema.parse,
 					),
 				),
 			deleteResourceFx: (request) =>
@@ -127,7 +129,7 @@ export const createElectronProjectRepositoryFx = (
 					callFx(
 						"delete-resource",
 						() => readApiFn().deleteResourceFn(request),
-						parseProjectFn,
+						ProjectPayloadSchema.parse,
 					),
 				),
 			listProjectsFx: callFx(
@@ -152,7 +154,7 @@ export const createElectronProjectRepositoryFx = (
 				callFx(
 					"read-project",
 					() => readApiFn().readProjectFn(projectId),
-					(value) => (value === null ? null : parseProjectFn(value)),
+					(value) => (value === null ? null : ProjectPayloadSchema.parse(value)),
 				),
 			replaceConfigFx: (request) =>
 				writeFx(
@@ -160,7 +162,7 @@ export const createElectronProjectRepositoryFx = (
 					callFx(
 						"replace-config",
 						() => readApiFn().replaceConfigFn(request),
-						parseCommitFn,
+						ProjectCommitPayloadSchema.parse,
 					),
 				),
 			replaceResourceFx: (request) =>
@@ -169,13 +171,17 @@ export const createElectronProjectRepositoryFx = (
 					callFx(
 						"replace-resource",
 						() => readApiFn().replaceResourceFn(request),
-						parseProjectFn,
+						ProjectPayloadSchema.parse,
 					),
 				),
 			upsertItemFx: (request) =>
 				writeFx(
 					"upsert-item",
-					callFx("upsert-item", () => readApiFn().upsertItemFn(request), parseCommitFn),
+					callFx(
+						"upsert-item",
+						() => readApiFn().upsertItemFn(request),
+						ProjectCommitPayloadSchema.parse,
+					),
 				),
 			updateNoteFx: (request) =>
 				writeFx(

@@ -5,7 +5,8 @@ import {
 	Outlet,
 	type RouterHistory,
 } from "@tanstack/react-router";
-import { Effect, Exit, Cause } from "effect";
+import { Effect, Exit, Cause, Option } from "effect";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 import type { RootContext } from "~/application-shell/context/RootContext";
 import {
@@ -146,7 +147,13 @@ export const createEditorRouterFx = Effect.fn("createEditorRouterFx")(function* 
 					...pending,
 				]),
 			);
-			yield* owner.releaseCurrentFx.pipe(Effect.orDie);
+			yield* owner.releaseCurrentFx.pipe(
+				Effect.catchCause((cause) => {
+					const failure = readExactCauseFailureFn(cause);
+					// This Scope edge promotes an isolated rejection; every other Cause remains intact as the defect payload.
+					return Effect.die(Option.isSome(failure) ? failure.value : cause);
+				}),
+			);
 		}),
 	);
 	return router;

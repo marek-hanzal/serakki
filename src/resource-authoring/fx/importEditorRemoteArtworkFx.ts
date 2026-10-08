@@ -54,48 +54,51 @@ export const importEditorRemoteArtworkFx = Effect.fn("importEditorRemoteArtworkF
 					.otherwise(() => "png")}`;
 
 			const bytes = yield* downloadBytesFx(input.file.download_url);
-			const temporaryRoot = yield* Effect.tryPromise({
-				try: () => mkdtemp(join(tmpdir(), "serakki-mcp-artwork-")),
-				catch: (cause) =>
-					new Error("Artwork import could not create temporary storage.", {
-						cause,
-					}),
-			});
-			return yield* Effect.gen(function* () {
-				const path = join(temporaryRoot, `upload${extname(name)}`);
-				yield* Effect.tryPromise({
-					try: () => writeFile(path, bytes),
+			return yield* Effect.acquireUseRelease(
+				Effect.tryPromise({
+					try: () => mkdtemp(join(tmpdir(), "serakki-mcp-artwork-")),
 					catch: (cause) =>
-						new Error("Artwork import could not stage the visual file.", {
+						new Error("Artwork import could not create temporary storage.", {
 							cause,
 						}),
-				});
-				const imported = yield* importEditorSelectedResourceFilesFx({
-					expectedRevision: input.revision,
-					admitWriteFn: isProjectCurrentFn,
-					files: [
-						{
-							name,
-							path,
-						},
-					],
-					projectId,
-					repository,
-					type: "artwork",
-				});
-				return {
-					project: imported.project,
-					resource: imported.resources[0]!,
-				};
-			}).pipe(
-				Effect.ensuring(
-					Effect.promise(() =>
-						rm(temporaryRoot, {
-							recursive: true,
-							force: true,
-						}),
-					).pipe(Effect.ignore),
-				),
+				}),
+				(temporaryRoot) =>
+					Effect.gen(function* () {
+						const path = join(temporaryRoot, `upload${extname(name)}`);
+						yield* Effect.tryPromise({
+							try: () => writeFile(path, bytes),
+							catch: (cause) =>
+								new Error("Artwork import could not stage the visual file.", {
+									cause,
+								}),
+						}).pipe(Effect.uninterruptible);
+						const imported = yield* importEditorSelectedResourceFilesFx({
+							expectedRevision: input.revision,
+							admitWriteFn: isProjectCurrentFn,
+							files: [
+								{
+									name,
+									path,
+								},
+							],
+							projectId,
+							repository,
+							type: "artwork",
+						});
+						return {
+							project: imported.project,
+							resource: imported.resources[0]!,
+						};
+					}),
+				(temporaryRoot) =>
+					Effect.tryPromise({
+						try: () =>
+							rm(temporaryRoot, {
+								recursive: true,
+								force: true,
+							}),
+						catch: (cause) => cause,
+					}).pipe(Effect.ignore),
 			);
 		}),
 );

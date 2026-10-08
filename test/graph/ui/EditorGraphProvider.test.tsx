@@ -5,42 +5,51 @@ import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
-import { Effect } from "effect";
-import { act } from "react";
+import { Cause, Effect } from "effect";
+import { act, Component, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import type {
 	EditorGraphWorker,
 	EditorGraphSnapshot,
 } from "~/graph/worker/createEditorGraphWorkerFx";
+import { GraphWorkerError } from "~/graph/error/GraphWorkerError";
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project,
 }));
 
-const state = vi.hoisted(() => ({
-	project: {
-		projectId: "project",
-		revision: 1,
-	},
-	publishFn: vi.fn<EditorGraphWorker["publishFx"]>(),
-	spawnFn: vi.fn(),
-	releaseFn: vi.fn(),
-}));
+const state = vi.hoisted(() => {
+	const acquisition: {
+		failure?: Cause.Cause<GraphWorkerError>;
+	} = {};
+	return {
+		project: {
+			projectId: "project",
+			revision: 1,
+		},
+		publishFn: vi.fn<EditorGraphWorker["publishFx"]>(),
+		spawnFn: vi.fn(),
+		releaseFn: vi.fn(),
+		acquisition,
+	};
+});
 vi.mock("~/graph/worker/createEditorGraphWorkerFx", () => ({
 	createEditorGraphWorkerFx: () =>
-		Effect.acquireRelease(
-			Effect.sync(() => {
-				state.spawnFn();
-				return {
-					publishFx: (project) => state.publishFn(project),
-				} satisfies EditorGraphWorker;
-			}),
-			() =>
-				Effect.sync(() => {
-					state.releaseFn();
-				}),
-		),
+		state.acquisition.failure === undefined
+			? Effect.acquireRelease(
+					Effect.sync(() => {
+						state.spawnFn();
+						return {
+							publishFx: (project) => state.publishFn(project),
+						} satisfies EditorGraphWorker;
+					}),
+					() =>
+						Effect.sync(() => {
+							state.releaseFn();
+						}),
+				)
+			: Effect.failCause(state.acquisition.failure),
 }));
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
 import type { GraphResult } from "~/graph/type/GraphResult";
@@ -69,6 +78,7 @@ const currentFn = () => {
 beforeEach(() => {
 	state.spawnFn.mockClear();
 	state.releaseFn.mockClear();
+	state.acquisition.failure = undefined;
 	state.publishFn.mockReset().mockImplementation(() =>
 		Effect.succeed({
 			queryFx: () => Effect.succeed(result),
@@ -79,8 +89,93 @@ beforeEach(() => {
 const Surface = () => {
 	const session = useEditorGraphSession();
 	if (session.status === "ready") observed.push(session.worker);
-	return <span data-status={session.status} />;
+	return (
+		<span
+			data-status={session.status}
+			data-error={session.status === "error" ? session.message : undefined}
+		/>
+	);
 };
+
+class FailureBoundary extends Component<
+	PropsWithChildren,
+	{
+		failed: boolean;
+	}
+> {
+	state = {
+		failed: false,
+	};
+	static getDerivedStateFromError() {
+		return {
+			failed: true,
+		};
+	}
+	render() {
+		return this.state.failed ? null : this.props.children;
+	}
+}
+
+it("projects an isolated worker acquisition failure as a recoverable session error", async () => {
+	state.acquisition.failure = Cause.fail(
+		new GraphWorkerError({
+			message: "Worker rejected",
+		}),
+	);
+	const container = document.createElement("div");
+	const root = createRoot(container);
+	try {
+		await act(async () =>
+			root.render(
+				<EditorGraphProvider>
+					<Surface />
+				</EditorGraphProvider>,
+			),
+		);
+		expect(container.firstElementChild?.getAttribute("data-error")).toBe("Worker rejected");
+	} finally {
+		await act(async () => root.unmount());
+	}
+});
+
+it.each([
+	Cause.die(new Error("Worker defect")),
+	Cause.interrupt(),
+	Cause.combine(
+		Cause.fail(
+			new GraphWorkerError({
+				message: "Worker rejected",
+			}),
+		),
+		Cause.die(new Error("Worker defect")),
+	),
+])(
+	"preserves a nonrecoverable worker acquisition Cause at the mounted render boundary: %s",
+	async (cause) => {
+		state.acquisition.failure = cause;
+		const caughtFn = vi.fn();
+		const container = document.createElement("div");
+		const root = createRoot(container, {
+			onCaughtError: caughtFn,
+		});
+		try {
+			await act(async () =>
+				root.render(
+					<FailureBoundary>
+						<EditorGraphProvider>
+							<Surface />
+						</EditorGraphProvider>
+					</FailureBoundary>,
+				),
+			);
+			expect(caughtFn).toHaveBeenCalledOnce();
+			expect(caughtFn.mock.calls[0][0]).toEqual(cause);
+			expect(container.firstElementChild).toBeNull();
+		} finally {
+			await act(async () => root.unmount());
+		}
+	},
+);
 
 it("shares one scoped worker across mounted graph views and releases it when the project closes", async () => {
 	const container = document.createElement("div");

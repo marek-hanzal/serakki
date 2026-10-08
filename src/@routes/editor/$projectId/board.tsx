@@ -64,6 +64,7 @@ export const Route = createFileRoute("/editor/$projectId/board")({
 	component: () => {
 		const project = useEditorProject();
 		const state = useAtomValue(EditorBoardGameAtom);
+		if (state.type === "fatal") throw state.cause;
 		const ready =
 			state.type === "ready" &&
 			state.resource.game.projectId === project.projectId &&

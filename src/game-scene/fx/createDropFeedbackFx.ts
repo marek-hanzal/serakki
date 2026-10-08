@@ -44,12 +44,12 @@ interface DrawDropFeedbackProps {
 	readonly surface: SurfaceLayout | null;
 }
 
-const drawRoundedOuterSlotPathFn = (
+const drawRoundedOuterSlotPathFx = Effect.fnUntraced(function* (
 	graphics: Graphics,
 	surface: SurfaceLayout,
 	slot: NonNullable<DrawDropFeedbackProps["slot"]>,
 	radius: number,
-) => {
+) {
 	const left = surface.x + slot.x * surface.cellSize;
 	const top = surface.y + slot.y * surface.cellSize;
 	const right = left + surface.cellSize;
@@ -80,7 +80,7 @@ const drawRoundedOuterSlotPathFn = (
 		.lineTo(left, top + topLeftRadius)
 		.quadraticCurveTo(left, top, left + topLeftRadius, top)
 		.closePath();
-};
+});
 
 const drawDropFeedbackFx = Effect.fn("drawDropFeedbackFx")(function* ({
 	color,
@@ -91,7 +91,7 @@ const drawDropFeedbackFx = Effect.fn("drawDropFeedbackFx")(function* ({
 	graphics.clear();
 	if (slot === null || surface === null) return;
 	const radius = readSurfaceRadiusFn(surface);
-	drawRoundedOuterSlotPathFn(graphics, surface, slot, radius)
+	(yield* drawRoundedOuterSlotPathFx(graphics, surface, slot, radius))
 		.fill({
 			alpha: 0.16,
 			color,

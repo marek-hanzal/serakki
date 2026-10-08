@@ -15,7 +15,7 @@ export namespace updateActorProgressFx {
 	}
 }
 
-const updateProgressBarFn = ({
+const updateProgressBarFx = Effect.fnUntraced(function* ({
 	actor,
 	palette,
 	size,
@@ -23,7 +23,7 @@ const updateProgressBarFn = ({
 	readonly actor: PixiTileActor;
 	readonly palette: PixiScenePalette;
 	readonly size: number;
-}) => {
+}) {
 	const progressRatio = actor.item.progressRatio;
 	actor.progressBar.clear();
 	actor.progressBar.visible = progressRatio !== undefined;
@@ -45,7 +45,7 @@ const updateProgressBarFn = ({
 		alpha: 0.96,
 		color: palette.accent,
 	});
-};
+});
 
 /** Updates job/lifetime progress independently from the retained tile faces. */
 export const updateActorProgressFx = Effect.fnUntraced(function* ({
@@ -56,7 +56,7 @@ export const updateActorProgressFx = Effect.fnUntraced(function* ({
 	size,
 }: updateActorProgressFx.Props) {
 	actor.item = item;
-	updateProgressBarFn({
+	yield* updateProgressBarFx({
 		actor,
 		palette,
 		size,

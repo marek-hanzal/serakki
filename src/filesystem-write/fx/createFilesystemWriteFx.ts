@@ -1,4 +1,4 @@
-import { Context, Effect, FileSystem, Path } from "effect";
+import { Context, Deferred, Effect, Exit, FileSystem, Option, Path } from "effect";
 import { lock as acquireLock } from "proper-lockfile";
 
 import { FilesystemWriteError } from "../error/FilesystemWriteError";
@@ -12,9 +12,15 @@ interface FilesystemWritePaths {
 
 interface FilesystemLock {
 	readonly releaseFn: () => Promise<void>;
+	readonly compromised: Deferred.Deferred<never, FilesystemWriteError>;
 }
 
-const HeldFilesystemWriteLocks = Context.Reference<ReadonlyMap<string, number>>(
+interface HeldFilesystemLock {
+	readonly fiberId: number;
+	readonly owner: FilesystemLock;
+}
+
+const HeldFilesystemWriteLocks = Context.Reference<ReadonlyMap<string, HeldFilesystemLock>>(
 	"Serakki/FilesystemWrite/HeldLocks",
 	{
 		defaultValue: () => new Map(),
@@ -31,13 +37,18 @@ const lockErrorFn = (lock: string, message: string, cause: unknown) =>
 const isAlreadyReleasedFn = (cause: unknown) =>
 	typeof cause === "object" && cause !== null && "code" in cause && cause.code === "ERELEASED";
 
-const acquireFx = Effect.fn("acquireFilesystemWriteLockFx")((lock: string) =>
-	Effect.tryPromise({
+const acquireFx = Effect.fn("acquireFilesystemWriteLockFx")(function* (lock: string) {
+	const compromised = yield* Deferred.make<never, FilesystemWriteError>();
+	return yield* Effect.tryPromise({
 		try: () =>
 			acquireLock(lock, {
 				lockfilePath: lock,
 				onCompromised: (cause) => {
-					throw lockErrorFn(lock, "was compromised", cause);
+					// Heartbeats run after acquisition; complete the owner signal without a new runtime.
+					Deferred.doneUnsafe(
+						compromised,
+						Effect.fail(lockErrorFn(lock, "was compromised", cause)),
+					);
 				},
 				realpath: false,
 				retries: {
@@ -50,10 +61,14 @@ const acquireFx = Effect.fn("acquireFilesystemWriteLockFx")((lock: string) =>
 				update: 1_000,
 			}).then((releaseFn) => ({
 				releaseFn,
+				compromised,
 			})),
 		catch: (cause) => lockErrorFn(lock, "could not be acquired", cause),
-	}),
-);
+	});
+});
+
+const assertLockHeldFx = (owner: FilesystemLock) =>
+	Deferred.poll(owner.compromised).pipe(Effect.flatMap(Option.getOrElse(() => Effect.void)));
 
 const releaseFx = (lock: string, owner: FilesystemLock) =>
 	Effect.tryPromise({
@@ -68,11 +83,42 @@ const withFilesystemLockFx = <Value, Failure, Requirements>(
 	lock: string,
 	effect: Effect.Effect<Value, Failure, Requirements>,
 ) =>
-	Effect.acquireUseRelease(
-		acquireFx(lock),
-		() => effect,
-		(owner) => releaseFx(lock, owner),
-	);
+	Effect.gen(function* () {
+		const held = yield* HeldFilesystemWriteLocks;
+		const parentFiberId = yield* Effect.fiberId;
+		return yield* Effect.acquireUseRelease(
+			acquireFx(lock),
+			(owner) =>
+				Effect.raceFirst(
+					Effect.gen(function* () {
+						const fiberId = yield* Effect.fiberId;
+						const nested = new Map(held);
+						// The joined race child continues the parent's held-lock operation; unrelated forks do not.
+						for (const [heldLock, entry] of held) {
+							if (entry.fiberId === parentFiberId)
+								nested.set(heldLock, {
+									...entry,
+									fiberId,
+								});
+						}
+						nested.set(lock, {
+							fiberId,
+							owner,
+						});
+						yield* assertLockHeldFx(owner);
+						return yield* effect.pipe(
+							Effect.provideService(HeldFilesystemWriteLocks, nested),
+						);
+					}),
+					Deferred.await(owner.compromised),
+				).pipe(Effect.tap(() => assertLockHeldFx(owner))),
+			// raceFirst joins the interrupted operation before releasing, including masked accepted writes.
+			(owner, exit) =>
+				releaseFx(lock, owner).pipe(
+					Effect.andThen(Exit.isSuccess(exit) ? assertLockHeldFx(owner) : Effect.void),
+				),
+		);
+	});
 
 /** Canonicalizes one explicit lock below its real parent directory. */
 const readFilesystemWritePathsFx = Effect.fn("readFilesystemWritePathsFx")(function* (
@@ -188,16 +234,12 @@ export const createFilesystemWriteFx = Effect.fn("createFilesystemWriteFx")(func
 		Effect.gen(function* () {
 			const held = yield* HeldFilesystemWriteLocks;
 			const fiberId = yield* Effect.fiberId;
-			if (held.get(paths.lock) === fiberId) return yield* effect;
-			return yield* withFilesystemLockFx(
-				paths.lock,
-				effect.pipe(
-					Effect.provideService(
-						HeldFilesystemWriteLocks,
-						new Map<string, number>(held).set(paths.lock, fiberId),
-					),
-				),
-			);
+			const nested = held.get(paths.lock);
+			if (nested?.fiberId === fiberId) {
+				yield* assertLockHeldFx(nested.owner);
+				return yield* effect.pipe(Effect.tap(() => assertLockHeldFx(nested.owner)));
+			}
+			return yield* withFilesystemLockFx(paths.lock, effect);
 		});
 	const withLockFx: FilesystemWrite["withLockFx"] = (lock, effect) =>
 		provideFx(

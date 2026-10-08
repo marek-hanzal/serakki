@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 
-import { Effect } from "effect";
+import { Cause, Effect, Layer, Result } from "effect";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { PixiBoardSurface } from "~/game-scene/ui/PixiBoardSurface";
 import type { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
 type CreateMainRuntimeProps = Parameters<typeof createMainRuntimeFx>[0];
 
@@ -32,6 +33,8 @@ const boardState = vi.hoisted(
 					readonly ownerItemId: string;
 			  };
 		unregisterInteraction: ReturnType<typeof vi.fn<() => void>>;
+		deferAcquisition: boolean;
+		cancelAcquisition: ReturnType<typeof vi.fn<() => void>>;
 	} => ({
 		close: vi.fn(),
 		createProps: null,
@@ -44,6 +47,8 @@ const boardState = vi.hoisted(
 			kind: "idle",
 		},
 		unregisterInteraction: vi.fn(),
+		deferAcquisition: false,
+		cancelAcquisition: vi.fn(),
 	}),
 );
 
@@ -57,7 +62,8 @@ vi.mock("~/game-audio/ui/useGameAudioControl", () => {
 	};
 });
 
-vi.mock("@effect/atom-react", () => ({
+vi.mock("@effect/atom-react", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@effect/atom-react")>()),
 	useAtom: () => [
 		boardState.enqueueLineState,
 		boardState.enqueueLine,
@@ -72,13 +78,6 @@ vi.mock("~/tile-interaction/ui/useTileCommands", () => ({
 
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => ({}),
-}));
-
-vi.mock("~/application-runtime/service/RendererRuntime", () => ({
-	RendererRuntime: {
-		runPromise: Effect.runPromise,
-		runSync: Effect.runSync,
-	},
 }));
 
 vi.mock("~/tile-interaction/atom/TileDefaultLineCommandAtom", () => ({
@@ -118,8 +117,12 @@ vi.mock("~/game-scene/ui/PixiGameRuntime", () => ({
 
 vi.mock("~/game-scene/fx/createMainRuntimeFx", () => ({
 	createMainRuntimeFx: (props: CreateMainRuntimeProps) =>
-		Effect.sync(() => {
+		Effect.gen(function* () {
 			boardState.createProps = props;
+			if (boardState.deferAcquisition)
+				yield* Effect.never.pipe(
+					Effect.onInterrupt(() => Effect.sync(boardState.cancelAcquisition)),
+				);
 			return {
 				canvas: document.createElement("canvas"),
 				cancelInteractionFx: Effect.void,
@@ -130,6 +133,12 @@ vi.mock("~/game-scene/fx/createMainRuntimeFx", () => ({
 }));
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
+
+beforeAll(async () => {
+	Effect.runSync(RendererRuntime.installFx(Layer.empty));
+	await RendererRuntime.runPromise(RendererRuntime.contextEffect);
+});
+afterAll(() => RendererRuntime.dispose());
 
 const renderSurface = async () => {
 	const host = document.createElement("div");
@@ -159,10 +168,58 @@ afterEach(async () => {
 		kind: "idle",
 	};
 	boardState.unregisterInteraction.mockClear();
+	boardState.deferAcquisition = false;
+	boardState.cancelAcquisition.mockClear();
 	document.body.replaceChildren();
 });
 
 describe("PixiBoardSurface", () => {
+	it("logs the exact cleanup Cause after unmount without publishing into the retired game surface", async () => {
+		const defect = new Error("Scene release defect");
+		const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+		boardState.close.mockImplementationOnce(() => {
+			throw defect;
+		});
+		await renderSurface();
+		await act(async () => {
+			for (const root of roots.splice(0)) root.unmount();
+			await RendererRuntime.runPromise(Effect.yieldNow);
+		});
+		expect(boardState.close).toHaveBeenCalledTimes(1);
+		expect(consoleError).toHaveBeenCalledTimes(1);
+		expect(consoleError.mock.calls[0]?.[0]).toBe("Pixi board scene failed to close.");
+		const loggedCause: unknown = consoleError.mock.calls[0]?.[1];
+		expect(Cause.isCause(loggedCause)).toBe(true);
+		if (Cause.isCause(loggedCause)) {
+			const preservedDefect = Cause.findDefect(loggedCause);
+			expect(Result.isSuccess(preservedDefect)).toBe(true);
+			if (Result.isSuccess(preservedDefect)) expect(preservedDefect.success).toBe(defect);
+			expect(Cause.hasInterrupts(loggedCause)).toBe(true);
+		}
+	});
+	it("interrupts pending Board acquisition when its mounted surface retires", async () => {
+		boardState.deferAcquisition = true;
+		await renderSurface();
+		expect(boardState.createProps).not.toBeNull();
+		await act(async () => {
+			for (const root of roots.splice(0)) root.unmount();
+			await Promise.resolve();
+		});
+		expect(boardState.cancelAcquisition).toHaveBeenCalledTimes(1);
+		expect(boardState.registerInteraction).not.toHaveBeenCalled();
+		expect(boardState.close).not.toHaveBeenCalled();
+	});
+
+	it("releases an admitted Board exactly once together with its interaction registration", async () => {
+		await renderSurface();
+		expect(boardState.registerInteraction).toHaveBeenCalledTimes(1);
+		await act(async () => {
+			for (const root of roots.splice(0)) root.unmount();
+			await Promise.resolve();
+		});
+		expect(boardState.unregisterInteraction).toHaveBeenCalledTimes(1);
+		expect(boardState.close).toHaveBeenCalledTimes(1);
+	});
 	it("silently resets a failed primary action without opening Item Detail", async () => {
 		boardState.enqueueLineState = {
 			kind: "error",

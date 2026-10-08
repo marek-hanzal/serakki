@@ -1,4 +1,4 @@
-import { Cause, Clock, Effect, Exit, Semaphore, SubscriptionRef } from "effect";
+import { Cause, Clock, Effect, Exit, Option, Semaphore, SubscriptionRef } from "effect";
 
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -15,6 +15,7 @@ import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSche
 import type { GameSession } from "~/game-session/type/GameSession";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 export namespace createEditorBoardGameResourceFx {
 	export interface Dependencies {
@@ -78,18 +79,37 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 						Effect.provideService(RuntimeIdentityFx, identityFx),
 						Effect.flatMap((game) => createGameEngineResourceFx(game)),
 					));
-			const publishFailureFx = (project: Project, cause: Cause.Cause<unknown>) =>
-				SubscriptionRef.set(state, {
-					type: "failed",
-					projectId: project.projectId,
-					projectRevision: project.revision,
-					error: Cause.squash(cause),
+			const publishFailureFx = (
+				project: Pick<Project, "projectId" | "revision">,
+				cause: Cause.Cause<unknown>,
+			) =>
+				Effect.gen(function* () {
+					if (Cause.hasInterruptsOnly(cause)) return yield* Effect.failCause(cause);
+					const failure = readExactCauseFailureFn(cause);
+					yield* SubscriptionRef.set(
+						state,
+						Option.isSome(failure)
+							? {
+									type: "failed",
+									projectId: project.projectId,
+									projectRevision: project.revision,
+									error: failure.value,
+								}
+							: {
+									type: "fatal",
+									projectId: project.projectId,
+									projectRevision: project.revision,
+									cause,
+								},
+					);
+					if (Option.isNone(failure)) return yield* Effect.failCause(cause);
 				});
 
 			const syncOwnedProjectFx = (project: Project, restart = false) =>
 				Effect.gen(function* () {
 					const snapshot = yield* SubscriptionRef.get(state);
 					if (ownsNewerRevisionFn(snapshot, project)) return;
+					if (snapshot.type === "fatal") return yield* Effect.failCause(snapshot.cause);
 					if (
 						!restart &&
 						current !== undefined &&
@@ -194,12 +214,13 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 							const owned = current;
 							const release = yield* Effect.exit(owned.game.disposeWithoutSaveFx);
 							if (Exit.isFailure(release)) {
-								yield* SubscriptionRef.set(state, {
-									type: "failed",
-									projectId: owned.game.projectId,
-									projectRevision: owned.game.projectRevision,
-									error: Cause.squash(release.cause),
-								});
+								yield* publishFailureFx(
+									{
+										projectId: owned.game.projectId,
+										revision: owned.game.projectRevision,
+									},
+									release.cause,
+								);
 								return yield* Effect.failCause(release.cause);
 							}
 							current = undefined;
@@ -366,7 +387,13 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 				publishFx,
 				advanceNoopFx,
 				releaseCurrentFx,
-				shutdownFx: releaseCurrentFx.pipe(Effect.ignore),
+				shutdownFx: releaseCurrentFx.pipe(
+					Effect.catchCause((cause) =>
+						Option.isSome(readExactCauseFailureFn(cause))
+							? Effect.void
+							: Effect.failCause(cause),
+					),
+				),
 			} satisfies EditorBoardGameResource;
 		}),
 );

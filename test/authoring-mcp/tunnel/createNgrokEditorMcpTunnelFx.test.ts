@@ -1,5 +1,5 @@
 import ngrok, { type Listener } from "@ngrok/ngrok";
-import { Effect, Fiber, Result } from "effect";
+import { Deferred, Effect, Exit, Fiber, Result } from "effect";
 import { TestClock } from "effect/testing";
 import { describe, expect, it } from "@effect/vitest";
 import { vi } from "vitest";
@@ -27,6 +27,102 @@ vi.mock("@ngrok/ngrok", () => ({
 }));
 
 describe("createNgrokEditorMcpTunnelFx", () => {
+	it.effect(
+		"joins interrupted native acquisition and closes its late listener exactly once",
+		() =>
+			Effect.gen(function* () {
+				const started = yield* Deferred.make<void>();
+				let publishListenerFn: ((listener: Listener) => void) | undefined;
+				const pending = new Promise<Listener>((resolveFn) => {
+					publishListenerFn = resolveFn;
+				});
+				vi.mocked(ngrok.forward).mockImplementation(() => {
+					Effect.runSync(Deferred.succeed(started, undefined));
+					return pending;
+				});
+				let settleCloseFn: (() => void) | undefined;
+				const close = vi.fn(
+					() =>
+						new Promise<void>((resolveFn) => {
+							settleCloseFn = resolveFn;
+						}),
+				);
+				const url = vi.fn(() => "https://stable-example.ngrok-free.app");
+				const tunnel = yield* createNgrokEditorMcpTunnelFx;
+				const opening = yield* tunnel
+					.openFx({
+						authtoken: "ngrok-token",
+						domain: "stable-example.ngrok-free.app",
+						port: 32_310,
+					})
+					.pipe(Effect.forkChild);
+				yield* Deferred.await(started);
+				const interrupted = yield* Fiber.interrupt(opening).pipe(Effect.forkChild);
+				yield* Effect.yieldNow;
+				expect(interrupted.pollUnsafe()).toBeUndefined();
+				publishListenerFn?.(
+					createListener({
+						url,
+						close,
+						join: async () => undefined,
+					}),
+				);
+				yield* Effect.promise(() => pending);
+				yield* Effect.yieldNow;
+				expect(close).toHaveBeenCalledOnce();
+				expect(url).not.toHaveBeenCalled();
+				expect(interrupted.pollUnsafe()).toBeUndefined();
+				settleCloseFn?.();
+				yield* Fiber.join(interrupted);
+				expect(Exit.isFailure(yield* Fiber.await(opening))).toBe(true);
+				expect(close).toHaveBeenCalledOnce();
+			}),
+	);
+
+	it.each([
+		{
+			label: "throwing URL getter",
+			url: () => {
+				throw new Error("native URL failure");
+			},
+		},
+		{
+			label: "malformed URL",
+			url: () => "invalid endpoint",
+		},
+		{
+			label: "missing URL",
+			url: () => null,
+		},
+		{
+			label: "insecure URL",
+			url: () => "http://stable-example.ngrok-free.app",
+		},
+		{
+			label: "different domain",
+			url: () => "https://different-example.ngrok-free.app",
+		},
+	])("closes the acquired listener after $label admission fails", async ({ url }) => {
+		const close = vi.fn(async () => undefined);
+		vi.mocked(ngrok.forward).mockResolvedValue(
+			createListener({
+				url,
+				close,
+				join: async () => undefined,
+			}),
+		);
+		const tunnel = Effect.runSync(createNgrokEditorMcpTunnelFx);
+		const exit = await Effect.runPromiseExit(
+			tunnel.openFx({
+				authtoken: "ngrok-token",
+				domain: "stable-example.ngrok-free.app",
+				port: 32_310,
+			}),
+		);
+		expect(Exit.isFailure(exit)).toBe(true);
+		expect(close).toHaveBeenCalledOnce();
+	});
+
 	it("forwards the application's existing loopback port", async () => {
 		vi.mocked(ngrok.forward).mockResolvedValue(
 			createListener({

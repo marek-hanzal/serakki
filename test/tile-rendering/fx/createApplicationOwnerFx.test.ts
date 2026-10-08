@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
 
-import { Effect } from "effect";
+import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
 const applicationState = vi.hoisted(
 	(): {
 		instances: Array<{
 			readonly canvas: HTMLCanvasElement;
+			readonly destroy: ReturnType<typeof vi.fn>;
 			readonly resolveInit: () => void;
+			readonly rejectInit: (cause: unknown) => void;
 		}>;
 	} => ({
 		instances: [],
@@ -32,25 +34,33 @@ vi.mock("pixi.js", () => {
 			stop: vi.fn(),
 		};
 		private resolveInit: () => void = () => undefined;
+		private rejectInit: (cause: unknown) => void = () => undefined;
+		private initialized = false;
+		readonly destroy = vi.fn(() => {
+			if (!this.initialized) throw new Error("Pixi has no initialized renderer.");
+			this.canvas.remove();
+		});
 
 		constructor() {
 			applicationState.instances.push({
 				canvas: this.canvas,
+				destroy: this.destroy,
 				resolveInit: () => this.resolveInit(),
+				rejectInit: (cause) => this.rejectInit(cause),
 			});
 		}
 
 		init() {
-			return new Promise<void>((resolve) => {
-				this.resolveInit = resolve;
+			return new Promise<void>((resolve, reject) => {
+				this.resolveInit = () => {
+					this.initialized = true;
+					resolve();
+				};
+				this.rejectInit = reject;
 			});
 		}
 
 		render() {}
-
-		destroy() {
-			this.canvas.remove();
-		}
 	}
 
 	return {
@@ -75,6 +85,57 @@ vi.mock("~/tile-rendering/fx/createDemandFrameLoopFx", () => ({
 import { createApplicationOwnerFx } from "~/tile-rendering/fx/createApplicationOwnerFx";
 
 describe("Pixi application owner", () => {
+	it("joins interrupted native init before destroying its late allocations without publishing a canvas", async () => {
+		const host = document.createElement("div");
+		const controller = new AbortController();
+		let settled = false;
+		const pending = Effect.runPromiseExit(
+			createApplicationOwnerFx({
+				host,
+				reportCriticalFailureFn: vi.fn(),
+			}),
+			{
+				signal: controller.signal,
+			},
+		).then((exit) => {
+			settled = true;
+			return exit;
+		});
+		const instance = applicationState.instances.at(-1);
+		if (instance === undefined) throw new Error("Expected a Pixi application.");
+		controller.abort();
+		await Promise.resolve();
+		expect(settled).toBe(false);
+		expect(instance.destroy).not.toHaveBeenCalled();
+
+		instance.resolveInit();
+		const exit = await pending;
+		expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
+		expect(instance.destroy).toHaveBeenCalledTimes(1);
+		expect(host.childElementCount).toBe(0);
+	});
+
+	it("settles a rejected native init before best-effort rollback after interruption", async () => {
+		const host = document.createElement("div");
+		const controller = new AbortController();
+		const pending = Effect.runPromiseExit(
+			createApplicationOwnerFx({
+				host,
+				reportCriticalFailureFn: vi.fn(),
+			}),
+			{
+				signal: controller.signal,
+			},
+		);
+		const instance = applicationState.instances.at(-1);
+		if (instance === undefined) throw new Error("Expected a Pixi application.");
+		controller.abort();
+		expect(instance.destroy).not.toHaveBeenCalled();
+		instance.rejectInit(new Error("Native init failed."));
+		expect(Exit.isFailure(await pending)).toBe(true);
+		expect(instance.destroy).toHaveBeenCalledTimes(1);
+		expect(host.childElementCount).toBe(0);
+	});
 	it("routes Pixi hit coordinates through the same live canvas mapper exposed to the camera", async () => {
 		const host = document.createElement("div");
 		const pending = Effect.runPromise(

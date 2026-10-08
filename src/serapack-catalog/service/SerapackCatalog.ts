@@ -1,4 +1,4 @@
-import { Context, type Effect, type SubscriptionRef } from "effect";
+import { type Cause, Context, type Effect, type SubscriptionRef } from "effect";
 import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
 
 export namespace SerapackCatalog {
@@ -13,6 +13,10 @@ export namespace SerapackCatalog {
 		| {
 				readonly type: "failed";
 				readonly error: unknown;
+		  }
+		| {
+				readonly type: "fatal";
+				readonly cause: Cause.Cause<unknown>;
 		  };
 
 	export interface Props {

@@ -419,6 +419,80 @@ describe("createGameAudioRuntimeFx", () => {
 		expect(harness.audios.reduce((sum, { play }) => sum + play.mock.calls.length, 0)).toBe(3);
 		await Effect.runPromise(runtime.closeFx);
 	});
+
+	it.each([
+		"resolve",
+		"reject",
+	] as const)(
+		"ignores an old global play %s after native errors reuse its Music slot",
+		async (settlement) => {
+			vi.useFakeTimers();
+			const harness = createHarness();
+			const playlist = [
+				"theme-a",
+				"theme-b",
+				"theme-c",
+				"theme-d",
+			];
+			const runtime = Effect.runSync(
+				createGameAudioRuntimeFx({
+					game: {
+						config: {
+							music: {
+								playlist,
+							},
+						},
+						resources: playlist.map((uid) => ({
+							uid,
+							type: "music" as const,
+						})),
+						getResourceUrlFn: (id) => `serakki://resource/${id}`,
+					},
+					maximumSfxVoices: 0,
+					sound: {
+						master: 100,
+						music: 100,
+						sfx: 100,
+					},
+				}),
+			);
+			await Effect.runPromise(runtime.unlockFx);
+			const first = harness.audios[0]!;
+			const incoming = harness.audios[1]!;
+			let resolveOldFn: () => void = () => undefined;
+			let rejectOldFn: (error: Error) => void = () => undefined;
+			incoming.play.mockImplementationOnce(
+				() =>
+					new Promise<void>((resolveFn, rejectFn) => {
+						resolveOldFn = resolveFn;
+						rejectOldFn = rejectFn;
+					}),
+			);
+			first.currentTime = 119;
+			first.dispatchEvent(new Event("timeupdate"));
+			incoming.dispatchEvent(new Event("error"));
+			await Promise.resolve();
+			first.dispatchEvent(new Event("error"));
+			await Promise.resolve();
+			const currentSrc = incoming.src;
+			const rampCounts = harness.gains.map(
+				({ gain }) => gain.linearRampToValueAtTime.mock.calls.length,
+			);
+			if (settlement === "resolve") resolveOldFn();
+			else rejectOldFn(new Error("Old playback rejected"));
+			await Promise.resolve();
+			expect(harness.audios.reduce((sum, { play }) => sum + play.mock.calls.length, 0)).toBe(
+				4,
+			);
+			expect(
+				harness.gains.map(({ gain }) => gain.linearRampToValueAtTime.mock.calls.length),
+			).toEqual(rampCounts);
+			await vi.advanceTimersByTimeAsync(2_000);
+			expect(incoming.src).toBe(currentSrc);
+			expect(incoming.paused).toBe(false);
+			await Effect.runPromise(runtime.closeFx);
+		},
+	);
 });
 
 describe("item detail music", () => {

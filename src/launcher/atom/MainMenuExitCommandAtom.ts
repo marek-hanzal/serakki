@@ -18,6 +18,10 @@ type MainMenuExitCommandState =
 	  }
 	| {
 			readonly kind: "requested";
+	  }
+	| {
+			readonly kind: "fatal";
+			readonly cause: Cause.Cause<unknown>;
 	  };
 
 const MainMenuExitCommandStateAtom = Atom.make<MainMenuExitCommandState>({
@@ -34,9 +38,16 @@ const MainMenuExitCommandRunnerAtom = RendererCommandRuntime.fn((_input: void) =
 				return yield* Effect.failCause(exit.cause);
 			}
 			const failure = readExactCauseFailureFn(exit.cause);
+			if (Option.isNone(failure)) {
+				yield* Atom.set(MainMenuExitCommandStateAtom, {
+					kind: "fatal",
+					cause: exit.cause,
+				});
+				return yield* Effect.failCause(exit.cause);
+			}
 			yield* Atom.set(MainMenuExitCommandStateAtom, {
 				kind: "error",
-				error: Option.isSome(failure) ? failure.value : exit.cause,
+				error: failure.value,
 			});
 			return;
 		}
@@ -51,9 +62,14 @@ const MainMenuExitCommandRunnerAtom = RendererCommandRuntime.fn((_input: void) =
  * Native exit pending/error state remains registry-owned across remounts.
  */
 export const MainMenuExitCommandAtom = Atom.writable(
-	(get) => get(MainMenuExitCommandStateAtom),
+	(get) => {
+		const state = get(MainMenuExitCommandStateAtom);
+		if (state.kind === "fatal") throw state.cause;
+		return state;
+	},
 	(context) => {
-		if (context.get(MainMenuExitCommandStateAtom).kind === "pending") return;
+		const state = context.get(MainMenuExitCommandStateAtom);
+		if (state.kind === "pending" || state.kind === "fatal") return;
 		context.set(MainMenuExitCommandStateAtom, {
 			kind: "pending",
 		});

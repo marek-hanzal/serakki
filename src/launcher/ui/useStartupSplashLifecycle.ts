@@ -1,10 +1,11 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
-import { Cause, Effect, Fiber } from "effect";
+import { Effect, Fiber, Option } from "effect";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { match, P } from "ts-pattern";
 
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererLifecycleUnavailableError } from "~/application-runtime/error/RendererLifecycleUnavailableError";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { completeLauncherSplashAtom } from "~/launcher/atom/completeLauncherSplashAtom";
@@ -154,6 +155,15 @@ export const useStartupSplashLifecycle = () => {
 	]);
 
 	const lifecycleError = visibilityError ?? navigationError;
+	const settledStartupFailure = startup._tag === "Failure" && !startup.waiting;
+	const startupFailure = settledStartupFailure
+		? readExactCauseFailureFn(startup.cause)
+		: Option.none();
+	if (settledStartupFailure && Option.isNone(startupFailure)) throw startup.cause;
+	const startupFailureMessage = Option.match(startupFailure, {
+		onNone: () => "",
+		onSome: (failure) => (failure instanceof Error ? failure.message : String(failure)),
+	});
 	const content = match({
 		lifecycleError,
 		startup,
@@ -193,13 +203,10 @@ export const useStartupSplashLifecycle = () => {
 					_tag: "Failure",
 				},
 			},
-			({ startup }) => {
-				const error = Cause.squash(startup.cause);
-				return {
-					kind: "failure",
-					message: error instanceof Error ? error.message : String(error),
-				};
-			},
+			() => ({
+				kind: "failure",
+				message: startupFailureMessage,
+			}),
 		)
 		.with(
 			{
@@ -252,13 +259,10 @@ export const useStartupSplashLifecycle = () => {
 				},
 				visualReady: false,
 			},
-			({ startup }) => {
-				const error = Cause.squash(startup.cause);
-				return {
-					kind: "failure",
-					message: error instanceof Error ? error.message : String(error),
-				};
-			},
+			() => ({
+				kind: "failure",
+				message: startupFailureMessage,
+			}),
 		)
 		.with(
 			{

@@ -1,7 +1,8 @@
 import { readWebsiteLineBindingFn } from "../../playground/fn/readWebsiteLineBindingFn";
+import { Cause, Effect, Exit } from "effect";
 import { useEffect, useState } from "react";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createDemoGameFx, type DemoGame } from "../../demo-game/fx/createDemoGameFx";
-import { WebsiteRuntime } from "../../website-runtime/service/WebsiteRuntime";
 import {
 	readWebsiteResourceUrlFn,
 	websitePlayground,
@@ -28,32 +29,43 @@ export const useProductionDemoController = ({
 	const binding = readWebsiteLineBindingFn(websitePlayground.config);
 	useEffect(() => {
 		if (binding === undefined) return;
-		let active = true;
-		let acquired: DemoGame | undefined;
+		const controller = new AbortController();
 		const failFn = () => {
-			if (active) setFailed(true);
+			if (!controller.signal.aborted) setFailed(true);
 		};
-		void WebsiteRuntime.runPromise(
-			createDemoGameFx({
-				config: readPlaygroundConfigFn(websitePlayground.config, binding.boardUid),
-				resources: websitePlayground.resources,
-				getResourceUrlFn: readWebsiteResourceUrlFn,
-				onFailureFn: failFn,
-			}),
-		)
-			.then((created) => {
-				if (!active) return WebsiteRuntime.runPromise(created.closeFx);
-				acquired = created;
-				setSession(created);
-			})
-			.catch(failFn);
-		return () => {
-			active = false;
-			if (acquired !== undefined)
-				void WebsiteRuntime.runPromise(acquired.closeFx).catch((cause) =>
-					console.error("Production demo failed to close.", cause),
-				);
-		};
+		void RendererRuntime.runPromiseExit(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const created = yield* Effect.acquireRelease(
+						createDemoGameFx({
+							config: readPlaygroundConfigFn(
+								websitePlayground.config,
+								binding.boardUid,
+							),
+							resources: websitePlayground.resources,
+							getResourceUrlFn: readWebsiteResourceUrlFn,
+							onFailureFn: failFn,
+						}),
+						(session) => session.closeFx,
+						{
+							interruptible: true,
+						},
+					);
+					setSession(created);
+					yield* Effect.never;
+				}),
+			),
+			{
+				signal: controller.signal,
+			},
+		).then((exit) => {
+			if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
+				if (controller.signal.aborted)
+					console.error("Production demo failed to close.", exit.cause);
+				else failFn();
+			}
+		});
+		return () => controller.abort();
 	}, [
 		binding?.boardUid,
 	]);

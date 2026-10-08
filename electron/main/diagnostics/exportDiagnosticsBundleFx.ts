@@ -1,5 +1,5 @@
 import { type BrowserWindow, dialog } from "electron";
-import { Effect } from "effect";
+import { Clock, Effect } from "effect";
 import { zip, type AsyncZippable } from "fflate";
 import { randomUUID } from "node:crypto";
 import { rename, rm, writeFile } from "node:fs/promises";
@@ -29,28 +29,27 @@ export namespace exportDiagnosticsBundleFx {
 const encoder = new TextEncoder();
 
 const zipFilesFx = (files: AsyncZippable) =>
-	Effect.tryPromise({
-		try: () =>
-			new Promise<Uint8Array>((resolveFn, rejectFn) => {
-				zip(
-					files,
-					{
-						level: 6,
-					},
-					(error, bytes) => {
-						if (error !== null) rejectFn(error);
-						else resolveFn(bytes);
-					},
-				);
-			}),
-		catch: (cause) => cause,
+	Effect.callback<Uint8Array, unknown>((resumeFn) => {
+		try {
+			const terminateFn = zip(
+				files,
+				{
+					level: 6,
+				},
+				(error, bytes) =>
+					resumeFn(error === null ? Effect.succeed(bytes) : Effect.fail(error)),
+			);
+			return Effect.sync(terminateFn);
+		} catch (cause) {
+			resumeFn(Effect.fail(cause));
+		}
 	});
 
 /** Zips the already support-safe diagnostics plus saves for the last played game. */
 export const exportDiagnosticsBundleFx = Effect.fn("exportDiagnosticsBundleFx")(
 	({ diagnostics, display, saves, window }: exportDiagnosticsBundleFx.Props) =>
 		Effect.gen(function* () {
-			const exportedAt = new Date();
+			const exportedAt = new Date(yield* Clock.currentTimeMillis);
 			const selection = yield* Effect.promise(() =>
 				dialog.showSaveDialog(window, {
 					title: "Save diagnostics",
@@ -126,17 +125,23 @@ export const exportDiagnosticsBundleFx = Effect.fn("exportDiagnosticsBundleFx")(
 			const pending = join(dirname(target), `.${basename(target)}.${randomUUID()}.pending`);
 			yield* Effect.tryPromise({
 				try: async () => {
-					try {
-						await writeFile(pending, bytes);
-						await rename(pending, target);
-					} finally {
-						await rm(pending, {
-							force: true,
-						});
-					}
+					await writeFile(pending, bytes);
+					await rename(pending, target);
 				},
 				catch: (cause) => cause,
-			});
+			}).pipe(
+				// Once native artifact writing starts, join publication before staging cleanup.
+				Effect.uninterruptible,
+				Effect.ensuring(
+					Effect.tryPromise({
+						try: () =>
+							rm(pending, {
+								force: true,
+							}),
+						catch: (cause) => cause,
+					}).pipe(Effect.ignore),
+				),
+			);
 			return true;
 		}),
 );

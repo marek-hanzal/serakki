@@ -73,7 +73,11 @@ const prepareVisualFilesFx = Effect.fn("prepareVisualFilesFx")(function* (
 					target: join(temporaryRoot, `${index}.avif`),
 					uid,
 					type,
-				}).pipe(Effect.mapError((cause) => failFn(cause.message, cause)));
+				}).pipe(
+					// Sharp cannot cancel native output; join it before the directory owner removes staging.
+					Effect.uninterruptible,
+					Effect.mapError((cause) => failFn(cause.message, cause)),
+				);
 				return {
 					uid,
 					type,
@@ -151,45 +155,49 @@ export function importEditorSelectedResourceFilesFx(
 		if (project === null)
 			return yield* Effect.fail(failFn(`Editor project ${props.projectId} does not exist.`));
 		const { type } = props;
-		const temporaryRoot = yield* Effect.tryPromise({
-			try: () => mkdtemp(join(tmpdir(), "serakki-resource-import-")),
-			catch: (cause) => failFn("Resource import could not create temporary output.", cause),
-		});
-		return yield* Effect.gen(function* () {
-			const resources = yield* type === "artwork" || type === "image"
-				? prepareVisualFilesFx(
-						{
-							files: props.files,
-							type,
-						},
-						temporaryRoot,
-					)
-				: prepareAudioFilesFx(
-						{
-							files: props.files,
-							type,
-						},
-						temporaryRoot,
-					);
-			const saved = yield* props.repository.upsertResourceFilesFx({
-				expectedRevision: props.expectedRevision,
-				admitWriteFn: props.admitWriteFn,
-				projectId: props.projectId,
-				resources,
-			});
-			return {
-				project: saved,
-				resources,
-			};
-		}).pipe(
-			Effect.ensuring(
-				Effect.promise(() =>
-					rm(temporaryRoot, {
-						force: true,
-						recursive: true,
-					}),
-				).pipe(Effect.ignore),
-			),
+		return yield* Effect.acquireUseRelease(
+			Effect.tryPromise({
+				try: () => mkdtemp(join(tmpdir(), "serakki-resource-import-")),
+				catch: (cause) =>
+					failFn("Resource import could not create temporary output.", cause),
+			}),
+			(temporaryRoot) =>
+				Effect.gen(function* () {
+					const resources = yield* type === "artwork" || type === "image"
+						? prepareVisualFilesFx(
+								{
+									files: props.files,
+									type,
+								},
+								temporaryRoot,
+							)
+						: prepareAudioFilesFx(
+								{
+									files: props.files,
+									type,
+								},
+								temporaryRoot,
+							);
+					const saved = yield* props.repository.upsertResourceFilesFx({
+						expectedRevision: props.expectedRevision,
+						admitWriteFn: props.admitWriteFn,
+						projectId: props.projectId,
+						resources,
+					});
+					return {
+						project: saved,
+						resources,
+					};
+				}),
+			(temporaryRoot) =>
+				Effect.tryPromise({
+					try: () =>
+						rm(temporaryRoot, {
+							force: true,
+							recursive: true,
+						}),
+					catch: (cause) => cause,
+				}).pipe(Effect.ignore),
 		);
 	}).pipe(Effect.withSpan("importEditorSelectedResourceFilesFx"));
 }

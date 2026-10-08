@@ -14,6 +14,13 @@ Item Detail, menu, audio and cheat bindings remain in their application owners.
 
 The scene owns one disposal Scope and an explicitly ordered cleanup list. An acquired owner is registered before interruption can escape; retained actors and their animator close before their parent surface even though they were acquired earlier. Concurrent closes join one masked disposal, including cleanup after failed initialization. Late callbacks cannot restart a closed scene. TextureStore and gameplay interaction admission remain caller-owned across canvas remounts and are never closed by this scene Scope.
 
+Mounted Board acquisition belongs to one renderer-supervised Scope and is interrupted
+on surface retirement. Native Pixi initialization cannot be cancelled, so its owner
+joins settlement before rollback can destroy late allocations. The Game provider's
+interaction and textures have their own supervised mount lifetime, with one microtask
+of retirement grace for development remounts; process disposal joins their cleanup
+without admitting a new command into the closing renderer.
+
 Visible PNG capture belongs to that scene lifetime. After each render it checks the presentation owner's finite requests, the Board transition presenter's phase (including the render barrier), actor artwork readiness and finite units-color feedback. It copies the visible canvas only after these owners settle; hover and recurring feedback do not block it. A scene failure or failed artwork rejects capture. The Editor Board caller bounds capture to 15 seconds. Close rejects pending captures before the frame loop discards their callbacks; caller interruption retires only its own capture. The after-render callback synchronously copies the native canvas into a private 2D canvas before browser compositing can clear its back buffer. PNG encoding may then outlive another frame or scene teardown. Capture never renders the scene a second time or creates a temporary GPU target. Close never waits for a frame or native encoding, and a late encoding result cannot publish into a retired capture.
 
 The optional capture diagnostic callback observes the exact visible frame before the pixel copy: canonical current-space identities, scene actor identities, effective alpha, transforms and texture readiness. Desktop bounds and writes this evidence to the session support log; image bytes are excluded. Observation and transport failures cannot change capture settlement.

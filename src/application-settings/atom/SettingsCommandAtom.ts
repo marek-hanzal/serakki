@@ -45,7 +45,14 @@ export type SettingsCommandState =
 			readonly label: "Cheat tools" | "Window";
 	  };
 
-const SettingsCommandStateAtom = Atom.make<SettingsCommandState>({
+type SettingsCommandResult =
+	| SettingsCommandState
+	| {
+			readonly kind: "fatal";
+			readonly cause: Cause.Cause<unknown>;
+	  };
+
+const SettingsCommandStateAtom = Atom.make<SettingsCommandResult>({
 	kind: "idle",
 }).pipe(Atom.keepAlive);
 
@@ -82,7 +89,14 @@ const SettingsCommandRunnerAtom = Atom.fn(
 					return yield* Effect.failCause(result.cause);
 				}
 				const failure = readExactCauseFailureFn(result.cause);
-				const error = Option.isSome(failure) ? failure.value : result.cause;
+				if (Option.isNone(failure)) {
+					yield* Atom.set(SettingsCommandStateAtom, {
+						kind: "fatal",
+						cause: result.cause,
+					});
+					return yield* Effect.failCause(result.cause);
+				}
+				const error = failure.value;
 				yield* Atom.set(
 					SettingsCommandStateAtom,
 					command.action === "exit"
@@ -129,10 +143,14 @@ const SettingsCommandRunnerAtom = Atom.fn(
  * keepAlive retains pending and settled state across React remounts until registry disposal.
  */
 export const SettingsCommandAtom = Atom.writable(
-	(get) => get(SettingsCommandStateAtom),
+	(get) => {
+		const state = get(SettingsCommandStateAtom);
+		if (state.kind === "fatal") throw state.cause;
+		return state;
+	},
 	(context, command: SettingsCommand) => {
 		const state = context.get(SettingsCommandStateAtom);
-		if (state.kind === "pending") return;
+		if (state.kind === "pending" || state.kind === "fatal") return;
 		context.set(SettingsCommandStateAtom, {
 			kind: "pending",
 			action: command.action,

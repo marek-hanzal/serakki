@@ -54,6 +54,8 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(
 		return Effect.gen(function* () {
 			const context = yield* Effect.context();
 			const runSyncFn = Effect.runSyncWith(context);
+			// Pixi cannot cancel init. Join its native settlement before interruption
+			// can trigger rollback, otherwise destroy may run before late GPU allocation.
 			yield* Effect.tryPromise({
 				try: () =>
 					app.init({
@@ -72,7 +74,7 @@ export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(
 						width: Math.max(1, host.clientWidth),
 					}),
 				catch: (cause) => cause,
-			});
+			}).pipe(Effect.uninterruptible);
 			app.ticker.stop();
 			Ticker.system.autoStart = false;
 			Ticker.system.stop();

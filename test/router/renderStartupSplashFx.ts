@@ -24,6 +24,7 @@ import { createRendererLifecycleFx } from "~/application-runtime/fx/createRender
 import { Route as StartupRouteDefinition } from "~/@routes/index";
 import type { LauncherStartup } from "~/launcher/type/LauncherStartup";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
+import { LauncherVisualReadyAtom } from "~/launcher/atom/LauncherVisualReadyAtom";
 
 const StartupSplash = StartupRouteDefinition.options.component;
 if (StartupSplash === undefined) throw new Error("Startup route component is missing.");
@@ -32,12 +33,14 @@ export namespace renderStartupSplashFx {
 	export interface Props {
 		readonly bootstrapFx: Effect.Effect<LauncherStartup.Result, unknown>;
 		readonly catalog: SerapackCatalog;
+		readonly visualReady?: boolean;
+		readonly onFailureFn?: (cause: unknown) => void;
 	}
 }
 
 /** Renders the startup route under a fresh real Atom registry. */
 export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
-	({ bootstrapFx, catalog }: renderStartupSplashFx.Props) =>
+	({ bootstrapFx, catalog, visualReady, onFailureFn }: renderStartupSplashFx.Props) =>
 		Effect.promise(async () => {
 			let resolveVisible!: (value: number) => void;
 			const visible = new Promise<number>((resolve) => {
@@ -61,6 +64,14 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 							Layer.succeed(RendererLifecycle, selectedRendererLifecycle0),
 						).pipe(Layer.provideMerge(Reactivity.layer)),
 					],
+					...(visualReady === undefined
+						? []
+						: [
+								[
+									LauncherVisualReadyAtom,
+									visualReady,
+								] as const,
+							]),
 				],
 
 				defaultIdleTTL: 400,
@@ -87,6 +98,15 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 				getParentRoute: () => rootRoute,
 				path: "/",
 				component: StartupSplash,
+				...(onFailureFn === undefined
+					? {}
+					: {
+							onCatch: onFailureFn,
+							errorComponent: () =>
+								createElement("div", {
+									"data-fatal": true,
+								}),
+						}),
 			});
 			const mainMenuRoute = createRoute({
 				getParentRoute: () => rootRoute,

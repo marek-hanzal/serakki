@@ -1,15 +1,23 @@
 // @vitest-environment jsdom
 
-import { act } from "react";
-import { Effect } from "effect";
+import { act, Component, type PropsWithChildren } from "react";
+import { Cause, Effect, Layer } from "effect";
 import { createRoot, type Root } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useCopyButtonController } from "~/ui/ui/useCopyButtonController";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { Clipboard } from "~/clipboard/service/Clipboard";
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+beforeAll(() =>
+	Effect.runSync(
+		RendererRuntime.installFx(
+			Layer.succeed(Clipboard, {
+				writeTextFx: (value) => writeTextFx(value),
+			}),
+		),
+	),
+);
 afterAll(() => RendererRuntime.dispose());
 
 Object.assign(globalThis, {
@@ -20,6 +28,7 @@ let root: Root;
 let container: HTMLDivElement;
 let controller: useCopyButtonController.Output;
 const writeTextFn = vi.fn<(value: string) => Promise<void>>();
+const writeTextFx = vi.fn<Clipboard["writeTextFx"]>();
 
 const Probe = ({ value }: { readonly value: string }) => {
 	controller = useCopyButtonController({
@@ -32,14 +41,34 @@ const renderFn = async (value: string) => {
 	await act(async () => root.render(<Probe value={value} />));
 };
 
+class FailureBoundary extends Component<
+	PropsWithChildren,
+	{
+		failed: boolean;
+	}
+> {
+	state = {
+		failed: false,
+	};
+	static getDerivedStateFromError() {
+		return {
+			failed: true,
+		};
+	}
+	render() {
+		return this.state.failed ? null : this.props.children;
+	}
+}
+
 beforeEach(() => {
 	vi.useFakeTimers();
 	writeTextFn.mockReset().mockResolvedValue(undefined);
-	vi.stubGlobal("serakki", {
-		clipboard: {
-			writeTextFn,
-		},
-	});
+	writeTextFx.mockReset().mockImplementation((value) =>
+		Effect.tryPromise({
+			try: () => writeTextFn(value),
+			catch: (cause) => cause,
+		}),
+	);
 	container = document.createElement("div");
 	root = createRoot(container);
 });
@@ -51,6 +80,35 @@ afterEach(async () => {
 });
 
 describe("useCopyButtonController", () => {
+	it.each([
+		Cause.die(new Error("Clipboard defect")),
+		Cause.interrupt(),
+		Cause.combine(
+			Cause.fail(new Error("Clipboard unavailable")),
+			Cause.die(new Error("Clipboard defect")),
+		),
+	])(
+		"preserves a nonrecoverable clipboard Cause at the mounted render boundary: %s",
+		async (cause) => {
+			writeTextFx.mockReturnValue(Effect.failCause(cause));
+			const caughtFn = vi.fn();
+			await act(async () => root.unmount());
+			root = createRoot(container, {
+				onCaughtError: caughtFn,
+			});
+			await act(async () =>
+				root.render(
+					<FailureBoundary>
+						<Probe value="item-id" />
+					</FailureBoundary>,
+				),
+			);
+			await act(async () => controller.copyFn());
+			expect(caughtFn).toHaveBeenCalledOnce();
+			expect(caughtFn.mock.calls[0][0]).toEqual(cause);
+			expect(vi.getTimerCount()).toBe(0);
+		},
+	);
 	it("restarts the three-second confirmation after another successful copy", async () => {
 		await renderFn("item-id");
 		await act(async () => controller.copyFn());
