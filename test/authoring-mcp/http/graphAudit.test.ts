@@ -32,9 +32,6 @@ it("serves audits, frozen pages and mixed graph batches through the registered M
 	harness.ownership.setProjectContextFn(project.config.meta.id);
 	await Effect.runPromise(harness.ownership.startLocalFx);
 	const client = await connectMcpClient(harness.port);
-	const descriptor = (await client.listTools()).tools.find((tool) => tool.name === "graph_audit");
-	expect(descriptor?.description).toContain("itemUids");
-	expect(descriptor?.description).toContain("1–50");
 	const scoped = graphTextFn(
 		await client.callTool({
 			name: "graph_audit",

@@ -199,23 +199,7 @@ it("reads canonical line pairs once from one snapshot, retaining request order a
 });
 
 it("discovers authored lines in order and accepts a lightweight detail revision for line creation", async () => {
-	const { client, port, repository, snapshot, projectId, line } = await setup();
-	const freshClient = await connectMcpClient(port);
-	for (const connection of [
-		client,
-		freshClient,
-	]) {
-		const descriptor = (await connection.listTools()).tools.find(
-			(tool) => tool.name === "item_lines",
-		);
-		expect(descriptor?.description).toContain("trigger");
-		expect(descriptor?.description).toContain("terminationCause");
-		expect(descriptor?.description).toContain("weight");
-		expect(descriptor?.description).toContain("authored order");
-		expect(descriptor?.description).toContain("project revision");
-		expect(descriptor?.description).toContain("item_lines_json");
-		expect(descriptor?.description).not.toMatch(/\bclock\b/i);
-	}
+	const { client, repository, snapshot, projectId, line } = await setup();
 	const response = await client.callTool({
 		name: "item_lines",
 		arguments: {

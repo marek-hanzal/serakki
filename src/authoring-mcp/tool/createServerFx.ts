@@ -1,3 +1,4 @@
+import { createCatalogInputSchemaFn } from "./createCatalogInputSchemaFn";
 import { BoardCommandRequestFailureSchema } from "~/editor-board/schema/BoardCommandRequestFailureSchema";
 import { BoardCommandStepSchema } from "~/editor-board/schema/BoardCommandStepSchema";
 import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
@@ -651,7 +652,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					},
 					{
 						instructions:
-							"Every project tool targets only the project currently open in the Serakki editor. Read knowledge before non-trivial authoring: omission returns a short overview; select topic authoring, gameplay, patterns or board for focused semantics and examples. Use knowledge_search for short section discovery, then knowledge excerpts for multiple exact 1-based inclusive line ranges. Use schema for concise field and constraint inspection, and schema_json for exact data shapes. Tools without a format suffix return concise formatted text. Tools ending in _json return one valid JSON document; plural names hold multiple results with shared metadata. No JSONL tools are exposed. Structurally large create and edit inputs are serialized JSON strings: retrieve the exact schema named by their tool description through schema_json with optional resolveDepth (0–2) to inline registered references. Remaining $refs can be read through schema_json again. Create and edit tools persist canonical saved editor state. For board templates, start with template_collection, then template_detail (text) or template_json (canonical JSON); use focused template mutations instead of replacing the project templates array.",
+							"Project tools target only the currently open Editor project. Use knowledge_search then knowledge excerpts/topics for documentation; read the relevant topic before non-trivial writes or Board execution. schema gives concise fields/constraints; schema_json gives exact shapes and registered references. Large write tools take serialized JSON input; their descriptions name the schema. Other arguments are direct objects. _json readers return one JSON document; other readers return text. Use exact discovered identities and fresh revision/timestamp guards. Saved authoring writes reset existing Board runtime; Notes do not. Board commands mutate ephemeral runtime.",
 					},
 				);
 				const readProjectFx = () => readCurrentProjectFx(readProjectContextFn);
@@ -659,8 +660,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					"board_command",
 					{
 						annotations: EditorToolAnnotations.replace,
-						description: `Run up to 64 ordered commands against the ephemeral Editor Board. Before any step, automatically open the Board page of the currently open project, preserving its runtime and mode. An already open Board is reused. Unsaved edits require the Editor Save / Discard / Cancel decision; commands wait for that decision. Cancel, blocked or failed navigation, an existing route transition, or a project that is no longer open rejects the request before any step runs. This tool does not switch projects. Every command requires a unique top-level id within the batch; the Markdown log echoes that id with each result, failure, or skipped step. reset restarts the Board from its authored start state. Set mode to manual before mutating actions or tick. spawn_item cheats an item onto an exact free Space/x/y cell. remove_item takes a live itemId and performs canonical cheat removal in Manual mode: ordinary active or queued Jobs block removal (use cancel_job and clear_queue first); terminal work is cancelled, buffered inputs return through ordinary placement, and owned Inventories are destroyed with their contents. Job-consumed or reserved material cannot be targeted. Missing IDs or blocked input returns fail without changing runtime. Removal does not run termination lines, advance time, reset Board or edit the project. Its result identifies the removed itemId, itemUid and previousLocation. move uses the player's drop interaction, including merge and swap. enqueue_line clicks a live owner's authored manual line, or its current Default when lineUid is omitted. It admits queue intent only; tick later dispatches Autofill and Jobs. autofill_input schedules material delivery for one zero-based input index without enqueuing a Job. withdraw_input returns one buffered item by default, or all with amount=all, and clears pending work for that line. clear_queue removes pending requests for an owner, optionally narrowed by lineUid and/or requestId, without cancelling active Jobs. cancel_job cancels only the exact active jobId for its owner and does not refund consumed material. line_status reads active Job IDs and captured work times, committed material counts, pending request IDs, and separate input coverage for a new start without advancing time. One tick accepts up to 600000 ms in whole 100 ms steps. board returns an ASCII snapshot; runtime returns full diagnostic data in steps[].result and data.itemId focuses one live instance. instances returns compact live instances without hydrated definitions, optionally filtered by data.itemIds, itemUid and current Board space; missing requested identities are reported in missingItemIds. screenshot waits for artwork loading and finite state-change feedback (merge travel, artwork crossfade and Board transitions), then captures the full visible Editor Board canvas after a rendered frame, without surrounding Editor UI or cropping; the Board page opens automatically before execution and must stay visible for capture. Hover and recurring pulses do not block capture. The step fails if the scene or artwork is unavailable or capture does not finish within 15 seconds. Up to four screenshot steps return image/png blocks paired by command ID and public URLs, so multiple screenshots can make the response large. Writes through other authoring tools refresh the Board and reset its runtime, though Manual mode stays selected. On the first failed step, earlier steps remain committed and later steps are skipped. The response sets isError for execution or screenshot publication failure and includes structuredContent with overall status, executionStatus, ordered steps (id, type, status, typed result for success and error for failed/skipped steps), and screenshotPublicationErrors. Successful step results are captured at that step, before later commands can mutate or reset the runtime. Read spawn_item.result.itemId and enqueue_line.result.requestId directly for subsequent commands; move.result is the exact move/swap/merge/ignored outcome. Other mutations return concrete counts or identities. A failed step may have applied effects before failing; read a snapshot before retrying. Request failures include failure with code, message, optional native requestId and cancellation (not_requested | requested | confirmed). executionStatus is not_started when admission prevented execution, or unknown when settlement cannot be confirmed; both have empty steps and do not invent committed or skipped steps. Native requests time out after 120 seconds. A requested cancellation does not confirm renderer shutdown. Read schema ${JSON.stringify(resolveSchemaId(BoardCommandRequestFailureSchema))} for request failures and schema ${JSON.stringify(resolveSchemaId(BoardCommandStepSchema))} through schema_json for the exact result variants.`,
-						inputSchema: BoardCommandSchema,
+						description: `Run ordered commands on the ephemeral Board; opens the current project's Board and waits for draft Save/Discard/Cancel admission. Use Manual mode for mutations/Tick and unique command IDs. reset restarts runtime; remove_item destroys owned Inventories and contents; cancel_job does not refund consumed material. Failure stops later steps without rollback; even a failed step may have applied effects. Read a snapshot before recovery. structuredContent contains typed steps and separate screenshotPublicationErrors; isError covers either failure. Request executionStatus unknown leaves effects unconfirmed; requested cancellation is not confirmed settlement. Chain live IDs from successful results. Screenshots require Board visibility and return PNGs/public URLs. Read knowledge({topic:"board"}) before execution; schema ${JSON.stringify(resolveSchemaId(BoardCommandStepSchema))} and ${JSON.stringify(resolveSchemaId(BoardCommandRequestFailureSchema))} describe results/failures.`,
+						inputSchema: createCatalogInputSchemaFn(BoardCommandSchema),
 					},
 					async (input) => {
 						let dispatched = false;
@@ -785,8 +786,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read the current ephemeral Editor Board or an explicit numeric Space without advancing time. An active Space returns the complete ASCII grid, zero-based coordinates, and an exact item-instance legend. A Space named by the project but not yet created and a Space absent from both project and runtime return distinct messages. The Board refreshes after authoring writes through other tools.",
-						inputSchema: BoardSnapshotInputSchema,
+							"Read a zero-based ASCII Board grid and exact live-instance legend for the current or requested Space, without advancing time. Distinguishes not-yet-created and unknown Spaces. Board opens automatically; knowledge topic board documents draft admission.",
+						inputSchema: createCatalogInputSchemaFn(BoardSnapshotInputSchema),
 					},
 					async (input) =>
 						runToolFn(
@@ -813,8 +814,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read an untruncated snapshot of the canonical ephemeral Board runtime without advancing time. Without itemId, returns every runtime field, full live item data, jobs, job queue, and selections as formatted JSON. With a live item instance ID, returns that item's full state, owned input and inventory items, jobs and job materials, queued work, inbound deliveries, and containing owner or job. Full output can be enormous. The Board refreshes after authoring writes through other tools.",
-						inputSchema: RuntimeSnapshotInputSchema,
+							"Read complete canonical Board runtime, or the ownership closure of one live itemId, without advancing time. Output is untruncated and can be enormous; prefer runtime_instances_json for compact identities. Board opens automatically; see knowledge topic board.",
+						inputSchema: createCatalogInputSchemaFn(RuntimeSnapshotInputSchema),
 					},
 					async (input) =>
 						runToolFn(
@@ -862,14 +863,16 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read compact live Board runtime instances without advancing time or repeating hydrated Item definitions. Returns one JSON document with instances (itemId, itemUid, title, actual location, effective remainingUnits, remainingDurationMs, termination) and missingItemIds. Intersects optional itemIds, itemUid and space filters. Space selects only current Board locations, excluding held, delivery and terminal instances. Missing IDs mean absent from the runtime, not excluded by other filters. Null Units means no Units capability; null duration means no Lifetime schedule; termination describes a reached boundary, including owners draining work. Omitted filters read all live instances. Automatically opens the current project’s Board under the same draft/navigation policy as board_command. Use an instances batch step for a snapshot between mutations; use runtime_snapshot for full diagnostic state.",
+							"Read compact live Board identities/state as {instances,missingItemIds}, without advancing time or hydrating definitions. Optional itemIds/itemUid/space filters intersect; filtered-out existing IDs are not missing. Board opens automatically. Use an instances batch step between mutations; see knowledge topic board for locations/termination.",
 						// A tool-root resource ID must not change fragment scope inside the batch schema.
-						inputSchema: z.object(RuntimeInstancesInputSchema.shape).strict().meta({
-							$id: "urn:serakki:schema:mcp:runtime-instances-json-input",
-							title: "Compact live Runtime instance input",
-							description:
-								"Intersect optional exact live identities, Item UID and current Board Space filters.",
-						}),
+						inputSchema: createCatalogInputSchemaFn(
+							z.object(RuntimeInstancesInputSchema.shape).strict().meta({
+								$id: "urn:serakki:schema:mcp:runtime-instances-json-input",
+								title: "Compact live Runtime instance input",
+								description:
+									"Intersect optional exact live identities, Item UID and current Board Space filters.",
+							}),
+						),
 					},
 					async (input) =>
 						runToolFn(
@@ -911,8 +914,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read one live Board owner's production without advancing time. Separates active Jobs with captured duration and remaining work time plus committed material counts, pending request IDs, and current input and Autofill coverage for a new start. Includes exact owner/line identities, manual-line visibility and enablement, effective Default, zero-based input indexes, and queue capacity. A pending request has not committed material; missing inputs for a new start do not describe an active Job. Use runtime_snapshot for exact committed material identities. This is a snapshot; mutation commands recheck the live runtime. Authoring writes through other tools refresh the Board.",
-						inputSchema: LineStatusInputSchema,
+							"Inspect one live Board owner: active Jobs, pending requests and separate material/Autofill coverage for a new start, without advancing time. Missing new-start inputs do not describe committed Job material. Use runtime_snapshot for exact material IDs; knowledge topic board documents queue/Job control.",
+						inputSchema: createCatalogInputSchemaFn(LineStatusInputSchema),
 					},
 					async (input) =>
 						runToolFn(
@@ -939,8 +942,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read the Serakki handbook before non-trivial authoring. Omit arguments for the overview, select topic authoring/gameplay/patterns/board for a complete topic, or pass excerpts [{topic,startLine,endLine}] for up to 12 exact ranges across any topics. Lines are 1-based, both bounds inclusive. Choose topic or excerpts, not both. Overlapping ranges merge; topics follow first-request order and ranges are ascending within each topic. Each excerpt is labelled and line-numbered. Invalid bounds or combined output over 32 KiB fail without partial content. Use knowledge_search to find section ranges first. Addresses belong to the handbook bundled with this running server; repeat discovery after a new build. Schemas remain authoritative. Available without an open project.",
-						inputSchema: KnowledgeInputSchema,
+							"Read the handbook overview, a topic (authoring/gameplay/patterns/board), or excerpts [{topic,startLine,endLine}] using 1-based inclusive bounds. Choose topic or excerpts. Use knowledge_search for section addresses; repeat discovery after a new server build. Up to 12 ranges and 32 KiB; invalid reads fail without partial output. No open project needed.",
+						inputSchema: createCatalogInputSchemaFn(KnowledgeInputSchema),
 					},
 					async (input) => runToolFn(knowledge.readFx(input)),
 				);
@@ -949,8 +952,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Find relevant handbook sections across every knowledge topic by 1–6 alternative fuzzy queries. Uses Editor exact-first fuzzy search on headings, Hint terms and content; short English phrases work best. Queries run independently and results interleave by rank, without duplicate sections; repeated queries are ignored. Returns a bounded discovery overview: topic, heading path, exact 1-based inclusive start/end lines, matched query numbers and short source preview. Limit defaults to 6 (max 12); output is capped at 8 KiB and omitted matches are explicit. Fetch selected ranges together through knowledge({excerpts:[{topic,startLine,endLine}]}). Fuzzy matching is lexical, not semantic translation. Available without an open project.",
-						inputSchema: KnowledgeSearchInputSchema,
+							"Find handbook sections across topics with 1–6 short English fuzzy queries. Returns topic, heading path, inclusive line bounds and source previews; fetch those ranges with knowledge({excerpts}). Lexical search does not translate queries. Up to 12 results/8 KiB, with omissions reported. No open project needed.",
+						inputSchema: createCatalogInputSchemaFn(KnowledgeSearchInputSchema),
 					},
 					async (input) => runToolFn(knowledge.searchFx(input)),
 				);
@@ -959,8 +962,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read a concise text overview of one registered JSON Schema. Uses the same id, RFC 6901 pointer and resolveDepth (0–2) as schema_json: select before expanding references, without following $ref during lookup. Shows fields, local required/optional labels, defaults, constraints and conditional branches; annotations and unrecognized keywords retain their literal JSON. Field labels reflect only that object's required list; combinations and conditions can add requirements. A selected fragment omits parent constraints. Reference IDs remain complete for subsequent reads. Both the resolved source JSON and text response are limited to 64 KiB; select a smaller fragment or lower resolveDepth on overflow. Use schema_json for the exact JSON document. No open project is required.",
-						inputSchema: SchemaJsonInputSchema,
+							"Read concise registered-schema text by exact id, optional RFC 6901 pointer and resolveDepth 0–2. Shows fields, defaults, constraints and conditions; required/optional labels are local to each object. Fragments omit parent constraints. Use schema_json for exact JSON; source/output each capped at 64 KiB. No open project needed.",
+						inputSchema: createCatalogInputSchemaFn(SchemaJsonInputSchema),
 					},
 					async ({ id, resolveDepth, pointer }) =>
 						runToolFn(
@@ -972,8 +975,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read one JSON Schema by its exact case-sensitive Zod registry ID. Optional pointer is an RFC 6901 JSON Pointer into the original document: /properties/input/items selects the input element schema; omitted or empty selects the whole document. Selection happens before expansion, does not follow $ref, and rejects invalid or missing paths. Returns only the selected JSON value, without parent constraints; a fragment does not describe complete document admission. Optional resolveDepth (integer 0–2, default 0) expands that many registered $ref edges within the selection, independently in each branch. Cycles, unknown references and references at the depth limit remain as $ref. Local fragment references in selected or embedded schemas retain their original resource ID; annotation data remains literal. Responses are limited to 64 KiB of UTF-8 JSON, including expansion. If the limit is exceeded, select a smaller fragment, request a lower resolveDepth or read remaining $ref IDs separately. This tool does not require an open project.",
-						inputSchema: SchemaJsonInputSchema,
+							"Read exact registered JSON Schema by case-sensitive id. Optional RFC 6901 pointer selects before resolveDepth 0–2 expansion and never follows $ref; fragments omit parent constraints. Remaining refs stay visible, detached local refs keep resource identity. Invalid paths or output above 64 KiB fail; narrow pointer/depth. No open project needed.",
+						inputSchema: createCatalogInputSchemaFn(SchemaJsonInputSchema),
 					},
 					async ({ id, resolveDepth, pointer }) =>
 						runToolFn(readSchemaDetailTextFx(schemas, id, resolveDepth, pointer)),
@@ -984,8 +987,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 						"create_item",
 						{
 							annotations: EditorToolAnnotations.create,
-							description: `Create and persist one item in the open project with generated item and line UIDs. Supplied lines omit uid. At most one manual Line may be authored Default; multiple Defaults reject the entire Item. Pass input as a serialized JSON object matching schema ${JSON.stringify(schemaId)}; retrieve it and each returned $ref through schema_json. Omitted fields use the same defaults as a new item form in the Editor UI.`,
-							inputSchema: JsonToolInputSchema,
+							description: `Create a saved Item with generated Item/Line UIDs and Editor defaults. Supply serialized input matching schema ${JSON.stringify(schemaId)}; inspect with schema/schema_json. Lines omit uid; multiple authored Defaults reject the Item. See knowledge topic authoring.`,
+							inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 						},
 						async ({ input }) =>
 							runToolFn(
@@ -1011,8 +1014,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 						"edit_item",
 						{
 							annotations: EditorToolAnnotations.replace,
-							description: `Patch one existing item. Pass input as a serialized JSON object matching schema ${JSON.stringify(schemaId)}; retrieve it and each returned $ref through schema_json. Supplied top-level fields replace their complete values, omitted fields remain unchanged, and null clears optional fields. Before replacing a structured field such as artwork, units, merge, lines, outcome, or nested rolls, read item_json and copy its revision into this request.`,
-							inputSchema: JsonToolInputSchema,
+							description: `Patch a saved Item using the revision from item_json. Top-level fields replace complete values; omitted fields stay and null clears optional fields. Preserve unchanged nested values. Supply serialized input matching schema ${JSON.stringify(schemaId)}; see schema/schema_json and knowledge topic authoring.`,
+							inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 						},
 						async ({ input }) =>
 							runToolFn(
@@ -1038,7 +1041,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						annotations: EditorToolAnnotations.guardedCreate,
 						schema: CreateItemLineInputSchema,
 						description:
-							"Append one complete production line without resending the item's other lines. Read item_detail or item_lines first and copy its project revision. Supply the complete line according to the input schema. A fresh immutable UID is generated; omit uid in the authoring value. Creating a manual Default Line atomically disables any previous authored Default Line on the same Item; the response names affected UIDs.",
+							"Append a complete Line from the current project revision. Omit uid; a fresh UID is generated. Creating a manual Default atomically disables the previous Default. See knowledge topic authoring.",
 						decodeFx: (input: string) =>
 							parseToolInputJsonFx(input, CreateItemLineInputSchema).pipe(
 								Effect.map((decoded) => ({
@@ -1052,7 +1055,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						annotations: EditorToolAnnotations.guardedReplace,
 						schema: ReplaceItemLineInputSchema,
 						description:
-							"Replace one existing production line without resending the item's other lines. Read item_line_json first and copy its revision. Supply the complete line according to the input schema; omitted optional values are removed, and the target line UID is retained. Omit uid in the authoring value. Its position is preserved. A replacement that would leave two authored Default Lines is rejected; use edit_item_lines to transfer Default atomically.",
+							"Replace one complete Line using item_line_json revision. Omit config uid; target UID/position stay. Omitted optional values are removed. A second authored Default rejects; use edit_item_lines for transfer. See knowledge topic authoring.",
 						decodeFx: (input: string) =>
 							parseToolInputJsonFx(input, ReplaceItemLineInputSchema).pipe(
 								Effect.map((decoded) => ({
@@ -1066,7 +1069,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						annotations: EditorToolAnnotations.guardedReplace,
 						schema: DeleteItemLineInputSchema,
 						description:
-							"Delete exactly one production line. Read item_line_json first and copy its revision. Missing line UIDs are rejected; all other item values and line order are preserved.",
+							"Delete one exact Line using item_line_json revision; a missing UID rejects. Other values/order stay.",
 						decodeFx: (input: string) =>
 							parseToolInputJsonFx(input, DeleteItemLineInputSchema).pipe(
 								Effect.map((decoded) => ({
@@ -1081,8 +1084,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 						name,
 						{
 							annotations,
-							description: `${description} Pass input as a serialized JSON object matching schema ${JSON.stringify(resolveSchemaId(schema))}; retrieve it and each returned $ref through schema_json.`,
-							inputSchema: JsonToolInputSchema,
+							description: `${description} Serialized input schema ${JSON.stringify(resolveSchemaId(schema))}; inspect with schema/schema_json.`,
+							inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 						},
 						async ({ input }) => {
 							const commandFx: Effect.Effect<mutateItemLineFx.Command, unknown> =
@@ -1110,8 +1113,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					"edit_item_lines",
 					{
 						annotations: EditorToolAnnotations.guardedReplace,
-						description: `Apply 1–20 create, replace or delete line operations across items with one project revision. Each item/line pair may appear once. Create appends a line with a generated UID; supplied create/replace line objects omit uid. Replace preserves position and the addressed line UID; delete removes exactly one line. Complete replacements use the same schema as replace_item_line. The completed Item may have at most one authored Default Line; transfer Default between Lines by explicitly clearing one and setting another in either operation order. All operations and resulting items are validated before one best-effort repository commit; invalid input or stale revision writes nothing. Returns a new revision and an operation summary. Pass input as serialized JSON matching schema ${JSON.stringify(resolveSchemaId(EditItemLinesInputSchema))}; retrieve it and each $ref through schema_json.`,
-						inputSchema: JsonToolInputSchema,
+						description: `Apply 1–20 create/replace/delete Line operations from one current project revision. Replacements are complete; preserve unchanged values and omit config uid. Transfer Default by clearing one and setting another. Invalid input/stale revision writes nothing; file commit is best-effort. Serialized input schema ${JSON.stringify(resolveSchemaId(EditItemLinesInputSchema))}; see schema/schema_json and knowledge topic authoring.`,
+						inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 					},
 					async ({ input }) =>
 						runToolFn(
@@ -1146,8 +1149,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.guardedReplace,
 						description:
-							"Reorder an item's existing production lines. Supply every line UID exactly once in the desired order and the revision from item_json or items_json. Missing, unknown or duplicate IDs are rejected without changing the project. Only order changes; line values and all other item fields are preserved.",
-						inputSchema: ItemLineOrderInputSchema,
+							"Reorder existing Lines using every line UID exactly once and the current project revision from item_json/items_json. Missing/unknown/duplicate IDs reject without a write. Changes only order.",
+						inputSchema: createCatalogInputSchemaFn(ItemLineOrderInputSchema),
 					},
 					async (input) =>
 						runToolFn(
@@ -1190,8 +1193,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Summarize the project currently open in Serakki, including its identity, version, layouts, and collection sizes.",
-						inputSchema: ProjectInputSchema,
+							"Read the open project identity, revision, version, Board dimensions and collection sizes.",
+						inputSchema: createCatalogInputSchemaFn(ProjectInputSchema),
 					},
 					async () => runToolFn(readProjectFx().pipe(Effect.map(readProjectTextFn))),
 				);
@@ -1200,8 +1203,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"List one page of items with collection metadata, title, ID, optional description, optionally filtered by the editor's fuzzy search.",
-						inputSchema: ItemCollectionInputSchema,
+							"Discover paged Item identities/titles/descriptions with the Editor's fuzzy search.",
+						inputSchema: createCatalogInputSchemaFn(ItemCollectionInputSchema),
 					},
 					async (input) =>
 						runToolFn(
@@ -1215,8 +1218,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"List one page of Artwork with the Editor Artwork library's usage filter and fuzzy search. Each result contains its semantic type and exact ID.",
-						inputSchema: ArtworkCollectionInputSchema,
+							"Discover paged Artwork identities/types using Editor usage and fuzzy-search filters.",
+						inputSchema: createCatalogInputSchemaFn(ArtworkCollectionInputSchema),
 					},
 					async (input) =>
 						runToolFn(
@@ -1232,8 +1235,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.guardedReplace,
 						description:
-							"Change the display title of one existing Artwork resource in the open project. Pass artworkId from artwork_collection, a non-empty title and the latest project revision from project or artwork_collection. Trims surrounding whitespace and writes only canonical resource metadata; preserves the UID, image bytes and all references. Rejects missing or non-Artwork resources and stale revisions. Returns the Artwork UID, saved title and new project revision. This authoring write refreshes the Editor and resets an existing Board runtime like other project writes.",
-						inputSchema: RenameArtworkInputSchema,
+							"Rename exact artworkId from artwork_collection using the latest project revision. Trims title; requires non-empty text. Changes only resource metadata, preserving UID/image/references. Missing/non-Artwork IDs and stale revisions reject. See knowledge topic authoring.",
+						inputSchema: createCatalogInputSchemaFn(RenameArtworkInputSchema),
 					},
 					async ({ artworkId, title, revision }) =>
 						runToolFn(
@@ -1275,8 +1278,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 							openWorldHint: true,
 						},
 						description:
-							"Import one ChatGPT-provided square image as a new Artwork resource in the currently open Editor project. Pass the top-level file object supplied by ChatGPT and the latest project revision. The file's temporary public HTTPS download URL is fetched once, then the normal Editor importer checks square dimensions and assigns a fresh Artwork UID; the original filename becomes its title. Inputs are converted once to lossless AVIF; AVIF filenames preserve their source bytes. Returns the UID and new revision. This creates a resource but does not assign it to an Item.",
-						inputSchema: ArtworkImportInputSchema,
+							"Import a ChatGPT-provided square image as new Artwork using its top-level file object and current project revision. Downloads the temporary HTTPS URL; Editor import creates a fresh UID and converts to lossless AVIF. Does not assign it to an Item. See knowledge topic authoring.",
+						inputSchema: createCatalogInputSchemaFn(ArtworkImportInputSchema),
 						_meta: {
 							"openai/fileParams": [
 								"file",
@@ -1309,8 +1312,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"See one exact Artwork image from artwork_collection. Returns a real image/png content block, bounded to 512 x 512 px, plus a direct browser-download URL for clients that cannot display MCP images. The HTTP image URL is open without OAuth while this MCP listener runs and always resolves against the currently open Editor project. Large source Artwork is never sent unchanged.",
-						inputSchema: ArtworkPreviewInputSchema,
+							"View one exact Artwork as PNG (max 512 × 512) plus a public download URL. URL needs no OAuth and resolves against the current project while the listener runs. Discover IDs with artwork_collection; see knowledge topic authoring.",
+						inputSchema: createCatalogInputSchemaFn(ArtworkPreviewInputSchema),
 					},
 					async ({ artworkId }) => {
 						try {
@@ -1358,8 +1361,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"See 1–9 exact Artwork images in input order on a transparent grid of at most 3 columns. Each cell is 256 x 256 px with a visible outline; smaller sources are not enlarged. Set showArtworkId on individual cells to burn their exact IDs into the image. Returns an image/png block and a public browser-download URL that resolves against the currently open Editor project while this MCP listener runs. The response includes full IDs in a legend. More images or labels make the response larger.",
-						inputSchema: ArtworkAtlasInputSchema,
+							"View 1–9 exact Artwork images in input order on a transparent grid with ID legend; showArtworkId burns an ID into its cell. Returns PNG and public download URL for the current project/listener. See knowledge topic authoring for layout and URL lifetime.",
+						inputSchema: createCatalogInputSchemaFn(ArtworkAtlasInputSchema),
 					},
 					async ({ artworks }) => {
 						try {
@@ -1412,8 +1415,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read the project revision and simplified identity, UI mode, and storage detail of one item in the open project. Use this lightweight revision before create_item_line.",
-						inputSchema: ItemDetailInputSchema,
+							"Read one Item identity, UI mode, description and current project revision. Use item_json for complete saved configuration.",
+						inputSchema: createCatalogInputSchemaFn(ItemDetailInputSchema),
 					},
 					async ({ itemUid }) =>
 						runToolFn(
@@ -1427,8 +1430,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read the complete canonical JSON configuration of one item and its project revision. Use this before replacing structured fields through edit_item, preserve every unchanged nested value, and copy revision into the write request. Use item_line_json for one production line.",
-						inputSchema: ItemJsonInputSchema,
+							"Read complete saved Item configuration and project revision before replacing structured fields. Preserve unchanged nested values; use item_line_json for one Line.",
+						inputSchema: createCatalogInputSchemaFn(ItemJsonInputSchema),
 					},
 					async ({ itemUid }) =>
 						runToolFn(
@@ -1441,8 +1444,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					"items_json",
 					{
 						description:
-							"Read complete canonical JSON configurations for up to 50 unique item UIDs from one project snapshot. Returns revision, items in first-request order, and missingItemUids. Duplicate IDs appear once. Copy revision into subsequent write requests.",
-						inputSchema: ItemsJsonInputSchema,
+							"Read selected complete Items from one revision: {revision,items,missingItemUids}. Deduplicates IDs in first-request order; use returned revision for writes.",
+						inputSchema: createCatalogInputSchemaFn(ItemsJsonInputSchema),
 						annotations: EditorToolAnnotations.readOnly,
 					},
 					async ({ itemUids }) =>
@@ -1456,8 +1459,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					"item_lines",
 					{
 						description:
-							"Read a compact text list of an item's lines in authored order with the project revision. Includes UID, title, trigger, terminationCause for item-termination lines, default, weight, show and enable; these are authored values, not evaluated gameplay availability. Use item_lines_json to fetch selected complete lines.",
-						inputSchema: ItemLinesInputSchema,
+							"Read compact authored Line identities/behavior in stored order with project revision. Values are authored, not evaluated runtime availability. Use item_lines_json for complete configs.",
+						inputSchema: createCatalogInputSchemaFn(ItemLinesInputSchema),
 						annotations: EditorToolAnnotations.readOnly,
 					},
 					async ({ itemUid }) =>
@@ -1471,8 +1474,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					"item_lines_json",
 					{
 						description:
-							"Read complete canonical JSON configurations for up to 50 unique item and line pairs from one snapshot. Returns revision, lines in first-request order, and issues with item-not-found or line-not-found reasons. Duplicate pairs appear once. Copy revision into subsequent write requests.",
-						inputSchema: ItemLinesJsonInputSchema,
+							"Read selected complete Lines from one revision: {revision,lines,issues}. Deduplicates Item/Line pairs in first-request order; issues distinguish missing Item/Line. Use returned revision for writes.",
+						inputSchema: createCatalogInputSchemaFn(ItemLinesJsonInputSchema),
 						annotations: EditorToolAnnotations.readOnly,
 					},
 					async ({ lines }) =>
@@ -1487,8 +1490,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read the complete canonical JSON configuration of one production line and its project revision. Use this immediately before replace_item_line and copy the revision and every unchanged authoring value into the replacement request, omitting the immutable uid from the line object.",
-						inputSchema: ItemLineJsonInputSchema,
+							"Read one complete saved Line and project revision before replacement. Preserve unchanged authoring values and omit immutable uid from the replacement config.",
+						inputSchema: createCatalogInputSchemaFn(ItemLineJsonInputSchema),
 					},
 					async ({ itemUid, lineUid }) =>
 						runToolFn(

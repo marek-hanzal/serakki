@@ -11,10 +11,12 @@ export const expectNamedJsonSchemaGraph = (
 		id,
 		dialect,
 		root = "object",
+		documentedDefinitions = true,
 	}: {
 		readonly id: string;
 		readonly dialect?: string;
 		readonly root?: "object" | "union";
+		readonly documentedDefinitions?: boolean;
 	},
 ) => {
 	expect(() =>
@@ -68,8 +70,9 @@ export const expectNamedJsonSchemaGraph = (
 	expect(unconstrainedSchemas).toEqual([]);
 	for (const [name, definition] of Object.entries(definitions)) {
 		expect(name).not.toMatch(/^__schema\d+$/);
-		expect(definition).toMatchObject({
-			description: expect.any(String),
-		});
+		if (documentedDefinitions)
+			expect(definition).toMatchObject({
+				description: expect.any(String),
+			});
 	}
 };

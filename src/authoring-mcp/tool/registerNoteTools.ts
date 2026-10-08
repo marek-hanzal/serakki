@@ -1,3 +1,4 @@
+import { createCatalogInputSchemaFn } from "./createCatalogInputSchemaFn";
 import { EditorToolAnnotations } from "./EditorToolAnnotations";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
@@ -228,8 +229,8 @@ export const registerNoteToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.readOnly,
 			description:
-				"List project notes newest first with bounded previews, exact IDs and freshness timestamps. Optional itemUid and resourceUid filters require matching item and resource links. Linked items include their immutable UIDs and human titles; linked resources include resource IDs and semantic types. All relationship filters and content search run before pagination. Use note_detail to read one complete Markdown note. Notes are not included in Serapacks.",
-			inputSchema: NoteCollectionInputSchema,
+				"Find Notes newest first with previews, IDs and timestamps. Link filters intersect with content search before pagination. Full text: note_detail; workflow: knowledge authoring.",
+			inputSchema: createCatalogInputSchemaFn(NoteCollectionInputSchema),
 		},
 		async (input) =>
 			runToolFn(
@@ -251,8 +252,8 @@ export const registerNoteToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.readOnly,
 			description:
-				"Read one complete Markdown note as formatted text with exact note ID, linked entity titles and IDs, creation/update times and the exact Updated at ms token. Copy that token into expectedUpdatedAtMs for edit_note or delete_note so stale mutations are rejected.",
-			inputSchema: NoteDetailInputSchema,
+				"Read complete Markdown, links and timestamps as text. Copy Updated at ms into expectedUpdatedAtMs for Note mutations.",
+			inputSchema: createCatalogInputSchemaFn(NoteDetailInputSchema),
 		},
 		async ({ noteId }) =>
 			runToolFn(
@@ -270,8 +271,8 @@ export const registerNoteToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.create,
 			description:
-				"Create and persist one Markdown note in the open project. Notes remain outside Serapacks.",
-			inputSchema: CreateNoteInputSchema,
+				"Create a Markdown Note with Item/resource links. Notes stay outside Serapacks; workflow: knowledge authoring.",
+			inputSchema: createCatalogInputSchemaFn(CreateNoteInputSchema),
 		},
 		async ({ content, itemUids, resourceUids }) =>
 			runToolFn(
@@ -302,8 +303,8 @@ export const registerNoteToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.guardedReplace,
 			description:
-				"Replace complete Markdown content, item and resource links only if it still has the exact updatedAtMs returned by note_detail or note_collection.",
-			inputSchema: EditNoteInputSchema,
+				"Replace content and both complete link lists; omitted previous UIDs unlink. Requires expectedUpdatedAtMs from note_detail or note_collection.",
+			inputSchema: createCatalogInputSchemaFn(EditNoteInputSchema),
 		},
 		async ({ content, expectedUpdatedAtMs, itemUids, resourceUids, noteId }) =>
 			runToolFn(
@@ -336,8 +337,8 @@ export const registerNoteToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.guardedReplace,
 			description:
-				"Delete one project note only if it still has the exact updatedAtMs returned by note_detail or note_collection.",
-			inputSchema: DeleteNoteInputSchema,
+				"Delete one Note using expectedUpdatedAtMs from note_detail or note_collection; stale timestamps reject.",
+			inputSchema: createCatalogInputSchemaFn(DeleteNoteInputSchema),
 		},
 		async ({ expectedUpdatedAtMs, noteId }) =>
 			runToolFn(

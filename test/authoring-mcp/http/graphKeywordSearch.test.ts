@@ -44,10 +44,6 @@ it("finds Item keywords through direct and batch graph search with canonical rel
 	harness.ownership.setProjectContextFn(config.meta.id);
 	await Effect.runPromise(harness.ownership.startLocalFx);
 	const client = await connectMcpClient(harness.port);
-	const descriptor = (await client.listTools()).tools.find(
-		(tool) => tool.name === "graph_search",
-	);
-	expect(descriptor?.description).toContain("keywords");
 	const query = {
 		query: "qazxalias8c61ekremen",
 		nodeKinds: [

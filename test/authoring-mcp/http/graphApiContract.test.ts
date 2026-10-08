@@ -1,3 +1,4 @@
+import Ajv2020 from "ajv/dist/2020";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
@@ -309,11 +310,16 @@ it("admits identical ranges through direct and batch tools, isolates removed ali
 	);
 });
 
-it("publishes the same focused input contract in tools/list and graph_schema_json", async () => {
+it("preserves focused graph admission across compact catalog and documented discovery", async () => {
 	const { client } = await fixtureFn();
 	const { tools } = await client.listTools();
 	const discovery = toolJsonFn<{
+		examples: readonly {
+			tool: string;
+			arguments: Record<string, unknown>;
+		}[];
 		querySchema: {
+			$defs: Record<string, unknown>;
 			oneOf: {
 				properties: Record<string, unknown>;
 				required?: string[];
@@ -338,10 +344,42 @@ it("publishes the same focused input contract in tools/list and graph_schema_jso
 					.parse(variant.properties.kind).const === kind,
 		)!;
 		const { kind: _kind, ...properties } = variant.properties;
-		expect(tool.inputSchema.properties).toEqual(properties);
+		expect(Object.keys(tool.inputSchema.properties ?? {}).sort()).toEqual(
+			Object.keys(properties).sort(),
+		);
 		expect(tool.inputSchema.required ?? []).toEqual(
 			(variant.required ?? []).filter((key) => key !== "kind"),
 		);
+		const ajv = new Ajv2020({
+			strict: false,
+		});
+		const compact = ajv.compile(tool.inputSchema);
+		const documented = ajv.compile({
+			$defs: discovery.querySchema.$defs,
+			type: "object",
+			additionalProperties: false,
+			properties,
+			required: (variant.required ?? []).filter((key) => key !== "kind"),
+		});
+		const examples = discovery.examples.filter((example) => example.tool === tool.name);
+		expect(examples.length, tool.name).toBeGreaterThan(0);
+		for (const { arguments: input } of examples) {
+			expect(documented(input), tool.name).toBe(true);
+			expect(compact(input), tool.name).toBe(true);
+			for (const invalid of [
+				{
+					...input,
+					unexpected: true,
+				},
+				{
+					...input,
+					limit: 201,
+				},
+			]) {
+				expect(documented(invalid), tool.name).toBe(false);
+				expect(compact(invalid), tool.name).toBe(false);
+			}
+		}
 	}
 	const flow = tools.find((tool) => tool.name === "graph_flow")!;
 	expect(flow.inputSchema.properties?.limit).toMatchObject({

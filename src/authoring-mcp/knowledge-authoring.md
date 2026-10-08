@@ -1,10 +1,70 @@
 # Saved project authoring
 
-Read the current project revision before editing, use focused Item, Line, and Template tools, and consult `schema_json` for exact write shapes. For Board authoring, find a Template with `template_collection`, inspect its map and free cells with `template_detail`, edit individual placements with `edit_template_cells`, and assign a starting Template with `set_start_space`. A stale revision requires a fresh read.
+Read the current project revision before editing, use focused Item, Line, and Template tools, and use `schema` for compact write shapes or `schema_json` for exact JSON. Use `knowledge_search` to find a workflow, then request its authoring topic excerpts. For Board authoring, find a Template with `template_collection`, inspect its map and free cells with `template_detail`, edit individual placements with `edit_template_cells`, and assign a starting Template with `set_start_space`. A stale revision requires a fresh read.
 
-To inspect authored visuals, find exact Artwork UIDs with `artwork_collection`, then call `artwork_preview` for one image or `artwork_atlas` for up to nine images in input order. The atlas has at most three columns of 256 px transparent cells with visible outlines; set `showArtworkId` on any cell that needs its ID burned into the image. Both tools return a real PNG image block and a direct browser URL if your MCP client cannot show image content. Multiple atlas images can make the response large. The image URLs need no OAuth, contain no project ID, and always resolve against the project currently open in the Editor while the MCP listener runs. To add a ChatGPT-uploaded square image, call `artwork_import` with the host-provided top-level `file` object and the latest project `revision`. The tool downloads the temporary HTTPS URL, uses the ordinary Editor Artwork import (only square dimensions are checked; inputs are converted once to lossless AVIF, while AVIF filenames preserve their source bytes), and returns the new Artwork UID and project revision. Use that UID to assign the Artwork to an Item. To give imported or existing Artwork a meaningful title, call `rename_artwork({ artworkId, title, revision })` with its exact UID and the latest revision from `project` or `artwork_collection`. It trims whitespace, requires a non-empty title, and writes only resource metadata; image bytes, UID and references stay unchanged. Missing or non-Artwork resources and stale revisions fail without a write. The result returns the UID, saved title and new revision. This authoring write refreshes the Editor and resets an existing Board runtime. Other resource imports and Artwork image replacement/deletion remain Editor/CLI operations.
+## Artwork discovery and import
+
+Hint: artwork_collection artwork_preview artwork_atlas artwork_import rename_artwork transparent alpha resource metadata
+
+To inspect authored visuals, find exact Artwork UIDs with `artwork_collection`, then call `artwork_preview` for one image (at most 512 × 512 px) or `artwork_atlas` for up to nine images in input order. Previews fit their size limit without enlarging smaller Artwork. The atlas has at most three columns of 256 px transparent cells with visible outlines; set `showArtworkId` on any cell that needs its ID burned into the image. Both tools return a real PNG image block and a direct browser URL if your MCP client cannot show image content. Multiple atlas images can make the response large. The image URLs need no OAuth, contain no project ID, and always resolve against the project currently open in the Editor while the MCP listener runs. To add a ChatGPT-uploaded square image, call `artwork_import` with the host-provided top-level `file` object and the latest project `revision`. The tool downloads the temporary HTTPS URL, uses the ordinary Editor Artwork import (only square dimensions are checked; inputs are converted once to lossless AVIF, while AVIF filenames preserve their source bytes), and returns the new Artwork UID and project revision. The supplied filename determines the initial title; use a meaningful filename or rename afterward. Use that UID to assign the Artwork to an Item. To give imported or existing Artwork a meaningful title, call `rename_artwork({ artworkId, title, revision })` with its exact UID and the latest revision from `project` or `artwork_collection`. It trims whitespace, requires a non-empty title, and writes only resource metadata; image bytes, UID and references stay unchanged. Missing or non-Artwork resources and stale revisions fail without a write. The result returns the UID, saved title and new revision. This authoring write refreshes the Editor and resets an existing Board runtime. Other resource imports and Artwork image replacement/deletion remain Editor/CLI operations.
 
 When a new game image is needed and you can use an image generator, generate it directly at the generator's native output resolution with a genuine transparent alpha channel. Keep that source resolution for import; the later Serapack build applies its own Artwork size limit. Verify the actual output has transparency, not a painted checkerboard or opaque background. If native alpha is unavailable, report the limitation rather than treating a painted or extracted background as equivalent. Do not search Google or the web for images to copy or download into the game: their rights are not under the project's control, and borrowed visuals undermine a coherent game style. If generation is unavailable, reuse a suitable project-owned image or ask for one the author has the rights to use; do not substitute a web find.
+
+## Project sections, audio and initial Spaces
+
+Hint: project_json edit_project edit_project_layout music_collection sfx_collection set_start_space remove_start_space playlist sfx events fallback dimensions revision
+
+`project_json` returns the current revision and complete non-item config: metadata, resource roles, Music, SFX, Templates and start assignments. Items and the file-schema reference are excluded; unconfigured optional audio sections are absent. Read complete Items through `item_json` and individual Templates through `template_json`.
+
+`edit_project` accepts serialized input matching `urn:serakki:schema:mcp:edit-project-input`. Copy the revision from `project_json`. Supplied top-level sections replace their complete values; omitted sections stay unchanged. Preserve every unchanged value within a replaced section. There is no nested merge; `null` clears optional Music/SFX. The stable `meta.id` cannot change. Prefer focused Template and initial-Space tools to replacing whole `templates` or `start` sections.
+
+Find exact audio UIDs with `music_collection` or `sfx_collection`; both support pagination and Editor fuzzy search. Global Music uses `edit_project.patch.music.playlist`; Item Music uses `edit_item.patch.music`; SFX assignments use `edit_project.patch.sfx.events`. Import, audio preview, replacement and deletion remain Editor/CLI operations.
+
+`edit_project_layout` changes only fallback/new-Template dimensions, never existing Templates. `set_start_space` assigns an existing Template to one initial Space; reusing it creates independent runtime Items. `remove_start_space` removes the assignment without changing the Template; the unmapped Space starts empty with fallback dimensions. These tools require the current revision from project or Template reads.
+
+`validate_project` checks saved gameplay semantics and resource references using Editor Build rules, returning readable diagnostics; `includeWarnings: false` returns only errors. It does not re-decode stored AVIF bytes. Authoring commits use the revision-guarded best-effort file plan, without aggregate filesystem rollback; an interrupted write can leave an incomplete file.
+
+## Item identities, Line replacement and Default transfer
+
+Hint: create_item edit_item rename_item create_item_line replace_item_line delete_item_line edit_item_lines item_line_order Default lineUid UID revision replacement
+
+`create_item` generates the immutable Item UID and fresh UIDs for every supplied Line. Omitted values use Editor draft defaults; Artwork defaults to the first project Artwork, `maxQueueSize` to one, and omitted/empty Lines create a passive Item. Supplied Lines must satisfy complete Item admission, including at most one Default. Read `urn:serakki:schema:mcp:create-item-input` through `schema` or `schema_json`. Item UID identifies a definition; runtime `itemId` identifies a live instance.
+
+`edit_item` replaces complete supplied top-level values, retaining omitted values; `null` clears optional fields. Read `item_json` first and copy its revision. Use focused Line tools to preserve unrelated behavior. `rename_item` changes only title, preserving UID; its optional revision rejects stale reads when supplied, and the repository still guards the commit.
+
+Every focused Line write requires the latest project revision. Creation accepts a complete UID-free config, assigns a fresh UID and appends the Line. Creating a Default through `create_item_line` automatically disables the previous Default. `replace_item_line` preserves the addressed UID and list position but replaces its complete config: omitted optional fields are removed. It rejects a second Default instead of transferring it automatically. `delete_item_line` removes exactly the addressed UID, rejects missing Lines and preserves remaining identities/order.
+
+`edit_item_lines` applies 1–20 create/replace/delete operations from one snapshot. Each addressed existing Item/Line pair may appear only once; each creation gets a new UID. Transfer Default explicitly by clearing the previous Default and setting the new one in the same batch. Completed Items are admitted before one revision-guarded best-effort file commit, without aggregate filesystem rollback. Invalid operations or a stale revision reject before writing.
+
+`item_line_order` requires the complete exact permutation of current Line UIDs and current revision. Unknown, duplicate or missing UIDs reject before writing. It changes order while preserving identities and configs.
+
+## Item deletion and force cleanup
+
+Hint: item_delete_impact delete_item force blockers cleanup lifetime timer revision
+
+Read `item_delete_impact` immediately before `delete_item` and copy its exact revision. Safe deletion rejects referenced Items. Force deletion removes the Item and referencing structures listed by that impact: Lines, Merge rules, Lifetime rules and Template placements. Removing a Lifetime rule retains the timer. The preview lists exact reference paths and affected identities; force never infers cleanup from stale state. Cleanup uses one revision-guarded best-effort project write, without aggregate filesystem rollback.
+
+## Template cells, replacement and deletion
+
+Hint: template_collection template_detail template_json create_template edit_template edit_template_cells delete_template coordinates occupancy board Inventory destinations deletion blockers
+
+Discover exact Template UIDs and the current revision with `template_collection`, using UID/title search and pagination. `template_detail` includes occupied/free counts, zero-based ASCII axes (X right, Y down), a per-placement Item/coordinate legend and deletion blockers. Above 10,000 cells, it explicitly omits the map while listing every placement. `template_json` returns complete canonical JSON `{ revision, template }`, including `uid`, `title`, `width`, `height` and `board: [{ itemUid, x, y }]`.
+
+Create, edit and cell edits use serialized input; their exact schemas are `urn:serakki:schema:mcp:create-template-input`, `urn:serakki:schema:mcp:edit-template-input` and `urn:serakki:schema:mcp:edit-template-cells-input`. All mutations require a current project revision. Creation generates the immutable UID, defaults omitted dimensions to project fallback and omitted board to empty, then returns UID/new revision. Assign the Template through `set_start_space` or a Template outcome.
+
+`edit_template` patches title, dimensions or complete board. Omitted fields stay unchanged; read `template_json` and preserve unchanged cells before replacing board. Shrinking rejects stranded cells. Focused Template writes preserve sibling Templates and start assignments.
+
+`edit_template_cells` accepts 1–100 ordered changes with zero-based coordinates. `place` requires an empty cell; `replace`/`remove` an occupied cell; `move` an occupied source and an empty destination. Every step, Item reference and board bound validates before any write; invalid input rejects the whole batch. The single-Template batch uses one best-effort commit, not filesystem rollback. Across Templates, separate writes can leave the earlier one committed if a later write fails.
+
+`delete_template` accepts `{ templateUid, revision }`. Read `template_detail` first; initial-Space assignments, Template outcomes and Inventory destinations block deletion with exact reference paths. Remove or reassign those references explicitly. There is no cascading cleanup or reassignment.
+
+## Note discovery and freshness
+
+Hint: note_collection note_detail create_note edit_note delete_note expectedUpdatedAtMs updatedAtMs Markdown links resourceUids itemUids
+
+Notes are Editor sidecars excluded from Serapacks; Note writes do not reset Board runtime. `note_collection` lists newest first with bounded previews, exact IDs and freshness timestamps. Item/resource relationship filters intersect with case-insensitive content search before pagination. Linked Items show immutable UIDs and titles; linked resources show IDs and semantic types. `note_detail` returns complete Markdown, all links and timestamps as formatted text.
+
+Creation supplies Markdown and both complete unique lists of existing Item/resource UIDs; use `[]` for no links. Editing replaces content and both entire link lists, so a previously linked UID omitted from its list becomes unlinked. Editing/deletion require `expectedUpdatedAtMs` copied exactly from the preceding `note_detail` or `note_collection` read. Stale timestamps reject; reread before merging an update. Successful creation/edit reports identity and the new timestamp.
 
 ## Cookbook: guarded saved edits
 

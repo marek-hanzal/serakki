@@ -159,6 +159,7 @@ describe("editor MCP server", () => {
 		for (const tool of tools.tools.filter(({ name }) => jsonInputToolNames.has(name))) {
 			expectNamedJsonSchemaGraph(tool.inputSchema, {
 				id: "urn:serakki:schema:mcp:json-tool-input",
+				documentedDefinitions: false,
 			});
 			expect(tool.inputSchema).toMatchObject({
 				additionalProperties: false,
@@ -173,7 +174,7 @@ describe("editor MCP server", () => {
 				],
 			});
 			expect(tool.description).toContain(
-				`"urn:serakki:schema:mcp:${tool.name.replaceAll("_", "-")}-input"`,
+				`urn:serakki:schema:mcp:${tool.name.replaceAll("_", "-")}-input`,
 			);
 		}
 		tools.tools
@@ -196,6 +197,7 @@ describe("editor MCP server", () => {
 					);
 				expectNamedJsonSchemaGraph(inputSchema, {
 					id: expectedId,
+					documentedDefinitions: false,
 				});
 			});
 		expect(

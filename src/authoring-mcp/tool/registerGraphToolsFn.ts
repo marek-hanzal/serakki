@@ -1,3 +1,4 @@
+import { createCatalogInputSchemaFn } from "./createCatalogInputSchemaFn";
 import { EditorToolAnnotations } from "./EditorToolAnnotations";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
@@ -30,23 +31,25 @@ export const registerGraphToolsFn = ({
 		"graph_schema_json",
 		{
 			description:
-				"Discover graph vocabulary, query and batch schemas, operation hydration and semantics. Optional pointer uses RFC 6901 JSON Pointer into this document, for example /semantics/flow, /querySchema or /examples/0. Omitted or empty returns the whole document. Returns only the selected JSON value; strings remain quoted JSON strings. Lookup never follows $ref or rewrites references, and invalid or missing paths fail. Fragments omit surrounding admission metadata and constraints; read /admission and the complete relevant schema for full admission. Available without an open project.",
-			inputSchema: z
-				.object({
-					pointer: z
-						.string()
-						.optional()
-						.describe(
-							"RFC 6901 JSON Pointer into the graph discovery document. Omitted or empty reads all sections; /semantics/flow reads only flow semantics. Fragments omit surrounding context. Lookup does not follow $ref.",
-						),
-				})
-				.strict()
-				.meta({
-					$id: "urn:serakki:schema:mcp:graph-schema-json-input",
-					title: "Graph schema discovery input",
-					description:
-						"Read the full graph discovery document or one selected JSON value.",
-				}),
+				"Read graph contracts as JSON without an open project. Optional RFC 6901 pointer selects a value, e.g. /semantics/flow; omitted/empty reads all. Lookup never follows $ref. Fragments omit parent constraints: read /admission and the relevant full schema for admission.",
+			inputSchema: createCatalogInputSchemaFn(
+				z
+					.object({
+						pointer: z
+							.string()
+							.optional()
+							.describe(
+								"RFC 6901 path, e.g. /semantics/flow or /querySchema. Omitted/empty reads all.",
+							),
+					})
+					.strict()
+					.meta({
+						$id: "urn:serakki:schema:mcp:graph-schema-json-input",
+						title: "Graph schema discovery input",
+						description:
+							"Read the full graph discovery document or one selected JSON value.",
+					}),
+			),
 			annotations: EditorToolAnnotations.readOnly,
 		},
 		async ({ pointer }) =>
@@ -69,8 +72,8 @@ export const registerGraphToolsFn = ({
 		"graph_audit",
 		{
 			description:
-				"Read authored item facts from one graph snapshot: dangling, no-producer, no-usage, no-behavior, source-only, reference-only. Optional itemUids scopes the audited Items to 1–50 exact authored UIDs; omit for the whole project, empty input is invalid, duplicates are ignored, and unknown UIDs fail. Relationships outside the scope still count. No gameplay evaluation or design judgment: disabled/zero-chance operations count, template placement is independent of production, and bare Lifetime/Interval/units configuration is not behavior. Returns independent fact counts with up to three exact sample operation/template references per group; operation references can be hydrated. Mode count returns only counts. Interrupted scans report lower bounds. Continue frozen pages with cursor and the same audit/mode/itemUids set plus revision/snapshotId. Read graph_schema_json for precise structural definitions.",
-			inputSchema: GraphAuditQuerySchema,
+				"Audit authored Item facts, not gameplay or design correctness. Returns counts and exact evidence references; interrupted counts are lower bounds. Continue with unchanged audit/mode/itemUids, cursor and returned revision/snapshotId. Definitions: graph_schema_json pointer /semantics/audit.",
+			inputSchema: createCatalogInputSchemaFn(GraphAuditQuerySchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},
 		async (input) => {
@@ -90,8 +93,8 @@ export const registerGraphToolsFn = ({
 		"graph_search",
 		{
 			description:
-				"Find a graph node by human title or exact identity using the same fuzzy search as the Editor. Item nodes also match their description and keywords/aliases, as in item_collection. Returns titled node IDs and kinds, without authored configurations. Use these IDs in focused graph tools.",
-			inputSchema: GraphSearchQuerySchema,
+				"Find titled graph node IDs by exact identity or Editor fuzzy search, including Item descriptions/aliases. Reuse returned IDs in focused graph tools. Details: graph_schema_json pointer /semantics/search.",
+			inputSchema: createCatalogInputSchemaFn(GraphSearchQuerySchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},
 		async (input) => {
@@ -111,8 +114,8 @@ export const registerGraphToolsFn = ({
 		"graph_connections",
 		{
 			description:
-				"Read direct authored relationships of one node, optionally restricted to an exact counterpart, direction and edge kinds. Returns compact relationship-oriented text, operation references and paginated continuation. Continue with unchanged filters plus cursor and returned revision/snapshotId.",
-			inputSchema: GraphConnectionsQuerySchema,
+				"Read direct authored relationships and operation references. Continue with unchanged filters, cursor and returned revision/snapshotId. Details: graph_schema_json pointer /semantics/connections.",
+			inputSchema: createCatalogInputSchemaFn(GraphConnectionsQuerySchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},
 		async (input) => {
@@ -132,8 +135,8 @@ export const registerGraphToolsFn = ({
 		"graph_operations",
 		{
 			description:
-				"Search the authored operation index without a root node: merge, line, Lifetime, Interval and depletion. Filter by kind, owner, participant/role and scalar properties, including filter.outcomeType (item, move, space or template) across all authored set/roll branches. Disabled and zero-chance branches count; Merge replacement alone is not an Item outcome. Output participation includes Move of an existing instance and is not synonymous with production. Time filters use seconds; numeric ranges use inclusive gte/lte and exclusive gt/lt. Search operation, owner or participant titles with canonical Editor Fuse semantics. Matching participant facts explain each result without hydration; selected operation references feed graph_operations_json. Use aggregate {mode: count} for a whole-scope count, or {mode: group, by: owner} for ranked groups (kind, owner, action, effect, ownership, lineTitle). All filters apply before aggregation; limit bounds groups, not the counted scope. Incomplete counts are explicit lower bounds. Supports pinned continuation.",
-			inputSchema: GraphOperationsQuerySchema,
+				"List, count or group authored operations without a root node. Move output participation is not production; time filters use seconds. Interrupted counts are lower bounds. Continue with unchanged filters/aggregate, cursor and returned revision/snapshotId. Details: graph_schema_json /semantics/operations and /semantics/aggregation.",
+			inputSchema: createCatalogInputSchemaFn(GraphOperationsQuerySchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},
 		async (input) => {
@@ -153,8 +156,8 @@ export const registerGraphToolsFn = ({
 		"graph_path",
 		{
 			description:
-				"Find bounded structural/topological paths between two exact graph nodes, preserving authored edge direction. This is not a gameplay recipe or proof of runtime feasibility. With direction both, paths may pass through a shared producer, consumer or owner. Use graph_flow for authored operation paths.",
-			inputSchema: GraphPathQuerySchema,
+				"Find structural paths between exact nodes; shared-owner paths do not prove production or gameplay feasibility. Use graph_flow for directed operation paths. Truncated absence is unknown. Details: graph_schema_json pointer /semantics/path.",
+			inputSchema: createCatalogInputSchemaFn(GraphPathQuerySchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},
 		async (input) => {
@@ -174,8 +177,8 @@ export const registerGraphToolsFn = ({
 		"graph_flow",
 		{
 			description:
-				"Find directed simple paths from A to B through authored operations, shortest first. Returns up to 5 paths by default; set limit explicitly for up to 200. Each step binds sources and outputs to the same operation. Triggered Line steps include their owner's authored Interval, Lifetime or Units depletion context and a snapshot-bound operation reference when configured. Returns participants, exact scoped rules and conditions, flags, inputs and stochastic output facts without evaluating them. Disabled operations, zero chances and missing references remain visible. No inventory, consumption-state or gameplay feasibility evaluation. Nodes do not repeat within a path; same-node queries return zero steps. Use operation references for further hydration. Truncated no-match results remain unknown.",
-			inputSchema: GraphFlowQuerySchema,
+				"Find shortest-first directed paths through authored operations, with scoped rules and stochastic facts. Does not evaluate gameplay feasibility; disabled/zero-chance branches count. No continuation; truncated absence is unknown. Details: graph_schema_json pointer /semantics/flow.",
+			inputSchema: createCatalogInputSchemaFn(GraphFlowQuerySchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},
 		async (input) => {
@@ -195,8 +198,8 @@ export const registerGraphToolsFn = ({
 		"graph_traverse",
 		{
 			description:
-				"Advanced broad structural exploration around a node across relationship hops. Depth above one requires explicit nonempty edge kinds. Prefer graph_connections for direct relationships, graph_operations for listing, graph_path for structural paths and graph_flow for authored operation paths.",
-			inputSchema: GraphTraverseQuerySchema,
+				"Explore a structural neighborhood, not operation flow or gameplay feasibility. Depth above one requires explicit nonempty kinds. Prefer graph_connections for one hop. Details: graph_schema_json pointer /semantics/traverse.",
+			inputSchema: createCatalogInputSchemaFn(GraphTraverseQuerySchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},
 		async (input) => {
@@ -216,8 +219,8 @@ export const registerGraphToolsFn = ({
 		"graph_batch",
 		{
 			description:
-				"Run 1–8 uniquely named focused graph queries (search, connections, operations, path, flow, traverse or audit) against one immutable project snapshot and revision. Returns formatted text with common snapshot metadata and separate named query sections, each with its status, truncation, reasons and exact navigation identities. Invalid entries report readable code, field path and reason, bounded to ten issues, without affecting siblings. Use after discovery to expand several interesting branches without repeated graph payloads. Read graph_schema_json for bounds and continuation.",
-			inputSchema: GraphBatchQuerySchema,
+				"Run 1–8 uniquely named focused queries on one snapshot. Each result has independent status, truncation, errors and reusable identities; stale batch pins reject all queries. Entry shape and semantics: graph_schema_json /semantics/inputs and /semantics/batch.",
+			inputSchema: createCatalogInputSchemaFn(GraphBatchQuerySchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},
 		async (input) =>
@@ -232,8 +235,8 @@ export const registerGraphToolsFn = ({
 		"graph_operations_json",
 		{
 			description:
-				"Read canonical authored configurations for 1–20 graph operation IDs selected during discovery. Pass the short opaque operation references from discovery directly in operationIds. Required revision and snapshotId must match the discovery result, including after same-revision external edits; stale requests fail. Duplicate IDs are returned once, missing IDs are reported. Prefer items_json for complete items and item_lines_json for known item/line UID pairs.",
-			inputSchema: GraphOperationReadSchema,
+				"Hydrate 1–20 selected operations as canonical JSON. Pass opaque discovery references unchanged in operationIds with returned revision and snapshotId; stale pins fail. Details: graph_schema_json pointer /semantics/hydration.",
+			inputSchema: createCatalogInputSchemaFn(GraphOperationReadSchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},
 		async (input) =>

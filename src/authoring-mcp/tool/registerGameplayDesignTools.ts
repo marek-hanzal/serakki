@@ -1,3 +1,4 @@
+import { createCatalogInputSchemaFn } from "./createCatalogInputSchemaFn";
 import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { AudioCollectionInputSchema } from "./AudioCollectionInputSchema";
 import { readAudioCollectionTextFn } from "./fn/readAudioCollectionTextFn";
@@ -202,8 +203,8 @@ export const registerGameplayDesignToolsFn = ({
 			`${type}_collection`,
 			{
 				annotations: EditorToolAnnotations.readOnly,
-				description: `List one page of ${type} resources from the open project with exact UIDs, titles, and the Editor's fuzzy search. Use Music UIDs in edit_project music.playlist or edit_item music; use SFX UIDs in edit_project sfx.events.`,
-				inputSchema: AudioCollectionInputSchema,
+				description: `Find ${type} resource UIDs and titles with fuzzy search and pagination. Assignment: knowledge authoring.`,
+				inputSchema: createCatalogInputSchemaFn(AudioCollectionInputSchema),
 			},
 			async (input) =>
 				runToolFn(
@@ -217,8 +218,8 @@ export const registerGameplayDesignToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.readOnly,
 			description:
-				"Read JSON containing the complete editable non-item project config and its revision. The config contains full meta, resources, music, sfx, templates, and start sections but intentionally excludes items and the file-schema reference. Optional audio sections are absent when unconfigured. Prefer template_collection, template_detail or template_json to read a single template; read item_json for one complete item.",
-			inputSchema: ProjectConfigInputSchema,
+				"Read complete non-item project config and revision as JSON; use item_json or template_json for focused documents.",
+			inputSchema: createCatalogInputSchemaFn(ProjectConfigInputSchema),
 		},
 		async () => runToolFn(readProjectFx().pipe(Effect.map(readProjectConfigTextFn))),
 	);
@@ -226,8 +227,8 @@ export const registerGameplayDesignToolsFn = ({
 		"edit_project",
 		{
 			annotations: EditorToolAnnotations.replace,
-			description: `Patch the open project's non-item config. Pass input as a serialized JSON object matching schema ${JSON.stringify(editProjectInputSchemaId)}; retrieve it and each returned $ref through schema_json. Supplied top-level sections replace their complete values and omitted sections remain unchanged; this is not a nested merge. Null clears optional music or sfx. Discover available audio UIDs with music_collection or sfx_collection; use music.playlist for global Music and sfx.events for exact event assignments. Read project_json first, preserve every unchanged value inside a replaced section, and copy its required revision. The stable meta.id cannot be changed. Prefer create_template, edit_template, edit_template_cells and delete_template for focused template edits.`,
-			inputSchema: JsonToolInputSchema,
+			description: `Replace supplied non-item sections; omitted sections stay unchanged, null clears Music/SFX. Read project_json and preserve unchanged values within replaced sections. Required revision; immutable meta.id. Serialized input schema: ${JSON.stringify(editProjectInputSchemaId)} via schema. Workflow: knowledge authoring.`,
+			inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 		},
 		async ({ input }) =>
 			runToolFn(
@@ -252,8 +253,8 @@ export const registerGameplayDesignToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.guardedReplace,
 			description:
-				"Patch fallback dimensions used for new templates. Existing templates keep their own dimensions; use edit_template to resize one. Read project_json first and copy its revision.",
-			inputSchema: EditProjectLayoutInputSchema,
+				"Change fallback/new-template dimensions at revision from project_json; existing Templates retain their dimensions.",
+			inputSchema: createCatalogInputSchemaFn(EditProjectLayoutInputSchema),
 		},
 		async ({ board, revision }) =>
 			runToolFn(
@@ -275,8 +276,8 @@ export const registerGameplayDesignToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.guardedReplace,
 			description:
-				"Assign an existing template to an initial space. Reusing a template creates independent runtime items. Use template_collection to find a template UID and project revision, or read project_json.",
-			inputSchema: SetStartSpaceInputSchema,
+				"Assign an existing Template to an initial Space at revision from template_collection or project_json. Workflow: knowledge authoring.",
+			inputSchema: createCatalogInputSchemaFn(SetStartSpaceInputSchema),
 		},
 		async ({ templateUid, space, revision }) =>
 			runToolFn(
@@ -302,8 +303,8 @@ export const registerGameplayDesignToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.guardedReplace,
 			description:
-				"Remove one initial space assignment without modifying the template. The unmapped space starts empty with project fallback dimensions. Read project_json first and copy its revision.",
-			inputSchema: RemoveStartSpaceInputSchema,
+				"Remove one initial Space assignment at revision from project_json. Template remains; the Space starts empty with fallback dimensions.",
+			inputSchema: createCatalogInputSchemaFn(RemoveStartSpaceInputSchema),
 		},
 		async ({ space, revision }) =>
 			runToolFn(
@@ -328,8 +329,8 @@ export const registerGameplayDesignToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.readOnly,
 			description:
-				"Validate the canonical saved project with the same completed-game semantic and resource-reference rules used by the editor build path. Set includeWarnings to false to return only errors. Returns readable diagnostics; it does not re-decode stored AVIF bytes.",
-			inputSchema: ValidateProjectInputSchema,
+				"Validate saved gameplay semantics and resource references; returns text diagnostics. Does not re-decode AVIF bytes.",
+			inputSchema: createCatalogInputSchemaFn(ValidateProjectInputSchema),
 		},
 		async ({ includeWarnings }) =>
 			runToolFn(
@@ -345,8 +346,8 @@ export const registerGameplayDesignToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.replace,
 			description:
-				"Rename an item title while preserving its immutable UID. Uses a revision-guarded project write",
-			inputSchema: RenameItemInputSchema,
+				"Rename an Item title, preserving UID. Optional revision rejects a stale preceding read.",
+			inputSchema: createCatalogInputSchemaFn(RenameItemInputSchema),
 		},
 		async ({ itemUid, title, revision }) =>
 			runToolFn(
@@ -369,8 +370,8 @@ export const registerGameplayDesignToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.readOnly,
 			description:
-				"Preview whether an item can be safely deleted and every canonical structure a force delete would remove. Read this immediately before delete_item and copy its revision into the destructive request.",
-			inputSchema: ItemDeleteImpactInputSchema,
+				"Preview safe-deletion blockers and force cleanup. Read immediately before delete_item and copy its revision.",
+			inputSchema: createCatalogInputSchemaFn(ItemDeleteImpactInputSchema),
 		},
 		async ({ itemUid }) =>
 			runToolFn(
@@ -384,8 +385,8 @@ export const registerGameplayDesignToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.guardedReplace,
 			description:
-				"Delete one item at the exact revision returned by item_delete_impact. Safe mode rejects referenced items. Force mode removes the item and the referencing structures listed by that impact in one project write; it never guesses through stale state.",
-			inputSchema: DeleteItemInputSchema,
+				"Delete at revision from item_delete_impact. Safe mode rejects references; force removes the previewed referencing structures in one best-effort project write. Cleanup: knowledge authoring.",
+			inputSchema: createCatalogInputSchemaFn(DeleteItemInputSchema),
 		},
 		async ({ force, itemUid, revision }) =>
 			runToolFn(

@@ -26,10 +26,6 @@ it("exposes authored outcome-type filters through registered operations and batc
 	harness.ownership.setProjectContextFn(config.meta.id);
 	await Effect.runPromise(harness.ownership.startLocalFx);
 	const client = await connectMcpClient(harness.port);
-	const descriptor = (await client.listTools()).tools.find(
-		(tool) => tool.name === "graph_operations",
-	);
-	expect(descriptor?.description).toContain("filter.outcomeType");
 	const schema = toolJsonFn<unknown>(
 		await client.callTool({
 			name: "graph_schema_json",

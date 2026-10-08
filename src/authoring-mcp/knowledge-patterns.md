@@ -177,6 +177,34 @@ Give a hazard an interval Line that creates more of itself; weights or chance ro
 
 # Discovery
 
+## Choosing a Graph Tool
+
+Hint: graph_search, graph_connections, graph_operations, graph_path, graph_flow, graph_traverse, graph_batch, graph_schema_json
+
+Start with `graph_search` to find titled node IDs by name or exact identity. Item search also matches descriptions and keywords/aliases. Use `graph_connections` for direct relationships, `graph_operations` to list/filter/count/group authored operations without a root node, and `graph_traverse` for a broader structural neighborhood. Traversal beyond one hop requires explicit nonempty edge kinds.
+
+`graph_path` follows structural relationships, potentially through a shared owner or backwards along a production edge. `graph_flow` instead binds each directed source/output step to the same operation and exposes its scoped rules, scheduling context and stochastic facts. Neither evaluates inventory, rule satisfaction, consumption state or gameplay feasibility. Disabled operations, zero-chance branches and missing references remain inspectable. A Move outcome moves an existing instance, so output participation does not by itself prove production.
+
+Use `graph_batch` for 1–8 uniquely named focused queries on one immutable snapshot. Each entry is `{ id, query: { kind, ...focusedFields } }`; the focused tools omit `kind`. Results, errors and truncation are independent per entry; stale batch revision/snapshot pins reject the request before any query runs.
+
+Read precise contracts selectively with `graph_schema_json({ pointer: "/semantics/flow" })`, replacing `flow` with `search`, `connections`, `operations`, `aggregation`, `participants`, `path`, `traverse`, `batch` or `hydration`. `/querySchema` supplies the query shapes; `/examples` supplies calls. A fragment omits its parent constraints: also read `/admission` and the complete relevant schema for full tool admission.
+
+## Graph Counts, Continuation and Hydration
+
+Hint: Cursor, revision, snapshotId, graph_operations_json, truncated, unknown, aggregate, seconds
+
+Every graph result carries project, revision and snapshot identity. Connections, operation lists/groups and audits may return a Cursor: repeat the same query and filters with that cursor and the returned `revision`/`snapshotId`. Changed filters, stale pins or expired session tokens fail; rediscover after expiry. Snapshot identity detects external changes even when revision stays equal. Paths and flows have no continuation.
+
+No-match after interrupted exploration is `unknown`, never proof of absence. Even a successful result can omit alternatives: inspect truncation and reasons. Operation aggregation counts the whole filtered scope before paging groups; `limit` bounds groups, not the counted scope. Interrupted counts are explicit lower bounds, and partial ranked groups have no stable continuation; retry the original query with larger safety bounds. Time filters use authored seconds, not effective runtime or path duration.
+
+Discovery returns compact facts and exact identities without authored configuration bodies. Pass selected opaque operation references unchanged to `graph_operations_json({ operationIds, revision, snapshotId })`; it hydrates 1–20 references, deduplicates repeated ones and reports missing ones. Never decode references into source positions. For complete Items use `items_json`; pair an owner Item UID with a `lineUid` for `item_lines_json`, comparing revisions before combining reads.
+
+## Auditing Authored Item Facts
+
+Hint: graph_audit, dangling, no-producer, no-usage, no-behavior, source-only, reference-only
+
+`graph_audit` answers structural questions with independent producer, usage, behavior, configuration-only, reference and template facts. It does not label design errors. Optional `itemUids` scopes audited Items, while relationships outside that scope still count. Disabled/zero-chance authored operations count; placement is independent of production, Move is behavior rather than production, and bare Lifetime/Interval/Units configuration is not behavior. Read `graph_schema_json({ pointer: "/semantics/audit" })` for the exact audit definitions. List mode includes counts and up to three exact sample references per fact group; count mode omits rows. Interrupted scans report lower bounds, and frozen pages continue with the same audit/mode/UID set and returned pins.
+
 ## Finding Item Possibilities
 
 Hint: Graph Paths, Placement/Production
