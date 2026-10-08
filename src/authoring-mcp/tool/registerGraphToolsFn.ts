@@ -1,6 +1,7 @@
 import { EditorToolAnnotations } from "./EditorToolAnnotations";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
+import { evaluate } from "@swaggerexpert/json-pointer";
 import { z } from "zod";
 import type { ProjectGraphSnapshot } from "~/graph/type/ProjectGraphSnapshot";
 import { GraphAuditQuerySchema } from "~/graph/schema/GraphAuditQuerySchema";
@@ -29,15 +30,40 @@ export const registerGraphToolsFn = ({
 		"graph_schema_json",
 		{
 			description:
-				"Discover compact graph nodes, relationships and operations, query and batch schemas, revision-pinned operation hydration, pagination and limits. Available without an open project.",
-			inputSchema: z.object({}).strict().meta({
-				$id: "urn:serakki:schema:mcp:graph-schema-json-input",
-				title: "Graph schema discovery input",
-				description: "Graph schema discovery accepts no arguments.",
-			}),
+				"Discover graph vocabulary, query and batch schemas, operation hydration and semantics. Optional pointer uses RFC 6901 JSON Pointer into this document, for example /semantics/flow, /querySchema or /examples/0. Omitted or empty returns the whole document. Returns only the selected JSON value; strings remain quoted JSON strings. Lookup never follows $ref or rewrites references, and invalid or missing paths fail. Fragments omit surrounding admission metadata and constraints; read /admission and the complete relevant schema for full admission. Available without an open project.",
+			inputSchema: z
+				.object({
+					pointer: z
+						.string()
+						.optional()
+						.describe(
+							"RFC 6901 JSON Pointer into the graph discovery document. Omitted or empty reads all sections; /semantics/flow reads only flow semantics. Fragments omit surrounding context. Lookup does not follow $ref.",
+						),
+				})
+				.strict()
+				.meta({
+					$id: "urn:serakki:schema:mcp:graph-schema-json-input",
+					title: "Graph schema discovery input",
+					description:
+						"Read the full graph discovery document or one selected JSON value.",
+				}),
 			annotations: EditorToolAnnotations.readOnly,
 		},
-		async () => runToolFn(Effect.succeed(readGraphSchemaTextFn())),
+		async ({ pointer }) =>
+			runToolFn(
+				Effect.try({
+					try: () => {
+						const document = readGraphSchemaTextFn();
+						if (pointer === undefined || pointer === "") return document;
+						return JSON.stringify(
+							evaluate(JSON.parse(document), pointer, {
+								trace: false,
+							}),
+						);
+					},
+					catch: (cause) => cause,
+				}),
+			),
 	);
 	server.registerTool(
 		"graph_audit",
