@@ -224,6 +224,12 @@ const ItemsJsonInputSchema = z
 
 const SchemaJsonInputSchema = z
 	.object({
+		pointer: z
+			.string()
+			.optional()
+			.describe(
+				"RFC 6901 JSON Pointer into the original schema document, selected before $ref expansion; for example /properties/input/items. Omitted or empty selects the whole document. Lookup does not follow $ref. A fragment omits parent constraints.",
+			),
 		resolveDepth: z
 			.number()
 			.int()
@@ -939,11 +945,11 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read one JSON Schema by its exact case-sensitive Zod registry ID. Optional resolveDepth (integer 0–2, default 0) expands that many registered $ref edges, independently in each branch. Cycles, unknown references and references at the depth limit remain as $ref. Local fragment references in embedded schemas retain their original resource ID. Responses are limited to 64 KiB of UTF-8 JSON, including expansion. If the limit is exceeded, request a lower resolveDepth or read remaining $ref IDs separately. This tool does not require an open project.",
+							"Read one JSON Schema by its exact case-sensitive Zod registry ID. Optional pointer is an RFC 6901 JSON Pointer into the original document: /properties/input/items selects the input element schema; omitted or empty selects the whole document. Selection happens before expansion, does not follow $ref, and rejects invalid or missing paths. Returns only the selected JSON value, without parent constraints; a fragment does not describe complete document admission. Optional resolveDepth (integer 0–2, default 0) expands that many registered $ref edges within the selection, independently in each branch. Cycles, unknown references and references at the depth limit remain as $ref. Local fragment references in selected or embedded schemas retain their original resource ID; annotation data remains literal. Responses are limited to 64 KiB of UTF-8 JSON, including expansion. If the limit is exceeded, select a smaller fragment, request a lower resolveDepth or read remaining $ref IDs separately. This tool does not require an open project.",
 						inputSchema: SchemaJsonInputSchema,
 					},
-					async ({ id, resolveDepth }) =>
-						runToolFn(readSchemaDetailTextFx(schemas, id, resolveDepth)),
+					async ({ id, resolveDepth, pointer }) =>
+						runToolFn(readSchemaDetailTextFx(schemas, id, resolveDepth, pointer)),
 				);
 				{
 					const schemaId = resolveSchemaId(CreateItemInputSchema);

@@ -26,6 +26,7 @@
 		"@sigstore/core": "4.0.1",
 		"@sigstore/protobuf-specs": "0.5.2",
 		"@sigstore/verify": "^4.1.2",
+		"@swaggerexpert/json-pointer": "3.0.2",
 		"@tanstack/react-form": "^1.33.5",
 		"@tanstack/react-hotkeys": "0.12.1",
 		"@tanstack/react-router": "1.170.40",

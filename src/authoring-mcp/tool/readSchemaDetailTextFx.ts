@@ -1,4 +1,5 @@
 import { Buffer } from "node:buffer";
+import { evaluate, parse } from "@swaggerexpert/json-pointer";
 import { Effect } from "effect";
 
 // Reference expansion and UTF-8 output share one bounded schema response.
@@ -33,11 +34,30 @@ const schemaChildren = new Set([
 const isObjectFn = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
 
+/** Selection retains schema-map and annotation context; the library owns Pointer syntax and lookup. */
+const readPointerContextFn = (root: unknown, tokens: readonly string[]) => {
+	let value = root;
+	let context: "schema" | "map" | "literal" = "schema";
+	for (const token of tokens) {
+		let child: unknown;
+		if (Array.isArray(value)) child = value[Number(token)];
+		else if (isObjectFn(value)) child = value[token];
+		if (context === "map") context = "schema";
+		else if (context === "schema" && !Array.isArray(value)) {
+			if (schemaMaps.has(token)) context = "map";
+			else if (!schemaChildren.has(token)) context = "literal";
+		}
+		value = child;
+	}
+	return context;
+};
+
 interface SchemaScope {
 	readonly depth: number;
 	readonly path: ReadonlySet<string>;
 	readonly resourceUid: string;
 	readonly inline: boolean;
+	readonly rebaseLocalRefs: boolean;
 }
 interface JsonToken {
 	readonly text: string;
@@ -117,6 +137,7 @@ function* schemaTextFn(
 				]),
 				resourceUid: ref,
 				inline: true,
+				rebaseLocalRefs: true,
 			}
 		: undefined;
 	const entries = Object.entries(value).filter(
@@ -163,7 +184,7 @@ function* schemaTextFn(
 		} else {
 			// Annotation values remain literal data; embedded fragment refs keep their resource scope.
 			const literal =
-				scope?.inline &&
+				scope?.rebaseLocalRefs &&
 				key === "$ref" &&
 				typeof child === "string" &&
 				child.startsWith("#")
@@ -179,7 +200,7 @@ function* schemaTextFn(
 
 /** Reads from the HTTP factory catalog without generating schemas or changing their constraints. */
 export const readSchemaDetailTextFx = Effect.fn("readSchemaDetailTextFx")(
-	(schemas: Readonly<Record<string, unknown>>, id: string, resolveDepth = 0) =>
+	(schemas: Readonly<Record<string, unknown>>, id: string, resolveDepth = 0, pointer = "") =>
 		Effect.try({
 			try: () => {
 				if (
@@ -192,6 +213,15 @@ export const readSchemaDetailTextFx = Effect.fn("readSchemaDetailTextFx")(
 					);
 				if (!Object.hasOwn(schemas, id))
 					throw new Error(`Schema ${JSON.stringify(id)} is not registered.`);
+				const selected = evaluate(schemas[id], pointer, {
+					trace: false,
+				});
+				const tokens = parse(pointer, {
+					trace: false,
+				}).tree;
+				if (tokens === undefined)
+					throw new Error("JSON Pointer parser returned no reference tokens.");
+				const context = readPointerContextFn(schemas[id], tokens);
 				const chunks: string[] = [];
 				let bytes = 0;
 				const scope = {
@@ -201,8 +231,15 @@ export const readSchemaDetailTextFx = Effect.fn("readSchemaDetailTextFx")(
 					]),
 					resourceUid: id,
 					inline: false,
+					rebaseLocalRefs: pointer !== "",
 				};
-				for (const token of schemaTextFn(schemas[id], schemas, scope)) {
+				for (const token of schemaTextFn(
+					selected,
+					schemas,
+					context === "literal" ? undefined : scope,
+					0,
+					context === "map",
+				)) {
 					// Check raw strings before escaping, so a large annotation cannot allocate a huge token.
 					if (Buffer.byteLength(token.text, "utf8") > schemaDetailByteLimit - bytes)
 						throw new Error(
