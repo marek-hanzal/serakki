@@ -145,6 +145,8 @@ describe("createFilesystemSerapackCatalogFx", () => {
 
 	it("round-trips every admitted UTF-16 package identity without filename collisions", async () => {
 		const packageIds = [
+			"serakki",
+			"Serakki",
 			"\ud800",
 			"\udc00",
 			"\ufffd",
@@ -166,6 +168,9 @@ describe("createFilesystemSerapackCatalogFx", () => {
 		const files = await Effect.runPromise(catalog.listFx);
 		expect(new Set(files.map(({ packageId }) => packageId))).toEqual(new Set(packageIds));
 		expect(new Set(files.map(({ filename }) => filename)).size).toBe(packageIds.length);
+		expect(new Set(files.map(({ filename }) => filename.toLowerCase())).size).toBe(
+			packageIds.length,
+		);
 	});
 
 	it("prefers the user copy and reveals the untouched bundled package after removal", async () => {

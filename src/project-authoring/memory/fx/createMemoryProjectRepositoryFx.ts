@@ -14,6 +14,7 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { projectCommitFn } from "~/project-authoring/fn/projectCommitFn";
+import { readNextProjectRevisionFn } from "~/project-authoring/fn/readNextProjectRevisionFn";
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
 import { assertTemplateReferencesFx } from "~/project-authoring/fx/assertTemplateReferencesFx";
 import { prepareProjectResourceDeletionFx } from "~/project-authoring/fx/prepareProjectResourceDeletionFx";
@@ -288,11 +289,13 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					errorFn("replace-config", `Editor project ID ${nextId} is already open.`),
 				);
 			const nowMs = clock.currentTimeMillisUnsafe();
-			const updatedAtMs = Math.max(
+			const nextRevision = readNextProjectRevisionFn({
 				nowMs,
-				state.project.updatedAtMs + 1,
-				state.project.revision + 1,
-			);
+				project: state.project,
+			});
+			if (Result.isFailure(nextRevision))
+				return yield* Effect.fail(errorFn(operation, nextRevision.failure));
+			const updatedAtMs = nextRevision.success;
 			const project: Project = {
 				...state.project,
 				projectId: nextId,

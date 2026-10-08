@@ -2,6 +2,7 @@ import { prepareProjectItemUpsertFx } from "~/project-authoring/fx/prepareProjec
 import { prepareProjectItemDeletionFx } from "~/project-authoring/fx/prepareProjectItemDeletionFx";
 import { assertTemplateReferencesFx } from "~/project-authoring/fx/assertTemplateReferencesFx";
 import { projectCommitFn } from "~/project-authoring/fn/projectCommitFn";
+import { readNextProjectRevisionFn } from "~/project-authoring/fn/readNextProjectRevisionFn";
 import { prepareProjectResourceDeletionFx } from "~/project-authoring/fx/prepareProjectResourceDeletionFx";
 import { reconcileProjectNotesFn } from "~/project-note/fn/reconcileProjectNotesFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -97,6 +98,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 		);
 
 	const commitFx = Effect.fn("commitProjectFx")(function* ({
+		operation,
 		allowProjectIdChange = false,
 		state,
 		config,
@@ -105,6 +107,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 		resourceDelete,
 		nowMs,
 	}: {
+		readonly operation: ProjectRepositoryOperation;
 		readonly allowProjectIdChange?: boolean;
 		readonly state: ProjectState;
 		readonly config: GameConfig;
@@ -133,7 +136,13 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 			return yield* Effect.fail(
 				errorFn("replace-config", `Editor project ID ${nextProjectId} is already open.`),
 			);
-		const updatedAtMs = Math.max(nowMs, state.project.updatedAtMs + 1);
+		const nextRevision = readNextProjectRevisionFn({
+			nowMs,
+			project: state.project,
+		});
+		if (Result.isFailure(nextRevision))
+			return yield* Effect.fail(errorFn(operation, nextRevision.failure));
+		const updatedAtMs = nextRevision.success;
 
 		const nextProject: Project = {
 			...state.project,
@@ -212,6 +221,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 					const config = yield* prepareProjectItemUpsertFx(state.project.config, item);
 					return projectCommitFn(
 						yield* commitFx({
+							operation: "upsert-item",
 							state,
 							config,
 							resources: state.project.resources,
@@ -250,6 +260,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 					});
 					return projectCommitFn(
 						yield* commitFx({
+							operation: "delete-item",
 							state,
 							config,
 							resources: state.project.resources,
@@ -293,6 +304,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 					);
 					return projectCommitFn(
 						yield* commitFx({
+							operation: "replace-config",
 							allowProjectIdChange: true,
 							state,
 							config,
@@ -341,6 +353,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 					const next = yield* changeFx(state);
 					return cloneProjectFn(
 						yield* commitFx({
+							operation,
 							state,
 							config: next.config,
 							resources: next.resources,
@@ -585,6 +598,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 							optimizedResourceCount === 0
 								? cloneProjectFn(state.project)
 								: yield* commitFx({
+										operation: "optimize-resources",
 										state,
 										config: state.project.config,
 										resources: state.project.resources.map((resource) =>

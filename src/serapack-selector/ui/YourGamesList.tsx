@@ -30,6 +30,21 @@ const formatter = new Intl.DateTimeFormat(undefined, {
 	timeStyle: "short",
 });
 
+const ProjectUpdatedAt = ({ updatedAtMs }: { readonly updatedAtMs: number }) => {
+	const date = new Date(updatedAtMs);
+	// Accepted project revisions may outlive Date's range; display limits cannot block the project.
+	return Number.isFinite(date.getTime()) ? (
+		<time
+			className="text-xs text-subtle"
+			dateTime={date.toISOString()}
+		>
+			{formatter.format(date)}
+		</time>
+	) : (
+		<span className="text-xs text-subtle">—</span>
+	);
+};
+
 interface YourGamesListProps {
 	readonly collection: "serapacks" | "projects";
 	readonly actionCards: ReactNode;
@@ -427,14 +442,7 @@ export const YourGamesList = ({
 									</span>
 								</div>
 								<div className="your-games-card-details">
-									<time
-										className="text-xs text-subtle"
-										dateTime={new Date(
-											candidate.project.updatedAtMs,
-										).toISOString()}
-									>
-										{formatter.format(candidate.project.updatedAtMs)}
-									</time>
+									<ProjectUpdatedAt updatedAtMs={candidate.project.updatedAtMs} />
 									<p className="text-xs text-muted">
 										{candidate.ownership === "managed"
 											? translator.textFn("Managed")

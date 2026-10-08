@@ -2,6 +2,7 @@ import { vi } from "vitest";
 
 export class AudioStub extends EventTarget {
 	static instances: AudioStub[] = [];
+	static initialPlayResult: Promise<void> | undefined;
 	readonly src: string;
 	paused = true;
 	currentTime = 0;
@@ -14,14 +15,14 @@ export class AudioStub extends EventTarget {
 	constructor(src: string) {
 		super();
 		this.src = src;
+		this.playResult = AudioStub.initialPlayResult;
 		AudioStub.instances.push(this);
 	}
 
 	readonly play = vi.fn(() => {
-		if (this.playResult !== undefined) return this.playResult;
 		this.paused = false;
 		this.dispatchEvent(new Event("play"));
-		return Promise.resolve();
+		return this.playResult ?? Promise.resolve();
 	});
 
 	readonly pause = vi.fn(() => {

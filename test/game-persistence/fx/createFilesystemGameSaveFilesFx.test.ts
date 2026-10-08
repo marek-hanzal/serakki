@@ -13,7 +13,7 @@ const first = {
 	packageId: "serakki",
 };
 const second = {
-	packageId: "second",
+	packageId: "Serakki",
 };
 const demo = {
 	packageId: "demo",
@@ -41,7 +41,7 @@ afterEach(async () => {
 });
 
 describe("createFilesystemGameSaveFilesFx", () => {
-	it("writes package saves through pending/current replacement and isolates clear", async () => {
+	it("isolates case-distinct package writes, reads and complete save-set deletion", async () => {
 		const repository = await createRepository();
 		await Effect.runPromise(
 			repository.writeFx(
@@ -73,8 +73,15 @@ describe("createFilesystemGameSaveFilesFx", () => {
 				4,
 			]),
 		);
+		const secondSnapshots = await Effect.runPromise(repository.snapshotFx(second));
 		await Effect.runPromise(repository.clearFx(first));
 		expect(await Effect.runPromise(repository.readFx(first))).toBeNull();
+		expect(
+			(await Effect.runPromise(repository.listFx(first))).every(
+				({ savedAt }) => savedAt === null,
+			),
+		).toBe(true);
+		expect(await Effect.runPromise(repository.snapshotFx(second))).toEqual(secondSnapshots);
 		expect(await Effect.runPromise(repository.readFx(second))).toEqual(
 			new Uint8Array([
 				3,

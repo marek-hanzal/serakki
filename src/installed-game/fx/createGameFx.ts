@@ -86,6 +86,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 		}
 		const introduction =
 			state === undefined ? loaded.payload.config.meta.introduction : undefined;
+		let bootstrapComplete = false;
 		let introductionPending = (introduction?.trim().length ?? 0) > 0;
 		const introductionMutex = yield* Semaphore.make(1);
 		const config = prepareGameConfigFn(loaded.payload.config);
@@ -98,8 +99,8 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 						state,
 					}),
 			save: {
-				// An unacknowledged welcome is not a started game, including on native close.
-				isEnabledFn: () => !introductionPending,
+				// Provisional bootstrap and an unacknowledged welcome cannot publish durable state.
+				isEnabledFn: () => bootstrapComplete && !introductionPending,
 				writeFx: (nextState) =>
 					saveStorage.writeFx(
 						saveKey,
@@ -159,7 +160,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 				Effect.sync(() => diagnostics.close(reason)).pipe(
 					Effect.catchCause(() => Effect.void),
 				);
-			return {
+			const game = {
 				...session,
 				serapack: loaded.descriptor,
 				config,
@@ -251,6 +252,8 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 					: {}),
 				getResourceUrlFn: liveResourceUrls.getFn,
 			} satisfies Game;
+			bootstrapComplete = true;
+			return game;
 		}).pipe(Effect.onError(() => discardFailedBootstrapFx));
 	}).pipe(Effect.onError(() => releaseInstallationFx));
 });

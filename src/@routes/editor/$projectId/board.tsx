@@ -94,7 +94,12 @@ export const Route = createFileRoute("/editor/$projectId/board")({
 									},
 								},
 							},
-							(state) => <EditorBoardReady resource={state.resource} />,
+							(state) => (
+								<EditorBoardReady
+									key={state.resource.game.diagnosticSessionId}
+									resource={state.resource}
+								/>
+							),
 						)
 						.with(
 							{

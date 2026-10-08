@@ -36,6 +36,7 @@ export const useEditorAudioPreview = ({
 	const sound = useAtomValue(SoundSettingsAtom);
 	const urls = useResourceUrls(resourceUids);
 	const activeAudioRef = useRef<ActiveAudio | undefined>(undefined);
+	const playbackGenerationRef = useRef(0);
 	const [activeResourceUid, setActiveResourceUidFn] = useState<string>();
 	const [playbackDuration, setPlaybackDurationFn] = useState(0);
 	const [playbackTime, setPlaybackTimeFn] = useState(0);
@@ -44,6 +45,7 @@ export const useEditorAudioPreview = ({
 	const [volume, setVolumeStateFn] = useState(100);
 	const resourceLabel = type === "music" ? "Music" : "SFX";
 	const disposeActiveFn = useCallback(() => {
+		playbackGenerationRef.current += 1;
 		const active = activeAudioRef.current;
 		if (active === undefined) return;
 		activeAudioRef.current = undefined;
@@ -91,6 +93,17 @@ export const useEditorAudioPreview = ({
 		volume,
 	]);
 
+	const playAudioFn = (active: ActiveAudio) => {
+		const generation = ++playbackGenerationRef.current;
+		void active.audio.play().catch((cause) => {
+			// Pause or a newer request may supersede play() before its native Promise settles.
+			if (activeAudioRef.current !== active || playbackGenerationRef.current !== generation)
+				return;
+			setPlayingFn(false);
+			setPlaybackErrorFn(String(cause));
+		});
+	};
+
 	const startPlaybackFn = (resourceUid: string, initialProgress?: number) => {
 		const url = urls.get(resourceUid);
 		if (url === undefined) {
@@ -137,7 +150,7 @@ export const useEditorAudioPreview = ({
 		audio.addEventListener("durationchange", updateDurationFn);
 		audio.addEventListener("loadedmetadata", updateDurationFn);
 		audio.addEventListener("timeupdate", updateTimeFn);
-		activeAudioRef.current = {
+		const active: ActiveAudio = {
 			audio,
 			resourceUid,
 			url,
@@ -151,12 +164,10 @@ export const useEditorAudioPreview = ({
 				audio.removeEventListener("timeupdate", updateTimeFn);
 			},
 		};
+		activeAudioRef.current = active;
 		setActiveResourceUidFn(resourceUid);
 		setPlayingFn(false);
-		void audio.play().catch((cause) => {
-			if (activeAudioRef.current?.audio !== audio) return;
-			setPlaybackErrorFn(String(cause));
-		});
+		playAudioFn(active);
 	};
 	const togglePlaybackFn = (resourceUid: string) => {
 		setPlaybackErrorFn(undefined);
@@ -166,12 +177,9 @@ export const useEditorAudioPreview = ({
 			return;
 		}
 		if (active.audio.paused) {
-			void active.audio.play().catch((cause) => {
-				if (activeAudioRef.current !== active) return;
-				setPlayingFn(false);
-				setPlaybackErrorFn(String(cause));
-			});
+			playAudioFn(active);
 		} else {
+			playbackGenerationRef.current += 1;
 			active.audio.pause();
 		}
 	};

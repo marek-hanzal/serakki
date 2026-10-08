@@ -3,8 +3,10 @@ import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostic
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { Cause, Effect, Exit, Fiber, Option } from "effect";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";
+import { TestClock } from "effect/testing";
+import { it } from "@effect/vitest";
+import { afterEach, beforeEach, describe, expect, vi } from "vitest";
 
 import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
 import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
@@ -12,6 +14,7 @@ import { createGameFx as createGameFromPackageFx } from "~/installed-game/fx/cre
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
 import { installTestPngDecoder } from "~test/serapack-support/fn/createTestPngBytes";
@@ -577,6 +580,64 @@ describe("createGameFx", () => {
 			"installation:test",
 		]);
 	});
+
+	it.effect(
+		"keeps interrupted initialization unsaved past autosave and starts normally on reopen",
+		() =>
+			Effect.gen(function* () {
+				const storages = yield* Effect.promise(() => createStorages());
+				const identityFx = yield* RuntimeIdentityFx;
+				const startEntered = yield* Deferred.make<void>();
+				const releaseStart = yield* Deferred.make<void>();
+				const writeFx = vi.fn(storages.saveStorage.writeFx);
+				const loadFx = createGameFx({
+					packageId: storages.packageId,
+					serapackStorage: storages.serapackStorage,
+					saveStorage: {
+						...storages.saveStorage,
+						writeFx,
+					},
+				});
+				const fiber = yield* Effect.forkChild(
+					loadFx.pipe(
+						Effect.provideService(
+							RuntimeIdentityFx,
+							Deferred.succeed(startEntered, undefined).pipe(
+								Effect.andThen(Deferred.await(releaseStart)),
+								Effect.andThen(identityFx),
+							),
+						),
+					),
+				);
+				yield* Effect.gen(function* () {
+					yield* Deferred.await(startEntered);
+					// Use the production autosave interval; only identity acquisition is suspended.
+					yield* TestClock.adjust(500);
+					expect(writeFx).not.toHaveBeenCalled();
+					expect(storages.readSaved()).toBeNull();
+				}).pipe(Effect.ensuring(Fiber.interrupt(fiber)));
+				const exit = yield* Fiber.await(fiber);
+				expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
+				expect(storages.releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+					"installation:test",
+				]);
+				expect(writeFx).not.toHaveBeenCalled();
+				expect(storages.readSaved()).toBeNull();
+
+				const reopened = yield* loadFx;
+				yield* Effect.gen(function* () {
+					expect(reopened.getSnapshotFn().items).toHaveLength(1);
+					expect(reopened.getSnapshotFn().templateUidBySpace).toEqual({
+						0: "initial",
+					});
+					yield* TestClock.adjust(250);
+					const bytes = storages.readSaved();
+					expect(bytes).not.toBeNull();
+					if (bytes === null) throw new Error("Expected initialized autosave bytes.");
+					expect((yield* decodeSerakkiSaveFx(bytes)).state.items).toHaveLength(1);
+				}).pipe(Effect.ensuring(reopened.disposeWithoutSaveFx.pipe(Effect.orDie)));
+			}),
+	);
 
 	it("does not mark package validation failures as clearable save failures", async () => {
 		const storages = await createStorages();

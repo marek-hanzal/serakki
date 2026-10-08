@@ -86,6 +86,24 @@ const playFn = async (uid = "track") => {
 	await act(async () => preview.togglePlaybackFn(uid));
 	return AudioStub.instances.at(-1)!;
 };
+const pendingPlayFn = async (attempt: "initial" | "resume") => {
+	let rejectPlayFn!: (cause: DOMException) => void;
+	const pending = new Promise<void>((_resolveFn, rejectFn) => {
+		rejectPlayFn = rejectFn;
+	});
+	if (attempt === "initial") AudioStub.initialPlayResult = pending;
+	await renderFn();
+	const audio = await playFn();
+	if (attempt === "resume") {
+		await act(async () => preview.togglePlaybackFn("track"));
+		audio.playResult = pending;
+		await act(async () => preview.togglePlaybackFn("track"));
+	}
+	return {
+		audio,
+		rejectPlayFn,
+	};
+};
 const expectDisposedFn = (audio: AudioStub) => {
 	expect(audio.pause).toHaveBeenCalledTimes(1);
 	expect(audio.removeAttribute).toHaveBeenCalledExactlyOnceWith("src");
@@ -113,6 +131,7 @@ beforeEach(() => {
 		resourceFn("other"),
 	];
 	AudioStub.instances = [];
+	AudioStub.initialPlayResult = undefined;
 	vi.stubGlobal("Audio", AudioStub);
 	const container = document.createElement("div");
 	document.body.append(container);
@@ -126,6 +145,50 @@ afterEach(async () => {
 });
 
 describe("Editor audio preview resource ownership", () => {
+	it.each([
+		"initial",
+		"resume",
+	] as const)("ignores an intentionally paused %s play rejection", async (attempt) => {
+		const { audio, rejectPlayFn } = await pendingPlayFn(attempt);
+		await act(async () => preview.togglePlaybackFn("track"));
+		expect(preview.playing).toBe(false);
+		await act(async () => rejectPlayFn(new DOMException("Paused preview", "AbortError")));
+		expect(preview.playbackError).toBeUndefined();
+		audio.playResult = undefined;
+		await act(async () => preview.togglePlaybackFn("track"));
+		expect(preview.playing).toBe(true);
+		expect(preview.playbackError).toBeUndefined();
+	});
+
+	it.each([
+		"initial",
+		"resume",
+	] as const)("keeps a newer resume when a paused %s play rejects later", async (attempt) => {
+		const { audio, rejectPlayFn } = await pendingPlayFn(attempt);
+		await act(async () => preview.togglePlaybackFn("track"));
+		audio.playResult = undefined;
+		await act(async () => preview.togglePlaybackFn("track"));
+		await act(async () => rejectPlayFn(new DOMException("Paused preview", "AbortError")));
+		expect(audio.paused).toBe(false);
+		expect(preview.playing).toBe(true);
+		expect(preview.playbackError).toBeUndefined();
+	});
+
+	it.each([
+		"initial",
+		"resume",
+	] as const)(
+		"reports a current %s play rejection even when it is AbortError",
+		async (attempt) => {
+			const { rejectPlayFn } = await pendingPlayFn(attempt);
+			await act(async () =>
+				rejectPlayFn(new DOMException("Current preview failed", "AbortError")),
+			);
+			expect(preview.playing).toBe(false);
+			expect(preview.playbackError).toContain("Current preview failed");
+		},
+	);
+
 	it("retires deleted Music and clears its playback state through real URL publication", async () => {
 		await renderFn();
 		expect(AudioStub.instances).toHaveLength(0);

@@ -65,6 +65,8 @@ Managed roots may be deleted only by explicit managed-project deletion. External
 
 Writers share `editor.lock` and apply their already validated file plan in order on a best-effort basis.
 
+Config, Item and Resource commits use the shared [Project revision policy](../../../src/project-authoring/fn/readNextProjectRevisionFn.ts) to advance `revision` and `updatedAtMs` within their safe-integer contract. An exhausted revision remains readable; a write requiring its successor fails before file changes or canonical publication in both filesystem and memory repositories.
+
 ```text
 validate the authored result
 → compute exact changed writes and removals

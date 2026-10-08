@@ -15,6 +15,29 @@ describe("encodeGameProjectFileStemFn", () => {
 		expect(encodeGameProjectFileStemFn("emoji-🎮")).toBe("emoji-%F0%9F%8E%AE");
 	});
 
+	it("keeps portable filenames distinct under case folding and device-name admission", () => {
+		const identities = [
+			"serakki",
+			"Serakki",
+			"SERAKKI",
+			"con",
+			"Con",
+			"%63on",
+			"com1",
+			"COM1",
+			"game*",
+			"game%2A",
+			"game%2a",
+		];
+		const stems = identities.map(encodeGameProjectFileStemFn);
+		expect(new Set(stems.map((stem) => stem.toLowerCase())).size).toBe(identities.length);
+		expect(encodeGameProjectFileStemFn("Serakki")).toBe("%53erakki");
+		expect(encodeGameProjectFileStemFn("con")).toBe("%63on");
+		expect(encodeGameProjectFileStemFn("com1")).toBe("%63om1");
+		expect(encodeGameProjectFileStemFn("game*")).toBe("game%2A");
+		expect(encodeGameProjectFileStemFn("game%2A")).toBe("game%252%41");
+	});
+
 	it("keeps every UTF-16 identity encodable and collision-safe", () => {
 		expect(encodeGameProjectFileStemFn("\ud800")).toBe("%ED%A0%80");
 		expect(encodeGameProjectFileStemFn("\udc00")).toBe("%ED%B0%80");

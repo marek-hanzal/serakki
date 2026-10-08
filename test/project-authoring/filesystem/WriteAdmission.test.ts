@@ -2,8 +2,13 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { Effect } from "effect";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { Effect, FileSystem } from "effect";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GameProjectManifestSchema } from "~/game-config-source/schema/GameProjectManifestSchema";
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { createTestAvifBytes } from "~test/serapack-support/fn/createTestAvifBytes";
 import {
 	createProjectTestHarness,
@@ -17,6 +22,102 @@ beforeEach(async () => {
 afterEach(async () => harness.close());
 
 describe("incremental write admission", () => {
+	it("retains a readable exhausted revision and rejects the next Save before files or publication change", async () => {
+		const root = await harness.createExternalProject("revision-exhaustion");
+		const markerPath = join(root, "project.json");
+		const marker = GameProjectManifestSchema.parse(
+			JSON.parse(await readFile(markerPath, "utf8")),
+		);
+		await writeFile(
+			markerPath,
+			JSON.stringify({
+				...marker,
+				revision: Number.MAX_SAFE_INTEGER - 1,
+			}),
+		);
+		const nativeFileSystem = await Effect.runPromise(
+			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		);
+		const writeFn = vi.fn(nativeFileSystem.writeFile);
+		const writeStringFn = vi.fn(nativeFileSystem.writeFileString);
+		const removeFn = vi.fn(nativeFileSystem.remove);
+		const fileSystem: FileSystem.FileSystem = {
+			...nativeFileSystem,
+			writeFile: writeFn,
+			writeFileString: writeStringFn,
+			remove: removeFn,
+		};
+		const first = await harness.openRepository(fileSystem);
+		const project = await Effect.runPromise(
+			first.openProjectFx({
+				root,
+			}),
+		);
+		const finalCommit = await Effect.runPromise(
+			first.upsertItemFx({
+				projectId: project.projectId,
+				expectedRevision: project.revision,
+				item: {
+					...requireConfigItem(project.config, "water"),
+					title: "Final revision",
+				},
+			}),
+		);
+		expect(finalCommit.revision).toBe(Number.MAX_SAFE_INTEGER);
+		expect(ProjectCommitPayloadSchema.parse(serializeProjectFn(finalCommit)).revision).toBe(
+			Number.MAX_SAFE_INTEGER,
+		);
+		await harness.closeRepository(first);
+		const repository = await harness.openRepository(fileSystem);
+		const accepted = await Effect.runPromise(repository.readProjectFx(project.projectId));
+		if (accepted === null) throw new Error("Exhausted revision must remain readable.");
+		expect(accepted.revision).toBe(Number.MAX_SAFE_INTEGER);
+		const publication = await Effect.runPromise(
+			repository.readProjectSnapshotFx(project.projectId),
+		);
+		if (publication?.status !== "changed") throw new Error("Missing admitted publication.");
+		const targets = [
+			markerPath,
+			join(root, "items", "water.json"),
+			join(root, "game.json"),
+		];
+		const bytes = await Promise.all(targets.map((target) => readFile(target)));
+		writeFn.mockClear();
+		writeStringFn.mockClear();
+		removeFn.mockClear();
+		const rejected = await Effect.runPromise(
+			repository
+				.upsertItemFx({
+					projectId: accepted.projectId,
+					expectedRevision: accepted.revision,
+					item: {
+						...requireConfigItem(accepted.config, "water"),
+						title: "Rejected revision",
+					},
+				})
+				.pipe(Effect.result),
+		);
+		if (rejected._tag !== "Failure") throw new Error("Expected revision exhaustion.");
+		expect(rejected.failure).toBeInstanceOf(ProjectRepositoryError);
+		expect(rejected.failure.operation).toBe("upsert-item");
+		expect(rejected.failure.cause).toBeUndefined();
+		expect(await Effect.runPromise(repository.readProjectFx(accepted.projectId))).toEqual(
+			accepted,
+		);
+		expect(
+			await Effect.runPromise(
+				repository.readProjectSnapshotFx(accepted.projectId, publication.token),
+			),
+		).toEqual({
+			status: "unchanged",
+			token: publication.token,
+		});
+		expect(writeFn).not.toHaveBeenCalled();
+		expect(writeStringFn).not.toHaveBeenCalled();
+		expect(removeFn).not.toHaveBeenCalled();
+		expect(await Promise.all(targets.map((target) => readFile(target)))).toEqual(bytes);
+	});
+
 	it.each([
 		"key mismatch",
 		"duplicate UID",

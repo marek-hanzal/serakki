@@ -7,7 +7,9 @@ const encodeUnpairedSurrogateFn = (codeUnit: number) =>
 		.map((byte) => `%${byte.toString(16).toUpperCase().padStart(2, "0")}`)
 		.join("");
 
-/** Encodes one exact project identity as its collision-safe portable filename segment. */
+/** Encodes exact UTF-16 identity without case-fold aliases or Windows device names.
+ * Safe lowercase stems stay unchanged; percent triplets own every escaped byte.
+ */
 export const encodeGameProjectFileStemFn = (projectId: string) => {
 	let encoded = "";
 	let wellFormed = "";
@@ -38,5 +40,10 @@ export const encodeGameProjectFileStemFn = (projectId: string) => {
 	}
 	flushWellFormedFn();
 
-	return encoded.replaceAll(".", "%2E");
+	const portable = encoded.replace(/%[0-9A-F]{2}|[A-Z.*]/g, (segment) =>
+		segment.startsWith("%") ? segment : `%${segment.charCodeAt(0).toString(16).toUpperCase()}`,
+	);
+	return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(portable)
+		? `%${portable.charCodeAt(0).toString(16).toUpperCase()}${portable.slice(1)}`
+		: portable;
 };

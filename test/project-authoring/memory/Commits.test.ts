@@ -7,6 +7,9 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
 const creation = {
 	version: {
@@ -16,6 +19,70 @@ const creation = {
 	config: editorTestPayload.config,
 	resources: editorTestPayload.resources,
 };
+
+it("accepts exhausted seeds while rejecting Save without changing canonical Project or resource admission", async () => {
+	const initial = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			projects: [],
+		}),
+	);
+	const project = await Effect.runPromise(initial.createProjectFx(creation));
+	const repository = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			projects: [
+				{
+					...project,
+					updatedAtMs: Number.MAX_SAFE_INTEGER - 1,
+					revision: Number.MAX_SAFE_INTEGER - 1,
+				},
+			],
+			resources: initial.readResourcesFn(),
+		}),
+	);
+	const finalCommit = await Effect.runPromise(
+		repository.upsertItemFx({
+			projectId: project.projectId,
+			expectedRevision: Number.MAX_SAFE_INTEGER - 1,
+			item: {
+				...requireConfigItem(project.config, "water"),
+				title: "Final revision",
+			},
+		}),
+	);
+	expect(finalCommit.revision).toBe(Number.MAX_SAFE_INTEGER);
+	expect(ProjectCommitPayloadSchema.parse(serializeProjectFn(finalCommit)).revision).toBe(
+		Number.MAX_SAFE_INTEGER,
+	);
+	const accepted = await Effect.runPromise(repository.readProjectFx(project.projectId));
+	if (accepted === null) throw new Error("Exhausted revision must remain readable.");
+	const resources = repository.readResourcesFn();
+	const seeded = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			projects: [
+				accepted,
+			],
+			resources,
+		}),
+	);
+	const rejected = await Effect.runPromise(
+		seeded
+			.upsertItemFx({
+				projectId: accepted.projectId,
+				expectedRevision: accepted.revision,
+				item: {
+					...requireConfigItem(accepted.config, "water"),
+					title: "Rejected revision",
+				},
+			})
+			.pipe(Effect.result),
+	);
+	if (rejected._tag !== "Failure") throw new Error("Expected revision exhaustion.");
+	expect(rejected.failure).toBeInstanceOf(ProjectRepositoryError);
+	expect(rejected.failure.operation).toBe("upsert-item");
+	expect(rejected.failure.cause).toBeUndefined();
+	expect(await Effect.runPromise(seeded.readProjectFx(accepted.projectId))).toEqual(accepted);
+	expect(seeded.readResourcesFn()).toEqual(resources);
+});
 
 it("serializes competing revision writes, drains idle, and detaches the successful commit", async () => {
 	const repository = await Effect.runPromise(
