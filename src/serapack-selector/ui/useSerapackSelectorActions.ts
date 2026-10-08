@@ -16,10 +16,8 @@ type ActiveAction = BusyAction | "exit";
 /** Owns selector actions, exit navigation, mounted guards, and Escape lifecycle. */
 export const useSerapackSelectorActions = ({ externallyBlocked = false } = {}) => {
 	const { state } = useSerapacks();
-	// TODO(#397): Revalidate stable promise-mode ownership, rejection, and interruption
-	// semantics; keep it only while this mounted selector owns the complete async action.
 	// Promise-mode command results are atom-wide, so the selector claims one exclusive action
-	// before invoking a setter and never overlaps awaited catalog or storage calls.
+	// before invoking a setter and owns the complete awaited catalog or storage action.
 	const selectFileFn = useAtomSet(selectSerapackImportFileAtom, {
 		mode: "promise",
 	});

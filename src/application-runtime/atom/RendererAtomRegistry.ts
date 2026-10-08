@@ -6,9 +6,8 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 /**
  * One process-lifetime registry for every React-visible renderer Atom.
  * Serakki deliberately does not preserve application state across HMR.
- *
- * TODO(#397): Re-audit stable registry/runtime construction, scheduler integration,
- * retention semantics, and the measured need for the 400ms default idle TTL.
+ * The React binding's 400ms idle grace preserves resources across brief remounts;
+ * command owners explicitly select keepAlive or immediate release where required.
  */
 export const RendererAtomRegistry = AtomRegistry.make({
 	defaultIdleTTL: 400,

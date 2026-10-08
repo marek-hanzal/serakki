@@ -47,9 +47,7 @@ export namespace updateGameCheatsAtom {
 /**
  * Owns synchronous admission, execution and settlement for one exact Game's Cheat screen.
  * Its runner is a read dependency, so leaving the screen interrupts the active Game command.
- *
- * TODO(#397): Revalidate stable writable-authority admission and both settlement yields;
- * the registry remains the sole pending/result truth.
+ * The registry remains the sole pending/result truth.
  */
 export const updateGameCheatsAtom = Effect.runSync(
 	makeExactGameAtomFamilyFx((game: PlayableGame) => {
@@ -89,9 +87,11 @@ export const updateGameCheatsAtom = Effect.runSync(
 							{
 								action: "exit",
 							},
-							({ runFx }) => runFx.pipe(Effect.andThen(Effect.yieldNow)),
+							({ runFx }) => runFx,
 						)
 						.exhaustive();
+					// Retain the admitted surface through this turn so same-tick Back cannot
+					// overtake a synchronously completed Game mutation.
 					const exit = yield* Effect.exit(
 						commandFx.pipe(Effect.andThen(Effect.yieldNow)),
 					);

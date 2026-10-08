@@ -74,6 +74,8 @@ Sound, cheat availability, appearance accent and window mode have independent pr
 
 Each live Game owns one child Game Session runtime and Scope. HMR may restart application state; it is not an ownership handoff.
 
+The Effect packages share one exact stable version in the manifest and lockfile. Serakki deliberately uses the tagged unstable React Atom, CLI and Node platform APIs through direct imports; exact pins and the owning lifecycle/command tests govern upgrades. Node entrypoints import `NodeServices` and `NodeRuntime` subpaths to avoid loading unused integration peers. Concurrent command Atoms preserve synchronous successes and failures without a scheduling yield. Yields remain only where a product admission window, cancellation point or bounded work loop requires them; synchronous completion alone needs no artificial pending state. Only an isolated typed Cause failure becomes a recoverable UI error; defects, interruption and composite Causes retain their lifecycle/error boundary.
+
 ## Runtime
 
 Serakki has three game forms:

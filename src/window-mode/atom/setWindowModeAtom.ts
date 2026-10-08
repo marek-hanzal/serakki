@@ -10,7 +10,6 @@ export const setWindowModeAtom = RendererCommandRuntime.fn(
 	(nextMode: WindowModeSchema.Type) =>
 		Effect.gen(function* () {
 			if ((yield* Atom.get(WindowModeAtom)) === nextMode) {
-				yield* Effect.yieldNow;
 				return;
 			}
 			yield* writeWindowModeFx(nextMode);

@@ -48,9 +48,7 @@ const MainMenuExitCommandRunnerAtom = RendererCommandRuntime.fn((_input: void) =
 
 /**
  * Owns one synchronous native-exit request across Main Menu React remounts.
- *
- * TODO(#397): Revalidate stable writable-authority admission and keepAlive semantics;
- * native exit pending/error state must remain registry-owned across remounts.
+ * Native exit pending/error state remains registry-owned across remounts.
  */
 export const MainMenuExitCommandAtom = Atom.writable(
 	(get) => get(MainMenuExitCommandStateAtom),

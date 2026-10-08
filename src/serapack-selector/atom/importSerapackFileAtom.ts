@@ -10,8 +10,6 @@ export const importSerapackFileAtom = RendererCommandRuntime.fn(
 	(sourcePath: string) =>
 		Effect.gen(function* () {
 			const catalog = yield* SerapackCatalog;
-			// Preserve observable pending settlement for synchronous concurrent commands.
-			yield* Effect.yieldNow;
 			return yield* catalog.importFileFx(sourcePath);
 		}),
 	{

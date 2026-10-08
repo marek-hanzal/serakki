@@ -7,8 +7,6 @@ export const refreshSerapackCatalogAtom = RendererCommandRuntime.fn(
 	(_void: void) =>
 		Effect.gen(function* () {
 			const catalog = yield* SerapackCatalog;
-			// Preserve observable pending settlement for synchronous concurrent commands.
-			yield* Effect.yieldNow;
 			return yield* catalog.refreshFx;
 		}),
 	{

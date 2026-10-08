@@ -33,9 +33,7 @@ export type GameTransition = CommittedTransitionSchema.Type;
 
 /**
  * Stable renderer-facing owner of one loaded game's Effect services and resources.
- *
- * TODO(#397): Migrate the Atom-facing type directly to the stable Effect API without
- * weakening the session's runtime, command, subscription, or disposal ownership.
+ * The transition Atom projects session truth without owning its execution lifetime.
  */
 export interface GameSession {
 	/** Saves and releases the session; a failed final save leaves it frozen and retryable. */

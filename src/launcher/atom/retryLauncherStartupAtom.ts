@@ -6,9 +6,7 @@ import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 
 /**
  * Retries completed work while concurrent duplicate requests join the active attempt.
- *
- * TODO(#397): Revalidate stable concurrent refresh joining, waiting, and cancellation
- * semantics without adding a second launcher-startup authority.
+ * The startup Atom owns waiting, refresh and cancellation for every caller.
  */
 export const retryLauncherStartupAtom = RendererAtomRuntime.fn(
 	(_input: void) =>

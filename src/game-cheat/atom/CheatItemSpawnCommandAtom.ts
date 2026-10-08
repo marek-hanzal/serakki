@@ -63,15 +63,10 @@ export const CheatItemSpawnCommandAtom = Effect.runSync(
 			(command: AdmittedSpawnCommand) =>
 				Effect.gen(function* () {
 					const exit = yield* Effect.exit(
-						Effect.yieldNow.pipe(
-							Effect.andThen(
-								game.runFx(
-									spawnCheatItemFx({
-										itemUid: command.itemUid,
-									}),
-								),
-							),
-							Effect.andThen(Effect.yieldNow),
+						game.runFx(
+							spawnCheatItemFx({
+								itemUid: command.itemUid,
+							}),
 						),
 					);
 					if (Exit.isFailure(exit)) {

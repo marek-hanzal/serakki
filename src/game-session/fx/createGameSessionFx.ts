@@ -151,9 +151,7 @@ const createGameSessionFatalSignalFx = Effect.fnUntraced(
 
 /**
  * Creates one long-lived renderer session shared by React, Tick, save and event consumers.
- *
- * TODO(#397): Revalidate ManagedRuntime, Scope, FiberSet, AbortSignal, and Cause semantics
- * against stable Effect while preserving exactly-once bootstrap and disposal cleanup.
+ * The session owns its child runtime and scopes from bootstrap through joined disposal.
  */
 export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 	<SaveError>({

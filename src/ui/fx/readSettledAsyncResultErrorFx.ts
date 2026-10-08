@@ -4,9 +4,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 /**
  * Projects only a settled typed failure into UI state.
  * Defects and interruption are lifecycle failures and must reach the nearest error boundary.
- *
- * TODO(#397): Adopt stable AsyncResult/Cause projection APIs without converting defects,
- * interruption, waiting failures, or composite causes into ordinary UI errors.
+ * Waiting failures and composite Causes never become ordinary UI errors.
  */
 export const readSettledAsyncResultErrorFx = Effect.fnUntraced(function* <Value, Error>(
 	result: AsyncResult.AsyncResult<Value, Error>,

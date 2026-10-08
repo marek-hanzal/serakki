@@ -54,8 +54,7 @@ const useGameAudioAtoms = (game: GameEngine, initialSound: SoundSettings) =>
 		).pipe(Atom.setIdleTTL(0));
 		const unlockAtom = Atom.fn(
 			(_: void, get) =>
-				Effect.yieldNow.pipe(
-					Effect.andThen(get.result(audioAtom)),
+				get.result(audioAtom).pipe(
 					Effect.flatMap((audio) => audio.unlockFx),
 					Effect.catchCause((cause) =>
 						Cause.hasInterruptsOnly(cause)
@@ -72,8 +71,7 @@ const useGameAudioAtoms = (game: GameEngine, initialSound: SoundSettings) =>
 		).pipe(Atom.setIdleTTL(0));
 		const prepareAtom = Atom.fn(
 			(_: void, get) =>
-				Effect.yieldNow.pipe(
-					Effect.andThen(get.result(audioAtom)),
+				get.result(audioAtom).pipe(
 					Effect.flatMap((audio) => audio.prepareFx),
 					Effect.catchCause((cause) =>
 						Cause.hasInterruptsOnly(cause)
@@ -90,8 +88,7 @@ const useGameAudioAtoms = (game: GameEngine, initialSound: SoundSettings) =>
 		).pipe(Atom.setIdleTTL(0));
 		const playBatchAtom = Atom.fn(
 			(transition: CommittedTransitionSchema.Type, get) =>
-				Effect.yieldNow.pipe(
-					Effect.andThen(get.result(audioAtom)),
+				get.result(audioAtom).pipe(
 					Effect.flatMap((audio) => {
 						const cues = readVisibleGameAudioCuesFn(transition, game.config.itemById);
 						return cues.length === 0 ? Effect.void : audio.playFx(cues);
@@ -111,8 +108,7 @@ const useGameAudioAtoms = (game: GameEngine, initialSound: SoundSettings) =>
 		).pipe(Atom.setIdleTTL(0));
 		const playSfxEventAtom = Atom.fn(
 			(event: PresentationSfxEventEnumSchema.Type, get) =>
-				Effect.yieldNow.pipe(
-					Effect.andThen(get.result(audioAtom)),
+				get.result(audioAtom).pipe(
 					Effect.flatMap((audio) =>
 						audio.playFx([
 							{

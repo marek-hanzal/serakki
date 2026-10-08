@@ -73,7 +73,7 @@ const SettingsCommandRunnerAtom = Atom.fn(
 					{
 						action: "exit",
 					},
-					({ runFx }) => runFx.pipe(Effect.andThen(Effect.yieldNow)),
+					({ runFx }) => runFx,
 				)
 				.exhaustive();
 			const result = yield* Effect.exit(runFx);
@@ -126,9 +126,7 @@ const SettingsCommandRunnerAtom = Atom.fn(
  *
  * Its writable boundary claims a command synchronously, so same-tick and remounted
  * callers cannot start a sibling write or exit until the registry-owned runner settles.
- *
- * TODO(#397): Revalidate stable writable-authority admission, keepAlive ownership, and
- * the exit settlement yield without reintroducing component-local command truth.
+ * keepAlive retains pending and settled state across React remounts until registry disposal.
  */
 export const SettingsCommandAtom = Atom.writable(
 	(get) => get(SettingsCommandStateAtom),
