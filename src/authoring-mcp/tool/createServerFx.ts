@@ -956,7 +956,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						"create_item",
 						{
 							annotations: EditorToolAnnotations.create,
-							description: `Create a saved Item with generated Item/Line UIDs and Editor defaults. Supply serialized input matching schema ${JSON.stringify(schemaId)}; inspect with schema. Lines omit uid; multiple authored Defaults reject the Item. See knowledge topic authoring.`,
+							description: `Create a saved Item with generated Item/Line UIDs and Editor defaults. Supply serialized input matching schema ${JSON.stringify(schemaId)}; inspect with schema. Lines omit uid; multiple authored Defaults reject the Item. Artwork/Music references must exist with the correct resource type; rejection reports the path/UID without saving. See knowledge topic authoring.`,
 							inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 						},
 						async ({ input }) =>
@@ -983,7 +983,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						"edit_item",
 						{
 							annotations: EditorToolAnnotations.replace,
-							description: `Patch a saved Item using the revision from item_read (format json). Top-level fields replace complete values; omitted fields stay and null clears optional fields. Preserve unchanged nested values. Supply serialized input matching schema ${JSON.stringify(schemaId)}; see schema and knowledge topic authoring.`,
+							description: `Patch a saved Item using the revision from item_read (format json). Top-level fields replace complete values; omitted fields stay and null clears optional fields. Preserve unchanged nested values. Artwork/Music references must exist with the correct resource type; rejection reports the path/UID without saving. Supply serialized input matching schema ${JSON.stringify(schemaId)}; see schema and knowledge topic authoring.`,
 							inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 						},
 						async ({ input }) =>

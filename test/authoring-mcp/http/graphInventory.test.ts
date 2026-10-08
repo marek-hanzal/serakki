@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { createTestAvifBytes } from "~test/serapack-support/fn/createTestAvifBytes";
 import { afterEach, expect, it } from "vitest";
 import { configFn, itemFn, lineFn } from "~test/graph/fn/compileGraphFactsFn.test/fixtures";
 import { graphTextFn, toolJsonFn } from "./graphQuery.test/fixture";
@@ -80,7 +81,13 @@ it("exposes Inventory initialization through public structural graph queries wit
 				minor: 0,
 			},
 			config,
-			resources: [],
+			resources: [
+				{
+					uid: "art",
+					type: "artwork",
+					bytes: createTestAvifBytes(),
+				},
+			],
 		}),
 	);
 	ownership.setProjectContextFn(config.meta.id);

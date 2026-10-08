@@ -4,7 +4,7 @@ import { Effect, Result } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { orderLinesFx } from "~/item-authoring/fx/orderLinesFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -44,7 +44,7 @@ it("keeps MCP writes on its native repository despite a conflicting callback hos
 				major: 1,
 				minor: 0,
 			},
-			resources: [],
+			resources: jobTestResources,
 			config: {
 				...config,
 				meta: {

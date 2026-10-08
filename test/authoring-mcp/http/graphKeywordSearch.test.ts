@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import { graphTextFn } from "./graphQuery.test/fixture";
 import {
 	cleanupMcpHarnesses,
@@ -38,7 +38,7 @@ it("finds Item keywords through direct and batch graph search with canonical rel
 				minor: 0,
 			},
 			config,
-			resources: [],
+			resources: jobTestResources,
 		}),
 	);
 	harness.ownership.setProjectContextFn(config.meta.id);

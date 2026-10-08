@@ -2,7 +2,7 @@ import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -70,7 +70,7 @@ const setup = async () => {
 					},
 				},
 			},
-			resources: [],
+			resources: jobTestResources,
 		}),
 	);
 	ownership.setProjectContextFn(projectId);

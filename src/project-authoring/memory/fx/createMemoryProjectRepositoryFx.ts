@@ -17,6 +17,7 @@ import { projectCommitFn } from "~/project-authoring/fn/projectCommitFn";
 import { readNextProjectRevisionFn } from "~/project-authoring/fn/readNextProjectRevisionFn";
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
 import { assertTemplateReferencesFx } from "~/project-authoring/fx/assertTemplateReferencesFx";
+import { assertItemResourceReferencesFx } from "~/project-authoring/fx/assertItemResourceReferencesFx";
 import { prepareProjectResourceDeletionFx } from "~/project-authoring/fx/prepareProjectResourceDeletionFx";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectResourceReplacementSchema } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
@@ -432,7 +433,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					const state = yield* readStateFx(projectId, "upsert-item");
 					if (expectedRevision !== undefined)
 						yield* assertRevisionFx(state, expectedRevision, "upsert-item");
-					const config = yield* prepareProjectItemUpsertFx(state.project.config, item);
+					const config = yield* prepareProjectItemUpsertFx(state.project, item);
 					return projectCommitFn(
 						yield* commitFx("upsert-item", state, config, state.project.resources),
 						state.project.revision,
@@ -465,6 +466,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						state.project.config,
 						"replace-config",
 					);
+					yield* assertItemResourceReferencesFx(config, state.project, "replace-config");
 					return projectCommitFn(
 						yield* commitFx("replace-config", state, config, state.project.resources),
 						state.project.revision,

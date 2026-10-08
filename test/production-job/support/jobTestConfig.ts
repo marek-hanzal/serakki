@@ -3,6 +3,25 @@ import { Effect } from "effect";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { createTestAvifBytes } from "~test/serapack-support/fn/createTestAvifBytes";
+
+/** Resource inventory for repository tests that save the shared job fixture's Items. */
+export const jobTestResources = [
+	{
+		uid: "hero",
+		type: "image" as const,
+		bytes: createTestAvifBytes(),
+	},
+	...[
+		"forge",
+		"water",
+		"tool",
+	].map((uid) => ({
+		uid: `artwork:${uid}`,
+		type: "artwork" as const,
+		bytes: createTestAvifBytes(),
+	})),
+];
 
 const baseItem = ({ id }: { id: string }) => ({
 	uid: id,

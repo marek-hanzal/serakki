@@ -14,7 +14,7 @@ import {
 
 const projectId = "edit-item-capabilities-project";
 const itemUid = "item:workshop";
-const resourceUid = editorTestPayload.resources[0]?.uid ?? "missing-asset";
+const resourceUid = "item-water";
 const productionLines = JSON.parse(
 	JSON.stringify([
 		createLine({}),

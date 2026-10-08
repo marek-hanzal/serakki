@@ -3,8 +3,7 @@ import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -52,7 +51,7 @@ describe("editor MCP item line replacement", () => {
 						},
 					},
 				},
-				resources: editorTestPayload.resources,
+				resources: jobTestResources,
 			}),
 		);
 		ownership.setProjectContextFn("replace-line-project");

@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { expect } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import { connectMcpClient, createMcpHarness } from "../support/createMcpHarness";
 
 export const toolJsonFn = <T>(result: { content?: unknown; isError?: unknown }): T => {
@@ -98,7 +98,7 @@ export const createGraphDiscoveryFixtureFn = async () => {
 				minor: 0,
 			},
 			config,
-			resources: [],
+			resources: jobTestResources,
 		}),
 	);
 	harness.ownership.setProjectContextFn(config.meta.id);

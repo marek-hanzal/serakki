@@ -5,7 +5,7 @@ import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -38,7 +38,7 @@ const setupFn = async () => {
 				major: 1,
 				minor: 0,
 			},
-			resources: [],
+			resources: jobTestResources,
 			config: {
 				...config,
 				meta: {

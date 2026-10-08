@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { createTestAvifBytes } from "~test/serapack-support/fn/createTestAvifBytes";
 import { afterEach, expect, it } from "vitest";
 import {
 	configFn,
@@ -62,7 +63,13 @@ it("shows the matching authored scheduler and hydratable reference on triggered 
 				minor: 0,
 			},
 			config,
-			resources: [],
+			resources: [
+				{
+					uid: "art",
+					type: "artwork",
+					bytes: createTestAvifBytes(),
+				},
+			],
 		}),
 	);
 	harness.ownership.setProjectContextFn(config.meta.id);

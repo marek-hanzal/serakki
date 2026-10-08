@@ -6,7 +6,7 @@ import { Effect, Result } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { mutateItemLineFx } from "~/authoring-mcp/tool/mutateItemLineFx";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -34,7 +34,7 @@ const setupFn = async () => {
 					id: projectId,
 				},
 			},
-			resources: [],
+			resources: jobTestResources,
 		}),
 	);
 	ownership.setProjectContextFn(projectId);

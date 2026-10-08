@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { graphTextFn } from "./graphQuery.test/fixture";
-import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -32,7 +32,7 @@ it("refreshes graph results after writes and project switches, rejecting stale r
 					major: 1,
 					minor: 0,
 				},
-				resources: [],
+				resources: jobTestResources,
 				config: {
 					...config,
 					meta: {

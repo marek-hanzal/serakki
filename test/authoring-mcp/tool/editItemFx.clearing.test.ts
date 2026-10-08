@@ -5,6 +5,8 @@ import { createProjectTestHarness } from "~test/project-authoring/filesystem/sup
 import { EditItemInputSchema } from "~/authoring-mcp/tool/EditItemInputSchema";
 import { editItemFx } from "~/authoring-mcp/tool/editItemFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/tool/parseToolInputJsonFx";
+import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 
 let closeFn: (() => Promise<void>) | undefined;
 afterEach(async () => {
@@ -16,7 +18,23 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 	const harness = await createProjectTestHarness("serakki-item-clear-");
 	closeFn = harness.close;
 	const repository = await harness.openRepository();
-	const initial = await harness.createProject(repository);
+	const initial = await Effect.runPromise(
+		repository.createProjectFx({
+			version: {
+				major: 1,
+				minor: 0,
+			},
+			config: editorTestPayload.config,
+			resources: [
+				...editorTestPayload.resources,
+				{
+					uid: "music:assigned",
+					type: "music",
+					bytes: createTestOggOpusBytesFn(),
+				},
+			],
+		}),
+	);
 	await Effect.runPromise(
 		repository.upsertItemFx({
 			projectId: initial.projectId,
