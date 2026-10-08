@@ -15,6 +15,52 @@ import {
 	applyFx,
 } from "./MoveOutcome.transport.test/fixture";
 
+it("autonomous transport finds the return portal for the mover's home Space, not the viewed Space", () => {
+	const config = createConfigFn(1, 9);
+	config.items.reward.merge = [
+		{
+			action: "space",
+			space: 0,
+			effect: "keep",
+		},
+	];
+	const result = Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnFx("moving", "owner", 0);
+			yield* spawnFx("receiver", "portal", 1);
+			yield* spawnFx("return", "reward", 0, 1);
+			yield* applyFx;
+			return yield* readFx;
+		}).pipe(
+			useGameFx({
+				config,
+				state: {
+					cheats: {
+						enabled: false,
+						everEnabled: false,
+						speedUpGameplay: false,
+					},
+					currentSpace: 9,
+					templateUidBySpace: {},
+					items: [],
+					jobs: [],
+					jobQueue: [],
+				},
+			}),
+		),
+	);
+	expect(result.runtime.items.find(({ id }) => id === "moving")?.location).toEqual({
+		scope: "board",
+		space: 1,
+		position: {
+			x: 1,
+			y: 0,
+		},
+	});
+	expect(result.runtime.currentSpace).toBe(9);
+	expect(result.runtime.previousSpace).toBeUndefined();
+});
+
 it("tries another cell when a drawn Inventory receiver cannot allocate an address", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {

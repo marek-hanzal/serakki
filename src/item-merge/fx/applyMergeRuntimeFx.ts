@@ -1,6 +1,5 @@
 import { MergeTransportUnavailableError } from "~/item-merge/error/MergeTransportUnavailableError";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { resolveSpaceDropOriginFx } from "~/item-placement/fx/resolveSpaceDropOriginFx";
 import { resolveInventoryFx } from "~/space/fx/resolveInventoryFx";
 import { PreviousSpaceUnavailableError } from "~/item-merge/error/PreviousSpaceUnavailableError";
 import { relocateBoardItemFx } from "~/item-placement/fx/relocateBoardItemFx";
@@ -358,8 +357,8 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 					.exhaustive();
 				if (space === undefined) return yield* new PreviousSpaceUnavailableError();
 				const destinationRuntime = inventory?.runtime ?? runtime;
-				const size = readBoardSizeFn({
-					config: yield* GameConfigFx,
+				const origin = yield* resolveSpaceDropOriginFx({
+					fromSpace: source.location.space,
 					runtime: destinationRuntime,
 					space,
 				});
@@ -367,14 +366,7 @@ export const applyMergeRuntimeFx = Effect.fn("applyMergeRuntimeFx")(function* ({
 					itemId: source.id,
 					originItemId: owner.id,
 					runtime: destinationRuntime,
-					origin: {
-						scope: "board",
-						space,
-						position: {
-							x: Math.floor(size.width / 2),
-							y: Math.floor(size.height / 2),
-						},
-					},
+					origin,
 				}).pipe(
 					// Only receiver relocation is candidate admission. Failure while
 					// settling target effects or authored output must still block.

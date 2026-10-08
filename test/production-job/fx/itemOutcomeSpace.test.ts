@@ -11,6 +11,82 @@ import { createExpiryLine } from "~test/game-config-validation/support/gameValid
 
 import { fixtureFn } from "./itemOutcomeSpace.test/fixture";
 
+it("remote output drops around a present return portal while navigation and rules retain their own origins", () => {
+	const { config, state } = fixtureFn();
+	config.templates![0]!.width = 9;
+	config.items.upgrade!.merge = [
+		{
+			action: "space",
+			space: 0,
+			effect: "keep",
+		},
+	];
+	state.items = state.items.filter(({ id }) => id === "first" || id === "blocker:0");
+	const output = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome;
+	output.unshift({
+		type: "space",
+		space: 9,
+		rules: [],
+	});
+	const remote = output.find((outcome) => outcome.type === "item" && outcome.space === 7);
+	if (remote?.type !== "item") throw new Error("Expected remote Item outcome");
+	remote.rules = [
+		{
+			type: "enable",
+			when: [
+				{
+					type: "exists",
+					query: {
+						distance: "self",
+						selector: {
+							type: "item",
+							itemUid: "warehouse",
+						},
+					},
+				},
+			],
+		},
+	];
+	const runtime = Effect.runSync(
+		Effect.gen(function* () {
+			yield* enqueueDefaultLineFx({
+				ownerItemId: "first",
+			});
+			yield* runTickRuntimeByFx({
+				elapsedMs: 100,
+			});
+			return yield* readRuntimeFx();
+		}).pipe(
+			useGameFx({
+				config,
+				state,
+			}),
+		),
+	);
+	expect(runtime.jobs).toEqual([]);
+	expect(runtime.currentSpace).toBe(9);
+	expect(
+		runtime.items.filter(({ item }) => item.uid === "token").map(({ location }) => location),
+	).toEqual([
+		{
+			scope: "board",
+			space: 7,
+			position: {
+				x: 1,
+				y: 0,
+			},
+		},
+		{
+			scope: "board",
+			space: 7,
+			position: {
+				x: 2,
+				y: 0,
+			},
+		},
+	]);
+});
+
 it("keeps the whole multi-space completion pending, persists it, and retries on the target Board", () => {
 	const { config, state } = fixtureFn();
 	const result = Effect.runSync(

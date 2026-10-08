@@ -1,5 +1,4 @@
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
+import { resolveSpaceDropOriginFx } from "~/item-placement/fx/resolveSpaceDropOriginFx";
 import { Effect } from "effect";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
@@ -33,24 +32,20 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 	runtime,
 }: applyItemOutcomeFx.Props) {
 	// Conditions retain the owner's origin; only placement uses the addressed Board.
-	const config = yield* GameConfigFx;
-	const size = readBoardSizeFn({
-		config,
-		runtime,
-		space: drop.space ?? origin.space,
-	});
-	const placementOrigin =
-		drop.space === undefined
-			? origin
-			: {
-					scope: "board" as const,
-					space: drop.space,
-					position: {
-						x: Math.floor(size.width / 2),
-						y: Math.floor(size.height / 2),
-					},
-				};
 	const usesRandomBoardPlacement = drop.placement === PlacementSchema.enum.Random;
+	let placementOrigin = origin;
+	if (drop.space !== undefined) {
+		placementOrigin = usesRandomBoardPlacement
+			? {
+					...origin,
+					space: drop.space,
+				}
+			: yield* resolveSpaceDropOriginFx({
+					fromSpace: origin.space,
+					space: drop.space,
+					runtime,
+				});
+	}
 	const drops =
 		usesRandomBoardPlacement && drop.quantity > 1
 			? Array.from(

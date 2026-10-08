@@ -105,6 +105,61 @@ const attemptFx = (drop = false) =>
 	});
 
 describe("receiver-owned Space merge", () => {
+	it.each([
+		0,
+		"previous",
+	] as const)(
+		"drops near a present return portal (%s), independently of the viewed Space",
+		(returnSpace) => {
+			const config = makeConfig();
+			config.meta.board = {
+				width: 8,
+				height: 4,
+			};
+			config.items.blocker.merge = [
+				{
+					action: "space",
+					space: returnSpace,
+					effect: "keep",
+				},
+			];
+			config.items.output.merge = [
+				{
+					action: "space",
+					space: "previous",
+					effect: "keep",
+				},
+			];
+			const state = makeState();
+			state.currentSpace = 9;
+			state.items.push(boardItem("return", "blocker", 0, 7));
+			state.items.push(boardItem("other-return", "output", 7, 7, 3));
+			// The Previous-only case has one eligible anchor; the second item is not a portal.
+			if (returnSpace === "previous") delete config.items.output.merge;
+			const result = Effect.runSync(
+				attemptFx().pipe(
+					useGameFx({
+						config,
+						state,
+					}),
+				),
+			);
+			expect(result.attempt._tag).toBe("Success");
+			expect(
+				result.after.items.find((item) => item.id === "runtime:source")?.location,
+			).toEqual({
+				scope: "board",
+				space: 7,
+				position: {
+					x: 1,
+					y: 0,
+				},
+			});
+			expect(result.after.currentSpace).toBe(9);
+			expect(result.after.previousSpace).toBeUndefined();
+		},
+	);
+
 	it("rejects Previous Space without history before target effects or outcomes and never swaps", () => {
 		const result = Effect.runSync(
 			attemptFx(true).pipe(

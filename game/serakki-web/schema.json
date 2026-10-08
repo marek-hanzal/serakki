@@ -1034,7 +1034,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/PlacementSchema"
 				},
 				"space": {
-					"description": "Optional destination world space; omission places around the outcome origin, an explicit destination places around its Board center without navigation.",
+					"description": "Optional destination world space; omission drops around the outcome origin, an explicit destination drops around a present return portal or its Board center without navigation. Random placement uses the destination Board's cells.",
 					"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
 				},
 				"rules": {

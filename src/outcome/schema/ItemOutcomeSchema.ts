@@ -37,7 +37,7 @@ export const ItemOutcomeSchema = z
 			"The board-placement strategy for this outcome; defaults to a local Manhattan-distance drop.",
 		),
 		space: AuthoredSpaceSchema.optional().describe(
-			"Optional destination world space; omission places around the outcome origin, an explicit destination places around its Board center without navigation.",
+			"Optional destination world space; omission drops around the outcome origin, an explicit destination drops around a present return portal or its Board center without navigation. Random placement uses the destination Board's cells.",
 		),
 		/**
 		 * Rules evaluated after this outcome is selected by a successful roll.
