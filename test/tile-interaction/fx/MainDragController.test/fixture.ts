@@ -125,6 +125,7 @@ export interface FakePointerEvent {
 	isPrimary: boolean;
 	metaKey: boolean;
 	pointerId: number;
+	preventDefault: () => void;
 	shiftKey: boolean;
 	stopPropagation: () => void;
 }
@@ -151,6 +152,7 @@ export const pointer = (x: number, y: number, button = 0): FakePointerEvent => (
 	isPrimary: true,
 	metaKey: false,
 	pointerId: 1,
+	preventDefault: vi.fn(),
 	shiftKey: false,
 	stopPropagation: vi.fn(),
 });

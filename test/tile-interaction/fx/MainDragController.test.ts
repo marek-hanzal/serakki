@@ -24,6 +24,12 @@ describe("main drag controller: pointer", () => {
 			intent: "primary",
 		},
 		{
+			button: 1,
+			ctrlKey: false,
+			shiftKey: false,
+			intent: "primary",
+		},
+		{
 			button: 0,
 			ctrlKey: true,
 			shiftKey: false,
@@ -37,14 +43,20 @@ describe("main drag controller: pointer", () => {
 				kind: "none",
 			},
 		};
-		mounted.actorEvents.emit("pointerdown", {
+		const press = {
 			...pointer(10, 20, button),
 			ctrlKey,
 			shiftKey,
-		});
+		};
+		mounted.actorEvents.emit("pointerdown", press);
 		mounted.stage.emit("pointerup", pointer(10, 20, button));
 		await Promise.resolve();
-		expect(mounted.onActivate.mock.calls[0]?.[1]).toBe(intent);
+		expect(mounted.onActivate).toHaveBeenCalledExactlyOnceWith(
+			mounted.actor.item,
+			intent,
+			expect.anything(),
+		);
+		if (button === 1) expect(press.preventDefault).toHaveBeenCalledOnce();
 	});
 
 	it("ignores a right click on an item so camera pan owns that button", async () => {
@@ -139,13 +151,16 @@ describe("main drag controller: pointer", () => {
 		expect(mounted.settleOriginGhost).toHaveBeenCalledExactlyOnceWith(mounted.actor);
 	});
 
-	it("latches a raw threshold crossing through an exact release below the threshold", () => {
+	it.each([
+		0,
+		1,
+	])("latches button %s threshold crossing through a release below the threshold", (button) => {
 		const mounted = mountController();
-		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
+		mounted.actorEvents.emit("pointerdown", pointer(10, 20, button));
 
-		mounted.stage.emit("globalpointermove", pointer(70, 20));
-		mounted.stage.emit("globalpointermove", pointer(12, 20));
-		mounted.stage.emit("pointerup", pointer(12, 20));
+		mounted.stage.emit("globalpointermove", pointer(70, 20, button));
+		mounted.stage.emit("globalpointermove", pointer(12, 20, button));
+		mounted.stage.emit("pointerup", pointer(12, 20, button));
 
 		expect(mounted.onActivate).not.toHaveBeenCalled();
 		expect(mounted.onDrop).toHaveBeenCalledOnce();

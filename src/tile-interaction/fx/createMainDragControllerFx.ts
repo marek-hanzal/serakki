@@ -544,7 +544,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					if (closed || interactionBlocked || isMovingFn(actor) || activeDrag !== null)
 						return;
 					if (runSyncFn(dropSubmission.isPendingActorFx(actor.item.id))) return;
-					if (!event.isPrimary || event.button !== 0) return;
+					if (!event.isPrimary || (event.button !== 0 && event.button !== 1)) return;
+					if (event.button === 1) event.preventDefault();
 					event.stopPropagation();
 					setHoveredActorFn(null);
 					try {
@@ -556,6 +557,12 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					activeDrag = {
 						activationIntent: match(event)
 							.returnType<MainActivationIntent>()
+							.with(
+								{
+									button: 1,
+								},
+								() => "primary",
+							)
 							.with(
 								{
 									button: 0,

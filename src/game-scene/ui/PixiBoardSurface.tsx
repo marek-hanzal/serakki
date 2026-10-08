@@ -21,8 +21,8 @@ import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagno
 /**
  * Mounts the one Pixi-native Board scene into the React-owned game shell.
  *
- * Left click opens Item Detail. Shift+left admits the effective Default line, while
- * Ctrl+left fills its queue; unavailable actions fall back to Detail. Queue playback
+ * Left click opens Item Detail. Shift+left or middle click admits the effective Default line,
+ * while Ctrl+left fills its queue; unavailable actions fall back to Detail. Queue playback
  * owns Autofill and start; the scene owns pointer and display lifecycle.
  */
 export const PixiBoardSurface = ({

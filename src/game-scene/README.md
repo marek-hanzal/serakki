@@ -79,9 +79,9 @@ an active item drag.
 Pixi hit testing and camera gestures share Tile Rendering's live client-to-canvas mapping,
 including ancestor 2D CSS rotation and scale; the canvas is borderless and scroll stays in client space.
 
-A short left click opens Item Detail. Shift+left click admits the effective Default line when
-available, and Ctrl+left click fills its queue; both fall back to Detail when the line cannot
-be admitted or no Default line exists. Right drag remains camera pan.
+A short left click opens Item Detail. Shift+left click or middle click admits the effective
+Default line when available, and Ctrl+left click fills its queue; these shortcuts fall back
+to Detail when the line cannot be admitted or no Default line exists. Right drag remains camera pan.
 Queue playback owns Autofill and job start after admission.
 
 Actor projection groups visible owners' jobs and requests once with [`readJobQueueIndexFn`](../production-job/fn/readJobQueueIndexFn.ts) for its exact immutable Runtime. Activity, badges and primary-action queue reads share that pass-local index; it is not retained across commits or Space changes. Rule and input resolution still reads the complete current Runtime, and production commands retain their ordinary authoritative admission path.
