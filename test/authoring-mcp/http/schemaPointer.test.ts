@@ -160,8 +160,9 @@ it("exposes Pointer selection through MCP and rejects invalid lookups without an
 		const client = await connectMcpClient(port);
 		const callFn = (pointer?: unknown, resolveDepth = 0) =>
 			client.callTool({
-				name: "schema_json",
+				name: "schema",
 				arguments: {
+					format: "json",
 					id: "pointer.HttpRoot",
 					resolveDepth,
 					...(pointer === undefined

@@ -131,34 +131,43 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 		const tools = await client.listTools();
 		expect(tools.tools.map((tool) => tool.name)).toEqual(
 			expect.arrayContaining([
-				"music_collection",
-				"sfx_collection",
+				"audio_collection",
 			]),
 		);
 		const music = textFn(
-			await callFn("music_collection", {
+			await callFn("audio_collection", {
+				type: "music",
 				query: "Mystic Forest",
 			}),
 		);
 		expect(music).toContain("UID: music-ambient");
 		expect(music).not.toContain("UID: sfx-step");
 		const first = textFn(
-			await callFn("music_collection", {
+			await callFn("audio_collection", {
+				type: "music",
 				limit: 1,
 			}),
 		);
 		const second = textFn(
-			await callFn("music_collection", {
+			await callFn("audio_collection", {
+				type: "music",
 				page: 2,
 				limit: 1,
 			}),
 		);
 		expect(first).toContain("Has next page: true");
 		expect(second).toContain("UID: music-other");
-		expect(textFn(await callFn("sfx_collection"))).toContain("UID: sfx-step");
 		expect(
 			textFn(
-				await callFn("sfx_collection", {
+				await callFn("audio_collection", {
+					type: "sfx",
+				}),
+			),
+		).toContain("UID: sfx-step");
+		expect(
+			textFn(
+				await callFn("audio_collection", {
+					type: "sfx",
 					page: 2,
 				}),
 			),

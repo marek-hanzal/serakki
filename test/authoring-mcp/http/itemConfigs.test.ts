@@ -115,8 +115,9 @@ it("returns ordered canonical batch configs and missing IDs from one revision, w
 	expect(readSpy).not.toHaveBeenCalled();
 
 	const inherited = await client.callTool({
-		name: "item_json",
+		name: "item_read",
 		arguments: {
+			format: "json",
 			itemUid: "constructor",
 		},
 	});

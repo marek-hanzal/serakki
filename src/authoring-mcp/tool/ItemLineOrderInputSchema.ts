@@ -13,7 +13,9 @@ export const ItemLineOrderInputSchema = z
 			.number()
 			.int()
 			.nonnegative()
-			.describe("The exact project revision returned by item_json or items_json."),
+			.describe(
+				"The exact project revision returned by item_read (format json) or items_json.",
+			),
 	})
 	.strict()
 	.meta({

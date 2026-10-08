@@ -5,9 +5,9 @@ import type { AudioCollectionInputSchema } from "../AudioCollectionInputSchema";
 /** Uses the audio library's UID/title search terms and canonical fuzzy ranking. */
 export const readAudioCollectionTextFn = (
 	project: Project,
-	type: "music" | "sfx",
 	input: AudioCollectionInputSchema.Type,
 ): string => {
+	const { type } = input;
 	const resources = project.resources.filter((resource) => resource.type === type);
 	const matches = createFuzzySearchFn({
 		candidates: resources.map((resource) => ({

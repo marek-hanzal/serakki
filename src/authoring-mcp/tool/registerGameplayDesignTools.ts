@@ -191,30 +191,27 @@ export const registerGameplayDesignToolsFn = ({
 	readonly server: McpServer;
 }) => {
 	const editProjectInputSchemaId = resolveSchemaId(EditProjectInputSchema);
-	for (const type of [
-		"music",
-		"sfx",
-	] as const)
-		server.registerTool(
-			`${type}_collection`,
-			{
-				annotations: EditorToolAnnotations.readOnly,
-				description: `Find ${type} resource UIDs and titles with fuzzy search and pagination. Assignment: knowledge authoring.`,
-				inputSchema: createCatalogInputSchemaFn(AudioCollectionInputSchema),
-			},
-			async (input) =>
-				runToolFn(
-					readProjectFx().pipe(
-						Effect.map((project) => readAudioCollectionTextFn(project, type, input)),
-					),
+	server.registerTool(
+		"audio_collection",
+		{
+			annotations: EditorToolAnnotations.readOnly,
+			description:
+				"Find audio resource UIDs and titles with fuzzy search and pagination. Required type: music or sfx. Assignment: knowledge authoring.",
+			inputSchema: createCatalogInputSchemaFn(AudioCollectionInputSchema),
+		},
+		async (input) =>
+			runToolFn(
+				readProjectFx().pipe(
+					Effect.map((project) => readAudioCollectionTextFn(project, input)),
 				),
-		);
+			),
+	);
 	server.registerTool(
 		"project_json",
 		{
 			annotations: EditorToolAnnotations.readOnly,
 			description:
-				"Read complete non-item project config and revision as JSON; use item_json or template_json for focused documents.",
+				"Read complete non-item project config and revision as JSON; use item_read (format json) or template_read (format json) for focused documents.",
 			inputSchema: createCatalogInputSchemaFn(ProjectConfigInputSchema),
 		},
 		async () => runToolFn(readProjectFx().pipe(Effect.map(readProjectConfigTextFn))),

@@ -236,8 +236,9 @@ it("exposes bounded optional resolveDepth through MCP without requiring an open 
 	const client = await connectMcpClient(port);
 	const callFn = (resolveDepth?: unknown) =>
 		client.callTool({
-			name: "schema_json",
+			name: "schema",
 			arguments: {
+				format: "json",
 				id: "resolution.HttpRoot",
 				...(resolveDepth === undefined
 					? {}

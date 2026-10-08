@@ -298,8 +298,9 @@ it("selects a newly created manual Default Line and reports the previous selecti
 		true,
 	]);
 	const canonical = await client.callTool({
-		name: "item_json",
+		name: "item_read",
 		arguments: {
+			format: "json",
 			itemUid: "forge",
 		},
 	});

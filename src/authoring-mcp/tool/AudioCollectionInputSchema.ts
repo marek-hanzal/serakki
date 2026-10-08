@@ -1,8 +1,12 @@
 import { z } from "zod";
 
-/** Shared read parameters for the two typed audio libraries. */
+/** Typed audio library selection, pagination and fuzzy search. */
 export const AudioCollectionInputSchema = z
 	.object({
+		type: z.enum([
+			"music",
+			"sfx",
+		]),
 		page: z.number().int().min(1).default(1).describe("One-based page number."),
 		limit: z.number().int().min(1).max(100).default(25).describe("Maximum resources per page."),
 		query: z

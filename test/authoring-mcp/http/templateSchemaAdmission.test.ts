@@ -71,8 +71,9 @@ const openProjectFn = async () => {
 	};
 	const schemaFn = async (id: string) => {
 		const result = await client.callTool({
-			name: "schema_json",
+			name: "schema",
 			arguments: {
+				format: "json",
 				id,
 				resolveDepth: 2,
 			},
@@ -93,7 +94,7 @@ const canonicalChecks = [
 	"distinct-template-cells",
 ];
 
-it("marks create geometry admission in real schema_json and rejects invalid inputs before publication", async () => {
+it("marks create geometry admission in real schema and rejects invalid inputs before publication", async () => {
 	const { client, readFn, schemaFn, notifyFn } = await openProjectFn();
 	const schema = await schemaFn("urn:serakki:schema:mcp:create-template-input");
 	expect(schema["x-serakki-canonical-validation"]).toEqual(canonicalChecks);

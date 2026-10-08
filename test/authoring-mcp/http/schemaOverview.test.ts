@@ -159,15 +159,12 @@ it("wires the text tool to the same catalog, Pointer selection and bounded refer
 		const { ownership, port } = await createMcpHarness();
 		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(port);
-		const tools = await client.listTools();
-		expect(tools.tools.find(({ name }) => name === "schema")?.inputSchema).toEqual(
-			tools.tools.find(({ name }) => name === "schema_json")?.inputSchema,
-		);
 		const readFn = (arguments_: Record<string, unknown>) =>
 			client.callTool({
 				name: "schema",
 				arguments: {
 					id: "overview.HttpRoot",
+					format: "text",
 					...arguments_,
 				},
 			});
@@ -194,6 +191,25 @@ it("wires the text tool to the same catalog, Pointer selection and bounded refer
 				}),
 			]),
 		);
+		const json = await readFn({
+			format: "json",
+			pointer: "/properties/value",
+			resolveDepth: 1,
+		});
+		expect(json.isError).not.toBe(true);
+		const jsonContent = json.content[0];
+		if (jsonContent?.type !== "text") throw new Error("Missing schema JSON.");
+		expect(JSON.parse(jsonContent.text)).toMatchObject({
+			type: "string",
+			minLength: 3,
+		});
+		expect(
+			(
+				await readFn({
+					format: undefined,
+				})
+			).isError,
+		).toBe(true);
 		expect(
 			(
 				await readFn({

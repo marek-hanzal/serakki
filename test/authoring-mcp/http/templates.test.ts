@@ -160,8 +160,9 @@ it("authors one template through HTTP without replacing other templates or start
 		],
 	});
 	const config = await client.callTool({
-		name: "template_json",
+		name: "template_read",
 		arguments: {
+			format: "json",
 			templateUid: template.uid,
 		},
 	});
@@ -170,8 +171,9 @@ it("authors one template through HTTP without replacing other templates or start
 		template: canonical,
 	});
 	const detail = await client.callTool({
-		name: "template_detail",
+		name: "template_read",
 		arguments: {
+			format: "text",
 			templateUid: template.uid,
 		},
 	});
@@ -349,8 +351,9 @@ it("reports start and nested outcome deletion blockers without removing referenc
 		],
 	]) {
 		const detail = await client.callTool({
-			name: "template_detail",
+			name: "template_read",
 			arguments: {
+				format: "text",
 				templateUid,
 			},
 		});

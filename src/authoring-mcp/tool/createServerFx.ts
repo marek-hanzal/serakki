@@ -129,32 +129,27 @@ const LineStatusInputSchema = z
 			"One live Board item instance whose manual lines and queue state should be inspected.",
 	});
 
-const ItemDetailInputSchema = z
+const ItemReadInputSchema = z
 	.object({
 		itemUid: IdSchema.describe("The exact item UID returned by item_collection."),
+		format: z.enum([
+			"text",
+			"json",
+		]),
 	})
 	.strict()
 	.meta({
-		$id: "urn:serakki:schema:mcp:item-detail-input",
-		title: "Item detail tool input",
-		description: "The identity of the item whose simplified detail is requested.",
-	});
-
-const ItemJsonInputSchema = z
-	.object({
-		itemUid: IdSchema.describe("The exact item UID returned by item_collection."),
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:item-json-input",
-		title: "Item configuration tool input",
-		description: "The identity of the item whose canonical configuration is requested.",
+		$id: "urn:serakki:schema:mcp:item-read-input",
+		title: "Item read tool input",
+		description: "Read an Item overview or its complete canonical configuration.",
 	});
 
 const ItemLineJsonInputSchema = z
 	.object({
 		itemUid: IdSchema.describe("The exact item UID returned by item_collection."),
-		lineUid: IdSchema.describe("The exact line UID returned by item_lines or item_json."),
+		lineUid: IdSchema.describe(
+			"The exact line UID returned by item_lines or item_read (format json).",
+		),
 	})
 	.strict()
 	.meta({
@@ -225,8 +220,12 @@ const ItemsJsonInputSchema = z
 		description: "Read canonical item configurations from one project snapshot and revision.",
 	});
 
-const SchemaJsonInputSchema = z
+const SchemaReadInputSchema = z
 	.object({
+		format: z.enum([
+			"text",
+			"json",
+		]),
 		pointer: z
 			.string()
 			.optional()
@@ -251,7 +250,7 @@ const SchemaJsonInputSchema = z
 	})
 	.strict()
 	.meta({
-		$id: "urn:serakki:schema:mcp:schema-json-input",
+		$id: "urn:serakki:schema:mcp:schema-read-input",
 		title: "Schema detail tool input",
 		description: "The exact registered schema identity to read.",
 	});
@@ -634,7 +633,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					},
 					{
 						instructions:
-							"Project tools target only the currently open Editor project. Use knowledge_search then knowledge excerpts/topics for documentation; read the relevant topic before non-trivial writes or Board execution. schema gives concise fields/constraints; schema_json gives exact shapes and registered references. Large write tools take serialized JSON input; their descriptions name the schema. Other arguments are direct objects. _json readers return one JSON document; other readers return text. Use exact discovered identities and fresh revision/timestamp guards. Saved authoring writes reset existing Board runtime; Notes do not. Board commands mutate ephemeral runtime.",
+							"Project tools target only the currently open Editor project. Use knowledge_search then knowledge excerpts/topics for documentation; read the relevant topic before non-trivial writes or Board execution. schema requires format text for concise fields/constraints or json for exact shapes and registered references. item_read and template_read also require format text or json. audio_collection requires type music or sfx. Large write tools take serialized JSON input; their descriptions name the schema. Other arguments are direct objects. Remaining _json readers return one JSON document; other readers without format return text. Use exact discovered identities and fresh revision/timestamp guards. Saved authoring writes reset existing Board runtime; Notes do not. Board commands mutate ephemeral runtime.",
 					},
 				);
 				const readProjectFx = () => readCurrentProjectFx(readProjectContextFn);
@@ -942,32 +941,22 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read concise registered-schema text by exact id, optional RFC 6901 pointer and resolveDepth 0–2. Shows fields, defaults, constraints and conditions; required/optional labels are local to each object. Fragments omit parent constraints. Use schema_json for exact JSON; source/output each capped at 64 KiB. No open project needed.",
-						inputSchema: createCatalogInputSchemaFn(SchemaJsonInputSchema),
+							"Read a registered schema by exact id as text fields/constraints or exact compact JSON. Required format: text or json. Optional RFC 6901 pointer selects before resolveDepth 0–2 expansion; fragments omit parent constraints and text required/optional labels are local. Remaining refs retain identity. Invalid paths or source/output above 64 KiB fail; narrow pointer/depth. No open project needed.",
+						inputSchema: createCatalogInputSchemaFn(SchemaReadInputSchema),
 					},
-					async ({ id, resolveDepth, pointer }) =>
+					async ({ id, resolveDepth, pointer, format }) =>
 						runToolFn(
-							readSchemaDetailTextFx(schemas, id, resolveDepth, pointer, "text"),
+							readSchemaDetailTextFx(schemas, id, resolveDepth, pointer, format),
 						),
 				);
-				server.registerTool(
-					"schema_json",
-					{
-						annotations: EditorToolAnnotations.readOnly,
-						description:
-							"Read exact registered JSON Schema by case-sensitive id. Optional RFC 6901 pointer selects before resolveDepth 0–2 expansion and never follows $ref; fragments omit parent constraints. Remaining refs stay visible, detached local refs keep resource identity. Invalid paths or output above 64 KiB fail; narrow pointer/depth. No open project needed.",
-						inputSchema: createCatalogInputSchemaFn(SchemaJsonInputSchema),
-					},
-					async ({ id, resolveDepth, pointer }) =>
-						runToolFn(readSchemaDetailTextFx(schemas, id, resolveDepth, pointer)),
-				);
+
 				{
 					const schemaId = resolveSchemaId(CreateItemInputSchema);
 					server.registerTool(
 						"create_item",
 						{
 							annotations: EditorToolAnnotations.create,
-							description: `Create a saved Item with generated Item/Line UIDs and Editor defaults. Supply serialized input matching schema ${JSON.stringify(schemaId)}; inspect with schema/schema_json. Lines omit uid; multiple authored Defaults reject the Item. See knowledge topic authoring.`,
+							description: `Create a saved Item with generated Item/Line UIDs and Editor defaults. Supply serialized input matching schema ${JSON.stringify(schemaId)}; inspect with schema. Lines omit uid; multiple authored Defaults reject the Item. See knowledge topic authoring.`,
 							inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 						},
 						async ({ input }) =>
@@ -994,7 +983,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						"edit_item",
 						{
 							annotations: EditorToolAnnotations.replace,
-							description: `Patch a saved Item using the revision from item_json. Top-level fields replace complete values; omitted fields stay and null clears optional fields. Preserve unchanged nested values. Supply serialized input matching schema ${JSON.stringify(schemaId)}; see schema/schema_json and knowledge topic authoring.`,
+							description: `Patch a saved Item using the revision from item_read (format json). Top-level fields replace complete values; omitted fields stay and null clears optional fields. Preserve unchanged nested values. Supply serialized input matching schema ${JSON.stringify(schemaId)}; see schema and knowledge topic authoring.`,
 							inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 						},
 						async ({ input }) =>
@@ -1064,7 +1053,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						name,
 						{
 							annotations,
-							description: `${description} Serialized input schema ${JSON.stringify(resolveSchemaId(schema))}; inspect with schema/schema_json.`,
+							description: `${description} Serialized input schema ${JSON.stringify(resolveSchemaId(schema))}; inspect with schema.`,
 							inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 						},
 						async ({ input }) => {
@@ -1093,7 +1082,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					"edit_item_lines",
 					{
 						annotations: EditorToolAnnotations.guardedReplace,
-						description: `Apply 1–20 create/replace/delete Line operations from one current project revision. Replacements are complete; preserve unchanged values and omit config uid. Transfer Default by clearing one and setting another. Invalid input/stale revision writes nothing; file commit is best-effort. Serialized input schema ${JSON.stringify(resolveSchemaId(EditItemLinesInputSchema))}; see schema/schema_json and knowledge topic authoring.`,
+						description: `Apply 1–20 create/replace/delete Line operations from one current project revision. Replacements are complete; preserve unchanged values and omit config uid. Transfer Default by clearing one and setting another. Invalid input/stale revision writes nothing; file commit is best-effort. Serialized input schema ${JSON.stringify(resolveSchemaId(EditItemLinesInputSchema))}; see schema and knowledge topic authoring.`,
 						inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 					},
 					async ({ input }) =>
@@ -1129,7 +1118,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.guardedReplace,
 						description:
-							"Reorder existing Lines using every line UID exactly once and the current project revision from item_json/items_json. Missing/unknown/duplicate IDs reject without a write. Changes only order.",
+							"Reorder existing Lines using every line UID exactly once and the current project revision from item_read (format json)/items_json. Missing/unknown/duplicate IDs reject without a write. Changes only order.",
 						inputSchema: createCatalogInputSchemaFn(ItemLineOrderInputSchema),
 					},
 					async (input) =>
@@ -1391,32 +1380,21 @@ export const createServerFx = Effect.fn("createServerFx")(
 					server,
 				});
 				server.registerTool(
-					"item_detail",
+					"item_read",
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read one Item identity, UI mode, description and current project revision. Use item_json for complete saved configuration.",
-						inputSchema: createCatalogInputSchemaFn(ItemDetailInputSchema),
+							"Read one Item with current revision. Required format: text for identity/UI/description overview; json for complete saved configuration. Read json before replacing structured fields and preserve unchanged nested values; use item_line_json for one Line.",
+						inputSchema: createCatalogInputSchemaFn(ItemReadInputSchema),
 					},
-					async ({ itemUid }) =>
+					async ({ itemUid, format }) =>
 						runToolFn(
 							readProjectFx().pipe(
-								Effect.flatMap((project) => readItemDetailTextFx(project, itemUid)),
-							),
-						),
-				);
-				server.registerTool(
-					"item_json",
-					{
-						annotations: EditorToolAnnotations.readOnly,
-						description:
-							"Read complete saved Item configuration and project revision before replacing structured fields. Preserve unchanged nested values; use item_line_json for one Line.",
-						inputSchema: createCatalogInputSchemaFn(ItemJsonInputSchema),
-					},
-					async ({ itemUid }) =>
-						runToolFn(
-							readProjectFx().pipe(
-								Effect.flatMap((project) => readItemJsonFx(project, itemUid)),
+								Effect.flatMap((project) =>
+									format === "json"
+										? readItemJsonFx(project, itemUid)
+										: readItemDetailTextFx(project, itemUid),
+								),
 							),
 						),
 				);

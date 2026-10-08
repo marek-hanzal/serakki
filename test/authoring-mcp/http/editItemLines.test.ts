@@ -274,8 +274,9 @@ it.each([
 		true,
 	]);
 	const canonical = await client.callTool({
-		name: "item_json",
+		name: "item_read",
 		arguments: {
+			format: "json",
 			itemUid: "forge",
 		},
 	});

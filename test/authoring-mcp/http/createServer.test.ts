@@ -37,7 +37,6 @@ describe("editor MCP server", () => {
 			"knowledge",
 			"knowledge_search",
 			"schema",
-			"schema_json",
 			"create_item",
 			"edit_item",
 			"create_item_line",
@@ -45,8 +44,7 @@ describe("editor MCP server", () => {
 			"delete_item_line",
 			"edit_item_lines",
 			"item_line_order",
-			"music_collection",
-			"sfx_collection",
+			"audio_collection",
 			"project_json",
 			"edit_project",
 			"edit_project_layout",
@@ -57,8 +55,7 @@ describe("editor MCP server", () => {
 			"item_delete_impact",
 			"delete_item",
 			"template_collection",
-			"template_detail",
-			"template_json",
+			"template_read",
 			"create_template",
 			"edit_template",
 			"edit_template_cells",
@@ -75,8 +72,7 @@ describe("editor MCP server", () => {
 			"create_note",
 			"edit_note",
 			"delete_note",
-			"item_detail",
-			"item_json",
+			"item_read",
 			"items_json",
 			"item_lines",
 			"item_lines_json",
@@ -181,17 +177,7 @@ describe("editor MCP server", () => {
 			.filter(({ name }) => !jsonInputToolNames.has(name))
 			.forEach(({ inputSchema, name }) => {
 				const expectedId = match(name)
-					.with("schema", () => "urn:serakki:schema:mcp:schema-json-input")
-					.with(
-						"template_detail",
-						"template_json",
-						() => "urn:serakki:schema:mcp:template-read-input",
-					)
-					.with(
-						"music_collection",
-						"sfx_collection",
-						() => "urn:serakki:schema:mcp:audio-collection-input",
-					)
+					.with("schema", () => "urn:serakki:schema:mcp:schema-read-input")
 					.otherwise(
 						(name) => `urn:serakki:schema:mcp:${name.replaceAll("_", "-")}-input`,
 					);

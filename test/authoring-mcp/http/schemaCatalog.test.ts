@@ -18,8 +18,9 @@ const registerFn = <Schema extends z.ZodType>(schema: Schema, id: string): Schem
 };
 const readFn = async (client: Client, resolveDepth: number) => {
 	const result = await client.callTool({
-		name: "schema_json",
+		name: "schema",
 		arguments: {
+			format: "json",
 			id: "catalog.Root",
 			resolveDepth,
 		},
@@ -88,8 +89,9 @@ it("keeps one catalog across HTTP requests while a new listener captures its own
 		"catalog.Late",
 	);
 	const missing = await firstClient.callTool({
-		name: "schema_json",
+		name: "schema",
 		arguments: {
+			format: "json",
 			id: "catalog.Missing",
 		},
 	});
@@ -115,8 +117,9 @@ it("keeps named Item references small when another bundle registers the same sch
 	];
 	const readSchemaFn = async (client: Client, id: string) => {
 		const result = await client.callTool({
-			name: "schema_json",
+			name: "schema",
 			arguments: {
+				format: "json",
 				id,
 				resolveDepth: 0,
 			},

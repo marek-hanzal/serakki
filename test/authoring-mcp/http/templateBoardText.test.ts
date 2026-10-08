@@ -126,8 +126,9 @@ it("renders canonical template coordinates with separate placement symbols, with
 	const results = new Map<string, string>();
 	for (const template of templates) {
 		const detail = await client.callTool({
-			name: "template_detail",
+			name: "template_read",
 			arguments: {
+				format: "text",
 				templateUid: template.uid,
 			},
 		});
@@ -142,8 +143,9 @@ it("renders canonical template coordinates with separate placement symbols, with
 		expect(text).toContain(`Free: ${template.width * template.height - template.board.length}`);
 		const canonical = toolJsonFn(
 			await client.callTool({
-				name: "template_json",
+				name: "template_read",
 				arguments: {
+					format: "json",
 					templateUid: template.uid,
 				},
 			}),

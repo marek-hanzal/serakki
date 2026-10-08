@@ -94,7 +94,7 @@ Hint: Interval, Lifetime
 
 # Cookbook: concrete compound behavior
 
-The JavaScript fragments below are authoring values, rather than tool calls. Bind symbolic UIDs from current project reads, then insert the values with a revision-guarded `edit_item` or UID-free Line mutation. For saved write examples, request `knowledge({ topic: 'authoring' })`. Read each named schema through `schema_json` before adapting a fragment.
+The JavaScript fragments below are authoring values, rather than tool calls. Bind symbolic UIDs from current project reads, then insert the values with a revision-guarded `edit_item` or UID-free Line mutation. For saved write examples, request `knowledge({ topic: 'authoring' })`. Read each named schema through `schema({ format: "json" })` before adapting a fragment.
 
 ## Weighted single movement or one/two sequential hops
 

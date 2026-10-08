@@ -197,8 +197,9 @@ it("chains exact spawn identities and preserves each step's runtime before Tick 
 		],
 	});
 	const schema = await client.callTool({
-		name: "schema_json",
+		name: "schema",
 		arguments: {
+			format: "json",
 			id: "BoardCommandStepSchema",
 		},
 	});

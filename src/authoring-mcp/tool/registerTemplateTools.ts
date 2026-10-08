@@ -38,6 +38,10 @@ const TemplateCollectionInputSchema = z
 	});
 const TemplateReadInputSchema = z
 	.object({
+		format: z.enum([
+			"text",
+			"json",
+		]),
 		templateUid: IdSchema,
 	})
 	.strict()
@@ -125,7 +129,7 @@ const readBoardTextFn = (template: TemplateSchema.Type, project: Project): strin
 	const maxMapCells = 10000;
 	if (total > maxMapCells) {
 		text.push(
-			`Board map omitted: ${total} cells exceeds the ${maxMapCells}-cell rendering limit. No partial map is shown; all placements are listed below. Read template_json for canonical coordinates.`,
+			`Board map omitted: ${total} cells exceeds the ${maxMapCells}-cell rendering limit. No partial map is shown; all placements are listed below. Read template_read (format json) for canonical coordinates.`,
 		);
 	} else {
 		const cells = new Map(
@@ -220,7 +224,7 @@ export const registerTemplateToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.readOnly,
 			description:
-				"Find Template UIDs, titles, dimensions, placement counts and revision. Cells/blockers: template_detail; complete JSON: template_json.",
+				"Find Template UIDs, titles, dimensions, placement counts and revision. Cells/blockers: template_read (format text); complete JSON: template_read (format json).",
 			inputSchema: createCatalogInputSchemaFn(TemplateCollectionInputSchema),
 		},
 		async (input) =>
@@ -229,40 +233,27 @@ export const registerTemplateToolsFn = ({
 			),
 	);
 	server.registerTool(
-		"template_detail",
+		"template_read",
 		{
 			annotations: EditorToolAnnotations.readOnly,
 			description:
-				"Read a Template map, occupied/free cells, placement identities, deletion blockers and revision as text. Large maps are explicitly omitted; placements remain listed. Workflow: knowledge authoring.",
+				"Read one Template with current revision. Required format: text for map, occupied/free cells, placement identities and deletion blockers; json for complete {revision,template}. Large text maps are explicitly omitted; all placements remain. Read json before whole-board replacement and preserve unchanged cells; prefer edit_template_cells for local changes. Workflow: knowledge authoring.",
 			inputSchema: createCatalogInputSchemaFn(TemplateReadInputSchema),
 		},
-		async ({ templateUid }) =>
-			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) => readDetailTextFx(project, templateUid)),
-				),
-			),
-	);
-	server.registerTool(
-		"template_json",
-		{
-			annotations: EditorToolAnnotations.readOnly,
-			description:
-				"Read complete JSON {revision, template} before whole-board replacement. Preserve unchanged cells; prefer edit_template_cells for local changes.",
-			inputSchema: createCatalogInputSchemaFn(TemplateReadInputSchema),
-		},
-		async ({ templateUid }) =>
+		async ({ templateUid, format }) =>
 			runToolFn(
 				readProjectFx().pipe(
 					Effect.flatMap((project) =>
-						readTemplateFx(project, templateUid).pipe(
-							Effect.map((template) =>
-								JSON.stringify({
-									revision: project.revision,
-									template,
-								}),
-							),
-						),
+						format === "text"
+							? readDetailTextFx(project, templateUid)
+							: readTemplateFx(project, templateUid).pipe(
+									Effect.map((template) =>
+										JSON.stringify({
+											revision: project.revision,
+											template,
+										}),
+									),
+								),
 					),
 				),
 			),
@@ -290,7 +281,7 @@ export const registerTemplateToolsFn = ({
 		"edit_template",
 		{
 			annotations: EditorToolAnnotations.guardedReplace,
-			description: `Patch a Template at revision from template_json; board replaces all cells, omitted fields stay unchanged. Shrinking rejects stranded cells. Serialized input schema: ${JSON.stringify(resolveSchemaId(EditTemplateInputSchema))} via schema; workflow: knowledge authoring.`,
+			description: `Patch a Template at revision from template_read (format json); board replaces all cells, omitted fields stay unchanged. Shrinking rejects stranded cells. Serialized input schema: ${JSON.stringify(resolveSchemaId(EditTemplateInputSchema))} via schema; workflow: knowledge authoring.`,
 			inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -329,7 +320,7 @@ export const registerTemplateToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.guardedReplace,
 			description:
-				"Delete an unreferenced Template at revision from template_detail. Start assignments, Template outcomes and Inventory destinations block deletion; no cascade or reassignment.",
+				"Delete an unreferenced Template at revision from template_read (format text). Start assignments, Template outcomes and Inventory destinations block deletion; no cascade or reassignment.",
 			inputSchema: createCatalogInputSchemaFn(DeleteTemplateInputSchema),
 		},
 		async (input) =>

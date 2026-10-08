@@ -238,8 +238,9 @@ it("discovers authored lines in order and accepts a lightweight detail revision 
 	});
 
 	const detail = await client.callTool({
-		name: "item_detail",
+		name: "item_read",
 		arguments: {
+			format: "text",
 			itemUid: "tool",
 		},
 	});

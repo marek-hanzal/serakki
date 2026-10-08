@@ -35,12 +35,12 @@ export const EditProjectInputSchema = z
 				music: GameConfigSchema.shape.music
 					.nullable()
 					.describe(
-						"Complete Music playlist replacement using music_collection UIDs; null removes the playlist configuration.",
+						"Complete Music playlist replacement using audio_collection (type music) UIDs; null removes the playlist configuration.",
 					),
 				sfx: GameConfigSchema.shape.sfx
 					.nullable()
 					.describe(
-						"Complete SFX event assignment replacement using sfx_collection UIDs; null removes every assignment.",
+						"Complete SFX event assignment replacement using audio_collection (type sfx) UIDs; null removes every assignment.",
 					),
 				templates: GameConfigSchema.shape.templates,
 				start: StartSchema.optional().describe(

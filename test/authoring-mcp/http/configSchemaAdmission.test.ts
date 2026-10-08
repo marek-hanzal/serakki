@@ -23,8 +23,9 @@ const openSchemaFn = async (id: string) => {
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const result = await client.callTool({
-		name: "schema_json",
+		name: "schema",
 		arguments: {
+			format: "json",
 			id,
 			resolveDepth: 2,
 		},

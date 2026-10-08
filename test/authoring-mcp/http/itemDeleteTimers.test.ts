@@ -96,13 +96,14 @@ it("previews exact Lifetime rule removal through public MCP reads and delete", a
 	const client = await connectMcpClient(port);
 	const readItemFn = async (itemUid: string) => {
 		const result = await client.callTool({
-			name: "item_json",
+			name: "item_read",
 			arguments: {
+				format: "json",
 				itemUid,
 			},
 		});
 		const content = result.content[0];
-		if (content?.type !== "text") throw new Error(`Missing item_json for ${itemUid}.`);
+		if (content?.type !== "text") throw new Error(`Missing item_read for ${itemUid}.`);
 		return z
 			.object({
 				revision: z.number(),
@@ -180,8 +181,9 @@ it("previews exact Lifetime rule removal through public MCP reads and delete", a
 		},
 	});
 	const missing = await client.callTool({
-		name: "item_json",
+		name: "item_read",
 		arguments: {
+			format: "json",
 			itemUid: "marker",
 		},
 	});

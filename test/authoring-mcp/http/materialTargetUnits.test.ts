@@ -142,8 +142,9 @@ it("rejects a Units input without complete explicit payment across item and line
 	if (before === null) throw new Error("Missing fixture project.");
 	const line = readLineAuthoringFn(first);
 	const canonicalBefore = await client.callTool({
-		name: "item_json",
+		name: "item_read",
 		arguments: {
+			format: "json",
 			itemUid: "owner",
 		},
 	});
@@ -270,8 +271,9 @@ it("rejects a Units input without complete explicit payment across item and line
 	});
 	expect(await readFn()).toEqual(before);
 	const canonicalAfter = await client.callTool({
-		name: "item_json",
+		name: "item_read",
 		arguments: {
+			format: "json",
 			itemUid: "owner",
 		},
 	});
@@ -588,8 +590,9 @@ it("keeps separate Material, self Units and target Units inputs readable and pro
 	});
 	expect(added.isError).not.toBe(true);
 	const canonical = await client.callTool({
-		name: "item_json",
+		name: "item_read",
 		arguments: {
+			format: "json",
 			itemUid: "owner",
 		},
 	});
@@ -617,8 +620,9 @@ it("keeps separate Material, self Units and target Units inputs readable and pro
 		],
 	]);
 	const newItem = await client.callTool({
-		name: "item_json",
+		name: "item_read",
 		arguments: {
+			format: "json",
 			itemUid: createdUid,
 		},
 	});

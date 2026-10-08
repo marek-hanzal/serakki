@@ -243,8 +243,9 @@ it("explains invalid create_item lines without persisting a candidate or changin
 	);
 	expect(implicitManualItem?.lines[0]?.trigger).toBe("manual");
 	const canonicalRead = await client.callTool({
-		name: "item_json",
+		name: "item_read",
 		arguments: {
+			format: "json",
 			itemUid: implicitManualItem!.uid,
 		},
 	});
