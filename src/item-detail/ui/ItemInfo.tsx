@@ -7,6 +7,7 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { Markdown } from "~/ui/ui/Markdown";
+import { Scrollable } from "~/ui/ui/Scrollable";
 
 interface ItemInfoProps {
 	readonly detail: useItemDetailSceneController.Detail;
@@ -181,9 +182,14 @@ export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
 						{stale ? ` · ${translator.textFn("Gone")}` : null}
 					</h2>
 					{detail.description ? (
-						<Markdown className="min-w-0 break-words text-base leading-relaxed text-foreground">
-							{detail.description}
-						</Markdown>
+						<Scrollable
+							className="max-h-80 pr-3"
+							data-ui="ItemInfoDescription"
+						>
+							<Markdown className="min-w-0 break-words text-base leading-relaxed text-foreground">
+								{detail.description}
+							</Markdown>
+						</Scrollable>
 					) : null}
 
 					{!simple && !stale && lifetimeProgress !== null ? (
