@@ -11,23 +11,6 @@ import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorRes
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { useFuseSearch } from "~/ui/ui/useFuseSearch";
 
-const importEditorAudioAtom = RendererCommandRuntime.fn(
-	({
-		files,
-		projectId,
-		type,
-	}: {
-		readonly files: ReadonlyArray<File>;
-		readonly projectId: string;
-		readonly type: useEditorAudioResourceManagerController.ResourceType;
-	}) =>
-		importEditorResourcesFx({
-			files,
-			projectId,
-			type,
-		}),
-).pipe(Atom.withLabel("EditorAudioImport"), Atom.setIdleTTL(0));
-
 export namespace useEditorAudioResourceManagerController {
 	export type ResourceType = "music" | "sfx";
 
@@ -55,6 +38,21 @@ export const useEditorAudioResourceManagerController = ({
 }: useEditorAudioResourceManagerController.Props): useEditorAudioResourceManagerController.Output => {
 	const project = useEditorProject();
 	const filesInputRef = useRef<HTMLInputElement>(null);
+	// Presentation belongs to this library; admitted persistence keeps its Effect-owned lifetime.
+	const importEditorAudioAtom = useMemo(
+		() =>
+			RendererCommandRuntime.fn(({ files }: Pick<importEditorResourcesFx.Props, "files">) =>
+				importEditorResourcesFx({
+					files,
+					projectId: project.projectId,
+					type,
+				}),
+			).pipe(Atom.withLabel("EditorAudioImport"), Atom.setIdleTTL(0)),
+		[
+			project.projectId,
+			type,
+		],
+	);
 	const importResult = useAtomValue(importEditorAudioAtom);
 	const importResourcesFn = useAtomSet(importEditorAudioAtom);
 	const [query, setQueryFn] = useState("");
@@ -117,8 +115,6 @@ export const useEditorAudioResourceManagerController = ({
 		if (files.length === 0) return;
 		importResourcesFn({
 			files,
-			projectId: project.projectId,
-			type,
 		});
 	};
 

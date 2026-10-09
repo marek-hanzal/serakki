@@ -175,8 +175,6 @@ describe("useEditorAudioResourceManagerController", () => {
 			files: [
 				file,
 			],
-			projectId: "project-one",
-			type: "sfx",
 		});
 		expect(input.value).toBe("");
 

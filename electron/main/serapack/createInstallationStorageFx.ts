@@ -261,6 +261,8 @@ export const createInstallationStorageFx = Effect.fn("createInstallationStorageF
 					return yield* Effect.fail(
 						new Error("Installation lease identity does not match."),
 					);
+				// Retirement failure must reject before publishing a lease the caller cannot release.
+				yield* clearRetirementFx(target);
 				const id = yield* Effect.sync(randomUUID);
 				const next = new Map(leases).set(id, {
 					consumerId,
@@ -271,7 +273,6 @@ export const createInstallationStorageFx = Effect.fn("createInstallationStorageF
 					consumerId,
 					path,
 				});
-				yield* clearRetirementFx(target);
 				return id;
 			}),
 		);

@@ -20,9 +20,11 @@ const fault = vi.hoisted(() => {
 	const state: {
 		partial: boolean;
 		waitFn: (() => Promise<void>) | undefined;
+		unlinkRetirementOnce: boolean;
 	} = {
 		partial: false,
 		waitFn: undefined,
+		unlinkRetirementOnce: false,
 	};
 	return state;
 });
@@ -30,6 +32,15 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("node:fs/promises")>();
 	return {
 		...actual,
+		unlink: async (...args: Parameters<typeof actual.unlink>) => {
+			if (fault.unlinkRetirementOnce && String(args[0]).endsWith(".retired-at")) {
+				fault.unlinkRetirementOnce = false;
+				throw Object.assign(new Error("Synthetic retirement unlink failure."), {
+					code: "EACCES",
+				});
+			}
+			return actual.unlink(...args);
+		},
 		rm: async (...args: Parameters<typeof actual.rm>) => {
 			if (String(args[0]).includes(".reclaim-")) {
 				if (fault.waitFn !== undefined) await fault.waitFn();
@@ -57,6 +68,7 @@ beforeEach(async () => {
 afterEach(async () => {
 	fault.partial = false;
 	fault.waitFn = undefined;
+	fault.unlinkRetirementOnce = false;
 	await Effect.runPromise(storage.closeFx());
 	await rm(root, {
 		recursive: true,
@@ -65,6 +77,34 @@ afterEach(async () => {
 });
 
 describe("installation retirement failure boundaries", () => {
+	it("publishes no lease after a failed retirement unlink and reclaims after retry and release", async () => {
+		const path = await writeInstallationFn(root, oldHash, 0);
+		fault.unlinkRetirementOnce = true;
+		await expect(
+			Effect.runPromise(storage.pinFx("renderer-a", packageId, oldHash)),
+		).rejects.toThrow("Synthetic retirement unlink failure.");
+		const markerName = (await readdir(join(root, ".owners")))[0];
+		if (markerName === undefined) throw new Error("Expected process lease marker.");
+		expect(JSON.parse(await readFile(join(root, ".owners", markerName), "utf8"))).toEqual({
+			pid: process.pid,
+			paths: [],
+		});
+		expect(await readFile(join(path, ".retired-at"), "utf8")).toBe("0");
+
+		const lease = await Effect.runPromise(storage.pinFx("renderer-a", packageId, oldHash));
+		await expect(readFile(join(path, ".retired-at"))).rejects.toBeDefined();
+		await Effect.runPromise(
+			storage.releaseFx("renderer-a", [
+				lease,
+			]),
+		);
+		await Effect.runPromise(atTimeFx(storage.runMaintenanceFx(), 2 * dayMs));
+		expect(await readFile(join(path, ".retired-at"), "utf8")).toBe(String(2 * dayMs));
+		const reclaimed = await Effect.runPromise(atTimeFx(storage.runMaintenanceFx(), 3 * dayMs));
+		expect(reclaimed.removed).toBe(1);
+		expect(await existsFn(path)).toBe(false);
+	});
+
 	it("retries a partially deleted installation through its reserved quarantine identity", async () => {
 		const path = await writeInstallationFn(root, oldHash, 0);
 		fault.partial = true;
