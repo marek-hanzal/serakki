@@ -1,0 +1,148 @@
+import { Effect } from "effect";
+import {
+	inventoryStateFn,
+	inventoryTestConfigFn,
+	mergeInventoryItemsFx,
+} from "~test/space/support/inventoryTestConfig";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
+import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { LineSchema } from "~/production-line/schema/LineSchema";
+
+const materialLineFn = (uid: string, itemUid: string) =>
+	LineSchema.parse({
+		uid,
+		title: uid,
+		description: uid,
+		runtimeMs: 1000,
+		rules: [],
+		input: [
+			{
+				type: "materials",
+				mode: "consume",
+				query: {
+					distance: "far",
+					selector: {
+						type: "item",
+						itemUid,
+					},
+				},
+				quantity: {
+					min: 1,
+					max: 1,
+				},
+			},
+		],
+	});
+
+export const returningInventoryConfigFn = (expires = false) => {
+	const config = inventoryTestConfigFn();
+	config.items.token!.lines = [
+		materialLineFn("work", "upgrade"),
+	];
+	config.items.upgrade!.lines = [
+		materialLineFn("hold", "token"),
+	];
+	config.items.upgrade!.units = {
+		amount: 5,
+	};
+	if (expires)
+		config.items.warehouse!.lifetime = {
+			durationMs: 100,
+			enable: true,
+			rules: [],
+		};
+	return config;
+};
+
+export const returningInventoryStateFn = () => {
+	const state = inventoryStateFn([
+		{
+			id: "first",
+			itemUid: "warehouse",
+			x: 0,
+		},
+		{
+			id: "producer",
+			itemUid: "token",
+			x: 1,
+		},
+		{
+			id: "material",
+			itemUid: "upgrade",
+			x: 2,
+		},
+	]);
+	const material = state.items.find(({ id }) => id === "material")!;
+	material.remainingUnits = 3;
+	material.mergeSequence = 4;
+	material.inventories = {
+		room: 20001,
+	};
+	state.templateUidBySpace = {
+		20001: "room",
+		20002: "room",
+	};
+	state.defaultLineByOwnerItemId = {
+		material: "hold",
+	};
+	state.items.push(
+		{
+			id: "buffered-child",
+			itemUid: "token",
+			location: {
+				scope: "input",
+				ownerItemId: "material",
+				lineUid: "hold",
+				inputIndex: 0,
+			},
+			inventories: {
+				room: 20002,
+			},
+		},
+		{
+			id: "room-content",
+			itemUid: "token",
+			location: {
+				scope: "board",
+				space: 20001,
+				position: {
+					x: 0,
+					y: 0,
+				},
+			},
+		},
+		{
+			id: "nested-content",
+			itemUid: "token",
+			location: {
+				scope: "board",
+				space: 20002,
+				position: {
+					x: 0,
+					y: 0,
+				},
+			},
+		},
+	);
+	return state;
+};
+
+export const prepareReturningInventoryMaterialFx = Effect.gen(function* () {
+	yield* enqueueLineFx({
+		ownerItemId: "producer",
+		lineUid: "work",
+	});
+	yield* autofillLineInputFx({
+		ownerItemId: "producer",
+		lineUid: "work",
+		inputIndex: 0,
+	});
+	yield* mergeInventoryItemsFx("producer", "first");
+	yield* clearItemJobQueueFx({
+		ownerItemId: "producer",
+		lineUid: "work",
+	});
+	return yield* readRuntimeFx();
+});

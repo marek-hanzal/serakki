@@ -5,6 +5,7 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import { readRuntimeOwnershipClosureFn } from "~/game-runtime/fn/readRuntimeOwnershipClosureFn";
 import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
 import { reconcileOutboundDeliveriesRuntimeFx } from "~/production-delivery/fx/reconcileOutboundDeliveriesRuntimeFx";
+import { settleItemDeliveryRuntimeFx } from "~/production-delivery/fx/settleItemDeliveryRuntimeFx";
 
 export namespace destroyInventoriesFx {
 	export interface Props {
@@ -19,7 +20,7 @@ export namespace destroyInventoriesFx {
 }
 
 /** Permanently destroys rooms owned by removed identities, including nested rooms and work.
- * This is destruction, never an expiry/return operation. Snapshot ancestry covers jobs
+ * Interior contents are discarded without lifecycle settlement. Snapshot ancestry covers jobs
  * already detached by completion while their material roots are still being consumed. */
 export const destroyInventoriesFx = Effect.fn("destroyInventoriesFx")(function* ({
 	removedItems,
@@ -95,9 +96,26 @@ export const destroyInventoriesFx = Effect.fn("destroyInventoriesFx")(function* 
 			),
 		),
 	};
+	let returnedRuntime = draft;
+	// A return origin can disappear while its remote home lease and complete identity survive.
+	// Compute the full destruction closure first so a destroyed home is never settled or revived.
+	for (const item of draft.items) {
+		const location = item.location;
+		if (
+			location.scope !== "delivery" ||
+			location.phase !== "returning" ||
+			!spaces.has(location.returnFrom.space)
+		)
+			continue;
+		[, returnedRuntime] = yield* settleItemDeliveryRuntimeFx({
+			itemId: item.id,
+			generation: location.generation,
+			runtime: returnedRuntime,
+		});
+	}
 	return {
 		runtime: yield* reconcileOutboundDeliveriesRuntimeFx({
-			runtime: draft,
+			runtime: returnedRuntime,
 		}),
 		removed,
 	} satisfies destroyInventoriesFx.Result;

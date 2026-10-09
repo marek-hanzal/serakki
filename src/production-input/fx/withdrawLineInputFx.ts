@@ -75,23 +75,21 @@ export const withdrawLineInputFx = Effect.fn("withdrawLineInputFx")(function* ({
 				(request) => request.ownerItemId !== ownerItemId || request.lineUid !== lineUid,
 			);
 			const clearedRequestCount = runtime.jobQueue.length - remainingRequests.length;
-			const nextRuntime =
-				clearedRequestCount === 0
-					? returned.runtime
-					: yield* reconcileOutboundDeliveriesRuntimeFx({
-							returnLineUidsByOwnerItemId: new Map([
-								[
-									ownerItemId,
-									new Set([
-										lineUid,
-									]),
-								],
-							]),
-							runtime: {
-								...returned.runtime,
-								jobQueue: remainingRequests,
-							},
-						});
+			// Targeted Autofill owns pending deliveries without creating queue intent.
+			const nextRuntime = yield* reconcileOutboundDeliveriesRuntimeFx({
+				returnLineUidsByOwnerItemId: new Map([
+					[
+						ownerItemId,
+						new Set([
+							lineUid,
+						]),
+					],
+				]),
+				runtime: {
+					...returned.runtime,
+					jobQueue: remainingRequests,
+				},
+			});
 
 			return [
 				{

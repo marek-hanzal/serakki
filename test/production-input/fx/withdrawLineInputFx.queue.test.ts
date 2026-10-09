@@ -2,13 +2,14 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
+import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
+import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readItemDetailQueueFx } from "~/item-detail-read/fx/readItemDetailQueueFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import {
 	sourceLocation,
@@ -112,25 +113,30 @@ describe("line input withdrawal queue contract", () => {
 		).toHaveLength(2);
 	});
 
-	it("returns an outbound autofill delivery when withdrawal cancels its queued line", () => {
+	it.each([
+		"queue",
+		"targeted",
+	])("returns exact Autofill identities after withdrawal from %s admission", (admission) => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
+				const target = {
+					ownerItemId,
+					lineUid,
+					inputIndex: 0,
+				};
 				yield* spawnItemFx({
 					id: ownerItemId,
 					itemUid: "workshop",
 					location: workshopLocation,
 				});
-				const buffered = yield* spawnItemFx({
+				yield* spawnItemFx({
 					id: "runtime:buffered-water",
 					itemUid: "water",
 					location: sourceLocation(1),
 				});
-				yield* bufferInputMaterialForTestFx({
-					ownerItemId,
-					lineUid,
-					inputIndex: 0,
-					sourceItemId: buffered.id,
-					sourceItemRevision: buffered.revision,
+				expect(yield* autofillLineInputFx(target)).toBe(1);
+				yield* runTickRuntimeByFx({
+					elapsedMs: 1_000,
 				});
 				for (let index = 2; index <= 3; index++) {
 					yield* spawnItemFx({
@@ -139,23 +145,27 @@ describe("line input withdrawal queue contract", () => {
 						location: sourceLocation(index),
 					});
 				}
-				yield* enqueueLineFx({
-					ownerItemId,
-					lineUid,
-				});
-				yield* runTickRuntimeByFx({
-					elapsedMs: 100,
-				});
+				if (admission === "queue") {
+					yield* enqueueLineFx(target);
+					yield* runTickRuntimeByFx({
+						elapsedMs: 100,
+					});
+				} else expect(yield* autofillLineInputFx(target)).toBe(2);
 				const outbound = yield* readRuntimeFx();
 				yield* withdrawLineInputFx({
-					ownerItemId,
-					lineUid,
-					inputIndex: 0,
+					...target,
 					amount: "one",
+				});
+				const after = yield* readRuntimeFx();
+				const withdrawal = yield* (yield* CommittedTransitionsFx).read;
+				yield* runTickRuntimeByFx({
+					elapsedMs: 1_000,
 				});
 				return {
 					outbound,
-					after: yield* readRuntimeFx(),
+					after,
+					withdrawal,
+					settled: yield* readRuntimeFx(),
 				};
 			}).pipe(
 				useGameFx({
@@ -164,12 +174,12 @@ describe("line input withdrawal queue contract", () => {
 			),
 		);
 
-		expect(result.outbound.jobQueue).toHaveLength(1);
+		expect(result.outbound.jobQueue).toHaveLength(admission === "queue" ? 1 : 0);
 		expect(
 			result.outbound.items.filter(
 				(item) => item.location.scope === "delivery" && item.location.phase === "outbound",
 			),
-		).not.toHaveLength(0);
+		).toHaveLength(2);
 		expect(result.after.jobQueue).toEqual([]);
 		expect(
 			result.after.items.filter(
@@ -180,6 +190,28 @@ describe("line input withdrawal queue contract", () => {
 			result.after.items.filter(
 				(item) => item.location.scope === "delivery" && item.location.phase === "returning",
 			),
-		).not.toHaveLength(0);
+		).toHaveLength(2);
+		expect(result.withdrawal.events.filter(({ type }) => type === "job-queue:cleared")).toEqual(
+			admission === "queue"
+				? [
+						expect.objectContaining({
+							ownerItemId,
+							clearedRequestCount: 1,
+						}),
+					]
+				: [],
+		);
+		for (const index of [
+			2,
+			3,
+		])
+			expect(
+				result.settled.items.find(({ id }) => id === `runtime:source-water:${index}`)
+					?.location,
+			).toEqual(sourceLocation(index));
+		expect(
+			result.settled.items.filter(({ location }) => location.scope === "input"),
+		).toHaveLength(0);
+		expect(result.settled.jobs).toHaveLength(0);
 	});
 });

@@ -105,6 +105,8 @@ Creation, item movement, outcomes, binding and history commit atomically; failur
 
 **Destroying the owner immediately destroys all its Inventory Spaces**, complete contents and work, recursively including Inventories owned by those contents. No interior refunds, completion or expiry outcomes run, and captured work cannot continue in the same Tick after destruction. The address is released for later allocation; old history never follows a recycled address.
 
+An already returning delivery whose home survives outside those rooms settles immediately at its leased home cell when its return origin is destroyed. It preserves the exact identity and passive owned state, without running terminal work. A delivery whose home is destroyed is discarded with that room's contents.
+
 If the viewed Space disappears, navigation falls back to a surviving Previous Space, otherwise the configured start space. Expiry and depletion cannot create an Inventory after their owner has died; that result is skipped. Outcomes anchored in a Space already destroyed by the settlement cannot recreate it. The final destruction rules also apply when owner removal follows Inventory creation in the same operation.
 
 Navigation is an ordinary `space` outcome. Portals use a default zero-duration production line and the same queue, input admission, rules, unit settlement and completion lifecycle as every other line. Player activation uses this ordinary line lifecycle. Item transport is authored independently as a receiver-owned Space merge.
@@ -210,7 +212,7 @@ It emits removal facts but runs no terminal lines, refunds, or replacement outco
 
 Neither mode remembers a historical Board cell. Each committed root retains its material input index so live requirements remain attributable. Job-owned material is inaccessible to generic mutations. A material input closes while its line runs.
 
-**Right-clicking a buffered material** in Item Detail withdraws one exact item identity through ordinary existing-item placement and cancels pending requests for that owner and line in the same transition. Other stored inputs stay buffered; outbound deliveries for the canceled line return. Committed job material cannot be withdrawn.
+**Right-clicking a buffered material** in Item Detail withdraws one exact item identity through ordinary existing-item placement and cancels pending requests for that owner and line in the same transition. Other stored inputs stay buffered; all outbound deliveries for that owner and line return, including targeted Autofill with no queued request. Committed job material cannot be withdrawn.
 
 **Left-clicking a material slot** requests targeted Autofill toward its maximum through the same source selection and delivery pipeline used by queue playback. It fills only that slot, accounts for buffered material and incoming claims, and creates no queue intent or job. The command rechecks an interactive Board owner, open lifetime and non-running line atomically; a full slot is a no-op and a partial slot retains the withdrawal action. This applies equally to consumed and reserved material. Items with a finite lifetime may enter material input and keep aging through input storage and active work.
 
