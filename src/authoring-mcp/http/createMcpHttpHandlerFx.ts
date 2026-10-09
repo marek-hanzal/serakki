@@ -1,4 +1,4 @@
-import type { ProjectRefreshResultSchema } from "~/authoring-mcp/schema/ProjectRefreshResultSchema";
+import type { EditorMcpProjectExecution } from "~/authoring-mcp/type/EditorMcpProjectExecution";
 import { createMcpDiagnosticHandlerFx } from "./createMcpDiagnosticHandlerFx";
 import { readArtworkPreviewFx } from "../fx/readArtworkPreviewFx";
 import { readArtworkAtlasFx } from "../fx/readArtworkAtlasFx";
@@ -15,8 +15,6 @@ import { Effect } from "effect";
 import { match } from "ts-pattern";
 
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
-import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 import type { RemoteHandler } from "../auth/createRemoteHandlerFx";
 import { createServerFx } from "../tool/createServerFx";
 
@@ -44,18 +42,11 @@ interface McpHttpHandlerOwnership {
 }
 
 export namespace createMcpHttpHandlerFx {
-	export interface Props {
+	export interface Props extends EditorMcpProjectExecution {
 		readonly writeMcpLogFx?: (
 			record: createMcpDiagnosticHandlerFx.Record,
 		) => Effect.Effect<void, unknown, never>;
 		readonly editor: EditorProjectServiceOwnership;
-		readonly refreshProjectFx?: (
-			projectId: string,
-		) => Effect.Effect<ProjectRefreshResultSchema.Type, unknown, never>;
-		readonly boardCommandFx: (
-			projectId: string,
-			commands: BoardCommandSchema.Type["commands"],
-		) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectContextFn: () => string | undefined;
 

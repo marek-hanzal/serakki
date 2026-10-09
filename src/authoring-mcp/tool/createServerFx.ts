@@ -1,4 +1,4 @@
-import type { ProjectRefreshResultSchema } from "~/authoring-mcp/schema/ProjectRefreshResultSchema";
+import type { EditorMcpProjectExecution } from "~/authoring-mcp/type/EditorMcpProjectExecution";
 import { createCatalogInputSchemaFn } from "./createCatalogInputSchemaFn";
 import { BoardCommandRequestFailureSchema } from "~/editor-board/schema/BoardCommandRequestFailureSchema";
 import { BoardCommandStepSchema } from "~/editor-board/schema/BoardCommandStepSchema";
@@ -482,7 +482,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 		refreshProjectFx,
 		writeDownloadDiagnosticFx,
 		runPromiseFn: runCallbackFn,
-	}: {
+	}: EditorMcpProjectExecution & {
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectContextFn: () => string | undefined;
 		readonly readPreviewFx: (
@@ -502,13 +502,6 @@ export const createServerFx = Effect.fn("createServerFx")(
 		};
 		readonly readPreviewOriginFn: (requestInfo: Request | undefined) => string | undefined;
 		readonly repository: OwnedEditorProjectRepository;
-		readonly refreshProjectFx?: (
-			projectId: string,
-		) => Effect.Effect<ProjectRefreshResultSchema.Type, unknown, never>;
-		readonly boardCommandFx: (
-			projectId: string,
-			commands: BoardCommandSchema.Type["commands"],
-		) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
 		readonly writeDownloadDiagnosticFx?: (body: string) => Effect.Effect<void, unknown, never>;
 
 		readonly runPromiseFn: <Value, Error>(

@@ -1,4 +1,4 @@
-import type { ProjectRefreshResultSchema } from "~/authoring-mcp/schema/ProjectRefreshResultSchema";
+import type { EditorMcpProjectExecution } from "~/authoring-mcp/type/EditorMcpProjectExecution";
 import type { createMcpDiagnosticHandlerFx } from "./createMcpDiagnosticHandlerFx";
 import { Effect, Exit, Semaphore } from "effect";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -9,8 +9,6 @@ import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOv
 import type { EditorMcpRemoteStatusSchema } from "~/authoring-mcp/schema/EditorMcpRemoteStatusSchema";
 import type { EditorMcpStatus } from "~/authoring-mcp/schema/EditorMcpStatusSchema";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
-import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 import { createRemoteHandlerFx } from "../auth/createRemoteHandlerFx";
 import type { McpStorage } from "../storage/McpStorage";
 import type { McpTunnel, McpTunnelSession } from "../tunnel/McpTunnel";
@@ -39,20 +37,13 @@ export interface ServerOwnership {
 }
 
 export namespace createEditorMcpOwnershipFx {
-	export interface Props {
+	export interface Props extends EditorMcpProjectExecution {
 		readonly port: number;
 		readonly checkRemoteFx?: (origin: URL) => Effect.Effect<void, unknown, never>;
 		readonly writeMcpLogFx?: (
 			record: createMcpDiagnosticHandlerFx.Record,
 		) => Effect.Effect<void, unknown, never>;
 		readonly editor: EditorProjectServiceOwnership;
-		readonly refreshProjectFx?: (
-			projectId: string,
-		) => Effect.Effect<ProjectRefreshResultSchema.Type, unknown, never>;
-		readonly boardCommandFx: (
-			projectId: string,
-			commands: BoardCommandSchema.Type["commands"],
-		) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
 		readonly notifyOverviewChangedFn: (overview: EditorMcpOverviewSchema.Type) => void;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly storage: McpStorage;

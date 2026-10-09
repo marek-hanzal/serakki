@@ -1,11 +1,9 @@
-import type { ProjectRefreshResultSchema } from "~/authoring-mcp/schema/ProjectRefreshResultSchema";
+import type { EditorMcpProjectExecution } from "~/authoring-mcp/type/EditorMcpProjectExecution";
 import type { createMcpDiagnosticHandlerFx } from "../http/createMcpDiagnosticHandlerFx";
 import { Effect, Exit, FiberSet, Scope } from "effect";
 
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
-import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 import {
 	createEditorMcpOwnershipFx,
 	type ServerOwnership,
@@ -14,7 +12,7 @@ import { createFilesystemEditorMcpStorageFx } from "../storage/createFilesystemE
 import { createNgrokEditorMcpTunnelFx } from "../tunnel/createNgrokEditorMcpTunnelFx";
 
 export namespace createFilesystemEditorMcpOwnershipFx {
-	export interface Props {
+	export interface Props extends EditorMcpProjectExecution {
 		readonly port: number;
 		readonly writeMcpLogFx?: (
 			record: createMcpDiagnosticHandlerFx.Record,
@@ -23,13 +21,6 @@ export namespace createFilesystemEditorMcpOwnershipFx {
 		readonly notifyOverviewChangedFn: (overview: EditorMcpOverviewSchema.Type) => void;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly root: string;
-		readonly refreshProjectFx?: (
-			projectId: string,
-		) => Effect.Effect<ProjectRefreshResultSchema.Type, unknown, never>;
-		readonly boardCommandFx: (
-			projectId: string,
-			commands: BoardCommandSchema.Type["commands"],
-		) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
 	}
 }
 
