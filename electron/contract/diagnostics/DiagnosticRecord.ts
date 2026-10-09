@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const diagnosticRecordLengthLimit = 65_536;
+
 export type DiagnosticValue =
 	| null
 	| boolean
@@ -36,7 +38,7 @@ export const DiagnosticRecordSchema = z
 		data: z.record(z.string().max(100), DiagnosticValueSchema).optional(),
 	})
 	.strict()
-	.refine((record) => JSON.stringify(record).length <= 65_536, {
+	.refine((record) => JSON.stringify(record).length <= diagnosticRecordLengthLimit, {
 		message: "Diagnostic record exceeds 64 KiB.",
 	});
 

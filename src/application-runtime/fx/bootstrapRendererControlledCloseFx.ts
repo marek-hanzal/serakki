@@ -100,6 +100,13 @@ export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererCo
 						SerapackCatalog.pipe(Effect.flatMap((catalog) => catalog.awaitIdleFx)),
 					);
 				};
+				const requestEditorLeaveFn = async () => {
+					if (!(await rendererRuntime.runPromise(requestEditorLeaveFx))) {
+						throw new Error(
+							"Native close was canceled because the editor has unsaved changes.",
+						);
+					}
+				};
 
 				yield* Effect.acquireRelease(
 					Effect.sync(() =>
@@ -116,13 +123,19 @@ export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererCo
 							}
 							const resource = exit.value;
 							if (resource === null) {
-								if (!(await rendererRuntime.runPromise(requestEditorLeaveFx))) {
-									throw new Error(
-										"Native close was canceled because the editor has unsaved changes.",
+								await requestEditorLeaveFn();
+								while (true) {
+									await awaitEditorOperationsFn();
+									const hasDrafts = await rendererRuntime.runPromise(
+										Effect.map(EditorUnsavedChanges, (owner) => {
+											owner.refreshFn();
+											return owner.getSnapshotFn().hasDirtySession;
+										}),
 									);
+									if (!hasDrafts) return;
+									// A late Save or another import requires a new idle pass before the final draft check.
+									await requestEditorLeaveFn();
 								}
-								await awaitEditorOperationsFn();
-								return;
 							}
 							await awaitEditorOperationsFn();
 							exitPresentationRequired = true;

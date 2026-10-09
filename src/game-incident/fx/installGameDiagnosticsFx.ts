@@ -20,6 +20,7 @@ import {
 	readGameDiagnosticTransitionSignatureFn,
 } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
 import { readGameDiagnosticRuntimeFn } from "~/game-incident/fn/readGameDiagnosticRuntimeFn";
+import { readGameDiagnosticRecordFn } from "~/game-incident/fn/readGameDiagnosticRecordFn";
 import type { GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistorySchema";
 import type { GameDiagnosticFailure } from "~/game-incident/type/GameDiagnosticFailure";
 import type { GameIncidentReport } from "~/game-incident/type/GameIncidentReport";
@@ -55,8 +56,6 @@ export namespace installGameDiagnosticsFx {
 
 const fatalStateDiagnosticLengthLimit = 14 * 1_024;
 const fatalErrorDiagnosticLengthLimit = 24 * 1_024;
-// Together with the history's 48 KiB budget, leave room for the 64 KiB record envelope.
-const transitionEventTypesDiagnosticLengthLimit = 4 * 1_024;
 
 export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(function* (
 	props: installGameDiagnosticsFx.Props,
@@ -142,28 +141,12 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 			});
 			previousObservedAtMs = observedAtMs;
 			totalHistoryEntries += 1;
-			const diagnosticEntry = toDiagnosticValueResultFn(entry);
-			const eventTypes = toDiagnosticValueResultFn(
-				transition.events.map((event) => event.type),
-				transitionEventTypesDiagnosticLengthLimit,
-			);
-			const record = {
-				category: [
-					"game",
-					"transition",
-				],
-				event: "runtime-committed",
-				level: "info",
+			const record = readGameDiagnosticRecordFn({
+				type: "transition",
 				sessionId,
-				data: {
-					sequence: transition.sequence,
-					eventCount: transition.events.length,
-					eventTypes: eventTypes.value,
-					eventTypesTruncated: eventTypes.truncated,
-					history: diagnosticEntry.value,
-					historyTruncated: entry.truncated || diagnosticEntry.truncated,
-				},
-			} satisfies DiagnosticRecord;
+				history: entry,
+				eventTypes: transition.events.map((event) => event.type),
+			});
 			transitionHistory.push(entry);
 			if (transitionHistory.length > GAME_DIAGNOSTIC_HISTORY_LIMIT) {
 				transitionHistory.splice(
@@ -242,25 +225,13 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 				},
 				fatalStateDiagnosticLengthLimit,
 			);
-			const fatalRecord = {
-				category: [
-					"game",
-					"fatal",
-				],
-				event: "session-failed",
-				level: "fatal",
+			const fatalRecord = readGameDiagnosticRecordFn({
+				type: "fatal",
 				sessionId,
-				data: {
-					source: failure.source,
-					error: failure.error,
-					errorTruncated: failure.errorTruncated,
-					sequence: transition.sequence,
-					lastCommitted: lastCommitted.value,
-					lastCommittedTruncated: lastCommitted.truncated,
-					relatedItems: toDiagnosticValueFn(failure.relatedItems),
-					relatedItemsTruncated: failure.relatedItemsTruncated,
-				},
-			} satisfies DiagnosticRecord;
+				failure,
+				lastCommitted: lastCommitted.value,
+				lastCommittedTruncated: lastCommitted.truncated,
+			});
 			runRendererEffectFn(writeRecordFx(fatalRecord));
 			// Board sessions have project identity and logs, but no installed package to archive.
 			if (!("serapack" in props)) return;
