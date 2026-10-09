@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { Equal } from "effect";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
-import { Factory, Info, Star } from "lucide-react";
+import { Info, Star } from "lucide-react";
 import { useCallback } from "react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
@@ -19,7 +19,6 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { LinkButton } from "~/ui/ui/LinkButton";
-import { Status } from "~/ui/ui/Status";
 import { ItemLineWorkControls } from "~/item-detail/ui/ItemLineWorkControls";
 import { ItemProductionRow } from "~/item-detail/ui/ItemProductionRow";
 
@@ -282,20 +281,7 @@ export const ItemLines = ({
 						status={statuses.find((status) => status.lineUid === line.uid)}
 					/>
 				))}
-				{lines.length === 0 ? (
-					<motion.div
-						key="empty"
-						{...linePresenceMotion}
-						className="overflow-hidden"
-					>
-						<Status
-							icon={Factory}
-							title={translator.textFn("Nothing to make right now.")}
-							variant="flat"
-							size="large"
-						/>
-					</motion.div>
-				) : (
+				{lines.length > 0 ? (
 					<motion.div
 						key="end"
 						{...linePresenceMotion}
@@ -307,7 +293,7 @@ export const ItemLines = ({
 							</SectionEnd>
 						</div>
 					</motion.div>
-				)}
+				) : null}
 			</AnimatePresence>
 		</section>
 	);
