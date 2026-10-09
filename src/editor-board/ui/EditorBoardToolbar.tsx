@@ -53,7 +53,7 @@ const BoardGameplayControls = ({
 				<Tx label="Reset" />
 			</LinkButton>
 			<div
-				className="mr-2 w-64 shrink-0"
+				className="mr-2 w-128 shrink-0"
 				data-ui="EditorBoardTemplate"
 			>
 				<TemplateSelector
