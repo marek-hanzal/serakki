@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "h9uwyzu7qrlpwg0wr63dl0gh",
+		"title": "Cistern Paving Worn Flagstones",
+		"description": "Worn flagstones with pale mineral edges. A movable piece of the old cistern floor.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"if49576cqafxii7kfhqj9aaz"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

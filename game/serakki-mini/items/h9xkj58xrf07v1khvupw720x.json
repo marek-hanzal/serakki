@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "h9xkj58xrf07v1khvupw720x",
+		"title": "Invitation, Refiled Three Times",
+		"description": "## Rain Supper\n\n> Courtyard. First rain after the dry summer.\n>\n> Bring a dish, a spoon and yourself. The space marked **Bring** is for your dish, not the price of a seat.\n>\n> Mallow has made the table. It steadies when everyone puts their elbows down. Please stop offering to mend the short leg.\n\n*Three amendments are pinned behind the invitation.*\n\nFirst: postpone until Tess has finished the last map.\n\nSecond: postpone until Neri has stopped the drip beside the benches.\n\nThird: postpone until the table's edge has been sanded again.\n\nAgainst the third, a thick pencil has written:\n\n> No. It is a table. Eat at it.\n\nThe clerk has crossed out “first rain” and written “date to be confirmed.” Rain spots have swollen the paper around both entries.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ocnj05jjm92jfyy581tb3a3h"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "z08fso8q9z1bcipm8yrsib57",
+		"title": "Cyan Paint Cauldron",
+		"description": "Fresh cyan paint. Dip a clean painter's brush here. The emptied, paint-stained cauldron remains and can be rinsed for another batch.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xafxm4njat80w3q9b8v4lksh"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vw49h29jljsmh7cdl6n0um76",
+		"title": "Forest",
+		"description": "A little grove with a path between the trunks. A quiet corner of the courtyard.",
+		"keywords": "forest grove woods les háj",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"fvrf9oqymghhkati8kakndt4"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

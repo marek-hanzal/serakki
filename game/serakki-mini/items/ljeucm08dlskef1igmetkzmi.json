@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ljeucm08dlskef1igmetkzmi",
+		"title": "Underworld Retired Scythe Rack",
+		"description": "Please leave professional equipment here before entering the staff lounge.",
+		"keywords": "underworld scythe rack retired podsvětí kosy stojan",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qqb1a1fq10m63ipbl2nnucy0"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

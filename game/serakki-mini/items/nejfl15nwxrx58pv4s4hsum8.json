@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "nejfl15nwxrx58pv4s4hsum8",
+		"title": "Underworld Paving Ghost Seal",
+		"description": "The official seal of a remarkably minor department. Its brass ghost has never approved anything urgent.",
+		"keywords": "underworld paving ghost seal floor podsvětí dlažba pečeť",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ndrboq6t51h05avj27c3735q"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

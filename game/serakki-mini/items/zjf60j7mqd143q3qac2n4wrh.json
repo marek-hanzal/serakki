@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zjf60j7mqd143q3qac2n4wrh",
+		"title": "Mirror Archive Label",
+		"description": "## Mirror Archive\n\nStar charts are kept here beside the silver mirror and the sealed cabinet. The stone bench is the archive's reading corner. Before blaming a map, check which way its image faces. The stairs return to the lens workshop; the door at the far side leads to the courtyard. Both routes can carry your things.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"erfk68rlcuzqfuskenskokxy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

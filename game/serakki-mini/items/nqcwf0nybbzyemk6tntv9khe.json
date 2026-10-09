@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "nqcwf0nybbzyemk6tntv9khe",
+		"title": "Observatory Moon Specimens",
+		"description": "Pale, pitted stones arranged in a shallow brass tray. Someone thought they came from the moon.",
+		"keywords": "observatory astronomy celestial stardust",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xwv7gwijh3wfzt9o1hti7ot2"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

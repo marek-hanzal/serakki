@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "dpq5rydlb6b7npjsrrfm1x6o",
+		"title": "Things Before the Rain",
+		"description": "## For the Rain Supper\n\n*Summer preparation list, pinned beneath a smooth pebble.*\n\n- Wash the bowl for the first tender greens.\n- Leave the late leaves for the next picking.\n- Keep the bench dry for Tess. The moth painter comes here to rest her wings and complain about cleaning brushes.\n- Ask Neri the mole to look at the spring before he goes back to the mine.\n- Ask Mallow, the badger carpenter, for a shallow tray. Do not call it **a quick little job**.\n- Bring the greens before anyone announces one more small job.\n\n*The last line has been underlined twice.*",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"klul19skk18m3ppi86kgefz8"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

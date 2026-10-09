@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yzpqaz5h9k6ccp9gctkc1u7k",
+		"title": "Mine Canary Cage Open Empty",
+		"description": "The door stands open. A stone canary seems an unlikely escape artist.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"d26yckf3wd6z9d7t7rxywxhk"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

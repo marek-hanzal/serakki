@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kgmj3qfs8rcfkdm7tom1z5fk",
+		"title": "Red Paint Cauldron",
+		"description": "Fresh red paint. Dip a clean painter's brush here. The emptied, paint-stained cauldron remains and can be rinsed for another batch.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"d76afpmll6z3b7xsehqildqy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "v8fnu2g36s2gl4xtvq0azc52",
+		"title": "Clay Deposit",
+		"description": "A clay-rich hollow at the edge of the courtyard. For now, a patch of landscape waiting for a future use.",
+		"keywords": "clay deposit landscape jíl jílové ložisko",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"nw2dqs7zmc5myyprkneh513u"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

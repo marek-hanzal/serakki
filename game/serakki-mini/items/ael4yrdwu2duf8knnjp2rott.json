@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ael4yrdwu2duf8knnjp2rott",
+		"title": "The Garden Notice",
+		"description": "## At the garden threshold\n\nThe spring still runs, and the pitcher beside it has not quite forgotten its job. There is a little heat left in the ritual coals, too. Look at the dry roots before choosing what to carry. Please leave room to put things down. This garden has a habit of collecting supplies.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xf42ijt468pze79t8mml04yy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

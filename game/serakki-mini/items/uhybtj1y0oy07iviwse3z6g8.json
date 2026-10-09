@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "uhybtj1y0oy07iviwse3z6g8",
+		"title": "Castle House Banner",
+		"description": "The family keys still hang proudly. The family mostly sleeps.",
+		"keywords": "castle ancestral nursery decor hrad výzdoba",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"x2dytrkj9x8nogd7axwo7619"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

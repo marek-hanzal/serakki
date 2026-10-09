@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "iiacv1huyst9ru4tf9k81p1p",
+		"title": "Observatory Sun Oculus",
+		"description": "Honey-coloured glass catches the light inside a deep stone sun window. Its brass rays warm the old observatory.",
+		"keywords": "observatory astronomy celestial decoration",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"k4aia58b7gcwkprqss14yh1n"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

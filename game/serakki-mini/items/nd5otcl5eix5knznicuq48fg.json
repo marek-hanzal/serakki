@@ -1,0 +1,24 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "nd5otcl5eix5knznicuq48fg",
+		"title": "Mine Lamp Rack",
+		"description": "Three lamps wait for a shift that ended long ago. One still gives a small, stubborn light.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"oo4nji1m9hiqg89ogqmm1iwz"
+			],
+			"effect": {
+				"artworkUid": "lldrl0ndduazwug9q31bck8q",
+				"color": "#FFD48A",
+				"scale": 2.2,
+				"intensity": 0.55,
+				"blend": "screen"
+			}
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

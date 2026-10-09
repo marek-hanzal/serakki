@@ -1,0 +1,25 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "go9y6hm6q609p16726fayw3s",
+		"title": "Observatory Eclipse Lantern",
+		"description": "A small amber star hangs inside a brass crescent. Its warm light belongs to the observatory's reading corner.",
+		"keywords": "observatory astronomy celestial decoration",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"q4q4gspirh0ymn1hxoe5n9yj"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#FFC777",
+				"scale": 2.5,
+				"intensity": 0.6,
+				"blend": "screen"
+			}
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

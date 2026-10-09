@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "s1zo99pb3l4ebzwqi3v3jh47",
+		"title": "Purple Dry Pigment Cauldron",
+		"description": "Two dry chromatic powders are mixed, but there is no water yet. Pour in a bucket of water before cooking.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"obuq8hz3v6h0svlo2rnh94gi",
+				"lula4qfkfa4l9ipapdewuk9h"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

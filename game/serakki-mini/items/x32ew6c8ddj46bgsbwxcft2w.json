@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "x32ew6c8ddj46bgsbwxcft2w",
+		"title": "Observatory Paving Irregular",
+		"description": "Uneven observatory flagstones with cracked edges and faded brass details. A movable piece of the old floor.",
+		"keywords": "observatory paving floor tiles dlažba dlaždice",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"yki4y7ags0a2cyjpb9udg2av"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "pi9xf35a21mgjmaxf3jeqjjk",
+		"title": "Library Parquet Plain",
+		"description": "Warm walnut parquet, worn smooth by generations of quiet readers.",
+		"keywords": "library parquet floor wood parkety podlaha dřevo",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qqi688o1l2b45b3kj35v5crx"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

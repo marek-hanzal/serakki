@@ -3,13 +3,20 @@
 	"item": {
 		"uid": "am94qd89s6t40uvvbafeqq5a",
 		"title": "Ghost",
-		"description": "An old gallery visitor. Walls are less of a problem when you have no body.",
+		"description": "A restless gallery visitor. It takes any loose orb, coloured or colourless, and carries one at a time. A clean brush or burning torch can persuade it to let go.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
 				"gymd7251icuk7b7ujg80tavl"
-			]
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#C1D3FF",
+				"scale": 2.1,
+				"intensity": 0.18,
+				"blend": "screen"
+			}
 		},
 		"merge": [
 			{
@@ -158,6 +165,60 @@
 				],
 				"effect": "replace",
 				"result": "k55bangjscx7y142v9tq8ij6"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lmqhjqasfkennt7lk2kgb1og"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "tms8z8o8v1zqae3jxjf0ybfc"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "e243idyaayy6jdkzgbvj848i"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "eec8h1a1xdzxoqwlsa0yw2yi"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "woce6nyexj9cbwtnlyk78sfi"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "ng5orsarpsxvgla02ms1r94i"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "z99ljy9t6gnc1s58hpw83gff"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "zvw7q6ohwlqbcp9j4uwuusb2"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "mm5kiirlkuc01639fd69ihy1"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "zl72r4e42l6ksj4ii10lo5eh"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ppdk80jjpel06jq0crfwxtrz"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "adn0xqd6xibh0xnk6h10opvk"
 			}
 		],
 		"interval": {

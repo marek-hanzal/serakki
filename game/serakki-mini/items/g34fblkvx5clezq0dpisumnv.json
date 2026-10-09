@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "g34fblkvx5clezq0dpisumnv",
+		"title": "Mine Paving Service Grating",
+		"description": "A heavy inspection grate set into worn mine paving. A little cool air rises from below.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"mwyt8zbe9wyiho771njdwj90"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

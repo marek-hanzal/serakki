@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mb81ptbasg4oe4fjv2i9ot4a",
+		"title": "Quiet Clearing Stones",
+		"description": "Warm light reaches the old stones at the edge of the clearing.",
+		"keywords": "ending reconciliation fireside stones",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"calaph3m6l93q64l8dhp8d39"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

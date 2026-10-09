@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "b897c0suzje4oamtcvpefx1b",
+		"title": "Gallery Paving Regular",
+		"description": "Neatly laid stone slabs with a few coloured inlays. A movable piece of the gallery floor.",
+		"keywords": "gallery paving floor tiles dlažba dlaždice",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vtkv5cej9mut7gefmj94zt2s"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

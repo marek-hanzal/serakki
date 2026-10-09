@@ -71,15 +71,6 @@
 			{
 				"target": {
 					"type": "item",
-					"itemUid": "fl4km35bb3x7gwsvn26hxt3x"
-				},
-				"action": "use",
-				"effect": "replace",
-				"result": "uzho88jz6hg7wqx9f2876qxh"
-			},
-			{
-				"target": {
-					"type": "item",
 					"itemUid": "yxd3osfum1pgz7jk9x6syktb"
 				},
 				"action": "use",

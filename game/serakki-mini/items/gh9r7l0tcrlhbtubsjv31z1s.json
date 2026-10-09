@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "gh9r7l0tcrlhbtubsjv31z1s",
+		"title": "Shrine Paving Leaf Medallion",
+		"description": "A carved leaf marks a quiet place in the old shrine garden.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zfsfvf8itvsjbrgeaat6epu1"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

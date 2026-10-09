@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "jbd5j5fhmmjdrerue74ypko7",
+		"title": "Cistern Paving Damp Blocks",
+		"description": "Damp blue-grey slabs from the old waterworks. A piece of the paving can travel with you.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ynd81jjvjrbdlwo60dltpdim"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

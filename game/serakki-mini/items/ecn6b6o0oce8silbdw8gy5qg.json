@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ecn6b6o0oce8silbdw8gy5qg",
+		"title": "Tess's Observing Book",
+		"description": "## Tess's observing book\n\n*Rain Supper — timing notes*\n\nThe little western star reaches the roofline shortly after dusk. I have marked where it should be when we sit down for Rain Supper. A lamp in this window will be the signal. It is visible from Mallow's table, even with the bowls piled up.\n\nMallow has one last thing to finish. Neri has two, unless the second turns into three. I have ruled another column for their estimates.\n\n**Uncatalogued moon:** a round mark beside the southern constellation. No shadow visible. Must look again after tea.\n\nThe star has three neat measurements. The estimates column is empty.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"nxnexa3mkhkp5zkqxglcwb2f"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -61,6 +61,15 @@
 				"action": "consume",
 				"effect": "replace",
 				"result": "tp2czz8817ofrev1taxyho6f"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "idud93r77vipv3p9azr5j7kw"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "g3cwpstoirgyjm2rp8nxldsw"
 			}
 		],
 		"maxQueueSize": 1,

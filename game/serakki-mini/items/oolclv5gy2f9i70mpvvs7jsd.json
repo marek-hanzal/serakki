@@ -1,0 +1,20 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "oolclv5gy2f9i70mpvvs7jsd",
+		"title": "Grim's Dismissal Notice",
+		"description": "Your work here is done. Grim will collect this official-looking notice when he reaches the same board, then leave quietly.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"enm7sxwhn7b03eh0nuuy9e1s"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

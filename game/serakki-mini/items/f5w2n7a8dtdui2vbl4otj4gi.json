@@ -1,0 +1,277 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "f5w2n7a8dtdui2vbl4otj4gi",
+		"title": "Blue Pigment Jar",
+		"description": "A sealed glass jar of dry blue powder. Pour it into an empty cauldron or water; the dirty jar remains. Mix another RGB pigment before or after adding water. You can also empty it into a loose pile; the dirty jar remains for washing.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gwglbzpzzswa3yvkbqw5fkuo"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "szxjdogefbgi4hv6ittycdq8"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "sp4rvp83k4sv1pdb7tpcg40q",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "fa31d4zg0w334lq0o3utsdi6"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "semtzk6j8s5rb8w8tczu85xe"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "sp4rvp83k4sv1pdb7tpcg40q",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "h9g2bxck1gotxxckh4c0dwmw"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "kddoim5y7kk40kqiyjjnmb6q"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "sp4rvp83k4sv1pdb7tpcg40q",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "s1zo99pb3l4ebzwqi3v3jh47"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "y04hfzfal292fmp1bmx2qg0m"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "sp4rvp83k4sv1pdb7tpcg40q",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "xeieoo73rw6oqih0fokxg7bu"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "fw28k52h7m3bgkl2zg011yej"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "sp4rvp83k4sv1pdb7tpcg40q",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "iugg6f8yxl3cya5mrya5f34a"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "yv76khb1n9w1ypsz7dca8gqo"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "sp4rvp83k4sv1pdb7tpcg40q",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "dfmjvl9jxalun69niugexabk"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "spo83jh2h5watxerix7l7kcl",
+				"title": "Pour Out Blue Pigment",
+				"artwork": "y8q23w3soziv9roec8v7ptcp",
+				"description": "Empty the jar onto the board. The loose pigment needs storage before it scatters; rinse the dirty jar to refill it.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "f5w2n7a8dtdui2vbl4otj4gi"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "sp4rvp83k4sv1pdb7tpcg40q",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "jx2j6iag91lwq10itbbr5h75",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

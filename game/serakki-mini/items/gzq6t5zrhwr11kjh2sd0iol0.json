@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "gzq6t5zrhwr11kjh2sd0iol0",
+		"title": "Notes by the Resting Bench",
+		"description": "## A place to set things down\n\nThe resting bench is still here, although its gardener stopped keeping regular hours. The altar is still here among the pots. What you bring from the roots may tell you more about it than the ornaments do. Keep a little clear space beside it; there is room for more than the first thing you set down.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kglit1jlj80b4a9dtxdgiyz0"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

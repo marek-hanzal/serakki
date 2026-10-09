@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "fgk9001fppg3nsytd57l48ak",
+		"title": "Observatory Miniature Orrery",
+		"description": "A brass model of the wandering planets. Its tiny worlds turn around a golden sun.",
+		"keywords": "observatory astronomy celestial stardust",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zctssvfa8idjmh1dw9kjqz01"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

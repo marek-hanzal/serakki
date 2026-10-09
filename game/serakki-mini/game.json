@@ -16,7 +16,7 @@
 	},
 	"resources": {
 		"hero": "z4meqyk32iy2mivhfrr00h2s",
-		"icon": "x8bn8cikszfmziy3p26q3raw"
+		"icon": "droxjgcidk1lnnvodlwuog11"
 	},
 	"music": {
 		"playlist": []
@@ -50,12 +50,12 @@
 					"itemUid": "vcivubq9aqitet35qge1dje4"
 				},
 				{
-					"x": 9,
-					"y": 1,
+					"x": 8,
+					"y": 2,
 					"itemUid": "mfdfdpexfx7pfgxs7erclzuc"
 				},
 				{
-					"x": 9,
+					"x": 10,
 					"y": 5,
 					"itemUid": "mfdfdpexfx7pfgxs7erclzuc"
 				},
@@ -97,7 +97,7 @@
 				{
 					"x": 0,
 					"y": 0,
-					"itemUid": "vcivubq9aqitet35qge1dje4"
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
 				},
 				{
 					"x": 1,
@@ -117,7 +117,7 @@
 				{
 					"x": 4,
 					"y": 0,
-					"itemUid": "vcivubq9aqitet35qge1dje4"
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
 				},
 				{
 					"x": 5,
@@ -137,12 +137,12 @@
 				{
 					"x": 8,
 					"y": 0,
-					"itemUid": "vcivubq9aqitet35qge1dje4"
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
 				},
 				{
 					"x": 9,
 					"y": 0,
-					"itemUid": "vcivubq9aqitet35qge1dje4"
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
 				},
 				{
 					"x": 10,
@@ -157,7 +157,7 @@
 				{
 					"x": 12,
 					"y": 0,
-					"itemUid": "vcivubq9aqitet35qge1dje4"
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
 				},
 				{
 					"x": 0,
@@ -167,12 +167,12 @@
 				{
 					"x": 12,
 					"y": 1,
-					"itemUid": "vcivubq9aqitet35qge1dje4"
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
 				},
 				{
 					"x": 0,
 					"y": 2,
-					"itemUid": "vcivubq9aqitet35qge1dje4"
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
 				},
 				{
 					"x": 12,
@@ -197,17 +197,17 @@
 				{
 					"x": 0,
 					"y": 5,
-					"itemUid": "vcivubq9aqitet35qge1dje4"
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
 				},
 				{
 					"x": 12,
 					"y": 5,
-					"itemUid": "vcivubq9aqitet35qge1dje4"
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
 				},
 				{
 					"x": 0,
 					"y": 6,
-					"itemUid": "vcivubq9aqitet35qge1dje4"
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
 				},
 				{
 					"x": 1,
@@ -222,7 +222,7 @@
 				{
 					"x": 3,
 					"y": 6,
-					"itemUid": "vcivubq9aqitet35qge1dje4"
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
 				},
 				{
 					"x": 4,
@@ -242,7 +242,7 @@
 				{
 					"x": 7,
 					"y": 6,
-					"itemUid": "vcivubq9aqitet35qge1dje4"
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
 				},
 				{
 					"x": 8,
@@ -262,12 +262,22 @@
 				{
 					"x": 11,
 					"y": 6,
-					"itemUid": "vcivubq9aqitet35qge1dje4"
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
 				},
 				{
 					"x": 12,
 					"y": 6,
 					"itemUid": "vcivubq9aqitet35qge1dje4"
+				},
+				{
+					"x": 4,
+					"y": 3,
+					"itemUid": "aijobhx5er2fsg26d2sdsfk2"
+				},
+				{
+					"x": 6,
+					"y": 3,
+					"itemUid": "xyz7dxp07e9f6buhwohp8r0s"
 				}
 			],
 			"uid": "1ddb68e4-065e-4d57-8430-41505811798c",
@@ -336,6 +346,121 @@
 					"x": 5,
 					"y": 1,
 					"itemUid": "c8tyy6opzgn0f43xbm4ogxb4"
+				},
+				{
+					"x": 5,
+					"y": 5,
+					"itemUid": "k3zy1xw72gr9koj03wuurait"
+				},
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "vw49h29jljsmh7cdl6n0um76"
+				},
+				{
+					"x": 10,
+					"y": 0,
+					"itemUid": "vw49h29jljsmh7cdl6n0um76"
+				},
+				{
+					"x": 0,
+					"y": 3,
+					"itemUid": "vw49h29jljsmh7cdl6n0um76"
+				},
+				{
+					"x": 11,
+					"y": 7,
+					"itemUid": "vw49h29jljsmh7cdl6n0um76"
+				},
+				{
+					"x": 3,
+					"y": 0,
+					"itemUid": "vcivubq9aqitet35qge1dje4"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "vcivubq9aqitet35qge1dje4"
+				},
+				{
+					"x": 14,
+					"y": 0,
+					"itemUid": "vcivubq9aqitet35qge1dje4"
+				},
+				{
+					"x": 14,
+					"y": 2,
+					"itemUid": "vcivubq9aqitet35qge1dje4"
+				},
+				{
+					"x": 0,
+					"y": 6,
+					"itemUid": "vcivubq9aqitet35qge1dje4"
+				},
+				{
+					"x": 1,
+					"y": 7,
+					"itemUid": "vcivubq9aqitet35qge1dje4"
+				},
+				{
+					"x": 6,
+					"y": 7,
+					"itemUid": "vcivubq9aqitet35qge1dje4"
+				},
+				{
+					"x": 8,
+					"y": 7,
+					"itemUid": "vcivubq9aqitet35qge1dje4"
+				},
+				{
+					"x": 14,
+					"y": 7,
+					"itemUid": "vcivubq9aqitet35qge1dje4"
+				},
+				{
+					"x": 4,
+					"y": 0,
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
+				},
+				{
+					"x": 8,
+					"y": 0,
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
+				},
+				{
+					"x": 13,
+					"y": 0,
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
+				},
+				{
+					"x": 0,
+					"y": 2,
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
+				},
+				{
+					"x": 0,
+					"y": 7,
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
+				},
+				{
+					"x": 4,
+					"y": 7,
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
+				},
+				{
+					"x": 14,
+					"y": 6,
+					"itemUid": "szkt1qov1t00idhwb1ziwajr"
+				},
+				{
+					"x": 3,
+					"y": 7,
+					"itemUid": "v8fnu2g36s2gl4xtvq0azc52"
+				},
+				{
+					"x": 14,
+					"y": 4,
+					"itemUid": "ka491yi5c4otaz0noio8sg9g"
 				}
 			],
 			"uid": "ocorn4h6vnhdzj601ydz39h8",
@@ -351,16 +476,6 @@
 					"itemUid": "h2ah3zogepoazd3snjagmprf"
 				},
 				{
-					"x": 5,
-					"y": 4,
-					"itemUid": "fnlr8b78q85rtg38z9uh89wb"
-				},
-				{
-					"x": 4,
-					"y": 1,
-					"itemUid": "w6vq9yw5xx4jtckgszv6g4yg"
-				},
-				{
 					"x": 6,
 					"y": 2,
 					"itemUid": "r7iubq0y4knwac5bjln17kh1"
@@ -373,7 +488,7 @@
 				{
 					"x": 1,
 					"y": 0,
-					"itemUid": "sc0f9fm5en15zseu0792vx4r"
+					"itemUid": "cnubhhuil3xc427yhkozdhvs"
 				},
 				{
 					"x": 5,
@@ -381,80 +496,320 @@
 					"itemUid": "qmg3duw8mmpf7ntpxo4uh376"
 				},
 				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "erouwd1yj3bmwr8kvj40rxdb"
+				},
+				{
+					"x": 4,
+					"y": 2,
+					"itemUid": "w6vq9yw5xx4jtckgszv6g4yg"
+				},
+				{
+					"x": 3,
+					"y": 4,
+					"itemUid": "e43u38eh7xolz8izm4u0uge9"
+				},
+				{
 					"x": 1,
 					"y": 4,
-					"itemUid": "x4em0v6um9xrztov4nx0xlu1"
+					"itemUid": "qd5ha5zxl5twv94yaphc27sp"
+				},
+				{
+					"x": 5,
+					"y": 4,
+					"itemUid": "xcjqxgxq5tx57pm1odhpwgm5"
+				},
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 2,
+					"y": 0,
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 3,
+					"y": 0,
+					"itemUid": "dt7kko1tqq73z1iow2jiur61"
+				},
+				{
+					"x": 4,
+					"y": 0,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 0,
+					"y": 1,
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 6,
+					"y": 1,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 0,
+					"y": 3,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 6,
+					"y": 3,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 0,
+					"y": 4,
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
 				},
 				{
 					"x": 4,
 					"y": 4,
-					"itemUid": "fztvv9nkizetj4yp0kfukusz"
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 4,
+					"y": 3,
+					"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
+				},
+				{
+					"x": 1,
+					"y": 2,
+					"itemUid": "yk17gfs0jqhvoe0qxsfvzwy6"
+				},
+				{
+					"x": 5,
+					"y": 1,
+					"itemUid": "mz0ejzbqrdbjrerlgd7l63ia"
 				}
 			],
 			"uid": "eea4ji6oldrvsey05chdy148",
 			"title": "Colour Galleries — Arrival"
 		},
 		{
-			"width": 9,
-			"height": 5,
+			"width": 11,
+			"height": 7,
 			"board": [
 				{
 					"x": 0,
-					"y": 2,
+					"y": 3,
 					"itemUid": "lnlmfg4l71xyu09fksbmd6mq"
 				},
 				{
-					"x": 2,
-					"y": 0,
-					"itemUid": "ng0hb9mpfq6xc25htos47fri"
+					"x": 4,
+					"y": 2,
+					"itemUid": "gz4obmew60a01b7jtrndqvme"
 				},
 				{
-					"x": 8,
-					"y": 0,
-					"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+					"x": 7,
+					"y": 4,
+					"itemUid": "ppdk80jjpel06jq0crfwxtrz"
 				},
 				{
-					"x": 6,
-					"y": 1,
+					"x": 7,
+					"y": 2,
 					"itemUid": "wl5s2jkr5jf009rl3rglra5d"
 				},
 				{
-					"x": 8,
-					"y": 2,
+					"x": 10,
+					"y": 3,
 					"itemUid": "nlghiey9a334j7of20ygiu0d"
+				},
+				{
+					"x": 9,
+					"y": 1,
+					"itemUid": "voy4jjx8yl1hvnmkcz84u2qc"
+				},
+				{
+					"x": 6,
+					"y": 4,
+					"itemUid": "xdsuk2mnaddflbvksl59i2y3"
+				},
+				{
+					"x": 0,
+					"y": 5,
+					"itemUid": "yrjcug8wcnk4xqwrk8e1h9jb"
+				},
+				{
+					"x": 3,
+					"y": 6,
+					"itemUid": "e43u38eh7xolz8izm4u0uge9"
+				},
+				{
+					"x": 6,
+					"y": 2,
+					"itemUid": "q5qdsrauryuf65vb38boyzzr"
+				},
+				{
+					"x": 6,
+					"y": 6,
+					"itemUid": "qd5ha5zxl5twv94yaphc27sp"
+				},
+				{
+					"x": 9,
+					"y": 0,
+					"itemUid": "xcjqxgxq5tx57pm1odhpwgm5"
 				},
 				{
 					"x": 3,
 					"y": 0,
-					"itemUid": "voy4jjx8yl1hvnmkcz84u2qc"
-				},
-				{
-					"x": 7,
-					"y": 0,
-					"itemUid": "xdsuk2mnaddflbvksl59i2y3"
-				},
-				{
-					"x": 1,
-					"y": 4,
-					"itemUid": "yrjcug8wcnk4xqwrk8e1h9jb"
-				},
-				{
-					"x": 6,
-					"y": 4,
-					"itemUid": "x4em0v6um9xrztov4nx0xlu1"
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
 				},
 				{
 					"x": 4,
 					"y": 0,
-					"itemUid": "q5qdsrauryuf65vb38boyzzr"
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 5,
+					"y": 0,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "dt7kko1tqq73z1iow2jiur61"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 8,
+					"y": 0,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 10,
+					"y": 0,
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 10,
+					"y": 1,
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 0,
+					"y": 2,
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 1,
+					"y": 2,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 2,
+					"y": 2,
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 10,
+					"y": 2,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 0,
+					"y": 4,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 8,
+					"y": 4,
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 9,
+					"y": 4,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 10,
+					"y": 4,
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 7,
+					"y": 5,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 0,
+					"y": 6,
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 1,
+					"y": 6,
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 2,
+					"y": 6,
+					"itemUid": "dt7kko1tqq73z1iow2jiur61"
+				},
+				{
+					"x": 4,
+					"y": 6,
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 5,
+					"y": 6,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 7,
+					"y": 6,
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 4,
+					"y": 4,
+					"itemUid": "q8q1loaix575fodrjdsy6jhu"
+				},
+				{
+					"x": 5,
+					"y": 2,
+					"itemUid": "ppdk80jjpel06jq0crfwxtrz"
+				},
+				{
+					"x": 1,
+					"y": 3,
+					"itemUid": "cy42pmhk4mj88m8b1wdjny6p"
+				},
+				{
+					"x": 9,
+					"y": 5,
+					"itemUid": "r345x4lg0ywm3pomho2wtoqb"
 				}
 			],
 			"uid": "r86jygt85vi8cgtx9wwq1fnp",
 			"title": "Colour Galleries — Pigments"
 		},
 		{
-			"width": 9,
-			"height": 6,
+			"width": 11,
+			"height": 7,
 			"board": [
 				{
 					"x": 0,
@@ -462,29 +817,9 @@
 					"itemUid": "lk88j58zk31n8pyty3k9rpv8"
 				},
 				{
-					"x": 3,
-					"y": 1,
-					"itemUid": "erouwd1yj3bmwr8kvj40rxdb"
-				},
-				{
-					"x": 4,
-					"y": 4,
-					"itemUid": "fl4km35bb3x7gwsvn26hxt3x"
-				},
-				{
-					"x": 6,
-					"y": 1,
-					"itemUid": "h4l5smwktzfwqo5kkytlx7d3"
-				},
-				{
-					"x": 8,
+					"x": 10,
 					"y": 3,
 					"itemUid": "tn84hjsqq8n0ed5nohdhbq2g"
-				},
-				{
-					"x": 2,
-					"y": 4,
-					"itemUid": "am94qd89s6t40uvvbafeqq5a"
 				},
 				{
 					"x": 0,
@@ -492,70 +827,420 @@
 					"itemUid": "kflup7b54l081rc4q4ibolls"
 				},
 				{
+					"x": 8,
+					"y": 3,
+					"itemUid": "h4l5smwktzfwqo5kkytlx7d3"
+				},
+				{
+					"x": 2,
+					"y": 3,
+					"itemUid": "am94qd89s6t40uvvbafeqq5a"
+				},
+				{
 					"x": 2,
 					"y": 0,
 					"itemUid": "yrjcug8wcnk4xqwrk8e1h9jb"
 				},
 				{
-					"x": 7,
+					"x": 8,
 					"y": 0,
 					"itemUid": "qmg3duw8mmpf7ntpxo4uh376"
 				},
 				{
+					"x": 3,
+					"y": 6,
+					"itemUid": "e43u38eh7xolz8izm4u0uge9"
+				},
+				{
 					"x": 7,
-					"y": 5,
+					"y": 6,
+					"itemUid": "qd5ha5zxl5twv94yaphc27sp"
+				},
+				{
+					"x": 10,
+					"y": 1,
+					"itemUid": "xcjqxgxq5tx57pm1odhpwgm5"
+				},
+				{
+					"x": 9,
+					"y": 1,
 					"itemUid": "voy4jjx8yl1hvnmkcz84u2qc"
 				},
 				{
 					"x": 5,
-					"y": 5,
-					"itemUid": "fztvv9nkizetj4yp0kfukusz"
-				}
-			],
-			"uid": "f9myjv2l7gs3e8u7bzdp7yfq",
-			"title": "Colour Galleries — Forgotten Plans"
-		},
-		{
-			"width": 7,
-			"height": 7,
-			"board": [
-				{
-					"x": 0,
 					"y": 2,
-					"itemUid": "ij5brdu61npdgux8z8zfyyj3"
-				},
-				{
-					"x": 3,
-					"y": 2,
-					"itemUid": "cgmj1aeeufe4l2a4o7zsm40z"
-				},
-				{
-					"x": 1,
-					"y": 1,
-					"itemUid": "l4v5r63nu240njmzn21rqf97"
-				},
-				{
-					"x": 1,
-					"y": 3,
-					"itemUid": "v3hwn1vbjln2qt7yo3gcol71"
+					"itemUid": "szxjdogefbgi4hv6ittycdq8"
 				},
 				{
 					"x": 6,
 					"y": 2,
-					"itemUid": "zyu9rr1dxslparosgfuhp5lb"
+					"itemUid": "idud93r77vipv3p9azr5j7kw"
+				},
+				{
+					"x": 4,
+					"y": 2,
+					"itemUid": "q5qdsrauryuf65vb38boyzzr"
 				},
 				{
 					"x": 5,
+					"y": 4,
+					"itemUid": "gz4obmew60a01b7jtrndqvme"
+				},
+				{
+					"x": 6,
+					"y": 4,
+					"itemUid": "ppdk80jjpel06jq0crfwxtrz"
+				},
+				{
+					"x": 4,
+					"y": 3,
+					"itemUid": "ny4pcki0ul2d2jy2gr6icue8"
+				},
+				{
+					"x": 3,
+					"y": 4,
+					"itemUid": "v7itehpyrxop89t4hhpyz2z7"
+				},
+				{
+					"x": 3,
+					"y": 2,
+					"itemUid": "cqnuwgyk9atslkm34h107es7"
+				},
+				{
+					"x": 7,
+					"y": 1,
+					"itemUid": "k3zy1xw72gr9koj03wuurait"
+				},
+				{
+					"x": 3,
+					"y": 0,
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 1,
+					"y": 1,
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 10,
+					"y": 2,
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 9,
 					"y": 5,
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 2,
+					"y": 6,
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 5,
+					"y": 6,
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 10,
+					"y": 0,
+					"itemUid": "s885duao5h4wqjppwb6jkcns"
+				},
+				{
+					"x": 4,
+					"y": 0,
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 0,
+					"y": 2,
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 10,
+					"y": 4,
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 9,
+					"y": 0,
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 0,
+					"y": 5,
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 6,
+					"y": 6,
+					"itemUid": "b897c0suzje4oamtcvpefx1b"
+				},
+				{
+					"x": 9,
+					"y": 2,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 0,
+					"y": 4,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 4,
+					"y": 6,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 10,
+					"y": 5,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 8,
+					"y": 6,
+					"itemUid": "o4h1xf61d1h3f6e5j5yhnl5r"
+				},
+				{
+					"x": 5,
+					"y": 0,
+					"itemUid": "dt7kko1tqq73z1iow2jiur61"
+				},
+				{
+					"x": 1,
+					"y": 6,
+					"itemUid": "dt7kko1tqq73z1iow2jiur61"
+				},
+				{
+					"x": 0,
+					"y": 6,
+					"itemUid": "dt7kko1tqq73z1iow2jiur61"
+				},
+				{
+					"x": 4,
+					"y": 4,
+					"itemUid": "oevbu0b1hnmrvvosuvi84zjb"
+				},
+				{
+					"x": 8,
+					"y": 4,
+					"itemUid": "ny4pcki0ul2d2jy2gr6icue8"
+				},
+				{
+					"x": 9,
+					"y": 4,
+					"itemUid": "ny4pcki0ul2d2jy2gr6icue8"
+				},
+				{
+					"x": 1,
+					"y": 5,
+					"itemUid": "p6q15wrnq6xhioq021b0sy9t"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha"
+				},
+				{
+					"x": 4,
+					"y": 1,
+					"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha"
+				},
+				{
+					"x": 1,
+					"y": 3,
+					"itemUid": "jkpi1zavhlt3ow682wma54v1"
+				},
+				{
+					"x": 9,
+					"y": 6,
+					"itemUid": "ofiopzamy807chyms36er1in"
+				}
+			],
+			"uid": "f9myjv2l7gs3e8u7bzdp7yfq",
+			"title": "Colour Galleries — Pigment Workshop"
+		},
+		{
+			"width": 11,
+			"height": 7,
+			"board": [
+				{
+					"x": 0,
+					"y": 3,
+					"itemUid": "ij5brdu61npdgux8z8zfyyj3"
+				},
+				{
+					"x": 4,
+					"y": 3,
+					"itemUid": "cgmj1aeeufe4l2a4o7zsm40z"
+				},
+				{
+					"x": 2,
+					"y": 2,
+					"itemUid": "l4v5r63nu240njmzn21rqf97"
+				},
+				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "v3hwn1vbjln2qt7yo3gcol71"
+				},
+				{
+					"x": 10,
+					"y": 3,
+					"itemUid": "zyu9rr1dxslparosgfuhp5lb"
+				},
+				{
+					"x": 8,
+					"y": 1,
 					"itemUid": "sc0f9fm5en15zseu0792vx4r"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "uhybtj1y0oy07iviwse3z6g8"
+				},
+				{
+					"x": 2,
+					"y": 0,
+					"itemUid": "iszcq1scsd7lpzco87gjf7sz"
+				},
+				{
+					"x": 9,
+					"y": 5,
+					"itemUid": "a4lh0toimaca2vaa90s3aa5n"
+				},
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 1,
+					"y": 0,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 3,
+					"y": 0,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 0,
+					"y": 1,
+					"itemUid": "do8tu8yjitxnrvb7qdf54wmm"
+				},
+				{
+					"x": 1,
+					"y": 1,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 5,
+					"y": 0,
+					"itemUid": "xow69g9ib4v9wcnerelh746o"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 8,
+					"y": 0,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 9,
+					"y": 0,
+					"itemUid": "m4ul2bjti1duj228jse2s8n7"
+				},
+				{
+					"x": 10,
+					"y": 0,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 7,
+					"y": 1,
+					"itemUid": "m4ul2bjti1duj228jse2s8n7"
+				},
+				{
+					"x": 9,
+					"y": 1,
+					"itemUid": "qpysttcsliwb5h9rc7bhmvae"
+				},
+				{
+					"x": 10,
+					"y": 1,
+					"itemUid": "m4ul2bjti1duj228jse2s8n7"
+				},
+				{
+					"x": 10,
+					"y": 2,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 8,
+					"y": 5,
+					"itemUid": "m4ul2bjti1duj228jse2s8n7"
+				},
+				{
+					"x": 10,
+					"y": 5,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 8,
+					"y": 6,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 9,
+					"y": 6,
+					"itemUid": "m4ul2bjti1duj228jse2s8n7"
+				},
+				{
+					"x": 10,
+					"y": 6,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 0,
+					"y": 5,
+					"itemUid": "m4ul2bjti1duj228jse2s8n7"
+				},
+				{
+					"x": 0,
+					"y": 6,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 1,
+					"y": 6,
+					"itemUid": "m4ul2bjti1duj228jse2s8n7"
+				},
+				{
+					"x": 2,
+					"y": 6,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
 				}
 			],
 			"uid": "p2fpw4cel3xoz1cny63rzq6t",
 			"title": "Haunted Castle — Vestibule"
 		},
 		{
-			"width": 7,
-			"height": 7,
+			"width": 9,
+			"height": 6,
 			"board": [
 				{
 					"x": 0,
@@ -563,60 +1248,290 @@
 					"itemUid": "afx3fekuzqjcsdgd31ze4q0j"
 				},
 				{
-					"x": 4,
+					"x": 5,
 					"y": 2,
 					"itemUid": "c3e2lonxl906qrcf1s19o35u"
 				},
 				{
-					"x": 2,
+					"x": 3,
 					"y": 1,
 					"itemUid": "vhue4sj67wlczds0zze5x4mu"
 				},
 				{
-					"x": 6,
+					"x": 8,
 					"y": 4,
 					"itemUid": "hufyv1275mulor3w4f2fevop"
 				},
 				{
+					"x": 6,
+					"y": 4,
+					"itemUid": "p9sz547goeydg58zrikd3up4"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "b7mz6gjz9r9inrtass490vrz"
+				},
+				{
+					"x": 1,
+					"y": 4,
+					"itemUid": "ih03wlgatvo6427ulnzcqi28"
+				},
+				{
+					"x": 5,
+					"y": 0,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 8,
+					"y": 0,
+					"itemUid": "m4ul2bjti1duj228jse2s8n7"
+				},
+				{
+					"x": 7,
+					"y": 1,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 8,
+					"y": 1,
+					"itemUid": "m4ul2bjti1duj228jse2s8n7"
+				},
+				{
+					"x": 8,
+					"y": 2,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 5,
+					"y": 5,
+					"itemUid": "m4ul2bjti1duj228jse2s8n7"
+				},
+				{
+					"x": 6,
+					"y": 5,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 7,
+					"y": 5,
+					"itemUid": "m4ul2bjti1duj228jse2s8n7"
+				},
+				{
+					"x": 7,
+					"y": 4,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
+					"x": 0,
+					"y": 4,
+					"itemUid": "ajfffijasf761c9ntq22l1kb"
+				},
+				{
+					"x": 0,
+					"y": 5,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
+				},
+				{
 					"x": 1,
 					"y": 5,
-					"itemUid": "p9sz547goeydg58zrikd3up4"
+					"itemUid": "m4ul2bjti1duj228jse2s8n7"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "ahe3vu2dg5d4ukupknd12xth"
 				}
 			],
 			"uid": "a7fehnu101zvy5j5cq9qkk8f",
 			"title": "Haunted Castle — Royal Nursery"
 		},
 		{
-			"width": 7,
+			"width": 13,
 			"height": 7,
 			"board": [
 				{
 					"x": 0,
-					"y": 2,
+					"y": 3,
 					"itemUid": "x275aan79uwga3rdknvyo044"
 				},
 				{
-					"x": 3,
-					"y": 2,
+					"x": 6,
+					"y": 3,
 					"itemUid": "qhqx6g47v3ctwrusxtcwbd2f"
 				},
 				{
-					"x": 5,
-					"y": 3,
+					"x": 7,
+					"y": 4,
 					"itemUid": "z7zxei0oj4bfh3tpyynav04g"
+				},
+				{
+					"x": 8,
+					"y": 1,
+					"itemUid": "kwypsvio9l16ziz45pt77qn6"
+				},
+				{
+					"x": 9,
+					"y": 1,
+					"itemUid": "fgk9001fppg3nsytd57l48ak"
+				},
+				{
+					"x": 11,
+					"y": 4,
+					"itemUid": "b88woxvg58br51516vpv29mr"
+				},
+				{
+					"x": 11,
+					"y": 5,
+					"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha"
+				},
+				{
+					"x": 1,
+					"y": 1,
+					"itemUid": "iiacv1huyst9ru4tf9k81p1p"
+				},
+				{
+					"x": 2,
+					"y": 2,
+					"itemUid": "sgcvul5yf3bvz8hm92qjnao5"
+				},
+				{
+					"x": 1,
+					"y": 2,
+					"itemUid": "go9y6hm6q609p16726fayw3s"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "z32zc06591i25knzz2yz0he0"
+				},
+				{
+					"x": 10,
+					"y": 2,
+					"itemUid": "z2l5q951tyv2b1gu442mgfnk"
+				},
+				{
+					"x": 1,
+					"y": 0,
+					"itemUid": "tqbormgqj82crwcjpjbzy0fy"
+				},
+				{
+					"x": 2,
+					"y": 0,
+					"itemUid": "tqbormgqj82crwcjpjbzy0fy"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "tqbormgqj82crwcjpjbzy0fy"
+				},
+				{
+					"x": 9,
+					"y": 0,
+					"itemUid": "tqbormgqj82crwcjpjbzy0fy"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "tqbormgqj82crwcjpjbzy0fy"
+				},
+				{
+					"x": 10,
+					"y": 6,
+					"itemUid": "tqbormgqj82crwcjpjbzy0fy"
+				},
+				{
+					"x": 12,
+					"y": 6,
+					"itemUid": "tqbormgqj82crwcjpjbzy0fy"
+				},
+				{
+					"x": 3,
+					"y": 0,
+					"itemUid": "x32ew6c8ddj46bgsbwxcft2w"
+				},
+				{
+					"x": 0,
+					"y": 1,
+					"itemUid": "x32ew6c8ddj46bgsbwxcft2w"
+				},
+				{
+					"x": 0,
+					"y": 2,
+					"itemUid": "x32ew6c8ddj46bgsbwxcft2w"
+				},
+				{
+					"x": 8,
+					"y": 0,
+					"itemUid": "x32ew6c8ddj46bgsbwxcft2w"
 				},
 				{
 					"x": 1,
 					"y": 5,
-					"itemUid": "kwypsvio9l16ziz45pt77qn6"
+					"itemUid": "x32ew6c8ddj46bgsbwxcft2w"
+				},
+				{
+					"x": 3,
+					"y": 6,
+					"itemUid": "x32ew6c8ddj46bgsbwxcft2w"
+				},
+				{
+					"x": 12,
+					"y": 5,
+					"itemUid": "x32ew6c8ddj46bgsbwxcft2w"
+				},
+				{
+					"x": 12,
+					"y": 2,
+					"itemUid": "x32ew6c8ddj46bgsbwxcft2w"
+				},
+				{
+					"x": 12,
+					"y": 3,
+					"itemUid": "x32ew6c8ddj46bgsbwxcft2w"
+				},
+				{
+					"x": 10,
+					"y": 0,
+					"itemUid": "kzjsxslv2qqv793susjsu6xz"
+				},
+				{
+					"x": 3,
+					"y": 5,
+					"itemUid": "kzjsxslv2qqv793susjsu6xz"
+				},
+				{
+					"x": 11,
+					"y": 6,
+					"itemUid": "kzjsxslv2qqv793susjsu6xz"
+				},
+				{
+					"x": 4,
+					"y": 6,
+					"itemUid": "ahgr0gxwqpqvad2ro87k4mnl"
+				},
+				{
+					"x": 2,
+					"y": 3,
+					"itemUid": "b0kpun4d0dan9tps8la2rxlk"
+				},
+				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "ecn6b6o0oce8silbdw8gy5qg"
 				}
 			],
 			"uid": "dop64hyuc7m0p78aokn60rg4",
 			"title": "Ruined Observatory — Lens Workshop"
 		},
 		{
-			"width": 7,
-			"height": 7,
+			"width": 11,
+			"height": 6,
 			"board": [
 				{
 					"x": 0,
@@ -624,407 +1539,1537 @@
 					"itemUid": "ldx2konnq24dppoa4ky20nyv"
 				},
 				{
-					"x": 3,
-					"y": 1,
+					"x": 5,
+					"y": 3,
 					"itemUid": "ixzipokxe5f7oab2rzn7w718"
 				},
 				{
-					"x": 6,
-					"y": 2,
+					"x": 8,
+					"y": 3,
 					"itemUid": "m6f56wseybyspabohn8tqad1"
 				},
 				{
-					"x": 6,
-					"y": 4,
+					"x": 10,
+					"y": 2,
 					"itemUid": "lw6nmpv0fi4o4hdc7k7zmwh9"
 				},
 				{
-					"x": 5,
-					"y": 5,
+					"x": 1,
+					"y": 4,
 					"itemUid": "x4em0v6um9xrztov4nx0xlu1"
+				},
+				{
+					"x": 8,
+					"y": 1,
+					"itemUid": "r0azf66fs8hihvqh40zwsyh1"
+				},
+				{
+					"x": 9,
+					"y": 4,
+					"itemUid": "nqcwf0nybbzyemk6tntv9khe"
+				},
+				{
+					"x": 1,
+					"y": 0,
+					"itemUid": "tvksx6seqqev1u2sg2se551a"
+				},
+				{
+					"x": 8,
+					"y": 0,
+					"itemUid": "uurlpe15tbpnz9so8x7sa04q"
+				},
+				{
+					"x": 5,
+					"y": 0,
+					"itemUid": "im1d496nd0ckfh7audexats8"
+				},
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "tqbormgqj82crwcjpjbzy0fy"
+				},
+				{
+					"x": 2,
+					"y": 0,
+					"itemUid": "tqbormgqj82crwcjpjbzy0fy"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "tqbormgqj82crwcjpjbzy0fy"
+				},
+				{
+					"x": 10,
+					"y": 0,
+					"itemUid": "tqbormgqj82crwcjpjbzy0fy"
+				},
+				{
+					"x": 0,
+					"y": 5,
+					"itemUid": "tqbormgqj82crwcjpjbzy0fy"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "tqbormgqj82crwcjpjbzy0fy"
+				},
+				{
+					"x": 8,
+					"y": 5,
+					"itemUid": "tqbormgqj82crwcjpjbzy0fy"
+				},
+				{
+					"x": 0,
+					"y": 1,
+					"itemUid": "x32ew6c8ddj46bgsbwxcft2w"
+				},
+				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "x32ew6c8ddj46bgsbwxcft2w"
+				},
+				{
+					"x": 10,
+					"y": 1,
+					"itemUid": "x32ew6c8ddj46bgsbwxcft2w"
+				},
+				{
+					"x": 0,
+					"y": 4,
+					"itemUid": "x32ew6c8ddj46bgsbwxcft2w"
+				},
+				{
+					"x": 3,
+					"y": 5,
+					"itemUid": "x32ew6c8ddj46bgsbwxcft2w"
+				},
+				{
+					"x": 10,
+					"y": 5,
+					"itemUid": "x32ew6c8ddj46bgsbwxcft2w"
+				},
+				{
+					"x": 4,
+					"y": 0,
+					"itemUid": "kzjsxslv2qqv793susjsu6xz"
+				},
+				{
+					"x": 1,
+					"y": 5,
+					"itemUid": "kzjsxslv2qqv793susjsu6xz"
+				},
+				{
+					"x": 9,
+					"y": 5,
+					"itemUid": "kzjsxslv2qqv793susjsu6xz"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "ahgr0gxwqpqvad2ro87k4mnl"
+				},
+				{
+					"x": 9,
+					"y": 0,
+					"itemUid": "ahgr0gxwqpqvad2ro87k4mnl"
+				},
+				{
+					"x": 2,
+					"y": 2,
+					"itemUid": "zjf60j7mqd143q3qac2n4wrh"
 				}
 			],
 			"uid": "rdq9mjf7q8n5a2c5s78w1lvi",
 			"title": "Ruined Observatory — Mirror Archive"
 		},
 		{
-			"width": 5,
-			"height": 5,
+			"width": 9,
+			"height": 6,
 			"board": [
 				{
 					"x": 0,
-					"y": 0,
+					"y": 1,
 					"itemUid": "pwfn1z80bid8q4ubji165c7d"
 				},
 				{
-					"x": 1,
-					"y": 1,
+					"x": 3,
+					"y": 2,
 					"itemUid": "y8xnaau0pafd48d0mkq0redd"
 				},
 				{
-					"x": 3,
-					"y": 1,
+					"x": 4,
+					"y": 3,
 					"itemUid": "omfco2p3qzskyd22d1b9xlzf"
 				},
 				{
-					"x": 3,
+					"x": 8,
 					"y": 3,
 					"itemUid": "gb6g8sbn4syufd9okn17lsso"
 				},
 				{
 					"x": 0,
-					"y": 4,
+					"y": 3,
 					"itemUid": "np2t7p9gytmwfdw0hn4kow2u"
 				},
 				{
-					"x": 0,
-					"y": 2,
+					"x": 1,
+					"y": 4,
 					"itemUid": "oj10glk5i4kas4ifdgafshqy"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "ync4ft5z10dn9yk8txbf2s0k"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "u1had6m7teq0p7ihszbrgo3p"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "jhjyhjp683mdjneoih9yvxme"
+				},
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "jbd5j5fhmmjdrerue74ypko7"
+				},
+				{
+					"x": 1,
+					"y": 0,
+					"itemUid": "jbd5j5fhmmjdrerue74ypko7"
+				},
+				{
+					"x": 2,
+					"y": 0,
+					"itemUid": "jbd5j5fhmmjdrerue74ypko7"
+				},
+				{
+					"x": 3,
+					"y": 0,
+					"itemUid": "jbd5j5fhmmjdrerue74ypko7"
+				},
+				{
+					"x": 5,
+					"y": 0,
+					"itemUid": "jbd5j5fhmmjdrerue74ypko7"
+				},
+				{
+					"x": 8,
+					"y": 0,
+					"itemUid": "jbd5j5fhmmjdrerue74ypko7"
+				},
+				{
+					"x": 5,
+					"y": 1,
+					"itemUid": "jbd5j5fhmmjdrerue74ypko7"
+				},
+				{
+					"x": 6,
+					"y": 1,
+					"itemUid": "jbd5j5fhmmjdrerue74ypko7"
+				},
+				{
+					"x": 7,
+					"y": 1,
+					"itemUid": "jbd5j5fhmmjdrerue74ypko7"
+				},
+				{
+					"x": 0,
+					"y": 5,
+					"itemUid": "jbd5j5fhmmjdrerue74ypko7"
+				},
+				{
+					"x": 1,
+					"y": 5,
+					"itemUid": "jbd5j5fhmmjdrerue74ypko7"
+				},
+				{
+					"x": 3,
+					"y": 5,
+					"itemUid": "jbd5j5fhmmjdrerue74ypko7"
+				},
+				{
+					"x": 4,
+					"y": 5,
+					"itemUid": "jbd5j5fhmmjdrerue74ypko7"
+				},
+				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "edzf8zgordxgppdmncort9ah"
+				},
+				{
+					"x": 2,
+					"y": 2,
+					"itemUid": "edzf8zgordxgppdmncort9ah"
+				},
+				{
+					"x": 4,
+					"y": 0,
+					"itemUid": "tc25avmjbrjip5zjokygx8k4"
 				}
 			],
 			"uid": "rn7q1m49x8rf8z8gvpr32ugf",
 			"title": "Sunken Cistern — Inlet"
 		},
 		{
-			"width": 5,
-			"height": 5,
+			"width": 11,
+			"height": 6,
 			"board": [
 				{
 					"x": 0,
-					"y": 4,
+					"y": 2,
 					"itemUid": "ycuqaf293iv6qwew6uvap9hw"
 				},
 				{
-					"x": 2,
+					"x": 4,
 					"y": 2,
 					"itemUid": "yl3n458w8clb22dmgi712q9z"
 				},
 				{
-					"x": 4,
-					"y": 1,
+					"x": 7,
+					"y": 3,
 					"itemUid": "fxl9jkn4ubi0qkhtgrksmei5"
 				},
 				{
-					"x": 4,
+					"x": 10,
 					"y": 4,
 					"itemUid": "md50gvczxy3so5mb1a7b3gl1"
 				},
 				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "kwng6su7wna5ey3ku8ucil1m"
+				},
+				{
+					"x": 9,
+					"y": 1,
+					"itemUid": "v5sxeahq65o819ksdm1hojpc"
+				},
+				{
+					"x": 1,
+					"y": 4,
+					"itemUid": "h8tdidx6jsaxmvbavgeyh69k"
+				},
+				{
+					"x": 10,
+					"y": 0,
+					"itemUid": "ua2cxrewvf6ac80l94c2r1gp"
+				},
+				{
+					"x": 3,
+					"y": 0,
+					"itemUid": "h9uwyzu7qrlpwg0wr63dl0gh"
+				},
+				{
+					"x": 4,
+					"y": 0,
+					"itemUid": "h9uwyzu7qrlpwg0wr63dl0gh"
+				},
+				{
+					"x": 5,
+					"y": 0,
+					"itemUid": "h9uwyzu7qrlpwg0wr63dl0gh"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "h9uwyzu7qrlpwg0wr63dl0gh"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "h9uwyzu7qrlpwg0wr63dl0gh"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "h9uwyzu7qrlpwg0wr63dl0gh"
+				},
+				{
+					"x": 5,
+					"y": 1,
+					"itemUid": "h9uwyzu7qrlpwg0wr63dl0gh"
+				},
+				{
+					"x": 6,
+					"y": 1,
+					"itemUid": "h9uwyzu7qrlpwg0wr63dl0gh"
+				},
+				{
+					"x": 7,
+					"y": 1,
+					"itemUid": "h9uwyzu7qrlpwg0wr63dl0gh"
+				},
+				{
+					"x": 0,
+					"y": 4,
+					"itemUid": "h9uwyzu7qrlpwg0wr63dl0gh"
+				},
+				{
+					"x": 0,
+					"y": 5,
+					"itemUid": "h9uwyzu7qrlpwg0wr63dl0gh"
+				},
+				{
+					"x": 1,
+					"y": 5,
+					"itemUid": "h9uwyzu7qrlpwg0wr63dl0gh"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "h9uwyzu7qrlpwg0wr63dl0gh"
+				},
+				{
+					"x": 3,
+					"y": 5,
+					"itemUid": "h9uwyzu7qrlpwg0wr63dl0gh"
+				},
+				{
+					"x": 3,
+					"y": 4,
+					"itemUid": "h9uwyzu7qrlpwg0wr63dl0gh"
+				},
+				{
+					"x": 8,
+					"y": 0,
+					"itemUid": "edzf8zgordxgppdmncort9ah"
+				},
+				{
+					"x": 9,
+					"y": 0,
+					"itemUid": "edzf8zgordxgppdmncort9ah"
+				},
+				{
+					"x": 9,
+					"y": 2,
+					"itemUid": "edzf8zgordxgppdmncort9ah"
+				},
+				{
 					"x": 0,
 					"y": 0,
-					"itemUid": "kwng6su7wna5ey3ku8ucil1m"
+					"itemUid": "s6ma6qpv8ro14svlq9giun6k"
 				}
 			],
 			"uid": "d40j8hycdsiyontbqenr6haz",
 			"title": "Sunken Cistern — Jar Sump"
 		},
 		{
-			"width": 9,
-			"height": 9,
+			"width": 12,
+			"height": 7,
 			"board": [
 				{
 					"x": 0,
-					"y": 0,
+					"y": 3,
 					"itemUid": "nunmdj48qdgpvzi7cz6076l6"
 				},
 				{
-					"x": 1,
-					"y": 3,
+					"x": 3,
+					"y": 1,
 					"itemUid": "vkcp4rovni6z09xnvzu17o5s"
 				},
 				{
-					"x": 2,
-					"y": 5,
+					"x": 3,
+					"y": 2,
 					"itemUid": "x701lt7z3ms5tu79k5sd5ekz"
 				},
 				{
-					"x": 1,
-					"y": 6,
+					"x": 3,
+					"y": 5,
 					"itemUid": "u7hi3e1t7pii753pjwz9hzlv"
 				},
 				{
-					"x": 6,
+					"x": 10,
 					"y": 2,
 					"itemUid": "kdjz6x9arzmmd0dkqdj53m3v"
 				},
 				{
-					"x": 6,
-					"y": 6,
+					"x": 10,
+					"y": 5,
 					"itemUid": "eraa14uoa0pcs5pah63v1ztg"
 				},
 				{
-					"x": 7,
-					"y": 7,
+					"x": 11,
+					"y": 1,
 					"itemUid": "rbwapj9vkrvzlywrr6lw6bo3"
+				},
+				{
+					"x": 1,
+					"y": 1,
+					"itemUid": "e5afztsgvyzvhcip936ckoc0"
+				},
+				{
+					"x": 11,
+					"y": 4,
+					"itemUid": "ukvstecdnvrrxank4nzpm8gu"
+				},
+				{
+					"x": 1,
+					"y": 3,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 2,
+					"y": 3,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 4,
+					"y": 3,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 2,
+					"y": 2,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 8,
+					"y": 1,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 9,
+					"y": 1,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 10,
+					"y": 1,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 8,
+					"y": 6,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 9,
+					"y": 6,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 10,
+					"y": 6,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 5,
+					"y": 3,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 8,
+					"y": 2,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 9,
+					"y": 2,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 8,
+					"y": 5,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 9,
+					"y": 5,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 3,
+					"y": 3,
+					"itemUid": "gh9r7l0tcrlhbtubsjv31z1s"
+				},
+				{
+					"x": 0,
+					"y": 1,
+					"itemUid": "ael4yrdwu2duf8knnjp2rott"
+				},
+				{
+					"x": 5,
+					"y": 0,
+					"itemUid": "dpq5rydlb6b7npjsrrfm1x6o"
 				}
 			],
 			"uid": "rlmb8qiq3rpox8aglz2vkx89",
 			"title": "Shrine Root Antechamber"
 		},
 		{
-			"width": 9,
-			"height": 9,
+			"width": 11,
+			"height": 8,
 			"board": [
 				{
 					"x": 0,
-					"y": 0,
+					"y": 4,
 					"itemUid": "mtyuq85i17t0shg3p933mt63"
 				},
 				{
-					"x": 4,
+					"x": 6,
 					"y": 3,
 					"itemUid": "zi197fywjmcxdlaa5chjgc19"
 				},
 				{
-					"x": 1,
-					"y": 7,
+					"x": 2,
+					"y": 6,
 					"itemUid": "c8tyy6opzgn0f43xbm4ogxb4"
+				},
+				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "un47oknax3ax7w1s8w55wt8a"
+				},
+				{
+					"x": 8,
+					"y": 6,
+					"itemUid": "av9uq0om3sasctplq3dd3le9"
+				},
+				{
+					"x": 1,
+					"y": 4,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 3,
+					"y": 4,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 4,
+					"y": 2,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 5,
+					"y": 2,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 6,
+					"y": 2,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 7,
+					"y": 2,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 4,
+					"y": 4,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 5,
+					"y": 4,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 6,
+					"y": 4,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 7,
+					"y": 4,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 2,
+					"y": 7,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 4,
+					"y": 3,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 1,
+					"y": 0,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 2,
+					"y": 0,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 3,
+					"y": 0,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 8,
+					"y": 5,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 9,
+					"y": 5,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 9,
+					"y": 6,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 9,
+					"y": 7,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 8,
+					"y": 3,
+					"itemUid": "gh9r7l0tcrlhbtubsjv31z1s"
+				},
+				{
+					"x": 0,
+					"y": 2,
+					"itemUid": "gzq6t5zrhwr11kjh2sd0iol0"
+				},
+				{
+					"x": 3,
+					"y": 6,
+					"itemUid": "jv6c9i3dfm30m6cqn3ebggkh"
 				}
 			],
 			"uid": "aaiw8nqguzmimhmskdhcouco",
 			"title": "Shrine Ritual Garden"
 		},
 		{
-			"width": 9,
-			"height": 9,
+			"width": 10,
+			"height": 7,
 			"board": [
 				{
 					"x": 0,
-					"y": 0,
+					"y": 3,
 					"itemUid": "nky5jpiph8yf7skjqssgojuw"
+				},
+				{
+					"x": 6,
+					"y": 2,
+					"itemUid": "erehv7bxygfoplzjwgt6n1vk"
+				},
+				{
+					"x": 9,
+					"y": 5,
+					"itemUid": "atnsimb4lfgfj5jx1buf3i1t"
+				},
+				{
+					"x": 8,
+					"y": 0,
+					"itemUid": "hitl8jhxmbvb7b7qrndppqp3"
+				},
+				{
+					"x": 4,
+					"y": 5,
+					"itemUid": "df5ollb363jh3o392jpk1qo4"
+				},
+				{
+					"x": 1,
+					"y": 3,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 2,
+					"y": 3,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 3,
+					"y": 3,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 3,
+					"y": 2,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 7,
+					"y": 1,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 5,
+					"y": 3,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 6,
+					"y": 3,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 7,
+					"y": 3,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 7,
+					"y": 5,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 8,
+					"y": 5,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 3,
+					"y": 5,
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				{
+					"x": 4,
+					"y": 1,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 5,
+					"y": 1,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
 				},
 				{
 					"x": 4,
 					"y": 3,
-					"itemUid": "erehv7bxygfoplzjwgt6n1vk"
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
 				},
 				{
-					"x": 7,
+					"x": 8,
+					"y": 4,
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				{
+					"x": 6,
+					"y": 1,
+					"itemUid": "gh9r7l0tcrlhbtubsjv31z1s"
+				},
+				{
+					"x": 0,
+					"y": 1,
+					"itemUid": "omw30pyh710wrf83uupq6qrw"
+				},
+				{
+					"x": 5,
 					"y": 6,
-					"itemUid": "atnsimb4lfgfj5jx1buf3i1t"
-				},
-				{
-					"x": 2,
-					"y": 7,
-					"itemUid": "rbwapj9vkrvzlywrr6lw6bo3"
+					"itemUid": "f4xutflp0c97l40h3vnr057e"
 				}
 			],
 			"uid": "sc1k9y691eg8m9ivgu8kjx5v",
 			"title": "Shrine Heart Chamber"
 		},
 		{
-			"width": 7,
+			"width": 11,
 			"height": 7,
 			"board": [
 				{
 					"x": 0,
-					"y": 0,
+					"y": 3,
 					"itemUid": "plgjni83gnqer2cq08obhj0k"
 				},
 				{
-					"x": 2,
-					"y": 1,
+					"x": 4,
+					"y": 2,
 					"itemUid": "g11b7h9o1pcavu3zx52ejr0g"
 				},
 				{
-					"x": 4,
-					"y": 1,
+					"x": 5,
+					"y": 2,
 					"itemUid": "yd45r8m2aa6f2hm51upbol0a"
 				},
 				{
-					"x": 1,
-					"y": 3,
+					"x": 4,
+					"y": 4,
 					"itemUid": "b091dqrb1h3nql4xxscpo6jw"
 				},
 				{
-					"x": 5,
-					"y": 3,
+					"x": 8,
+					"y": 5,
 					"itemUid": "am0aoufj2b9wkoyxxu8z7r66"
 				},
 				{
-					"x": 6,
+					"x": 10,
 					"y": 2,
 					"itemUid": "v0xpifywbnqcnmqkzb2qtno7"
 				},
 				{
-					"x": 6,
-					"y": 4,
+					"x": 10,
+					"y": 5,
 					"itemUid": "xyf79hi3nc6sw90g8amvgfhi"
 				},
 				{
 					"x": 0,
 					"y": 6,
 					"itemUid": "lxqgg6zxdh1whnwsf3bx85t1"
+				},
+				{
+					"x": 2,
+					"y": 0,
+					"itemUid": "k0na3dlewknf7d64bcuy7vs2"
+				},
+				{
+					"x": 1,
+					"y": 1,
+					"itemUid": "a9lee4plac7ngc41nusz1u1g"
+				},
+				{
+					"x": 8,
+					"y": 0,
+					"itemUid": "rb9uvt4ekl3uf938yufexd67"
+				},
+				{
+					"x": 9,
+					"y": 1,
+					"itemUid": "bbb3193vsc6zlxjqu7ogjimf"
+				},
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 1,
+					"y": 0,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 3,
+					"y": 0,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 8,
+					"y": 1,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 9,
+					"y": 0,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 1,
+					"y": 6,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 2,
+					"y": 6,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 3,
+					"y": 6,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 3,
+					"y": 5,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "cavwrnmj54hz5rrveri3vgxh"
+				},
+				{
+					"x": 0,
+					"y": 1,
+					"itemUid": "yz8c97uf48eeqx3z9g0htfrb"
+				},
+				{
+					"x": 10,
+					"y": 0,
+					"itemUid": "h9xkj58xrf07v1khvupw720x"
 				}
 			],
 			"uid": "wfm15xzzaca7cafliozhb5ue",
 			"title": "Forgotten Library — Catalogue Hall"
 		},
 		{
-			"width": 7,
-			"height": 7,
+			"width": 9,
+			"height": 6,
 			"board": [
 				{
 					"x": 0,
-					"y": 0,
+					"y": 2,
 					"itemUid": "eh8yucuunc4175bhh4sd04oe"
 				},
 				{
-					"x": 2,
+					"x": 3,
 					"y": 2,
 					"itemUid": "ob5zobfjgwm9tzytcqa02hoi"
 				},
 				{
-					"x": 1,
-					"y": 4,
+					"x": 2,
+					"y": 3,
 					"itemUid": "s5o637svnunfledxtfm6he38"
 				},
 				{
-					"x": 5,
+					"x": 7,
 					"y": 2,
 					"itemUid": "e561ojnt8g2abwxplurhnjxb"
 				},
 				{
-					"x": 6,
-					"y": 6,
+					"x": 8,
+					"y": 0,
 					"itemUid": "j2s3ybtzeu7i52ol04odok5r"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "j7on0rvlkyli5pm3z7jl13e6"
+				},
+				{
+					"x": 2,
+					"y": 0,
+					"itemUid": "k9eu5wnsxgoqqyz8wwku9u49"
+				},
+				{
+					"x": 7,
+					"y": 5,
+					"itemUid": "wu0nj7vgpb0yaqkrpx1awdal"
+				},
+				{
+					"x": 0,
+					"y": 4,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 0,
+					"y": 5,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 1,
+					"y": 5,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "pi9xf35a21mgjmaxf3jeqjjk"
+				},
+				{
+					"x": 5,
+					"y": 0,
+					"itemUid": "ful4yfow3dtzse4nu60zjo3n"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "ful4yfow3dtzse4nu60zjo3n"
+				},
+				{
+					"x": 8,
+					"y": 4,
+					"itemUid": "ful4yfow3dtzse4nu60zjo3n"
+				},
+				{
+					"x": 8,
+					"y": 5,
+					"itemUid": "ful4yfow3dtzse4nu60zjo3n"
+				},
+				{
+					"x": 1,
+					"y": 0,
+					"itemUid": "e4du6r9fd0iwylhhp3itvvo2"
+				},
+				{
+					"x": 5,
+					"y": 5,
+					"itemUid": "i8db3x75cmq9v573c7usdtam"
 				}
 			],
 			"uid": "b5svse536a9ltyz74wqo3wig",
 			"title": "Forgotten Library — Copyists' Archive"
 		},
 		{
-			"width": 5,
-			"height": 5,
+			"width": 9,
+			"height": 7,
 			"board": [
 				{
 					"x": 0,
-					"y": 0,
+					"y": 3,
 					"itemUid": "my0wlzwwkva8v7gpqraeho0e"
 				},
 				{
-					"x": 2,
-					"y": 0,
+					"x": 1,
+					"y": 1,
 					"itemUid": "acb8k65dwzx64wsj5qwr8k4n"
 				},
 				{
-					"x": 1,
-					"y": 2,
+					"x": 3,
+					"y": 3,
 					"itemUid": "sw3mzrix6hutszu2hgvioo62"
 				},
 				{
-					"x": 3,
-					"y": 2,
-					"itemUid": "xdkwo6h8jngckdjface2ut3p"
-				},
-				{
-					"x": 0,
+					"x": 2,
 					"y": 3,
 					"itemUid": "djk61p51hmr1p93h07wb6968"
 				},
 				{
-					"x": 4,
-					"y": 4,
+					"x": 8,
+					"y": 2,
+					"itemUid": "xdkwo6h8jngckdjface2ut3p"
+				},
+				{
+					"x": 1,
+					"y": 5,
 					"itemUid": "ci5ksjwmemsprkjymxpshcpp"
+				},
+				{
+					"x": 6,
+					"y": 5,
+					"itemUid": "v47d89qazawx42lx2guuf4mi"
+				},
+				{
+					"x": 3,
+					"y": 0,
+					"itemUid": "nd5otcl5eix5knznicuq48fg"
+				},
+				{
+					"x": 7,
+					"y": 5,
+					"itemUid": "mh457jyo36vsdtfckao95cis"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "wfoy08fyl6wsz3j4rjm7as6f"
+				},
+				{
+					"x": 1,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 2,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
 				},
 				{
 					"x": 4,
 					"y": 0,
-					"itemUid": "v47d89qazawx42lx2guuf4mi"
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 3,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 4,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 7,
+					"y": 1,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 8,
+					"y": 1,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 7,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 8,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 5,
+					"y": 6,
+					"itemUid": "g34fblkvx5clezq0dpisumnv"
+				},
+				{
+					"x": 6,
+					"y": 6,
+					"itemUid": "g34fblkvx5clezq0dpisumnv"
+				},
+				{
+					"x": 0,
+					"y": 1,
+					"itemUid": "phvzdonb66zcwrezn4glzstl"
+				},
+				{
+					"x": 0,
+					"y": 6,
+					"itemUid": "hbowgom6v4t7ihrbvf9cnal3"
 				}
 			],
 			"uid": "xyaz1myv0nnjb64df59entsy",
 			"title": "Abandoned Mine — Pithead"
 		},
 		{
-			"width": 5,
-			"height": 5,
+			"width": 10,
+			"height": 6,
 			"board": [
 				{
 					"x": 0,
-					"y": 0,
+					"y": 2,
 					"itemUid": "ywziiy4sh7ip9z6mili7phqt"
 				},
 				{
-					"x": 3,
+					"x": 7,
 					"y": 2,
 					"itemUid": "v3ie80fygu6eeddsnopqa4qd"
 				},
 				{
-					"x": 2,
-					"y": 4,
+					"x": 4,
+					"y": 3,
 					"itemUid": "vlqq4wwdsichj8pxxx4qlmm4"
 				},
 				{
-					"x": 4,
+					"x": 2,
 					"y": 0,
 					"itemUid": "eox0bfhdplbiyyhdtm5cu59c"
+				},
+				{
+					"x": 8,
+					"y": 4,
+					"itemUid": "d82w2l15gb9w024p49n6rjj5"
+				},
+				{
+					"x": 9,
+					"y": 0,
+					"itemUid": "ne8z2hi76dvd6j772g2qdu27"
+				},
+				{
+					"x": 1,
+					"y": 5,
+					"itemUid": "yzpqaz5h9k6ccp9gctkc1u7k"
+				},
+				{
+					"x": 3,
+					"y": 5,
+					"itemUid": "niireh67ufx54zw9su0lc1dt"
+				},
+				{
+					"x": 3,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 4,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 5,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 6,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 7,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 1,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 3,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 0,
+					"y": 5,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 2,
+					"y": 5,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 8,
+					"y": 0,
+					"itemUid": "g34fblkvx5clezq0dpisumnv"
+				},
+				{
+					"x": 8,
+					"y": 1,
+					"itemUid": "g34fblkvx5clezq0dpisumnv"
+				},
+				{
+					"x": 9,
+					"y": 1,
+					"itemUid": "g34fblkvx5clezq0dpisumnv"
+				},
+				{
+					"x": 0,
+					"y": 1,
+					"itemUid": "ux1w053dc1rqf1no8ki97t6y"
+				},
+				{
+					"x": 4,
+					"y": 5,
+					"itemUid": "qpr41wffbarfjsawz58wvmge"
 				}
 			],
 			"uid": "jjh3ldv6bcwu5chp36lkee8c",
 			"title": "Abandoned Mine — Fossil Gallery"
 		},
 		{
-			"width": 5,
+			"width": 9,
 			"height": 5,
 			"board": [
 				{
 					"x": 0,
-					"y": 4,
+					"y": 2,
 					"itemUid": "ew6w5wyygh95u8520d25vv0v"
 				},
 				{
-					"x": 0,
-					"y": 0,
+					"x": 7,
+					"y": 1,
 					"itemUid": "a7971cye81omc3u9dz3oxui3"
+				},
+				{
+					"x": 4,
+					"y": 1,
+					"itemUid": "yysfssairwqs76mbrzi6ytf1"
+				},
+				{
+					"x": 5,
+					"y": 1,
+					"itemUid": "n8dz0gp1ea0375raqokfmgxm"
+				},
+				{
+					"x": 5,
+					"y": 2,
+					"itemUid": "ya63qhksbrj71vsq2u8i0rmz"
+				},
+				{
+					"x": 1,
+					"y": 0,
+					"itemUid": "oqr5aym8iww0eod05msorkuo"
+				},
+				{
+					"x": 1,
+					"y": 3,
+					"itemUid": "d2cu5s5y5wdzsnijp7dsxhii"
+				},
+				{
+					"x": 7,
+					"y": 3,
+					"itemUid": "d4oujala00guptfz5rqd75db"
+				},
+				{
+					"x": 6,
+					"y": 4,
+					"itemUid": "lwsdicmpm04w88p75hsycpgv"
+				},
+				{
+					"x": 1,
+					"y": 2,
+					"itemUid": "lwsdicmpm04w88p75hsycpgv"
 				},
 				{
 					"x": 2,
 					"y": 2,
-					"itemUid": "yysfssairwqs76mbrzi6ytf1"
+					"itemUid": "lwsdicmpm04w88p75hsycpgv"
+				},
+				{
+					"x": 2,
+					"y": 3,
+					"itemUid": "lwsdicmpm04w88p75hsycpgv"
 				},
 				{
 					"x": 3,
-					"y": 2,
-					"itemUid": "n8dz0gp1ea0375raqokfmgxm"
+					"y": 3,
+					"itemUid": "lwsdicmpm04w88p75hsycpgv"
 				},
 				{
-					"x": 4,
+					"x": 6,
 					"y": 0,
-					"itemUid": "ya63qhksbrj71vsq2u8i0rmz"
+					"itemUid": "lwsdicmpm04w88p75hsycpgv"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "lwsdicmpm04w88p75hsycpgv"
+				},
+				{
+					"x": 8,
+					"y": 0,
+					"itemUid": "lwsdicmpm04w88p75hsycpgv"
+				},
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "xl0egw1hw60bx3hbpsqf9fsw"
+				},
+				{
+					"x": 8,
+					"y": 4,
+					"itemUid": "blonqufh4804i2z3eafi8jel"
 				}
 			],
 			"uid": "d9de1t0x98u12ggrguh32ooc",
 			"title": "Underworld — Pumpkin Waiting Room"
 		},
 		{
-			"width": 5,
+			"width": 8,
 			"height": 5,
 			"board": [
 				{
-					"x": 0,
-					"y": 0,
+					"x": 7,
+					"y": 3,
 					"itemUid": "ew6w5wyygh95u8520d25vv0v"
 				},
 				{
 					"x": 0,
-					"y": 4,
+					"y": 1,
 					"itemUid": "ft2ckp86ge2ovoiq2ungof86"
 				},
 				{
-					"x": 2,
-					"y": 2,
-					"itemUid": "v8s3nywgagskeef7i8bk14df"
+					"x": 6,
+					"y": 1,
+					"itemUid": "v23rtqm7zf3cu1skrp18xz5q"
 				},
 				{
-					"x": 4,
+					"x": 6,
 					"y": 0,
 					"itemUid": "ya63qhksbrj71vsq2u8i0rmz"
 				},
 				{
-					"x": 4,
+					"x": 2,
 					"y": 4,
 					"itemUid": "ya63qhksbrj71vsq2u8i0rmz"
+				},
+				{
+					"x": 1,
+					"y": 3,
+					"itemUid": "ljeucm08dlskef1igmetkzmi"
+				},
+				{
+					"x": 2,
+					"y": 3,
+					"itemUid": "ir68t71r9e7pdk385t72vmiu"
+				},
+				{
+					"x": 1,
+					"y": 2,
+					"itemUid": "tu68qvx9ubxgirocrrrjdue6"
+				},
+				{
+					"x": 2,
+					"y": 2,
+					"itemUid": "tu68qvx9ubxgirocrrrjdue6"
+				},
+				{
+					"x": 3,
+					"y": 2,
+					"itemUid": "tu68qvx9ubxgirocrrrjdue6"
+				},
+				{
+					"x": 3,
+					"y": 3,
+					"itemUid": "tu68qvx9ubxgirocrrrjdue6"
+				},
+				{
+					"x": 5,
+					"y": 1,
+					"itemUid": "nejfl15nwxrx58pv4s4hsum8"
+				},
+				{
+					"x": 4,
+					"y": 4,
+					"itemUid": "tu68qvx9ubxgirocrrrjdue6"
+				},
+				{
+					"x": 5,
+					"y": 4,
+					"itemUid": "tu68qvx9ubxgirocrrrjdue6"
+				},
+				{
+					"x": 6,
+					"y": 4,
+					"itemUid": "tu68qvx9ubxgirocrrrjdue6"
+				},
+				{
+					"x": 2,
+					"y": 0,
+					"itemUid": "x1jt8wyr3usj0mwhfurkkhjs"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "v8nxhcswbkvei686ey3wfhcn"
 				}
 			],
 			"uid": "bvseyllzwz16qmiq5sol9nak",
@@ -1058,15 +3103,163 @@
 					"x": 4,
 					"y": 1,
 					"itemUid": "cburrdq5quiut4gj9xfwynhu"
-				},
-				{
-					"x": 5,
-					"y": 1,
-					"itemUid": "aijobhx5er2fsg26d2sdsfk2"
 				}
 			],
 			"uid": "v1dkyp2kgsp1wzcsczw9q770",
 			"title": "Backpack Inventory"
+		},
+		{
+			"width": 9,
+			"height": 5,
+			"board": [
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "vw49h29jljsmh7cdl6n0um76"
+				},
+				{
+					"x": 1,
+					"y": 0,
+					"itemUid": "whpqqn5mfazvpk8g43wpg1gl"
+				},
+				{
+					"x": 2,
+					"y": 0,
+					"itemUid": "mb81ptbasg4oe4fjv2i9ot4a"
+				},
+				{
+					"x": 3,
+					"y": 0,
+					"itemUid": "vw49h29jljsmh7cdl6n0um76"
+				},
+				{
+					"x": 5,
+					"y": 0,
+					"itemUid": "whpqqn5mfazvpk8g43wpg1gl"
+				},
+				{
+					"x": 7,
+					"y": 1,
+					"itemUid": "mb81ptbasg4oe4fjv2i9ot4a"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "vw49h29jljsmh7cdl6n0um76"
+				},
+				{
+					"x": 8,
+					"y": 0,
+					"itemUid": "vw49h29jljsmh7cdl6n0um76"
+				},
+				{
+					"x": 0,
+					"y": 1,
+					"itemUid": "vw49h29jljsmh7cdl6n0um76"
+				},
+				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "go9y6hm6q609p16726fayw3s"
+				},
+				{
+					"x": 4,
+					"y": 1,
+					"itemUid": "r81imu2pxvwpq2nvz0jjqu5z"
+				},
+				{
+					"x": 6,
+					"y": 1,
+					"itemUid": "go9y6hm6q609p16726fayw3s"
+				},
+				{
+					"x": 8,
+					"y": 1,
+					"itemUid": "whpqqn5mfazvpk8g43wpg1gl"
+				},
+				{
+					"x": 0,
+					"y": 2,
+					"itemUid": "mb81ptbasg4oe4fjv2i9ot4a"
+				},
+				{
+					"x": 3,
+					"y": 2,
+					"itemUid": "gi4n3yjkrqpvq80j8njwvdmm"
+				},
+				{
+					"x": 4,
+					"y": 2,
+					"itemUid": "wts7lwt9v9bjyghnnc2jdgxk"
+				},
+				{
+					"x": 5,
+					"y": 2,
+					"itemUid": "npc99xurvptsdbvyk2mup1ky"
+				},
+				{
+					"x": 7,
+					"y": 3,
+					"itemUid": "mb81ptbasg4oe4fjv2i9ot4a"
+				},
+				{
+					"x": 0,
+					"y": 3,
+					"itemUid": "whpqqn5mfazvpk8g43wpg1gl"
+				},
+				{
+					"x": 3,
+					"y": 3,
+					"itemUid": "oa1vn9blgk4v8nobiv291jbr"
+				},
+				{
+					"x": 4,
+					"y": 3,
+					"itemUid": "h3r1zjq02rwehh4mykbnkmq4"
+				},
+				{
+					"x": 5,
+					"y": 3,
+					"itemUid": "p0pqeaic0f4cfllqfsn0g9yh"
+				},
+				{
+					"x": 8,
+					"y": 3,
+					"itemUid": "vw49h29jljsmh7cdl6n0um76"
+				},
+				{
+					"x": 0,
+					"y": 4,
+					"itemUid": "vw49h29jljsmh7cdl6n0um76"
+				},
+				{
+					"x": 1,
+					"y": 4,
+					"itemUid": "mb81ptbasg4oe4fjv2i9ot4a"
+				},
+				{
+					"x": 3,
+					"y": 4,
+					"itemUid": "jur30w8ejctbp2189rwosumw"
+				},
+				{
+					"x": 6,
+					"y": 4,
+					"itemUid": "vw49h29jljsmh7cdl6n0um76"
+				},
+				{
+					"x": 7,
+					"y": 4,
+					"itemUid": "whpqqn5mfazvpk8g43wpg1gl"
+				},
+				{
+					"x": 8,
+					"y": 4,
+					"itemUid": "vw49h29jljsmh7cdl6n0um76"
+				}
+			],
+			"uid": "l3y9r2cky10eu8ghgt321fr9",
+			"title": "Ending — A Place by the Fire"
 		}
 	],
 	"start": {

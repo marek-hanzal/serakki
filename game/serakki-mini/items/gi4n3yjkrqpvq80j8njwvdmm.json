@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "gi4n3yjkrqpvq80j8njwvdmm",
+		"title": "Reconciled Magpie",
+		"description": "The magpie has folded her wings beside the fire. The things next to her can stay where they are.",
+		"keywords": "ending reconciliation fireside magpie",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bt6ckotvfojho09oc91v698h"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

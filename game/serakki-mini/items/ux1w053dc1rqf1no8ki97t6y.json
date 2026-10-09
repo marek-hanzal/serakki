@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ux1w053dc1rqf1no8ki97t6y",
+		"title": "Gallery Inspection Slate",
+		"description": "## Inside the Gallery\n\nBefore you take an interest in the stones, take an interest in what holds the ceiling up. The old specimen table is for small, careful work; give it room.\n\nThe bird beside the cage is made of stone. Its silence tells you nothing useful. Someone felt this needed writing down.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"erfk68rlcuzqfuskenskokxy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

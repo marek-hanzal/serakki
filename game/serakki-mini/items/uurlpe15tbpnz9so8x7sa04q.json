@@ -1,0 +1,25 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "uurlpe15tbpnz9so8x7sa04q",
+		"title": "Observatory Constellation Bow Window",
+		"description": "Stars cross three blue panes beneath a low stone arch. A comet's golden path joins the old constellation.",
+		"keywords": "observatory astronomy celestial decoration",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"sp2fq2ooq35wb18c0hxwppzl"
+			],
+			"effect": {
+				"artworkUid": "j1iitrja64hoew3ysghw5vfo",
+				"color": "#A9C6FF",
+				"scale": 2.2,
+				"intensity": 0.3,
+				"blend": "screen"
+			}
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

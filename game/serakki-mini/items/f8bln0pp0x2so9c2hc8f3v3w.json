@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "f8bln0pp0x2so9c2hc8f3v3w",
+		"title": "Purple Paint Cauldron",
+		"description": "Fresh purple paint. Dip a clean painter's brush here. The emptied, paint-stained cauldron remains and can be rinsed for another batch.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"migy39fnpmyhjxpe7umg19gg"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

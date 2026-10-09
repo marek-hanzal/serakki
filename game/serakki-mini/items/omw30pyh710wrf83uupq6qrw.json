@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "omw30pyh710wrf83uupq6qrw",
+		"title": "Before You Leave the Shrine",
+		"description": "## The inner room\n\nThe sealed cradle is still waiting. Offerings were meant to come this far, though gardeners were not always patient with ceremony. There is a way back to the garden and a side exit to the courtyard. A doorway does not collect what you leave on the floor. Send your finds through, or pack them before you leave.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"erfk68rlcuzqfuskenskokxy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

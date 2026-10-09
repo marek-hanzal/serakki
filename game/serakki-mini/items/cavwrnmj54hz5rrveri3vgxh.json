@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cavwrnmj54hz5rrveri3vgxh",
+		"title": "Library Parquet Quill Inlay",
+		"description": "A pale feather set into walnut: the old copyists' mark.",
+		"keywords": "library parquet quill inlay floor intarzie brk parkety",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"g6550rrw7vh0jzys92cbyhti"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

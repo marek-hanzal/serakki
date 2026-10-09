@@ -3,14 +3,21 @@
 	"item": {
 		"uid": "futmqfyc3283m9u0bxmg4zx3",
 		"title": "Ghost With Red Orb",
-		"description": "A gallery visitor with a suspiciously solid souvenir. It still drifts through the old passages.",
+		"description": "A gallery visitor with a suspiciously solid souvenir. It still drifts through the old passages.\n\nSoft, clean brush bristles might tickle this visitor into letting the orb go.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
 				"gymd7251icuk7b7ujg80tavl",
 				"xcqkrrl1eda6ctbp296pvmkw"
-			]
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#C1D3FF",
+				"scale": 2.1,
+				"intensity": 0.18,
+				"blend": "screen"
+			}
 		},
 		"merge": [
 			{

@@ -9,7 +9,14 @@
 			"scale": 1,
 			"default": [
 				"jmn0ghslzserkxuia136z51t"
-			]
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#9EDC96",
+				"scale": 1.8,
+				"intensity": 0.22,
+				"blend": "screen"
+			}
 		},
 		"merge": [
 			{
@@ -20,6 +27,15 @@
 				"action": "consume",
 				"effect": "replace",
 				"result": "glpewnsqqy0osxts2j75quvu"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "am94qd89s6t40uvvbafeqq5a"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "tms8z8o8v1zqae3jxjf0ybfc"
 			}
 		],
 		"maxQueueSize": 1,

@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kzjsxslv2qqv793susjsu6xz",
+		"title": "Observatory Paving Constellation",
+		"description": "A brass constellation marks these blue-grey observatory stones. The whole floor piece can travel with you.",
+		"keywords": "observatory paving floor tiles dlažba dlaždice",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zwog2cmnzt69j6fjvm1xk8tq"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

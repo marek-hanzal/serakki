@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ahgr0gxwqpqvad2ro87k4mnl",
+		"title": "Observatory Paving Moon",
+		"description": "A crescent moon is set into the observatory's old flagstones. A movable floor ornament.",
+		"keywords": "observatory paving floor tiles dlažba dlaždice",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gw65mrusbxxy7l4ti6siwdhs"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

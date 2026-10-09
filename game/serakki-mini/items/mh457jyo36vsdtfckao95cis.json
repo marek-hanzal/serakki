@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mh457jyo36vsdtfckao95cis",
+		"title": "Mine Hand Winch",
+		"description": "Thick rope sleeps on an iron-bound drum. The crank is polished by generations of tired hands.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"geedqij7487wtr6tbjwmdrej"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "edzf8zgordxgppdmncort9ah",
+		"title": "Cistern Paving Overflow Groove",
+		"description": "A shallow overflow groove crosses these old stones. A movable piece of the cistern paving.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gs50xjj6crjibipjwfj66i6g"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

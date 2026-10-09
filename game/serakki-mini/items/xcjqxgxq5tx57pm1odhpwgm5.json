@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xcjqxgxq5tx57pm1odhpwgm5",
+		"title": "Rolled Paintings Rack",
+		"description": "A wooden rack of rolled paintings and spare frames. A few masterpieces are waiting for somebody to find enough wall.",
+		"keywords": "gallery decoration paintings rack svitky obrazy",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ouvjv81wxfaye1tj0e0o4unp"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

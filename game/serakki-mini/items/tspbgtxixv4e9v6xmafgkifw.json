@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tspbgtxixv4e9v6xmafgkifw",
+		"title": "Yellow Paint Cauldron",
+		"description": "Fresh yellow paint. Dip a clean painter's brush here. The emptied, paint-stained cauldron remains and can be rinsed for another batch.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ke3gwvejqxjt0sjc6g4sqea4"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

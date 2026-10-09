@@ -1,0 +1,25 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "v23rtqm7zf3cu1skrp18xz5q",
+		"title": "Sleepy Medal Keeper",
+		"description": "A sleepy little attendant guards the souvenir medal, but their bare toes look terribly cold. The off-duty slippers might be worth more to them than another decoration around their neck.",
+		"keywords": "underworld monster medal keeper sleepy podsvětí příšerka medaile",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ptwftxbb8usp33bcqd8j5u49"
+			],
+			"effect": {
+				"artworkUid": "iyhnjdbg4zrjrz8x3ghko7fa",
+				"color": "#FFC777",
+				"scale": 1.5,
+				"intensity": 0.4,
+				"blend": "screen"
+			}
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

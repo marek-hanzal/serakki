@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "h3r1zjq02rwehh4mykbnkmq4",
+		"title": "Reconciled Little Monster",
+		"description": "The little monster has brought his slippers. His feet are pointing towards the warmth.",
+		"keywords": "ending reconciliation fireside monster",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"man3j2zt1729sde5g3u2vh2j"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,106 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "jx2j6iag91lwq10itbbr5h75",
+		"title": "Blue Loose Pigment",
+		"description": "A loose heap of dry blue pigment. It scatters away after three minutes. Store it in an empty glass jar or pour it straight into a cauldron.",
+		"keywords": "pigment powder loose dry prasek hromadka",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"y8q23w3soziv9roec8v7ptcp"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "szxjdogefbgi4hv6ittycdq8"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "fa31d4zg0w334lq0o3utsdi6"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "semtzk6j8s5rb8w8tczu85xe"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "h9g2bxck1gotxxckh4c0dwmw"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "kddoim5y7kk40kqiyjjnmb6q"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "s1zo99pb3l4ebzwqi3v3jh47"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "y04hfzfal292fmp1bmx2qg0m"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "xeieoo73rw6oqih0fokxg7bu"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "fw28k52h7m3bgkl2zg011yej"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "iugg6f8yxl3cya5mrya5f34a"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "yv76khb1n9w1ypsz7dca8gqo"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "dfmjvl9jxalun69niugexabk"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "f5w2n7a8dtdui2vbl4otj4gi"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "tjsqz3dmqgxladdbavy25wa2"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "xa5xvmche3ld2dc76av6snep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "jsjwqefwfjsetaa6piylglyc"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "peu7u9ah7du4jmue0o3ffd0e"
+			}
+		],
+		"lifetime": {
+			"durationMs": 180000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

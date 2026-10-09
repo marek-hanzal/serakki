@@ -1,0 +1,52 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "iu4nwhynm0ejvy7ah19vqhuu",
+		"title": "Yellow Loose Pigment",
+		"description": "A loose heap of dry yellow pigment. It scatters away after three minutes. Store it in an empty glass jar or pour it straight into a cauldron.",
+		"keywords": "pigment powder loose dry prasek hromadka",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xaj62vhbbyow1bcq08xg4wx6"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "szxjdogefbgi4hv6ittycdq8"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "qcdt1cun8ln2cee96kykeuz3"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "semtzk6j8s5rb8w8tczu85xe"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "b727s08iawlxyf4jkak0gg1w"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "j6x8r7cushrnahda471lqx8t"
+			}
+		],
+		"lifetime": {
+			"durationMs": 180000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

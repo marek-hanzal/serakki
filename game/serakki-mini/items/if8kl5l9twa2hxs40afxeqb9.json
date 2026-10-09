@@ -9,7 +9,14 @@
 			"scale": 1,
 			"default": [
 				"ghbtity0ntp7ugbxoutfk0hg"
-			]
+			],
+			"effect": {
+				"artworkUid": "j83jl8j9m510h38uzm9t0l1k",
+				"color": "#383142",
+				"scale": 1.35,
+				"intensity": 0.4,
+				"blend": "multiply"
+			}
 		},
 		"merge": [
 			{

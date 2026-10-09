@@ -1,0 +1,149 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "fc55fgiljkszes9orf2yvqin",
+		"title": "Purple Pigment Jar",
+		"description": "A sealed glass jar of dry purple pigment. Pour it into a cauldron or empty it into a loose pile; the dirty jar remains for washing.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lula4qfkfa4l9ipapdewuk9h"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "szxjdogefbgi4hv6ittycdq8"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "sp4rvp83k4sv1pdb7tpcg40q",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "s1zo99pb3l4ebzwqi3v3jh47"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "semtzk6j8s5rb8w8tczu85xe"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "sp4rvp83k4sv1pdb7tpcg40q",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "xeieoo73rw6oqih0fokxg7bu"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "hfhutp7eoanv5dl4x60f485r",
+				"title": "Pour Out Purple Pigment",
+				"artwork": "zj4a7nteml49si8nc4cul1ga",
+				"description": "Empty the jar onto the board. The loose pigment needs storage before it scatters; rinse the dirty jar to refill it.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "fc55fgiljkszes9orf2yvqin"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "sp4rvp83k4sv1pdb7tpcg40q",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "peu7u9ah7du4jmue0o3ffd0e",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

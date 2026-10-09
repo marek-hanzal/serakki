@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "rb9uvt4ekl3uf938yufexd67",
+		"title": "Library Reading Armchair",
+		"description": "The best seat in the library. Its cushion has outlasted several librarians.",
+		"keywords": "library reading armchair green cushion křeslo čtení",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zru8ohsn3otue9ndz1596tca"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

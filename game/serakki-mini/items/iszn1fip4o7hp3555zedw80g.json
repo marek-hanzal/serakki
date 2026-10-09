@@ -94,21 +94,6 @@
 							}
 						],
 						"type": "hide"
-					},
-					{
-						"when": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "pajqk8h3a7ormf8no4dnie3d"
-									},
-									"distance": "far"
-								},
-								"type": "exists"
-							}
-						],
-						"type": "disable"
 					}
 				]
 			},
@@ -200,52 +185,7 @@
 								"query": {
 									"selector": {
 										"type": "item",
-										"itemUid": "q0lku9x86y32q801n8cm8mwj"
-									},
-									"distance": "far"
-								},
-								"type": "exists"
-							}
-						],
-						"type": "disable"
-					},
-					{
-						"when": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
 										"itemUid": "mmo87xbzcpkn15vsxmpqapqi"
-									},
-									"distance": "far"
-								},
-								"type": "exists"
-							}
-						],
-						"type": "hide"
-					},
-					{
-						"when": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "mmo87xbzcpkn15vsxmpqapqi"
-									},
-									"distance": "far"
-								},
-								"type": "exists"
-							}
-						],
-						"type": "disable"
-					},
-					{
-						"when": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "t9qj3bg2aky76vrg6lcg84nn"
 									},
 									"distance": "far"
 								},
@@ -267,7 +207,7 @@
 								"type": "exists"
 							}
 						],
-						"type": "disable"
+						"type": "hide"
 					}
 				]
 			},
@@ -352,21 +292,6 @@
 							}
 						],
 						"type": "hide"
-					},
-					{
-						"when": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "kqvmlurf1rvr5s476uwa1jma"
-									},
-									"distance": "far"
-								},
-								"type": "exists"
-							}
-						],
-						"type": "disable"
 					}
 				]
 			},
@@ -451,21 +376,6 @@
 							}
 						],
 						"type": "hide"
-					},
-					{
-						"when": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "zsphlpeasn7zdjijechhq66l"
-									},
-									"distance": "far"
-								},
-								"type": "exists"
-							}
-						],
-						"type": "disable"
 					}
 				]
 			},
@@ -550,21 +460,6 @@
 							}
 						],
 						"type": "hide"
-					},
-					{
-						"when": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "xpyhxvuzl9qydi2aebpnldw8"
-									},
-									"distance": "far"
-								},
-								"type": "exists"
-							}
-						],
-						"type": "disable"
 					}
 				]
 			},
@@ -649,21 +544,6 @@
 							}
 						],
 						"type": "hide"
-					},
-					{
-						"when": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "njlpjy4rrbdxi07ersu508b0"
-									},
-									"distance": "far"
-								},
-								"type": "exists"
-							}
-						],
-						"type": "disable"
 					}
 				]
 			}

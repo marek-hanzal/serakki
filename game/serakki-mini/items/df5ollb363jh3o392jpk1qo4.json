@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "df5ollb363jh3o392jpk1qo4",
+		"title": "Shrine Lotus Candelabrum",
+		"description": "Three small flames warm the shrine's innermost silence.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zcjoikivecrca2wu2n0w1trm"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

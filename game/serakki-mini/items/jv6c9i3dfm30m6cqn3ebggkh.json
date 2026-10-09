@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "jv6c9i3dfm30m6cqn3ebggkh",
+		"title": "A Page Left for Neri",
+		"description": "## A page left for Neri\n\n*From the notebook of Tess, the moth painter. The first spring after Mallow's death.*\n\nNeri,\n\nMallow, the badger who built our supper table, died this winter. I keep turning to ask him whether my little tray is ready. He used to say that asking twice did not dry the glue any faster.\n\nI came here to sit after washing my brushes. The cushion was wet. There were new fern tips behind the planter, and I was angry with them for being so busy. I watered them, left my brushes on the bench, and went home without them.\n\nIf you come up from the mine, bring the small watering can. The handle on the big one catches my wings.\n\n— Tess",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"r9mqwlr1e9w2asx282p3b6o6"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

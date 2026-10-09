@@ -1,0 +1,103 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ekz3t89fqtln86ib1q6rwxxr",
+		"title": "Chromatic Scriptorium Blueprint",
+		"description": "A plan from the restored Ancient Architect. Build a Chromatic Scriptorium with one plank and one stone block. The plan is used up in construction.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kzazsu74qqtfpkxzwq9hudeq",
+				"g581xbcvpj43gwti12gelt6n"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "uebsw7w2ik9hacgkdklhhg8b",
+				"title": "Build Chromatic Scriptorium",
+				"artwork": "g581xbcvpj43gwti12gelt6n",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "djk61p51hmr1p93h07wb6968"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "la7ai7nm3j7rq98as7tsc73p"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "za8pcgp6nzizyb2dkdgxcvxb",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

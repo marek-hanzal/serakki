@@ -1,0 +1,54 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "b88woxvg58br51516vpv29mr",
+		"title": "Celestial Dust Catcher",
+		"description": "A broad brass bowl catches fine dust from the night sky. Gather a little whenever you need it.",
+		"keywords": "observatory astronomy celestial stardust",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"usa46g3kfmp2bs88ml4m1ao9"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "zdavrwze3dglcdc4ggdbqe9l",
+				"title": "Gather Stardust",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "bn7yyx7d7jvcj92scsy1hn0d",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "qpr41wffbarfjsawz58wvmge",
+		"title": "Neri’s Work Notebook",
+		"description": "## Neri’s Work Notebook\n\n*Water maintenance — gallery round*\n\n- Clear grit from the drain. Again.\n- Keep the fossil rubbings away from the wet rags.\n- Find somewhere for the bird.\n\nMallow brought me a stone canary. Said a mole working underground ought to have one. He had carved it himself.\n\nI told him it looked like a potato. He said the beak was quite plain. I said I could see where he had tried.\n\nHe asked for it back. I said I hadn’t finished looking at it.\n\n**Storage:** Left shelf, on folded cloth. Keep it out of the specimen crate; somebody will label it.\n\nA later entry adds: *Still no song. Beak still debatable. Do not throw away.*",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vr2byn09vu4z7jcij45l6r0j"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

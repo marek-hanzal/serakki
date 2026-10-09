@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "fa31d4zg0w334lq0o3utsdi6",
+		"title": "Blue Dry Pigment Cauldron",
+		"description": "Dry blue powder waits in the cauldron. Mix another RGB pigment if desired, then pour in a bucket of water before cooking.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"obuq8hz3v6h0svlo2rnh94gi",
+				"gwglbzpzzswa3yvkbqw5fkuo"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

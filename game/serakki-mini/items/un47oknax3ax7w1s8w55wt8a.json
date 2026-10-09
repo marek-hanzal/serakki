@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "un47oknax3ax7w1s8w55wt8a",
+		"title": "Shrine Bonsai Planter",
+		"description": "An ancient little tree still tends its own pink blossoms.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zty9fzhqu3qjm8qnixyo1r5s"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

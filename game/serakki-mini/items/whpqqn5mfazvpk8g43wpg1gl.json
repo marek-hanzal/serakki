@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "whpqqn5mfazvpk8g43wpg1gl",
+		"title": "Quiet Clearing Tree",
+		"description": "A tree at the edge of the clearing. Its leaves catch the light from the fire.",
+		"keywords": "ending reconciliation fireside tree",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bk5wbtk3j7og8snu0sljvo42"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

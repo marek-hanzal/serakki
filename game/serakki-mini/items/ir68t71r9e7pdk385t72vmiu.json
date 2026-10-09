@@ -1,0 +1,63 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ir68t71r9e7pdk385t72vmiu",
+		"title": "Grim's Off Duty Slippers",
+		"description": "Soft purple slippers for cold little feet. Drag them onto the sleepy medal keeper to offer a comfortably undignified trade.",
+		"keywords": "underworld grim slippers podsvětí pantofle",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"m4y9fawhoixguvuz68garosv"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "v23rtqm7zf3cu1skrp18xz5q"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "v8s3nywgagskeef7i8bk14df",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "oolclv5gy2f9i70mpvvs7jsd",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 1,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "k3ngzpzawn3grdm7zc627gof"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

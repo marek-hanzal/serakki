@@ -1,0 +1,273 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tms8z8o8v1zqae3jxjf0ybfc",
+		"title": "Ghost With Green Orb",
+		"description": "A restless gallery visitor carrying one green orb. A burning torch or clean brush will persuade it to drop the souvenir.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gymd7251icuk7b7ujg80tavl",
+				"jmn0ghslzserkxuia136z51t"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#C1D3FF",
+				"scale": 2.1,
+				"intensity": 0.18,
+				"blend": "screen"
+			}
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hr8p0fx87k74vpru36vb5re3"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "pnwcu8v3xilh1eajdyeehr4t",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "lmqhjqasfkennt7lk2kgb1og",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "k55bangjscx7y142v9tq8ij6"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ne8x68xsxv4ioy613xnhhg8p"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "pnwcu8v3xilh1eajdyeehr4t",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "t6nhtruneeejfr29vtossni8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "lmqhjqasfkennt7lk2kgb1og",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "k55bangjscx7y142v9tq8ij6"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "z9i33cpmry9ggs6m43r35enr"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "pnwcu8v3xilh1eajdyeehr4t",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "lmqhjqasfkennt7lk2kgb1og",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "k55bangjscx7y142v9tq8ij6"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "oli70x83yd4f4t7c5abu1m9v"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "pnwcu8v3xilh1eajdyeehr4t",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "lmqhjqasfkennt7lk2kgb1og",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "k55bangjscx7y142v9tq8ij6"
+			}
+		],
+		"interval": {
+			"intervalMs": 5000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "bdwnqchawk0gyq8cytwxejur",
+				"title": "Drift",
+				"artwork": "gymd7251icuk7b7ujg80tavl",
+				"description": "The restless ghost drifts one tile away.",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "eelkv43eukor9n81xzal7mth",
+				"title": "Hop",
+				"artwork": "gymd7251icuk7b7ujg80tavl",
+				"description": "The restless ghost hops two tiles away.",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "near",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

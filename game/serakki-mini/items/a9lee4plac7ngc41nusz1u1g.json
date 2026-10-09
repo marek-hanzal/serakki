@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "a9lee4plac7ngc41nusz1u1g",
+		"title": "Library Rolling Ladder",
+		"description": "A faithful little ladder for reaching the least borrowed stories.",
+		"keywords": "library rolling ladder brass wood žebřík",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ucplzy8ta6htxzs6esy1hg8d"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

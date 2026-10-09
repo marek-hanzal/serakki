@@ -2,14 +2,13 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "pz24h2xjelsaayvwauha3bsq",
-		"title": "Gallery Survey",
-		"description": "A route hidden in the Colour Galleries' plans. Bring this survey to the Archaeologist to find the Ruined Observatory. The survey can be reused.",
+		"title": "Gallery Insight Token",
+		"description": "Proof that you solved the Colour Galleries' puzzle. Bring this token to the Archaeologist to reveal the Ruined Observatory. The token stays with you for later expeditions.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"kzazsu74qqtfpkxzwq9hudeq",
-				"ftjyf8s4gtthrln3tizl22fj"
+				"khv2oz72ftqpkuizwdwbk6hl"
 			]
 		},
 		"maxQueueSize": 1,

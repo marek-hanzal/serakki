@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yz8c97uf48eeqx3z9g0htfrb",
+		"title": "Visitors, Please",
+		"description": "# Visitors, Please\n\nThe catalogue is faded, not empty. There is still ink in the hall, and the old stacks were arranged by readers who expected their books back. Begin with what can still be read. If you have come to complain, the ledger remains remarkably willing to listen.\n\n*Please keep the doorway clear.*",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xf42ijt468pze79t8mml04yy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

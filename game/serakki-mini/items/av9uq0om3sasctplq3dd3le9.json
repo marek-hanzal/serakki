@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "av9uq0om3sasctplq3dd3le9",
+		"title": "Shrine Circular Fern Garden",
+		"description": "Curled fern fronds shelter a flower inside an old stone ring.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"aat7omnbvoxmkdf5aewt15bc"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

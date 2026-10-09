@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "bbb3193vsc6zlxjqu7ogjimf",
+		"title": "Library Bookworm Hideaway",
+		"description": "An unusually well-read home, with a very literal taste in literature.",
+		"keywords": "library bookworm hideaway hollow book knihomol skrýš",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"wabd0yeiuvdg07662kq5ww7y"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

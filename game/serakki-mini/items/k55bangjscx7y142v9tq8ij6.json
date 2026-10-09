@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "k55bangjscx7y142v9tq8ij6",
 		"title": "Grim",
-		"description": "The magpie has been promoted. Grim is technically in charge, but mostly waves at visitors. Nothing here is particularly dreadful.",
+		"description": "A restless official of the mildly inconvenient underworld. He wanders until his dismissal notice arrives on the same board, then collects it and leaves.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -11,7 +11,130 @@
 				"eke23k68c4ynerugfj0h60w0"
 			]
 		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 1500
+		},
 		"maxQueueSize": 1,
-		"lines": []
+		"lines": [
+			{
+				"uid": "cnltp2uc90jo4w4ppluvb83i",
+				"title": "Wander Around",
+				"artwork": "eke23k68c4ynerugfj0h60w0",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "close",
+										"rules": []
+									}
+								]
+							},
+							{
+								"type": "chance",
+								"chance": 0.5,
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "oolclv5gy2f9i70mpvvs7jsd"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "acdeigc3qhventvc734ej288",
+				"title": "Clock Out",
+				"artwork": "enm7sxwhn7b03eh0nuuy9e1s",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "target"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "oolclv5gy2f9i70mpvvs7jsd"
+							},
+							"distance": "far"
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "k55bangjscx7y142v9tq8ij6"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "oolclv5gy2f9i70mpvvs7jsd"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			}
+		]
 	}
 }

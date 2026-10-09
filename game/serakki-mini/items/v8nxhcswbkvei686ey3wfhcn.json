@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "v8nxhcswbkvei686ey3wfhcn",
+		"title": "A Note Beneath The Lamp",
+		"description": "# A Note Beneath The Lamp\n\nFor whoever closes tonight:\n\nThe mole with the tin came back. He asked whether changing the date on his form would help. I said no. Then I nearly offered him another form, which was a poor habit rather than a useful answer.\n\nHe stayed until the lamp needed tending. He said Mallow could make a cupboard door close in damp weather, but could not be persuaded to stop working while the potatoes were hot. He was cross when he said it. Afterwards he asked whether his two spoons were really both in the tin.\n\nThey were.\n\nI have moved the blank forms out of sight. Leave the lamp burning a little longer.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ivit4vfnb4qab7jhl27b5cr7"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

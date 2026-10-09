@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lwsdicmpm04w88p75hsycpgv",
+		"title": "Underworld Paving Flagstones",
+		"description": "Old plum flagstones, polished by a very long queue. Tiny brass repairs keep the office respectable.",
+		"keywords": "underworld paving floor podsvětí dlažba",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"f017svtpi8qtakcmi8stwuea"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

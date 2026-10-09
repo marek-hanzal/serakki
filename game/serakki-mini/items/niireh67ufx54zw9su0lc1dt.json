@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "niireh67ufx54zw9su0lc1dt",
+		"title": "Mine Stone Canary",
+		"description": "A carved limestone canary, remarkably well preserved. Its silence must have reassured somebody.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"wykxxh2xwomfvm99e3ua1azv"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

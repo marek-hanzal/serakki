@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "e5afztsgvyzvhcip936ckoc0",
+		"title": "Shrine Leaf Wind Chimes",
+		"description": "Copper leaves wait for a breeze that remembers this place.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"uznq5z4ergaon6zikty8rj60"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

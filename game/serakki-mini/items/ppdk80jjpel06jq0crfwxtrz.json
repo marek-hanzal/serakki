@@ -1,0 +1,36 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ppdk80jjpel06jq0crfwxtrz",
+		"title": "Colorless Orb",
+		"description": "A pale orb waiting for colour. Paint it with a brush loaded with pigment.",
+		"keywords": "colorless colourless gray grey neutral orb bezbarvá koule",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"liwm6cqyw6kv81w8ymnjtkc4"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#E3E8F3",
+				"scale": 1.8,
+				"intensity": 0.22,
+				"blend": "screen"
+			}
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "am94qd89s6t40uvvbafeqq5a"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "adn0xqd6xibh0xnk6h10opvk"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

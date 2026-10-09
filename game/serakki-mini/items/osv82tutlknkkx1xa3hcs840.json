@@ -9,7 +9,14 @@
 			"scale": 1,
 			"default": [
 				"taqiil4qqwrpqku2wbgoxzn0"
-			]
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#C5A0F0",
+				"scale": 1.8,
+				"intensity": 0.22,
+				"blend": "screen"
+			}
 		},
 		"units": {
 			"amount": 1

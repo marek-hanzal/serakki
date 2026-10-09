@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "fkdaw9q5dmyr9abgskvdzj65",
 		"title": "Ancient Architect Restoration II",
-		"description": "The keystone and drawing compass are fitted. The Observatory's Survey Star Fragment leads the Archaeologist to the Overgrown Shrine, where the missing Crystal Heart waits.",
+		"description": "The keystone and drawing compass are fitted. The Observatory's Survey Star Fragment leads the Archaeologist to the Overgrown Shrine, where the missing Crystal Heart waits. Draw a Chromatic Scriptorium Blueprint to build your own color workshop.",
 		"ui": "default",
 		"artwork": {
 			"scale": 1,
@@ -15,9 +15,9 @@
 		"lines": [
 			{
 				"uid": "rdkgy6dzm1k96m7d75mhssn9",
-				"title": "Draw Sawmill Blueprint",
-				"artwork": "d6dpiltrpwclgm5frlsygs94",
-				"description": "Recover the first workshop design.",
+				"title": "Draw Chromatic Scriptorium Blueprint",
+				"artwork": "g581xbcvpj43gwti12gelt6n",
+				"description": "Draw a plan for making colored orbs at home. Build it with one plank and one stone block.",
 				"trigger": "manual",
 				"weight": 1,
 				"default": true,
@@ -35,7 +35,7 @@
 								"outcome": [
 									{
 										"type": "item",
-										"itemUid": "lzi5ek8wgrhdq3afq0g78yva",
+										"itemUid": "ekz3t89fqtln86ib1q6rwxxr",
 										"quantity": {
 											"min": 1,
 											"max": 1
@@ -50,36 +50,34 @@
 				],
 				"rules": [
 					{
-						"hint": "There is already a sawmill or its blueprint in this courtyard.",
 						"when": [
 							{
 								"query": {
 									"selector": {
 										"type": "item",
-										"itemUid": "lzi5ek8wgrhdq3afq0g78yva"
+										"itemUid": "ekz3t89fqtln86ib1q6rwxxr"
 									},
 									"distance": "far"
 								},
 								"type": "exists"
 							}
 						],
-						"type": "disable"
+						"type": "hide"
 					},
 					{
-						"hint": "There is already a sawmill or its blueprint in this courtyard.",
 						"when": [
 							{
 								"query": {
 									"selector": {
 										"type": "item",
-										"itemUid": "h5r6ozd1io8jepi3i2xfa37b"
+										"itemUid": "za8pcgp6nzizyb2dkdgxcvxb"
 									},
 									"distance": "far"
 								},
 								"type": "exists"
 							}
 						],
-						"type": "disable"
+						"type": "hide"
 					}
 				]
 			},
@@ -87,7 +85,7 @@
 				"uid": "mnakg8rhupqywywj93bpd6n4",
 				"title": "Build Archaeologist",
 				"artwork": "hcrrrq8dh7gmtfcya6z35j00",
-				"description": "One plank and one stone block build an archaeological workstation. Bring the Gallery Survey to its first expedition.",
+				"description": "One plank and one stone block build an archaeological workstation. Bring the Gallery Insight Token to its first expedition.",
 				"trigger": "manual",
 				"weight": 1,
 				"default": false,
@@ -164,21 +162,6 @@
 							}
 						],
 						"type": "hide"
-					},
-					{
-						"when": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "iszn1fip4o7hp3555zedw80g"
-									},
-									"distance": "far"
-								},
-								"type": "exists"
-							}
-						],
-						"type": "disable"
 					}
 				]
 			}

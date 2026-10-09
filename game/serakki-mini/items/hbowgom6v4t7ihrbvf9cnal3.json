@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "hbowgom6v4t7ihrbvf9cnal3",
+		"title": "Reverse of a Timber Delivery Slip",
+		"description": "## On the Back of a Delivery Slip\n\n*Four lengths for mine supports. One sound offcut for the communal table.*\n\nBelow the quantities, Mallow, the old badger carpenter, has drawn a table for the courtyard’s Rain Supper: one meal together when the dry summer finally broke. One leg bears three increasingly angry measurements.\n\n**Neri, in the margin:** It still rocks. I put my cup down and got tea on my trousers.\n\n**Mallow:** It won’t rock once everyone has their elbows on it. I’m not cutting that leg again.\n\n**Neri:** Then write “elbows required” on the invitations.\n\nA thin wedge is pinned through the slip. Someone has written *For the table. Not the trousers.* Mallow’s reply stops at a hard pencil dent.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kul05ukt6xt5a6wkbg9l3q6a"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

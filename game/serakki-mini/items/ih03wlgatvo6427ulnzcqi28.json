@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ih03wlgatvo6427ulnzcqi28",
+		"title": "Castle Linen Coffer",
+		"description": "Fresh cushions and folded quilts, ready for guests who no longer need a bed.",
+		"keywords": "castle ancestral nursery decor hrad výzdoba",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"z7cum6obcte2fd6j3yko49ij"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

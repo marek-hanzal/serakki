@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "i8db3x75cmq9v573c7usdtam",
+		"title": "Filed Under Lamp Oil",
+		"description": "## Filed Under Lamp Oil\n\n*Someone folded a private letter inside an account for lamp oil.*\n\n> Neri,\n>\n> I went back for my brush. The pot you put over my blue paint spill is still stuck to the tablecloth. I tried lifting one handle and raised the whole cloth. Next time, let the paint dry first.\n>\n> We made enough bean stew for six and ate until neither of us wanted to stand. You wrapped the remaining bread in paper. I carried it home under my wing.\n>\n> I missed Mallow. Since he died that winter, I keep expecting his chair to scrape back and a complaint about our table manners. We put our elbows down anyway.\n>\n> Thank you for staying until the lamps went out. It was a good evening.\n>\n> Tess",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gy5pg1w3kyde593dns3nccgu"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

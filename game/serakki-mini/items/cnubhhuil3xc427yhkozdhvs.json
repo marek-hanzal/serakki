@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cnubhhuil3xc427yhkozdhvs",
+		"title": "Gallery Paintling Portrait",
+		"description": "A tiny paintling poses as the gallery's grand master. Nobody has dared to tell it the beret is too big.",
+		"keywords": "gallery decoration creature portrait paintling potvora portrét",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"a7o0jxoqpr3k9ebdfy6wc2ax"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

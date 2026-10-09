@@ -1,0 +1,25 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tvksx6seqqev1u2sg2se551a",
+		"title": "Observatory Moon Lancet",
+		"description": "A silver crescent rests behind midnight-blue glass. The little stone window remembers a quiet night.",
+		"keywords": "observatory astronomy celestial decoration",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"khsen1w1ah31pe59snagw23f"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#8FABE8",
+				"scale": 1.7,
+				"intensity": 0.18,
+				"blend": "screen"
+			}
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "d82w2l15gb9w024p49n6rjj5",
+		"title": "Mine Mineral Specimen Crate",
+		"description": "Amber quartz, smoky crystals and pale ore sit in separate compartments. Someone sorted them with unusual care.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"u9b8fiv3ungxqe5bnqk767iu"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

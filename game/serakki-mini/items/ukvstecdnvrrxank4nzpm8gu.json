@@ -1,0 +1,24 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ukvstecdnvrrxank4nzpm8gu",
+		"title": "Shrine Rootwork Window",
+		"description": "Roots have woven their own tracery through this leaf-shaped frame.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bgptrenn6lxg0ei8ggbmlzg4"
+			],
+			"effect": {
+				"artworkUid": "sdimpvvfalyfbww0pnfdh7fc",
+				"color": "#42364B",
+				"scale": 1.6,
+				"intensity": 0.3,
+				"blend": "multiply"
+			}
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,25 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "r81imu2pxvwpq2nvz0jjqu5z",
+		"title": "Reconciled Ghost",
+		"description": "The ghost's little hands are empty and resting together. There is room here without having to take anything.",
+		"keywords": "ending reconciliation fireside ghost",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xbdwnphb6efnv9p0901vykbh"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#FFEDCE",
+				"scale": 1.8,
+				"intensity": 0.12,
+				"blend": "screen"
+			}
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

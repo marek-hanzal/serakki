@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "r5h0ehg85fgwwd2luc1988ka",
+		"title": "Green Paint Cauldron",
+		"description": "Fresh green paint. Dip a clean painter's brush here. The emptied, paint-stained cauldron remains and can be rinsed for another batch.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"jk7424mhrij4u755jnoqzya8"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tc25avmjbrjip5zjokygx8k4",
+		"title": "Neri's Repair Slate",
+		"description": "## Leak Test, Third Attempt\n\n*From Neri's maintenance slate.*\n\nTightened the collar. Packed the joint. Drew a neat line under both jobs. The pipe continued dripping on the far side of the bench, where I could not see it from the gauge.\n\nMallow the badger came down to ask how much water the Rain Supper would need. I showed him my drawing. He sat down to look at it, stood up again, and pointed at the wet seat.\n\n> “That line of yours is dry. This isn't.”\n\nHe stayed to cut a little wooden shim. It slowed the drip until he left.\n\nWater for the pot, water for the washing afterwards. I have enough for both. I am less certain about the bench.\n\n— Neri",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qfa12nfl8zj97muqqyxxp1s7"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

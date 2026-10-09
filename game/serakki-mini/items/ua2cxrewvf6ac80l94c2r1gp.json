@@ -1,0 +1,24 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ua2cxrewvf6ac80l94c2r1gp",
+		"title": "Cistern Green Glass Sconce",
+		"description": "Bottle-green glass shelters a warm little light on its curved copper bracket.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"l97itolbqdgkhoby8driguc4"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#C9DBA3",
+				"scale": 2.2,
+				"intensity": 0.35,
+				"blend": "screen"
+			}
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

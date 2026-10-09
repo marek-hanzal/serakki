@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "b0kpun4d0dan9tps8la2rxlk",
+		"title": "Lens Workshop Notice",
+		"description": "## Lens Workshop\n\nThe telescope has been left without its blue glass. A loose lens is still nearby; the rack and little planets are the astronomer's working clutter. There is room in the middle to try things. If the sky appears backwards, keep the chart. An inconvenient view may still be a useful record.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xf42ijt468pze79t8mml04yy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

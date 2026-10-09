@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "iszcq1scsd7lpzco87gjf7sz",
+		"title": "Castle Candelabrum Unlit",
+		"description": "Three candles awaiting the return of the night staff.",
+		"keywords": "castle ancestral nursery decor hrad výzdoba",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xw50ry22b87ff0z3wk33pgqw"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

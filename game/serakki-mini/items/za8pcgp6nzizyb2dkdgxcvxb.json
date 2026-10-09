@@ -277,6 +277,59 @@
 					}
 				],
 				"rules": []
+			},
+			{
+				"uid": "ql9wb7bv1i1mlpu5vxbq8uij",
+				"title": "Inscribe Cyan Orb",
+				"artwork": "uzsyycrnvbx94cs5n14fvnud",
+				"description": "One stone becomes one Cyan Orb.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "fnlr8b78q85rtg38z9uh89wb"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "z99ljy9t6gnc1s58hpw83gff",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
 			}
 		]
 	}

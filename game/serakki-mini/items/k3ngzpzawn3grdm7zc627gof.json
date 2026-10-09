@@ -1,0 +1,25 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "k3ngzpzawn3grdm7zc627gof",
+		"title": "Comfortable Little Monster",
+		"description": "Warm toes, a lighter neck, and a much better shift. The little attendant keeps the lamp burning with a contented smile. The souvenir has already found its new owner.",
+		"keywords": "underworld monster lamp podsvětí příšerka lampa",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qso43s7ra3lh2dab0am5y8ny"
+			],
+			"effect": {
+				"artworkUid": "y07ekis8lm91ra8gl76jwxt1",
+				"color": "#FFC777",
+				"scale": 1.5,
+				"intensity": 0.4,
+				"blend": "screen"
+			}
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

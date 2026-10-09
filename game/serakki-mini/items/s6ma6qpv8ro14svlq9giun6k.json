@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "s6ma6qpv8ro14svlq9giun6k",
+		"title": "Lower Sump Notice",
+		"description": "## Lower Sump\n\nIf you have brought the bucket down, keep it handy. The stoppered jar is easier to reach when it is not resting on the bottom. The lower sluice is missing its handle. There may still be something beneath all that silt. The maintenance stair returns to the courtyard.\n\nPlease wipe your feet before sitting.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kglit1jlj80b4a9dtxdgiyz0"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ful4yfow3dtzse4nu60zjo3n",
+		"title": "Library Archive Stone Inlay",
+		"description": "Cool archive stone bears a small brass tribute to the open book.",
+		"keywords": "library archive stone floor book inlay archiv kámen dlažba",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"cvf8umyyv5jtzfzufiq9mknw"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

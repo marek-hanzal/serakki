@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "do8tu8yjitxnrvb7qdf54wmm",
+		"title": "A Notice For Arrivals",
+		"description": "## Please Come In\n\nThe nursery stair is locked, and the porter is still on duty. A little lamp and a folded blanket have been left by his post. He has done quite enough rounds for one shift; see whether you can get him to settle before asking about upstairs.\n\n**The key is not lost.**",
+		"keywords": "castle reading lore rain supper",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kglit1jlj80b4a9dtxdgiyz0"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -10,7 +10,14 @@
 			"default": [
 				"bk5wbtk3j7og8snu0sljvo42",
 				"x4vk23ldhsfmhxbv5sclb6cu"
-			]
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#FFB35C",
+				"scale": 2.8,
+				"intensity": 0.55,
+				"blend": "screen"
+			}
 		},
 		"lifetime": {
 			"durationMs": 3000,

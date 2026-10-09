@@ -23,7 +23,7 @@
 			}
 		],
 		"interval": {
-			"intervalMs": 1500
+			"intervalMs": 3000
 		},
 		"maxQueueSize": 1,
 		"lines": [
@@ -39,7 +39,7 @@
 				"input": [],
 				"outcome": [
 					{
-						"weight": 1,
+						"weight": 70,
 						"rules": [],
 						"roll": [
 							{
@@ -48,6 +48,38 @@
 									{
 										"type": "move",
 										"distance": "close",
+										"rules": []
+									}
+								]
+							}
+						]
+					},
+					{
+						"weight": 25,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "near",
+										"rules": []
+									}
+								]
+							}
+						]
+					},
+					{
+						"weight": 5,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "far",
 										"rules": []
 									}
 								]

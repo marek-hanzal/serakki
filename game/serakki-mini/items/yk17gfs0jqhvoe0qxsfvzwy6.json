@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yk17gfs0jqhvoe0qxsfvzwy6",
+		"title": "A Note for Gallery Visitors",
+		"description": "# Before you fetch the paint\n\nThe red orb is ready. Its stand has had a less comfortable journey.\n\nWe keep tools **beside the work**, so a visitor need not return to the front desk every time something falls apart. A careful repair should be enough here.\n\nPlease leave some space around the doorways. Carrying a pedestal through a crowded room is nobody's favourite part of an exhibition.",
+		"keywords": "reading lore Rain Supper Gallery welcome",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kglit1jlj80b4a9dtxdgiyz0"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

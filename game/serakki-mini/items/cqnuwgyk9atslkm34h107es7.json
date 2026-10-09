@@ -1,0 +1,177 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cqnuwgyk9atslkm34h107es7",
+		"title": "Gallery Pigment Workbench",
+		"description": "Choose a dry RGB pigment to fill an empty jar. Rinse dirty jars before reusing them. Bring your own wood for further oven firings.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ln3pan57f35m7589vsydrabc"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "iqrax7wcpm34he57x77rrpk6",
+				"title": "Prepare Red Pigment Jar",
+				"artwork": "chomc021ag0iyg6q7l3kuag5",
+				"description": "Fill one empty jar with dry red chromatic powder.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 1000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "gkblgoz7p443n3tocm8j8fl9",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "kytmkz2a6eh0udkj8fj13yd3",
+				"title": "Prepare Green Pigment Jar",
+				"artwork": "wvnef23gz4hle2st2osh7cts",
+				"description": "Fill one empty jar with dry green chromatic powder.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 1000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "g3uab16p1vf8fuutq1xgbo3k",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "v9eaaoi6f5clwcwn9dror0xv",
+				"title": "Prepare Blue Pigment Jar",
+				"artwork": "gwglbzpzzswa3yvkbqw5fkuo",
+				"description": "Fill one empty jar with dry blue chromatic powder.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 1000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "fdrkk4mp7gvdh2zvj3f5v2ha"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "f5w2n7a8dtdui2vbl4otj4gi",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ajfffijasf761c9ntq22l1kb",
+		"title": "A Bedside Courtesy",
+		"description": "## Quiet Company\n\nClean bedding, heavy curtains, and a little nightlight: the nursery has kept its comforts. Our shy relative still feels rather on show.\n\nBefore asking him for a story, look at what is already in the room. A lamp is reassuring to some people and a dreadful audience to others.",
+		"keywords": "castle reading lore rain supper",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"erfk68rlcuzqfuskenskokxy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

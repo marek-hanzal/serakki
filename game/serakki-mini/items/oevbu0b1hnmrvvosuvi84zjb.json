@@ -50,6 +50,15 @@
 				"action": "spend",
 				"effect": "replace",
 				"result": "c8q6pqu1m1l9lfh6tjgjjg9c"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "g3cwpstoirgyjm2rp8nxldsw"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "uzqahduourocjtce4y1r7151"
 			}
 		],
 		"maxQueueSize": 1,

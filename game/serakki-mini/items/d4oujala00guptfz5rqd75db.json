@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "d4oujala00guptfz5rqd75db",
+		"title": "Underworld Lost Socks Urn",
+		"description": "The final destination of socks that never returned from the wash. Their partners remain under investigation.",
+		"keywords": "underworld lost socks urn podsvětí ponožky",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"t7tjntv9uakt9erdauw5zj45"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "ixv4v4myln8bktpyo6h8nt3p",
 		"title": "Inventory",
-		"description": "Your expedition kit is packed inside: an axe, saw, pickaxe, chisel and a note for the road. Use Open Backpack to look inside. Drag an item onto the open window to put it on the board you came from, then use Return Outside to follow it. Drop items onto this backpack to pack them again. Toss the backpack through a doorway before stepping through yourself — everything inside travels with it.",
+		"description": "Your axe, hand saw, pickaxe and chisel are packed inside. The note beside this backpack explains how to get started.\n\nUse **Open Backpack** to look inside. Drag an item onto the **Inventory Window** to put it on the board you came from, then use **Return Outside** to follow it.\n\nDrop items onto this backpack to pack them again. Toss the backpack through a doorway before stepping through yourself — everything inside travels with it.",
 		"keywords": "backpack bag travel storage batoh inventar",
 		"ui": "simple",
 		"artwork": {

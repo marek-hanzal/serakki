@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "cy42pmhk4mj88m8b1wdjny6p",
+		"title": "A Painter's Washing Notice",
+		"description": "# Working colours\n\nThese barrels are supplies, not exhibits. A clean brush is welcome to borrow their colour.\n\nThere are **two barrels**, and neither matches the waiting stand. The pale orbs are here for trying things out.\n\nWater is provided for the bristles between colours. Please return the brush looking like a brush; we have already mistaken it for a small animal twice.",
+		"keywords": "reading lore Rain Supper Gallery welcome",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xf42ijt468pze79t8mml04yy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

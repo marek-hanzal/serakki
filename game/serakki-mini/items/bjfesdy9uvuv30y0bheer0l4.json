@@ -1,0 +1,77 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "bjfesdy9uvuv30y0bheer0l4",
+		"title": "Cooking Yellow Paint",
+		"description": "One load of firewood cooks this yellow pigment mixture for three seconds. The cauldron will return with usable paint, and the oven will contain cold ash. Empty the ash before refuelling.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"f32atwe8n2y0zt1nddwuvcb4",
+				"ke3gwvejqxjt0sjc6g4sqea4"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#FFB35C",
+				"scale": 2.2,
+				"intensity": 0.45,
+				"blend": "screen"
+			}
+		},
+		"lifetime": {
+			"durationMs": 3000,
+			"enable": true,
+			"rules": []
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "vf1zawn6k4l6nzivgmohsf0c",
+				"title": "Finish Yellow Paint",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "llqh0vrlcjio1kd80lqcyy13",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "tspbgtxixv4e9v6xmafgkifw",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

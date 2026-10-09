@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "fdrkk4mp7gvdh2zvj3f5v2ha",
+		"title": "Empty Pigment Jar",
+		"description": "An empty glass jar for dry supplies. Refill it with red, green or blue powder at the gallery's pigment workbench, or sweep loose stardust into it.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"fw73ct28benof5iuthb9grnb"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

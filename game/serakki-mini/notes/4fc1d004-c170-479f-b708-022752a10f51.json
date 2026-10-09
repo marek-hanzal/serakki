@@ -1,5 +1,5 @@
 {
-	"content": "# Malířské štětce — stavy a cyklus v Pigments\n\nAktuální Space 3 má 9 × 5, 10 placements / 35 volných buněk. Modrý štětec (2,0), plátno (3,0), čistý kýbl (4,0) napravo; Yellow Paint Barrels (7,0) a kámen (8,0). Střed pro příchod zůstává volný.\n\n- Modrý Painter's Brush `ng0hb9mpfq6xc25htos47fri` → Gallery Painter's Easel `voy4jjx8yl1hvnmkcz84u2qc`: modrý stav se consume, plátno keep; drop přesně jednoho Dirty Painter's Brush `fecaf8wip9r6lgv9m5djy4a1` a jednu Blue Orb.\n- Dirty brush → Painter's Rinsing Bucket `q5qdsrauryuf65vb38boyzzr`: consume dirty brush, replace kýbl na Painter's Dirty Rinsing Bucket `ity0a4fafchmc7i0b7gyzq51`, jedna Clean Painter's Brush `gz4obmew60a01b7jtrndqvme` vedle. Kýbl zůstává stejnou instancí na (4,0), voda se magicky neobnoví.\n- Dirty brush → dirty bucket: consume dirty brush / keep dirty bucket / jeden clean brush. Opakované oplachování zůstává možné i ve špinavé vodě; zatím bez obnovy/spotřeby vody či další špíny.\n- Clean brush → Yellow Paint Barrels `xdsuk2mnaddflbvksl59i2y3`: consume clean state / keep barrels / jeden blue brush. V této komnatě je potřebná modrá; jiné obarvovací recepty zatím nejsou.\n- Stone → stejné Yellow Paint Barrels dál dává 1 Yellow Orb; Stone consume, barrels keep. Modrá+žlutá → zelená → stojan → aktivace a průchod do Space 4 beze změny.\n\nŠtětec je jeden fyzický předmět přecházející mezi třemi definicemi; při consume/drop změně stavu dostane novou runtime identitu, nikdy nevzniknou dva štětce. Žádné Units, časovače ani čekání. Modrý štětec funguje i na stejné plátno ve Space 4; mycí/obarvovací stanici si lze přenést, cestování zdroje neresetuje.\n\n| Stav | Big Artwork | Mini Artwork |\n| --- | --- | --- |\n| Modrý | uoa0q3j9qj8ou5m53ek2jgvt | wbs00cnxozbq4qkjanx4k6zo |\n| Čistý | sa0x4wt41zsd41nx62ynf6cq | h3gcit7m4kq3fxx54um6qpcx |\n| Špinavý | herbqt10uzpt5m8w7vqbewlw | nbkojzqgbuzzu0iu1b26kmn8 |\n| Voda (reuse) | tpitm544twi67h1mp1mpi79f | mr0bqw0z74b6jrgcwa1hm5tg |\n| Špinavý kýbl (reuse) | g7dxt25xnfz2r0bs57dk8eqp | x7a54rclave4qnf8jdr1rzwm |\n\nDalší hotové artworky pouze v Big poolu: červený g6px9htfejp90hcxr52a9t92, žlutý dplp8q92din225h5hgu220dd, zelený umd1tiu0pyntsn4irjzzmkgn, fialový vbmaenawi0yzuiw9gc2khss9. Nenakreslit znovu; přebrat při konkrétním receptu. Všechny štětce skutečně prohlédnuté, 1254 × 1254 / nativní alfa, stejné tělo/dřevo/měď/kompozice. Špinavý je neutrální šedohnědá zaschlá směs, ne šestá barva. Nové Mini AVIF a metadata byteově totožné s Big; čisticí kýbl má vlastní galerijní definici, cizí Cistern Water Bucket nebyl měněný.\n\nAktuální proof: 37 typed SUCCESS / 0 failed / 0 skipped. Tři celé cykly → přesně tři modré koule a stále jediný modrý/čistý/špinavý štětec; plátno/soudky zachované, dirty bucket zůstává stejnou instancí i po dalších omytích. Authored kámen → žlutá → zelená → aktivace → skutečný Space 4. Jediný cheatovaný aktivní portál pro vstup do Space 3, žádné ingredient fixtures; nikoli replay tutorialu. Skutečný finální screenshot špinavé vody prohlédnutý, předchozí tři state screenshoty také. Reset/default cleanup. Validace bez chyb. Source/runtime/provenance: gallery-brush-washing-proof.json v Root Codex visualizations/2026/10/07/01a10d41-5847-7551-b810-0fa7b9ece2a6/. Bez commitu/pushe.",
+	"content": "# Pigments — výuka štětce a opravitelné volby\n\nDruhá komnata má jednoduchý cyklus: nabrat modrou ze sudu, obarvit první bezbarvou kouli, umýt štětec, nabrat žlutou a obarvit druhou. Spojením koulí vznikne zelená pro stojan a průchod.\n\nPlátno je výzdoba, nikoli magický zdroj koule. Sud se použitím vyčerpá a voda po mytí zůstává špinavá: malá lekce fyzických následků místo mizení nádob. Hráč může barvu vyplýtvat; voda a budoucí vlastní výroba dovolí experiment dál.\n\nPoužitý štětec má být čitelně neutrálně špinavý, aby šel znovu připravit. Barvení má zachovat jeden fyzický štětec, ne generovat násady. Opláchnutím hotové koule se dá opravit volba barvy; přímé malování jedné hotové barvy přes druhou jsme nezapojili.\n\nSkutečná studna obnovuje vodu v přineseném kýblu, nevyrábí kýble z ničeho. Nezaměňovat za joke studnu s nakresleným vodním kyblíkem.",
 	"itemUids": [
 		"ng0hb9mpfq6xc25htos47fri",
 		"xdsuk2mnaddflbvksl59i2y3",
@@ -7,15 +7,26 @@
 		"fecaf8wip9r6lgv9m5djy4a1",
 		"gz4obmew60a01b7jtrndqvme",
 		"q5qdsrauryuf65vb38boyzzr",
-		"ity0a4fafchmc7i0b7gyzq51"
+		"ity0a4fafchmc7i0b7gyzq51",
+		"k3zy1xw72gr9koj03wuurait",
+		"d95ia1wikdp4qcrv34rnktr8",
+		"ppdk80jjpel06jq0crfwxtrz",
+		"q8q1loaix575fodrjdsy6jhu",
+		"dkqai7iy3zdb31ewa3m9654y",
+		"l7f2h5j7paaq5e2fv1wp1hu6"
 	],
 	"resourceUids": [
 		"wbs00cnxozbq4qkjanx4k6zo",
 		"h3gcit7m4kq3fxx54um6qpcx",
 		"nbkojzqgbuzzu0iu1b26kmn8",
 		"mr0bqw0z74b6jrgcwa1hm5tg",
-		"x7a54rclave4qnf8jdr1rzwm"
+		"x7a54rclave4qnf8jdr1rzwm",
+		"svh5zgp224danf1evul4q84p",
+		"pakhdhqqwnl310bw40f0obgi",
+		"mm2amyxcafnqwa6v9w9zibqj",
+		"haee9s45ytujk10v28ucwzzw",
+		"tau6u94yzeat9rkqfwzddezg"
 	],
 	"createdAtMs": 1791407161714,
-	"updatedAtMs": 1791407517441
+	"updatedAtMs": 1791530853707
 }

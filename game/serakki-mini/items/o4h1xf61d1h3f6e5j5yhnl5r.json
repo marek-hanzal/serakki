@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "o4h1xf61d1h3f6e5j5yhnl5r",
+		"title": "Gallery Paving Irregular",
+		"description": "Uneven old flagstones with faded coloured inlays. Even this piece of the gallery floor fits in your backpack.",
+		"keywords": "gallery paving floor tiles dlažba dlaždice",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"fhjx8tv2psz4pdp8vgp25fja"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

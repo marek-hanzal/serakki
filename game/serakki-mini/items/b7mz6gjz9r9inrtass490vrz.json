@@ -1,0 +1,25 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "b7mz6gjz9r9inrtass490vrz",
+		"title": "Castle Velvet Window",
+		"description": "Heavy velvet curtains keep the royal nursery pleasantly quiet.",
+		"keywords": "castle ancestral nursery decor hrad výzdoba",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bfd8c053181esxw3yl87gl1u"
+			],
+			"effect": {
+				"artworkUid": "daa4r6op8h578qj0azfu05ra",
+				"color": "#FFFFFF",
+				"scale": 2.5,
+				"intensity": 0.22,
+				"blend": "screen"
+			}
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

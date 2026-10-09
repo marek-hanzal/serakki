@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tu68qvx9ubxgirocrrrjdue6",
+		"title": "Underworld Paving Worn Cobblestones",
+		"description": "Uneven stones from the staff lounge. Even the floor has been here longer than its shift.",
+		"keywords": "underworld paving cobblestones floor podsvětí dlažba",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ouavmp5j37itkmzf7he4ttpm"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xl0egw1hw60bx3hbpsqf9fsw",
+		"title": "Department Of Minor Departures",
+		"description": "# Department Of Minor Departures\n\nPlease take a seat if you have brought a seat. The pumpkin is part of the entrance procedure; the tools beside it are approved for that purpose. Replacement supplies are available from the crate. Lost socks belong in the urn, unless you are still wearing them. The return portal remains open during office hours, which are mostly a clerical suggestion.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"enm7sxwhn7b03eh0nuuy9e1s"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

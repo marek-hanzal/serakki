@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "idud93r77vipv3p9azr5j7kw",
+		"title": "Empty Gallery Pigment Oven",
+		"description": "An empty, cold oven. Chop a log with an axe, pack the resulting firewood here, then light it with flint and steel or a burning torch.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"tlrffce3sww7gy0jgy2u74xl"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

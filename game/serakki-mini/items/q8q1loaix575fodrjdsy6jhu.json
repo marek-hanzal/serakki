@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "q8q1loaix575fodrjdsy6jhu",
+		"title": "Blue Paint Barrel",
+		"description": "A barrel full of blue paint. Clean bristles could use a dip. Once used, the empty barrel stays behind.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"pakhdhqqwnl310bw40f0obgi"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

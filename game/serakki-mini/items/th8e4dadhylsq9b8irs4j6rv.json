@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "th8e4dadhylsq9b8irs4j6rv",
+		"title": "Mine Paving Riveted Stone",
+		"description": "Iron stitches hold the old paving together. A fine layer of mine dust fills the cracks.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rd63fqw5vs8e4omm39xi88u4"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

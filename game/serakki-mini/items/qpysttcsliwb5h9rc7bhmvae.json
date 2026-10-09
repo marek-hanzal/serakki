@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "qpysttcsliwb5h9rc7bhmvae",
+		"title": "The Courtyard Loan Book",
+		"description": "## Set Aside For The Rain Supper\n\n- Two lamps.\n- Six blankets.\n- The red tablecloth. **Not for straining soup.**\n\nThe courtyard workshops were planning a supper for the first rain after a dry summer. The castle was to lend the light and linen.\n\nA question has been squeezed beneath the duty rota:\n\n> If I am still on shift, am I allowed to eat with you?\n\nThe answer is in a different hand:\n\n> Yes. Close the gate and come to the table. Anyone who knocks can wait until the bowls are empty. You are on the list for supper, not for serving it.\n\nThe boxes marked *collected* and *returned* are both empty.",
+		"keywords": "castle reading lore rain supper",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qye1a35fj5198pl86lj7bawf"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

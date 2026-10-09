@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "m4ul2bjti1duj228jse2s8n7",
+		"title": "Castle Paving Irregular",
+		"description": "Uneven flagstones polished by generations of sleepy footsteps.",
+		"keywords": "castle paving floor tiles hrad dlažba dlaždice",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ocanf8goxbw71emt693hbaod"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}
