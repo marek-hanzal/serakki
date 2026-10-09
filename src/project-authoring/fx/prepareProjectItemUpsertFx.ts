@@ -7,7 +7,7 @@ import type { Project } from "~/project-authoring/type/Project";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { assertTemplateReferencesFx } from "~/project-authoring/fx/assertTemplateReferencesFx";
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
-import { assertItemResourceReferencesFx } from "~/project-authoring/fx/assertItemResourceReferencesFx";
+import { assertProjectResourceReferencesFx } from "~/project-authoring/fx/assertProjectResourceReferencesFx";
 
 /** Compose an Item edit, then admit its references and project-wide Line identities. */
 export const prepareProjectItemUpsertFx = Effect.fn("prepareProjectItemUpsertFx")(function* (
@@ -26,6 +26,6 @@ export const prepareProjectItemUpsertFx = Effect.fn("prepareProjectItemUpsertFx"
 	);
 	yield* assertTemplateReferencesFx(config, previous, "upsert-item");
 	yield* assertUniqueLineUidsFx(config, "upsert-item");
-	yield* assertItemResourceReferencesFx(config, project, "upsert-item");
+	yield* assertProjectResourceReferencesFx(config, project, "upsert-item");
 	return config;
 });

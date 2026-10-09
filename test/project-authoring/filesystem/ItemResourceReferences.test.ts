@@ -19,7 +19,7 @@ beforeEach(async () => {
 });
 afterEach(async () => harness.close());
 
-it("rejects missing overlay, wrong-type Line Artwork and missing Music before any item or batch files publish", async () => {
+it("rejects missing or wrong-type Item and root audio references before any files publish", async () => {
 	const repository = await harness.openRepository();
 	const project = await harness.createProject(repository);
 	const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
@@ -104,6 +104,44 @@ it("rejects missing overlay, wrong-type Line Artwork and missing Music before an
 			),
 		).rejects.toThrow(path);
 	}
+	for (const uid of [
+		"hero",
+		"missing-audio",
+	])
+		for (const { patch, path } of [
+			{
+				patch: {
+					music: {
+						playlist: [
+							uid,
+						],
+					},
+				},
+				path: "music.playlist.0",
+			},
+			{
+				patch: {
+					sfx: {
+						events: {
+							"item:moved": uid,
+						},
+					},
+				},
+				path: "sfx.events.item:moved",
+			},
+		])
+			await expect(
+				Effect.runPromise(
+					repository.replaceConfigFx({
+						projectId: project.projectId,
+						expectedRevision: project.revision,
+						config: {
+							...serializeGameConfigFn(project.config),
+							...patch,
+						},
+					}),
+				),
+			).rejects.toThrow(path);
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
 	expect(await Promise.all(files.map((file) => readFile(join(root, file))))).toEqual(before);
 	expect(await readdir(join(root, "items"))).toEqual(itemNames);
@@ -144,6 +182,16 @@ it("allows an unrelated edit in an unfinished project and allows repairing its b
 			resources: editorTestPayload.resources,
 			config: {
 				...editorTestPayload.config,
+				music: {
+					playlist: [
+						"not-imported-yet",
+					],
+				},
+				sfx: {
+					events: {
+						"item:moved": "hero",
+					},
+				},
 				items: {
 					...editorTestPayload.config.items,
 					unfinished,
@@ -168,6 +216,8 @@ it("allows an unrelated edit in an unfinished project and allows repairing its b
 		}),
 	);
 	expect(edited.config.itemById.get("unfinished")).toEqual(unfinished);
+	expect(edited.config.music).toEqual(project.config.music);
+	expect(edited.config.sfx).toEqual(project.config.sfx);
 	const repaired = await Effect.runPromise(
 		repository.upsertItemFx({
 			projectId: project.projectId,

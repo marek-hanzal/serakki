@@ -3,6 +3,8 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 import { createProjectTestHarness } from "./support/createProjectTestHarness";
+import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
+import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 
 let closeFn: (() => Promise<void>) | undefined;
 afterEach(async () => {
@@ -14,17 +16,38 @@ it("detaches nested committed and read projections without weakening schema or r
 	const harness = await createProjectTestHarness("serakki-projection-isolation-");
 	closeFn = harness.close;
 	const repository = await harness.openRepository();
-	const project = await harness.createProject(repository);
+	const project = await Effect.runPromise(
+		repository.createProjectFx({
+			...editorTestPayload,
+			version: {
+				major: 1,
+				minor: 0,
+			},
+			resources: [
+				...editorTestPayload.resources,
+				{
+					uid: "music-one",
+					type: "music",
+					bytes: createTestOggOpusBytesFn(),
+				},
+				{
+					uid: "sfx-one",
+					type: "sfx",
+					bytes: createTestOggOpusBytesFn(),
+				},
+			],
+		}),
+	);
 	const candidate = {
 		...project.config,
 		music: {
 			playlist: [
-				"music:one",
+				"music-one",
 			],
 		},
 		sfx: {
 			events: {
-				"item:moved": "sfx:one",
+				"item:moved": "sfx-one",
 			},
 		},
 	};

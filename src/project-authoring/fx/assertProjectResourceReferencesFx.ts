@@ -6,8 +6,8 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import type { Project } from "~/project-authoring/type/Project";
 
-/** Admit changed Items against the resource inventory held by the repository write guard. */
-export const assertItemResourceReferencesFx = Effect.fn("assertItemResourceReferencesFx")(
+/** Admit changed Items and root audio sections against the inventory held by the repository write guard. */
+export const assertProjectResourceReferencesFx = Effect.fn("assertProjectResourceReferencesFx")(
 	function* (config: GameConfig, previous: Project, operation: "upsert-item" | "replace-config") {
 		const changedItemUids = new Set(
 			Array.from(config.itemById)
@@ -16,6 +16,8 @@ export const assertItemResourceReferencesFx = Effect.fn("assertItemResourceRefer
 				)
 				.map(([uid]) => uid),
 		);
+		const musicChanged = !equalProjectValueFn(config.music, previous.config.music);
+		const sfxChanged = !equalProjectValueFn(config.sfx, previous.config.sfx);
 		const resourceByUid = new Map(
 			previous.resources.map((resource) => [
 				resource.uid,
@@ -23,13 +25,18 @@ export const assertItemResourceReferencesFx = Effect.fn("assertItemResourceRefer
 			]),
 		);
 		for (const usage of readGameResourceUsagesFn(config)) {
-			if (usage.owner !== "item" || !changedItemUids.has(usage.ownerId)) continue;
+			const changed =
+				usage.owner === "item"
+					? changedItemUids.has(usage.ownerId)
+					: (usage.resourceType === "music" && musicChanged) ||
+						(usage.resourceType === "sfx" && sfxChanged);
+			if (!changed) continue;
 			const resource = resourceByUid.get(usage.resourceUid);
 			if (resource?.type === usage.resourceType) continue;
 			return yield* Effect.fail(
 				new ProjectRepositoryError({
 					operation,
-					message: `${usage.path.join(".")}: resource ${usage.resourceUid} must be ${usage.resourceType}, ${resource === undefined ? "but does not exist in the project" : `but its type is ${resource.type}`}. Item was not saved.`,
+					message: `${usage.path.join(".")}: resource ${usage.resourceUid} must be ${usage.resourceType}, ${resource === undefined ? "but does not exist in the project" : `but its type is ${resource.type}`}. Project was not saved.`,
 				}),
 			);
 		}
