@@ -100,7 +100,7 @@
 
 	--ak-tile-grid-slot-surface-a: color-mix(
 		in srgb,
-		var(--ak-surface) 96%,
+		var(--ak-surface) 48%,
 		var(--ak-surface-raised)
 	);
 	--ak-tile-grid-slot-surface-b: color-mix(
@@ -150,7 +150,7 @@
 		var(--ak-line-strong)
 	);
 
-	--ak-game-shell-background: #24142f;
+	--ak-game-shell-background: #100b16;
 	color: var(--ak-foreground);
 	background: var(--ak-canvas);
 }
