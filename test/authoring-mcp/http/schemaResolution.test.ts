@@ -223,6 +223,23 @@ it("retains local fragment scope when embedding a registered schema", () => {
 	).toBe(false);
 });
 
+it("registers the output-only Item receipt for discovery without a project or prior writes", async () => {
+	const { ownership, port } = await createMcpHarness();
+	await Effect.runPromise(ownership.startLocalFx);
+	const client = await connectMcpClient(port);
+	const result = await client.callTool({
+		name: "schema",
+		arguments: {
+			format: "json",
+			id: "urn:serakki:schema:mcp:item-mutation-receipt",
+		},
+	});
+	expect(result.isError).not.toBe(true);
+	const content = result.content[0];
+	if (content?.type !== "text") throw new Error("Missing receipt schema");
+	expect(JSON.parse(content.text).$id).toBe("urn:serakki:schema:mcp:item-mutation-receipt");
+});
+
 it("exposes bounded optional resolveDepth through MCP without requiring an open project", async () => {
 	const leaf = registerFn(z.string().min(2), "resolution.HttpLeaf");
 	registerFn(
