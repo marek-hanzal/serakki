@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "j3ygt9gwkq204cxbs4o6v992",
-		"title": "Cold Ritual Brazier",
-		"description": "Both offerings have been taken. The shrine is quiet.",
+		"title": "Cold Stone Brazier",
+		"description": "The coals have gone cold. Only the stone fire bowl remains.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

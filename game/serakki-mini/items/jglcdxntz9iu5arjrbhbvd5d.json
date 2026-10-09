@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "jglcdxntz9iu5arjrbhbvd5d",
+		"title": "Surveyed Brass Telescope Frame",
+		"description": "This telescope has already charted the night sky. Its lens has been removed for the mirror archive; the remaining frame has no further observation to offer.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"m5rqm4d8y85fef36831m6rrb"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

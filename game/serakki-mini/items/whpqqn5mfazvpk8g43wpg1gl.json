@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "whpqqn5mfazvpk8g43wpg1gl",
-		"title": "Quiet Clearing Tree",
-		"description": "A tree at the edge of the clearing. Its leaves catch the light from the fire.",
+		"title": "Leafy Tree",
+		"description": "A leafy tree with room beneath its branches to sit and stay a while.",
 		"keywords": "ending reconciliation fireside tree",
 		"ui": "simple",
 		"artwork": {

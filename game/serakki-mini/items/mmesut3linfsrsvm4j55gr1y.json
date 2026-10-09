@@ -1,0 +1,93 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mmesut3linfsrsvm4j55gr1y",
+		"title": "Glowing Astral Lantern",
+		"description": "A little brass-and-amber pendant lamp. Its borrowed light lasts for thirty seconds on the Board. Return it to the empty crescent to recharge it, or use stardust from a jar after it goes dark.",
+		"keywords": "observatory amber lamp pendant light",
+		"ui": "simple",
+		"artwork": {
+			"scale": 0.65,
+			"default": [
+				"cxbopiotpwxk3mcvqrgs7aar"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#FFC777",
+				"scale": 2,
+				"intensity": 0.4,
+				"blend": "screen"
+			}
+		},
+		"units": {
+			"amount": 1
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "upqgpgircvl3940qmm9y4pht"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "go9y6hm6q609p16726fayw3s"
+			}
+		],
+		"interval": {
+			"intervalMs": 30000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "886c12b581a2e8ef76466419",
+				"title": "The Light Fades",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "mmesut3linfsrsvm4j55gr1y"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "b9yanojmg5u9yz84ud0ewwkg",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "h3ku2q96wve07chjuvsemak4",
+		"title": "Round Hedge",
+		"description": "Soft blossoms peep through this plump green shrub. A little shelter for the garden's smallest visitors.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"oznbak5mco8d7w0tx019xwxy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

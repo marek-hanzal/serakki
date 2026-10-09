@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "h9nkjztr1jotyzllejlmv60i",
-		"title": "Focused Observatory Telescope",
-		"description": "The lens is seated. Make one observation to chart the stairway. Afterwards, remove the lens and bring it with the chart.",
+		"title": "Focused Brass Telescope",
+		"description": "The lens is seated. Give the telescope one blank star chart, then observe the night sky once to uncover a star and record the chart. Afterwards the telescope remains assembled; its lens can be removed for the mirror archive.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -31,7 +31,7 @@
 				"default": true,
 				"show": true,
 				"enable": true,
-				"runtimeMs": 0,
+				"runtimeMs": 3000,
 				"input": [
 					{
 						"units": {
@@ -46,6 +46,21 @@
 							},
 							"distance": "self"
 						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "mpzmqpy6i3qvt9jnx1af2vry"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
 					}
 				],
 				"outcome": [
@@ -58,6 +73,16 @@
 								"outcome": [
 									{
 										"type": "item",
+										"itemUid": "dww7h9jvdwn95z95zdqo8kqa",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
 										"itemUid": "vkosa1yhqugr324q1q7fprqp",
 										"quantity": {
 											"min": 1,
@@ -68,27 +93,7 @@
 									},
 									{
 										"type": "item",
-										"itemUid": "z7zxei0oj4bfh3tpyynav04g",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									},
-									{
-										"type": "item",
-										"itemUid": "dqtrtx2cbjqub56fwnxwx4uw",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									},
-									{
-										"type": "item",
-										"itemUid": "dww7h9jvdwn95z95zdqo8kqa",
+										"itemUid": "ztf8mcs314qd9ovmuhfraobc",
 										"quantity": {
 											"min": 1,
 											"max": 1

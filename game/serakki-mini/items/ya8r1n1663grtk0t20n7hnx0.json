@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ya8r1n1663grtk0t20n7hnx0",
+		"title": "Willow Sapling",
+		"description": "Small willow boughs lean gently over the grass. A cool, quiet corner on a sunny afternoon.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"alx00sqlj9ws7mhqg9nlwx6v"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

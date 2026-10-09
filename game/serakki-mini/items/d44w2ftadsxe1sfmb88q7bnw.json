@@ -1,0 +1,144 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "d44w2ftadsxe1sfmb88q7bnw",
+		"title": "Constellation Bow Window — Violet",
+		"description": "Stars cross three blue panes beneath a low stone arch. A comet's golden path joins the old constellation.",
+		"keywords": "observatory astronomy celestial decoration",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"sp2fq2ooq35wb18c0hxwppzl"
+			],
+			"effect": {
+				"artworkUid": "j1iitrja64hoew3ysghw5vfo",
+				"color": "#D5A5FF",
+				"scale": 2.2,
+				"intensity": 0.3,
+				"blend": "screen"
+			}
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 15000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "mb2vwi3obmdl1w05b1lp1gq7",
+				"title": "Shift The Starlight",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "d44w2ftadsxe1sfmb88q7bnw"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "uurlpe15tbpnz9so8x7sa04q",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "hi3xyngkif2pbtv22ktpkk60",
+				"title": "Hold The Starlight",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": []
+			},
+			{
+				"uid": "aeru3iyt35ewvaygwkph8sr1",
+				"title": "Shift The Starlight",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "d44w2ftadsxe1sfmb88q7bnw"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "md12ddpjrc89jtf6vkqmbbkc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "rb9uvt4ekl3uf938yufexd67",
-		"title": "Library Reading Armchair",
-		"description": "The best seat in the library. Its cushion has outlasted several librarians.",
+		"title": "Green Reading Armchair",
+		"description": "A deep green armchair whose cushion has outlasted several owners.",
 		"keywords": "library reading armchair green cushion křeslo čtení",
 		"ui": "simple",
 		"artwork": {

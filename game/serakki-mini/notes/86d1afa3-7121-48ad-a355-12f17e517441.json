@@ -1,5 +1,5 @@
 {
-	"content": "# Oheň, potraviny a úklid — rozhodnutí\n\nOheň má podporovat zkoušení: hráč si složí louč a ohniště, může opékat, spalovat i hasit překvapivými věcmi. Fire je sekundární artwork overlay; nevytvářet samostatný přenositelný „ohen Item“.\n\nPředměty a zbytky mají fyzický význam. Jídlo se kazí i na tyčce, takže nasazení není konzervant. Použitelná tyčka se vrací, ohořelá už ne. Maso hozené přímo do plamenů zuhelnatí; nevydává se hotový pokrm bez přípravy.\n\nMalý papír nebo látka nespotřebuje celou hořící louč; závažnější podpálení ji může nechat dohořet. Peří může shořet beze zbytku, těžší odpad zanechá popel. Přesné kombinace a časy vlastní editor.\n\nSmetátko pomáhá udržovat Board, ale není univerzální mazátko: lehký bordel uklidí, pokus o těžkou špínu ho zašpiní a Corruption nepřemůže. Očištění špinavého smetátka zatím není navržené.\n\nOhniště má být živá rekvizita s palivem a zbytky. Straky a násilí mají vlastní konceptovou poznámku; samovolné šíření požáru jsme nezavedli.",
+	"content": "# Oheň, potraviny a úklid — rozhodnutí\n\nOheň má podporovat zkoušení: hráč si složí louč a ohniště, může opékat, spalovat i hasit překvapivými věcmi. Fire je sekundární artwork overlay; nevytvářet samostatný přenositelný „ohen Item“.\n\nPředměty a zbytky mají fyzický význam. Jídlo se kazí i na tyčce, takže nasazení není konzervant. Použitelná tyčka se vrací, ohořelá už ne. Maso hozené přímo do plamenů zuhelnatí; nevydává se hotový pokrm bez přípravy.\n\nMalý papír nebo látka nespotřebuje celou hořící louč; závažnější podpálení ji může nechat dohořet. Peří může shořet beze zbytku, těžší odpad zanechá popel. Přesné kombinace a časy vlastní editor.\n\nSmetátko pomáhá udržovat Board, ale není univerzální mazátko: lehký bordel uklidí, pokus o těžkou špínu ho zašpiní a Corruption nepřemůže. Očištění špinavého smetátka zatím není navržené.\n\nOhniště má být živá rekvizita s palivem a zbytky. Straky a násilí mají vlastní konceptovou poznámku; samovolné šíření požáru jsme nezavedli.\n\nHvězdný prach ve sklenici je záměrně magická, čistá alternativa běžného zapalování a paliva. Působí pouze na místa určená k ohni; neslouží k podpálení libovolných předmětů nebo bytostí. Při rozhoření uklidí starý popel bez rozházení dalších zbytků. Magické zapalování spotřebovává zásobu prachu; sklenice se vrací prázdná.",
 	"itemUids": [
 		"tq07vy6zkci0f62jifltrg9b",
 		"iqow57rja8fvdzlemz8zueas",
@@ -32,7 +32,9 @@
 		"d95ia1wikdp4qcrv34rnktr8",
 		"ac8vdqdycvqrh429oez74bbh",
 		"mobfnashzmnya5hyhc1rkik1",
-		"vj1wvy1x3rj5qawcfrgfbx8f"
+		"vj1wvy1x3rj5qawcfrgfbx8f",
+		"bn7yyx7d7jvcj92scsy1hn0d",
+		"oml105suncv0qkcveiddu6fb"
 	],
 	"resourceUids": [
 		"x4vk23ldhsfmhxbv5sclb6cu",
@@ -43,5 +45,5 @@
 		"xf42ijt468pze79t8mml04yy"
 	],
 	"createdAtMs": 1791237085894,
-	"updatedAtMs": 1791530853625
+	"updatedAtMs": 1791569072390
 }

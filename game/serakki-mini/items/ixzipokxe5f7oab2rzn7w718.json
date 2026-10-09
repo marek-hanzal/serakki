@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "ixzipokxe5f7oab2rzn7w718",
-		"title": "Unfocused Silver Mirror",
-		"description": "Silver reflects the world, but this old projection rig needs a lens before a star chart will line up. Fit the blue lens into its ring.",
+		"title": "Silver Mirror",
+		"description": "An old silver mirror in a golden frame. A round brass socket matches the polished blue lens. Fit the lens to align the mirror, then bring it to the reversed star chart.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

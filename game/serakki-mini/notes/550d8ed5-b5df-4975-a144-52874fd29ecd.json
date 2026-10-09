@@ -1,0 +1,7 @@
+{
+	"content": "# Board commandy — reference celého postupu do observatoře\n\nPro příští přípravu dokončeného Boardu používat uloženou [JS referenci](/Users/marekhanzal/.codex/visualizations/2026/10/09/01a10d41-5847-7551-b810-0fa7b9ece2a6/observatory-full-progression-reference.js): start → tři místnosti galerie → architekt a archeolog → obě místnosti observatoře → návrat s odměnami do Hubu. [Záznam úspěšného průchodu](/Users/marekhanzal/.codex/visualizations/2026/10/09/01a10d41-5847-7551-b810-0fa7b9ece2a6/observatory-full-progression-proof.json).\n\nReference z 9. 10. 2026, herní revize `1791569432497`. Živá runtime ID dohledává během běhu. Po změně obsahu nejdřív ověřit dotčené kroky proti editoru. Soubor je vývojová pomůcka, nikoli další zdroj pravdy o hře.\n\nPouhé načtení nic nespouští. Spuštění vyžaduje `allowReset: true`, výhradní writer slot a relevantní MCP knowledge; resetuje celý runtime. Neukládat do něj ID z jedné konkrétní session. Při selhání zkontrolovat snapshot a dokončené kroky; neopakovat slepě celý běh. Uloženou podobu jsme porovnali s úspěšným průchodem, samostatně znovu živě nepřehrávali.",
+	"itemUids": [],
+	"resourceUids": [],
+	"createdAtMs": 1791570435706,
+	"updatedAtMs": 1791570435706
+}

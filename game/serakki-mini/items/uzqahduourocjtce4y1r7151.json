@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "uzqahduourocjtce4y1r7151",
-		"title": "Burning Gallery Pigment Oven",
+		"title": "Burning Oven",
 		"description": "One load of firewood burns for three minutes. Cook a pigment-and-water mixture while the oven is hot. An unused fire burns out into cold ash; empty it before refuelling. Cooking takes three seconds and returns an oven with cold ash.",
 		"ui": "simple",
 		"artwork": {

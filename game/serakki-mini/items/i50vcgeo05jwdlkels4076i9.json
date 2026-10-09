@@ -2,13 +2,13 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "i50vcgeo05jwdlkels4076i9",
-		"title": "Shrine Paving Rootbound",
-		"description": "Patient roots have found their way between the paving stones.",
+		"title": "Clover Stepping Stones",
+		"description": "Two rounded stones leave room for clover between each step.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"j23e6on68r6t2c3tuiso75ca"
+				"q1ncsamk7c1hk01n4n4r6a95"
 			]
 		},
 		"maxQueueSize": 1,

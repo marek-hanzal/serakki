@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "dt7kko1tqq73z1iow2jiur61",
-		"title": "Gallery Paving Ornament",
-		"description": "An ornate patch of gallery paving. Its coloured stone flower is decoration, but the whole floor piece can travel with you.",
+		"title": "Floral Mosaic Paving",
+		"description": "An ornate patch of paving with a coloured stone flower. The whole floor piece can travel with you.",
 		"keywords": "gallery paving floor tiles dlažba dlaždice",
 		"ui": "simple",
 		"artwork": {

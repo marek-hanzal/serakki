@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "g34fblkvx5clezq0dpisumnv",
-		"title": "Mine Paving Service Grating",
-		"description": "A heavy inspection grate set into worn mine paving. A little cool air rises from below.",
+		"title": "Stone Inspection Grate",
+		"description": "A heavy inspection grate set into worn stone paving. A little cool air rises from below.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

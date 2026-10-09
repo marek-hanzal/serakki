@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "x701lt7z3ms5tu79k5sd5ekz",
-		"title": "Empty Ritual Pitcher",
-		"description": "The painted flowers look thirsty. Carry this to the shrine spring.",
+		"title": "Empty Painted Pitcher",
+		"description": "The painted flowers look thirsty. Fill this pitcher at a spring.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "k3zy1xw72gr9koj03wuurait",
-		"title": "Courtyard Well",
+		"title": "Well",
 		"description": "Fresh water for the road. Bring a dirty painter's bucket here to rinse it and fill it again.",
 		"ui": "simple",
 		"artwork": {

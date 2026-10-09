@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "sw3mzrix6hutszu2hgvioo62",
-		"title": "Mine Carpenter's Bench",
+		"title": "Carpenter's Bench",
 		"description": "The old survey drawing shows two short props cut from one plank. Bring a Hand Saw; it will be returned after the cut.",
 		"ui": "simple",
 		"artwork": {

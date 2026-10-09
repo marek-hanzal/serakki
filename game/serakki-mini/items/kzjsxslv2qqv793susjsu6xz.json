@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "kzjsxslv2qqv793susjsu6xz",
-		"title": "Observatory Paving Constellation",
-		"description": "A brass constellation marks these blue-grey observatory stones. The whole floor piece can travel with you.",
+		"title": "Constellation Flagstones",
+		"description": "A brass constellation marks these blue-grey flagstones. The whole floor piece can travel with you.",
 		"keywords": "observatory paving floor tiles dlažba dlaždice",
 		"ui": "simple",
 		"artwork": {

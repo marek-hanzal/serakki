@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "c8tyy6opzgn0f43xbm4ogxb4",
-		"title": "Mossy Shrine Bench",
-		"description": "Roots and tiny flowers have claimed this old stone garden bench. A quiet place between rituals.",
+		"title": "Mossy Root Bench",
+		"description": "Roots and tiny flowers have claimed this old stone garden bench. A quiet place to sit.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

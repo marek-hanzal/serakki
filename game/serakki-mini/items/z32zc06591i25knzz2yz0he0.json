@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "z32zc06591i25knzz2yz0he0",
-		"title": "Observatory Comet Mobile",
+		"title": "Comet Mobile",
 		"description": "A little ceramic comet hangs beside a star and crescent. The astronomer's sky once moved with the slightest breeze.",
 		"keywords": "observatory astronomy celestial decoration",
 		"ui": "simple",

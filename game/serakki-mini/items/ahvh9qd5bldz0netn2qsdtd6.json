@@ -1,0 +1,52 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ahvh9qd5bldz0netn2qsdtd6",
+		"title": "Aligned Silver Mirror",
+		"description": "The polished blue lens is fitted to the silver mirror, aligning its reflected starlight. Bring the mirror to the reversed star chart to read it correctly; the lens will move onto the chart and the silver mirror will be left behind.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bzbvejwvbepcplel6ei8vp1t",
+				"el5yw2og1b35uls9dt1whodp"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vkosa1yhqugr324q1q7fprqp"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ixzipokxe5f7oab2rzn7w718",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "pfndyvwhrd8aedrrbhxinnld"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

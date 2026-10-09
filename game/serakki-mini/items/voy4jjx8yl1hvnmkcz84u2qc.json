@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "voy4jjx8yl1hvnmkcz84u2qc",
-		"title": "Gallery Painter's Easel",
-		"description": "An unfinished painting surrounded by old palettes and dried splashes of colour. A small reminder of the artists who once worked in this gallery.",
+		"title": "Painter's Easel",
+		"description": "An unfinished painting surrounded by old palettes and dried splashes of colour. Someone set their brushes down and meant to come back.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

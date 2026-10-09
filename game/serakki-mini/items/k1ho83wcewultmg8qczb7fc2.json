@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "k1ho83wcewultmg8qczb7fc2",
 		"title": "Clay",
-		"description": "Clayey sediment washed out of the cistern. Move the heap aside or carry it through the maintenance stairs to Homeland; clearing the waterway does not make this material disappear.",
+		"description": "A heap of clayey sediment. Move it aside or carry it with you.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

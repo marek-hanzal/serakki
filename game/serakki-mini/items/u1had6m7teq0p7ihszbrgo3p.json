@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "u1had6m7teq0p7ihszbrgo3p",
-		"title": "Cistern Valve Manifold",
+		"title": "Copper Valve Manifold",
 		"description": "A stout branching copper manifold with a broad valve wheel.",
 		"ui": "simple",
 		"artwork": {

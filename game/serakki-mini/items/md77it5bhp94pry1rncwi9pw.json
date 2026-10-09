@@ -1,0 +1,24 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "md77it5bhp94pry1rncwi9pw",
+		"title": "Flowering Root Bench",
+		"description": "Roots and tiny flowers have claimed this old stone garden bench. A quiet place to sit.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"c33oaylx5smdp2wyqrxfplxf"
+			],
+			"effect": {
+				"artworkUid": "j83jl8j9m510h38uzm9t0l1k",
+				"color": "#383142",
+				"scale": 1.35,
+				"intensity": 0.35,
+				"blend": "multiply"
+			}
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "iqow57rja8fvdzlemz8zueas",
 		"title": "Cotton Fabric",
-		"description": "A piece of cotton fabric. Wrap a new torch or restore a burnt-out one.",
+		"description": "A piece of cotton fabric. Wrap a new torch or restore a burnt-out one. It can also polish a dirty blue lens, telescope and star; polishing leaves the fabric reusable.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -82,6 +82,42 @@
 					}
 				],
 				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ix1h0ckjzdkkxl7zzltm9mdw"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "z7zxei0oj4bfh3tpyynav04g"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "zha0cnqeh5pdjiug7bccmzw7"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "h9nkjztr1jotyzllejlmv60i"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "kv9lbk9asv5p8hiy9fsl99f5"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "dww7h9jvdwn95z95zdqo8kqa"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "z6pv27yj74dut467qlp1b81q"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "ztf8mcs314qd9ovmuhfraobc"
 			}
 		],
 		"maxQueueSize": 1,

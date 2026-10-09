@@ -1,0 +1,107 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vksw9p7erelocgby14908eug",
+		"title": "Leafstone Cap Sprout",
+		"description": "A playful leafy little creature wears a carved leaf stone as a jaunty cap. It toddles around for two minutes, then settles back into its leaf rosette stone.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"epwy4gu6050ervu0n1e0cdwq"
+			]
+		},
+		"units": {
+			"amount": 24
+		},
+		"interval": {
+			"intervalMs": 5000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "w2xbmpi9jfeo7wuzr4ezk65x",
+				"title": "Toddle Around",
+				"artwork": "epwy4gu6050ervu0n1e0cdwq",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "vksw9p7erelocgby14908eug"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "dalshz6z40gm24nyfnm0zk92",
+				"title": "Curl Back Into Stone",
+				"artwork": "web5xinvipx3w3wqm92291w8",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "gh9r7l0tcrlhbtubsjv31z1s",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

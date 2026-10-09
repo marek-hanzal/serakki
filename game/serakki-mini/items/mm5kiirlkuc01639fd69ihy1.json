@@ -12,9 +12,9 @@
 			],
 			"effect": {
 				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
-				"color": "#C5A0F0",
-				"scale": 1.8,
-				"intensity": 0.22,
+				"color": "#AB65F2",
+				"scale": 3,
+				"intensity": 0.6,
 				"blend": "screen"
 			}
 		},

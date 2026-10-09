@@ -2,13 +2,13 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "ukvstecdnvrrxank4nzpm8gu",
-		"title": "Shrine Rootwork Window",
+		"title": "Rootwork Window",
 		"description": "Roots have woven their own tracery through this leaf-shaped frame.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"bgptrenn6lxg0ei8ggbmlzg4"
+				"fpplms2lk6q1ghbgc847gebc"
 			],
 			"effect": {
 				"artworkUid": "sdimpvvfalyfbww0pnfdh7fc",

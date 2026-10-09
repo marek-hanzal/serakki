@@ -10,14 +10,7 @@
 			"scale": 1,
 			"default": [
 				"liwm6cqyw6kv81w8ymnjtkc4"
-			],
-			"effect": {
-				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
-				"color": "#E3E8F3",
-				"scale": 1.8,
-				"intensity": 0.22,
-				"blend": "screen"
-			}
+			]
 		},
 		"merge": [
 			{

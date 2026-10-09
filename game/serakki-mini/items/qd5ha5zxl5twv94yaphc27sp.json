@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "qd5ha5zxl5twv94yaphc27sp",
-		"title": "Abstract Gallery Sculpture",
-		"description": "Three colourful shapes arranged with great artistic confidence. The gallery insists this is exactly how it should look.",
+		"title": "Abstract Colour Sculpture",
+		"description": "Three colourful shapes arranged with great artistic confidence. Apparently, this is exactly how it should look.",
 		"keywords": "gallery decoration sculpture abstract socha",
 		"ui": "simple",
 		"artwork": {

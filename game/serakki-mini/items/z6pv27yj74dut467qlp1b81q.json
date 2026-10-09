@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "z6pv27yj74dut467qlp1b81q",
+		"title": "Dirty Golden Star",
+		"description": "A golden star covered in dust and greasy fingerprints. Apparently the telescope copied the dirt too. Polish it with cotton fabric before giving it to the celestial dust catcher.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 0.7,
+			"default": [
+				"kw54lbn7vmqe6jowjvmrkft0"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

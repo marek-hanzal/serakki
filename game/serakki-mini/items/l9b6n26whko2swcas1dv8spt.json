@@ -3,14 +3,16 @@
 	"item": {
 		"uid": "l9b6n26whko2swcas1dv8spt",
 		"title": "Living Shrine Offering",
-		"description": "A bowl of blessed flowers. The stone cradle accepts this memory of renewal.",
+		"description": "A bowl of blessed fresh flowers. The stone cradle accepts this memory of renewal. The flowers wither after ten minutes. Take them out by hand to recover the reusable bowl and a fresh bouquet with a new ten-minute timer, or replace any withered flowers with a new bouquet.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"xy89l3221p6aq8fzn9e032bl",
-				"x0zz9k7h5d4bc2dkk7rrfv8f"
+				"rgqfnsi48vp81u0k7htul8a1"
 			]
+		},
+		"units": {
+			"amount": 1
 		},
 		"merge": [
 			{
@@ -67,7 +69,123 @@
 				"result": "m0l3k3tdic8j119dd8a39x9i"
 			}
 		],
+		"interval": {
+			"intervalMs": 600000
+		},
 		"maxQueueSize": 1,
-		"lines": []
+		"lines": [
+			{
+				"uid": "xcw6k1x69rmkzc9l9u8z5khf",
+				"title": "Flowers Wither",
+				"artwork": "gse0w8lkuoj2ln0whuj1no3u",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "l9b6n26whko2swcas1dv8spt"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "okypy6z7wlzlellzumzepqj3",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "ot43m6op9r1oittf6nuurpym",
+				"title": "Take Out The Flowers",
+				"artwork": "xj8xfph11scq159uhl5elpgd",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "l9b6n26whko2swcas1dv8spt"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "zzvo8pwotvbs7ii0rw0e3keg",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
 	}
 }

@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yjndvj3vfxgpj9mx6npgc0oh",
+		"title": "Sunless Oculus",
+		"description": "The stone window still holds its blue glass, but its golden sun has been borrowed. Return a golden star to fill the empty brass socket.",
+		"keywords": "observatory sun window empty celestial",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zecu7lifj5pwmtup7j3if7se"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

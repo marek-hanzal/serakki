@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "ljeucm08dlskef1igmetkzmi",
-		"title": "Underworld Retired Scythe Rack",
-		"description": "Please leave professional equipment here before entering the staff lounge.",
+		"title": "Scythe Rack",
+		"description": "Please leave professional equipment here while off duty.",
 		"keywords": "underworld scythe rack retired podsvětí kosy stojan",
 		"ui": "simple",
 		"artwork": {

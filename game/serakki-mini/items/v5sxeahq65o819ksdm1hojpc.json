@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "v5sxeahq65o819ksdm1hojpc",
-		"title": "Cistern Drain Grate",
-		"description": "A heavy round drain grate set in mossy stone. The old waterworks kept even their smallest fittings sturdy.",
+		"title": "Mossy Drain Grate",
+		"description": "A heavy round drain grate set in mossy stone.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

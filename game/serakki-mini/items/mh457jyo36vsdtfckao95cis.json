@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "mh457jyo36vsdtfckao95cis",
-		"title": "Mine Hand Winch",
+		"title": "Hand Winch",
 		"description": "Thick rope sleeps on an iron-bound drum. The crank is polished by generations of tired hands.",
 		"ui": "simple",
 		"artwork": {

@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "b88woxvg58br51516vpv29mr",
 		"title": "Celestial Dust Catcher",
-		"description": "A broad brass bowl catches fine dust from the night sky. Gather a little whenever you need it.",
+		"description": "A broad brass bowl draws fine dust from a captured star. Bring it the star revealed by the telescope to gather stardust.",
 		"keywords": "observatory astronomy celestial stardust",
 		"ui": "simple",
 		"artwork": {
@@ -23,7 +23,23 @@
 				"show": true,
 				"enable": true,
 				"runtimeMs": 3000,
-				"input": [],
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ztf8mcs314qd9ovmuhfraobc"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
 				"outcome": [
 					{
 						"weight": 1,

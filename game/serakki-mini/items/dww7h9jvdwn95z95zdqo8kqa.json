@@ -2,16 +2,80 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "dww7h9jvdwn95z95zdqo8kqa",
-		"title": "Surveyed Observatory Telescope",
-		"description": "The night sky has been recorded. The lens was removed for use upstairs; the telescope has no new observation to offer.",
+		"title": "Surveyed Brass Telescope",
+		"description": "The night sky has been recorded. The telescope remains assembled. Remove its lens if you need it in the mirror archive; the observation cannot be repeated.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"m5rqm4d8y85fef36831m6rrb"
+				"ws3srcwoy8b8serp5wpng6fo"
 			]
 		},
+		"units": {
+			"amount": 1
+		},
 		"maxQueueSize": 1,
-		"lines": []
+		"lines": [
+			{
+				"uid": "arhjmx6ftvzxrb0ql8l7smdp",
+				"title": "Remove The Lens",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "dww7h9jvdwn95z95zdqo8kqa"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "jglcdxntz9iu5arjrbhbvd5d",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "z7zxei0oj4bfh3tpyynav04g",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
 	}
 }

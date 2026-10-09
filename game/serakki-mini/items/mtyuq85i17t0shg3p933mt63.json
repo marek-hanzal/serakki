@@ -8,7 +8,7 @@
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"u7iosom67m0idkdldlnwgn0q"
+				"uhol8dxn7c987ce3lkgcgnyk"
 			]
 		},
 		"merge": [
@@ -23,7 +23,7 @@
 			{
 				"uid": "xuo103hi16zeveab92c6na6i",
 				"title": "Return To The Root Antechamber",
-				"artwork": "u7iosom67m0idkdldlnwgn0q",
+				"artwork": "uhol8dxn7c987ce3lkgcgnyk",
 				"trigger": "manual",
 				"weight": 1,
 				"default": true,

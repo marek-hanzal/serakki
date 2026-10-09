@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "slcmzth3hlfmotxcsommyfka",
+		"title": "Low Hedge",
+		"description": "A loose green border dotted with tiny flowers. Someone keeps the path clear without trimming away its charm.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hh8fwddmeilg7m6li0vtj8q4"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

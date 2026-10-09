@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "s5o637svnunfledxtfm6he38",
-		"title": "Blank Archive Sheet",
+		"title": "Blank Sheet",
 		"description": "Fresh paper for one indexed copy. Unlike the catalogue and quill, this sheet is consumed.",
 		"ui": "simple",
 		"artwork": {

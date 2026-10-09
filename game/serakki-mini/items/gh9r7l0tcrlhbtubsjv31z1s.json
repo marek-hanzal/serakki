@@ -2,13 +2,13 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "gh9r7l0tcrlhbtubsjv31z1s",
-		"title": "Shrine Paving Leaf Medallion",
-		"description": "A carved leaf marks a quiet place in the old shrine garden.",
+		"title": "Leaf Rosette Stone",
+		"description": "A carved leaf marks a small garden stone among grass and flowers.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"zfsfvf8itvsjbrgeaat6epu1"
+				"web5xinvipx3w3wqm92291w8"
 			]
 		},
 		"maxQueueSize": 1,

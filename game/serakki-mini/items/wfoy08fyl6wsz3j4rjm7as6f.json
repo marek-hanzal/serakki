@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "wfoy08fyl6wsz3j4rjm7as6f",
-		"title": "Mine Warning Gong",
+		"title": "Warning Gong",
 		"description": "An old warning gong with a dent from one particularly memorable shift.",
 		"ui": "simple",
 		"artwork": {

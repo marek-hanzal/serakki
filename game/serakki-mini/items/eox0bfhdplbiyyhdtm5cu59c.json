@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "eox0bfhdplbiyyhdtm5cu59c",
-		"title": "Old Mine Track Section",
-		"description": "Three weathered sleepers carry two bent rails. The old mining route is only a memory now.",
+		"title": "Weathered Track Section",
+		"description": "Three weathered sleepers carry two bent rails. The old route is only a memory now.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "jhjyhjp683mdjneoih9yvxme",
-		"title": "Cistern Sediment Barrow",
-		"description": "A comically small maintenance barrow carries the keeper's last load of sediment.",
+		"title": "Sediment Barrow",
+		"description": "A comically small maintenance barrow carries a load of sediment.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

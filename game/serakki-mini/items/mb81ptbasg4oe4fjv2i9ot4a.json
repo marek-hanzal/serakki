@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "mb81ptbasg4oe4fjv2i9ot4a",
-		"title": "Quiet Clearing Stones",
-		"description": "Warm light reaches the old stones at the edge of the clearing.",
+		"title": "Weathered Rocks",
+		"description": "Old stones with rounded, weathered edges.",
 		"keywords": "ending reconciliation fireside stones",
 		"ui": "simple",
 		"artwork": {

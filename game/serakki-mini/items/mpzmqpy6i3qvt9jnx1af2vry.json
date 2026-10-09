@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mpzmqpy6i3qvt9jnx1af2vry",
+		"title": "Blank Star Chart",
+		"description": "An unrecorded blue chart in a brass-bound parchment scroll. The telescope needs one blank chart to record the night sky.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"sp2h3sh17dc888lc83sp2kj8"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "vhue4sj67wlczds0zze5x4mu",
-		"title": "Castle Nightlight — Lit",
+		"title": "Nightlight — Lit",
 		"description": "The porter holds still within one tile of this light. An old confession needs darkness instead.",
 		"ui": "simple",
 		"artwork": {

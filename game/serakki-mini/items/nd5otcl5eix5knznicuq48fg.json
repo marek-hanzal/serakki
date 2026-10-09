@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "nd5otcl5eix5knznicuq48fg",
-		"title": "Mine Lamp Rack",
+		"title": "Lamp Rack",
 		"description": "Three lamps wait for a shift that ended long ago. One still gives a small, stubborn light.",
 		"ui": "simple",
 		"artwork": {

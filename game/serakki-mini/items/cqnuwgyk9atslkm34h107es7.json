@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "cqnuwgyk9atslkm34h107es7",
-		"title": "Gallery Pigment Workbench",
+		"title": "Pigment Workbench",
 		"description": "Choose a dry RGB pigment to fill an empty jar. Rinse dirty jars before reusing them. Bring your own wood for further oven firings.",
 		"ui": "default",
 		"artwork": {

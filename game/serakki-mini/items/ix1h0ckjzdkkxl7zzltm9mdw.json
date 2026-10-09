@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ix1h0ckjzdkkxl7zzltm9mdw",
+		"title": "Dirty Blue Lens",
+		"description": "Dust and greasy fingerprints cloud the blue glass, but the brass rim and lens are intact. Polish it with cotton fabric, or fit it straight into the telescope if you are feeling scientifically irresponsible.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"eapulhkp10jmrwbulxv39mai"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "qhqx6g47v3ctwrusxtcwbd2f"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "zha0cnqeh5pdjiug7bccmzw7"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -3,13 +3,16 @@
 	"item": {
 		"uid": "y6z0qq3tbciv229uqog2spdv",
 		"title": "First Shrine Bloom",
-		"description": "The first flowers after a long drought. The old heart remembers them; even a root hollow may greet them.",
+		"description": "Fresh cut flowers wither after ten minutes, even outside a container. Cut them from a watered plant with flower scissors, or take them from a bowl or flowerpot by hand to start a fresh ten-minute timer. Place them in either container, replace withered flowers, or bring them to the old altar, heart cradle or root hollow.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"x0zz9k7h5d4bc2dkk7rrfv8f"
+				"xj8xfph11scq159uhl5elpgd"
 			]
+		},
+		"units": {
+			"amount": 1
 		},
 		"merge": [
 			{
@@ -82,9 +85,100 @@
 				"action": "consume",
 				"effect": "replace",
 				"result": "hchh565wla14yssiw20kzji6"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "nmuhm92h625wjghfs52g98v9"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "ic7wolywej890rccqr55s1k4"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "okypy6z7wlzlellzumzepqj3"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "l9b6n26whko2swcas1dv8spt"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "rdk5d34iivopm4mrbn2ixbz0"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "ic7wolywej890rccqr55s1k4"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "zzvo8pwotvbs7ii0rw0e3keg"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "l9b6n26whko2swcas1dv8spt"
 			}
 		],
+		"interval": {
+			"intervalMs": 600000
+		},
 		"maxQueueSize": 1,
-		"lines": []
+		"lines": [
+			{
+				"uid": "jcrz8woyant4aue99iz08s73",
+				"title": "Flowers Wither",
+				"artwork": "t0r4emeosg8wbb01o9t8vume",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "y6z0qq3tbciv229uqog2spdv"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "n46rf7fmriur7jzjmkgt31zn",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
 	}
 }

@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "b091dqrb1h3nql4xxscpo6jw",
-		"title": "Library Quill",
+		"title": "Quill",
 		"description": "A perfectly reusable quill. Copyists borrow it for their work and return it beside their desk.",
 		"ui": "simple",
 		"artwork": {

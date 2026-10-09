@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "sp4rvp83k4sv1pdb7tpcg40q",
-		"title": "Dirty Pigment Jar",
-		"description": "The pigment is gone, but its glass jar remains. Rinse the powder residue in a bucket of water before refilling it.",
+		"title": "Dirty Glass Jar",
+		"description": "The powder is gone, but its glass jar remains. Rinse the residue in a bucket of water before refilling it.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

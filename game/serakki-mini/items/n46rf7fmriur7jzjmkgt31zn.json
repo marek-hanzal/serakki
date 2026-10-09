@@ -1,0 +1,37 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "n46rf7fmriur7jzjmkgt31zn",
+		"title": "Spoiled Flowers",
+		"description": "A bouquet of cut flowers that has withered. It stays withered when taken out of a bowl or flowerpot, and can be placed back in either. Water cannot revive it, and the heart cradle will not accept it.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"t0r4emeosg8wbb01o9t8vume"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "nmuhm92h625wjghfs52g98v9"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "rdk5d34iivopm4mrbn2ixbz0"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "zzvo8pwotvbs7ii0rw0e3keg"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "okypy6z7wlzlellzumzepqj3"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

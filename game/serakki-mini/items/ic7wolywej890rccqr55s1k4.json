@@ -1,0 +1,136 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ic7wolywej890rccqr55s1k4",
+		"title": "Terracotta Flowerpot With Flowers",
+		"description": "Fresh cut flowers rest in a reusable terracotta pot and wither after ten minutes. Take them out by hand to recover the pot and a bouquet with a new ten-minute timer. Withered flowers can also be removed, but stay withered.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"d5dunimeen8lu930rmdu2onc"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 600000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "x21leusrubgkpj4ln0fvr6f2",
+				"title": "Take Out The Flowers",
+				"artwork": "xj8xfph11scq159uhl5elpgd",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ic7wolywej890rccqr55s1k4"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "nmuhm92h625wjghfs52g98v9",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "zenz8gl7m7ovz2zgg5qgucct",
+				"title": "Flowers Wither",
+				"artwork": "wxbra8j4i3avgonvdyqth4dt",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ic7wolywej890rccqr55s1k4"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rdk5d34iivopm4mrbn2ixbz0",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

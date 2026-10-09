@@ -2,13 +2,13 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "fdx46uqme18vj6o3ivq61kkq",
-		"title": "Shrine Paving Mossy",
-		"description": "Soft moss follows the joints of these weathered shrine stones.",
+		"title": "Grass Stepping Stone",
+		"description": "A warm sandstone step nestled in fresh grass and tiny daisies.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"s9fywp4z28e4pyb26gdv0s7o"
+				"jfn6sqmlbo7ouq75ssk49eh1"
 			]
 		},
 		"maxQueueSize": 1,

@@ -2,14 +2,21 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "df5ollb363jh3o392jpk1qo4",
-		"title": "Shrine Lotus Candelabrum",
-		"description": "Three small flames warm the shrine's innermost silence.",
+		"title": "Lotus Candelabrum",
+		"description": "Three small flames warm the quiet around this lotus-shaped candelabrum.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
 				"zcjoikivecrca2wu2n0w1trm"
-			]
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#FFD48A",
+				"scale": 2.6,
+				"intensity": 0.45,
+				"blend": "screen"
+			}
 		},
 		"maxQueueSize": 1,
 		"lines": []

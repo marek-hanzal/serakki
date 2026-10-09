@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "l4v5r63nu240njmzn21rqf97",
-		"title": "Castle Nightlight — Unlit",
+		"title": "Nightlight — Unlit",
 		"description": "Its flame does not burn away. Light it, carry it, or put it out.",
 		"ui": "simple",
 		"artwork": {

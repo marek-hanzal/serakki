@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "b7mz6gjz9r9inrtass490vrz",
-		"title": "Castle Velvet Window",
-		"description": "Heavy velvet curtains keep the royal nursery pleasantly quiet.",
+		"title": "Velvet-Curtained Window",
+		"description": "Heavy velvet curtains frame a tall arched window.",
 		"keywords": "castle ancestral nursery decor hrad výzdoba",
 		"ui": "simple",
 		"artwork": {

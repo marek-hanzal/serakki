@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "vkcp4rovni6z09xnvzu17o5s",
-		"title": "Shrine Dew Spring",
+		"title": "Dew Spring",
 		"description": "Cool water gathers here. An empty ritual pitcher fits beneath the spout.",
 		"ui": "simple",
 		"artwork": {

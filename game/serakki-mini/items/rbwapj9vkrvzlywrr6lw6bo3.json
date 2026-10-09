@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "rbwapj9vkrvzlywrr6lw6bo3",
-		"title": "Shrine Stone Pillar",
-		"description": "A weathered stone pillar watches over the shrine. Small flowers gather at its foot.",
+		"title": "Weathered Stone Pillar",
+		"description": "A weathered stone pillar with small flowers gathered at its foot.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

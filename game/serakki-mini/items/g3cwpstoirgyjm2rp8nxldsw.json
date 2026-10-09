@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "g3cwpstoirgyjm2rp8nxldsw",
-		"title": "Gallery Oven With Firewood",
+		"title": "Oven With Firewood",
 		"description": "The oven is packed with firewood, but still cold. Light it with flint and steel or a burning torch.",
 		"ui": "simple",
 		"artwork": {

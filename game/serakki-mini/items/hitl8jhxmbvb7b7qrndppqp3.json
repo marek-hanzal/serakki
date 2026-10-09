@@ -2,13 +2,13 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "hitl8jhxmbvb7b7qrndppqp3",
-		"title": "Shrine Moss Salamander Guardian",
+		"title": "Mossy Salamander Statue",
 		"description": "A round stone salamander keeps a very patient watch.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"q10bp37ghhflyz46n1f9jaan"
+				"ol0ivnuq059582lituuvdap5"
 			]
 		},
 		"maxQueueSize": 1,

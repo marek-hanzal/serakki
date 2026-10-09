@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "kwypsvio9l16ziz45pt77qn6",
-		"title": "Bent Observatory Armillary Sphere",
+		"title": "Bent Armillary Sphere",
 		"description": "The brass rings have sagged out of alignment. The old model of the sky rests quietly on its stone base.",
 		"ui": "simple",
 		"artwork": {

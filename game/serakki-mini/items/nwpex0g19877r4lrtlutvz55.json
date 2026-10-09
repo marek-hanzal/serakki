@@ -3,13 +3,12 @@
 	"item": {
 		"uid": "nwpex0g19877r4lrtlutvz55",
 		"title": "Catalogued Celestial Cabinet",
-		"description": "The correctly oriented chart remains pinned to the cabinet. The compass and surviving survey fragment have been recovered; the star lock has nothing more to give.",
+		"description": "The cabinet stands slightly ajar, with old parchments and scrolls peeking through its doors. The compass, surviving survey fragment and Observatory Insight Token have been recovered; the star lock has nothing more to give.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"rnl81of6h7a5hsjk7usn0msz",
-				"ftjyf8s4gtthrln3tizl22fj"
+				"ikv2wwr668vxz8l4wcifqdl0"
 			]
 		},
 		"maxQueueSize": 1,

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "a09v14pohguz70uo33axbzmg",
+		"title": "Blossom Sapling",
+		"description": "A young garden tree spreads its flowering branches into the warm light.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"xc1hhktzsgdo1uxz3pi88ca3"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

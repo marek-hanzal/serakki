@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "llqh0vrlcjio1kd80lqcyy13",
-		"title": "Gallery Oven With Ash",
+		"title": "Oven With Ash",
 		"description": "The fire has burned out. Empty the cold ash before loading fresh firewood. The ash stays on the floor until you tidy it up.",
 		"ui": "simple",
 		"artwork": {

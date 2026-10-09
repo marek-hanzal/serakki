@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "ync4ft5z10dn9yk8txbf2s0k",
-		"title": "Cistern Water Level Gauge",
+		"title": "Copper-Framed Water Level Gauge",
 		"description": "A copper-framed glass gauge remembers the changing waterline.",
 		"ui": "simple",
 		"artwork": {

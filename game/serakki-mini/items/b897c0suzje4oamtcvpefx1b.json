@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "b897c0suzje4oamtcvpefx1b",
-		"title": "Gallery Paving Regular",
-		"description": "Neatly laid stone slabs with a few coloured inlays. A movable piece of the gallery floor.",
+		"title": "Regular Inlaid Flagstones",
+		"description": "Neatly laid stone slabs with a few coloured inlays. A movable floor piece.",
 		"keywords": "gallery paving floor tiles dlažba dlaždice",
 		"ui": "simple",
 		"artwork": {

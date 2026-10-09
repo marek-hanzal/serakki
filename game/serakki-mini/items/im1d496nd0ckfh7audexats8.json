@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "im1d496nd0ckfh7audexats8",
-		"title": "Observatory Celestial Tapestry",
+		"title": "Celestial Tapestry",
 		"description": "A heavy indigo tapestry embroidered with the paths of the sky. Its tassels have survived many winter nights.",
 		"keywords": "observatory astronomy celestial decoration",
 		"ui": "simple",

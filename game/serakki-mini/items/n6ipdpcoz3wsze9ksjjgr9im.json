@@ -8,7 +8,7 @@
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"bntqdxoe4tc4qorxq4dpmqxc"
+				"s48x7mq51n171wko41s9y89z"
 			],
 			"effect": {
 				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
@@ -30,7 +30,7 @@
 			{
 				"uid": "s3wrj2yyzh0kpg82yg3beymh",
 				"title": "Enter The Heart Chamber",
-				"artwork": "bntqdxoe4tc4qorxq4dpmqxc",
+				"artwork": "s48x7mq51n171wko41s9y89z",
 				"trigger": "manual",
 				"weight": 1,
 				"default": true,

@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "qhqx6g47v3ctwrusxtcwbd2f",
-		"title": "Incomplete Observatory Telescope",
-		"description": "An empty circular fitting faces the broken dome. Its brass rim matches the loose blue lens. Fit the lens, then observe the sky.",
+		"title": "Incomplete Brass Telescope",
+		"description": "An empty circular fitting in the telescope's brass rim matches the loose blue lens. Fit the lens, then observe the sky.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

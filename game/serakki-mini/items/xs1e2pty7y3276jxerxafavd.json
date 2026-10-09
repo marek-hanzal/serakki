@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xs1e2pty7y3276jxerxafavd",
+		"title": "Fern Border",
+		"description": "Fresh fern fronds curl above clover and daisies. The garden is quietly taking care of itself.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"h3kmy30erxxscy325dkq996c"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

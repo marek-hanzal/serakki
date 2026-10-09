@@ -1,0 +1,113 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zha0cnqeh5pdjiug7bccmzw7",
+		"title": "Dirty Brass Telescope",
+		"description": "The dirty lens is fitted, fingerprints and all. Polish the telescope with cotton fabric for a clean observation, or use one blank star chart and observe for a dirty surprise. Observing it will not clean the lens.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qyr8sjx81v396nk44kjkwqvu"
+			],
+			"effect": {
+				"artworkUid": "l876ucepgfn9p2yami93w8wu",
+				"color": "#A9CCFF",
+				"scale": 1,
+				"intensity": 0.6,
+				"blend": "screen"
+			}
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "wc3whztfnnzck9pr4njdttu7",
+				"title": "Observe The Night Sky",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "zha0cnqeh5pdjiug7bccmzw7"
+							},
+							"distance": "self"
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "mpzmqpy6i3qvt9jnx1af2vry"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kv9lbk9asv5p8hiy9fsl99f5",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "vkosa1yhqugr324q1q7fprqp",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "z6pv27yj74dut467qlp1b81q",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

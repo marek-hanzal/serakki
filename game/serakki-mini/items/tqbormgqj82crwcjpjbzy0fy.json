@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "tqbormgqj82crwcjpjbzy0fy",
-		"title": "Observatory Paving Regular",
-		"description": "Worn blue-grey flagstones from the observatory, marked with tiny brass inlays. A movable piece of its old floor.",
+		"title": "Blue-Grey Flagstones",
+		"description": "Worn blue-grey flagstones marked with tiny brass inlays. A movable piece of old flooring.",
 		"keywords": "observatory paving floor tiles dlažba dlaždice",
 		"ui": "simple",
 		"artwork": {

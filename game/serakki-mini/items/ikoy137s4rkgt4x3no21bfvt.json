@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "ikoy137s4rkgt4x3no21bfvt",
-		"title": "Carved Underworld Pumpkin",
+		"title": "Carved Pumpkin",
 		"description": "A suitably unimpressed face. Drag the everlasting candle onto the pumpkin to light it.",
 		"ui": "simple",
 		"artwork": {

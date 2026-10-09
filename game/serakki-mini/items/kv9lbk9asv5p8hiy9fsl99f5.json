@@ -1,0 +1,81 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kv9lbk9asv5p8hiy9fsl99f5",
+		"title": "Surveyed Dirty Brass Telescope",
+		"description": "The night sky has been recorded through dirty glass. Both the lens and the resulting star are still dirty. Polish the telescope with cotton fabric, or remove the dirty lens and clean it separately. This telescope cannot observe the sky again.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qyr8sjx81v396nk44kjkwqvu"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "dunef55kmzvrmwvu5rnipw0s",
+				"title": "Remove The Lens",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "kv9lbk9asv5p8hiy9fsl99f5"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "jglcdxntz9iu5arjrbhbvd5d",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "ix1h0ckjzdkkxl7zzltm9mdw",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

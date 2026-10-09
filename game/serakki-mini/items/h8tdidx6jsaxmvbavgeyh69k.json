@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "h8tdidx6jsaxmvbavgeyh69k",
-		"title": "Cistern Fern Crowned Column",
-		"description": "Ferns have claimed the broken crown of this old waterworks column.",
+		"title": "Fern-Crowned Column",
+		"description": "Ferns have claimed the broken crown of this old stone column.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

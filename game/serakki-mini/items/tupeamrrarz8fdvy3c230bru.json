@@ -1,0 +1,75 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tupeamrrarz8fdvy3c230bru",
+		"title": "Blooming Willow Sapling",
+		"description": "A splash of water, an entirely unreasonable number of flowers. Use flower scissors to cut a fresh bouquet and return this plant to its usual greenery, or let the blooms settle back after ten minutes.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kwyxko7eqqi2ca12evv868pc"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 600000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "czf206uss4bcgn91immomr25",
+				"title": "Settle Back Into Green",
+				"artwork": "alx00sqlj9ws7mhqg9nlwx6v",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "tupeamrrarz8fdvy3c230bru"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ya8r1n1663grtk0t20n7hnx0",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -3,13 +3,13 @@
 	"item": {
 		"uid": "pfndyvwhrd8aedrrbhxinnld",
 		"title": "Corrected Star Chart",
-		"description": "The sky chart is now correctly oriented. Fit it against the celestial cabinet's star lock; it will remain pinned there as a record of your discovery.",
+		"description": "The blue lens sits in the chart's brass ring, bringing the constellation into alignment. Fit the chart against the celestial cabinet's star lock; the lens will be released while the chart remains pinned as a record of your discovery.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
 				"ftjyf8s4gtthrln3tizl22fj",
-				"bzbvejwvbepcplel6ei8vp1t"
+				"el5yw2og1b35uls9dt1whodp"
 			]
 		},
 		"merge": [
@@ -40,6 +40,26 @@
 									{
 										"type": "item",
 										"itemUid": "cmi9xu6fuz8758zl3rc9oh2f",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "z7zxei0oj4bfh3tpyynav04g",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "pnnmvoacojy2a5z31fz4m13u",
 										"quantity": {
 											"min": 1,
 											"max": 1

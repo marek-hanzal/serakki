@@ -1,0 +1,75 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zs4ljgulie4sixpyasi5sayl",
+		"title": "Joyful Bonsai Spirit",
+		"description": "A little bonsai stretches into a smiling woodland spirit, delighted by a drink of water. After ten minutes, it curls back into its original planter.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kf8knoeobxkqvjb82r5o009t"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 600000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "x3gb6mhb9g4zjpkyet4hvw8f",
+				"title": "Curl Back Into Bonsai",
+				"artwork": "tpfjdnxuat2wslo0e8p3gqqr",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "zs4ljgulie4sixpyasi5sayl"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "un47oknax3ax7w1s8w55wt8a",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

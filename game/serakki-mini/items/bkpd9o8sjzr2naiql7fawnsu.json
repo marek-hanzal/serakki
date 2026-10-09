@@ -1,0 +1,107 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "bkpd9o8sjzr2naiql7fawnsu",
+		"title": "Pebble Cap Sprout",
+		"description": "A delighted leafy little creature balances rounded pebbles on its head. It toddles around for two minutes, then settles back into its clover stepping stones.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"w1fx5hilzvhz1wd9lowu1uiy"
+			]
+		},
+		"units": {
+			"amount": 24
+		},
+		"interval": {
+			"intervalMs": 5000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "wn3zuryxsl0ugghm7ztrkstn",
+				"title": "Toddle Around",
+				"artwork": "w1fx5hilzvhz1wd9lowu1uiy",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "bkpd9o8sjzr2naiql7fawnsu"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "ej9jhyx63r9scglhie8y0nhs",
+				"title": "Curl Back Into Stone",
+				"artwork": "q1ncsamk7c1hk01n4n4r6a95",
+				"trigger": "item-termination",
+				"terminationCause": "depleted",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "i50vcgeo05jwdlkels4076i9",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

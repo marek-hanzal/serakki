@@ -1,0 +1,75 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "beh1djgefnl50oojlp42wanx",
+		"title": "Blooming Low Hedge",
+		"description": "A splash of water, an entirely unreasonable number of flowers. Use flower scissors to cut a fresh bouquet and return this plant to its usual greenery, or let the blooms settle back after ten minutes.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"shu0k243hjj9b1q4uv1tsuiy"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 600000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "tszaaz8neudsfv9bibg8ocok",
+				"title": "Settle Back Into Green",
+				"artwork": "hh8fwddmeilg7m6li0vtj8q4",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "beh1djgefnl50oojlp42wanx"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "slcmzth3hlfmotxcsommyfka",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

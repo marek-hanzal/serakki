@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "sdr3sb2rmi7gd8wpqdgp9n27",
+		"title": "Terracotta Flowers",
+		"description": "A clay tub overflows with summer flowers. Someone planted far more than would fit, and the garden approved.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"i5noq9hp9mm8v8julskouppi"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}
