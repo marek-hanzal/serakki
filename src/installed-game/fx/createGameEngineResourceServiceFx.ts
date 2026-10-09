@@ -539,6 +539,8 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				(owner: AcquisitionOwner, exit: Exit.Exit<InstalledGameEngineResource, unknown>) =>
 					withLifecycleLockFx(
 						Effect.gen(function* () {
+							// A cancelling owner still needs the exact validated result after joining its fiber.
+							if (Exit.isSuccess(exit)) owner.resource = exit.value;
 							yield* Deferred.done(owner.result, exit);
 							const state = yield* Ref.get(stateRef);
 							const exactOwner =
@@ -547,7 +549,6 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 							if (!exactOwner) return;
 							if (Exit.isSuccess(exit)) {
 								const resource = exit.value;
-								owner.resource = resource;
 								yield* Ref.set(stateRef, {
 									_tag: "Provisional",
 									owner,
@@ -588,36 +589,81 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 						if (resource.game.serapack.packageId === owner.packageId) {
 							return resource;
 						}
-						const identityFailure = new CriticalGameLifecycleError({
-							operation: "engine-ownership",
-							cause: new Error(
-								`Game Engine creation returned package ${resource.game.serapack.packageId} for requested package ${owner.packageId}.`,
-							),
-						});
-						const disposeExit = yield* Effect.exit(
-							Effect.suspend(() => resource.game.disposeWithoutSaveFx),
+						return yield* Effect.fail(
+							new CriticalGameLifecycleError({
+								operation: "engine-ownership",
+								cause: new Error(
+									`Game Engine creation returned package ${resource.game.serapack.packageId} for requested package ${owner.packageId}.`,
+								),
+							}),
 						);
-						const disposeFailure = Exit.isFailure(disposeExit)
-							? readExactCauseFailureFn(disposeExit.cause)
-							: Option.none();
-						return yield* Exit.isSuccess(disposeExit)
-							? Effect.fail(identityFailure)
-							: Effect.fail(
-									resource.markCriticalFailureFn(
-										"engine-ownership",
-										Option.isSome(disposeFailure)
-											? disposeFailure.value
-											: disposeExit.cause,
-									),
-								);
 					}),
+			);
+
+			const discardFailedResourceFx = Effect.fn(
+				"GameEngineAcquisitionFx.discardFailedResourceFx",
+			)((resource: InstalledGameEngineResource, cause: Cause.Cause<unknown>) =>
+				Effect.gen(function* () {
+					const disposeExit = yield* Effect.exit(
+						Effect.suspend(() => resource.game.disposeWithoutSaveFx),
+					);
+					const disposeFailure = Exit.isFailure(disposeExit)
+						? readExactCauseFailureFn(disposeExit.cause)
+						: Option.none();
+					return yield* Exit.isSuccess(disposeExit)
+						? Effect.failCause(cause)
+						: Effect.fail(
+								resource.markCriticalFailureFn(
+									"engine-ownership",
+									Option.isSome(disposeFailure)
+										? disposeFailure.value
+										: disposeExit.cause,
+								),
+							);
+				}),
 			);
 
 			const runAcquisitionFx = Effect.fn("GameEngineAcquisitionFx.runAcquisitionFx")(
 				(owner: AcquisitionOwner) =>
-					createResourceFx(owner.packageId).pipe(
-						Effect.flatMap((resource) => validateResourceFx(owner, resource)),
-						Effect.onExit((exit) => settleAcquisitionFx(owner, exit)),
+					Effect.uninterruptibleMask((restoreFx) =>
+						Effect.gen(function* () {
+							// The operation Scope owns the factory fiber. Parent cancellation must first
+							// join it here so a completed resource reaches cleanup before interruption escapes.
+							const creating = yield* Effect.forkIn(
+								restoreFx(createResourceFx(owner.packageId)),
+								operationScope,
+								{
+									startImmediately: true,
+								},
+							);
+							const waitingExit = yield* Effect.exit(
+								restoreFx(Fiber.await(creating)),
+							);
+							if (Exit.isFailure(waitingExit)) yield* Fiber.interrupt(creating);
+							const creationExit = yield* Fiber.await(creating);
+							if (Exit.isFailure(creationExit)) {
+								return yield* Effect.failCause(
+									Exit.isFailure(waitingExit) &&
+										!Cause.hasInterruptsOnly(creationExit.cause)
+										? Cause.combine(waitingExit.cause, creationExit.cause)
+										: creationExit.cause,
+								);
+							}
+							const resource = creationExit.value;
+							if (Exit.isFailure(waitingExit)) {
+								return yield* discardFailedResourceFx(resource, waitingExit.cause);
+							}
+							const validatedExit = yield* Effect.exit(
+								restoreFx(validateResourceFx(owner, resource)),
+							);
+							if (Exit.isFailure(validatedExit)) {
+								return yield* discardFailedResourceFx(
+									resource,
+									validatedExit.cause,
+								);
+							}
+							return validatedExit.value;
+						}).pipe(Effect.onExit((exit) => settleAcquisitionFx(owner, exit))),
 					),
 			);
 
@@ -727,93 +773,111 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 									token,
 								};
 							}),
+						).pipe(
+							Effect.flatMap((decision) => {
+								return match(decision)
+									.with(
+										{
+											_tag: "Failure",
+										},
+										(decision) => Effect.fail(decision.cause),
+									)
+									.with(
+										{
+											_tag: "CauseFailure",
+										},
+										(decision) => Effect.failCause(decision.cause),
+									)
+									.with(
+										{
+											_tag: "Resource",
+										},
+										(decision) =>
+											makeLeaseFx(decision.resource, decision.record),
+									)
+									.with(
+										{
+											_tag: "Wait",
+										},
+										(decision) =>
+											restoreFx(
+												Effect.exit(decision.waitFx).pipe(
+													Effect.andThen(
+														acquireLeaseFx({
+															packageId,
+														}),
+													),
+												),
+											),
+									)
+									.with(
+										{
+											_tag: "Replace",
+										},
+										(decision) =>
+											restoreFx(
+												beginCancellationFx(decision.owner, true).pipe(
+													Effect.andThen(
+														acquireLeaseFx({
+															packageId,
+														}),
+													),
+												),
+											),
+									)
+									.with(
+										{
+											_tag: "ReplaceActive",
+										},
+										(decision) =>
+											restoreFx(
+												finalizeFx(
+													decision.resource,
+													"release",
+													Effect.suspend(
+														() => decision.resource.game.disposeFx,
+													),
+													false,
+												).pipe(
+													Effect.andThen(
+														acquireLeaseFx({
+															packageId,
+														}),
+													),
+												),
+											),
+									)
+									.with(
+										{
+											_tag: "Owner",
+										},
+										(decision) => {
+											const record = {
+												owner: decision.owner,
+												token: decision.token,
+											} satisfies LeaseRecord;
+											// Install both cleanup paths before restoring caller interruption.
+											return Effect.addFinalizer(() =>
+												releaseLeaseRecordFx(record),
+											).pipe(
+												Effect.andThen(
+													restoreFx(
+														Deferred.await(decision.owner.result),
+													),
+												),
+												Effect.flatMap((resource) =>
+													makeLeaseFx(resource, record),
+												),
+												Effect.onInterrupt(() =>
+													releaseLeaseRecordFx(record),
+												),
+											);
+										},
+									)
+									.exhaustive();
+							}),
 						),
 					),
-				).pipe(
-					Effect.flatMap((decision) => {
-						return match(decision)
-							.with(
-								{
-									_tag: "Failure",
-								},
-								(decision) => Effect.fail(decision.cause),
-							)
-							.with(
-								{
-									_tag: "CauseFailure",
-								},
-								(decision) => Effect.failCause(decision.cause),
-							)
-							.with(
-								{
-									_tag: "Resource",
-								},
-								(decision) => makeLeaseFx(decision.resource, decision.record),
-							)
-							.with(
-								{
-									_tag: "Wait",
-								},
-								(decision) =>
-									Effect.exit(decision.waitFx).pipe(
-										Effect.andThen(
-											acquireLeaseFx({
-												packageId,
-											}),
-										),
-									),
-							)
-							.with(
-								{
-									_tag: "Replace",
-								},
-								(decision) =>
-									beginCancellationFx(decision.owner, true).pipe(
-										Effect.andThen(
-											acquireLeaseFx({
-												packageId,
-											}),
-										),
-									),
-							)
-							.with(
-								{
-									_tag: "ReplaceActive",
-								},
-								(decision) =>
-									finalizeFx(
-										decision.resource,
-										"release",
-										Effect.suspend(() => decision.resource.game.disposeFx),
-										false,
-									).pipe(
-										Effect.andThen(
-											acquireLeaseFx({
-												packageId,
-											}),
-										),
-									),
-							)
-							.with(
-								{
-									_tag: "Owner",
-								},
-								(decision) => {
-									const record = {
-										owner: decision.owner,
-										token: decision.token,
-									} satisfies LeaseRecord;
-									return Effect.addFinalizer(() =>
-										releaseLeaseRecordFx(record),
-									).pipe(
-										Effect.andThen(Deferred.await(decision.owner.result)),
-										Effect.flatMap((resource) => makeLeaseFx(resource, record)),
-										Effect.onInterrupt(() => releaseLeaseRecordFx(record)),
-									);
-								},
-							)
-							.exhaustive();
-					}),
 				),
 			);
 

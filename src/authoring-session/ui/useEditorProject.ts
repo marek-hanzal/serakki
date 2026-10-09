@@ -12,9 +12,8 @@ import {
 import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
 import type { Project } from "~/project-authoring/type/Project";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
+import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { readProjectFx } from "~/project-authoring/fx/readProjectFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
 /** Carries the latest canonical repository snapshot through one mounted project route. */
@@ -47,19 +46,18 @@ export const EditorProjectProvider = ({
 	useLayoutEffect(() => {
 		publishFn({
 			project: loaded,
+			initialize: true,
 		});
 	}, [
 		loaded,
 		publishFn,
 	]);
 	useLayoutEffect(() => {
-		let mounted = true;
+		const abortController = new AbortController();
 		const onProjectChangedFn = (projectId: string) => {
 			if (projectId !== loaded.projectId) return;
 			void RendererRuntime.runPromise(
-				readProjectFx({
-					projectId,
-				}).pipe(
+				readEditorProjectSourceFx(projectId).pipe(
 					Effect.tap((fresh) =>
 						writeApplicationLogFx({
 							level: "info",
@@ -71,21 +69,16 @@ export const EditorProjectProvider = ({
 						}),
 					),
 				),
-			)
-				.then((fresh) => {
-					if (!mounted) return;
-					return RendererRuntime.runPromise(
-						publishEditorProjectFx(projectId, {
-							project: fresh,
-						}),
-					);
-				})
-				.catch((cause) =>
+				{
+					signal: abortController.signal,
+				},
+			).catch((cause) => {
+				if (!abortController.signal.aborted)
 					console.error(
 						"Serakki editor project could not publish a native write.",
 						cause,
-					),
-				);
+					);
+			});
 		};
 		const fiber = RendererRuntime.runFork(
 			Effect.scoped(
@@ -100,7 +93,7 @@ export const EditorProjectProvider = ({
 			),
 		);
 		return () => {
-			mounted = false;
+			abortController.abort();
 			void RendererRuntime.runPromise(Fiber.interrupt(fiber));
 		};
 	}, [

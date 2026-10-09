@@ -90,170 +90,179 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 		let introductionPending = (introduction?.trim().length ?? 0) > 0;
 		const introductionMutex = yield* Semaphore.make(1);
 		const config = prepareGameConfigFn(loaded.payload.config);
-		const session = yield* createGameSessionFx({
-			speedUpMultiplier: GameplaySpeedUpMultiplier,
-			config,
-			...(state === undefined
-				? {}
-				: {
-						state,
-					}),
-			save: {
-				// Provisional bootstrap and an unacknowledged welcome cannot publish durable state.
-				isEnabledFn: () => bootstrapComplete && !introductionPending,
-				writeFx: (nextState) =>
-					saveStorage.writeFx(
-						saveKey,
-						encodeSerakkiSaveFn({
-							version: loaded.payload.version,
-							state: nextState,
-						}),
-					),
-			},
-		}).pipe(
-			Effect.mapError((cause) =>
-				state === undefined
-					? cause
-					: new GameSaveBootstrapError({
-							cause,
-							saveKey,
-						}),
-			),
-		);
 		let resourceUrls: GameResourceUrls | undefined;
-		const discardFailedBootstrapFx = discardGameBootstrapFx(
-			session,
-			Effect.suspend(() => resourceUrls?.releaseFx ?? Effect.void),
-		);
-
-		return yield* Effect.gen(function* () {
-			const urls = new Map(
-				loaded.payload.resources.map((resource) => [
-					resource.uid,
-					resource.url,
-				]),
-			);
-			resourceUrls = {
-				getFn: (resourceUid) => {
-					const url = urls.get(resourceUid);
-					if (url === undefined)
-						throw new Error(`Game resource ${resourceUid} is unavailable.`);
-					return url;
-				},
-				releaseFx: Effect.sync(() => urls.clear()),
-			};
-			const liveResourceUrls = resourceUrls;
-			if (state === undefined && !introductionPending) {
-				// A restored save is already started; only a new state receives the initial command.
-				yield* session.runFx(startFx());
-			}
-
-			const diagnostics = yield* installGameDiagnosticsFx({
-				incidentStorage,
-				serapack: loaded.descriptor,
+		// Session acquisition and its rollback ownership must cross cancellation atomically.
+		return yield* Effect.acquireUseRelease(
+			createGameSessionFx({
+				speedUpMultiplier: GameplaySpeedUpMultiplier,
 				config,
-				restored: state !== undefined,
-				runRendererEffectFn,
-				session,
-			});
-			const closeDiagnosticsFx = (reason: "discarded" | "saved") =>
-				Effect.sync(() => diagnostics.close(reason)).pipe(
-					Effect.catchCause(() => Effect.void),
-				);
-			const game = {
-				...session,
-				serapack: loaded.descriptor,
-				config,
-				resources: loaded.payload.resources.map(({ uid, type }) => ({
-					uid,
-					type,
-				})),
-				diagnosticSessionId: diagnostics.sessionId,
-				disposeFx: session.disposeFx.pipe(
-					Effect.tap(() => closeDiagnosticsFx("saved")),
-					Effect.andThen(liveResourceUrls.releaseFx),
-					Effect.andThen(releaseInstallationFx),
-				),
-				disposeWithoutSaveFx: session.disposeWithoutSaveFx.pipe(
-					Effect.tap(() => closeDiagnosticsFx("discarded")),
-					Effect.andThen(liveResourceUrls.releaseFx),
-					Effect.andThen(releaseInstallationFx),
-				),
-				manualSaveFx: session.runFx(
-					RuntimeSaveFx.pipe(
-						Effect.flatMap((save) =>
-							save.saveSnapshotFx((state) =>
-								saveStorage.writeFx(
-									saveKey,
-									encodeSerakkiSaveFn({
-										version: loaded.payload.version,
-										state,
-									}),
-									"manual",
-								),
-							),
+				...(state === undefined
+					? {}
+					: {
+							state,
+						}),
+				save: {
+					// Provisional bootstrap and an unacknowledged welcome cannot publish durable state.
+					isEnabledFn: () => bootstrapComplete && !introductionPending,
+					writeFx: (nextState) =>
+						saveStorage.writeFx(
+							saveKey,
+							encodeSerakkiSaveFn({
+								version: loaded.payload.version,
+								state: nextState,
+							}),
 						),
-					),
+				},
+			}).pipe(
+				Effect.mapError((cause) =>
+					state === undefined
+						? cause
+						: new GameSaveBootstrapError({
+								cause,
+								saveKey,
+							}),
 				),
-				listSavesFx: saveStorage.listFx(saveKey),
-				prepareRestoreFx: (slot: GameSaveSlotSchema.Type) =>
-					Effect.gen(function* () {
-						const bytes = yield* saveStorage.readFx(saveKey, slot);
-						if (bytes === null)
-							return yield* Effect.fail(
-								new GameSaveRestoreError({
-									message: "This save is not available.",
-								}),
-							);
-						const saved = yield* decodeSerakkiSaveFx(bytes);
-						if (
-							readGameVersionMajorFn(saved.version).major !==
-							readGameVersionMajorFn(loaded.payload.version).major
-						) {
-							return yield* Effect.fail(
-								new GameSaveRestoreError({
-									message: "This save is incompatible with the installed game.",
-								}),
-							);
-						}
-						yield* fromStateFx({
-							state: saved.state,
-						}).pipe(
-							Effect.provideService(GameConfigFx, config),
-							// Restore validation hydrates revisions outside the child session.
-							Effect.provideService(RuntimeIdentityFx, identityFx),
+			),
+			(session) =>
+				Effect.gen(function* () {
+					const urls = new Map(
+						loaded.payload.resources.map((resource) => [
+							resource.uid,
+							resource.url,
+						]),
+					);
+					resourceUrls = {
+						getFn: (resourceUid) => {
+							const url = urls.get(resourceUid);
+							if (url === undefined)
+								throw new Error(`Game resource ${resourceUid} is unavailable.`);
+							return url;
+						},
+						releaseFx: Effect.sync(() => urls.clear()),
+					};
+					const liveResourceUrls = resourceUrls;
+					if (state === undefined && !introductionPending) {
+						// A restored save is already started; only a new state receives the initial command.
+						yield* session.runFx(startFx());
+					}
+
+					const diagnostics = yield* installGameDiagnosticsFx({
+						incidentStorage,
+						serapack: loaded.descriptor,
+						config,
+						restored: state !== undefined,
+						runRendererEffectFn,
+						session,
+					});
+					const closeDiagnosticsFx = (reason: "discarded" | "saved") =>
+						Effect.sync(() => diagnostics.close(reason)).pipe(
+							Effect.catchCause(() => Effect.void),
 						);
-						return saveStorage.restoreFx(saveKey, bytes);
-					}),
-				saveKey,
-				...(introductionPending
-					? {
-							introduction: {
-								readFn: () => (introductionPending ? introduction : undefined),
-								continueFx: session.runFx(
-									introductionMutex.withPermits(1)(
-										Effect.uninterruptible(
-											Effect.gen(function* () {
-												if (!introductionPending) return;
-												// Drain time spent reading (or asleep) before any initial items can age.
-												const tick = yield* TickFx;
-												yield* tick.advanceRuntime;
-												yield* startFx();
-												// Keep save admission in the same joined command lifetime as world creation.
-												introductionPending = false;
-												const save = yield* RuntimeSaveFx;
-												yield* save.flush;
+					const game = {
+						...session,
+						serapack: loaded.descriptor,
+						config,
+						resources: loaded.payload.resources.map(({ uid, type }) => ({
+							uid,
+							type,
+						})),
+						diagnosticSessionId: diagnostics.sessionId,
+						disposeFx: session.disposeFx.pipe(
+							Effect.tap(() => closeDiagnosticsFx("saved")),
+							Effect.andThen(liveResourceUrls.releaseFx),
+							Effect.andThen(releaseInstallationFx),
+						),
+						disposeWithoutSaveFx: session.disposeWithoutSaveFx.pipe(
+							Effect.tap(() => closeDiagnosticsFx("discarded")),
+							Effect.andThen(liveResourceUrls.releaseFx),
+							Effect.andThen(releaseInstallationFx),
+						),
+						manualSaveFx: session.runFx(
+							RuntimeSaveFx.pipe(
+								Effect.flatMap((save) =>
+									save.saveSnapshotFx((state) =>
+										saveStorage.writeFx(
+											saveKey,
+											encodeSerakkiSaveFn({
+												version: loaded.payload.version,
+												state,
 											}),
+											"manual",
 										),
 									),
 								),
-							},
-						}
-					: {}),
-				getResourceUrlFn: liveResourceUrls.getFn,
-			} satisfies Game;
-			bootstrapComplete = true;
-			return game;
-		}).pipe(Effect.onError(() => discardFailedBootstrapFx));
+							),
+						),
+						listSavesFx: saveStorage.listFx(saveKey),
+						prepareRestoreFx: (slot: GameSaveSlotSchema.Type) =>
+							Effect.gen(function* () {
+								const bytes = yield* saveStorage.readFx(saveKey, slot);
+								if (bytes === null)
+									return yield* Effect.fail(
+										new GameSaveRestoreError({
+											message: "This save is not available.",
+										}),
+									);
+								const saved = yield* decodeSerakkiSaveFx(bytes);
+								if (
+									readGameVersionMajorFn(saved.version).major !==
+									readGameVersionMajorFn(loaded.payload.version).major
+								) {
+									return yield* Effect.fail(
+										new GameSaveRestoreError({
+											message:
+												"This save is incompatible with the installed game.",
+										}),
+									);
+								}
+								yield* fromStateFx({
+									state: saved.state,
+								}).pipe(
+									Effect.provideService(GameConfigFx, config),
+									// Restore validation hydrates revisions outside the child session.
+									Effect.provideService(RuntimeIdentityFx, identityFx),
+								);
+								return saveStorage.restoreFx(saveKey, bytes);
+							}),
+						saveKey,
+						...(introductionPending
+							? {
+									introduction: {
+										readFn: () =>
+											introductionPending ? introduction : undefined,
+										continueFx: session.runFx(
+											introductionMutex.withPermits(1)(
+												Effect.uninterruptible(
+													Effect.gen(function* () {
+														if (!introductionPending) return;
+														// Drain time spent reading (or asleep) before any initial items can age.
+														const tick = yield* TickFx;
+														yield* tick.advanceRuntime;
+														yield* startFx();
+														// Keep save admission in the same joined command lifetime as world creation.
+														introductionPending = false;
+														const save = yield* RuntimeSaveFx;
+														yield* save.flush;
+													}),
+												),
+											),
+										),
+									},
+								}
+							: {}),
+						getResourceUrlFn: liveResourceUrls.getFn,
+					} satisfies Game;
+					bootstrapComplete = true;
+					return game;
+				}),
+			(session, exit) => {
+				// Successful bootstrap transfers the session and leases to the returned Game.
+				if (Exit.isSuccess(exit)) return Effect.void;
+				return discardGameBootstrapFx(
+					session,
+					Effect.suspend(() => resourceUrls?.releaseFx ?? Effect.void),
+				);
+			},
+		);
 	}).pipe(Effect.onError(() => releaseInstallationFx));
 });

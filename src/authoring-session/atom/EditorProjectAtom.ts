@@ -11,6 +11,7 @@ export namespace EditorProjectAtom {
 	export type Command =
 		| {
 				readonly project: Project;
+				readonly initialize?: true;
 				readonly commit?: never;
 				readonly replacement?: never;
 		  }
@@ -66,6 +67,8 @@ export const EditorProjectAtom = Atom.family((projectId: string) => {
 			const pendingCommits = new Map(state.pendingCommits);
 			if (command.project !== undefined) {
 				if (command.project.projectId !== projectId) return;
+				// Cached loader data may only seed an absent projection, never replay over a later publication.
+				if (command.initialize === true && state.project !== undefined) return;
 				if (
 					state.project !== undefined &&
 					state.project.revision > command.project.revision

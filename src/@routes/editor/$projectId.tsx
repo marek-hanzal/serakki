@@ -12,7 +12,7 @@ import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurren
 import { syncEditorBoardGameFx } from "~/editor-board/fx/syncEditorBoardGameFx";
 import type { Project } from "~/project-authoring/type/Project";
 import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
-import { readProjectFx } from "~/project-authoring/fx/readProjectFx";
+import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { Button } from "~/ui/ui/Button";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
@@ -43,20 +43,9 @@ export const Route = createFileRoute("/editor/$projectId")({
 	},
 	loader: {
 		handler: ({ abortController, context, params }) =>
-			context.rendererRuntime.runPromise(
-				readProjectFx({
-					projectId: params.projectId,
-				}).pipe(
-					Effect.tap((project) =>
-						Atom.set(EditorProjectAtom(project.projectId), {
-							project,
-						}),
-					),
-				),
-				{
-					signal: abortController.signal,
-				},
-			),
+			context.rendererRuntime.runPromise(readEditorProjectSourceFx(params.projectId), {
+				signal: abortController.signal,
+			}),
 		staleReloadMode: "blocking",
 	},
 	onEnter: ({ context, loaderData }) => {

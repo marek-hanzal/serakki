@@ -20,6 +20,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 
 import type { Project } from "~/project-authoring/type/Project";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { EditorProjectProvider, useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import {
@@ -128,6 +129,18 @@ describe("EditorProjectProvider", () => {
 		registry.set(EditorProjectAtom("project"), {
 			project: createProject(revisionA),
 		});
+		readProject.mockResolvedValue({
+			type: "success",
+			value: {
+				...serializeProjectFn(createProject(revisionB)),
+				title: editorTestPayload.config.meta.title,
+			},
+		});
+		const loaded = await RendererRuntime.runPromise(
+			readEditorProjectSourceFx("project").pipe(
+				Effect.provideService(AtomRegistry.AtomRegistry, registry),
+			),
+		);
 		const Probe = () => createElement("output", null, useEditorProject().revision);
 		const container = document.createElement("div");
 		document.body.append(container);
@@ -144,7 +157,7 @@ describe("EditorProjectProvider", () => {
 					createElement(
 						EditorProjectProvider,
 						{
-							loaded: createProject(revisionB),
+							loaded,
 						},
 						createElement(Probe),
 					),
@@ -212,10 +225,17 @@ describe("EditorProjectProvider", () => {
 					title: editorTestPayload.config.meta.title,
 				},
 			});
-			await Promise.resolve();
+			await vi.waitFor(() => expect(pendingReads).toHaveLength(3));
+			pendingReads[2]?.({
+				type: "success",
+				value: {
+					...serializeProjectFn(createProject(3, projectId)),
+					title: editorTestPayload.config.meta.title,
+				},
+			});
 		});
 
-		expect(readProject).toHaveBeenCalledTimes(2);
+		expect(readProject).toHaveBeenCalledTimes(3);
 		expect(container.textContent).toBe("3");
 	});
 

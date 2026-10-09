@@ -1,11 +1,76 @@
 import { describe, expect, it, vi } from "vitest";
-import { Deferred, Effect } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber, Scope, Tracer } from "effect";
 import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
-import { makeGameEngineLeaseFn } from "~/installed-game/service/GameEngineResourceFx";
+import {
+	GameEngineResourceFx,
+	makeGameEngineLeaseFn,
+} from "~/installed-game/service/GameEngineResourceFx";
 
 import { createHarness, makeResource, runtimes } from "./GameEngineResourceFx.test/fixture";
 
 describe("GameEngineResourceFx / acquisition and scopes", () => {
+	it("releases every consumer when interrupted between admission and scoped cleanup registration", async () => {
+		const discardFn = vi.fn();
+		const createResourceFx = vi.fn(() =>
+			Effect.succeed(
+				makeResource({
+					packageId: "package:admission",
+					disposeWithoutSaveFx: Effect.sync(discardFn),
+				}),
+			),
+		);
+		const harness = createHarness(createResourceFx);
+		const service = await harness.runtime.runPromise(GameEngineResourceFx);
+		const scope = Effect.runSync(Scope.make());
+		let caller: Fiber.Fiber<unknown, unknown> | undefined;
+		let interrupted = false;
+		const tracer = Tracer.make({
+			span(options) {
+				const span = new Tracer.NativeSpan(options);
+				const endFn = span.end.bind(span);
+				span.end = (endTime, exit) => {
+					endFn(endTime, exit);
+					// The lock has accepted the consumer; its caller has not resumed yet.
+					if (
+						!interrupted &&
+						options.name === "GameEngineResourceFx.withLifecycleLockFx"
+					) {
+						interrupted = true;
+						caller?.interruptUnsafe();
+					}
+				};
+				return span;
+			},
+		});
+		const acquiring = Effect.runFork(
+			Effect.withFiber((fiber) => {
+				caller = fiber;
+				return service.acquireLeaseFx({
+					packageId: "package:admission",
+				});
+			}).pipe(
+				Effect.provideService(Scope.Scope, scope),
+				Effect.provideService(Tracer.Tracer, tracer),
+			),
+		);
+		try {
+			const exit = await Effect.runPromise(Fiber.await(acquiring));
+			expect(interrupted).toBe(true);
+			expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
+			await Effect.runPromise(Scope.close(scope, Exit.void));
+			const successor = harness.startLease("package:admission");
+			try {
+				await successor.promise;
+			} finally {
+				await successor.close();
+			}
+			// A phantom consumer would keep this same-package successor provisional forever.
+			expect(discardFn.mock.calls.length).toBe(createResourceFx.mock.calls.length);
+			expect(await harness.current()).toBeNull();
+		} finally {
+			await Effect.runPromise(Scope.close(scope, Exit.void));
+		}
+	});
 	it("joins same-package acquisition and adopts only an exact scoped lease", async () => {
 		const resource = makeResource({
 			packageId: "package:first",
