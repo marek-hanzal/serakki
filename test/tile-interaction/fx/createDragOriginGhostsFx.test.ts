@@ -8,59 +8,72 @@ import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import { createDragActor, item } from "~test/tile-interaction/fx/MainDragController.test/actors";
 
+const createFixtureFn = (captureFn: (container: Container) => void = () => {}) => {
+	const actor = createDragActor(item);
+	const layer = new Container();
+	layer.addChild(actor.container);
+	const render = vi.fn(({ container }: { readonly container: Container }) =>
+		captureFn(container),
+	);
+	const beforeRenderListeners = new Set<() => void>();
+	const tweens: Array<Parameters<AnimationDriver["startTweenFx"]>[0]> = [];
+	const animationDriver = {
+		closeFx: Effect.void,
+		createSpringFx: () => Effect.die("Unexpected spring."),
+		startTweenFx: (tween) =>
+			Effect.sync(() => {
+				tweens.push(tween);
+				return {
+					stopFx: Effect.void,
+				};
+			}),
+	} satisfies AnimationDriver;
+	const surface = {
+		readActorPoseFx: () =>
+			Effect.succeed({
+				layer,
+				size: actor.size,
+				x: 40,
+				y: 80,
+			}),
+		readTargetFactsFx: () => Effect.die("Unexpected target read."),
+		renderDropFeedbackFx: () => Effect.void,
+		transientActorLayer: new Container(),
+	} satisfies MainInteractionSurface;
+	const ghosts = Effect.runSync(
+		createDragOriginGhostsFx({
+			application: {
+				app: {
+					renderer: {
+						render,
+						resolution: 1,
+					},
+				},
+				frames: {
+					addBeforeRenderListenerFx: (listenerFn: () => void) =>
+						Effect.sync(() => {
+							beforeRenderListeners.add(listenerFn);
+							return () => beforeRenderListeners.delete(listenerFn);
+						}),
+				},
+				// biome-ignore lint/nursery/noUnsafeTypeAssertion: The ghost test observes renderer calls without initializing a Pixi renderer; only resolution, render(), and frame listeners are exercised.
+			} as unknown as PixiApplicationOwner,
+			surface,
+		}).pipe(Effect.provideService(AnimationDriver, animationDriver)),
+	);
+	return {
+		actor,
+		layer,
+		render,
+		beforeRenderListeners,
+		tweens,
+		ghosts,
+	};
+};
+
 describe("drag origin ghosts", () => {
 	it("keeps a live non-interactive mirror below actors until settlement completes", () => {
-		const actor = createDragActor(item);
-		const layer = new Container();
-		layer.addChild(actor.container);
-		const render = vi.fn();
-		const beforeRenderListeners = new Set<() => void>();
-		const tweens: Array<Parameters<AnimationDriver["startTweenFx"]>[0]> = [];
-		const animationDriver = {
-			closeFx: Effect.void,
-			createSpringFx: () => Effect.die("Unexpected spring."),
-			startTweenFx: (tween) =>
-				Effect.sync(() => {
-					tweens.push(tween);
-					return {
-						stopFx: Effect.void,
-					};
-				}),
-		} satisfies AnimationDriver;
-		const surface = {
-			readActorPoseFx: () =>
-				Effect.succeed({
-					layer,
-					size: actor.size,
-					x: 40,
-					y: 80,
-				}),
-			readTargetFactsFx: () => Effect.die("Unexpected target read."),
-			renderDropFeedbackFx: () => Effect.void,
-			transientActorLayer: new Container(),
-		} satisfies MainInteractionSurface;
-		const ghosts = Effect.runSync(
-			createDragOriginGhostsFx({
-				application: {
-					app: {
-						renderer: {
-							render,
-							resolution: 1,
-						},
-					},
-					frames: {
-						addBeforeRenderListenerFx: (listenerFn: () => void) =>
-							Effect.sync(() => {
-								beforeRenderListeners.add(listenerFn);
-								return () => beforeRenderListeners.delete(listenerFn);
-							}),
-					},
-					// biome-ignore lint/nursery/noUnsafeTypeAssertion: The ghost test observes renderer calls without initializing a Pixi renderer; only resolution, render(), and frame listeners are exercised.
-				} as unknown as PixiApplicationOwner,
-				surface,
-			}).pipe(Effect.provideService(AnimationDriver, animationDriver)),
-		);
-
+		const { actor, layer, render, beforeRenderListeners, tweens, ghosts } = createFixtureFn();
 		Effect.runSync(ghosts.beginFx(actor));
 		const ghost = layer.children[0];
 		expect(ghost?.label).toBe(`DragOriginGhost:${actor.item.id}:${actor.instanceId}`);
@@ -83,5 +96,40 @@ describe("drag origin ghosts", () => {
 		expect(layer.children).toEqual([
 			actor.container,
 		]);
+	});
+
+	it("restores the actor transform group after capturing its drag ghost", () => {
+		// Pixi enables a render group on every capture root; retaining it breaks scene-level glow transforms.
+		const { actor, beforeRenderListeners, ghosts } = createFixtureFn((container) => {
+			container.enableRenderGroup();
+		});
+		Effect.runSync(ghosts.beginFx(actor));
+		for (const listenerFn of beforeRenderListeners) listenerFn();
+		expect(actor.container.isRenderGroup).toBe(false);
+		Effect.runSync(ghosts.closeFx);
+	});
+
+	it("restores the actor transform group when ghost capture fails", () => {
+		const failure = new Error("Capture failed.");
+		const { actor, beforeRenderListeners, ghosts } = createFixtureFn((container) => {
+			container.enableRenderGroup();
+			throw failure;
+		});
+		Effect.runSync(ghosts.beginFx(actor));
+		for (const listenerFn of beforeRenderListeners) expect(listenerFn).toThrow(failure);
+		expect(actor.container.isRenderGroup).toBe(false);
+		Effect.runSync(ghosts.closeFx);
+	});
+
+	it("preserves a render group that the actor already owns", () => {
+		const { actor, beforeRenderListeners, ghosts } = createFixtureFn((container) => {
+			container.enableRenderGroup();
+		});
+		actor.container.enableRenderGroup();
+		const group = actor.container.renderGroup;
+		Effect.runSync(ghosts.beginFx(actor));
+		for (const listenerFn of beforeRenderListeners) listenerFn();
+		expect(actor.container.renderGroup).toBe(group);
+		Effect.runSync(ghosts.closeFx);
 	});
 });

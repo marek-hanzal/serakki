@@ -73,18 +73,24 @@ export const createDragOriginGhostsFx = Effect.fn("createDragOriginGhostsFx")(fu
 				const captureTransform = new Matrix();
 				const stopRefreshingFn = yield* application.frames.addBeforeRenderListenerFx(() => {
 					if (actor.container.destroyed || texture.destroyed) return;
-					application.app.renderer.render({
-						clearColor: [
-							0,
-							0,
-							0,
-							0,
-						],
-						container: actor.container,
-						target: texture,
-						transform: captureTransform,
-					});
-					texture.source.updateMipmaps();
+					const wasRenderGroup = actor.container.isRenderGroup;
+					try {
+						application.app.renderer.render({
+							clearColor: [
+								0,
+								0,
+								0,
+								0,
+							],
+							container: actor.container,
+							target: texture,
+							transform: captureTransform,
+						});
+						texture.source.updateMipmaps();
+					} finally {
+						// Pixi enables a render group on the capture root; retaining it makes scene-level effects use actor-local transforms.
+						if (!wasRenderGroup) actor.container.disableRenderGroup();
+					}
 				});
 				const sprite = new Sprite({
 					anchor: 0.5,
