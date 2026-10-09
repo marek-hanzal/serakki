@@ -3,6 +3,7 @@ import { RotateCcw, StepForward } from "lucide-react";
 import { Effect } from "effect";
 
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
+import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import { EditorBoardManualModeAtom } from "~/editor-board/atom/EditorBoardManualModeAtom";
 import type { Project } from "~/project-authoring/type/Project";
@@ -11,10 +12,16 @@ import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
+import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
 import { SegmentedControl } from "~/ui/ui/SegmentedControl";
 import { useTranslator } from "~/translation/ui/useTranslator";
+
+const readCurrentTemplateUidFn = (runtime: RuntimeSchema.Type) =>
+	runtime.templateUidBySpace[runtime.currentSpace] ?? "";
 
 const BoardGameplayControls = ({
 	game,
@@ -26,6 +33,7 @@ const BoardGameplayControls = ({
 	const owner = useAtomValue(EditorBoardGameResourceOwnerAtom);
 	const manual = useAtomValue(EditorBoardManualModeAtom);
 	const cheats = useCheatsModel(game);
+	const templateUid = useRuntimeSelector(game, readCurrentTemplateUidFn);
 	const translator = useTranslator();
 	let selectedMode: BoardCommandSchema.Mode;
 	if (manual) selectedMode = "manual";
@@ -44,6 +52,29 @@ const BoardGameplayControls = ({
 				<RotateCcw className="size-4" />
 				<Tx label="Reset" />
 			</LinkButton>
+			<div
+				className="mr-2 w-64 shrink-0"
+				data-ui="EditorBoardTemplate"
+			>
+				<TemplateSelector
+					density="compact"
+					disabled={cheats.blocked}
+					onChangeFn={(templateUid) =>
+						cheats.requestExitFn(
+							game
+								.runFx(
+									applyBoardTemplateFx({
+										templateUid,
+										space: game.getSnapshotFn().currentSpace,
+									}),
+								)
+								.pipe(Effect.asVoid),
+						)
+					}
+					templates={game.config.templates ?? []}
+					value={templateUid}
+				/>
+			</div>
 			<SegmentedControl
 				dataUi="EditorBoardGameplayMode"
 				onChangeFn={(mode) => {

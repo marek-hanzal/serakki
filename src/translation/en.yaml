@@ -455,6 +455,7 @@ Editor Board help:
 
     - `Cmd+P` (`Ctrl+P` on Windows and Linux) finds and spawns Board items.
     - **Default** uses normal timing; **Speed up** accelerates the simulation.
+    - **Template** immediately replaces the current Space with the selected template. Select it again to try that layout from scratch; the gameplay mode stays unchanged.
     - **Reset** throws away this play session and starts again from the saved layout.
 
     The live Board is temporary and has no saved scenarios.

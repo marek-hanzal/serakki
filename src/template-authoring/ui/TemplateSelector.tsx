@@ -9,11 +9,15 @@ export const TemplateSelector = ({
 	value,
 	onChangeFn,
 	error,
+	density = "default",
+	disabled = false,
 }: {
 	readonly templates: readonly TemplateSchema.Type[];
 	readonly value: string;
 	readonly onChangeFn: (uid: string) => void;
 	readonly error?: string;
+	readonly density?: "default" | "compact";
+	readonly disabled?: boolean;
 }) => {
 	const translator = useTranslator();
 	const options = templates.map((template) => ({
@@ -28,15 +32,26 @@ export const TemplateSelector = ({
 
 	return (
 		<EditorSearchCombobox
+			density={density}
+			disabled={disabled}
 			label={translator.textFn("Template")}
-			placeholder={translator.textFn("Search templates...")}
+			labelVisible={density !== "compact"}
+			placeholder={
+				density === "compact"
+					? translator.textFn("Template")
+					: translator.textFn("Search templates...")
+			}
 			emptyLabel={translator.textFn("No matching templates")}
 			displaySelectedLabel
 			value={value}
 			error={error}
 			onChangeFn={onChangeFn}
 			options={options}
-			description={options.find((option) => option.id === value)?.meta}
+			description={
+				density === "compact"
+					? undefined
+					: options.find((option) => option.id === value)?.meta
+			}
 			renderPreviewFn={() => <PanelsTopLeft className="size-5 text-accent" />}
 		/>
 	);
