@@ -3,6 +3,7 @@ import {
 	type RefObject,
 	useEffect,
 	useEffectEvent,
+	useLayoutEffect,
 	useRef,
 	useState,
 } from "react";
@@ -10,8 +11,14 @@ import {
 import { PointerDragThreshold } from "~/ui/constant/PointerDragThreshold";
 import type { BoardGridCell, BoardGridPosition } from "~/board-authoring/type/BoardGridCell";
 
-interface BoardGridDrag {
-	phase: "dragging" | "pressed";
+interface BoardGridSnapshot {
+	readonly cells: ReadonlyArray<BoardGridCell>;
+	readonly width: number;
+	readonly height: number;
+}
+
+interface BoardGridDrag extends BoardGridSnapshot {
+	phase: "dragging" | "pressed" | "cancelled";
 	readonly pointerId: number;
 	readonly pressX: number;
 	readonly pressY: number;
@@ -32,9 +39,12 @@ const positionKeyFn = ({ x, y }: BoardGridPosition) => `${x}:${y}`;
 
 /** Owns modifier-pointer drag admission, global continuation, preview, and completion. */
 export const useBoardGridDrag = ({
+	cells,
 	gridRef,
+	height,
 	onMoveFn,
-}: {
+	width,
+}: BoardGridSnapshot & {
 	readonly gridRef: RefObject<HTMLDivElement | null>;
 	readonly onMoveFn: (source: BoardGridCell, target: BoardGridPosition) => void;
 }) => {
@@ -43,6 +53,21 @@ export const useBoardGridDrag = ({
 	const moveFn = useEffectEvent(onMoveFn);
 	const suppressClickRef = useRef(false);
 	const [dragVisual, setDragVisualFn] = useState<BoardGridDragVisual>();
+	const isCurrentSnapshotFn = useEffectEvent(
+		(snapshot: BoardGridSnapshot) =>
+			snapshot.cells === cells && snapshot.width === width && snapshot.height === height,
+	);
+	useLayoutEffect(() => {
+		const drag = dragRef.current;
+		if (drag === undefined || isCurrentSnapshotFn(drag)) return;
+		// Retain pointer ownership until release so a retired drag still suppresses its click.
+		drag.phase = "cancelled";
+		setDragVisualFn(undefined);
+	}, [
+		cells,
+		width,
+		height,
+	]);
 
 	useEffect(() => {
 		const readTargetFn = (target: EventTarget | null) => {
@@ -71,6 +96,7 @@ export const useBoardGridDrag = ({
 		const onPointerMoveFn = (event: PointerEvent) => {
 			const drag = dragRef.current;
 			if (drag === undefined || event.pointerId !== drag.pointerId) return;
+			if (drag.phase === "cancelled" || !isCurrentSnapshotFn(drag)) return;
 			event.preventDefault();
 			if (
 				drag.phase === "pressed" &&
@@ -108,7 +134,7 @@ export const useBoardGridDrag = ({
 		const finishFn = (event: PointerEvent, commit: boolean) => {
 			const drag = dragRef.current;
 			if (drag === undefined || event.pointerId !== drag.pointerId) return;
-			if (drag.phase === "dragging") {
+			if (drag.phase === "dragging" && isCurrentSnapshotFn(drag)) {
 				event.preventDefault();
 				const target = readTargetFn(event.target);
 				// biome-ignore-start lint/plugin/review-long-condition: A drop commits only when it has an actual target cell distinct from its source.
@@ -144,6 +170,9 @@ export const useBoardGridDrag = ({
 		event.preventDefault();
 		dragRef.current = {
 			phase: "pressed",
+			cells,
+			width,
+			height,
 			pointerId: event.pointerId,
 			pressX: event.clientX,
 			pressY: event.clientY,

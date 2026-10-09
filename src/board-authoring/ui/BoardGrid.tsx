@@ -406,8 +406,11 @@ const BoardGridEdit = ({
 	const [pickerCell, setPickerCellFn] = useState<BoardGridPosition>();
 	const invalidPositionKeys = new Set(invalidCells.map(positionKeyFn));
 	const { dragPreviewRef, dragVisual, startDragFn, suppressClickRef } = useBoardGridDrag({
+		cells,
 		gridRef,
+		height,
 		onMoveFn: (source, target) => onCellsChangeFn(moveCellFn(cells, source, target)),
+		width,
 	});
 	const changeCellFn = (
 		position: BoardGridPosition,
