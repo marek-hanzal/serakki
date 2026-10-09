@@ -93,6 +93,7 @@ vi.mock("pixi.js", () => {
 		Container,
 		Graphics,
 		Rectangle,
+		RenderLayer: Container,
 	};
 });
 

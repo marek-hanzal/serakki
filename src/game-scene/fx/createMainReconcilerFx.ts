@@ -143,6 +143,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		readonly pose: ActorPose;
 	}) {
 		const actor = yield* createTileActorFx({
+			effectLayers: surface.effectLayers,
 			frames: application.frames,
 			item,
 			palette: readPaletteFn(),

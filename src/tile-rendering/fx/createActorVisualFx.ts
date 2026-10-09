@@ -8,6 +8,7 @@ import { updateActorVisualFx } from "~/tile-rendering/fx/updateActorVisualFx";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { TextureStore } from "~/tile-rendering/fx/createTextureStoreFx";
+import type { ArtworkEffectLayers } from "~/tile-rendering/type/ArtworkEffectLayers";
 
 export namespace createActorVisualFx {
 	export interface Props {
@@ -16,11 +17,13 @@ export namespace createActorVisualFx {
 		readonly palette: PixiScenePalette;
 		readonly size: number;
 		readonly textures: TextureStore;
+		readonly effectLayers?: ArtworkEffectLayers;
 	}
 }
 
 interface LoadVisualTexturesProps {
 	readonly compositeTextureFx: Effect.Effect<Texture, unknown, never>;
+	readonly effectTextureFx: Effect.Effect<Texture, unknown, never>;
 	readonly frames: DemandFrameLoop;
 	readonly primaryTextureFx: Effect.Effect<Texture, unknown, never>;
 	readonly visual: ActorVisual;
@@ -116,7 +119,13 @@ fn mainFragment(@location(0) uv: vec2<f32>, @location(1) faceUv: vec2<f32>) -> @
 
 /** Loads one complete visual revision before publishing any texture slot. */
 const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
-	({ compositeTextureFx, frames, primaryTextureFx, visual }: LoadVisualTexturesProps) =>
+	({
+		compositeTextureFx,
+		effectTextureFx,
+		frames,
+		primaryTextureFx,
+		visual,
+	}: LoadVisualTexturesProps) =>
 		Effect.contextWith((context: Context.Context<never>) =>
 			Effect.sync(() => {
 				const runSyncFn = Effect.runSyncWith(context);
@@ -130,8 +139,9 @@ const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 				void Promise.all([
 					runPromiseFn(primaryTextureFx),
 					runPromiseFn(compositeTextureFx),
+					runPromiseFn(effectTextureFx),
 				])
-					.then(([primary, composite]) => {
+					.then(([primary, composite, effect]) => {
 						if (
 							visual.textureState === "destroyed" ||
 							visual.textureGeneration !== generation
@@ -140,6 +150,7 @@ const loadVisualTexturesFx = Effect.fn("loadVisualTexturesFx")(
 						}
 						visual.primary.texture = primary;
 						visual.composite.texture = composite;
+						if (visual.effectSprite !== undefined) visual.effectSprite.texture = effect;
 						runSyncFn(
 							runVisualReadinessFx({
 								generation,
@@ -177,16 +188,20 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	palette,
 	size,
 	textures,
+	effectLayers,
 }: createActorVisualFx.Props) {
 	const primaryLease = textures.acquireFn(item.sourceUrl);
 	const compositeLease =
 		item.compositeUrl === undefined ? undefined : textures.acquireFn(item.compositeUrl);
+	const effectLease =
+		item.effect === undefined ? undefined : textures.acquireFn(item.effect.sourceUrl);
 	let texturesReleased = false;
 	const releaseTexturesFn = () => {
 		if (texturesReleased) return;
 		texturesReleased = true;
 		primaryLease.releaseFn();
 		compositeLease?.releaseFn();
+		effectLease?.releaseFn();
 	};
 	const container = new Container({
 		eventMode: "none",
@@ -198,6 +213,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	});
 	const primary = new Sprite(Texture.EMPTY);
 	const composite = new Sprite(Texture.EMPTY);
+	const effectSprite = item.effect === undefined ? undefined : new Sprite(Texture.EMPTY);
 	const unitsFadeUniforms = new UniformGroup({
 		uColorFraction: {
 			value: item.colorFraction ?? 1,
@@ -240,10 +256,15 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	});
 	artworkLayer.addChild(primary, composite);
 	container.addChild(artworkLayer, badgeBackground, badge);
+	if (effectSprite !== undefined && item.effect !== undefined) {
+		container.addChild(effectSprite);
+		effectLayers?.[item.effect.blend].attach(effectSprite);
+	}
 	const visual = {
 		container,
 		primary,
 		composite,
+		effectSprite,
 		unitsFadeFilter,
 		unitsFadeUniforms,
 		badge,
@@ -264,6 +285,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	});
 	yield* loadVisualTexturesFx({
 		compositeTextureFx: compositeLease?.textureFx ?? Effect.succeed(Texture.EMPTY),
+		effectTextureFx: effectLease?.textureFx ?? Effect.succeed(Texture.EMPTY),
 		frames,
 		primaryTextureFx: primaryLease.textureFx,
 		visual,

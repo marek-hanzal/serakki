@@ -2,7 +2,7 @@ import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { Container } from "pixi.js";
+import { Container, RenderLayer } from "pixi.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { createPresentationRuntimeFx } from "~/game-scene/fx/createPresentationRuntimeFx";
@@ -70,6 +70,10 @@ const harness = () => {
 	const boardPresentationLayer = new Container();
 	const surface = {
 		boardPresentationLayer,
+		effectLayers: {
+			multiply: new RenderLayer(),
+			screen: new RenderLayer(),
+		},
 		transientActorLayer: new Container(),
 		readBoardPoseFx: () => Effect.succeed(null),
 		readActorPoseFx: () => Effect.succeed(null),

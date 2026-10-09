@@ -51,6 +51,40 @@ it("rejects missing or wrong-type Item and root audio references before any file
 		{
 			item: ItemSchema.parse({
 				...water,
+				artwork: {
+					...water.artwork,
+					effect: {
+						artworkUid: "missing-effect",
+						color: "#FFD080",
+						scale: 1.5,
+						intensity: 0.7,
+						blend: "screen",
+					},
+				},
+			}),
+			path: "items.water.artwork.effect.artworkUid",
+			message: "resource missing-effect must be artwork, but does not exist",
+		},
+		{
+			item: ItemSchema.parse({
+				...water,
+				artwork: {
+					...water.artwork,
+					effect: {
+						artworkUid: "hero",
+						color: "#FFD080",
+						scale: 1.5,
+						intensity: 0.7,
+						blend: "screen",
+					},
+				},
+			}),
+			path: "items.water.artwork.effect.artworkUid",
+			message: "resource hero must be artwork, but its type is image",
+		},
+		{
+			item: ItemSchema.parse({
+				...water,
 				lines: [
 					{
 						...createLine({}),

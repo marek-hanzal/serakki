@@ -21,6 +21,72 @@ const projectImageIds = new Set(Object.values(startTestConfig.resources));
 const readResourceTypeFn = (id: string) => (projectImageIds.has(id) ? "image" : "artwork");
 
 describe("validateGameResourcesFn", () => {
+	it("validates effect-only Artwork references with exact item provenance", () => {
+		const [itemUid, item] = Object.entries(startTestConfig.items)[0]!;
+		const config = prepareGameConfigFn(
+			GameConfigSchema.parse({
+				...startTestConfig,
+				items: {
+					...startTestConfig.items,
+					[itemUid]: {
+						...item,
+						artwork: {
+							...item.artwork,
+							effect: {
+								artworkUid: "effect-art",
+								color: "#FFD080",
+								scale: 1.5,
+								intensity: 0.7,
+								blend: "screen",
+							},
+						},
+					},
+				},
+			}),
+		);
+		for (const type of [
+			undefined,
+			"image",
+			"artwork",
+		] as const) {
+			const diagnostics = validateGameResourcesFn({
+				config,
+				provenance: prepareGameSourceProvenanceFn(provenance),
+				resources:
+					type === undefined
+						? []
+						: [
+								{
+									uid: "effect-art",
+									path: `${type}/effect-art.avif`,
+									type,
+								},
+							],
+			}).filter(
+				(diagnostic) =>
+					"resourceUid" in diagnostic && diagnostic.resourceUid === "effect-art",
+			);
+			if (type === "artwork") expect(diagnostics).toEqual([]);
+			else
+				expect(diagnostics).toEqual([
+					expect.objectContaining({
+						code:
+							type === undefined
+								? DiagnosticCodeEnumSchema.enum.ResourceMissing
+								: DiagnosticCodeEnumSchema.enum.ResourceTypeMismatch,
+						path: [
+							"items",
+							itemUid,
+							"artwork",
+							"effect",
+							"artworkUid",
+						],
+						source: `${itemUid}.json`,
+					}),
+				]);
+		}
+	});
+
 	it("validates project icon Artwork with exact root provenance, including icon-only usage", () => {
 		const config = prepareGameConfigFn({
 			...startTestConfig,

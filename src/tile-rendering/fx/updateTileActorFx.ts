@@ -10,6 +10,7 @@ import { updateActorVisualFx } from "~/tile-rendering/fx/updateActorVisualFx";
 import { updateActorProgressFx } from "~/tile-rendering/fx/updateActorProgressFx";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { TextureStore } from "~/tile-rendering/fx/createTextureStoreFx";
+import { isSameTileActorArtworkFn } from "~/tile-rendering/fn/isSameTileActorArtworkFn";
 
 export namespace updateTileActorFx {
 	export interface Props {
@@ -33,8 +34,7 @@ const sameVisualRevisionFn = (left: TileActorItem, right: TileActorItem) =>
 	left.badgeCount === right.badgeCount &&
 	left.colorFraction === right.colorFraction &&
 	left.location.scope === right.location.scope &&
-	left.sourceUrl === right.sourceUrl &&
-	left.compositeUrl === right.compositeUrl;
+	isSameTileActorArtworkFn(left, right);
 
 /** Reconciles metadata and geometry while texture-bearing revisions publish only when ready. */
 export const updateTileActorFx = Effect.fn("updateTileActorFx")(function* ({
@@ -50,9 +50,7 @@ export const updateTileActorFx = Effect.fn("updateTileActorFx")(function* ({
 	const pendingMatches =
 		actor.pendingVisual !== null && sameVisualRevisionFn(actor.pendingVisual.item, item);
 	const currentMatches = sameVisualRevisionFn(actor.currentVisual.item, item);
-	const texturesChanged =
-		actor.currentVisual.item.sourceUrl !== item.sourceUrl ||
-		actor.currentVisual.item.compositeUrl !== item.compositeUrl;
+	const texturesChanged = !isSameTileActorArtworkFn(actor.currentVisual.item, item);
 	const colorChanged = actor.currentVisual.item.colorFraction !== item.colorFraction;
 
 	actor.item = item;

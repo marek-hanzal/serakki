@@ -162,6 +162,24 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 				],
 			});
 		});
+		if (item.artwork.effect !== undefined) {
+			usages.push({
+				resourceUid: item.artwork.effect.artworkUid,
+				resourceType: "artwork",
+				owner: "item",
+				ownerId: itemUid,
+				ownerUid: item.uid,
+				ownerLabel: item.title,
+				roleLabel: "Artwork effect",
+				path: [
+					"items",
+					itemUid,
+					"artwork",
+					"effect",
+					"artworkUid",
+				],
+			});
+		}
 		item.lines.forEach((line, index) => {
 			if (line.artwork === undefined) return;
 			usages.push({

@@ -3,6 +3,7 @@ import { Effect } from "effect";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
+import { updateArtworkEffectFx } from "~/tile-rendering/fx/updateArtworkEffectFx";
 
 export namespace updateActorVisualFx {
 	export interface Props {
@@ -51,6 +52,13 @@ export const updateActorVisualFx = Effect.fn("updateActorVisualFx")(function* ({
 	visual.composite.y = artwork.secondary.y;
 	visual.composite.width = artwork.secondary.size;
 	visual.composite.height = artwork.secondary.size;
+	if (visual.effectSprite !== undefined && item.effect !== undefined) {
+		yield* updateArtworkEffectFx({
+			effect: item.effect,
+			size,
+			sprite: visual.effectSprite,
+		});
+	}
 
 	const badge = {
 		text: visual.badge,

@@ -59,15 +59,18 @@ const animator = {
 
 const createItem = ({
 	compositeUrl,
+	effect,
 	revision = "revision:old",
 	sourceUrl = "resource:old",
 }: {
 	readonly compositeUrl?: string;
+	readonly effect?: TileActorItem["effect"];
 	readonly revision?: string;
 	readonly sourceUrl?: string;
 } = {}) =>
 	({
 		compositeUrl,
+		effect,
 		id: "runtime:spawn",
 		itemUid: "water",
 
@@ -325,12 +328,19 @@ describe("texture readiness", () => {
 		});
 	});
 
-	it("publishes primary and composite textures atomically for one visual generation", async () => {
+	it("waits for the required effect before publishing the complete artwork revision", async () => {
 		const { resolves, textures } = createControlledTextures();
 		const { actor, invalidate } = createActor({
 			item: createItem({
 				compositeUrl: "resource:composite",
 				sourceUrl: "resource:primary",
+				effect: {
+					sourceUrl: "resource:light",
+					color: "#FFD48A",
+					scale: 1.5,
+					intensity: 0.6,
+					blend: "screen",
+				},
 			}),
 			textures,
 		});
@@ -341,6 +351,7 @@ describe("texture readiness", () => {
 		await vi.waitFor(() => {
 			expect(resolves.has("resource:primary")).toBe(true);
 			expect(resolves.has("resource:composite")).toBe(true);
+			expect(resolves.has("resource:light")).toBe(true);
 		});
 		resolves.get("resource:primary")?.(primary);
 		await Promise.resolve();
@@ -350,11 +361,17 @@ describe("texture readiness", () => {
 		expect(visual.composite.texture).toBe(Texture.EMPTY);
 
 		resolves.get("resource:composite")?.(composite);
+		await Promise.resolve();
+		await Promise.resolve();
+		expect(visual.textureState).toBe("loading");
+		expect(visual.primary.texture).toBe(Texture.EMPTY);
+		resolves.get("resource:light")?.(Texture.WHITE);
 		await vi.waitFor(() => {
 			expect(visual.textureState).toBe("ready");
 		});
 		expect(visual.primary.texture).toBe(primary);
 		expect(visual.composite.texture).toBe(composite);
+		expect(visual.effectSprite?.texture).toBe(Texture.WHITE);
 		expect(invalidate).toHaveBeenCalledOnce();
 
 		actor.container.destroy({

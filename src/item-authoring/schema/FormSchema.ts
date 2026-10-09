@@ -11,6 +11,7 @@ export type FormValues = Omit<
 > & {
 	readonly artwork: {
 		readonly scale: number;
+		readonly effect?: ItemSchema.Type["artwork"]["effect"];
 		readonly default: [
 			string,
 			string,
@@ -33,6 +34,11 @@ export const readCanonicalItemArtworkFn = (
 	const overlay = artwork.default[1];
 	return {
 		scale: artwork.scale,
+		...(artwork.effect === undefined
+			? {}
+			: {
+					effect: artwork.effect,
+				}),
 		default:
 			overlay === ""
 				? [

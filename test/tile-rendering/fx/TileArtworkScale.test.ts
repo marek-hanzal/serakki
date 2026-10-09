@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { Texture } from "pixi.js";
+import { Container, RenderLayer, Texture } from "pixi.js";
 import { expect, it, vi } from "vitest";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
@@ -44,7 +44,14 @@ const createItemFn = (artworkScale: number): TileActorItem => ({
 
 	sourceUrl: "resource:tile",
 });
-const createHarnessFn = (item: TileActorItem) => {
+const createHarnessFn = (
+	item: TileActorItem,
+	onCrossfadeFn: (completeFn: () => void) => void = (completeFn) => completeFn(),
+) => {
+	const effectLayers = {
+		multiply: new RenderLayer(),
+		screen: new RenderLayer(),
+	};
 	const animateFx = vi.fn(() => Effect.void);
 	const animator = {
 		animateFx,
@@ -72,6 +79,7 @@ const createHarnessFn = (item: TileActorItem) => {
 	};
 	const actor = Effect.runSync(
 		createTileActorFx({
+			effectLayers,
 			frames,
 			item,
 			palette,
@@ -82,7 +90,8 @@ const createHarnessFn = (item: TileActorItem) => {
 		Effect.runSync(
 			updateTileActorFx({
 				animator,
-				crossfadeArtworkFx: ({ onCompleteFn }) => Effect.sync(onCompleteFn),
+				crossfadeArtworkFx: ({ onCompleteFn }) =>
+					Effect.sync(() => onCrossfadeFn(onCompleteFn)),
 				actor,
 				frames,
 				item: nextItem,
@@ -93,6 +102,7 @@ const createHarnessFn = (item: TileActorItem) => {
 		);
 	return {
 		actor,
+		effectLayers,
 		animateFx,
 		updateFn,
 	};
@@ -122,6 +132,80 @@ it("keeps full-slot hit geometry and pose independent of artwork scale through r
 	);
 	expect(actor.currentVisual.primary.width).toBe(256);
 	expect(actor.container.scale.x).toBe(1);
+	Effect.runSync(destroyTileActorFx(actor));
+});
+
+it("keeps overflowing effects bound to visual pose and alpha while drawing above sibling actors", async () => {
+	const item = {
+		...createItemFn(0.5),
+		effect: {
+			sourceUrl: "resource:light",
+			color: "#FFD48A",
+			scale: 2,
+			intensity: 0.6,
+			blend: "screen" as const,
+		},
+	};
+	const { actor, effectLayers, updateFn } = createHarnessFn(item);
+	const stage = new Container();
+	stage.addChild(actor.container, new Container(), effectLayers.multiply, effectLayers.screen);
+	await vi.waitFor(() => expect(actor.currentVisual.textureState).toBe("ready"));
+	updateFn(item, 100);
+	const sprite = actor.currentVisual.effectSprite;
+	expect(sprite).toBeDefined();
+	if (sprite === undefined) return;
+	expect(sprite.parent).toBe(actor.currentVisual.container);
+	expect(sprite.parentRenderLayer).toBe(effectLayers.screen);
+	expect(sprite.width).toBe(200);
+	expect(actor.container.hitArea?.contains(101, 50)).toBe(false);
+	actor.container.position.set(40, 20);
+	actor.lifecycleLayer.scale.set(0.5);
+	actor.container.alpha = 0.5;
+	actor.currentVisual.container.alpha = 0.5;
+	expect(sprite.getGlobalPosition()).toMatchObject({
+		x: 90,
+		y: 70,
+	});
+	expect(sprite.getGlobalAlpha()).toBeCloseTo(0.15);
+	Effect.runSync(destroyTileActorFx(actor));
+	expect(effectLayers.screen.renderLayerChildren).toHaveLength(0);
+	stage.destroy({
+		children: true,
+	});
+});
+
+it("retires an effect through artwork crossfade even when the base texture stays unchanged", async () => {
+	const item = {
+		...createItemFn(1),
+		effect: {
+			sourceUrl: "resource:light",
+			color: "#FFD48A",
+			scale: 1.5,
+			intensity: 0.6,
+			blend: "screen" as const,
+		},
+	};
+	const completions: Array<() => void> = [];
+	const { actor, effectLayers, updateFn } = createHarnessFn(item, (completeFn) =>
+		completions.push(completeFn),
+	);
+	await vi.waitFor(() => expect(actor.currentVisual.textureState).toBe("ready"));
+	const oldVisual = actor.currentVisual;
+	updateFn(
+		{
+			...item,
+			effect: undefined,
+		},
+		100,
+	);
+	await vi.waitFor(() => expect(completions).toHaveLength(1));
+	expect(actor.currentVisual).not.toBe(oldVisual);
+	expect(actor.currentVisual.effectSprite).toBeUndefined();
+	expect(oldVisual.container.destroyed).toBe(false);
+	expect(effectLayers.screen.renderLayerChildren).toContain(oldVisual.effectSprite);
+	completions[0]?.();
+	expect(oldVisual.container.destroyed).toBe(true);
+	expect(effectLayers.screen.renderLayerChildren).toHaveLength(0);
 	Effect.runSync(destroyTileActorFx(actor));
 });
 

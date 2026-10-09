@@ -17,6 +17,7 @@ export interface ActorVisual {
 	readonly container: Container;
 	readonly primary: Sprite;
 	readonly composite: Sprite;
+	readonly effectSprite?: Sprite;
 	readonly unitsFadeFilter: Filter;
 	readonly unitsFadeUniforms: UniformGroup<{
 		uColorFraction: {

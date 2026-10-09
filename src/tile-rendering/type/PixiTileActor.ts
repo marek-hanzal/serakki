@@ -2,6 +2,7 @@ import type { Container, FederatedPointerEvent, Graphics } from "pixi.js";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
+import type { ArtworkEffectLayers } from "~/tile-rendering/type/ArtworkEffectLayers";
 
 export interface PixiTileActor {
 	readonly instanceId: string;
@@ -11,6 +12,7 @@ export interface PixiTileActor {
 	readonly visualLayer: Container;
 	readonly progressBar: Graphics;
 	readonly visuals: Set<ActorVisual>;
+	readonly effectLayers?: ArtworkEffectLayers;
 	currentVisual: ActorVisual;
 	pendingVisual: ActorVisual | null;
 	item: TileActorItem;

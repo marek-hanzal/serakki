@@ -1,11 +1,15 @@
 import { ArtworkTilePreview } from "~/item-authoring/ui/ArtworkTilePreview";
-import { Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 
 import { EditorIconButton } from "~/editor-control/ui/EditorIconButton";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
-import { EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorChoiceControl, EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorValueField } from "~/editor-control/ui/EditorValueField";
+import { editorInputClassName } from "~/editor-control/constant/EditorInputClassName";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { Button } from "~/ui/ui/Button";
 import { readEditorFieldErrorFn } from "~/editor-control/fn/readEditorFieldErrorFn";
 import { withFieldGroupFn } from "~/authoring-form/ui/EditorForm";
 import { useFormSession } from "~/item-authoring/ui/FormContext";
@@ -74,8 +78,174 @@ const ArtworkFields = withFieldGroupFn({
 	},
 });
 
+/** One optional authored effect keeps its texture, tint and blend controls together. */
+const ArtworkEffectFields = () => {
+	const { form } = useFormSession();
+	const translator = useTranslator();
+	return (
+		<form.Subscribe selector={(state) => state.values.artwork.effect}>
+			{(effect) => (
+				<>
+					<EditorFormSectionDivider
+						title={translator.textFn("Artwork effect")}
+						description={<Mx label="Artwork effect help" />}
+						action={
+							effect === undefined ? (
+								<Button
+									className="min-h-8 px-3 py-1 text-xs"
+									onClick={() =>
+										form.setFieldValue("artwork.effect", {
+											artworkUid: "",
+											color: "#FFD48A",
+											scale: 1.5,
+											intensity: 0.6,
+											blend: "screen",
+										})
+									}
+								>
+									<Plus className="size-3.5" />
+									{translator.textFn("Add effect")}
+								</Button>
+							) : (
+								<EditorIconButton
+									title={translator.textFn("Remove effect")}
+									onClick={() => form.setFieldValue("artwork.effect", undefined)}
+								>
+									<Trash2 className="size-4" />
+								</EditorIconButton>
+							)
+						}
+					/>
+					{effect === undefined ? null : (
+						<div
+							className="grid grid-cols-[minmax(0,1fr)_16rem] items-start gap-3"
+							data-ui="EditorArtworkEffectFields"
+						>
+							<form.AppField name="artwork.effect.artworkUid">
+								{(field) => (
+									<field.ResourceField
+										emptyLabel={translator.textFn(
+											"No artwork matches this search.",
+										)}
+										label={translator.textFn("Effect artwork")}
+										resourceType="artwork"
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="artwork.effect.color">
+								{(field) => {
+									const error = readEditorFieldErrorFn(field.state.meta.errors);
+									const color = field.state.value ?? "";
+									return (
+										<EditorValueField
+											as="div"
+											label={translator.textFn("Tint")}
+											error={error}
+											required
+										>
+											<div className="flex items-center gap-2">
+												<input
+													type="color"
+													className="h-[var(--ak-control-min-height)] w-11 shrink-0 cursor-pointer rounded-lg border border-control-border bg-[var(--ak-editor-background)] p-1"
+													title={translator.textFn("Choose tint color")}
+													value={
+														/^#[0-9a-f]{6}$/i.test(color)
+															? color
+															: "#FFFFFF"
+													}
+													onBlur={field.handleBlur}
+													onChange={(event) =>
+														field.handleChange(
+															event.currentTarget.value.toUpperCase(),
+														)
+													}
+												/>
+												<input
+													type="text"
+													name={field.name}
+													className={`${editorInputClassName} min-w-0 font-mono uppercase`}
+													value={color}
+													onBlur={field.handleBlur}
+													onChange={(event) =>
+														field.handleChange(
+															event.currentTarget.value.toUpperCase(),
+														)
+													}
+													{...readDataUiFn({
+														dataUi: "EditorArtworkEffectColorInput",
+														state: {
+															invalid: error !== undefined,
+														},
+													})}
+												/>
+											</div>
+										</EditorValueField>
+									);
+								}}
+							</form.AppField>
+							<form.AppField name="artwork.effect.blend">
+								{(field) => (
+									<EditorChoiceControl
+										label={translator.textFn("Blend")}
+										error={readEditorFieldErrorFn(field.state.meta.errors)}
+										value={field.state.value}
+										onChangeFn={field.handleChange}
+										options={[
+											{
+												label: translator.textFn("Screen (light)"),
+												value: "screen",
+											},
+											{
+												label: translator.textFn("Multiply (shadow)"),
+												value: "multiply",
+											},
+										]}
+									/>
+								)}
+							</form.AppField>
+							<div className="grid grid-cols-2 gap-2">
+								<form.AppField name="artwork.effect.scale">
+									{(field) => (
+										<EditorNumberControl
+											label={translator.textFn("Effect tile scale")}
+											error={readEditorFieldErrorFn(field.state.meta.errors)}
+											min={0.25}
+											max={3}
+											step={0.05}
+											name={field.name}
+											value={field.state.value ?? Number.NaN}
+											onBlurFn={field.handleBlur}
+											onChangeFn={field.handleChange}
+										/>
+									)}
+								</form.AppField>
+								<form.AppField name="artwork.effect.intensity">
+									{(field) => (
+										<EditorNumberControl
+											label={translator.textFn("Intensity")}
+											error={readEditorFieldErrorFn(field.state.meta.errors)}
+											min={0}
+											max={1}
+											step={0.05}
+											name={field.name}
+											value={field.state.value ?? Number.NaN}
+											onBlurFn={field.handleBlur}
+											onChangeFn={field.handleChange}
+										/>
+									)}
+								</form.AppField>
+							</div>
+						</div>
+					)}
+				</>
+			)}
+		</form.Subscribe>
+	);
+};
+
 export const ArtworkSection = () => {
 	const { form } = useFormSession();
+	const translator = useTranslator();
 	return (
 		<section
 			className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-3"
@@ -86,30 +256,58 @@ export const ArtworkSection = () => {
 					form={form}
 					fields="artwork"
 				/>
+				<ArtworkEffectFields />
 			</EditorFormCard>
 			<div
-				className="grid min-h-0 min-w-0 place-items-center [container-type:size]"
+				className="grid min-h-0 min-w-0 [container-type:size]"
 				data-ui="EditorArtworkPreviewArea"
 			>
 				<form.Subscribe selector={(state) => state.values.artwork}>
-					{(artwork) =>
-						artwork.default[0] ? (
-							<ArtworkTilePreview
-								className="size-[min(80cqh,100cqw)] rounded-2xl border-2 border-accent"
-								resourceUids={
-									artwork.default[1]
-										? [
-												artwork.default[0],
-												artwork.default[1],
-											]
-										: [
-												artwork.default[0],
-											]
-								}
-								scale={artwork.scale}
-							/>
-						) : null
-					}
+					{(artwork) => (
+						<div
+							className="group/previews grid min-h-0 min-w-0 place-items-center gap-4 data-[ui-effect=true]:grid-cols-2"
+							{...readDataUiFn({
+								dataUi: "EditorArtworkPreviews",
+								state: {
+									effect: artwork.effect !== undefined,
+								},
+							})}
+						>
+							<figure className="grid min-h-0 min-w-0 justify-items-center gap-2">
+								<figcaption className="text-sm font-semibold text-muted">
+									{translator.textFn("Item render")}
+								</figcaption>
+								<ArtworkTilePreview
+									className="aspect-square size-[min(72cqh,44cqw)] rounded-2xl border-2 border-accent group-data-[ui-effect=false]/previews:size-[min(72cqh,90cqw)]"
+									resourceUids={
+										artwork.default[1]
+											? [
+													artwork.default[0],
+													artwork.default[1],
+												]
+											: [
+													artwork.default[0],
+												]
+									}
+									scale={artwork.scale}
+									effect={artwork.effect}
+								/>
+							</figure>
+							{artwork.effect === undefined ? null : (
+								<figure className="grid min-h-0 min-w-0 justify-items-center gap-2">
+									<figcaption className="text-sm font-semibold text-muted">
+										{translator.textFn("Effect only")}
+									</figcaption>
+									<ArtworkTilePreview
+										className="aspect-square size-[min(72cqh,44cqw)] rounded-2xl"
+										resourceUids={[]}
+										scale={1}
+										effect={artwork.effect}
+									/>
+								</figure>
+							)}
+						</div>
+					)}
 				</form.Subscribe>
 			</div>
 		</section>

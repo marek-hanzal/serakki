@@ -6,7 +6,7 @@ import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 
-import { Container, Graphics } from "pixi.js";
+import { Container, Graphics, RenderLayer } from "pixi.js";
 
 import { Effect } from "effect";
 
@@ -485,6 +485,10 @@ export const createReconcilerHarness = ({
 	const transientActorLayer = new Container();
 	const surface = {
 		boardPresentationLayer: layer,
+		effectLayers: {
+			multiply: new RenderLayer(),
+			screen: new RenderLayer(),
+		},
 		closeFx: Effect.void,
 		readBoardPoseFx: () =>
 			Effect.succeed(

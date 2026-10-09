@@ -8,6 +8,7 @@ import { createActorVisualFx } from "~/tile-rendering/fx/createActorVisualFx";
 import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { TextureStore } from "~/tile-rendering/fx/createTextureStoreFx";
+import type { ArtworkEffectLayers } from "~/tile-rendering/type/ArtworkEffectLayers";
 
 export namespace createTileActorFx {
 	export interface Props {
@@ -15,6 +16,7 @@ export namespace createTileActorFx {
 		readonly item: TileActorItem;
 		readonly palette: PixiScenePalette;
 		readonly textures: TextureStore;
+		readonly effectLayers?: ArtworkEffectLayers;
 	}
 }
 
@@ -22,7 +24,7 @@ let nextActorInstance = 0;
 
 /** Creates one retained native Pixi actor; async textures are generation guarded. */
 export const createTileActorFx = Effect.fn("createTileActorFx")(
-	({ frames, item, palette, textures }: createTileActorFx.Props) =>
+	({ frames, item, palette, textures, effectLayers }: createTileActorFx.Props) =>
 		Effect.gen(function* (): Effect.fn.Return<PixiTileActor> {
 			nextActorInstance += 1;
 			const instanceId = `pixi-tile:${nextActorInstance}`;
@@ -57,6 +59,7 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				palette,
 				size: 0,
 				textures,
+				effectLayers,
 			});
 			const visuals = new Set([
 				currentVisual,
@@ -74,6 +77,7 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(
 				visualLayer,
 				progressBar,
 				visuals,
+				effectLayers,
 				currentVisual,
 				pendingVisual: null,
 				item,

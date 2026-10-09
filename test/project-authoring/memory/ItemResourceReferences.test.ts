@@ -45,6 +45,27 @@ it("rejects Item resource admission in both memory write paths without mutating 
 	).rejects.toThrow("items.new-overlay.artwork.default.0");
 	await expect(
 		Effect.runPromise(
+			repository.upsertItemFx({
+				projectId: project.projectId,
+				expectedRevision: project.revision,
+				item: {
+					...water,
+					artwork: {
+						...water.artwork,
+						effect: {
+							artworkUid: "hero",
+							color: "#FFD080",
+							scale: 1.5,
+							intensity: 0.7,
+							blend: "screen",
+						},
+					},
+				},
+			}),
+		),
+	).rejects.toThrow("items.water.artwork.effect.artworkUid");
+	await expect(
+		Effect.runPromise(
 			repository.replaceConfigFx({
 				projectId: project.projectId,
 				expectedRevision: project.revision,
@@ -254,4 +275,73 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 	expect(cleared.config.music?.playlist).toEqual([]);
 	expect(cleared.config.sfx?.events).toEqual({});
 	expect(repository.readResourcesFn()).toEqual(resources);
+});
+
+it("preserves effect-only Artwork until the Item effect is explicitly removed", async () => {
+	const repository = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			projects: [],
+		}),
+	);
+	const water = editorTestPayload.config.items.water!;
+	const project = await Effect.runPromise(
+		repository.createProjectFx({
+			version: {
+				major: 1,
+				minor: 0,
+			},
+			config: {
+				...editorTestPayload.config,
+				items: {
+					water: {
+						...water,
+						artwork: {
+							...water.artwork,
+							effect: {
+								artworkUid: "effect-art",
+								color: "#FFD080",
+								scale: 1.5,
+								intensity: 0.7,
+								blend: "screen",
+							},
+						},
+					},
+				},
+			},
+			resources: [
+				...editorTestPayload.resources,
+				{
+					...editorTestPayload.resources[1]!,
+					uid: "effect-art",
+				},
+			],
+		}),
+	);
+	const resources = repository.readResourcesFn();
+	await expect(
+		Effect.runPromise(
+			repository.deleteResourceFx({
+				projectId: project.projectId,
+				expectedRevision: project.revision,
+				resourceUid: "effect-art",
+			}),
+		),
+	).rejects.toThrow("still referenced");
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
+	expect(repository.readResourcesFn()).toEqual(resources);
+	const cleared = await Effect.runPromise(
+		repository.upsertItemFx({
+			projectId: project.projectId,
+			expectedRevision: project.revision,
+			item: water,
+		}),
+	);
+	const deleted = await Effect.runPromise(
+		repository.deleteResourceFx({
+			projectId: project.projectId,
+			expectedRevision: cleared.revision,
+			resourceUid: "effect-art",
+		}),
+	);
+	expect(deleted.resources.some(({ uid }) => uid === "effect-art")).toBe(false);
 });

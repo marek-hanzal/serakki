@@ -123,6 +123,10 @@ vi.mock("~/item-authoring/ui/useItemByUid", () => ({
 	useItemByUid: () => state.persisted,
 }));
 
+vi.mock("~/tile-rendering/ui/ArtworkPreview", () => ({
+	ArtworkPreview: () => null,
+}));
+
 vi.mock("~/authoring-form/ui/ResourceAutocompleteField", () => ({
 	ResourceReferenceControl: ({
 		label,
@@ -746,6 +750,65 @@ describe("item section form session", () => {
 			scale: 0.9,
 		});
 		expect(scaledItem.artwork.scale).toBe(0.65);
+	});
+
+	it("preserves a saved effect through form edits and removes it without retaining hidden values", async () => {
+		const effect = {
+			artworkUid: "artwork:light",
+			color: "#FFD48A",
+			scale: 1.75,
+			intensity: 0.6,
+			blend: "screen" as const,
+		};
+		state.persisted = {
+			...item,
+			artwork: {
+				...item.artwork,
+				effect,
+			},
+		};
+		state.saveItem.mockImplementation(async ({ item: saved }) => {
+			state.persisted = saved;
+			setFixtureItem(saved);
+			return saved;
+		});
+		const { container, renderSection } = await render(<ArtworkSection />);
+		const inputFn = (name: string) => {
+			const input = container.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+			if (input === null) throw new Error(`Missing effect input ${name}.`);
+			return input;
+		};
+		expect(inputFn("artwork.effect.color").value).toBe(effect.color);
+		expect(inputFn("artwork.effect.scale").value).toBe("1.75");
+		await changeInput(inputFn("artwork.scale"), "0.7");
+		await act(async () => {
+			await state.unsavedSession?.saveFn();
+		});
+		expect(state.saveItem.mock.lastCall?.[0].item.artwork).toEqual({
+			...item.artwork,
+			scale: 0.7,
+			effect,
+		});
+		await renderSection(<ArtworkSection />);
+		await changeInput(inputFn("artwork.effect.color"), "#66CCFF");
+		await changeInput(inputFn("artwork.effect.intensity"), "0.4");
+		await act(async () => {
+			await state.unsavedSession?.saveFn();
+		});
+		expect(state.saveItem.mock.lastCall?.[0].item.artwork.effect).toEqual({
+			...effect,
+			color: "#66CCFF",
+			intensity: 0.4,
+		});
+		await renderSection(<ArtworkSection />);
+		const remove = container.querySelector<HTMLButtonElement>('button[title="Remove effect"]');
+		if (remove === null) throw new Error("Missing remove effect action.");
+		await act(async () => remove.click());
+		await act(async () => {
+			await state.unsavedSession?.saveFn();
+		});
+		expect(state.saveItem.mock.lastCall?.[0].item.artwork).not.toHaveProperty("effect");
+		expect(inputFn("artwork.scale").value).toBe("0.7");
 	});
 
 	it("keeps the unsaved-leave Save persistence-only while ordinary Save owns navigation", async () => {

@@ -26,6 +26,8 @@ Add at least one roll.:
 Add at least {minimum} items.:
   value: Add at least {minimum} items.
   dynamic: true
+Add effect:
+  value: Add effect
 Add to playlist:
   value: Add to playlist
 Adjust this production line's running time.:
@@ -55,6 +57,17 @@ Artwork delete help:
   value: Artwork can be deleted only after every saved reference is removed.
 Artwork editing help:
   value: Rename the Artwork, replace its square image, or do both in one save.
+Artwork effect:
+  value: Artwork effect
+Artwork effect help:
+  value: |
+    Choose a custom **Artwork** for the effect. Its image controls the shape and soft edges; no effect texture is generated.
+
+    **Tint** multiplies the image's RGB colors. White artwork with transparent edges gives direct control over the selected color. **Screen** adds a light glow; **Multiply** darkens the Board for a shadow.
+
+    **Effect tile scale** sizes the effect against the full tile, independently of the base artwork. Values above `1` extend into neighboring tiles. **Intensity** controls opacity from `0` to `1`.
+
+    Compare the tinted effect on its own with the complete Item render. The effect follows the Item's movement, appearance transitions, and disappearance.
 Artwork image replacement help:
   value: Choose a square image to replace the current Artwork bytes.
 Artwork missing description:
@@ -193,6 +206,8 @@ Base tile scale help:
     Sizes the base image and overlay inside one Board tile.
 
     **1** uses the full image canvas; **0.5** uses half. It never changes occupied cells.
+Blend:
+  value: Blend
 Board:
   value: Board
   dynamic: true
@@ -272,6 +287,8 @@ Choose a track to listen to it here.:
 Choose a valid value.:
   value: Choose a valid value.
   dynamic: true
+Choose tint color:
+  value: Choose tint color
 Clear:
   value: Clear
 Close:
@@ -476,6 +493,12 @@ Editor projects could not be loaded.:
   value: Editor projects could not be loaded.
 Editor unsaved changes description:
   value: "**Save** your changes before leaving, or **Discard** them to return to the saved version. Choose **Cancel** to keep editing."
+Effect artwork:
+  value: Effect artwork
+Effect only:
+  value: Effect only
+Effect tile scale:
+  value: Effect tile scale
 Enable:
   value: Enable
 Enable Units on this item before selecting Self.:
@@ -641,6 +664,8 @@ Installed as:
   value: Installed as
 Installed version:
   value: Installed version
+Intensity:
+  value: Intensity
 Interval:
   value: Interval
 Interval (seconds):
@@ -668,7 +693,9 @@ Item artwork help:
 
     **Base tile scale** sizes both images together. `1` uses the whole image canvas; transparent PNG padding still counts. Scale changes appearance only, never occupied cells.
 
-    The preview updates immediately and matches Item detail.
+    Add an optional **Artwork effect** for a tinted light or shadow. It uses its own Artwork, color, size, intensity, and blend mode.
+
+    Both the complete Item render and the isolated effect update immediately and match Item detail.
 Item connections help:
   value: |
     Connections searches the project's authored graph. Choose a relationship type and optionally a counterpart.
@@ -785,6 +812,8 @@ Item production help:
     - Lifetime, Interval and Unit lines live in their own tabs and share this item's queue.
     - The active job counts toward queue capacity.
     - Item interface **Default** shows all visible manual lines; **Simple** shows controls for the Default line.
+Item render:
+  value: Item render
 Item search shortcuts:
   value: ↑↓ Select · Enter Open · Esc Close
 Item sent through portal:
@@ -1050,6 +1079,8 @@ Move this item to a random nearby cell, merging with eligible occupants.:
   value: Move this item to a random nearby cell, merging with eligible occupants.
 Move to an exact space number.:
   value: Move to an exact space number.
+Multiply (shadow):
+  value: Multiply (shadow)
 Multiply this production line's running time.:
   value: Multiply this production line's running time.
 Music:
@@ -1443,6 +1474,8 @@ Remove:
   value: Remove
 Remove Lifetime rule:
   value: Remove Lifetime rule
+Remove effect:
+  value: Remove effect
 Remove folder project help:
   value: |
     Removes the project from Recents.
@@ -1586,6 +1619,8 @@ Save your draft over the current version? Changes to the same settings or entry 
   value: Save your draft over the current version? Changes to the same settings or entry may be overwritten. Other entries will be kept.
 Saving…:
   value: Saving…
+Screen (light):
+  value: Screen (light)
 Search:
   value: Search
 Search SFX…:
@@ -1808,6 +1843,8 @@ Time limit:
   dynamic: true
 Timer:
   value: Timer
+Tint:
+  value: Tint
 Title:
   value: Title
 Transport incoming item:

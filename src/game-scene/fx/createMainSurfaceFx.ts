@@ -1,6 +1,6 @@
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
 import { Effect } from "effect";
-import { Container, Graphics } from "pixi.js";
+import { Container, Graphics, RenderLayer } from "pixi.js";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
@@ -82,6 +82,17 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				eventMode: "none",
 				label: "BoardMask",
 			});
+			const effectContainer = new Container({
+				eventMode: "none",
+				label: "ArtworkEffects",
+			});
+			const effectLayers = {
+				multiply: new RenderLayer(),
+				screen: new RenderLayer(),
+			};
+			// Render order is independent of logical parenting: transforms and visual crossfades stay actor-owned.
+			effectContainer.addChild(effectLayers.multiply, effectLayers.screen);
+			effectContainer.mask = boardMask;
 
 			gridLayer.addChild(boardGrid);
 			boardGrid.mask = boardMask;
@@ -92,6 +103,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				boardMask,
 				boardActorLayer,
 				transientActorLayer,
+				effectContainer,
 			);
 			application.stage.addChild(boardPresentationLayer);
 			application.stage.eventMode = "static";
@@ -187,6 +199,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 
 			return {
 				boardPresentationLayer,
+				effectLayers,
 				transientActorLayer,
 				closeFx: Effect.sync(() => {
 					if (closed) return;

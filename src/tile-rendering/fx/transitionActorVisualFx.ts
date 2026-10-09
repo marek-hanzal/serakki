@@ -9,6 +9,7 @@ import { destroyActorVisualFx } from "~/tile-rendering/fx/destroyActorVisualFx";
 import { updateActorVisualFx } from "~/tile-rendering/fx/updateActorVisualFx";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { TextureStore } from "~/tile-rendering/fx/createTextureStoreFx";
+import { isSameTileActorArtworkFn } from "~/tile-rendering/fn/isSameTileActorArtworkFn";
 
 export namespace transitionActorVisualFx {
 	export interface Props {
@@ -40,10 +41,7 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 	const generation = ++actor.visualTransitionGeneration;
 
 	const superseded = actor.pendingVisual;
-	if (
-		actor.currentVisual.item.sourceUrl === item.sourceUrl &&
-		actor.currentVisual.item.compositeUrl === item.compositeUrl
-	) {
+	if (isSameTileActorArtworkFn(actor.currentVisual.item, item)) {
 		actor.pendingVisual = null;
 		if (superseded !== null) {
 			actor.visuals.delete(superseded);
@@ -65,6 +63,7 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 		palette,
 		size,
 		textures,
+		effectLayers: actor.effectLayers,
 	});
 	incoming.container.alpha = 0;
 	actor.visuals.add(incoming);

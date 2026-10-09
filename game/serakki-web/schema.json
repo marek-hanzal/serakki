@@ -441,6 +441,49 @@
 			],
 			"description": "A one- or two-layer Artwork composition in back-to-front order."
 		},
+		"ArtworkEffectSchema": {
+			"type": "object",
+			"properties": {
+				"artworkUid": {
+					"description": "The exact Artwork resource used as the effect texture.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"color": {
+					"type": "string",
+					"pattern": "^#[\\da-fA-F]{6}$",
+					"description": "The RGB tint multiplied into the Artwork texture, in #RRGGBB form."
+				},
+				"scale": {
+					"type": "number",
+					"minimum": 0.25,
+					"maximum": 3,
+					"description": "Effect canvas size relative to the full tile, independent of artwork.scale."
+				},
+				"intensity": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1,
+					"description": "The effect opacity, from 0 through 1."
+				},
+				"blend": {
+					"type": "string",
+					"enum": [
+						"screen",
+						"multiply"
+					],
+					"description": "Screen lightens the board; multiply darkens it for shadows."
+				}
+			},
+			"required": [
+				"artworkUid",
+				"color",
+				"scale",
+				"intensity",
+				"blend"
+			],
+			"additionalProperties": false,
+			"description": "One custom Artwork effect tinted and blended over the board with its Item visual."
+		},
 		"ArtworkSchema": {
 			"type": "object",
 			"properties": {
@@ -453,6 +496,10 @@
 				"default": {
 					"description": "The default one- or two-layer visual composition in back-to-front order.",
 					"$ref": "urn:serakki:schema:project#/$defs/item.CompositionSchema"
+				},
+				"effect": {
+					"description": "An optional custom Artwork effect that follows the Item visual and its animation.",
+					"$ref": "urn:serakki:schema:project#/$defs/ArtworkEffectSchema"
 				}
 			},
 			"required": [
