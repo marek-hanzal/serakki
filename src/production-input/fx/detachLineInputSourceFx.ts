@@ -2,9 +2,9 @@ import { Effect } from "effect";
 
 import { reconcileOutboundDeliveriesRuntimeFx } from "~/production-delivery/fx/reconcileOutboundDeliveriesRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { discardRuntimeItemIdentityStateFx } from "~/game-runtime/fx/discardRuntimeItemIdentityStateFx";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
 
 export namespace detachLineInputSourceFx {
 	export interface Props {
@@ -25,7 +25,7 @@ export namespace detachLineInputSourceFx {
 }
 
 /**
- * Detaches one idle material source while atomically discarding its default-line intent.
+ * Detaches one idle material source while retaining its exact identity and passive state.
  *
  * Active or queued work refuses detachment. The source keeps its passive input subtree through
  * delivery and storage; only consume-mode job start discards it. Returning that subtree here
@@ -45,15 +45,13 @@ export const detachLineInputSourceFx = Effect.fn("detachLineInputSourceFx")(func
 	}
 	const sourceIndex = runtime.items.findIndex((candidate) => candidate.id === source.id);
 
-	const withoutIdentityState = yield* discardRuntimeItemIdentityStateFx({
-		ownerItemIds: new Set([
-			source.id,
-		]),
+	yield* assertOwnerIdleFx({
+		ownerItemId: source.id,
 		runtime,
 	});
 	const detachedRuntime = {
-		...withoutIdentityState,
-		items: withoutIdentityState.items.filter((candidate) => candidate.id !== source.id),
+		...runtime,
+		items: runtime.items.filter((candidate) => candidate.id !== source.id),
 	} satisfies RuntimeSchema.Type;
 	const reconciledRuntime = yield* reconcileOutboundDeliveriesRuntimeFx({
 		returnFromByOwnerItemId: new Map([

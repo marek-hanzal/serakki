@@ -1,0 +1,93 @@
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import {
+	inputRuntimeTestConfig,
+	sourceLocation,
+} from "~test/production-input/support/inputRuntimeTestConfig";
+
+export const configFn = (mode: "reserve" | "consume") => {
+	const workshop = inputRuntimeTestConfig.items.workshop;
+	return GameConfigSchema.parse({
+		...inputRuntimeTestConfig,
+		items: {
+			...inputRuntimeTestConfig.items,
+			workshop: {
+				...workshop,
+				lines: [
+					{
+						...workshop.lines[0],
+						default: true,
+					},
+					{
+						...workshop.lines[0],
+						uid: "line:workshop:alternate",
+					},
+				],
+			},
+			recycler: {
+				...workshop,
+				uid: "recycler",
+				lines: [
+					{
+						...workshop.lines[0],
+						uid: "recycle",
+						input: [
+							{
+								type: "materials",
+								mode,
+								query: {
+									distance: "far" as const,
+									selector: {
+										type: "item",
+										itemUid: "workshop",
+									},
+								},
+								quantity: {
+									min: 1,
+									max: 1,
+								},
+							},
+						],
+					},
+				],
+			},
+		},
+	});
+};
+
+export const originFn = (): BoardLocationSchema.Type => sourceLocation(2);
+
+export const stateFn = (origin: BoardLocationSchema.Type): StateSchema.Type => ({
+	cheats: {
+		enabled: false,
+		everEnabled: false,
+		speedUpGameplay: false,
+	},
+	currentSpace: 0,
+	templateUidBySpace: {},
+	items: [
+		{
+			id: "receiver",
+			itemUid: "recycler",
+			location: sourceLocation(0),
+		},
+		{
+			id: "source",
+			itemUid: "workshop",
+			location: origin,
+		},
+		{
+			id: "water",
+			itemUid: "water",
+			location: {
+				scope: "input",
+				ownerItemId: "source",
+				lineUid: "line:workshop:build",
+				inputIndex: 0,
+			},
+		},
+	],
+	jobs: [],
+	jobQueue: [],
+});

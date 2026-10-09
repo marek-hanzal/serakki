@@ -1,10 +1,8 @@
 import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
-import { admitSerapackRuntimeFx } from "~/serapack-admission/fx/admitSerapackRuntimeFx";
+import { admitSerapackFileFx } from "~/serapack-admission/fx/admitSerapackFileFx";
 import type { SerapackProvenanceSchema } from "~/serapack-artifact/schema/SerapackProvenanceSchema";
 import { FileSystem, Effect, Exit } from "effect";
 import { basename, join } from "node:path";
-import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
-import { readSerapackFileConfigFx } from "~/serapack-artifact/fx/readSerapackFileConfigFx";
 import { verifySerapackFileProvenanceWithFx } from "~/serapack-artifact/fx/verifySerapackFileProvenanceFx";
 import trustedRoot from "~/serapack-artifact/constant/trusted-root.json";
 
@@ -46,13 +44,15 @@ export const stageBundledSerapackFx = Effect.fn("stageBundledSerapackFx")(functi
 		pending: string,
 	) {
 		yield* fileSystem.copyFile(input, pending);
-		const layout = yield* readSerapackFileLayoutFx(pending);
-		const config = yield* readSerapackFileConfigFx(layout);
-		yield* admitSerapackRuntimeFx(runtime, config.meta.runtime);
-		const provenance = yield* verifySerapackFileProvenanceWithFx({
-			layout,
-			channel,
-			trustedRoot,
+		const { config, provenance } = yield* admitSerapackFileFx({
+			serapackPath: pending,
+			runtime,
+			verifyProvenanceFx: (layout) =>
+				verifySerapackFileProvenanceWithFx({
+					layout,
+					channel,
+					trustedRoot,
+				}),
 		});
 		if (provenance.type !== expectedProvenance) {
 			return yield* Effect.fail(
@@ -80,12 +80,14 @@ export const stageBundledSerapackFx = Effect.fn("stageBundledSerapackFx")(functi
 					new Error(`Additional bundle must be a named Serapack: ${filename}.`),
 				);
 			}
-			if (filenames.has(filename)) {
+			// Reserved and additional targets must stay distinct on case-insensitive filesystems.
+			const filenameKey = filename.toLowerCase();
+			if (filenames.has(filenameKey)) {
 				return yield* Effect.fail(
 					new Error(`Duplicate or reserved bundled filename: ${filename}.`),
 				);
 			}
-			filenames.add(filename);
+			filenames.add(filenameKey);
 			const additionalPending = join(outputDirectory, `.bundle-${index}.pending`);
 			const packageId = yield* admitPendingFx(input, additionalPending);
 			if (packageIds.has(packageId)) {

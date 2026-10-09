@@ -1,106 +1,26 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
 import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { readEffectiveLineFn } from "~/production-line/fn/readEffectiveLineFn";
+import { setLineSelectionFx } from "~/production-line/fx/setLineSelectionFx";
 import {
-	inputRuntimeTestConfig,
-	sourceLocation,
-} from "~test/production-input/support/inputRuntimeTestConfig";
+	configFn,
+	originFn,
+	stateFn,
+} from "~test/production-input/fx/autofillMaterialSubtree.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
 
-const configFn = (mode: "reserve" | "consume") => {
-	const workshop = inputRuntimeTestConfig.items.workshop;
-	return GameConfigSchema.parse({
-		...inputRuntimeTestConfig,
-		meta: {
-			...inputRuntimeTestConfig.meta,
-		},
-		items: {
-			...inputRuntimeTestConfig.items,
-			recycler: {
-				...workshop,
-				uid: "recycler",
-				lines: [
-					{
-						...workshop.lines[0],
-						uid: "recycle",
-						input: [
-							{
-								type: "materials",
-								mode,
-								query: {
-									distance: "far" as const,
-									selector: {
-										type: "item",
-										itemUid: "workshop",
-									},
-								},
-								quantity: {
-									min: 1,
-									max: 1,
-								},
-							},
-						],
-					},
-				],
-			},
-		},
+const dispatchFx = Effect.fn("dispatchFx")(function* (lineUid: string | null = null) {
+	yield* setLineSelectionFx({
+		ownerItemId: "source",
+		selection: "default",
+		lineUid,
 	});
-};
-
-const originFn = (): BoardLocationSchema.Type => ({
-	scope: "board",
-	space: 0,
-	position: {
-		x: 2,
-		y: 0,
-	},
-});
-
-const stateFn = (origin: BoardLocationSchema.Type): StateSchema.Type => ({
-	cheats: {
-		enabled: false,
-		everEnabled: false,
-		speedUpGameplay: false,
-	},
-	currentSpace: 0,
-	templateUidBySpace: {},
-	items: [
-		{
-			id: "receiver",
-			itemUid: "recycler",
-
-			location: sourceLocation(0),
-		},
-		{
-			id: "source",
-			itemUid: "workshop",
-
-			location: origin,
-		},
-		{
-			id: "water",
-			itemUid: "water",
-
-			location: {
-				scope: "input",
-				ownerItemId: "source",
-				lineUid: "line:workshop:build",
-				inputIndex: 0,
-			},
-		},
-	],
-	jobs: [],
-	jobQueue: [],
-});
-
-const dispatchFx = Effect.fn("dispatchFx")(function* () {
 	const before = yield* readRuntimeFx();
 	yield* enqueueLineFx({
 		ownerItemId: "receiver",
@@ -118,14 +38,15 @@ const dispatchFx = Effect.fn("dispatchFx")(function* () {
 		before.items.find(({ id }) => id === "water"),
 	);
 	expect(outbound.items).toHaveLength(before.items.length);
+	expect(outbound.defaultLineByOwnerItemId).toEqual(before.defaultLineByOwnerItemId);
 	return {
 		before,
 		location: source.location,
 	};
 });
 
-const settleDeliveryFx = Effect.fn("settleDeliveryFx")(function* () {
-	const dispatched = yield* dispatchFx();
+const settleDeliveryFx = Effect.fn("settleDeliveryFx")(function* (lineUid: string | null = null) {
+	const dispatched = yield* dispatchFx(lineUid);
 	yield* advanceRuntimeElapsedFx({
 		elapsedMs: dispatched.location.remainingDurationMs,
 	});
@@ -139,75 +60,105 @@ const settleDeliveryFx = Effect.fn("settleDeliveryFx")(function* () {
 	expect(stored.items.find(({ id }) => id === "water")).toEqual(
 		dispatched.before.items.find(({ id }) => id === "water"),
 	);
+	expect(stored.defaultLineByOwnerItemId).toEqual(dispatched.before.defaultLineByOwnerItemId);
 	return dispatched;
 });
 
 describe("Autofill material subtree ownership", () => {
-	it("discards a consumed producer's buffer only when its job starts", () => {
+	it.each([
+		null,
+		"line:workshop:alternate",
+	])(
+		"discards a consumed producer's buffer and Default %s only when its job starts",
+		(lineUid) => {
+			Effect.runSync(
+				Effect.gen(function* () {
+					yield* settleDeliveryFx(lineUid);
+					yield* advanceRuntimeElapsedFx({
+						elapsedMs: 100,
+					});
+					const started = yield* readRuntimeFx();
+					expect(started.items.find(({ id }) => id === "source")?.location.scope).toBe(
+						"job",
+					);
+					expect(started.items.some(({ id }) => id === "water")).toBe(false);
+					expect(Object.hasOwn(started.defaultLineByOwnerItemId, "source")).toBe(false);
+					yield* advanceRuntimeElapsedFx({
+						elapsedMs: 1_000,
+					});
+					const completed = yield* readRuntimeFx();
+					expect(completed.jobs).toEqual([]);
+					expect(completed.items.map(({ id }) => id)).toEqual([
+						"receiver",
+					]);
+				}).pipe(
+					useGameFx({
+						config: configFn("consume"),
+						state: stateFn(originFn()),
+					}),
+				),
+			);
+		},
+	);
+});
+
+it.each([
+	null,
+	"line:workshop:alternate",
+])(
+	"preserves a reserved producer, its buffer and Default %s through delivery and completion",
+	(lineUid) => {
+		const origin = originFn();
+		const config = configFn("reserve");
 		Effect.runSync(
 			Effect.gen(function* () {
-				yield* settleDeliveryFx();
+				const dispatched = yield* settleDeliveryFx(lineUid);
+				expect(dispatched.location.origin).toEqual(origin);
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
 				const started = yield* readRuntimeFx();
-				expect(started.items.find(({ id }) => id === "source")?.location.scope).toBe("job");
-				expect(started.items.some(({ id }) => id === "water")).toBe(false);
+				expect(started.items.find(({ id }) => id === "source")?.location.scope).toBe(
+					"reserved",
+				);
+				expect(started.items.find(({ id }) => id === "water")).toEqual(
+					dispatched.before.items.find(({ id }) => id === "water"),
+				);
+				expect(started.defaultLineByOwnerItemId).toEqual(
+					dispatched.before.defaultLineByOwnerItemId,
+				);
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 1_000,
 				});
 				const completed = yield* readRuntimeFx();
 				expect(completed.jobs).toEqual([]);
-				expect(completed.items.map(({ id }) => id)).toEqual([
-					"receiver",
-				]);
+				expect(completed.items.find(({ id }) => id === "source")).toMatchObject({
+					location: {
+						scope: "board",
+					},
+				});
+				expect(completed.items.find(({ id }) => id === "water")).toEqual(
+					dispatched.before.items.find(({ id }) => id === "water"),
+				);
+				expect(completed.defaultLineByOwnerItemId).toEqual(
+					dispatched.before.defaultLineByOwnerItemId,
+				);
+				expect(
+					readEffectiveLineFn({
+						ownerItemId: "source",
+						ownerItem: config.items.workshop,
+						runtime: completed,
+					})?.uid,
+				).toBe(lineUid ?? undefined);
 			}).pipe(
 				useGameFx({
-					config: configFn("consume"),
-					state: stateFn(sourceLocation(2)),
+					config,
+					state: stateFn(origin),
 				}),
 			),
 		);
-	});
-});
-
-it("preserves a reserved producer and its buffer from Board through delivery and completion", () => {
-	const origin = originFn();
-	Effect.runSync(
-		Effect.gen(function* () {
-			const dispatched = yield* settleDeliveryFx();
-			expect(dispatched.location.origin).toEqual(origin);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			const started = yield* readRuntimeFx();
-			expect(started.items.find(({ id }) => id === "source")?.location.scope).toBe(
-				"reserved",
-			);
-			expect(started.items.find(({ id }) => id === "water")).toEqual(
-				dispatched.before.items.find(({ id }) => id === "water"),
-			);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 1_000,
-			});
-			const completed = yield* readRuntimeFx();
-			expect(completed.jobs).toEqual([]);
-			expect(completed.items.find(({ id }) => id === "source")).toMatchObject({
-				location: {
-					scope: "board",
-				},
-			});
-			expect(completed.items.find(({ id }) => id === "water")).toEqual(
-				dispatched.before.items.find(({ id }) => id === "water"),
-			);
-		}).pipe(
-			useGameFx({
-				config: configFn("reserve"),
-				state: stateFn(origin),
-			}),
-		),
-	);
-});
+	},
+);
 it("returns the same producer and buffer to its Board lease when the queue is cleared", () => {
 	const origin = originFn();
 	Effect.runSync(
@@ -222,6 +173,9 @@ it("returns the same producer and buffer to its Board lease when the queue is cl
 				phase: "returning",
 				origin,
 			});
+			expect(canceled.defaultLineByOwnerItemId).toEqual(
+				dispatched.before.defaultLineByOwnerItemId,
+			);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 1_000,
 			});
@@ -235,10 +189,48 @@ it("returns the same producer and buffer to its Board lease when the queue is cl
 				dispatched.before.items.find(({ id }) => id === "water"),
 			);
 			expect(returned.items).toHaveLength(dispatched.before.items.length);
+			expect(returned.defaultLineByOwnerItemId).toEqual(
+				dispatched.before.defaultLineByOwnerItemId,
+			);
 		}).pipe(
 			useGameFx({
 				config: configFn("reserve"),
 				state: stateFn(origin),
+			}),
+		),
+	);
+});
+
+it.each([
+	null,
+	"line:workshop:alternate",
+])("withdraws the stored producer with its buffer and Default %s intact", (lineUid) => {
+	Effect.runSync(
+		Effect.gen(function* () {
+			const dispatched = yield* settleDeliveryFx(lineUid);
+			expect(
+				yield* withdrawLineInputFx({
+					ownerItemId: "receiver",
+					lineUid: "recycle",
+					inputIndex: 0,
+				}),
+			).toEqual({
+				withdrawnItemCount: 1,
+			});
+			const returned = yield* readRuntimeFx();
+			expect(returned.items.find(({ id }) => id === "source")?.location.scope).toBe("board");
+			expect(returned.items.find(({ id }) => id === "water")).toEqual(
+				dispatched.before.items.find(({ id }) => id === "water"),
+			);
+			expect(returned.defaultLineByOwnerItemId).toEqual(
+				dispatched.before.defaultLineByOwnerItemId,
+			);
+			expect(returned.jobQueue).toEqual([]);
+			expect(returned.jobs).toEqual([]);
+		}).pipe(
+			useGameFx({
+				config: configFn("reserve"),
+				state: stateFn(originFn()),
 			}),
 		),
 	);

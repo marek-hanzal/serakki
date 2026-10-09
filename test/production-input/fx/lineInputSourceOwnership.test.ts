@@ -5,6 +5,7 @@ import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { autofillLineInputsFx } from "~test/support/autofillLineInputsFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { setLineSelectionFx } from "~/production-line/fx/setLineSelectionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -199,6 +200,11 @@ describe("line input source ownership", () => {
 		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
+				yield* setLineSelectionFx({
+					ownerItemId: workerOwnerItemId,
+					selection: "default",
+					lineUid: null,
+				});
 				const before = yield* readRuntimeFx();
 				const autofill = yield* autofillLineInputsFx({
 					ownerItemId: upgradeOwnerItemId,

@@ -202,6 +202,8 @@ Material ownership uses one of two modes:
 - `consume`: the material stays intact while stored; start discards its passive owned subtree, moves only the inaccessible root into `job` scope, and completion destroys it permanently. Conversion does not spend its Units or start a terminal line.
 - `reserve`: start moves the same live instance into `reserved` scope. Completion relocates it from the owner's current Board origin. The same identity and its passive owned state return to one free cell.
 
+Delivery and input storage retain the material's runtime Default selection, including explicit `null`. Withdrawal and reservation return preserve that selection; consume start or permanent identity removal discards it.
+
 Reservation returns resolve the surviving owner's current Board origin after line outcomes. If the Inventory containing the job at the start of completion or abort was destroyed during settlement, its still-detached reservations are destroyed instead, including their passive input trees and recursively owned rooms and work. This destruction wins even if the owner escaped to another live Board.
 
 It emits removal facts but runs no terminal lines, refunds, or replacement outcomes, and never blocks waiting for capacity or falls back to the owner, player, or start space. A recycled numeric address with a different Inventory owner is not the original room. A full surviving destination remains an ordinary capacity failure governed by the existing strict or forced-overflow policy.

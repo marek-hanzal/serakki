@@ -12,6 +12,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { setLineSelectionFx } from "~/production-line/fx/setLineSelectionFx";
 
 it("keeps queued material identities intact, uses idle alternatives, and retries after clearing their queue", () => {
 	const workshop = inputRuntimeTestConfig.items.workshop;
@@ -58,6 +59,11 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 				id: "queued",
 				itemUid: "workshop",
 				location: sourceLocation(1),
+			});
+			yield* setLineSelectionFx({
+				ownerItemId: "queued",
+				selection: "default",
+				lineUid: null,
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "receiver",
