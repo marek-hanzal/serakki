@@ -220,6 +220,10 @@ edit the smallest owning root/item/resource
 
 ### MCP scope
 
+The application listener keeps `GET /api/mcp/status` available on localhost even before MCP initializes or while Local MCP is disabled. It returns `local: { status, code, message, action }`, `remoteEnabled` and `projectOpen`, with no credentials or project content. Local host/origin validation applies; non-GET requests return 405. `/api/mcp` returns HTTP 503 JSON with `code`, `message`, `action` and `statusUrl` when local access is unavailable: `MCP_DISABLED` means enable **Local MCP** in **Editor > MCP**; `EDITOR_STORAGE_UNAVAILABLE` means restore Editor storage; `MCP_INITIALIZATION_FAILED` means inspect application diagnostics and retry. Unknown routes remain 404. While Remote MCP is enabled, `/api/mcp` retains OAuth admission, including localhost requests. An unopened project does not prevent MCP initialization or handbook/schema reads; project tools ask you to open one. A stopped application cannot serve this endpoint.
+
+`edit_items` applies 1–20 distinct Item patches at one required project revision. It validates the final candidate before one best-effort repository commit and one Editor invalidation/Board reset; invalid input or a stale revision writes nothing. Patch replacement semantics match `edit_item`. See the [authoring handbook](src/authoring-mcp/knowledge-authoring.md) for the input shape.
+
 `delete_resource({ resourceUid, revision })` exposes canonical resource deletion: Artwork/Image usages block removal; Music/SFX assignments and Note links follow the existing cleanup policy. It deletes the exact body/sidecar pair and publishes the new revision. `refresh_project({})` exposes the mounted Editor Refresh described under [Canonical project](#canonical-project), including draft discard and Board reset.
 
 MCP JSON outputs use compact serialization without formatting whitespace, including `_json` documents and JSON embedded in Runtime text. Whitespace within string values is preserved.

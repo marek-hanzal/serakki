@@ -34,11 +34,25 @@ Find exact audio UIDs with `audio_collection({ type: "music" })` or `audio_colle
 
 ## Item identities, Line replacement and Default transfer
 
-Hint: create_item edit_item rename_item create_item_line replace_item_line delete_item_line edit_item_lines item_line_order Default lineUid UID revision replacement
+Hint: create_item edit_item edit_items rename_item create_item_line replace_item_line delete_item_line edit_item_lines item_line_order Default lineUid UID revision replacement
 
 `create_item` generates the immutable Item UID and fresh UIDs for every supplied Line. Omitted values use Editor draft defaults; Artwork defaults to the first project Artwork, `maxQueueSize` to one, and omitted/empty Lines create a passive Item. Supplied Lines must satisfy complete Item admission, including at most one Default. Read `urn:serakki:schema:mcp:create-item-input` through `schema` with the required `format`. Item UID identifies a definition; runtime `itemId` identifies a live instance.
 
 `edit_item` replaces complete supplied top-level values, retaining omitted values; `null` clears optional fields. Read `item_read({ format: "json" })` first and copy its revision. Use focused Line tools to preserve unrelated behavior. `rename_item` changes only title, preserving UID; its optional revision rejects stale reads when supplied, and the repository still guards the commit.
+
+`edit_items` batches 1–20 distinct existing Items under one required `revision`. Read `items_json` for the Items you will change, then send a JSON string in `input` matching `urn:serakki:schema:mcp:edit-items-input`:
+
+```js
+edit_items({ input: JSON.stringify({
+  revision: currentRevision,
+  items: [
+    { itemUid: firstItemUid, patch: { title: 'New title' } },
+    { itemUid: secondItemUid, patch: { description: null } }
+  ]
+}) });
+```
+
+Each patch uses the same top-level replacement rules as `edit_item`; nested values are complete replacements. Each Item UID appears once. All candidates are built before authoring validation, so cross-Item changes (including transferring a Line UID or enabling a referenced Units capability) are checked against the final batch state. Invalid/missing Items, invalid references, duplicate targets or stale revisions write nothing and publish no Board reset. Success returns the single new revision and edited UIDs/fields, with one repository commit and one Editor invalidation/Board reset. The file commit remains best-effort without aggregate rollback; inspect source after an interrupted filesystem write.
 
 Every changed Item requires existing resources of the correct type: default Artwork layers and Line Artwork use Artwork UIDs from `artwork_collection`; Item Music uses Music UIDs from `audio_collection({ type: "music" })`. An Item UID is not an Artwork UID. Missing or wrong-type resource references reject create, edit and Line batches before any write or Board reset, reporting the exact config path and resource UID. An unrelated edit may leave an unchanged unfinished Item; repair that Item's references before saving changes to it.
 

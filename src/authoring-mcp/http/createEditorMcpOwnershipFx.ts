@@ -94,6 +94,7 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 		refreshProjectFx,
 		notifyProjectChangedFn,
 		readProjectContextFn: () => projectContext,
+		readLocalStatusFn: () => localStatus,
 		runPromiseFn,
 	});
 	const localOAuthHandler = yield* createRemoteHandlerFx({
@@ -184,7 +185,6 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 				};
 			} else {
 				localEnabled = true;
-				mcpHttp.setLocalEnabledFn(true);
 				localStatus = {
 					type: "ready",
 				};
@@ -199,7 +199,6 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 	const stopLocalFx = commandLock.withPermits(1)(
 		Effect.gen(function* () {
 			localEnabled = false;
-			mcpHttp.setLocalEnabledFn(false);
 			localStatus =
 				editor.type === "ready"
 					? {

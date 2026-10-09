@@ -4,7 +4,7 @@ Read a complete topic or selected line ranges. This overview is the default for 
 
 | Call | When to read it |
 | --- | --- |
-| `knowledge({ topic: "authoring" })` | Saved Item patches, batch Line edits, Template cells, Notes, resource deletion and external-file Refresh. Includes guarded write examples. |
+| `knowledge({ topic: "authoring" })` | Saved Item patches, multi-Item and Line batches, Template cells, Notes, resource deletion and external-file Refresh. Includes guarded write examples. |
 | `knowledge({ topic: "gameplay" })` | Engine primitives and concrete payloads: weighted movement, directional Merges, containers, remote markers and self-retiring interval Lines. |
 | `knowledge({ topic: "patterns" })` | Designing combined systems: routes, economies, puzzles, combat and environmental consequences; graph discovery. |
 | `knowledge({ topic: "board" })` | Running and proving behavior on the live Board: navigation, instance identities, queue dispatch, adaptive fixtures and failure recovery. |
@@ -24,6 +24,12 @@ knowledge({ excerpts: [
 
 Lines are numbered from 1; both bounds are inclusive. Search recommends complete sections so payloads and pitfalls stay together. Excerpt reads return labelled, numbered source lines. Request up to twelve ranges; overlapping ranges in a topic merge, topics follow first-request order, and ranges sort ascending within each topic. Choose `topic` or `excerpts`, not both. Invalid bounds or combined output over 32 KiB fail without partial content; request smaller ranges. Line addresses belong to the handbook bundled with this running MCP server, so repeat discovery after a new build.
 
+## Connection diagnosis
+
+Hint: MCP_DISABLED EDITOR_STORAGE_UNAVAILABLE MCP_INITIALIZATION_FAILED connection Local MCP HTTP 503 status
+
+Local clients can read `GET /api/mcp/status` even while Local MCP is disabled. It reports local status/code/message/action, `remoteEnabled` and `projectOpen`, without credentials. Disabled `/api/mcp` returns HTTP 503 with `MCP_DISABLED`: enable Local MCP in **Editor > MCP**. Storage failure uses `EDITOR_STORAGE_UNAVAILABLE`; handler startup failure uses `MCP_INITIALIZATION_FAILED` and can be retried after inspecting diagnostics. The status route is localhost-only; Remote MCP keeps OAuth admission on `/api/mcp`. No open project still permits handbook/schema reads. If the application is stopped, no HTTP diagnostic can respond.
+
 ## Working rules
 
 - Target only the project currently open in the Editor. Discover exact Item/Line/Template/Artwork UIDs and current revisions from reads. An authored Item UID identifies its definition; Board `itemId` identifies one live copy. Never invent or reuse instance IDs after an authoring write or reset.
@@ -32,7 +38,7 @@ Lines are numbered from 1; both bounds are inclusive. Search recommends complete
 - `schema`, `item_read` and `template_read` require `format: "text" | "json"`. JSON format and tools ending in `_json` return one compact JSON document in a text block, with string values preserved; text format returns a concise overview. `audio_collection` requires `type: "music" | "sfx"`. Other readers return formatted text. Mutations report saved identities and revision/timestamp. Large create/edit inputs are JSON strings in `input`; Board and Note arguments are direct objects.
 - Read before replacing structured fields. Supply the current project revision for saved project mutations and the exact `updatedAtMs` for Notes. Stale guards require a new read and reconsideration, not replay of the old replacement.
 - Use `delete_resource({ resourceUid, revision })` for canonical resource deletion. After completed external file edits, `refresh_project({})` rereads disk, discards unsaved drafts and resets Board even at the same revision; keep project `meta.id` unchanged and reread identities afterward.
-- Saved authoring writes refresh an existing Board and reset its runtime; Notes do not. Board commands operate on ephemeral runtime and open Board automatically. Queue admission is not completion: advance Tick and inspect typed step results.
+- Use `edit_items` to batch changes across Items with one revision, commit and Board reset. Saved authoring writes refresh an existing Board and reset its runtime; Notes do not. Board commands operate on ephemeral runtime and open Board automatically. Queue admission is not completion: advance Tick and inspect typed step results.
 - An authored relationship proves a possibility, not runtime feasibility. Account for Board capacity, Rules, material ownership, movement and return routes; prove the intended interaction on Board.
 - Design from the requested theme and player decisions. Cookbook examples demonstrate engine primitives, rather than prescribing Serakki's content for another game.
 

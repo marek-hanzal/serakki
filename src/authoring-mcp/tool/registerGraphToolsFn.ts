@@ -93,7 +93,7 @@ export const registerGraphToolsFn = ({
 		"graph_search",
 		{
 			description:
-				"Find titled graph node IDs by exact identity or Editor fuzzy search, including Item descriptions/aliases. Reuse returned IDs in focused graph tools. Details: graph_schema_json pointer /semantics/search.",
+				"Find titled graph node IDs by exact identity or Editor fuzzy search, including Item descriptions/aliases. Reuse returned IDs in focused graph tools.",
 			inputSchema: createCatalogInputSchemaFn(GraphSearchQuerySchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},
@@ -114,7 +114,7 @@ export const registerGraphToolsFn = ({
 		"graph_connections",
 		{
 			description:
-				"Read direct authored relationships and operation references. Continue with unchanged filters, cursor and returned revision/snapshotId. Details: graph_schema_json pointer /semantics/connections.",
+				"Read direct authored relationships and operation references. Continue with unchanged filters, cursor and returned revision/snapshotId.",
 			inputSchema: createCatalogInputSchemaFn(GraphConnectionsQuerySchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},
@@ -135,7 +135,7 @@ export const registerGraphToolsFn = ({
 		"graph_operations",
 		{
 			description:
-				"List, count or group authored operations without a root node. Move output participation is not production; time filters use seconds. Interrupted counts are lower bounds. Continue with unchanged filters/aggregate, cursor and returned revision/snapshotId. Details: graph_schema_json /semantics/operations and /semantics/aggregation.",
+				"List, count or group authored operations without a root node. Move output participation is not production; time filters use seconds. Interrupted counts are lower bounds. Continue with unchanged filters/aggregate, cursor and returned revision/snapshotId.",
 			inputSchema: createCatalogInputSchemaFn(GraphOperationsQuerySchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},
@@ -156,7 +156,7 @@ export const registerGraphToolsFn = ({
 		"graph_path",
 		{
 			description:
-				"Find structural paths between exact nodes; shared-owner paths do not prove production or gameplay feasibility. Use graph_flow for directed operation paths. Truncated absence is unknown. Details: graph_schema_json pointer /semantics/path.",
+				"Find structural paths between exact nodes; shared-owner paths do not prove production or gameplay feasibility. Use graph_flow for directed operation paths. Truncated absence is unknown.",
 			inputSchema: createCatalogInputSchemaFn(GraphPathQuerySchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},
@@ -177,7 +177,7 @@ export const registerGraphToolsFn = ({
 		"graph_flow",
 		{
 			description:
-				"Find shortest-first directed paths through authored operations, with scoped rules and stochastic facts. Does not evaluate gameplay feasibility; disabled/zero-chance branches count. No continuation; truncated absence is unknown. Details: graph_schema_json pointer /semantics/flow.",
+				"Find shortest-first directed paths through authored operations, with scoped rules and stochastic facts. Does not evaluate gameplay feasibility; disabled/zero-chance branches count. No continuation; truncated absence is unknown.",
 			inputSchema: createCatalogInputSchemaFn(GraphFlowQuerySchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},
@@ -198,7 +198,7 @@ export const registerGraphToolsFn = ({
 		"graph_traverse",
 		{
 			description:
-				"Explore a structural neighborhood, not operation flow or gameplay feasibility. Depth above one requires explicit nonempty kinds. Prefer graph_connections for one hop. Details: graph_schema_json pointer /semantics/traverse.",
+				"Explore a structural neighborhood, not operation flow or gameplay feasibility. Depth above one requires explicit nonempty kinds. Prefer graph_connections for one hop.",
 			inputSchema: createCatalogInputSchemaFn(GraphTraverseQuerySchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},
@@ -235,7 +235,7 @@ export const registerGraphToolsFn = ({
 		"graph_operations_json",
 		{
 			description:
-				"Hydrate 1–20 selected operations as canonical JSON. Pass opaque discovery references unchanged in operationIds with returned revision and snapshotId; stale pins fail. Details: graph_schema_json pointer /semantics/hydration.",
+				"Hydrate 1–20 selected operations as canonical JSON. Pass opaque discovery references unchanged in operationIds with returned revision and snapshotId; stale pins fail.",
 			inputSchema: createCatalogInputSchemaFn(GraphOperationReadSchema),
 			annotations: EditorToolAnnotations.readOnly,
 		},

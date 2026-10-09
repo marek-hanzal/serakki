@@ -50,6 +50,7 @@ it.each([
 			"delete_resource",
 			"board_command",
 			"edit_item",
+			"edit_items",
 			"replace_item_line",
 			"delete_item_line",
 			"edit_item_lines",

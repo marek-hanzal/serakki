@@ -228,7 +228,7 @@ export const registerNoteToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.readOnly,
 			description:
-				"Find Notes newest first with previews, IDs and timestamps. Link filters intersect with content search before pagination. Full text: note_detail; workflow: knowledge authoring.",
+				"Find Notes newest first with previews, IDs and timestamps. Link filters intersect with content search before pagination. Full text: note_detail.",
 			inputSchema: createCatalogInputSchemaFn(NoteCollectionInputSchema),
 		},
 		async (input) =>
@@ -270,7 +270,7 @@ export const registerNoteToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.create,
 			description:
-				"Create a Markdown Note with Item/resource links. Notes stay outside Serapacks; workflow: knowledge authoring.",
+				"Create a Markdown Note with Item/resource links. Notes stay outside Serapacks.",
 			inputSchema: createCatalogInputSchemaFn(CreateNoteInputSchema),
 		},
 		async ({ content, itemUids, resourceUids }) =>

@@ -81,8 +81,16 @@ describe("Remote Editor MCP ownership", () => {
 		const { ownership, port } = await createRemoteOwnership();
 		await Effect.runPromise(ownership.startRemoteFx);
 		expect((await fetch(`http://127.0.0.1:${port}/api/mcp`)).status).toBe(401);
+		expect(await (await fetch(`http://127.0.0.1:${port}/api/mcp/status`)).json()).toMatchObject(
+			{
+				remoteEnabled: true,
+				local: {
+					code: "MCP_DISABLED",
+				},
+			},
+		);
 		await Effect.runPromise(ownership.stopRemoteFx);
-		expect((await fetch(`http://127.0.0.1:${port}/api/mcp`)).status).toBe(404);
+		expect((await fetch(`http://127.0.0.1:${port}/api/mcp`)).status).toBe(503);
 	});
 
 	it("requires OAuth on the same MCP route while Remote is enabled, even on localhost", async () => {

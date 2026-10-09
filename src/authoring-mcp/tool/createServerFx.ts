@@ -42,6 +42,8 @@ import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardC
 import { CreateItemInputSchema } from "./CreateItemInputSchema";
 import { EditItemLinesInputSchema } from "./EditItemLinesInputSchema";
 import { editLinesFx } from "~/item-authoring/fx/editLinesFx";
+import { patchItemsFx } from "~/item-authoring/fx/patchItemsFx";
+import { EditItemsInputSchema } from "./EditItemsInputSchema";
 import { EditItemInputSchema } from "./EditItemInputSchema";
 import { CreateItemLineInputSchema } from "./CreateItemLineInputSchema";
 import { DeleteItemLineInputSchema } from "./DeleteItemLineInputSchema";
@@ -669,7 +671,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					},
 					{
 						instructions:
-							"Project tools target only the currently open Editor project. Use knowledge_search then knowledge excerpts/topics for documentation; read the relevant topic before non-trivial writes or Board execution. schema requires format text for concise fields/constraints or json for exact shapes and registered references. item_read and template_read also require format text or json. audio_collection requires type music or sfx. Large write tools take serialized JSON input; their descriptions name the schema. Other arguments are direct objects. Remaining _json readers return one JSON document; other readers without format return text. Use exact discovered identities and fresh revision/timestamp guards. Saved authoring writes reset existing Board runtime; Notes do not. Board commands mutate ephemeral runtime.",
+							"Project tools target only the currently open Editor project. Use knowledge_search then knowledge excerpts/topics for documentation; read the relevant topic before non-trivial writes or Board execution. schema requires format text for concise fields/constraints or json for exact shapes and registered references. item_read and template_read also require format text or json. audio_collection requires type music or sfx. Large write tools take serialized JSON input; their descriptions name the schema. Other arguments are direct objects. Remaining _json readers return one JSON document; other readers without format return text. Use exact discovered identities and fresh revision/timestamp guards. Saved authoring writes reset existing Board runtime; Notes do not. Use edit_items for multi-Item changes with one commit/reset. Replaced nested values are complete: preserve unchanged members. Invalid or stale authoring input writes nothing; multi-file commits are best-effort without rollback. Board tools automatically open Board through draft Save/Discard/Cancel admission; navigation/project loss can reject. Board commands mutate ephemeral runtime. Graph tools inspect authored structure, not gameplay feasibility; graph_schema_json documents their inputs and semantics. Continue graph reads with unchanged query and returned cursor/revision/snapshotId. Schema fragments omit parent constraints. Local connection diagnosis: GET /api/mcp/status works even while Local MCP is disabled.",
 					},
 				);
 				const readProjectFx = () => readCurrentProjectFx(readProjectContextFn);
@@ -677,7 +679,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					"board_command",
 					{
 						annotations: EditorToolAnnotations.replace,
-						description: `Run ordered commands on the ephemeral Board; opens the current project's Board and waits for draft Save/Discard/Cancel admission. Use Manual mode for mutations/Tick and unique command IDs. reset restarts runtime; remove_item destroys owned Inventories and contents; cancel_job does not refund consumed material. Failure stops later steps without rollback; even a failed step may have applied effects. Read a snapshot before recovery. structuredContent contains typed steps and separate screenshotPublicationErrors; isError covers either failure. Request executionStatus unknown leaves effects unconfirmed; requested cancellation is not confirmed settlement. Chain live IDs from successful results. Screenshots require Board visibility and return PNGs/public URLs. Read knowledge({topic:"board"}) before execution; schema ${JSON.stringify(resolveSchemaId(BoardCommandStepSchema))} and ${JSON.stringify(resolveSchemaId(BoardCommandRequestFailureSchema))} describe results/failures.`,
+						description: `Run ordered commands on the ephemeral Board; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. structuredContent owns step outcomes and screenshotPublicationErrors; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots return PNGs/URLs. Result schemas: ${JSON.stringify(resolveSchemaId(BoardCommandStepSchema))}, ${JSON.stringify(resolveSchemaId(BoardCommandRequestFailureSchema))}.`,
 						inputSchema: createCatalogInputSchemaFn(BoardCommandSchema),
 					},
 					async (input, context) => {
@@ -805,7 +807,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read a zero-based ASCII Board grid and exact live-instance legend for the current or requested Space, without advancing time. Distinguishes not-yet-created and unknown Spaces. Board opens automatically; knowledge topic board documents draft admission.",
+							"Read a zero-based ASCII Board grid and exact live-instance legend for the current or requested Space, without advancing time. Distinguishes not-yet-created and unknown Spaces.",
 						inputSchema: createCatalogInputSchemaFn(BoardSnapshotInputSchema),
 					},
 					async (input, context) =>
@@ -834,7 +836,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read complete canonical Board runtime, or the ownership closure of one live itemId, without advancing time. Output is untruncated and can be enormous; prefer runtime_instances_json for compact identities. Board opens automatically; see knowledge topic board.",
+							"Read complete canonical Board runtime, or the ownership closure of one live itemId, without advancing time. Output is untruncated and can be enormous; prefer runtime_instances_json for compact identities.",
 						inputSchema: createCatalogInputSchemaFn(RuntimeSnapshotInputSchema),
 					},
 					async (input, context) =>
@@ -998,7 +1000,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						"create_item",
 						{
 							annotations: EditorToolAnnotations.create,
-							description: `Create a saved Item with generated Item/Line UIDs and Editor defaults. Supply serialized input matching schema ${JSON.stringify(schemaId)}; inspect with schema. Lines omit uid; multiple authored Defaults reject the Item. Artwork/Music references must exist with the correct resource type; rejection reports the path/UID without saving. See knowledge topic authoring.`,
+							description: `Create a saved Item with generated Item/Line UIDs and Editor defaults. Lines omit uid; duplicate Defaults or invalid Artwork/Music references reject. Input schema: ${JSON.stringify(schemaId)}.`,
 							inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 						},
 						async ({ input }) =>
@@ -1025,7 +1027,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						"edit_item",
 						{
 							annotations: EditorToolAnnotations.replace,
-							description: `Patch a saved Item using the revision from item_read (format json). Top-level fields replace complete values; omitted fields stay and null clears optional fields. Preserve unchanged nested values. Artwork/Music references must exist with the correct resource type; rejection reports the path/UID without saving. Supply serialized input matching schema ${JSON.stringify(schemaId)}; see schema and knowledge topic authoring.`,
+							description: `Replace supplied top-level Item values; omitted fields stay, null clears optional fields. Read JSON before replacing nested values. Prefer edit_items for multiple Items. Input schema: ${JSON.stringify(schemaId)}.`,
 							inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 						},
 						async ({ input }) =>
@@ -1046,13 +1048,48 @@ export const createServerFx = Effect.fn("createServerFx")(
 							),
 					);
 				}
+				server.registerTool(
+					"edit_items",
+					{
+						annotations: EditorToolAnnotations.guardedReplace,
+						description: `Patch 1–20 distinct Items with one revision, commit and Board reset. Invalid/stale input writes nothing; filesystem commit is best-effort. Input schema: ${JSON.stringify(resolveSchemaId(EditItemsInputSchema))}.`,
+						inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
+					},
+					async ({ input }) =>
+						runToolFn(
+							Effect.gen(function* () {
+								const decoded = yield* parseToolInputJsonFx(
+									input,
+									EditItemsInputSchema,
+								);
+								const project = yield* readProjectFx();
+								const commit = yield* patchItemsFx({
+									...decoded,
+									project,
+								});
+								yield* notifyProjectChangedFx(
+									notifyProjectChangedFn,
+									project.projectId,
+								);
+								return [
+									`Edited ${decoded.items.length} items.`,
+									`Revision: ${commit.revision}`,
+									...decoded.items.map(
+										({ itemUid, patch }, index) =>
+											`${index + 1}. ${itemUid}: ${Object.keys(patch).sort().join(", ")}`,
+									),
+								].join("\n");
+							}),
+						),
+				);
+
 				const lineTools = [
 					{
 						name: "create_item_line",
 						annotations: EditorToolAnnotations.guardedCreate,
 						schema: CreateItemLineInputSchema,
 						description:
-							"Append a complete Line from the current project revision. Omit uid; a fresh UID is generated. Creating a manual Default atomically disables the previous Default. See knowledge topic authoring.",
+							"Append a complete Line from the current project revision. Omit uid; a fresh UID is generated. Creating a manual Default atomically disables the previous Default.",
 						decodeFx: (input: string) =>
 							parseToolInputJsonFx(input, CreateItemLineInputSchema).pipe(
 								Effect.map((decoded) => ({
@@ -1066,7 +1103,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						annotations: EditorToolAnnotations.guardedReplace,
 						schema: ReplaceItemLineInputSchema,
 						description:
-							"Replace one complete Line using item_line_json revision. Omit config uid; target UID/position stay. Omitted optional values are removed. A second authored Default rejects; use edit_item_lines for transfer. See knowledge topic authoring.",
+							"Replace one complete Line using item_line_json revision. Omit config uid; target UID/position stay. Omitted optional values are removed. A second authored Default rejects; use edit_item_lines for transfer.",
 						decodeFx: (input: string) =>
 							parseToolInputJsonFx(input, ReplaceItemLineInputSchema).pipe(
 								Effect.map((decoded) => ({
@@ -1095,7 +1132,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						name,
 						{
 							annotations,
-							description: `${description} Serialized input schema ${JSON.stringify(resolveSchemaId(schema))}; inspect with schema.`,
+							description: `${description} Input schema ${JSON.stringify(resolveSchemaId(schema))}.`,
 							inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 						},
 						async ({ input }) => {
@@ -1124,7 +1161,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					"edit_item_lines",
 					{
 						annotations: EditorToolAnnotations.guardedReplace,
-						description: `Apply 1–20 create/replace/delete Line operations from one current project revision. Replacements are complete; preserve unchanged values and omit config uid. Transfer Default by clearing one and setting another. Invalid input/stale revision writes nothing; file commit is best-effort. Serialized input schema ${JSON.stringify(resolveSchemaId(EditItemLinesInputSchema))}; see schema and knowledge topic authoring.`,
+						description: `Apply 1–20 complete Line edits with one revision, commit and Board reset. Omit config uid; transfer Default within the batch. Invalid/stale input writes nothing; file commit is best-effort. Input schema ${JSON.stringify(resolveSchemaId(EditItemLinesInputSchema))}.`,
 						inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 					},
 					async ({ input }) =>
@@ -1214,7 +1251,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.replace,
 						description:
-							"Reload the open Editor project from disk after completed external file edits. Uses Editor Refresh: discards unsaved drafts, clears save errors and resets Board runtime even if disk revision is unchanged. Does not write source or merge conflicts. Preserve project meta.id. Navigation/replacement, changed project ID, unavailable renderer or invalid source reject. Reread project/items/resources afterward. See knowledge authoring.",
+							"Reload external file edits through Editor Refresh: discards unsaved drafts and resets Board even at unchanged revision. Preserve meta.id; finish external writes first. Navigation/replacement, unavailable renderer or invalid source reject. Reread identities/revision afterward.",
 						inputSchema: createCatalogInputSchemaFn(RefreshProjectInputSchema),
 					},
 					async (_input, context) =>
@@ -1244,7 +1281,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.guardedReplace,
 						description:
-							"Delete one exact Artwork, Image, Music or SFX resource and its sidecar at the current project revision. Artwork/Image usages block deletion; Music assignments/playlist entries and SFX event assignments are removed automatically, and Note links are reconciled. Missing IDs or stale revision reject. Publishes the saved revision and resets existing Board runtime. See knowledge authoring.",
+							"Delete an exact resource and sidecar. Artwork/Image usages block deletion; Music/SFX assignments and Note links are cleaned automatically. Requires current revision.",
 						inputSchema: createCatalogInputSchemaFn(DeleteResourceInputSchema),
 					},
 					async ({ resourceUid, revision }) =>
@@ -1316,7 +1353,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.guardedReplace,
 						description:
-							"Rename exact artworkId from artwork_collection using the latest project revision. Trims title; requires non-empty text. Changes only resource metadata, preserving UID/image/references. Missing/non-Artwork IDs and stale revisions reject. See knowledge topic authoring.",
+							"Rename Artwork metadata at current revision; preserves UID/image/references. Empty title, missing or non-Artwork ID reject.",
 						inputSchema: createCatalogInputSchemaFn(RenameArtworkInputSchema),
 					},
 					async ({ artworkId, title, revision }) =>
@@ -1359,7 +1396,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							openWorldHint: true,
 						},
 						description:
-							"Import a ChatGPT-provided square image as new Artwork using its top-level file object and current project revision. Downloads the temporary HTTPS URL; Editor import creates a fresh UID and converts to lossless AVIF. Does not assign it to an Item. See knowledge topic authoring.",
+							"Import a ChatGPT-provided square image as new Artwork using its top-level file object and current project revision. Downloads the temporary HTTPS URL; Editor import creates a fresh UID and converts to lossless AVIF. Does not assign it to an Item.",
 						inputSchema: createCatalogInputSchemaFn(ArtworkImportInputSchema),
 						_meta: {
 							"openai/fileParams": [
@@ -1393,7 +1430,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"View one exact Artwork as PNG (max 512 × 512) plus a public download URL. URL needs no OAuth and resolves against the current project while the listener runs. Discover IDs with artwork_collection; see knowledge topic authoring.",
+							"View Artwork as PNG (max 512 × 512) and a public URL for the current project/listener. Discover IDs with artwork_collection.",
 						inputSchema: createCatalogInputSchemaFn(ArtworkPreviewInputSchema),
 					},
 					async ({ artworkId }) => {
@@ -1442,7 +1479,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"View 1–9 exact Artwork images in input order on a transparent grid with ID legend; showArtworkId burns an ID into its cell. Returns PNG and public download URL for the current project/listener. See knowledge topic authoring for layout and URL lifetime.",
+							"View 1–9 Artwork images in input order as a PNG grid and public URL. showArtworkId burns the ID into its cell.",
 						inputSchema: createCatalogInputSchemaFn(ArtworkAtlasInputSchema),
 					},
 					async ({ artworks }) => {
@@ -1496,7 +1533,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					{
 						annotations: EditorToolAnnotations.readOnly,
 						description:
-							"Read one Item with current revision. Required format: text for identity/UI/description overview; json for complete saved configuration. Read json before replacing structured fields and preserve unchanged nested values; use item_line_json for one Line.",
+							"Read one Item and revision: text overview or complete JSON configuration. Use item_line_json for one Line.",
 						inputSchema: createCatalogInputSchemaFn(ItemReadInputSchema),
 					},
 					async ({ itemUid, format }) =>

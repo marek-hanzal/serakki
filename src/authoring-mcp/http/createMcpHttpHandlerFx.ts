@@ -13,6 +13,7 @@ import {
 import { createMcpHandler, type McpHttpHandler } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
+import type { EditorMcpStatus } from "../schema/EditorMcpStatusSchema";
 
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { RemoteHandler } from "../auth/createRemoteHandlerFx";
@@ -27,7 +28,6 @@ interface McpHttpHandlerOwnership {
 	readonly readArtworkImageHandlerFn: () => NodeMcpHandler | undefined;
 	readonly readBoardScreenshotHandlerFn: () => NodeMcpHandler | undefined;
 	readonly clearBoardScreenshotsFn: () => void;
-	readonly setLocalEnabledFn: (enabled: boolean) => void;
 	readonly setOAuthHandlerFn: (handler: RemoteHandler) => void;
 	readonly setRemoteHandlerFn: (
 		remote:
@@ -49,6 +49,7 @@ export namespace createMcpHttpHandlerFx {
 		readonly editor: EditorProjectServiceOwnership;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectContextFn: () => string | undefined;
+		readonly readLocalStatusFn: () => EditorMcpStatus;
 
 		readonly runPromiseFn: <Value, Error>(
 			effect: Effect.Effect<Value, Error, never>,
@@ -64,6 +65,14 @@ const writeNotFoundFn = (response: ServerResponse) => {
 		"content-type": "text/plain; charset=utf-8",
 	});
 	response.end("Not found");
+};
+
+const writeJsonFn = (response: ServerResponse, status: number, body: unknown) => {
+	response.writeHead(status, {
+		"content-type": "application/json; charset=utf-8",
+		"cache-control": "no-store",
+	});
+	response.end(JSON.stringify(body));
 };
 
 const writeBadRequestFn = (response: ServerResponse) => {
@@ -198,16 +207,13 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 	refreshProjectFx,
 	notifyProjectChangedFn,
 	readProjectContextFn,
+	readLocalStatusFn,
 	runPromiseFn,
 }: createMcpHttpHandlerFx.Props) {
-	let localEnabled = false;
 	let mcpHandler: McpHttpHandler | undefined;
 	let nodeHandlerFn: NodeMcpHandler | undefined;
 	let artworkImageHandlerFn: NodeMcpHandler | undefined;
 	let boardScreenshotHandlerFn: NodeMcpHandler | undefined;
-	let activeHandlerFn:
-		| ((request: IncomingMessage, response: ServerResponse) => boolean)
-		| undefined;
 	let activeArtworkPreviews = 0;
 	const boardScreenshots = new Map<
 		string,
@@ -247,6 +253,37 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 	let oauthHandler: RemoteHandler | undefined;
 	const validateLocalHostFn = localhostHostValidation();
 	const validateLocalOriginFn = localhostOriginValidation();
+	const readLocalConnectionFn = () => {
+		if (editor.type === "unavailable")
+			return {
+				status: "unavailable",
+				code: "EDITOR_STORAGE_UNAVAILABLE",
+				message: "Editor project storage is unavailable.",
+				action: "Check application diagnostics and restore Editor storage before enabling MCP.",
+			};
+		const status = readLocalStatusFn();
+		if (status.type === "unavailable")
+			return {
+				status: "unavailable",
+				code: "MCP_INITIALIZATION_FAILED",
+				message: "The local MCP handler could not initialize.",
+				action: "Check application diagnostics, then retry Local MCP in Editor > MCP.",
+			};
+		if (status.type === "ready" && nodeHandlerFn !== undefined)
+			return {
+				status: "ready",
+				code: "MCP_READY",
+				message: "Local MCP is ready.",
+				action: "Connect to /api/mcp; open an Editor project to use project tools.",
+			};
+		return {
+			status: "disabled",
+			code: "MCP_DISABLED",
+			message: "Local MCP is disabled.",
+			action: "Enable Local MCP in Editor > MCP.",
+		};
+	};
+
 	const closeFx = Effect.tryPromise({
 		try: async () => {
 			const currentHandler = mcpHandler;
@@ -255,10 +292,8 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 			artworkImageHandlerFn = undefined;
 			boardScreenshotHandlerFn = undefined;
 			boardScreenshots.clear();
-			activeHandlerFn = undefined;
 			remote = undefined;
 			oauthHandler = undefined;
-			localEnabled = false;
 			await (currentHandler?.close() ?? Promise.resolve());
 		},
 		catch: (cause) => cause,
@@ -379,12 +414,41 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 				return writeNotFoundFn(response);
 			writePngFn(response, snapshot.bytes);
 		};
-		const handleRequestFn = (request: IncomingMessage, response: ServerResponse) => {
+		mcpHandler = observedHandler;
+		nodeHandlerFn = boundNodeHandlerFn;
+		artworkImageHandlerFn = boundArtworkImageHandlerFn;
+		boardScreenshotHandlerFn = boundBoardScreenshotHandlerFn;
+	});
+	return {
+		ensureStartedFx,
+		handleRequestFn: (request, response) => {
 			let pathname: string;
 			try {
 				pathname = new URL(request.url ?? "/", "http://127.0.0.1").pathname;
 			} catch {
 				writeBadRequestFn(response);
+				return true;
+			}
+			// Status is a local support route, independent of SDK initialization and OAuth.
+			if (pathname === "/api/mcp/status") {
+				if (
+					!validateLocalHostFn(request, response) ||
+					!validateLocalOriginFn(request, response)
+				)
+					return true;
+				if (request.method !== "GET") {
+					response
+						.writeHead(405, {
+							allow: "GET",
+						})
+						.end();
+					return true;
+				}
+				writeJsonFn(response, 200, {
+					local: readLocalConnectionFn(),
+					remoteEnabled: remote !== undefined,
+					projectOpen: readProjectContextFn() !== undefined,
+				});
 				return true;
 			}
 			const route = readMcpRouteFn(pathname);
@@ -398,53 +462,32 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 				else oauthHandler.handleFn(request, response);
 				return true;
 			}
-			if (!localEnabled) {
-				writeNotFoundFn(response);
-				return true;
-			}
 			if (
 				!validateLocalHostFn(request, response) ||
 				!validateLocalOriginFn(request, response)
 			)
 				return true;
+			const handlerFn = nodeHandlerFn;
+			if (readLocalStatusFn().type !== "ready" || handlerFn === undefined) {
+				if (route === "mcp")
+					writeJsonFn(response, 503, {
+						...readLocalConnectionFn(),
+						statusUrl: "/api/mcp/status",
+					});
+				else writeNotFoundFn(response);
+				return true;
+			}
 			match(route)
-				.with("mcp", () => void boundNodeHandlerFn(request, response))
-				.with("artwork", () => boundArtworkImageHandlerFn(request, response))
-				.with("board-screenshot", () => boundBoardScreenshotHandlerFn(request, response))
+				.with("mcp", () => handlerFn(request, response))
+				.with("artwork", () => artworkImageHandlerFn?.(request, response))
+				.with("board-screenshot", () => boardScreenshotHandlerFn?.(request, response))
 				.exhaustive();
 			return true;
-		};
-		mcpHandler = observedHandler;
-		nodeHandlerFn = boundNodeHandlerFn;
-		artworkImageHandlerFn = boundArtworkImageHandlerFn;
-		boardScreenshotHandlerFn = boundBoardScreenshotHandlerFn;
-		activeHandlerFn = handleRequestFn;
-	});
-	return {
-		ensureStartedFx,
-		handleRequestFn: (request, response) => {
-			if (activeHandlerFn !== undefined) return activeHandlerFn(request, response);
-			if (oauthHandler !== undefined) {
-				try {
-					const pathname = new URL(request.url ?? "/", "http://127.0.0.1").pathname;
-					if (oauthPath.test(pathname)) {
-						oauthHandler.handleFn(request, response);
-						return true;
-					}
-				} catch {
-					writeBadRequestFn(response);
-					return true;
-				}
-			}
-			return false;
 		},
 		readMcpHandlerFn: () => nodeHandlerFn,
 		readArtworkImageHandlerFn: () => artworkImageHandlerFn,
 		readBoardScreenshotHandlerFn: () => boardScreenshotHandlerFn,
 		clearBoardScreenshotsFn: () => boardScreenshots.clear(),
-		setLocalEnabledFn: (enabled) => {
-			localEnabled = enabled;
-		},
 		setOAuthHandlerFn: (handler) => {
 			oauthHandler = handler;
 		},
@@ -455,8 +498,6 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 		closeSyncFn: () => {
 			remote = undefined;
 			oauthHandler = undefined;
-			localEnabled = false;
-			activeHandlerFn = undefined;
 			void mcpHandler
 				?.close()
 				.catch((error) =>

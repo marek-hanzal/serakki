@@ -196,7 +196,7 @@ export const registerGameplayDesignToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.readOnly,
 			description:
-				"Find audio resource UIDs and titles with fuzzy search and pagination. Required type: music or sfx. Assignment: knowledge authoring.",
+				"Find audio resource UIDs and titles with fuzzy search and pagination. Required type: music or sfx.",
 			inputSchema: createCatalogInputSchemaFn(AudioCollectionInputSchema),
 		},
 		async (input) =>
@@ -220,7 +220,7 @@ export const registerGameplayDesignToolsFn = ({
 		"edit_project",
 		{
 			annotations: EditorToolAnnotations.replace,
-			description: `Replace supplied non-item sections; omitted sections stay unchanged, null clears Music/SFX. Read project_json and preserve unchanged values within replaced sections. Required revision; immutable meta.id. Serialized input schema: ${JSON.stringify(editProjectInputSchemaId)} via schema. Workflow: knowledge authoring.`,
+			description: `Replace supplied non-item sections; omitted sections stay unchanged, null clears Music/SFX. Read project_json and preserve unchanged values within replaced sections. Required revision; immutable meta.id. Input schema: ${JSON.stringify(editProjectInputSchemaId)}.`,
 			inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -269,7 +269,7 @@ export const registerGameplayDesignToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.guardedReplace,
 			description:
-				"Assign an existing Template to an initial Space at revision from template_collection or project_json. Workflow: knowledge authoring.",
+				"Assign an existing Template to an initial Space at revision from template_collection or project_json.",
 			inputSchema: createCatalogInputSchemaFn(SetStartSpaceInputSchema),
 		},
 		async ({ templateUid, space, revision }) =>
@@ -378,7 +378,7 @@ export const registerGameplayDesignToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.guardedReplace,
 			description:
-				"Delete at revision from item_delete_impact. Safe mode rejects references; force removes the previewed referencing structures in one best-effort project write. Cleanup: knowledge authoring.",
+				"Delete at revision from item_delete_impact. Safe mode rejects references; force removes the previewed referencing structures in one best-effort project write.",
 			inputSchema: createCatalogInputSchemaFn(DeleteItemInputSchema),
 		},
 		async ({ force, itemUid, revision }) =>

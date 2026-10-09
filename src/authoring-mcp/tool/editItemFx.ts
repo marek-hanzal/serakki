@@ -1,8 +1,7 @@
 import { Effect } from "effect";
 
 import type { Project } from "~/project-authoring/type/Project";
-import { saveWithRepositoryFx } from "~/item-authoring/fx/saveWithRepositoryFx";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { patchItemsFx } from "~/item-authoring/fx/patchItemsFx";
 import type { EditItemInputSchema } from "./EditItemInputSchema";
 import { notifyProjectChangedFx } from "./notifyProjectChangedFx";
 
@@ -16,32 +15,17 @@ export const editItemFx = Effect.fn("editItemFx")(function* ({
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly project: Project;
 }) {
-	const current = project.config.itemById.get(input.itemUid);
-	if (current === undefined)
-		return yield* Effect.fail(new Error(`Item ${input.itemUid} does not exist.`));
-	if (input.revision !== undefined && input.revision !== project.revision)
-		return yield* Effect.fail(
-			new Error(
-				`Revision ${input.revision} is stale; the open project is at revision ${project.revision}. Read item_read (format json) again before replacing structured fields.`,
-			),
-		);
-	const candidate: Pick<ItemSchema.Type, "uid"> & Record<string, unknown> = {
-		...current,
-	};
-	for (const [field, value] of Object.entries(input.patch)) {
-		if (value === null) delete candidate[field];
-		else candidate[field] = value;
-	}
-	const { commit, item } = yield* saveWithRepositoryFx({
-		config: project.config,
-		expectedRevision: input.revision ?? project.revision,
-		item: candidate,
-		projectId: project.projectId,
+	const commit = yield* patchItemsFx({
+		project,
+		revision: input.revision ?? project.revision,
+		items: [
+			input,
+		],
 	});
 	yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
 	return [
 		"Edited item.",
-		`UID: ${item.uid}`,
+		`UID: ${input.itemUid}`,
 		`Revision: ${commit.revision}`,
 		`Replaced: ${Object.keys(input.patch).sort().join(", ")}`,
 	].join("\n");

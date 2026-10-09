@@ -237,7 +237,7 @@ export const registerTemplateToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.readOnly,
 			description:
-				"Read one Template with current revision. Required format: text for map, occupied/free cells, placement identities and deletion blockers; json for complete {revision,template}. Large text maps are explicitly omitted; all placements remain. Read json before whole-board replacement and preserve unchanged cells; prefer edit_template_cells for local changes. Workflow: knowledge authoring.",
+				"Read one Template and revision: text map, placements and deletion blockers; json for complete {revision,template}. Large maps are omitted; placements remain. Prefer edit_template_cells for local changes.",
 			inputSchema: createCatalogInputSchemaFn(TemplateReadInputSchema),
 		},
 		async ({ templateUid, format }) =>
@@ -262,7 +262,7 @@ export const registerTemplateToolsFn = ({
 		"create_template",
 		{
 			annotations: EditorToolAnnotations.guardedCreate,
-			description: `Create a Template with generated UID at current revision. Omitted dimensions use fallback; omitted board is empty. Serialized input schema: ${JSON.stringify(resolveSchemaId(CreateTemplateInputSchema))} via schema. Workflow: knowledge authoring.`,
+			description: `Create a Template with generated UID at current revision. Omitted dimensions use fallback; omitted board is empty. Input schema: ${JSON.stringify(resolveSchemaId(CreateTemplateInputSchema))}.`,
 			inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -281,7 +281,7 @@ export const registerTemplateToolsFn = ({
 		"edit_template",
 		{
 			annotations: EditorToolAnnotations.guardedReplace,
-			description: `Patch a Template at revision from template_read (format json); board replaces all cells, omitted fields stay unchanged. Shrinking rejects stranded cells. Serialized input schema: ${JSON.stringify(resolveSchemaId(EditTemplateInputSchema))} via schema; workflow: knowledge authoring.`,
+			description: `Patch a Template at revision from template_read (format json); board replaces all cells, omitted fields stay unchanged. Shrinking rejects stranded cells. Input schema: ${JSON.stringify(resolveSchemaId(EditTemplateInputSchema))}.`,
 			inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -300,7 +300,7 @@ export const registerTemplateToolsFn = ({
 		"edit_template_cells",
 		{
 			annotations: EditorToolAnnotations.guardedReplace,
-			description: `Apply ordered zero-based cell changes at current revision; all validate before one best-effort commit. Serialized input schema: ${JSON.stringify(resolveSchemaId(EditTemplateCellsInputSchema))} via schema. Cell occupancy rules and workflow: knowledge authoring.`,
+			description: `Apply ordered zero-based cell changes at current revision; all validate before one best-effort commit. Input schema: ${JSON.stringify(resolveSchemaId(EditTemplateCellsInputSchema))}.`,
 			inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
 		},
 		async ({ input }) =>
