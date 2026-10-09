@@ -941,7 +941,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		expect(harness.refreshHover).toHaveBeenCalledTimes(hoverRefreshesBeforeArrival + 1);
 	});
 
-	it("pops spawned outputs at their destinations after their producer disappears", () => {
+	it("pops spawned outputs after their producer disappears even into another departing actor's slot", () => {
 		const producer = createItem("runtime:producer", boardLocation);
 		const first = createItem("runtime:first-output", {
 			...boardLocation,
@@ -967,6 +967,8 @@ describe("main reconciliation / snapshot ownership", () => {
 				y: 340,
 			},
 		});
+		const otherActor = createActor(createItem("runtime:other", first.location));
+		Effect.runSync(harness.store.setActorFx(otherActor));
 		projectionState.main = [
 			first,
 			second,
@@ -995,8 +997,10 @@ describe("main reconciliation / snapshot ownership", () => {
 				]),
 			),
 		);
-		expect(harness.disappears).toHaveLength(1);
-		expect(harness.disappears[0]?.actor).toBe(producerActor);
+		expect(harness.disappears.map(({ actor }) => actor)).toEqual([
+			producerActor,
+			otherActor,
+		]);
 		expect(producerActor.container.destroyed).toBe(false);
 		expect(harness.arrivals).toEqual([]);
 		expect(harness.crossfades).toEqual([]);
@@ -1346,7 +1350,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		expect(outgoing.container.destroyed).toBe(true);
 		expect(incoming?.container.destroyed).toBe(false);
 	});
-	it("disappears a depleted identity and pops its new output in the same slot", () => {
+	it("crossfades a depleted identity into its own output in the same slot", () => {
 		const consumed = createItem("runtime:producer", boardLocation);
 		const output = createItem("runtime:output", boardLocation);
 		const outgoing = createActor(consumed);
@@ -1377,17 +1381,19 @@ describe("main reconciliation / snapshot ownership", () => {
 			),
 		);
 
-		expect(harness.disappears.map(({ actor }) => actor)).toEqual([
+		const incoming = harness.actors.get(output.id);
+		expect(harness.crossfades).toHaveLength(1);
+		expect(harness.crossfades[0]).toMatchObject({
+			incoming,
 			outgoing,
-		]);
-		expect(harness.appears.map(({ actor }) => actor.item.id)).toEqual([
-			output.id,
-		]);
+		});
+		expect(harness.disappears).toEqual([]);
+		expect(harness.appears).toEqual([]);
 		expect(harness.arrivals).toEqual([]);
-		expect(harness.crossfades).toEqual([]);
-		harness.disappears[0]?.onCompleteFn?.();
+		expect(outgoing.container.destroyed).toBe(false);
+		harness.crossfades[0]?.onCompleteFn?.();
 		expect(outgoing.container.destroyed).toBe(true);
-		expect(harness.actors.get(output.id)?.container.destroyed).toBe(false);
+		expect(incoming?.container.destroyed).toBe(false);
 	});
 	it("pops a new identity without a visible origin actor when its destination is vacated", () => {
 		const outgoing = createItem("runtime:outgoing", boardLocation);

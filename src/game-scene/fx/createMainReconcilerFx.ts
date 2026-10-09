@@ -403,7 +403,11 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 					)
 						continue;
 					if (!nextById.has(event.originItemId) || origin === undefined) {
-						popAtDestination.add(item.id);
+						if (
+							origin === undefined ||
+							!isSameTileActorLocationFn(origin.item.location, item.location)
+						)
+							popAtDestination.add(item.id);
 						continue;
 					}
 					spawnOriginByItem.set(item.id, {
