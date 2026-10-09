@@ -189,10 +189,10 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 						"refresh-project",
 						ownership,
 						diagnostics,
-						requestParser.parseProjectIdFx(candidate),
-						(repository, projectId) =>
+						requestParser.parseRefreshProjectFx(candidate),
+						(repository, request) =>
 							repository
-								.refreshProjectFx(projectId)
+								.refreshProjectFx(request.projectId, request)
 								.pipe(Effect.map(serializeProjectFn)),
 					),
 				);

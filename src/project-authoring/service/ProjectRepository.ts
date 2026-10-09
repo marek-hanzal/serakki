@@ -11,6 +11,10 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 
 export namespace ProjectRepository {
+	export interface RefreshProjectOptions {
+		readonly allowProjectIdChange: boolean;
+	}
+
 	export interface CreateProjectProps {
 		readonly version: VersionPartsSchema.Type;
 		readonly config: GameConfigSchema.Type;

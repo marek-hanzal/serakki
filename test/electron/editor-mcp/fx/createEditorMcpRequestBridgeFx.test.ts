@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
-import { createEditorBoardMcpBridgeFx } from "~electron/main/editor-mcp/fx/createEditorBoardMcpBridgeFx";
+import { createEditorMcpRequestBridgeFx } from "~electron/main/editor-mcp/fx/createEditorMcpRequestBridgeFx";
 
 const electron = vi.hoisted(() => {
 	const listeners = new Map<
@@ -52,7 +52,7 @@ const makeSenderFn = () => ({
 
 it("does not cancel project B when project A clears the same renderer later", async () => {
 	const bridge = Effect.runSync(
-		createEditorBoardMcpBridgeFx({
+		createEditorMcpRequestBridgeFx({
 			writeDiagnosticRecordFx: () => Effect.void,
 		}),
 	);
@@ -80,7 +80,7 @@ it("does not cancel project B when project A clears the same renderer later", as
 	)
 		throw new Error("Missing board request ID.");
 	bridge.clearOwnerFn(sender, "A");
-	electron.listeners.get(SerakkiElectronApi.channels.editorMcpBoardResponse)?.(
+	electron.listeners.get(SerakkiElectronApi.channels.editorMcpResponse)?.(
 		{
 			sender,
 		},
@@ -121,7 +121,7 @@ it("reports timeout cancellation as requested and retains late acknowledgement w
 	vi.useFakeTimers();
 	const records: DiagnosticRecord[] = [];
 	const bridge = Effect.runSync(
-		createEditorBoardMcpBridgeFx({
+		createEditorMcpRequestBridgeFx({
 			writeDiagnosticRecordFx: (record) =>
 				Effect.sync(() => {
 					records.push(record);
@@ -152,10 +152,10 @@ it("reports timeout cancellation as requested and retains late acknowledgement w
 	)
 		throw new Error("Missing request ID.");
 	expect(sender.send).toHaveBeenCalledWith(
-		SerakkiElectronApi.channels.editorMcpBoardCancel,
+		SerakkiElectronApi.channels.editorMcpCancel,
 		request.id,
 	);
-	electron.listeners.get(SerakkiElectronApi.channels.editorMcpBoardResponse)?.(
+	electron.listeners.get(SerakkiElectronApi.channels.editorMcpResponse)?.(
 		{
 			sender,
 		},
@@ -177,8 +177,8 @@ it("reports timeout cancellation as requested and retains late acknowledgement w
 		},
 	);
 	await vi.advanceTimersByTimeAsync(1);
-	expect(records.filter((record) => record.event === "board-request-failed")).toHaveLength(1);
-	expect(records.find((record) => record.event === "board-request-late-response")?.data).toEqual({
+	expect(records.filter((record) => record.event === "mcp-request-failed")).toHaveLength(1);
+	expect(records.find((record) => record.event === "mcp-request-late-response")?.data).toEqual({
 		requestId: request.id,
 		executionStatus: "unknown",
 		cancellation: "confirmed",
@@ -194,7 +194,7 @@ it("reports timeout cancellation as requested and retains late acknowledgement w
 it("settles native admission even when the diagnostic observer defects", async () => {
 	const writeFn = vi.fn(() => Effect.die("Diagnostic failure"));
 	const bridge = Effect.runSync(
-		createEditorBoardMcpBridgeFx({
+		createEditorMcpRequestBridgeFx({
 			writeDiagnosticRecordFx: writeFn,
 		}),
 	);
@@ -217,7 +217,7 @@ it.each([
 	true,
 ])("validates structured spawn data at native IPC (malformed: %s)", async (malformed) => {
 	const bridge = Effect.runSync(
-		createEditorBoardMcpBridgeFx({
+		createEditorMcpRequestBridgeFx({
 			writeDiagnosticRecordFx: () => Effect.void,
 		}),
 	);
@@ -279,7 +279,7 @@ it.each([
 		text: "spawned",
 		screenshots: [],
 	};
-	electron.listeners.get(SerakkiElectronApi.channels.editorMcpBoardResponse)?.(
+	electron.listeners.get(SerakkiElectronApi.channels.editorMcpResponse)?.(
 		{
 			sender,
 		},
@@ -290,5 +290,72 @@ it.each([
 	);
 	if (rejection !== undefined) await rejection;
 	else await expect(result).resolves.toEqual(outcome);
+	bridge.closeFn();
+});
+
+it("settles Refresh only from the exact owning renderer and rejects mismatched project identity", async () => {
+	const bridge = Effect.runSync(
+		createEditorMcpRequestBridgeFx({
+			writeDiagnosticRecordFx: () => Effect.void,
+		}),
+	);
+	const sender = makeSenderFn();
+	bridge.setOwnerFn(sender, "project");
+	const result = {
+		status: "refreshed" as const,
+		projectId: "project",
+		revision: 4,
+		itemCount: 2,
+		resourceCount: 3,
+	};
+	for (const projectId of [
+		"project",
+		"other",
+	]) {
+		const response = Effect.runPromiseExit(bridge.refreshProjectFx("project"));
+		await vi.waitFor(() =>
+			expect(sender.send).toHaveBeenCalledTimes(projectId === "project" ? 1 : 2),
+		);
+		const request = sender.send.mock.calls.at(-1)?.[1];
+		expect(request).toMatchObject({
+			kind: "refresh",
+			projectId: "project",
+		});
+		const respondFn = electron.listeners.get(SerakkiElectronApi.channels.editorMcpResponse);
+		if (!respondFn) throw new Error("Missing response listener.");
+		respondFn(
+			{
+				sender: makeSenderFn(),
+			},
+			{
+				id: request.id,
+				result,
+			},
+		);
+		let settled = false;
+		void response.then(() => {
+			settled = true;
+		});
+		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		expect(settled).toBe(false);
+		respondFn(
+			{
+				sender,
+			},
+			{
+				id: request.id,
+				result: {
+					...result,
+					projectId,
+				},
+			},
+		);
+		const exit = await response;
+		if (projectId === "project")
+			expect(exit).toMatchObject({
+				value: result,
+			});
+		else expect(exit._tag).toBe("Failure");
+	}
 	bridge.closeFn();
 });

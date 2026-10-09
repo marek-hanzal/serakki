@@ -14,6 +14,13 @@ import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 
 import { parseEditorProjectIpcRequestFx } from "./parseEditorProjectIpcRequestFx";
 
+const refreshProjectSchema = z
+	.object({
+		projectId: IdSchema,
+		allowProjectIdChange: z.boolean(),
+	})
+	.strict();
+
 const saveBuildVersionSchema = z
 	.object({
 		version: VersionPartsSchema,
@@ -132,6 +139,8 @@ export const createEditorProjectRequestParserFx = Effect.fn("createEditorProject
 				),
 			parseCreateProjectFx: (candidate: unknown) =>
 				parseEditorProjectIpcRequestFx("create-project", IdSchema, candidate),
+			parseRefreshProjectFx: (candidate: unknown) =>
+				parseEditorProjectIpcRequestFx("refresh-project", refreshProjectSchema, candidate),
 			parseProjectIdFx: (candidate: unknown) =>
 				parseEditorProjectIpcRequestFx("read-project", IdSchema, candidate),
 			parseDeleteProjectIdFx: (candidate: unknown) =>

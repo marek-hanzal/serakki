@@ -4,7 +4,8 @@ import { Cause, Effect, Exit, Scope } from "effect";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import { createElectronEditorMcpBoardBridgeFx } from "~/authoring-mcp/fx/createElectronEditorMcpBoardBridgeFx";
+import { createElectronEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createElectronEditorMcpRequestBridgeFx";
+import { refreshEditorProjectFx } from "~/authoring-session/fx/refreshEditorProjectFx";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
@@ -91,12 +92,29 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 				);
 				// Register after router creation in the host Scope: native producers stop before Board disposal.
 				yield* Effect.acquireRelease(
-					createElectronEditorMcpBoardBridgeFx({
+					createElectronEditorMcpRequestBridgeFx({
 						api: window.serakki.editorMcp,
 						owner: boardOwner,
 						router,
 						unsavedChanges: RendererRuntime.runSync(EditorUnsavedChanges),
 						writeAdmission: RendererRuntime.runSync(ProjectWriteAdmission),
+						refreshProjectFn: (projectId, options) =>
+							RendererRuntime.runPromise(
+								refreshEditorProjectFx({
+									projectId,
+									allowProjectIdChange: false,
+									isNavigationPendingFn: () => router.state.status === "pending",
+								}).pipe(
+									Effect.map((fresh) => ({
+										status: "refreshed" as const,
+										projectId: fresh.projectId,
+										revision: fresh.revision,
+										itemCount: fresh.config.itemById.size,
+										resourceCount: fresh.resources.length,
+									})),
+								),
+								options,
+							),
 						runEffectFn: (effect, options) =>
 							RendererRuntime.runPromise(effect, options),
 					}),

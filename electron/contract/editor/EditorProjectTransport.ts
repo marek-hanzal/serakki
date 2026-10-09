@@ -1,5 +1,10 @@
 /** Serializable editor transport contracts. Domain payloads stay unknown until each process validates them. */
 export namespace EditorProjectTransport {
+	export interface RefreshProjectRequest {
+		readonly projectId: string;
+		readonly allowProjectIdChange: boolean;
+	}
+
 	export interface BuildVersion {
 		readonly major: number;
 		readonly minor: number;

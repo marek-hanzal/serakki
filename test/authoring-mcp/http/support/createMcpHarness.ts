@@ -163,6 +163,7 @@ export const createMcpHarness = async (
 	writeMcpLogFx?: createEditorMcpOwnershipFx.Props["writeMcpLogFx"],
 	boardCommandFx: createEditorMcpOwnershipFx.Props["boardCommandFx"] = () =>
 		Effect.fail(new Error("Board is unavailable in this harness.")),
+	refreshProjectFx?: createEditorMcpOwnershipFx.Props["refreshProjectFx"],
 ): Promise<McpHarness> => {
 	const repository = await createProjectRepository();
 	const host = await createMcpHost();
@@ -172,6 +173,7 @@ export const createMcpHarness = async (
 		createEditorMcpOwnershipFx({
 			port,
 			boardCommandFx,
+			refreshProjectFx,
 			writeMcpLogFx,
 			editor: {
 				type: "ready",

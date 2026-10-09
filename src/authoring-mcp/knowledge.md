@@ -4,7 +4,7 @@ Read a complete topic or selected line ranges. This overview is the default for 
 
 | Call | When to read it |
 | --- | --- |
-| `knowledge({ topic: "authoring" })` | Saved Item patches, batch Line edits, Template cells, Notes and Artwork. Includes guarded write examples. |
+| `knowledge({ topic: "authoring" })` | Saved Item patches, batch Line edits, Template cells, Notes, resource deletion and external-file Refresh. Includes guarded write examples. |
 | `knowledge({ topic: "gameplay" })` | Engine primitives and concrete payloads: weighted movement, directional Merges, containers, remote markers and self-retiring interval Lines. |
 | `knowledge({ topic: "patterns" })` | Designing combined systems: routes, economies, puzzles, combat and environmental consequences; graph discovery. |
 | `knowledge({ topic: "board" })` | Running and proving behavior on the live Board: navigation, instance identities, queue dispatch, adaptive fixtures and failure recovery. |
@@ -31,6 +31,7 @@ Lines are numbered from 1; both bounds are inclusive. Search recommends complete
 - Add `pointer: "/properties/input/items"` to read only that part of the original schema before expansion. Pointer lookup does not follow `$ref`; fragments omit parent constraints. Read the original schema for complete admission rules.
 - `schema`, `item_read` and `template_read` require `format: "text" | "json"`. JSON format and tools ending in `_json` return one compact JSON document in a text block, with string values preserved; text format returns a concise overview. `audio_collection` requires `type: "music" | "sfx"`. Other readers return formatted text. Mutations report saved identities and revision/timestamp. Large create/edit inputs are JSON strings in `input`; Board and Note arguments are direct objects.
 - Read before replacing structured fields. Supply the current project revision for saved project mutations and the exact `updatedAtMs` for Notes. Stale guards require a new read and reconsideration, not replay of the old replacement.
+- Use `delete_resource({ resourceUid, revision })` for canonical resource deletion. After completed external file edits, `refresh_project({})` rereads disk, discards unsaved drafts and resets Board even at the same revision; keep project `meta.id` unchanged and reread identities afterward.
 - Saved authoring writes refresh an existing Board and reset its runtime; Notes do not. Board commands operate on ephemeral runtime and open Board automatically. Queue admission is not completion: advance Tick and inspect typed step results.
 - An authored relationship proves a possibility, not runtime feasibility. Account for Board capacity, Rules, material ownership, movement and return routes; prove the intended interaction on Board.
 - Design from the requested theme and player decisions. Cookbook examples demonstrate engine primitives, rather than prescribing Serakki's content for another game.

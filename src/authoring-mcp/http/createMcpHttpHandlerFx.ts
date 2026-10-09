@@ -1,3 +1,4 @@
+import type { ProjectRefreshResultSchema } from "~/authoring-mcp/schema/ProjectRefreshResultSchema";
 import { createMcpDiagnosticHandlerFx } from "./createMcpDiagnosticHandlerFx";
 import { readArtworkPreviewFx } from "../fx/readArtworkPreviewFx";
 import { readArtworkAtlasFx } from "../fx/readArtworkAtlasFx";
@@ -48,6 +49,9 @@ export namespace createMcpHttpHandlerFx {
 			record: createMcpDiagnosticHandlerFx.Record,
 		) => Effect.Effect<void, unknown, never>;
 		readonly editor: EditorProjectServiceOwnership;
+		readonly refreshProjectFx?: (
+			projectId: string,
+		) => Effect.Effect<ProjectRefreshResultSchema.Type, unknown, never>;
 		readonly boardCommandFx: (
 			projectId: string,
 			commands: BoardCommandSchema.Type["commands"],
@@ -197,6 +201,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 	writeMcpLogFx,
 	editor,
 	boardCommandFx,
+	refreshProjectFx,
 	notifyProjectChangedFn,
 	readProjectContextFn,
 	runPromiseFn,
@@ -269,6 +274,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 		if (editor.type === "unavailable") return yield* Effect.fail(new Error(editor.message));
 		const factory = yield* createServerFx({
 			boardCommandFx,
+			refreshProjectFx,
 			writeDownloadDiagnosticFx:
 				writeMcpLogFx === undefined
 					? undefined

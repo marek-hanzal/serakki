@@ -338,6 +338,16 @@ describe("filesystem Editor project lifecycle", () => {
 				}),
 			},
 		]);
+		const rejected = await Effect.runPromise(
+			repository
+				.refreshProjectFx(opened.projectId, {
+					allowProjectIdChange: false,
+				})
+				.pipe(Effect.flip),
+		);
+		expect(rejected.operation).toBe("refresh-project");
+		expect(await Effect.runPromise(repository.readProjectFx(opened.projectId))).toEqual(opened);
+		expect(await Effect.runPromise(repository.readProjectFx("renamed-project"))).toBeNull();
 		const refreshed = await Effect.runPromise(repository.refreshProjectFx(opened.projectId));
 		expect(refreshed.projectId).toBe("renamed-project");
 		expect(refreshed.title).toBe("Changed outside the Editor");

@@ -19,6 +19,7 @@ export namespace refreshEditorProjectFx {
 	export interface Props {
 		readonly isNavigationPendingFn: () => boolean;
 		readonly projectId: string;
+		readonly allowProjectIdChange?: boolean;
 	}
 }
 
@@ -31,6 +32,7 @@ const acquireProjectRefreshFx = (isNavigationPendingFn: () => boolean) =>
 export const refreshEditorProjectFx = Effect.fn("refreshEditorProjectFx")(function* ({
 	isNavigationPendingFn,
 	projectId,
+	allowProjectIdChange = true,
 }: refreshEditorProjectFx.Props) {
 	const refreshProjectFx = Option.getOrUndefined(
 		yield* Effect.serviceOption(EditorProjectHost),
@@ -67,7 +69,9 @@ export const refreshEditorProjectFx = Effect.fn("refreshEditorProjectFx")(functi
 						stage = "release-board";
 						yield* releaseCurrentEditorBoardGameFx;
 						stage = "read-disk";
-						const fresh = yield* refreshProjectFx(projectId).pipe(
+						const fresh = yield* refreshProjectFx(projectId, {
+							allowProjectIdChange,
+						}).pipe(
 							Effect.tapError(() =>
 								current === undefined
 									? Effect.void

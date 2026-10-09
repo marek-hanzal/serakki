@@ -1,3 +1,4 @@
+import type { ProjectRefreshResultSchema } from "~/authoring-mcp/schema/ProjectRefreshResultSchema";
 import type { createMcpDiagnosticHandlerFx } from "../http/createMcpDiagnosticHandlerFx";
 import { Effect, Exit, FiberSet, Scope } from "effect";
 
@@ -22,6 +23,9 @@ export namespace createFilesystemEditorMcpOwnershipFx {
 		readonly notifyOverviewChangedFn: (overview: EditorMcpOverviewSchema.Type) => void;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly root: string;
+		readonly refreshProjectFx?: (
+			projectId: string,
+		) => Effect.Effect<ProjectRefreshResultSchema.Type, unknown, never>;
 		readonly boardCommandFx: (
 			projectId: string,
 			commands: BoardCommandSchema.Type["commands"],
@@ -40,6 +44,7 @@ export const createFilesystemEditorMcpOwnershipFx = Effect.fn(
 	notifyProjectChangedFn,
 	root,
 	boardCommandFx,
+	refreshProjectFx,
 }: createFilesystemEditorMcpOwnershipFx.Props) {
 	const callbackScope = yield* Scope.make();
 	return yield* Effect.gen(function* () {
@@ -60,6 +65,7 @@ export const createFilesystemEditorMcpOwnershipFx = Effect.fn(
 			runPromiseFn,
 			storage,
 			boardCommandFx,
+			refreshProjectFx,
 			tunnel,
 		});
 		const closeCallbacksFx = Scope.close(callbackScope, Exit.void);

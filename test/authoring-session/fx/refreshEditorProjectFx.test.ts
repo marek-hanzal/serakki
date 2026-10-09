@@ -43,9 +43,10 @@ const project = {
 };
 
 const runRefresh = async (
-	mode: "failure" | "renamed" | "same" | "unavailable" = "same",
+	mode: "failure" | "renamed" | "same" | "unchanged" | "unavailable" = "same",
 	writeAdmission: ProjectWriteAdmissionService = Effect.runSync(createProjectWriteAdmissionFx),
 	recoveryCause?: Cause.Cause<unknown>,
+	allowProjectIdChange = true,
 ) => {
 	const events: string[] = [];
 	const registry = AtomRegistry.make();
@@ -87,11 +88,11 @@ const runRefresh = async (
 	vi.stubGlobal("window", {
 		serakki: {
 			editor: {
-				refreshProjectFn: async (): Promise<
-					EditorProjectTransport.Result<EditorProjectTransport.Project>
-				> => {
+				refreshProjectFn: async (
+					request: EditorProjectTransport.RefreshProjectRequest,
+				): Promise<EditorProjectTransport.Result<EditorProjectTransport.Project>> => {
 					events.push("refresh");
-					if (mode === "failure")
+					if (mode === "failure" || (mode === "renamed" && !request.allowProjectIdChange))
 						return {
 							type: "failure",
 							error: {
@@ -104,8 +105,8 @@ const runRefresh = async (
 						value: {
 							...serializeProjectFn(project),
 							projectId: mode === "renamed" ? "project-two" : project.projectId,
-							updatedAtMs: 7,
-							revision: 7,
+							updatedAtMs: mode === "unchanged" ? 9 : 7,
+							revision: mode === "unchanged" ? 9 : 7,
 						},
 					};
 				},
@@ -146,6 +147,7 @@ const runRefresh = async (
 			refreshEditorProjectFx({
 				isNavigationPendingFn: () => false,
 				projectId: project.projectId,
+				allowProjectIdChange,
 			})
 				.pipe(
 					Effect.provideService(
@@ -203,6 +205,21 @@ describe("refreshEditorProjectFx", () => {
 		expect(result.replacementEpoch).toBe(1);
 	});
 
+	it("replaces drafts, Board and UI projections even when the disk revision is unchanged", async () => {
+		const result = await runRefresh("unchanged");
+		expect(Exit.isSuccess(result.exit)).toBe(true);
+		expect(result.events).toEqual([
+			"idle",
+			"board-release",
+			"refresh",
+			"discard",
+			"board-publish-9",
+			"board-sync-9",
+		]);
+		expect(result.published?.revision).toBe(project.revision);
+		expect(result.replacementEpoch).toBe(1);
+	});
+
 	it("returns a renamed project for route replacement without publishing under the old ID", async () => {
 		const result = await runRefresh("renamed");
 		expect(Exit.isSuccess(result.exit)).toBe(true);
@@ -213,6 +230,20 @@ describe("refreshEditorProjectFx", () => {
 			"refresh",
 			"discard",
 		]);
+		expect(result.published?.revision).toBe(9);
+		expect(result.replacementEpoch).toBe(0);
+	});
+
+	it("preserves drafts and the mounted project when MCP refuses an external identity change", async () => {
+		const result = await runRefresh("renamed", undefined, undefined, false);
+		expect(Exit.isFailure(result.exit)).toBe(true);
+		expect(result.events).toEqual([
+			"idle",
+			"board-release",
+			"refresh",
+			"board-sync-9",
+		]);
+		expect(result.published?.projectId).toBe(project.projectId);
 		expect(result.published?.revision).toBe(9);
 		expect(result.replacementEpoch).toBe(0);
 	});

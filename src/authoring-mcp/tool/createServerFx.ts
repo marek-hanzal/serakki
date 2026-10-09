@@ -1,8 +1,10 @@
+import type { ProjectRefreshResultSchema } from "~/authoring-mcp/schema/ProjectRefreshResultSchema";
 import { createCatalogInputSchemaFn } from "./createCatalogInputSchemaFn";
 import { BoardCommandRequestFailureSchema } from "~/editor-board/schema/BoardCommandRequestFailureSchema";
 import { BoardCommandStepSchema } from "~/editor-board/schema/BoardCommandStepSchema";
 import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { EditorToolAnnotations } from "./EditorToolAnnotations";
 import { registerGraphToolsFn } from "./registerGraphToolsFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
@@ -77,6 +79,24 @@ const ArtworkPreviewInputSchema = z
 		title: "Artwork preview tool input",
 		description: "One existing Artwork resource in the currently open project.",
 	});
+
+const DeleteResourceInputSchema = z
+	.object({
+		resourceUid: IdSchema.describe("Exact Artwork, Image, Music or SFX resource UID."),
+		revision: NonNegativeIntegerSchema.describe("Current project revision from discovery."),
+	})
+	.strict()
+	.meta({
+		$id: "urn:serakki:schema:mcp:delete-resource-input",
+		title: "Delete resource input",
+		description: "Delete one discovered resource at the exact authoring revision.",
+	});
+
+const RefreshProjectInputSchema = z.object({}).strict().meta({
+	$id: "urn:serakki:schema:mcp:refresh-project-input",
+	title: "Refresh project input",
+	description: "Refresh the current Editor project from disk.",
+});
 
 const RenameArtworkInputSchema = z
 	.object({
@@ -459,6 +479,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 		readPreviewOriginFn,
 		repository,
 		boardCommandFx,
+		refreshProjectFx,
 		writeDownloadDiagnosticFx,
 		runPromiseFn: runCallbackFn,
 	}: {
@@ -481,6 +502,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 		};
 		readonly readPreviewOriginFn: (requestInfo: Request | undefined) => string | undefined;
 		readonly repository: OwnedEditorProjectRepository;
+		readonly refreshProjectFx?: (
+			projectId: string,
+		) => Effect.Effect<ProjectRefreshResultSchema.Type, unknown, never>;
 		readonly boardCommandFx: (
 			projectId: string,
 			commands: BoardCommandSchema.Type["commands"],
@@ -1166,6 +1190,75 @@ export const createServerFx = Effect.fn("createServerFx")(
 						inputSchema: createCatalogInputSchemaFn(ProjectInputSchema),
 					},
 					async () => runToolFn(readProjectFx().pipe(Effect.map(readProjectTextFn))),
+				);
+				server.registerTool(
+					"refresh_project",
+					{
+						annotations: EditorToolAnnotations.replace,
+						description:
+							"Reload the open Editor project from disk after completed external file edits. Uses Editor Refresh: discards unsaved drafts, clears save errors and resets Board runtime even if disk revision is unchanged. Does not write source or merge conflicts. Preserve project meta.id. Navigation/replacement, changed project ID, unavailable renderer or invalid source reject. Reread project/items/resources afterward. See knowledge authoring.",
+						inputSchema: createCatalogInputSchemaFn(RefreshProjectInputSchema),
+					},
+					async () =>
+						runToolFn(
+							Effect.gen(function* () {
+								const projectId =
+									yield* readCurrentProjectIdFx(readProjectContextFn);
+								if (refreshProjectFx === undefined)
+									return yield* Effect.fail(
+										new Error("Editor Refresh is unavailable in this host."),
+									);
+								const result = yield* refreshProjectFx(projectId);
+								return [
+									"Refreshed project from disk.",
+									`Project ID: ${result.projectId}`,
+									`Revision: ${result.revision}`,
+									`Items: ${result.itemCount}`,
+									`Resources: ${result.resourceCount}`,
+									"Unsaved drafts discarded; Board runtime reset. Read fresh identities and revision before continuing.",
+								].join("\n");
+							}),
+						),
+				);
+				server.registerTool(
+					"delete_resource",
+					{
+						annotations: EditorToolAnnotations.guardedReplace,
+						description:
+							"Delete one exact Artwork, Image, Music or SFX resource and its sidecar at the current project revision. Artwork/Image usages block deletion; Music assignments/playlist entries and SFX event assignments are removed automatically, and Note links are reconciled. Missing IDs or stale revision reject. Publishes the saved revision and resets existing Board runtime. See knowledge authoring.",
+						inputSchema: createCatalogInputSchemaFn(DeleteResourceInputSchema),
+					},
+					async ({ resourceUid, revision }) =>
+						runToolFn(
+							Effect.gen(function* () {
+								const project = yield* readProjectFx();
+								const resource = project.resources.find(
+									({ uid }) => uid === resourceUid,
+								);
+								if (resource === undefined)
+									return yield* Effect.fail(
+										new ProjectRepositoryError({
+											operation: "delete-resource",
+											message: `Resource ${resourceUid} does not exist in the open project.`,
+										}),
+									);
+								const saved = yield* repository.deleteResourceFx({
+									projectId: project.projectId,
+									expectedRevision: revision,
+									resourceUid,
+								});
+								yield* notifyProjectChangedFx(
+									notifyProjectChangedFn,
+									project.projectId,
+								);
+								return [
+									"Deleted resource.",
+									`Resource UID: ${resourceUid}`,
+									`Type: ${resource.type}`,
+									`Revision: ${saved.revision}`,
+								].join("\n");
+							}),
+						),
 				);
 				server.registerTool(
 					"item_collection",

@@ -27,7 +27,7 @@ import type { EditorProjectServiceOwnership } from "~/project-authoring/service/
 import { registerEditorMcpPreferencesIpcFx } from "./editor-mcp/ipc/registerEditorMcpPreferencesIpcFx";
 import { createFilesystemEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createFilesystemEditorMcpOwnershipFx";
 import { installMcpApiHandlerFx } from "~/authoring-mcp/http/McpApiHandler";
-import { createEditorBoardMcpBridgeFx } from "./editor-mcp/fx/createEditorBoardMcpBridgeFx";
+import { createEditorMcpRequestBridgeFx } from "./editor-mcp/fx/createEditorMcpRequestBridgeFx";
 import { registerEditorProjectIpcFx } from "./editor-project/ipc/registerEditorProjectIpcFx";
 import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
 import { createInstallationFx } from "./cli/createInstallationFx";
@@ -249,12 +249,13 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 				: undefined,
 	});
 	yield* Effect.sync(() => app.once("will-quit", localServer.closeFn));
-	const boardMcpBridge = yield* createEditorBoardMcpBridgeFx({
+	const mcpRequestBridge = yield* createEditorMcpRequestBridgeFx({
 		writeDiagnosticRecordFx: diagnostics.writeFx,
 	});
 	const editorMcpOwnership = yield* createFilesystemEditorMcpOwnershipFx({
 		port: localServer.port,
-		boardCommandFx: boardMcpBridge.runFx,
+		boardCommandFx: mcpRequestBridge.runFx,
+		refreshProjectFx: mcpRequestBridge.refreshProjectFx,
 		writeMcpLogFx: diagnostics.writeEditorMcpFx,
 		editor: editorProjectServiceOwnership,
 		notifyOverviewChangedFn: (overview) => {
@@ -278,7 +279,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	});
 	yield* Effect.sync(() => app.once("will-quit", uninstallMcpApiHandlerFn));
 	yield* Effect.sync(() => app.once("will-quit", editorMcpOwnership.closeSyncFn));
-	yield* Effect.sync(() => app.once("will-quit", boardMcpBridge.closeFn));
+	yield* Effect.sync(() => app.once("will-quit", mcpRequestBridge.closeFn));
 	const windowModeControllerOwnership = yield* createWindowModeControllerOwnershipFx();
 	yield* Effect.sync(() => {
 		nativeTheme.themeSource = "dark";
@@ -401,7 +402,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	yield* registerEditorMcpPreferencesIpcFx({
 		trustedRenderer,
 		ownership: editorMcpOwnership,
-		boardMcpBridge,
+		mcpRequestBridge,
 	});
 	yield* registerCliIpcFx({
 		completion: cliCompletion,

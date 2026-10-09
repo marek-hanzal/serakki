@@ -6,24 +6,21 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 
 import {
-	createElectronEditorMcpBoardBridgeFx,
-	type EditorMcpBoardBridge,
-} from "~/authoring-mcp/fx/createElectronEditorMcpBoardBridgeFx";
+	createElectronEditorMcpRequestBridgeFx,
+	type EditorMcpRequestBridge,
+} from "~/authoring-mcp/fx/createElectronEditorMcpRequestBridgeFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createFixture } from "./useEditorNavigationBlocker.test/fixture";
 
-const bridges: EditorMcpBoardBridge[] = [];
+const bridges: EditorMcpRequestBridge[] = [];
 afterEach(async () => {
 	for (const bridge of bridges.splice(0)) await Effect.runPromise(bridge.shutdownFx);
 });
 
 const createBridge = async () => {
 	const fixture = await createFixture();
-	const respondBoardCommandFn =
-		vi.fn<SerakkiElectronApi.Api["editorMcp"]["respondBoardCommandFn"]>();
-	let requestFn:
-		| Parameters<SerakkiElectronApi.Api["editorMcp"]["onBoardCommandFn"]>[0]
-		| undefined;
+	const respondRequestFn = vi.fn<SerakkiElectronApi.Api["editorMcp"]["respondRequestFn"]>();
+	let requestFn: Parameters<SerakkiElectronApi.Api["editorMcp"]["onRequestFn"]>[0] | undefined;
 	const runCommandsFx = vi.fn(() =>
 		Effect.succeed({
 			status: "success" as const,
@@ -33,14 +30,17 @@ const createBridge = async () => {
 		}),
 	);
 	const bridge = await Effect.runPromise(
-		createElectronEditorMcpBoardBridgeFx({
+		createElectronEditorMcpRequestBridgeFx({
+			refreshProjectFn: async () => {
+				throw new Error("Unexpected Refresh in Board-only fixture.");
+			},
 			api: {
-				onBoardCommandFn: (listenerFn) => {
+				onRequestFn: (listenerFn) => {
 					requestFn = listenerFn;
 					return () => undefined;
 				},
-				onBoardCommandCancelFn: () => () => undefined,
-				respondBoardCommandFn,
+				onRequestCancelFn: () => () => undefined,
+				respondRequestFn,
 			},
 			owner: {
 				runCommandsFx,
@@ -57,7 +57,7 @@ const createBridge = async () => {
 	return {
 		...fixture,
 		runCommandsFx,
-		respondBoardCommandFn,
+		respondRequestFn,
 		sendFn,
 	};
 };
@@ -97,6 +97,7 @@ it("waits for a successful dirty-draft Save before opening Board and executing t
 	});
 	await act(async () =>
 		fixture.sendFn({
+			kind: "board",
 			id: "save",
 			projectId: fixture.project.projectId,
 			commands,
@@ -115,7 +116,7 @@ it("waits for a successful dirty-draft Save before opening Board and executing t
 		await decision;
 	});
 	await vi.waitFor(() =>
-		expect(fixture.respondBoardCommandFn).toHaveBeenCalledWith({
+		expect(fixture.respondRequestFn).toHaveBeenCalledWith({
 			id: "save",
 			result: {
 				status: "success",
@@ -142,6 +143,7 @@ it("reports cancelled dirty navigation without running any Board command", async
 	});
 	await act(async () =>
 		fixture.sendFn({
+			kind: "board",
 			id: "cancel",
 			projectId: fixture.project.projectId,
 			commands,
@@ -152,7 +154,7 @@ it("reports cancelled dirty navigation without running any Board command", async
 		await fixture.unsaved.decideFn("cancel");
 	});
 	await vi.waitFor(() =>
-		expect(fixture.respondBoardCommandFn).toHaveBeenCalledWith({
+		expect(fixture.respondRequestFn).toHaveBeenCalledWith({
 			id: "cancel",
 			result: {
 				status: "failed",
@@ -181,13 +183,14 @@ it("rejects replacement-blocked navigation and skips navigation when Board is al
 	try {
 		await act(async () =>
 			fixture.sendFn({
+				kind: "board",
 				id: "blocked",
 				projectId: fixture.project.projectId,
 				commands,
 			}),
 		);
 		await vi.waitFor(() =>
-			expect(fixture.respondBoardCommandFn).toHaveBeenCalledWith({
+			expect(fixture.respondRequestFn).toHaveBeenCalledWith({
 				id: "blocked",
 				result: {
 					status: "failed",
@@ -218,6 +221,7 @@ it("rejects replacement-blocked navigation and skips navigation when Board is al
 	const navigateFn = vi.spyOn(fixture.router, "navigate");
 	await act(async () =>
 		fixture.sendFn({
+			kind: "board",
 			id: "already",
 			projectId: fixture.project.projectId,
 			commands,

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { registerEditorMcpPreferencesIpcFx } from "~electron/main/editor-mcp/ipc/registerEditorMcpPreferencesIpcFx";
-import type { EditorBoardMcpBridge } from "~electron/main/editor-mcp/fx/createEditorBoardMcpBridgeFx";
+import type { EditorMcpRequestBridge } from "~electron/main/editor-mcp/fx/createEditorMcpRequestBridgeFx";
 import {
 	createEvent,
 	createOwnership,
@@ -48,7 +48,8 @@ const invoke = (event: IpcMainInvokeEvent, channel: string, candidate?: unknown)
 
 afterEach(() => electron.reset());
 
-const boardMcpBridge: EditorBoardMcpBridge = {
+const mcpRequestBridge: EditorMcpRequestBridge = {
+	refreshProjectFx: () => Effect.die("Unexpected Refresh."),
 	setOwnerFn: () => undefined,
 	clearOwnerFn: () => undefined,
 	runFx: () =>
@@ -67,7 +68,7 @@ describe("registerEditorMcpPreferencesIpcFx", () => {
 		const { event } = createEvent();
 		Effect.runSync(
 			registerEditorMcpPreferencesIpcFx({
-				boardMcpBridge,
+				mcpRequestBridge,
 				trustedRenderer: createTrustedRenderer(),
 				ownership,
 			}),
@@ -109,7 +110,7 @@ describe("registerEditorMcpPreferencesIpcFx", () => {
 		const { event, sender } = createEvent();
 		Effect.runSync(
 			registerEditorMcpPreferencesIpcFx({
-				boardMcpBridge,
+				mcpRequestBridge,
 				trustedRenderer: createTrustedRenderer(),
 				ownership,
 			}),
@@ -160,7 +161,7 @@ describe("registerEditorMcpPreferencesIpcFx", () => {
 		const { event } = createEvent();
 		Effect.runSync(
 			registerEditorMcpPreferencesIpcFx({
-				boardMcpBridge,
+				mcpRequestBridge,
 				trustedRenderer: createTrustedRenderer(false),
 				ownership,
 			}),

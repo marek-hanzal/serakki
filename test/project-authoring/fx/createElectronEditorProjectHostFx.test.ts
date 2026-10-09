@@ -56,7 +56,17 @@ describe("createElectronEditorProjectHostFx", () => {
 			// biome-ignore lint/nursery/noUnsafeTypeAssertion: A malformed native reply exercises runtime payload admission.
 		} as never);
 		const host = Effect.runSync(createElectronEditorProjectHostFx(() => api));
-		const error = await Effect.runPromise(Effect.flip(host.refreshProjectFx("project-one")));
+		const error = await Effect.runPromise(
+			Effect.flip(
+				host.refreshProjectFx("project-one", {
+					allowProjectIdChange: false,
+				}),
+			),
+		);
+		expect(api.refreshProjectFn).toHaveBeenCalledExactlyOnceWith({
+			projectId: "project-one",
+			allowProjectIdChange: false,
+		});
 		expect(error).toMatchObject({
 			operation: "refresh-project",
 			message: "The editor project refresh response is invalid.",

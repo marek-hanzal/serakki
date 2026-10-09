@@ -3,7 +3,7 @@
 import { Cause, Effect, Exit, ManagedRuntime, Scope } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
-import { createElectronEditorMcpBoardBridgeFx } from "~/authoring-mcp/fx/createElectronEditorMcpBoardBridgeFx";
+import { createElectronEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createElectronEditorMcpRequestBridgeFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
@@ -76,7 +76,10 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 const startBridgeFx = Effect.gen(function* () {
 	const owner = yield* EditorBoardGameResource;
 	return yield* Effect.acquireRelease(
-		createElectronEditorMcpBoardBridgeFx({
+		createElectronEditorMcpRequestBridgeFx({
+			refreshProjectFn: async () => {
+				throw new Error("Unexpected Refresh in Board-only fixture.");
+			},
 			api: window.serakki.editorMcp,
 			owner,
 			unsavedChanges: {
@@ -125,25 +128,23 @@ it("retains the entire Board shutdown Cause as the Scope defect while clearing U
 });
 
 it("shares admission and closes native producers and requests before its one shared Board owner", async () => {
-	let requestFn:
-		| Parameters<SerakkiElectronApi.Api["editorMcp"]["onBoardCommandFn"]>[0]
-		| undefined;
+	let requestFn: Parameters<SerakkiElectronApi.Api["editorMcp"]["onRequestFn"]>[0] | undefined;
 	const buildProjectFn = vi.fn();
 	vi.stubGlobal("serakki", {
 		editor: {
 			buildProjectFn,
 		},
 		editorMcp: {
-			onBoardCommandFn: (listener: NonNullable<typeof requestFn>) => {
+			onRequestFn: (listener: NonNullable<typeof requestFn>) => {
 				requestFn = listener;
 				return () => {
 					lifecycle.events.push("request-stream-closed");
 				};
 			},
-			onBoardCommandCancelFn: () => () => {
+			onRequestCancelFn: () => () => {
 				lifecycle.events.push("cancel-stream-closed");
 			},
-			respondBoardCommandFn: vi.fn(),
+			respondRequestFn: vi.fn(),
 		},
 	});
 	const runtime = ManagedRuntime.make(ElectronRendererLayer);
@@ -173,6 +174,7 @@ it("shares admission and closes native producers and requests before its one sha
 		expect(buildProjectFn).not.toHaveBeenCalled();
 		if (requestFn === undefined) throw new Error("Native stream missing.");
 		requestFn({
+			kind: "board",
 			id: "active",
 			projectId: "project",
 			commands: [],
@@ -195,13 +197,13 @@ it("shares admission and closes native producers and requests before its one sha
 it("rolls back a partly registered native bridge and releases the shared Board exactly once", async () => {
 	vi.stubGlobal("serakki", {
 		editorMcp: {
-			onBoardCommandFn: () => () => {
+			onRequestFn: () => () => {
 				lifecycle.events.push("request-stream-closed");
 			},
-			onBoardCommandCancelFn: () => {
+			onRequestCancelFn: () => {
 				throw new Error("Cancel subscription failed.");
 			},
-			respondBoardCommandFn: vi.fn(),
+			respondRequestFn: vi.fn(),
 		},
 	});
 	const runtime = ManagedRuntime.make(ElectronRendererLayer);

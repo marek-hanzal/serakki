@@ -55,6 +55,7 @@ interface LifecycleOperations {
 	) => Effect.Effect<string | null, ProjectRepositoryError, never>;
 	readonly refreshProjectFx: (
 		projectId: string,
+		options?: ProjectRepository.RefreshProjectOptions,
 	) => Effect.Effect<Project, ProjectRepositoryError, never>;
 }
 
@@ -558,7 +559,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 	const readProjectRootFx: LifecycleOperations["readProjectRootFx"] = (projectId) =>
 		operations.withPermits(1)(Effect.sync(() => states.get(projectId)?.paths.root ?? null));
 
-	const refreshProjectFx: LifecycleOperations["refreshProjectFx"] = (projectId) =>
+	const refreshProjectFx: LifecycleOperations["refreshProjectFx"] = (projectId, options) =>
 		operations.withPermits(1)(
 			Effect.gen(function* () {
 				const current = states.get(projectId);
@@ -567,6 +568,16 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 						errorFn("refresh-project", `Editor project ${projectId} does not exist.`),
 					);
 				const refreshed = yield* materializeFx(current.catalog);
+				if (
+					options?.allowProjectIdChange === false &&
+					refreshed.project.projectId !== projectId
+				)
+					return yield* Effect.fail(
+						errorFn(
+							"refresh-project",
+							"This Refresh requires the project meta.id to remain unchanged.",
+						),
+					);
 				if (
 					refreshed.project.projectId !== projectId &&
 					states.has(refreshed.project.projectId)

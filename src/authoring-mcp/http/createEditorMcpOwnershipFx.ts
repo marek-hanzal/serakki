@@ -1,3 +1,4 @@
+import type { ProjectRefreshResultSchema } from "~/authoring-mcp/schema/ProjectRefreshResultSchema";
 import type { createMcpDiagnosticHandlerFx } from "./createMcpDiagnosticHandlerFx";
 import { Effect, Exit, Semaphore } from "effect";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -45,6 +46,9 @@ export namespace createEditorMcpOwnershipFx {
 			record: createMcpDiagnosticHandlerFx.Record,
 		) => Effect.Effect<void, unknown, never>;
 		readonly editor: EditorProjectServiceOwnership;
+		readonly refreshProjectFx?: (
+			projectId: string,
+		) => Effect.Effect<ProjectRefreshResultSchema.Type, unknown, never>;
 		readonly boardCommandFx: (
 			projectId: string,
 			commands: BoardCommandSchema.Type["commands"],
@@ -66,6 +70,7 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 	writeMcpLogFx,
 	editor,
 	boardCommandFx,
+	refreshProjectFx,
 	notifyOverviewChangedFn,
 	notifyProjectChangedFn,
 	storage,
@@ -92,6 +97,7 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 		writeMcpLogFx,
 		editor,
 		boardCommandFx,
+		refreshProjectFx,
 		notifyProjectChangedFn,
 		readProjectContextFn: () => projectContext,
 		runPromiseFn,

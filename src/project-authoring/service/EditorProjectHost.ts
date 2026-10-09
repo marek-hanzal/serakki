@@ -1,3 +1,4 @@
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { Context, type Effect, type Scope } from "effect";
 
 import type { EditorProjectHostError } from "~/project-authoring/error/EditorProjectHostError";
@@ -18,6 +19,7 @@ export namespace EditorProjectHost {
 		readonly readServiceStatusFx?: Effect.Effect<ServiceStatus, EditorProjectHostError>;
 		readonly refreshProjectFx?: (
 			projectId: string,
+			options?: ProjectRepository.RefreshProjectOptions,
 		) => Effect.Effect<Project, ProjectRepositoryError>;
 		readonly subscribeProjectChangesFx?: (
 			listenerFn: (projectId: string) => void,

@@ -46,6 +46,8 @@ it.each([
 			"artwork_import",
 		]);
 		const replacements = new Set([
+			"refresh_project",
+			"delete_resource",
 			"board_command",
 			"edit_item",
 			"replace_item_line",
@@ -66,6 +68,7 @@ it.each([
 			"delete_note",
 		]);
 		const unguarded = new Set([
+			"refresh_project",
 			"board_command",
 			"create_item",
 			"create_note",

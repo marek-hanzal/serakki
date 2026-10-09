@@ -63,6 +63,7 @@ export interface OwnedEditorProjectRepository
 	) => Effect.Effect<string | null, ProjectRepositoryError, never>;
 	readonly refreshProjectFx: (
 		projectId: string,
+		options?: ProjectRepository.RefreshProjectOptions,
 	) => Effect.Effect<Project, ProjectRepositoryError, never>;
 }
 

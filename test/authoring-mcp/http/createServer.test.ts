@@ -61,6 +61,8 @@ describe("editor MCP server", () => {
 			"edit_template_cells",
 			"delete_template",
 			"project",
+			"refresh_project",
+			"delete_resource",
 			"item_collection",
 			"artwork_collection",
 			"rename_artwork",

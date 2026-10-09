@@ -7,12 +7,14 @@ import type { ProjectWriteAdmissionService } from "~/project-authoring/service/P
 
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
-import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 import { readProjectFx } from "~/project-authoring/fx/readProjectFx";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { EditorMcpRequestSchema } from "~/authoring-mcp/schema/EditorMcpRequestSchema";
+import type { EditorMcpResultSchema } from "~/authoring-mcp/schema/EditorMcpResultSchema";
+import type { ProjectRefreshResultSchema } from "~/authoring-mcp/schema/ProjectRefreshResultSchema";
 
 /** Native command producers must stop before their Editor Board authority shuts down. */
-export interface EditorMcpBoardBridge {
+export interface EditorMcpRequestBridge {
 	readonly shutdownFx: Effect.Effect<void>;
 }
 
@@ -34,28 +36,34 @@ interface BoardRouter {
 	}) => Promise<unknown>;
 }
 
-export namespace createElectronEditorMcpBoardBridgeFx {
+export namespace createElectronEditorMcpRequestBridgeFx {
 	export interface Props {
 		readonly api: Pick<
 			SerakkiElectronApi.Api["editorMcp"],
-			"onBoardCommandFn" | "respondBoardCommandFn" | "onBoardCommandCancelFn"
+			"onRequestFn" | "respondRequestFn" | "onRequestCancelFn"
 		>;
 		readonly owner: Pick<EditorBoardGameResource, "runCommandsFx">;
 		readonly router: BoardRouter;
 		readonly unsavedChanges: Pick<EditorUnsavedChangesService, "requestLeaveFn">;
 		readonly writeAdmission: Pick<ProjectWriteAdmissionService, "isNavigationBlockedFn">;
 		readonly runEffectFn: (
-			effect: Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, ProjectRepository>,
+			effect: Effect.Effect<EditorMcpResultSchema.Type, unknown, ProjectRepository>,
 			options: {
 				readonly signal: AbortSignal;
 			},
-		) => Promise<BoardCommandBatchResultSchema.Type>;
+		) => Promise<EditorMcpResultSchema.Type>;
+		readonly refreshProjectFn: (
+			projectId: string,
+			options: {
+				readonly signal: AbortSignal;
+			},
+		) => Promise<ProjectRefreshResultSchema.Type>;
 	}
 }
 
-/** Owns native Board request admission, cancellation and transport response settlement. */
-export const createElectronEditorMcpBoardBridgeFx = Effect.fn(
-	"createElectronEditorMcpBoardBridgeFx",
+/** Owns native Editor request admission, cancellation and transport response settlement. */
+export const createElectronEditorMcpRequestBridgeFx = Effect.fn(
+	"createElectronEditorMcpRequestBridgeFx",
 )(
 	({
 		api,
@@ -64,7 +72,8 @@ export const createElectronEditorMcpBoardBridgeFx = Effect.fn(
 		unsavedChanges,
 		writeAdmission,
 		runEffectFn,
-	}: createElectronEditorMcpBoardBridgeFx.Props) =>
+		refreshProjectFn,
+	}: createElectronEditorMcpRequestBridgeFx.Props) =>
 		Effect.gen(function* () {
 			const ownsProjectFn = (state: BoardRouter["state"], projectId: string) =>
 				state.matches.some(
@@ -96,7 +105,7 @@ export const createElectronEditorMcpBoardBridgeFx = Effect.fn(
 						);
 					return Effect.void;
 				});
-			const openBoardFx = Effect.fn("EditorMcpBoardBridge.openBoardFx")(function* (
+			const openBoardFx = Effect.fn("EditorMcpRequestBridge.openBoardFx")(function* (
 				projectId: string,
 			) {
 				yield* assertCurrentProjectFx(projectId);
@@ -145,12 +154,28 @@ export const createElectronEditorMcpBoardBridgeFx = Effect.fn(
 			});
 			const activeCommands = new Map<string, AbortController>();
 			const unsubscribeFn = yield* Effect.sync(() =>
-				api.onBoardCommandFn((request) => {
+				api.onRequestFn((candidate) => {
+					const request = candidate;
 					const controller = new AbortController();
 					let executionStarted = false;
 					activeCommands.set(request.id, controller);
 					void runEffectFn(
 						Effect.gen(function* () {
+							EditorMcpRequestSchema.parse(request);
+							if (request.kind === "refresh") {
+								yield* assertCurrentProjectFx(request.projectId);
+								executionStarted = true;
+								// Wait for the inner runtime to settle even when its disk/publish section defers interruption.
+								return yield* Effect.uninterruptible(
+									Effect.tryPromise({
+										try: () =>
+											refreshProjectFn(request.projectId, {
+												signal: controller.signal,
+											}),
+										catch: (cause) => cause,
+									}),
+								);
+							}
 							const input = BoardCommandSchema.parse({
 								commands: request.commands,
 							});
@@ -169,12 +194,12 @@ export const createElectronEditorMcpBoardBridgeFx = Effect.fn(
 					)
 						.then(
 							(result) =>
-								api.respondBoardCommandFn({
+								api.respondRequestFn({
 									id: request.id,
 									result,
 								}),
 							(cause) =>
-								api.respondBoardCommandFn({
+								api.respondRequestFn({
 									id: request.id,
 									result: {
 										status: "failed",
@@ -219,7 +244,7 @@ export const createElectronEditorMcpBoardBridgeFx = Effect.fn(
 				}),
 			);
 			const unsubscribeCancelFn = yield* Effect.sync(() =>
-				api.onBoardCommandCancelFn((id) => activeCommands.get(id)?.abort()),
+				api.onRequestCancelFn((id) => activeCommands.get(id)?.abort()),
 			).pipe(
 				Effect.onError(() =>
 					Effect.sync(() => {
@@ -234,6 +259,6 @@ export const createElectronEditorMcpBoardBridgeFx = Effect.fn(
 					unsubscribeCancelFn();
 					for (const command of activeCommands.values()) command.abort();
 				}),
-			} satisfies EditorMcpBoardBridge;
+			} satisfies EditorMcpRequestBridge;
 		}),
 );

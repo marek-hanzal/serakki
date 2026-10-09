@@ -1,3 +1,4 @@
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { Effect } from "effect";
 import { z } from "zod";
 
@@ -51,9 +52,18 @@ export const createElectronEditorProjectHostFx = (
 				}),
 			),
 		),
-		refreshProjectFx: (projectId) =>
+		refreshProjectFx: (
+			projectId,
+			options: ProjectRepository.RefreshProjectOptions = {
+				allowProjectIdChange: true,
+			},
+		) =>
 			invokeProjectTransportFx({
-				callFn: () => readApiFn().refreshProjectFn(projectId),
+				callFn: () =>
+					readApiFn().refreshProjectFn({
+						projectId,
+						allowProjectIdChange: options.allowProjectIdChange,
+					}),
 				operation: "refresh-project",
 				parseFn: (value) => ProjectPayloadSchema.parse(value),
 				requestMessage: "The editor project refresh request failed.",

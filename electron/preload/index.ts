@@ -14,10 +14,10 @@ const editorMcpOverviewListeners = new Set<
 	Parameters<SerakkiElectronApi.Api["editorMcp"]["onOverviewChangedFn"]>[0]
 >();
 const editorMcpBoardListeners = new Set<
-	Parameters<SerakkiElectronApi.Api["editorMcp"]["onBoardCommandFn"]>[0]
+	Parameters<SerakkiElectronApi.Api["editorMcp"]["onRequestFn"]>[0]
 >();
-const editorMcpBoardCancelListeners = new Set<
-	Parameters<SerakkiElectronApi.Api["editorMcp"]["onBoardCommandCancelFn"]>[0]
+const editorMcpCancelListeners = new Set<
+	Parameters<SerakkiElectronApi.Api["editorMcp"]["onRequestCancelFn"]>[0]
 >();
 const windowModeListeners = new Set<
 	Parameters<SerakkiElectronApi.Api["window"]["onModeChangedFn"]>[0]
@@ -62,11 +62,11 @@ ipcRenderer.on(SerakkiElectronApi.channels.editorMcpOverviewChanged, (_event, ov
 	for (const listenerFn of Array.from(editorMcpOverviewListeners)) listenerFn(overview);
 });
 
-ipcRenderer.on(SerakkiElectronApi.channels.editorMcpBoardRequest, (_event, request) => {
+ipcRenderer.on(SerakkiElectronApi.channels.editorMcpRequest, (_event, request) => {
 	for (const listenerFn of Array.from(editorMcpBoardListeners)) listenerFn(request);
 });
-ipcRenderer.on(SerakkiElectronApi.channels.editorMcpBoardCancel, (_event, id) => {
-	for (const listenerFn of Array.from(editorMcpBoardCancelListeners)) listenerFn(id);
+ipcRenderer.on(SerakkiElectronApi.channels.editorMcpCancel, (_event, id) => {
+	for (const listenerFn of Array.from(editorMcpCancelListeners)) listenerFn(id);
 });
 
 ipcRenderer.on(SerakkiElectronApi.channels.beforeClose, async () => {
@@ -172,8 +172,8 @@ const api: SerakkiElectronApi.Api = {
 			ipcRenderer.invoke(SerakkiElectronApi.channels.editorProjectOpenDirectory, root),
 		readProjectFn: (projectId) =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.editorProjectRead, projectId),
-		refreshProjectFn: (projectId) =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.editorProjectRefresh, projectId),
+		refreshProjectFn: (request) =>
+			ipcRenderer.invoke(SerakkiElectronApi.channels.editorProjectRefresh, request),
 		onProjectChangedFn: (listenerFn) => {
 			editorProjectChangedListeners.add(listenerFn);
 			return () => editorProjectChangedListeners.delete(listenerFn);
@@ -213,16 +213,16 @@ const api: SerakkiElectronApi.Api = {
 			ipcRenderer.invoke(SerakkiElectronApi.channels.editorMcpProjectContextSet, projectId),
 		clearProjectContextFn: (projectId) =>
 			ipcRenderer.invoke(SerakkiElectronApi.channels.editorMcpProjectContextClear, projectId),
-		onBoardCommandFn: (listenerFn) => {
+		onRequestFn: (listenerFn) => {
 			editorMcpBoardListeners.add(listenerFn);
 			return () => editorMcpBoardListeners.delete(listenerFn);
 		},
-		onBoardCommandCancelFn: (listenerFn) => {
-			editorMcpBoardCancelListeners.add(listenerFn);
-			return () => editorMcpBoardCancelListeners.delete(listenerFn);
+		onRequestCancelFn: (listenerFn) => {
+			editorMcpCancelListeners.add(listenerFn);
+			return () => editorMcpCancelListeners.delete(listenerFn);
 		},
-		respondBoardCommandFn: (response) =>
-			ipcRenderer.send(SerakkiElectronApi.channels.editorMcpBoardResponse, response),
+		respondRequestFn: (response) =>
+			ipcRenderer.send(SerakkiElectronApi.channels.editorMcpResponse, response),
 	},
 	serapack: {
 		listFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.serapackList),

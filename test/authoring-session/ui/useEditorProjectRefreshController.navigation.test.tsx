@@ -153,7 +153,10 @@ it("replaces only the refreshed project identity and retains the exact nested ro
 				});
 			});
 		});
-		expect(refreshFn).toHaveBeenCalledExactlyOnceWith(project.projectId);
+		expect(refreshFn).toHaveBeenCalledExactlyOnceWith({
+			projectId: project.projectId,
+			allowProjectIdChange: true,
+		});
 		expect(router.state.matches.at(-1)?.routeId).toBe(leafRoute.id);
 		expect(router.state.location.search).toEqual(search);
 		expect(router.state.location.hash).toBe(initialHash);
