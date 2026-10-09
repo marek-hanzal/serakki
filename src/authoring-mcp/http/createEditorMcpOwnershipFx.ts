@@ -58,6 +58,9 @@ export namespace createEditorMcpOwnershipFx {
 		readonly storage: McpStorage;
 		readonly runPromiseFn: <Value, Error>(
 			effect: Effect.Effect<Value, Error, never>,
+			options?: {
+				readonly signal: AbortSignal;
+			},
 		) => Promise<Value>;
 		readonly tunnel: McpTunnel;
 	}

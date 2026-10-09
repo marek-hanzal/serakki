@@ -513,6 +513,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 
 		readonly runPromiseFn: <Value, Error>(
 			effect: Effect.Effect<Value, Error, never>,
+			options?: {
+				readonly signal: AbortSignal;
+			},
 		) => Promise<Value>;
 	}) =>
 		Effect.gen(function* () {
@@ -525,7 +528,21 @@ export const createServerFx = Effect.fn("createServerFx")(
 			);
 			const runPromiseFn = <Value, Error>(
 				effect: Effect.Effect<Value, Error, ProjectRepository>,
-			) => runCallbackFn(effect.pipe(Effect.provideContext(callbackContext)));
+				signal?: AbortSignal,
+			) =>
+				runCallbackFn(
+					// Effect can evaluate synchronous work before its runtime checks RunOptions.signal.
+					Effect.suspend(() =>
+						signal?.aborted
+							? Effect.interrupt
+							: effect.pipe(Effect.provideContext(callbackContext)),
+					),
+					signal === undefined
+						? undefined
+						: {
+								signal,
+							},
+				);
 			// Schemas are statically registered by the imported tool owners. Capture once
 			// per listener factory, not per request/server or across listener lifetimes.
 			const schemas = yield* Effect.try({
@@ -628,17 +645,19 @@ export const createServerFx = Effect.fn("createServerFx")(
 			const createServerFn = (requestOrigin: string | undefined) => {
 				const runToolFn = async (
 					effect: Effect.Effect<string, unknown, ProjectRepository>,
+					signal?: AbortSignal,
 				) => {
 					try {
 						return {
 							content: [
 								{
 									type: "text" as const,
-									text: await runPromiseFn(effect),
+									text: await runPromiseFn(effect, signal),
 								},
 							],
 						};
 					} catch (cause) {
+						if (signal?.aborted) throw cause;
 						return {
 							isError: true,
 							content: [
@@ -668,7 +687,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						description: `Run ordered commands on the ephemeral Board; opens the current project's Board and waits for draft Save/Discard/Cancel admission. Use Manual mode for mutations/Tick and unique command IDs. reset restarts runtime; remove_item destroys owned Inventories and contents; cancel_job does not refund consumed material. Failure stops later steps without rollback; even a failed step may have applied effects. Read a snapshot before recovery. structuredContent contains typed steps and separate screenshotPublicationErrors; isError covers either failure. Request executionStatus unknown leaves effects unconfirmed; requested cancellation is not confirmed settlement. Chain live IDs from successful results. Screenshots require Board visibility and return PNGs/public URLs. Read knowledge({topic:"board"}) before execution; schema ${JSON.stringify(resolveSchemaId(BoardCommandStepSchema))} and ${JSON.stringify(resolveSchemaId(BoardCommandRequestFailureSchema))} describe results/failures.`,
 						inputSchema: createCatalogInputSchemaFn(BoardCommandSchema),
 					},
-					async (input) => {
+					async (input, context) => {
 						let dispatched = false;
 						try {
 							const { projectId, result } = await runPromiseFn(
@@ -681,6 +700,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 										result: yield* boardCommandFx(project.projectId, commands),
 									};
 								}),
+								context.mcpReq.signal,
 							);
 							const content: Array<
 								| {
@@ -761,6 +781,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								},
 							};
 						} catch (cause) {
+							if (context.mcpReq.signal.aborted) throw cause;
 							const failure = {
 								code: dispatched ? "transport" : "admission",
 								executionStatus: dispatched ? "unknown" : "not_started",
@@ -794,7 +815,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							"Read a zero-based ASCII Board grid and exact live-instance legend for the current or requested Space, without advancing time. Distinguishes not-yet-created and unknown Spaces. Board opens automatically; knowledge topic board documents draft admission.",
 						inputSchema: createCatalogInputSchemaFn(BoardSnapshotInputSchema),
 					},
-					async (input) =>
+					async (input, context) =>
 						runToolFn(
 							readProjectFx().pipe(
 								Effect.flatMap((project) =>
@@ -812,6 +833,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									),
 								),
 							),
+							context.mcpReq.signal,
 						),
 				);
 				server.registerTool(
@@ -822,7 +844,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							"Read complete canonical Board runtime, or the ownership closure of one live itemId, without advancing time. Output is untruncated and can be enormous; prefer runtime_instances_json for compact identities. Board opens automatically; see knowledge topic board.",
 						inputSchema: createCatalogInputSchemaFn(RuntimeSnapshotInputSchema),
 					},
-					async (input) =>
+					async (input, context) =>
 						runToolFn(
 							readProjectFx().pipe(
 								Effect.flatMap((project) =>
@@ -861,6 +883,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									),
 								),
 							),
+							context.mcpReq.signal,
 						),
 				);
 				server.registerTool(
@@ -879,7 +902,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							}),
 						),
 					},
-					async (input) =>
+					async (input, context) =>
 						runToolFn(
 							readProjectFx().pipe(
 								Effect.flatMap((project) =>
@@ -910,6 +933,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									),
 								),
 							),
+							context.mcpReq.signal,
 						),
 				);
 				server.registerTool(
@@ -920,7 +944,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							"Inspect one live Board owner: active Jobs, pending requests and separate material/Autofill coverage for a new start, without advancing time. Missing new-start inputs do not describe committed Job material. Use runtime_snapshot for exact material IDs; knowledge topic board documents queue/Job control.",
 						inputSchema: createCatalogInputSchemaFn(LineStatusInputSchema),
 					},
-					async (input) =>
+					async (input, context) =>
 						runToolFn(
 							readProjectFx().pipe(
 								Effect.flatMap((project) =>
@@ -938,6 +962,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									),
 								),
 							),
+							context.mcpReq.signal,
 						),
 				);
 				server.registerTool(
@@ -1199,7 +1224,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							"Reload the open Editor project from disk after completed external file edits. Uses Editor Refresh: discards unsaved drafts, clears save errors and resets Board runtime even if disk revision is unchanged. Does not write source or merge conflicts. Preserve project meta.id. Navigation/replacement, changed project ID, unavailable renderer or invalid source reject. Reread project/items/resources afterward. See knowledge authoring.",
 						inputSchema: createCatalogInputSchemaFn(RefreshProjectInputSchema),
 					},
-					async () =>
+					async (_input, context) =>
 						runToolFn(
 							Effect.gen(function* () {
 								const projectId =
@@ -1218,6 +1243,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									"Unsaved drafts discarded; Board runtime reset. Read fresh identities and revision before continuing.",
 								].join("\n");
 							}),
+							context.mcpReq.signal,
 						),
 				);
 				server.registerTool(

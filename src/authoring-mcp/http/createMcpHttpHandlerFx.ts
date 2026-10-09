@@ -61,6 +61,9 @@ export namespace createMcpHttpHandlerFx {
 
 		readonly runPromiseFn: <Value, Error>(
 			effect: Effect.Effect<Value, Error, never>,
+			options?: {
+				readonly signal: AbortSignal;
+			},
 		) => Promise<Value>;
 	}
 }
