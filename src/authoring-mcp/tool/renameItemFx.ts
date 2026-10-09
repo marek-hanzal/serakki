@@ -1,3 +1,4 @@
+import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
 import { Effect } from "effect";
 import type { Project } from "~/project-authoring/type/Project";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
@@ -37,10 +38,16 @@ export const renameItemFx = Effect.fn("renameItemFx")(function* ({
 		projectId: project.projectId,
 	});
 	yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
-	return [
-		"Renamed item.",
-		`UID: ${itemUid}`,
-		`Title: ${title}`,
-		`Revision: ${commit.revision}`,
-	].join("\n");
+	return createItemMutationResultFn({
+		revision: commit.revision,
+		itemUids: [
+			itemUid,
+		],
+		text: [
+			"Renamed item.",
+			`UID: ${itemUid}`,
+			`Title: ${title}`,
+			`Revision: ${commit.revision}`,
+		].join("\n"),
+	});
 });

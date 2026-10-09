@@ -218,6 +218,18 @@ describe("editor MCP item creation", () => {
 				))!.config.itemById.values(),
 			).find((item) => item.title === "Committed"),
 		).toBeDefined();
+		const committed = await Effect.runPromise(repository.readProjectFx("notification-project"));
+		const item = Array.from(committed!.config.itemById.values()).find(
+			({ title }) => title === "Committed",
+		);
+		expect(created.structuredContent).toEqual({
+			status: "success",
+			revision: committed!.revision,
+			itemUids: [
+				item!.uid,
+			],
+			lineUids: [],
+		});
 		expect(consoleError).toHaveBeenCalledWith(
 			"Serakki editor could not announce an MCP project mutation.",
 			expect.anything(),

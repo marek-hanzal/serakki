@@ -224,6 +224,8 @@ The application listener keeps `GET /api/mcp/status` available on localhost even
 
 `edit_items` applies 1–20 distinct Item patches at one required project revision. It validates the final candidate before one best-effort repository commit and one Editor invalidation/Board reset; invalid input or a stale revision writes nothing. Patch replacement semantics match `edit_item`. See the [authoring handbook](src/authoring-mcp/knowledge-authoring.md) for the input shape.
 
+Item and Line creation/editing (including batches, rename, deletion and ordering) return a committed receipt in MCP `structuredContent`: `status: "success"`, `revision`, `itemUids`, and `lineUids` for Line operations or Item creation. The revision comes directly from the repository commit and can guard the next write without parsing text or reading it again. Concurrent writers can still overtake it. Failure responses do not publish a success receipt. See the [MCP tool guide](src/authoring-mcp/README.md) for identity/order semantics and the precise tool list.
+
 `delete_resource({ resourceUid, revision })` exposes canonical resource deletion: Artwork/Image usages block removal; Music/SFX assignments and Note links follow the existing cleanup policy. It deletes the exact body/sidecar pair and publishes the new revision. `refresh_project({})` exposes the mounted Editor Refresh described under [Canonical project](#canonical-project), including draft discard and Board reset.
 
 MCP JSON outputs use compact serialization without formatting whitespace, including `_json` documents and JSON embedded in Runtime text. Whitespace within string values is preserved.

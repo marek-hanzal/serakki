@@ -1,3 +1,4 @@
+import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
 import { Effect } from "effect";
 
 import type { Project } from "~/project-authoring/type/Project";
@@ -23,10 +24,16 @@ export const editItemFx = Effect.fn("editItemFx")(function* ({
 		],
 	});
 	yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
-	return [
-		"Edited item.",
-		`UID: ${input.itemUid}`,
-		`Revision: ${commit.revision}`,
-		`Replaced: ${Object.keys(input.patch).sort().join(", ")}`,
-	].join("\n");
+	return createItemMutationResultFn({
+		revision: commit.revision,
+		itemUids: [
+			input.itemUid,
+		],
+		text: [
+			"Edited item.",
+			`UID: ${input.itemUid}`,
+			`Revision: ${commit.revision}`,
+			`Replaced: ${Object.keys(input.patch).sort().join(", ")}`,
+		].join("\n"),
+	});
 });

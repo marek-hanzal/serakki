@@ -1,3 +1,4 @@
+import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
 import { match } from "ts-pattern";
 import { Effect } from "effect";
 
@@ -46,21 +47,33 @@ export const mutateItemLineFx = Effect.fn("mutateItemLineFx")(function* ({
 	const operation = applied.at(-1)!;
 	const lineUid = operation.operation === "create" ? operation.line.uid : operation.lineUid;
 	yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
-	return [
-		`${match(input.operation)
-			.with("create", () => "Created")
-			.with("delete", () => "Deleted")
-			.with("replace", () => "Replaced")
-			.exhaustive()} item line.`,
-		`Item UID: ${input.itemUid}`,
-		`Line UID: ${lineUid}`,
-		...(previousDefaults.length > 0
-			? [
-					`Disabled previous Default Line UID${previousDefaults.length === 1 ? "" : "s"}: ${previousDefaults.map((line) => line.uid).join(", ")}`,
-				]
-			: []),
-		`Revision: ${commit.revision}`,
-	].join("\n");
+	return createItemMutationResultFn({
+		revision: commit.revision,
+		itemUids: [
+			input.itemUid,
+		],
+		lineUids: [
+			lineUid,
+			...applied.map((operation) =>
+				operation.operation === "create" ? operation.line.uid : operation.lineUid,
+			),
+		],
+		text: [
+			`${match(input.operation)
+				.with("create", () => "Created")
+				.with("delete", () => "Deleted")
+				.with("replace", () => "Replaced")
+				.exhaustive()} item line.`,
+			`Item UID: ${input.itemUid}`,
+			`Line UID: ${lineUid}`,
+			...(previousDefaults.length > 0
+				? [
+						`Disabled previous Default Line UID${previousDefaults.length === 1 ? "" : "s"}: ${previousDefaults.map((line) => line.uid).join(", ")}`,
+					]
+				: []),
+			`Revision: ${commit.revision}`,
+		].join("\n"),
+	});
 });
 
 export namespace mutateItemLineFx {

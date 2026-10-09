@@ -95,18 +95,19 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 			readProjectFx: readFx,
 			runToolFn: async (effect) => {
 				try {
-					return {
-						content: [
-							{
-								type: "text",
-								text: await Effect.runPromise(
-									effect.pipe(
-										Effect.provideService(ProjectRepository, repository),
-									),
-								),
-							},
-						],
-					};
+					const result = await Effect.runPromise(
+						effect.pipe(Effect.provideService(ProjectRepository, repository)),
+					);
+					return typeof result === "string"
+						? {
+								content: [
+									{
+										type: "text",
+										text: result,
+									},
+								],
+							}
+						: result;
 				} catch (cause) {
 					return {
 						isError: true,

@@ -8,7 +8,9 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 import { EditorToolAnnotations } from "./EditorToolAnnotations";
 import { registerGraphToolsFn } from "./registerGraphToolsFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
-import { McpServer } from "@modelcontextprotocol/server";
+import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
+import { ItemMutationReceiptSchema } from "~/authoring-mcp/schema/ItemMutationReceiptSchema";
+import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { Context, Effect, Semaphore } from "effect";
 import { z } from "zod";
 import { KnowledgeInputSchema } from "./KnowledgeInputSchema";
@@ -639,18 +641,21 @@ export const createServerFx = Effect.fn("createServerFx")(
 			};
 			const createServerFn = (requestOrigin: string | undefined) => {
 				const runToolFn = async (
-					effect: Effect.Effect<string, unknown, ProjectRepository>,
+					effect: Effect.Effect<string | CallToolResult, unknown, ProjectRepository>,
 					signal?: AbortSignal,
 				) => {
 					try {
-						return {
-							content: [
-								{
-									type: "text" as const,
-									text: await runPromiseFn(effect, signal),
-								},
-							],
-						};
+						const result = await runPromiseFn(effect, signal);
+						return typeof result === "string"
+							? {
+									content: [
+										{
+											type: "text" as const,
+											text: result,
+										},
+									],
+								}
+							: result;
 					} catch (cause) {
 						if (signal?.aborted) throw cause;
 						return {
@@ -670,8 +675,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						version: SerakkiAppVersion,
 					},
 					{
-						instructions:
-							"Project tools target only the currently open Editor project. Use knowledge_search then knowledge excerpts/topics for documentation; read the relevant topic before non-trivial writes or Board execution. schema requires format text for concise fields/constraints or json for exact shapes and registered references. item_read and template_read also require format text or json. audio_collection requires type music or sfx. Large write tools take serialized JSON input; their descriptions name the schema. Other arguments are direct objects. Remaining _json readers return one JSON document; other readers without format return text. Use exact discovered identities and fresh revision/timestamp guards. Saved authoring writes reset existing Board runtime; Notes do not. Use edit_items for multi-Item changes with one commit/reset. Replaced nested values are complete: preserve unchanged members. Invalid or stale authoring input writes nothing; multi-file commits are best-effort without rollback. Board tools automatically open Board through draft Save/Discard/Cancel admission; navigation/project loss can reject. Board commands mutate ephemeral runtime. Graph tools inspect authored structure, not gameplay feasibility; graph_schema_json documents their inputs and semantics. Continue graph reads with unchanged query and returned cursor/revision/snapshotId. Schema fragments omit parent constraints. Local connection diagnosis: GET /api/mcp/status works even while Local MCP is disabled.",
+						instructions: `Project tools target only the currently open Editor project. Use knowledge_search then knowledge excerpts/topics for documentation; read the relevant topic before non-trivial writes or Board execution. schema requires format text for concise fields/constraints or json for exact shapes and registered references. item_read and template_read also require format text or json. audio_collection requires type music or sfx. Large write tools take serialized JSON input; their descriptions name the schema. Other arguments are direct objects. Remaining _json readers return one JSON document; other readers without format return text. Use exact discovered identities and fresh revision/timestamp guards. Saved authoring writes reset existing Board runtime; Notes do not. Use edit_items for multi-Item changes with one commit/reset. Replaced nested values are complete: preserve unchanged members. Invalid or stale authoring input writes nothing; multi-file commits are best-effort without rollback. Board tools automatically open Board through draft Save/Discard/Cancel admission; navigation/project loss can reject. Board commands mutate ephemeral runtime. Graph tools inspect authored structure, not gameplay feasibility; graph_schema_json documents their inputs and semantics. Continue graph reads with unchanged query and returned cursor/revision/snapshotId. Schema fragments omit parent constraints. Local connection diagnosis: GET /api/mcp/status works even while Local MCP is disabled. Successful Item/Line writes (including rename/delete/order) return structuredContent with status success, committed revision and itemUids; Line operations and Item creation also return lineUids. Chain that revision directly; reread on stale rejection. Other writes still return text. Receipt schema: ${JSON.stringify(resolveSchemaId(ItemMutationReceiptSchema))}.`,
 					},
 				);
 				const readProjectFx = () => readCurrentProjectFx(readProjectContextFn);
@@ -1071,14 +1075,18 @@ export const createServerFx = Effect.fn("createServerFx")(
 									notifyProjectChangedFn,
 									project.projectId,
 								);
-								return [
-									`Edited ${decoded.items.length} items.`,
-									`Revision: ${commit.revision}`,
-									...decoded.items.map(
-										({ itemUid, patch }, index) =>
-											`${index + 1}. ${itemUid}: ${Object.keys(patch).sort().join(", ")}`,
-									),
-								].join("\n");
+								return createItemMutationResultFn({
+									revision: commit.revision,
+									itemUids: decoded.items.map(({ itemUid }) => itemUid),
+									text: [
+										`Edited ${decoded.items.length} items.`,
+										`Revision: ${commit.revision}`,
+										...decoded.items.map(
+											({ itemUid, patch }, index) =>
+												`${index + 1}. ${itemUid}: ${Object.keys(patch).sort().join(", ")}`,
+										),
+									].join("\n"),
+								});
 							}),
 						),
 				);
@@ -1180,14 +1188,23 @@ export const createServerFx = Effect.fn("createServerFx")(
 									notifyProjectChangedFn,
 									project.projectId,
 								);
-								return [
-									`Edited ${decoded.operations.length} item lines.`,
-									`Revision: ${commit.revision}`,
-									...operations.map(
-										(operation, index) =>
-											`${index + 1}. ${operation.operation}: ${operation.itemUid} / ${operation.operation === "create" ? operation.line.uid : operation.lineUid}`,
+								return createItemMutationResultFn({
+									revision: commit.revision,
+									itemUids: operations.map(({ itemUid }) => itemUid),
+									lineUids: operations.map((operation) =>
+										operation.operation === "create"
+											? operation.line.uid
+											: operation.lineUid,
 									),
-								].join("\n");
+									text: [
+										`Edited ${decoded.operations.length} item lines.`,
+										`Revision: ${commit.revision}`,
+										...operations.map(
+											(operation, index) =>
+												`${index + 1}. ${operation.operation}: ${operation.itemUid} / ${operation.operation === "create" ? operation.line.uid : operation.lineUid}`,
+										),
+									].join("\n"),
+								});
 							}),
 						),
 				);
@@ -1212,12 +1229,19 @@ export const createServerFx = Effect.fn("createServerFx")(
 									notifyProjectChangedFn,
 									project.projectId,
 								);
-								return [
-									"Reordered item lines.",
-									`Item UID: ${input.itemUid}`,
-									`Line UIDs: ${input.lineUids.join(", ")}`,
-									`Revision: ${commit.revision}`,
-								].join("\n");
+								return createItemMutationResultFn({
+									revision: commit.revision,
+									itemUids: [
+										input.itemUid,
+									],
+									lineUids: input.lineUids,
+									text: [
+										"Reordered item lines.",
+										`Item UID: ${input.itemUid}`,
+										`Line UIDs: ${input.lineUids.join(", ")}`,
+										`Revision: ${commit.revision}`,
+									].join("\n"),
+								});
 							}),
 						),
 				);

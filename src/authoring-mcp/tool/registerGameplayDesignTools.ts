@@ -186,7 +186,7 @@ export const registerGameplayDesignToolsFn = ({
 	readonly readProjectFx: () => Effect.Effect<Project, unknown, ProjectRepository>;
 	readonly repository: ProjectRepositoryService;
 	readonly runToolFn: (
-		effect: Effect.Effect<string, unknown, ProjectRepository>,
+		effect: Effect.Effect<string | CallToolResult, unknown, ProjectRepository>,
 	) => Promise<CallToolResult>;
 	readonly server: McpServer;
 }) => {

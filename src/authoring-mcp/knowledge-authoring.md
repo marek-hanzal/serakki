@@ -32,6 +32,28 @@ Find exact audio UIDs with `audio_collection({ type: "music" })` or `audio_colle
 
 `validate_project` checks saved gameplay semantics and resource references using Editor Build rules, returning readable diagnostics; `includeWarnings: false` returns only errors. It does not re-decode stored AVIF bytes. Authoring commits use the revision-guarded best-effort file plan, without aggregate filesystem rollback; an interrupted write can leave an incomplete file.
 
+## Chaining committed Item and Line writes
+
+Hint: structuredContent receipt revision create_item edit_item edit_items rename_item delete_item create_item_line replace_item_line delete_item_line edit_item_lines item_line_order generated UID
+
+Item/Line writes return both readable text and `structuredContent: { status: "success", revision, itemUids, lineUids? }`. This covers `create_item`, `edit_item`, `edit_items`, `rename_item`, `delete_item`, all three focused Line writes, `edit_item_lines` and `item_line_order`. Copy the committed `revision` directly into the next write; no text parsing or extra read is needed just to obtain it. Read current content when preparing replacements, and reread after a stale rejection. A receipt belongs to its completed commit, not a lock on future writers.
+
+`itemUids` contains distinct created/addressed Items in first-request order; deletion includes its removed target, not every force-cleanup dependency. `lineUids` is present for Line tools and Item creation. A focused Line write puts its primary target first and then any implicitly disabled Default Lines. Line batches retain operation order with duplicates removed; Item creation returns generated Line UIDs in authored order. Whole-Item patches, rename and deletion omit `lineUids`. None of these receipts hydrates Item/Line documents.
+
+```js
+const response = await edit_item({ input: JSON.stringify({
+  itemUid, revision: currentRevision, patch: { title: 'New title' }
+}) });
+if (response.isError) throw new Error('Item edit failed');
+const saved = response.structuredContent;
+await edit_items({ input: JSON.stringify({
+  revision: saved.revision,
+  items: [{ itemUid: otherItemUid, patch: { description: 'Related change' } }]
+}) });
+```
+
+Check `isError` on every call. Errors have no success receipt or revision to chain; a failed filesystem commit can still leave partial files under the existing best-effort policy. The receipt schema is `urn:serakki:schema:mcp:item-mutation-receipt`. Other saved-write tools retain their current text/timestamp acknowledgement.
+
 ## Item identities, Line replacement and Default transfer
 
 Hint: create_item edit_item edit_items rename_item create_item_line replace_item_line delete_item_line edit_item_lines item_line_order Default lineUid UID revision replacement

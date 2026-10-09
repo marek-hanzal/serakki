@@ -1,3 +1,4 @@
+import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
 import { createId } from "@paralleldrive/cuid2";
 import { Effect } from "effect";
 
@@ -37,9 +38,16 @@ export const createItemFx = Effect.fn("createItemFx")(function* ({
 		projectId: project.projectId,
 	});
 	yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
-	return [
-		"Created item.",
-		`UID: ${item.uid}`,
-		`Revision: ${commit.revision}`,
-	].join("\n");
+	return createItemMutationResultFn({
+		revision: commit.revision,
+		itemUids: [
+			item.uid,
+		],
+		lineUids: item.lines.map(({ uid }) => uid),
+		text: [
+			"Created item.",
+			`UID: ${item.uid}`,
+			`Revision: ${commit.revision}`,
+		].join("\n"),
+	});
 });

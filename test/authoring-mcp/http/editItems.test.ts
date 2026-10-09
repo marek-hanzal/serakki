@@ -159,6 +159,7 @@ it("rejects the whole batch when the second target, final semantics or resource 
 			second,
 		]);
 		expect(response.isError, JSON.stringify(second)).toBe(true);
+		expect(response.structuredContent).toBeUndefined();
 		expect(await readFn()).toEqual(before);
 	}
 	// Resource admission belongs to the repository, but still precedes all file writes.
@@ -198,6 +199,7 @@ it("rejects a batch overtaken by a concurrent save at repository admission", asy
 		},
 	]);
 	expect(response.isError).toBe(true);
+	expect(response.structuredContent).toBeUndefined();
 	expect(notifyFn).not.toHaveBeenCalled();
 	const after = await readFn();
 	expect(after?.config.itemById.get("tool")?.title).toBe("Concurrent");

@@ -1,3 +1,4 @@
+import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
 import { Effect } from "effect";
 
 import type { Project } from "~/project-authoring/type/Project";
@@ -35,11 +36,17 @@ export const deleteItemFx = Effect.fn("deleteItemFx")(function* ({
 		projectId: project.projectId,
 	});
 	yield* notifyProjectChangedFx(notifyProjectChangedFn, project.projectId);
-	return [
-		"Deleted item.",
-		`UID: ${item.uid}`,
-		`Revision: ${commit.revision}`,
-		`Mode: ${force ? "force" : "safe"}`,
-		`References removed: ${force ? blockers.length : 0}`,
-	].join("\n");
+	return createItemMutationResultFn({
+		revision: commit.revision,
+		itemUids: [
+			item.uid,
+		],
+		text: [
+			"Deleted item.",
+			`UID: ${item.uid}`,
+			`Revision: ${commit.revision}`,
+			`Mode: ${force ? "force" : "safe"}`,
+			`References removed: ${force ? blockers.length : 0}`,
+		].join("\n"),
+	});
 });
