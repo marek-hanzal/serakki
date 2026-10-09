@@ -18,6 +18,7 @@ export const matchesBoardDistanceFn = ({
 		Math.abs(location.position.y - origin.position.y),
 	);
 	return match(reach)
+		.with("any", () => true)
 		.with("self", () => distance === 0)
 		.with("close", () => distance === 1)
 		.with("near-close", () => distance > 0 && distance <= 2)

@@ -90,6 +90,55 @@ const spawnFx = Effect.gen(function* () {
 		});
 });
 
+it("excludes its own identity even when Any and the material selector include the owner", () => {
+	const config = configFn([
+		{
+			distance: "any",
+			selector: {
+				type: "item",
+				itemUid: "workshop",
+			},
+		},
+	]);
+	Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnItemFx({
+				id: target.ownerItemId,
+				itemUid: "workshop",
+				location: workshopLocation,
+			});
+			expect(
+				yield* autofillLineInputFx({
+					...target,
+					inputIndex: 0,
+				}),
+			).toBe(0);
+			yield* spawnItemFx({
+				id: "other",
+				itemUid: "workshop",
+				location: sourceLocation(1),
+			});
+			expect(
+				yield* autofillLineInputFx({
+					...target,
+					inputIndex: 0,
+				}),
+			).toBe(1);
+			const runtime = yield* readRuntimeFx();
+			expect(
+				runtime.items.find((item) => item.id === target.ownerItemId)?.location.scope,
+			).toBe("board");
+			expect(runtime.items.find((item) => item.id === "other")?.location.scope).toBe(
+				"delivery",
+			);
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+});
+
 it("keeps far autofill on the producer board even when only remote stock exists", () => {
 	const config = configFn([
 		{

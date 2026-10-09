@@ -11,7 +11,8 @@ export const QuerySchema = z
 	.strict()
 	.meta({
 		id: "QuerySchema",
-		description: "An item selector and its spatial reach within the origin Board.",
+		description:
+			"An item selector and spatial reach within the origin Board. Rule conditions include held items at their physical owner's location; material Autofill and unit payers select only Board items. Autofill always excludes its owner.",
 	});
 export type QuerySchema = typeof QuerySchema;
 export namespace QuerySchema {

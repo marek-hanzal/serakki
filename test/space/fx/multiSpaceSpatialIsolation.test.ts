@@ -87,6 +87,7 @@ describe("multi-space spatial isolation", () => {
 				}
 
 				const board = yield* queryFx({
+					candidates: "physical",
 					origin: origin.location,
 					query: {
 						distance: "far",

@@ -1,4 +1,4 @@
-import { LocateFixed, Focus, Scan, Radar, Telescope } from "lucide-react";
+import { LocateFixed, Focus, Scan, Radar, Telescope, Globe } from "lucide-react";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import { EditorChoiceControl } from "~/editor-control/ui/EditorValueControls";
 import { BoardDistancePresentation } from "~/item-query/ui/QueryPresentation";
@@ -6,6 +6,11 @@ import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 const boardDistanceOptions = [
+	{
+		...BoardDistancePresentation.any,
+		value: "any",
+		icon: <Globe className="size-4 shrink-0" />,
+	},
 	{
 		...BoardDistancePresentation.self,
 		value: "self",

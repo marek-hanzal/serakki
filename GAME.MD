@@ -47,13 +47,16 @@ Board-relative queries and merge admission remain in their origin space. Item ou
 
 Queries have one `distance`:
 
+- `any` matches every cell in the origin's Board space, including the origin;
 - `self` matches the origin;
 - `close` matches distance one;
 - `near-close` matches one or two;
 - `near` matches exactly two;
 - `far` matches every positive distance in the origin's Board space.
 
-Query callers supply a physical Board origin; **all queries stay in that space**. Internal input, job, reserved and delivery locations are never direct query candidates.
+Query callers supply a physical Board origin; **all queries stay in that space**. Rule conditions (`exists`, `count`, `range`) count each matching live identity once at its physical origin: input material follows its owner, job-consumed and reserved material follow the Job owner, and nested ownership follows the same chain. Delivery and departed terminal identities retain their canonical Board origin. Moving material into a building does not erase its existence; actual removal does. `any` includes material held by the condition owner; `far` still excludes that cell.
+
+Actionable selection is separate: material Autofill and unit payers select only items directly on the Board. Autofill always excludes its owner by runtime identity, independently of selector or distance; held material is never available stock for another producer.
 
 Every runtime item represents one instance. Each start entry creates one identity in its exact cell; authored input and outcome quantities count separate instances. Units, schedules and production ownership stay attached to that identity.
 
@@ -197,7 +200,7 @@ Cancellation, removal, all placements, and all loss facts form one candidate Run
 
 ## Material ownership
 
-Material input requires a `query` containing the exact canonical item selector and the Autofill distance. `self`, `close`, `near-close`, `near`, and `far` search relative to the owner in its Board space. Automatic source selection and displayed availability apply this query independently for each input, while allocating each source identity to at most one input and excluding the owner and busy producers. Already admitted deliveries and buffered material remain accepted when the owner moves.
+Material input requires a `query` containing the exact canonical item selector and the Autofill distance. `any`, `self`, `close`, `near-close`, `near`, and `far` search relative to the owner in its Board space. Automatic source selection and displayed availability apply this query independently for each input, while allocating each source identity to at most one input and excluding the owner and busy producers. Already admitted deliveries and buffered material remain accepted when the owner moves.
 
 Material ownership uses one of two modes:
 

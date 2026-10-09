@@ -7,6 +7,7 @@ export const MoveOutcomeSchema = z
 	.object({
 		type: z.literal("move"),
 		distance: DistanceSchema.exclude([
+			"Any",
 			"Self",
 		]),
 		rules: z.array(OutcomeRuleSchema),

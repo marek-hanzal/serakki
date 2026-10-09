@@ -2,12 +2,7 @@ import { z } from "zod";
 
 import { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
-/**
- * Fields shared by every runtime item query.
- *
- * Specialized query schemas spread `BaseSchema.shape` and define where
- * matching items are searched through their `scope` discriminator.
- */
+/** Item selection shared by spatial queries; the consumer owns candidate eligibility. */
 export const BaseSchema = z
 	.object({
 		/**

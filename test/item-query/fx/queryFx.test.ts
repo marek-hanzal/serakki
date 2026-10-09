@@ -66,9 +66,11 @@ const board = (id: string, space: number, x: number, y = 0) =>
 const runtime = ({
 	currentSpace = 0,
 	items,
+	jobs = [],
 }: {
 	readonly currentSpace?: number;
 	readonly items: RuntimeSchema.Type["items"];
+	readonly jobs?: RuntimeSchema.Type["jobs"];
 }): RuntimeSchema.Type => ({
 	cheats: {
 		enabled: false,
@@ -78,7 +80,7 @@ const runtime = ({
 	currentSpace,
 	templateUidBySpace: {},
 	items,
-	jobs: [],
+	jobs,
 	jobQueue: [],
 	defaultLineByOwnerItemId: {},
 });
@@ -101,12 +103,15 @@ const runQuery = ({
 	query,
 	runtime,
 	queryOrigin = origin,
+	candidates = "physical",
 }: {
 	readonly query: QuerySchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly queryOrigin?: BoardLocationSchema.Type;
+	readonly candidates?: "physical" | "board";
 }) =>
 	queryFx({
+		candidates,
 		origin: queryOrigin,
 		query,
 	}).pipe(
@@ -141,6 +146,7 @@ describe("queryFx", () => {
 						runtime: snapshot,
 					});
 				return {
+					any: yield* query("any"),
 					self: yield* query("self"),
 					close: yield* query("close"),
 					nearClose: yield* query("near-close"),
@@ -152,6 +158,14 @@ describe("queryFx", () => {
 
 		expect(readIds(result.self)).toEqual([
 			"origin",
+		]);
+		expect(readIds(result.any)).toEqual([
+			"origin",
+			"close",
+			"close-diagonal",
+			"near",
+			"near-diagonal",
+			"far",
 		]);
 		expect(readIds(result.close)).toEqual([
 			"close",
@@ -177,7 +191,7 @@ describe("queryFx", () => {
 	});
 });
 
-it("far excludes the origin, remote spaces, buffered and reserved material", () => {
+it("resolves held identities through physical ownership without making them Board candidates", () => {
 	const snapshot = runtime({
 		currentSpace: 9,
 		items: [
@@ -195,18 +209,78 @@ it("far excludes the origin, remote spaces, buffered and reserved material", () 
 				jobId: "job",
 				inputIndex: 0,
 			}),
+			item("consumed", {
+				scope: "job",
+				jobId: "job",
+				inputIndex: 0,
+			}),
+			item("nested", {
+				scope: "input",
+				ownerItemId: "reserved",
+				lineUid: "nested-line",
+				inputIndex: 0,
+			}),
+			item("remote-buffer", {
+				scope: "input",
+				ownerItemId: "remote",
+				lineUid: "line",
+				inputIndex: 0,
+			}),
+		],
+		jobs: [
+			{
+				id: "job",
+				ownerItemId: "local",
+				lineUid: "line",
+				durationMs: 1000,
+				remainingMs: 1000,
+			},
 		],
 	});
 	const selected = Effect.runSync(
-		runQuery({
-			query: {
-				distance: "far",
-				selector,
-			},
-			runtime: snapshot,
+		Effect.gen(function* () {
+			const query = (
+				distance: DistanceSchema.Type,
+				candidates: "physical" | "board" = "physical",
+			) =>
+				runQuery({
+					query: {
+						distance,
+						selector,
+					},
+					runtime: snapshot,
+					candidates,
+				});
+			return {
+				any: readIds(yield* query("any")),
+				self: readIds(yield* query("self")),
+				far: readIds(yield* query("far")),
+				board: readIds(yield* query("any", "board")),
+			};
 		}),
 	);
-	expect(readIds(selected)).toEqual([
-		"local",
-	]);
+	expect(selected).toEqual({
+		any: [
+			"self",
+			"local",
+			"buffer",
+			"reserved",
+			"consumed",
+			"nested",
+		],
+		self: [
+			"self",
+			"buffer",
+		],
+		far: [
+			"local",
+			"reserved",
+			"consumed",
+			"nested",
+		],
+		board: [
+			"self",
+			"local",
+		],
+	});
 });

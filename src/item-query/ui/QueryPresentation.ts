@@ -1,8 +1,12 @@
 import type { DistanceSchema } from "~/item-location/schema/DistanceSchema";
 
 export const BoardDistancePresentation = {
+	any: {
+		description: "Matches every cell in the origin Board, including Self.",
+		label: "Any",
+	},
 	self: {
-		description: "Matches only the origin itself at board distance 0.",
+		description: "Matches the origin cell at board distance 0.",
 		label: "Self",
 	},
 	close: {

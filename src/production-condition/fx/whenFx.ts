@@ -18,6 +18,7 @@ export namespace whenFx {
  */
 export const whenFx = Effect.fn("whenFx")(function* ({ origin, when }: whenFx.Props) {
 	const items = yield* queryFx({
+		candidates: "physical",
 		origin,
 		query: when.query,
 	});

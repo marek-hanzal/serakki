@@ -60,6 +60,7 @@ export const resolveActionUnitsInputFx = Effect.fn("resolveActionUnitsInputFx")(
 	}
 
 	const candidates = yield* queryFx({
+		candidates: "board",
 		origin: owner.location,
 		query: input.query,
 	}).pipe(

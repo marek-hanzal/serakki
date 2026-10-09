@@ -1,0 +1,164 @@
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { whenFx } from "~/production-condition/fx/whenFx";
+import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import {
+	inputRuntimeTestConfig,
+	sourceLocation,
+	workshopLocation,
+} from "~test/production-input/support/inputRuntimeTestConfig";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+import { useGameFx } from "~test/support/useGameFx";
+
+const query = {
+	distance: "any",
+	selector: {
+		type: "item",
+		itemUid: "water",
+	},
+} as const;
+const target = {
+	ownerItemId: "owner",
+	lineUid: "build",
+};
+
+it.each([
+	"consume",
+	"reserve",
+] as const)(
+	"keeps presence-gated work enabled through delivery, Input and %s ownership until actual removal",
+	(mode) => {
+		const config = GameConfigSchema.parse({
+			...inputRuntimeTestConfig,
+			items: {
+				...inputRuntimeTestConfig.items,
+				workshop: {
+					...inputRuntimeTestConfig.items.workshop,
+					lines: [
+						{
+							uid: target.lineUid,
+							title: "Build",
+							runtimeMs: 1000,
+							enable: false,
+							input: [
+								{
+									type: "materials",
+									mode,
+									query: {
+										...query,
+										distance: "far",
+									},
+									quantity: {
+										min: 1,
+										max: 1,
+									},
+								},
+							],
+							rules: [
+								{
+									type: "enable",
+									when: [
+										{
+											type: "exists",
+											query,
+										},
+									],
+								},
+							],
+						},
+					],
+				},
+			},
+		});
+		Effect.runSync(
+			Effect.gen(function* () {
+				yield* spawnItemFx({
+					id: target.ownerItemId,
+					itemUid: "workshop",
+					location: workshopLocation,
+				});
+				const checkPresenceFx = (expected: boolean) =>
+					Effect.gen(function* () {
+						for (const when of [
+							{
+								type: "exists",
+								query,
+							},
+							{
+								type: "count",
+								query,
+								count: 1,
+							},
+							{
+								type: "range",
+								query,
+								min: 1,
+								max: 1,
+							},
+						] as const)
+							expect(
+								yield* whenFx({
+									origin: workshopLocation,
+									when,
+								}),
+							).toBe(expected);
+					});
+				yield* checkPresenceFx(false);
+				yield* spawnItemFx({
+					id: "material",
+					itemUid: "water",
+					location: sourceLocation(1),
+				});
+				yield* checkPresenceFx(true);
+				expect(
+					yield* autofillLineInputFx({
+						...target,
+						inputIndex: 0,
+					}),
+				).toBe(1);
+				expect(
+					(yield* readRuntimeFx()).items.find((item) => item.id === "material")?.location
+						.scope,
+				).toBe("delivery");
+				yield* checkPresenceFx(true);
+				yield* runTickRuntimeByFx({
+					elapsedMs: 2000,
+				});
+				expect(
+					(yield* readRuntimeFx()).items.find((item) => item.id === "material")?.location
+						.scope,
+				).toBe("input");
+				yield* checkPresenceFx(true);
+				yield* enqueueLineFx(target);
+				yield* runTickRuntimeByFx({
+					elapsedMs: 100,
+				});
+				const running = yield* readRuntimeFx();
+				expect(running.jobs).toHaveLength(1);
+				expect(running.items.find((item) => item.id === "material")?.location.scope).toBe(
+					mode === "consume" ? "job" : "reserved",
+				);
+				yield* checkPresenceFx(true);
+				yield* runTickRuntimeByFx({
+					elapsedMs: 2000,
+				});
+				const completed = yield* readRuntimeFx();
+				expect(completed.jobs).toEqual([]);
+				expect(completed.jobQueue).toEqual([]);
+				expect(completed.items.filter((item) => item.id === "material")).toHaveLength(
+					mode === "consume" ? 0 : 1,
+				);
+				yield* checkPresenceFx(mode === "reserve");
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+	},
+);
