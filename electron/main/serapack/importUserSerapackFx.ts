@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { Effect, type FileSystem } from "effect";
 
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
@@ -34,10 +34,15 @@ export const importUserSerapackFx = Effect.fn("importUserSerapackFx")(function* 
 	const importRoot = join(stagingRoot, `.import-${importId}`);
 	const stagedSource = join(importRoot, "source.serapack");
 	return yield* Effect.gen(function* () {
-		yield* fileSystem.makeDirectory(importRoot, {
-			recursive: true,
-		});
-		yield* fileSystem.copyFile(sourcePath, stagedSource);
+		// Native mkdir/copy callbacks must settle before the staging finalizer removes their paths.
+		yield* fileSystem
+			.makeDirectory(importRoot, {
+				recursive: true,
+			})
+			.pipe(
+				Effect.andThen(fileSystem.copyFile(sourcePath, stagedSource)),
+				Effect.uninterruptible,
+			);
 		const { layout, config, provenance } = yield* admitSerapackFileFx({
 			serapackPath: stagedSource,
 			runtime,
@@ -69,7 +74,20 @@ export const importUserSerapackFx = Effect.fn("importUserSerapackFx")(function* 
 							new Error("The import target now belongs to a different Serapack."),
 						);
 					}
-					yield* fileSystem.copyFile(stagedSource, lockedTarget);
+					const pending = join(dirname(lockedTarget), `.import-${importId}.pending`);
+					// Keep the current archive intact until one same-filesystem rename publishes its replacement.
+					// Once writing starts, join native I/O and cleanup before releasing the file lock.
+					yield* fileSystem.copyFile(stagedSource, pending).pipe(
+						Effect.andThen(fileSystem.rename(pending, lockedTarget)),
+						Effect.uninterruptible,
+						Effect.ensuring(
+							fileSystem
+								.remove(pending, {
+									force: true,
+								})
+								.pipe(Effect.ignore),
+						),
+					);
 				}),
 		);
 		return {

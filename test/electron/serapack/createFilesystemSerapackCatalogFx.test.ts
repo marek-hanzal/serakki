@@ -224,7 +224,7 @@ describe("createFilesystemSerapackCatalogFx", () => {
 		]);
 	});
 
-	it("publishes a replacement import directly over the current user Serapack", async () => {
+	it("publishes a replacement import at the current user Serapack filename", async () => {
 		const roots = readRoots(root);
 		const packageId = "replace-import";
 		const target = await writePackage({
@@ -368,8 +368,8 @@ describe("createFilesystemSerapackCatalogFx", () => {
 		const packageId = "serialized";
 		let output: string | undefined;
 		const nodeFileSystem = await createNodeFileSystem();
-		const copyEntered = createPromiseGate();
-		const releaseCopy = createPromiseGate();
+		const publicationEntered = createPromiseGate();
+		const releasePublication = createPromiseGate();
 		let removeStarted = false;
 		const fileSystem = {
 			...nodeFileSystem,
@@ -377,12 +377,14 @@ describe("createFilesystemSerapackCatalogFx", () => {
 				if (path === output) removeStarted = true;
 				return nodeFileSystem.remove(path, options);
 			},
-			copyFile: (oldPath, newPath) => {
-				const copyFx = nodeFileSystem.copyFile(oldPath, newPath);
-				if (dirname(newPath) !== roots.user) return copyFx;
+			rename: (oldPath, newPath) => {
+				const renameFx = nodeFileSystem.rename(oldPath, newPath);
+				if (dirname(newPath) !== roots.user) return renameFx;
 				output = newPath;
-				copyEntered.resolve();
-				return Effect.promise(() => releaseCopy.promise).pipe(Effect.andThen(copyFx));
+				publicationEntered.resolve();
+				return Effect.promise(() => releasePublication.promise).pipe(
+					Effect.andThen(renameFx),
+				);
 			},
 		} satisfies FileSystem.FileSystem;
 		const catalog = await createCatalog(root, fileSystem);
@@ -390,12 +392,12 @@ describe("createFilesystemSerapackCatalogFx", () => {
 		const source = join(root, "serialized-source.serapack");
 		await writeFile(source, createUserBytes(packageId));
 		const installing = Effect.runPromise(catalog.importFx(source));
-		await copyEntered.promise;
+		await publicationEntered.promise;
 		const removing = Effect.runPromise(catalog.removeFx(packageId));
 		await new Promise<void>((resolve) => setImmediate(resolve));
 
 		expect(removeStarted).toBe(false);
-		releaseCopy.resolve();
+		releasePublication.resolve();
 		await Promise.all([
 			installing,
 			removing,
@@ -413,8 +415,8 @@ describe("createFilesystemSerapackCatalogFx", () => {
 			bytes: createBundledBytes(packageId),
 		});
 		const nodeFileSystem = await createNodeFileSystem();
-		const copyEntered = createPromiseGate();
-		const releaseCopy = createPromiseGate();
+		const publicationEntered = createPromiseGate();
+		const releasePublication = createPromiseGate();
 		let canonicalReadStarted = false;
 		const fileSystem = {
 			...nodeFileSystem,
@@ -422,23 +424,25 @@ describe("createFilesystemSerapackCatalogFx", () => {
 				if (path === output) canonicalReadStarted = true;
 				return nodeFileSystem.readFile(path);
 			},
-			copyFile: (oldPath, newPath) => {
-				const copyFx = nodeFileSystem.copyFile(oldPath, newPath);
-				if (newPath !== output) return copyFx;
-				copyEntered.resolve();
-				return Effect.promise(() => releaseCopy.promise).pipe(Effect.andThen(copyFx));
+			rename: (oldPath, newPath) => {
+				const renameFx = nodeFileSystem.rename(oldPath, newPath);
+				if (newPath !== output) return renameFx;
+				publicationEntered.resolve();
+				return Effect.promise(() => releasePublication.promise).pipe(
+					Effect.andThen(renameFx),
+				);
 			},
 		} satisfies FileSystem.FileSystem;
 		const catalog = await createCatalog(root, fileSystem);
 		const source = join(root, "locked-reader-source.serapack");
 		await writeFile(source, createUserBytes(packageId));
 		const writing = Effect.runPromise(catalog.importFx(source));
-		await copyEntered.promise;
+		await publicationEntered.promise;
 		const listing = Effect.runPromise(catalog.listFx);
 		await new Promise<void>((resolve) => setImmediate(resolve));
 		expect(canonicalReadStarted).toBe(false);
 
-		releaseCopy.resolve();
+		releasePublication.resolve();
 		await writing;
 		await expect(listing).resolves.toEqual([
 			readFileRecord({

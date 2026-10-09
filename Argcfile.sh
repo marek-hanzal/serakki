@@ -1096,6 +1096,7 @@ platform-check() {
 		test/project-authoring/filesystem/Deletion.test.ts \
 		test/electron/editor-project/createEditorJsonExportDirectoryFx.test.ts \
 		test/electron/serapack/createFilesystemSerapackCatalogFx.test.ts \
+		test/electron/serapack/FilesystemSerapackImportPublication.test.ts \
 		test/electron/serapack/createInstallationStorageFx.test.ts \
 		test/electron/CliInstallation.test.ts \
 		test/electron/CliRemovalClaim.test.ts \
