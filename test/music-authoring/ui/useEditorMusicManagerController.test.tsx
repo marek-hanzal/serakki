@@ -1,3 +1,4 @@
+import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { createSimpleItem } from "~test/game-config-validation/support/gameValidationTestSource";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -14,7 +15,7 @@ beforeAll(() => {
 afterAll(() => RendererRuntime.dispose());
 
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { act } from "react";
+import { act, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -51,51 +52,61 @@ vi.mock("@effect/atom-react", async (importOriginal) => ({
 			: AsyncResult.initial(),
 }));
 
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => ({
-		config: {
-			...prepareGameConfigFn(editorTestConfig),
-			itemById:
-				state.detailMusic === undefined
-					? new Map()
-					: new Map([
-							[
-								"tavern-uid",
-								{
-									...createSimpleItem("tavern-uid"),
-									uid: "tavern-uid",
-									title: "Tavern",
-									music: state.detailMusic,
-									lines: [],
-								},
-							],
-						]),
-			music: {
-				playlist: [
-					"opening-theme",
+vi.mock("~/authoring-session/ui/useEditorProject", () => {
+	const useEditorProject = () =>
+		useMemo(
+			() => ({
+				config: {
+					...prepareGameConfigFn(editorTestConfig),
+					itemById:
+						state.detailMusic === undefined
+							? new Map()
+							: new Map([
+									[
+										"tavern-uid",
+										{
+											...createSimpleItem("tavern-uid"),
+											uid: "tavern-uid",
+											title: "Tavern",
+											music: state.detailMusic,
+											lines: [],
+										},
+									],
+								]),
+					music: {
+						playlist: [
+							"opening-theme",
+						],
+					},
+				},
+				projectId: "project-one",
+				revision: 7,
+				resources: [
+					{
+						uid: "opening-theme",
+						title: "opening-theme",
+						size: 47,
+						type: "music" as const,
+						version: "1",
+					},
+					{
+						uid: "battle-march",
+						title: "battle-march",
+						size: 47,
+						type: "music" as const,
+						version: "1",
+					},
 				],
-			},
-		},
-		projectId: "project-one",
-		revision: 7,
-		resources: [
-			{
-				uid: "opening-theme",
-				title: "opening-theme",
-				size: 47,
-				type: "music",
-				version: "1",
-			},
-			{
-				uid: "battle-march",
-				title: "battle-march",
-				size: 47,
-				type: "music",
-				version: "1",
-			},
-		],
-	}),
-}));
+			}),
+			[
+				state.detailMusic,
+			],
+		);
+	return {
+		useEditorProject,
+		useEditorProjectSearch: () => useTestEditorProjectSearch(useEditorProject()),
+	};
+});
 
 vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
 	useResourceUrls: () =>

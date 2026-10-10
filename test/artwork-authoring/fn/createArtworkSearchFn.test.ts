@@ -8,7 +8,7 @@ import {
 } from "~test/project-authoring/support/editorTestPayload";
 
 describe("createArtworkSearchFn", () => {
-	it("applies the canonical usage filter before fuzzy search", () => {
+	it("restricts ranked Artwork matches to unused resources", () => {
 		const resources = [
 			...editorTestResources,
 			{

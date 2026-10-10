@@ -1,3 +1,6 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -8,7 +11,7 @@ beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer))
 afterAll(() => RendererRuntime.dispose());
 
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { act } from "react";
+import { act, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -34,29 +37,38 @@ vi.mock("@effect/atom-react", async (importOriginal) => ({
 			: AsyncResult.initial(),
 }));
 
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => ({
-		config: {},
-		projectId: "project-one",
-		revision: 7,
-		resources: [
-			{
-				uid: "opening-theme",
-				title: "opening-theme",
-				size: 47,
-				type: "music",
-				version: "1",
-			},
-			{
-				uid: "job-start",
-				title: "Gentle bell",
-				size: 23,
-				type: "sfx",
-				version: "1",
-			},
-		],
-	}),
-}));
+vi.mock("~/authoring-session/ui/useEditorProject", () => {
+	const useEditorProject = () =>
+		useMemo(
+			() =>
+				({
+					config: prepareGameConfigFn(editorTestConfig),
+					projectId: "project-one",
+					revision: 7,
+					resources: [
+						{
+							uid: "opening-theme",
+							title: "opening-theme",
+							size: 47,
+							type: "music",
+							version: "1",
+						},
+						{
+							uid: "job-start",
+							title: "Gentle bell",
+							size: 23,
+							type: "sfx",
+							version: "1",
+						},
+					],
+				}) as const,
+			[],
+		);
+	return {
+		useEditorProject,
+		useEditorProjectSearch: () => useTestEditorProjectSearch(useEditorProject()),
+	};
+});
 
 vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
 	useResourceUrls: () =>

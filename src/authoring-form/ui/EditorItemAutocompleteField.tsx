@@ -20,7 +20,7 @@ export const EditorItemAutocompleteField = ({
 	const translator = useTranslator();
 	const field = useFieldContext<string>();
 	const error = readEditorFieldErrorFn(field.state.meta.errors);
-	const { items, options } = useEditorItemSearchOptions();
+	const { items, options, searchFn } = useEditorItemSearchOptions();
 	return (
 		<EditorSearchCombobox
 			displaySelectedLabel
@@ -29,6 +29,7 @@ export const EditorItemAutocompleteField = ({
 			emptyLabel={translator.textFn("No items match this search.")}
 			error={error}
 			options={options}
+			searchFn={searchFn}
 			required
 			value={field.state.value}
 			onBlurFn={field.handleBlur}
@@ -69,7 +70,7 @@ export const EditorItemReferenceControl = ({
 	value,
 }: EditorItemReferenceControlProps) => {
 	const translator = useTranslator();
-	const { items, options } = useEditorItemSearchOptions(includeItemFn);
+	const { items, options, searchFn } = useEditorItemSearchOptions(includeItemFn);
 	return (
 		<EditorSearchCombobox
 			displaySelectedLabel
@@ -79,6 +80,7 @@ export const EditorItemReferenceControl = ({
 			emptyLabel={emptyLabel ?? translator.textFn("No items match this search.")}
 			error={error}
 			options={options}
+			searchFn={searchFn}
 			value={value}
 			onChangeFn={onChangeFn}
 			renderPreviewFn={(option) => <EditorItemSearchThumbnail item={items.get(option.id)} />}

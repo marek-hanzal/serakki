@@ -12,6 +12,7 @@ export namespace useBoardItemPickerController {
 		readonly items: GameConfig["itemById"];
 		readonly options: ReadonlyArray<EditorSearchOption>;
 		readonly selectItemFn: (itemUid: string) => void;
+		readonly searchFn: (query: string) => readonly string[];
 	}
 }
 
@@ -20,7 +21,7 @@ export const useBoardItemPickerController = ({
 	onCloseFn,
 	onSelectFn,
 }: useBoardItemPickerController.Props): useBoardItemPickerController.Output => {
-	const { items, options } = useEditorItemSearchOptions();
+	const { items, options, searchFn } = useEditorItemSearchOptions();
 	const selectItemFn = (itemUid: string) => {
 		const option = options.find((option) => option.id === itemUid);
 		if (option === undefined) return;
@@ -31,6 +32,7 @@ export const useBoardItemPickerController = ({
 	return {
 		items,
 		options,
+		searchFn,
 		selectItemFn,
 	};
 };

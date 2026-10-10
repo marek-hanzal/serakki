@@ -12,6 +12,7 @@ export const EditorItemSpotlight = ({
 	items,
 	options,
 	selectItemFn,
+	searchFn,
 }: EditorItemSpotlightProps) => {
 	const translator = useTranslator();
 	return (
@@ -25,6 +26,7 @@ export const EditorItemSpotlight = ({
 			}
 			onCloseFn={closeFn}
 			onSelectItemFn={selectItemFn}
+			searchFn={searchFn}
 			options={options.map((option) => ({
 				artwork: <EditorItemSearchThumbnail item={items.get(option.id)} />,
 				itemUid: option.id,

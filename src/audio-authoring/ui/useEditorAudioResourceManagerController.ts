@@ -5,11 +5,10 @@ import { type ChangeEventHandler, type RefObject, useMemo, useRef, useState } fr
 import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
 import type { Project } from "~/project-authoring/type/Project";
 import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorResourcesFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
-import { useFuseSearch } from "~/ui/ui/useFuseSearch";
 
 export namespace useEditorAudioResourceManagerController {
 	export type ResourceType = "music" | "sfx";
@@ -37,6 +36,7 @@ export const useEditorAudioResourceManagerController = ({
 	type,
 }: useEditorAudioResourceManagerController.Props): useEditorAudioResourceManagerController.Output => {
 	const project = useEditorProject();
+	const search = useEditorProjectSearch();
 	const filesInputRef = useRef<HTMLInputElement>(null);
 	// Presentation belongs to this library; admitted persistence keeps its Effect-owned lifetime.
 	const importEditorAudioAtom = useMemo(
@@ -63,37 +63,12 @@ export const useEditorAudioResourceManagerController = ({
 			type,
 		],
 	);
-	const candidates = useMemo(
-		() =>
-			allResources.map(({ uid, title }) => ({
-				identity: uid,
-				terms: [
-					uid,
-					title,
-				],
-			})),
-		[
-			allResources,
-		],
-	);
-	const matchingIds = useFuseSearch(candidates, query);
-	const resourcesById = useMemo(
-		() =>
-			new Map(
-				allResources.map((resource) => [
-					resource.uid,
-					resource,
-				]),
-			),
-		[
-			allResources,
-		],
-	);
 	const resources = useMemo(
-		() => matchingIds.flatMap((id) => resourcesById.get(id) ?? []),
+		() => search.searchResourcesFn(type, query),
 		[
-			matchingIds,
-			resourcesById,
+			search,
+			type,
+			query,
 		],
 	);
 	const resourceUids = useMemo(

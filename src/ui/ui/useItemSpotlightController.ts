@@ -33,6 +33,7 @@ export namespace useItemSpotlightController {
 		readonly onSelectItemFn: (itemUid: string) => void;
 		readonly options: ReadonlyArray<Option>;
 		readonly resultLimit?: number;
+		readonly searchFn?: (query: string) => readonly string[];
 	}
 
 	export interface SelectItemProps {
@@ -63,6 +64,7 @@ export const useItemSpotlightController = ({
 	onSelectItemFn,
 	options,
 	resultLimit,
+	searchFn,
 }: useItemSpotlightController.Props): useItemSpotlightController.Output => {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const resultsRef = useRef<HTMLDivElement>(null);
@@ -72,20 +74,25 @@ export const useItemSpotlightController = ({
 	const [selectedIndex, setSelectedIndexFn] = useState(0);
 	const candidates = useMemo(
 		() =>
-			options.map(({ itemUid, terms, identityTerms, descriptionTerms, keywordTerms }) => ({
-				identity: itemUid,
-				terms,
-				identityTerms,
-				descriptionTerms,
-				keywordTerms,
-			})),
+			searchFn === undefined
+				? options.map(
+						({ itemUid, terms, identityTerms, descriptionTerms, keywordTerms }) => ({
+							identity: itemUid,
+							terms,
+							identityTerms,
+							descriptionTerms,
+							keywordTerms,
+						}),
+					)
+				: [],
 		[
 			options,
+			searchFn,
 		],
 	);
 	const searchQuery = useDebouncedSearchQuery(query);
 	const searchPending = query !== searchQuery;
-	const matchingIds = useFuseSearch(candidates, searchQuery);
+	const matchingIds = useFuseSearch(candidates, searchQuery, searchFn);
 	const optionsById = useMemo(
 		() =>
 			new Map(

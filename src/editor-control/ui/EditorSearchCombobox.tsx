@@ -52,6 +52,7 @@ interface EditorSearchComboboxProps {
 	readonly emptyLabel: string;
 	readonly error?: string;
 	readonly options: readonly EditorSearchOption[];
+	readonly searchFn?: (query: string) => readonly string[];
 	readonly placeholder?: string;
 	readonly required?: boolean;
 	readonly value: string;
@@ -84,6 +85,7 @@ export const EditorSearchCombobox = ({
 	renderOptionContentFn,
 	renderPreviewFn,
 	renderSelectedPreviewFn,
+	searchFn,
 	value,
 }: EditorSearchComboboxProps) => {
 	const selectedOption = options.find((option) => option.id === value);
@@ -135,23 +137,33 @@ export const EditorSearchCombobox = ({
 		]);
 	const candidates = useMemo(
 		() =>
-			options.map(
-				({ id, terms, identityTerms, descriptionTerms, keywordTerms, relatedTerms }) => ({
-					identity: id,
-					terms,
-					identityTerms,
-					descriptionTerms,
-					keywordTerms,
-					relatedTerms,
-				}),
-			),
+			searchFn === undefined
+				? options.map(
+						({
+							id,
+							terms,
+							identityTerms,
+							descriptionTerms,
+							keywordTerms,
+							relatedTerms,
+						}) => ({
+							identity: id,
+							terms,
+							identityTerms,
+							descriptionTerms,
+							keywordTerms,
+							relatedTerms,
+						}),
+					)
+				: [],
 		[
 			options,
+			searchFn,
 		],
 	);
 	const searchQuery = useDebouncedSearchQuery(open ? query : "");
 	const searchPending = open && query !== searchQuery;
-	const matchingIds = useFuseSearch(candidates, searchQuery);
+	const matchingIds = useFuseSearch(candidates, searchQuery, searchFn);
 	const optionsById = useMemo(
 		() =>
 			new Map(

@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { Pause, Play, Trash2 } from "lucide-react";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
 import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
 import { EditorAudioPreviewPlayer } from "~/audio-authoring/ui/EditorAudioPreviewPlayer";
 import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
@@ -22,6 +22,13 @@ export const EditorMusicSelection = ({
 	readonly error?: string;
 }) => {
 	const project = useEditorProject();
+	const search = useEditorProjectSearch();
+	const searchFn = useCallback(
+		(query: string) => search.searchResourcesFn("music", query).map(({ uid }) => uid),
+		[
+			search,
+		],
+	);
 	const translator = useTranslator();
 	const music = useMemo(
 		() => project.resources.filter((resource) => resource.type === "music"),
@@ -101,6 +108,7 @@ export const EditorMusicSelection = ({
 							displaySelectedLabel
 							value={resourceUid ?? ""}
 							options={options}
+							searchFn={searchFn}
 							error={error}
 							onChangeFn={(id) => onChangeFn(id || undefined)}
 							renderPreviewFn={() => null}

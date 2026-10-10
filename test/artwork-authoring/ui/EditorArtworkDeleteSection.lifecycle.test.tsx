@@ -1,3 +1,4 @@
+import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -34,6 +35,8 @@ import {
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => useAtomValue(EditorProjectAtom("artwork-delete-session")),
+	useEditorProjectSearch: () =>
+		useTestEditorProjectSearch(useAtomValue(EditorProjectAtom("artwork-delete-session"))),
 }));
 vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
 	EditorItemThumbnail: () => null,

@@ -1,5 +1,7 @@
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { selectItemCollectionFn } from "~/item-authoring/fn/selectItemCollectionFn";
+import { Effect } from "effect";
+import { createEditorProjectSearchFx } from "~/project-search/fx/createEditorProjectSearchFx";
 import { describe, expect, it } from "vitest";
 
 import { readItemCollectionTextFn } from "~/authoring-mcp/tool/fn/readItemCollectionTextFn";
@@ -10,10 +12,10 @@ describe("readItemCollectionTextFn", () => {
 		const project = createGraphProject();
 		requireConfigItem(project.config, "forge").keywords = "currency\ncoins money";
 		const query = "currncy";
+		const search = Effect.runSync(createEditorProjectSearchFx(project));
 		const items = selectItemCollectionFn({
-			items: Array.from(project.config.itemById.values()),
+			items: search.searchItemsFn(query),
 			notedItemUids: new Set(),
-			query,
 			view: "name",
 		});
 		expect(items.map((item) => item.uid)).toEqual([

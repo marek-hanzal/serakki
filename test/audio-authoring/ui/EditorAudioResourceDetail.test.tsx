@@ -1,3 +1,4 @@
+import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -33,6 +34,8 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => useAtomValue(EditorProjectAtom(state.projectId)),
+	useEditorProjectSearch: () =>
+		useTestEditorProjectSearch(useAtomValue(EditorProjectAtom(state.projectId))),
 }));
 vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
 	useResourceUrls: () => new Map(),

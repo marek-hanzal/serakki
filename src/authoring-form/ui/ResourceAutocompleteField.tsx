@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
 import { useFieldContext } from "~/editor-control/ui/EditorFormContexts";
 import { readEditorFieldErrorFn } from "~/editor-control/fn/readEditorFieldErrorFn";
 import {
@@ -69,6 +69,17 @@ export const ResourceReferenceControl = ({
 	resourceType,
 }: ResourceReferenceControlProps) => {
 	const project = useEditorProject();
+	const search = useEditorProjectSearch();
+	const searchFn = useCallback(
+		(query: string) =>
+			resourceType === undefined
+				? []
+				: search.searchResourcesFn(resourceType, query).map(({ uid }) => uid),
+		[
+			search,
+			resourceType,
+		],
+	);
 	const options = useMemo(
 		() =>
 			project.resources
@@ -105,6 +116,7 @@ export const ResourceReferenceControl = ({
 			emptyLabel={emptyLabel}
 			error={error}
 			options={options}
+			searchFn={resourceType === undefined ? undefined : searchFn}
 			required={!optional}
 			value={value}
 			onBlurFn={onBlurFn}

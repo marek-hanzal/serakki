@@ -6,6 +6,7 @@ import {
 	createElement,
 	useContext,
 	useLayoutEffect,
+	useMemo,
 	type PropsWithChildren,
 } from "react";
 
@@ -15,9 +16,17 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { createEditorProjectSearchFx } from "~/project-search/fx/createEditorProjectSearchFx";
+import type { EditorProjectSearch } from "~/project-search/type/EditorProjectSearch";
 
 /** Carries the latest canonical repository snapshot through one mounted project route. */
-const EditorProjectContext = createContext<Project | undefined>(undefined);
+const EditorProjectContext = createContext<
+	| {
+			readonly project: Project;
+			readonly search: EditorProjectSearch;
+	  }
+	| undefined
+>(undefined);
 
 /** Publishes one committed repository snapshot to the mounted editor tree. */
 export const EditorProjectProvider = ({
@@ -27,6 +36,17 @@ export const EditorProjectProvider = ({
 	readonly loaded: Project;
 }>) => {
 	const [project, publishFn] = useAtom(EditorProjectAtom(loaded.projectId));
+	const snapshot = project ?? loaded;
+	// Object identity is the publication boundary, including same-revision Refresh.
+	const value = useMemo(
+		() => ({
+			project: snapshot,
+			search: RendererRuntime.runSync(createEditorProjectSearchFx(snapshot)),
+		}),
+		[
+			snapshot,
+		],
+	);
 	useLayoutEffect(() => {
 		const projectId = loaded.projectId;
 		const selected = RendererRuntime.runSync(Effect.serviceOption(EditorMcp));
@@ -102,7 +122,7 @@ export const EditorProjectProvider = ({
 	]);
 	return createElement(EditorProjectContext, {
 		children,
-		value: project ?? loaded,
+		value,
 	});
 };
 
@@ -110,5 +130,12 @@ export const EditorProjectProvider = ({
 export const useEditorProject = () => {
 	const project = useContext(EditorProjectContext);
 	if (project === undefined) throw new Error("Editor project provider is missing.");
-	return project;
+	return project.project;
+};
+
+/** Shares catalog indexes across all consumers of the exact mounted publication. */
+export const useEditorProjectSearch = (): EditorProjectSearch => {
+	const project = useContext(EditorProjectContext);
+	if (project === undefined) throw new Error("Editor project provider is missing.");
+	return project.search;
 };

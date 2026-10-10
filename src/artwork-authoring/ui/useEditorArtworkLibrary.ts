@@ -2,11 +2,9 @@ import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 import { useMemo } from "react";
 
 import type { Project } from "~/project-authoring/type/Project";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { createArtworkSearchFn } from "~/artwork-authoring/fn/createArtworkSearchFn";
+import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
+import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
-
-const emptyResources = [] as const;
 
 interface UseEditorArtworkLibraryProps {
 	readonly filter: ArtworkCatalogFilterSchema.Type;
@@ -27,6 +25,7 @@ export const useEditorArtworkLibrary = ({
 	query,
 }: UseEditorArtworkLibraryProps): UseEditorArtworkLibraryOutput => {
 	const project = useEditorProject();
+	const search = useEditorProjectSearch();
 	const notes = useProjectNotes(project.projectId);
 	const notedResourceUids = useMemo(
 		() => new Set(notes.notes.flatMap((note) => note.resourceUids)),
@@ -34,34 +33,40 @@ export const useEditorArtworkLibrary = ({
 			notes.notes,
 		],
 	);
-	// Notes affect only the with-note corpus, not the All/Unused search index.
-	const candidates = useMemo(() => {
-		if (filter !== "with-note") return project.resources;
-		if (notedResourceUids.size === 0) return emptyResources;
-		return project.resources.filter((resource) => notedResourceUids.has(resource.uid));
-	}, [
-		filter,
-		project.resources,
-		notedResourceUids,
-	]);
-	const searchFn = useMemo(
+	const usedResourceUids = useMemo(
 		() =>
-			createArtworkSearchFn({
-				config: project.config,
-				filter: filter === "with-note" ? "all" : filter,
-				resources: candidates,
-			}),
+			filter === "unused"
+				? new Set(
+						readGameResourceUsagesFn(project.config).map(
+							({ resourceUid }) => resourceUid,
+						),
+					)
+				: undefined,
 		[
 			project.config,
 			filter,
-			candidates,
+		],
+	);
+	const rankedResources = useMemo(
+		() => search.searchArtworkFn(query),
+		[
+			search,
+			query,
 		],
 	);
 	const resources = useMemo(
-		() => searchFn(query),
+		() =>
+			rankedResources.filter(
+				({ uid }) =>
+					filter === "all" ||
+					(filter === "unused" && !usedResourceUids?.has(uid)) ||
+					(filter === "with-note" && notedResourceUids.has(uid)),
+			),
 		[
-			searchFn,
-			query,
+			rankedResources,
+			filter,
+			usedResourceUids,
+			notedResourceUids,
 		],
 	);
 	const empty = useMemo(

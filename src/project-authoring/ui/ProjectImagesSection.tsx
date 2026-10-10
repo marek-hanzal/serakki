@@ -1,5 +1,6 @@
 import { ImagePlus, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
 
 import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
@@ -20,6 +21,13 @@ export const ProjectImagesSection = ({
 }) => {
 	const translator = useTranslator();
 	const { form, project } = useProjectFormSession();
+	const search = useEditorProjectSearch();
+	const searchFn = useCallback(
+		(query: string) => search.searchResourcesFn("image", query).map(({ uid }) => uid),
+		[
+			search,
+		],
+	);
 	const [pickerSlot, setPickerSlotFn] = useState<ProjectAvatarSlot>();
 	const avatarGridRef = useRef<HTMLDivElement>(null);
 	const imageResources = useMemo(
@@ -126,6 +134,7 @@ export const ProjectImagesSection = ({
 					dataUi="EditorProjectAvatarPicker"
 					emptyMessage={translator.textFn("No images match this search.")}
 					onCloseFn={() => setPickerSlotFn(undefined)}
+					searchFn={searchFn}
 					onSelectItemFn={(resourceUid) => {
 						if (!imageResources.some((resource) => resource.uid === resourceUid))
 							return;

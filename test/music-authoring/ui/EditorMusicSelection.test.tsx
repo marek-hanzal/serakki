@@ -1,5 +1,8 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 // @vitest-environment jsdom
-import { act } from "react";
+import { act, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { EditorMusicSelection } from "~/music-authoring/ui/EditorMusicSelection";
@@ -9,23 +12,37 @@ const playback = vi.hoisted(() => ({
 	togglePlaybackFn: vi.fn(),
 	seekPlaybackFn: vi.fn(),
 }));
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => ({
-		projectId: "project",
-		resources: [
-			{
-				uid: "track-a",
-				title: "Forest",
-				type: "music",
-			},
-			{
-				uid: "track-b",
-				title: "Tavern",
-				type: "music",
-			},
-		],
-	}),
-}));
+vi.mock("~/authoring-session/ui/useEditorProject", () => {
+	const useEditorProject = () =>
+		useMemo(
+			() =>
+				({
+					config: prepareGameConfigFn(editorTestConfig),
+					projectId: "project",
+					resources: [
+						{
+							uid: "track-a",
+							title: "Forest",
+							type: "music",
+							size: 1,
+							version: "1",
+						},
+						{
+							uid: "track-b",
+							title: "Tavern",
+							type: "music",
+							size: 1,
+							version: "1",
+						},
+					],
+				}) as const,
+			[],
+		);
+	return {
+		useEditorProject,
+		useEditorProjectSearch: () => useTestEditorProjectSearch(useEditorProject()),
+	};
+});
 vi.mock("~/audio-authoring/ui/useEditorAudioPreview", () => ({
 	useEditorAudioPreview: () => ({
 		...playback,

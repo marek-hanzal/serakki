@@ -1,3 +1,4 @@
+import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 // @vitest-environment jsdom
@@ -18,6 +19,7 @@ vi.mock("~/authoring-session/ui/useEditorProject", async () => {
 	);
 	return {
 		useEditorProject: () => editorNotesTestProject,
+		useEditorProjectSearch: () => useTestEditorProjectSearch(editorNotesTestProject),
 	};
 });
 vi.mock("~/project-note/atom/NoteCommandAtoms", async () => {

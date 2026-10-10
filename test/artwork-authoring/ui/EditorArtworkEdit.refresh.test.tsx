@@ -1,3 +1,4 @@
+import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -31,6 +32,8 @@ import {
 } from "~test/project-authoring/support/editorTestPayload";
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => useAtomValue(EditorProjectAtom("artwork-refresh-session")),
+	useEditorProjectSearch: () =>
+		useTestEditorProjectSearch(useAtomValue(EditorProjectAtom("artwork-refresh-session"))),
 }));
 vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
 	useResourceUrl: () => undefined,

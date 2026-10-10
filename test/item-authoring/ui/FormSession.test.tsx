@@ -1,3 +1,4 @@
+import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect } from "effect";
@@ -117,6 +118,7 @@ vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project,
+	useEditorProjectSearch: () => useTestEditorProjectSearch(state.project),
 }));
 
 vi.mock("~/item-authoring/ui/useItemByUid", () => ({

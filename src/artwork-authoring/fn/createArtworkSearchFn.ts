@@ -11,7 +11,7 @@ export namespace createArtworkSearchFn {
 	}
 }
 
-/** Prepares one usage-filtered catalog and its reusable canonical exact-first search. */
+/** Ranks the complete Artwork catalog before applying the usage filter. */
 export const createArtworkSearchFn = ({
 	config,
 	filter,
@@ -21,10 +21,8 @@ export const createArtworkSearchFn = ({
 		filter === "unused"
 			? new Set(readGameResourceUsagesFn(config).map(({ resourceUid }) => resourceUid))
 			: undefined;
-	const filteredResources = resources.filter(
-		(resource) => resource.type === "artwork" && !usedResourceUids?.has(resource.uid),
-	);
-	return createFuzzySearchFn({
+	const filteredResources = resources.filter((resource) => resource.type === "artwork");
+	const searchFn = createFuzzySearchFn({
 		candidates: filteredResources.map((resource) => ({
 			terms: [
 				resource.uid,
@@ -36,4 +34,5 @@ export const createArtworkSearchFn = ({
 			value: resource,
 		})),
 	});
+	return (query) => searchFn(query).filter(({ uid }) => !usedResourceUids?.has(uid));
 };

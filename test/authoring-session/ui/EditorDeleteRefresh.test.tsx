@@ -1,3 +1,4 @@
+import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
@@ -41,6 +42,7 @@ const projectId = "delete-refresh";
 const projectAtom = EditorProjectAtom(projectId);
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => useAtomValue(projectAtom),
+	useEditorProjectSearch: () => useTestEditorProjectSearch(useAtomValue(projectAtom)),
 }));
 vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
 	EditorItemThumbnail: () => null,

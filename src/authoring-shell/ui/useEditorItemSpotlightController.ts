@@ -18,6 +18,7 @@ export namespace useEditorItemSpotlightController {
 		readonly open: boolean;
 		readonly options: ReadonlyArray<EditorSearchOption>;
 		readonly selectItemFn: (itemUid: string) => void;
+		readonly searchFn: (query: string) => readonly string[];
 	}
 }
 
@@ -27,7 +28,7 @@ export const useEditorItemSpotlightController = ({
 	projectId,
 }: useEditorItemSpotlightController.Props): useEditorItemSpotlightController.Output => {
 	const router = useRouter();
-	const { items, options } = useEditorItemSearchOptions();
+	const { items, options, searchFn } = useEditorItemSearchOptions();
 	const [open, setOpenFn] = useState(false);
 	const closeFn = () => setOpenFn(false);
 	const selectItemFn = (itemUid: string) => {
@@ -63,6 +64,7 @@ export const useEditorItemSpotlightController = ({
 		items,
 		open,
 		options,
+		searchFn,
 		selectItemFn,
 	};
 };

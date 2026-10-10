@@ -1,3 +1,4 @@
+import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
@@ -14,7 +15,7 @@ afterAll(() => RendererRuntime.dispose());
 import { Effect } from "effect";
 import { installRendererNativeDragGuardFx } from "~/application-runtime/fx/installRendererNativeDragGuardFx";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { act, type PropsWithChildren } from "react";
+import { act, useMemo, type PropsWithChildren } from "react";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { EditorSfxManager } from "~/sfx-authoring/ui/EditorSfxManager";
@@ -69,44 +70,52 @@ vi.mock("~/resource-authoring/atom/EditorResourceOptimizationAtom", () => ({
 	EditorResourceOptimizationAtom: () => ({}),
 }));
 
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => ({
-		config: {
-			...prepareGameConfigFn(editorTestConfig),
-			sfx: {
-				events: {
-					"job:started": "old-start",
-					"item:spawned": "shared-sfx",
+vi.mock("~/authoring-session/ui/useEditorProject", () => {
+	const useEditorProject = () =>
+		useMemo(
+			() => ({
+				config: {
+					...prepareGameConfigFn(editorTestConfig),
+					sfx: {
+						events: {
+							"job:started": "old-start",
+							"item:spawned": "shared-sfx",
+						},
+					},
 				},
-			},
-		},
-		projectId: "project-one",
-		revision: 7,
-		resources: [
-			{
-				uid: "old-start",
-				title: "old-start",
-				size: 47,
-				type: "sfx",
-				version: "1",
-			},
-			{
-				uid: "shared-sfx",
-				title: "shared-sfx",
-				size: 48,
-				type: "sfx",
-				version: "1",
-			},
-			{
-				uid: "unused-sfx",
-				title: "unused-sfx",
-				size: 49,
-				type: "sfx",
-				version: "1",
-			},
-		],
-	}),
-}));
+				projectId: "project-one",
+				revision: 7,
+				resources: [
+					{
+						uid: "old-start",
+						title: "old-start",
+						size: 47,
+						type: "sfx" as const,
+						version: "1",
+					},
+					{
+						uid: "shared-sfx",
+						title: "shared-sfx",
+						size: 48,
+						type: "sfx" as const,
+						version: "1",
+					},
+					{
+						uid: "unused-sfx",
+						title: "unused-sfx",
+						size: 49,
+						type: "sfx" as const,
+						version: "1",
+					},
+				],
+			}),
+			[],
+		);
+	return {
+		useEditorProject,
+		useEditorProjectSearch: () => useTestEditorProjectSearch(useEditorProject()),
+	};
+});
 
 vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
 	useResourceUrls: () => new Map(),

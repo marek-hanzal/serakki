@@ -12,7 +12,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 import { selectItemCollectionFn } from "~/item-authoring/fn/selectItemCollectionFn";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
 import { useEditorShellExit } from "~/authoring-shell/ui/EditorShell";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
@@ -40,6 +40,7 @@ export const List = ({
 	readonly onViewChangeFn: (view: selectItemCollectionFn.View) => void;
 }) => {
 	const project = useEditorProject();
+	const search = useEditorProjectSearch();
 	const exit = useEditorShellExit();
 	const translator = useTranslator();
 	const notes = useProjectNotes(project.projectId);
@@ -71,23 +72,22 @@ export const List = ({
 
 	const settledQuery = useDebouncedSearchQuery(query);
 	const items = useMemo(
-		() => Array.from(project.config.itemById.values()),
+		() => search.searchItemsFn(settledQuery),
 		[
-			project.config.itemById,
+			search,
+			settledQuery,
 		],
 	);
-	const empty = items.length === 0;
+	const empty = project.config.itemById.size === 0;
 	const filteredItems = useMemo(
 		() =>
 			selectItemCollectionFn({
 				items,
 				notedItemUids,
-				query: settledQuery,
 				view,
 			}),
 		[
 			items,
-			settledQuery,
 			notedItemUids,
 			view,
 		],

@@ -2,8 +2,7 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { type ChangeEventHandler, type RefObject, useMemo, useRef } from "react";
 
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
+import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { importEditorImagesAtom } from "~/image-authoring/atom/importEditorImagesAtom";
 import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
@@ -39,6 +38,7 @@ export const useEditorImageManagerController = ({
 	query,
 }: useEditorImageManagerController.Props): useEditorImageManagerController.Output => {
 	const project = useEditorProject();
+	const search = useEditorProjectSearch();
 	const notes = useProjectNotes(project.projectId);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const result = useAtomValue(importEditorImagesAtom);
@@ -60,30 +60,24 @@ export const useEditorImageManagerController = ({
 			notes.notes,
 		],
 	);
+	const rankedResources = useMemo(
+		() => search.searchImagesFn(query),
+		[
+			search,
+			query,
+		],
+	);
 	const resources = useMemo(() => {
-		const candidates = project.resources.filter(
+		return rankedResources.filter(
 			(resource) =>
-				resource.type === "image" &&
-				(filter === "all" ||
-					(filter === "unused" && !usedResourceUids.has(resource.uid)) ||
-					(filter === "with-note" && notedResourceUids.has(resource.uid))),
+				filter === "all" ||
+				(filter === "unused" && !usedResourceUids.has(resource.uid)) ||
+				(filter === "with-note" && notedResourceUids.has(resource.uid)),
 		);
-		return createFuzzySearchFn({
-			candidates: candidates.map((resource) => ({
-				terms: [
-					resource.uid,
-					resource.title,
-					"AVIF",
-					"image",
-				],
-				value: resource,
-			})),
-		})(query);
 	}, [
 		filter,
 		notedResourceUids,
-		project.resources,
-		query,
+		rankedResources,
 		usedResourceUids,
 	]);
 	const onFilesChangeFn: ChangeEventHandler<HTMLInputElement> = (event) => {

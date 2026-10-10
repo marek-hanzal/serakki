@@ -1,6 +1,9 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 // @vitest-environment jsdom
 
-import { act, useState } from "react";
+import { act, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
@@ -13,26 +16,36 @@ const state = vi.hoisted(() => ({
 vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
 	useResourceUrl: state.useResourceUrlFn,
 }));
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => ({
-		resources: [
-			{
-				uid: "track-one",
-				type: "music",
-				title: "Evening",
-				size: 12,
-				version: "v1",
-			},
-			{
-				uid: "track-two",
-				type: "music",
-				title: "Evening",
-				size: 12,
-				version: "v2",
-			},
-		],
-	}),
-}));
+vi.mock("~/authoring-session/ui/useEditorProject", () => {
+	const useEditorProject = () =>
+		useMemo(
+			() =>
+				({
+					config: prepareGameConfigFn(editorTestConfig),
+					resources: [
+						{
+							uid: "track-one",
+							type: "music",
+							title: "Evening",
+							size: 12,
+							version: "v1",
+						},
+						{
+							uid: "track-two",
+							type: "music",
+							title: "Evening",
+							size: 12,
+							version: "v2",
+						},
+					],
+				}) as const,
+			[],
+		);
+	return {
+		useEditorProject,
+		useEditorProjectSearch: () => useTestEditorProjectSearch(useEditorProject()),
+	};
+});
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 

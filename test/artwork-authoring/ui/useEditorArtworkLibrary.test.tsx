@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
-import { act } from "react";
+import { act, useMemo } from "react";
+import { Effect } from "effect";
+import { createEditorProjectSearchFx } from "~/project-search/fx/createEditorProjectSearchFx";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
@@ -14,7 +16,7 @@ import { projectFn, resourceFn } from "./useEditorArtworkLibrary.test/fixtures";
 import type { Project } from "~/project-authoring/type/Project";
 
 const state = vi.hoisted(() => {
-	let project: unknown;
+	let project: Pick<Project, "projectId" | "revision" | "config" | "resources"> | undefined;
 	const notes: NoteSchema.Type[] = [];
 	return {
 		project,
@@ -24,6 +26,13 @@ const state = vi.hoisted(() => {
 });
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project,
+	useEditorProjectSearch: () =>
+		useMemo(() => {
+			if (state.project === undefined) throw new Error("Missing test project.");
+			return Effect.runSync(createEditorProjectSearchFx(state.project));
+		}, [
+			state.project,
+		]),
 }));
 vi.mock("~/project-note/ui/useProjectNotes", () => ({
 	useProjectNotes: () => ({
@@ -281,7 +290,7 @@ it("reuses the prepared search across settled queries and unrelated Notes refres
 	await renderFn("all");
 	expect(library?.resources).toHaveLength(3);
 	expect(usage).not.toHaveBeenCalled();
-	search.mockClear();
+	expect(search).not.toHaveBeenCalled();
 	for (const query of [
 		"art-spare",
 		"Obsidian obelisk",
@@ -291,7 +300,7 @@ it("reuses the prepared search across settled queries and unrelated Notes refres
 		await renderFn("all", query);
 		expect(library?.resources[0]?.uid).toBe(query === "art-line" ? "art-line" : "art-spare");
 	}
-	expect(search).not.toHaveBeenCalled();
+	expect(search).toHaveBeenCalledTimes(1);
 	expect(usage).not.toHaveBeenCalled();
 
 	await renderFn("unused");

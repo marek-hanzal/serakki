@@ -34,11 +34,13 @@ const roots: Array<ReturnType<typeof createRoot>> = [];
 const Harness = ({
 	candidates,
 	query,
+	searchFn,
 }: {
 	readonly candidates: readonly FuseSearchCandidate<string>[];
 	readonly query: string;
+	readonly searchFn?: (query: string) => readonly string[];
 }) => {
-	const identities = useFuseSearch(candidates, query);
+	const identities = useFuseSearch(candidates, query, searchFn);
 	return createElement("output", null, identities.join(","));
 };
 
@@ -54,6 +56,41 @@ afterEach(async () => {
 });
 
 describe("useFuseSearch", () => {
+	it("borrows the supplied snapshot search without constructing or serializing a local corpus", async () => {
+		const container = document.createElement("div");
+		document.body.append(container);
+		const root = createRoot(container);
+		roots.push(root);
+		const searchFn = vi.fn((query: string) => [
+			query,
+		]);
+		const candidates: FuseSearchCandidate<string>[] = [
+			{
+				identity: "local",
+				get terms(): readonly string[] {
+					throw new Error("External search must not read local terms.");
+				},
+			},
+		];
+		for (const query of [
+			"first",
+			"second",
+		]) {
+			await act(async () =>
+				root.render(
+					createElement(Harness, {
+						candidates,
+						query,
+						searchFn,
+					}),
+				),
+			);
+			expect(container.textContent).toBe(query);
+		}
+		expect(searchFn).toHaveBeenCalledTimes(2);
+		expect(fuseState.constructionCount).toBe(0);
+	});
+
 	it("reuses an equivalent corpus and invalidates changed identities, direct and related terms", async () => {
 		const container = document.createElement("div");
 		document.body.append(container);

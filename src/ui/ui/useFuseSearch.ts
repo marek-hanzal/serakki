@@ -15,34 +15,39 @@ export interface FuseSearchCandidate<Identity extends string> {
 export const useFuseSearch = <Identity extends string>(
 	candidates: readonly FuseSearchCandidate<Identity>[],
 	query: string,
+	searchFn?: (query: string) => readonly Identity[],
 ): readonly Identity[] => {
 	const corpusKey = useMemo(
 		() =>
-			JSON.stringify(
-				candidates.map(
-					({
-						identity,
-						terms,
-						identityTerms,
-						descriptionTerms,
-						keywordTerms,
-						relatedTerms,
-					}) => [
-						identity,
-						terms,
-						identityTerms,
-						descriptionTerms,
-						keywordTerms,
-						relatedTerms,
-					],
-				),
-			),
+			searchFn === undefined
+				? JSON.stringify(
+						candidates.map(
+							({
+								identity,
+								terms,
+								identityTerms,
+								descriptionTerms,
+								keywordTerms,
+								relatedTerms,
+							}) => [
+								identity,
+								terms,
+								identityTerms,
+								descriptionTerms,
+								keywordTerms,
+								relatedTerms,
+							],
+						),
+					)
+				: undefined,
 		[
 			candidates,
+			searchFn,
 		],
 	);
 	const fuzzyFn = useMemo(
 		() =>
+			searchFn ??
 			createFuzzySearchFn({
 				candidates: candidates.map(
 					({
@@ -64,6 +69,7 @@ export const useFuseSearch = <Identity extends string>(
 			}),
 		[
 			corpusKey,
+			searchFn,
 		],
 	);
 	return useMemo(

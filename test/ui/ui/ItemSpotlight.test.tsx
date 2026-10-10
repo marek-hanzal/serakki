@@ -10,6 +10,67 @@ Object.assign(globalThis, {
 	IS_REACT_ACT_ENVIRONMENT: true,
 });
 
+it("restricts shared catalog ranking to current permitted identities before the result limit", async () => {
+	const container = document.createElement("div");
+	document.body.append(container);
+	const root = createRoot(container);
+	try {
+		const renderFn = async (ids: readonly string[]) =>
+			act(async () =>
+				root.render(
+					<ItemSpotlight
+						dataUi="PermittedSpotlight"
+						emptyMessage="No results"
+						onCloseFn={() => undefined}
+						onSelectItemFn={() => undefined}
+						options={ids.map((itemUid) => ({
+							itemUid,
+							label: itemUid,
+							terms: [],
+							artwork: null,
+						}))}
+						searchFn={() => [
+							"forbidden",
+							"gamma",
+							"beta",
+							"alpha",
+						]}
+						resultLimit={2}
+						placement="viewport"
+					/>,
+				),
+			);
+		await renderFn([
+			"alpha",
+			"beta",
+			"gamma",
+		]);
+		expect(
+			[
+				...container.querySelectorAll('[data-ui="ItemSpotlightOption"]'),
+			].map((row) => row.getAttribute("data-item-uid")),
+		).toEqual([
+			"gamma",
+			"beta",
+		]);
+		await renderFn([
+			"alpha",
+			"beta",
+		]);
+		expect(
+			[
+				...container.querySelectorAll('[data-ui="ItemSpotlightOption"]'),
+			].map((row) => row.getAttribute("data-item-uid")),
+		).toEqual([
+			"beta",
+			"alpha",
+		]);
+	} finally {
+		await act(async () => root.unmount());
+		container.remove();
+	}
+});
+
 it("keeps keyboard-selected results visible without moving focus or the outer page", async () => {
 	const container = document.createElement("div");
 	document.body.append(container);

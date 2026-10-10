@@ -21,6 +21,7 @@ export const BoardItemPicker = (props: BoardItemPickerProps) => {
 			}
 			onCloseFn={props.onCloseFn}
 			onSelectItemFn={controller.selectItemFn}
+			searchFn={controller.searchFn}
 			options={controller.options.map((option) => ({
 				artwork: <EditorItemSearchThumbnail item={controller.items.get(option.id)} />,
 				itemUid: option.id,

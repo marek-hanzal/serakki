@@ -1,6 +1,9 @@
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 // @vitest-environment jsdom
 
-import { act } from "react";
+import { act, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -15,13 +18,26 @@ const state = vi.hoisted(
 	}),
 );
 
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => ({
-		config: {
-			itemById: new Map(Object.entries(state.items)),
-		},
-	}),
-}));
+vi.mock("~/authoring-session/ui/useEditorProject", () => {
+	const useEditorProject = () =>
+		useMemo(
+			() =>
+				({
+					resources: [],
+					config: prepareGameConfigFn({
+						...editorTestConfig,
+						items: state.items,
+					}),
+				}) as const,
+			[
+				state.items,
+			],
+		);
+	return {
+		useEditorProject,
+		useEditorProjectSearch: () => useTestEditorProjectSearch(useEditorProject()),
+	};
+});
 
 vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
 	EditorItemSearchThumbnail: () => null,
