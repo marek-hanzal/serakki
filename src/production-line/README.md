@@ -104,6 +104,8 @@ Interval owners filter `clock-interval` lines by rules, draw by generic line `we
 - Randomness is derived from stable canonical identities and explicit algorithm versions, never wall time or Tick.
 - Job, delivery and item-schedule advancement order belongs to Game Tick, not to any production root.
 
+[`createLineAdmissionSnapshotFx`](fx/readBoardItemLineFx.ts) supplies optional structural reads for one immutable Runtime projection. Its owner/line, outbound-claim and expired-input indexes are lazy and reject a different Runtime identity before use. It caches no rules, input plans, unit budgets or admission decisions. Canonical run/start and enqueue-condition operations consume it directly; ordinary standalone calls build no index. Missing owner → off-Board owner → missing line rejection order and first occurrence identity remain shared with the ordinary reader. Expired buffered roots and outbound claims block a start; missing concrete material may still admit queue intent. The instant-head badge keeps its separate existing policy.
+
 ## Changing this island?
 
 Likely affected:

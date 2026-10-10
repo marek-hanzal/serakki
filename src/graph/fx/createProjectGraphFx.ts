@@ -58,16 +58,16 @@ interface Snapshot {
 	readonly configKey: string;
 	readonly facts: GraphFacts;
 	readonly db: ReturnType<typeof datascript.init_db>;
-	readonly searchNodesFn: (query: string) => readonly number[];
+	readonly searchNodesFx: (query: string) => Effect.Effect<readonly number[]>;
 	readonly operationIndex: GraphOperationIndex;
 	readonly auditIndex: GraphAuditIndex;
 	readonly operationReferences: readonly string[];
 	readonly operationByReference: ReadonlyMap<string, number>;
 	readonly operationSummaries: readonly GraphDiscoveryOperation[];
 	readonly discoveryIndex: readGraphDiscoveryFn.Index;
-	readonly searchOperationsFn: (
+	readonly searchOperationsFx: (
 		search: NonNullable<GraphOperationsQuerySchema.Type["search"]>,
-	) => readonly number[];
+	) => Effect.Effect<readonly number[]>;
 	readonly operationById: ReadonlyMap<string, number>;
 	readonly operationKinds: ReadonlyMap<string, ReadonlySet<number>>;
 	readonly owners: ReadonlyMap<string, ReadonlySet<number>>;
@@ -412,89 +412,110 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 							nodeTitles.get(operation.owner) ?? operation.owner,
 						),
 					);
-					const participantTitles = new Map<string, Set<string>>();
-					for (const participant of operationParticipants) {
-						const titles =
-							participantTitles.get(participant.operationId) ?? new Set<string>();
-						titles.add(nodeTitles.get(participant.nodeId) ?? participant.nodeId);
-						participantTitles.set(participant.operationId, titles);
-					}
-					const documents = operationSummaries.map((operation, index) => ({
-						index,
-						title: operation.title,
-						owner: nodeTitles.get(operation.owner) ?? operation.owner,
-						participants: [
-							...(participantTitles.get(operation.id) ?? []),
-						],
-					}));
-					const titleSearchFn = createFuzzySearchFn({
-						candidates: documents.map((document) => ({
-							terms: [
-								document.title,
-							],
-							value: document.index,
-						})),
-					});
-					const ownerSearchFn = createFuzzySearchFn({
-						candidates: documents.map((document) => ({
-							terms: [
-								document.owner,
-							],
-							value: document.index,
-						})),
-					});
-					const participantSearchFn = createFuzzySearchFn({
-						candidates: documents.map((document) => ({
-							terms: document.participants,
-							value: document.index,
-						})),
-					});
-					const allSearchFn = createFuzzySearchFn({
-						candidates: documents.map((document) => ({
-							terms: [
-								document.title,
-								document.owner,
-							],
-							relatedTerms: document.participants,
-							value: document.index,
-						})),
-					});
-					const searchOperationsFn: Snapshot["searchOperationsFn"] = (search) =>
-						match(search.scope)
-							.with("title", () => titleSearchFn(search.text))
-							.with("owner", () => ownerSearchFn(search.text))
-							.with("participant", () => participantSearchFn(search.text))
-							.with("all", () => allSearchFn(search.text))
-							.exhaustive();
-					snapshot = {
-						snapshotId,
-						searchNodesFn: createFuzzySearchFn({
-							candidates: facts.nodes.map((node, index) => {
-								const identity = node.id.slice(node.id.indexOf(":") + 1);
-								const item =
-									node.kind === "item" && !node.missing
-										? config.itemById.get(identity)
-										: undefined;
-								if (item === undefined)
-									return {
+					// Search state belongs to this detached capture, including a reader's late first search.
+					let participantTitles: Map<string, Set<string>> | undefined;
+					const operationSearchFns = new Map<
+						NonNullable<GraphOperationsQuerySchema.Type["search"]>["scope"],
+						(query: string) => readonly number[]
+					>();
+					const searchOperationsFx: Snapshot["searchOperationsFx"] = (search) =>
+						Effect.sync(() => {
+							let searchFn = operationSearchFns.get(search.scope);
+							if (searchFn !== undefined) return searchFn(search.text);
+							if (
+								(search.scope === "participant" || search.scope === "all") &&
+								participantTitles === undefined
+							) {
+								participantTitles = new Map();
+								for (const participant of operationParticipants) {
+									const titles =
+										participantTitles.get(participant.operationId) ??
+										new Set<string>();
+									titles.add(
+										nodeTitles.get(participant.nodeId) ?? participant.nodeId,
+									);
+									participantTitles.set(participant.operationId, titles);
+								}
+							}
+							const candidates = match(search.scope)
+								.with("title", () =>
+									operationSummaries.map((operation, index) => ({
 										terms: [
-											node.title,
+											operation.title,
+										],
+										value: index,
+									})),
+								)
+								.with("owner", () =>
+									operationSummaries.map((operation, index) => ({
+										terms: [
+											nodeTitles.get(operation.owner) ?? operation.owner,
+										],
+										value: index,
+									})),
+								)
+								.with("participant", () =>
+									operationSummaries.map((operation, index) => ({
+										terms: [
+											...(participantTitles?.get(operation.id) ?? []),
+										],
+										value: index,
+									})),
+								)
+								.with("all", () =>
+									operationSummaries.map((operation, index) => ({
+										terms: [
+											operation.title,
+											nodeTitles.get(operation.owner) ?? operation.owner,
+										],
+										relatedTerms: [
+											...(participantTitles?.get(operation.id) ?? []),
+										],
+										value: index,
+									})),
+								)
+								.exhaustive();
+							searchFn = createFuzzySearchFn({
+								candidates,
+							});
+							operationSearchFns.set(search.scope, searchFn);
+							return searchFn(search.text);
+						});
+					let nodeSearchFn: ((query: string) => readonly number[]) | undefined;
+					const searchNodesFx: Snapshot["searchNodesFx"] = (query) =>
+						Effect.sync(() => {
+							nodeSearchFn ??= createFuzzySearchFn({
+								candidates: facts.nodes.map((node, index) => {
+									const identity = node.id.slice(node.id.indexOf(":") + 1);
+									const item =
+										node.kind === "item" && !node.missing
+											? config.itemById.get(identity)
+											: undefined;
+									if (item === undefined)
+										return {
+											terms: [
+												node.title,
+												node.id,
+												identity,
+											],
+											value: index,
+										};
+									const terms = readItemSearchTermsFn(item);
+									return {
+										...terms,
+										identityTerms: [
 											node.id,
-											identity,
+											...terms.identityTerms,
 										],
 										value: index,
 									};
-								const terms = readItemSearchTermsFn(item);
-								return {
-									...terms,
-									identityTerms: [
-										node.id,
-										...terms.identityTerms,
-									],
-									value: index,
-								};
-							}),
-						}),
+								}),
+							});
+							return nodeSearchFn(query);
+						});
+					snapshot = {
+						snapshotId,
+						searchNodesFx,
 						operationIndex,
 						auditIndex: compileGraphAuditFn(facts, operationIndex),
 						operationReferences,
@@ -515,7 +536,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 								]),
 							),
 						},
-						searchOperationsFn,
+						searchOperationsFx,
 						operationById,
 						operationKinds,
 						owners,
@@ -619,17 +640,15 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			yield* assertPinsFx(captured, query);
 			return yield* runQueryFx(captured, query);
 		});
-		const runSearchDiscoveryFn = (
+		const runSearchDiscoveryFx = Effect.fnUntraced(function* (
 			captured: Snapshot,
 			query: DiscoveryQuery<"search">,
-		): GraphDiscoveryResult => {
-			const matches = captured
-				.searchNodesFn(query.query)
-				.filter(
-					(index) =>
-						query.nodeKinds === undefined ||
-						query.nodeKinds.includes(captured.facts.nodes[index].kind),
-				);
+		): Effect.fn.Return<GraphDiscoveryResult> {
+			const matches = (yield* captured.searchNodesFx(query.query)).filter(
+				(index) =>
+					query.nodeKinds === undefined ||
+					query.nodeKinds.includes(captured.facts.nodes[index].kind),
+			);
 			const truncated = matches.length > query.limit;
 			return {
 				projectId: captured.projectId,
@@ -650,7 +669,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 				operations: [],
 				paths: [],
 			};
-		};
+		});
 		const runAuditDiscoveryFx = Effect.fn("ProjectGraph.runAuditDiscoveryFx")(function* (
 			captured: Snapshot,
 			query: DiscoveryQuery<"audit">,
@@ -808,10 +827,10 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 				);
 			},
 		);
-		const readPagedCandidatesFn = (
+		const readPagedCandidatesFx = Effect.fnUntraced(function* (
 			captured: Snapshot,
 			query: DiscoveryQuery<"connections" | "operations">,
-		): readonly number[] => {
+		) {
 			let candidates: readonly number[];
 			if (query.kind === "connections") {
 				candidates = [
@@ -868,7 +887,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 				const ordered =
 					query.search === undefined
 						? indexed.sort((a, b) => a - b)
-						: captured.searchOperationsFn(query.search);
+						: yield* captured.searchOperationsFx(query.search);
 				candidates = ordered.filter(
 					(index) =>
 						indexes.every((values) => values.has(index)) &&
@@ -880,7 +899,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 				);
 			}
 			return candidates;
-		};
+		});
 		const runAggregatedDiscoveryFx = Effect.fn("ProjectGraph.runAggregatedDiscoveryFx")(
 			function* (
 				captured: Snapshot,
@@ -1034,7 +1053,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			const filters = filterKeyFn(query);
 			const continuation = yield* readContinuationFx(captured, query.cursor, filters);
 			const offset = continuation?.offset ?? 0;
-			const candidates = readPagedCandidatesFn(captured, query);
+			const candidates = yield* readPagedCandidatesFx(captured, query);
 			if (query.kind === "operations" && query.aggregate !== undefined)
 				return yield* runAggregatedDiscoveryFx(
 					captured,
@@ -1085,7 +1104,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 		): Effect.fn.Return<GraphDiscoveryResult, GraphQueryError> {
 			const query = yield* parseInputFx(GraphDiscoveryQuerySchema, input);
 			yield* assertPinsFx(captured, query);
-			if (query.kind === "search") return runSearchDiscoveryFn(captured, query);
+			if (query.kind === "search") return yield* runSearchDiscoveryFx(captured, query);
 			if (query.kind === "audit") return yield* runAuditDiscoveryFx(captured, query);
 			if (query.kind === "flow") return yield* runFlowDiscoveryFx(captured, query);
 			if (query.kind === "path" || query.kind === "traverse")

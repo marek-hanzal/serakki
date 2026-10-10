@@ -97,7 +97,7 @@ Default line when available, and Ctrl+left click fills its queue; these shortcut
 to Detail when the line cannot be admitted or no Default line exists. Right drag remains camera pan.
 Queue playback owns Autofill and job start after admission.
 
-Actor projection groups visible owners' jobs and requests once with [`readJobQueueIndexFn`](../production-job/fn/readJobQueueIndexFn.ts) for its exact immutable Runtime. Activity, badges and primary-action queue reads share that pass-local index; it is not retained across commits or Space changes. Rule and input resolution still reads the complete current Runtime, and production commands retain their ordinary authoritative admission path.
+Actor projection groups visible owners' jobs and requests once with [`readJobQueueIndexFn`](../production-job/fn/readJobQueueIndexFn.ts) for its exact immutable Runtime. Activity, badges and primary-action queue reads share that pass-local index. Badge and Default admission probes also share one lazy [`createLineAdmissionSnapshotFx`](../production-line/fx/readBoardItemLineFx.ts) for exact owner/line reads, outbound delivery claims and expired input roots. Neither capability survives the projection or a Space change. Rules, input plans and unit budgets still read the complete pinned Runtime; standalone production commands retain their ordinary authoritative admission path. Active-job status remains an ordinary live read.
 
 The scene owns one actor per visible runtime identity. A transported identity receives a fresh
 Pixi actor in its destination Space. Animation requests can be replaced or cancelled without

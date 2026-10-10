@@ -1,3 +1,4 @@
+import type { createLineAdmissionSnapshotFx } from "~/production-line/fx/readBoardItemLineFx";
 import { Effect } from "effect";
 
 import { resolveActionUnitFx } from "~/production-action/fx/resolveActionUnitFx";
@@ -12,6 +13,7 @@ export namespace assertLineEnqueueConditionsFx {
 	export interface Props {
 		readonly resolution: resolveLineStartFx.Result;
 		readonly runtime: RuntimeSchema.Type;
+		readonly snapshot?: createLineAdmissionSnapshotFx.Result;
 	}
 }
 
@@ -24,12 +26,16 @@ export namespace assertLineEnqueueConditionsFx {
 export const assertLineEnqueueConditionsFx = Effect.fn("assertLineEnqueueConditionsFx")(function* ({
 	resolution,
 	runtime,
+	snapshot,
 }: assertLineEnqueueConditionsFx.Props) {
-	const { line } = yield* readBoardItemLineFx({
+	const props = {
 		ownerItemId: resolution.ownerItemId,
 		lineUid: resolution.lineUid,
 		runtime,
-	});
+	};
+	const { line } = yield* snapshot === undefined
+		? readBoardItemLineFx(props)
+		: snapshot.readLineFx(props);
 	if (resolution.run.runtimeMs === undefined)
 		return yield* Effect.fail(
 			new LineRunUnavailableError({

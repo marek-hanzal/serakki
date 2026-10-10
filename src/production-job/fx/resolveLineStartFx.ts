@@ -1,3 +1,5 @@
+import type { createLineAdmissionSnapshotFx } from "~/production-line/fx/readBoardItemLineFx";
+import { isExpiredLineInputFn } from "~/production-input/fn/isExpiredLineInputFn";
 import type { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
 import { Effect } from "effect";
 
@@ -16,6 +18,7 @@ export namespace resolveLineStartFx {
 		lineUid: IdSchema.Type;
 		runtime: RuntimeSchema.Type;
 		readonly queueIndex?: readJobQueueIndexFn.Output;
+		readonly snapshot?: createLineAdmissionSnapshotFx.Result;
 	}
 
 	export interface Result {
@@ -33,37 +36,57 @@ export const resolveLineStartFx = Effect.fn("resolveLineStartFx")(function* ({
 	lineUid,
 	runtime,
 	queueIndex,
+	snapshot,
 }: resolveLineStartFx.Props) {
 	const run = yield* resolveLineRunFx({
+		snapshot,
 		ownerItemId,
 		lineUid,
 		runtime,
 	});
-	const owner = yield* readRuntimeItemByIdFx({
-		itemId: ownerItemId,
-		runtime,
-	});
+	const owner = yield* snapshot === undefined
+		? readRuntimeItemByIdFx({
+				itemId: ownerItemId,
+				runtime,
+			})
+		: snapshot.readItemFx({
+				itemId: ownerItemId,
+				runtime,
+			});
 	const queue = yield* resolveJobQueueFx({
 		queueIndex,
 		runtime,
 		owner,
 	});
-	const deliveryClaims = readLineInputDeliveryClaimsFn({
-		ownerItemId,
-		lineUid,
-		runtime,
-	});
+	const deliveryClaims =
+		snapshot === undefined
+			? readLineInputDeliveryClaimsFn({
+					ownerItemId,
+					lineUid,
+					runtime,
+				})
+			: yield* snapshot.readClaimsFx({
+					ownerItemId,
+					lineUid,
+					runtime,
+				});
 
 	// Available supply may meet the minimum while expired roots still await
 	// terminal settlement. Starting would strand them in a closed input slot.
 	// This is a start boundary, not a reason to reject the player's queued intent.
-	const hasExpiredInput = runtime.items.some(
-		(item) =>
-			item.location.scope === "input" &&
-			item.location.ownerItemId === ownerItemId &&
-			item.location.lineUid === lineUid &&
-			item.schedule?.remainingDurationMs === 0,
-	);
+	const hasExpiredInput =
+		snapshot === undefined
+			? runtime.items.some(
+					(item) =>
+						isExpiredLineInputFn(item) &&
+						item.location.ownerItemId === ownerItemId &&
+						item.location.lineUid === lineUid,
+				)
+			: yield* snapshot.hasExpiredInputFx({
+					ownerItemId,
+					lineUid,
+					runtime,
+				});
 
 	return {
 		ownerItemId,

@@ -1,14 +1,13 @@
+import { readBoardItemLineFx } from "~/production-line/fx/readBoardItemLineFx";
+import type { createLineAdmissionSnapshotFx } from "~/production-line/fx/readBoardItemLineFx";
 import type { lineRuleFx } from "~/production-line/fx/lineRuleFx";
-import { Effect, Option } from "effect";
+import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { resolveInputRunFx } from "~/production-input/fx/resolveInputRunFx";
 import type { InputRun } from "~/production-input/type/InputRun";
-import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
-import { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import { lineRulesFx } from "~/production-line/fx/lineRulesFx";
-import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
 import { resolveLineEnableFn } from "~/production-line/fn/resolveLineEnableFn";
 import { resolveLineShowFn } from "~/production-line/fn/resolveLineShowFn";
 import type { LineRun } from "~/production-line/type/LineRun";
@@ -18,8 +17,6 @@ import { LineRunUnavailableError } from "~/production-line/error/LineRunUnavaila
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
 import { isLineAdmissionOpenFn } from "~/production-line/fn/isLineAdmissionOpenFn";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
-import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 export namespace resolveLineRunFx {
@@ -27,6 +24,7 @@ export namespace resolveLineRunFx {
 		lineUid: IdSchema.Type;
 		ownerItemId: IdSchema.Type;
 		runtime: RuntimeSchema.Type;
+		readonly snapshot?: createLineAdmissionSnapshotFx.Result;
 	}
 }
 
@@ -97,33 +95,19 @@ export const resolveLineRunFx = Effect.fn("resolveLineRunFx")(function* ({
 	lineUid,
 	ownerItemId,
 	runtime,
+	snapshot,
 }: resolveLineRunFx.Props) {
-	const runtimeOwner = yield* readRuntimeItemByIdFx({
-		itemId: ownerItemId,
-		runtime,
-	});
-	const owner = Option.getOrUndefined(narrowBoardRuntimeItemFn(runtimeOwner));
-	if (owner === undefined) {
-		return yield* Effect.fail(
-			new ItemNotOnBoardError({
-				itemId: ownerItemId,
-				location: runtimeOwner.location,
-			}),
-		);
-	}
-
-	const line = readItemLineFn({
-		item: owner.item,
-		lineUid,
-	});
-	if (line === undefined) {
-		return yield* Effect.fail(
-			new LineNotFoundError({
-				itemId: ownerItemId,
+	const { owner, line } = yield* snapshot === undefined
+		? readBoardItemLineFx({
+				ownerItemId,
 				lineUid,
-			}),
-		);
-	}
+				runtime,
+			})
+		: snapshot.readLineFx({
+				ownerItemId,
+				lineUid,
+				runtime,
+			});
 	if (
 		line.trigger === LineTriggerEnumSchema.enum["item-termination"] &&
 		!isLineAdmissionOpenFn({

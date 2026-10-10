@@ -1,3 +1,4 @@
+import { createLineAdmissionSnapshotFx } from "~/production-line/fx/readBoardItemLineFx";
 import { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
 import { Array, Effect, Result } from "effect";
 
@@ -11,7 +12,6 @@ import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobSt
 import { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { resolveLineRunFx } from "~/production-line/fx/resolveLineRunFx";
-import { readLineInputDeliveryClaimsFn } from "~/production-delivery/fn/readLineInputDeliveryClaimsFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
@@ -20,11 +20,13 @@ const readQueueBadgeCountFx = Effect.fn("readTileActorsFx.readQueueBadgeCountFx"
 	runtime,
 	jobs,
 	requests,
+	snapshot,
 }: {
 	readonly item: RuntimeItemSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly jobs: readJobQueueIndexFn.Work["jobs"];
 	readonly requests: readJobQueueIndexFn.Work["requests"];
+	readonly snapshot: createLineAdmissionSnapshotFx.Result;
 }) {
 	let count = jobs.filter((job) => job.durationMs > 0).length;
 	for (const [index, request] of requests.entries()) {
@@ -36,6 +38,7 @@ const readQueueBadgeCountFx = Effect.fn("readTileActorsFx.readQueueBadgeCountFx"
 		}
 		const resolved = yield* Effect.result(
 			resolveLineRunFx({
+				snapshot,
 				ownerItemId: item.id,
 				lineUid: request.lineUid,
 				runtime,
@@ -46,16 +49,16 @@ const readQueueBadgeCountFx = Effect.fn("readTileActorsFx.readQueueBadgeCountFx"
 			continue;
 		}
 		const run = resolved.success;
-		if (
-			run.runtimeMs !== 0 ||
-			!run.ready ||
-			readLineInputDeliveryClaimsFn({
-				ownerItemId: item.id,
-				lineUid: request.lineUid,
-				runtime,
-			}).length > 0
-		)
+		if (run.runtimeMs !== 0 || !run.ready) {
 			count += 1;
+			continue;
+		}
+		const claims = yield* snapshot.readClaimsFx({
+			ownerItemId: item.id,
+			lineUid: request.lineUid,
+			runtime,
+		});
+		if (claims.length > 0) count += 1;
 	}
 	return count > 0 ? count : undefined;
 });
@@ -91,10 +94,14 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 		(item) => item.location.space === runtime.currentSpace,
 	);
 
+	if (gridItems.length === 0) return [];
+
 	const queueIndex = readJobQueueIndexFn({
 		runtime,
 		ownerItemIds: gridItems.map((item) => item.id),
 	});
+
+	const snapshot = yield* createLineAdmissionSnapshotFx(runtime);
 
 	return yield* Effect.forEach(gridItems, (item) =>
 		Effect.gen(function* () {
@@ -116,6 +123,7 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 			});
 			const running = activeJobStatus === JobStatusEnumSchema.enum.Running;
 			const queueBadgeCount = yield* readQueueBadgeCountFx({
+				snapshot,
 				jobs,
 				requests,
 				item,
@@ -158,6 +166,7 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 							progressRatio,
 						}),
 				primaryAction: yield* readRuntimeItemPrimaryActionFx({
+					snapshot,
 					queueIndex,
 					item,
 					runtime,

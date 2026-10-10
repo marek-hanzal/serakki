@@ -1,3 +1,4 @@
+import type { createLineAdmissionSnapshotFx } from "~/production-line/fx/readBoardItemLineFx";
 import type { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
 import { Effect, Option, Result } from "effect";
 
@@ -30,12 +31,13 @@ export namespace readRuntimeItemPrimaryActionFx {
 		readonly item: RuntimeItemSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly queueIndex?: readJobQueueIndexFn.Output;
+		readonly snapshot?: createLineAdmissionSnapshotFx.Result;
 	}
 }
 
 /** Resolves the canonical single-click interaction of one exact live item. */
 export const readRuntimeItemPrimaryActionFx = Effect.fn("readRuntimeItemPrimaryActionFx")(
-	function* ({ item, runtime, queueIndex }: readRuntimeItemPrimaryActionFx.Props) {
+	function* ({ item, runtime, queueIndex, snapshot }: readRuntimeItemPrimaryActionFx.Props) {
 		const lineOwnerItem = Option.getOrUndefined(narrowLineOwnerItemFn(item.item));
 		if (lineOwnerItem === undefined) {
 			return {
@@ -62,6 +64,7 @@ export const readRuntimeItemPrimaryActionFx = Effect.fn("readRuntimeItemPrimaryA
 				})
 			) {
 				const resolution = yield* resolveLineStartFx({
+					snapshot,
 					queueIndex,
 					ownerItemId: item.id,
 					lineUid: defaultLine.uid,
@@ -69,6 +72,7 @@ export const readRuntimeItemPrimaryActionFx = Effect.fn("readRuntimeItemPrimaryA
 				});
 				const conditions = yield* Effect.result(
 					assertLineEnqueueConditionsFx({
+						snapshot,
 						resolution,
 						runtime,
 					}),
