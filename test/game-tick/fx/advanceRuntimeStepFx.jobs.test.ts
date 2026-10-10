@@ -7,9 +7,10 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { config, runtimeFn } from "./advanceRuntimeStepFx.jobs.test/fixtures";
 
-it("bounds job collection work for an immutable busy step while preserving owners and job order", () => {
+it("bounds item and job collection work for an immutable busy step while preserving owners and job order", () => {
 	const runtime = runtimeFn(150);
 	let reads = 0;
+	let itemReads = 0;
 	for (const job of runtime.jobs) Object.freeze(job);
 	Object.freeze(runtime.jobs);
 	for (const item of runtime.items) {
@@ -33,6 +34,12 @@ it("bounds job collection work for an immutable busy step while preserving owner
 			},
 		});
 	runtime.jobs = observeArrayFn(runtime.jobs);
+	runtime.items = new Proxy(runtime.items, {
+		get(target, key, receiver) {
+			if (typeof key === "string" && /^\d+$/.test(key)) itemReads++;
+			return Reflect.get(target, key, receiver);
+		},
+	});
 	Object.freeze(runtime);
 	const result = Effect.runSync(
 		advanceRuntimeStepFx(runtime).pipe(
@@ -42,6 +49,7 @@ it("bounds job collection work for an immutable busy step while preserving owner
 		),
 	);
 	const stepReads = reads;
+	const stepItemReads = itemReads;
 	expect(result.runtime.jobs).toEqual(
 		runtime.jobs.map((job) => ({
 			...job,
@@ -52,6 +60,7 @@ it("bounds job collection work for an immutable busy step while preserving owner
 	expect(result.runtime.jobQueue).toBe(runtime.jobQueue);
 	expect(result.facts).toEqual([]);
 	expect(stepReads).toBeLessThanOrEqual(10 * runtime.jobs.length);
+	expect(stepItemReads).toBeLessThanOrEqual(8 * runtime.items.length);
 });
 
 it("completes tied jobs by stable ID before redispatching pending work in persisted queue order", () => {

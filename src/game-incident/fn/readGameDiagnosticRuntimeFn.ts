@@ -1,6 +1,9 @@
 import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { readGameDiagnosticItemReferenceFn } from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
+import {
+	readGameDiagnosticItemIndexFn,
+	readGameDiagnosticItemReferenceFn,
+} from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
 import type { GameDiagnosticRuntime } from "~/game-incident/type/GameDiagnosticRuntime";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
@@ -11,13 +14,14 @@ export const readGameDiagnosticRuntimeFn = ({
 	readonly config: GameConfig;
 	readonly runtime: RuntimeSchema.Type;
 }): GameDiagnosticRuntime => {
+	const runtimeItemsById = readGameDiagnosticItemIndexFn([
+		runtime,
+	]);
 	const readOwnerFn = (runtimeItemId: string) =>
 		readGameDiagnosticItemReferenceFn({
 			config,
 			runtimeItemId,
-			runtimes: [
-				runtime,
-			],
+			runtimeItemsById,
 		});
 	return {
 		currentSpace: runtime.currentSpace,

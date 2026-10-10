@@ -55,33 +55,46 @@ export const updateTileActorFx = Effect.fn("updateTileActorFx")(function* ({
 
 	actor.item = item;
 	if (!actor.dragging) {
-		actor.container.cursor = readActorCursorFn({
+		const cursor = readActorCursorFn({
 			phase: "idle",
 			running: item.running,
 		});
+		if (actor.container.cursor !== cursor) actor.container.cursor = cursor;
 	}
-	actor.size = size;
-	actor.lifecycleLayer.position.set(size / 2, size / 2);
-	actor.lifecycleLayer.pivot.set(size / 2, size / 2);
-	actor.hoverLayer.position.set(size / 2, size / 2);
-	actor.hoverLayer.pivot.set(size / 2, size / 2);
-	actor.visualLayer.position.set(size / 2, size / 2);
-	actor.visualLayer.pivot.set(size / 2, size / 2);
-	actor.container.hitArea = {
-		contains: (x: number, y: number) => x >= 0 && x <= size && y >= 0 && y <= size,
-	};
+	let visualChanged = actor.size !== size || !actor.container.hitArea;
+	if (visualChanged) {
+		actor.size = size;
+		actor.lifecycleLayer.position.set(size / 2, size / 2);
+		actor.lifecycleLayer.pivot.set(size / 2, size / 2);
+		actor.hoverLayer.position.set(size / 2, size / 2);
+		actor.hoverLayer.pivot.set(size / 2, size / 2);
+		actor.visualLayer.position.set(size / 2, size / 2);
+		actor.visualLayer.pivot.set(size / 2, size / 2);
+		actor.container.hitArea = {
+			contains: (x: number, y: number) => x >= 0 && x <= size && y >= 0 && y <= size,
+		};
+	}
 
 	for (const visual of actor.visuals) {
-		yield* updateActorVisualFx({
+		const changed = yield* updateActorVisualFx({
 			item: visual.item,
 			palette,
 			size,
 			visual,
 		});
+		visualChanged ||= changed;
 	}
 	if (texturesChanged) yield* animator.cancelChannelFx(actor, "artwork-color");
 
-	if (!pendingMatches) {
+	if (pendingMatches && actor.pendingVisual !== null) {
+		const changed = yield* updateActorVisualFx({
+			item,
+			palette,
+			size,
+			visual: actor.pendingVisual,
+		});
+		visualChanged ||= changed;
+	} else {
 		if (texturesChanged || actor.pendingVisual !== null) {
 			yield* transitionActorVisualFx({
 				actor,
@@ -93,12 +106,13 @@ export const updateTileActorFx = Effect.fn("updateTileActorFx")(function* ({
 				textures,
 			});
 		} else if (!currentMatches) {
-			yield* updateActorVisualFx({
+			const changed = yield* updateActorVisualFx({
 				item,
 				palette,
 				size,
 				visual: actor.currentVisual,
 			});
+			visualChanged ||= changed;
 		} else {
 			actor.currentVisual.item = item;
 		}
@@ -110,8 +124,9 @@ export const updateTileActorFx = Effect.fn("updateTileActorFx")(function* ({
 			durationMs: 300,
 			toFraction: item.colorFraction ?? 1,
 		});
-		yield* frames.invalidateFx;
+		visualChanged = true;
 	}
+	if (visualChanged) yield* frames.invalidateFx;
 	// Progress and Clock belong to the actor, so they follow canonical state even while artwork loads.
 	yield* updateActorProgressFx({
 		actor,

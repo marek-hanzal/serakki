@@ -32,6 +32,26 @@ export interface ActorVisual {
 	readonly reportCriticalFailureFn: (cause: unknown) => void;
 	item: TileActorItem;
 	size: number;
+	/** Last applied Pixi values, independent of canonical metadata and texture readiness. */
+	artworkLayout?: {
+		readonly inset: number;
+		readonly size: number;
+		readonly secondaryInset: number;
+	};
+	effectLayout?: {
+		readonly center: number;
+		readonly size: number;
+		readonly color: NonNullable<TileActorItem["effect"]>["color"];
+		readonly intensity: number;
+		readonly blend: NonNullable<TileActorItem["effect"]>["blend"];
+	};
+	badgeLayout?: {
+		readonly label: string;
+		readonly inset: number;
+		readonly faceSize: number;
+		readonly background: number;
+		readonly foreground: number;
+	} | null;
 	textureGeneration: number;
 	textureState: "destroyed" | "failed" | "loading" | "ready";
 }

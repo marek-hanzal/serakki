@@ -39,6 +39,7 @@ Important invariants:
 - Nested `RuntimeFx` reads inside a write default to the pinned pre-transition snapshot passed to the update. Explicit-snapshot operations scope nested reads to their own immutable input, so successive Tick lifecycle operations see earlier results without exposing their partially built candidates.
 - Failure, interruption and an unchanged event-free result publish nothing.
 - Input and job/reserved material ancestry must terminate at a Board, Delivery or Terminal root. Aggregate validation rejects self and multi-item ownership cycles at commit and hydration, before an installed save restore can discard the current Game. Local owner/line/slot checks still report missing references independently.
+- Physical queries own one [`item-location` reader](../item-location/fx/readItemPhysicalContextFx.ts) bound to their exact pinned Runtime. Item and Job identity lookups are built separately on first ancestry use, after query candidate filters; direct roots and standalone location reads build neither index. The reader resolves every selected candidate, preserving late invariant failures, and is discarded after that query. It never caches physical origins or crosses a Runtime publication.
 - Runtime owns optional `previousSpace`, persisted by State projection/hydration. [`settleRuntimeNavigationFn`](fn/settleRuntimeNavigationFn.ts) records the final navigation of one command or complete fixed step; draft outcomes and receiver transport never write history. Tick settles each step before replaying the next under the same lock. Its outer publication preserves that already-settled history; ordinary commands settle history at commit. Previous Space resolution reads settled history from the operation snapshot.
 
 ## Neighboring owners
@@ -60,7 +61,7 @@ Important invariants:
 The module graph is acyclic; this domain-level island is not.
 
 - `game-runtime ↔ production-{line,input,job,delivery}` is real behavior coupling. Runtime validation and identity cleanup call exact production operations; production resolves and mutates the canonical Runtime. Do not describe either side as globally upstream.
-- `game-runtime → item-location` includes behavior for aggregate location checks. The reverse edge is type-only where location calculations accept `RuntimeSchema`.
+- `game-runtime → item-location` includes behavior for aggregate location checks. Physical ancestry reads import Runtime's exact Item reader in the reverse behavior direction; pure location calculations also accept `RuntimeSchema` through type-only edges.
 - `game-runtime ↔ game-event` crosses at different layers. Runtime owns publication and imports event contracts; event projection may read already-committed Runtime facts. Events stay downstream truth.
 - `game-session → game-runtime + game-tick + game-persistence` is lifecycle composition. Those owners do not import Game Session.
 - `installed-game → playable-game → game-session` is the live capability direction. Package identity never enters Game Session.

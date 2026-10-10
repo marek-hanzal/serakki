@@ -17,6 +17,16 @@ export interface PixiTileActor {
 	pendingVisual: ActorVisual | null;
 	item: TileActorItem;
 	size: number;
+	/** Applied progress geometry stays actor-owned while a replacement face is loading. */
+	progressLayout?: {
+		readonly x: number;
+		readonly y: number;
+		readonly width: number;
+		readonly height: number;
+		readonly fillWidth: number;
+		readonly background: number;
+		readonly foreground: number | undefined;
+	} | null;
 	visualTransitionGeneration: number;
 	dragging: boolean;
 	dragOffsetX: number;

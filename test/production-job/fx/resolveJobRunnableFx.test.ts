@@ -6,7 +6,10 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
+import {
+	resolveJobRunnableFx,
+	resolveJobsStepRunnableFx,
+} from "~/production-job/fx/resolveJobRunnableFx";
 import { selectTriggeredLineFx } from "~/line-trigger/fx/selectTriggeredLineFx";
 import { whenFx } from "~/production-condition/fx/whenFx";
 
@@ -126,6 +129,10 @@ it("does not re-query visibility or captured-duration conditions for active-job 
 				job: runtime.jobs[0],
 				runtime,
 			});
+			const batch = yield* resolveJobsStepRunnableFx({
+				jobs: runtime.jobs,
+				runtime,
+			});
 			const selected = yield* selectTriggeredLineFx({
 				item: runtime.items[0],
 				runtime,
@@ -135,6 +142,7 @@ it("does not re-query visibility or captured-duration conditions for active-job 
 			return {
 				selected: selected?.uid,
 				runnable,
+				batchRunnable: batch.get(runtime.jobs[0].id),
 				conditionCalls: vi.mocked(whenFx).mock.calls.length,
 				duration: runtime.jobs[0].durationMs,
 			};
@@ -147,6 +155,7 @@ it("does not re-query visibility or captured-duration conditions for active-job 
 	expect(result).toEqual({
 		selected: "work",
 		runnable: true,
+		batchRunnable: true,
 		conditionCalls: 0,
 		duration: 10100,
 	});

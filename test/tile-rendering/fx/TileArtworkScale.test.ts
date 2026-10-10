@@ -1,112 +1,11 @@
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { Container, RenderLayer, Texture } from "pixi.js";
+import { Container } from "pixi.js";
 import { expect, it, vi } from "vitest";
 
-import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
-import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
-import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
-import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
-
-const palette: PixiScenePalette = {
-	accent: 0xff00ff,
-	danger: 0,
-	foreground: 0,
-	gridA: 0,
-	gridB: 0,
-	line: 0,
-	overlay: 0,
-	overlayForeground: 0xffffff,
-	success: 0,
-	surface: 0,
-};
-const createItemFn = (artworkScale: number): TileActorItem => ({
-	artworkScale,
-	id: "runtime:tile",
-	itemUid: "tile",
-
-	location: {
-		scope: "board",
-		space: 0,
-		position: {
-			x: 0,
-			y: 0,
-		},
-	},
-	primaryAction: {
-		kind: "none",
-	},
-	revision: "revision:tile",
-	running: false,
-
-	sourceUrl: "resource:tile",
-});
-const createHarnessFn = (
-	item: TileActorItem,
-	onCrossfadeFn: (completeFn: () => void) => void = (completeFn) => completeFn(),
-) => {
-	const effectLayers = {
-		multiply: new RenderLayer(),
-		screen: new RenderLayer(),
-	};
-	const animateFx = vi.fn(() => Effect.void);
-	const animator = {
-		animateFx,
-		cancelActorFx: () => Effect.void,
-		cancelChannelFx: () => Effect.void,
-		cancelFx: () => Effect.void,
-		isChannelActiveFx: () => Effect.succeed(false),
-		setFx: () => Effect.void,
-		closeFx: Effect.void,
-	} satisfies ActorAnimator;
-	const frames = {
-		addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
-		closeFx: Effect.void,
-		invalidateFx: Effect.void,
-		reportCriticalFailureFn: vi.fn(),
-		scheduleAfterRenderFx: () => Effect.succeed(() => {}),
-		scheduleFx: () => Effect.succeed(() => {}),
-	};
-	const textures = {
-		acquireFn: () => ({
-			releaseFn: () => {},
-			textureFx: Effect.succeed(Texture.WHITE),
-		}),
-		closeFx: Effect.void,
-	};
-	const actor = Effect.runSync(
-		createTileActorFx({
-			effectLayers,
-			frames,
-			item,
-			palette,
-			textures,
-		}),
-	);
-	const updateFn = (nextItem: TileActorItem, size: number) =>
-		Effect.runSync(
-			updateTileActorFx({
-				animator,
-				crossfadeArtworkFx: ({ onCompleteFn }) =>
-					Effect.sync(() => onCrossfadeFn(onCompleteFn)),
-				actor,
-				frames,
-				item: nextItem,
-				palette,
-				size,
-				textures,
-			}),
-		);
-	return {
-		actor,
-		effectLayers,
-		animateFx,
-		updateFn,
-	};
-};
+import { createHarnessFn, createItemFn } from "./TileActorUpdates.test/fixture";
 
 it("keeps full-slot hit geometry and pose independent of artwork scale through resize", async () => {
 	const item = createItemFn(0.625);
@@ -231,6 +130,18 @@ it("animates unit depletion on the retained artwork without touching its badge",
 	});
 	expect(visual.unitsFadeUniforms.uniforms.uColorFraction).toBe(1);
 	expect(visual.badge.visible).toBe(false);
+	visual.unitsFadeUniforms.uniforms.uColorFraction = 0.7;
+	for (let index = 0; index < 10; index += 1) {
+		updateFn(
+			{
+				...item,
+				colorFraction: 0.4,
+			},
+			256,
+		);
+	}
+	expect(animateFx).toHaveBeenCalledTimes(1);
+	expect(visual.unitsFadeUniforms.uniforms.uColorFraction).toBe(0.7);
 	updateFn(item, 256);
 	expect(animateFx).toHaveBeenLastCalledWith({
 		actor,

@@ -24,65 +24,109 @@ export const updateActorVisualFx = Effect.fn("updateActorVisualFx")(function* ({
 	size,
 	visual,
 }: updateActorVisualFx.Props) {
-	const inset = (size * (1 - item.artworkScale)) / 2;
-	const faceSize = Math.max(1, size - inset * 2);
-	const badgeFontSize = Math.max(18, Math.min(36, faceSize * 0.28));
-
 	visual.item = item;
 	visual.size = size;
+	const inset = (size * (1 - item.artworkScale)) / 2;
+	const faceSize = Math.max(1, size - inset * 2);
 	const artworkSize =
 		item.compositeUrl === undefined ? faceSize : faceSize * layeredArtworkToFaceRatio;
-	const artwork = {
-		primary: {
-			x: inset,
-			y: inset,
+	const secondaryInset = inset + faceSize - artworkSize;
+	const artwork = visual.artworkLayout;
+	const artworkChanged =
+		artwork === undefined ||
+		artwork.inset !== inset ||
+		artwork.size !== artworkSize ||
+		artwork.secondaryInset !== secondaryInset;
+	if (artworkChanged) {
+		visual.primary.x = inset;
+		visual.primary.y = inset;
+		visual.primary.width = artworkSize;
+		visual.primary.height = artworkSize;
+		visual.composite.x = secondaryInset;
+		visual.composite.y = secondaryInset;
+		visual.composite.width = artworkSize;
+		visual.composite.height = artworkSize;
+		visual.artworkLayout = {
+			inset,
 			size: artworkSize,
-		},
-		secondary: {
-			x: inset + faceSize - artworkSize,
-			y: inset + faceSize - artworkSize,
-			size: artworkSize,
-		},
-	};
-	visual.primary.x = artwork.primary.x;
-	visual.primary.y = artwork.primary.y;
-	visual.primary.width = artwork.primary.size;
-	visual.primary.height = artwork.primary.size;
-	visual.composite.x = artwork.secondary.x;
-	visual.composite.y = artwork.secondary.y;
-	visual.composite.width = artwork.secondary.size;
-	visual.composite.height = artwork.secondary.size;
-	if (visual.effectSprite !== undefined && item.effect !== undefined) {
-		yield* updateArtworkEffectFx({
-			effect: item.effect,
-			size,
-			sprite: visual.effectSprite,
-		});
+			secondaryInset,
+		};
 	}
 
-	const badge = {
-		text: visual.badge,
-		background: visual.badgeBackground,
-		count: item.badgeCount,
-	};
-	badge.text.style.fontSize = badgeFontSize;
-	badge.text.text = badge.count === undefined ? "" : formatTileBadgeLabelFn(badge.count);
-	badge.text.visible = badge.count !== undefined;
-	badge.background.visible = badge.count !== undefined;
-	if (badge.count === undefined) return;
+	let effectChanged = false;
+	if (visual.effectSprite !== undefined && item.effect !== undefined) {
+		const effect = visual.effectLayout;
+		const effectSize = size * item.effect.scale;
+		effectChanged =
+			effect === undefined ||
+			effect.center !== size / 2 ||
+			effect.size !== effectSize ||
+			effect.color !== item.effect.color ||
+			effect.intensity !== item.effect.intensity ||
+			effect.blend !== item.effect.blend;
+		if (effectChanged) {
+			yield* updateArtworkEffectFx({
+				effect: item.effect,
+				size,
+				sprite: visual.effectSprite,
+			});
+			visual.effectLayout = {
+				center: size / 2,
+				size: effectSize,
+				color: item.effect.color,
+				intensity: item.effect.intensity,
+				blend: item.effect.blend,
+			};
+		}
+	}
+
+	const badge = visual.badgeLayout;
+	if (item.badgeCount === undefined) {
+		const badgeChanged = badge !== null;
+		if (badgeChanged) {
+			visual.badge.text = "";
+			visual.badge.visible = false;
+			visual.badgeBackground.visible = false;
+			visual.badgeLayout = null;
+		}
+		return artworkChanged || effectChanged || badgeChanged;
+	}
+	const label = formatTileBadgeLabelFn(item.badgeCount);
+	const badgeChanged =
+		badge == null ||
+		badge.label !== label ||
+		badge.inset !== inset ||
+		badge.faceSize !== faceSize ||
+		badge.background !== palette.overlay ||
+		badge.foreground !== palette.overlayForeground;
+	if (!badgeChanged) return artworkChanged || effectChanged;
+
+	visual.badge.style.fontSize = Math.max(18, Math.min(36, faceSize * 0.28));
+	visual.badge.style.fill = palette.overlayForeground;
+	visual.badge.text = label;
+	visual.badge.visible = true;
+	visual.badgeBackground.visible = true;
 	const badgePaddingX = Math.max(4, faceSize * 0.055);
 	const badgePaddingY = Math.max(2, faceSize * 0.02);
-	const badgeWidth = badge.text.width + badgePaddingX * 2;
-	const badgeHeight = badge.text.height + badgePaddingY * 2;
+	const badgeWidth = visual.badge.width + badgePaddingX * 2;
+	const badgeHeight = visual.badge.height + badgePaddingY * 2;
 	const badgeX = inset + faceSize - faceSize * 0.05 - badgeWidth;
 	const badgeY = inset + faceSize * 0.05;
-	badge.text.x = badgeX + badgePaddingX;
-	badge.text.y = badgeY + badgePaddingY;
-	badge.background
+	visual.badge.x = badgeX + badgePaddingX;
+	visual.badge.y = badgeY + badgePaddingY;
+	visual.badgeBackground
 		.clear()
 		.roundRect(badgeX, badgeY, badgeWidth, badgeHeight, badgeHeight / 2)
 		.fill({
 			alpha: 0.86,
 			color: palette.overlay,
 		});
+	visual.badgeLayout = {
+		label,
+		inset,
+		faceSize,
+		background: palette.overlay,
+		foreground: palette.overlayForeground,
+	};
+	return true;
 });

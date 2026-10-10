@@ -47,6 +47,10 @@ The optional capture diagnostic callback observes the exact visible frame before
   replacement waits for a complete texture and then
   crossfades through the same presentation owner, including merges that keep their runtime ID.
   A newer replacement continues from the visible blend. Job and lifetime progress follow the current snapshot. Interval clocks appear only in Item Detail artwork previews.
+- Tile Rendering always refreshes actor metadata from that projection, but writes Pixi geometry,
+  badges and progress only when their rendered values change. Applied values belong to each
+  physical face or actor; retained and loading faces still receive resize and palette updates.
+  Texture readiness and animated pose, alpha and units color keep their existing owners.
 - Committed `item:spawned` and `item:placed` facts give new Board items a visible origin while that
   origin remains on the Board with a live actor. They pop while moving away from it, fly to their
   live destination, then settle. If the origin leaves the Board in that commit, an output in its

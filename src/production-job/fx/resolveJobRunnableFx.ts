@@ -1,48 +1,95 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { lineRulesFx } from "~/production-line/fx/lineRulesFx";
 import { readBoardItemLineFx } from "~/production-line/fx/readBoardItemLineFx";
+import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
 import { resolveLineEnableFn } from "~/production-line/fn/resolveLineEnableFn";
+import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
+
 export namespace resolveJobRunnableFx {
 	export interface Props {
 		job: JobSchema.Type;
 		runtime: RuntimeSchema.Type;
 	}
 }
-/** Resolves only live rules that may pause an already-started job. */
-export const resolveJobRunnableFx = Effect.fn("resolveJobRunnableFx")(function* ({
-	job,
-	runtime,
-}: resolveJobRunnableFx.Props) {
-	const hasReadyMaterial = runtime.items.some(
-		(item) =>
+
+interface JobRunnableSnapshot {
+	readonly runtime: RuntimeSchema.Type;
+	readonly itemsById: ReadonlyMap<IdSchema.Type, RuntimeItemSchema.Type>;
+	readonly terminalOwnerIds: ReadonlySet<IdSchema.Type>;
+	readonly expiredMaterialJobIds: ReadonlySet<IdSchema.Type>;
+}
+
+const readJobRunnableSnapshotFn = (runtime: RuntimeSchema.Type): JobRunnableSnapshot => {
+	const itemsById = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
+	const terminalOwnerIds = new Set<IdSchema.Type>();
+	const expiredMaterialJobIds = new Set<IdSchema.Type>();
+	for (const item of runtime.items) {
+		if (!itemsById.has(item.id)) itemsById.set(item.id, item);
+		if (item.location.scope === LocationScopeEnumSchema.enum.Terminal)
+			terminalOwnerIds.add(item.id);
+		if (
 			item.schedule?.remainingDurationMs === 0 &&
 			(item.location.scope === LocationScopeEnumSchema.enum.Job ||
-				item.location.scope === LocationScopeEnumSchema.enum.Reserved) &&
-			item.location.jobId === job.id,
-	);
-	if (hasReadyMaterial) return false;
-	// An admitted job keeps running after its depleted owner leaves the Board.
-	// Its line was already validated at start; the detached owner has no live grid rules.
-	if (
-		runtime.items.some(
-			(item) =>
-				item.id === job.ownerItemId &&
-				item.location.scope === LocationScopeEnumSchema.enum.Terminal,
+				item.location.scope === LocationScopeEnumSchema.enum.Reserved)
 		)
-	)
-		return true;
+			expiredMaterialJobIds.add(item.location.jobId);
+	}
+	return {
+		runtime,
+		itemsById,
+		terminalOwnerIds,
+		expiredMaterialJobIds,
+	};
+};
 
-	const { line, owner } = yield* readBoardItemLineFx({
+const readSnapshotBoardItemLineFx = Effect.fn("readSnapshotBoardItemLineFx")(function* ({
+	job,
+	snapshot,
+}: {
+	readonly job: JobSchema.Type;
+	readonly snapshot: JobRunnableSnapshot;
+}) {
+	const item = snapshot.itemsById.get(job.ownerItemId);
+	const owner =
+		item === undefined ? undefined : Option.getOrUndefined(narrowBoardRuntimeItemFn(item));
+	if (owner !== undefined) {
+		const line = readItemLineFn({
+			item: owner.item,
+			lineUid: job.lineUid,
+		});
+		if (line !== undefined)
+			return {
+				line,
+				owner,
+			} as const;
+	}
+	// The ordinary reader owns typed rejection and its owner → Board → line precedence.
+	return yield* readBoardItemLineFx({
 		lineUid: job.lineUid,
 		ownerItemId: job.ownerItemId,
-		runtime,
+		runtime: snapshot.runtime,
 	});
+});
+
+const resolveLiveJobRulesFx = Effect.fnUntraced(function* ({
+	line,
+	origin,
+	runtime,
+}: {
+	readonly line: LineSchema.Type;
+	readonly origin: BoardLocationSchema.Type;
+	readonly runtime: RuntimeSchema.Type;
+}) {
 	const rules = yield* lineRulesFx({
-		origin: owner.location,
+		origin,
 		rules: line.rules.filter((rule) => rule.type === "enable" || rule.type === "disable"),
 	}).pipe(
 		Effect.provideService(RuntimeFx, {
@@ -53,4 +100,86 @@ export const resolveJobRunnableFx = Effect.fn("resolveJobRunnableFx")(function* 
 		line,
 		rules,
 	});
+});
+
+const resolveSnapshotJobRunnableFx = Effect.fn("resolveSnapshotJobRunnableFx")(function* ({
+	job,
+	snapshot,
+}: {
+	readonly job: JobSchema.Type;
+	readonly snapshot: JobRunnableSnapshot;
+}) {
+	if (snapshot.expiredMaterialJobIds.has(job.id)) return false;
+	if (snapshot.terminalOwnerIds.has(job.ownerItemId)) return true;
+	const { line, owner } = yield* readSnapshotBoardItemLineFx({
+		job,
+		snapshot,
+	});
+	return yield* resolveLiveJobRulesFx({
+		line,
+		origin: owner.location,
+		runtime: snapshot.runtime,
+	});
+});
+
+/** Resolves only live rules that may pause an already-started job. */
+export const resolveJobRunnableFx = Effect.fn("resolveJobRunnableFx")(function* ({
+	job,
+	runtime,
+}: resolveJobRunnableFx.Props) {
+	const hasExpiredMaterial = runtime.items.some(
+		(item) =>
+			item.schedule?.remainingDurationMs === 0 &&
+			(item.location.scope === LocationScopeEnumSchema.enum.Job ||
+				item.location.scope === LocationScopeEnumSchema.enum.Reserved) &&
+			item.location.jobId === job.id,
+	);
+	if (hasExpiredMaterial) return false;
+	// An admitted job keeps running after its depleted owner leaves the Board.
+	// Its line was already validated at start; the detached owner has no live grid rules.
+	if (
+		runtime.items.some(
+			(item) =>
+				item.id === job.ownerItemId &&
+				item.location.scope === LocationScopeEnumSchema.enum.Terminal,
+		)
+	)
+		return true;
+	const { line, owner } = yield* readBoardItemLineFx({
+		lineUid: job.lineUid,
+		ownerItemId: job.ownerItemId,
+		runtime,
+	});
+	return yield* resolveLiveJobRulesFx({
+		line,
+		origin: owner.location,
+		runtime,
+	});
+});
+
+/** Shares snapshot lookups for one fixed-step batch; ready jobs earn no further time. */
+export const resolveJobsStepRunnableFx = Effect.fn("resolveJobsStepRunnableFx")(function* ({
+	jobs,
+	runtime,
+}: {
+	readonly jobs: readonly JobSchema.Type[];
+	readonly runtime: RuntimeSchema.Type;
+}) {
+	const runnableByJobId = new Map<IdSchema.Type, boolean>();
+	let snapshot: JobRunnableSnapshot | undefined;
+	for (const job of jobs) {
+		if (job.remainingMs === 0) {
+			runnableByJobId.set(job.id, false);
+			continue;
+		}
+		snapshot ??= readJobRunnableSnapshotFn(runtime);
+		runnableByJobId.set(
+			job.id,
+			yield* resolveSnapshotJobRunnableFx({
+				job,
+				snapshot,
+			}),
+		);
+	}
+	return runnableByJobId;
 });

@@ -1,10 +1,14 @@
 import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { readGameDiagnosticItemReferenceFn } from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
+import {
+	readGameDiagnosticItemIndexFn,
+	readGameDiagnosticItemReferenceFn,
+} from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
 import type { GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistorySchema";
 import type { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticReferenceSchema";
 import type { GameTransition } from "~/game-session/type/GameSession";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
 const diagnosticCollectionLimit = 100;
 
@@ -50,37 +54,38 @@ const readItemUidsFn = (value: unknown, ids: Set<string>, seen = new WeakSet<obj
 	}
 };
 
-export const readGameDiagnosticRelatedItemsResultFn = ({
+const readRelatedItemsResultFn = ({
 	config,
-	transition,
+	runtimeItemsById,
 	value,
 }: {
 	readonly config: GameConfig;
-	readonly transition: GameTransition;
+	readonly runtimeItemsById: ReadonlyMap<string, RuntimeItemSchema.Type>;
 	readonly value: unknown;
 }): {
 	readonly items: GameDiagnosticItemReferenceSchema.Type[];
 	readonly truncated: boolean;
 } => {
-	const runtimes = [
-		transition.runtime,
-		...(transition.previousRuntime === null
-			? []
-			: [
-					transition.previousRuntime,
-				]),
-	];
 	const runtimeIds = new Set<string>();
 	const itemUids = new Set<string>();
 	readRuntimeItemIdsFn(value, runtimeIds);
 	readItemUidsFn(value, itemUids);
-	const references = Array.from(runtimeIds, (runtimeItemId) =>
-		readGameDiagnosticItemReferenceFn({
-			config,
-			runtimeItemId,
-			runtimes,
-		}),
-	);
+	const references: GameDiagnosticItemReferenceSchema.Type[] = [];
+	for (const runtimeItemId of runtimeIds) {
+		if (references.length === diagnosticCollectionLimit) {
+			return {
+				items: references,
+				truncated: true,
+			};
+		}
+		references.push(
+			readGameDiagnosticItemReferenceFn({
+				config,
+				runtimeItemId,
+				runtimeItemsById,
+			}),
+		);
+	}
 	const referencedDefinitions = new Set(
 		references.flatMap(({ definition }) =>
 			definition === null
@@ -92,20 +97,49 @@ export const readGameDiagnosticRelatedItemsResultFn = ({
 	);
 	for (const itemUid of itemUids) {
 		if (referencedDefinitions.has(itemUid)) continue;
+		if (references.length === diagnosticCollectionLimit) {
+			return {
+				items: references,
+				truncated: true,
+			};
+		}
 		references.push(
 			readGameDiagnosticItemReferenceFn({
 				config,
 				itemUid,
 				runtimeItemId: null,
-				runtimes,
+				runtimeItemsById,
 			}),
 		);
 	}
 	return {
-		items: references.slice(0, diagnosticCollectionLimit),
-		truncated: references.length > diagnosticCollectionLimit,
+		items: references,
+		truncated: false,
 	};
 };
+
+/** Standalone failures and Replay use the same call-local identity rules as history events. */
+export const readGameDiagnosticRelatedItemsResultFn = ({
+	config,
+	transition,
+	value,
+}: {
+	readonly config: GameConfig;
+	readonly transition: GameTransition;
+	readonly value: unknown;
+}) =>
+	readRelatedItemsResultFn({
+		config,
+		runtimeItemsById: readGameDiagnosticItemIndexFn([
+			transition.runtime,
+			...(transition.previousRuntime === null
+				? []
+				: [
+						transition.previousRuntime,
+					]),
+		]),
+		value,
+	});
 
 const omitResolvedItemIdsFn = (
 	details: Readonly<Record<string, unknown>>,
@@ -125,31 +159,31 @@ const omitResolvedItemIdsFn = (
 
 const readJobsFn = (
 	config: GameConfig,
-	runtime: RuntimeSchema.Type,
-	runtimes: readonly RuntimeSchema.Type[],
+	jobs: RuntimeSchema.Type["jobs"],
+	runtimeItemsById: ReadonlyMap<string, RuntimeItemSchema.Type>,
 ) =>
-	runtime.jobs.map((job) => ({
+	jobs.slice(0, diagnosticCollectionLimit).map((job) => ({
 		jobId: job.id,
 		lineUid: job.lineUid,
 		owner: readGameDiagnosticItemReferenceFn({
 			config,
 			runtimeItemId: job.ownerItemId,
-			runtimes,
+			runtimeItemsById,
 		}),
 	}));
 
 const readQueueFn = (
 	config: GameConfig,
-	runtime: RuntimeSchema.Type,
-	runtimes: readonly RuntimeSchema.Type[],
+	queue: RuntimeSchema.Type["jobQueue"],
+	runtimeItemsById: ReadonlyMap<string, RuntimeItemSchema.Type>,
 ) =>
-	runtime.jobQueue.map((request) => ({
+	queue.slice(0, diagnosticCollectionLimit).map((request) => ({
 		requestId: request.id,
 		lineUid: request.lineUid,
 		owner: readGameDiagnosticItemReferenceFn({
 			config,
 			runtimeItemId: request.ownerItemId,
-			runtimes,
+			runtimeItemsById,
 		}),
 	}));
 
@@ -193,65 +227,60 @@ export const readGameDiagnosticHistoryEntryFn = ({
 	readonly observedAt: string;
 	readonly transition: GameTransition;
 }): GameDiagnosticHistoryEntrySchema.Type => {
+	const runtime = transition.runtime;
 	const previous = transition.previousRuntime;
-	const runtimes = [
-		transition.runtime,
-		...(previous === null
-			? []
-			: [
-					previous,
-				]),
-	];
-	const jobs = readJobsFn(config, transition.runtime, runtimes);
-	const previousJobs = previous === null ? [] : readJobsFn(config, previous, runtimes);
-	const queue = readQueueFn(config, transition.runtime, runtimes);
-	const previousQueue = previous === null ? [] : readQueueFn(config, previous, runtimes);
+	const currentJobIds = new Set(runtime.jobs.map(({ id }) => id));
+	const previousJobIds = new Set(previous?.jobs.map(({ id }) => id));
+	const currentQueueIds = new Set(runtime.jobQueue.map(({ id }) => id));
+	const previousQueueIds = new Set(previous?.jobQueue.map(({ id }) => id));
+	// Membership sees the complete snapshots; only emitted deltas resolve item identities.
+	const jobsAdded =
+		previous === null ? [] : runtime.jobs.filter(({ id }) => !previousJobIds.has(id));
+	const jobsRemoved = previous?.jobs.filter(({ id }) => !currentJobIds.has(id)) ?? [];
+	const queueAdded =
+		previous === null ? [] : runtime.jobQueue.filter(({ id }) => !previousQueueIds.has(id));
+	const queueRemoved = previous?.jobQueue.filter(({ id }) => !currentQueueIds.has(id)) ?? [];
 	const previousDefaultLines = previous?.defaultLineByOwnerItemId ?? {};
 	const defaultLineOwnerIds = new Set([
 		...Object.keys(previousDefaultLines),
-		...Object.keys(transition.runtime.defaultLineByOwnerItemId),
+		...Object.keys(runtime.defaultLineByOwnerItemId),
 	]);
-	const jobsAdded =
-		previous === null
-			? []
-			: jobs.filter(
-					(job) => !previousJobs.some((candidate) => candidate.jobId === job.jobId),
-				);
-	const jobsRemoved = previousJobs.filter(
-		(job) => !jobs.some((candidate) => candidate.jobId === job.jobId),
-	);
-	const queueAdded =
-		previous === null
-			? []
-			: queue.filter(
-					(request) =>
-						!previousQueue.some(
-							(candidate) => candidate.requestId === request.requestId,
-						),
-				);
-	const queueRemoved = previousQueue.filter(
-		(request) => !queue.some((candidate) => candidate.requestId === request.requestId),
-	);
-	const defaultLinesChanged = (previous === null ? [] : Array.from(defaultLineOwnerIds))
+	const defaultLineChanges = (previous === null ? [] : Array.from(defaultLineOwnerIds))
 		.sort((left, right) => left.localeCompare(right))
 		.flatMap((runtimeItemId) => {
 			const previousLineUid = previousDefaultLines[runtimeItemId] ?? null;
-			const lineUid = transition.runtime.defaultLineByOwnerItemId[runtimeItemId] ?? null;
+			const lineUid = runtime.defaultLineByOwnerItemId[runtimeItemId] ?? null;
 			return previousLineUid === lineUid
 				? []
 				: [
 						{
-							owner: readGameDiagnosticItemReferenceFn({
-								config,
-								runtimeItemId,
-								runtimes,
-							}),
+							runtimeItemId,
 							previousLineUid,
 							lineUid,
 						},
 					];
 		});
-	const deliveryResults = transition.runtime.items.flatMap((item) => {
+	const deliveryItems = runtime.items.filter((item) => item.location.scope === "delivery");
+	const runtimeItemsById = readGameDiagnosticItemIndexFn([
+		runtime,
+		...(previous === null
+			? []
+			: [
+					previous,
+				]),
+	]);
+	const defaultLinesChanged = defaultLineChanges
+		.slice(0, diagnosticCollectionLimit)
+		.map(({ runtimeItemId, previousLineUid, lineUid }) => ({
+			owner: readGameDiagnosticItemReferenceFn({
+				config,
+				runtimeItemId,
+				runtimeItemsById,
+			}),
+			previousLineUid,
+			lineUid,
+		}));
+	const deliveryResults = deliveryItems.slice(0, diagnosticCollectionLimit).flatMap((item) => {
 		const location = item.location;
 		if (location.scope !== "delivery") return [];
 		const origin = toDiagnosticValueResultFn(location.origin);
@@ -264,7 +293,7 @@ export const readGameDiagnosticHistoryEntryFn = ({
 					item: readGameDiagnosticItemReferenceFn({
 						config,
 						runtimeItemId: item.id,
-						runtimes,
+						runtimeItemsById,
 					}),
 					generation: location.generation,
 					phase: location.phase,
@@ -277,9 +306,9 @@ export const readGameDiagnosticHistoryEntryFn = ({
 	});
 	const eventResults = transition.events.slice(0, diagnosticCollectionLimit).map((event) => {
 		const { type, ...rawDetails } = event;
-		const related = readGameDiagnosticRelatedItemsResultFn({
+		const related = readRelatedItemsResultFn({
 			config,
-			transition,
+			runtimeItemsById,
 			value: event,
 		});
 		const details = toDiagnosticValueResultFn(
@@ -304,8 +333,8 @@ export const readGameDiagnosticHistoryEntryFn = ({
 			jobsRemoved,
 			queueAdded,
 			queueRemoved,
-			defaultLinesChanged,
-			deliveryResults,
+			defaultLineChanges,
+			deliveryItems,
 		].some((collection) => collection.length > diagnosticCollectionLimit) ||
 		eventResults.some((result) => result.truncated) ||
 		deliveryResults.some((result) => result.truncated);
@@ -318,14 +347,12 @@ export const readGameDiagnosticHistoryEntryFn = ({
 		itemCount: transition.runtime.items.length,
 		jobCount: transition.runtime.jobs.length,
 		queueCount: transition.runtime.jobQueue.length,
-		jobsAdded: jobsAdded.slice(0, diagnosticCollectionLimit),
-		jobsRemoved: jobsRemoved.slice(0, diagnosticCollectionLimit),
-		queueAdded: queueAdded.slice(0, diagnosticCollectionLimit),
-		queueRemoved: queueRemoved.slice(0, diagnosticCollectionLimit),
-		defaultLinesChanged: defaultLinesChanged.slice(0, diagnosticCollectionLimit),
-		deliveries: deliveryResults
-			.slice(0, diagnosticCollectionLimit)
-			.map((result) => result.delivery),
+		jobsAdded: readJobsFn(config, jobsAdded, runtimeItemsById),
+		jobsRemoved: readJobsFn(config, jobsRemoved, runtimeItemsById),
+		queueAdded: readQueueFn(config, queueAdded, runtimeItemsById),
+		queueRemoved: readQueueFn(config, queueRemoved, runtimeItemsById),
+		defaultLinesChanged,
+		deliveries: deliveryResults.map((result) => result.delivery),
 		truncated,
 	};
 };

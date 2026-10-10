@@ -13,7 +13,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletionFx";
 import { attemptQueuedLineStartFx } from "~/production-job/fx/attemptQueuedLineStartFx";
-import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
+import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
@@ -139,18 +139,10 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	const deliveryStart = yield* advanceDeliveriesRuntimeFx(boundaryStart.runtime);
 	const jobs = sortJobsFn(deliveryStart.runtime.jobs);
 	const readyMaterialJobIds = readReadyMaterialJobIdsFn(deliveryStart.runtime);
-	const runnableByJobId = new Map<IdSchema.Type, boolean>();
-	for (const job of jobs) {
-		runnableByJobId.set(
-			job.id,
-			job.remainingMs === 0
-				? false
-				: yield* resolveJobRunnableFx({
-						job,
-						runtime: deliveryStart.runtime,
-					}),
-		);
-	}
+	const runnableByJobId = yield* resolveJobsStepRunnableFx({
+		jobs,
+		runtime: deliveryStart.runtime,
+	});
 
 	let jobsAdvanced = false;
 	// Every frozen runnable decision earns this step before completion changes the draft.
