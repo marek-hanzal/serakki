@@ -12,7 +12,7 @@ interface TickCursor {
 	readonly pendingElapsedMs: number;
 }
 
-const maxCatchUpMs = 30 * 60 * 1000;
+const maxCatchUpMs = 10 * 60 * 1000;
 
 const makeTickFx = Effect.fn("makeTickFx")(function* (speedUpMultiplier: number) {
 	const tickClockFx = yield* TickClockFx;
@@ -54,7 +54,7 @@ const makeTickFx = Effect.fn("makeTickFx")(function* (speedUpMultiplier: number)
 				};
 				/* Speed-up is a live authoring aid: publish one ordinary step per wake.
 				 * Under load, discard overdue accelerated steps instead of amplifying debt.
-				 * Normal gameplay replays at most 30 minutes per observed gap. Neither mode skips
+				 * Normal gameplay replays at most 10 minutes per observed gap. Neither mode skips
 				 * lifecycle operations within a simulation step. */
 				const elapsedMs =
 					(accelerated ? Math.min(1, stepsDue) : stepsDue) * SimulationStepMs;

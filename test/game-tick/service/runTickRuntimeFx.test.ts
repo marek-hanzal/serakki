@@ -93,7 +93,7 @@ const createLiveRuleConfig = () => {
 };
 
 describe("TickFx elapsed budget", () => {
-	it("caps one missing host interval at thirty minutes and retires the discarded debt", () => {
+	it("caps one missing host interval at ten minutes and retires the discarded debt", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* prepareJobLineFx();
@@ -120,9 +120,9 @@ describe("TickFx elapsed budget", () => {
 				}),
 			),
 		);
-		expect(result.afterGap.jobs[0]?.remainingMs).toBe(30 * 60 * 1000);
+		expect(result.afterGap.jobs[0]?.remainingMs).toBe(50 * 60 * 1000);
 		expect(result.afterRepeatedWake).toBe(result.afterGap);
-		expect(result.afterNextStep.jobs[0]?.remainingMs).toBe(30 * 60 * 1000 - 100);
+		expect(result.afterNextStep.jobs[0]?.remainingMs).toBe(50 * 60 * 1000 - 100);
 	});
 	it("accumulates wall time until the exact fixed-step boundary", () => {
 		const result = Effect.runSync(
