@@ -1,0 +1,14 @@
+# Vývojové snapshoty Boardu
+
+Spouštěj přes `argc mini:scenario <název> --reset` s otevřenou Serakki Mini a zapnutým lokálním MCP:
+
+- `gallery` — dokončená galerie.
+- `observatory` — galerie a observatoř.
+- `shrine-living` — předchozí postup a živá zahradní větev.
+- `shrine-fire` — předchozí postup a ohnivá zahradní větev.
+
+Každý JSONL je samostatný koncový stav. První řádek určuje scénář, hlavičky `space` rozměr a následující `spawn_item` řádky obsah Boardu. `backpack` označuje nově vytvořený vlastněný Space skutečného batohu; není to pevné runtime ID. Místnosti neuvedené ve snapshotu zůstanou v aktuálním výchozím stavu projektu.
+
+Loader resetuje celý Board, přestaví uvedené místnosti a vrátí tě do hubu v **Manual** režimu, aby stav během prohlížení nestárl. Nehraje původní průchod a nemění herní definice. Časovače **i Units** začínají znovu na výchozích hodnotách; jde o testovací fixture, ne obnovu savegame. Po změnách obsahu mohou snapshoty potřebovat úpravu.
+
+Port čte z běhových metadat editoru v datovém adresáři Serakki (`SERAKKI_DATA_ROOT` se respektuje); případně použij `--port PORT`. Záznam běhu ukládá do dočasného adresáře nebo na `--report PATH`. Používá sdílený writer lock. Při chybě se zastaví a nechá částečný Board k prohlédnutí; nezkouší automaticky další reset ani opakování příkazu.

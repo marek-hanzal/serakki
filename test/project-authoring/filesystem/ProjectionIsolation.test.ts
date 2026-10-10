@@ -69,17 +69,19 @@ it("detaches nested committed and read projections without weakening schema or r
 	if (read === null) throw new Error("Project missing.");
 	read.config.sfx!.events["item:moved"] = "sfx:external";
 	read.config.music!.playlist.length = 0;
+	const itemCandidate = {
+		...requireConfigItem(expected, "water"),
+		title: "Renamed",
+	};
 	const renamed = await Effect.runPromise(
 		repository.upsertItemFx({
 			projectId: project.projectId,
 			expectedRevision: saved.revision,
-			item: {
-				...requireConfigItem(expected, "water"),
-				title: "Renamed",
-			},
+			item: itemCandidate,
 		}),
 	);
 	const persisted = structuredClone(renamed.config);
+	itemCandidate.artwork.default[0] = "artwork:candidate";
 	requireConfigItem(renamed.config, "water").artwork.default[0] = "artwork:returned";
 	await expect(
 		Effect.runPromise(
@@ -105,6 +107,32 @@ it("detaches nested committed and read projections without weakening schema or r
 			}),
 		),
 	).rejects.toThrow("invalid");
+	const unknownFieldItem = {
+		...requireConfigItem(persisted, "water"),
+		unexpected: true,
+	};
+	await expect(
+		Effect.runPromise(
+			repository.upsertItemFx({
+				projectId: project.projectId,
+				expectedRevision: renamed.revision,
+				item: unknownFieldItem,
+			}),
+		),
+	).rejects.toMatchObject({
+		operation: "upsert-item",
+		message: "The Editor item is invalid.",
+		cause: {
+			issues: [
+				{
+					code: "unrecognized_keys",
+					keys: [
+						"unexpected",
+					],
+				},
+			],
+		},
+	});
 	await harness.closeRepository(repository);
 	const reopened = await harness.openRepository();
 	const final = await Effect.runPromise(reopened.readProjectFx(project.projectId));

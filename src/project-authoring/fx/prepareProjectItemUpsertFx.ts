@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { Project } from "~/project-authoring/type/Project";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -15,11 +14,12 @@ export const prepareProjectItemUpsertFx = Effect.fn("prepareProjectItemUpsertFx"
 	item: ItemSchema.Type,
 ) {
 	const previous = project.config;
+	const { itemById, ...fields } = previous;
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
-			...serializeGameConfigFn(previous),
+			...fields,
 			items: {
-				...Object.fromEntries(previous.itemById),
+				...Object.fromEntries(itemById),
 				[item.uid]: item,
 			},
 		}),

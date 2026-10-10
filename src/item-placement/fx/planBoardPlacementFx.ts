@@ -12,6 +12,7 @@ import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readEmptyLocationsFn } from "~/item-placement/fn/readEmptyLocationsFn";
+import { readNearestGridLocationFn } from "~/item-placement/fn/readNearestGridLocationFn";
 import type { PlacementPlan } from "~/item-placement/type/PlacementPlan";
 import { planSpawnPlacementFx } from "./planSpawnPlacementFx";
 
@@ -50,7 +51,7 @@ const resolveBoardPlacementOriginFx = Effect.fn("resolveBoardPlacementOriginFx")
 		.exhaustive();
 });
 
-/** Plans single-item placement in one Board space around its physical or randomized origin. */
+/** Plans one Board spawn batch around its physical or randomized origin. */
 export const planBoardPlacementFx = Effect.fn("planBoardPlacementFx")(function* ({
 	item,
 	origin,
@@ -73,15 +74,30 @@ export const planBoardPlacementFx = Effect.fn("planBoardPlacementFx")(function* 
 		size,
 		space: origin.space,
 	});
-	const locations = orderGridLocationsFn({
-		locations: boardLocations,
-		origin: placementOrigin,
-	});
+	const locations =
+		quantity === 1
+			? boardLocations
+			: orderGridLocationsFn({
+					locations: boardLocations,
+					origin: placementOrigin,
+				});
 
-	const emptyLocations = readEmptyLocationsFn({
+	let emptyLocations = readEmptyLocationsFn({
 		locations,
 		runtime,
 	});
+	if (quantity === 1) {
+		const nearest = readNearestGridLocationFn({
+			locations: emptyLocations,
+			origin: placementOrigin,
+		});
+		emptyLocations =
+			nearest === undefined
+				? []
+				: [
+						nearest,
+					];
+	}
 	const spawn = yield* planSpawnPlacementFx({
 		item,
 		locations: emptyLocations,

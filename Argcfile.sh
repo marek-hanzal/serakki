@@ -730,6 +730,12 @@ start:build() {
 	vite build
 }
 
+# @cmd Restore a Serakki Mini development Board snapshot through local MCP
+# @arg arguments~ Scenario name and explicit --reset, optionally --port or --report
+mini:scenario() {
+	node game/serakki-mini/scenarios/load.mjs "$@"
+}
+
 # @cmd Inspect the editor MCP endpoint
 mcp-inspect() {
 	npm exec --yes --package=@modelcontextprotocol/inspector@2.8.0 -- mcp-inspector \
