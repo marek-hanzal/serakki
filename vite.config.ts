@@ -1,5 +1,5 @@
 import { createEditorRouteTreeGeneratorFn } from "./src/application-build/plugin/createEditorRouteTreeGeneratorFn.ts";
-import { SerapackReleaseChannelInputSchema } from "./src/serapack-artifact/schema/SerapackReleaseChannelInputSchema";
+import { SerapackReleaseChannelInputSchema } from "./src/serapack-artifact/schema/SerapackReleaseChannelInputSchema.ts";
 import { SerakkiBuildEnvironmentSchema } from "./src/application-build/schema/SerakkiBuildEnvironmentSchema.ts";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";

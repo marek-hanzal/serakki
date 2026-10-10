@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GameRuntimeEnumSchema } from "../../game-config/schema/GameRuntimeEnumSchema";
+import { GameRuntimeEnumSchema } from "../../game-config/schema/GameRuntimeEnumSchema.ts";
 
 export const SerakkiBuildEnvironmentSchema = z
 	.object({

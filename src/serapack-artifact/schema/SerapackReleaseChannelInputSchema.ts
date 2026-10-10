@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SerapackReleaseChannelSchema } from "./SerapackReleaseChannelSchema";
+import { SerapackReleaseChannelSchema } from "./SerapackReleaseChannelSchema.ts";
 
 /** External values must be absent together or form the complete trusted channel. */
 export const SerapackReleaseChannelInputSchema = z

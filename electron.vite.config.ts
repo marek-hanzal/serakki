@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "electron-vite";
 import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
 import { RendererDevelopmentServer } from "./electron/security/RendererDevelopmentUrl";
-import { SerapackReleaseChannelInputSchema } from "./src/serapack-artifact/schema/SerapackReleaseChannelInputSchema";
+import { SerapackReleaseChannelInputSchema } from "./src/serapack-artifact/schema/SerapackReleaseChannelInputSchema.ts";
 import { Effect } from "effect";
 import { readVisualResourcePolicyFingerprintFx } from "./src/game-config-resource/fx/readVisualResourcePolicyFingerprintFx";
 
