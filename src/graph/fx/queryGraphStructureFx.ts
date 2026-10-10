@@ -167,12 +167,19 @@ const searchStructureFx = Effect.fn("queryGraphStructureFx.searchStructureFx")(f
 		query.from,
 	]);
 	const reasons = new Set<GraphResult["reasons"][number]>();
+	const adjacency =
+		query.kind === "path" ? new Map<string, ReturnType<typeof readAdjacentFn>>() : undefined;
 	let found = foundInitially;
 	let expansions = 0;
 	search: for (let cursor = 0; cursor < pending.length; cursor++) {
 		const path = pending[cursor];
 		const current = path.nodes[path.nodes.length - 1];
-		for (const [index, next] of readAdjacentFn(facts, query, adjacentFn, current)) {
+		let adjacent = adjacency?.get(current);
+		if (adjacent === undefined) {
+			adjacent = readAdjacentFn(facts, query, adjacentFn, current);
+			adjacency?.set(current, adjacent);
+		}
+		for (const [index, next] of adjacent) {
 			const budget = yield* advanceExpansionFx(started, expansions, query);
 			expansions = budget.expansions;
 			if (budget.reason !== undefined) {

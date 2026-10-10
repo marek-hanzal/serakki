@@ -35,7 +35,7 @@ class BundledWorker extends EventTarget implements Worker {
 				const clone = globalThis.structuredClone;
 				let entered = false;
 				globalThis.structuredClone = (value, options) => {
-					if (!entered && value && Object.hasOwn(value, 'items')) {
+					if (!entered && value && Object.hasOwn(value, 'itemById')) {
 						entered = true;
 						parentPort.postMessage({ kind: 'entered' });
 						Atomics.wait(gate, 0, 0);
@@ -118,7 +118,7 @@ it("terminates obsolete compilation before a replacement publication runs, using
 			() => "published",
 			() => "cancelled",
 		);
-		// The thread is now inside the real synchronous fingerprint/clone boundary.
+		// The thread is now inside the mandatory detached prepared-snapshot clone.
 		// It cannot read cancellation messages; only termination can stop it here.
 		await obsolete.entered;
 		controller.abort();

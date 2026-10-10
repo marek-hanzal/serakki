@@ -1,6 +1,8 @@
 import { describe } from "vitest";
+import { resolveActionUnitFx } from "~/production-action/fx/resolveActionUnitFx";
 import {
 	Effect,
+	Result,
 	board,
 	expect,
 	it,
@@ -9,9 +11,124 @@ import {
 	run,
 	spawnItemFx,
 	startLineFx,
+	unitsConfig,
 } from "./itemUnits.test/fixture";
 
 describe("item units / readiness and selection", () => {
+	it("preserves optional-cost guards, typed payer precedence and ordinary first-identity reads", () => {
+		const empty = run(readRuntimeFx());
+		const unreadable = {
+			...empty,
+			get items(): typeof empty.items {
+				throw new Error("A unit guard read the Runtime items.");
+			},
+		};
+		const props = {
+			ownerItemId: "missing-owner",
+			reservedUnits: new Map<string, number>(),
+			runtime: unreadable,
+		};
+		expect(
+			Effect.runSync(
+				resolveActionUnitFx({
+					...props,
+					units: undefined,
+				}),
+			),
+		).toEqual({
+			ready: true,
+		});
+		expect(
+			Effect.runSync(
+				resolveActionUnitFx({
+					...props,
+					units: {
+						from: "target",
+						cost: 1,
+					},
+				}),
+			),
+		).toEqual({
+			ready: false,
+		});
+		for (const [from, itemId] of [
+			[
+				"self",
+				"missing-owner",
+			],
+			[
+				"target",
+				"missing-target",
+			],
+		] as const) {
+			const result = Effect.runSync(
+				resolveActionUnitFx({
+					...props,
+					runtime: empty,
+					units: {
+						from,
+						cost: 1,
+					},
+					targetItemId: "missing-target",
+				}).pipe(Effect.result),
+			);
+			expect(Result.isFailure(result)).toBe(true);
+			if (Result.isFailure(result))
+				expect(result.failure).toMatchObject({
+					_tag: "ItemNotFoundError",
+					itemId,
+				});
+		}
+
+		// Non-admitted duplicate identities probe the ordinary reader boundary, not Runtime admission.
+		const first = {
+			id: "payer",
+			item: unitsConfig.items["units:tree"],
+			location: board(1),
+			revision: "first",
+			remainingUnits: 1,
+		};
+		const second = {
+			...first,
+			revision: "second",
+			remainingUnits: 0,
+		};
+		const read = (items: typeof empty.items) =>
+			Effect.runSync(
+				resolveActionUnitFx({
+					...props,
+					runtime: {
+						...empty,
+						items,
+					},
+					units: {
+						from: "target",
+						cost: 1,
+					},
+					targetItemId: first.id,
+				}),
+			);
+		expect(
+			read([
+				first,
+				second,
+			]),
+		).toEqual({
+			ready: true,
+			plan: {
+				itemId: "payer",
+				cost: 1,
+			},
+		});
+		expect(
+			read([
+				second,
+				first,
+			]),
+		).toEqual({
+			ready: false,
+		});
+	});
 	it("keeps a line unready when aggregate self costs exceed remaining units", () => {
 		const resolution = run(
 			Effect.gen(function* () {

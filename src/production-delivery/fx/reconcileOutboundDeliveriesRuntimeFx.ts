@@ -1,4 +1,4 @@
-import { Effect, Option } from "effect";
+import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readDeliveryTravelDurationMsFn } from "~/production-delivery/fn/readDeliveryTravelDurationMsFn";
@@ -9,9 +9,11 @@ import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
-import { narrowDeliveryRuntimeItemFn } from "~/game-runtime/fn/narrowDeliveryRuntimeItemFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import type { DeliveryRuntimeItemSchema } from "~/game-runtime/schema/DeliveryRuntimeItemSchema";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
+import type { LineInputDeliveryTargetSchema } from "~/production-delivery/schema/LineInputDeliveryTargetSchema";
 
 export namespace reconcileOutboundDeliveriesRuntimeFx {
 	export interface Props {
@@ -23,6 +25,51 @@ export namespace reconcileOutboundDeliveriesRuntimeFx {
 		readonly runtime: RuntimeSchema.Type;
 	}
 }
+
+// Physical capacity includes every stored root until terminal settlement removes it.
+const countStoredSlotRootsFn = (
+	runtime: RuntimeSchema.Type,
+	target: LineInputDeliveryTargetSchema.Type,
+) =>
+	runtime.items.reduce(
+		(total, item) =>
+			item.location.scope === LocationScopeEnumSchema.enum.Input &&
+			item.location.ownerItemId === target.ownerItemId &&
+			item.location.lineUid === target.lineUid &&
+			item.location.inputIndex === target.inputIndex
+				? total + 1
+				: total,
+		0,
+	);
+
+const readReconciliationLookupsFn = (runtime: RuntimeSchema.Type) => {
+	const itemsById = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
+	const storedQuantityBySlot = new Map<string, number>();
+	const closedLineUidsByOwnerItemId = new Map<IdSchema.Type, Set<IdSchema.Type>>();
+	let duplicateItemIds = false;
+	for (const item of runtime.items) {
+		if (itemsById.has(item.id)) duplicateItemIds = true;
+		else itemsById.set(item.id, item);
+		if (item.location.scope !== LocationScopeEnumSchema.enum.Input) continue;
+		const key = JSON.stringify([
+			item.location.ownerItemId,
+			item.location.lineUid,
+			item.location.inputIndex,
+		]);
+		storedQuantityBySlot.set(key, (storedQuantityBySlot.get(key) ?? 0) + 1);
+	}
+	for (const job of runtime.jobs) {
+		const lines = closedLineUidsByOwnerItemId.get(job.ownerItemId) ?? new Set<IdSchema.Type>();
+		lines.add(job.lineUid);
+		closedLineUidsByOwnerItemId.set(job.ownerItemId, lines);
+	}
+	return {
+		itemsById,
+		storedQuantityBySlot,
+		closedLineUidsByOwnerItemId,
+		duplicateItemIds,
+	};
+};
 
 /**
  * Reconciles every outbound soft claim against current physical input truth.
@@ -39,17 +86,28 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 	returnLineUidsByOwnerItemId,
 	runtime,
 }: reconcileOutboundDeliveriesRuntimeFx.Props) {
+	const outbound = runtime.items.filter(
+		(item): item is DeliveryRuntimeItemSchema.Type =>
+			item.location.scope === LocationScopeEnumSchema.enum.Delivery &&
+			item.location.phase === "outbound",
+	);
+	if (outbound.length === 0) return runtime;
+	// One delivery keeps ordinary reads; repeated work shares only this call's structural facts.
+	const lookups = outbound.length > 1 ? readReconciliationLookupsFn(runtime) : undefined;
+	// With unique IDs, returns change no Board owners, Input roots or Jobs in these lookups.
+	const indexed = lookups !== undefined && !lookups.duplicateItemIds ? lookups : undefined;
 	const remainingTargetBySlot = new Map<string, number>();
 	let nextRuntime = runtime;
+	const returningByItemId = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
 
-	for (const item of runtime.items) {
-		const delivery = narrowDeliveryRuntimeItemFn(item);
-		if (Option.isNone(delivery)) continue;
-		const current = delivery.value;
+	for (const current of outbound) {
 		if (current.location.phase !== "outbound") continue;
 
 		const { target } = current.location;
-		const owner = nextRuntime.items.find((candidate) => candidate.id === target.ownerItemId);
+		const owner =
+			indexed === undefined
+				? nextRuntime.items.find((candidate) => candidate.id === target.ownerItemId)
+				: indexed.itemsById.get(target.ownerItemId);
 		const line =
 			owner === undefined
 				? undefined
@@ -74,11 +132,13 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 					item: current.item,
 					selector: input.query.selector,
 				}) &&
-				!isLineInputClosedFn({
-					ownerItemId: owner.id,
-					lineUid: line.uid,
-					runtime: nextRuntime,
-				})
+				!(indexed === undefined
+					? isLineInputClosedFn({
+							ownerItemId: owner.id,
+							lineUid: line.uid,
+							runtime: nextRuntime,
+						})
+					: indexed.closedLineUidsByOwnerItemId.get(owner.id)?.has(line.uid) === true)
 			) {
 				const key = JSON.stringify([
 					owner.id,
@@ -87,14 +147,10 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 				]);
 				let remainingTarget = remainingTargetBySlot.get(key);
 				if (remainingTarget === undefined) {
-					const storedQuantity = nextRuntime.items.reduce((total, candidate) => {
-						return candidate.location.scope === LocationScopeEnumSchema.enum.Input &&
-							candidate.location.ownerItemId === owner.id &&
-							candidate.location.lineUid === line.uid &&
-							candidate.location.inputIndex === target.inputIndex
-							? total + 1
-							: total;
-					}, 0);
+					const storedQuantity =
+						indexed === undefined
+							? countStoredSlotRootsFn(nextRuntime, target)
+							: (indexed.storedQuantityBySlot.get(key) ?? 0);
 					const resolution = resolveInputMaterialFn({
 						input,
 						storedQuantity,
@@ -129,6 +185,10 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 				},
 			},
 		});
+		if (indexed !== undefined) {
+			returningByItemId.set(revised.id, revised);
+			continue;
+		}
 		nextRuntime = {
 			...nextRuntime,
 			items: nextRuntime.items.map((candidate) =>
@@ -137,5 +197,10 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 		} satisfies RuntimeSchema.Type;
 	}
 
-	return nextRuntime;
+	return returningByItemId.size === 0
+		? nextRuntime
+		: {
+				...nextRuntime,
+				items: nextRuntime.items.map((item) => returningByItemId.get(item.id) ?? item),
+			};
 });

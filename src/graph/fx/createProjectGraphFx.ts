@@ -1,4 +1,4 @@
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { encodeGameConfigJsonFn } from "~/game-config/fn/serializeGameConfigFn";
 import { compileGraphAuditFn } from "~/graph/fn/compileGraphAuditFn";
 import { queryGraphAuditFx } from "~/graph/fx/queryGraphAuditFx";
 import type { GraphAuditIndex } from "~/graph/type/GraphAudit";
@@ -312,7 +312,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			Effect.sync(() => {
 				// Admission, not each query, compares content: Refresh may keep the persisted marker.
 				// Never infer unchanged content from caller identity or revision alone.
-				const configKey = JSON.stringify(serializeGameConfigFn(project.config));
+				const configKey = encodeGameConfigJsonFn(project.config);
 				if (
 					snapshot?.projectId !== project.projectId ||
 					snapshot.revision !== project.revision ||

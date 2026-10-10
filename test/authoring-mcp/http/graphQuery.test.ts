@@ -56,7 +56,7 @@ it("refreshes graph results after writes and project switches, rejecting stale r
 		query: "item:water",
 	};
 	const clone = vi.spyOn(cloning, "cloneProjectFn");
-	const serialize = vi.spyOn(serialization, "serializeGameConfigFn");
+	const encode = vi.spyOn(serialization, "encodeGameConfigJsonFn");
 	const init = vi.spyOn(datascript, "init_db");
 	const warm = await Promise.all(
 		Array.from(
@@ -71,7 +71,7 @@ it("refreshes graph results after writes and project switches, rejecting stale r
 		),
 	);
 	expect(clone).toHaveBeenCalledTimes(1);
-	expect(serialize).toHaveBeenCalledTimes(1);
+	expect(encode).toHaveBeenCalledTimes(1);
 	expect(init).toHaveBeenCalledTimes(1);
 	const first = graphTextFn(
 		await client.callTool({
@@ -82,7 +82,7 @@ it("refreshes graph results after writes and project switches, rejecting stale r
 	expect(first.text).toContain("graph-first [item:water]");
 	for (const reply of warm) expect(graphTextFn(reply)).toEqual(first);
 	expect(clone).toHaveBeenCalledTimes(1);
-	expect(serialize).toHaveBeenCalledTimes(1);
+	expect(encode).toHaveBeenCalledTimes(1);
 	await Effect.runPromise(repository.refreshProjectFx("graph-first"));
 	const rematerialized = graphTextFn(
 		await client.callTool({

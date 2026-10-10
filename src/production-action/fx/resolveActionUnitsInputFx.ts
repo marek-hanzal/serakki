@@ -2,10 +2,11 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import { Array, Effect, Option } from "effect";
 
-import { resolveActionUnitFx } from "~/production-action/fx/resolveActionUnitFx";
+import { resolveActionUnitFn } from "~/production-action/fn/resolveActionUnitFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { InputRun } from "~/production-input/type/InputRun";
 import type { UnitsSchema } from "~/production-input/schema/UnitsSchema";
+import { UnitSourceSchema } from "~/production-input/schema/UnitSourceSchema";
 import { TypeSchema } from "~/production-input/schema/TypeSchema";
 import { queryFx } from "~/item-query/fx/queryFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -73,11 +74,11 @@ export const resolveActionUnitsInputFx = Effect.fn("resolveActionUnitsInputFx")(
 		.sort((left, right) => compareTargetFn(owner.location, left, right));
 
 	for (const target of boardCandidates) {
-		const units = yield* resolveActionUnitFx({
-			units: input.units,
+		const units = resolveActionUnitFn({
+			cost: input.units.cost,
+			payer: input.units.from === UnitSourceSchema.enum.Self ? owner : target,
 			ownerItemId,
 			reservedUnits,
-			targetItemId: target.id,
 			runtime,
 		});
 		if (!units.ready || units.plan === undefined) continue;

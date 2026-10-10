@@ -681,6 +681,17 @@ export const createServerFx = Effect.fn("createServerFx")(
 					},
 				);
 				const readProjectFx = () => readCurrentProjectFx(readProjectContextFn);
+				const readArtworkProjectIdFx = () =>
+					Effect.gen(function* () {
+						const projectId = yield* readCurrentProjectIdFx(readProjectContextFn);
+						// Artwork needs project membership without cloning its detached config.
+						const root = yield* repository.readProjectRootFx(projectId);
+						if (root === null)
+							return yield* Effect.fail(
+								new Error(`The open editor project ${projectId} no longer exists.`),
+							);
+						return projectId;
+					});
 				server.registerTool(
 					"board_command",
 					{
@@ -1463,8 +1474,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 						try {
 							const preview = await runPromiseFn(
 								Effect.gen(function* () {
-									const project = yield* readProjectFx();
-									return yield* readPreviewFx(project.projectId, artworkId);
+									const projectId = yield* readArtworkProjectIdFx();
+									return yield* readPreviewFx(projectId, artworkId);
 								}),
 							);
 							const url =
@@ -1512,8 +1523,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 						try {
 							const atlas = await runPromiseFn(
 								Effect.gen(function* () {
-									const project = yield* readProjectFx();
-									return yield* readAtlasFx(project.projectId, artworks);
+									const projectId = yield* readArtworkProjectIdFx();
+									return yield* readAtlasFx(projectId, artworks);
 								}),
 							);
 							const url =

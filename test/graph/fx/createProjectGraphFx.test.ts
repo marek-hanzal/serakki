@@ -113,7 +113,7 @@ it("isolates captured revisions during overlapping requests and detaches result 
 });
 it("admits content once for bound reads, reuses rematerializations and detects same-marker replacements", async () => {
 	const init = vi.spyOn(datascript, "init_db");
-	const serialize = vi.spyOn(serialization, "serializeGameConfigFn");
+	const encode = vi.spyOn(serialization, "encodeGameConfigJsonFn");
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const first = projectFn([
 		[
@@ -159,7 +159,7 @@ it("admits content once for bound reads, reuses rematerializations and detects s
 	);
 	expect(batch.snapshotId).toBe(snapshot.snapshotId);
 	// Delegating spies retain real serialization and DataScript; only publication may repeat them.
-	expect(serialize).toHaveBeenCalledTimes(1);
+	expect(encode).toHaveBeenCalledTimes(1);
 	expect(init).toHaveBeenCalledTimes(1);
 	const rematerialized = structuredClone(first);
 	const unchanged = await Effect.runPromise(graph.publishFx(rematerialized));
@@ -194,7 +194,7 @@ it("admits content once for bound reads, reuses rematerializations and detects s
 		}),
 	);
 	expect(init).toHaveBeenCalledTimes(3);
-	expect(serialize).toHaveBeenCalledTimes(4);
+	expect(encode).toHaveBeenCalledTimes(4);
 });
 it("interrupts exploration without poisoning the reusable revision snapshot", async () => {
 	await Effect.runPromise(
