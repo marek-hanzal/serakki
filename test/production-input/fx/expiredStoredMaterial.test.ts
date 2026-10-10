@@ -31,6 +31,15 @@ it("keeps a terminal-blocked root's capacity occupied without treating it as usa
 			expect(plan).toEqual({
 				entry: [],
 				remainingMissingQuantity: 1,
+				materialByInputIndex: new Map([
+					[
+						0,
+						{
+							sourceQuantity: 1,
+							incomingClaimQuantity: 0,
+						},
+					],
+				]),
 			});
 			for (let attempt = 0; attempt < 2; attempt += 1) {
 				expect(
@@ -115,6 +124,15 @@ it("fills only genuinely free range capacity and counts delivery claims even for
 			).toEqual({
 				entry: [],
 				remainingMissingQuantity: 1,
+				materialByInputIndex: new Map([
+					[
+						0,
+						{
+							sourceQuantity: 1,
+							incomingClaimQuantity: 1,
+						},
+					],
+				]),
 			});
 			const coverage = yield* readLineInputAutofillCoverageFx({
 				ownerItemId: "owner",
@@ -125,6 +143,15 @@ it("fills only genuinely free range capacity and counts delivery claims even for
 			expect(coverage.plan).toEqual({
 				entry: [],
 				remainingMissingQuantity: 2,
+				materialByInputIndex: new Map([
+					[
+						0,
+						{
+							sourceQuantity: 1,
+							incomingClaimQuantity: 1,
+						},
+					],
+				]),
 			});
 			expect(
 				(yield* checkRuntimeFx({
@@ -184,6 +211,15 @@ it("does not count an expiring in-flight claim as usable or available capacity",
 			).toEqual({
 				entry: [],
 				remainingMissingQuantity: 1,
+				materialByInputIndex: new Map([
+					[
+						0,
+						{
+							sourceQuantity: 0,
+							incomingClaimQuantity: 1,
+						},
+					],
+				]),
 			});
 		}).pipe(
 			useGameFx({

@@ -26,9 +26,16 @@ export namespace planLineInputAutofillFx {
 		readonly sourceItemId: IdSchema.Type;
 	}
 
+	export interface MaterialCounts {
+		readonly sourceQuantity: number;
+		readonly incomingClaimQuantity: number;
+	}
+
 	export interface Result {
 		readonly entry: readonly Entry[];
 		readonly remainingMissingQuantity: number;
+		/** Raw per-slot counts from this read, before claim expiry, source exclusions or allocation. */
+		readonly materialByInputIndex: ReadonlyMap<number, MaterialCounts>;
 	}
 }
 
@@ -68,6 +75,7 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 	});
 	const candidatesById = new Map<string, BoardRuntimeItemSchema.Type>();
 	const entries: planLineInputAutofillFx.Entry[] = [];
+	const materialByInputIndex = new Map<number, planLineInputAutofillFx.MaterialCounts>();
 	const slots: {
 		readonly closed: boolean;
 		readonly inputIndex: number;
@@ -113,6 +121,10 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 			owner,
 			runtime,
 			query: input.query,
+		});
+		materialByInputIndex.set(inputIndex, {
+			sourceQuantity: matchingItems.length,
+			incomingClaimQuantity: deliveryClaims.length,
 		});
 		for (const candidate of matchingItems)
 			if (!excludedSourceItemIds?.has(candidate.id))
@@ -178,5 +190,6 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 	return {
 		entry: entries,
 		remainingMissingQuantity,
+		materialByInputIndex,
 	} satisfies planLineInputAutofillFx.Result;
 });

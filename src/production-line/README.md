@@ -85,6 +85,8 @@ clear pending owner queue
 
 Autofill sources always belong to the producer’s board space. Authored reach still filters sources within that board; unit payments have the same home-space boundary, all query ranges stay within the origin board. All outbound deliveries are admitted by the same autofill planner.
 
+[`planLineInputAutofillFx`](../production-input/fx/planLineInputAutofillFx.ts) also returns raw source and incoming-claim counts for each planned material slot. Item Detail reuses those counts only within the same Runtime read; whole-line allocation, usable supply, expired capacity, stored material clocks and unit readiness retain their separate policies. These counts are neither persisted nor reused across Runtime snapshots.
+
 A queued request owns no time, material or units. Input filling never starts work. Renderer delivery contact never admits material or settles a job.
 
 [`reconcileOutboundDeliveriesRuntimeFx`](../production-delivery/fx/reconcileOutboundDeliveriesRuntimeFx.ts) allocates outbound claims in Runtime order against physical stored roots, including expired material awaiting terminal settlement. A single outbound delivery uses ordinary reads; repeated outbound work shares call-local owner, stored-slot and active-line lookups. Returns preserve revision order and leave those structural facts unchanged; no lookup survives the call. Each delivery contact still reconciles its own current settlement draft before the next contact.

@@ -197,17 +197,20 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 			job,
 			runtime,
 		});
-		const incoming =
-			ownerItemId === undefined
-				? []
+		const material = plan?.materialByInputIndex.get(inputIndex);
+		const incomingQuantity =
+			material?.incomingClaimQuantity ??
+			(ownerItemId === undefined
+				? 0
 				: readLineInputDeliveryClaimsFn({
 						ownerItemId,
 						lineUid: line.uid,
 						inputIndex,
 						runtime,
-					});
-		const sources =
-			owner?.location.scope === "board"
+					}).length);
+		const sourceQuantity =
+			material?.sourceQuantity ??
+			(owner?.location.scope === "board"
 				? readLineInputAutofillSourcesFn({
 						owner: {
 							...owner,
@@ -215,9 +218,9 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 						},
 						runtime,
 						query: input.query,
-					})
-				: [];
-		const availableQuantity = sources.length + incoming.length;
+					}).length
+				: 0);
+		const availableQuantity = sourceQuantity + incomingQuantity;
 
 		inputs.push({
 			type: "materials",
@@ -228,7 +231,7 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 			filled,
 			committed,
 			canAutofill:
-				filled + incoming.length < input.quantity.max &&
+				filled + incomingQuantity < input.quantity.max &&
 				owner?.location.scope === "board" &&
 				liveLine !== undefined &&
 				isItemProductionAdmissionOpenFn(owner) &&
@@ -237,12 +240,12 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 					lineUid: line.uid,
 					runtime,
 				}) &&
-				sources.length > 0,
+				sourceQuantity > 0,
 			canWithdraw: buffered > 0 && !committed && owner?.location.scope === "board",
 			clock,
 			availableQuantity,
 			available:
-				incoming.length > 0 ||
+				incomingQuantity > 0 ||
 				(plan?.entry.some((entry) => entry.inputIndex === inputIndex) ?? false),
 		});
 	}
