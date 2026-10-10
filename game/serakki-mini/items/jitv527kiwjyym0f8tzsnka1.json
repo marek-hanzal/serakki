@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "jitv527kiwjyym0f8tzsnka1",
+		"title": "Blooming Garden Token",
+		"description": "A small flowering token found beside the heart. The garden remembers the care you brought into it.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"pi1hibdad3ay8o6hvd7dmg18"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

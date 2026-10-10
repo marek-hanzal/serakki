@@ -125,7 +125,7 @@
 			},
 			{
 				"uid": "ml5mv3ajiq57a3x5pnnu9lha",
-				"title": "Receive Ember Completion",
+				"title": "Receive Fire Completion",
 				"trigger": "clock-interval",
 				"weight": 1,
 				"default": false,

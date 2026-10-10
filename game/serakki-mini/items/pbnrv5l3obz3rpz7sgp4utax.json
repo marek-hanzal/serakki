@@ -1,0 +1,75 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "pbnrv5l3obz3rpz7sgp4utax",
+		"title": "Ember Crossing The Roots",
+		"description": "An ember follows the first passage through the burned altar. Clear a little space beyond the gate if its spark has nowhere to land.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 0.25,
+			"default": [
+				"x4vk23ldhsfmhxbv5sclb6cu"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 100
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "d3c4a171-c3b8-4d04-aaf8-22d117515f17",
+				"title": "Carry The Fire",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "pbnrv5l3obz3rpz7sgp4utax"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "oc68ziizt8bwt921jrctb1i1",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 42,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "lgpfvufn9bepevliflysc6lj",
+		"title": "Charred Round Hedge",
+		"description": "Blackened stems and ash remain where the garden grew. Water cannot undo this.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"b2h9w7l85fftw6mq3vbliwx3"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

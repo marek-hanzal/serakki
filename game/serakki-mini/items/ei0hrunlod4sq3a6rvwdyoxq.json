@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ei0hrunlod4sq3a6rvwdyoxq",
+		"title": "Scorched Shrine Courtyard Exit",
+		"description": "The scorched side exit still leads to the courtyard. Send the crystal heart and inscription through before leaving.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"gy31li90dplabl5g5lmfzwmc"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 1,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "pjgfwnt44o0v7lgcrv6kyygo",
+				"title": "Return To The Courtyard",
+				"artwork": "gy31li90dplabl5g5lmfzwmc",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 1,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -171,38 +171,6 @@
 				],
 				"effect": "replace",
 				"result": "ya8r1n1663grtk0t20n7hnx0"
-			},
-			{
-				"target": {
-					"type": "item",
-					"itemUid": "hxu9dtshp9m9in2sbgkxhjv3"
-				},
-				"action": "use",
-				"outcome": [
-					{
-						"weight": 1,
-						"rules": [],
-						"roll": [
-							{
-								"type": "guaranteed",
-								"outcome": [
-									{
-										"type": "item",
-										"itemUid": "y6z0qq3tbciv229uqog2spdv",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									}
-								]
-							}
-						]
-					}
-				],
-				"effect": "replace",
-				"result": "sdr3sb2rmi7gd8wpqdgp9n27"
 			}
 		],
 		"maxQueueSize": 1,

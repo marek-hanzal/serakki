@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "d7brgj8kx7gdejtb9xo19c9n",
+		"title": "Charred Fern Border",
+		"description": "Blackened stems and ash remain where the garden grew. Water cannot undo this.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"mf5pqphej4tmqabnbye49sfa"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

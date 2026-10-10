@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "cw19sxfb696ylpa3lafdvx8x",
 		"title": "Painted Pitcher With Water",
-		"description": "An offering for thirsty roots. Water a garden plant, wake a leafy creature beneath a stone or within a bonsai, pour it onto the dry gate, use it in the living ritual, or empty it into a ritual brazier, lit or cold. The pitcher returns empty.",
+		"description": "Water a garden plant, wake a leafy creature beneath a stone or within a bonsai, open the thirsty root gate, or empty the pitcher into a campfire, burning or extinguished. The pitcher returns empty. Water cannot restore a burned altar.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -57,49 +57,7 @@
 			{
 				"target": {
 					"type": "item",
-					"itemUid": "hchh565wla14yssiw20kzji6"
-				},
-				"action": "consume",
-				"outcome": [
-					{
-						"weight": 1,
-						"rules": [],
-						"roll": [
-							{
-								"type": "guaranteed",
-								"outcome": [
-									{
-										"type": "item",
-										"itemUid": "l9b6n26whko2swcas1dv8spt",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									},
-									{
-										"type": "item",
-										"itemUid": "x701lt7z3ms5tu79k5sd5ekz",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									}
-								]
-							}
-						]
-					}
-				],
-				"effect": "replace",
-				"result": "n6ipdpcoz3wsze9ksjjgr9im"
-			},
-			{
-				"target": {
-					"type": "item",
-					"itemUid": "u7hi3e1t7pii753pjwz9hzlv"
+					"itemUid": "tp2czz8817ofrev1taxyho6f"
 				},
 				"action": "consume",
 				"outcome": [
@@ -126,12 +84,12 @@
 					}
 				],
 				"effect": "replace",
-				"result": "j3ygt9gwkq204cxbs4o6v992"
+				"result": "rdkirnoepceuwpzpkg71gqs8"
 			},
 			{
 				"target": {
 					"type": "item",
-					"itemUid": "j3ygt9gwkq204cxbs4o6v992"
+					"itemUid": "rdkirnoepceuwpzpkg71gqs8"
 				},
 				"action": "consume",
 				"outcome": [
@@ -318,38 +276,6 @@
 				],
 				"effect": "replace",
 				"result": "tupeamrrarz8fdvy3c230bru"
-			},
-			{
-				"target": {
-					"type": "item",
-					"itemUid": "sdr3sb2rmi7gd8wpqdgp9n27"
-				},
-				"action": "consume",
-				"outcome": [
-					{
-						"weight": 1,
-						"rules": [],
-						"roll": [
-							{
-								"type": "guaranteed",
-								"outcome": [
-									{
-										"type": "item",
-										"itemUid": "x701lt7z3ms5tu79k5sd5ekz",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									}
-								]
-							}
-						]
-					}
-				],
-				"effect": "replace",
-				"result": "hxu9dtshp9m9in2sbgkxhjv3"
 			},
 			{
 				"target": {

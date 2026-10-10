@@ -1,0 +1,74 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "k66vbs56cq7u9qsmffssmfri",
+		"title": "Burning Flowerpot",
+		"description": "Fire twists through the leaves and roots. The last living colour will soon be gone.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"irta61yz9zo4oflsom28cwq4"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 8000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "670d88ac-a712-4c8c-b4df-f9b51343c2ec",
+				"title": "Burn Down To Ash",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "k66vbs56cq7u9qsmffssmfri"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "qz42ssigxw8zdiuwvwmr7ba5",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

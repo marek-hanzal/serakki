@@ -1,0 +1,74 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zye6elccyp943bsjpsjq7qr2",
+		"title": "Burning Willow Sapling",
+		"description": "Fire twists through the leaves and roots. The last living colour will soon be gone.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"x7xa3oxhdvx8f0raqtl69c58"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 15000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "6751e581-30c6-4d7a-99dc-db32fb11b521",
+				"title": "Burn Down To Ash",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "zye6elccyp943bsjpsjq7qr2"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "yiqvoid1kh6mvy6gyvriu4uj",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

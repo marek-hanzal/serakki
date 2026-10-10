@@ -59,6 +59,16 @@
 										"placement": "drop",
 										"space": 1,
 										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "jitv527kiwjyym0f8tzsnka1",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
 									}
 								]
 							}

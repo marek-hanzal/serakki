@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "hchh565wla14yssiw20kzji6",
 		"title": "Altar With First Flowers",
-		"description": "The first bloom rests in the bowl. Offer a pitcher of dew to renew the living rite.",
+		"description": "Fresh flowers rest in the altar bowl. Complete the living rite by hand to open a flowering gateway and receive its offering. A burning torch will instead destroy the flowers and scorch the altar; that choice cannot be undone.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -11,7 +11,72 @@
 				"mcu4bv0i1eepvf51ctku5696"
 			]
 		},
+		"units": {
+			"amount": 1
+		},
 		"maxQueueSize": 1,
-		"lines": []
+		"lines": [
+			{
+				"uid": "vypsw9wpnhrrnalsjt8phwl3",
+				"title": "Complete The Living Rite",
+				"artwork": "s48x7mq51n171wko41s9y89z",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 1000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "hchh565wla14yssiw20kzji6"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "n6ipdpcoz3wsze9ksjjgr9im",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "l9b6n26whko2swcas1dv8spt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
 	}
 }

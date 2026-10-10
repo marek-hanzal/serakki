@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "n6ipdpcoz3wsze9ksjjgr9im",
-		"title": "Renewed Ritual Altar",
-		"description": "Flowers cover the altar and a path opens toward the heart chamber. The rite has already given its offering.",
+		"title": "Flowering Root Gate",
+		"description": "The altar has unfolded into a flowering stone gateway. Step through the open arch to reach the heart chamber.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

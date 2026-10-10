@@ -8,8 +8,7 @@
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"xy89l3221p6aq8fzn9e032bl",
-				"wjm8rwaxcc8gflbc9ouhpyqr"
+				"t2spqah5kjgd6wm4qrpbsunb"
 			]
 		},
 		"merge": [
@@ -56,6 +55,16 @@
 										},
 										"placement": "drop",
 										"space": 1,
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "otjpdkdjtej8seuwp74npy7b",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
 										"rules": []
 									}
 								]

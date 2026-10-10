@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ox92zpksrjdk81jcrv6za16n",
+		"title": "Charred Salamander Statue",
+		"description": "The stone salamander still watches. Its flowers and moss are gone, leaving soot and brittle black leaves.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ipcyrss9kzymle6kzrglgqhe"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

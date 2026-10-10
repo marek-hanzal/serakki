@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "o5v7gev4pfiyd5xdg305a3fq",
+		"title": "Charred Root Bench",
+		"description": "Blackened stems and ash remain where the garden grew. Water cannot undo this.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"g1lzqj5xo40wky59fg91cuz9"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

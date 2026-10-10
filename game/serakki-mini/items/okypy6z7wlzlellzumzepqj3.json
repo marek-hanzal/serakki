@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "okypy6z7wlzlellzumzepqj3",
 		"title": "Withered Shrine Offering",
-		"description": "The flowers have withered and the heart cradle will not accept them. Take them out by hand to recover the painted bowl and the withered bouquet, or replace them with fresh flowers. Water alone will not help.",
+		"description": "The flowers have withered and the heart cradle will not accept them. Take them out by hand to recover the painted bowl and the withered bouquet, or replace them with fresh flowers; the withered bouquet drops beside the container. Water alone will not help.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

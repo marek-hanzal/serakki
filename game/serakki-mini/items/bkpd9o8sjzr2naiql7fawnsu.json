@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "bkpd9o8sjzr2naiql7fawnsu",
 		"title": "Pebble Cap Sprout",
-		"description": "A delighted leafy little creature balances rounded pebbles on its head. It toddles around for two minutes, then settles back into its clover stepping stones.",
+		"description": "A delighted leafy little creature balances rounded pebbles on its head. It happily toddles around, sometimes pauses to enjoy the garden, and eventually settles back into its clover stepping stones.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -12,7 +12,28 @@
 			]
 		},
 		"units": {
-			"amount": 24
+			"amount": 1
+		},
+		"lifetime": {
+			"durationMs": 100,
+			"enable": false,
+			"rules": [
+				{
+					"when": [
+						{
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "oc68ziizt8bwt921jrctb1i1"
+								},
+								"distance": "any"
+							},
+							"type": "exists"
+						}
+					],
+					"type": "enable"
+				}
+			]
 		},
 		"interval": {
 			"intervalMs": 5000
@@ -24,7 +45,51 @@
 				"title": "Toddle Around",
 				"artwork": "w1fx5hilzvhz1wd9lowu1uiy",
 				"trigger": "clock-interval",
-				"weight": 1,
+				"weight": 80,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "34a6832e3eb131309f8b1811",
+				"title": "Enjoy the Garden",
+				"artwork": "w1fx5hilzvhz1wd9lowu1uiy",
+				"trigger": "clock-interval",
+				"weight": 15,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"rules": []
+			},
+			{
+				"uid": "ej9jhyx63r9scglhie8y0nhs",
+				"title": "Curl Back Into Stone",
+				"artwork": "q1ncsamk7c1hk01n4n4r6a95",
+				"trigger": "clock-interval",
+				"weight": 5,
 				"default": false,
 				"show": false,
 				"enable": true,
@@ -54,8 +119,13 @@
 								"type": "guaranteed",
 								"outcome": [
 									{
-										"type": "move",
-										"distance": "close",
+										"type": "item",
+										"itemUid": "i50vcgeo05jwdlkels4076i9",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
 										"rules": []
 									}
 								]
@@ -66,11 +136,11 @@
 				"rules": []
 			},
 			{
-				"uid": "ej9jhyx63r9scglhie8y0nhs",
-				"title": "Curl Back Into Stone",
-				"artwork": "q1ncsamk7c1hk01n4n4r6a95",
+				"uid": "5cb50f59-e84e-4aee-988e-3d8d5da30554",
+				"title": "Catch The Altar Fire",
+				"artwork": "z809if833w9crsdgq8te1ehz",
 				"trigger": "item-termination",
-				"terminationCause": "depleted",
+				"terminationCause": "expired",
 				"weight": 1,
 				"default": false,
 				"show": false,
@@ -87,7 +157,7 @@
 								"outcome": [
 									{
 										"type": "item",
-										"itemUid": "i50vcgeo05jwdlkels4076i9",
+										"itemUid": "rcn2dr9bpbmqtut9mo6u3cdf",
 										"quantity": {
 											"min": 1,
 											"max": 1

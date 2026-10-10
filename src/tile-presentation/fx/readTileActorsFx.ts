@@ -73,9 +73,10 @@ const readProgressRatioFn = ({
 		return clampRatioFn(1 - activeJob.remainingMs / activeJob.durationMs);
 	const durationMs = item.item.lifetime?.durationMs;
 	if (durationMs === undefined) return undefined;
-	return durationMs <= 0
-		? 0
-		: clampRatioFn((item.schedule?.remainingDurationMs ?? durationMs) / durationMs);
+	const remainingMs = item.schedule?.remainingDurationMs ?? durationMs;
+	// A dormant conditional Lifetime is not a countdown until it actually advances.
+	if (remainingMs >= durationMs) return undefined;
+	return durationMs <= 0 ? 0 : clampRatioFn(remainingMs / durationMs);
 };
 
 /** Projects only exact live grid identities visible to one Pixi scene. */

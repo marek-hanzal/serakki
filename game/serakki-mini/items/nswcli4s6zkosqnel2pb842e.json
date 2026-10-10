@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "nswcli4s6zkosqnel2pb842e",
 		"title": "Lit Torch",
-		"description": "A burning torch. Try it on timber or a wooden barricade.",
+		"description": "A burning torch lasts three minutes. Using it does not renew the flame. It can burn dry roots, timber, garden plants and the flowers on the prepared altar. Once its flame is gone, the unlit torch can be lit again.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -17,6 +17,9 @@
 				"intensity": 0.6,
 				"blend": "screen"
 			}
+		},
+		"units": {
+			"amount": 1
 		},
 		"merge": [
 			{
@@ -427,9 +430,302 @@
 				],
 				"effect": "replace",
 				"result": "am94qd89s6t40uvvbafeqq5a"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "kdjz6x9arzmmd0dkqdj53m3v"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "m7ccjrzzacuh74y15hxir5v9",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "setbrvbon1or2va5on3fnbzq"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hchh565wla14yssiw20kzji6"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "r0kr1gkb79j844cx9em8006l"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "h3ku2q96wve07chjuvsemak4"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "ca4v4son9l383twkq1uurr6k"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lypbj3szcmh0sthhpeusisx6"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "ca4v4son9l383twkq1uurr6k"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "xs1e2pty7y3276jxerxafavd"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "at95z9mo4049r1lliifqf0ux"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "eom6cje8pbgp9y7ted1qdwcs"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "at95z9mo4049r1lliifqf0ux"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "slcmzth3hlfmotxcsommyfka"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "rtjztljbf7hdb2po0jd5mi7n"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "beh1djgefnl50oojlp42wanx"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "rtjztljbf7hdb2po0jd5mi7n"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "a09v14pohguz70uo33axbzmg"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "u2s8wjop7sy5md8imn14d3ws"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ynaq4wf1cgt9fgyoezlm6e12"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "u2s8wjop7sy5md8imn14d3ws"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ya8r1n1663grtk0t20n7hnx0"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "zye6elccyp943bsjpsjq7qr2"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "tupeamrrarz8fdvy3c230bru"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "zye6elccyp943bsjpsjq7qr2"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ic7wolywej890rccqr55s1k4"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "k66vbs56cq7u9qsmffssmfri"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "rdk5d34iivopm4mrbn2ixbz0"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "k66vbs56cq7u9qsmffssmfri"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "un47oknax3ax7w1s8w55wt8a"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "l59667dtrn6g4ri3trl6neuk"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "zs4ljgulie4sixpyasi5sayl"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "l59667dtrn6g4ri3trl6neuk"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "av9uq0om3sasctplq3dd3le9"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "egf37xymbw2fgbuz36zdqgvl"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "md77it5bhp94pry1rncwi9pw"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "is63qzchcn8omglljs6uqsyy"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "fdx46uqme18vj6o3ivq61kkq"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "eic312e1hhsb7g1e58cnvdpi"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "wzetx9bku6z5hftfah9s55i2"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "eic312e1hhsb7g1e58cnvdpi"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "i50vcgeo05jwdlkels4076i9"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "rcn2dr9bpbmqtut9mo6u3cdf"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "bkpd9o8sjzr2naiql7fawnsu"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "rcn2dr9bpbmqtut9mo6u3cdf"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "gh9r7l0tcrlhbtubsjv31z1s"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "vlb7bq62jnn34nacugeo1whs"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vksw9p7erelocgby14908eug"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "vlb7bq62jnn34nacugeo1whs"
 			}
 		],
+		"interval": {
+			"intervalMs": 180000
+		},
 		"maxQueueSize": 1,
-		"lines": []
+		"lines": [
+			{
+				"uid": "7e5650a1-d5c5-4233-9dde-610318a44c98",
+				"title": "Torch Burns Out",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "nswcli4s6zkosqnel2pb842e"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "s1rq65ptnl5j7flubbe0j6v0",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
 	}
 }

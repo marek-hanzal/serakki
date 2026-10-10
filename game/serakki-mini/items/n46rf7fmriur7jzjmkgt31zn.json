@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "n46rf7fmriur7jzjmkgt31zn",
 		"title": "Spoiled Flowers",
-		"description": "A bouquet of cut flowers that has withered. It stays withered when taken out of a bowl or flowerpot, and can be placed back in either. Water cannot revive it, and the heart cradle will not accept it.",
+		"description": "A bunch of flowers that has withered. They can be placed in a bowl or flowerpot, but water cannot make them fresh again.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

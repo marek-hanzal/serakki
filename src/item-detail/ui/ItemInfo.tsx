@@ -61,7 +61,8 @@ export const ItemInfo = ({ detail, stale, children }: ItemInfoProps) => {
 			? 1
 			: Math.max(0, Math.min(1, detail.units.remaining / detail.units.total));
 	const lifetimeProgress =
-		detail.lifetime === undefined ? null : (
+		detail.lifetime === undefined ||
+		detail.lifetime.remainingMs >= detail.lifetime.totalMs ? null : (
 			<ItemInfoProgress
 				dataUi="ItemLifetimeProgress"
 				fraction={detail.lifetime.remainingMs / detail.lifetime.totalMs}

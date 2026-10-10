@@ -14,6 +14,27 @@
 		"units": {
 			"amount": 1
 		},
+		"lifetime": {
+			"durationMs": 100,
+			"enable": false,
+			"rules": [
+				{
+					"when": [
+						{
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "oc68ziizt8bwt921jrctb1i1"
+								},
+								"distance": "any"
+							},
+							"type": "exists"
+						}
+					],
+					"type": "enable"
+				}
+			]
+		},
 		"interval": {
 			"intervalMs": 600000
 		},
@@ -117,6 +138,43 @@
 									{
 										"type": "item",
 										"itemUid": "rdk5d34iivopm4mrbn2ixbz0",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "701c1c6a-ff06-4381-b43d-3895e010e4b1",
+				"title": "Catch The Altar Fire",
+				"artwork": "irta61yz9zo4oflsom28cwq4",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "k66vbs56cq7u9qsmffssmfri",
 										"quantity": {
 											"min": 1,
 											"max": 1

@@ -1,0 +1,74 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vlb7bq62jnn34nacugeo1whs",
+		"title": "Burning Rosette Stone",
+		"description": "Fire twists through the leaves and roots. The last living colour will soon be gone.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"wygn2zcoopqq7lj69pkebad7"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 9000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "a5a88f17-8877-4220-a54f-e9e4fbdfa878",
+				"title": "Burn Down To Ash",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "vlb7bq62jnn34nacugeo1whs"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "isfhs8frd5oz99rye7fqmo8p",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

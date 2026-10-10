@@ -1,0 +1,24 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "otjpdkdjtej8seuwp74npy7b",
+		"title": "Scorched Garden Token",
+		"description": "The same garden emblem, cracked and tangled in burned roots. You reached the heart. The garden paid for the passage.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"un4ckux1jt5egeubouycpj1x"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#FF000D",
+				"scale": 2.65,
+				"intensity": 0.65,
+				"blend": "screen"
+			}
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

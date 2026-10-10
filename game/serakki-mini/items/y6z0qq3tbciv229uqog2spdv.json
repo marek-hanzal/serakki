@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "y6z0qq3tbciv229uqog2spdv",
-		"title": "First Shrine Bloom",
-		"description": "Fresh cut flowers wither after ten minutes, even outside a container. Cut them from a watered plant with flower scissors, or take them from a bowl or flowerpot by hand to start a fresh ten-minute timer. Place them in either container, replace withered flowers, or bring them to the old altar, heart cradle or root hollow.",
+		"title": "Flowers",
+		"description": "A colourful bunch of fresh flowers. They wither after ten minutes and can be placed in a bowl or flowerpot.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -68,6 +68,16 @@
 										"placement": "drop",
 										"space": 1,
 										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "jitv527kiwjyym0f8tzsnka1",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
 									}
 								]
 							}
@@ -101,6 +111,29 @@
 					"itemUid": "okypy6z7wlzlellzumzepqj3"
 				},
 				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "n46rf7fmriur7jzjmkgt31zn",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
 				"effect": "replace",
 				"result": "l9b6n26whko2swcas1dv8spt"
 			},
@@ -110,6 +143,29 @@
 					"itemUid": "rdk5d34iivopm4mrbn2ixbz0"
 				},
 				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "n46rf7fmriur7jzjmkgt31zn",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
 				"effect": "replace",
 				"result": "ic7wolywej890rccqr55s1k4"
 			},

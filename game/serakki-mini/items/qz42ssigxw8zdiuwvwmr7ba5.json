@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "qz42ssigxw8zdiuwvwmr7ba5",
+		"title": "Charred Flowerpot",
+		"description": "Blackened stems and ash remain where the garden grew. Water cannot undo this.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"sw1ikawlo3gx446ukcs2cg96"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

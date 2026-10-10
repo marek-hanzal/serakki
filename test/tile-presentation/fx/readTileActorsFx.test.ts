@@ -176,6 +176,13 @@ describe("readTileActorsFx", () => {
 		expect(actor?.colorFraction).toBeUndefined();
 	});
 
+	it("keeps a dormant full Lifetime from looking like an active countdown", () => {
+		const runtime = createTemporaryTileActorRuntime({
+			remainingDurationMs: 1_000,
+		});
+		expect(readMainActor(runtime)?.progressRatio).toBeUndefined();
+	});
+
 	it("keeps lifetime visible across an instant Clock job", () => {
 		const runtime = createTileActorRuntime({
 			active: true,

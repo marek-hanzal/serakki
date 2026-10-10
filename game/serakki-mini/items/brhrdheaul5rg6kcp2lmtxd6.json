@@ -2,14 +2,17 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "brhrdheaul5rg6kcp2lmtxd6",
-		"title": "Fired Ritual Altar",
-		"description": "The offering has burned cleanly. A path opens toward the heart chamber; no sacrifice was needed.",
+		"title": "Ember Root Gate",
+		"description": "The burned altar has become a passage. Step through, and its fire will follow the roots into the heart chamber. What burns there will not grow back.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
 				"nl91nri8x85hn1nxz7z2mgwe"
 			]
+		},
+		"units": {
+			"amount": 1
 		},
 		"merge": [
 			{
@@ -30,7 +33,22 @@
 				"show": true,
 				"enable": true,
 				"runtimeMs": 0,
-				"input": [],
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "brhrdheaul5rg6kcp2lmtxd6"
+							},
+							"distance": "self"
+						}
+					}
+				],
 				"outcome": [
 					{
 						"weight": 1,
@@ -39,6 +57,26 @@
 							{
 								"type": "guaranteed",
 								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "lqnvzfelxc1cbnc7h7a4noce",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "pbnrv5l3obz3rpz7sgp4utax",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
 									{
 										"type": "space",
 										"space": 42,
