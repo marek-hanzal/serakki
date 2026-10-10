@@ -15,7 +15,7 @@ type RuntimeAdvanceFx = Effect.Effect<
 interface TickFxService {
 	/** Advances due simulation work and returns milliseconds until the next wake. */
 	readonly advanceRuntime: RuntimeAdvanceFx;
-	/** Discards elapsed wall time when an Editor session enters or leaves manual mode. */
+	/** Discards elapsed simulation-clock time when an Editor session enters or leaves manual mode. */
 	readonly rebaseWallClock: Effect.Effect<void, never, never>;
 	/** Observes aggregated costs at most once per second; unsubscribe releases the listener. */
 	readonly subscribePerformanceFn: (listenerFn: (sample: TickPerformance) => void) => () => void;

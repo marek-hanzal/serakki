@@ -1,3 +1,4 @@
+import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { describe, expect, it } from "@effect/vitest";
 import { Clock, Deferred, Effect, Exit } from "effect";
 import { TestClock } from "effect/testing";
@@ -42,16 +43,23 @@ describe("Game session host capabilities", () => {
 			let sequence = 0;
 			const identityFx = Effect.sync(() => `host-${++sequence}`);
 			const clock = yield* Clock.Clock;
+			const tickClockFx = Effect.succeed(0);
 			const session = yield* createGameSessionFx({
 				config: prepareGameConfigFn(createTickFailureTestConfig()),
 				state: savedState,
 				startPaused: true,
-			}).pipe(Effect.provideService(RuntimeIdentityFx, identityFx));
+			}).pipe(
+				Effect.provideService(RuntimeIdentityFx, identityFx),
+				Effect.provideService(TickClockFx, tickClockFx),
+			);
 			yield* Effect.gen(function* () {
 				expect(session.getSnapshotFn().items[0]).toMatchObject({
 					id: "saved-forge",
 					revision: "revision:host-1",
 				});
+				const selectedTickClock = session.readFn(TickClockFx);
+				if (Exit.isFailure(selectedTickClock)) throw new Error("Tick clock is missing");
+				expect(selectedTickClock.value).toBe(tickClockFx);
 				const selectedClock = session.readFn(Clock.Clock);
 				const selectedIdentity = session.readFn(RuntimeIdentityFx);
 				expect(Exit.isSuccess(selectedClock)).toBe(true);

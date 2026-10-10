@@ -12,20 +12,10 @@ interface ReplayRuntimeStepsProps {
 
 interface ReplayRuntimeStepsResult {
 	readonly facts: readonly EngineFact[];
-	readonly isStable: boolean;
-	readonly processedSteps: number;
 	readonly runtime: RuntimeSchema.Type;
-	readonly skippedSteps: number;
 }
 
-/**
- * Replays a whole fixed-step budget over one locked runtime draft.
- *
- * A fact-free same-reference step is stable while the runtime transaction is
- * still locked: the next fixed step would receive the exact same state and must
- * produce the same no-op result. The remaining backlog can therefore be
- * consumed without repeating identical domain work.
- */
+/** Replays every fixed step over one locked runtime draft, retaining ordered facts. */
 export const replayRuntimeStepsFx = Effect.fn("replayRuntimeStepsFx")(function* ({
 	elapsedMs,
 	runtime,
@@ -39,26 +29,15 @@ export const replayRuntimeStepsFx = Effect.fn("replayRuntimeStepsFx")(function* 
 	const totalSteps = elapsedMs / SimulationStepMs;
 	let draft = runtime;
 	const facts: EngineFact[] = [];
-	let processedSteps = 0;
-	let isStable = false;
 
 	for (let stepIndex = 0; stepIndex < totalSteps; stepIndex += 1) {
 		const step = yield* advanceRuntimeStepFx(draft);
-		processedSteps = stepIndex + 1;
-		const isStableNoOp = step.runtime === draft && step.facts.length === 0;
-		if (isStableNoOp) {
-			isStable = true;
-			break;
-		}
 		draft = step.runtime;
 		facts.push(...step.facts);
 	}
 
 	return {
 		facts,
-		isStable,
-		processedSteps,
 		runtime: draft,
-		skippedSteps: totalSteps - processedSteps,
 	} satisfies ReplayRuntimeStepsResult;
 });

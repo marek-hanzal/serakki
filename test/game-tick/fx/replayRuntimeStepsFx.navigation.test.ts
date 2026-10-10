@@ -125,11 +125,10 @@ const runFn = (steps: number[], destination: number | "previous" = "previous") =
 					lineUid: `${id}-line`,
 				});
 			}
-			let stableRuntime;
 			for (const elapsedMs of steps) {
-				stableRuntime = (yield* advanceRuntimeElapsedFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs,
-				})).stableRuntime;
+				});
 			}
 			const result = yield* readRuntimeFx();
 			expect(
@@ -138,7 +137,6 @@ const runFn = (steps: number[], destination: number | "previous" = "previous") =
 				})).issues,
 			).toEqual([]);
 			return {
-				stable: stableRuntime === result,
 				events: (yield* (yield* RuntimeStoreFx).read).events.filter(
 					(event) => event.type === "current-space:changed",
 				),
@@ -203,20 +201,4 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 			currentSpace: 2,
 		},
 	]);
-});
-
-it("keeps the exact stable-runtime proof after replayed navigation has settled", () => {
-	const grouped = runFn([
-		1000,
-	]);
-	const split = runFn([
-		100,
-		100,
-		800,
-	]);
-	const { events: _groupEvents, ...groupedState } = grouped;
-	const { events: _splitEvents, ...splitState } = split;
-	expect(groupedState).toEqual(splitState);
-	expect(grouped.stable).toBe(true);
-	expect(grouped.previousSpace).toBe(1);
 });

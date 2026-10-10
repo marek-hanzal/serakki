@@ -2,10 +2,12 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
-import { Effect } from "effect";
+import { Cause, Effect } from "effect";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { it as effectIt } from "@effect/vitest";
+import { TestClock } from "effect/testing";
 
 import { routeTree } from "~/_route";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -21,6 +23,10 @@ import {
 } from "~test/support/createTestRendererRuntime";
 import { testGameRead } from "~test/support/testGameRead";
 import { testGameRuntime } from "~test/support/testGameRuntime";
+import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
+import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
+import { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
 
 const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRuntime"]> = [];
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -111,6 +117,35 @@ afterEach(async () => {
 });
 
 describe("game route lifecycle", () => {
+	it.each([
+		false,
+		true,
+	])("preserves composite departure failures (composite=%s)", async (composite) => {
+		const rejection = Cause.fail(
+			new GameSessionNotRunningError({
+				message: "Disposed",
+				state: "disposed",
+			}),
+		);
+		const cause = composite
+			? Cause.combine(rejection, Cause.die(new Error("Clock failed")))
+			: rejection;
+		const base = createGame();
+		const failStopFn = vi.fn(base.failStopFn);
+		const game: Game = {
+			...base,
+			runFx: () => Effect.failCause(cause),
+			failStopFn,
+		};
+		const { router } = await createHarness("/game/package-route/board", game);
+		await router.load();
+		await router.navigate({
+			to: "/settings",
+		});
+		if (composite) expect(failStopFn).toHaveBeenCalledWith("ui", cause);
+		else expect(failStopFn).not.toHaveBeenCalled();
+	});
+
 	it("exposes the exact owned Game only through route context", async () => {
 		const game = createGame();
 		const { resource, router } = await createHarness("/game/package-route/board", game);
@@ -210,6 +245,69 @@ describe("game route lifecycle", () => {
 			)?.game.serapack.packageId,
 		).toBe("package-route");
 	});
+
+	effectIt.effect(
+		"pauses the exact session across Settings tabs and Cheats after leaving Board",
+		() =>
+			Effect.gen(function* () {
+				const config = prepareGameConfigFn(createJobTestConfig());
+				const session = yield* createGameSessionFx({
+					config,
+				});
+				const game: Game = {
+					...createGame(),
+					...session,
+					config,
+				};
+				yield* Effect.gen(function* () {
+					yield* game.runFx(
+						Effect.gen(function* () {
+							yield* prepareJobLineFx();
+							yield* startLineFx({
+								ownerItemId: "runtime:forge",
+								lineUid: "line:forge:run",
+							});
+						}),
+					);
+					const { router } = yield* Effect.promise(() =>
+						createHarness("/game/package-route/board", game, {
+							cheatsAvailable: true,
+						}),
+					);
+					yield* Effect.promise(() => router.load());
+					yield* TestClock.adjust(100);
+					expect(game.getSnapshotFn().jobs[0]?.remainingMs).toBe(900);
+					yield* Effect.promise(() =>
+						router.navigate({
+							to: "/settings",
+						}),
+					);
+					yield* TestClock.adjust(3_600_000);
+					expect(game.getSnapshotFn().jobs[0]?.remainingMs).toBe(900);
+					yield* Effect.promise(() =>
+						router.navigate({
+							to: "/settings/game",
+						}),
+					);
+					yield* Effect.promise(() =>
+						router.navigate({
+							to: "/settings/sound",
+						}),
+					);
+					yield* Effect.promise(() =>
+						router.navigate({
+							to: "/game/$packageId/cheats",
+							params: {
+								packageId: "package-route",
+							},
+						}),
+					);
+					yield* TestClock.adjust(3_600_000);
+					expect(game.getSnapshotFn().jobs[0]?.remainingMs).toBe(900);
+					expect(game.getFatalErrorFn()).toBeNull();
+				}).pipe(Effect.ensuring(game.disposeWithoutSaveFx.pipe(Effect.orDie)));
+			}),
+	);
 
 	it("releases the active Game before opening Your games", async () => {
 		vi.useFakeTimers();

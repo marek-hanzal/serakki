@@ -7,6 +7,10 @@ export const saveKey = {
 
 export const invokeArguments = new Map<string, ReadonlyArray<unknown>>([
 	[
+		SerakkiElectronApi.channels.tickTimeRead,
+		[],
+	],
+	[
 		SerakkiElectronApi.channels.saveList,
 		[
 			saveKey,

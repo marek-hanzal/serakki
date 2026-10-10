@@ -3,6 +3,7 @@ import { Effect } from "effect";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { createEditorProjectIpcRepository } from "./editor-project/ipc/support/createEditorProjectIpcRepository";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
+import { readElectronHarness } from "./registerSerakkiElectronIpc.test/electron";
 import {
 	cleanupRegisteredIpcHarnesses,
 	createRegisteredIpcHarness,
@@ -12,6 +13,26 @@ import {
 afterEach(cleanupRegisteredIpcHarnesses);
 
 describe("registerSerakkiElectronIpcFx authorization", () => {
+	it("publishes native pause once across overlapping lock and sleep and retires listeners", async () => {
+		const harness = await createRegisteredIpcHarness();
+		const { powerListeners, browserWindow } = readElectronHarness();
+		powerListeners.get("lock-screen")?.();
+		const frozen = await harness.invoke(
+			SerakkiElectronApi.channels.tickTimeRead,
+			harness.trustedEvent,
+		);
+		powerListeners.get("suspend")?.();
+		powerListeners.get("resume")?.();
+		expect(
+			await harness.invoke(SerakkiElectronApi.channels.tickTimeRead, harness.trustedEvent),
+		).toBe(frozen);
+		expect(browserWindow.webContents.send).toHaveBeenCalledExactlyOnceWith(
+			SerakkiElectronApi.channels.systemPaused,
+		);
+		powerListeners.get("unlock-screen")?.();
+		await harness.dispose();
+		expect(powerListeners.size).toBe(0);
+	});
 	it("requires current native project admission before installing Editor build bytes", async () => {
 		const repository = createEditorProjectIpcRepository();
 		const withProjectBuildPathFx = (

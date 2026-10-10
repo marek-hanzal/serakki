@@ -160,6 +160,7 @@ describe("MainMenu", () => {
 		const selectedSerapackCatalog0 = catalog;
 		const selectedRendererLifecycle0 = Effect.runSync(
 			createRendererLifecycleFx(() => ({
+				onSystemPauseFn: () => () => undefined,
 				onCloseFailedFn: () => () => undefined,
 				forceCloseFn: () => undefined,
 				requestCloseFn: requestClose,

@@ -124,6 +124,9 @@ it.each([
 			});
 		const logFn = vi.fn(async () => undefined);
 		vi.stubGlobal("serakki", {
+			lifecycle: {
+				readTickTimeFn: async () => performance.now(),
+			},
 			diagnostics: {
 				writeApplicationFn: logFn,
 			},

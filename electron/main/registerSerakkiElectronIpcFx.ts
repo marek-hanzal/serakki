@@ -5,6 +5,7 @@ import {
 	clipboard,
 	dialog,
 	ipcMain,
+	powerMonitor,
 	screen,
 	shell,
 	type IpcMainInvokeEvent,
@@ -39,6 +40,7 @@ import { z } from "zod";
 import { requestApplicationHardResetFx } from "./requestApplicationHardResetFx";
 import { exportDiagnosticsBundleFx } from "./diagnostics/exportDiagnosticsBundleFx";
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
+import { createSystemTickClockFx } from "./createSystemTickClockFx";
 
 let registered = false;
 const maxClipboardTextLength = 65_536;
@@ -78,6 +80,16 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 			if (registered) return;
 			registered = true;
 			const fileSystem = yield* FileSystem.FileSystem;
+			const tickClock = yield* createSystemTickClockFx(powerMonitor, () => {
+				for (const window of BrowserWindow.getAllWindows()) {
+					const { webContents } = window;
+					if (
+						!webContents.isDestroyed() &&
+						trustedRenderer.isTrustedUrlFn(webContents.getURL())
+					)
+						webContents.send(SerakkiElectronApi.channels.systemPaused);
+				}
+			});
 			const serapacks = yield* createFilesystemSerapackCatalogFx({
 				runtime: SerakkiBuild.SERAKKI_MODE,
 				bundledRoot: bundledSerapacksRoot,
@@ -104,6 +116,9 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 							.pipe(Effect.andThen(operation)),
 					);
 
+				ipcMain.handle(SerakkiElectronApi.channels.tickTimeRead, (event) =>
+					runAuthorizedFn(event, tickClock.readTimeFx),
+				);
 				ipcMain.handle(SerakkiElectronApi.channels.appearanceAccentRead, (event) =>
 					runAuthorizedFn(event, appearancePreferences.readAccentFx),
 				);
@@ -505,11 +520,13 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						SerakkiElectronApi.channels.userDataOpenDirectory,
 						SerakkiElectronApi.channels.userDataHardReset,
 						SerakkiElectronApi.channels.windowModeRead,
+						SerakkiElectronApi.channels.tickTimeRead,
 						SerakkiElectronApi.channels.windowModeWrite,
 					]) {
 						ipcMain.removeHandler(channel);
 					}
 					registered = false;
+					ElectronMainRuntime.runSync(tickClock.closeFx);
 					return ElectronMainRuntime.runPromise(serapacks.closeFx).catch((cause) =>
 						console.warn("Serakki installation maintenance could not close.", cause),
 					);

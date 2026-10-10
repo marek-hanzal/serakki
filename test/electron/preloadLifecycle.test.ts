@@ -88,6 +88,18 @@ describe("Electron preload lifecycle", () => {
 		electron.ipcRenderer.send.mockReset();
 	});
 
+	it("delivers host pauses only to mounted subscribers and releases their listener", async () => {
+		const api = await loadPreload();
+		const listenerFn = vi.fn();
+		const unsubscribeFn = api.lifecycle.onSystemPauseFn(listenerFn);
+		const handlerFn = electron.handlers.get(SerakkiElectronContract.channels.systemPaused);
+		if (handlerFn === undefined) throw new Error("Missing host pause listener.");
+		handlerFn();
+		unsubscribeFn();
+		handlerFn();
+		expect(listenerFn).toHaveBeenCalledOnce();
+	});
+
 	it("publishes one renderer-clock timestamp after the main window becomes visible", async () => {
 		const api = await loadPreload();
 		const visible = api.lifecycle.waitUntilVisibleFn();

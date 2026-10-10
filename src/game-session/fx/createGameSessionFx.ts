@@ -33,6 +33,7 @@ import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedT
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { TickClockFx } from "~/game-tick/context/TickClockFx";
 
 export namespace createGameSessionFx {
 	export interface Props<SaveError = unknown> {
@@ -166,9 +167,11 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 			Effect.gen(function* () {
 				const clock = yield* Clock.Clock;
 				const identityFx = yield* RuntimeIdentityFx;
-				const hostLayer = Layer.merge(
+				const tickClockFx = yield* TickClockFx;
+				const hostLayer = Layer.mergeAll(
 					Layer.succeed(Clock.Clock, clock),
 					Layer.succeed(RuntimeIdentityFx, identityFx),
+					Layer.succeed(TickClockFx, tickClockFx),
 				);
 				const ownerScope = yield* Scope.make();
 				const lifecycle = MutableRef.make<SessionLifecycle>({

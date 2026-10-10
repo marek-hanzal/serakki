@@ -143,6 +143,7 @@ const catalog: SerapackCatalog = {
 };
 const lifecycle = Effect.runSync(
 	createRendererLifecycleFx(() => ({
+		onSystemPauseFn: () => () => undefined,
 		onCloseFailedFn: () => () => undefined,
 		forceCloseFn: () => undefined,
 		requestCloseFn: () => Promise.resolve(),

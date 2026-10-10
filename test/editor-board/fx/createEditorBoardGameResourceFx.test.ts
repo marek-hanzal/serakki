@@ -1,3 +1,4 @@
+import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
 import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
@@ -56,6 +57,7 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 		};
 		let sequence = 0;
 		const identityFx = Effect.sync(() => `board-host:${++sequence}`);
+		const tickClockFx = Effect.succeed(0);
 		const records: DiagnosticRecord[] = [];
 		const diagnostics: ApplicationDiagnostics = {
 			writeApplicationLogFx: () => Effect.die("Unused application log"),
@@ -82,6 +84,7 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 				Effect.provideService(ApplicationDiagnostics, diagnostics),
 				Effect.provideService(Clock.Clock, clock),
 				Effect.provideService(RuntimeIdentityFx, identityFx),
+				Effect.provideService(TickClockFx, tickClockFx),
 			),
 		);
 		const decoy: ApplicationDiagnostics = {
@@ -97,9 +100,13 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					}),
 					Effect.provideService(Clock.Clock, decoyClock),
 					Effect.provideService(RuntimeIdentityFx, Effect.die("Wrong identity host")),
+					Effect.provideService(TickClockFx, Effect.die("Wrong Tick clock host")),
 				),
 			);
 		const assertSelectedServicesFn = (game: GameSession) => {
+			const selectedTickClock = game.readFn(TickClockFx);
+			if (Exit.isFailure(selectedTickClock)) throw new Error("Board Tick clock is missing");
+			expect(selectedTickClock.value).toBe(tickClockFx);
 			const selectedClock = game.readFn(Clock.Clock);
 			if (Exit.isFailure(selectedClock)) throw new Error("Board Clock is missing");
 			expect(selectedClock.value).toBe(clock);

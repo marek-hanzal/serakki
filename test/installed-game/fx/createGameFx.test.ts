@@ -19,6 +19,13 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
 import { installTestPngDecoder } from "~test/serapack-support/fn/createTestPngBytes";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
+import {
+	createJobTestConfig,
+	jobTestResources,
+	prepareJobLineFx,
+} from "~test/production-job/support/jobTestConfig";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 
 const encodeJsonFn = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
 
@@ -147,6 +154,59 @@ const createStorages = async (version = "1.0", introduction?: string) => {
 };
 
 describe("createGameFx", () => {
+	it.effect("keeps new and restored sessions paused until gameplay explicitly resumes", () =>
+		Effect.gen(function* () {
+			const storages = yield* Effect.promise(() => createStorages());
+			const config = createJobTestConfig();
+			const loadFx = createGameFx({
+				packageId: config.meta.id,
+				serapackStorage: {
+					...storages.serapackStorage,
+					readFx: () =>
+						Effect.succeed([
+							{
+								...storages.descriptor,
+								packageId: config.meta.id,
+								config,
+								resources: jobTestResources.map(({ uid, type }) => ({
+									uid,
+									type,
+									url: `serakki://test/${uid}`,
+								})),
+							},
+						]),
+				},
+				saveStorage: storages.saveStorage,
+			});
+			const game = yield* loadFx;
+			yield* Effect.gen(function* () {
+				yield* game.runFx(
+					Effect.gen(function* () {
+						yield* prepareJobLineFx();
+						yield* startLineFx({
+							ownerItemId: "runtime:forge",
+							lineUid: "line:forge:run",
+						});
+					}),
+				);
+				yield* TestClock.adjust(3_600_000);
+				expect(game.getSnapshotFn().jobs[0]?.remainingMs).toBe(1000);
+				yield* game.runFx(GameLoopFx.pipe(Effect.flatMap((loop) => loop.resume)));
+				yield* TestClock.adjust(100);
+				expect(game.getSnapshotFn().jobs[0]?.remainingMs).toBe(900);
+			}).pipe(Effect.ensuring(game.disposeFx.pipe(Effect.orDie)));
+
+			const restored = yield* loadFx;
+			yield* Effect.gen(function* () {
+				yield* TestClock.adjust(3_600_000);
+				expect(restored.getSnapshotFn().jobs[0]?.remainingMs).toBe(900);
+				yield* restored.runFx(GameLoopFx.pipe(Effect.flatMap((loop) => loop.resume)));
+				yield* TestClock.adjust(100);
+				expect(restored.getSnapshotFn().jobs[0]?.remainingMs).toBe(800);
+			}).pipe(Effect.ensuring(restored.disposeWithoutSaveFx.pipe(Effect.orDie)));
+		}),
+	);
+
 	it("pins validated restore bytes and rejects missing, incompatible or invalid snapshots", async () => {
 		const storages = await createStorages();
 		const game = await Effect.runPromise(

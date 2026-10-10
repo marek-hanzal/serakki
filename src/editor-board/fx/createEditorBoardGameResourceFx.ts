@@ -14,6 +14,7 @@ import { runBoardCommandBatchFx } from "~/editor-board/fx/runBoardCommandBatchFx
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
@@ -48,6 +49,7 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 			const resourceUrls = yield* ProjectResourceUrls;
 			const clock = yield* Clock.Clock;
 			const identityFx = yield* RuntimeIdentityFx;
+			const tickClockFx = yield* TickClockFx;
 			const lifecycle = yield* Semaphore.make(1);
 			const state = yield* SubscriptionRef.make<EditorBoardGameResource.State>({
 				type: "idle",
@@ -77,6 +79,7 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 						Effect.provideService(ProjectResourceUrls, resourceUrls),
 						Effect.provideService(Clock.Clock, clock),
 						Effect.provideService(RuntimeIdentityFx, identityFx),
+						Effect.provideService(TickClockFx, tickClockFx),
 						Effect.flatMap((game) => createGameEngineResourceFx(game)),
 					));
 			const publishFailureFx = (

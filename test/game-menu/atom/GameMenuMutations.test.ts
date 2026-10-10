@@ -186,6 +186,7 @@ describe("game menu command atoms", () => {
 		const registry = makeRegistry();
 		const lifecycle = Effect.runSync(
 			createRendererLifecycleFx(() => ({
+				onSystemPauseFn: () => () => undefined,
 				onCloseFailedFn: () => () => undefined,
 				forceCloseFn: () => undefined,
 				requestCloseFn: requestClose,

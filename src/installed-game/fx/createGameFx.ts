@@ -95,6 +95,8 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 		return yield* Effect.acquireUseRelease(
 			createGameSessionFx({
 				speedUpMultiplier: GameplaySpeedUpMultiplier,
+				// Load, restore and reset must reach the playable Board before automatic Tick starts.
+				startPaused: true,
 				config,
 				...(state === undefined
 					? {}
@@ -235,9 +237,9 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 												Effect.uninterruptible(
 													Effect.gen(function* () {
 														if (!introductionPending) return;
-														// Drain time spent reading (or asleep) before any initial items can age.
+														// Discard reading time before any initial items can age; Board owns resume.
 														const tick = yield* TickFx;
-														yield* tick.advanceRuntime;
+														yield* tick.rebaseWallClock;
 														yield* startFx();
 														// Keep save admission in the same joined command lifetime as world creation.
 														introductionPending = false;

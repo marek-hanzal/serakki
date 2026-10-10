@@ -2,26 +2,28 @@ import { Clock, Effect, Exit, Layer, SynchronizedRef } from "effect";
 
 import type { TickPerformance } from "~/game-tick/type/TickPerformance";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { TickFx } from "~/game-tick/service/TickFx";
+import { TickClockFx } from "~/game-tick/context/TickClockFx";
 
 interface TickCursor {
 	readonly observedAtMs: number;
 	readonly pendingElapsedMs: number;
 }
 
+const maxCatchUpMs = 30 * 60 * 1000;
+
 const makeTickFx = Effect.fn("makeTickFx")(function* (speedUpMultiplier: number) {
-	const observedAtMs = yield* Clock.currentTimeMillis;
+	const tickClockFx = yield* TickClockFx;
+	const observedAtMs = yield* tickClockFx;
 	const runtimeFx = yield* RuntimeFx;
 	const cursor = yield* SynchronizedRef.make<TickCursor>({
 		observedAtMs,
 		pendingElapsedMs: 0,
 	});
-	let stableRuntime: RuntimeSchema.Type | null = null;
 	const performanceListeners = new Set<(sample: TickPerformance) => void>();
-	let windowStartedAtMs = observedAtMs;
+	let windowStartedAtMs = yield* Clock.currentTimeMillis;
 	let wakes = 0,
 		advances = 0,
 		failedAdvances = 0,
@@ -34,15 +36,17 @@ const makeTickFx = Effect.fn("makeTickFx")(function* (speedUpMultiplier: number)
 	const advanceRuntime = Effect.uninterruptible(
 		SynchronizedRef.modifyEffect(cursor, (state: TickCursor) =>
 			Effect.gen(function* () {
-				const nowMs = yield* Clock.currentTimeMillis;
+				const startedAtMs = yield* Clock.currentTimeMillis;
+				const nowMs = yield* tickClockFx;
 				const runtime = yield* runtimeFx.read;
 				const accelerated =
 					runtime.cheats.enabled &&
 					runtime.cheats.speedUpGameplay &&
 					speedUpMultiplier > 1;
 				const wallStepMs = SimulationStepMs / (accelerated ? speedUpMultiplier : 1);
-				const pendingElapsedMs =
-					state.pendingElapsedMs + Math.max(0, nowMs - state.observedAtMs);
+				const observedElapsedMs = Math.max(0, nowMs - state.observedAtMs);
+				const acceptedElapsedMs = Math.min(observedElapsedMs, maxCatchUpMs);
+				const pendingElapsedMs = state.pendingElapsedMs + acceptedElapsedMs;
 				const stepsDue = Math.floor(pendingElapsedMs / wallStepMs);
 				const next: TickCursor = {
 					observedAtMs: Math.max(state.observedAtMs, nowMs),
@@ -50,24 +54,22 @@ const makeTickFx = Effect.fn("makeTickFx")(function* (speedUpMultiplier: number)
 				};
 				/* Speed-up is a live authoring aid: publish one ordinary step per wake.
 				 * Under load, discard overdue accelerated steps instead of amplifying debt.
-				 * Normal gameplay retains complete elapsed-time replay. Neither mode skips
+				 * Normal gameplay replays at most 30 minutes per observed gap. Neither mode skips
 				 * lifecycle operations within a simulation step. */
 				const elapsedMs =
 					(accelerated ? Math.min(1, stepsDue) : stepsDue) * SimulationStepMs;
-				const hasWork = elapsedMs > 0 && runtime !== stableRuntime;
+				const hasWork = elapsedMs > 0;
 				const exit = yield* Effect.exit(
 					Effect.gen(function* () {
-						// Only this exact immutable root proves another step is a no-op.
 						if (hasWork) {
-							const advanced = yield* advanceRuntimeElapsedFx({
+							yield* advanceRuntimeElapsedFx({
 								elapsedMs,
 							});
-							stableRuntime = advanced.stableRuntime;
 						}
 					}),
 				);
 				const finishedAtMs = yield* Clock.currentTimeMillis;
-				const costMs = Math.max(0, finishedAtMs - nowMs);
+				const costMs = Math.max(0, finishedAtMs - startedAtMs);
 				wakes++;
 				advances += Number(hasWork);
 				failedAdvances += Number(Exit.isFailure(exit));
@@ -75,6 +77,7 @@ const makeTickFx = Effect.fn("makeTickFx")(function* (speedUpMultiplier: number)
 				advanceMs += costMs;
 				maxAdvanceMs = Math.max(maxAdvanceMs, costMs);
 				maxWakeGapMs = Math.max(maxWakeGapMs, nowMs - state.observedAtMs);
+				droppedWallMs += observedElapsedMs - acceptedElapsedMs;
 				droppedWallMs += accelerated ? Math.max(0, stepsDue - 1) * wallStepMs : 0;
 				if (finishedAtMs - windowStartedAtMs >= 1000) {
 					const sample: TickPerformance = {
@@ -120,7 +123,7 @@ const makeTickFx = Effect.fn("makeTickFx")(function* (speedUpMultiplier: number)
 	return {
 		advanceRuntime,
 		rebaseWallClock: SynchronizedRef.updateEffect(cursor, () =>
-			Clock.currentTimeMillis.pipe(
+			tickClockFx.pipe(
 				Effect.map((observedAtMs) => ({
 					observedAtMs,
 					pendingElapsedMs: 0,

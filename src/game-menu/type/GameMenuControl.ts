@@ -14,6 +14,8 @@ export interface GameMenuControl {
 	readonly phase: GameMenuPhase;
 	readonly activeAction: GameMenuAction | null;
 	readonly openFn: () => void;
+	/** Host pause must reopen an exiting menu without cancelling an accepted action. */
+	readonly openForSystemPauseFn: () => void;
 	readonly closeFn: () => void;
 	readonly toggleFn: () => void;
 	readonly beginActionFn: (action: GameMenuAction) => boolean;

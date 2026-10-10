@@ -5,6 +5,7 @@ import { usePackageGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { GameMenu } from "~/game-menu/ui/GameMenu";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
+import { useGameMenuPlayback } from "~/game-menu/ui/useGameMenuPlayback";
 import { useCloseItemDetail } from "~/item-detail-frame/ui/useCloseItemDetail";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { ItemDetailModal } from "~/item-detail/ui/ItemDetailModal";
@@ -12,6 +13,7 @@ import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
 import { RouteBackdrop } from "~/application-shell/ui/RouteBackdrop";
 import { PixiGameProvider } from "~/game-scene/ui/PixiGameRuntime";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
+import type { Game } from "~/installed-game/type/Game";
 
 type GameShellRoutePresentation = "embedded" | "embedded-transition" | "fullscreen";
 
@@ -155,12 +157,18 @@ export const PlayableGameShell = ({
 	);
 };
 
+/** Installed-package menu binds presentation to real playback and native host pauses. */
+const InstalledGameMenu = ({ game }: { readonly game: Game }) => {
+	useGameMenuPlayback(game);
+	return <GameMenu game={game} />;
+};
+
 /** Adds installed-package Game Menu actions to the shared gameplay shell. */
 export function GameShell({ children }: PropsWithChildren) {
 	const game = usePackageGameEngine();
 	return (
 		<PlayableGameShell
-			menu={<GameMenu game={game} />}
+			menu={<InstalledGameMenu game={game} />}
 			routePresentation="fullscreen"
 		>
 			{children}

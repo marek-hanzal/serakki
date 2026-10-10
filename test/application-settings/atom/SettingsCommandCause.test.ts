@@ -37,6 +37,7 @@ beforeAll(() =>
 				forceCloseFx: Effect.void,
 				requestCloseFx: Effect.suspend(() => requestCloseFx),
 				waitUntilVisibleFx: Effect.succeed(0),
+				subscribeSystemPauseFx: () => Effect.void,
 				subscribeCloseFailuresFx: () => Effect.void,
 			}),
 		),

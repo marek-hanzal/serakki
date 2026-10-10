@@ -33,6 +33,7 @@ describe("Renderer lifecycle", () => {
 				forceCloseFn: () => undefined,
 				requestCloseFn: async () => undefined,
 				waitUntilVisibleFn: async () => 0,
+				onSystemPauseFn: () => () => undefined,
 				onCloseFailedFn,
 			})),
 		);
@@ -52,6 +53,7 @@ describe("Renderer lifecycle", () => {
 		const waitUntilVisible = vi.fn(() => Promise.resolve(42));
 		const lifecycle = Effect.runSync(
 			createRendererLifecycleFx(() => ({
+				onSystemPauseFn: () => () => undefined,
 				onCloseFailedFn: () => () => undefined,
 				forceCloseFn: forceClose,
 				requestCloseFn: requestClose,
@@ -87,6 +89,7 @@ describe("Renderer lifecycle", () => {
 			waitUntilVisible: new Error("visibility failed"),
 		};
 		const readApiFn = vi.fn(() => ({
+			onSystemPauseFn: () => () => undefined,
 			onCloseFailedFn: () => () => undefined,
 			forceCloseFn: () => {
 				throw causes.forceClose;

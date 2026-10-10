@@ -93,6 +93,37 @@ const createLiveRuleConfig = () => {
 };
 
 describe("TickFx elapsed budget", () => {
+	it("caps one missing host interval at thirty minutes and retires the discarded debt", () => {
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				yield* prepareJobLineFx();
+				yield* startLineFx(props);
+				yield* runTickRuntimeByFx({
+					elapsedMs: 6 * 60 * 60 * 1000,
+				});
+				const afterGap = yield* readRuntimeFx();
+				yield* runTickRuntimeByFx({
+					elapsedMs: 0,
+				});
+				const afterRepeatedWake = yield* readRuntimeFx();
+				yield* runTickRuntimeByFx({
+					elapsedMs: 100,
+				});
+				return {
+					afterGap,
+					afterRepeatedWake,
+					afterNextStep: yield* readRuntimeFx(),
+				};
+			}).pipe(
+				useGameFx({
+					config: createJobTestConfig(2, 60 * 60 * 1000),
+				}),
+			),
+		);
+		expect(result.afterGap.jobs[0]?.remainingMs).toBe(30 * 60 * 1000);
+		expect(result.afterRepeatedWake).toBe(result.afterGap);
+		expect(result.afterNextStep.jobs[0]?.remainingMs).toBe(30 * 60 * 1000 - 100);
+	});
 	it("accumulates wall time until the exact fixed-step boundary", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -120,7 +151,7 @@ describe("TickFx elapsed budget", () => {
 		expect(result.atBoundary.jobs[0]?.remainingMs).toBe(900);
 	});
 
-	it("does not commit stable idle ticks and advances again after an external command", () => {
+	it("does not publish an unchanged idle Runtime and advances after an external command", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const beforeIdle = yield* (yield* CommittedTransitionsFx).read;

@@ -124,6 +124,7 @@ it.each([
 			refreshProjectFn,
 		},
 		lifecycle: {
+			readTickTimeFn: async () => performance.now(),
 			onCloseFailedFn: () => () => undefined,
 		},
 	});

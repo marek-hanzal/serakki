@@ -5,6 +5,7 @@ const electronHarness = vi.hoisted(() => {
 	const exit = vi.fn();
 	const handlers = new Map<string, (event: unknown, ...args: unknown[]) => unknown>();
 	const appListeners = new Map<string, () => void>();
+	const powerListeners = new Map<string, () => void>();
 	const requestWindowMode = vi.fn();
 	const openPath = vi.fn(() => Promise.resolve(""));
 	const writeClipboardText = vi.fn(() => Promise.resolve());
@@ -18,6 +19,11 @@ const electronHarness = vi.hoisted(() => {
 	};
 	const browserWindow = {
 		once: vi.fn(),
+		webContents: {
+			isDestroyed: () => false,
+			getURL: () => "serakki://app/",
+			send: vi.fn(),
+		},
 	};
 	const userDataPath = {
 		value: "",
@@ -26,6 +32,7 @@ const electronHarness = vi.hoisted(() => {
 		relaunch,
 		exit,
 		appListeners,
+		powerListeners,
 		browserWindow,
 		handlers,
 		openPath,
@@ -34,6 +41,11 @@ const electronHarness = vi.hoisted(() => {
 		userDataPath,
 		writeClipboardText,
 		module: {
+			powerMonitor: {
+				on: (event: string, listenerFn: () => void) =>
+					powerListeners.set(event, listenerFn),
+				removeListener: (event: string) => powerListeners.delete(event),
+			},
 			app: {
 				relaunch,
 				exit,
@@ -45,6 +57,9 @@ const electronHarness = vi.hoisted(() => {
 			},
 			BrowserWindow: {
 				fromWebContents: () => browserWindow,
+				getAllWindows: () => [
+					browserWindow,
+				],
 			},
 			clipboard: {
 				writeText: writeClipboardText,

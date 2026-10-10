@@ -8,7 +8,6 @@ import type { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
 import type { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import { modifyRuntimeWithTransitionFx } from "~/game-runtime/fx/modifyRuntimeWithTransitionFx";
 import type { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
 import type { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
 import type { ItemNotOnGridError } from "~/item-location/error/ItemNotOnGridError";
@@ -26,14 +25,6 @@ import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 
 interface AdvanceRuntimeElapsedProps {
 	readonly elapsedMs: number;
-}
-
-export interface AdvanceRuntimeElapsedResult {
-	/**
-	 * Exact runtime reference proven to remain unchanged by another fixed step.
-	 * A later authoritative command replaces the reference and invalidates the proof.
-	 */
-	readonly stableRuntime: RuntimeSchema.Type | null;
 }
 
 export type AdvanceRuntimeElapsedError =
@@ -59,11 +50,11 @@ export type AdvanceRuntimeElapsedError =
 export const advanceRuntimeElapsedFx: (
 	props: AdvanceRuntimeElapsedProps,
 ) => Effect.Effect<
-	AdvanceRuntimeElapsedResult,
+	void,
 	AdvanceRuntimeElapsedError,
 	RuntimeStoreFx | GameConfigFx | MergeRuntimeFx
 > = Effect.fn("advanceRuntimeElapsedFx")(function* ({ elapsedMs }: AdvanceRuntimeElapsedProps) {
-	const modification = yield* modifyRuntimeWithTransitionFx(
+	yield* modifyRuntimeWithTransitionFx(
 		(runtime) =>
 			Effect.gen(function* () {
 				const replay = yield* replayRuntimeStepsFx({
@@ -71,9 +62,7 @@ export const advanceRuntimeElapsedFx: (
 					runtime,
 				});
 				return [
-					{
-						stableRuntime: replay.isStable ? replay.runtime : null,
-					} satisfies AdvanceRuntimeElapsedResult,
+					undefined,
 					replay.runtime,
 					replay.facts,
 				] as const;
@@ -82,5 +71,4 @@ export const advanceRuntimeElapsedFx: (
 			navigationHistory: "settled",
 		},
 	);
-	return modification.result;
 });

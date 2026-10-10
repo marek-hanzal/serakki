@@ -124,6 +124,9 @@ export const mountFormFn = async ({
 		value: serializeProjectFn(current),
 	}));
 	vi.stubGlobal("serakki", {
+		lifecycle: {
+			readTickTimeFn: async () => performance.now(),
+		},
 		editor: {
 			readProjectFn,
 			replaceConfigFn,

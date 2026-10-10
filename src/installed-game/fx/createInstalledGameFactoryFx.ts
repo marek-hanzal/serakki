@@ -6,6 +6,7 @@ import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { TickClockFx } from "~/game-tick/context/TickClockFx";
 
 /** Pins only the host dependencies needed by future Game creation; every request owns a fresh session. */
 export const createInstalledGameFactoryFx = Effect.fn("createInstalledGameFactoryFx")(function* (
@@ -15,6 +16,7 @@ export const createInstalledGameFactoryFx = Effect.fn("createInstalledGameFactor
 	const saveStorage = yield* GameSaveStorage;
 	const clock = yield* Clock.Clock;
 	const identityFx = yield* RuntimeIdentityFx;
+	const tickClockFx = yield* TickClockFx;
 	const diagnostics = yield* ApplicationDiagnostics;
 	const incidentStorage = yield* GameIncidentStorage;
 	return {
@@ -27,6 +29,7 @@ export const createInstalledGameFactoryFx = Effect.fn("createInstalledGameFactor
 				Effect.provideService(GameSaveStorage, saveStorage),
 				Effect.provideService(Clock.Clock, clock),
 				Effect.provideService(RuntimeIdentityFx, identityFx),
+				Effect.provideService(TickClockFx, tickClockFx),
 				Effect.provideService(ApplicationDiagnostics, diagnostics),
 				Effect.provideService(GameIncidentStorage, incidentStorage),
 			),

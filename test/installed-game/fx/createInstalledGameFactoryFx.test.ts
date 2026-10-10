@@ -1,3 +1,4 @@
+import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
 import type { GameIncidentWrite } from "~electron/contract/incident/GameIncidentWrite";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
@@ -125,6 +126,7 @@ it("creates fresh isolated sessions and pins storage, runtime services and diagn
 	};
 	let sequence = 0;
 	const identityFx = Effect.sync(() => `factory:${++sequence}`);
+	const tickClockFx = Effect.succeed(0);
 	const records: DiagnosticRecord[] = [];
 	const incidents: GameIncidentWrite[] = [];
 	const diagnostics: ApplicationDiagnostics = {
@@ -149,6 +151,7 @@ it("creates fresh isolated sessions and pins storage, runtime services and diagn
 			Effect.provideService(GameSaveStorage, fixture.saveStorage),
 			Effect.provideService(Clock.Clock, clock),
 			Effect.provideService(RuntimeIdentityFx, identityFx),
+			Effect.provideService(TickClockFx, tickClockFx),
 			Effect.provideService(ApplicationDiagnostics, diagnostics),
 			Effect.provideService(GameIncidentStorage, incidentStorage),
 		),
@@ -159,6 +162,7 @@ it("creates fresh isolated sessions and pins storage, runtime services and diagn
 				Effect.provideService(SerapackStorage, UnusedSerapackStorage),
 				Effect.provideService(GameSaveStorage, fixture.decoySaveStorage),
 				Effect.provideService(RuntimeIdentityFx, Effect.die("Decoy identity")),
+				Effect.provideService(TickClockFx, Effect.die("Decoy Tick clock")),
 				Effect.provideService(Clock.Clock, decoyClock),
 				Effect.provideService(ApplicationDiagnostics, {
 					...diagnostics,
@@ -173,6 +177,9 @@ it("creates fresh isolated sessions and pins storage, runtime services and diagn
 	const second = await run(factory.createFx(fixture.packageId));
 	try {
 		expect(second).not.toBe(first);
+		const childTickClock = first.readFn(TickClockFx);
+		if (Exit.isFailure(childTickClock)) throw new Error("Expected live child Tick clock");
+		expect(childTickClock.value).toBe(tickClockFx);
 		const childClock = first.readFn(Clock.Clock);
 		if (Exit.isFailure(childClock)) throw new Error("Expected live child Clock");
 		expect(childClock.value).toBe(clock);

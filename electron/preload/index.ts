@@ -4,6 +4,7 @@ import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
 const beforeCloseListeners = new Set<() => Promise<void>>();
 const beforeCloseReadyListeners = new Set<() => Promise<void>>();
 const closeFailedListeners = new Set<(error: unknown) => void>();
+const systemPauseListeners = new Set<() => void>();
 const editorProjectChangedListeners = new Set<
 	Parameters<SerakkiElectronApi.Api["editor"]["onProjectChangedFn"]>[0]
 >();
@@ -40,6 +41,10 @@ ipcRenderer.on(SerakkiElectronApi.channels.windowVisible, () => {
 	if (visibleAtMs !== undefined) return;
 	visibleAtMs = performance.now();
 	resolveVisibleFn(visibleAtMs);
+});
+
+ipcRenderer.on(SerakkiElectronApi.channels.systemPaused, () => {
+	for (const listenerFn of Array.from(systemPauseListeners)) listenerFn();
 });
 
 ipcRenderer.on(SerakkiElectronApi.channels.windowModeChanged, (_event, mode) => {
@@ -278,6 +283,11 @@ const api: SerakkiElectronApi.Api = {
 		},
 	},
 	lifecycle: {
+		readTickTimeFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.tickTimeRead),
+		onSystemPauseFn: (listenerFn) => {
+			systemPauseListeners.add(listenerFn);
+			return () => systemPauseListeners.delete(listenerFn);
+		},
 		waitUntilVisibleFn: () => visiblePromise,
 		onBeforeCloseFn: (listenerFn) => {
 			beforeCloseListeners.add(listenerFn);

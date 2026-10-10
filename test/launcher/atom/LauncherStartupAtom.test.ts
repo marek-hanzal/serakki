@@ -89,6 +89,7 @@ const prepareDefaultStartupFn = () => {
 		),
 	};
 	const selectedRendererLifecycle0 = {
+		subscribeSystemPauseFx: () => Effect.void,
 		subscribeCloseFailuresFx: () => Effect.void,
 		forceCloseFx: Effect.void,
 		requestCloseFx: Effect.void,

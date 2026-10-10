@@ -78,6 +78,16 @@ export const GameMenuProvider = ({
 	}, [
 		publishFn,
 	]);
+	const openForSystemPauseFn = useCallback(() => {
+		const current = stateRef.current;
+		if (current.phase !== "closed" && current.phase !== "exiting") return;
+		publishFn({
+			...current,
+			phase: "entering",
+		});
+	}, [
+		publishFn,
+	]);
 	const toggleFn = useCallback(() => {
 		const current = stateRef.current;
 		if (current.activeAction !== null || current.phase === "exiting") return;
@@ -161,6 +171,7 @@ export const GameMenuProvider = ({
 			phase: state.phase,
 			activeAction: state.activeAction,
 			openFn,
+			openForSystemPauseFn,
 			closeFn,
 			toggleFn,
 			beginActionFn,
@@ -175,6 +186,7 @@ export const GameMenuProvider = ({
 			completeEnterFn,
 			completeExitFn,
 			openFn,
+			openForSystemPauseFn,
 			state,
 			toggleFn,
 		],

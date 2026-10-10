@@ -1,3 +1,5 @@
+import { TickClockFx } from "~/game-tick/context/TickClockFx";
+import { createElectronTickClockFx } from "~/game-tick/fx/createElectronTickClockFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect, Layer } from "effect";
 import { EditorLayer } from "~/authoring-session/layer/EditorLayer";
@@ -124,6 +126,10 @@ const InstalledStorageLayer = Layer.mergeAll(
 );
 
 const RendererPlatformCapabilitiesLayer = Layer.mergeAll(
+	Layer.effect(
+		TickClockFx,
+		createElectronTickClockFx(() => window.serakki.lifecycle),
+	),
 	Layer.effect(
 		ApplicationDiagnostics,
 		createElectronApplicationDiagnosticsFx(() =>

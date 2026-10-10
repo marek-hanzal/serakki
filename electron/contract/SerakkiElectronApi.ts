@@ -102,6 +102,8 @@ export namespace SerakkiElectronApi {
 		windowModeWrite: "serakki:window:mode:write",
 		windowModeChanged: "serakki:window:mode:changed",
 		windowVisible: "serakki:lifecycle:window-visible",
+		tickTimeRead: "serakki:lifecycle:tick-time:read",
+		systemPaused: "serakki:lifecycle:system-paused",
 		beforeClose: "serakki:lifecycle:before-close",
 		closeReady: "serakki:lifecycle:close-ready",
 		closeFailed: "serakki:lifecycle:close-failed",
@@ -351,6 +353,9 @@ export namespace SerakkiElectronApi {
 			) => () => void;
 		};
 		readonly lifecycle: {
+			/** Unlocked awake milliseconds for simulation only; never a persisted timestamp. */
+			readonly readTickTimeFn: () => Promise<number>;
+			readonly onSystemPauseFn: (listenerFn: () => void) => () => void;
 			readonly waitUntilVisibleFn: () => Promise<number>;
 			readonly onBeforeCloseFn: (listenerFn: () => Promise<void>) => () => void;
 			readonly onBeforeCloseReadyFn: (listenerFn: () => Promise<void>) => () => void;
