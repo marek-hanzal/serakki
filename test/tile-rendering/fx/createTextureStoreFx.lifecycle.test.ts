@@ -87,6 +87,40 @@ describe("TextureStore / overlapping route generations", () => {
 		currentLease.releaseFn();
 	});
 
+	it("keeps a shared pending load pinned after another route releases and closes", async () => {
+		let resolveLoadFn: (texture: Texture) => void = () => {};
+		const pendingTexture = new Promise<Texture>((resolve) => {
+			resolveLoadFn = resolve;
+		});
+		const loadStarted = new Promise<void>((resolve) => {
+			loadTextureFn = () => {
+				resolve();
+				return pendingTexture;
+			};
+		});
+		const previous = createStoreFn(0);
+		const current = createStoreFn(0);
+		const previousLease = previous.acquireFn(url);
+		const previousLoad = Effect.runPromise(previousLease.textureFx);
+		const currentLease = current.acquireFn(url);
+		const currentLoad = Effect.runPromise(currentLease.textureFx);
+
+		await loadStarted;
+		previousLease.releaseFn();
+		await Effect.runPromise(previous.closeFx);
+		const texture = createTextureFn();
+		resolveLoadFn(texture);
+
+		expect(await previousLoad).toBe(texture);
+		expect(await currentLoad).toBe(texture);
+		expect(texture.destroyed).toBe(false);
+		expect(loadCount).toBe(1);
+
+		currentLease.releaseFn();
+		await Effect.runPromise(current.closeFx);
+		expect(texture.destroyed).toBe(true);
+	});
+
 	it("waits for the old pending unload before a reopened route loads the same URL", async () => {
 		let resolveLoadFn: (texture: Texture) => void = () => {};
 		const pendingTexture = new Promise<Texture>((resolve) => {

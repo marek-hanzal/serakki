@@ -37,6 +37,7 @@ export const readRuntimeOwnershipClosureFn = ({
 				changed = true;
 			}
 		}
+		if (jobIds.size === 0) continue;
 		for (const item of items) {
 			const location = item.location;
 			if (location.scope !== "job" && location.scope !== "reserved") continue;

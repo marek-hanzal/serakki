@@ -3,7 +3,7 @@ import {
 	readGraphBatchTextFn,
 	readGraphDiscoveryTextFn,
 } from "~/authoring-mcp/tool/fn/readGraphDiscoveryTextFn";
-import type { GraphDiscoveryResult } from "~/graph/type/GraphDiscoveryResult";
+import type { GraphDiscoveryMatch, GraphDiscoveryResult } from "~/graph/type/GraphDiscoveryResult";
 
 const owner = 'item:puppy"\n]';
 const target = "item:fawn";
@@ -88,6 +88,87 @@ it("presents merge participants once and preserves exact opaque identities for h
 	);
 	expect(JSON.parse(text.match(/^Snapshot: (.+)$/m)![1])).toBe(result.snapshotId);
 	expect(text).toContain("Revision: 9");
+});
+
+it("preserves operation relevance order and interleaved parallel evidence without deduplicating", () => {
+	const result = resultFn();
+	const operations = [
+		{
+			...result.operations[0],
+			id: "op_z",
+		},
+		{
+			...result.operations[0],
+			id: "op_a",
+		},
+	];
+	const input: GraphDiscoveryMatch = {
+		operationId: "op_z",
+		nodeId: target,
+		role: "input",
+		edgeKind: "line-material",
+		metadata: {
+			inputIndex: 7,
+			mode: "reserve",
+			quantityMin: 1,
+			quantityMax: 2,
+		},
+	};
+	const repeated: GraphDiscoveryMatch = {
+		operationId: "op_a",
+		nodeId: replacement,
+		role: "output",
+		edgeKind: "merge-item-outcome",
+		metadata: {
+			chance: 0,
+			alternative: true,
+		},
+	};
+	const query = {
+		kind: "operations" as const,
+	};
+	const rows = readGraphDiscoveryTextFn(
+		{
+			...result,
+			operations,
+		},
+		query,
+	).split("\n");
+	const text = readGraphDiscoveryTextFn(
+		{
+			...result,
+			operations,
+			matches: [
+				repeated,
+				input,
+				repeated,
+				{
+					...input,
+					metadata: {
+						...input.metadata,
+						inputIndex: 0,
+					},
+				},
+			],
+		},
+		query,
+	);
+	expect(text.match(/operationId=op_[az]/g)).toEqual([
+		"operationId=op_z",
+		"operationId=op_a",
+	]);
+	expect(text).toBe(
+		[
+			...rows.slice(0, -2),
+			rows.at(-2),
+			"  input: Fawn [item:fawn] ×1–2; line-material; inputIndex=7; mode=reserve",
+			"  input: Fawn [item:fawn] ×1–2; line-material; inputIndex=0; mode=reserve",
+			rows.at(-1),
+			...Array<string>(2).fill(
+				"  output: Puppy with Fawn [item:puppy-fawn]; merge-item-outcome; chance=0; alternative=true",
+			),
+		].join("\n"),
+	);
 });
 
 it("keeps reverse paths in traversal order while displaying authored edge direction", () => {

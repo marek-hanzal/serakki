@@ -270,16 +270,22 @@ const bodyFn = (result: GraphDiscoveryResult, query: Query): string => {
 				]),
 			].join("\n");
 		})
-		.with("operations", () =>
-			result.operations
+		.with("operations", () => {
+			const matchesByOperation = new Map<string, GraphDiscoveryMatch[]>();
+			for (const evidence of result.matches ?? []) {
+				const matches = matchesByOperation.get(evidence.operationId) ?? [];
+				matches.push(evidence);
+				matchesByOperation.set(evidence.operationId, matches);
+			}
+			return result.operations
 				.flatMap((operation) => [
 					operationRowFn(operation, labelFn),
-					...(result.matches ?? [])
-						.filter((evidence) => evidence.operationId === operation.id)
-						.map((evidence) => matchRowFn(evidence, labelFn)),
+					...(matchesByOperation.get(operation.id) ?? []).map((evidence) =>
+						matchRowFn(evidence, labelFn),
+					),
 				])
-				.join("\n"),
-		)
+				.join("\n");
+		})
 		.with("search", () =>
 			result.nodes
 				.map((node) =>

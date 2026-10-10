@@ -1,6 +1,7 @@
 import {
 	type PointerEvent as ReactPointerEvent,
 	type RefObject,
+	useCallback,
 	useEffect,
 	useEffectEvent,
 	useLayoutEffect,
@@ -165,21 +166,28 @@ export const useBoardGridDrag = ({
 		gridRef,
 	]);
 
-	const startDragFn = (event: ReactPointerEvent<HTMLButtonElement>, source: BoardGridCell) => {
-		if (event.button !== 0 || (!event.altKey && !event.metaKey)) return;
-		event.preventDefault();
-		dragRef.current = {
-			phase: "pressed",
+	const startDragFn = useCallback(
+		(event: ReactPointerEvent<HTMLButtonElement>, source: BoardGridCell) => {
+			if (event.button !== 0 || (!event.altKey && !event.metaKey)) return;
+			event.preventDefault();
+			dragRef.current = {
+				phase: "pressed",
+				cells,
+				width,
+				height,
+				pointerId: event.pointerId,
+				pressX: event.clientX,
+				pressY: event.clientY,
+				source,
+				cellSize: event.currentTarget.getBoundingClientRect().width,
+			};
+		},
+		[
 			cells,
-			width,
 			height,
-			pointerId: event.pointerId,
-			pressX: event.clientX,
-			pressY: event.clientY,
-			source,
-			cellSize: event.currentTarget.getBoundingClientRect().width,
-		};
-	};
+			width,
+		],
+	);
 
 	return {
 		dragPreviewRef,

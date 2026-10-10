@@ -10,7 +10,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 import { readEmptyLocationsFn } from "~/item-placement/fn/readEmptyLocationsFn";
-import { orderGridLocationsFn } from "~/item-placement/fn/orderGridLocationsFn";
+import { readNearestGridLocationFn } from "~/item-placement/fn/readNearestGridLocationFn";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 
 /** Moves an existing Board identity in the caller's candidate, preserving all owned state and delivery leases. */
@@ -44,10 +44,10 @@ export const relocateBoardItemFx = Effect.fn("relocateBoardItemFx")(function* ({
 			items: runtime.items.filter((candidate) => candidate.id !== item.id),
 		},
 	});
-	const location = orderGridLocationsFn({
+	const location = readNearestGridLocationFn({
 		locations: available,
 		origin: origin.position,
-	})[0];
+	});
 	if (location === undefined)
 		return yield* Effect.fail(
 			new PlacementUnavailableError({

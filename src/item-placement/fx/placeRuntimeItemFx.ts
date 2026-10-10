@@ -16,7 +16,7 @@ import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeI
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
-import { orderGridLocationsFn } from "~/item-placement/fn/orderGridLocationsFn";
+import { readNearestGridLocationFn } from "~/item-placement/fn/readNearestGridLocationFn";
 import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 import { readEmptyLocationsFn } from "~/item-placement/fn/readEmptyLocationsFn";
 
@@ -53,11 +53,10 @@ const readRuntimeItemDropLocationFx = Effect.fn("readRuntimeItemDropLocationFx")
 		}),
 		runtime,
 	});
-	const orderedBoard = orderGridLocationsFn({
+	const location = readNearestGridLocationFn({
 		locations: emptyBoard,
 		origin: origin.position,
 	});
-	const location = orderedBoard[0];
 	if (location !== undefined) return location;
 	const reason = PlacementUnavailableError.Reason.BoardFull;
 	return yield* Effect.fail(

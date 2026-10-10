@@ -1,0 +1,189 @@
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import type { InputRun } from "~/production-input/type/InputRun";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+
+export const createReserveFixtureFn = (quantity = 3, population = quantity + 2) => {
+	const baseFn = (uid: string) => ({
+		uid,
+		title: uid,
+		artwork: {
+			scale: 0.8,
+			default: [
+				"artwork",
+			],
+		},
+		maxQueueSize: 1,
+	});
+	const config = prepareGameConfigFn(
+		GameConfigSchema.parse({
+			resources: {
+				hero: "hero",
+			},
+			meta: {
+				runtime: "mini",
+				id: "game:reserve",
+				title: "Reserve",
+				board: {
+					width: 64,
+					height: 64,
+				},
+			},
+			start: {
+				currentSpace: 0,
+				spaces: [],
+			},
+			items: {
+				owner: {
+					...baseFn("owner"),
+					lines: [
+						{
+							uid: "line:reserve",
+							title: "Reserve",
+							runtimeMs: 1000,
+							rules: [],
+							input: [
+								{
+									type: "materials",
+									mode: "reserve",
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "material",
+										},
+									},
+									quantity: {
+										min: quantity,
+										max: quantity,
+									},
+								},
+							],
+						},
+					],
+				},
+				material: {
+					...baseFn("material"),
+					units: {
+						amount: 4,
+					},
+					lines: [
+						{
+							uid: "line:material",
+							title: "Passive",
+							runtimeMs: 0,
+							rules: [],
+							input: [],
+						},
+					],
+				},
+				filler: {
+					...baseFn("filler"),
+					lines: [],
+				},
+			},
+		}),
+	);
+	const itemFn = (id: string, uid: string, location: RuntimeItemSchema.Type["location"]) => {
+		const item = config.itemById.get(uid);
+		if (item === undefined) throw new Error(`Missing fixture item ${uid}`);
+		return {
+			id,
+			item,
+			location,
+			revision: `revision:${id}`,
+		} satisfies RuntimeItemSchema.Type;
+	};
+	const owner = itemFn("owner", "owner", {
+		scope: "board",
+		space: 0,
+		position: {
+			x: 0,
+			y: 0,
+		},
+	});
+	const materials = Array.from(
+		{
+			length: quantity,
+		},
+		(_, index) => ({
+			...itemFn(`material:${index}`, "material", {
+				scope: "input",
+				ownerItemId: owner.id,
+				lineUid: "line:reserve",
+				inputIndex: 0,
+			}),
+			remainingUnits: 2,
+			mergeSequence: 3,
+		}),
+	);
+	const fillers = Array.from(
+		{
+			length: population - quantity - 1,
+		},
+		(_, index) =>
+			itemFn(`filler:${index}`, "filler", {
+				scope: "board",
+				space: 0,
+				position: {
+					x: (index + 1) % 64,
+					y: Math.floor((index + 1) / 64),
+				},
+			}),
+	);
+	const inputRuntime = {
+		cheats: {
+			enabled: false,
+			everEnabled: false,
+			speedUpGameplay: false,
+		},
+		currentSpace: 0,
+		templateUidBySpace: {},
+		items: [
+			owner,
+			...materials,
+			...fillers,
+		],
+		jobs: [],
+		jobQueue: [],
+		defaultLineByOwnerItemId: {
+			"material:0": null,
+		},
+	} satisfies RuntimeSchema.Type;
+	const job = {
+		id: "job",
+		ownerItemId: owner.id,
+		lineUid: "line:reserve",
+		durationMs: 1000,
+		remainingMs: 1000,
+	};
+	const first = materials[0];
+	if (first === undefined) throw new Error("Reserve fixture needs material.");
+	const plan = {
+		type: "materials",
+		mode: "reserve",
+		quantity,
+		item: [
+			{
+				itemId: first.id,
+			},
+			...materials.slice(1).map((item) => ({
+				itemId: item.id,
+			})),
+		],
+	} satisfies InputRun.MaterialPlan;
+	return {
+		config,
+		inputRuntime,
+		runtime: {
+			...inputRuntime,
+			jobs: [
+				job,
+			],
+		},
+		job,
+		materials,
+		plan,
+	};
+};

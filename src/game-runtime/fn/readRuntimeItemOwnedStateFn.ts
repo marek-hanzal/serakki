@@ -33,9 +33,13 @@ export const readRuntimeItemOwnedStateFn = ({
 
 	return {
 		ownerItemIds,
-		inputItems: runtime.items.filter((item) => inputItemIds.has(item.id)),
-		jobs: runtime.jobs.filter((job) => jobIds.has(job.id)),
-		jobItems: runtime.items.filter((item) => jobItemIds.has(item.id)),
+		inputItems:
+			inputItemIds.size === 0
+				? []
+				: runtime.items.filter((item) => inputItemIds.has(item.id)),
+		jobs: jobIds.size === 0 ? [] : runtime.jobs.filter((job) => jobIds.has(job.id)),
+		jobItems:
+			jobItemIds.size === 0 ? [] : runtime.items.filter((item) => jobItemIds.has(item.id)),
 		queue: runtime.jobQueue.filter((request) => ownerItemIds.has(request.ownerItemId)),
 	} satisfies ReadRuntimeItemOwnedStateResult;
 };

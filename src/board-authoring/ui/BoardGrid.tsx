@@ -5,6 +5,8 @@ import {
 	type PointerEvent as ReactPointerEvent,
 	type ReactNode,
 	type RefObject,
+	useCallback,
+	useMemo,
 	useRef,
 	useState,
 } from "react";
@@ -397,14 +399,13 @@ const BoardGridDragPreview = ({
 const BoardGridEdit = ({
 	cells,
 	height,
-	invalidCells = [],
+	invalidCells,
 	onCellsChangeFn,
 	width,
 }: BoardGridEditProps) => {
 	const { items } = useEditorItemSearchOptions();
 	const gridRef = useRef<HTMLDivElement>(null);
 	const [pickerCell, setPickerCellFn] = useState<BoardGridPosition>();
-	const invalidPositionKeys = new Set(invalidCells.map(positionKeyFn));
 	const { dragPreviewRef, dragVisual, startDragFn, suppressClickRef } = useBoardGridDrag({
 		cells,
 		gridRef,
@@ -412,67 +413,78 @@ const BoardGridEdit = ({
 		onMoveFn: (source, target) => onCellsChangeFn(moveCellFn(cells, source, target)),
 		width,
 	});
-	const changeCellFn = (
-		position: BoardGridPosition,
-		changeFn: (cell: BoardGridCell | undefined) => BoardGridCell | undefined,
-	) => {
-		const index = cells.findIndex(({ x, y }) => x === position.x && y === position.y);
-		const current = cells[index];
-		const next = changeFn(current);
-		if (next === current) return;
-		onCellsChangeFn(
-			match({
-				index,
-				next,
-			})
-				.with(
-					{
-						index: -1,
-						next: undefined,
-					},
-					() => cells,
-				)
-				.with(
-					{
-						next: undefined,
-					},
-					() => cells.filter((_, candidateIndex) => candidateIndex !== index),
-				)
-				.with(
-					{
-						index: -1,
-						next: P.nonNullable,
-					},
-					({ next }) => [
-						...cells,
-						next,
-					],
-				)
-				.with(
-					{
-						next: P.nonNullable,
-					},
-					({ next }) =>
-						cells.map((cell, candidateIndex) =>
-							candidateIndex === index ? next : cell,
-						),
-				)
-				.exhaustive(),
-		);
-	};
+	const changeCellFn = useCallback(
+		(
+			position: BoardGridPosition,
+			changeFn: (cell: BoardGridCell | undefined) => BoardGridCell | undefined,
+		) => {
+			const index = cells.findIndex(({ x, y }) => x === position.x && y === position.y);
+			const current = cells[index];
+			const next = changeFn(current);
+			if (next === current) return;
+			onCellsChangeFn(
+				match({
+					index,
+					next,
+				})
+					.with(
+						{
+							index: -1,
+							next: undefined,
+						},
+						() => cells,
+					)
+					.with(
+						{
+							next: undefined,
+						},
+						() => cells.filter((_, candidateIndex) => candidateIndex !== index),
+					)
+					.with(
+						{
+							index: -1,
+							next: P.nonNullable,
+						},
+						({ next }) => [
+							...cells,
+							next,
+						],
+					)
+					.with(
+						{
+							next: P.nonNullable,
+						},
+						({ next }) =>
+							cells.map((cell, candidateIndex) =>
+								candidateIndex === index ? next : cell,
+							),
+					)
+					.exhaustive(),
+			);
+		},
+		[
+			cells,
+			onCellsChangeFn,
+		],
+	);
 
-	const dragArtwork =
-		dragVisual === undefined
-			? undefined
-			: items.get(dragVisual.source.itemUid)?.artwork.default;
-	return (
-		<>
+	const dragSource = dragVisual?.source;
+	const dragTargetKey = dragVisual?.targetKey;
+	// Pointer pixels belong to the existing preview owner; only source/target affect cells.
+	const surface = useMemo(
+		() => (
 			<BoardGridSurface
 				cells={cells}
 				edit={{
-					dragVisual,
+					dragVisual:
+						dragSource === undefined
+							? undefined
+							: {
+									source: dragSource,
+									targetKey: dragTargetKey,
+								},
 					gridRef,
-					invalidPositionKeys,
+					invalidPositionKeys: new Set(invalidCells?.map(positionKeyFn)),
 					onDeleteFn: (position) => changeCellFn(position, () => undefined),
 					onMoveFn: (cell, offset) => {
 						const target = {
@@ -491,6 +503,29 @@ const BoardGridEdit = ({
 				items={items}
 				width={width}
 			/>
+		),
+		[
+			cells,
+			height,
+			width,
+			items,
+			invalidCells,
+			onCellsChangeFn,
+			changeCellFn,
+			dragSource,
+			dragTargetKey,
+			startDragFn,
+			suppressClickRef,
+		],
+	);
+
+	const dragArtwork =
+		dragVisual === undefined
+			? undefined
+			: items.get(dragVisual.source.itemUid)?.artwork.default;
+	return (
+		<>
+			{surface}
 			{pickerCell === undefined ? null : (
 				<BoardItemPicker
 					onCloseFn={() => setPickerCellFn(undefined)}

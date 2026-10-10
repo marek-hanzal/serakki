@@ -9,6 +9,7 @@ import { readItemRemainingUnitsFn } from "~/production-action/fn/readItemRemaini
 import { readTileActorVisualFx } from "~/tile-presentation/fx/readTileActorVisualFx";
 import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
 import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
+import { createJobRunnableSnapshotFx } from "~/production-job/fx/resolveJobRunnableFx";
 import { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { resolveLineRunFx } from "~/production-line/fx/resolveLineRunFx";
@@ -102,6 +103,7 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 	});
 
 	const snapshot = yield* createLineAdmissionSnapshotFx(runtime);
+	const jobSnapshot = yield* createJobRunnableSnapshotFx(runtime);
 
 	return yield* Effect.forEach(gridItems, (item) =>
 		Effect.gen(function* () {
@@ -114,6 +116,7 @@ export const readTileActorsFx = Effect.fnUntraced(function* ({
 				activeJob === undefined
 					? undefined
 					: yield* resolveActiveJobStatusFx({
+							snapshot: jobSnapshot,
 							job: activeJob,
 							runtime,
 						});

@@ -110,7 +110,6 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 					.then((texture) => {
 						entry.texture = texture;
 						entry.estimatedBytes = estimateTextureBytesFn(texture);
-						evictIdleFn();
 					})
 					.catch(() => {
 						unloadFn(entry);

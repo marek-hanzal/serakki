@@ -1,5 +1,8 @@
 import { Effect, Option } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
+import type { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
+import type { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { lineRulesFx } from "~/production-line/fx/lineRulesFx";
 import { readBoardItemLineFx } from "~/production-line/fx/readBoardItemLineFx";
@@ -17,6 +20,7 @@ export namespace resolveJobRunnableFx {
 	export interface Props {
 		job: JobSchema.Type;
 		runtime: RuntimeSchema.Type;
+		readonly snapshot?: createJobRunnableSnapshotFx.Result;
 	}
 }
 
@@ -122,11 +126,52 @@ const resolveSnapshotJobRunnableFx = Effect.fn("resolveSnapshotJobRunnableFx")(f
 	});
 });
 
+export namespace createJobRunnableSnapshotFx {
+	export interface Result {
+		readonly resolveRunnableFx: (props: {
+			readonly job: JobSchema.Type;
+			readonly runtime: RuntimeSchema.Type;
+		}) => Effect.Effect<boolean, ItemNotFoundError | ItemNotOnBoardError | LineNotFoundError>;
+	}
+}
+
+/** Lazily shares structural lookups for one exact Runtime; live rules are never cached. */
+export const createJobRunnableSnapshotFx = Effect.fnUntraced(function* (
+	runtime: RuntimeSchema.Type,
+) {
+	let snapshot: JobRunnableSnapshot | undefined;
+	return {
+		resolveRunnableFx: Effect.fnUntraced(function* ({
+			job,
+			runtime: candidate,
+		}: {
+			readonly job: JobSchema.Type;
+			readonly runtime: RuntimeSchema.Type;
+		}) {
+			if (candidate !== runtime)
+				return yield* Effect.die(
+					new Error("Job runnable snapshot does not match Runtime."),
+				);
+			snapshot ??= readJobRunnableSnapshotFn(runtime);
+			return yield* resolveSnapshotJobRunnableFx({
+				job,
+				snapshot,
+			});
+		}),
+	} satisfies createJobRunnableSnapshotFx.Result;
+});
+
 /** Resolves only live rules that may pause an already-started job. */
 export const resolveJobRunnableFx = Effect.fn("resolveJobRunnableFx")(function* ({
 	job,
 	runtime,
+	snapshot,
 }: resolveJobRunnableFx.Props) {
+	if (snapshot !== undefined)
+		return yield* snapshot.resolveRunnableFx({
+			job,
+			runtime,
+		});
 	const hasExpiredMaterial = runtime.items.some(
 		(item) =>
 			item.schedule?.remainingDurationMs === 0 &&

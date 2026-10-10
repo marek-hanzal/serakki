@@ -6,6 +6,7 @@ import { expect, it } from "vitest";
 import { discardRuntimeItemOwnedStateFx } from "~/game-runtime/fx/discardRuntimeItemOwnedStateFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 const config = createJobTestConfig();
 const board = {
@@ -79,6 +80,92 @@ it("discards passive input descendants and default-line intent while preserving 
 	expect(result.runtime.defaultLineByOwnerItemId).toEqual({
 		"runtime:unrelated": "line:unrelated",
 	});
+});
+it("clears a leaf's explicit-null Default and still reconciles an unrelated outbound claim", () => {
+	const origin = {
+		...board,
+		position: {
+			x: 1,
+			y: 0,
+		},
+	};
+	const delivery = {
+		id: "runtime:delivery",
+		item: config.items.water,
+		revision: "revision:delivery",
+		location: {
+			scope: "delivery" as const,
+			phase: "outbound" as const,
+			generation: 2,
+			origin,
+			remainingDurationMs: 100,
+			target: {
+				kind: "line-input" as const,
+				ownerItemId: "departed-owner",
+				lineUid: "line:forge:run",
+				inputIndex: 0,
+			},
+		},
+	};
+	// This unpublished draft needs reconciliation because its claim target has already departed.
+	const runtime = {
+		cheats: {
+			enabled: false,
+			everEnabled: false,
+			speedUpGameplay: false,
+		},
+		currentSpace: 0,
+		templateUidBySpace: {},
+		items: [
+			root,
+			delivery,
+		],
+		jobs: [],
+		jobQueue: [],
+		defaultLineByOwnerItemId: {
+			[root.id]: null,
+		},
+	} satisfies RuntimeSchema.Type;
+	const before = structuredClone(runtime);
+	let revisions = 0;
+	const result = Effect.runSync(
+		discardRuntimeItemOwnedStateFx({
+			ownerItemId: root.id,
+			runtime,
+		}).pipe(
+			Effect.provideService(GameConfigFx, prepareGameConfigFn(config)),
+			Effect.provideService(
+				RuntimeIdentityFx,
+				Effect.sync(() => `discard:${++revisions}`),
+			),
+		),
+	);
+	expect(result).toEqual({
+		events: [],
+		runtime: {
+			...runtime,
+			defaultLineByOwnerItemId: {},
+			items: [
+				root,
+				{
+					...delivery,
+					revision: "revision:discard:1",
+					location: {
+						scope: "delivery",
+						phase: "returning",
+						generation: 3,
+						origin,
+						returnFrom: origin,
+						remainingDurationMs: 300,
+					},
+				},
+			],
+		},
+	});
+	expect(revisions).toBe(1);
+	expect(result.runtime.items[0]).toBe(root);
+	expect(result.runtime.jobs).toBe(runtime.jobs);
+	expect(runtime).toEqual(before);
 });
 it("rejects active or queued work anywhere beneath the discarded ownership tree", () => {
 	for (const mode of [

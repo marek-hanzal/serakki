@@ -1,8 +1,9 @@
-import { Effect } from "effect";
+import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import {
+	createJobRunnableSnapshotFx,
 	resolveJobRunnableFx,
 	resolveJobsStepRunnableFx,
 } from "~/production-job/fx/resolveJobRunnableFx";
@@ -15,7 +16,7 @@ import {
 	job,
 	line,
 	liveOwnerFn,
-	runBothFn,
+	runRunnablePathsFn,
 	runtimeFn,
 	terminal,
 } from "./resolveJobRunnableFx.snapshot.test/fixture";
@@ -37,7 +38,7 @@ describe("active-job pinned snapshot resolution", () => {
 			[],
 		]) {
 			expect(
-				runBothFn(
+				runRunnablePathsFn(
 					runtimeFn([
 						...owners,
 						expired,
@@ -46,7 +47,30 @@ describe("active-job pinned snapshot resolution", () => {
 			).toEqual([
 				false,
 				false,
+				false,
 			]);
+			const runtime = runtimeFn([
+				...owners,
+				expired,
+			]);
+			const snapshot = Effect.runSync(createJobRunnableSnapshotFx(runtime));
+			for (const selectedSnapshot of [
+				undefined,
+				snapshot,
+			]) {
+				expect(
+					Effect.runSync(
+						resolveActiveJobStatusFx({
+							job: {
+								...job,
+								remainingMs: 0,
+							},
+							runtime,
+							snapshot: selectedSnapshot,
+						}),
+					),
+				).toBe("paused");
+			}
 		}
 	});
 
@@ -71,7 +95,7 @@ describe("active-job pinned snapshot resolution", () => {
 				},
 			});
 			expect(
-				runBothFn(
+				runRunnablePathsFn(
 					runtimeFn([
 						itemFn(),
 						depleted,
@@ -81,13 +105,14 @@ describe("active-job pinned snapshot resolution", () => {
 			).toEqual([
 				true,
 				true,
+				true,
 			]);
 		},
 	);
 
 	it("keeps admitted terminal jobs runnable without resolving a departed owner's line", () => {
 		expect(
-			runBothFn(
+			runRunnablePathsFn(
 				runtimeFn([
 					itemFn("owner", config.items.forge, terminal),
 				]),
@@ -97,6 +122,7 @@ describe("active-job pinned snapshot resolution", () => {
 				},
 			),
 		).toEqual([
+			true,
 			true,
 			true,
 		]);
@@ -139,6 +165,7 @@ describe("active-job pinned snapshot resolution", () => {
 		},
 	])("preserves the canonical $name failure before later batch failures", ({ items, error }) => {
 		const runtime = runtimeFn(items);
+		const snapshot = Effect.runSync(createJobRunnableSnapshotFx(runtime));
 		const later = {
 			...job,
 			id: "job:a",
@@ -156,6 +183,15 @@ describe("active-job pinned snapshot resolution", () => {
 					}),
 				),
 			);
+		expect(
+			runFn(
+				resolveJobRunnableFx({
+					job,
+					runtime,
+					snapshot,
+				}),
+			),
+		).toMatchObject(error);
 		expect(
 			runFn(
 				resolveJobRunnableFx({
@@ -204,15 +240,18 @@ describe("active-job pinned snapshot resolution", () => {
 			itemFn("owner", blocked),
 			itemFn("owner", config.items.forge, terminal),
 		]);
-		expect(runBothFn(firstOwner)).toEqual([
+		expect(runRunnablePathsFn(firstOwner)).toEqual([
 			false,
-			false,
-		]);
-		expect(runBothFn(firstLine)).toEqual([
 			false,
 			false,
 		]);
-		expect(runBothFn(anyTerminal)).toEqual([
+		expect(runRunnablePathsFn(firstLine)).toEqual([
+			false,
+			false,
+			false,
+		]);
+		expect(runRunnablePathsFn(anyTerminal)).toEqual([
+			true,
 			true,
 			true,
 		]);
@@ -296,9 +335,15 @@ describe("active-job pinned snapshot resolution", () => {
 			);
 			const result = Effect.runSync(
 				Effect.gen(function* () {
+					const snapshot = yield* createJobRunnableSnapshotFx(runtime);
 					const status = yield* resolveActiveJobStatusFx({
 						job: readyJob,
 						runtime,
+					});
+					const projectedStatus = yield* resolveActiveJobStatusFx({
+						job: readyJob,
+						runtime,
+						snapshot,
 					});
 					const single = yield* resolveJobRunnableFx({
 						job: readyJob,
@@ -327,6 +372,7 @@ describe("active-job pinned snapshot resolution", () => {
 					});
 					return {
 						status,
+						projectedStatus,
 						single,
 						batch: batch.get(job.id),
 						readyLast: readyLast.get(job.id),
@@ -340,6 +386,7 @@ describe("active-job pinned snapshot resolution", () => {
 			);
 			expect(result).toEqual({
 				status: enable ? "awaiting-outcome" : "paused",
+				projectedStatus: enable ? "awaiting-outcome" : "paused",
 				single: enable,
 				batch: false,
 				readyLast: false,
@@ -386,21 +433,64 @@ describe("active-job pinned snapshot resolution", () => {
 			nearWater,
 			hiddenTool,
 		]);
-		expect(runBothFn(enabled, job, disabled)).toEqual([
+		expect(runRunnablePathsFn(enabled, job, disabled)).toEqual([
 			true,
-			true,
-		]);
-		expect(runBothFn(moved, job, enabled)).toEqual([
-			false,
-			false,
-		]);
-		expect(runBothFn(disabled, job, enabled)).toEqual([
-			false,
-			false,
-		]);
-		expect(runBothFn(enabled, job, disabled)).toEqual([
 			true,
 			true,
 		]);
+		expect(runRunnablePathsFn(moved, job, enabled)).toEqual([
+			false,
+			false,
+			false,
+		]);
+		expect(runRunnablePathsFn(disabled, job, enabled)).toEqual([
+			false,
+			false,
+			false,
+		]);
+		expect(runRunnablePathsFn(enabled, job, disabled)).toEqual([
+			true,
+			true,
+			true,
+		]);
+	});
+
+	it("rejects another Runtime before terminal shortcuts both before and after building the projection lookup", () => {
+		const runtime = runtimeFn([
+			itemFn("owner", config.items.forge, terminal),
+		]);
+		const snapshot = Effect.runSync(createJobRunnableSnapshotFx(runtime));
+		const other = {
+			...runtime,
+		};
+		for (const materialized of [
+			false,
+			true,
+		]) {
+			if (materialized)
+				Effect.runSync(
+					resolveActiveJobStatusFx({
+						job,
+						runtime,
+						snapshot,
+					}),
+				);
+			const exit = Effect.runSync(
+				Effect.exit(
+					resolveActiveJobStatusFx({
+						job,
+						runtime: other,
+						snapshot,
+					}),
+				),
+			);
+			expect(Exit.isFailure(exit)).toBe(true);
+			if (Exit.isFailure(exit)) {
+				expect(Cause.hasDies(exit.cause)).toBe(true);
+				expect(Cause.squash(exit.cause)).toMatchObject({
+					message: "Job runnable snapshot does not match Runtime.",
+				});
+			}
+		}
 	});
 });

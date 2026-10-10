@@ -42,10 +42,13 @@ export const discardRuntimeItemOwnedStateFx = Effect.fn("discardRuntimeItemOwned
 		}
 
 		const discardedItemIds = new Set(owned.inputItems.map((item) => item.id));
-		const withoutOwnedItems = {
-			...runtime,
-			items: runtime.items.filter((item) => !discardedItemIds.has(item.id)),
-		} satisfies RuntimeSchema.Type;
+		const withoutOwnedItems =
+			discardedItemIds.size === 0
+				? runtime
+				: ({
+						...runtime,
+						items: runtime.items.filter((item) => !discardedItemIds.has(item.id)),
+					} satisfies RuntimeSchema.Type);
 		const withoutIdentityState = yield* discardRuntimeItemIdentityStateFx({
 			ownerItemIds: owned.ownerItemIds,
 			runtime: withoutOwnedItems,

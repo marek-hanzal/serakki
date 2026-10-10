@@ -7,6 +7,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { LocationSchema } from "~/item-location/schema/LocationSchema";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import {
+	createJobRunnableSnapshotFx,
 	resolveJobRunnableFx,
 	resolveJobsStepRunnableFx,
 } from "~/production-job/fx/resolveJobRunnableFx";
@@ -77,13 +78,14 @@ export const runtimeFn = (
 	defaultLineByOwnerItemId: {},
 });
 
-export const runBothFn = (
+export const runRunnablePathsFn = (
 	runtime: RuntimeSchema.Type,
 	selectedJob = job,
 	ambient = runtimeFn([]),
 ) =>
 	Effect.runSync(
 		Effect.gen(function* () {
+			const snapshot = yield* createJobRunnableSnapshotFx(runtime);
 			const single = yield* resolveJobRunnableFx({
 				job: selectedJob,
 				runtime,
@@ -94,9 +96,15 @@ export const runBothFn = (
 				],
 				runtime,
 			});
+			const projected = yield* resolveJobRunnableFx({
+				job: selectedJob,
+				runtime,
+				snapshot,
+			});
 			return [
 				single,
 				batch.get(selectedJob.id),
+				projected,
 			];
 		}).pipe(
 			Effect.provideService(RuntimeFx, {

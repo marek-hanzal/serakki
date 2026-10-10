@@ -6,7 +6,47 @@ import { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanI
 import { narrowInputRuntimeItemFn } from "~/production-input/fn/narrowInputRuntimeItemFn";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { InputRuntimeItemSchema } from "~/game-runtime/schema/InputRuntimeItemSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+
+export namespace assertInputRunItemFx {
+	export interface Props {
+		ownerItemId: IdSchema.Type;
+		lineUid: IdSchema.Type;
+		inputIndex: NonNegativeIntegerSchema.Type;
+		item: RuntimeItemSchema.Type;
+	}
+}
+
+/** Validates the current selected identity against one exact line-input slot. */
+export const assertInputRunItemFx = ({
+	ownerItemId,
+	lineUid,
+	inputIndex,
+	item: runtimeItem,
+}: assertInputRunItemFx.Props): Effect.Effect<
+	InputRuntimeItemSchema.Type,
+	InputRunPlanInvalidError
+> => {
+	const item = Option.getOrUndefined(narrowInputRuntimeItemFn(runtimeItem));
+	const validLocation =
+		item !== undefined &&
+		item.location.ownerItemId === ownerItemId &&
+		item.location.lineUid === lineUid &&
+		item.location.inputIndex === inputIndex;
+	if (!validLocation || item === undefined) {
+		return Effect.fail(
+			new InputRunPlanInvalidError({
+				ownerItemId,
+				lineUid,
+				inputIndex,
+				itemId: runtimeItem.id,
+			}),
+		);
+	}
+
+	return Effect.succeed(item);
+};
 
 export namespace readInputRunItemFx {
 	export interface Props {
@@ -26,26 +66,14 @@ export const readInputRunItemFx = Effect.fn("readInputRunItemFx")(function* ({
 	itemId,
 	runtime,
 }: readInputRunItemFx.Props) {
-	const runtimeItem = yield* readRuntimeItemByIdFx({
+	const item = yield* readRuntimeItemByIdFx({
 		itemId,
 		runtime,
 	});
-	const item = Option.getOrUndefined(narrowInputRuntimeItemFn(runtimeItem));
-	const validLocation =
-		item !== undefined &&
-		item.location.ownerItemId === ownerItemId &&
-		item.location.lineUid === lineUid &&
-		item.location.inputIndex === inputIndex;
-	if (!validLocation || item === undefined) {
-		return yield* Effect.fail(
-			new InputRunPlanInvalidError({
-				ownerItemId,
-				lineUid,
-				inputIndex,
-				itemId,
-			}),
-		);
-	}
-
-	return item satisfies InputRuntimeItemSchema.Type;
+	return yield* assertInputRunItemFx({
+		ownerItemId,
+		lineUid,
+		inputIndex,
+		item,
+	});
 });
