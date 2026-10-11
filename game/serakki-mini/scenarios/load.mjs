@@ -110,7 +110,15 @@ const reportPath = resolve(values.report ?? join(tmpdir(), `serakki-${name}-${ru
 const lockPath = "/tmp/serakki-mini-editor-content.lock";
 let ownsLock = false;
 let ownerWritten = false;
+const interruption = new AbortController();
+const interruptFn = (signal) => {
+	if (interruption.signal.aborted) return;
+	process.exitCode = signal === "SIGINT" ? 130 : 143;
+	interruption.abort(new Error(`Scenario interrupted by ${signal}`));
+	console.error(`Received ${signal}; stopping the scenario and releasing its lock.`);
+};
 async function tool(name, args = {}) {
+	interruption.signal.throwIfAborted();
 	// This local Editor endpoint is stateless. No automatic retry after dispatch.
 	const response = await fetch(url, {
 		method: "POST",
@@ -127,7 +135,10 @@ async function tool(name, args = {}) {
 				arguments: args,
 			},
 		}),
-		signal: AbortSignal.timeout(130000),
+		signal: AbortSignal.any([
+			interruption.signal,
+			AbortSignal.timeout(130000),
+		]),
 	});
 	const raw = await response.text();
 	assert(response.ok, `MCP HTTP ${response.status}: ${raw.slice(0, 400)}`);
@@ -160,6 +171,7 @@ async function batch(commands) {
 			: {}),
 	});
 	await writeFile(reportPath, JSON.stringify(report));
+	interruption.signal.throwIfAborted();
 	assert(!response.isError, JSON.stringify(response.content));
 	assert.equal(result?.status, "success");
 	assert.equal(result.executionStatus, "success");
@@ -226,6 +238,8 @@ async function click(itemUid, space) {
 		},
 	]);
 }
+process.on("SIGINT", interruptFn);
+process.on("SIGTERM", interruptFn);
 try {
 	// Prove that evidence can be written before the first destructive Board command.
 	await mkdir(dirname(reportPath), {
@@ -247,7 +261,22 @@ try {
 		project.start,
 		"Editor/source drift: Refresh before loading",
 	);
-	await mkdir(lockPath);
+	interruption.signal.throwIfAborted();
+	await mkdir(lockPath).catch(async (error) => {
+		if (error.code !== "EEXIST") throw error;
+		let details;
+		try {
+			const owner = JSON.parse(await readFile(join(lockPath, "owner.json"), "utf8"));
+			const acquiredAt =
+				typeof owner?.acquiredAtMs === "number" && Number.isFinite(owner.acquiredAtMs)
+					? new Date(owner.acquiredAtMs).toISOString()
+					: "unknown";
+			details = `Owner: ${owner?.owner ?? "unknown"}\nTask: ${owner?.task ?? "unknown"}\nPID: ${owner?.pid ?? "unknown"}\nThread: ${owner?.threadId ?? "unknown"}\nAcquired: ${acquiredAt}`;
+		} catch (cause) {
+			details = `Owner metadata unavailable at ${join(lockPath, "owner.json")}: ${cause}`;
+		}
+		throw new Error(`Mini writer lock is already held: ${lockPath}\n${details}`);
+	});
 	ownsLock = true;
 	await writeFile(
 		join(lockPath, "owner.json"),
@@ -318,14 +347,14 @@ try {
 	report.backpackSpace = inventory.space;
 	console.log("PASS — Hub / Manual;", sequence, "requests/commands. Report:", reportPath);
 } catch (error) {
-	report.status = "failed";
+	report.status = interruption.signal.aborted ? "interrupted" : "failed";
 	report.error = String(error);
 	console.error(error);
 	console.error(
 		"Stopped without retry or cleanup reset. Inspect the partial Board. Report:",
 		reportPath,
 	);
-	process.exitCode = 1;
+	process.exitCode ??= 1;
 } finally {
 	try {
 		await writeFile(reportPath, JSON.stringify(report));
@@ -341,5 +370,7 @@ try {
 			});
 			await rmdir(lockPath);
 		}
+		process.off("SIGINT", interruptFn);
+		process.off("SIGTERM", interruptFn);
 	}
 }

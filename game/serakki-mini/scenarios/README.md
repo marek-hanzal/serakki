@@ -15,3 +15,5 @@ Každý JSONL je samostatný koncový stav. První řádek určuje scénář, hl
 Loader resetuje celý Board, přestaví uvedené místnosti a vrátí tě do hubu v **Manual** režimu, aby stav během prohlížení nestárl. Nehraje původní průchod a nemění herní definice. Časovače **i Units** začínají znovu na výchozích hodnotách; jde o testovací fixture, ne obnovu savegame. Po změnách obsahu mohou snapshoty potřebovat úpravu.
 
 Port čte z běhových metadat editoru v datovém adresáři Serakki (`SERAKKI_DATA_ROOT` se respektuje); případně použij `--port PORT`. Záznam běhu ukládá do dočasného adresáře nebo na `--report PATH`. Používá sdílený writer lock. Při chybě se zastaví a nechá částečný Board k prohlédnutí; nezkouší automaticky další reset ani opakování příkazu.
+
+Obsazený lock vypíše držitele, úkol, PID, chat a čas získání z `owner.json`; chybějící nebo nečitelné údaje označí. `Ctrl+C` (`SIGINT`) a `SIGTERM` přeruší čekající požadavek, uloží report se stavem `interrupted` a uvolní vlastní lock. Jde o best-effort úklid; už provedené Board příkazy nevrací. Cizí lock nepřebírá. `SIGKILL` úklid spustit nemůže.
