@@ -1,6 +1,7 @@
 import { prepareProjectItemUpsertFx } from "~/project-authoring/fx/prepareProjectItemUpsertFx";
 import { prepareProjectItemDeletionFx } from "~/project-authoring/fx/prepareProjectItemDeletionFx";
 import { assertTemplateReferencesFx } from "~/project-authoring/fx/assertTemplateReferencesFx";
+import { assertOutcomePositionsFx } from "~/project-authoring/fx/assertOutcomePositionsFx";
 import { assertProjectResourceReferencesFx } from "~/project-authoring/fx/assertProjectResourceReferencesFx";
 import { projectCommitFn } from "~/project-authoring/fn/projectCommitFn";
 import { readNextProjectRevisionFn } from "~/project-authoring/fn/readNextProjectRevisionFn";
@@ -303,6 +304,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 						state.project.config,
 						"replace-config",
 					);
+					yield* assertOutcomePositionsFx(config, state.project.config, "replace-config");
 					yield* assertProjectResourceReferencesFx(
 						config,
 						state.project,

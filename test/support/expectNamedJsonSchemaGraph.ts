@@ -50,7 +50,12 @@ export const expectNamedJsonSchemaGraph = (
 	const visit = (value: unknown, path: string, parentKey?: string) => {
 		if (!isJsonSchemaRecord(value) && !Array.isArray(value)) return;
 		if (isJsonSchemaRecord(value)) {
-			if (Object.keys(value).length === 0 && parentKey !== "properties")
+			// An empty schema under `not` rejects every value; it is the standard never schema.
+			if (
+				Object.keys(value).length === 0 &&
+				parentKey !== "properties" &&
+				parentKey !== "not"
+			)
 				unconstrainedSchemas.push(path);
 			if (
 				typeof value.$ref === "string" &&

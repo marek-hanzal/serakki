@@ -16,6 +16,7 @@ import { validateInputUnitsFn } from "../fn/validateInputUnitsFn";
 import { validateItemLineUidsFn } from "../fn/validateItemLineUidsFn";
 import { validateUnitRenewalFn } from "../fn/validateUnitRenewalFn";
 import { validateMergeViabilityFn } from "../fn/validateMergeViabilityFn";
+import { validateOutcomePositionsFn } from "../fn/validateOutcomePositionsFn";
 import { validateStartStateFx } from "./validateStartStateFx";
 
 const validateCanonicalIdsFn = ({
@@ -68,6 +69,10 @@ export const validateGameConfigFx = Effect.fn("validateGameConfigFx")(function* 
 			provenance,
 		}),
 		validateConfigReferencesFn({
+			config,
+			provenance,
+		}),
+		validateOutcomePositionsFn({
 			config,
 			provenance,
 		}),

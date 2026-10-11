@@ -4,7 +4,7 @@ import { ItemOutcomeSchema } from "./ItemOutcomeSchema";
 import { SpaceOutcomeSchema } from "./SpaceOutcomeSchema";
 import { MoveOutcomeSchema } from "./MoveOutcomeSchema";
 export const OutcomeSchema = z
-	.discriminatedUnion("type", [
+	.union([
 		ItemOutcomeSchema,
 		MoveOutcomeSchema,
 		SpaceOutcomeSchema,

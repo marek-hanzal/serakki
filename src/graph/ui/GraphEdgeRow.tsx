@@ -421,6 +421,12 @@ export const GraphEdgeRow = ({
 										value={annotations.outcome.space}
 									/>
 								)}
+								{annotations.outcome.position === undefined ? null : (
+									<DetailFact
+										label={translator.textFn("Drop origin")}
+										value={`(${annotations.outcome.position.x}, ${annotations.outcome.position.y})`}
+									/>
+								)}
 								<DetailFact
 									label={translator.textFn("Board placement")}
 									value={translator.textFn(

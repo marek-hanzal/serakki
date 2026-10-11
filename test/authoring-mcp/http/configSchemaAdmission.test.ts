@@ -8,6 +8,9 @@ import { StartSchema } from "~/game-start/schema/StartSchema";
 import { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
+import { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import { GameProjectJsonSchema } from "~/game-config-source/schema/GameProjectJsonSchema";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import {
 	cleanupMcpHarnesses,
@@ -41,6 +44,145 @@ const openSchemaFn = async (id: string) => {
 		repository,
 	};
 };
+
+it("publishes position admission consistently for portable Item outcomes and MCP authoring input", async () => {
+	const { schema } = await openSchemaFn("ItemOutcomeSchema");
+	const portableAjv = new Ajv2020({
+		strict: false,
+	}).addSchema(GameProjectJsonSchema);
+	const validatePortable = portableAjv.compile({
+		$ref: `${GameProjectJsonSchema.$id}#/$defs/ItemOutcomeSchema`,
+	});
+	const mcpAjv = new Ajv2020({
+		strict: false,
+	}).addSchema(GameProjectJsonSchema);
+	// Expanded MCP schemas retain named leaves; the portable bundle owns the same contracts.
+	for (const id of Object.keys(GameProjectJsonSchema.$defs ?? {}))
+		if (id !== "ItemOutcomeSchema")
+			mcpAjv.addSchema(
+				{
+					$ref: `${GameProjectJsonSchema.$id}#/$defs/${id}`,
+				},
+				id,
+			);
+	const validateMcp = mcpAjv.compile(schema);
+	const base = {
+		type: "item",
+		itemUid: "water",
+		quantity: {
+			min: 1,
+			max: 1,
+		},
+		rules: [],
+	};
+	for (const { authored, accepted } of [
+		{
+			authored: {},
+			accepted: true,
+		},
+		{
+			authored: {
+				space: 0,
+				placement: "drop",
+			},
+			accepted: true,
+		},
+		{
+			authored: {
+				space: 0,
+				position: {
+					x: 1,
+					y: 1,
+				},
+				placement: "drop",
+			},
+			accepted: true,
+		},
+		{
+			authored: {
+				space: 0,
+				position: {
+					x: 0,
+					y: 0,
+				},
+			},
+			accepted: true,
+		},
+		{
+			authored: {
+				position: {
+					x: 1,
+					y: 1,
+				},
+				placement: "drop",
+			},
+			accepted: false,
+		},
+		{
+			authored: {
+				space: 0,
+				position: {
+					x: 1,
+					y: 1,
+				},
+				placement: "random",
+			},
+			accepted: false,
+		},
+		{
+			authored: {
+				placement: "random",
+			},
+			accepted: true,
+		},
+		{
+			authored: {
+				space: 0,
+				placement: "random",
+			},
+			accepted: true,
+		},
+		{
+			authored: {
+				space: 0,
+				position: {
+					x: 1,
+				},
+			},
+			accepted: false,
+		},
+		{
+			authored: {
+				space: 0,
+				position: null,
+			},
+			accepted: false,
+		},
+		{
+			authored: {
+				unexpected: true,
+			},
+			accepted: false,
+		},
+	]) {
+		const input = {
+			...base,
+			...authored,
+		};
+		const canonical = ItemOutcomeSchema.safeParse(input);
+		expect(canonical.success, JSON.stringify(input)).toBe(accepted);
+		expect(OutcomeSchema.safeParse(input).success, JSON.stringify(input)).toBe(accepted);
+		expect(validateMcp(input), JSON.stringify(validateMcp.errors)).toBe(accepted);
+		// The portable bundle describes canonical output, including resolved placement defaults.
+		const output = {
+			...base,
+			placement: "drop",
+			...authored,
+		};
+		expect(validatePortable(output), JSON.stringify(validatePortable.errors)).toBe(accepted);
+		if (canonical.success) expect(canonical.data).toEqual(output);
+	}
+});
 
 it("publishes scalar playlist uniqueness and rejects duplicate Music before project publication", async () => {
 	const { client, schema, ownership, repository } = await openSchemaFn("music.MusicSchema");

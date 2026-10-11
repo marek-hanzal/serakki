@@ -89,6 +89,12 @@ it("remote output drops around a present return portal while navigation and rule
 
 it("keeps the whole multi-space completion pending, persists it, and retries on the target Board", () => {
 	const { config, state } = fixtureFn();
+	const positioned = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome[1]!;
+	if (positioned.type !== "item") throw new Error("Expected Item outcome");
+	positioned.position = {
+		x: 0,
+		y: 0,
+	};
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* enqueueDefaultLineFx({
@@ -241,6 +247,12 @@ it("random remote output uses the target dimensions after navigation and leaves 
 it("keeps kill-switch terminal discard policy on a full remote Board", () => {
 	const { config, state } = fixtureFn();
 	const owner = config.items.warehouse!;
+	const positioned = owner.lines[0]!.outcome![0]!.roll[0]!.outcome[1]!;
+	if (positioned.type !== "item") throw new Error("Expected Item outcome");
+	positioned.position = {
+		x: 0,
+		y: 0,
+	};
 	owner.terminationMode = "kill-switch";
 	owner.lifetime = {
 		durationMs: 100,

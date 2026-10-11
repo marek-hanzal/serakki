@@ -3,6 +3,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readItemDefaultLineConflictsFn } from "~/game-config-validation/fn/readItemDefaultLineConflictsFn";
 import { readTemplateReferenceIssuesFn } from "./readTemplateReferenceIssuesFn";
+import { readItemOutcomePositionIssuesFn } from "~/game-config-validation/fn/readItemOutcomePositionIssuesFn";
 
 export namespace createItemAuthoringValidatorFn {
 	export interface Issue {
@@ -23,6 +24,7 @@ export const createItemAuthoringValidatorFn = (config: GameConfig) => {
 		}
 	return (item: ItemSchema.Type): createItemAuthoringValidatorFn.Issue[] => {
 		const issues: createItemAuthoringValidatorFn.Issue[] = [];
+		issues.push(...readItemOutcomePositionIssuesFn(item, config));
 		for (const conflict of readItemDefaultLineConflictsFn(item.uid, item))
 			issues.push({
 				path: conflict.path.slice(2),

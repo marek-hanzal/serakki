@@ -15,6 +15,7 @@ const diagnosticTitles = {
 	"source:schema-invalid": "Invalid source value",
 	"input:units-invalid": "Invalid input unit contract",
 	"merge:invalid": "Invalid merge",
+	"outcome:position-invalid": "Invalid outcome drop origin",
 	"units:stochastic-renewal": "Finite item may become unavailable",
 	"input:acceptance-cycle": "Circular material acceptance",
 	"source:schema-reference-conflict": "Conflicting schema references",
@@ -127,6 +128,9 @@ const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string 
 			},
 			{
 				code: "config:schema",
+			},
+			{
+				code: "outcome:position-invalid",
 			},
 			() => undefined,
 		)

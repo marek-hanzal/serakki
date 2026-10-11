@@ -2,6 +2,7 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { bindSelfPaidUnitsInputsToOwnerFn } from "./bindSelfPaidUnitsInputsToOwnerFn";
 import { createItemAuthoringValidatorFn } from "./createItemAuthoringValidatorFn";
+import { readItemSchemaIssuesFn } from "./readItemSchemaIssuesFn";
 
 export namespace prepareItemForSaveFn {
 	export type Result =
@@ -31,7 +32,7 @@ export const prepareItemForSaveFn = ({
 		return {
 			success: false,
 			kind: "schema",
-			issues: parsed.error.issues.map(({ path, message }) => ({
+			issues: readItemSchemaIssuesFn(candidate, parsed.error).map(({ path, message }) => ({
 				path,
 				message,
 			})),

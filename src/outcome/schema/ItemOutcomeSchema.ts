@@ -5,16 +5,11 @@ import { OutcomeEnumSchema } from "./OutcomeEnumSchema";
 import { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
+import { PositionSchema } from "~/item-location/schema/PositionSchema";
 
 import { OutcomeRuleSchema } from "./OutcomeRuleSchema";
 
-/**
- * A quantity of a canonical game item emitted by a successful roll.
- *
- * Outcomes reference the item catalog by ID instead of embedding a duplicate item
- * definition, which keeps item behavior and cross-reference validation central.
- */
-export const ItemOutcomeSchema = z
+const BaseItemOutcomeSchema = z
 	.object({
 		type: OutcomeEnumSchema.extract([
 			"Item",
@@ -37,7 +32,7 @@ export const ItemOutcomeSchema = z
 			"The board-placement strategy for this outcome; defaults to a local Manhattan-distance drop.",
 		),
 		space: AuthoredSpaceSchema.optional().describe(
-			"Optional destination world space; omission drops around the outcome origin, an explicit destination drops around a present return portal or its Board center without navigation. Random placement uses the destination Board's cells.",
+			"Optional destination world space; omission drops around the outcome origin. An explicit destination drops around position when supplied, otherwise around a present return portal or its Board center, without navigation. Random placement uses the destination Board's cells.",
 		),
 		/**
 		 * Rules evaluated after this outcome is selected by a successful roll.
@@ -49,7 +44,29 @@ export const ItemOutcomeSchema = z
 			.array(OutcomeRuleSchema)
 			.describe("Rules evaluated after this outcome is selected by a successful roll."),
 	})
-	.strict()
+	.strict();
+
+/**
+ * A quantity of a canonical game item emitted by a successful roll.
+ *
+ * The positioned variant requires an explicit destination and local drop. The
+ * union owns both canonical admission and its generated JSON Schema contract.
+ */
+export const ItemOutcomeSchema = z
+	.union([
+		BaseItemOutcomeSchema.extend({
+			position: z.never().optional(),
+		}),
+		BaseItemOutcomeSchema.extend({
+			space: AuthoredSpaceSchema,
+			placement: PlacementSchema.extract([
+				"Drop",
+			]).default(PlacementSchema.enum.Drop),
+			position: PositionSchema.describe(
+				"Zero-based drop origin in an explicit destination space. Authoring validates destination bounds, never occupancy; runtime uses ordinary nearest-empty placement even if the destination dimensions later change.",
+			),
+		}),
+	])
 	.meta({
 		id: "ItemOutcomeSchema",
 		description:

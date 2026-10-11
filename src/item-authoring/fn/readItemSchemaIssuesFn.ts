@@ -1,0 +1,57 @@
+import { match } from "ts-pattern";
+import type { z } from "zod";
+
+import { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
+import { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
+import { SpaceOutcomeSchema } from "~/outcome/schema/SpaceOutcomeSchema";
+import { TemplateOutcomeSchema } from "~/outcome/schema/TemplateOutcomeSchema";
+
+/** Explains a rejected item through its authored outcome variant, retaining exact field paths. */
+export const readItemSchemaIssuesFn = (
+	candidate: unknown,
+	error: z.ZodError,
+): readonly z.core.$ZodIssue[] =>
+	error.issues.flatMap((issue) => {
+		if (issue.code !== "invalid_union")
+			return [
+				issue,
+			];
+		let value: unknown = candidate;
+		for (const segment of issue.path) {
+			if (typeof value !== "object" || value === null)
+				return [
+					issue,
+				];
+			value = Reflect.get(value, segment);
+		}
+		if (typeof value !== "object" || value === null)
+			return [
+				issue,
+			];
+		// Admission already failed. Reuse its exact schemas to report only the
+		// represented variant's fields, not requirements from unrelated branches.
+		const schema = match(Reflect.get(value, "type"))
+			.with("item", () =>
+				ItemOutcomeSchema.options.find(
+					(option) =>
+						option.shape.position.isOptional() ===
+						(Reflect.get(value, "position") === undefined),
+				),
+			)
+			.with("move", () => MoveOutcomeSchema)
+			.with("space", () => SpaceOutcomeSchema)
+			.with("template", () => TemplateOutcomeSchema)
+			.otherwise(() => undefined);
+		const diagnosed = schema?.safeParse(value);
+		if (diagnosed === undefined || diagnosed.success)
+			return [
+				issue,
+			];
+		return diagnosed.error.issues.map((detail) => ({
+			...detail,
+			path: [
+				...issue.path,
+				...detail.path,
+			],
+		}));
+	});

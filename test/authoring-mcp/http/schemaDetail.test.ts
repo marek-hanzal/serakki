@@ -75,6 +75,15 @@ describe("editor MCP authoring schema registry", () => {
 				const entries = Object.entries(value);
 				expect(entries.length, `${id} contains an opaque schema`).toBeGreaterThan(0);
 				for (const [key, child] of entries) {
+					// `not: {}` is the explicit never schema, not an opaque conversion hole.
+					if (
+						key === "not" &&
+						typeof child === "object" &&
+						child !== null &&
+						!Array.isArray(child) &&
+						Object.keys(child).length === 0
+					)
+						continue;
 					if (key === "$ref" && typeof child === "string") pending.push(child);
 					else stack.push(child);
 				}

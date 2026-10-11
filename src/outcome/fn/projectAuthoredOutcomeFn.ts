@@ -89,6 +89,11 @@ const projectOutcomeFn = (
 							space: outcome.space,
 						}),
 				quantity: outcome.quantity,
+				...(outcome.position === undefined
+					? {}
+					: {
+							position: outcome.position,
+						}),
 				rules: outcome.rules,
 				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
 			}),

@@ -17,6 +17,7 @@ import { projectCommitFn } from "~/project-authoring/fn/projectCommitFn";
 import { readNextProjectRevisionFn } from "~/project-authoring/fn/readNextProjectRevisionFn";
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
 import { assertTemplateReferencesFx } from "~/project-authoring/fx/assertTemplateReferencesFx";
+import { assertOutcomePositionsFx } from "~/project-authoring/fx/assertOutcomePositionsFx";
 import { assertProjectResourceReferencesFx } from "~/project-authoring/fx/assertProjectResourceReferencesFx";
 import { prepareProjectResourceDeletionFx } from "~/project-authoring/fx/prepareProjectResourceDeletionFx";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -466,6 +467,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						state.project.config,
 						"replace-config",
 					);
+					yield* assertOutcomePositionsFx(config, state.project.config, "replace-config");
 					yield* assertProjectResourceReferencesFx(
 						config,
 						state.project,

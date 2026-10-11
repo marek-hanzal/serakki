@@ -441,6 +441,12 @@ Drop - Local:
   value: Drop - Local
 Drop - Random:
   value: Drop - Random
+Drop origin:
+  value: Drop origin
+Drop origin X:
+  value: Drop origin X
+Drop origin Y:
+  value: Drop origin Y
 Edit:
   value: Edit
 Edit artwork:
@@ -741,6 +747,11 @@ Item disappeared:
 Item discarded:
   value: Item discarded
   dynamic: true
+Item drop origin help:
+  value: |
+    Leave both coordinates empty to use a return portal or the target Board's center. Set both X and Y to choose a zero-based drop origin.
+
+    Saving checks the target Board's dimensions, never whether the cell is occupied. Items use ordinary nearby placement, including after the target Board changes. Capacity and terminal discard rules still apply.
 Item drop rejected:
   value: Item drop rejected
   dynamic: true
@@ -828,7 +839,7 @@ Item spawned:
   dynamic: true
 Item target space help:
   value: |
-    Leave empty to place output around its origin. Set a world Space from 0 to 9999 to place output around that Board's center without navigating the player.
+    Leave empty to place output around its origin. Set a world Space from 0 to 9999 to place output on that Board without navigating the player. Local drops use a return portal or the Board's center unless you set a drop origin.
 
     If the complete output cannot fit, ordinary job completion waits and retries. Terminal discard rules still apply.
 Item unavailable:

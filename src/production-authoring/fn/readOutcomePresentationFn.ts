@@ -52,13 +52,17 @@ export const readOutcomePresentationFn = ({
 					value.placement === "drop"
 						? translator.textFn("Local drop")
 						: translator.textFn("Random");
+				const position =
+					value.position === undefined
+						? ""
+						: ` · (${Number.isNaN(value.position.x) ? "?" : value.position.x}, ${Number.isNaN(value.position.y) ? "?" : value.position.y})`;
 				return {
 					label: readItemLabelFn(value.itemUid, translator.textFn("No item selected")),
 					searchTerms: [
 						value.itemUid,
 						readItemLabelFn(value.itemUid, ""),
 					],
-					summary: `${quantity} · ${placement}${value.space === undefined ? "" : ` · ${translator.textFn("Space")} ${value.space}`}${ruleSummary}`,
+					summary: `${quantity} · ${placement}${value.space === undefined ? "" : ` · ${translator.textFn("Space")} ${value.space}`}${position}${ruleSummary}`,
 				};
 			},
 		)

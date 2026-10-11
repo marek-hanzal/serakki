@@ -15,6 +15,7 @@ export const DiagnosticCodeEnumSchema = z
 		SourceSchemaInvalid: "source:schema-invalid",
 		InputUnitsInvalid: "input:units-invalid",
 		MergeInvalid: "merge:invalid",
+		OutcomePositionInvalid: "outcome:position-invalid",
 		UnitRenewalStochastic: "units:stochastic-renewal",
 		InputAcceptanceCycle: "input:acceptance-cycle",
 		SourceSchemaReferenceConflict: "source:schema-reference-conflict",

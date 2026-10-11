@@ -11,6 +11,7 @@ import { DuplicateRecordDiagnosticSchema } from "./DuplicateRecordDiagnosticSche
 import { InputAcceptanceCycleDiagnosticSchema } from "./InputAcceptanceCycleDiagnosticSchema";
 import { InvalidInputUnitsDiagnosticSchema } from "./InvalidInputUnitsDiagnosticSchema";
 import { InvalidMergeDiagnosticSchema } from "./InvalidMergeDiagnosticSchema";
+import { InvalidOutcomePositionDiagnosticSchema } from "./InvalidOutcomePositionDiagnosticSchema";
 import { KeyUidMismatchDiagnosticSchema } from "./KeyUidMismatchDiagnosticSchema";
 import { MissingUnitRenewalWarningDiagnosticSchema } from "./MissingUnitRenewalWarningDiagnosticSchema";
 import { StochasticUnitRenewalWarningDiagnosticSchema } from "./StochasticUnitRenewalWarningDiagnosticSchema";
@@ -36,6 +37,7 @@ export const GameDiagnosticSchema = z
 		InputAcceptanceCycleDiagnosticSchema,
 		InvalidInputUnitsDiagnosticSchema,
 		InvalidMergeDiagnosticSchema,
+		InvalidOutcomePositionDiagnosticSchema,
 		MissingUnitRenewalWarningDiagnosticSchema,
 		StochasticUnitRenewalWarningDiagnosticSchema,
 		StartInvalidDiagnosticSchema,

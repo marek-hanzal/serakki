@@ -51,6 +51,11 @@ const OutcomeTargetSpaceControl = ({
 			error={readEditorFormValidationErrorFn(validationIssues, "space")}
 			onChangeFn={(space) => {
 				if (Number.isNaN(space)) {
+					if (value.type === "item") {
+						const { space: _space, position: _position, ...next } = value;
+						onChangeFn(next);
+						return;
+					}
 					const { space: _space, ...next } = value;
 					onChangeFn(next);
 					return;
@@ -70,6 +75,25 @@ const ItemOutcomeFields = ({
 }: OutcomeFieldProps<ProductionDraft.Outcome<ItemOutcomeSchema.Type>>) => {
 	const translator = useTranslator();
 	const validationIssues = useFormValidationIssues(value);
+	const onChangePositionFn = (axis: "x" | "y", coordinate: number) => {
+		if (value.space === undefined || value.placement !== "drop") return;
+		const position = {
+			x: value.position?.x ?? Number.NaN,
+			y: value.position?.y ?? Number.NaN,
+			[axis]: coordinate,
+		};
+		if (Number.isNaN(position.x) && Number.isNaN(position.y)) {
+			const { position: _position, ...next } = value;
+			onChangeFn(next);
+			return;
+		}
+		onChangeFn({
+			...value,
+			space: value.space,
+			placement: value.placement,
+			position,
+		});
+	};
 	return (
 		<>
 			<EditorItemReferenceControl
@@ -99,6 +123,42 @@ const ItemOutcomeFields = ({
 				onChangeFn={onChangeFn}
 				description={<Mx label="Item target space help" />}
 			/>
+			{value.space === undefined || value.placement !== "drop" ? null : (
+				<div
+					className="grid gap-2"
+					data-ui="OutcomeDropOriginFields"
+				>
+					<div className="grid grid-cols-2 gap-x-[var(--ak-panel-padding)]">
+						<EditorNumberControl
+							label={translator.textFn("Drop origin X")}
+							required={value.position !== undefined}
+							min={0}
+							value={value.position?.x ?? Number.NaN}
+							clearLabel={translator.textFn("Clear")}
+							error={readEditorFormValidationErrorFn(
+								validationIssues,
+								"position",
+								"x",
+							)}
+							onChangeFn={(coordinate) => onChangePositionFn("x", coordinate)}
+						/>
+						<EditorNumberControl
+							label={translator.textFn("Drop origin Y")}
+							required={value.position !== undefined}
+							min={0}
+							value={value.position?.y ?? Number.NaN}
+							clearLabel={translator.textFn("Clear")}
+							error={readEditorFormValidationErrorFn(
+								validationIssues,
+								"position",
+								"y",
+							)}
+							onChangeFn={(coordinate) => onChangePositionFn("y", coordinate)}
+						/>
+					</div>
+					<Mx label="Item drop origin help" />
+				</div>
+			)}
 		</>
 	);
 };

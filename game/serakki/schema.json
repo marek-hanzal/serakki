@@ -1043,7 +1043,7 @@
 			"description": "A roll that guarantees its outcome when its rules allow it."
 		},
 		"OutcomeSchema": {
-			"oneOf": [
+			"anyOf": [
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/ItemOutcomeSchema"
 				},
@@ -1060,47 +1060,104 @@
 			"description": "One authored item, move, space or template outcome."
 		},
 		"ItemOutcomeSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"enum": [
-						"item"
-					]
-				},
-				"itemUid": {
-					"description": "The ID of the canonical game item emitted by this outcome.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"quantity": {
-					"description": "The quantity emitted by this outcome.",
-					"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
-				},
-				"placement": {
-					"default": "drop",
-					"description": "The board-placement strategy for this outcome; defaults to a local Manhattan-distance drop.",
-					"$ref": "urn:serakki:schema:project#/$defs/PlacementSchema"
-				},
-				"space": {
-					"description": "Optional destination world space; omission drops around the outcome origin, an explicit destination drops around a present return portal or its Board center without navigation. Random placement uses the destination Board's cells.",
-					"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
-				},
-				"rules": {
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/outcome.RuleSchema"
+			"anyOf": [
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"enum": [
+								"item"
+							]
+						},
+						"itemUid": {
+							"description": "The ID of the canonical game item emitted by this outcome.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"quantity": {
+							"description": "The quantity emitted by this outcome.",
+							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
+						},
+						"placement": {
+							"default": "drop",
+							"description": "The board-placement strategy for this outcome; defaults to a local Manhattan-distance drop.",
+							"$ref": "urn:serakki:schema:project#/$defs/PlacementSchema"
+						},
+						"space": {
+							"description": "Optional destination world space; omission drops around the outcome origin. An explicit destination drops around position when supplied, otherwise around a present return portal or its Board center, without navigation. Random placement uses the destination Board's cells.",
+							"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
+						},
+						"rules": {
+							"type": "array",
+							"items": {
+								"$ref": "urn:serakki:schema:project#/$defs/outcome.RuleSchema"
+							},
+							"description": "Rules evaluated after this outcome is selected by a successful roll."
+						},
+						"position": {
+							"not": {}
+						}
 					},
-					"description": "Rules evaluated after this outcome is selected by a successful roll."
+					"required": [
+						"type",
+						"itemUid",
+						"quantity",
+						"placement",
+						"rules"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"enum": [
+								"item"
+							]
+						},
+						"itemUid": {
+							"description": "The ID of the canonical game item emitted by this outcome.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"quantity": {
+							"description": "The quantity emitted by this outcome.",
+							"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
+						},
+						"placement": {
+							"default": "drop",
+							"type": "string",
+							"enum": [
+								"drop"
+							]
+						},
+						"space": {
+							"$ref": "urn:serakki:schema:project#/$defs/AuthoredSpaceSchema"
+						},
+						"rules": {
+							"type": "array",
+							"items": {
+								"$ref": "urn:serakki:schema:project#/$defs/outcome.RuleSchema"
+							},
+							"description": "Rules evaluated after this outcome is selected by a successful roll."
+						},
+						"position": {
+							"description": "Zero-based drop origin in an explicit destination space. Authoring validates destination bounds, never occupancy; runtime uses ordinary nearest-empty placement even if the destination dimensions later change.",
+							"$ref": "urn:serakki:schema:project#/$defs/PositionSchema"
+						}
+					},
+					"required": [
+						"type",
+						"itemUid",
+						"quantity",
+						"placement",
+						"space",
+						"rules",
+						"position"
+					],
+					"additionalProperties": false
 				}
-			},
-			"required": [
-				"type",
-				"itemUid",
-				"quantity",
-				"placement",
-				"rules"
 			],
-			"additionalProperties": false,
 			"description": "A canonical game item, quantity, board-placement strategy, and rules for a successful roll's outcome."
 		},
 		"QuantitySchema": {
@@ -1132,6 +1189,25 @@
 				"random"
 			],
 			"description": "How a resolved item drop chooses its board origin before canonical nearest-first placement."
+		},
+		"PositionSchema": {
+			"type": "object",
+			"properties": {
+				"x": {
+					"description": "The zero-based horizontal grid coordinate.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+				},
+				"y": {
+					"description": "The zero-based vertical grid coordinate.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+				}
+			},
+			"required": [
+				"x",
+				"y"
+			],
+			"additionalProperties": false,
+			"description": "One zero-based position in a two-dimensional game grid."
 		},
 		"MoveOutcomeSchema": {
 			"type": "object",

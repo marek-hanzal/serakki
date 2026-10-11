@@ -37,16 +37,24 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 	const usesRandomBoardPlacement = drop.placement === PlacementSchema.enum.Random;
 	let placementOrigin = origin;
 	if (drop.space !== undefined) {
-		placementOrigin = usesRandomBoardPlacement
-			? {
-					...origin,
-					space: drop.space,
-				}
-			: yield* resolveSpaceDropOriginFx({
-					fromSpace: origin.space,
-					space: drop.space,
-					runtime,
-				});
+		if (drop.position !== undefined) {
+			placementOrigin = {
+				scope: "board",
+				space: drop.space,
+				position: drop.position,
+			};
+		} else if (usesRandomBoardPlacement) {
+			placementOrigin = {
+				...origin,
+				space: drop.space,
+			};
+		} else {
+			placementOrigin = yield* resolveSpaceDropOriginFx({
+				fromSpace: origin.space,
+				space: drop.space,
+				runtime,
+			});
+		}
 	}
 	const placement: ItemPlacementState = {
 		draft: runtime,

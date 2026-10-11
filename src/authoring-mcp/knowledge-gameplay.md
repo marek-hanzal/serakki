@@ -68,7 +68,7 @@ A receiver-owned Space Merge transports any dragged Item to a Space or its Inven
 
 Hint: Item Outcome, Move Outcome, Space Outcome, Template Outcome, Roll Order
 
-Line and Merge Outcomes create Items, move their existing owner, navigate the player to a numbered Space, Previous Space, or Inventory, or apply a Template. Line outputs and spatial rules use the owner's physical origin. Merge outputs and spatial rules use the receiving target's captured Board location, including after its removal or replacement: a saw dragged onto a tree emits wood around the tree, not around the saw's previous cell. Merge outcome ownership stays with the dragged source (or receiver for Space transport), so Move and Inventory still act on that owner. Item outputs without `space` remain in the origin Space even after navigation; an explicit Item `space` (0–9999) drops on that Board around a present return portal (exact origin Space first, then `previous`, then Board center) without navigating, retaining origin-based rules and ordinary pending/discard policies; a Template outcome without `space` also targets that origin.
+Line and Merge Outcomes create Items, move their existing owner, navigate the player to a numbered Space, Previous Space, or Inventory, or apply a Template. Line outputs and spatial rules use the owner's physical origin. Merge outputs and spatial rules use the receiving target's captured Board location, including after its removal or replacement: a saw dragged onto a tree emits wood around the tree, not around the saw's previous cell. Merge outcome ownership stays with the dragged source (or receiver for Space transport), so Move and Inventory still act on that owner. Item outputs without `space` remain in the origin Space even after navigation; an explicit Item `space` (0–9999) drops on that Board around a present return portal (exact origin Space first, then `previous`, then Board center) without navigating, retaining origin-based rules and ordinary pending/discard policies. Optional `position: { x, y }` requires explicit `space` and `placement: "drop"`, overrides that portal/center origin and uses ordinary nearest-empty placement; a Template outcome without `space` also targets that origin.
 
 Move chooses a random eligible cell at its authored Chebyshev distance within the same Board. An empty cell relocates the same Item instance without resetting its state. An occupied cell is eligible when the moving Item owns a matching explicit Merge or the receiver owns a Space Merge; the source-owned match takes precedence. Landing there runs that Merge with the mover as source, so receiver-owned transport can carry the existing instance to another Space or Inventory. Without an eligible cell, Move does nothing.
 
@@ -196,11 +196,12 @@ Schema: `ItemOutcomeSchema`.
 ```js
 const notifyHome = {
   type: 'item', itemUid: noticeUid,
-  quantity: { min: 1, max: 1 }, placement: 'drop', space: 1, rules: []
+  quantity: { min: 1, max: 1 }, placement: 'drop', space: 1,
+  position: { x: 2, y: 1 }, rules: []
 };
 ```
 
-**Pitfall:** explicit `space` drops around a present destination return portal (exact physical origin Space first, then `previous`, then Board center) without player navigation or a Template reset; capacity still matters. Omitting `space` uses the captured physical origin, even when a preceding outcome navigates the player. Choose the actual home Space from project data; `1` is only an example. To emit once, give the producer one Unit and a Line input spending one self Unit, rather than relying on room revisits to reset state. The marker must have a consumer in its destination Space.
+**Pitfall:** both zero-based coordinates must fit the initial target dimensions when saving (assigned Template, or project fallback for an unmapped Space). The selected origin may be occupied. A later runtime Template can shrink the Board; ordinary nearest-empty placement still applies, with unchanged pending/discard capacity rules. Omit `position` to drop around a present destination return portal (exact physical origin Space first, then `previous`, then Board center) without player navigation or a Template reset; capacity still matters. Omitting `space` uses the captured physical origin, even when a preceding outcome navigates the player. Choose the actual home Space from project data; `1` is only an example. To emit once, give the producer one Unit and a Line input spending one self Unit, rather than relying on room revisits to reset state. The marker must have a consumer in its destination Space.
 
 ## An interval actor retires when that marker arrives
 

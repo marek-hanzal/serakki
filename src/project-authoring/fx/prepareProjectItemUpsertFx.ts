@@ -5,6 +5,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { Project } from "~/project-authoring/type/Project";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { assertTemplateReferencesFx } from "~/project-authoring/fx/assertTemplateReferencesFx";
+import { assertOutcomePositionsFx } from "~/project-authoring/fx/assertOutcomePositionsFx";
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
 import { assertProjectResourceReferencesFx } from "~/project-authoring/fx/assertProjectResourceReferencesFx";
 
@@ -25,6 +26,7 @@ export const prepareProjectItemUpsertFx = Effect.fn("prepareProjectItemUpsertFx"
 		}),
 	);
 	yield* assertTemplateReferencesFx(config, previous, "upsert-item");
+	yield* assertOutcomePositionsFx(config, previous, "upsert-item");
 	yield* assertUniqueLineUidsFx(config, "upsert-item");
 	yield* assertProjectResourceReferencesFx(config, project, "upsert-item");
 	return config;

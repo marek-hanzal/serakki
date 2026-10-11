@@ -4,6 +4,7 @@ import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import type { OutcomeRuleSchema } from "~/outcome/schema/OutcomeRuleSchema";
 import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
+import type { PositionSchema } from "~/item-location/schema/PositionSchema";
 
 /** Shared projection vocabulary for authored outcome alternatives and rolls. */
 export namespace OutcomeProjection {
@@ -17,6 +18,7 @@ export namespace OutcomeProjection {
 		readonly type: "item";
 		readonly itemUid: IdSchema.Type;
 		readonly space?: number;
+		readonly position?: Readonly<PositionSchema.Type>;
 		readonly title: string;
 		readonly quantity: Readonly<QuantitySchema.Type>;
 		readonly activeRuleHints: readonly string[];

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { bindSelfPaidUnitsInputsToOwnerFn } from "~/item-authoring/fn/bindSelfPaidUnitsInputsToOwnerFn";
+import { readItemSchemaIssuesFn } from "~/item-authoring/fn/readItemSchemaIssuesFn";
 
 /** Local presentation values owned only by one mounted item form. */
 export type FormValues = Omit<
@@ -67,7 +68,7 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 				}),
 	};
 	const { description, keywords, ...item } = normalized;
-	const result = ItemSchema.safeParse({
+	const canonical = {
 		...item,
 		...(item.lines === undefined
 			? {}
@@ -94,9 +95,10 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 					description,
 				}),
 		artwork: readCanonicalItemArtworkFn(normalized.artwork),
-	});
+	};
+	const result = ItemSchema.safeParse(canonical);
 	if (result.success) return result.data;
-	for (const issue of result.error.issues) {
+	for (const issue of readItemSchemaIssuesFn(canonical, result.error)) {
 		context.addIssue({
 			...issue,
 			path: [
