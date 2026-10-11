@@ -1,0 +1,29 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ixiqyhsosl0ylii3ghqsvd97",
+		"title": "Blasting Machine",
+		"description": "A hand-operated plunger with a firing cable. Connect it to Dynamite Sticks before placing the charge against a braced blockage.",
+		"keywords": "Abandoned Mine Survey Chamber",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"axwdcpbdlme6di6nu22dwcv1"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ky84mfoh84r6m0xp23hu6shu"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "dspiuvpnx0r6oxr7tnm3h4dl"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

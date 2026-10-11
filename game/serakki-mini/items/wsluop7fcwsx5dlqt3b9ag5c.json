@@ -1,0 +1,118 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "wsluop7fcwsx5dlqt3b9ag5c",
+		"title": "Homeward Bridge — Raised Wings",
+		"description": "Fit one Gold Ingot, one Pigment Crust and one Old Brass Shim to finish the seven sockets. Then the seven dungeon tokens can be fitted in order.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"g2eufif8wtezyl9d6soxxhgz"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "sn4ntf2o8z4io50mdcucx9kd",
+				"title": "Fit The Seven Sockets",
+				"artwork": "yj1v0tjnrshs6nv1bv9c0dz7",
+				"description": "Fit one Gold Ingot, one Pigment Crust and one Old Brass Shim to finish the seven sockets. Then the seven dungeon tokens can be fitted in order.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "s4n4tboxtt4bjm5auph1geyl"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "tqfud39hqf3715rjfw7ihmch"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "z067jnpufdf5whedbjjkwabb"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "wsluop7fcwsx5dlqt3b9ag5c"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "bm083dzykqy4ybf53sasm6dr",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

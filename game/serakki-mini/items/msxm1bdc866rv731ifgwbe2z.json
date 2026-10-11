@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "msxm1bdc866rv731ifgwbe2z",
+		"title": "Homeward Bridge — Water Remembered",
+		"description": "The waterdrop is seated. A small fossil marks the next socket: bring either Mine Insight Token.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"if8xg8dn8md2ed0cs4wam9rz"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

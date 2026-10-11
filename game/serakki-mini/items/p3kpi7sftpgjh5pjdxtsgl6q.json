@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "p3kpi7sftpgjh5pjdxtsgl6q",
+		"title": "A Lantern By The Fire",
+		"description": "A lantern that once watched an empty doorway now has somebody to wait with.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 0.6,
+			"default": [
+				"nkympkjhz33w5aof1vzjsv1j"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

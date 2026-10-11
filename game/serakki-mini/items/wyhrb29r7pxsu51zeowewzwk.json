@@ -1,0 +1,63 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "wyhrb29r7pxsu51zeowewzwk",
+		"title": "Cistern Insight Token",
+		"description": "Proof that you solved the Sunken Cistern. Bring it with the recovered survey tablet to the Archaeologist to reveal the Abandoned Mine. The token is returned after the survey.\n\nPlace this token into the fourth socket of the Homeward Bridge. It remains there; a small keepsake of this journey will await you by the fire.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"h69m8gpx7ohpn8980c947h0r"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#87DED8",
+				"scale": 2.7,
+				"intensity": 0.65,
+				"blend": "screen"
+			}
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "jshx26bix2w3b1l4x6ymsp4q"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "f8smsq1o77zum6vsc7irqwao",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 90,
+										"rules": [],
+										"position": {
+											"x": 2,
+											"y": 4
+										}
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "msxm1bdc866rv731ifgwbe2z"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

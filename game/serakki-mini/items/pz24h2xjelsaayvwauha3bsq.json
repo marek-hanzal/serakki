@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "pz24h2xjelsaayvwauha3bsq",
 		"title": "Gallery Insight Token",
-		"description": "Proof that you solved the Colour Galleries' puzzle. Bring this token to the Archaeologist to reveal the Ruined Observatory. The token stays with you for later expeditions.",
+		"description": "Proof that you solved the Colour Galleries' puzzle. Bring this token to the Archaeologist to reveal the Ruined Observatory. The token stays with you for later expeditions.\n\nPlace this token into the first socket of the Homeward Bridge. It remains there; a small keepsake of this journey will await you by the fire.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -18,6 +18,45 @@
 				"blend": "screen"
 			}
 		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "bm083dzykqy4ybf53sasm6dr"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ag5vzuoz1kzcwexeq0rw0uxi",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 90,
+										"rules": [],
+										"position": {
+											"x": 1,
+											"y": 1
+										}
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "xw8n2tooyjtyys72m7ffo7jn"
+			}
+		],
 		"maxQueueSize": 1,
 		"lines": []
 	}

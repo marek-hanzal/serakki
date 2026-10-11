@@ -1,0 +1,102 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "nst8ukr9rxoq52h58c2zeuhj",
+		"title": "Firing Foundry",
+		"description": "One batch of gold is being smelted. The foundry returns cold after five seconds, with an ingot and the firewood's ash.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 0.85,
+			"default": [
+				"ieif91evaanw6qqlv6qhztdz"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#FFB35C",
+				"scale": 2.4,
+				"intensity": 0.55,
+				"blend": "screen"
+			}
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 100
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "sn4i6ihlbl3iebs9cpu2wnl2",
+				"title": "Cast The Gold Ingot",
+				"artwork": "pxl98o4fwl7tj1wa3xlb0rkz",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 5000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "nst8ukr9rxoq52h58c2zeuhj"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ns81fbze4lebi0ngvfyaoyao",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "s4n4tboxtt4bjm5auph1geyl",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "jqdx2ous07lj9wny51zw99rh",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

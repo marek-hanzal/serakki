@@ -1,0 +1,79 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ont7kv5pa9sso7fiaj9gccgb",
+		"title": "Shutter Lantern — Narrow",
+		"description": "The final stop casts a narrow grazing beam. Move the lantern beside the Survey Desk to reveal fine incisions. Turn the lever again to close it.",
+		"keywords": "Abandoned Mine Survey Chamber",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qoysvkli4qygs9hsa3h9oe8f"
+			],
+			"effect": {
+				"artworkUid": "jtb4vs48dt42r0yqt3ofo77d",
+				"color": "#FFD48A",
+				"scale": 2,
+				"intensity": 0.58,
+				"blend": "screen"
+			}
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "z64nctvvvuad964b0sjq608c",
+				"title": "Close The Shutter",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ont7kv5pa9sso7fiaj9gccgb"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "l7f000xtspxnpk1803cr2sux",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

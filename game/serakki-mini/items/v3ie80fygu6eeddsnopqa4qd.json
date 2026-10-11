@@ -2,14 +2,13 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "v3ie80fygu6eeddsnopqa4qd",
-		"title": "Unsupported Ore Seam",
-		"description": "The seam is not a quarry. One more short timber brace will stop it folding down when the loose rock comes out.",
+		"title": "Unstable Blocked Passage",
+		"description": "Loose boulders block a passage beneath broken timber supports. Fit a Timber Brace before removing any rock, or the roof could come down.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"ihtfuv38f3a6gi5ampqgc7q9",
-				"rb6fwmlkfg6ny27zpqrhqp3e"
+				"sqsx70mkbulfm9jbausztzea"
 			]
 		},
 		"maxQueueSize": 1,

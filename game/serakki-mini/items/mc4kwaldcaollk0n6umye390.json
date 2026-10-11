@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "mc4kwaldcaollk0n6umye390",
 		"title": "Cistern Survey Tablet",
-		"description": "A clay survey of old waterworks. Its channels continue into the Abandoned Mine. The Archaeologist can trace the route without consuming this tablet.",
+		"description": "A clay survey of old waterworks. Bring it with the Cistern Insight Token to the Archaeologist to trace the Abandoned Mine. The tablet is used up in the survey; the token is returned.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

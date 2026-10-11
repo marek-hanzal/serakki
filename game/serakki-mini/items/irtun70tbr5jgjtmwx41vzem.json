@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "irtun70tbr5jgjtmwx41vzem",
+		"title": "Homeward Bridge — Stone Span",
+		"description": "The span reaches across the gap. Drag one Marble Block onto it to fit the smooth facing.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"dhsxzhhmkxw7s4k3l5fcohsd"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

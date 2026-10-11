@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "x4zj5bimv72806z1w0fq1gcq",
+		"title": "Homeward Bridge — Ready To Kindle",
+		"description": "All seven memories are in place. The crossing is still quiet. Pour one Jar of Stardust onto it to kindle the way; the empty jar will remain.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kt2eg8ftgdnnq2tgx9wd450w"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

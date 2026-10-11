@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "hasrssd49ip74w13a6ee20q9",
 		"title": "Cistern Water Bucket",
-		"description": "Enough water for a careful pour. The bucket returns empty after washing sediment or raising a sealed jar.",
+		"description": "Enough water for a careful pour. The bucket returns empty after washing sediment, raising a sealed jar, or refilling the emptied sump. Pour it over the pump's old packing stock to rinse a brass shim free.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -154,6 +154,16 @@
 									},
 									{
 										"type": "item",
+										"itemUid": "wyhrb29r7pxsu51zeowewzwk",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
 										"itemUid": "fnlr8b78q85rtg38z9uh89wb",
 										"quantity": {
 											"min": 2,
@@ -178,6 +188,79 @@
 					}
 				],
 				"effect": "remove"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "fw0iu1qu0lh9y5optbnj8ozg"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "omfco2p3qzskyd22d1b9xlzf",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "t4o0zuhrp9fttwxrhhewie6m"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "feqctfdabkhffi5kl4whr1pv"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "omfco2p3qzskyd22d1b9xlzf",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "z067jnpufdf5whedbjjkwabb",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
 			}
 		],
 		"maxQueueSize": 1,

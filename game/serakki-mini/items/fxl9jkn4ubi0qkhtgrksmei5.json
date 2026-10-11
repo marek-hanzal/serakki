@@ -3,12 +3,12 @@
 	"item": {
 		"uid": "fxl9jkn4ubi0qkhtgrksmei5",
 		"title": "Seized Lower Sluice",
-		"description": "Silt has seized the archive drain. The keeper's bronze handle will open it and wash a buried slab onto the walkway.",
+		"description": "The archive drain is clogged with sediment, and its valve is missing a handle. Fit the keeper's bronze handle to the bare square stem to open the sluice.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"ubgphvq1nfuqb5dlutq3obfm"
+				"n0h1bh1cl5cb1zz1eozem5yn"
 			]
 		},
 		"maxQueueSize": 1,

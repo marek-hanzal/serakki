@@ -1,0 +1,29 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "dspiuvpnx0r6oxr7tnm3h4dl",
+		"title": "Dynamite",
+		"description": "Dynamite sticks wired to a blasting machine. Place the assembled charge against the Braced Blocked Passage, then operate the plunger there.",
+		"keywords": "Abandoned Mine Survey Chamber",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"snqwrqs42fydou1i4da1a6uo"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vf9g88jjf78j8qip4625nzda"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "cja8zrniyjg1y9t6t3eop9jm"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "v6ojyhhtmnsyfrm3sgfaqt4s",
+		"title": "Survey Desk",
+		"description": "A slate survey table with a specimen cradle, lens and three brass rays along its left edge. Place the recovered trilobite in the cradle; the rays hint at the light it needs.",
+		"keywords": "Abandoned Mine Survey Chamber",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"sjw78z7x2ez8q87xi244zge8"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,62 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "yiajypo51akghh2ju6f3cjqf",
+		"title": "Homeward Bridge — A Way Home",
+		"description": "A warm path leads to a small fire and familiar company. Step across when you are ready, or send your belongings ahead. The courtyard will still be here when you return.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hl1dm6elvqrystga3bz06w4z"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#FFD694",
+				"scale": 3,
+				"intensity": 0.65,
+				"blend": "screen"
+			}
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 90,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "f21g133pcu17ygh28bj17vxd",
+				"title": "Step Across To The Fire",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 90,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

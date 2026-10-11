@@ -1,0 +1,81 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "j1r3ltqp4hpq3gbazgrydnks",
+		"title": "Gold Ore Deposit",
+		"description": "An exposed gold-bearing rock face. Work it with a pickaxe to recover one gold ore and some mineral tailings. The pickaxe is returned; mine another batch whenever more ore is needed.",
+		"ui": "default",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qwxnfcgzo64ofnmfif6pjgdw"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "tgiffnrqjetxj6v86rshh5wk",
+				"title": "Mine Gold Ore",
+				"artwork": "rm3qxeelpqklhueovlr9iuch",
+				"description": "Use one reusable pickaxe to mine one small batch. The loose mineral tailings are worth sorting.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "tx35xndd2lzxk5f1p3l4a5r6"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "g885xjq181qpq68d68tjb5yr",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "gw5laxb4icfde62f9gaqeafe",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

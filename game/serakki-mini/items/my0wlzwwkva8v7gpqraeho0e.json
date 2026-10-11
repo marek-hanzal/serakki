@@ -3,12 +3,12 @@
 	"item": {
 		"uid": "my0wlzwwkva8v7gpqraeho0e",
 		"title": "Return From The Mine",
-		"description": "Back to the courtyard. Drag equipment onto the opening to send it out first.",
+		"description": "The boulders are cleared and the timber brace keeps the passage open. Return to the courtyard. Drag equipment onto the opening to send it out first.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"m3ykyimbh3jvodugon1cqec2"
+				"smkzpwt0cadonptz6o1hbc4c"
 			]
 		},
 		"merge": [

@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "omfco2p3qzskyd22d1b9xlzf",
 		"title": "Cistern Bucket",
-		"description": "A reusable wooden bucket. Scoop water from the inlet; its hollow bottom also makes a surprisingly loud clonk.",
+		"description": "A reusable wooden bucket. Fill it at a supplied water pump, or draw water from the jar sump after recovering its handle.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -15,7 +15,7 @@
 			{
 				"target": {
 					"type": "item",
-					"itemUid": "y8xnaau0pafd48d0mkq0redd"
+					"itemUid": "t4o0zuhrp9fttwxrhhewie6m"
 				},
 				"action": "consume",
 				"outcome": [
@@ -41,71 +41,8 @@
 						]
 					}
 				],
-				"effect": "keep"
-			},
-			{
-				"target": {
-					"type": "item",
-					"itemUid": "yl3n458w8clb22dmgi712q9z"
-				},
-				"action": "use",
-				"outcome": [
-					{
-						"weight": 1,
-						"rules": [],
-						"roll": [
-							{
-								"type": "guaranteed",
-								"outcome": [
-									{
-										"type": "item",
-										"itemUid": "lnuc1x4zcq8czg8z8gjuewux",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									}
-								]
-							}
-						]
-					}
-				],
 				"effect": "replace",
-				"result": "t4o0zuhrp9fttwxrhhewie6m"
-			},
-			{
-				"target": {
-					"type": "item",
-					"itemUid": "hhmbprkof27g0iffvy83vvnj"
-				},
-				"action": "use",
-				"outcome": [
-					{
-						"weight": 1,
-						"rules": [],
-						"roll": [
-							{
-								"type": "guaranteed",
-								"outcome": [
-									{
-										"type": "item",
-										"itemUid": "lnuc1x4zcq8czg8z8gjuewux",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									}
-								]
-							}
-						]
-					}
-				],
-				"effect": "replace",
-				"result": "t4o0zuhrp9fttwxrhhewie6m"
+				"result": "fw0iu1qu0lh9y5optbnj8ozg"
 			}
 		],
 		"maxQueueSize": 1,

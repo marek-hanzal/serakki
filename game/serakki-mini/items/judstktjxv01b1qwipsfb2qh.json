@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "judstktjxv01b1qwipsfb2qh",
+		"title": "Marble Block",
+		"description": "A dressed marble block with smooth faces, ready for stone construction and pale cladding. Fit one onto the Homeward Bridge's unfinished stone span to dress its facing.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 0.75,
+			"default": [
+				"q46dnmtcmkegnqp78gmk8yep"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "irtun70tbr5jgjtmwx41vzem"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "p1rkpuk4ftmw2m9weoyh8phs"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

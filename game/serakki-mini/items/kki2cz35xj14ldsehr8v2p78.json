@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kki2cz35xj14ldsehr8v2p78",
+		"title": "Survey Desk — Recorded",
+		"description": "The specimen has been recorded and the mine token recovered. The survey cannot be claimed a second time.",
+		"keywords": "Abandoned Mine Survey Chamber",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"sjw78z7x2ez8q87xi244zge8"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

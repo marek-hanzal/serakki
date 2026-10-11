@@ -1,0 +1,79 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ox81qt6a5m1mru0nibvi40qq",
+		"title": "Shutter Lantern — Diffuse",
+		"description": "The middle stop spreads a broad wash of light. It lights the room, but shallow specimen marks need grazing light. Turn the lever to the final stop.",
+		"keywords": "Abandoned Mine Survey Chamber",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"k5147z9hc4iho7d17mydb89g"
+			],
+			"effect": {
+				"artworkUid": "tex9hge17ppjdiqwpirnxynn",
+				"color": "#FFD48A",
+				"scale": 2,
+				"intensity": 0.38,
+				"blend": "screen"
+			}
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "que022k9cu837u0cccm6eyoo",
+				"title": "Narrow The Beam",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ox81qt6a5m1mru0nibvi40qq"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ont7kv5pa9sso7fiaj9gccgb",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

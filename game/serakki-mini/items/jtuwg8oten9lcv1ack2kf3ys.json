@@ -3,12 +3,12 @@
 	"item": {
 		"uid": "jtuwg8oten9lcv1ack2kf3ys",
 		"title": "Drained Archive Basin",
-		"description": "The old basin is drained. Its buried survey slab is on the walkway; refill the bucket upstairs and rinse the silt away.",
+		"description": "The bronze handle is fitted and the sluice is open. The basin has drained, leaving its buried survey slab on the walkway. Refill the bucket at the pump upstairs to rinse the slab.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"x0ny6iapb1jn7b3oiwf9i47b"
+				"rth4e2at51uh1p3g9bwxs3iv"
 			]
 		},
 		"maxQueueSize": 1,

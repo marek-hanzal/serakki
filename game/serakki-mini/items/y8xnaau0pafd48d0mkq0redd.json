@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "y8xnaau0pafd48d0mkq0redd",
-		"title": "Cistern Inlet",
-		"description": "A shallow inlet fed by the reservoir. An empty vessel can scoop water here.",
+		"title": "Shallow Puddle",
+		"description": "A thin puddle of clear water on the stone floor. Too shallow to scoop with a bucket.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

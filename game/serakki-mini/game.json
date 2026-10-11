@@ -1065,6 +1065,11 @@
 					"x": 9,
 					"y": 6,
 					"itemUid": "ofiopzamy807chyms36er1in"
+				},
+				{
+					"x": 5,
+					"y": 3,
+					"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
 				}
 			],
 			"uid": "f9myjv2l7gs3e8u7bzdp7yfq",
@@ -1840,6 +1845,16 @@
 					"x": 4,
 					"y": 0,
 					"itemUid": "tc25avmjbrjip5zjokygx8k4"
+				},
+				{
+					"x": 4,
+					"y": 2,
+					"itemUid": "feqctfdabkhffi5kl4whr1pv"
+				},
+				{
+					"x": 6,
+					"y": 2,
+					"itemUid": "dl4o22gwdx9x8w1p272zk262"
 				}
 			],
 			"uid": "rn7q1m49x8rf8z8gvpr32ugf",
@@ -2933,11 +2948,6 @@
 					"itemUid": "sw3mzrix6hutszu2hgvioo62"
 				},
 				{
-					"x": 2,
-					"y": 3,
-					"itemUid": "djk61p51hmr1p93h07wb6968"
-				},
-				{
 					"x": 8,
 					"y": 2,
 					"itemUid": "xdkwo6h8jngckdjface2ut3p"
@@ -2948,14 +2958,9 @@
 					"itemUid": "ci5ksjwmemsprkjymxpshcpp"
 				},
 				{
-					"x": 6,
-					"y": 5,
-					"itemUid": "v47d89qazawx42lx2guuf4mi"
-				},
-				{
 					"x": 3,
 					"y": 0,
-					"itemUid": "nd5otcl5eix5knznicuq48fg"
+					"itemUid": "yyslxpmdcwfd7y9kx36tqets"
 				},
 				{
 					"x": 7,
@@ -3036,6 +3041,21 @@
 					"x": 0,
 					"y": 6,
 					"itemUid": "hbowgom6v4t7ihrbvf9cnal3"
+				},
+				{
+					"x": 6,
+					"y": 5,
+					"itemUid": "kh57dkzdwp8ma946b3xjcz47"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "oevbu0b1hnmrvvosuvi84zjb"
+				},
+				{
+					"x": 2,
+					"y": 3,
+					"itemUid": "rayixo9xp0iw60h90b4adlos"
 				}
 			],
 			"uid": "xyaz1myv0nnjb64df59entsy",
@@ -3154,6 +3174,41 @@
 					"x": 4,
 					"y": 5,
 					"itemUid": "qpr41wffbarfjsawz58wvmge"
+				},
+				{
+					"x": 5,
+					"y": 0,
+					"itemUid": "ky84mfoh84r6m0xp23hu6shu"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "ixiqyhsosl0ylii3ghqsvd97"
+				},
+				{
+					"x": 7,
+					"y": 1,
+					"itemUid": "tx35xndd2lzxk5f1p3l4a5r6"
+				},
+				{
+					"x": 3,
+					"y": 3,
+					"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
+				},
+				{
+					"x": 4,
+					"y": 2,
+					"itemUid": "p6q15wrnq6xhioq021b0sy9t"
+				},
+				{
+					"x": 5,
+					"y": 2,
+					"itemUid": "adl1gsqvtyvbiz2a7751ipxk"
+				},
+				{
+					"x": 6,
+					"y": 2,
+					"itemUid": "j1r3ltqp4hpq3gbazgrydnks"
 				}
 			],
 			"uid": "jjh3ldv6bcwu5chp36lkee8c",
@@ -3531,10 +3586,459 @@
 					"x": 8,
 					"y": 4,
 					"itemUid": "vw49h29jljsmh7cdl6n0um76"
+				},
+				{
+					"x": 8,
+					"y": 2,
+					"itemUid": "yjldbs3rmls7dm0zc22qg0tl"
 				}
 			],
 			"uid": "l3y9r2cky10eu8ghgt321fr9",
 			"title": "Ending — A Place by the Fire"
+		},
+		{
+			"width": 11,
+			"height": 7,
+			"board": [
+				{
+					"x": 0,
+					"y": 3,
+					"itemUid": "rb6yvju8vup4imbijqx3i9o7"
+				},
+				{
+					"x": 10,
+					"y": 3,
+					"itemUid": "my0wlzwwkva8v7gpqraeho0e"
+				},
+				{
+					"x": 5,
+					"y": 3,
+					"itemUid": "v6ojyhhtmnsyfrm3sgfaqt4s"
+				},
+				{
+					"x": 2,
+					"y": 2,
+					"itemUid": "l7f000xtspxnpk1803cr2sux"
+				},
+				{
+					"x": 1,
+					"y": 1,
+					"itemUid": "uvhd7fcy88z4cz9gaqumcpy8"
+				},
+				{
+					"x": 9,
+					"y": 5,
+					"itemUid": "d82w2l15gb9w024p49n6rjj5"
+				},
+				{
+					"x": 9,
+					"y": 1,
+					"itemUid": "ne8z2hi76dvd6j772g2qdu27"
+				},
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 1,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 2,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 5,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 10,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 0,
+					"y": 1,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 10,
+					"y": 1,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 10,
+					"y": 2,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 10,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 0,
+					"y": 5,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 0,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 3,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 4,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 5,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 8,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 9,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 10,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 3,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 5,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 7,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 1,
+					"y": 5,
+					"itemUid": "g34fblkvx5clezq0dpisumnv"
+				},
+				{
+					"x": 1,
+					"y": 6,
+					"itemUid": "g34fblkvx5clezq0dpisumnv"
+				},
+				{
+					"x": 2,
+					"y": 6,
+					"itemUid": "g34fblkvx5clezq0dpisumnv"
+				}
+			],
+			"uid": "j5xzxdbejcqhmuplh51ooh7q",
+			"title": "Abandoned Mine — Survey Chamber"
+		},
+		{
+			"width": 11,
+			"height": 7,
+			"board": [
+				{
+					"x": 0,
+					"y": 3,
+					"itemUid": "rb6yvju8vup4imbijqx3i9o7"
+				},
+				{
+					"x": 10,
+					"y": 3,
+					"itemUid": "my0wlzwwkva8v7gpqraeho0e"
+				},
+				{
+					"x": 5,
+					"y": 3,
+					"itemUid": "ea5q4tflq5cg70jioodog140"
+				},
+				{
+					"x": 2,
+					"y": 2,
+					"itemUid": "l7f000xtspxnpk1803cr2sux"
+				},
+				{
+					"x": 1,
+					"y": 1,
+					"itemUid": "uvhd7fcy88z4cz9gaqumcpy8"
+				},
+				{
+					"x": 9,
+					"y": 5,
+					"itemUid": "d82w2l15gb9w024p49n6rjj5"
+				},
+				{
+					"x": 9,
+					"y": 1,
+					"itemUid": "ne8z2hi76dvd6j772g2qdu27"
+				},
+				{
+					"x": 0,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 1,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 2,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 5,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 6,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 7,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 10,
+					"y": 0,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 0,
+					"y": 1,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 10,
+					"y": 1,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 10,
+					"y": 2,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 10,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 0,
+					"y": 5,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 0,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 3,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 4,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 5,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 8,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 9,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 10,
+					"y": 6,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 3,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 5,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 7,
+					"y": 4,
+					"itemUid": "th8e4dadhylsq9b8irs4j6rv"
+				},
+				{
+					"x": 1,
+					"y": 5,
+					"itemUid": "g34fblkvx5clezq0dpisumnv"
+				},
+				{
+					"x": 1,
+					"y": 6,
+					"itemUid": "g34fblkvx5clezq0dpisumnv"
+				},
+				{
+					"x": 2,
+					"y": 6,
+					"itemUid": "g34fblkvx5clezq0dpisumnv"
+				}
+			],
+			"uid": "de7a775b6r5o488x0elitkug",
+			"title": "Abandoned Mine — Sooty Survey Chamber"
+		},
+		{
+			"width": 11,
+			"height": 7,
+			"board": [
+				{
+					"x": 5,
+					"y": 3,
+					"itemUid": "kyp9usamqq2rmwqboium41je"
+				},
+				{
+					"x": 8,
+					"y": 3,
+					"itemUid": "oml105suncv0qkcveiddu6fb"
+				},
+				{
+					"x": 2,
+					"y": 1,
+					"itemUid": "pz24h2xjelsaayvwauha3bsq"
+				},
+				{
+					"x": 3,
+					"y": 1,
+					"itemUid": "pnnmvoacojy2a5z31fz4m13u"
+				},
+				{
+					"x": 4,
+					"y": 1,
+					"itemUid": "jitv527kiwjyym0f8tzsnka1"
+				},
+				{
+					"x": 5,
+					"y": 1,
+					"itemUid": "wyhrb29r7pxsu51zeowewzwk"
+				},
+				{
+					"x": 6,
+					"y": 1,
+					"itemUid": "nmmog6sedrrbe3xdkuuxh5uk"
+				},
+				{
+					"x": 7,
+					"y": 1,
+					"itemUid": "u396cnpqxs1xe01j2mbmbkuk"
+				},
+				{
+					"x": 8,
+					"y": 1,
+					"itemUid": "y1gx6ltz9l1yxx0r7git8z74"
+				},
+				{
+					"x": 4,
+					"y": 5,
+					"itemUid": "otjpdkdjtej8seuwp74npy7b"
+				},
+				{
+					"x": 6,
+					"y": 5,
+					"itemUid": "dg4vygy4tv28a946htvjr7hp"
+				},
+				{
+					"x": 2,
+					"y": 4,
+					"itemUid": "la7ai7nm3j7rq98as7tsc73p"
+				},
+				{
+					"x": 3,
+					"y": 4,
+					"itemUid": "judstktjxv01b1qwipsfb2qh"
+				},
+				{
+					"x": 4,
+					"y": 4,
+					"itemUid": "judstktjxv01b1qwipsfb2qh"
+				},
+				{
+					"x": 5,
+					"y": 4,
+					"itemUid": "judstktjxv01b1qwipsfb2qh"
+				},
+				{
+					"x": 6,
+					"y": 4,
+					"itemUid": "judstktjxv01b1qwipsfb2qh"
+				},
+				{
+					"x": 7,
+					"y": 4,
+					"itemUid": "eqpo9l6c8ggn99o5tjtqnv2u"
+				},
+				{
+					"x": 3,
+					"y": 6,
+					"itemUid": "s4n4tboxtt4bjm5auph1geyl"
+				},
+				{
+					"x": 5,
+					"y": 6,
+					"itemUid": "tqfud39hqf3715rjfw7ihmch"
+				},
+				{
+					"x": 7,
+					"y": 6,
+					"itemUid": "z067jnpufdf5whedbjjkwabb"
+				}
+			],
+			"uid": "uea5g8c965ndeh8lthed0h1q",
+			"title": "Test — Homeward Bridge"
 		}
 	],
 	"start": {
@@ -3619,6 +4123,14 @@
 			{
 				"space": 71,
 				"templateUid": "bvseyllzwz16qmiq5sol9nak"
+			},
+			{
+				"space": 32,
+				"templateUid": "j5xzxdbejcqhmuplh51ooh7q"
+			},
+			{
+				"space": 90,
+				"templateUid": "l3y9r2cky10eu8ghgt321fr9"
 			}
 		]
 	}

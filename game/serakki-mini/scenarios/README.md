@@ -1,11 +1,14 @@
 # Vývojové snapshoty Boardu
 
+`bridge-construction.commands.jsonl` je samostatná reference příkazů pro MCP `board_command`, nikoli vstup loaderu níže. Připraví testovací dílnu stavby lávky ve Space 1 a čistou závěrečnou mýtinu; nahrazuje jejich živý obsah. Aktuální pohled nemění — k přepnutí do Space 1 lze spustit návratovou lávku na mýtině, jejíž živé ID se přečte přes `instances`. Testovací Template není součástí běžného startu hry.
+
 Spouštěj přes `argc mini-scenario <název> --reset` s otevřenou Serakki Mini a zapnutým lokálním MCP:
 
 - `gallery` — dokončená galerie.
 - `observatory` — galerie a observatoř.
 - `shrine-living` — předchozí postup a živá zahradní větev.
 - `shrine-fire` — předchozí postup a ohnivá zahradní větev.
+- `cistern` — živá zahradní větev a dokončená cisterna; tabulka, token, kyblík a sklenice v hubu.
 
 Každý JSONL je samostatný koncový stav. První řádek určuje scénář, hlavičky `space` rozměr a následující `spawn_item` řádky obsah Boardu. `backpack` označuje nově vytvořený vlastněný Space skutečného batohu; není to pevné runtime ID. Místnosti neuvedené ve snapshotu zůstanou v aktuálním výchozím stavu projektu.
 

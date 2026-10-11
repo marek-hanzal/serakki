@@ -1,11 +1,10 @@
 {
-	"content": "# Serakki Mini — Ruined Observatory\n\nOptická hádanka o obráceném obrazu. Zrcadlová cesta a přenosná čočková zkratka představují dva způsoby uvažování, ne správnou a špatnou volbu. Odměnou je astronomův kompas a stopa k dalšímu průzkumu.\n\n## Krátký návod\n\nOsadit teleskop nalezenou čočkou a pozorovat oblohu. S obrácenou mapou a vrácenou čočkou pokračovat odhalenými schody do archivu. Mapu opravit pomocí zrcadla osazeného čočkou, nebo čočku přiložit přímo k mapě. Správně orientovanou mapou otevřít nebeský kabinet.\n\n## Koncept a důvody rozhodnutí\n\n- Obě řešení mají stejnou hodnotu. Zkratka nemá hráče trestat za důvtip ani za vynechání části vybavení.\n- Průzkum má zanechat trvalý objev, nikoli obnovitelnou zásobárnu odměn. Obnova přístupu proto nesmí znamenat vymazání hráčova pokroku.\n- Čočka představuje užitečný nástroj; její význam nemá skončit jedním správným úkonem.\n- Mapa připnutá na kabinetu je záznam objevu. Fragment je oddělený dochovaný kus průzkumu, ne další kopie celé mapy. Vtip na rubu obrácené mapy: astronomův seznam tří koláčů a jedné lžíce.\n- Širší dílna a kompaktní archiv mají vlastní astronomickou dlažbu a různorodé kouty; volný střed patří práci s optikou. Přenositelné rekvizity dotvářejí místo, aniž by každá musela být dalším strojem.\n- Hvězdný prach dává důvod vracet se i po vyřešení hádanky. Je to běžná obnovitelná surovina, oddělená od jednorázového průzkumného nálezu. Sklenice je vratný obal pro suché zásoby, nikoli další spotřební surovina.\n- Rekvizity mají dotvářet starou observatoř, ne slibovat další opravitelné stroje. Odpad má mít fyzický důvod a další využití; optická hádanka sama nepotřebuje umělé střepy.\n\n## Otevřené návrhy — neimplementováno\n\n- Archivní a polní profil nálezu jako trvalejší význam volby řešení. Konkrétní využití zůstává otevřené; staré recepty na pile nejsou závazný plán.\n- Starý dřevěný zajišťovací klín z kabinetu jako využitelný drobný nález, ne samoúčelný odpad.\n- Pokud přibude ničení či obchodování s klíčovými rekvizitami, rozhodnout o záchraně rozehraného puzzle.",
+	"content": "# Serakki Mini — Ruined Observatory\n\nOptická hádanka o obráceném obrazu. Odměnou je astronomův kompas a token objevu pro další průzkum.\n\n## Krátký návod\n\nOsadit teleskop nalezenou čočkou a pozorovat oblohu. S obrácenou mapou a vrácenou čočkou pokračovat odhalenými schody do archivu. Mapu opravit pomocí zrcadla osazeného čočkou. Správně orientovanou mapu uložit do nebeského kabinetu; token předat archeologovi pro odhalení svatyně.\n\n## Koncept a důvody rozhodnutí\n\n- Průzkum má zanechat trvalý objev, nikoli obnovitelnou zásobárnu odměn. Obnova přístupu proto nesmí znamenat vymazání hráčova pokroku.\n- Čočka představuje užitečný nástroj; její význam nemá skončit jedním správným úkonem.\n- Mapa zůstává uložená v archivu; pokračování stojí na tokenu objevu, ne na další kopii mapy. Vtip na rubu obrácené mapy: astronomův seznam tří koláčů a jedné lžíce.\n- Širší dílna a kompaktní archiv mají vlastní astronomickou dlažbu a různorodé kouty; volný střed patří práci s optikou. Přenositelné rekvizity dotvářejí místo, aniž by každá musela být dalším strojem.\n- Hvězdný prach dává důvod vracet se i po vyřešení hádanky. Je to běžná obnovitelná surovina, oddělená od jednorázového průzkumného nálezu. Sklenice je vratný obal pro suché zásoby, nikoli další spotřební surovina.\n- Rekvizity mají dotvářet starou observatoř, ne slibovat další opravitelné stroje. Odpad má mít fyzický důvod a další využití; optická hádanka sama nepotřebuje umělé střepy.\n\n## Otevřené návrhy — neimplementováno\n\n- Starý dřevěný zajišťovací klín z kabinetu jako využitelný drobný nález, ne samoúčelný odpad.\n- Pokud přibude ničení či obchodování s klíčovými rekvizitami, rozhodnout o záchraně rozehraného puzzle.",
 	"itemUids": [
 		"pajqk8h3a7ormf8no4dnie3d",
 		"x275aan79uwga3rdknvyo044",
 		"ldx2konnq24dppoa4ky20nyv",
 		"dqtrtx2cbjqub56fwnxwx4uw",
-		"cmi9xu6fuz8758zl3rc9oh2f",
 		"m6f56wseybyspabohn8tqad1",
 		"pfndyvwhrd8aedrrbhxinnld",
 		"z7zxei0oj4bfh3tpyynav04g",
@@ -29,7 +28,8 @@
 		"bn7yyx7d7jvcj92scsy1hn0d",
 		"oml105suncv0qkcveiddu6fb",
 		"b88woxvg58br51516vpv29mr",
-		"fdrkk4mp7gvdh2zvj3f5v2ha"
+		"fdrkk4mp7gvdh2zvj3f5v2ha",
+		"pnnmvoacojy2a5z31fz4m13u"
 	],
 	"resourceUids": [
 		"z5r0dii13tqm1r2jssc8avlc",
@@ -55,5 +55,5 @@
 		"usa46g3kfmp2bs88ml4m1ao9"
 	],
 	"createdAtMs": 1791303532059,
-	"updatedAtMs": 1791559793587
+	"updatedAtMs": 1791713111657
 }

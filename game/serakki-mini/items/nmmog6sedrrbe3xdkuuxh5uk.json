@@ -1,0 +1,57 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "nmmog6sedrrbe3xdkuuxh5uk",
+		"title": "Mine Insight Token",
+		"description": "An amber and bronze record of a careful mine survey. Take it to the Archaeologist to trace the Forgotten Library; the token stays with you.\n\nPlace this token into the fifth socket of the Homeward Bridge. It remains there; a small keepsake of this journey will await you by the fire.",
+		"keywords": "Abandoned Mine survey token reward",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ptnqiqjidp35ho8dp7k8l2uy"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "msxm1bdc866rv731ifgwbe2z"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "fvhsxc1kh39b8vkm1n9mps5w",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 90,
+										"rules": [],
+										"position": {
+											"x": 6,
+											"y": 2
+										}
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "q5jl4ha0fcinio79j5jf8a73"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

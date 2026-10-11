@@ -11,6 +11,17 @@
 				"wykxxh2xwomfvm99e3ua1azv"
 			]
 		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "yzpqaz5h9k6ccp9gctkc1u7k"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "txy7ywjcgweofad0hp80cbxi"
+			}
+		],
 		"maxQueueSize": 1,
 		"lines": []
 	}

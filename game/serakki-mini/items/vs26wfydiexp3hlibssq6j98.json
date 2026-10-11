@@ -3,12 +3,12 @@
 	"item": {
 		"uid": "vs26wfydiexp3hlibssq6j98",
 		"title": "Timber Brace",
-		"description": "A short fitted prop. Drag it onto the cracked support or unsupported seam. One plank makes two; take the spare through the first repaired passage.",
+		"description": "A fitted timber prop. Drag it onto the cracked support or the unstable blocked passage. One plank makes one brace; prepare another before heading into the gallery.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"y3aew2l2wokj1ihz6nh2hohn"
+				"flk5s0wy7udo3h5elpawc6pv"
 			]
 		},
 		"merge": [

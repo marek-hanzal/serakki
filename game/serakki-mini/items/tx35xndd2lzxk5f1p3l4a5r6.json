@@ -636,16 +636,6 @@
 								"outcome": [
 									{
 										"type": "item",
-										"itemUid": "oju5flryf8acnzh1kla3b99r",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									},
-									{
-										"type": "item",
 										"itemUid": "la7ai7nm3j7rq98as7tsc73p",
 										"quantity": {
 											"min": 1,
@@ -660,7 +650,7 @@
 					}
 				],
 				"effect": "replace",
-				"result": "my0wlzwwkva8v7gpqraeho0e"
+				"result": "a01wofeit7lhakui263th35y"
 			},
 			{
 				"target": {

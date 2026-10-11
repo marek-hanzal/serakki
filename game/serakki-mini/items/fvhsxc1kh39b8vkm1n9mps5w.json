@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "fvhsxc1kh39b8vkm1n9mps5w",
+		"title": "An Old Fossil By The Fire",
+		"description": "The small fossil has waited a very long time. It seems content to wait a little longer in company.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 0.6,
+			"default": [
+				"ptnqiqjidp35ho8dp7k8l2uy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

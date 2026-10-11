@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "s4n4tboxtt4bjm5auph1geyl",
+		"title": "Gold Ingot",
+		"description": "Gold smelted from ore. A little weight for the bridge's warm metal fittings.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 0.7,
+			"default": [
+				"pxl98o4fwl7tj1wa3xlb0rkz"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

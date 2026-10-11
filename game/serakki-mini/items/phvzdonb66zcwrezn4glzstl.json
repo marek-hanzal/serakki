@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "phvzdonb66zcwrezn4glzstl",
 		"title": "Pithead Shift Notice",
-		"description": "## At the Pithead\n\nThe rock has waited this long. It can wait while you check the timber.\n\nThe carpenter’s bench is clear enough for a careful repair. Keep a little space beside it for whatever comes out of the work.\n\nIf you find a lunchbox, someone meant to come back before the bread went hard.",
+		"description": "## At the Pithead\n\nThe rock has waited this long. It can wait while you check the timber.\n\nStrike Flint And Steel against the cold lamp rack. In its light you can see the supply cart in the siding; only then is the winch safe to work. Unload the timber at the carpenter’s workbench, and keep the strange stone slab for the stoneworker’s workbench inside.\n\nIf you find a lunchbox, someone meant to come back before the bread went hard.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

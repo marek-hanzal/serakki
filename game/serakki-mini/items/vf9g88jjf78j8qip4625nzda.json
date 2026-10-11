@@ -2,14 +2,13 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "vf9g88jjf78j8qip4625nzda",
-		"title": "Braced Ore Seam",
-		"description": "The timber now carries the weight. Use a Pickaxe to lift the loose rock once. There is something curled inside the seam.",
+		"title": "Braced Blocked Passage",
+		"description": "The diagonal brace carries the roof. Break the loose boulders with a Pickaxe, or set an assembled Dynamite charge. Blasting is quick, but may shake soot into the chamber beyond.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"ghbtity0ntp7ugbxoutfk0hg",
-				"rb6fwmlkfg6ny27zpqrhqp3e"
+				"l8lmxq6d93uj9o2e3w3kc32p"
 			]
 		},
 		"maxQueueSize": 1,

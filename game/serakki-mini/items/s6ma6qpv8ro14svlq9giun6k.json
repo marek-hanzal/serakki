@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "s6ma6qpv8ro14svlq9giun6k",
 		"title": "Lower Sump Notice",
-		"description": "## Lower Sump\n\nIf you have brought the bucket down, keep it handy. The stoppered jar is easier to reach when it is not resting on the bottom. The lower sluice is missing its handle. There may still be something beneath all that silt. The maintenance stair returns to the courtyard.\n\nPlease wipe your feet before sitting.",
+		"description": "## Lower Sump\n\nPour water into the small sump to bring the stoppered jar within reach, then lift it out and open it by hand. The lower sluice is missing its handle. There may still be something beneath all that silt. Keep the bucket for washing whatever turns up. The maintenance stair returns to the courtyard.\n\nPlease wipe your feet before sitting.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

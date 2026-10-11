@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "eqpo9l6c8ggn99o5tjtqnv2u",
+		"title": "Mica Flakes",
+		"description": "Thin, silvery mineral sheets sorted from mine tailings. Their layered surfaces scatter lamplight.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 0.65,
+			"default": [
+				"a0xoxra049nx01pkp33m09z0"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

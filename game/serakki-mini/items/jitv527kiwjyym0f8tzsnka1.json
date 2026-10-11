@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "jitv527kiwjyym0f8tzsnka1",
 		"title": "Blooming Garden Token",
-		"description": "A small flowering token found beside the heart. The garden remembers the care you brought into it.",
+		"description": "A small flowering token found beside the heart. The garden remembers the care you brought into it. Bring it to the Archaeologist to uncover the Sunken Cistern. The token stays with you and can restore its entrance later.\n\nPlace this token into the third socket of the Homeward Bridge. It remains there; a small keepsake of this journey will await you by the fire.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -11,6 +11,45 @@
 				"pi1hibdad3ay8o6hvd7dmg18"
 			]
 		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "rvbl9iyskluwif6mea5iwaai"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "jeoymwbs6ad6i73fgbnfvzup",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 90,
+										"rules": [],
+										"position": {
+											"x": 1,
+											"y": 3
+										}
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "jshx26bix2w3b1l4x6ymsp4q"
+			}
+		],
 		"maxQueueSize": 1,
 		"lines": []
 	}

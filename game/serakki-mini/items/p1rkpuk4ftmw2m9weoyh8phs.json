@@ -1,0 +1,103 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "p1rkpuk4ftmw2m9weoyh8phs",
+		"title": "Homeward Bridge — Marble Facing",
+		"description": "Raise the wings with one Marble Block and one portion of Mica Flakes. The thin mineral sheets will catch the light between the pale stones.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ynyayr89p6xmgo1pfl7pdmk9"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "j7n7tzzvmjpnm5m9etb37u4n",
+				"title": "Raise The Wings",
+				"artwork": "g2eufif8wtezyl9d6soxxhgz",
+				"description": "Raise the wings with one Marble Block and one portion of Mica Flakes. The thin mineral sheets will catch the light between the pale stones.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "judstktjxv01b1qwipsfb2qh"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "eqpo9l6c8ggn99o5tjtqnv2u"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "p1rkpuk4ftmw2m9weoyh8phs"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "wsluop7fcwsx5dlqt3b9ag5c",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

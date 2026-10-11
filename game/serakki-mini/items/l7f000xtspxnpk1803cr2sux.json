@@ -1,0 +1,72 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "l7f000xtspxnpk1803cr2sux",
+		"title": "Shutter Lantern — Closed",
+		"description": "Three brass stops set the shutter: closed, diffuse, narrow. Turn the lever to change the light. The brass rays on the Survey Desk suggest where to place it.",
+		"keywords": "Abandoned Mine Survey Chamber",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"scj7rhizw3h4tpulc8sp4gpx"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "vgueki5zgf863v0kpbgdv04i",
+				"title": "Open The Shutter",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "l7f000xtspxnpk1803cr2sux"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ox81qt6a5m1mru0nibvi40qq",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

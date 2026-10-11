@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "a01wofeit7lhakui263th35y",
+		"title": "Passage To The Survey Chamber",
+		"description": "The boulders are cleared and the brace holds. Continue to the Survey Chamber. Drag the recovered trilobite and equipment onto the opening to send them through first.",
+		"keywords": "Abandoned Mine Survey Chamber",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"smkzpwt0cadonptz6o1hbc4c"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 32,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "mqgcvosooi3r25emrlsv3sdp",
+				"title": "Enter The Survey Chamber",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 32,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

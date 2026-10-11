@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "iszn1fip4o7hp3555zedw80g",
 		"title": "Archaeologist",
-		"description": "Bring recovered surveys and relics here to reveal the next forgotten place. Each three-second expedition returns its clue. Keep clues to restore missing entrances; their rooms retain everything you changed.",
+		"description": "Bring discovery tokens and recovered relics here to reveal the next forgotten place. Expeditions take three seconds. Check each survey: some records are used up, while discovery tokens stay with you.",
 		"ui": "default",
 		"artwork": {
 			"scale": 1,
@@ -101,7 +101,7 @@
 				"uid": "s3ktszyu8yfmgjrooyomsnwk",
 				"title": "Trace The Overgrown Shrine",
 				"artwork": "yaucs6ujz5h4vtwwseyaj0ws",
-				"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
+				"description": "Study the Observatory Insight Token to reveal this entrance here. The token stays with you. Restoring the entrance leads to the same preserved rooms.",
 				"trigger": "manual",
 				"weight": 1,
 				"default": false,
@@ -114,7 +114,7 @@
 						"query": {
 							"selector": {
 								"type": "item",
-								"itemUid": "cmi9xu6fuz8758zl3rc9oh2f"
+								"itemUid": "pnnmvoacojy2a5z31fz4m13u"
 							},
 							"distance": "far"
 						},
@@ -155,7 +155,7 @@
 								"query": {
 									"selector": {
 										"type": "item",
-										"itemUid": "cmi9xu6fuz8758zl3rc9oh2f"
+										"itemUid": "pnnmvoacojy2a5z31fz4m13u"
 									},
 									"distance": "far"
 								},
@@ -213,9 +213,9 @@
 			},
 			{
 				"uid": "lrl4norhxesbyg3yvx2rlwju",
-				"title": "Trace The Sunken Cistern",
+				"title": "Trace The Sunken Cistern — Blooming Token",
 				"artwork": "ybn6o91nfymlezjin6b797qm",
-				"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
+				"description": "Follow the Blooming Garden Token to reveal the Sunken Cistern. The token stays with you; a restored entrance leads to the same preserved rooms.",
 				"trigger": "manual",
 				"weight": 1,
 				"default": false,
@@ -228,7 +228,7 @@
 						"query": {
 							"selector": {
 								"type": "item",
-								"itemUid": "o90qivvswjqw64fz97uvrflr"
+								"itemUid": "jitv527kiwjyym0f8tzsnka1"
 							},
 							"distance": "far"
 						},
@@ -269,7 +269,7 @@
 								"query": {
 									"selector": {
 										"type": "item",
-										"itemUid": "o90qivvswjqw64fz97uvrflr"
+										"itemUid": "jitv527kiwjyym0f8tzsnka1"
 									},
 									"distance": "far"
 								},
@@ -299,7 +299,7 @@
 				"uid": "ec4zy6qusynla09ct9j876dx",
 				"title": "Trace The Abandoned Mine",
 				"artwork": "m3ykyimbh3jvodugon1cqec2",
-				"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
+				"description": "Bring the Cistern Survey Tablet and Cistern Insight Token to trace the mine. The tablet becomes part of the survey and is consumed; your token is returned.",
 				"trigger": "manual",
 				"weight": 1,
 				"default": false,
@@ -313,6 +313,21 @@
 							"selector": {
 								"type": "item",
 								"itemUid": "mc4kwaldcaollk0n6umye390"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "wyhrb29r7pxsu51zeowewzwk"
 							},
 							"distance": "far"
 						},
@@ -353,9 +368,9 @@
 								"query": {
 									"selector": {
 										"type": "item",
-										"itemUid": "mc4kwaldcaollk0n6umye390"
+										"itemUid": "wyhrb29r7pxsu51zeowewzwk"
 									},
-									"distance": "far"
+									"distance": "any"
 								},
 								"type": "exists"
 							}
@@ -381,9 +396,9 @@
 			},
 			{
 				"uid": "jbu4vxagglsupgx2gpw3f8o0",
-				"title": "Trace The Forgotten Library",
+				"title": "Trace The Forgotten Library — Mine Token",
 				"artwork": "cx5lypa71so27xu8k9xgi6l8",
-				"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
+				"description": "Study the Mine Insight Token to trace the Forgotten Library. Your token is returned; restoring the entrance preserves the same rooms.",
 				"trigger": "manual",
 				"weight": 1,
 				"default": false,
@@ -396,7 +411,7 @@
 						"query": {
 							"selector": {
 								"type": "item",
-								"itemUid": "rqusx3k88yb2z1ta63fjsu6v"
+								"itemUid": "nmmog6sedrrbe3xdkuuxh5uk"
 							},
 							"distance": "far"
 						},
@@ -437,7 +452,7 @@
 								"query": {
 									"selector": {
 										"type": "item",
-										"itemUid": "rqusx3k88yb2z1ta63fjsu6v"
+										"itemUid": "nmmog6sedrrbe3xdkuuxh5uk"
 									},
 									"distance": "far"
 								},
@@ -537,6 +552,174 @@
 									"selector": {
 										"type": "item",
 										"itemUid": "njlpjy4rrbdxi07ersu508b0"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					}
+				]
+			},
+			{
+				"uid": "aol060paqx8sdalne4ovsl1g",
+				"title": "Trace The Sunken Cistern — Scorched Token",
+				"artwork": "ybn6o91nfymlezjin6b797qm",
+				"description": "Follow the Scorched Garden Token to reveal the Sunken Cistern. The token stays with you; a restored entrance leads to the same preserved rooms.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "otjpdkdjtej8seuwp74npy7b"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kqvmlurf1rvr5s476uwa1jma",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "otjpdkdjtej8seuwp74npy7b"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "kqvmlurf1rvr5s476uwa1jma"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					}
+				]
+			},
+			{
+				"uid": "yemzpt1ph6xmf167909kfmwt",
+				"title": "Trace The Forgotten Library — Sooty Mine Token",
+				"artwork": "cx5lypa71so27xu8k9xgi6l8",
+				"description": "The sooty record still points to the Forgotten Library. Your token is returned; restoring the entrance preserves the same rooms.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "dg4vygy4tv28a946htvjr7hp"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xpyhxvuzl9qydi2aebpnldw8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "dg4vygy4tv28a946htvjr7hp"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "xpyhxvuzl9qydi2aebpnldw8"
 									},
 									"distance": "far"
 								},

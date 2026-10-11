@@ -1,5 +1,5 @@
 {
-	"content": "# Sunken Cistern — zatopená cisterna\n\nVoda má tři účely: uvolnit suché, zvednout uzavřené a odhalit pohřbené. Vratné vědro propojuje celý dungeon; fyzický sediment dává čištění hmotný následek.\n\n## Jak projít cisternou\n\n1. Naplň vědro u přítoku a dvakrát propláchni zanesený kanál. Mezi nalitími je potřeba vodu doplnit. Vyčištěný kanál otevře cestu k nádobě.\n2. Naplněným vědrem zvedni zazátkovanou nádobu a prázdným ji vylov. Získáš ventilovou rukojeť. Hravá zkratka: prázdným vědrem rovnou klepni na potopenou nádobu, navzdory varování na ceduli.\n3. Rukojetí uvolni spodní ventil. Z vypuštěné nádrže získáš špinavou průzkumnou tabulku.\n4. Tabulku opláchni plným vědrem; vodu lze znovu doplnit v první komnatě. Čistou tabulku a vedlejší nálezy odnes schodištěm do domoviny.\n\nCisternu archeolog odkrývá podle Shrine Root Inscription. Čistá tabulka jej nasměruje k Abandoned Mine.\n\n## Rozhodnutí a důsledky\n\nOpatrné vyplavení i drzé klepnutí vedou ke stejnému povinnému nálezu: zkratka má odměnit nápad, nikoli trestat další postup.\n\nClay je skutečný sediment, který hráč může odnést, ne abstraktní ukazatel znečištění. Vědro zůstává opakovaně použitelné, aby experimentování nevyžadovalo další zásobu nástrojů.\n\n## Riziko ztráty a recovery\n\nZtráta všech věder zastaví vodní postup; stačí vrátit prázdné. Ztracenou rukojeť je potřeba nahradit pouze před uvolněním ventilu. Při ztrátě tabulky před odkrytím dolu případně vracet čistou: opakovaný oplach špinavé náhrady by vyráběl další suroviny. Přenesení věci jinam ani její správná spotřeba nejsou ztráta. Globální recovery řeší Root.\n\nVýprava rozlišuje vodárenskou dílnu a zarostlou klidnější nádrž. Rekvizity se mezi nimi neopakují, aby každá komnata měla vlastní charakter; dlažba tvoří výklenky kolem volného pracovního prostoru.\n\n## Otevřené návrhy — nezapojené\n\n- Opatrná cesta by mohla zachránit funkční pumpu pro přípravu vody v domovině, klepnutí zaseknutou pumpu vyžadující drobnou opravu. Smyslem je logistický následek volby; povinný nález musí zůstat dostupný oběma cestami. Recept a přínos zatím nejsou rozhodnuté.",
+	"content": "# Sunken Cistern — zatopená cisterna\n\nDvě komnaty propojuje práce s vodou: uvolnit suché, zvednout uzavřené a odhalit pohřbené. Vratné vědro podporuje experimentování; odnesitelný sediment dává čištění hmotný následek. Vodárenská dílna a zarostlá klidnější nádrž mají odlišné rekvizity a charakter.\n\n## Rozhodnutí\n\n- Voda dózu pouze vyplaví. Průhledné sklo ukazuje uloženou bronzovou rukojeť; její získání vysvětluje ruční vyzvednutí a otevření dózy. Samostatný Dirty Glass Jar využívá společný předmět a jeho existující čištění.\n- Naplněná jímka po vyzvednutí dózy nemá sklenici. Nabírání a vracení vody je drobná vratná interakce bez dalších odměn.\n- Cistern Insight Token potvrzuje vyřešení cisterny. Odkrytí Abandoned Mine dál potřebuje čistou tabulku i token; tabulka se odevzdá do průzkumu, token zůstává. Globální progression a recovery vlastní Root.\n- Starý mosazný klínek je vedlejší nález z údržbářské zásoby v patce pumpy, oddělený od hlavní hádanky. Oplach starých podložek vodou má fyzický zdroj i opakovatelný ruční vstup; nevzniká automatický odpad a ztráta klínku neznamená nevratný softlock.\n- Klínek později umožní přesné usazení kamenné části finální stavby. Cisternou zatím není zapojen žádný portálový hook. Mosazné podložky rozšiřují řemeslný kontext; existující dřevěný klínek na dodacím listu a dřevěná oprava úniku zůstávají beze změn.",
 	"itemUids": [
 		"kqvmlurf1rvr5s476uwa1jma",
 		"np2t7p9gytmwfdw0hn4kow2u",
@@ -31,7 +31,16 @@
 		"u1had6m7teq0p7ihszbrgo3p",
 		"h8tdidx6jsaxmvbavgeyh69k",
 		"jhjyhjp683mdjneoih9yvxme",
-		"ua2cxrewvf6ac80l94c2r1gp"
+		"ua2cxrewvf6ac80l94c2r1gp",
+		"jitv527kiwjyym0f8tzsnka1",
+		"otjpdkdjtej8seuwp74npy7b",
+		"feqctfdabkhffi5kl4whr1pv",
+		"dl4o22gwdx9x8w1p272zk262",
+		"ajzb7ihve9l95rel2mtnkpsa",
+		"sp4rvp83k4sv1pdb7tpcg40q",
+		"fw0iu1qu0lh9y5optbnj8ozg",
+		"wyhrb29r7pxsu51zeowewzwk",
+		"z067jnpufdf5whedbjjkwabb"
 	],
 	"resourceUids": [
 		"ybn6o91nfymlezjin6b797qm",
@@ -42,8 +51,6 @@
 		"ubgphvq1nfuqb5dlutq3obfm",
 		"vbvq5f9njb83gpu046vu6kxt",
 		"x0ny6iapb1jn7b3oiwf9i47b",
-		"asur7eica8ku38llfyld4fsy",
-		"v06hubbdoqz5hxheqo1dsrg3",
 		"ks9kwxlpoeic2fhiwpx2ft01",
 		"qgy99o01ow5ddzc43vqwkguu",
 		"iu3kj2bqxgqn7bief56wjoxb",
@@ -58,8 +65,20 @@
 		"h7qsn00imqwkbnzqguhxkxrg",
 		"czouoxwe2yldg1l135kqi5xx",
 		"d1zgydy0mzhaq7ae46y0v2yn",
-		"l97itolbqdgkhoby8driguc4"
+		"l97itolbqdgkhoby8driguc4",
+		"lj7knamqqwab4z345sz9dbjl",
+		"bs72tumoq7qyxe1q09pikw5h",
+		"p7y3sryjo0oh8ta4x3f981in",
+		"y8daa7q3ku1tbzbb9ylmld45",
+		"vrja694kf0dzyyf9qmx1pxvz",
+		"kq1zcpebhgehehnus5bpaeq3",
+		"n0h1bh1cl5cb1zz1eozem5yn",
+		"rth4e2at51uh1p3g9bwxs3iv",
+		"hjh15eovvp79v2x7ez26n4sb",
+		"s05e7wpgg0cdr2lwb8yv4ewj",
+		"h69m8gpx7ohpn8980c947h0r",
+		"bl3v4yy0v67axyl7auro3rmc"
 	],
 	"createdAtMs": 1791303478610,
-	"updatedAtMs": 1791542496574
+	"updatedAtMs": 1791742047277
 }

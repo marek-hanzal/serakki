@@ -2,21 +2,20 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "sw3mzrix6hutszu2hgvioo62",
-		"title": "Carpenter's Bench",
-		"description": "The old survey drawing shows two short props cut from one plank. Bring a Hand Saw; it will be returned after the cut.",
+		"title": "Carpenter's Workbench",
+		"description": "A sturdy bench with a wooden vise and a worn cutting surface. Bring timber and a Hand Saw to cut one fitted brace; the saw is returned after the cut.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"y3aew2l2wokj1ihz6nh2hohn",
-				"buyot7enzkligykrenw8k4ts"
+				"zuz39d9pt3mpjqiu80x2whj9"
 			]
 		},
 		"maxQueueSize": 1,
 		"lines": [
 			{
 				"uid": "gbhqxm4z2c6pa2kxmeh4t3cn",
-				"title": "Cut Two Timber Braces",
+				"title": "Cut A Timber Brace",
 				"trigger": "manual",
 				"weight": 1,
 				"default": true,
@@ -67,8 +66,8 @@
 										"type": "item",
 										"itemUid": "vs26wfydiexp3hlibssq6j98",
 										"quantity": {
-											"min": 2,
-											"max": 2
+											"min": 1,
+											"max": 1
 										},
 										"placement": "drop",
 										"rules": []

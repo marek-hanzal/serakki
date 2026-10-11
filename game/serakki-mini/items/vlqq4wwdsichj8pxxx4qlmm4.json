@@ -2,17 +2,153 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "vlqq4wwdsichj8pxxx4qlmm4",
-		"title": "Fossil Preparation Table",
-		"description": "A flat stone rest for fragile finds. Place the strange slab onto it, then work with either chisel. Brush the exposed carving afterwards.",
-		"ui": "simple",
+		"title": "Stoneworker's Workbench",
+		"description": "A sturdy stone workbench for cutting, chiselling and finishing stone. Dress marble with a stone chisel, or sort mineral tailings with a feather duster. Both tools are returned. Clear stored inputs and queued work before placing a fossil slab on the worktop.",
+		"ui": "default",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"kt4b6xy0wgbv20w40so1lxod",
-				"miub8q24qt7n04h9dusp3z5m"
+				"e0j7heydz8cqb96qrjlcgkrv"
 			]
 		},
 		"maxQueueSize": 1,
-		"lines": []
+		"lines": [
+			{
+				"uid": "lqjfr7kl5pthnhmvhcze9ku7",
+				"title": "Dress A Marble Block",
+				"artwork": "q46dnmtcmkegnqp78gmk8yep",
+				"description": "Consume one piece of marble and shape it into a building block. The stone chisel is returned.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 2000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "rpt5v5x0id9eiafcpk9b6iht"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "judstktjxv01b1qwipsfb2qh",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "rgl7pi7i7oeq92t92wtiqqrf",
+				"title": "Sort Mica From Tailings",
+				"artwork": "a0xoxra049nx01pkp33m09z0",
+				"description": "Brush through one heap of mineral tailings to recover silvery mica sheets. The feather duster is returned.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 1200,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "gw5laxb4icfde62f9gaqeafe"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "p6q15wrnq6xhioq021b0sy9t"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "eqpo9l6c8ggn99o5tjtqnv2u",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
 	}
 }

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "bm083dzykqy4ybf53sasm6dr",
+		"title": "Homeward Bridge — Seven Empty Sockets",
+		"description": "The bridge is built, but its seven sockets are empty. The first is marked with three small colours: bring the Gallery Insight Token.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"yj1v0tjnrshs6nv1bv9c0dz7"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

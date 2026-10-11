@@ -1,0 +1,331 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "e899m79zn08ybhtgjavxqx3o",
+		"title": "Mine Siding — Cart Revealed",
+		"description": "Lamplight reveals a supply cart on the rails. The nearby winch can haul it out.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"zq63515g5alt2eqjdy78au6s"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 300
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "h43uolsw3b23x7tdle9q6v89",
+				"title": "Fall Into Shadow",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "e899m79zn08ybhtgjavxqx3o"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kh57dkzdwp8ma946b3xjcz47",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "nd5otcl5eix5knznicuq48fg"
+									},
+									"distance": "any"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "w4mzyjy195fve425a0oni17m"
+									},
+									"distance": "any"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "na39pxigg8gx542431gd3xyl"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "m81dys213zskx183jl5o7che",
+				"title": "Bring The Cart Into Lamplight",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "e899m79zn08ybhtgjavxqx3o"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rp4fs0afbnilwqd6njegg9qf",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "th2wgmfeysiiw1us7m501bhl",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "nd5otcl5eix5knznicuq48fg"
+									},
+									"distance": "any"
+								},
+								"type": "count",
+								"count": 0
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "w4mzyjy195fve425a0oni17m"
+									},
+									"distance": "any"
+								},
+								"type": "count",
+								"count": 0
+							}
+						],
+						"type": "disable"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "na39pxigg8gx542431gd3xyl"
+									},
+									"distance": "close"
+								},
+								"type": "count",
+								"count": 0
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "q28n2iqahy88ka3ehukzf33o",
+				"title": "Bring The Cart Out Of The Dark",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "e899m79zn08ybhtgjavxqx3o"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kyrawbzqhluy2mmwq1s3wsbs",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "th2wgmfeysiiw1us7m501bhl",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "nd5otcl5eix5knznicuq48fg"
+									},
+									"distance": "any"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "w4mzyjy195fve425a0oni17m"
+									},
+									"distance": "any"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "na39pxigg8gx542431gd3xyl"
+									},
+									"distance": "close"
+								},
+								"type": "count",
+								"count": 0
+							}
+						],
+						"type": "disable"
+					}
+				]
+			}
+		]
+	}
+}

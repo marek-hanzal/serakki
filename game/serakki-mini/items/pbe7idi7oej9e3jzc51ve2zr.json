@@ -1,0 +1,56 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "pbe7idi7oej9e3jzc51ve2zr",
+		"title": "Blast-Cleared Passage To The Survey Chamber",
+		"description": "The charge has cleared the rocks. Dust drifts into the Survey Chamber beyond. Drag the recovered trilobite and equipment onto the opening before following them.",
+		"keywords": "Abandoned Mine Survey Chamber",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"smkzpwt0cadonptz6o1hbc4c"
+			]
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 32,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "so5oxbqljacozcuqptskhbgt",
+				"title": "Enter The Survey Chamber",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 32,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

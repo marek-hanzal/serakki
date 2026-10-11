@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "la7ai7nm3j7rq98as7tsc73p",
 		"title": "Stone Block",
-		"description": "A shaped stone, ready for building.",
+		"description": "A shaped stone, ready for building. A Stone Block can set the footings of the Homeward Bridge.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -11,6 +11,17 @@
 				"kt4b6xy0wgbv20w40so1lxod"
 			]
 		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "kyp9usamqq2rmwqboium41je"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "qjo5s9gq1kwas9tv3fhlysid"
+			}
+		],
 		"maxQueueSize": 1,
 		"lines": []
 	}

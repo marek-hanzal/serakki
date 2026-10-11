@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xw8n2tooyjtyys72m7ffo7jn",
+		"title": "Homeward Bridge — Colours Remembered",
+		"description": "Colour has found its place. A star is carved into the next socket: bring the Observatory Insight Token.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"fqga3rzhq2fpy5da8z947jj1"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

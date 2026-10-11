@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "sp4rvp83k4sv1pdb7tpcg40q",
 		"title": "Dirty Glass Jar",
-		"description": "The powder is gone, but its glass jar remains. Rinse the residue in a bucket of water before refilling it.",
+		"description": "An empty glass jar with residue inside. Rinse it in a bucket of water before refilling it.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

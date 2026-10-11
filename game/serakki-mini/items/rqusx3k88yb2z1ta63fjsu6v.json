@@ -2,9 +2,9 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "rqusx3k88yb2z1ta63fjsu6v",
-		"title": "Ancient Trilobite Seal",
-		"description": "A carved trilobite wraps around an old archive mark. Take it to the Archaeologist to locate the Forgotten Library. The seal is returned after study.",
-		"keywords": "Abandoned Mine archaeology fossil reward",
+		"title": "Recovered Trilobite",
+		"description": "A carefully exposed trilobite with shallow archive incisions around its rim. Carry it through the cleared Gallery passage to the Survey Chamber and place it on the Survey Desk.",
+		"keywords": "Abandoned Mine fossil specimen archaeology",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -12,6 +12,26 @@
 				"kf7h3lzvfkw186lj4unw7zgn"
 			]
 		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "v6ojyhhtmnsyfrm3sgfaqt4s"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "ywltnwr7qskix2coyjl99pdl"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ea5q4tflq5cg70jioodog140"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "u2bk8zw1d96wkmp9x9nusao7"
+			}
+		],
 		"maxQueueSize": 1,
 		"lines": []
 	}

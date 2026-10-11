@@ -3,15 +3,91 @@
 	"item": {
 		"uid": "hhmbprkof27g0iffvy83vvnj",
 		"title": "Floating Stoppered Jar",
-		"description": "The sealed jar has risen to the rim. Catch it with the empty bucket before taking the handle it hides.",
+		"description": "The stoppered jar floats within reach at the rim. Lift it out and open it to recover the bronze valve handle.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"v06hubbdoqz5hxheqo1dsrg3"
+				"vrja694kf0dzyyf9qmx1pxvz"
 			]
 		},
+		"units": {
+			"amount": 1
+		},
 		"maxQueueSize": 1,
-		"lines": []
+		"lines": [
+			{
+				"uid": "k0drnr1wpaa3uw4heyiuxpkv",
+				"title": "Lift And Open The Jar",
+				"artwork": "ks9kwxlpoeic2fhiwpx2ft01",
+				"description": "Lift the floating jar out of the sump, remove the cork, and take out the bronze valve handle. Keep the empty jar for washing and reuse.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 1000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "hhmbprkof27g0iffvy83vvnj"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "t4o0zuhrp9fttwxrhhewie6m",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "lnuc1x4zcq8czg8z8gjuewux",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "sp4rvp83k4sv1pdb7tpcg40q",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
 	}
 }

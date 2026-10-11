@@ -1,0 +1,72 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "dl4o22gwdx9x8w1p272zk262",
+		"title": "Closed Supply Valve",
+		"description": "The supply is closed. Turn the lever to let water reach a pump on this board.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bs72tumoq7qyxe1q09pikw5h"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "hm3lzcnmy9bhpc6q2kz995qn",
+				"title": "Open The Valve",
+				"artwork": "p7y3sryjo0oh8ta4x3f981in",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "dl4o22gwdx9x8w1p272zk262"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ajzb7ihve9l95rel2mtnkpsa",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

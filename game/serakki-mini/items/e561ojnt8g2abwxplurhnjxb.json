@@ -129,6 +129,16 @@
 										},
 										"placement": "drop",
 										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "u396cnpqxs1xe01j2mbmbkuk",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
 									}
 								]
 							}

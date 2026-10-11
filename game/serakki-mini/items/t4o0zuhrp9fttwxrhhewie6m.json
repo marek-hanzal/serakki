@@ -2,13 +2,13 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "t4o0zuhrp9fttwxrhhewie6m",
-		"title": "Empty Jar Sump",
-		"description": "Someone has recovered the keeper's emergency valve handle. The sump has nothing else to give.",
+		"title": "Recovered Jar Sump",
+		"description": "The jar and valve handle have been recovered. The sump is still full of water; draw it out with an empty bucket, or pour it back later.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"jmycx5qiuukirk7i84akwqsh"
+				"kq1zcpebhgehehnus5bpaeq3"
 			]
 		},
 		"maxQueueSize": 1,

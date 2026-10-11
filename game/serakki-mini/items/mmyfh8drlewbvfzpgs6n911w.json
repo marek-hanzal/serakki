@@ -1,0 +1,88 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mmyfh8drlewbvfzpgs6n911w",
+		"title": "Survey Desk — Reading The Cracked Specimen",
+		"description": "Soot and fine cracks make the incisions harder to follow. Keep the narrow-beam lantern beside the desk for a longer, careful inspection. Moving it away pauses the inspection.",
+		"keywords": "Abandoned Mine Survey Chamber",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"dlhfcixtvu4e2gg7bdh40vvj"
+			]
+		},
+		"lifetime": {
+			"durationMs": 6000,
+			"enable": true,
+			"rules": [
+				{
+					"hint": "Place the shutter lantern beside this desk and set it to a narrow beam.",
+					"when": [
+						{
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "ont7kv5pa9sso7fiaj9gccgb"
+								},
+								"distance": "close"
+							},
+							"type": "count",
+							"count": 0
+						}
+					],
+					"type": "disable"
+				}
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "pmu87g7ulsgp2hc64d2mpyei",
+				"title": "Complete The Sooty Survey",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kki2cz35xj14ldsehr8v2p78",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "dg4vygy4tv28a946htvjr7hp",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

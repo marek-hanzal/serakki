@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ge02h7mzip91xnzppw6bjuoi",
+		"title": "A Sooty Fossil By The Fire",
+		"description": "Soot remains in the fossil's little creases. The fire is gentler here; nobody is asking the stone to give up anything else.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 0.6,
+			"default": [
+				"dgavs99mbe9ynf1813rtjlj9"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

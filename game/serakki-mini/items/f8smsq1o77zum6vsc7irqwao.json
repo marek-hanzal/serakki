@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "f8smsq1o77zum6vsc7irqwao",
+		"title": "A Waterdrop By The Fire",
+		"description": "A waterdrop catches the firelight. After all that pumping, tonight the bucket can stay put.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 0.6,
+			"default": [
+				"h69m8gpx7ohpn8980c947h0r"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

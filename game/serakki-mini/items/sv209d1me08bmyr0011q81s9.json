@@ -23,7 +23,7 @@
 				"description": "Trade one Abstract Colour Sculpture for this blueprint. Bring a sculpture from the Colour Galleries. Building the Scriptorium then costs one plank and one stone block.",
 				"trigger": "manual",
 				"weight": 1,
-				"default": true,
+				"default": false,
 				"show": true,
 				"enable": true,
 				"runtimeMs": 3000,
@@ -255,6 +255,120 @@
 									"selector": {
 										"type": "item",
 										"itemUid": "iszn1fip4o7hp3555zedw80g"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					}
+				]
+			},
+			{
+				"uid": "adu8gzc31htz0nnnoayzvaf1",
+				"title": "Build Foundry",
+				"artwork": "f3990ydyquj0z69od5x5ixdf",
+				"description": "Bring a sample of gold ore from the mine. Two stone blocks and one plank build a reusable foundry; the ore sample is returned for its first batch.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "la7ai7nm3j7rq98as7tsc73p"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 2,
+							"max": 2
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "djk61p51hmr1p93h07wb6968"
+							},
+							"distance": "far"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "g885xjq181qpq68d68tjb5yr"
+							},
+							"distance": "far"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ns81fbze4lebi0ngvfyaoyao",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "ns81fbze4lebi0ngvfyaoyao"
+									},
+									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "nst8ukr9rxoq52h58c2zeuhj"
 									},
 									"distance": "far"
 								},

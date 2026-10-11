@@ -1,0 +1,72 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ajzb7ihve9l95rel2mtnkpsa",
+		"title": "Open Supply Valve",
+		"description": "The supply is open. Pumps on this board can draw water. Turn the lever again to shut the supply.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"p7y3sryjo0oh8ta4x3f981in"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "egkz0u8le9xwbyrsj6id8ztb",
+				"title": "Close The Valve",
+				"artwork": "bs72tumoq7qyxe1q09pikw5h",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ajzb7ihve9l95rel2mtnkpsa"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "dl4o22gwdx9x8w1p272zk262",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

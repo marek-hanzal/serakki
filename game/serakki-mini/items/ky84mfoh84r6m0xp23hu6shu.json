@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ky84mfoh84r6m0xp23hu6shu",
+		"title": "Dynamite Sticks",
+		"description": "A small bundle of mining charges. Connect a Blasting Machine to assemble a controlled charge.",
+		"keywords": "Abandoned Mine Survey Chamber",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"btxwu6kahz72ms1lejezmczc"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

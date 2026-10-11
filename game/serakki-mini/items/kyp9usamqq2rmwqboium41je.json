@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kyp9usamqq2rmwqboium41je",
+		"title": "Homeward Bridge — Foundation",
+		"description": "A few patient stones mark the beginning of a way home. Drag one Stone Block onto the foundation to set its footings.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"i8fxf80chlz9hv82jshiwdpo"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

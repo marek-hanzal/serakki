@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "pwfn1z80bid8q4ubji165c7d",
 		"title": "Reservoir Keeper's Sign",
-		"description": "## At the Inlet\n\nWater does three jobs here: it loosens what is dry, lifts what is sealed, and reveals what is buried. Start at the inlet; the bucket is for borrowing water, not keeping it. Take it with you. Any clay left by the work is yours to move aside or carry home. Leave the stairs clear.\n\n**Please do not knock the jar.**",
+		"description": "## At the Inlet\n\nWater does three jobs here: it loosens what is dry, lifts what is sealed, and reveals what is buried. Open the supply valve, then use the pump to fill the bucket. The puddle is too shallow to scoop. Take the bucket with you. Any clay left by the work is yours to move aside or carry home. Leave the stairs clear.\n\n**Lift the jar gently once it floats within reach.**",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

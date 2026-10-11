@@ -1,0 +1,63 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "u396cnpqxs1xe01j2mbmbkuk",
+		"title": "Library Insight Token",
+		"description": "An open book and a small lamp, recovered from the Forgotten Library. Its story belongs in the sixth socket of the Homeward Bridge; the lost survey remains a separate clue for the Archaeologist.\n\nPlace this token into the sixth socket of the Homeward Bridge. It remains there; a small keepsake of this journey will await you by the fire.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vhjonvmkaqnmqpptsjpfbare"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#FFE3AD",
+				"scale": 2.7,
+				"intensity": 0.65,
+				"blend": "screen"
+			}
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "q5jl4ha0fcinio79j5jf8a73"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "z7vsmrpdfhhgppmm48tpftva",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 90,
+										"rules": [],
+										"position": {
+											"x": 6,
+											"y": 3
+										}
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "bvo5mqsl3owzwjodwx7h76jv"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}
