@@ -2,6 +2,7 @@ import { ItemInfo } from "~/item-detail/ui/ItemInfo";
 import { ItemLines } from "~/item-detail/ui/ItemLines";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import type { ItemDetailTarget } from "~/item-detail-frame/type/ItemDetailControl";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 interface ItemDetailDefaultProps {
 	readonly detail: useItemDetailSceneController.Detail;
@@ -10,9 +11,17 @@ interface ItemDetailDefaultProps {
 	readonly target: ItemDetailTarget;
 }
 
-/** Item facts precede production; the scene initially scrolls to the lines. */
+/** Half-growth spacers animate the free space without snapping to full centering. */
 export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetailDefaultProps) => (
-	<div data-ui="ItemDetailDefault">
+	<div
+		className="flex min-h-full flex-col before:grow-0 before:transition-[flex-grow] before:duration-300 before:ease-in-out after:grow-0 after:transition-[flex-grow] after:duration-300 after:ease-in-out data-[ui-has-lines=false]:before:grow-[0.5] data-[ui-has-lines=false]:after:grow-[0.5]"
+		{...readDataUiFn({
+			dataUi: "ItemDetailDefault",
+			state: {
+				hasLines: !stale && detail.lines.length > 0,
+			},
+		})}
+	>
 		<ItemInfo
 			detail={detail}
 			stale={stale}
