@@ -42,7 +42,7 @@ jobs:
         id: website-media
         uses: ./.github/actions/website-media-cache
       - name: Validate and build static website
-        run: argc website:check
+        run: argc website-check
       - name: Save prepared visual resources
         if: ${{ !cancelled() && steps.website-media.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6

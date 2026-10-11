@@ -95,8 +95,8 @@ preview stop when packing or admission fails.
 Native packaging commands are `argc package-macos`, `argc package-windows`,
 `argc package-linux`, and `argc package-linux-arm64`. They normally clean and
 compile the desktop. `--reuse-desktop` packages the current compiled output
-without recompilation. Release jobs use `argc desktop:archive <file>` and
-`argc desktop:restore <file>` to transport compiled output, preserving file
+without recompilation. Release jobs use `argc desktop-archive <file>` and
+`argc desktop-restore <file>` to transport compiled output, preserving file
 modes and verifying entrypoints and the exact CLI version. The build also copies
 the canonical `EULA.md` and `PRIVACY.md` unchanged into `.out/desktop/legal/`.
 Archive/restore requires and transports both files; each native package includes
@@ -176,7 +176,7 @@ hosted validation, caches, and distribution boundaries.
 [`VERSION.md`](VERSION.md) owns compatibility and release provenance; local
 builds remain unsigned Community without release configuration.
 
-`argc game:cache-artwork --project game/serakki` prepares only missing 512px
+`argc game-cache-artwork --project game/serakki` prepares only missing 512px
 Artwork derivatives in `.serakki-cache/artwork`; it does not compile config,
 build the application or create a Serapack. The **Media cache** workflow seeds
 Serakki, Mini and web media on `main`; Serakki and Mini also seed packed Artwork.
@@ -233,17 +233,17 @@ derivatives. Keep project sources unchanged and do not overlap builds or authori
 writes until Build settles; it uses no project lock or media staging. Failure may
 leave an empty build directory or an incomplete archive.
 
-- `argc website:prepare` validates the project and generates web input/media.
-- `argc website:dev` prepares that input and starts Vite on http://127.0.0.1:4173/.
-- `argc website:format` formats only website source and build tooling.
-- `argc website:build` prepares input, prerenders the three public documents, builds
+- `argc website-prepare` validates the project and generates web input/media.
+- `argc website-dev` prepares that input and starts Vite on http://127.0.0.1:4173/.
+- `argc website-format` formats only website source and build tooling.
+- `argc website-build` prepares input, prerenders the three public documents, builds
   the independent Editor frame and typechecks both browser entries plus build tooling.
-- `argc website:check` runs Biome, build/typecheck, Dependency Cruiser and jscpd.
-- `argc website:preview --port 4175` builds and serves `.out/website/client` with a
+- `argc website-check` runs Biome, build/typecheck, Dependency Cruiser and jscpd.
+- `argc website-preview --port 4175` builds and serves `.out/website/client` with a
   plain static server. Native links and documents work without JavaScript.
 
 After editing the source project during a running dev session, restart
-`argc website:dev`. Vite captures the generated data when it loads its configuration. The Introduction JSON and named Template/Item/Line contracts are documented in [website/README.md](website/README.md).
+`argc website-dev`. Vite captures the generated data when it loads its configuration. The Introduction JSON and named Template/Item/Line contracts are documented in [website/README.md](website/README.md).
 Invalid Introduction JSON or missing Image resources stop the build. Missing Board or production placements appear as diagnostics at their page slots and build warnings. Normal game
 builds and the application do not depend on website content.
 

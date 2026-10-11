@@ -78,7 +78,7 @@ jobs:
           project: ${{ env.PROJECT_PATH }}
 
       - name: Validate selected game
-        run: argc game:validate --project "$PROJECT_PATH" --silent
+        run: argc game-validate --project "$PROJECT_PATH" --silent
 
       - name: Prepare bundled Mini source
         if: github.event_name != 'workflow_dispatch'
@@ -88,4 +88,4 @@ jobs:
 
       - name: Validate bundled Mini
         if: github.event_name != 'workflow_dispatch'
-        run: argc game:validate --project game/serakki-mini --silent
+        run: argc game-validate --project game/serakki-mini --silent

@@ -102,7 +102,7 @@ Load and `serakki-cli serapack verify <file>` classify the single file offline w
 Refresh a future embedded root through the deliberate networked maintenance command:
 
 ```bash
-argc signing:update-trusted-root
+argc signing-update-trusted-root
 ```
 
 Root rotation reaches users only in an Serakki application update. A fork derives and embeds its own issuer/repository/workflow channel; every build configured for that channel accepts its valid proofs across release versions and does not inherit upstream trust.

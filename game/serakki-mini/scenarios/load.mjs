@@ -25,7 +25,7 @@ const { values, positionals } = parseArgs({
 const name = positionals[0];
 if (!name || !values.reset) {
 	console.log(
-		"argc mini:scenario <gallery|observatory|shrine-living|shrine-fire> --reset [--port PORT] [--report PATH]\nResets the open Mini Board. Leaves the restored Hub frozen in Manual mode.",
+		"argc mini-scenario <gallery|observatory|shrine-living|shrine-fire> --reset [--port PORT] [--report PATH]\nResets the open Mini Board. Leaves the restored Hub frozen in Manual mode.",
 	);
 	process.exit(name ? 1 : 0);
 }

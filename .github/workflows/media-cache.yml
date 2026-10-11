@@ -79,7 +79,7 @@ jobs:
         uses: ./.github/actions/dependencies
       - name: Prepare missing Artwork
         if: matrix.project != 'serakki-web' && steps.artwork.outputs.cache-hit != 'true'
-        run: argc game:cache-artwork --project "game/${{ matrix.project }}"
+        run: argc game-cache-artwork --project "game/${{ matrix.project }}"
       - name: Save prepared Artwork
         if: matrix.project != 'serakki-web' && steps.artwork.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6

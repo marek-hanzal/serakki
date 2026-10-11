@@ -73,7 +73,7 @@ describe("compiled desktop archive", () => {
 				"bash",
 				[
 					"Argcfile.sh",
-					"desktop:archive",
+					"desktop-archive",
 					archive,
 				],
 				{
@@ -99,7 +99,7 @@ describe("compiled desktop archive", () => {
 				"bash",
 				[
 					"Argcfile.sh",
-					"desktop:restore",
+					"desktop-restore",
 					archive,
 				],
 				{

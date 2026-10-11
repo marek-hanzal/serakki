@@ -131,9 +131,9 @@ jobs:
       - name: Use tag version for release artifacts
         run: ./Argcfile.sh version --project "game/${{ matrix.game.project }}" "${SERAKKI_RELEASE_TAG#v}"
       - name: Compile application once for this mode
-        run: ./Argcfile.sh desktop:build
+        run: ./Argcfile.sh desktop-build
       - name: Archive compiled application
-        run: ./Argcfile.sh desktop:archive "internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar"
+        run: ./Argcfile.sh desktop-archive "internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar"
       - name: Upload compiled application to release draft
         run: |
           release=$(gh release view "$SERAKKI_RELEASE_TAG" --json isDraft,name)
@@ -149,7 +149,7 @@ jobs:
         env:
           SERAKKI_EXPECTED_PROVENANCE: official
           SERAKKI_RELEASE_SIGN: "1"
-        run: ./Argcfile.sh game:pack --project "game/${{ matrix.game.project }}"
+        run: ./Argcfile.sh game-pack --project "game/${{ matrix.game.project }}"
       - name: Save prepared Artwork
         if: steps.artwork.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
@@ -207,9 +207,9 @@ jobs:
       - name: Download compiled application
         run: gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar" --dir .release/desktop
       - name: Restore compiled application
-        run: ./Argcfile.sh desktop:restore ".release/desktop/internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar"
+        run: ./Argcfile.sh desktop-restore ".release/desktop/internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar"
       - name: Smoke reused application on the native runner
-        run: ./Argcfile.sh desktop:smoke
+        run: ./Argcfile.sh desktop-smoke
       - name: Download canonical Serapack
         run: gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-${{ matrix.game.project }}.serapack" --dir .release/serapack
       - name: Select the canonical Serapack

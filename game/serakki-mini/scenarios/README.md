@@ -1,6 +1,6 @@
 # Vývojové snapshoty Boardu
 
-Spouštěj přes `argc mini:scenario <název> --reset` s otevřenou Serakki Mini a zapnutým lokálním MCP:
+Spouštěj přes `argc mini-scenario <název> --reset` s otevřenou Serakki Mini a zapnutým lokálním MCP:
 
 - `gallery` — dokončená galerie.
 - `observatory` — galerie a observatoř.

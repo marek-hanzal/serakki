@@ -318,7 +318,7 @@ before the unchanged tagged changelog; existing published releases are not rewri
 by this change. Steam's custom EULA setup for the paid full game remains store
 integration work.
 
-`argc desktop:build` copies `EULA.md` and `PRIVACY.md` unchanged into
+`argc desktop-build` copies `EULA.md` and `PRIVACY.md` unchanged into
 `.out/desktop/legal/`. Desktop archive/restore requires and transports both files,
 and native packages carry them under their `licenses/` resources beside third-party
 notices. Packaging verifies both documents' bytes as well as the staged Serapacks. This

@@ -608,7 +608,7 @@ describe("repository Serapack build cache", () => {
 	});
 
 	it("reuses one compilation for different Serapacks and stops packaging on admission failure", async () => {
-		await runFn("desktop:build", {
+		await runFn("desktop-build", {
 			SERAKKI_MODE: "mini",
 		});
 		await rm(join(root, "game"), {
@@ -658,7 +658,7 @@ describe("repository Serapack build cache", () => {
 	});
 
 	it("rejects incomplete and wrong-version compiled output before reuse touches release staging", async () => {
-		await runFn("desktop:build");
+		await runFn("desktop-build");
 		const release = join(root, ".out/desktop/release/previous-release");
 		await mkdir(join(root, ".out/desktop/release"), {
 			recursive: true,
@@ -708,7 +708,7 @@ describe("repository Serapack build cache", () => {
 	});
 
 	it("packages both canonical packs in the full application without source files or repacking", async () => {
-		await runFn("desktop:build");
+		await runFn("desktop-build");
 		await rm(join(root, "game"), {
 			recursive: true,
 		});
@@ -754,14 +754,14 @@ describe("repository Serapack build cache", () => {
 		await rm(join(root, "game/serakki"), {
 			recursive: true,
 		});
-		await runFn("game:pack", {
+		await runFn("game-pack", {
 			SERAKKI_PREBUILT_SERAPACK: cached,
 		});
 		expect(await readFile(join(root, ".out/desktop/game/game.serapack"), "utf8")).toBe(
 			"cached pack",
 		);
 		await expect(
-			runFn("game:pack", {
+			runFn("game-pack", {
 				SERAKKI_PREBUILT_SERAPACK: cached,
 				FAIL_VERIFY: "1",
 			}),
@@ -814,14 +814,14 @@ describe("repository Serapack build cache", () => {
 				recursive: true,
 			});
 		}
-		await runFn("game:pack");
-		expect((await runFn("game:pack")).stdout).toContain("Serapack unchanged");
+		await runFn("game-pack");
+		expect((await runFn("game-pack")).stdout).toContain("Serapack unchanged");
 		expect(await countFn()).toBe(1);
 
 		await mkdir(join(root, "game/serakki/music"));
 		await writeFile(join(root, "game/serakki/music/theme.ogg"), "music bytes");
 		await writeFile(join(root, "game/serakki/music/theme.json"), '{"title":"Theme"}');
-		await runFn("game:pack");
+		await runFn("game-pack");
 		expect(await countFn()).toBe(2);
 	});
 
@@ -829,42 +829,42 @@ describe("repository Serapack build cache", () => {
 		await rm(join(root, "game/serakki/music"), {
 			recursive: true,
 		});
-		await runFn("game:pack");
+		await runFn("game-pack");
 		await writeFile(join(root, "game/serakki/music"), "invalid library root");
 
-		await expect(runFn("game:pack")).rejects.toThrow("Expected source directory");
+		await expect(runFn("game-pack")).rejects.toThrow("Expected source directory");
 		expect(await countFn()).toBe(1);
 	});
 
 	it("skips only intact builds and rebuilds after source changes or damaged cache", async () => {
-		await runFn("game:pack");
-		expect((await runFn("game:pack")).stdout).toContain("Serapack unchanged");
+		await runFn("game-pack");
+		expect((await runFn("game-pack")).stdout).toContain("Serapack unchanged");
 		expect(await countFn()).toBe(1);
 		await writeFile(join(root, "game/serakki/project.json"), '{"revision":1}');
-		await runFn("game:pack");
+		await runFn("game-pack");
 		expect(await countFn()).toBe(2);
 		await appendFile(join(root, "src/builder.ts"), "changed");
-		await runFn("game:pack");
+		await runFn("game-pack");
 		expect(await countFn()).toBe(3);
 		await writeFile(join(root, artifact), "damaged");
-		await runFn("game:pack");
+		await runFn("game-pack");
 		expect(await countFn()).toBe(4);
 		await writeFile(join(root, `${artifact}.cache`), "malformed");
-		await runFn("game:pack");
+		await runFn("game-pack");
 		expect(await countFn()).toBe(5);
 		await rm(join(root, artifact));
-		await runFn("game:pack");
+		await runFn("game-pack");
 		expect(await countFn()).toBe(6);
 	});
 
 	it("revalidates audio sidecar removal and corruption instead of reusing a valid build", async () => {
-		await runFn("game:pack");
+		await runFn("game-pack");
 		const previousArtifact = await readFile(join(root, artifact), "utf8");
 		const previousCache = await readFile(join(root, `${artifact}.cache`), "utf8");
 		await rm(join(root, "game/serakki/music/theme.json"));
 		// The compiler owns pair validation; this boundary must reach it despite a cached pack.
 		await expect(
-			runFn("game:pack", {
+			runFn("game-pack", {
 				FAIL_PACK: "1",
 			}),
 		).rejects.toThrow();
@@ -875,7 +875,7 @@ describe("repository Serapack build cache", () => {
 		await writeFile(join(root, "game/serakki/music/theme.json"), '{"name":"Theme"}');
 		await writeFile(join(root, "game/serakki/sfx/click.json"), "{invalid");
 		await expect(
-			runFn("game:pack", {
+			runFn("game-pack", {
 				FAIL_PACK: "1",
 			}),
 		).rejects.toThrow();
@@ -886,13 +886,13 @@ describe("repository Serapack build cache", () => {
 
 	it("does not publish a reuse record after a failed build or verification", async () => {
 		await expect(
-			runFn("game:pack", {
+			runFn("game-pack", {
 				FAIL_PACK: "1",
 			}),
 		).rejects.toThrow();
 		await expect(readFile(join(root, `${artifact}.cache`))).rejects.toThrow();
 		await expect(
-			runFn("game:pack", {
+			runFn("game-pack", {
 				FAIL_VERIFY: "1",
 			}),
 		).rejects.toThrow();
@@ -900,9 +900,9 @@ describe("repository Serapack build cache", () => {
 	});
 
 	it("keeps verification on hits and bypasses reuse for an active writer and release signing", async () => {
-		await runFn("game:pack");
+		await runFn("game-pack");
 		await expect(
-			runFn("game:pack", {
+			runFn("game-pack", {
 				FAIL_VERIFY: "1",
 			}),
 		).rejects.toThrow();
@@ -911,17 +911,17 @@ describe("repository Serapack build cache", () => {
 			"editor.lock",
 		]) {
 			await mkdir(join(root, "game/serakki", marker));
-			await runFn("game:pack");
+			await runFn("game-pack");
 			await rm(join(root, "game/serakki", marker), {
 				recursive: true,
 			});
 		}
 		expect(await countFn()).toBe(2);
-		await runFn("game:pack", {
+		await runFn("game-pack", {
 			SERAKKI_RELEASE_SIGN: "1",
 			SERAKKI_EXPECTED_PROVENANCE: "official",
 		});
-		await runFn("game:pack", {
+		await runFn("game-pack", {
 			SERAKKI_RELEASE_SIGN: "1",
 			SERAKKI_EXPECTED_PROVENANCE: "official",
 		});

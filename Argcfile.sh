@@ -68,7 +68,7 @@ clean_desktop() {
 }
 
 build_desktop() {
-	start:build
+	start-build
 	electron-vite build
 	cp .out/desktop/build/renderer/electron-renderer.html .out/desktop/build/renderer/index.html
 	node --check .out/desktop/build/main/index.js
@@ -182,7 +182,7 @@ prepare_development() {
 		echo "Development uses the unsigned source CLI; release signing requires a compiled build." >&2
 		return 1
 	fi
-	start:build
+	start-build
 	install_game_serapack --source-cli --with-mini
 }
 
@@ -292,7 +292,7 @@ utils() {
 }
 
 # @cmd Refresh the offline Sigstore trusted-root snapshot through TUF
-signing:update-trusted-root() {
+signing-update-trusted-root() {
 	run_repo_utils serapack trusted-root update --output src/serapack-artifact/constant/trusted-root.json
 }
 
@@ -370,7 +370,7 @@ build_llm_cache_archive() {
 }
 
 # @cmd Build and verify the offline Linux x64 npm cache for LLM environments
-llm:cache() {
+llm-cache() {
 	(
 		local root_dir work_dir
 		root_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -381,7 +381,7 @@ llm:cache() {
 }
 
 # @cmd Build a standalone Git and npm snapshot for LLM environments
-llm:snapshot() {
+llm-snapshot() {
 	(
 		local root_dir branch origin head head_short lock_hash snapshot_dir work_dir agent_dir verify_dir
 		local git_archive cache_archive manifest git_archive_hash cache_archive_hash old_filter old_any
@@ -570,12 +570,12 @@ EOF
 
 # @cmd Regenerate the portable game-project JSON Schema
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
-game:schema() {
+game-schema() {
 	tsx src/serakki-cli/serakki.ts game schema --output "${argc_project:-game/serakki}/schema.json"
 }
 
 # @cmd Synchronize application translations and remove dead static keys
-translations:sync() {
+translations-sync() {
 	run_repo_utils translations sync --repository . --source src/translation
 }
 
@@ -585,7 +585,7 @@ routes() {
 }
 
 # @cmd Check application translations without changing files
-translations:check() {
+translations-check() {
 	run_repo_utils translations check --repository . --source src/translation
 }
 
@@ -726,13 +726,13 @@ dev-control() {
 }
 
 # @cmd Build the embedded TanStack Start server and client
-start:build() {
+start-build() {
 	vite build
 }
 
 # @cmd Restore a Serakki Mini development Board snapshot through local MCP
 # @arg arguments~ Scenario name and explicit --reset, optionally --port or --report
-mini:scenario() {
+mini-scenario() {
 	node game/serakki-mini/scenarios/load.mjs "$@"
 }
 
@@ -745,19 +745,19 @@ mcp-inspect() {
 }
 
 # @cmd Build the desktop application without game data
-desktop:build() {
+desktop-build() {
 	build_desktop
 }
 
 # @cmd Archive the compiled desktop for reuse by native packaging jobs
 # @arg output! Tar archive to write
-desktop:archive() {
+desktop-archive() {
 	assert_desktop
 	tar -cf - .out/desktop/build .out/desktop/legal .output > "$argc_output"
 }
 
 # @cmd Smoke the compiled Start middleware and its renderer entry on this native runner
-desktop:smoke() {
+desktop-smoke() {
 	assert_desktop
 	node --input-type=module <<'NODE'
 import { createServer } from "node:http";
@@ -791,8 +791,8 @@ NODE
 }
 
 # @cmd Restore a compiled desktop archive before packing or native packaging
-# @arg archive! Tar archive produced by desktop:archive
-desktop:restore() {
+# @arg archive! Tar archive produced by desktop-archive
+desktop-restore() {
 	clean_desktop
 	rm -rf .output
 	tar -xf - < "$argc_archive"
@@ -802,7 +802,7 @@ desktop:restore() {
 # @cmd Validate the authored game without building a Serapack
 # @flag --silent Suppress warning diagnostics
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
-game:validate() {
+game-validate() {
 	local -a validate_arguments
 	validate_arguments=(game validate "${argc_project:-game/serakki}")
 	if [[ "${argc_silent:-0}" == 1 ]]; then
@@ -813,7 +813,7 @@ game:validate() {
 
 # @cmd Prepare only missing Serapack Artwork derivatives without building an archive
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
-game:cache-artwork() {
+game-cache-artwork() {
 	SERAKKI_ARTWORK_CACHE_PROJECT="${argc_project:-game/serakki}" tsx --input-type=module <<'NODE'
 import { mkdir, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -846,7 +846,7 @@ NODE
 
 # @cmd Build or verify the game Serapack using the compiled CLI
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
-game:pack() {
+game-pack() {
 	install_game_serapack
 }
 
@@ -855,7 +855,7 @@ game:pack() {
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
 build() (
 	select_mini "${argc_mini:-}"
-	desktop:build
+	desktop-build
 	install_game_serapack --with-mini
 )
 
@@ -949,7 +949,7 @@ preview-cli() {
 	cli=.out/desktop/build/main/cli/serakki.js
 	if [[ "${argc_build:-0}" == 1 || ! -f "$cli" ]]; then
 		clean_desktop
-		desktop:build
+		desktop-build
 	fi
 	if [[ -n "${argc_arguments+x}" ]]; then
 		node "$cli" "${argc_arguments[@]}"
@@ -991,48 +991,48 @@ package-linux-arm64() {
 }
 
 # @cmd Validate the authored website project and prepare browser input/media
-website:prepare() {
+website-prepare() {
 	tsx website/build/main.ts
 }
 
 # @cmd Develop the website from current source
-website:dev() {
-	website:prepare || return $?
+website-dev() {
+	website-prepare || return $?
 	(cd website && vite --host 127.0.0.1 --port 4173 --strictPort)
 }
 
 build_website() {
-	website:prepare || return $?
+	website-prepare || return $?
 	(cd website && vite build)
 	(cd website && vite build --config editor-demo.vite.config.ts)
 }
 
 # @cmd Prerender and typecheck the static website
-website:build() {
+website-build() {
 	build_website
 	tsc -p website/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p website/tsconfig.editor-demo.json --noEmit --noUnusedLocals --noUnusedParameters
 }
 
 # @cmd Check and build the static website
-website:check() {
+website-check() {
 	biome format website
 	biome lint website
-	website:build
+	website-build
 	depcruise website/src website/build website/vite.config.ts website/editor-demo.vite.config.ts \
 		--ts-config "$PWD/website/tsconfig.json" --output-type err-long
 	jscpd --config jscpd.json website/src website/build website/vite.config.ts website/editor-demo.vite.config.ts
 }
 
 # @cmd Format website source and build tooling
-website:format() {
+website-format() {
 	biome format --write website
 }
 
 # @cmd Build current website source and serve the static documents
 # @option --port=4173 Static preview port
-website:preview() {
-	website:build
+website-preview() {
+	website-build
 	python3 -m http.server "${argc_port:-4173}" --bind 127.0.0.1 --directory .out/website/client
 }
 
@@ -1124,7 +1124,7 @@ check() {
 	format_check
 	lint_check
 	build_website
-	translations:check
+	translations-check
 	typecheck
 	build_desktop
 	if [[ "${argc_skip_serapack:-0}" == 1 ]]; then
