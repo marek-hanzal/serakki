@@ -27,6 +27,8 @@ export namespace resolveLineStartFx {
 		readonly run: LineRun.Resolution;
 		readonly queue: JobQueueResolutionSchema.Type;
 		readonly ready: boolean;
+		readonly hasPendingDeliveries: boolean;
+		readonly hasExpiredInput: boolean;
 	}
 }
 
@@ -93,6 +95,8 @@ export const resolveLineStartFx = Effect.fn("resolveLineStartFx")(function* ({
 		lineUid,
 		run,
 		queue,
+		hasPendingDeliveries: deliveryClaims.length > 0,
+		hasExpiredInput,
 		ready: run.ready && queue.available && deliveryClaims.length === 0 && !hasExpiredInput,
 	} satisfies resolveLineStartFx.Result;
 });

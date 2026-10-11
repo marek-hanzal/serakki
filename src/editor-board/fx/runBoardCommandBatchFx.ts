@@ -12,7 +12,8 @@ import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardC
 import { readBoardSnapshotTextFn } from "~/editor-board/fn/readBoardSnapshotTextFn";
 import { readRuntimeSnapshotFn } from "~/editor-board/fn/readRuntimeSnapshotFn";
 import { readRuntimeInstancesFn } from "~/editor-board/fn/readRuntimeInstancesFn";
-import { readBoardLineStatusTextFx } from "~/editor-board/fx/readBoardLineStatusTextFx";
+import { readBoardLineStatusFx } from "~/editor-board/fx/readBoardLineStatusFx";
+import { formatBoardLineStatusFn } from "~/editor-board/fn/formatBoardLineStatusFn";
 import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
@@ -447,19 +448,16 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					const runtime = yield* session.runFx(
 						RuntimeFx.pipe(Effect.flatMap((service) => service.read)),
 					);
-					const text = yield* session.runFx(
-						readBoardLineStatusTextFx({
+					const status = yield* session.runFx(
+						readBoardLineStatusFx({
 							ownerItemId: command.data.ownerItemId,
 							runtime,
 						}),
 					);
 					return {
 						type: "line_status" as const,
-						result: {
-							ownerItemId: command.data.ownerItemId,
-							text,
-						},
-						text,
+						result: status,
+						text: formatBoardLineStatusFn(status),
 					};
 				}
 				case "runtime": {

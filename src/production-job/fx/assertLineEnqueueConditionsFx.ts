@@ -46,10 +46,20 @@ export const assertLineEnqueueConditionsFx = Effect.fn("assertLineEnqueueConditi
 		);
 	const reservedUnits = new Map<IdSchema.Type, number>();
 	let missingConcreteInputsOnly = resolution.run.enable;
+	let blockedInput:
+		| {
+				reason: "input-unavailable" | "units-unavailable";
+				inputIndex: number;
+		  }
+		| undefined;
 	for (const [inputIndex, runInput] of resolution.run.input.entries()) {
 		const configuredInput = line.input[inputIndex];
 		if (configuredInput === undefined) {
 			missingConcreteInputsOnly = false;
+			blockedInput = {
+				reason: "input-unavailable",
+				inputIndex,
+			};
 			break;
 		}
 		// biome-ignore-start lint/plugin/review-long-condition: Waiting is valid only for an unready material input with a concrete missing quantity in both resolved and authored forms.
@@ -60,6 +70,10 @@ export const assertLineEnqueueConditionsFx = Effect.fn("assertLineEnqueueConditi
 				runInput.resolution.missingQuantity === 0)
 		) {
 			missingConcreteInputsOnly = false;
+			blockedInput = {
+				reason: "input-unavailable",
+				inputIndex,
+			};
 			break;
 		}
 		// biome-ignore-end lint/plugin/review-long-condition: Queueable missing-material check ends here.
@@ -74,6 +88,10 @@ export const assertLineEnqueueConditionsFx = Effect.fn("assertLineEnqueueConditi
 		});
 		if (!units.ready) {
 			missingConcreteInputsOnly = false;
+			blockedInput = {
+				reason: "units-unavailable",
+				inputIndex,
+			};
 			break;
 		}
 		if (units.plan !== undefined) {
@@ -88,6 +106,11 @@ export const assertLineEnqueueConditionsFx = Effect.fn("assertLineEnqueueConditi
 			new LineRunUnavailableError({
 				ownerItemId: resolution.ownerItemId,
 				lineUid: resolution.lineUid,
+				...(resolution.run.enable
+					? blockedInput
+					: {
+							reason: "disabled" as const,
+						}),
 			}),
 		);
 	}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BoardLineStatusSchema } from "~/editor-board/schema/BoardLineStatusSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -140,12 +141,7 @@ const SuccessSchema = z.discriminatedUnion("type", [
 	}).strict(),
 	SuccessBaseSchema.extend({
 		type: z.literal("line_status"),
-		result: z
-			.object({
-				ownerItemId: IdSchema,
-				text: z.string(),
-			})
-			.strict(),
+		result: BoardLineStatusSchema,
 	}).strict(),
 	SuccessBaseSchema.extend({
 		type: z.literal("runtime"),

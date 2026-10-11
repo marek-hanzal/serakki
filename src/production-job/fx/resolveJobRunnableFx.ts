@@ -7,7 +7,8 @@ import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { lineRulesFx } from "~/production-line/fx/lineRulesFx";
 import { readBoardItemLineFx } from "~/production-line/fx/readBoardItemLineFx";
 import { readItemLineFn } from "~/production-line/fn/readItemLineFn";
-import { resolveLineEnableFn } from "~/production-line/fn/resolveLineEnableFn";
+import { readLineRuleBlockersFn } from "~/production-line/fn/readLineRuleBlockersFn";
+import type { LineRuleBlockerSchema } from "~/production-line/schema/LineRuleBlockerSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
@@ -92,18 +93,38 @@ const resolveLiveJobRulesFx = Effect.fnUntraced(function* ({
 	readonly origin: BoardLocationSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 }) {
+	const availabilityRules = line.rules.flatMap((rule, ruleIndex) =>
+		rule.type === "enable" || rule.type === "disable"
+			? [
+					{
+						rule,
+						ruleIndex,
+					},
+				]
+			: [],
+	);
 	const rules = yield* lineRulesFx({
 		origin,
-		rules: line.rules.filter((rule) => rule.type === "enable" || rule.type === "disable"),
+		rules: availabilityRules.map(({ rule }) => rule),
 	}).pipe(
 		Effect.provideService(RuntimeFx, {
 			read: Effect.succeed(runtime),
 		}),
 	);
-	return resolveLineEnableFn({
-		line,
+	return readLineRuleBlockersFn({
+		line: {
+			enable: line.enable,
+			rules: availabilityRules.map(({ rule }) => rule),
+		},
 		rules,
-	});
+	}).map((blocker) =>
+		blocker.type === "disabled"
+			? blocker
+			: {
+					...blocker,
+					ruleIndex: availabilityRules[blocker.ruleIndex]!.ruleIndex,
+				},
+	);
 });
 
 const resolveSnapshotJobRunnableFx = Effect.fn("resolveSnapshotJobRunnableFx")(function* ({
@@ -119,11 +140,12 @@ const resolveSnapshotJobRunnableFx = Effect.fn("resolveSnapshotJobRunnableFx")(f
 		job,
 		snapshot,
 	});
-	return yield* resolveLiveJobRulesFx({
+	const blockers = yield* resolveLiveJobRulesFx({
 		line,
 		origin: owner.location,
 		runtime: snapshot.runtime,
 	});
+	return blockers.length === 0;
 });
 
 export namespace createJobRunnableSnapshotFx {
@@ -161,6 +183,56 @@ export const createJobRunnableSnapshotFx = Effect.fnUntraced(function* (
 	} satisfies createJobRunnableSnapshotFx.Result;
 });
 
+export namespace readJobRunBlockersFx {
+	export type Blocker =
+		| LineRuleBlockerSchema.Type
+		| {
+				readonly type: "expired-material";
+				readonly itemId: IdSchema.Type;
+		  };
+}
+
+/** Explains continuation only: committed Units and new-start supplies are not charged again. */
+export const readJobRunBlockersFx = Effect.fn("readJobRunBlockersFx")(function* ({
+	job,
+	runtime,
+}: Pick<resolveJobRunnableFx.Props, "job" | "runtime">) {
+	const expired = runtime.items.filter(
+		(item) =>
+			item.schedule?.remainingDurationMs === 0 &&
+			(item.location.scope === LocationScopeEnumSchema.enum.Job ||
+				item.location.scope === LocationScopeEnumSchema.enum.Reserved) &&
+			item.location.jobId === job.id,
+	);
+	if (expired.length > 0)
+		return expired.map(
+			(item): readJobRunBlockersFx.Blocker => ({
+				type: "expired-material",
+				itemId: item.id,
+			}),
+		);
+	// An admitted job keeps running after its depleted owner leaves the Board.
+	// Its line was already validated at start; the detached owner has no live grid rules.
+	if (
+		runtime.items.some(
+			(item) =>
+				item.id === job.ownerItemId &&
+				item.location.scope === LocationScopeEnumSchema.enum.Terminal,
+		)
+	)
+		return [];
+	const { line, owner } = yield* readBoardItemLineFx({
+		lineUid: job.lineUid,
+		ownerItemId: job.ownerItemId,
+		runtime,
+	});
+	return yield* resolveLiveJobRulesFx({
+		line,
+		origin: owner.location,
+		runtime,
+	});
+});
+
 /** Resolves only live rules that may pause an already-started job. */
 export const resolveJobRunnableFx = Effect.fn("resolveJobRunnableFx")(function* ({
 	job,
@@ -172,34 +244,12 @@ export const resolveJobRunnableFx = Effect.fn("resolveJobRunnableFx")(function* 
 			job,
 			runtime,
 		});
-	const hasExpiredMaterial = runtime.items.some(
-		(item) =>
-			item.schedule?.remainingDurationMs === 0 &&
-			(item.location.scope === LocationScopeEnumSchema.enum.Job ||
-				item.location.scope === LocationScopeEnumSchema.enum.Reserved) &&
-			item.location.jobId === job.id,
+	return (
+		(yield* readJobRunBlockersFx({
+			job,
+			runtime,
+		})).length === 0
 	);
-	if (hasExpiredMaterial) return false;
-	// An admitted job keeps running after its depleted owner leaves the Board.
-	// Its line was already validated at start; the detached owner has no live grid rules.
-	if (
-		runtime.items.some(
-			(item) =>
-				item.id === job.ownerItemId &&
-				item.location.scope === LocationScopeEnumSchema.enum.Terminal,
-		)
-	)
-		return true;
-	const { line, owner } = yield* readBoardItemLineFx({
-		lineUid: job.lineUid,
-		ownerItemId: job.ownerItemId,
-		runtime,
-	});
-	return yield* resolveLiveJobRulesFx({
-		line,
-		origin: owner.location,
-		runtime,
-	});
 });
 
 /** Shares snapshot lookups for one fixed-step batch; ready jobs earn no further time. */

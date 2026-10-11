@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { BoardCommandStepSchema } from "~/editor-board/schema/BoardCommandStepSchema";
+import { BoardLineStatusSchema } from "~/editor-board/schema/BoardLineStatusSchema";
 const SettlementSchema = z.object({
 	steps: z.array(BoardCommandStepSchema),
 });
@@ -112,19 +113,28 @@ it("controls one owner's inputs, pending requests and exact active Job through p
 	);
 	const ownerItemId = boardText.match(/item template:water; live instance:([^\]]+)\]/)?.[1];
 	expect(ownerItemId).toBeDefined();
-	const initialStatus = textFn(
-		await client.callTool({
-			name: "line_status",
-			arguments: {
-				ownerItemId,
+	const initialStatusResponse = await client.callTool({
+		name: "line_status",
+		arguments: {
+			ownerItemId,
+		},
+	});
+	const initialStatus = BoardLineStatusSchema.parse(initialStatusResponse.structuredContent);
+	expect(initialStatus.defaultLineUid).toBe("line:water:stone");
+	expect(initialStatus.lines.find((line) => line.lineUid === "line:water:stone")).toMatchObject({
+		autofill: {
+			complete: true,
+			selectedItemCount: 1,
+		},
+		inputs: [
+			{
+				inputIndex: 0,
+				type: "materials",
+				ready: false,
+				missingQuantity: 1,
 			},
-		}),
-	);
-	expect(initialStatus).toContain("Default manual line: Work with stone [line:water:stone]");
-	expect(initialStatus).toContain(
-		"Autofill source coverage for a new start: complete; 1 Board source item(s) selected",
-	);
-	expect(initialStatus).toContain("Inputs by zero-based index: 0=");
+		],
+	});
 	const fillResponse = await client.callTool({
 		name: "board_command",
 		arguments: {

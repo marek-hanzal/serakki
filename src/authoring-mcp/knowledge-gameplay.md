@@ -84,6 +84,25 @@ Conditions count each matching live identity once at its physical origin, includ
 
 Use `enable` to admit conditional behavior and `disable` to veto it; Line Rules can also change visibility or runtime, Lifetime Rules may pause its timer, and outcome Rules gate sets or results. Serakki's sheep adds a weighted `Disease Exposure` interval Line only when Disease is nearby; Forester Lines require a nearby Forest. Eligibility does not guarantee selection or successful production.
 
+Conditions inside one Rule's `when` combine with **AND**: every condition must pass for that Rule to be active. All configured `enable` Rules also combine with **AND**, not OR. For a Line or Lifetime, at least one `enable` Rule replaces the base `enable` value with this conjunction; without `enable` Rules, the base value applies. Any active `disable` Rule vetoes availability, even when every enable gate passes. Outcome Rules use the same enable conjunction and disable veto, with no base `enable` field.
+
+To allow a Line when a bright **or** dim lamp exists, use base `enable: true` and one `disable` Rule that is active only when **both** alternatives are absent. Bind `brightLampQuery` and `dimLampQuery` to the discovered Item identities and intended query distance; two separate `enable` Rules would instead require both lamps.
+
+```js
+const lampAvailability = {
+  enable: true,
+  rules: [{
+    type: 'disable',
+    when: [
+      { type: 'count', query: brightLampQuery, count: 0 },
+      { type: 'count', query: dimLampQuery, count: 0 }
+    ]
+  }]
+};
+```
+
+This fragment replaces a Line's availability fields; preserve any other existing Rules when adapting it, including gates that should still constrain the lamp alternative.
+
 Item definitions have no global instance cap. To limit a building's creation, gate its production Line with an `exists` or `count` query over the intended Board distance. The limit applies to that query's scope, not globally across Spaces.
 
 ## Units
@@ -204,4 +223,4 @@ const stopMoving = { type: 'disable', when: [{ type: 'exists', query: noticeQuer
 
 Append `stopMoving` to each competing movement Line's existing rules. The presence gate admits retirement, and the immediate Line spends the marker and owner's final Units together. Leave `outcome` omitted when there is no output.
 
-**Pitfall:** an interval pulse selects an eligible Line once; missing inputs consume the pulse instead of trying another Line. Gate input presence before selection. Dynamic Line enablement also affects running work: spending a marker at start can make its own positive-duration Job pause. Zero runtime fits this immediate retirement transaction; it is not a general fix for timed production. All configured positive enable rules must match; disable vetoes them. Query counts count instances rather than remaining Units. Depleted loose-kill owners may remain visible while accepted work settles; inspect runtime before claiming disappearance. `outcome: []` is invalid, so omit it.
+**Pitfall:** an interval pulse selects an eligible Line once; missing inputs consume the pulse instead of trying another Line. Gate input presence before selection. Dynamic Line enablement also affects running work: spending a marker at start can make its own positive-duration Job pause. Zero runtime fits this immediate retirement transaction; it is not a general fix for timed production. Query counts count instances rather than remaining Units. Depleted loose-kill owners may remain visible while accepted work settles; inspect runtime before claiming disappearance. `outcome: []` is invalid, so omit it.

@@ -1,4 +1,8 @@
 import { Effect } from "effect";
+import { z } from "zod";
+import { BoardLineStatusSchema } from "~/editor-board/schema/BoardLineStatusSchema";
+import { BoardCommandStepSchema } from "~/editor-board/schema/BoardCommandStepSchema";
+import { RuntimeInstancesSchema } from "~/editor-board/schema/RuntimeInstancesSchema";
 import { afterEach, expect, it } from "vitest";
 
 import { createManualBoardHarnessFx } from "./support/createManualBoardHarnessFx";
@@ -39,187 +43,203 @@ it("keeps active work, pending intent and next-start supplies distinct across bo
 	ownership.setProjectContextFn(project.projectId);
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
-	const textFn = (result: Awaited<ReturnType<typeof client.callTool>>) =>
-		result.content.find((part) => part.type === "text")?.text ?? "";
-	const statusResultFn = (log: string) => log.match(/```text\n([\s\S]*?)\n```/)?.[1];
-	const boardText = textFn(
-		await client.callTool({
-			name: "board_snapshot",
-			arguments: {},
-		}),
-	);
-	const ownerItemId = boardText.match(/item template:water; live instance:([^\]]+)\]/)?.[1];
-	expect(ownerItemId).toBeDefined();
-	const queued = textFn(
-		await client.callTool({
+	const instancesResponse = await client.callTool({
+		name: "runtime_instances_json",
+		arguments: {},
+	});
+	const instancesText = instancesResponse.content.find((part) => part.type === "text")?.text;
+	if (instancesText === undefined) throw new Error("Missing instance projection");
+	const ownerItemId = RuntimeInstancesSchema.parse(JSON.parse(instancesText)).instances.find(
+		(item) => item.itemUid === "water",
+	)?.itemId;
+	if (ownerItemId === undefined) throw new Error("Missing owner");
+	const batchFn = async (commands: unknown[]) => {
+		const response = await client.callTool({
 			name: "board_command",
 			arguments: {
-				commands: [
-					{
-						id: "request-build",
-						type: "enqueue_line",
-						data: {
-							ownerItemId,
-						},
-					},
-					{
-						id: "before-dispatch",
-						type: "line_status",
-						data: {
-							ownerItemId,
-						},
-					},
-				],
+				commands,
 			},
-		}),
-	);
-	const buildRequestId = queued.match(/Queued request ([^ ]+) for item instance/)?.[1];
-	expect(buildRequestId).toBeDefined();
-	expect(queued).toContain("Queue: 1/2 slots used (0 active Jobs, 1 pending requests)");
-	expect(queued).toContain(
-		`Request ${buildRequestId}; owner: ${ownerItemId}; line: Build [line:build]`,
-	);
-	expect(queued).toContain("Active jobs:\n  none.");
-	const dispatched = textFn(
-		await client.callTool({
-			name: "board_command",
-			arguments: {
-				commands: [
-					{
-						id: "dispatch",
-						type: "tick",
-						data: {
-							elapsedMs: 1_000,
-						},
-					},
-					{
-						id: "request-other",
-						type: "enqueue_line",
-						data: {
-							ownerItemId,
-							lineUid: "line:other",
-						},
-					},
-					{
-						id: "running-status",
-						type: "line_status",
-						data: {
-							ownerItemId,
-						},
-					},
-				],
-			},
-		}),
-	);
-	const otherRequestId = dispatched.match(/Queued request ([^ ]+) for item instance/)?.[1];
-	expect(otherRequestId).toBeDefined();
-	const standalone = textFn(
-		await client.callTool({
-			name: "line_status",
-			arguments: {
+		});
+		expect(response.isError).not.toBe(true);
+		return z
+			.object({
+				steps: z.array(BoardCommandStepSchema),
+			})
+			.parse(response.structuredContent).steps;
+	};
+	const statusFn = (steps: BoardCommandStepSchema.Type[], id: string) => {
+		const step = steps.find((step) => step.id === id);
+		if (step?.status !== "success" || step.type !== "line_status")
+			throw new Error("Missing Line status step");
+		return step.result;
+	};
+	const queued = await batchFn([
+		{
+			id: "request-build",
+			type: "enqueue_line",
+			data: {
 				ownerItemId,
 			},
-		}),
-	);
-	const batchStatus = dispatched.match(
-		/ID: "running-status"[\s\S]*?```text\n([\s\S]*?)\n```/,
-	)?.[1];
-	expect(statusResultFn(standalone)).toBe(batchStatus);
-	expect(batchStatus).toContain("Queue: 2/2 slots used (1 active Jobs, 1 pending requests)");
-	expect(batchStatus).toContain(
-		`Request ${otherRequestId}; owner: ${ownerItemId}; line: Other work [line:other]`,
-	);
-	expect(batchStatus).toContain("Committed material roots: 2 (1 consumed, 1 reserved)");
-	expect(batchStatus).toContain(
-		"Inputs for a new start (not the committed inputs of active jobs):",
-	);
-	expect(batchStatus).toContain("2 required material item(s) missing");
-	expect(batchStatus).not.toContain(materialDescription);
-	const focused = textFn(
-		await client.callTool({
-			name: "runtime_snapshot",
-			arguments: {
-				itemId: ownerItemId,
+		},
+		{
+			id: "before-dispatch",
+			type: "line_status",
+			data: {
+				ownerItemId,
 			},
-		}),
-	);
-	const jobId = focused.match(/"jobs":\s*\[\s*\{\s*"id":\s*"([^"]+)"/)?.[1];
-	const remainingMs = focused.match(/"jobs":\s*\[\s*\{[^}]*"remainingMs":\s*(\d+)/)?.[1];
-	expect(jobId).toBeDefined();
-	expect(remainingMs).toBeDefined();
-	expect(batchStatus).toContain(`Job ${jobId}; owner: ${ownerItemId}; line: Build [line:build]`);
-	expect(batchStatus).toContain(`Work duration: 2000 ms; work remaining: ${remainingMs} ms`);
-	expect(focused).toContain(materialDescription);
-	expect(focused).toContain('"jobItems":[');
-	const progressed = textFn(
-		await client.callTool({
-			name: "board_command",
-			arguments: {
-				commands: [
-					{
-						id: "clear-other",
-						type: "clear_queue",
-						data: {
-							ownerItemId,
-							requestId: otherRequestId,
-						},
-					},
-					{
-						id: "advance",
-						type: "tick",
-						data: {
-							elapsedMs: 100,
-						},
-					},
-					{
-						id: "later-status",
-						type: "line_status",
-						data: {
-							ownerItemId,
-						},
-					},
-				],
+		},
+	]);
+	const waiting = statusFn(queued, "before-dispatch");
+	expect(waiting.jobs).toEqual([]);
+	expect(waiting.requests).toHaveLength(1);
+	expect(waiting.requests[0]?.lineUid).toBe("line:build");
+	expect(waiting.queue).toEqual({
+		used: 1,
+		capacity: 2,
+		available: true,
+	});
+	const dispatched = await batchFn([
+		{
+			id: "dispatch",
+			type: "tick",
+			data: {
+				elapsedMs: 1_000,
 			},
-		}),
-	);
-	const laterRemainingMs = progressed.match(
-		/Work duration: 2000 ms; work remaining: (\d+) ms/,
-	)?.[1];
-	expect(Number(laterRemainingMs)).toBe(Number(remainingMs) - 100);
-	const completed = textFn(
-		await client.callTool({
-			name: "board_command",
-			arguments: {
-				commands: [
-					{
-						id: "finish-build",
-						type: "tick",
-						data: {
-							elapsedMs: 3_000,
-						},
-					},
-					{
-						id: "after-completion",
-						type: "line_status",
-						data: {
-							ownerItemId,
-						},
-					},
-				],
+		},
+		{
+			id: "request-other",
+			type: "enqueue_line",
+			data: {
+				ownerItemId,
+				lineUid: "line:other",
 			},
-		}),
-	);
-	expect(completed).toContain("Queue: 0/2 slots used (0 active Jobs, 0 pending requests)");
-	expect(completed).toContain("Active jobs:\n  none.");
-	expect(completed).not.toContain(`Job ${jobId}; owner:`);
-	const finalSnapshot = textFn(
-		await client.callTool({
-			name: "runtime_snapshot",
-			arguments: {
-				itemId: ownerItemId,
+		},
+		{
+			id: "running-status",
+			type: "line_status",
+			data: {
+				ownerItemId,
 			},
-		}),
+		},
+	]);
+	const running = statusFn(dispatched, "running-status");
+	const standalone = await client.callTool({
+		name: "line_status",
+		arguments: {
+			ownerItemId,
+		},
+	});
+	expect(standalone.isError).not.toBe(true);
+	expect(BoardLineStatusSchema.parse(standalone.structuredContent)).toEqual(running);
+	expect(running.queue).toEqual({
+		used: 2,
+		capacity: 2,
+		available: false,
+	});
+	expect(running.jobs).toHaveLength(1);
+	expect(running.jobs[0]).toMatchObject({
+		lineUid: "line:build",
+		durationMs: 2_000,
+		status: "running",
+		canContinue: true,
+		blockers: [],
+		materials: {
+			consumed: 1,
+			reserved: 1,
+		},
+	});
+	const remainingMs = running.jobs[0]!.remainingMs;
+	const build = running.lines.find((line) => line.lineUid === "line:build")!;
+	expect(build.inputsReady).toBe(false);
+	expect(build.enqueue).toEqual({
+		allowed: false,
+		blockers: [
+			{
+				type: "queue-full",
+			},
+		],
+	});
+	expect(build.start.allowed).toBe(false);
+	expect(build.start.blockers).toEqual(
+		expect.arrayContaining([
+			{
+				type: "owner-busy",
+			},
+			{
+				type: "missing-material",
+				inputIndex: 0,
+				missingQuantity: 1,
+			},
+		]),
 	);
-	expect(finalSnapshot).toContain('"jobs":[]');
-	expect(finalSnapshot).toContain('"jobItems":[]');
+	expect(build.autofill).toMatchObject({
+		complete: false,
+		missingQuantity: 2,
+	});
+	expect(JSON.stringify(standalone.structuredContent)).not.toContain(materialDescription);
+	expect(JSON.stringify(standalone.structuredContent)).not.toContain('"outcome"');
+	const otherRequestId = running.requests.find(
+		(request) => request.lineUid === "line:other",
+	)?.requestId;
+	if (otherRequestId === undefined) throw new Error("Missing other request");
+	const progressed = await batchFn([
+		{
+			id: "clear-other",
+			type: "clear_queue",
+			data: {
+				ownerItemId,
+				requestId: otherRequestId,
+			},
+		},
+		{
+			id: "advance",
+			type: "tick",
+			data: {
+				elapsedMs: 100,
+			},
+		},
+		{
+			id: "later-status",
+			type: "line_status",
+			data: {
+				ownerItemId,
+			},
+		},
+	]);
+	expect(statusFn(progressed, "later-status").jobs[0]?.remainingMs).toBe(remainingMs - 100);
+	const completed = await batchFn([
+		{
+			id: "finish-build",
+			type: "tick",
+			data: {
+				elapsedMs: 3_000,
+			},
+		},
+		{
+			id: "after-completion",
+			type: "line_status",
+			data: {
+				ownerItemId,
+			},
+		},
+	]);
+	const finished = statusFn(completed, "after-completion");
+	expect(finished.queue).toEqual({
+		used: 0,
+		capacity: 2,
+		available: true,
+	});
+	expect(finished.jobs).toEqual([]);
+	expect(finished.requests).toEqual([]);
+	const buildAfter = finished.lines.find((line) => line.lineUid === "line:build")!;
+	expect(buildAfter.enqueue).toEqual({
+		allowed: true,
+		blockers: [],
+	});
+	expect(buildAfter.start.allowed).toBe(false);
+	expect(buildAfter.start.blockers).toContainEqual({
+		type: "missing-material",
+		inputIndex: 0,
+		missingQuantity: 1,
+	});
 });

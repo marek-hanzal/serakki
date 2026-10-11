@@ -6,5 +6,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 export class LineRunUnavailableError extends Data.TaggedError("LineRunUnavailableError")<{
 	ownerItemId: IdSchema.Type;
 	lineUid: IdSchema.Type;
-	reason?: "invalid-runtime";
+	reason?: "invalid-runtime" | "disabled" | "input-unavailable" | "units-unavailable";
+	inputIndex?: number;
 }> {}

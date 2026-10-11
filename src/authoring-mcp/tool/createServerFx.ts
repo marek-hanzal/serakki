@@ -2,6 +2,7 @@ import type { EditorMcpProjectExecution } from "~/authoring-mcp/type/EditorMcpPr
 import { createCatalogInputSchemaFn } from "./createCatalogInputSchemaFn";
 import { BoardCommandRequestFailureSchema } from "~/editor-board/schema/BoardCommandRequestFailureSchema";
 import { BoardCommandStepSchema } from "~/editor-board/schema/BoardCommandStepSchema";
+import { BoardLineStatusSchema } from "~/editor-board/schema/BoardLineStatusSchema";
 import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
@@ -952,8 +953,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 					"line_status",
 					{
 						annotations: EditorToolAnnotations.readOnly,
-						description:
-							"Inspect one live Board owner: active Jobs, pending requests and separate material/Autofill coverage for a new start, without advancing time. Missing new-start inputs do not describe committed Job material. Use runtime_snapshot for exact material IDs; knowledge topic board documents queue/Job control.",
+						description: `Read one live owner without advancing time. structuredContent separates manual Line enqueue/start blockers, queue capacity and all active Jobs with remainingMs, continuation status and blockers. No Item definitions; zero remaining time is not completion. Result schema ${JSON.stringify(resolveSchemaId(BoardLineStatusSchema))}; knowledge topic board.`,
 						inputSchema: createCatalogInputSchemaFn(LineStatusInputSchema),
 					},
 					async (input, context) =>
@@ -970,7 +970,27 @@ export const createServerFx = Effect.fn("createServerFx")(
 										},
 									]).pipe(
 										Effect.flatMap(readSettledBoardResultFx),
-										Effect.map((result) => result.text),
+										Effect.flatMap((result) => {
+											const step = result.steps.find(
+												(step) => step.id === "line-status",
+											);
+											if (
+												step?.status !== "success" ||
+												step.type !== "line_status"
+											)
+												return Effect.fail(
+													new Error("Line status did not settle."),
+												);
+											return Effect.succeed({
+												content: [
+													{
+														type: "text" as const,
+														text: result.text,
+													},
+												],
+												structuredContent: step.result,
+											});
+										}),
 									),
 								),
 							),
