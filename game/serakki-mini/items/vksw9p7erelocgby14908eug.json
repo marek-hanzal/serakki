@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "vksw9p7erelocgby14908eug",
 		"title": "Leafstone Cap Sprout",
-		"description": "A playful leafy little creature wears a carved leaf stone as a jaunty cap. It happily toddles around, sometimes pauses to enjoy the garden, and eventually settles back into its leaf rosette stone.",
+		"description": "A playful leafy little creature wears a carved leaf stone as a jaunty cap. It happily toddles around, sometimes pauses to enjoy the garden, and eventually settles back into its leaf rosette stone. It eats fresh or withered cut flowers it bumps into, then rests with a full belly. A lit torch permanently transforms it into an Ember Imp.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -14,6 +14,26 @@
 		"units": {
 			"amount": 1
 		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "y6z0qq3tbciv229uqog2spdv"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "ket3odseo61526bvgdctv0ho"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "n46rf7fmriur7jzjmkgt31zn"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "ket3odseo61526bvgdctv0ho"
+			}
+		],
 		"lifetime": {
 			"durationMs": 100,
 			"enable": false,
@@ -138,7 +158,7 @@
 			{
 				"uid": "7e63b02c-cfe2-4e95-8ecc-87fe99ce7b9d",
 				"title": "Catch The Altar Fire",
-				"artwork": "wygn2zcoopqq7lj69pkebad7",
+				"artwork": "lyeuab09gmpv8dosi36phx08",
 				"trigger": "item-termination",
 				"terminationCause": "expired",
 				"weight": 1,
@@ -157,7 +177,7 @@
 								"outcome": [
 									{
 										"type": "item",
-										"itemUid": "vlb7bq62jnn34nacugeo1whs",
+										"itemUid": "xu2cu6y8hupye6shvjkc90o7",
 										"quantity": {
 											"min": 1,
 											"max": 1

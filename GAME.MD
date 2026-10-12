@@ -154,6 +154,8 @@ Other ways of removing an item discard termination work without running it; merg
 
 Each pulse evaluates `clock-interval` lines against current rules, draws one enabled candidate proportionally to its generic line `weight`, and retains that exact selection in the admitted request. **An empty pool, unavailable inputs or admission, or a full queue consumes the pulse** without debt or another draw. A saved per-owner pulse sequence seeds selection independently of Tick grouping and hydration. Queue capacity counts active and pending work.
 
+Within one ordered schedule pass, a material source claimed by an earlier pulse cannot admit its own later pulse before delivery starts. Its interval phase and lifetime still advance normally; the skipped pulse creates no catch-up debt.
+
 `interval.intervalMs` and `lifetime.durationMs` are each at least 100 ms when configured. Missing Lifetime means unlimited lifetime; missing Interval means no production pulses. Lifetime has its own `enable` and enable/disable rules, with Disable veto precedence. Interval always advances while configured; each `clock-interval` line controls its own availability through its enable and rules. Lifetime expiry closes further interval admission.
 
 An empty Interval selection skips admission but still ages its phase normally. There is no separate player on/off state. Sub-step phase remainder prevents rounding drift. Every location scope earns schedule time. A periodic pulse outside Board advances phase but cannot admit Board-owned production; returning to Board does not create catch-up work. Speed up accelerates the whole simulation, including Interval pulses, jobs, deliveries and finite lifetimes. Admission retains its normal simulation-time cadence.
@@ -203,6 +205,8 @@ Cancellation, removal, all placements, and all loss facts form one candidate Run
 ## Material ownership
 
 Material input requires a `query` containing the exact canonical item selector and the Autofill distance. `any`, `self`, `close`, `near-close`, `near`, and `far` search relative to the owner in its Board space. Automatic source selection and displayed availability apply this query independently for each input, while allocating each source identity to at most one input and excluding the owner and busy producers. Already admitted deliveries and buffered material remain accepted when the owner moves.
+
+Material recipes may accept another instance of their own definition or form reciprocal definition relationships, in either consume or reserve mode. These relationships do not create runtime ownership cycles: admission selects distinct direct Board roots, and runtime validation rejects actual cyclic identity ownership at commit and load. Mutually queued producers remain unavailable as material until their work is completed or cancelled; the compiler does not infer liveness from the definition graph.
 
 Material ownership uses one of two modes:
 

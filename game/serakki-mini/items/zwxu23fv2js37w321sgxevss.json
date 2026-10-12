@@ -1,0 +1,133 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zwxu23fv2js37w321sgxevss",
+		"title": "Eating Pebble Cap Sprout",
+		"description": "Chewing a bunch of flowers, fresh or withered. After three seconds it sits down with a very full belly.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"si2coib6zxzx6xbe98ckq183"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"lifetime": {
+			"durationMs": 100,
+			"enable": false,
+			"rules": [
+				{
+					"when": [
+						{
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "oc68ziizt8bwt921jrctb1i1"
+								},
+								"distance": "any"
+							},
+							"type": "exists"
+						}
+					],
+					"type": "enable"
+				}
+			]
+		},
+		"interval": {
+			"intervalMs": 3000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "djl5n1e4ncpw1cxw3swwo2gj",
+				"title": "A Very Full Belly",
+				"artwork": "bqtwf2ojr27cou4vyd1u72a6",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "zwxu23fv2js37w321sgxevss"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "m8attx9asr9go4dbujw30d0k",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "xtl7626vgodrzzrqiiezsopc",
+				"title": "Catch The Altar Fire",
+				"artwork": "jfnaiw6sh5bsbz8gh72nlzpv",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "exyk9xs0hcqelhd60anp9oad",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

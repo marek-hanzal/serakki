@@ -82,6 +82,9 @@ export const advanceItemSchedulesFx = Effect.fn("advanceItemSchedulesFx")(functi
 			draft = withItemsFn(draft, items);
 			// A rejected choice consumes this pulse; never retry another line or mutate accepted work.
 			const attempt = yield* Effect.gen(function* () {
+				// Delivery starts after this pass. An earlier material claim must also
+				// exclude the source's own pulse, which could make it busy or replace it.
+				if (claimedSourceItemIds.has(item.id)) return undefined;
 				const line = yield* selectTriggeredLineFx({
 					item,
 					runtime: draft,

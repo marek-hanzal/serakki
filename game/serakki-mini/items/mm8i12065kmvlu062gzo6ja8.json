@@ -1,0 +1,346 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mm8i12065kmvlu062gzo6ja8",
+		"title": "Castle Porter With Flowers",
+		"description": "The porter hops about with a fresh bouquet and gives it to the first unoccupied suit of armour he bumps into. A feather makes him drop it.",
+		"keywords": "castle ghost porter flowers bouquet feather hrad duch kytka pírko",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ovfi9jl957irmc3zotqkjy90"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ij5brdu61npdgux8z8zfyyj3"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "afx3fekuzqjcsdgd31ze4q0j"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hufyv1275mulor3w4f2fevop"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vhue4sj67wlczds0zze5x4mu"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "l4v5r63nu240njmzn21rqf97"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "bpz2jj6b20tg68zkhxfsok95"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "cgmj1aeeufe4l2a4o7zsm40z",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "nmjkvingltudpps1m985ezez"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "p2d7yb1zlrfkih60lm3dfugd"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "cgmj1aeeufe4l2a4o7zsm40z",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "nmjkvingltudpps1m985ezez"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "eanju3y84trvnrqagssocy0x"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "cgmj1aeeufe4l2a4o7zsm40z",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "nmjkvingltudpps1m985ezez"
+			}
+		],
+		"interval": {
+			"intervalMs": 1000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "fu80io3np34fsrmpz6qgtaf3",
+				"title": "Hop With The Bouquet",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "near-close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "jbzza2z56exma9ab7uibvcps"
+									},
+									"distance": "any"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "st76zjesideg9xdmda8tsb0x",
+				"title": "Laugh With Flowers",
+				"trigger": "clock-interval",
+				"weight": 100,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "mm8i12065kmvlu062gzo6ja8"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ibo334vkdpjrmh3rq7kltx8x",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "jbzza2z56exma9ab7uibvcps"
+									},
+									"distance": "any"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "vp1y1xy35xzufka09br3hfoh",
+				"title": "Ask For The Nursery Key",
+				"artwork": "gymd7251icuk7b7ujg80tavl",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "mm8i12065kmvlu062gzo6ja8"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xiqd6v2e43ezssof9ozljha4",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "toli4omgpi65l94ofhchfsuv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "A light within one tile settles his nerves.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "vhue4sj67wlczds0zze5x4mu"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			}
+		]
+	}
+}

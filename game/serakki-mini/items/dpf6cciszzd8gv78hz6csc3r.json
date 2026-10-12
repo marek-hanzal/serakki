@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "dpf6cciszzd8gv78hz6csc3r",
+		"title": "Clay Vase",
+		"description": "A painted clay vase. Its flowers can be taken out and put back again.",
+		"keywords": "castle armour knight bouquet flowers kytka rytíř hrad",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"pvhd2c32gyqvqmd1g4uj951t"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

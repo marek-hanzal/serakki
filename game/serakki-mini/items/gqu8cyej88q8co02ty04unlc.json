@@ -1,0 +1,75 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "gqu8cyej88q8co02ty04unlc",
+		"title": "Burning Sandstone Cap Sprout",
+		"description": "It stands still, thoroughly annoyed and burning. After five seconds it permanently becomes an Ember Imp.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"yqgkyv72emo1ytwufkezviom"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 5000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "v4lqlmuca7urrb8b73b8lhx9",
+				"title": "Become An Ember Imp",
+				"artwork": "tnvwop4lyorwiysoqcuo3mp2",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "gqu8cyej88q8co02ty04unlc"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "cigmpwl6grwu2rcu1gmij9o3",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

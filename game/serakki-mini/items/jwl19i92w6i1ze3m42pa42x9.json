@@ -12,24 +12,39 @@
 				"ms30anhn99xt2sswznbfz52r"
 			]
 		},
-		"lifetime": {
-			"durationMs": 3000,
-			"enable": true,
-			"rules": []
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 3000
 		},
 		"maxQueueSize": 1,
 		"lines": [
 			{
 				"uid": "k5z1rjmmaznjfgr51l2tvocu",
 				"title": "Back To Our Posts",
-				"trigger": "item-termination",
-				"terminationCause": "expired",
+				"trigger": "clock-interval",
 				"weight": 1,
 				"default": false,
 				"show": false,
 				"enable": true,
 				"runtimeMs": 0,
-				"input": [],
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "jwl19i92w6i1ze3m42pa42x9"
+							},
+							"distance": "self"
+						}
+					}
+				],
 				"outcome": [
 					{
 						"weight": 1,

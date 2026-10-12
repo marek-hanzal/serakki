@@ -1,0 +1,128 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "qzs98lpm02u8cez3t0j4kz37",
+		"title": "Indignant Tucked-In Castle Porter",
+		"description": "A reusable feather has offended this castle resident. After a brief indignant pause, the resident returns to the appropriate previous role.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"fr9udjjtzjp6ro5hjvmh2gj3",
+				"cqdb5wzr5e4566k5fvfflq8t"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 2000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "edb6rol65wzoge6pifz4enth",
+				"title": "Enough Tickling",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "qzs98lpm02u8cez3t0j4kz37"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [
+							{
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "jbzza2z56exma9ab7uibvcps"
+											},
+											"distance": "any"
+										},
+										"type": "exists"
+									}
+								],
+								"type": "disable"
+							}
+						],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rl33mllo3lzgmbu70qkpuzgr",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					},
+					{
+						"weight": 1,
+						"rules": [
+							{
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "jbzza2z56exma9ab7uibvcps"
+											},
+											"distance": "any"
+										},
+										"type": "exists"
+									}
+								],
+								"type": "enable"
+							}
+						],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rx4fkx38pr5ic2ynezjemjgi",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

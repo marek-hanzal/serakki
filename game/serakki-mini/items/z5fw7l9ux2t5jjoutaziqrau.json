@@ -3,12 +3,13 @@
 	"item": {
 		"uid": "z5fw7l9ux2t5jjoutaziqrau",
 		"title": "Royal Spirit At Peace",
-		"description": "Someone finally listened. The seal has been handed over once.",
+		"description": "Someone finally listened and tucked him in. His blanket stays with him; the seal has been handed over once.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"gymd7251icuk7b7ujg80tavl"
+				"gymd7251icuk7b7ujg80tavl",
+				"cqdb5wzr5e4566k5fvfflq8t"
 			]
 		},
 		"maxQueueSize": 1,

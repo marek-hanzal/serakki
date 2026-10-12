@@ -1,0 +1,696 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "nmjkvingltudpps1m985ezez",
+		"title": "Suit Of Armour With Flowers",
+		"description": "The sword has been put aside for a bouquet. Bring another knight close for a courtly offering, or another bouquet-bearing knight for a very floral duel.",
+		"keywords": "castle armour knight bouquet flowers kytka rytíř hrad",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"szkgnotfyg0tnoplgfqtllcp"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 100
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "prulkf1f13pdu1rd395b1rwq",
+				"title": "Offer The Flowers",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "bpz2jj6b20tg68zkhxfsok95"
+							},
+							"distance": "close"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "nmjkvingltudpps1m985ezez"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xuk9jz3eaztl3ys1gqgv39bk",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "bpz2jj6b20tg68zkhxfsok95"
+									},
+									"distance": "close"
+								},
+								"type": "count",
+								"count": 0
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "bpz2jj6b20tg68zkhxfsok95"
+									},
+									"distance": "self"
+								},
+								"type": "range",
+								"max": 0
+							}
+						],
+						"type": "disable"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "vhue4sj67wlczds0zze5x4mu"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "bpz2jj6b20tg68zkhxfsok95"
+									},
+									"distance": "self"
+								},
+								"type": "range",
+								"max": 0
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "lzlif2e888kcedoes4a88cpw",
+				"title": "Offer The Flowers",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "p2d7yb1zlrfkih60lm3dfugd"
+							},
+							"distance": "close"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "nmjkvingltudpps1m985ezez"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xuk9jz3eaztl3ys1gqgv39bk",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "p2d7yb1zlrfkih60lm3dfugd"
+									},
+									"distance": "close"
+								},
+								"type": "count",
+								"count": 0
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "p2d7yb1zlrfkih60lm3dfugd"
+									},
+									"distance": "self"
+								},
+								"type": "range",
+								"max": 0
+							}
+						],
+						"type": "disable"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "vhue4sj67wlczds0zze5x4mu"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "p2d7yb1zlrfkih60lm3dfugd"
+									},
+									"distance": "self"
+								},
+								"type": "range",
+								"max": 0
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "gk5xwbwk8onbu9de987e026z",
+				"title": "En Garde, Florist!",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "nmjkvingltudpps1m985ezez"
+							},
+							"distance": "close"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "nmjkvingltudpps1m985ezez"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rxqyx2dvoyui6dx7w5is441h",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "nmjkvingltudpps1m985ezez"
+									},
+									"distance": "close"
+								},
+								"type": "count",
+								"count": 0
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "nmjkvingltudpps1m985ezez"
+									},
+									"distance": "self"
+								},
+								"type": "range",
+								"max": 1
+							}
+						],
+						"type": "disable"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "vhue4sj67wlczds0zze5x4mu"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "nmjkvingltudpps1m985ezez"
+									},
+									"distance": "self"
+								},
+								"type": "range",
+								"max": 1
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "sdc7bqxknbcm89vw5czj8dkc",
+				"title": "En Garde, Florist!",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "xsqbtjfksqbkbjjbpwwoqbce"
+							},
+							"distance": "close"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "nmjkvingltudpps1m985ezez"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rxqyx2dvoyui6dx7w5is441h",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "xsqbtjfksqbkbjjbpwwoqbce"
+									},
+									"distance": "close"
+								},
+								"type": "count",
+								"count": 0
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "xsqbtjfksqbkbjjbpwwoqbce"
+									},
+									"distance": "self"
+								},
+								"type": "range",
+								"max": 0
+							}
+						],
+						"type": "disable"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "vhue4sj67wlczds0zze5x4mu"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "xsqbtjfksqbkbjjbpwwoqbce"
+									},
+									"distance": "self"
+								},
+								"type": "range",
+								"max": 0
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "sg17z2uf6mh5sb5bewc3ysg1",
+				"title": "Offer The Flowers",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "eanju3y84trvnrqagssocy0x"
+							},
+							"distance": "close"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "nmjkvingltudpps1m985ezez"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xuk9jz3eaztl3ys1gqgv39bk",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "eanju3y84trvnrqagssocy0x"
+									},
+									"distance": "close"
+								},
+								"type": "count",
+								"count": 0
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "eanju3y84trvnrqagssocy0x"
+									},
+									"distance": "self"
+								},
+								"type": "range",
+								"max": 0
+							}
+						],
+						"type": "disable"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "vhue4sj67wlczds0zze5x4mu"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "eanju3y84trvnrqagssocy0x"
+									},
+									"distance": "self"
+								},
+								"type": "range",
+								"max": 0
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "nlbwy5adj79wltjzngcw7f8e",
+				"title": "Too Bright For Flowers",
+				"trigger": "clock-interval",
+				"weight": 100,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "nmjkvingltudpps1m985ezez"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "eanju3y84trvnrqagssocy0x",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "vhue4sj67wlczds0zze5x4mu"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			}
+		]
+	}
+}

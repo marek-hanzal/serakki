@@ -17,7 +17,6 @@ export const DiagnosticCodeEnumSchema = z
 		MergeInvalid: "merge:invalid",
 		OutcomePositionInvalid: "outcome:position-invalid",
 		UnitRenewalStochastic: "units:stochastic-renewal",
-		InputAcceptanceCycle: "input:acceptance-cycle",
 		SourceSchemaReferenceConflict: "source:schema-reference-conflict",
 		ConfigSchema: "config:schema",
 		LineDuplicateUid: "line:duplicate-uid",

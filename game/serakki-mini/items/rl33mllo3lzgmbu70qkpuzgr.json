@@ -15,7 +15,66 @@
 		"units": {
 			"amount": 1
 		},
+		"lifetime": {
+			"durationMs": 100,
+			"enable": false,
+			"rules": [
+				{
+					"when": [
+						{
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "jbzza2z56exma9ab7uibvcps"
+								},
+								"distance": "any"
+							},
+							"type": "exists"
+						}
+					],
+					"type": "enable"
+				}
+			]
+		},
 		"maxQueueSize": 1,
-		"lines": []
+		"lines": [
+			{
+				"uid": "x7xcz5mhzy5iuvvegovm4kr3",
+				"title": "Laugh At The Gargoyle Here",
+				"description": "The porter owns this reaction at his own origin. Mirrors the laughing state’s conditional return; the separate four-second wandering interval is preserved.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rx4fkx38pr5ic2ynezjemjgi",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
 	}
 }

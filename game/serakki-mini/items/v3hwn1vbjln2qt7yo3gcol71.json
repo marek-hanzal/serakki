@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "v3hwn1vbjln2qt7yo3gcol71",
 		"title": "Moonstitched Blanket",
-		"description": "A tuck, a pat, and a whispered goodnight. Reusable comfort for ghosts who no longer need a real bed.",
+		"description": "A tuck, a pat, and a whispered goodnight. One blanket stays with the ghost it comforts; the linen coffer holds exactly two.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -17,7 +17,7 @@
 					"type": "item",
 					"itemUid": "cgmj1aeeufe4l2a4o7zsm40z"
 				},
-				"action": "use",
+				"action": "consume",
 				"outcome": [
 					{
 						"weight": 1,
@@ -49,7 +49,7 @@
 					"type": "item",
 					"itemUid": "xlrs1ydj0c01xmg3a1ikzmjc"
 				},
-				"action": "use",
+				"action": "consume",
 				"outcome": [
 					{
 						"weight": 1,
@@ -73,6 +73,213 @@
 						]
 					}
 				],
+				"effect": "replace",
+				"result": "rx4fkx38pr5ic2ynezjemjgi"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "mm8i12065kmvlu062gzo6ja8"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xiqd6v2e43ezssof9ozljha4",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "rl33mllo3lzgmbu70qkpuzgr"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "toli4omgpi65l94ofhchfsuv"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "rl33mllo3lzgmbu70qkpuzgr"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ibo334vkdpjrmh3rq7kltx8x"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xiqd6v2e43ezssof9ozljha4",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "rx4fkx38pr5ic2ynezjemjgi"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "b2o6d6tqwi717z6zcuhf246f"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "rx4fkx38pr5ic2ynezjemjgi"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "bqb5syi8ylfswa145wkt95vb"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xiqd6v2e43ezssof9ozljha4",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "rl33mllo3lzgmbu70qkpuzgr"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "gtr1cuyqedwcslyu0oxptbuw"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "rl33mllo3lzgmbu70qkpuzgr"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "sfmybw9fccsej21856u3rz1x"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "rl33mllo3lzgmbu70qkpuzgr"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "e4cmll2a8hb91nl3sq6hhk2e"
+				},
+				"action": "consume",
 				"effect": "replace",
 				"result": "rx4fkx38pr5ic2ynezjemjgi"
 			}

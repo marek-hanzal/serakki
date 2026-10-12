@@ -244,6 +244,165 @@
 					}
 				],
 				"rules": []
+			},
+			{
+				"uid": "a7xusrtx4rbdl4f16vj44dkl",
+				"title": "Shield The Visor",
+				"trigger": "clock-interval",
+				"weight": 100,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "bpz2jj6b20tg68zkhxfsok95"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "eanju3y84trvnrqagssocy0x",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "vhue4sj67wlczds0zze5x4mu"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "nipc30jptjh8lb9s7w6wtq06",
+				"title": "High Five!",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "eanju3y84trvnrqagssocy0x"
+							},
+							"distance": "close"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "bpz2jj6b20tg68zkhxfsok95"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "jwl19i92w6i1ze3m42pa42x9",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "eanju3y84trvnrqagssocy0x"
+									},
+									"distance": "close"
+								},
+								"type": "count",
+								"count": 0
+							},
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "eanju3y84trvnrqagssocy0x"
+									},
+									"distance": "self"
+								},
+								"type": "range",
+								"max": 0
+							}
+						],
+						"type": "disable"
+					}
+				]
 			}
 		]
 	}

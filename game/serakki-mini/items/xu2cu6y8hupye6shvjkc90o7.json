@@ -1,0 +1,75 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xu2cu6y8hupye6shvjkc90o7",
+		"title": "Burning Leafstone Cap Sprout",
+		"description": "It stands still, thoroughly annoyed and burning. After five seconds it permanently becomes an Ember Imp.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lyeuab09gmpv8dosi36phx08"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"interval": {
+			"intervalMs": 5000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "jn5trnkscvv3cekq69aqpnj3",
+				"title": "Become An Ember Imp",
+				"artwork": "tnvwop4lyorwiysoqcuo3mp2",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "xu2cu6y8hupye6shvjkc90o7"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "cigmpwl6grwu2rcu1gmij9o3",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

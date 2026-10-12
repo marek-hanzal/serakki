@@ -1,5 +1,5 @@
 {
-	"content": "# Haunted Castle\n\n## Koncept a průchod\n\nHrad staví na laskavém kontrastu: vrátný potřebuje světlo a klid, stydlivý rodinný duch tmu a pocit bezpečí. Humor vychází z jejich potřeb, nikoli z boje nebo trestu.\n\nVstup odhalí archeolog pomocí ztraceného plánu z Library. U vrátného si pomoz rozsvícenou lampičkou a požádej o klíč, nebo ho přikryj dekou. Otevři schodiště a vezmi deku nahoru. V dětské komnatě zhasni či odnes hradní lampičky, nabídni známou deku a vyslechni rodinné tajemství. Pečeť můžeš odnést domů.\n\nPírkem lze opakovaně polechtat spícího chrliče. Na dvanáct sekund se vzbudí a zamračí; vrátný přiletí blíž, směje se a ukazuje na něj, obě zbroje v síni se také rozesmějí. Po usnutí chrliče smích ustane. Vrátný si přitom pamatuje, zda ještě drží klíč, skončil směnu, nebo už dostal deku; žert neobnovuje odměny. Klíč lze během smíchu získat oběma původními cestami.\n\nKřesadlo zapálí svícen za jeden ze svých osmi úderů. Svíčky hoří minutu, potom zůstanou vyhořelé voskové pahýly; bez nového vosku je nelze znovu zapálit. Jde o volitelné světlo a drobný důsledek hráčova pokusu. Podmínky obou duchů vyhodnocují rodovou lampičku.\n\n## Rozhodnutí a jejich důvody\n\nŠiroká rodová síň a útulnější dětská komnata mají odlišnou náladu. Rekvizity tvoří drobná příběhová zákoutí kolem volného prostoru pro zkoušení; nesvítící svícen nesoutěží s hradní lampičkou o význam světla v puzzle.\n\nObě řešení vrátného mají stejnou hodnotu pro postup. Skončená směna a zasloužený spánek jsou různé podoby pomoci, žádný lepší či horší konec.\n\nDeka zůstává použitelná pro druhou místnost, aby laskavá zkratka hráče později nepotrestala. Odemčení není demolice: dveře zůstávají na pantech, proto není důvod přidávat dřevěný odpad.\n\nNávraty mají uchovat důsledky hráčových zásahů, ne sloužit k opakovanému získávání nálezů. Pokud pozdější obecná mechanika umožní ztratit povinné pomůcky, recovery má obnovit možnost postupu bez farmení unikátní pečeti; takový systém zatím není navržený.\n\n## Otevřené, dosud nezapojené\n\n- Popis pečeti slibuje návaznost u archeologa, která nyní chybí. Root musí rozhodnout skutečné pokračování nebo odstranit příslib.\n- Vrátný po směně by mohl dobrovolně pomáhat u pily; spícího by šlo probudit. Následek volby má být později změnitelný, bez dalších odměn.\n- Volitelná demontáž otevřené zábrany by mohla nabídnout materiál k opětovnému využití. Současné puzzle ji nepotřebuje.",
+	"content": "# Haunted Castle\n\n## Koncept a průchod\n\nHrad staví na laskavém kontrastu: vrátný potřebuje světlo a klid, stydlivý rodinný duch tmu a pocit bezpečí. Humor vychází z jejich potřeb, nikoli z boje nebo trestu.\n\nVstup odhalí archeolog pomocí ztraceného deníku z Library. U vrátného si pomoz rozsvícenou lampičkou a požádej o klíč, nebo ho přikryj dekou. Truhla v síni vydá právě dvě deky a zůstane prázdná. Jedna může přikrýt vrátného; druhou vezmi po odemčení schodiště nahoru. V dětské komnatě zhasni či odnes hradní lampičky, nabídni známou deku a vyslechni rodinné tajemství. Pečeť můžeš odnést domů.\n\nPírkem lze opakovaně polechtat spícího chrliče. Na dvanáct sekund se vzbudí a zamračí; vrátný se přímo na svém políčku rozesměje a ukazuje na něj, obě zbroje v síni se také rozesmějí. Po usnutí chrliče smích ustane. Vrátný si přitom pamatuje, zda ještě drží klíč, skončil směnu, nebo už dostal deku; žert neobnovuje odměny. Klíč lze během smíchu získat oběma původními cestami.\n\nKřesadlo zapálí svícen za jeden ze svých osmi úderů. Svíčky hoří minutu, potom zůstanou vyhořelé voskové pahýly; bez nového vosku je nelze znovu zapálit. Jde o volitelné světlo a drobný důsledek hráčova pokusu. Podmínky obou duchů vyhodnocují rodovou lampičku.\n\nDvě zbroje postavené vedle sebe se přitáhnou a na tři sekundy spojí v high-five póze. Potom se vrátí jako dva samostatní rytíři na náhodná volná místa. Jejich smích odpovídá právě bdícímu chrliči.\n\nKytici lze kliknutím vyndat z vázy a přetažením ji zase vrátit. Kytice předaná běžnému či smějícímu se rytíři nahradí jeho meč. Vedle rytíře bez kytky spustí třísekundovou scénu s klečící nabídkou; dvojice se pak náhodně rozejde, jednomu kytice zůstane a po krátké náhodné chvíli ji odhodí zvadlou. Dva rytíři s kyticemi místo nabídky tři sekundy šermují. Oba odhodí zvadlé kytice a mohou zůstat vedle sebe, takže následuje high-five. Použitý je první obrázek květinového souboje.\n\nPři zaplněné místnosti všechny rozklady čekají na místo pro celý výstup. Konzumovatelní rytíři nemají Lifetime, který by je mohl zničit během přitahování. Statická validace obecně dovoluje recepty mezi různými kusy stejné definice i vzájemné recepty; skutečné cyklické vlastnictví runtime instancí zůstává zakázané.\n\n## Rozhodnutí a jejich důvody\n\nŠiroká rodová síň a útulnější dětská komnata mají odlišnou náladu. Rekvizity tvoří drobná příběhová zákoutí kolem volného prostoru pro zkoušení; nesvítící svícen nesoutěží s hradní lampičkou o význam světla v puzzle.\n\nObě řešení vrátného mají stejnou hodnotu pro postup. Skončená směna a zasloužený spánek jsou různé podoby pomoci, žádný lepší či horší konec.\n\nKaždá použitá deka zůstane u přikrytého ducha a z desky se spotřebuje. Truhla v síni vydá jedním kliknutím přesně dvě deky a promění se v prázdnou; v dětské komnatě je od začátku prázdná truhla. Na desce nezačíná žádná volná deka. Rozpočet dvou kusů pokrývá vrátného i rodinného ducha, takže laskavá zkratka neblokuje postup. Odemčení není demolice: dveře zůstávají na pantech, proto není důvod přidávat dřevěný odpad.\n\nNávraty mají uchovat důsledky hráčových zásahů, ne sloužit k opakovanému získávání nálezů. Pokud pozdější obecná mechanika umožní ztratit povinné pomůcky, recovery má obnovit možnost postupu bez farmení unikátní pečeti; takový systém zatím není navržený.\n\n## Otevřené, dosud nezapojené\n\n- Vrátný po směně by mohl dobrovolně pomáhat u pily; spícího by šlo probudit. Následek volby má být později změnitelný, bez dalších odměn.\n- Volitelná demontáž otevřené zábrany by mohla nabídnout materiál k opětovnému využití. Současné puzzle ji nepotřebuje.\n\n### Rytíř a světlo\n\nVýchozí lampička v hale je zhasnutá. Rozsvícená lampička v dosahu close (včetně diagonály) přiměje rytíře zakrýt si oči; po zhasnutí nebo odsunutí světla se vrátí do běžné podoby, případně se směje, pokud je gargoyle vzhůru. Zakrytý rytíř dál přijímá kytku a může se účastnit high-five i nabídky květin.\n\nRytíř s vlastní i darovanou kytkou reaguje na blízké světlo hned vlastním pulzem přímo na svém políčku: pustí použitelnou čerstvou kytici a zakryje si oči. Darovaná kytka bez světla vadne po krátké náhodné chvíli. High-five, nabídka i květinový souboj používají Interval 3000 ms a jednu Unit; žádná společná póza nemá Lifetime ani průběhový progress bar. Na plné desce se obě položky vydají společně až po uvolnění místa, žádná se neztratí.\n\n### Duch jako květinový poslíček\n\nNezabalený vrátný před i po předání klíče při svém plavání sbírá čerstvou kytku ze země nebo z plné malované vázy; váza po sebrání zůstane prázdná. Zvadlé kytky ignoruje. S kyticí hopsá každou sekundu a při srážce s běžným, smějícím se nebo před světlem zakrytým rytířem mu kytici dá. Rytíř odloží meč a duch pokračuje bez kytky. Platí i pro smějící se podoby ducha; změna smíchu kytici neodhodí.\n\nOpakovaně použitelné pírko na nesoucího ducha pustí jednu čerstvou kytku a na dvě sekundy ho přepne do naštvané pózy s rukama nahoře. Potom se vrátí k plavání a může kytku znovu sebrat. Naštvaná póza používá Interval a jednu Unit, bez progress baru. Deka se při přikrytí spotřebuje, pustí nesenou kytku a uloží ducha ke spánku. Žádná z těchto proměn neobnoví již vydaný klíč; klíč lze požádat i během nesení nebo rozčilení. Plná deska odmítne celý pokus o upuštění, dokud není místo pro všechny výstupy.\n\n### Pírko na ducha i rytíře\n\nPírko funguje také na prázdného vrátného, jeho smějící se a zabalené podoby i rodinného ducha před a po vyslechnutí tajemství. Na dvě sekundy se rozčílí a potom se vrátí do odpovídající fáze; žert nevrací již vydaný klíč ani pečeť. Polechtaný stydlivý duch dál nesmí překročit žádný ze svých tří zakázaných prahů.\n\nJednotlivý rytíř se po polechtání komicky ohradí, chrání si žebra a upustí dlouhý meč v kresbě. Reakce se liší od ducha s oběma rukama nahoře. Rytíř s vlastní nebo darovanou kytkou pustí jednu čerstvou použitelnou kytici. Po dvou sekundách se vrací podle aktuálního světla a bdícího chrliče. Reakce používají Interval 2000 ms a jednu Unit, bez progress baru. Pírko zůstává použitelné; plná deska odmítne upuštění kytky celé, dokud není volné místo.\n\nDarovaná kytka vadne pomocí váženého losu 1:29 každých 100 ms. Záměrný nečinný los má nedostupný Materials input na vlastní definici v dosahu self: owner se nikdy nevybírá jako materiál a na jeho políčku jiný Board root nestojí. Tento los tedy spotřebuje pulz před přijetím Jobu; prázdný běžící Job nesmí blokovat pírko, světlo ani párování.\n\nReakci na bdícího chrliče vlastní sám duch: krátká podmíněná proměna proběhne na jeho původním políčku, stejně jako návrat po usnutí. Chrlič nemá žádné přitahovací řádky ani cílové Units vstupy. Samostatné čtyřsekundové plavání vrátného zůstává zachované; nosící podoby se už přepínají samy i s kytkou.\n\n### Dvě deky bez kopírování\n\nRodinný duch se před vyslechnutím tajemství zobrazuje bez deky. Poslechnutí ve tmě spotřebuje jeden kus a uklidněný duch už má deku v kresbě. Stejné vlastnictví zachovávají polechtané podoby. Přikrytí vrátného po vydání klíče už žádný další klíč nedává. Truhla čeká na místo pro celý výstup; nevydává části ani další zásobu při návratu. Plná i prázdná truhla používají shodně opravené víko odpovídající celému půdorysu.",
 	"itemUids": [
 		"njlpjy4rrbdxi07ersu508b0",
 		"l4v5r63nu240njmzn21rqf97",
@@ -36,7 +36,28 @@
 		"jbzza2z56exma9ab7uibvcps",
 		"oevbu0b1hnmrvvosuvi84zjb",
 		"d5t3k0nb7h2kuurk2wrd8lzd",
-		"znonuex9nhzo9jqlbu1w4udq"
+		"znonuex9nhzo9jqlbu1w4udq",
+		"qmg3duw8mmpf7ntpxo4uh376",
+		"dpf6cciszzd8gv78hz6csc3r",
+		"y6z0qq3tbciv229uqog2spdv",
+		"n46rf7fmriur7jzjmkgt31zn",
+		"nmjkvingltudpps1m985ezez",
+		"xsqbtjfksqbkbjjbpwwoqbce",
+		"xuk9jz3eaztl3ys1gqgv39bk",
+		"rxqyx2dvoyui6dx7w5is441h",
+		"jwl19i92w6i1ze3m42pa42x9",
+		"eanju3y84trvnrqagssocy0x",
+		"mm8i12065kmvlu062gzo6ja8",
+		"toli4omgpi65l94ofhchfsuv",
+		"ibo334vkdpjrmh3rq7kltx8x",
+		"b2o6d6tqwi717z6zcuhf246f",
+		"bqb5syi8ylfswa145wkt95vb",
+		"gtr1cuyqedwcslyu0oxptbuw",
+		"vc3wqh1psoi8q7qp3dngghgw",
+		"qzs98lpm02u8cez3t0j4kz37",
+		"ypngfgjz8lvirbv5zlnjg7ir",
+		"r7bb579ke87hv7l6z5nb0kny",
+		"cqudjtfytajmihej8now2lve"
 	],
 	"resourceUids": [
 		"tgbgsc1ln5fqqlheefugx4mx",
@@ -62,8 +83,20 @@
 		"jr9rhb9jax62ox5y4y0l1b4t",
 		"vhf547ewrydibwf5usn5viva",
 		"j04rrghbm4yh80czed84aci8",
-		"fur13idrx5626lj16fb483w4"
+		"fur13idrx5626lj16fb483w4",
+		"szkgnotfyg0tnoplgfqtllcp",
+		"giabv5y6rjip86i3kz0wgpoo",
+		"mpgan8c8zahp1b9q9qdtf4i4",
+		"pvhd2c32gyqvqmd1g4uj951t",
+		"ms30anhn99xt2sswznbfz52r",
+		"i90lp1w9fok6d9ccuvgf7rf1",
+		"m9533d0lwju7o5ec4vypje7u",
+		"ovfi9jl957irmc3zotqkjy90",
+		"l8mwf6kj3dqbr99yfthgnc2l",
+		"fr9udjjtzjp6ro5hjvmh2gj3",
+		"m3xj4sualpv4rufvdbcq6894",
+		"ya5brpj015b05dghlhz2qagu"
 	],
 	"createdAtMs": 1791303440950,
-	"updatedAtMs": 1791824097370
+	"updatedAtMs": 1791837025443
 }

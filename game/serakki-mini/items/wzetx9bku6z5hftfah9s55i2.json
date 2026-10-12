@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "wzetx9bku6z5hftfah9s55i2",
 		"title": "Sandstone Cap Sprout",
-		"description": "A cheerful leafy little creature peeks out from under its sandstone cap. It happily toddles around, sometimes pauses to enjoy the garden, and eventually settles back into its grassy stepping stone.",
+		"description": "A cheerful leafy little creature peeks out from under its sandstone cap. It happily toddles around, sometimes pauses to enjoy the garden, and eventually settles back into its grassy stepping stone. It eats fresh or withered cut flowers it bumps into, then rests with a full belly. A lit torch permanently transforms it into an Ember Imp.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -14,6 +14,26 @@
 		"units": {
 			"amount": 1
 		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "y6z0qq3tbciv229uqog2spdv"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "yk2ajrlwcavbbnmw7mpvzub4"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "n46rf7fmriur7jzjmkgt31zn"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "yk2ajrlwcavbbnmw7mpvzub4"
+			}
+		],
 		"lifetime": {
 			"durationMs": 100,
 			"enable": false,
@@ -138,7 +158,7 @@
 			{
 				"uid": "f4fb66b5-ee00-4514-80d9-ed7feaf285da",
 				"title": "Catch The Altar Fire",
-				"artwork": "z9hzfxs1lmxsr0gwm42hlj4k",
+				"artwork": "yqgkyv72emo1ytwufkezviom",
 				"trigger": "item-termination",
 				"terminationCause": "expired",
 				"weight": 1,
@@ -157,7 +177,7 @@
 								"outcome": [
 									{
 										"type": "item",
-										"itemUid": "eic312e1hhsb7g1e58cnvdpi",
+										"itemUid": "gqu8cyej88q8co02ty04unlc",
 										"quantity": {
 											"min": 1,
 											"max": 1

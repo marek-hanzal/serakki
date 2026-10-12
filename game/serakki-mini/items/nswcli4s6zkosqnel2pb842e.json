@@ -632,7 +632,7 @@
 				},
 				"action": "use",
 				"effect": "replace",
-				"result": "eic312e1hhsb7g1e58cnvdpi"
+				"result": "gqu8cyej88q8co02ty04unlc"
 			},
 			{
 				"target": {
@@ -650,7 +650,7 @@
 				},
 				"action": "use",
 				"effect": "replace",
-				"result": "rcn2dr9bpbmqtut9mo6u3cdf"
+				"result": "exyk9xs0hcqelhd60anp9oad"
 			},
 			{
 				"target": {
@@ -668,7 +668,61 @@
 				},
 				"action": "use",
 				"effect": "replace",
-				"result": "vlb7bq62jnn34nacugeo1whs"
+				"result": "xu2cu6y8hupye6shvjkc90o7"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "yk2ajrlwcavbbnmw7mpvzub4"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "gqu8cyej88q8co02ty04unlc"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "nsf4zflixhrl7e5sdegn4p8e"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "gqu8cyej88q8co02ty04unlc"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "zwxu23fv2js37w321sgxevss"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "exyk9xs0hcqelhd60anp9oad"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "m8attx9asr9go4dbujw30d0k"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "exyk9xs0hcqelhd60anp9oad"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ket3odseo61526bvgdctv0ho"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "xu2cu6y8hupye6shvjkc90o7"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "jq36xuth648enyytn2s3gfxo"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "xu2cu6y8hupye6shvjkc90o7"
 			}
 		],
 		"interval": {

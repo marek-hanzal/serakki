@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "cgmj1aeeufe4l2a4o7zsm40z",
 		"title": "Restless Castle Porter",
-		"description": "Wanders in darkness and blows out nightlights he bumps into. Bring one close before asking for the key. He also looks desperately sleepy.",
+		"description": "Wanders in darkness and blows out nightlights he bumps into. Bring one close before asking for the key. He also looks desperately sleepy. He picks fresh bouquets from the floor or a painted vase, then hops about to give them to a knight. A feather persuades him to drop a carried bouquet.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -47,8 +47,92 @@
 				"action": "use",
 				"effect": "replace",
 				"result": "l4v5r63nu240njmzn21rqf97"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "y6z0qq3tbciv229uqog2spdv"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "mm8i12065kmvlu062gzo6ja8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "remove"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "qmg3duw8mmpf7ntpxo4uh376"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "mm8i12065kmvlu062gzo6ja8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "dpf6cciszzd8gv78hz6csc3r"
 			}
 		],
+		"lifetime": {
+			"durationMs": 100,
+			"enable": false,
+			"rules": [
+				{
+					"when": [
+						{
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "jbzza2z56exma9ab7uibvcps"
+								},
+								"distance": "any"
+							},
+							"type": "exists"
+						}
+					],
+					"type": "enable"
+				}
+			]
+		},
 		"interval": {
 			"intervalMs": 4000
 		},
@@ -178,6 +262,43 @@
 						"type": "disable"
 					}
 				]
+			},
+			{
+				"uid": "yj78tmnqe8ohqedpeajymml1",
+				"title": "Laugh At The Gargoyle Here",
+				"description": "The porter owns this reaction at his own origin. Mirrors the laughing state’s conditional return; the separate four-second wandering interval is preserved.",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xlrs1ydj0c01xmg3a1ikzmjc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
 			}
 		]
 	}

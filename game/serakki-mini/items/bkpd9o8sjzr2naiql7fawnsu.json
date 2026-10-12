@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "bkpd9o8sjzr2naiql7fawnsu",
 		"title": "Pebble Cap Sprout",
-		"description": "A delighted leafy little creature balances rounded pebbles on its head. It happily toddles around, sometimes pauses to enjoy the garden, and eventually settles back into its clover stepping stones.",
+		"description": "A delighted leafy little creature balances rounded pebbles on its head. It happily toddles around, sometimes pauses to enjoy the garden, and eventually settles back into its clover stepping stones. It eats fresh or withered cut flowers it bumps into, then rests with a full belly. A lit torch permanently transforms it into an Ember Imp.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -14,6 +14,26 @@
 		"units": {
 			"amount": 1
 		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "y6z0qq3tbciv229uqog2spdv"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "zwxu23fv2js37w321sgxevss"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "n46rf7fmriur7jzjmkgt31zn"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "zwxu23fv2js37w321sgxevss"
+			}
+		],
 		"lifetime": {
 			"durationMs": 100,
 			"enable": false,
@@ -138,7 +158,7 @@
 			{
 				"uid": "5cb50f59-e84e-4aee-988e-3d8d5da30554",
 				"title": "Catch The Altar Fire",
-				"artwork": "z809if833w9crsdgq8te1ehz",
+				"artwork": "jfnaiw6sh5bsbz8gh72nlzpv",
 				"trigger": "item-termination",
 				"terminationCause": "expired",
 				"weight": 1,
@@ -157,7 +177,7 @@
 								"outcome": [
 									{
 										"type": "item",
-										"itemUid": "rcn2dr9bpbmqtut9mo6u3cdf",
+										"itemUid": "exyk9xs0hcqelhd60anp9oad",
 										"quantity": {
 											"min": 1,
 											"max": 1

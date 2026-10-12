@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "kyzzcr48eoouxuhx2785j5qc",
 		"title": "Feather",
-		"description": "A soft feather shed by a magpie. Make a little duster, burn it away, or try tickling a dozing gargoyle.",
+		"description": "A soft magpie feather. Tickles a sleeping gargoyle awake, or briefly offends a ghost or knight. Anyone carrying flowers drops a fresh bouquet; the feather stays reusable.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -59,6 +59,297 @@
 				"action": "use",
 				"effect": "replace",
 				"result": "jbzza2z56exma9ab7uibvcps"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "mm8i12065kmvlu062gzo6ja8"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "bqb5syi8ylfswa145wkt95vb"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "toli4omgpi65l94ofhchfsuv"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "gtr1cuyqedwcslyu0oxptbuw"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ibo334vkdpjrmh3rq7kltx8x"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "bqb5syi8ylfswa145wkt95vb"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "b2o6d6tqwi717z6zcuhf246f"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "gtr1cuyqedwcslyu0oxptbuw"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "cgmj1aeeufe4l2a4o7zsm40z"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "bqb5syi8ylfswa145wkt95vb"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "sfmybw9fccsej21856u3rz1x"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "gtr1cuyqedwcslyu0oxptbuw"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "xlrs1ydj0c01xmg3a1ikzmjc"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "bqb5syi8ylfswa145wkt95vb"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "e4cmll2a8hb91nl3sq6hhk2e"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "gtr1cuyqedwcslyu0oxptbuw"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "rl33mllo3lzgmbu70qkpuzgr"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "qzs98lpm02u8cez3t0j4kz37"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "rx4fkx38pr5ic2ynezjemjgi"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "qzs98lpm02u8cez3t0j4kz37"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "c3e2lonxl906qrcf1s19o35u"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "ypngfgjz8lvirbv5zlnjg7ir"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "z5fw7l9ux2t5jjoutaziqrau"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "r7bb579ke87hv7l6z5nb0kny"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "bpz2jj6b20tg68zkhxfsok95"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "vc3wqh1psoi8q7qp3dngghgw"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "p2d7yb1zlrfkih60lm3dfugd"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "vc3wqh1psoi8q7qp3dngghgw"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "eanju3y84trvnrqagssocy0x"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "vc3wqh1psoi8q7qp3dngghgw"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "nmjkvingltudpps1m985ezez"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "vc3wqh1psoi8q7qp3dngghgw"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "xsqbtjfksqbkbjjbpwwoqbce"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "vc3wqh1psoi8q7qp3dngghgw"
 			}
 		],
 		"maxQueueSize": 1,

@@ -8,7 +8,6 @@ import { MissingResourceDiagnosticSchema } from "./MissingResourceDiagnosticSche
 import { MultipleLineSelectionsDiagnosticSchema } from "./MultipleLineSelectionsDiagnosticSchema";
 import { DuplicateResourceDiagnosticSchema } from "./DuplicateResourceDiagnosticSchema";
 import { DuplicateRecordDiagnosticSchema } from "./DuplicateRecordDiagnosticSchema";
-import { InputAcceptanceCycleDiagnosticSchema } from "./InputAcceptanceCycleDiagnosticSchema";
 import { InvalidInputUnitsDiagnosticSchema } from "./InvalidInputUnitsDiagnosticSchema";
 import { InvalidMergeDiagnosticSchema } from "./InvalidMergeDiagnosticSchema";
 import { InvalidOutcomePositionDiagnosticSchema } from "./InvalidOutcomePositionDiagnosticSchema";
@@ -34,7 +33,6 @@ export const GameDiagnosticSchema = z
 		ConfigSchemaDiagnosticSchema,
 		KeyUidMismatchDiagnosticSchema,
 		MissingReferenceDiagnosticSchema,
-		InputAcceptanceCycleDiagnosticSchema,
 		InvalidInputUnitsDiagnosticSchema,
 		InvalidMergeDiagnosticSchema,
 		InvalidOutcomePositionDiagnosticSchema,

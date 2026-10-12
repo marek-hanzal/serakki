@@ -17,7 +17,6 @@ const diagnosticTitles = {
 	"merge:invalid": "Invalid merge",
 	"outcome:position-invalid": "Invalid outcome drop origin",
 	"units:stochastic-renewal": "Finite item may become unavailable",
-	"input:acceptance-cycle": "Circular material acceptance",
 	"source:schema-reference-conflict": "Conflicting schema references",
 	"config:schema": "Invalid project value",
 	"line:duplicate-uid": "Duplicate production line UID",
@@ -100,12 +99,6 @@ const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string 
 				code: "source:duplicate-provider",
 			},
 			(diagnostic) => diagnostic.provider,
-		)
-		.with(
-			{
-				code: "input:acceptance-cycle",
-			},
-			(diagnostic) => diagnostic.cycle.join(" → "),
 		)
 		.with(
 			{

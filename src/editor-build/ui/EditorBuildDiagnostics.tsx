@@ -90,14 +90,6 @@ const readDiagnosticItemUidsFn = (diagnostic: GameDiagnosticSchema.Type): Readon
 					: [];
 			},
 		)
-		.with(
-			{
-				code: "input:acceptance-cycle",
-			},
-			(diagnostic) => {
-				return diagnostic.cycle;
-			},
-		)
 		.otherwise((diagnostic) => {
 			return [
 				readItemUidFromPathFn(diagnostic.path),
@@ -113,7 +105,6 @@ const readOwnedItemSectionFn = (diagnostic: GameDiagnosticSchema.Type): SectionI
 		})
 		.with(
 			"input:units-invalid",
-			"input:acceptance-cycle",
 			"line:duplicate-uid",
 			"line:multiple-selections",
 			() => {

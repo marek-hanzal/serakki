@@ -1,0 +1,133 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "jq36xuth648enyytn2s3gfxo",
+		"title": "Well Fed Leafstone Cap Sprout",
+		"description": "A round belly, half-closed eyes and a contented smile. It rests for twenty seconds before toddling again.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"f3ozt7q7llqmnjei28hkyiv6"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"lifetime": {
+			"durationMs": 100,
+			"enable": false,
+			"rules": [
+				{
+					"when": [
+						{
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "oc68ziizt8bwt921jrctb1i1"
+								},
+								"distance": "any"
+							},
+							"type": "exists"
+						}
+					],
+					"type": "enable"
+				}
+			]
+		},
+		"interval": {
+			"intervalMs": 20000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "syt30y3w2nmbzze16lyoj2hg",
+				"title": "Back On My Feet",
+				"artwork": "epwy4gu6050ervu0n1e0cdwq",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "jq36xuth648enyytn2s3gfxo"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "vksw9p7erelocgby14908eug",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "v0f4cna52jlwcyes3g5dr1pz",
+				"title": "Catch The Altar Fire",
+				"artwork": "lyeuab09gmpv8dosi36phx08",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xu2cu6y8hupye6shvjkc90o7",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

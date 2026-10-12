@@ -1,0 +1,268 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "toli4omgpi65l94ofhchfsuv",
+		"title": "Off-Duty Castle Porter With Flowers",
+		"description": "The porter hops about with a fresh bouquet and gives it to the first unoccupied suit of armour he bumps into. A feather makes him drop it.",
+		"keywords": "castle ghost porter flowers bouquet feather hrad duch kytka pírko",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ovfi9jl957irmc3zotqkjy90"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ij5brdu61npdgux8z8zfyyj3"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "afx3fekuzqjcsdgd31ze4q0j"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hufyv1275mulor3w4f2fevop"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vhue4sj67wlczds0zze5x4mu"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "l4v5r63nu240njmzn21rqf97"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "bpz2jj6b20tg68zkhxfsok95"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "sfmybw9fccsej21856u3rz1x",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "nmjkvingltudpps1m985ezez"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "p2d7yb1zlrfkih60lm3dfugd"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "sfmybw9fccsej21856u3rz1x",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "nmjkvingltudpps1m985ezez"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "eanju3y84trvnrqagssocy0x"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "sfmybw9fccsej21856u3rz1x",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "nmjkvingltudpps1m985ezez"
+			}
+		],
+		"interval": {
+			"intervalMs": 1000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "p0a3ry946k2p75lbhzp3qjo5",
+				"title": "Hop With The Bouquet",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "near-close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "jbzza2z56exma9ab7uibvcps"
+									},
+									"distance": "any"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "mz3nrm92dgs4xxgnsna2b0y0",
+				"title": "Laugh With Flowers",
+				"trigger": "clock-interval",
+				"weight": 100,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "toli4omgpi65l94ofhchfsuv"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "b2o6d6tqwi717z6zcuhf246f",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "jbzza2z56exma9ab7uibvcps"
+									},
+									"distance": "any"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			}
+		]
+	}
+}

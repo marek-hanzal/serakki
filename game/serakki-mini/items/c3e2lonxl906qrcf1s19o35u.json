@@ -3,13 +3,12 @@
 	"item": {
 		"uid": "c3e2lonxl906qrcf1s19o35u",
 		"title": "Shy Royal Spirit",
-		"description": "The family nightlight makes him silent. Put every nightlight out, bring his familiar blanket, and listen.",
+		"description": "The family nightlight makes him silent. Put every nightlight out, bring one blanket from the downstairs coffer, and listen. He keeps the blanket.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"gymd7251icuk7b7ujg80tavl",
-				"cqdb5wzr5e4566k5fvfflq8t"
+				"gymd7251icuk7b7ujg80tavl"
 			]
 		},
 		"units": {
@@ -77,7 +76,7 @@
 							},
 							"distance": "far"
 						},
-						"mode": "reserve",
+						"mode": "consume",
 						"quantity": {
 							"min": 1,
 							"max": 1

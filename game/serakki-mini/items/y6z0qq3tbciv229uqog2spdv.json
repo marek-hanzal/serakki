@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "y6z0qq3tbciv229uqog2spdv",
 		"title": "Flowers",
-		"description": "A colourful bunch of fresh flowers. They wither after ten minutes and can be placed in a bowl or flowerpot.",
+		"description": "A colourful bunch of fresh flowers. They wither after ten minutes and can be placed in a bowl or flowerpot. Offer them to a castle knight to replace its sword with a bouquet, or return them to an empty painted vase.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -167,6 +167,69 @@
 				"action": "consume",
 				"effect": "replace",
 				"result": "l9b6n26whko2swcas1dv8spt"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "bpz2jj6b20tg68zkhxfsok95"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "nmjkvingltudpps1m985ezez"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "p2d7yb1zlrfkih60lm3dfugd"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "nmjkvingltudpps1m985ezez"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "dpf6cciszzd8gv78hz6csc3r"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "qmg3duw8mmpf7ntpxo4uh376"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "eanju3y84trvnrqagssocy0x"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "nmjkvingltudpps1m985ezez"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "wzetx9bku6z5hftfah9s55i2"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "yk2ajrlwcavbbnmw7mpvzub4"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "bkpd9o8sjzr2naiql7fawnsu"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "zwxu23fv2js37w321sgxevss"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vksw9p7erelocgby14908eug"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "ket3odseo61526bvgdctv0ho"
 			}
 		],
 		"interval": {
