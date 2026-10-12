@@ -2,14 +2,13 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "azmpkp73cenxbd99mk0ti31s",
-		"title": "Staff Passage",
-		"description": "A formal complaint has opened the staff shortcut to the copyists' archive. A spare inkwell is your compensation. The original catalogue is still needed.",
+		"title": "Back To The Workroom",
+		"description": "Return to the binding workroom. To leave the library with your finds, use the courtyard portal on the opposite side of this room.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"wn2asdc6p6up2u5bimfpmzxj",
-				"erfk68rlcuzqfuskenskokxy"
+				"wn2asdc6p6up2u5bimfpmzxj"
 			]
 		},
 		"merge": [
@@ -23,7 +22,7 @@
 		"lines": [
 			{
 				"uid": "kyswgoxgxjsk341309kzvrij",
-				"title": "Staff Passage",
+				"title": "Back To The Workroom",
 				"artwork": "wn2asdc6p6up2u5bimfpmzxj",
 				"trigger": "manual",
 				"weight": 1,

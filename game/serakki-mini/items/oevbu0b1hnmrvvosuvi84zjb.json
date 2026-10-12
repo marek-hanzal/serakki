@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "oevbu0b1hnmrvvosuvi84zjb",
 		"title": "Flint And Steel",
-		"description": "Eight chances to turn a good idea into a fire. Strike it against a prepared torch, campfire or lamp rack.",
+		"description": "Eight chances to turn a good idea into a fire. Strike it against a prepared torch, campfire, lamp rack or unlit candelabrum.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -68,6 +68,15 @@
 				"action": "spend",
 				"effect": "replace",
 				"result": "nd5otcl5eix5knznicuq48fg"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "iszcq1scsd7lpzco87gjf7sz"
+				},
+				"action": "spend",
+				"effect": "replace",
+				"result": "d5t3k0nb7h2kuurk2wrd8lzd"
 			}
 		],
 		"maxQueueSize": 1,

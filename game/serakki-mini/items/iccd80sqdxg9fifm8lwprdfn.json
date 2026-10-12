@@ -1,0 +1,71 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "iccd80sqdxg9fifm8lwprdfn",
+		"title": "Green Glass Reading Lamp — Unlit",
+		"description": "The green glass shade rests dark and cool. Its little switch brings the warm reading light back.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"s0wo1qi4klrugddfomar4jak"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "hwq7nic65hd6bg6ubfo9dad5",
+				"title": "Turn On",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "iccd80sqdxg9fifm8lwprdfn"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "j2s3ybtzeu7i52ol04odok5r",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

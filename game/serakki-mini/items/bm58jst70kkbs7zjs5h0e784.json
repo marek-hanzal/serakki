@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "bm58jst70kkbs7zjs5h0e784",
-		"title": "Open Stacks Door",
-		"description": "The catalogue has opened the stacks. Send the book, quill and inkwell through separately.",
+		"title": "Copyists' Workroom",
+		"description": "The workroom is open. Write at the desk in the entrance hall, then bring the folded sheets through for binding. A spare quill and inkwell wait inside for your archive record. The little clock with a loose pendulum is beside the archive passage.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -18,11 +18,32 @@
 				"effect": "keep"
 			}
 		],
+		"lifetime": {
+			"durationMs": 100,
+			"enable": false,
+			"rules": [
+				{
+					"when": [
+						{
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "mubq02i7itvxunpbymc2kosm"
+								},
+								"distance": "any"
+							},
+							"type": "exists"
+						}
+					],
+					"type": "enable"
+				}
+			]
+		},
 		"maxQueueSize": 1,
 		"lines": [
 			{
 				"uid": "na2kzh2thpxpe6d0fwvpafni",
-				"title": "Open Stacks Door",
+				"title": "Copyists' Workroom",
 				"artwork": "wn2asdc6p6up2u5bimfpmzxj",
 				"trigger": "manual",
 				"weight": 1,
@@ -42,6 +63,42 @@
 									{
 										"type": "space",
 										"space": 51,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "r9h4zufzrhvqtalr9acz1qov",
+				"title": "Slide Closed In Place",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "c0wtfkd3pxuiyx7j26v3nm09",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
 										"rules": []
 									}
 								]

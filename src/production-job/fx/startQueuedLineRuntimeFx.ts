@@ -63,9 +63,22 @@ export const startQueuedLineRuntimeFx = Effect.fn("startQueuedLineRuntimeFx")(fu
 		itemId: ownerItemId,
 		runtime,
 	});
+	const selectedRequest = runtime.jobQueue.find(
+		(candidate) =>
+			candidate.ownerItemId === ownerItemId &&
+			candidate.lineUid === lineUid &&
+			candidate.materialSelected,
+	);
+	if (selectedRequest !== undefined && selectedRequest.id !== request.id) {
+		return {
+			type: "incomplete",
+			runtime,
+		} satisfies startQueuedLineRuntimeFx.Result;
+	}
 	// Exhausted owners may use settled material, but optional top-ups must not
 	// turn that accepted work into a blocked Autofill request.
 	if (
+		!request.materialSelected &&
 		isLineAdmissionOpenFn({
 			owner,
 			lineUid,
@@ -76,7 +89,13 @@ export const startQueuedLineRuntimeFx = Effect.fn("startQueuedLineRuntimeFx")(fu
 			ownerItemId,
 			runtime,
 		});
-		if (coverage.type === "incomplete" || coverage.plan.entry.length > 0) {
+		if (
+			coverage.type === "incomplete" ||
+			coverage.plan.entry.length > 0 ||
+			[
+				...coverage.plan.materialByInputIndex.values(),
+			].some((input) => input.incomingClaimQuantity > 0)
+		) {
 			// Missing material permits delivery only while the line's other admission
 			// conditions still hold. A blocked probe must not lease shared supply.
 			const resolution = yield* resolveLineStartFx({

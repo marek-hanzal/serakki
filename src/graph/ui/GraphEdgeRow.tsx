@@ -346,7 +346,7 @@ export const GraphEdgeRow = ({
 						×
 						{quantity.min === quantity.max
 							? quantity.min
-							: `${quantity.min}–${quantity.max}`}
+							: `${quantity.min}–${quantity.max ?? "∞"}`}
 					</span>
 				)}
 				{annotations.input?.units === undefined ? null : (

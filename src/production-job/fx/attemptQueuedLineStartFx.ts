@@ -10,6 +10,7 @@ import type { PlacementUnavailableError } from "~/item-placement/error/Placement
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { autofillLineInputsRuntimeFx } from "~/production-input/fx/autofillLineInputsRuntimeFx";
+import { readLineInputDeliveryClaimsFn } from "~/production-delivery/fn/readLineInputDeliveryClaimsFn";
 import { startQueuedLineRuntimeFx } from "./startQueuedLineRuntimeFx";
 
 export namespace attemptQueuedLineStartFx {
@@ -33,7 +34,7 @@ export namespace attemptQueuedLineStartFx {
 				runtime: RuntimeSchema.Type;
 		  }
 		| {
-				type: "delivery-scheduled";
+				type: "delivery-scheduled" | "material-selected";
 				facts: readonly EngineFact[];
 				runtime: RuntimeSchema.Type;
 		  }
@@ -69,11 +70,17 @@ export const attemptQueuedLineStartFx = Effect.fn("attemptQueuedLineStartFx")(fu
 		if (result.type === "incomplete") {
 			const owner = runtime.items.find((item) => item.id === request.ownerItemId);
 			if (
-				owner !== undefined &&
-				!isLineAdmissionOpenFn({
-					owner,
-					lineUid: request.lineUid,
-				})
+				(owner !== undefined &&
+					!isLineAdmissionOpenFn({
+						owner,
+						lineUid: request.lineUid,
+					})) ||
+				runtime.jobQueue.some(
+					(candidate) =>
+						candidate.ownerItemId === request.ownerItemId &&
+						candidate.lineUid === request.lineUid &&
+						candidate.materialSelected,
+				)
 			)
 				return {
 					type: "blocked",
@@ -88,11 +95,32 @@ export const attemptQueuedLineStartFx = Effect.fn("attemptQueuedLineStartFx")(fu
 				lineUid: request.lineUid,
 				runtime,
 			});
-			if (autofill.result.scheduledQuantity > 0) {
+			const adoptsDeliveries =
+				autofill.result.remainingMissingQuantity === 0 &&
+				readLineInputDeliveryClaimsFn({
+					ownerItemId: request.ownerItemId,
+					lineUid: request.lineUid,
+					runtime,
+				}).length > 0;
+			if (autofill.result.scheduledQuantity > 0 || adoptsDeliveries) {
 				return {
-					type: "delivery-scheduled",
+					type:
+						autofill.result.scheduledQuantity > 0
+							? "delivery-scheduled"
+							: "material-selected",
 					facts: autofill.facts,
-					runtime: autofill.runtime,
+					runtime: {
+						...autofill.runtime,
+						jobQueue: autofill.runtime.jobQueue.map((candidate) =>
+							candidate.id === request.id &&
+							autofill.result.remainingMissingQuantity === 0
+								? {
+										...candidate,
+										materialSelected: true,
+									}
+								: candidate,
+						),
+					},
 				} satisfies attemptQueuedLineStartFx.Result;
 			}
 			return {

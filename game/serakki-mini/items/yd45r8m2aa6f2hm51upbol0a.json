@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "yd45r8m2aa6f2hm51upbol0a",
 		"title": "Inkwell",
-		"description": "Three drops remain: one reveals the catalogue, one writes the index, and one restores the lost survey. Carry the same bottle onward.",
+		"description": "Enough ink for one set of writing. The full inkwell is used up and its empty bottle is returned.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -11,20 +11,6 @@
 				"orht8xobwp5xyg3md3lievdu"
 			]
 		},
-		"units": {
-			"amount": 3
-		},
-		"merge": [
-			{
-				"target": {
-					"type": "item",
-					"itemUid": "g11b7h9o1pcavu3zx52ejr0g"
-				},
-				"action": "spend",
-				"effect": "replace",
-				"result": "cur3s79k5cnd79p4rt57w5iy"
-			}
-		],
 		"maxQueueSize": 1,
 		"lines": []
 	}

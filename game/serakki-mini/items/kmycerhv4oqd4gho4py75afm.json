@@ -1,0 +1,80 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kmycerhv4oqd4gho4py75afm",
+		"title": "Green Glass Reading Lamp — Past",
+		"description": "Polished brass and pristine green glass hold a warm reading light. Its little switch still works.",
+		"keywords": "library clock archive temporal lamp past",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"i366hpr2cw9xpn5zwp4wy8am"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#FFD48A",
+				"scale": 2.6,
+				"intensity": 0.45,
+				"blend": "screen"
+			}
+		},
+		"units": {
+			"amount": 1
+		},
+		"terminationMode": "loose-kill",
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "dc9ctizr32xrpfan9e1bc6r2",
+				"title": "Turn Off",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "kmycerhv4oqd4gho4py75afm"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "o7qc2irph2ul1lzci9vz5wt0",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

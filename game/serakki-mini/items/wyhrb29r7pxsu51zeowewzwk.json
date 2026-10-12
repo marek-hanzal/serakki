@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "wyhrb29r7pxsu51zeowewzwk",
 		"title": "Cistern Insight Token",
-		"description": "Proof that you solved the Sunken Cistern. Bring it with the recovered survey tablet to the Archaeologist to reveal the Abandoned Mine. The token is returned after the survey.\n\nPlace this token into the fourth socket of the Homeward Bridge. It remains there; a small keepsake of this journey will await you by the fire.",
+		"description": "Proof that you solved the Courtyard Cistern. Bring it with the recovered survey tablet to the Archaeologist to reveal the Abandoned Mine. The token is returned after the survey.\n\nPlace this token into the fourth socket of the Homeward Bridge. It remains there; a small keepsake of this journey will await you by the fire.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

@@ -1,0 +1,73 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xm569hznkb5sfikreur3s2be",
+		"title": "Bookcase Lever — On",
+		"description": "Switch the lever on or off. The matching bookcase in this room slides in place to follow it.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bfha2npcu1pspgatyuhpmut5"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"terminationMode": "loose-kill",
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "vl9h6y7x19vpd1kzarygebkb",
+				"title": "Turn Off",
+				"artwork": "puudremg8yai4cgd2n17xdbz",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "xm569hznkb5sfikreur3s2be"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "wrpozk2wucwi7kge6hx78p5u",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

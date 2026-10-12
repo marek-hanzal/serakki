@@ -16,7 +16,7 @@ export const InputCapacityExceededIssueSchema = z
 		inputIndex: NonNegativeIntegerSchema.describe("The zero-based input position."),
 		itemIds: z.array(IdSchema).min(1).describe("The runtime items stored in this input."),
 		storedQuantity: PositiveIntegerSchema.describe("The total stored material quantity."),
-		maxStoredQuantity: PositiveIntegerSchema.describe(
+		maxStoredQuantity: NonNegativeIntegerSchema.describe(
 			"The largest quantity allowed by this input.",
 		),
 		type: RuntimeCheckIssueEnumSchema.extract([

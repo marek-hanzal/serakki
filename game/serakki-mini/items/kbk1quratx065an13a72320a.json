@@ -1,0 +1,103 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kbk1quratx065an13a72320a",
+		"title": "Low Shelf With Handbound Journal",
+		"description": "The journal fits. Something behind the row has shifted; pull the book back out to look.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"icrqswkuqmfp82mzifjyctdj"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"terminationMode": "loose-kill",
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "fzn1hfn7snktz9rm537rvah0",
+				"title": "Retrieve The Book And Fittings",
+				"artwork": "qfh5oml6aamq40ppkpe831vs",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 5000,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "kbk1quratx065an13a72320a"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "wb99wrgjc6hsndhkx62sch1t",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "l9wf9q08pddhdwaxnnf0rc4e",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "msl1qt4mzt0iz7xab00j52l0",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "wsp3d2z3qxz26y9val4t9a3n",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

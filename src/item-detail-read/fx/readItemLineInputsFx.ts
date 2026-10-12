@@ -231,7 +231,14 @@ export const readItemLineInputsFx = Effect.fn("readItemLineInputsFx")(function* 
 			filled,
 			committed,
 			canAutofill:
-				filled + incomingQuantity < input.quantity.max &&
+				(input.quantity.max === undefined ||
+					filled + incomingQuantity < input.quantity.max) &&
+				!runtime.jobQueue.some(
+					(request) =>
+						request.ownerItemId === ownerItemId &&
+						request.lineUid === line.uid &&
+						request.materialSelected,
+				) &&
 				owner?.location.scope === "board" &&
 				liveLine !== undefined &&
 				isItemProductionAdmissionOpenFn(owner) &&

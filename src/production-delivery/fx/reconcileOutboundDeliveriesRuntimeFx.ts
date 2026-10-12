@@ -155,7 +155,10 @@ export const reconcileOutboundDeliveriesRuntimeFx = Effect.fn(
 						input,
 						storedQuantity,
 					});
-					remainingTarget = Math.max(0, resolution.required.max - storedQuantity);
+					remainingTarget = Math.max(
+						0,
+						(resolution.required.max ?? Infinity) - storedQuantity,
+					);
 				}
 				if (remainingTarget > 0) {
 					remainingTargetBySlot.set(key, remainingTarget - 1);

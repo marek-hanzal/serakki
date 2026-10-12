@@ -9,6 +9,8 @@ export const JobQueueRequestSchema = z
 		ownerItemId: IdSchema,
 		lineUid: IdSchema,
 		terminalCause: TerminationCauseSchema.optional(),
+		/** The cohort lives in this line's Input/Delivery locations; further collection is sealed. */
+		materialSelected: z.literal(true).optional(),
 	})
 	.strict()
 	.meta({

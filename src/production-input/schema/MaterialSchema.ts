@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
+import { MaterialQuantitySchema } from "./MaterialQuantitySchema";
 import { QuerySchema } from "~/item-query/schema/QuerySchema";
 
 import { TypeSchema } from "./TypeSchema";
@@ -57,8 +57,8 @@ export const MaterialSchema = z
 		 * The amount aggregates every material item that matches this selector. A
 		 * range quantity expresses the optional amount above the required minimum.
 		 */
-		quantity: QuantitySchema.describe(
-			"The exact or bounded total amount accepted across all matching materials.",
+		quantity: MaterialQuantitySchema.describe(
+			"Total material for one run. Minimum may be zero; omitted maximum takes every available match.",
 		),
 	})
 	.strict()

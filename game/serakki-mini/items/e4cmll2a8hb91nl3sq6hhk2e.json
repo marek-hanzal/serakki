@@ -1,0 +1,78 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "e4cmll2a8hb91nl3sq6hhk2e",
+		"title": "Laughing Off-Duty Castle Porter",
+		"description": "His shift is over, but the gargoyle has supplied one last entertainment.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"n84rtnowwb52y1u6xshiy3uk"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"lifetime": {
+			"durationMs": 100,
+			"enable": true,
+			"rules": [
+				{
+					"when": [
+						{
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "jbzza2z56exma9ab7uibvcps"
+								},
+								"distance": "any"
+							},
+							"type": "exists"
+						}
+					],
+					"type": "disable"
+				}
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "1588b282-d385-4f40-a962-b07c785b133b",
+				"title": "Stop Laughing",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "sfmybw9fccsej21856u3rz1x",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

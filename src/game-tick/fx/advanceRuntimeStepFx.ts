@@ -108,7 +108,12 @@ const dispatchIdleQueueRequestsFx = Effect.fn("dispatchIdleQueueRequestsFx")(fun
 			continue;
 
 		const dispatched = yield* dispatchQueueRequestFx(request.id, draft);
-		if (dispatched.type !== "started" && dispatched.type !== "delivery-scheduled") continue;
+		if (
+			dispatched.type !== "started" &&
+			dispatched.type !== "delivery-scheduled" &&
+			dispatched.type !== "material-selected"
+		)
+			continue;
 		handledOwnerItemIds.add(request.ownerItemId);
 		draft = dispatched.runtime;
 		facts.push(...dispatched.facts);

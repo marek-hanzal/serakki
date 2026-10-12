@@ -1799,8 +1799,8 @@
 					"$ref": "urn:serakki:schema:project#/$defs/input.ModeSchema"
 				},
 				"quantity": {
-					"description": "The exact or bounded total amount accepted across all matching materials.",
-					"$ref": "urn:serakki:schema:project#/$defs/QuantitySchema"
+					"description": "Total material for one run. Minimum may be zero; omitted maximum takes every available match.",
+					"$ref": "urn:serakki:schema:project#/$defs/input.MaterialQuantitySchema"
 				}
 			},
 			"required": [
@@ -1819,6 +1819,25 @@
 				"reserve"
 			],
 			"description": "How an input item participates in a product line."
+		},
+		"input.MaterialQuantitySchema": {
+			"type": "object",
+			"properties": {
+				"min": {
+					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+				},
+				"max": {
+					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+				}
+			},
+			"required": [
+				"min"
+			],
+			"additionalProperties": false,
+			"description": "Inclusive material bounds. Zero minimum is optional; omitted maximum is unlimited. Canonical validation requires max >= min when max is present.",
+			"x-serakki-canonical-validation": [
+				"quantity-bound-ordering"
+			]
 		},
 		"input.UnitsSchema": {
 			"type": "object",

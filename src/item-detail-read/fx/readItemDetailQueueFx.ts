@@ -125,12 +125,10 @@ export const readItemDetailQueueFx = Effect.fn("readItemDetailQueueFx")(function
 	const requests = allRequests.filter((request) => visibleWorkLineUids.has(request.lineUid));
 	const projectedRequests = yield* Effect.forEach(requests, (request) =>
 		Effect.gen(function* () {
-			let status: ItemDetailQueueRequest["status"] =
-				allActive.length > 0 ? "blocked-active" : "blocked-condition";
-			if (
-				allActive.length === 0 &&
-				owner.location.scope === LocationScopeEnumSchema.enum.Board
-			) {
+			const status = yield* Effect.gen(function* () {
+				if (allActive.length > 0) return "blocked-active" as const;
+				if (owner.location.scope !== LocationScopeEnumSchema.enum.Board)
+					return "blocked-condition" as const;
 				const start = yield* resolveLineStartFx({
 					ownerItemId: owner.id,
 					lineUid: request.lineUid,
@@ -139,28 +137,36 @@ export const readItemDetailQueueFx = Effect.fn("readItemDetailQueueFx")(function
 				const nonMaterialInputsReady = start.run.input.every(
 					({ resolution: input }) => input.type === "materials" || input.ready,
 				);
-				if (start.run.enable && nonMaterialInputsReady) {
-					const hardConditions = yield* Effect.result(
-						assertLineEnqueueConditionsFx({
-							resolution: start,
-							runtime,
-						}),
-					);
-					if (Result.isSuccess(hardConditions)) {
-						const coverage = yield* readLineInputAutofillCoverageFx({
-							ownerItemId: owner.id,
-							lineUid: request.lineUid,
-							runtime,
-						});
-						if (coverage.type === "incomplete" || coverage.plan.entry.length > 0) {
-							status = "waiting-inputs";
-						} else {
-							// Each row reads the same snapshot; readiness does not predict dispatch order.
-							status = start.run.ready ? "inputs-ready" : "blocked-condition";
-						}
-					}
-				}
-			}
+				if (!start.run.enable || !nonMaterialInputsReady)
+					return "blocked-condition" as const;
+				const hardConditions = yield* Effect.result(
+					assertLineEnqueueConditionsFx({
+						resolution: start,
+						runtime,
+					}),
+				);
+				if (Result.isFailure(hardConditions)) return "blocked-condition" as const;
+				const selected = allRequests.find(
+					(candidate) =>
+						candidate.lineUid === request.lineUid && candidate.materialSelected,
+				);
+				if (selected !== undefined)
+					return selected.id === request.id &&
+						start.run.ready &&
+						!start.hasPendingDeliveries &&
+						!start.hasExpiredInput
+						? ("inputs-ready" as const)
+						: ("waiting-inputs" as const);
+				const coverage = yield* readLineInputAutofillCoverageFx({
+					ownerItemId: owner.id,
+					lineUid: request.lineUid,
+					runtime,
+				});
+				if (coverage.type === "incomplete" || coverage.plan.entry.length > 0)
+					return "waiting-inputs" as const;
+				// Each row reads the same snapshot; readiness does not predict dispatch order.
+				return start.run.ready ? ("inputs-ready" as const) : ("blocked-condition" as const);
+			});
 			return {
 				requestId: request.id,
 				lineUid: request.lineUid,

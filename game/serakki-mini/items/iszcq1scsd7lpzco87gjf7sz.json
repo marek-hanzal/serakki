@@ -3,8 +3,8 @@
 	"item": {
 		"uid": "iszcq1scsd7lpzco87gjf7sz",
 		"title": "Candelabrum — Unlit",
-		"description": "Three candles awaiting the return of the night staff.",
-		"keywords": "castle ancestral nursery decor hrad výzdoba",
+		"description": "Three candles wait for a spark. Strike flint and steel here to light them.",
+		"keywords": "castle candles candelabrum flint hrad svícen svíčky křesadlo",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

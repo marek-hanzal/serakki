@@ -177,7 +177,10 @@ describe("line-owner delivery settlement boundary", () => {
 
 			expect(result.traveling.jobs).toEqual([]);
 			expect(result.traveling.jobQueue).toEqual([
-				result.request,
+				{
+					...result.request,
+					materialSelected: true,
+				},
 			]);
 			expect(
 				result.traveling.items.flatMap((item) =>
@@ -193,7 +196,10 @@ describe("line-owner delivery settlement boundary", () => {
 			]);
 			expect(result.settled.jobs).toEqual([]);
 			expect(result.settled.jobQueue).toEqual([
-				result.request,
+				{
+					...result.request,
+					materialSelected: true,
+				},
 			]);
 			expect(result.settled.items.some((item) => item.location.scope === "delivery")).toBe(
 				false,

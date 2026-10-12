@@ -122,7 +122,12 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 				},
 			});
 			expect(retried.jobQueue).toEqual(
-				before.jobQueue.filter(({ ownerItemId }) => ownerItemId === "receiver"),
+				before.jobQueue
+					.filter(({ ownerItemId }) => ownerItemId === "receiver")
+					.map((request) => ({
+						...request,
+						materialSelected: true,
+					})),
 			);
 		}).pipe(
 			useGameFx({

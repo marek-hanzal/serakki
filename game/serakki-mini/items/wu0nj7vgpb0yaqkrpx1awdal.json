@@ -2,14 +2,13 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "wu0nj7vgpb0yaqkrpx1awdal",
-		"title": "Bookbinding Press",
-		"description": "Heavy walnut boards keep a restored volume together while its stories settle.",
-		"keywords": "library bookbinding press walnut brass knihařský lis",
+		"title": "Empty Bookbinding Press",
+		"description": "Drag the folded written sheets onto the empty press. The press remains here after binding.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"k6mdxxfm23cgh34qioumge2q"
+				"gkfjj8zv9kuzkxw7k7a3yb3m"
 			]
 		},
 		"maxQueueSize": 1,

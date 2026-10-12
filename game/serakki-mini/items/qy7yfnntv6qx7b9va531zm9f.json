@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "qy7yfnntv6qx7b9va531zm9f",
+		"title": "Suspended Hourglass — Future",
+		"description": "All the sand lies still below clouded glass. The weathered frame remembers the archive’s vanished hours.",
+		"keywords": "library clock archive temporal hourglass future",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"sobum0mwmtkjnsq4y2m3vft9"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

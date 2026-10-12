@@ -977,12 +977,12 @@ Material maximum quantity help:
   value: |
     Most items one run may consume or reserve.
 
-    Once **Minimum** is ready, the run starts with what is available up to this value.
+    Leave empty to collect every available matching item. Material is selected once for each run; items appearing during delivery wait for the next run.
 Material minimum quantity help:
   value: |
     Fewest matching items needed before the line may start.
 
-    The run may then take up to **Maximum**.
+    Set **0** to allow a run without this material. The run may take up to **Maximum**, or all available matches when Maximum is empty.
 Material required item help:
   value: |
     The item delivered into this input.

@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "n0e8pyna7d5t6weve4gd8ces",
-		"title": "The Colour Galleries",
+		"title": "Tess's Colour Galleries",
 		"description": "Three small chambers guard a piece of the ancient workshop.",
 		"ui": "simple",
 		"artwork": {
@@ -22,7 +22,7 @@
 		"lines": [
 			{
 				"uid": "rgcip1d96crh1g4yglazagoh",
-				"title": "Enter The Colour Galleries",
+				"title": "Enter Tess's Colour Galleries",
 				"trigger": "manual",
 				"weight": 1,
 				"default": true,

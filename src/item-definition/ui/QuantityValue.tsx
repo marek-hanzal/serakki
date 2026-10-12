@@ -1,6 +1,6 @@
-import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
+import type { MaterialQuantitySchema } from "~/production-input/schema/MaterialQuantitySchema";
 
 /** Renders one authored exact or ranged quantity with canonical punctuation. */
-export const QuantityValue = ({ quantity }: { readonly quantity: QuantitySchema.Type }) => (
-	<>{quantity.min === quantity.max ? quantity.min : `${quantity.min}–${quantity.max}`}</>
+export const QuantityValue = ({ quantity }: { readonly quantity: MaterialQuantitySchema.Type }) => (
+	<>{quantity.min === quantity.max ? quantity.min : `${quantity.min}–${quantity.max ?? "∞"}`}</>
 );

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "vpn1a25j3wjc2rukkpoxohdl",
+		"title": "The Old Ledger — Faded",
+		"description": "Damp and years have faded the record. The closed spine still holds its fittings out of sight.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"bfes7rwv33ye2ky22zijllbr"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

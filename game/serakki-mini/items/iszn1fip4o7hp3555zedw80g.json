@@ -15,7 +15,7 @@
 		"lines": [
 			{
 				"uid": "u168q7j5ihmoc6k1odui3gdf",
-				"title": "Trace The Ruined Observatory",
+				"title": "Trace The Little Western Observatory",
 				"artwork": "z5r0dii13tqm1r2jssc8avlc",
 				"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
 				"trigger": "manual",
@@ -213,9 +213,9 @@
 			},
 			{
 				"uid": "lrl4norhxesbyg3yvx2rlwju",
-				"title": "Trace The Sunken Cistern — Blooming Token",
+				"title": "Trace The Courtyard Cistern — Blooming Token",
 				"artwork": "ybn6o91nfymlezjin6b797qm",
-				"description": "Follow the Blooming Garden Token to reveal the Sunken Cistern. The token stays with you; a restored entrance leads to the same preserved rooms.",
+				"description": "Follow the Blooming Garden Token to reveal the Courtyard Cistern. The token stays with you; a restored entrance leads to the same preserved rooms.",
 				"trigger": "manual",
 				"weight": 1,
 				"default": false,
@@ -482,7 +482,7 @@
 				"uid": "k5g6qfols90r1rbqlbjupsxb",
 				"title": "Trace The Haunted Castle",
 				"artwork": "tgbgsc1ln5fqqlheefugx4mx",
-				"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
+				"description": "Use the recovered survey journal to locate the Haunted Castle. The Archaeologist keeps the journal; your Library Insight Token stays with you.",
 				"trigger": "manual",
 				"weight": 1,
 				"default": false,
@@ -499,7 +499,7 @@
 							},
 							"distance": "far"
 						},
-						"mode": "reserve",
+						"mode": "consume",
 						"quantity": {
 							"min": 1,
 							"max": 1
@@ -564,9 +564,9 @@
 			},
 			{
 				"uid": "aol060paqx8sdalne4ovsl1g",
-				"title": "Trace The Sunken Cistern — Scorched Token",
+				"title": "Trace The Courtyard Cistern — Scorched Token",
 				"artwork": "ybn6o91nfymlezjin6b797qm",
-				"description": "Follow the Scorched Garden Token to reveal the Sunken Cistern. The token stays with you; a restored entrance leads to the same preserved rooms.",
+				"description": "Follow the Scorched Garden Token to reveal the Courtyard Cistern. The token stays with you; a restored entrance leads to the same preserved rooms.",
 				"trigger": "manual",
 				"weight": 1,
 				"default": false,

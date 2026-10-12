@@ -1,0 +1,267 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "jbzza2z56exma9ab7uibvcps",
+		"title": "Grumpy Gargoyle",
+		"description": "Woken by a feather, he scowls at the entire room for twelve seconds before falling asleep again.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"pvyn466afdkr9jo6bz1vyraz"
+			],
+			"effect": {
+				"artworkUid": "j83jl8j9m510h38uzm9t0l1k",
+				"color": "#34273E",
+				"scale": 1.35,
+				"intensity": 0.4,
+				"blend": "multiply"
+			}
+		},
+		"lifetime": {
+			"durationMs": 12000,
+			"enable": true,
+			"rules": []
+		},
+		"interval": {
+			"intervalMs": 200
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "q7pfzf59u7k9bvf2pbmqumwo",
+				"title": "Attract The Restless Castle Porter",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "target"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "cgmj1aeeufe4l2a4o7zsm40z"
+							},
+							"distance": "any"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xlrs1ydj0c01xmg3a1ikzmjc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cgmj1aeeufe4l2a4o7zsm40z"
+									},
+									"distance": "any"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "gmyskkhxsv2r347jq8f2uvsn",
+				"title": "Attract The Off-Duty Castle Porter",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "target"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "sfmybw9fccsej21856u3rz1x"
+							},
+							"distance": "any"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "e4cmll2a8hb91nl3sq6hhk2e",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "sfmybw9fccsej21856u3rz1x"
+									},
+									"distance": "any"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "mdnayo2sg25am2ai1tt42l71",
+				"title": "Attract The Tucked-In Castle Porter",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "target"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "rl33mllo3lzgmbu70qkpuzgr"
+							},
+							"distance": "any"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rx4fkx38pr5ic2ynezjemjgi",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "rl33mllo3lzgmbu70qkpuzgr"
+									},
+									"distance": "any"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "rw3ovux9x9g8cs48yggrxmzz",
+				"title": "Go Back To Sleep",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "a4lh0toimaca2vaa90s3aa5n",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

@@ -1,0 +1,83 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "z5folgv59db1c220hyeu7tse",
+		"title": "Stopped Pendulum Case",
+		"description": "The small clock no longer runs. Its loose brass pendulum may still fit a larger mechanism.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"nu2fvzqxw0ujqknjhxvq50f8"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "nnvxlkopkvcgptv03wz52ngh",
+				"title": "Lift Out The Pendulum",
+				"artwork": "ck50tg5go6rhl374wonmajzv",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "z5folgv59db1c220hyeu7tse"
+							},
+							"distance": "self"
+						},
+						"units": {
+							"cost": 1,
+							"from": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "gknzv2jsvjctso2vda3ibbx5",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "v2j3igkvypluldcg68tt9r6n",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		],
+		"units": {
+			"amount": 1
+		},
+		"terminationMode": "loose-kill"
+	}
+}

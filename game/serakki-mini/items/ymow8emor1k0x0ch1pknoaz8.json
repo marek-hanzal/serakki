@@ -1,0 +1,63 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ymow8emor1k0x0ch1pknoaz8",
+		"title": "Library Courtyard Portal",
+		"description": "This portal leads straight from the clock archive to the courtyard. Send your journal, library token and belongings through, then follow whenever you like.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"hk4e8ywhk9rw8xfza8wgc78x"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#FFC46B",
+				"scale": 3,
+				"intensity": 0.62,
+				"blend": "screen"
+			}
+		},
+		"merge": [
+			{
+				"action": "space",
+				"space": 1,
+				"effect": "keep"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "oqr6lpwqmg1933ozqwiqfhel",
+				"title": "Return To The Courtyard",
+				"artwork": "hk4e8ywhk9rw8xfza8wgc78x",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "space",
+										"space": 1,
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

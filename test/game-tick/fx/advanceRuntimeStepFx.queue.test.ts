@@ -201,7 +201,16 @@ describe("Tick queue progress priority", () => {
 		);
 
 		expect(result.runtime.jobs).toEqual([]);
-		expect(result.runtime.jobQueue).toEqual(queue);
+		expect(result.runtime.jobQueue).toEqual(
+			queue.map((request) =>
+				request.id === "request:b1"
+					? {
+							...request,
+							materialSelected: true,
+						}
+					: request,
+			),
+		);
 		expect(result.runtime.items.find((item) => item.id === "source:water")).toMatchObject({
 			location: {
 				scope: "delivery",

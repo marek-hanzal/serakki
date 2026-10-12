@@ -9,6 +9,8 @@ Spouštěj přes `argc mini-scenario <název> --reset` s otevřenou Serakki Mini
 - `shrine-living` — předchozí postup a živá zahradní větev.
 - `shrine-fire` — předchozí postup a ohnivá zahradní větev.
 - `cistern` — živá zahradní větev a dokončená cisterna; tabulka, token, kyblík a sklenice v hubu.
+- `mine-careful` — celý předchozí postup živou zahradou a cisternou, důl dokončený krumpáčem bez dynamitu; čistý Mine Insight Token a odhalená knihovna v hubu. Tabulka cisterny je spotřebovaná, důlní průchody otevřené a průzkum zaznamenaný. Knihovna zůstává v aktuálním výchozím stavu projektu.
+- `library` — navazuje na `mine-careful`, knihovna dokončená; Surveyor’s Lost Journal a Library Insight Token leží u archeologa v hubu, hrad ještě není odhalený. Knihovní průchody jsou otevřené, hodiny opravené a archiv vybraný. Třetí místnost zůstává v budoucnosti s vyjmutým a spotřebovaným klíčem, úplnou sadou časového vybavení a vráceným opisem.
 
 Každý JSONL je samostatný koncový stav. První řádek určuje scénář, hlavičky `space` rozměr a následující `spawn_item` řádky obsah Boardu. `backpack` označuje nově vytvořený vlastněný Space skutečného batohu; není to pevné runtime ID. Místnosti neuvedené ve snapshotu zůstanou v aktuálním výchozím stavu projektu.
 

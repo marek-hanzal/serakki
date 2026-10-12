@@ -1,0 +1,71 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "mubq02i7itvxunpbymc2kosm",
+		"title": "Workroom Lever — Off",
+		"description": "Switch the lever on or off. The matching bookcase in this room slides in place to follow it.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"puudremg8yai4cgd2n17xdbz"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "c086vclki7ysiws7ghjmy9sn",
+				"title": "Turn On",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "mubq02i7itvxunpbymc2kosm"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "z9r7uuxvqirg607dgfhjx0hf",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

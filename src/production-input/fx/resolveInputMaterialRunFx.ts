@@ -29,20 +29,17 @@ const planInputMaterialRunFn = ({
 }) => {
 	if (!resolution.ready) return undefined;
 
-	const [firstItem, ...remainingItems] = items.slice(0, resolution.runQuantity).map((item) => ({
+	const allocations = items.slice(0, resolution.runQuantity).map((item) => ({
 		itemId: item.id,
 	}));
-	if (items.length < resolution.runQuantity || firstItem === undefined) return undefined;
+	if (items.length < resolution.runQuantity) return undefined;
 
 	return {
 		type: resolution.type,
 		mode: resolution.mode,
 		quantity: resolution.runQuantity,
 		units,
-		item: [
-			firstItem,
-			...remainingItems,
-		],
+		item: allocations,
 	} satisfies InputRun.MaterialPlan;
 };
 

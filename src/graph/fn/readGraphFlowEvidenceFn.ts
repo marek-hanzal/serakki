@@ -3,11 +3,11 @@ import { match, P } from "ts-pattern";
 import type { GraphEdge, GraphNode, GraphOperation } from "~/graph/type/GraphFacts";
 import type { GraphFlowStep } from "~/graph/type/GraphFlow";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
-import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
+import type { MaterialQuantitySchema } from "~/production-input/schema/MaterialQuantitySchema";
 import type { RuleSchema } from "~/production-line/schema/RuleSchema";
 
-const quantityFn = ({ min, max }: QuantitySchema.Type): string =>
-	min === max ? `×${min}` : `×${min}–${max}`;
+const quantityFn = ({ min, max }: MaterialQuantitySchema.Type): string =>
+	min === max ? `×${min}` : `×${min}–${max ?? "∞"}`;
 const textFn = (value: string): string => JSON.stringify(value).slice(1, -1);
 const labelFn = (nodes: ReadonlyMap<string, GraphNode>, id: string): string => {
 	const node = nodes.get(id);

@@ -55,8 +55,9 @@ enqueueLineFx
 Tick: persisted global queue order, earliest actionable request per idle owner
 → skip blocked requests without changing state or intent order
 → recheck rules, non-material requirements and units
-→ autofill useful material through Delivery when possible
-→ retry from fresh Runtime facts
+→ admit useful Delivery, permitting partial staging while minima remain unavailable
+→ seal the first complete selection with materialSelected; Input/Delivery retain its identities
+→ retry readiness from fresh Runtime facts without collecting new material
 → resolveLineRunFx from one pinned snapshot
 → commit inputs + spend units
 → start one Job atomically
@@ -87,7 +88,7 @@ Autofill sources always belong to the producer’s board space. Authored reach s
 
 [`planLineInputAutofillFx`](../production-input/fx/planLineInputAutofillFx.ts) also returns raw source and incoming-claim counts for each planned material slot. Item Detail reuses those counts only within the same Runtime read; whole-line allocation, usable supply, expired capacity, stored material clocks and unit readiness retain their separate policies. These counts are neither persisted nor reused across Runtime snapshots.
 
-A queued request owns no time, material or units. Input filling never starts work. Renderer delivery contact never admits material or settles a job.
+A queued request spends no time or Units and creates no job reservation. Its optional `materialSelected` phase seals the cohort already held by Input/Delivery. Targeted Autofill and later requests of that same owner/line cannot expand or consume it. A selected cohort that loses its minimum remains blocked until cancellation/requeue. Input filling never starts work. Renderer delivery contact never admits material or settles a job.
 
 [`reconcileOutboundDeliveriesRuntimeFx`](../production-delivery/fx/reconcileOutboundDeliveriesRuntimeFx.ts) allocates outbound claims in Runtime order against physical stored roots, including expired material awaiting terminal settlement. A single outbound delivery uses ordinary reads; repeated outbound work shares call-local owner, stored-slot and active-line lookups. Returns preserve revision order and leave those structural facts unchanged; no lookup survives the call. Each delivery contact still reconciles its own current settlement draft before the next contact.
 
@@ -99,7 +100,7 @@ Interval owners filter `clock-interval` lines by rules, draw by generic line `we
 
 - Queue intent order stays persisted; each pass chooses the earliest request per idle Board owner that can settle a start or schedule useful delivery. A terminal Job may remove its owner at completion. Blocked probes leave Runtime, events and gameplay randomness unchanged.
 - A skipped request keeps its identity, line and valid stored inputs, regaining priority when actionable. Existing in-flight delivery alone does not claim priority in a later pass.
-- One owner may progress at most once per queue pass. Completion and expiry can trigger separate passes in the same fixed step; queue dispatch never preempts active Jobs. Explicit forced owner removal can abort active Jobs.
+- One owner may progress at most once per queue pass. Adopting already incoming deliveries also establishes one selected cohort. Completion and expiry can trigger separate passes in the same fixed step; queue dispatch never preempts active Jobs. Explicit forced owner removal can abort active Jobs.
 - The engine can cancel an exact active job through [`cancelItemJobFx`](../production-job/fx/cancelItemJobFx.ts). Shared [`abortJobRuntimeFx`](../production-job/fx/abortJobRuntimeFx.ts) consumes committed material, returns reservations, and settles owner depletion atomically. Stale job IDs never cancel a replacement. The operation returns a boolean from the committed transaction, so callers distinguish actual cancellation from a stale or foreign no-op without a separate runtime pre-read.
 - Clearing pending work returns its unused line-input material without cancelling active work. An optional line UID restricts clearing to that line. An exact request ID cancels only that pending request; stale IDs are no-ops. Shared line buffers and deliveries stay while another request for that line remains.
 - Start re-resolves all live facts and atomically applies input ownership, unit spending, reservation and Job creation.

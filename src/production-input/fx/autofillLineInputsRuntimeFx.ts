@@ -62,7 +62,6 @@ export const autofillLineInputsRuntimeFx = Effect.fn("autofillLineInputsRuntimeF
 		revision: RevisionSchema.Type;
 	}[] = [];
 	let scheduledQuantity = 0;
-	let skippedQuantity = 0;
 	for (const { sourceItemId, inputIndex } of plan.entry) {
 		const runtimeSource = deliveryRuntime.items.find((item) => item.id === sourceItemId);
 		if (runtimeSource === undefined) continue;
@@ -79,7 +78,6 @@ export const autofillLineInputsRuntimeFx = Effect.fn("autofillLineInputsRuntimeF
 			source,
 		});
 		if (detached.type === "active-job") {
-			skippedQuantity += 1;
 			continue;
 		}
 		const delivery = yield* reviseRuntimeItemFx({
@@ -139,7 +137,8 @@ export const autofillLineInputsRuntimeFx = Effect.fn("autofillLineInputsRuntimeF
 		facts,
 		result: {
 			scheduledQuantity,
-			remainingMissingQuantity: plan.remainingMissingQuantity + skippedQuantity,
+			remainingMissingQuantity:
+				plan.remainingMissingQuantity + plan.entry.length - scheduledQuantity,
 		},
 		runtime: deliveryRuntime,
 	} satisfies autofillLineInputsRuntimeFx.Result;

@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "pajqk8h3a7ormf8no4dnie3d",
-		"title": "Ruined Observatory",
+		"title": "The Little Western Observatory",
 		"description": "A broken dome hides two chambers: a lens workshop and a mirror archive. Follow the sky's image through glass and silver, then recover the astronomer's compass.",
 		"ui": "simple",
 		"artwork": {
@@ -22,7 +22,7 @@
 		"lines": [
 			{
 				"uid": "ihd30bqooyyla5f61vnszgjd",
-				"title": "Enter The Ruined Observatory",
+				"title": "Enter The Little Western Observatory",
 				"trigger": "manual",
 				"weight": 1,
 				"default": true,

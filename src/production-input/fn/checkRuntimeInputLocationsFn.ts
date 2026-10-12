@@ -153,7 +153,10 @@ export const checkRuntimeInputLocationsFn = ({ runtime }: checkRuntimeInputLocat
 			input: current.input,
 			storedQuantity,
 		});
-		if (storedQuantity > resolution.maxStoredQuantity) {
+		if (
+			resolution.maxStoredQuantity !== undefined &&
+			storedQuantity > resolution.maxStoredQuantity
+		) {
 			capacityIssues.push({
 				ownerItemId: current.location.ownerItemId,
 				lineUid: current.location.lineUid,

@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "uvop7uk4l0waavpvsdn4sq4s",
+		"title": "Archive Book Pile — Future",
+		"description": "Cracked leather and brittle brown pages cling to a weathered stack of archive books.",
+		"keywords": "library clock archive temporal books future",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"fb1l4mjyxd8gs2sgtqyfz72e"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

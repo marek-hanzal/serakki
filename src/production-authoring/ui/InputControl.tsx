@@ -3,7 +3,6 @@ import type { InputSchema as LineInputSchema } from "~/production-input/schema/I
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import type { UnitsSchema } from "~/production-input/schema/UnitsSchema";
 import { match, P } from "ts-pattern";
-import { QuantityFields } from "~/production-authoring/ui/QuantityControl";
 import { BoardDistanceControl } from "~/production-authoring/ui/BoardDistanceControl";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
@@ -81,16 +80,42 @@ const MaterialInputControl = ({
 			/>
 			<div className="grid grid-cols-2 items-start gap-3">
 				<div className="grid min-w-0 grid-cols-2 gap-3">
-					<QuantityFields
-						minimumError={readEditorFormValidationErrorFn(issues, "quantity", "min")}
-						maximumError={readEditorFormValidationErrorFn(issues, "quantity", "max")}
-						minimumDescription={<Mx label="Material minimum quantity help" />}
-						maximumDescription={<Mx label="Material maximum quantity help" />}
-						value={input.quantity}
-						onChangeFn={(quantity) =>
+					<EditorNumberControl
+						error={readEditorFormValidationErrorFn(issues, "quantity", "min")}
+						description={<Mx label="Material minimum quantity help" />}
+						label={translator.textFn("Minimum")}
+						min={0}
+						value={input.quantity.min}
+						onChangeFn={(min) =>
 							onChangeFn({
 								...input,
-								quantity,
+								quantity: {
+									...input.quantity,
+									min,
+									max:
+										input.quantity.max !== undefined && min > input.quantity.max
+											? min
+											: input.quantity.max,
+								},
+							})
+						}
+					/>
+					<EditorNumberControl
+						error={readEditorFormValidationErrorFn(issues, "quantity", "max")}
+						description={<Mx label="Material maximum quantity help" />}
+						label={translator.textFn("Maximum")}
+						required={false}
+						min={0}
+						value={input.quantity.max ?? Number.NaN}
+						onChangeFn={(max) =>
+							onChangeFn({
+								...input,
+								quantity: {
+									min: Number.isNaN(max)
+										? input.quantity.min
+										: Math.min(input.quantity.min, max),
+									max: Number.isNaN(max) ? undefined : max,
+								},
 							})
 						}
 					/>

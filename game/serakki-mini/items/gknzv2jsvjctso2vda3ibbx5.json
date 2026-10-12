@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "gknzv2jsvjctso2vda3ibbx5",
+		"title": "Empty Pendulum Case",
+		"description": "The loose pendulum has been recovered. The old case has no other working parts.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"t7enfz0ha3qih28clkq1rxju"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "fe25kyt448lzwkj63qu2e2ct",
+		"title": "Folded Written Sheets",
+		"description": "Written pages folded into signatures. Drag them onto the empty press before adding the leather binding.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"u2kdrn807bocioei9pxtd7ip"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "wu0nj7vgpb0yaqkrpx1awdal"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "tpjj1xgccehi4v4ydrmc1wm2"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

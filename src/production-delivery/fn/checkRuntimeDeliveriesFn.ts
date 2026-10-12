@@ -135,7 +135,10 @@ export const checkRuntimeDeliveriesFn = ({ runtime }: checkRuntimeDeliveriesFn.P
 			storedQuantity,
 		});
 		const claimedQuantity = claims.itemIds.length;
-		const remainingTargetQuantity = Math.max(0, resolution.required.max - storedQuantity);
+		const remainingTargetQuantity = Math.max(
+			0,
+			(resolution.required.max ?? Infinity) - storedQuantity,
+		);
 		if (claimedQuantity > remainingTargetQuantity) {
 			issues.push({
 				itemIds: claims.itemIds,

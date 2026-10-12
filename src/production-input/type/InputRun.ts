@@ -2,7 +2,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import type { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import type { ModeSchema } from "~/production-input/schema/ModeSchema";
-import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
+import type { MaterialQuantitySchema } from "~/production-input/schema/MaterialQuantitySchema";
 
 /** Internal readiness and exact mutation plans for one configured line input. */
 export namespace InputRun {
@@ -18,12 +18,9 @@ export namespace InputRun {
 	export interface MaterialPlan {
 		readonly type: "materials";
 		readonly mode: ModeSchema.Type;
-		readonly quantity: PositiveIntegerSchema.Type;
+		readonly quantity: NonNegativeIntegerSchema.Type;
 		readonly units?: UnitPlan;
-		readonly item: readonly [
-			ItemPlan,
-			...ItemPlan[],
-		];
+		readonly item: readonly ItemPlan[];
 	}
 
 	export interface UnitsPlan {
@@ -36,12 +33,12 @@ export namespace InputRun {
 	export interface MaterialResolution {
 		readonly type: "materials";
 		readonly mode: ModeSchema.Type;
-		readonly required: QuantitySchema.Type;
+		readonly required: MaterialQuantitySchema.Type;
 		readonly storedQuantity: NonNegativeIntegerSchema.Type;
-		readonly maxStoredQuantity: PositiveIntegerSchema.Type;
+		readonly maxStoredQuantity?: NonNegativeIntegerSchema.Type;
 		readonly runQuantity: NonNegativeIntegerSchema.Type;
 		readonly missingQuantity: NonNegativeIntegerSchema.Type;
-		readonly availableCapacity: NonNegativeIntegerSchema.Type;
+		readonly availableCapacity?: NonNegativeIntegerSchema.Type;
 		readonly ready: boolean;
 	}
 

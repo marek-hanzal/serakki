@@ -330,11 +330,17 @@ describe("enqueueLineFx", () => {
 
 		expect(result.delivering.jobs).toEqual([]);
 		expect(result.delivering.jobQueue).toEqual([
-			result.request,
+			{
+				...result.request,
+				materialSelected: true,
+			},
 		]);
 		expect(result.settled.jobs).toEqual([]);
 		expect(result.settled.jobQueue).toEqual([
-			result.request,
+			{
+				...result.request,
+				materialSelected: true,
+			},
 		]);
 		expect(result.runtime.jobQueue).toEqual([]);
 		expect(result.runtime.jobs).toEqual([

@@ -2,7 +2,7 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "kqvmlurf1rvr5s476uwa1jma",
-		"title": "Sunken Cistern",
+		"title": "The Courtyard Cistern",
 		"description": "A stone stair descends beneath the old reservoir. Send supplies ahead by dropping them onto the entrance.",
 		"ui": "simple",
 		"artwork": {

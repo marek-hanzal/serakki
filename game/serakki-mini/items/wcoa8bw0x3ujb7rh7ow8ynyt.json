@@ -2,56 +2,16 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "wcoa8bw0x3ujb7rh7ow8ynyt",
-		"title": "Catalogued Survey Archive",
-		"description": "The lost survey has been recovered. This drawer is empty; revisiting cannot make a second plan. You can send your find directly home.",
+		"title": "Opened Survey Archive",
+		"description": "The survey journal and Library Insight Token have been recovered. The archive is empty; your copied record has been returned and the key stays in the lock.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"wn2asdc6p6up2u5bimfpmzxj",
-				"erfk68rlcuzqfuskenskokxy"
+				"h7mrxmr8psvnaok29fwqao9e"
 			]
 		},
-		"merge": [
-			{
-				"action": "space",
-				"space": 1,
-				"effect": "keep"
-			}
-		],
 		"maxQueueSize": 1,
-		"lines": [
-			{
-				"uid": "dx43dq930h99wnxg66f7mt2m",
-				"title": "Catalogued Survey Archive",
-				"artwork": "wn2asdc6p6up2u5bimfpmzxj",
-				"trigger": "manual",
-				"weight": 1,
-				"default": true,
-				"show": true,
-				"enable": true,
-				"runtimeMs": 0,
-				"input": [],
-				"outcome": [
-					{
-						"weight": 1,
-						"rules": [],
-						"roll": [
-							{
-								"type": "guaranteed",
-								"outcome": [
-									{
-										"type": "space",
-										"space": 1,
-										"rules": []
-									}
-								]
-							}
-						]
-					}
-				],
-				"rules": []
-			}
-		]
+		"lines": []
 	}
 }

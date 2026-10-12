@@ -112,11 +112,18 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 		// Expired roots still own capacity until terminal settlement removes them.
 		// Coverage may ignore in-flight supply, never its already admitted claims.
 		const occupiedQuantity = storedItems.length + deliveryClaims.length;
-		const closed = isLineInputClosedFn({
-			ownerItemId,
-			lineUid,
-			runtime,
-		});
+		const closed =
+			runtime.jobQueue.some(
+				(request) =>
+					request.ownerItemId === ownerItemId &&
+					request.lineUid === lineUid &&
+					request.materialSelected,
+			) ||
+			isLineInputClosedFn({
+				ownerItemId,
+				lineUid,
+				runtime,
+			});
 		const matchingItems = readLineInputAutofillSourcesFn({
 			owner,
 			runtime,
@@ -138,7 +145,7 @@ export const planLineInputAutofillFx = Effect.fn("planLineInputAutofillFx")(func
 					.filter((item) => !excludedSourceItemIds?.has(item.id))
 					.map((item) => item.id),
 			),
-			maxQuantity: input.quantity.max,
+			maxQuantity: input.quantity.max ?? Infinity,
 			minQuantity: input.quantity.min,
 			plannedQuantity: usableQuantity + incomingQuantity,
 			occupiedQuantity,

@@ -1,0 +1,191 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "xlrs1ydj0c01xmg3a1ikzmjc",
+		"title": "Laughing Castle Porter",
+		"description": "The grumpy gargoyle is far too funny to ignore. He still has the nursery key.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"n84rtnowwb52y1u6xshiy3uk"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ij5brdu61npdgux8z8zfyyj3"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "afx3fekuzqjcsdgd31ze4q0j"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hufyv1275mulor3w4f2fevop"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vhue4sj67wlczds0zze5x4mu"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "l4v5r63nu240njmzn21rqf97"
+			}
+		],
+		"lifetime": {
+			"durationMs": 100,
+			"enable": true,
+			"rules": [
+				{
+					"when": [
+						{
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "jbzza2z56exma9ab7uibvcps"
+								},
+								"distance": "any"
+							},
+							"type": "exists"
+						}
+					],
+					"type": "disable"
+				}
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "edd93d32-7d0e-4e21-a1c3-629dee01c6ec",
+				"title": "Ask For The Nursery Key",
+				"artwork": "n84rtnowwb52y1u6xshiy3uk",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": false,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "xlrs1ydj0c01xmg3a1ikzmjc"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "xiqd6v2e43ezssof9ozljha4",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "sfmybw9fccsej21856u3rz1x",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"hint": "A light within one tile settles his nerves.",
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "vhue4sj67wlczds0zze5x4mu"
+									},
+									"distance": "close"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "8531a890-419f-47ef-b325-5227fc40233d",
+				"title": "Stop Laughing",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "cgmj1aeeufe4l2a4o7zsm40z",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

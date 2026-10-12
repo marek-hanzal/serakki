@@ -83,8 +83,13 @@ export const ItemLineInputs = ({
 						? input.distance !== "far"
 						: input.distance !== "self";
 				const unavailable =
-					input.filled === 0 && input.availableQuantity === 0 && !input.committed;
-				const colorFraction = input.committed ? 1 : input.filled / total;
+					input.quantity.min > 0 &&
+					input.filled === 0 &&
+					input.availableQuantity === 0 &&
+					!input.committed;
+				const colorFraction = input.committed
+					? 1
+					: Math.min(1, input.filled / Math.max(1, total ?? input.quantity.min));
 				const status = match(input)
 					.with(
 						{
@@ -100,7 +105,7 @@ export const ItemLineInputs = ({
 						() => translator.textFn("In use for this job."),
 					)
 					.when(
-						({ filled, quantity }) => filled > 0 && filled >= quantity.min,
+						({ filled, quantity }) => filled >= quantity.min,
 						() => translator.textFn("Ready for this job."),
 					)
 					.with(
@@ -213,9 +218,9 @@ export const ItemLineInputs = ({
 									durationMs={input.clock.durationMs}
 								/>
 							) : null}
-							{total > 1 ? (
+							{total === undefined || total > 1 || input.quantity.min === 0 ? (
 								<span className="pointer-events-none absolute right-2 bottom-2 z-30 rounded-full bg-surface px-1.5 py-0.5 text-xs font-semibold text-foreground shadow-sm">
-									{input.filled}/{total}
+									{input.filled}/{total ?? "∞"}
 								</span>
 							) : null}
 							{showDistance ? (

@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "e4du6r9fd0iwylhhp3itvvo2",
 		"title": "A Copyist's Welcome",
-		"description": "# A Copyist's Welcome\n\nWelcome to the part of the library where copies earn their keep. The desk has a blank sheet nearby; the sealed survey archive is farther along. Bring what you learned in the hall. A copyist borrows a good original and sends it back. Leave clear space beside the desk for the work to come home.",
+		"description": "# A Copyist’s Welcome\n\nWrite on the loose sheets at the desk in the entrance hall. The quill is borrowed; each inkwell is used, and its empty bottle comes back. Keep the inkwell and the spare quill here for a proper record. Bring the written sheets to the press, then bind them with the leather left beside it.\n\nThe low shelf has one empty place. Try your new book there. A properly bound volume ought to come back out again.\n\nThe little clock beside the archive passage has stopped. Its loose pendulum may still fit the tall clock beyond it.\n\n*Leave room for your tools to return.*",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

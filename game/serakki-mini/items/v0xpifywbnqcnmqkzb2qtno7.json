@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "v0xpifywbnqcnmqkzb2qtno7",
-		"title": "Sealed Stacks Door",
-		"description": "The lock resembles the catalogue's faded seal. A legible original may open it without surrendering the book.",
+		"title": "Closed Sliding Bookcase",
+		"description": "The lever in this room controls the bookcase. It slides open or closed where it stands.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -11,7 +11,65 @@
 				"f5j6vmldxgq3y5ecq2yfep1g"
 			]
 		},
+		"lifetime": {
+			"durationMs": 100,
+			"enable": false,
+			"rules": [
+				{
+					"when": [
+						{
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "xm569hznkb5sfikreur3s2be"
+								},
+								"distance": "any"
+							},
+							"type": "exists"
+						}
+					],
+					"type": "enable"
+				}
+			]
+		},
 		"maxQueueSize": 1,
-		"lines": []
+		"lines": [
+			{
+				"uid": "ee9z1l5d48r26vo69r6odu4v",
+				"title": "Slide Open In Place",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rxy73azhl5r8fsw2tdtndc06",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
 	}
 }

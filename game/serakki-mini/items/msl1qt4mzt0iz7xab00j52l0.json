@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "msl1qt4mzt0iz7xab00j52l0",
+		"title": "Loose Brass Lever",
+		"description": "A loose walnut handle with a red knob and a bare brass mounting peg. Fit the peg into the empty socket beside the secret bookcase.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 0.8,
+			"default": [
+				"l8ziruu7ssain0bdkljs0on8"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ts9knhferba2pw6zl03344x7"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "wrpozk2wucwi7kge6hx78p5u"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

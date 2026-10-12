@@ -2,41 +2,38 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "ob5zobfjgwm9tzytcqa02hoi",
-		"title": "Copyist's Desk",
-		"description": "Borrow the original and quill, spend a blank sheet and one drop of ink. You only need one index; the originals return beside the desk.",
+		"title": "Copyist’s Writing Desk",
+		"description": "Write on loose paper with the quill and a full inkwell. The quill returns with the written sheets and an empty bottle.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"km509pii5f4yc4i72xm74meu"
+				"pf2e22vkaex0dtua1yytk4l0"
 			]
-		},
-		"units": {
-			"amount": 1
 		},
 		"maxQueueSize": 1,
 		"lines": [
 			{
-				"uid": "xilkbg467mi1dm1hhbbo0bqb",
-				"title": "Write One Archive Index",
-				"artwork": "km509pii5f4yc4i72xm74meu",
+				"uid": "m0l8eyk9w67kkxuabylhxt1h",
+				"title": "Write And Fold The Sheets",
+				"artwork": "u2kdrn807bocioei9pxtd7ip",
 				"trigger": "manual",
 				"weight": 1,
 				"default": true,
 				"show": true,
 				"enable": true,
-				"runtimeMs": 0,
+				"runtimeMs": 8000,
 				"input": [
 					{
 						"type": "materials",
 						"query": {
 							"selector": {
 								"type": "item",
-								"itemUid": "cur3s79k5cnd79p4rt57w5iy"
+								"itemUid": "s5o637svnunfledxtfm6he38"
 							},
-							"distance": "far"
+							"distance": "any"
 						},
-						"mode": "reserve",
+						"mode": "consume",
 						"quantity": {
 							"min": 1,
 							"max": 1
@@ -49,7 +46,7 @@
 								"type": "item",
 								"itemUid": "b091dqrb1h3nql4xxscpo6jw"
 							},
-							"distance": "far"
+							"distance": "any"
 						},
 						"mode": "reserve",
 						"quantity": {
@@ -62,42 +59,14 @@
 						"query": {
 							"selector": {
 								"type": "item",
-								"itemUid": "s5o637svnunfledxtfm6he38"
+								"itemUid": "yd45r8m2aa6f2hm51upbol0a"
 							},
-							"distance": "far"
+							"distance": "any"
 						},
 						"mode": "consume",
 						"quantity": {
 							"min": 1,
 							"max": 1
-						}
-					},
-					{
-						"units": {
-							"cost": 1,
-							"from": "target"
-						},
-						"type": "units",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "yd45r8m2aa6f2hm51upbol0a"
-							},
-							"distance": "far"
-						}
-					},
-					{
-						"units": {
-							"cost": 1,
-							"from": "self"
-						},
-						"type": "units",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "ob5zobfjgwm9tzytcqa02hoi"
-							},
-							"distance": "self"
 						}
 					}
 				],
@@ -111,7 +80,7 @@
 								"outcome": [
 									{
 										"type": "item",
-										"itemUid": "u2xblcut4rjfgu82pp67tci8",
+										"itemUid": "fe25kyt448lzwkj63qu2e2ct",
 										"quantity": {
 											"min": 1,
 											"max": 1
@@ -121,7 +90,7 @@
 									},
 									{
 										"type": "item",
-										"itemUid": "wzg4inkjpouazwnntm5jwaai",
+										"itemUid": "vv6sozq9vww3c8si9wo7trcv",
 										"quantity": {
 											"min": 1,
 											"max": 1

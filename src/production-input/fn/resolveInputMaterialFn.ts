@@ -27,9 +27,12 @@ export const resolveInputMaterialFn = ({
 		required,
 		storedQuantity,
 		maxStoredQuantity,
-		runQuantity: ready ? Math.min(usableQuantity, required.max) : 0,
+		runQuantity: ready ? Math.min(usableQuantity, required.max ?? usableQuantity) : 0,
 		missingQuantity: Math.max(0, required.min - usableQuantity),
-		availableCapacity: Math.max(0, maxStoredQuantity - storedQuantity),
+		availableCapacity:
+			maxStoredQuantity === undefined
+				? undefined
+				: Math.max(0, maxStoredQuantity - storedQuantity),
 		ready,
 	} satisfies InputRun.MaterialResolution;
 };

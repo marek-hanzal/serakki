@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "plgjni83gnqer2cq08obhj0k",
-		"title": "Return To The Courtyard",
-		"description": "Return to the courtyard. Send loose items through separately.",
+		"title": "Back To The Courtyard",
+		"description": "Send your finds through, then follow. The library keeps the rooms you leave behind.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -11,18 +11,11 @@
 				"cx5lypa71so27xu8k9xgi6l8"
 			]
 		},
-		"merge": [
-			{
-				"action": "space",
-				"space": 1,
-				"effect": "keep"
-			}
-		],
 		"maxQueueSize": 1,
 		"lines": [
 			{
 				"uid": "bd27vfynuglnfal965x76icb",
-				"title": "Return To The Courtyard",
+				"title": "Back To The Courtyard",
 				"artwork": "cx5lypa71so27xu8k9xgi6l8",
 				"trigger": "manual",
 				"weight": 1,
@@ -50,6 +43,13 @@
 					}
 				],
 				"rules": []
+			}
+		],
+		"merge": [
+			{
+				"action": "space",
+				"space": 1,
+				"effect": "keep"
 			}
 		]
 	}

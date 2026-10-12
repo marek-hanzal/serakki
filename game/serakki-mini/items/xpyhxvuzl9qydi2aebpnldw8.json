@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "xpyhxvuzl9qydi2aebpnldw8",
 		"title": "The Forgotten Library",
-		"description": "Bring knowledge home, but leave the originals intact. Send loose items through separately.",
+		"description": "Bring things through one at a time. The copyists left more than books to be mended.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -11,13 +11,6 @@
 				"cx5lypa71so27xu8k9xgi6l8"
 			]
 		},
-		"merge": [
-			{
-				"action": "space",
-				"space": 50,
-				"effect": "keep"
-			}
-		],
 		"maxQueueSize": 1,
 		"lines": [
 			{
@@ -50,6 +43,13 @@
 					}
 				],
 				"rules": []
+			}
+		],
+		"merge": [
+			{
+				"action": "space",
+				"space": 50,
+				"effect": "keep"
 			}
 		]
 	}

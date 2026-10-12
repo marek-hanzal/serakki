@@ -1,0 +1,28 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "wsp3d2z3qxz26y9val4t9a3n",
+		"title": "Brass Gear",
+		"description": "A spare brass gear kept in the low shelf. It belongs in the tall clock.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"nvxbjemcndvtgn7ph0v4mox2"
+			]
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "cktu8puzq2jlz9ozbakw5z0c"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "l4kssd52l5x4uu5ey9uqtd9d"
+			}
+		],
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

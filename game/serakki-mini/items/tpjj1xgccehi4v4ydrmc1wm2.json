@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tpjj1xgccehi4v4ydrmc1wm2",
+		"title": "Bookbinding Press With Papers",
+		"description": "The folded sheets are held square. Drag leather onto the press to bind a book and leave the press empty.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"frsra4nnxri04crf97tg1tr9"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

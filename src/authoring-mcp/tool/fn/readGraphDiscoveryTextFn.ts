@@ -174,8 +174,8 @@ const edgeDetailsFn = (
 
 const quantityFn = (min: number | undefined, max: number | undefined): string => {
 	if (min === undefined) return "";
-	if (max === undefined || min === max) return ` ×${min}`;
-	return ` ×${min}–${max}`;
+	if (min === max) return ` ×${min}`;
+	return ` ×${min}–${max ?? "∞"}`;
 };
 
 const matchRowFn = (evidence: GraphDiscoveryMatch, labelFn: NodeLabelFn): string => {

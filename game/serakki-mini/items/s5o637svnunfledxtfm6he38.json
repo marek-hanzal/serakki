@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "s5o637svnunfledxtfm6he38",
-		"title": "Blank Sheet",
-		"description": "Fresh paper for one indexed copy. Unlike the catalogue and quill, this sheet is consumed.",
+		"title": "Loose Writing Sheets",
+		"description": "Loose sheets ready to be written and folded at the copyist’s desk.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

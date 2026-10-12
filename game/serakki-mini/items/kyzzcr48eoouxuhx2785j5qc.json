@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "kyzzcr48eoouxuhx2785j5qc",
 		"title": "Feather",
-		"description": "A soft feather shed by a magpie. Make a little duster, or burn it away.",
+		"description": "A soft feather shed by a magpie. Make a little duster, burn it away, or try tickling a dozing gargoyle.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -50,6 +50,15 @@
 				},
 				"action": "consume",
 				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "a4lh0toimaca2vaa90s3aa5n"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "jbzza2z56exma9ab7uibvcps"
 			}
 		],
 		"maxQueueSize": 1,

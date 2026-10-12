@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "znonuex9nhzo9jqlbu1w4udq",
+		"title": "Candelabrum — Burned Out",
+		"description": "Only little pools of wax and three blackened wicks remain. The golden stand is still perfectly sound.",
+		"keywords": "candelabrum candles wax burned out svícen vyhořelé svíčky",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"vhf547ewrydibwf5usn5viva"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

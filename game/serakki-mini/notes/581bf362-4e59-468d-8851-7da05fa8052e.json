@@ -1,45 +1,13 @@
 {
-	"content": "# Forgotten Library\n\n## Koncept a průchod\n\nZapomenutá knihovna staví na zachování originálu a práci s jeho kopií. Hráč obnovuje ztracené vědění, místo aby cenné dokumenty prostě spotřeboval. Omezené zásoby dávají kopistově práci váhu.\n\nStručné řešení:\n1. Inkoustem obnov vybledlý katalog a otevři tajnou knihovnu.\n2. V kopistově archivu vytvoř archivní lístek pomocí katalogu, brku, inkoustu a prázdného listu.\n3. S lístkem dokonči pátrání v archivu a odnes Surveyor's Lost Plan domů.\n\nKnihovna navazuje na stopu z Mine a její nález vede k Haunted Castle. Vodítka mají zůstat hráčovým majetkem: představují poznání a možnost znovu najít cestu, nikoli vstupné.\n\n## Význam stížnosti\n\nPodání Overdue Notice do Complaint Ledger nabízí zaměstnaneckou zkratku a rezervní inkoust. Hráč může dříve poznat cíl a lépe si připravit řešení. Bez stížnosti si ponechá upomínku.\n\nObě volby vedou ke stejnému nálezu a pokračování. Stížnost přidává úlevu a knihovní humor, ne další povinný úkol. Její smysl je ve změně zkušenosti hráče, nikoli v odlišném zakončení dungeonu.\n\n## Recovery a otevřené návrhy\n\nZtráta nenahraditelného dokumentu nebo spotřebních zásob může zablokovat řešení. Recovery zatím není obecně dořešené. Případná záchrana musí umožnit pokračovat, aniž by rozmnožovala unikátní nález nebo vytvářela bezplatný zdroj materiálu.\n\nNezapojené návrhy:\n- Ponechaná upomínka nebo přebytečný inkoust mohou později přinést odlišný materiálový bonus v hubu. Ekonomika zůstává otevřená; bonus nesmí blokovat další dungeon ani hráče připravit o vodítko.\n- Prázdná inkoustnice by mohla zlevnit placené doplnění. Chybí rozhodnutí o podobě a ceně; vhodná kresba prázdné lahve zatím není vybraná.\n- Při úpravě kompozice rozlišit veřejnou síň a komornější pracovní archiv, seskupit rekvizity přirozeně a ponechat prostor pro manipulaci.",
+	"content": "# Forgotten Library\n\nTři místnosti propojují drobnou opravu, skutečnou knihařskou práci a vratné přepínání času. Hlavní puzzle leží uprostřed, průchody a místní rekvizity na okrajích. Třetí místnost má napravo přímý Library Courtyard Portal do nádvoří (Space 1), pro hráče i přenášené předměty. Návrat knihovnou přes druhou a první místnost zůstává volitelnou cestou; nálezy se tudy tahat nemusí.\n\nListy se popisují u stolu v první místnosti. Papír i první kalamář leží přímo u něj; do pracovny se přenášejí až popsané listy. Brk se vrací. Každé psaní spotřebuje celý kalamář a vrátí prázdnou lahvičku; druhý kalamář zůstává v pracovně pro opis starého ledgeru. Vedle něj leží volně přiznaný druhý brk; první brk zůstává jednorázovým nálezem z dlaždice v hale. Prázdný lis přijme složené listy; naplněný lis spotřebuje připravenou useň a vydá nejprve prázdný lis, potom knihu. Useň leží přímo v knihovně.\n\nKniha odhalí skrytý mechanismus police a vrátí se hráči. Obě knihovní páky mění pouze vlastní stav on/off. Příslušná skříň sleduje páku v téže místnosti podmíněným lifetime 100 ms a přes skrytý termination přechod sama vymění svůj stav na vlastním místě. Páka skříň nekonzumuje ani ji nevyrábí na pevných souřadnicích; oba předměty lze přemístit. Odnesená skříň reaguje po návratu do místnosti s příslušnou pákou. Malé hodiny s vyjímatelným kyvadlem stojí až v druhé místnosti, přímo u průchodu do archivu. Kyvadlo i kolečko z police se přenášejí už jen z pracovny do sousedního archivu. Oprava jsou dva okamžité merge: nejdřív mosazné kolečko do neúplných hodin, potom kyvadlo do hodin s kolečkem. Každý díl se spotřebuje; teprve kyvadlo dokončí hodiny a vydá přepínač přítomnosti. Hodiny ani mezistav nemají opravnou výrobní linku.\n\nČas mění starý ledger, kapradinu a vybavení archivu: vzkaz, přesýpací hodiny, křeslo, hromadu knih a lampu. Každé přepnutí vyžaduje všech sedm předmětů ve správném aktuálním stáří a opravené hodiny; odnesené věci je třeba vrátit. Minulost je zachovalá, přítomnost používaná a budoucnost zašlá. V minulosti a přítomnosti lampa může svítit i nesvítit. V budoucnosti je světlo rozbité a nesvítí při žádné poloze vypínače; přepínač stále cvaká a jeho poloha zůstává při cestování časem zachovaná. Viditelné jsou vždy jen dvě cílové časové volby podle přítomné varianty lampy. Tato mechanika patří pouze místnosti Clock Archive. Polohové kotvy určují běžný drop origin, obsazené místo neblokuje přepnutí. Každý čas dovoluje obě další volby. Každé přepnutí trvá 3 sekundy; lidé ani příběhová minulost se nemění.\n\nHráčův opis si drží vlastní čas. V budoucnosti lze ze hřbetu původního ledgeru jednou vyloupnout Archive Chest Key. Kniha zůstane jako stav s prázdným hřbetem. Tři navazující časové stavy přepínače si odebrání klíče nesou dál: v minulosti i přítomnosti používají původní ledger, v budoucnosti vracejí prázdný hřbet. Návraty do budoucnosti další klíč nevytvoří, ani když hráč první klíč odnese. Přepis lze vytvořit před vyjmutím klíče i po něm. Truhla spotřebuje klíč, rezervuje a vrátí přepsaný deník a vydá Library Insight Token i Surveyor's Lost Journal právě jednou. Nalezený deník má pouze obrázek knihy, bez překryvu plánu. Archeolog deník spotřebuje při odhalení Haunted Castle; knihovní token hráči zůstává pro Homeward Bridge. Jejich společné návaznosti spravuje Root.\n\nOba historické útržky Rain Supper zůstávají beze změn. Artworky zobrazují konkrétní fyzické stavy a jsou sdílené s velkou Serakki.",
 	"itemUids": [
 		"xpyhxvuzl9qydi2aebpnldw8",
-		"plgjni83gnqer2cq08obhj0k",
-		"eh8yucuunc4175bhh4sd04oe",
-		"v0xpifywbnqcnmqkzb2qtno7",
-		"bm58jst70kkbs7zjs5h0e784",
-		"xyf79hi3nc6sw90g8amvgfhi",
-		"azmpkp73cenxbd99mk0ti31s",
-		"g11b7h9o1pcavu3zx52ejr0g",
-		"cur3s79k5cnd79p4rt57w5iy",
-		"b091dqrb1h3nql4xxscpo6jw",
-		"yd45r8m2aa6f2hm51upbol0a",
-		"s5o637svnunfledxtfm6he38",
-		"wzg4inkjpouazwnntm5jwaai",
-		"am0aoufj2b9wkoyxxu8z7r66",
-		"ob5zobfjgwm9tzytcqa02hoi",
-		"u2xblcut4rjfgu82pp67tci8",
+		"wu0nj7vgpb0yaqkrpx1awdal",
 		"e561ojnt8g2abwxplurhnjxb",
-		"wcoa8bw0x3ujb7rh7ow8ynyt",
-		"umz6u56az3xyx4lhjt6doks1",
-		"ny4pcki0ul2d2jy2gr6icue8",
-		"fnlr8b78q85rtg38z9uh89wb",
-		"lxqgg6zxdh1whnwsf3bx85t1",
-		"j2s3ybtzeu7i52ol04odok5r"
+		"u396cnpqxs1xe01j2mbmbkuk",
+		"ymow8emor1k0x0ch1pknoaz8"
 	],
-	"resourceUids": [
-		"cx5lypa71so27xu8k9xgi6l8",
-		"orht8xobwp5xyg3md3lievdu",
-		"f2w3cikfj0g2rkqcm4ayzm7g",
-		"erfk68rlcuzqfuskenskokxy",
-		"giraa7o01j6r84qekehx6msv",
-		"fghdnzt1ks4k2macx71fis5v",
-		"km509pii5f4yc4i72xm74meu",
-		"bgubx9vc9x7u2vgge8az87k3",
-		"dpqqrmd8ht4j3ck8gxoekcx3",
-		"f5j6vmldxgq3y5ecq2yfep1g",
-		"wn2asdc6p6up2u5bimfpmzxj",
-		"k3cxj7nvtytcf9lltcyum63y",
-		"souh38deqrx1g7xdkcvoxj2d"
-	],
+	"resourceUids": [],
 	"createdAtMs": 1791304049264,
-	"updatedAtMs": 1791530822642
+	"updatedAtMs": 1791825209337
 }
