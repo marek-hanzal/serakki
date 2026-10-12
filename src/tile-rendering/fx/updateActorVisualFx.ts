@@ -81,7 +81,7 @@ export const updateActorVisualFx = Effect.fn("updateActorVisualFx")(function* ({
 	}
 
 	const badge = visual.badgeLayout;
-	if (item.badgeCount === undefined) {
+	if (item.badgeCount === undefined || item.badgeCount < 2) {
 		const badgeChanged = badge !== null;
 		if (badgeChanged) {
 			visual.badge.text = "";
