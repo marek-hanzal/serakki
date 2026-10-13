@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "vksw9p7erelocgby14908eug",
 		"title": "Leafstone Cap Sprout",
-		"description": "A playful leafy little creature wears a carved leaf stone as a jaunty cap. It happily toddles around, sometimes pauses to enjoy the garden, and eventually settles back into its leaf rosette stone. It eats fresh or withered cut flowers it bumps into, then rests with a full belly. A lit torch permanently transforms it into an Ember Imp.",
+		"description": "A playful leafy little creature wears a carved leaf stone as a jaunty cap. It happily toddles around, sometimes pauses to enjoy the garden, and eventually settles back into its leaf rosette stone. It eats fresh or withered cut flowers it bumps into, then rests with a full belly. A lit torch permanently transforms it into an Ember Imp. It takes a refreshing shower when it finds water in a pitcher, spring or well.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -32,6 +32,100 @@
 				"action": "consume",
 				"effect": "replace",
 				"result": "ket3odseo61526bvgdctv0ho"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "cw19sxfb696ylpa3lafdvx8x"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "x701lt7z3ms5tu79k5sd5ekz",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "mr2ddfia0yyadmbgmdfmil5o"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vkcp4rovni6z09xnvzu17o5s"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "mr2ddfia0yyadmbgmdfmil5o",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "k3zy1xw72gr9koj03wuurait"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "mr2ddfia0yyadmbgmdfmil5o",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
 			}
 		],
 		"lifetime": {

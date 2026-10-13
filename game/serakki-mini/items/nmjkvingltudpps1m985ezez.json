@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "nmjkvingltudpps1m985ezez",
 		"title": "Suit Of Armour With Flowers",
-		"description": "The sword has been put aside for a bouquet. Bring another knight close for a courtly offering, or another bouquet-bearing knight for a very floral duel.",
+		"description": "The sword has been put aside for a bouquet. Bring another knight close for a courtly offering, or another bouquet-bearing knight for a very floral duel. An awake gargoyle makes the knight laugh without dropping the bouquet.",
 		"keywords": "castle armour knight bouquet flowers kytka rytíř hrad",
 		"ui": "simple",
 		"artwork": {
@@ -85,8 +85,10 @@
 				],
 				"rules": [
 					{
+						"type": "disable",
 						"when": [
 							{
+								"type": "count",
 								"query": {
 									"selector": {
 										"type": "item",
@@ -94,10 +96,10 @@
 									},
 									"distance": "close"
 								},
-								"type": "count",
 								"count": 0
 							},
 							{
+								"type": "range",
 								"query": {
 									"selector": {
 										"type": "item",
@@ -105,25 +107,25 @@
 									},
 									"distance": "self"
 								},
-								"type": "range",
 								"max": 0
 							}
-						],
-						"type": "disable"
+						]
 					},
 					{
+						"type": "disable",
 						"when": [
 							{
+								"type": "exists",
 								"query": {
 									"selector": {
 										"type": "item",
 										"itemUid": "vhue4sj67wlczds0zze5x4mu"
 									},
 									"distance": "close"
-								},
-								"type": "exists"
+								}
 							},
 							{
+								"type": "range",
 								"query": {
 									"selector": {
 										"type": "item",
@@ -131,11 +133,35 @@
 									},
 									"distance": "self"
 								},
-								"type": "range",
 								"max": 0
 							}
-						],
-						"type": "disable"
+						]
+					},
+					{
+						"type": "disable",
+						"when": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "jbzza2z56exma9ab7uibvcps"
+									},
+									"distance": "any"
+								}
+							},
+							{
+								"type": "range",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "bpz2jj6b20tg68zkhxfsok95"
+									},
+									"distance": "self"
+								},
+								"max": 0
+							}
+						]
 					}
 				]
 			},
@@ -204,8 +230,10 @@
 				],
 				"rules": [
 					{
+						"type": "disable",
 						"when": [
 							{
+								"type": "count",
 								"query": {
 									"selector": {
 										"type": "item",
@@ -213,10 +241,10 @@
 									},
 									"distance": "close"
 								},
-								"type": "count",
 								"count": 0
 							},
 							{
+								"type": "range",
 								"query": {
 									"selector": {
 										"type": "item",
@@ -224,25 +252,25 @@
 									},
 									"distance": "self"
 								},
-								"type": "range",
 								"max": 0
 							}
-						],
-						"type": "disable"
+						]
 					},
 					{
+						"type": "disable",
 						"when": [
 							{
+								"type": "exists",
 								"query": {
 									"selector": {
 										"type": "item",
 										"itemUid": "vhue4sj67wlczds0zze5x4mu"
 									},
 									"distance": "close"
-								},
-								"type": "exists"
+								}
 							},
 							{
+								"type": "range",
 								"query": {
 									"selector": {
 										"type": "item",
@@ -250,11 +278,35 @@
 									},
 									"distance": "self"
 								},
-								"type": "range",
 								"max": 0
 							}
-						],
-						"type": "disable"
+						]
+					},
+					{
+						"type": "disable",
+						"when": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "jbzza2z56exma9ab7uibvcps"
+									},
+									"distance": "any"
+								}
+							},
+							{
+								"type": "range",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "p2d7yb1zlrfkih60lm3dfugd"
+									},
+									"distance": "self"
+								},
+								"max": 0
+							}
+						]
 					}
 				]
 			},
@@ -323,8 +375,10 @@
 				],
 				"rules": [
 					{
+						"type": "disable",
 						"when": [
 							{
+								"type": "count",
 								"query": {
 									"selector": {
 										"type": "item",
@@ -332,10 +386,10 @@
 									},
 									"distance": "close"
 								},
-								"type": "count",
 								"count": 0
 							},
 							{
+								"type": "range",
 								"query": {
 									"selector": {
 										"type": "item",
@@ -343,25 +397,25 @@
 									},
 									"distance": "self"
 								},
-								"type": "range",
 								"max": 1
 							}
-						],
-						"type": "disable"
+						]
 					},
 					{
+						"type": "disable",
 						"when": [
 							{
+								"type": "exists",
 								"query": {
 									"selector": {
 										"type": "item",
 										"itemUid": "vhue4sj67wlczds0zze5x4mu"
 									},
 									"distance": "close"
-								},
-								"type": "exists"
+								}
 							},
 							{
+								"type": "range",
 								"query": {
 									"selector": {
 										"type": "item",
@@ -369,11 +423,35 @@
 									},
 									"distance": "self"
 								},
-								"type": "range",
 								"max": 1
 							}
-						],
-						"type": "disable"
+						]
+					},
+					{
+						"type": "disable",
+						"when": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "jbzza2z56exma9ab7uibvcps"
+									},
+									"distance": "any"
+								}
+							},
+							{
+								"type": "range",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "nmjkvingltudpps1m985ezez"
+									},
+									"distance": "self"
+								},
+								"max": 1
+							}
+						]
 					}
 				]
 			},
@@ -442,8 +520,10 @@
 				],
 				"rules": [
 					{
+						"type": "disable",
 						"when": [
 							{
+								"type": "count",
 								"query": {
 									"selector": {
 										"type": "item",
@@ -451,10 +531,10 @@
 									},
 									"distance": "close"
 								},
-								"type": "count",
 								"count": 0
 							},
 							{
+								"type": "range",
 								"query": {
 									"selector": {
 										"type": "item",
@@ -462,25 +542,25 @@
 									},
 									"distance": "self"
 								},
-								"type": "range",
 								"max": 0
 							}
-						],
-						"type": "disable"
+						]
 					},
 					{
+						"type": "disable",
 						"when": [
 							{
+								"type": "exists",
 								"query": {
 									"selector": {
 										"type": "item",
 										"itemUid": "vhue4sj67wlczds0zze5x4mu"
 									},
 									"distance": "close"
-								},
-								"type": "exists"
+								}
 							},
 							{
+								"type": "range",
 								"query": {
 									"selector": {
 										"type": "item",
@@ -488,11 +568,325 @@
 									},
 									"distance": "self"
 								},
-								"type": "range",
 								"max": 0
 							}
-						],
-						"type": "disable"
+						]
+					},
+					{
+						"type": "disable",
+						"when": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "jbzza2z56exma9ab7uibvcps"
+									},
+									"distance": "any"
+								}
+							},
+							{
+								"type": "range",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "xsqbtjfksqbkbjjbpwwoqbce"
+									},
+									"distance": "self"
+								},
+								"max": 0
+							}
+						]
+					}
+				]
+			},
+			{
+				"uid": "hluo8aat4stabmdz99tpsdpe",
+				"title": "En Garde, Florist!",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "cfzcz6f359r8rmm8gom4ue9d"
+							},
+							"distance": "close"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "nmjkvingltudpps1m985ezez"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rxqyx2dvoyui6dx7w5is441h",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"type": "disable",
+						"when": [
+							{
+								"type": "count",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cfzcz6f359r8rmm8gom4ue9d"
+									},
+									"distance": "close"
+								},
+								"count": 0
+							},
+							{
+								"type": "range",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cfzcz6f359r8rmm8gom4ue9d"
+									},
+									"distance": "self"
+								},
+								"max": 0
+							}
+						]
+					},
+					{
+						"type": "disable",
+						"when": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "vhue4sj67wlczds0zze5x4mu"
+									},
+									"distance": "close"
+								}
+							},
+							{
+								"type": "range",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cfzcz6f359r8rmm8gom4ue9d"
+									},
+									"distance": "self"
+								},
+								"max": 0
+							}
+						]
+					},
+					{
+						"type": "disable",
+						"when": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "jbzza2z56exma9ab7uibvcps"
+									},
+									"distance": "any"
+								}
+							},
+							{
+								"type": "range",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cfzcz6f359r8rmm8gom4ue9d"
+									},
+									"distance": "self"
+								},
+								"max": 0
+							}
+						]
+					}
+				]
+			},
+			{
+				"uid": "og30sslqtcd4fq4lb7dhgatt",
+				"title": "En Garde, Florist!",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ywshgfkz8xiracc42eaq63s6"
+							},
+							"distance": "close"
+						},
+						"mode": "consume",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					},
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "nmjkvingltudpps1m985ezez"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "rxqyx2dvoyui6dx7w5is441h",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"type": "disable",
+						"when": [
+							{
+								"type": "count",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "ywshgfkz8xiracc42eaq63s6"
+									},
+									"distance": "close"
+								},
+								"count": 0
+							},
+							{
+								"type": "range",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "ywshgfkz8xiracc42eaq63s6"
+									},
+									"distance": "self"
+								},
+								"max": 0
+							}
+						]
+					},
+					{
+						"type": "disable",
+						"when": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "vhue4sj67wlczds0zze5x4mu"
+									},
+									"distance": "close"
+								}
+							},
+							{
+								"type": "range",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "ywshgfkz8xiracc42eaq63s6"
+									},
+									"distance": "self"
+								},
+								"max": 0
+							}
+						]
+					},
+					{
+						"type": "disable",
+						"when": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "jbzza2z56exma9ab7uibvcps"
+									},
+									"distance": "any"
+								}
+							},
+							{
+								"type": "range",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "ywshgfkz8xiracc42eaq63s6"
+									},
+									"distance": "self"
+								},
+								"max": 0
+							}
+						]
 					}
 				]
 			},
@@ -561,8 +955,10 @@
 				],
 				"rules": [
 					{
+						"type": "disable",
 						"when": [
 							{
+								"type": "count",
 								"query": {
 									"selector": {
 										"type": "item",
@@ -570,10 +966,10 @@
 									},
 									"distance": "close"
 								},
-								"type": "count",
 								"count": 0
 							},
 							{
+								"type": "range",
 								"query": {
 									"selector": {
 										"type": "item",
@@ -581,25 +977,25 @@
 									},
 									"distance": "self"
 								},
-								"type": "range",
 								"max": 0
 							}
-						],
-						"type": "disable"
+						]
 					},
 					{
+						"type": "disable",
 						"when": [
 							{
+								"type": "exists",
 								"query": {
 									"selector": {
 										"type": "item",
 										"itemUid": "vhue4sj67wlczds0zze5x4mu"
 									},
 									"distance": "close"
-								},
-								"type": "exists"
+								}
 							},
 							{
+								"type": "range",
 								"query": {
 									"selector": {
 										"type": "item",
@@ -607,11 +1003,35 @@
 									},
 									"distance": "self"
 								},
-								"type": "range",
 								"max": 0
 							}
-						],
-						"type": "disable"
+						]
+					},
+					{
+						"type": "disable",
+						"when": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "jbzza2z56exma9ab7uibvcps"
+									},
+									"distance": "any"
+								}
+							},
+							{
+								"type": "range",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "eanju3y84trvnrqagssocy0x"
+									},
+									"distance": "self"
+								},
+								"max": 0
+							}
+						]
 					}
 				]
 			},
@@ -688,6 +1108,83 @@
 							}
 						],
 						"type": "enable"
+					}
+				]
+			},
+			{
+				"uid": "xq2y5guns6mp1m76mgfxj9e8",
+				"title": "Keep The Bouquet And Laugh",
+				"trigger": "clock-interval",
+				"weight": 100,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"type": "units",
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "nmjkvingltudpps1m985ezez"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "cfzcz6f359r8rmm8gom4ue9d",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"type": "enable",
+						"when": [
+							{
+								"type": "exists",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "jbzza2z56exma9ab7uibvcps"
+									},
+									"distance": "any"
+								}
+							},
+							{
+								"type": "count",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "vhue4sj67wlczds0zze5x4mu"
+									},
+									"distance": "close"
+								},
+								"count": 0
+							}
+						]
 					}
 				]
 			}

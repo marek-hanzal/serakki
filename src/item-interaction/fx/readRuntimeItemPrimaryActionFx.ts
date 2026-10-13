@@ -77,7 +77,7 @@ export const readRuntimeItemPrimaryActionFx = Effect.fn("readRuntimeItemPrimaryA
 						runtime,
 					}),
 				);
-				canEnqueue = Result.isSuccess(conditions);
+				canEnqueue = resolution.run.show && Result.isSuccess(conditions);
 			}
 			return {
 				kind: "enqueue-default-line" as const,

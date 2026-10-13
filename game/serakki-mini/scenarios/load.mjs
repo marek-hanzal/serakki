@@ -25,13 +25,13 @@ const { values, positionals } = parseArgs({
 const name = positionals[0];
 if (!name || !values.reset) {
 	console.log(
-		"argc mini-scenario <gallery|observatory|shrine-living|shrine-fire|cistern|mine-careful|library> --reset [--port PORT] [--report PATH]\nResets the open Mini Board. Leaves the restored Hub frozen in Manual mode.",
+		"argc mini-scenario <gallery|observatory|shrine-living|shrine-fire|cistern|mine-careful|library|castle> --reset [--port PORT] [--report PATH]\nResets the open Mini Board. Leaves the restored Hub frozen in Manual mode.",
 	);
 	process.exit(name ? 1 : 0);
 }
 assert.match(
 	name,
-	/^(gallery|observatory|shrine-living|shrine-fire|cistern|mine-careful|library)$/u,
+	/^(gallery|observatory|shrine-living|shrine-fire|cistern|mine-careful|library|castle)$/u,
 );
 const records = (await readFile(join(directory, name + ".jsonl"), "utf8"))
 	.trim()

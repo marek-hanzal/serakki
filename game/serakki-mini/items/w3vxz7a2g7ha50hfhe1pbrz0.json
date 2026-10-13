@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "w3vxz7a2g7ha50hfhe1pbrz0",
+		"title": "Neri's Chair Note",
+		"description": "## Not a Chair Repair\n\n*Neri's list of brass packing wedges. An older size has been crossed out and marked: keep for uneven feet.*\n\nI put one of the old brass shims under Mallow's chair. He said there was nothing wrong with the chair.\n\nI asked him to put his tea down.\n\nHe held the cup until it was cold.\n\nThe shim was still there next morning, pushed carefully out of sight.\n\n— Neri\n\n*In Tess's blue pencil, below the list:*\n\n> Put the cups down before you start explaining. I need the table for the bowls.\n\n— Tess",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"qfa12nfl8zj97muqqyxxp1s7"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

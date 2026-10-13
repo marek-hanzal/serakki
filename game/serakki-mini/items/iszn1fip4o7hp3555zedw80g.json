@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "iszn1fip4o7hp3555zedw80g",
 		"title": "Archaeologist",
-		"description": "Bring discovery tokens and recovered relics here to reveal the next forgotten place. Expeditions take three seconds. Check each survey: some records are used up, while discovery tokens stay with you.",
+		"description": "Bring discovery tokens and recovered relics here to reveal the next forgotten place. Expeditions take three seconds. Check each survey: some records are used up, while discovery tokens stay with you. After the Haunted Castle, lend the family seal here to mark the Homeward Crossing and receive its material guide.",
 		"ui": "default",
 		"artwork": {
 			"scale": 1,
@@ -722,6 +722,350 @@
 										"itemUid": "xpyhxvuzl9qydi2aebpnldw8"
 									},
 									"distance": "far"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					}
+				]
+			},
+			{
+				"uid": "cnnvanhe17jeq24nermaredj",
+				"title": "Survey The Homeward Crossing",
+				"artwork": "i8fxf80chlz9hv82jshiwdpo",
+				"description": "Lend the Spectral Family Seal to mark the foundations. The seal is returned, together with a guide to the materials and new workings in the places you explored.",
+				"trigger": "manual",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 3000,
+				"input": [
+					{
+						"type": "materials",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "y1gx6ltz9l1yxx0r7git8z74"
+							},
+							"distance": "any"
+						},
+						"mode": "reserve",
+						"quantity": {
+							"min": 1,
+							"max": 1
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kyp9usamqq2rmwqboium41je",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 1,
+										"rules": [],
+										"position": {
+											"x": 11,
+											"y": 4
+										}
+									},
+									{
+										"type": "item",
+										"itemUid": "b6hbnsr7xodr1h8gw2j242dp",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 1,
+										"rules": [],
+										"position": {
+											"x": 12,
+											"y": 4
+										}
+									},
+									{
+										"type": "item",
+										"itemUid": "adl1gsqvtyvbiz2a7751ipxk",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 31,
+										"rules": [],
+										"position": {
+											"x": 9,
+											"y": 3
+										}
+									},
+									{
+										"type": "item",
+										"itemUid": "h36n27lsheo8bqqr3cbwiw1w",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 31,
+										"rules": [],
+										"position": {
+											"x": 9,
+											"y": 4
+										}
+									},
+									{
+										"type": "item",
+										"itemUid": "j1r3ltqp4hpq3gbazgrydnks",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 32,
+										"rules": [],
+										"position": {
+											"x": 9,
+											"y": 0
+										}
+									},
+									{
+										"type": "item",
+										"itemUid": "lydngcvceycqyhrgpc0q7adm",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 32,
+										"rules": [],
+										"position": {
+											"x": 8,
+											"y": 0
+										}
+									},
+									{
+										"type": "item",
+										"itemUid": "xn96zqtiiywcsc17bztbfuim",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 4,
+										"rules": [],
+										"position": {
+											"x": 7,
+											"y": 2
+										}
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "y1gx6ltz9l1yxx0r7git8z74"
+									},
+									"distance": "spaces"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "show"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "b6hbnsr7xodr1h8gw2j242dp"
+									},
+									"distance": "spaces"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "kyp9usamqq2rmwqboium41je"
+									},
+									"distance": "spaces"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "irtun70tbr5jgjtmwx41vzem"
+									},
+									"distance": "spaces"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "bm083dzykqy4ybf53sasm6dr"
+									},
+									"distance": "spaces"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "xw8n2tooyjtyys72m7ffo7jn"
+									},
+									"distance": "spaces"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "rvbl9iyskluwif6mea5iwaai"
+									},
+									"distance": "spaces"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "jshx26bix2w3b1l4x6ymsp4q"
+									},
+									"distance": "spaces"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "msxm1bdc866rv731ifgwbe2z"
+									},
+									"distance": "spaces"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "q5jl4ha0fcinio79j5jf8a73"
+									},
+									"distance": "spaces"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "bvo5mqsl3owzwjodwx7h76jv"
+									},
+									"distance": "spaces"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "x4zj5bimv72806z1w0fq1gcq"
+									},
+									"distance": "spaces"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "hide"
+					},
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "yiajypo51akghh2ju6f3cjqf"
+									},
+									"distance": "spaces"
 								},
 								"type": "exists"
 							}

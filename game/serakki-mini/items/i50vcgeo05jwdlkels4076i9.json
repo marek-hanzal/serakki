@@ -3,13 +3,16 @@
 	"item": {
 		"uid": "i50vcgeo05jwdlkels4076i9",
 		"title": "Clover Stepping Stones",
-		"description": "Two rounded stones leave room for clover between each step.",
+		"description": "Two rounded stones leave room for clover between each step. Sometimes it wakes on its own, toddles around and later settles back down.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
 				"q1ncsamk7c1hk01n4n4r6a95"
 			]
+		},
+		"units": {
+			"amount": 1
 		},
 		"lifetime": {
 			"durationMs": 100,
@@ -31,6 +34,9 @@
 					"type": "enable"
 				}
 			]
+		},
+		"interval": {
+			"intervalMs": 30000
 		},
 		"maxQueueSize": 1,
 		"lines": [
@@ -69,6 +75,86 @@
 						]
 					}
 				],
+				"rules": []
+			},
+			{
+				"uid": "dc6j4g0ax9yw4uy8duskch2s",
+				"title": "Wake Up And Explore",
+				"artwork": "w1fx5hilzvhz1wd9lowu1uiy",
+				"trigger": "clock-interval",
+				"weight": 3,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "i50vcgeo05jwdlkels4076i9"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "bkpd9o8sjzr2naiql7fawnsu",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "oc68ziizt8bwt921jrctb1i1"
+									},
+									"distance": "any"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "disable"
+					}
+				]
+			},
+			{
+				"uid": "vaq1qrfp07djbo9ewx1mircp",
+				"title": "Keep Snoozing",
+				"artwork": "q1ncsamk7c1hk01n4n4r6a95",
+				"trigger": "clock-interval",
+				"weight": 97,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
 				"rules": []
 			}
 		]

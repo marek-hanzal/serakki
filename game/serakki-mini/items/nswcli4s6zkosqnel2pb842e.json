@@ -723,6 +723,33 @@
 				"action": "use",
 				"effect": "replace",
 				"result": "xu2cu6y8hupye6shvjkc90o7"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ggxqeb9wujvmbkmw7zkddq1h"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "gqu8cyej88q8co02ty04unlc"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "yd6g5yarb418u1mmc22k0f8p"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "exyk9xs0hcqelhd60anp9oad"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "mr2ddfia0yyadmbgmdfmil5o"
+				},
+				"action": "use",
+				"effect": "replace",
+				"result": "xu2cu6y8hupye6shvjkc90o7"
 			}
 		],
 		"interval": {

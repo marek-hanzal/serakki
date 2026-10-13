@@ -38,6 +38,14 @@
 				},
 				"action": "use",
 				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "p9sz547goeydg58zrikd3up4"
+				},
+				"action": "use",
+				"effect": "keep"
 			}
 		],
 		"interval": {

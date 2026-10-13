@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "c3e2lonxl906qrcf1s19o35u",
 		"title": "Shy Royal Spirit",
-		"description": "The family nightlight makes him silent. Put every nightlight out, bring one blanket from the downstairs coffer, and listen. He keeps the blanket.",
+		"description": "A familiar moonstitched blanket will make the shy royal spirit feel safe. Wrap him up, put him in the rocking cradle, and let the nursery grow dark.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -38,13 +38,21 @@
 				},
 				"action": "use",
 				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "p9sz547goeydg58zrikd3up4"
+				},
+				"action": "use",
+				"effect": "keep"
 			}
 		],
 		"maxQueueSize": 1,
 		"lines": [
 			{
 				"uid": "d19ldt8s7zkphnq1hb069frg",
-				"title": "Listen To The Family Secret",
+				"title": "Tuck In The Royal Spirit",
 				"artwork": "gymd7251icuk7b7ujg80tavl",
 				"trigger": "manual",
 				"weight": 1,
@@ -93,26 +101,6 @@
 								"outcome": [
 									{
 										"type": "item",
-										"itemUid": "y1gx6ltz9l1yxx0r7git8z74",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									},
-									{
-										"type": "item",
-										"itemUid": "vhue4sj67wlczds0zze5x4mu",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									},
-									{
-										"type": "item",
 										"itemUid": "z5fw7l9ux2t5jjoutaziqrau",
 										"quantity": {
 											"min": 1,
@@ -126,24 +114,7 @@
 						]
 					}
 				],
-				"rules": [
-					{
-						"hint": "He cannot speak while a nightlight burns anywhere in the nursery.",
-						"when": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "vhue4sj67wlczds0zze5x4mu"
-									},
-									"distance": "far"
-								},
-								"type": "exists"
-							}
-						],
-						"type": "disable"
-					}
-				]
+				"rules": []
 			}
 		]
 	}

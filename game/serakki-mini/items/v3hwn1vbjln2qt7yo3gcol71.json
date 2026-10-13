@@ -282,6 +282,24 @@
 				"action": "consume",
 				"effect": "replace",
 				"result": "rx4fkx38pr5ic2ynezjemjgi"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "c3e2lonxl906qrcf1s19o35u"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "z5fw7l9ux2t5jjoutaziqrau"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ypngfgjz8lvirbv5zlnjg7ir"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "z5fw7l9ux2t5jjoutaziqrau"
 			}
 		],
 		"maxQueueSize": 1,

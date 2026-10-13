@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "wzetx9bku6z5hftfah9s55i2",
 		"title": "Sandstone Cap Sprout",
-		"description": "A cheerful leafy little creature peeks out from under its sandstone cap. It happily toddles around, sometimes pauses to enjoy the garden, and eventually settles back into its grassy stepping stone. It eats fresh or withered cut flowers it bumps into, then rests with a full belly. A lit torch permanently transforms it into an Ember Imp.",
+		"description": "A cheerful leafy little creature peeks out from under its sandstone cap. It happily toddles around, sometimes pauses to enjoy the garden, and eventually settles back into its grassy stepping stone. It eats fresh or withered cut flowers it bumps into, then rests with a full belly. A lit torch permanently transforms it into an Ember Imp. It takes a refreshing shower when it finds water in a pitcher, spring or well.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -32,6 +32,100 @@
 				"action": "consume",
 				"effect": "replace",
 				"result": "yk2ajrlwcavbbnmw7mpvzub4"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "cw19sxfb696ylpa3lafdvx8x"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "x701lt7z3ms5tu79k5sd5ekz",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "ggxqeb9wujvmbkmw7zkddq1h"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vkcp4rovni6z09xnvzu17o5s"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ggxqeb9wujvmbkmw7zkddq1h",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "k3zy1xw72gr9koj03wuurait"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "ggxqeb9wujvmbkmw7zkddq1h",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "keep"
 			}
 		],
 		"lifetime": {

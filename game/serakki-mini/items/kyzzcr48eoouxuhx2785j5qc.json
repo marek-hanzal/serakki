@@ -350,6 +350,70 @@
 				],
 				"effect": "replace",
 				"result": "vc3wqh1psoi8q7qp3dngghgw"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "cfzcz6f359r8rmm8gom4ue9d"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "vc3wqh1psoi8q7qp3dngghgw"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ywshgfkz8xiracc42eaq63s6"
+				},
+				"action": "use",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "y6z0qq3tbciv229uqog2spdv",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "vc3wqh1psoi8q7qp3dngghgw"
 			}
 		],
 		"maxQueueSize": 1,

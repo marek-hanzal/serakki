@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "b88woxvg58br51516vpv29mr",
 		"title": "Celestial Dust Catcher",
-		"description": "A broad brass bowl draws fine dust from a captured star. Bring it the star revealed by the telescope to gather stardust.",
+		"description": "A broad brass bowl draws stardust from a golden star. Each gathering uses up one star. Even after the sky has been charted, another star may still be hiding in the observatory. Sweep the loose dust into an empty glass jar.",
 		"keywords": "observatory astronomy celestial stardust",
 		"ui": "simple",
 		"artwork": {

@@ -1,5 +1,5 @@
 {
-	"content": "# Sunken Cistern — zatopená cisterna\n\nDvě komnaty propojuje práce s vodou: uvolnit suché, zvednout uzavřené a odhalit pohřbené. Vratné vědro podporuje experimentování; odnesitelný sediment dává čištění hmotný následek. Vodárenská dílna a zarostlá klidnější nádrž mají odlišné rekvizity a charakter.\n\n## Rozhodnutí\n\n- Voda dózu pouze vyplaví. Průhledné sklo ukazuje uloženou bronzovou rukojeť; její získání vysvětluje ruční vyzvednutí a otevření dózy. Samostatný Dirty Glass Jar využívá společný předmět a jeho existující čištění.\n- Naplněná jímka po vyzvednutí dózy nemá sklenici. Nabírání a vracení vody je drobná vratná interakce bez dalších odměn.\n- Cistern Insight Token potvrzuje vyřešení cisterny. Odkrytí Abandoned Mine dál potřebuje čistou tabulku i token; tabulka se odevzdá do průzkumu, token zůstává. Globální progression a recovery vlastní Root.\n- Starý mosazný klínek je vedlejší nález z údržbářské zásoby v patce pumpy, oddělený od hlavní hádanky. Oplach starých podložek vodou má fyzický zdroj i opakovatelný ruční vstup; nevzniká automatický odpad a ztráta klínku neznamená nevratný softlock.\n- Klínek později umožní přesné usazení kamenné části finální stavby. Cisternou zatím není zapojen žádný portálový hook. Mosazné podložky rozšiřují řemeslný kontext; existující dřevěný klínek na dodacím listu a dřevěná oprava úniku zůstávají beze změn.",
+	"content": "# Sunken Cistern — zatopená cisterna\n\nDvě komnaty propojuje práce s vodou: uvolnit suché, zvednout uzavřené a odhalit pohřbené. Vratné vědro podporuje experimentování; odnesitelný sediment dává čištění hmotný následek. Vodárenská dílna a zarostlá klidnější nádrž mají odlišné rekvizity a charakter.\n\n## Rozhodnutí\n\n- Voda dózu pouze vyplaví. Průhledné sklo ukazuje uloženou bronzovou rukojeť; její získání vysvětluje ruční vyzvednutí a otevření dózy. Samostatný Dirty Glass Jar využívá společný předmět a jeho existující čištění.\n- Naplněná jímka po vyzvednutí dózy nemá sklenici. Nabírání a vracení vody je drobná vratná interakce bez dalších odměn.\n- Cistern Insight Token potvrzuje vyřešení cisterny. Odkrytí Abandoned Mine dál potřebuje čistou tabulku i token; tabulka se odevzdá do průzkumu, token zůstává. Globální progression a recovery vlastní Root.",
 	"itemUids": [
 		"kqvmlurf1rvr5s476uwa1jma",
 		"np2t7p9gytmwfdw0hn4kow2u",
@@ -39,8 +39,7 @@
 		"ajzb7ihve9l95rel2mtnkpsa",
 		"sp4rvp83k4sv1pdb7tpcg40q",
 		"fw0iu1qu0lh9y5optbnj8ozg",
-		"wyhrb29r7pxsu51zeowewzwk",
-		"z067jnpufdf5whedbjjkwabb"
+		"wyhrb29r7pxsu51zeowewzwk"
 	],
 	"resourceUids": [
 		"ybn6o91nfymlezjin6b797qm",
@@ -77,8 +76,10 @@
 		"hjh15eovvp79v2x7ez26n4sb",
 		"s05e7wpgg0cdr2lwb8yv4ewj",
 		"h69m8gpx7ohpn8980c947h0r",
-		"bl3v4yy0v67axyl7auro3rmc"
+		"bl3v4yy0v67axyl7auro3rmc",
+		"tkecnac923irx30phdybqbb1",
+		"qfa12nfl8zj97muqqyxxp1s7"
 	],
 	"createdAtMs": 1791303478610,
-	"updatedAtMs": 1791742047277
+	"updatedAtMs": 1791904555967
 }

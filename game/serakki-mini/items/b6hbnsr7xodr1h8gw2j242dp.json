@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "b6hbnsr7xodr1h8gw2j242dp",
+		"title": "The Last Survey",
+		"description": "# A Way Back to the Fire\n\nThe family seal was borrowed to mark the crossing. It is yours again. Keep it for the last socket.\n\n## Build the crossing\n\nBuild the stone span with **one Stone Block and one Marble Block**. Complete the crossing with **Mica Flakes**, **one Gold Ingot**, **Pigment Crust** and **an Old Brass Shim**.\n\n- **The mine:** the pale marble working is in the fossil gallery; gold is farther in, beside the survey chamber. Mine marble with a pickaxe, dress it at the stoneworker’s bench with a chisel, and sort the tailings with a feather duster for mica. The tools come back. The seams are finite, with a little spare material beyond what the crossing needs.\n- **The architect:** bring two Stone Blocks and one plank to build a foundry. Load it with gold ore and firewood, then use flint and steel to cast an ingot; the foundry remains for another batch.\n- **The Colour Galleries:** a used cauldron keeps its hard paint crust. Lift it with a stone chisel before washing it clean.\n- **The library:** look beneath the green reading chair in the first hall. A brass wedge steadies its short leg. Bring one plank to replace the wedge with a wooden prop and take the brass shim for the crossing.\n\nBoth construction stages are short manual jobs. The completed crossing holds seven empty sockets.\n\nThe crossing itself shows what each stage needs. Take the materials home through the dungeon exits; your backpack can carry them together.\n\n## Give the memories a place\n\nOnce the stonework is finished, fit the tokens in this order: **Colour Galleries, Observatory, Garden, Cistern, Mine, Library, Haunted Castle**. Both garden outcomes and both mine outcomes fit their respective sockets. Underworld is an optional journey, not a missing socket.\n\nFinally, fetch **one Jar of Stardust** from the observatory. Find a golden star for the dust catcher and store the dust in an empty glass jar. The catcher uses the star; keep the filled jar for the crossing. Pour the filled jar onto the finished crossing. Then step across when you are ready; the path will still lead back.\n\n---\n\nNeri marked the overlooked workings on the back. Tess added a square beside each material, ready to be crossed out.\n\n> Leave room at the other end. Somebody always brings another chair.\n\nThere is no name beside the last line. The pencil mark has been rubbed almost through the paper.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"kglit1jlj80b4a9dtxdgiyz0"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

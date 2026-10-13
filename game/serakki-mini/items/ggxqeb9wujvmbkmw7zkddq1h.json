@@ -1,0 +1,133 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "ggxqeb9wujvmbkmw7zkddq1h",
+		"title": "Showering Sandstone Cap Sprout",
+		"description": "A leafy little creature blissfully washes its cheeks beneath refreshing water. After three seconds it starts toddling again.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"s9ui3qbiomxex74luotln8gm"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"lifetime": {
+			"durationMs": 100,
+			"enable": false,
+			"rules": [
+				{
+					"when": [
+						{
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "oc68ziizt8bwt921jrctb1i1"
+								},
+								"distance": "any"
+							},
+							"type": "exists"
+						}
+					],
+					"type": "enable"
+				}
+			]
+		},
+		"interval": {
+			"intervalMs": 3000
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "gx6fqazs7hhvt65vujuooqt4",
+				"title": "Fresh And Ready To Hop",
+				"artwork": "lt0mavhmy1vlqwdtshd9vcl8",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "ggxqeb9wujvmbkmw7zkddq1h"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "wzetx9bku6z5hftfah9s55i2",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			},
+			{
+				"uid": "uzgnqf57jg8a0m4a3yuao484",
+				"title": "Catch The Altar Fire",
+				"artwork": "yqgkyv72emo1ytwufkezviom",
+				"trigger": "item-termination",
+				"terminationCause": "expired",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "gqu8cyej88q8co02ty04unlc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

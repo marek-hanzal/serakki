@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "z5fw7l9ux2t5jjoutaziqrau",
-		"title": "Royal Spirit At Peace",
-		"description": "Someone finally listened and tucked him in. His blanket stays with him; the seal has been handed over once.",
+		"title": "Comforted Royal Spirit",
+		"description": "His familiar blanket is warm, but he still needs a bed. Set him in the royal cradle and put every nursery nightlight out. The family seal comes only after peaceful sleep.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -13,6 +13,41 @@
 			]
 		},
 		"maxQueueSize": 1,
-		"lines": []
+		"lines": [],
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ij5brdu61npdgux8z8zfyyj3"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "afx3fekuzqjcsdgd31ze4q0j"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hufyv1275mulor3w4f2fevop"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "p9sz547goeydg58zrikd3up4"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "aez20jwcugfcfxzg6e95llja"
+			}
+		]
 	}
 }

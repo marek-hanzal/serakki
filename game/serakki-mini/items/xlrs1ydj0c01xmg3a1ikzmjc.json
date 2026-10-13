@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "xlrs1ydj0c01xmg3a1ikzmjc",
 		"title": "Laughing Castle Porter",
-		"description": "The grumpy gargoyle is far too funny to ignore. He still has the nursery key. He picks fresh bouquets from the floor or a painted vase, then hops about to give them to a knight. A feather persuades him to drop a carried bouquet.",
+		"description": "The grumpy gargoyle is far too funny to ignore. He still has the nursery key. He picks fresh bouquets from the floor or a painted vase, then hops about to give them to a knight. A feather persuades him to drop a carried bouquet. Without a bouquet, he can slip inside a suit of armour for a playful boo.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -110,6 +110,33 @@
 				],
 				"effect": "replace",
 				"result": "dpf6cciszzd8gv78hz6csc3r"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "bpz2jj6b20tg68zkhxfsok95"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "jgcar2wreo17bnnkdw8yfbao"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "p2d7yb1zlrfkih60lm3dfugd"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "jgcar2wreo17bnnkdw8yfbao"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "eanju3y84trvnrqagssocy0x"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "jgcar2wreo17bnnkdw8yfbao"
 			}
 		],
 		"lifetime": {

@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "h36n27lsheo8bqqr3cbwiw1w",
+		"title": "Marble Working Note",
+		"description": "## Stone For The Crossing\n\nThe old survey marks lead here: sound marble beneath the gallery dust, fit for the new crossing. Take a pickaxe to the pale seam, then dress the marble with a stone chisel at the workbench.\n\nKeep the loose tailings. A feather duster separates the mica flakes once packed around the mine lamps. Keep the tools. The seam holds enough for the crossing, with a little spare stone; it will not last forever.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"erfk68rlcuzqfuskenskokxy"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

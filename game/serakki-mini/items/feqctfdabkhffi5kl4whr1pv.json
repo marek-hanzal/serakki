@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "feqctfdabkhffi5kl4whr1pv",
 		"title": "Hand Water Pump",
-		"description": "Open a water valve on this board, then use the pump to fill an empty bucket. The bucket remains yours; return whenever you need more water.\n\nOld brass packing wedges from past repairs are stored in the hollow plinth. Pour a full bucket over the stock to rinse one shim free. There are more spares if you need a replacement.",
+		"description": "Open a water valve on this board, then use the pump to fill an empty bucket. The bucket remains yours; return whenever you need more water.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

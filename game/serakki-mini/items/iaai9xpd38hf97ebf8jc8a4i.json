@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "iaai9xpd38hf97ebf8jc8a4i",
+		"title": "Brass-Propped Reading Armchair",
+		"description": "A familiar green reading chair with one short front leg. A small brass wedge keeps it steady. A piece of plank would make a useful replacement prop.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"va0h4dcflf17ui0fc2d8arr8"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

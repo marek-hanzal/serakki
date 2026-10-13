@@ -3,79 +3,18 @@
 	"item": {
 		"uid": "adl1gsqvtyvbiz2a7751ipxk",
 		"title": "Marble Source",
-		"description": "A small marble working. Mine one piece at a time with a pickaxe; the tool is returned and the exposed seam remains available. The loose tailings can be sorted at a stoneworker's workbench.",
-		"ui": "default",
+		"description": "A small exposed marble seam. Strike it with a pickaxe to loosen marble and mineral tailings. The rock holds six good pieces; the pickaxe can be used again.",
+		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
 				"qcs9cad44u7s8ji1dwsvcskl"
 			]
 		},
+		"units": {
+			"amount": 6
+		},
 		"maxQueueSize": 1,
-		"lines": [
-			{
-				"uid": "peo2cznkvqkcqbzh1oesst7t",
-				"title": "Mine Marble",
-				"artwork": "a1vul10e9pdgjsm0ft3o01sb",
-				"description": "Use one reusable pickaxe to mine one small batch. The loose mineral tailings are worth sorting.",
-				"trigger": "manual",
-				"weight": 1,
-				"default": true,
-				"show": true,
-				"enable": true,
-				"runtimeMs": 2000,
-				"input": [
-					{
-						"type": "materials",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "tx35xndd2lzxk5f1p3l4a5r6"
-							},
-							"distance": "far"
-						},
-						"mode": "reserve",
-						"quantity": {
-							"min": 1,
-							"max": 1
-						}
-					}
-				],
-				"outcome": [
-					{
-						"weight": 1,
-						"rules": [],
-						"roll": [
-							{
-								"type": "guaranteed",
-								"outcome": [
-									{
-										"type": "item",
-										"itemUid": "rpt5v5x0id9eiafcpk9b6iht",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									},
-									{
-										"type": "item",
-										"itemUid": "gw5laxb4icfde62f9gaqeafe",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"placement": "drop",
-										"rules": []
-									}
-								]
-							}
-						]
-					}
-				],
-				"rules": []
-			}
-		]
+		"lines": []
 	}
 }

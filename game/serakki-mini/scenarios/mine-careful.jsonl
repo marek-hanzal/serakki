@@ -541,8 +541,6 @@
 {"type":"spawn_item","data":{"space":31,"itemUid":"tx35xndd2lzxk5f1p3l4a5r6","x":7,"y":1}}
 {"type":"spawn_item","data":{"space":31,"itemUid":"trvw5lpizj3ohjpqy8w3acwo","x":3,"y":3}}
 {"type":"spawn_item","data":{"space":31,"itemUid":"p6q15wrnq6xhioq021b0sy9t","x":4,"y":2}}
-{"type":"spawn_item","data":{"space":31,"itemUid":"adl1gsqvtyvbiz2a7751ipxk","x":5,"y":2}}
-{"type":"spawn_item","data":{"space":31,"itemUid":"j1r3ltqp4hpq3gbazgrydnks","x":6,"y":2}}
 {"type":"spawn_item","data":{"space":31,"itemUid":"la7ai7nm3j7rq98as7tsc73p","x":7,"y":3}}
 {"type":"space","space":32,"width":11,"height":7}
 {"type":"spawn_item","data":{"space":32,"itemUid":"rb6yvju8vup4imbijqx3i9o7","x":0,"y":3}}

@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "cw19sxfb696ylpa3lafdvx8x",
 		"title": "Painted Pitcher With Water",
-		"description": "Water a garden plant, wake a leafy creature beneath a stone or within a bonsai, open the thirsty root gate, or empty the pitcher into a campfire, burning or extinguished. The pitcher returns empty. Water cannot restore a burned altar.",
+		"description": "Water a garden plant, wake a leafy creature beneath a stone or within a bonsai, open the thirsty root gate, or empty the pitcher into a campfire, burning or extinguished. The pitcher returns empty. Water cannot restore a burned altar. A wandering stone sprout can also use the water for a shower.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -404,6 +404,102 @@
 				],
 				"effect": "replace",
 				"result": "zs4ljgulie4sixpyasi5sayl"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "wzetx9bku6z5hftfah9s55i2"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "x701lt7z3ms5tu79k5sd5ekz",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "ggxqeb9wujvmbkmw7zkddq1h"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "bkpd9o8sjzr2naiql7fawnsu"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "x701lt7z3ms5tu79k5sd5ekz",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "yd6g5yarb418u1mmc22k0f8p"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vksw9p7erelocgby14908eug"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "x701lt7z3ms5tu79k5sd5ekz",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "mr2ddfia0yyadmbgmdfmil5o"
 			}
 		],
 		"maxQueueSize": 1,

@@ -2,8 +2,8 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "r7bb579ke87hv7l6z5nb0kny",
-		"title": "Indignant Royal Spirit At Peace",
-		"description": "A reusable feather has offended this castle resident. After a brief indignant pause, the resident returns to the appropriate previous role.",
+		"title": "Indignant Comforted Royal Spirit",
+		"description": "The wrapped royal spirit is briefly indignant. His blanket stays with him, and the rocking cradle still awaits.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -69,6 +69,41 @@
 					}
 				],
 				"rules": []
+			}
+		],
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ij5brdu61npdgux8z8zfyyj3"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "afx3fekuzqjcsdgd31ze4q0j"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "hufyv1275mulor3w4f2fevop"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "p9sz547goeydg58zrikd3up4"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "aez20jwcugfcfxzg6e95llja"
 			}
 		]
 	}

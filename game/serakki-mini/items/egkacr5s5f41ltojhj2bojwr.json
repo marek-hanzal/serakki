@@ -1,0 +1,17 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "egkacr5s5f41ltojhj2bojwr",
+		"title": "Wood-Propped Reading Armchair",
+		"description": "A familiar green reading chair, now steadied by a flat piece of wood beneath its short front leg. Someone has found another use for the old brass wedge.",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"lmwtnhghqzwiwcv8jo1my4wj"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}
