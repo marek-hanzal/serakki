@@ -159,12 +159,6 @@ const SerapackCardContent = ({
 				<span className="shrink-0 text-xs text-subtle">v{serapack.version}</span>
 			</div>
 			<div className="your-games-card-details">
-				<p
-					className="truncate text-xs text-subtle"
-					title={serapack.filename}
-				>
-					{serapack.filename ?? serapack.packageId}
-				</p>
 				<p className="flex gap-2 text-xs text-muted">
 					<Tx
 						label={serapack.provenance.type === "official" ? "Official" : "Community"}
