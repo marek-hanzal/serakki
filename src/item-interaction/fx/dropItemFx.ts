@@ -22,6 +22,7 @@ export const dropItemFx = Effect.fn("dropItemFx")(function* ({
 	sourceRevision,
 	sourceLocation,
 	target,
+	movementHoldId,
 }: DropItemCommand) {
 	const preflight = yield* readDropItemPreviewFx({
 		sourceItemId,
@@ -62,6 +63,7 @@ export const dropItemFx = Effect.fn("dropItemFx")(function* ({
 			);
 		}
 		return yield* commitMoveDropFx({
+			movementHoldId,
 			sourceItemId,
 			sourceRevision,
 			sourceLocation,
@@ -79,6 +81,7 @@ export const dropItemFx = Effect.fn("dropItemFx")(function* ({
 			},
 			() =>
 				commitMergeDropFx({
+					movementHoldId,
 					sourceItemId,
 					sourceRevision,
 					targetItemId,
@@ -91,6 +94,7 @@ export const dropItemFx = Effect.fn("dropItemFx")(function* ({
 			},
 			() =>
 				commitSwapDropFx({
+					movementHoldId,
 					sourceItemId,
 					sourceRevision,
 					sourceLocation,

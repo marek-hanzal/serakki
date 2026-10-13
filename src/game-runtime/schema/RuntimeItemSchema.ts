@@ -44,6 +44,9 @@ export const RuntimeItemSchema = z
 		mergeSequence: NonNegativeIntegerSchema.optional().describe(
 			"Successful merges owned by this surviving identity; omitted means zero.",
 		),
+		movementHoldId: IdSchema.optional().describe(
+			"Transient player hold suppressing only this identity's own Move; never persisted.",
+		),
 		/**
 		 * Opaque optimistic-concurrency token replaced after command-relevant mutations.
 		 *

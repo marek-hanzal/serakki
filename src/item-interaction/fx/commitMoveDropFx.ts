@@ -1,3 +1,4 @@
+import { releaseItemMovementHoldRuntimeFx } from "~/item-interaction/fx/releaseItemMovementHoldRuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
 import { Array, Data, Effect, Option, pipe } from "effect";
@@ -32,6 +33,7 @@ class LocationOccupiedError extends Data.TaggedError("LocationOccupiedError")<{
 class InvalidDropLocationError extends Data.TaggedError("InvalidDropLocationError") {}
 
 interface MoveItemProps {
+	readonly movementHoldId?: IdSchema.Type;
 	readonly itemId: IdSchema.Type;
 	readonly location: BoardLocationSchema.Type;
 	readonly revision: RevisionSchema.Type;
@@ -48,9 +50,15 @@ const moveItemFx = Effect.fn("moveItemFx")(function* ({
 	location,
 	revision,
 	expectedLocation,
+	movementHoldId,
 }: MoveItemProps) {
-	return yield* modifyRuntimeFx((runtime) =>
+	return yield* modifyRuntimeFx((currentRuntime) =>
 		Effect.gen(function* () {
+			const runtime = yield* releaseItemMovementHoldRuntimeFx({
+				runtime: currentRuntime,
+				itemId: itemId,
+				holdId: movementHoldId,
+			});
 			const runtimeItem = pipe(
 				runtime.items,
 				Array.findFirst((candidate) => candidate.id === itemId),
@@ -176,6 +184,7 @@ const moveItemFx = Effect.fn("moveItemFx")(function* ({
 
 export namespace commitMoveDropFx {
 	export interface Props {
+		readonly movementHoldId?: IdSchema.Type;
 		readonly sourceItemId: IdSchema.Type;
 		readonly sourceRevision: RevisionSchema.Type;
 		readonly sourceLocation: BoardLocationSchema.Type;
@@ -189,8 +198,10 @@ export const commitMoveDropFx = Effect.fn("commitMoveDropFx")(function* ({
 	sourceRevision,
 	sourceLocation,
 	targetLocation,
+	movementHoldId,
 }: commitMoveDropFx.Props) {
 	return yield* moveItemFx({
+		movementHoldId,
 		itemId: sourceItemId,
 		revision: sourceRevision,
 		expectedLocation: sourceLocation,
@@ -206,6 +217,12 @@ export const commitMoveDropFx = Effect.fn("commitMoveDropFx")(function* ({
 			}),
 		),
 		Effect.catchTags({
+			ItemMovementHoldConflictError: () =>
+				Effect.succeed({
+					kind: DropItemResultKind.Reject,
+					reason: DropItemRejectedReason.StaleSource,
+					itemId: sourceItemId,
+				}),
 			InvalidDropLocationError: () =>
 				Effect.succeed({
 					kind: DropItemResultKind.Reject,

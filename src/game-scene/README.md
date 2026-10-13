@@ -78,6 +78,10 @@ The optional capture diagnostic callback observes the exact visible frame before
   item feedback. A pending drop is keyed by its exact generation; late results cannot claim a
   different actor. A travel request blocks grabbing its actor even while artwork is loading.
   Dragged items keep their live pose through canonical updates.
+  An actual drag acquires an engine movement hold and joins acquisition during cancellation,
+  drop and teardown. Incoming Move contacts still target the held item's canonical cell;
+  same-identity replacement updates its held face immediately, and removal ends the gesture
+  even when contact presentation temporarily retains the departing actor.
 
 ## Interaction and lifetime
 

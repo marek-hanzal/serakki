@@ -78,6 +78,17 @@ export const applyMoveOutcomeFx: (props: {
 	readonly runtime: RuntimeSchema.Type;
 	readonly visitedMerges?: ReadonlySet<string>;
 }) {
+	const source = runtime.items.find(
+		(item): item is BoardRuntimeItemSchema.Type =>
+			item.id === outcome.ownerItemId && item.location.scope === "board",
+	);
+	// A held identity remains in its canonical cell and can still receive merges.
+	// Suppress its own Move before spending cascade allowance or gameplay randomness.
+	if (source?.movementHoldId !== undefined)
+		return {
+			runtime,
+			facts: [],
+		};
 	const admitMoveFx = yield* MoveCascadeFx;
 	if (admitMoveFx === undefined) {
 		let remaining = MaxMoveCascadeSteps;
@@ -103,10 +114,7 @@ export const applyMoveOutcomeFx: (props: {
 			runtime,
 			facts: [],
 		};
-	const source = runtime.items.find(
-		(item): item is BoardRuntimeItemSchema.Type =>
-			item.id === outcome.ownerItemId && item.location.scope === "board",
-	);
+
 	if (source === undefined)
 		return {
 			runtime,

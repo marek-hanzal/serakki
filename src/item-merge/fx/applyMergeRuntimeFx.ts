@@ -288,6 +288,7 @@ const applyMergeTargetEffectFx = Effect.fn("applyMergeTargetEffectFx")(function*
 						...replacement,
 						mergeSequence: target.mergeSequence,
 						inventories: target.inventories,
+						movementHoldId: target.movementHoldId,
 					};
 					return {
 						facts: cancelled.facts,

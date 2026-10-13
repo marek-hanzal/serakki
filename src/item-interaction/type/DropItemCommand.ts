@@ -4,6 +4,8 @@ import type { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 
 /** Captured renderer intent shared by drop preview and authoritative commit dispatch. */
 export interface DropItemCommand {
+	/** Exact transient hold to release atomically with this drop, when submitted by a drag. */
+	readonly movementHoldId?: IdSchema.Type;
 	readonly sourceItemId: IdSchema.Type;
 	readonly sourceRevision: RevisionSchema.Type;
 	readonly sourceLocation: BoardLocationSchema.Type;

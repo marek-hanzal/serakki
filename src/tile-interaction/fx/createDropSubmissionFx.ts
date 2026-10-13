@@ -1,3 +1,4 @@
+import type { DragMovementHold } from "~/tile-interaction/fx/createDragMovementHoldFx";
 import { Effect } from "effect";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
@@ -19,6 +20,7 @@ export interface DropSubmission {
 	readonly isPendingActorFx: (actorId: string) => Effect.Effect<boolean, never, never>;
 	readonly submitFx: (request: {
 		readonly actor: PixiTileActor;
+		readonly movementHold?: DragMovementHold;
 		readonly commandTarget: DropItemCommand["target"];
 		readonly onReturnSettledFn: () => void;
 		readonly sourceItem: TileActorItem;
@@ -81,6 +83,7 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 	const animator = yield* ActorAnimator;
 	const context = yield* Effect.context();
 	const runSyncFn = Effect.runSyncWith(context);
+	const runPromiseFn = Effect.runPromiseWith(context);
 	let closed = false;
 
 	const settleActorFn = (actor: PixiTileActor, onCompleteFn: () => void) => {
@@ -97,9 +100,12 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 	return {
 		isPendingActorFx: dropPresentation.isPendingActorFx,
 		submitFx: Effect.fn("DropSubmission.submitFx")(
-			({ actor, commandTarget, onReturnSettledFn, sourceItem }) =>
+			({ actor, commandTarget, movementHold, onReturnSettledFn, sourceItem }) =>
 				Effect.sync(() => {
-					if (closed) return;
+					if (closed) {
+						if (movementHold !== undefined) void runPromiseFn(movementHold.releaseFx);
+						return;
+					}
 					runSyncFn(cursorGrab.finishFx(actor));
 					runSyncFn(surface.renderDropFeedbackFx(null, null));
 					actor.container.cursor = readActorCursorFn({
@@ -182,7 +188,28 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 
 					let submittedDrop: PromiseLike<DropItemResult | null>;
 					try {
-						submittedDrop = closed ? Promise.resolve(null) : onDropFn(drop.command);
+						if (closed) submittedDrop = Promise.resolve(null);
+						else if (movementHold === undefined) submittedDrop = onDropFn(drop.command);
+						else
+							submittedDrop = runPromiseFn(
+								Effect.gen(function* () {
+									const hold = yield* movementHold.readyFx;
+									if (hold === null)
+										return {
+											kind: DropItemResultKind.Reject,
+											reason: "stale-source",
+											itemId: sourceItem.id,
+										} satisfies DropItemResult;
+									return yield* Effect.promise(() =>
+										Promise.resolve(
+											onDropFn({
+												...drop.command,
+												movementHoldId: hold.holdId,
+											}),
+										),
+									);
+								}).pipe(Effect.ensuring(movementHold.releaseFx)),
+							);
 					} catch (cause) {
 						submittedDrop = Promise.reject(cause);
 					}

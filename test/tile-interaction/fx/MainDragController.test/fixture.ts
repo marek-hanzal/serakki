@@ -49,6 +49,38 @@ const previewState = vi.hoisted(
 
 export const previewTestState = previewState;
 
+const movementHoldState = vi.hoisted(() => ({
+	acquire: vi.fn(),
+	release: vi.fn(),
+}));
+export const movementHoldTestState = movementHoldState;
+
+vi.mock("~/tile-interaction/fx/createDragMovementHoldFx", () => ({
+	createDragMovementHoldFx: ({
+		sourceItem,
+		onReleasedFn,
+	}: {
+		readonly sourceItem: TileActorItem;
+		readonly onReleasedFn: () => void;
+	}) =>
+		Effect.gen(function* () {
+			movementHoldState.acquire(sourceItem);
+			const releaseFx = yield* Effect.cached(
+				Effect.sync(() => {
+					movementHoldState.release(sourceItem.id);
+					onReleasedFn();
+				}),
+			);
+			return {
+				readyFx: Effect.succeed({
+					itemId: sourceItem.id,
+					holdId: "movement-hold:test",
+				}),
+				releaseFx,
+			};
+		}),
+}));
+
 const removalState = vi.hoisted(() => ({
 	remove: vi.fn(),
 }));
@@ -175,6 +207,8 @@ export const mountController = ({
 	previewState.readsByActorId.clear();
 	previewState.readPreviewFn = null;
 	removalState.remove.mockClear();
+	movementHoldState.acquire.mockClear();
+	movementHoldState.release.mockClear();
 	const stageContainer = new Container();
 	const stage = new FakeEmitter(stageContainer);
 	const animateActor = vi.fn();
@@ -540,7 +574,7 @@ export const releaseOrdinaryDrag = (mounted: ReturnType<typeof mountController>)
 };
 
 export const flushMicrotasks = async () => {
-	for (let index = 0; index < 4; index += 1) await Promise.resolve();
+	for (let index = 0; index < 12; index += 1) await Promise.resolve();
 };
 
 export const samplePoseAnimation = (animation: ActorAnimation, progress: number) => {

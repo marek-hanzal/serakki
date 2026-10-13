@@ -42,6 +42,7 @@ interface MoveContact {
 	readonly targetId: string;
 	readonly pose: ActorPose;
 	readonly impactActor: PixiTileActor | undefined;
+	readonly heldAtContact: boolean;
 	readonly impactSlotKey: string | null;
 }
 
@@ -498,6 +499,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 						targetId,
 						pose,
 						impactActor,
+						heldAtContact: impactActor?.dragging ?? false,
 						impactSlotKey:
 							impactActor === undefined ? null : readSlotKeyFn(impactActor.item),
 					});
@@ -678,7 +680,10 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 						return readContactPoseFn({
 							moving: actor,
 							target:
-								current === undefined || current.container.destroyed
+								current === undefined ||
+								current.container.destroyed ||
+								contact.heldAtContact ||
+								current.dragging
 									? contact.pose
 									: current,
 						});
@@ -734,7 +739,11 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				yield* startPendingSourceFx(actor.item.id);
 				continue;
 			}
-			if (pendingMoveMergeTargets.has(actor.item.id) && contacts === undefined) continue;
+			if (pendingMoveMergeTargets.has(actor.item.id) && contacts === undefined) {
+				// Canonical removal ends a held gesture even while contact presentation retains its actor.
+				if (actor.dragging) yield* drag.detachActorFx(actor);
+				continue;
+			}
 			yield* releaseActorFx(actor);
 			const inputTarget = inputTargetBySource.get(actor.item.id);
 			if (inputTarget !== undefined) {
@@ -757,7 +766,12 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		}
 		for (const item of nextItems) {
 			if (pendingMoveMergeSources.has(item.id)) continue;
-			if (pendingMoveMergeTargets.has(item.id) && !contactsBySource.has(item.id)) continue;
+			if (
+				pendingMoveMergeTargets.has(item.id) &&
+				!contactsBySource.has(item.id) &&
+				!actorStore.actors.get(item.id)?.dragging
+			)
+				continue;
 			const pose = yield* surface.readActorPoseFx(item);
 			if (pose === null) {
 				const actor = actorStore.actors.get(item.id);

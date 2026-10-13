@@ -1,0 +1,185 @@
+import { Effect } from "effect";
+import { describe, expect, it } from "vitest";
+import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
+import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
+import { releaseItemMovementFx } from "~/item-interaction/fx/releaseItemMovementFx";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+import { useGameFx } from "~test/support/useGameFx";
+import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
+import { locationFn, configFn, acquireFx } from "./ItemMovementHold.test/fixture";
+
+describe("held item drop", () => {
+	it.each([
+		"move",
+		"swap",
+		"merge",
+	] as const)("releases the hold in the successful %s drop candidate", (kind) => {
+		Effect.runSync(
+			Effect.gen(function* () {
+				const source = yield* spawnItemFx({
+					id: "held",
+					itemUid: "source",
+					location: locationFn(0),
+				});
+				const target =
+					kind === "move"
+						? null
+						: yield* spawnItemFx({
+								id: "receiver",
+								itemUid: kind === "merge" ? "target" : "blocker",
+								location: locationFn(3),
+							});
+				const hold = yield* acquireFx(source.id, 0);
+				const result = yield* dropItemFx({
+					sourceItemId: source.id,
+					sourceRevision: source.revision,
+					sourceLocation: source.location,
+					movementHoldId: hold.holdId,
+					target: {
+						kind: "slot",
+						location: locationFn(3),
+						occupant:
+							target === null
+								? null
+								: {
+										itemId: target.id,
+										revision: target.revision,
+									},
+					},
+				});
+				const transition = yield* (yield* CommittedTransitionsFx).read;
+				expect(result.kind).toBe(kind);
+				expect(
+					transition.previousRuntime?.items.find((item) => item.id === source.id)
+						?.movementHoldId,
+				).toBe(hold.holdId);
+				expect(
+					transition.runtime.items.every((item) => item.movementHoldId === undefined),
+				).toBe(true);
+			}).pipe(
+				useGameFx({
+					config: configFn(),
+				}),
+			),
+		);
+	});
+
+	it("releases before a use-drop's nested Move runs", () => {
+		const config = createMergeTestConfig({
+			board: {
+				width: 4,
+				height: 1,
+			},
+			rule: {
+				target: {
+					type: "item",
+					itemUid: "target",
+				},
+				action: "use",
+				effect: "keep",
+				outcome: [
+					{
+						weight: 1,
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "move",
+										distance: "close",
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		});
+		Effect.runSync(
+			Effect.gen(function* () {
+				const source = yield* spawnItemFx({
+					id: "held",
+					itemUid: "source",
+					location: locationFn(0),
+				});
+				const target = yield* spawnItemFx({
+					id: "receiver",
+					itemUid: "target",
+					location: locationFn(3),
+				});
+				const hold = yield* acquireFx(source.id, 0);
+				yield* dropItemFx({
+					sourceItemId: source.id,
+					sourceRevision: source.revision,
+					sourceLocation: source.location,
+					movementHoldId: hold.holdId,
+					target: {
+						kind: "slot",
+						location: target.location,
+						occupant: {
+							itemId: target.id,
+							revision: target.revision,
+						},
+					},
+				});
+				const transition = yield* (yield* CommittedTransitionsFx).read;
+				expect(
+					transition.runtime.items.find((item) => item.id === source.id)?.location,
+				).toEqual(locationFn(1));
+				expect(transition.events).toContainEqual(
+					expect.objectContaining({
+						type: "item:moved",
+						itemId: source.id,
+					}),
+				);
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+	});
+
+	it("rejects stale drop ownership and ignores late cleanup of a successor hold", () => {
+		Effect.runSync(
+			Effect.gen(function* () {
+				const source = yield* spawnItemFx({
+					id: "held",
+					itemUid: "source",
+					location: locationFn(0),
+				});
+				const first = yield* acquireFx(source.id, 0);
+				yield* releaseItemMovementFx(first);
+				const second = yield* acquireFx(source.id, 0);
+				yield* releaseItemMovementFx(first);
+				const result = yield* dropItemFx({
+					sourceItemId: source.id,
+					sourceRevision: source.revision,
+					sourceLocation: source.location,
+					movementHoldId: first.holdId,
+					target: {
+						kind: "slot",
+						location: locationFn(1),
+						occupant: null,
+					},
+				});
+				expect(result).toMatchObject({
+					kind: "reject",
+					reason: "stale-source",
+				});
+				expect((yield* (yield* RuntimeFx).read).items[0]).toMatchObject({
+					location: source.location,
+					revision: source.revision,
+					movementHoldId: second.holdId,
+				});
+			}).pipe(
+				useGameFx({
+					config: configFn(),
+				}),
+			),
+		);
+	});
+});

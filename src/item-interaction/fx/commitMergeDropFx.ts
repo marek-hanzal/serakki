@@ -45,6 +45,7 @@ const projectDropTransferActorFn = ({
 
 export namespace commitMergeDropFx {
 	export interface Props {
+		readonly movementHoldId?: IdSchema.Type;
 		readonly sourceItemId: IdSchema.Type;
 		readonly sourceRevision: RevisionSchema.Type;
 		readonly targetItemId: IdSchema.Type;
@@ -58,6 +59,7 @@ export const commitMergeDropFx = Effect.fn("commitMergeDropFx")(function* ({
 	sourceRevision,
 	targetItemId,
 	targetRevision,
+	movementHoldId,
 }: commitMergeDropFx.Props) {
 	const rejectBlockedFx = () =>
 		Effect.succeed(
@@ -68,6 +70,7 @@ export const commitMergeDropFx = Effect.fn("commitMergeDropFx")(function* ({
 			}),
 		);
 	return yield* mergeItemsFx({
+		movementHoldId,
 		sourceItemId,
 		sourceRevision,
 		targetItemId,
@@ -95,6 +98,14 @@ export const commitMergeDropFx = Effect.fn("commitMergeDropFx")(function* ({
 			};
 		}),
 		Effect.catchTags({
+			ItemMovementHoldConflictError: () =>
+				Effect.succeed(
+					makeDropRejectedResultFn({
+						reason: DropItemRejectedReason.StaleSource,
+						sourceItemId,
+						targetItemId,
+					}),
+				),
 			ItemNotFoundError: (error) =>
 				Effect.succeed(
 					makeDropActorRejectedResultFn({

@@ -127,11 +127,7 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 		) {
 			return null;
 		}
-		return {
-			...drag.actor.item,
-			location: canonical.location,
-			revision: canonical.revision,
-		} satisfies TileActorItem;
+		return canonical;
 	});
 
 	const readPreviewKindFx = Effect.fn("MainDragPreview.readPreviewKindFx")(

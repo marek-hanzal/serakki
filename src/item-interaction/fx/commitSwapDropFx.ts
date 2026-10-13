@@ -1,3 +1,4 @@
+import { releaseItemMovementHoldRuntimeFx } from "~/item-interaction/fx/releaseItemMovementHoldRuntimeFx";
 import { Array, Data, Effect, Option, pipe } from "effect";
 
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
@@ -28,6 +29,7 @@ class SwapSameItemError extends Data.TaggedError("SwapSameItemError")<{
 }> {}
 
 interface SwapItemsProps {
+	readonly movementHoldId?: IdSchema.Type;
 	readonly firstItemId: IdSchema.Type;
 	readonly firstItemRevision: RevisionSchema.Type;
 	readonly secondItemId: IdSchema.Type;
@@ -44,6 +46,7 @@ const swapItemsFx = Effect.fn("swapItemsFx")(function* ({
 	firstItemRevision,
 	secondItemId,
 	secondItemRevision,
+	movementHoldId,
 }: SwapItemsProps) {
 	if (firstItemId === secondItemId) {
 		return yield* Effect.fail(
@@ -53,8 +56,13 @@ const swapItemsFx = Effect.fn("swapItemsFx")(function* ({
 		);
 	}
 
-	return yield* modifyRuntimeFx((runtime) =>
+	return yield* modifyRuntimeFx((currentRuntime) =>
 		Effect.gen(function* () {
+			const runtime = yield* releaseItemMovementHoldRuntimeFx({
+				runtime: currentRuntime,
+				itemId: firstItemId,
+				holdId: movementHoldId,
+			});
 			const runtimeFirst = pipe(
 				runtime.items,
 				Array.findFirst((candidate) => candidate.id === firstItemId),
@@ -158,6 +166,7 @@ const swapItemsFx = Effect.fn("swapItemsFx")(function* ({
 
 export namespace commitSwapDropFx {
 	export interface Props {
+		readonly movementHoldId?: IdSchema.Type;
 		readonly sourceItemId: IdSchema.Type;
 		readonly sourceRevision: RevisionSchema.Type;
 		readonly sourceLocation: BoardLocationSchema.Type;
@@ -175,8 +184,10 @@ export const commitSwapDropFx = Effect.fn("commitSwapDropFx")(function* ({
 	targetItemId,
 	targetRevision,
 	targetLocation,
+	movementHoldId,
 }: commitSwapDropFx.Props) {
 	return yield* swapItemsFx({
+		movementHoldId,
 		firstItemId: sourceItemId,
 		firstItemRevision: sourceRevision,
 		secondItemId: targetItemId,
@@ -200,6 +211,12 @@ export const commitSwapDropFx = Effect.fn("commitSwapDropFx")(function* ({
 			}),
 		),
 		Effect.catchTags({
+			ItemMovementHoldConflictError: () =>
+				Effect.succeed({
+					kind: DropItemResultKind.Reject,
+					reason: DropItemRejectedReason.StaleSource,
+					itemId: sourceItemId,
+				}),
 			ItemNotFoundError: (error) =>
 				Effect.succeed(
 					makeDropActorRejectedResultFn({

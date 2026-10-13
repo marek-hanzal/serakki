@@ -376,6 +376,7 @@ export const createDrag = () => {
 			detachActorFx: (actor: PixiTileActor) =>
 				Effect.sync(() => {
 					detached.push(actor);
+					actor.dragging = false;
 				}),
 			requestRefreshFx: Effect.sync(requestRefresh),
 			refreshHoverFx: Effect.sync(refreshHover),

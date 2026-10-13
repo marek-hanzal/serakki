@@ -1,3 +1,4 @@
+import { releaseItemMovementHoldRuntimeFx } from "~/item-interaction/fx/releaseItemMovementHoldRuntimeFx";
 import { Effect, Option } from "effect";
 
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
@@ -21,6 +22,7 @@ import { CrossSpaceBoardOperationError } from "~/item-location/error/CrossSpaceB
 import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
 
 interface MergeItemsProps {
+	readonly movementHoldId?: IdSchema.Type;
 	readonly sourceItemId: IdSchema.Type;
 	readonly sourceRevision: RevisionSchema.Type;
 	readonly targetItemId: IdSchema.Type;
@@ -48,6 +50,7 @@ export const mergeItemsFx = Effect.fn("mergeItemsFx")(function* ({
 	sourceRevision,
 	targetItemId,
 	targetRevision,
+	movementHoldId,
 }: MergeItemsProps) {
 	if (sourceItemId === targetItemId) {
 		return yield* Effect.fail(
@@ -57,8 +60,13 @@ export const mergeItemsFx = Effect.fn("mergeItemsFx")(function* ({
 		);
 	}
 
-	return yield* modifyRuntimeFx((runtime) =>
+	return yield* modifyRuntimeFx((currentRuntime) =>
 		Effect.gen(function* () {
+			const runtime = yield* releaseItemMovementHoldRuntimeFx({
+				runtime: currentRuntime,
+				itemId: sourceItemId,
+				holdId: movementHoldId,
+			});
 			const runtimeSource = yield* readRuntimeItemByIdFx({
 				itemId: sourceItemId,
 				runtime,

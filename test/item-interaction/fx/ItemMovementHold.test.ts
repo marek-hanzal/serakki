@@ -1,0 +1,218 @@
+import { Effect } from "effect";
+import { describe, expect, it } from "vitest";
+
+import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
+import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
+import { releaseItemMovementFx } from "~/item-interaction/fx/releaseItemMovementFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+import { useGameFx } from "~test/support/useGameFx";
+import { createMergeTestConfig } from "~test/item-merge/support/createMergeTestConfig";
+
+import { locationFn, moveFx, configFn, acquireFx } from "./ItemMovementHold.test/fixture";
+
+describe("player movement hold", () => {
+	it("keeps the canonical cell while Clock production continues and resumes Move after release", () => {
+		const config = configFn();
+		config.items.source.interval = {
+			intervalMs: 100,
+		};
+		config.items.source.lines = [
+			{
+				uid: "wander",
+				title: "Wander",
+				trigger: "clock-interval",
+				weight: 1,
+				default: false,
+				show: false,
+				enable: true,
+				runtimeMs: 0,
+				input: [],
+				rules: [],
+				outcome: [
+					{
+						weight: 1,
+						rules: [],
+						roll: [
+							{
+								type: "guaranteed",
+								outcome: [
+									{
+										type: "move",
+										distance: "close",
+										rules: [],
+									},
+									{
+										type: "item",
+										itemUid: "output",
+										quantity: {
+											min: 1,
+											max: 1,
+										},
+										placement: "drop",
+										rules: [],
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		];
+		Effect.runSync(
+			Effect.gen(function* () {
+				const source = yield* spawnItemFx({
+					id: "held",
+					itemUid: "source",
+					location: locationFn(0),
+				});
+				const hold = yield* acquireFx(source.id, 0);
+				yield* advanceRuntimeElapsedFx({
+					elapsedMs: 200,
+				});
+				const held = yield* (yield* RuntimeFx).read;
+				expect(held.items.find((item) => item.id === source.id)?.location).toEqual(
+					source.location,
+				);
+				expect(held.items.some((item) => item.item.uid === "output")).toBe(true);
+				expect(held.items.find((item) => item.id === source.id)?.movementHoldId).toBe(
+					hold.holdId,
+				);
+				yield* releaseItemMovementFx(hold);
+				// Free the output cell so the next Move has an exact executable destination.
+				yield* modifyRuntimeFx((runtime) =>
+					Effect.succeed([
+						undefined,
+						{
+							...runtime,
+							items: runtime.items.filter((item) => item.id === source.id),
+						},
+					] as const),
+				);
+				yield* moveFx(source.id);
+				expect((yield* (yield* RuntimeFx).read).items[0]?.location).toEqual(locationFn(1));
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+	});
+
+	it("allows another Move to replace the held target without losing its hold or canonical origin", () => {
+		const config = configFn();
+		config.meta.board = {
+			width: 2,
+			height: 1,
+		};
+		Effect.runSync(
+			Effect.gen(function* () {
+				yield* spawnItemFx({
+					id: "incoming",
+					itemUid: "source",
+					location: locationFn(0),
+				});
+				const target = yield* spawnItemFx({
+					id: "held",
+					itemUid: "target",
+					location: locationFn(1),
+				});
+				const hold = yield* acquireFx(target.id, 1);
+				yield* moveFx("incoming");
+				const transition = yield* (yield* CommittedTransitionsFx).read;
+				const replaced = transition.runtime.items.find((item) => item.id === target.id);
+				expect(replaced).toMatchObject({
+					item: {
+						uid: "result",
+					},
+					location: target.location,
+					movementHoldId: hold.holdId,
+				});
+				expect(transition.runtime.items.some((item) => item.id === "incoming")).toBe(false);
+				expect(transition.events).toContainEqual(
+					expect.objectContaining({
+						type: "item:merged",
+						targetItemId: target.id,
+						via: "move",
+					}),
+				);
+				yield* moveFx(target.id);
+				expect((yield* (yield* RuntimeFx).read).items[0]).toBe(replaced);
+				yield* releaseItemMovementFx(hold);
+				yield* moveFx(target.id);
+				expect((yield* (yield* RuntimeFx).read).items[0]?.location).toEqual(locationFn(0));
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+	});
+
+	it("does not protect a held target from merge removal or resurrect it during cleanup", () => {
+		const config = createMergeTestConfig({
+			board: {
+				width: 2,
+				height: 1,
+			},
+			rule: {
+				target: {
+					type: "item",
+					itemUid: "target",
+				},
+				action: "consume",
+				effect: "remove",
+			},
+		});
+		Effect.runSync(
+			Effect.gen(function* () {
+				yield* spawnItemFx({
+					id: "incoming",
+					itemUid: "source",
+					location: locationFn(0),
+				});
+				yield* spawnItemFx({
+					id: "held",
+					itemUid: "target",
+					location: locationFn(1),
+				});
+				const hold = yield* acquireFx("held", 1);
+				yield* moveFx("incoming");
+				yield* releaseItemMovementFx(hold);
+				expect((yield* (yield* RuntimeFx).read).items).toEqual([]);
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+	});
+
+	it("never restores a pointer hold from a save", () => {
+		Effect.runSync(
+			Effect.gen(function* () {
+				yield* spawnItemFx({
+					id: "held",
+					itemUid: "source",
+					location: locationFn(0),
+				});
+				yield* acquireFx("held", 0);
+				const state = fromRuntimeFn({
+					runtime: yield* (yield* RuntimeFx).read,
+				});
+				expect(state.items[0]).not.toHaveProperty("movementHoldId");
+				const hydrated = yield* fromStateFx({
+					state,
+				});
+				expect(hydrated.items[0]?.movementHoldId).toBeUndefined();
+			}).pipe(
+				useGameFx({
+					config: configFn(),
+				}),
+			),
+		);
+	});
+});
