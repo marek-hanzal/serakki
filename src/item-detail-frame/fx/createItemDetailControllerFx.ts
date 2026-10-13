@@ -29,7 +29,7 @@ const closedState = {
 
 const sameTargetFn = (left: ItemDetailTarget, right: ItemDetailTarget) =>
 	left.kind === "runtime"
-		? right.kind === "runtime" && left.itemId === right.itemId
+		? right.kind === "runtime" && left.itemId === right.itemId && left.removal === right.removal
 		: right.kind === "definition" && left.itemUid === right.itemUid;
 
 /**

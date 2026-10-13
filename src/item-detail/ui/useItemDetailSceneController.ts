@@ -1,7 +1,7 @@
 import { Effect, Equal, Exit, Result } from "effect";
-import { useCallback, useLayoutEffect, useState } from "react";
+import { useCallback } from "react";
 
-import { readItemDetailRemovalFn } from "~/item-detail-read/fn/readItemDetailRemovalFn";
+import type { readItemDetailRemovalFn } from "~/item-detail-read/fn/readItemDetailRemovalFn";
 import type { ItemDetailTarget } from "~/item-detail-frame/type/ItemDetailControl";
 import { useRetainedItemDetailProjection } from "~/item-detail-frame/ui/useRetainedItemDetailProjection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -29,6 +29,7 @@ export namespace useItemDetailSceneController {
 		readonly target: ItemDetailTarget;
 	}
 	export interface Detail extends Pick<ItemSchema.Type, "description" | "lines" | "ui"> {
+		readonly itemUid: string;
 		readonly canMake: boolean;
 		readonly disabledLineUids: readonly string[];
 		readonly lineBlockingHints: Readonly<Record<string, string | undefined>>;
@@ -74,30 +75,7 @@ export const useItemDetailSceneController = ({
 	const { kind } = target;
 	const itemId = target.kind === "runtime" ? target.itemId : undefined;
 	const itemUid = target.kind === "definition" ? target.itemUid : undefined;
-	const [removal, setRemoval] = useState<{
-		readonly itemId: string;
-		readonly snapshot: readItemDetailRemovalFn.Snapshot;
-	}>();
-	useLayoutEffect(() => {
-		if (itemId === undefined) return;
-		// Observe every commit, even when React batches several runtime renders together.
-		return game.subscribeTransitionsFn((transition) => {
-			const snapshot = readItemDetailRemovalFn(transition, itemId);
-			if (snapshot !== undefined)
-				setRemoval({
-					itemId,
-					snapshot,
-				});
-			else if (transition.runtime.items.some((item) => item.id === itemId))
-				setRemoval(undefined);
-		});
-	}, [
-		game,
-		kind,
-		itemId,
-	]);
-	const finalSnapshot =
-		removal !== undefined && removal.itemId === itemId ? removal.snapshot : undefined;
+	const finalSnapshot = target.kind === "runtime" ? target.removal : undefined;
 	const selectorFn = useCallback(
 		(runtime: RuntimeSchema.Type): useItemDetailSceneController.Detail | undefined => {
 			const runtimeItem =
@@ -248,6 +226,7 @@ export const useItemDetailSceneController = ({
 			const lifetimeDurationMs = item.lifetime?.durationMs;
 			const activeJob = runtime.jobs.find((job) => job.ownerItemId === runtimeItem?.id);
 			return {
+				itemUid: item.uid,
 				defaultLine,
 				defaultLineDisabled:
 					defaultLineState === undefined ||

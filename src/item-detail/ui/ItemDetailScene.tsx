@@ -1,33 +1,39 @@
 import { ItemDetailDefault } from "~/item-detail/ui/ItemDetailDefault";
 import { ItemDetailSimple } from "~/item-detail/ui/ItemDetailSimple";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
+import { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresentation";
 import { Tx } from "~/translation/ui/Tx";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { useLayoutEffect, useRef } from "react";
 import { match } from "ts-pattern";
+import { AnimatePresence, motion, useIsPresent } from "motion/react";
 
 interface ItemDetailSceneProps extends useItemDetailSceneController.Props {
 	readonly disabled: boolean;
 }
 
-/** Composes the shared item frame and its player-facing sections. */
-export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
-	const controller = useItemDetailSceneController({
-		target,
-	});
-	const panelRef = useRef<HTMLDivElement>(null);
-	const targetKey = target.kind === "runtime" ? target.itemId : target.itemUid;
+/** Exiting content cannot issue commands from its retained projection. */
+const ItemDetailContent = ({
+	detail,
+	target,
+	stale,
+	disabled,
+}: useItemDetailPresentation.Props & {
+	readonly disabled: boolean;
+}) => {
+	const present = useIsPresent();
+	const contentRef = useRef<HTMLDivElement>(null);
 	useLayoutEffect(() => {
-		if (controller.detail?.ui !== "default") return;
-		const panel = panelRef.current;
-		const lines = panel?.querySelector<HTMLElement>('[data-ui="ItemLines"]');
-		if (panel === null || lines === null || lines === undefined) return;
+		if (detail?.ui !== "default") return;
+		const content = contentRef.current;
+		const panel = content?.parentElement;
+		const lines = content?.querySelector<HTMLElement>('[data-ui="ItemLines"]');
+		if (panel === null || panel === undefined || lines === null || lines === undefined) return;
 		panel.scrollTop += lines.getBoundingClientRect().top - panel.getBoundingClientRect().top;
 	}, [
-		targetKey,
-		controller.detail?.ui,
+		detail?.ui,
 	]);
-	const detailContent = match(controller.detail)
+	const content = match(detail)
 		.with(
 			{
 				ui: "default",
@@ -35,8 +41,8 @@ export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
 			(detail) => (
 				<ItemDetailDefault
 					detail={detail}
-					disabled={disabled}
-					stale={controller.stale}
+					disabled={disabled || !present}
+					stale={stale}
 					target={target}
 				/>
 			),
@@ -48,9 +54,9 @@ export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
 			(detail) => (
 				<ItemDetailSimple
 					detail={detail}
-					disabled={disabled}
+					disabled={disabled || !present}
 					ownerItemId={target.kind === "runtime" ? target.itemId : undefined}
-					stale={controller.stale}
+					stale={stale}
 				/>
 			),
 		)
@@ -60,22 +66,73 @@ export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
 			</h2>
 		));
 	return (
+		<motion.div
+			ref={contentRef}
+			className="min-w-0 [grid-area:1/1]"
+			initial={{
+				opacity: 0,
+			}}
+			animate={{
+				opacity: stale ? 0.45 : 1,
+			}}
+			exit={{
+				opacity: 0,
+			}}
+			transition={{
+				duration: 0.12,
+			}}
+			inert={disabled || !present}
+			{...readDataUiFn({
+				dataUi: "ItemDetailContent",
+				state: {
+					present,
+					stale,
+				},
+			})}
+		>
+			{content}
+		</motion.div>
+	);
+};
+
+/** Composes the shared item frame and its player-facing sections. */
+export const ItemDetailScene = ({ disabled, target }: ItemDetailSceneProps) => {
+	const controller = useItemDetailSceneController({
+		target,
+	});
+	const presentation = useItemDetailPresentation({
+		target,
+		detail: controller.detail,
+		stale: controller.stale,
+	});
+	return (
 		<div
 			className="flex min-h-0 flex-1 flex-col"
 			data-ui="ItemDetailScene"
 		>
 			<div
-				ref={panelRef}
-				className="min-h-0 flex-1 overflow-auto [container-type:size] transition-opacity duration-300 data-[ui-stale=true]:opacity-45"
+				className="grid min-h-0 flex-1 overflow-auto [container-type:size]"
 				{...readDataUiFn({
 					dataUi: "ItemDetailPanel",
 					state: {
-						interface: controller.detail?.ui,
-						stale: controller.stale,
+						interface: presentation.detail?.ui,
+						stale: presentation.stale,
+						pending: presentation.pending,
 					},
 				})}
 			>
-				{detailContent}
+				<AnimatePresence
+					initial={false}
+					mode="wait"
+				>
+					<ItemDetailContent
+						key={presentation.key}
+						target={presentation.target}
+						detail={presentation.detail}
+						stale={presentation.stale}
+						disabled={disabled || presentation.pending}
+					/>
+				</AnimatePresence>
 			</div>
 		</div>
 	);

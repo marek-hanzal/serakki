@@ -3,6 +3,7 @@ import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRende
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect } from "effect";
 import { act } from "react";
+import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi, beforeAll, afterAll } from "vitest";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -12,6 +13,11 @@ import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { lineRunRuntime } from "~test/production-line/support/lineRunTestRuntime";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+vi.mock("motion/react", async (importOriginal) => ({
+	...(await importOriginal<typeof import("motion/react")>()),
+	AnimatePresence: ({ children }: { children: ReactNode }) => children,
+	useIsPresent: () => true,
+}));
 const state = vi.hoisted(
 	(): {
 		runtime: RuntimeSchema.Type | null;
@@ -65,6 +71,12 @@ vi.mock("~/item-detail/ui/useItemLineWorkController", () => ({
 }));
 
 it("updates production visibility from live UI mode while retaining item information", async () => {
+	vi.useFakeTimers({
+		toFake: [
+			"setTimeout",
+			"clearTimeout",
+		],
+	});
 	const host = document.createElement("div");
 	document.body.append(host);
 	const root = createRoot(host);
@@ -147,15 +159,27 @@ it("updates production visibility from live UI mode while retaining item informa
 				</TranslationTestProvider>,
 			),
 		);
-		expect(host.textContent).not.toContain("Lines panel");
-		expect(host.querySelector('[data-ui="ItemInfo"]')).not.toBeNull();
+		expect(host.querySelector('[data-ui="ItemDetailContent"]')?.hasAttribute("inert")).toBe(
+			true,
+		);
+		await act(async () => vi.advanceTimersByTime(200));
+		const active = host.querySelector('[data-ui="ItemDetailContent"][data-ui-present=true]');
+		expect(active?.textContent).not.toContain("Lines panel");
+		expect(active?.querySelector('[data-ui="ItemInfo"]')).not.toBeNull();
 	} finally {
 		await act(async () => root.unmount());
 		host.remove();
+		vi.useRealTimers();
 	}
 });
 
 it("removes Simple input and action controls when the viewed owner is gone", async () => {
+	vi.useFakeTimers({
+		toFake: [
+			"setTimeout",
+			"clearTimeout",
+		],
+	});
 	const host = document.createElement("div");
 	document.body.append(host);
 	const root = createRoot(host);
@@ -202,11 +226,17 @@ it("removes Simple input and action controls when the viewed owner is gone", asy
 		};
 		await act(async () => root.render(renderSceneFn()));
 		expect(host.querySelector('[data-ui="ItemInfo"]')).not.toBeNull();
-		expect(host.querySelector('[data-ui="ItemSimpleDefaultControls"]')).toBeNull();
-		expect(host.querySelector('[data-ui="ItemSimpleDefaultAction"]')).toBeNull();
+		expect(
+			host.querySelector<HTMLButtonElement>('[data-ui="ItemSimpleDefaultAction"]')?.disabled,
+		).toBe(true);
+		await act(async () => vi.advanceTimersByTime(200));
+		const active = host.querySelector('[data-ui="ItemDetailContent"][data-ui-present=true]');
+		expect(active?.querySelector('[data-ui="ItemSimpleDefaultControls"]')).toBeNull();
+		expect(active?.querySelector('[data-ui="ItemSimpleDefaultAction"]')).toBeNull();
 	} finally {
 		await act(async () => root.unmount());
 		host.remove();
+		vi.useRealTimers();
 	}
 });
 

@@ -12,6 +12,8 @@ import {
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { resolveItemDetailTargetFn } from "~/item-detail-read/fn/resolveItemDetailTargetFn";
+import { readItemDetailRemovalFn } from "~/item-detail-read/fn/readItemDetailRemovalFn";
+import { readItemDetailSuccessorFn } from "~/item-detail-read/fn/readItemDetailSuccessorFn";
 import type { ItemDetailTarget } from "~/item-detail-frame/type/ItemDetailControl";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createItemDetailControllerFx } from "~/item-detail-frame/fx/createItemDetailControllerFx";
@@ -92,12 +94,32 @@ export const ItemDetailProvider = ({
 			const currentBoardReset = transition.events.some(
 				(event) => event.type === "board:template-applied" && event.space === nextSpace,
 			);
-			if (!spaceChanged && !currentBoardReset) return;
-			if (controller.getSnapshotFn().phase !== "closed")
+			const current = controller.getSnapshotFn();
+			if (current.phase === "closed") return;
+			if (spaceChanged || currentBoardReset) {
 				closeFn({
 					restoreFocus: false,
 					exitDelayMs: boardChangeDetailExitDelayMs,
 				});
+				return;
+			}
+			if (
+				current.phase === "exiting" ||
+				current.target.kind !== "runtime" ||
+				current.target.removal !== undefined
+			)
+				return;
+			const removal = readItemDetailRemovalFn(transition, current.target.itemId);
+			if (removal === undefined) return;
+			const successorItemId = readItemDetailSuccessorFn(transition, removal.snapshot);
+			// Advance the logical target before React can batch the next replacement or removal.
+			RendererRuntime.runSync(
+				controller.openTargetFx({
+					...current.target,
+					itemId: successorItemId ?? current.target.itemId,
+					removal: successorItemId === undefined ? removal : undefined,
+				}),
+			);
 		});
 	}, [
 		game,

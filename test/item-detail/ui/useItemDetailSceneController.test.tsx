@@ -3,9 +3,8 @@ import { act } from "react";
 import { Effect } from "effect";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-import type { GameTransition } from "~/game-session/type/GameSession";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import type { readItemDetailRemovalFn } from "~/item-detail-read/fn/readItemDetailRemovalFn";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { lineRunRuntime } from "~test/production-line/support/lineRunTestRuntime";
 
@@ -288,7 +287,7 @@ it("projects the live Default line for Simple without treating the UI mode as an
 	}
 });
 
-it("retains the terminal commit across batched updates and detaches when the target changes", async () => {
+it("projects the exact terminal target snapshot and detaches when the target changes", async () => {
 	const base = lineRunRuntime({});
 	const owner = {
 		...base.items[0],
@@ -312,22 +311,18 @@ it("retains the terminal commit across batched updates and detaches when the tar
 			owner,
 		],
 	};
-	const listeners = new Set<(transition: GameTransition) => void>();
 	state.game = {
 		readFn: Effect.runSyncExit,
 		getResourceUrlFn: (id: string) => id,
-		subscribeTransitionsFn: (listenerFn: (transition: GameTransition) => void) => {
-			listeners.add(listenerFn);
-			return () => listeners.delete(listenerFn);
-		},
 	};
 	let output: useItemDetailSceneController.Output | undefined;
-	const Probe = ({ id }: { id: string }) => {
+	const Probe = ({ id, removal }: { id: string; removal?: readItemDetailRemovalFn.Snapshot }) => {
 		output = useItemDetailSceneController({
 			target: {
 				kind: "runtime",
 				itemId: id,
 				origin: null,
+				removal,
 			},
 		});
 		return null;
@@ -340,40 +335,23 @@ it("retains the terminal commit across batched updates and detaches when the tar
 			remainingMs: 7_500,
 			durationMs: 10_000,
 		});
-		const removal = CommittedTransitionSchema.parse({
-			sequence: 1,
-			previousRuntime: state.runtime,
-			runtime: {
-				...state.runtime,
-				items: [],
-			},
-			events: [
-				{
-					type: "item:removed",
-					snapshot: {
-						...owner,
-						remainingUnits: 0,
-					},
-				},
-				{
-					type: "item:depleted",
-					itemId: owner.id,
-					itemUid: owner.item.uid,
-					location: owner.location,
-				},
-			],
-		});
 		await act(async () => {
-			state.runtime = removal.runtime;
-			for (const listenerFn of listeners) {
-				listenerFn(removal);
-				listenerFn({
-					sequence: 2,
-					previousRuntime: removal.runtime,
-					runtime: removal.runtime,
-					events: [],
-				});
-			}
+			state.runtime = {
+				...base,
+				items: [],
+			};
+			root.render(
+				<Probe
+					id={owner.id}
+					removal={{
+						snapshot: {
+							...owner,
+							remainingUnits: 0,
+						},
+						reason: "depleted",
+					}}
+				/>,
+			);
 		});
 		expect(output).toMatchObject({
 			stale: true,
@@ -389,11 +367,9 @@ it("retains the terminal commit across batched updates and detaches when the tar
 		await act(async () => root.render(<Probe id="different-instance" />));
 		expect(output?.detail).toBeUndefined();
 		expect(output?.removalReason).toBeUndefined();
-		expect(listeners.size).toBe(1);
 	} finally {
 		await act(async () => root.unmount());
 	}
-	expect(listeners.size).toBe(0);
 });
 
 it("updates displayed lines from live Show/Hide rules without treating disabled production as hidden", async () => {

@@ -1,11 +1,14 @@
 import type { Effect } from "effect";
 import type * as Atom from "effect/reactivity/Atom";
+import type { readItemDetailRemovalFn } from "~/item-detail-read/fn/readItemDetailRemovalFn";
 
 export type ItemDetailTarget =
 	| {
 			readonly kind: "runtime";
 			readonly itemId: string;
 			readonly origin: HTMLElement | null;
+			/** Terminal facts retained for presentation, never a live gameplay owner. */
+			readonly removal?: readItemDetailRemovalFn.Snapshot;
 	  }
 	| {
 			readonly kind: "definition";
