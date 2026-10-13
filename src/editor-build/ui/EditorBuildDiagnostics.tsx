@@ -103,14 +103,9 @@ const readOwnedItemSectionFn = (diagnostic: GameDiagnosticSchema.Type): SectionI
 		.with("merge:invalid", () => {
 			return "merges";
 		})
-		.with(
-			"input:units-invalid",
-			"line:duplicate-uid",
-			"line:multiple-selections",
-			() => {
-				return "production";
-			},
-		)
+		.with("input:units-invalid", "line:duplicate-uid", "line:multiple-selections", () => {
+			return "production";
+		})
 		.with("units:stochastic-renewal", "units:missing-renewal", () => {
 			return "units";
 		})

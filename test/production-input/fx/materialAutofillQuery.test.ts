@@ -16,6 +16,7 @@ import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAuto
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
+import { resolveLineRunFx } from "~/production-line/fx/resolveLineRunFx";
 
 const target = {
 	ownerItemId: "owner",
@@ -176,6 +177,77 @@ it("keeps far autofill on the producer board even when only remote stock exists"
 				space: 1,
 			});
 			expect(runtime.jobs).toEqual([]);
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+});
+
+it("allows a Spaces rule to observe remote stock without admitting it as material", () => {
+	const base = configFn([
+		{
+			distance: "any",
+			selector,
+		},
+	]);
+	const config = GameConfigSchema.parse({
+		...base,
+		items: {
+			...base.items,
+			workshop: {
+				...base.items.workshop,
+				lines: [
+					{
+						...base.items.workshop.lines[0],
+						enable: false,
+						rules: [
+							{
+								type: "enable",
+								when: [
+									{
+										type: "exists",
+										query: {
+											distance: "spaces",
+											selector,
+										},
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		},
+	});
+	Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnItemFx({
+				id: target.ownerItemId,
+				itemUid: "workshop",
+				location: workshopLocation,
+			});
+			yield* spawnItemFx({
+				id: "remote",
+				itemUid: "water",
+				location: {
+					...sourceLocation(1),
+					space: 1,
+				},
+			});
+			const run = yield* resolveLineRunFx({
+				...target,
+				runtime: yield* readRuntimeFx(),
+			});
+			expect(run.rules[0]?.active).toBe(true);
+			expect(run.ready).toBe(false);
+			expect(
+				yield* autofillLineInputFx({
+					...target,
+					inputIndex: 0,
+				}),
+			).toBe(0);
 		}).pipe(
 			useGameFx({
 				config,

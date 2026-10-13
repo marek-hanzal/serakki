@@ -2,7 +2,7 @@ import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinat
 import { match, P } from "ts-pattern";
 import type { GraphEdge, GraphNode, GraphOperation } from "~/graph/type/GraphFacts";
 import type { GraphFlowStep } from "~/graph/type/GraphFlow";
-import type { QuerySchema } from "~/item-query/schema/QuerySchema";
+import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import type { MaterialQuantitySchema } from "~/production-input/schema/MaterialQuantitySchema";
 import type { RuleSchema } from "~/production-line/schema/RuleSchema";
 
@@ -14,7 +14,7 @@ const labelFn = (nodes: ReadonlyMap<string, GraphNode>, id: string): string => {
 	const identity = /^[\p{L}\p{N}_.:@/-]+$/u.test(id) ? id : JSON.stringify(id);
 	return `${textFn(node?.title ?? id)} [${identity}]${node?.missing ? " (missing)" : ""}`;
 };
-const queryFn = (query: QuerySchema.Type, nodes: ReadonlyMap<string, GraphNode>): string =>
+const queryFn = (query: ConditionQuerySchema.Type, nodes: ReadonlyMap<string, GraphNode>): string =>
 	`${labelFn(nodes, `item:${query.selector.itemUid}`)}; distance=${query.distance}`;
 const rulesFn = (
 	scope: string,

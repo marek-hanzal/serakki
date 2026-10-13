@@ -3,7 +3,7 @@ import type { InputSchema as LineInputSchema } from "~/production-input/schema/I
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 import type { UnitsSchema } from "~/production-input/schema/UnitsSchema";
 import { match, P } from "ts-pattern";
-import { BoardDistanceControl } from "~/production-authoring/ui/BoardDistanceControl";
+import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
 import { EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
@@ -121,7 +121,7 @@ const MaterialInputControl = ({
 					/>
 				</div>
 				<div className="flex min-w-0 justify-end">
-					<BoardDistanceControl
+					<QueryDistanceControl
 						error={readEditorFormValidationErrorFn(issues, "query", "distance")}
 						value={input.query}
 						onChangeFn={(query) =>
@@ -222,7 +222,7 @@ const UnitsTargetUnitCostControl = ({
 					}}
 				/>
 				<div className="flex min-w-0 justify-end">
-					<BoardDistanceControl
+					<QueryDistanceControl
 						error={readEditorFormValidationErrorFn(issues, "query", "distance")}
 						value={input.query}
 						onChangeFn={(query) => {

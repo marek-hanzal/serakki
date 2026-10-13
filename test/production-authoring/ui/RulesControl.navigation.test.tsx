@@ -128,6 +128,18 @@ it("creates only allowed rule kinds and typed conditions from the collection men
 		expect(firstQuery.selector).not.toBe(secondQuery.selector);
 		expect(firstQuery.selector).not.toBe(DraftDefaults.conditionQuery.selector);
 		expect(secondQuery.selector).not.toBe(DraftDefaults.conditionQuery.selector);
+		await renderFn(withRange);
+		const spaces = container.querySelector<HTMLButtonElement>(
+			'[data-ui="EditorChoiceControlOption"][data-ui-value="spaces"]',
+		);
+		if (spaces === null) throw new Error("Missing rule search area.");
+		await act(async () => spaces.click());
+		const globalCondition = onChangeFn.mock.lastCall![0][0].when[1];
+		expect(globalCondition.query).toEqual({
+			...secondQuery,
+			distance: "spaces",
+		});
+		expect(onChangeFn.mock.lastCall![0][0].when[0]).toBe(withRange[0].when[0]);
 	} finally {
 		await act(async () => root.unmount());
 		container.remove();

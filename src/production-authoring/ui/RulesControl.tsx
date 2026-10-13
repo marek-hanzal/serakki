@@ -16,12 +16,12 @@ import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { RuleTypeSchema } from "~/production-line/schema/RuleTypeSchema";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
-import { BoardDistanceControl } from "~/production-authoring/ui/BoardDistanceControl";
+import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
-import { BoardDistancePresentation } from "~/item-query/ui/QueryPresentation";
+import { ConditionDistancePresentation } from "~/item-query/ui/QueryPresentation";
 import {
 	EditorNumberControl,
 	EditorSecondsControl,
@@ -248,7 +248,9 @@ const readConditionSummaryFn = (
 	when: WhenSchema.Type,
 	translator: createTranslatorFn.Translator,
 ): string => {
-	const querySummary = translator.textFn(BoardDistancePresentation[when.query.distance].label);
+	const querySummary = translator.textFn(
+		ConditionDistancePresentation[when.query.distance].label,
+	);
 	return match(when)
 		.with(
 			{
@@ -333,7 +335,8 @@ const WhenControl = ({
 					}
 				/>
 				<div className="flex min-w-0 justify-end">
-					<BoardDistanceControl
+					<QueryDistanceControl
+						allowSpaces
 						error={readEditorFormValidationErrorFn(
 							validationIssues,
 							"query",

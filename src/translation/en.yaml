@@ -959,6 +959,9 @@ Matches any positive board distance and excludes only Self.:
 Matches every cell in the origin Board, including Self.:
   value: Matches every cell in the origin Board, including Self.
   dynamic: true
+Matches every live item across all Spaces, including Inventories and held material. Moving or storing an item cannot hide it.:
+  value: Matches every live item across all Spaces, including Inventories and held material. Moving or storing an item cannot hide it.
+  dynamic: true
 Matches items 1 or 2 cells away, including diagonals, but excludes Self.:
   value: Matches items 1 or 2 cells away, including diagonals, but excludes Self.
   dynamic: true

@@ -15,24 +15,38 @@ import {
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 
-const query = {
-	distance: "any",
-	selector: {
-		type: "item",
-		itemUid: "water",
-	},
-} as const;
 const target = {
 	ownerItemId: "owner",
 	lineUid: "build",
 };
 
 it.each([
-	"consume",
-	"reserve",
+	{
+		mode: "consume",
+		distance: "any",
+	},
+	{
+		mode: "reserve",
+		distance: "any",
+	},
+	{
+		mode: "consume",
+		distance: "spaces",
+	},
+	{
+		mode: "reserve",
+		distance: "spaces",
+	},
 ] as const)(
-	"keeps presence-gated work enabled through delivery, Input and %s ownership until actual removal",
-	(mode) => {
+	"keeps $distance presence-gated work enabled through delivery, Input and $mode ownership until actual removal",
+	({ mode, distance }) => {
+		const query = {
+			distance,
+			selector: {
+				type: "item",
+				itemUid: "water",
+			},
+		} as const;
 		const config = GameConfigSchema.parse({
 			...inputRuntimeTestConfig,
 			items: {
@@ -103,7 +117,13 @@ it.each([
 						] as const)
 							expect(
 								yield* whenFx({
-									origin: workshopLocation,
+									origin:
+										distance === "spaces"
+											? {
+													...workshopLocation,
+													space: 1,
+												}
+											: workshopLocation,
 									when,
 								}),
 							).toBe(expected);

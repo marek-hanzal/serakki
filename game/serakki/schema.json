@@ -847,7 +847,7 @@
 			"properties": {
 				"query": {
 					"description": "The query used to find the items evaluated by this condition.",
-					"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
+					"$ref": "urn:serakki:schema:project#/$defs/ConditionQuerySchema"
 				},
 				"type": {
 					"type": "string",
@@ -864,19 +864,7 @@
 			"additionalProperties": false,
 			"description": "A condition that checks whether an item query returns any quantity."
 		},
-		"DistanceSchema": {
-			"type": "string",
-			"enum": [
-				"any",
-				"self",
-				"close",
-				"near-close",
-				"near",
-				"far"
-			],
-			"description": "Chebyshev distance within the origin Board: any includes every cell including self, self is 0, close is 1, near-close is 1 or 2, near is 2, and far is any positive distance."
-		},
-		"QuerySchema": {
+		"ConditionQuerySchema": {
 			"type": "object",
 			"properties": {
 				"selector": {
@@ -884,7 +872,16 @@
 					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
 				},
 				"distance": {
-					"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
+					"type": "string",
+					"enum": [
+						"any",
+						"self",
+						"close",
+						"near-close",
+						"near",
+						"far",
+						"spaces"
+					]
 				}
 			},
 			"required": [
@@ -892,14 +889,14 @@
 				"distance"
 			],
 			"additionalProperties": false,
-			"description": "An item selector and spatial reach within the origin Board. Rule conditions include held items at their physical owner's location; material Autofill and unit payers select only Board items. Autofill always excludes its owner."
+			"description": "A rule-condition item query. Board distances use the physical origin Board. Spaces counts every matching live identity across all Spaces, including Inventories and held material, once; moving or storing an item cannot hide it. Only actual removal ends its presence."
 		},
 		"when.CountSchema": {
 			"type": "object",
 			"properties": {
 				"query": {
 					"description": "The query used to find the items evaluated by this condition.",
-					"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
+					"$ref": "urn:serakki:schema:project#/$defs/ConditionQuerySchema"
 				},
 				"type": {
 					"type": "string",
@@ -926,7 +923,7 @@
 			"properties": {
 				"query": {
 					"description": "The query used to find the items evaluated by this condition.",
-					"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
+					"$ref": "urn:serakki:schema:project#/$defs/ConditionQuerySchema"
 				},
 				"type": {
 					"type": "string",
@@ -1811,6 +1808,36 @@
 			],
 			"additionalProperties": false,
 			"description": "A directly delivered material item required by a product line."
+		},
+		"DistanceSchema": {
+			"type": "string",
+			"enum": [
+				"any",
+				"self",
+				"close",
+				"near-close",
+				"near",
+				"far"
+			],
+			"description": "Chebyshev distance within the origin Board: any includes every cell including self, self is 0, close is 1, near-close is 1 or 2, near is 2, and far is any positive distance."
+		},
+		"QuerySchema": {
+			"type": "object",
+			"properties": {
+				"selector": {
+					"description": "The canonical item used to select query candidates.",
+					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+				},
+				"distance": {
+					"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
+				}
+			},
+			"required": [
+				"selector",
+				"distance"
+			],
+			"additionalProperties": false,
+			"description": "An item selector and spatial reach within the origin Board. Rule conditions include held items at their physical owner's location; material Autofill and unit payers select only Board items. Autofill always excludes its owner."
 		},
 		"input.ModeSchema": {
 			"type": "string",

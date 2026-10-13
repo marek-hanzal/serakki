@@ -179,6 +179,14 @@ describe("physical query snapshot ownership", () => {
 			queryFx({
 				origin: boardFn(),
 				candidates: "physical",
+				query: {
+					...query,
+					distance: "spaces",
+				},
+			}),
+			queryFx({
+				origin: boardFn(),
+				candidates: "physical",
 				query,
 			}),
 			whenFx({

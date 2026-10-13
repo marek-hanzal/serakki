@@ -44,7 +44,7 @@ Edges reference reified operation records. Full operation data preserves line in
 | `merge-item-outcome` | Merge owner → additional outcome item. |
 | `merge-source-spend`, `merge-target-spend` | Owner → spending participant. Keep source versus target/receiver roles distinct. |
 | `merge-space` | Receiver → destination space; the transported incoming item has no exact authored identity. |
-| `rule-reference` | Operation owner → item mentioned by a condition, including Count 0, show/hide and runtime rules. This is not material consumption. |
+| `rule-reference` | Operation owner → item mentioned by a condition, including Count 0, show/hide and runtime rules. `spaces` has `boardLocal: false`; Board query distances have `boardLocal: true`. This is not material consumption. |
 | `space-outcome`, `template-outcome` | Outcome owner → navigation space or applied template. A template applies to its explicit authored space when present, otherwise to the operation's origin space; earlier Space navigation in the same roll never changes that target. |
 | `inventory-template` | Inventory destination recipe → its initialization template, once per authored Space reference with the owning operation and exact source path. This is structural, not production or a shared live Inventory. |
 | `template-item` | Template → each placement occurrence, with x/y. |

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { QuerySchema } from "~/item-query/schema/QuerySchema";
+import { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 
 /**
  * Fields shared by every item-query condition.
@@ -13,7 +13,7 @@ export const BaseSchema = z
 		/**
 		 * Query used to find the items evaluated by this condition.
 		 */
-		query: QuerySchema.describe(
+		query: ConditionQuerySchema.describe(
 			"The query used to find the items evaluated by this condition.",
 		),
 	})

@@ -198,7 +198,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						condition,
 						ruleIndex,
 						whenIndex,
-						boardLocal: true,
+						boardLocal: condition.query.distance !== "spaces",
 					},
 				);
 			}

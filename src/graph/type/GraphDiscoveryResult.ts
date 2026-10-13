@@ -3,7 +3,7 @@ import type { GraphFlow } from "~/graph/type/GraphFlow";
 import type { GraphEdge, GraphNode, GraphOperation } from "~/graph/type/GraphFacts";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
-import type { QuerySchema } from "~/item-query/schema/QuerySchema";
+import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import type { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
 import type { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
 
@@ -30,7 +30,7 @@ export interface GraphDiscoveryEdge {
 	> & {
 		readonly inputType?: "materials" | "units";
 		readonly mode?: "consume" | "reserve";
-		readonly distance?: QuerySchema.Type["distance"];
+		readonly distance?: ConditionQuerySchema.Type["distance"];
 		readonly quantityMin?: number;
 		readonly quantityMax?: number;
 		readonly unitCost?: number;

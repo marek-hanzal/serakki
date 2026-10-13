@@ -45,7 +45,7 @@ A Template outcome invokes this operation in its optional explicit `space`, crea
 
 Board-relative queries and merge admission remain in their origin space. Item outcomes may explicitly address another world Space for placement, while their rules retain the origin. Unit payers always belong to their producer’s home space. Material Autofill always stays in its producer’s home space, independently of the currently viewed space. Items have no authored storage scope.
 
-Queries have one `distance`:
+Queries have one `distance`; rules additionally support global `spaces` reach:
 
 - `any` matches every cell in the origin's Board space, including the origin;
 - `self` matches the origin;
@@ -53,8 +53,9 @@ Queries have one `distance`:
 - `near-close` matches one or two;
 - `near` matches exactly two;
 - `far` matches every positive distance in the origin's Board space.
+- `spaces` is rule-only and matches every live identity across all Spaces, including item-owned Inventories and the origin itself.
 
-Query callers supply a physical Board origin; **all queries stay in that space**. Rule conditions (`exists`, `count`, `range`) count each matching live identity once at its physical origin: input material follows its owner, job-consumed and reserved material follow the Job owner, and nested ownership follows the same chain. Delivery and departed terminal identities retain their canonical Board origin. Moving material into a building does not erase its existence; actual removal does. `any` includes material held by the condition owner; `far` still excludes that cell.
+Query callers supply a physical Board origin; **Board distances stay in that space**, while `spaces` observes the complete pinned Runtime. Rule conditions (`exists`, `count`, `range`) count each matching live identity once at its physical origin: input material follows its owner, job-consumed and reserved material follow the Job owner, and nested ownership follows the same chain. Delivery and departed terminal identities retain their canonical Board origin. Moving material into a building does not erase its existence; actual removal does. `spaces` cannot be evaded by moving an item to another Space, Inventory or held location. `any` includes material held by the condition owner; `far` still excludes that cell.
 
 Actionable selection is separate: material Autofill and unit payers select only items directly on the Board. Autofill always excludes its owner by runtime identity, independently of selector or distance; held material is never available stock for another producer.
 

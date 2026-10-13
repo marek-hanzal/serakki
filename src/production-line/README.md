@@ -84,7 +84,7 @@ clear pending owner queue
 → commit all or nothing
 ```
 
-Autofill sources always belong to the producer’s board space. Authored reach still filters sources within that board; unit payments have the same home-space boundary, all query ranges stay within the origin board. All outbound deliveries are admitted by the same autofill planner.
+Autofill sources always belong to the producer’s board space. Authored reach still filters sources within that board; unit payments have the same home-space boundary. Inputs use Board-only `QuerySchema`. Rules use `ConditionQuerySchema`: Board distances retain their origin, while `spaces` observes every live identity across all Spaces, including Inventories and held material, against the same pinned Runtime. All outbound deliveries are admitted by the same autofill planner.
 
 [`planLineInputAutofillFx`](../production-input/fx/planLineInputAutofillFx.ts) also returns raw source and incoming-claim counts for each planned material slot. Item Detail reuses those counts only within the same Runtime read; whole-line allocation, usable supply, expired capacity, stored material clocks and unit readiness retain their separate policies. These counts are neither persisted nor reused across Runtime snapshots.
 

@@ -29,7 +29,10 @@ if (!name || !values.reset) {
 	);
 	process.exit(name ? 1 : 0);
 }
-assert.match(name, /^(gallery|observatory|shrine-living|shrine-fire|cistern|mine-careful|library)$/u);
+assert.match(
+	name,
+	/^(gallery|observatory|shrine-living|shrine-fire|cistern|mine-careful|library)$/u,
+);
 const records = (await readFile(join(directory, name + ".jsonl"), "utf8"))
 	.trim()
 	.split("\n")
