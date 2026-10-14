@@ -1,6 +1,6 @@
 ---
 title: "Serakki Privacy Policy"
-version: "2026-10-14"
+version: "2026-10-15"
 description: "No tracking or telemetry. Local diagnostics and voluntary support explained."
 ---
 
@@ -20,11 +20,15 @@ Interactive previews run in your browser. Their temporary project and gameplay s
 
 ## 3. Hosting and downloads
 
-The website is hosted on GitHub Pages. GitHub receives the technical information needed to serve a request, including your IP address. GitHub states that visitors' IP addresses are logged and stored for security, whether or not they are signed in. I do not receive or have access to these visitor logs.
+The production website at serakki.dev is currently hosted on GitHub Pages. GitHub receives the technical information needed to serve a request, including your IP address. GitHub states that visitors' IP addresses are logged and stored for security, whether or not they are signed in. I do not receive or have access to these visitor logs.
+
+Development websites under dev.serakki.dev are delivered through Bunny Storage and CDN. Bunny processes the technical request information needed to deliver them. CDN request logs are available to me with IP anonymisation enabled; they are used for delivery troubleshooting, not visitor profiling. The development API runs on Neon. Its current hello and health endpoints do not receive gameplay or project uploads or implement a user login flow. Bunny and Neon also process service information under their own notices.
 
 Mini download links lead to GitHub Releases. Following them sends a request to GitHub, whose privacy notice applies to its delivery and logging. I do not maintain a visitor or download history identifying you.
 
 [GitHub Pages: data collection](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) · [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+
+[Bunny Privacy & Data Policy](https://bunny.net/privacy/) · [Neon Privacy Notice](https://neon.com/privacy-policy)
 
 ## 4. Offline applications and local files
 

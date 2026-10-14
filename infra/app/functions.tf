@@ -1,0 +1,65 @@
+variable "api_archive" {
+  description = "Absolute path to the prebuilt API ZIP; argc web-build creates it before plan/apply."
+  type        = string
+  nullable    = false
+}
+
+resource "neon_branch_auth" "app" {
+  project_id    = neon_project.app.id
+  branch_id     = neon_project.app.default_branch_id
+  database_name = "app"
+}
+
+resource "neon_function" "api" {
+  project_id       = neon_project.app.id
+  branch_id        = neon_project.app.default_branch_id
+  slug             = "api"
+  runtime          = "nodejs24"
+  zip_file_path    = var.api_archive
+  source_code_hash = filebase64sha256(var.api_archive)
+  environment_variables = {
+    APP_ENV            = terraform.workspace
+    NEON_AUTH_BASE_URL = neon_branch_auth.app.base_url
+  }
+  deployment_timeout = "10m"
+}
+
+resource "neon_custom_branch_domain" "api" {
+  project_id  = neon_function.api.project_id
+  branch_id   = neon_function.api.branch_id
+  domain      = try(local.hosts.api, "")
+  entity_type = "function"
+  entity_id   = neon_function.api.slug
+}
+
+resource "bunnynet_dns_record" "api" {
+  zone        = data.bunnynet_dns_zone.app.id
+  name        = try(local.dns.api, "")
+  type        = "CNAME"
+  value       = neon_custom_branch_domain.api.cname_target
+  ttl         = 300
+  accelerated = false
+
+  lifecycle {
+    precondition {
+      condition     = neon_custom_branch_domain.api.cname_target != ""
+      error_message = "Neon did not return a custom-domain CNAME target for this region."
+    }
+  }
+}
+
+output "api" {
+  description = "Public Neon deployment and managed Auth endpoints."
+  value = {
+    project_id        = neon_project.app.id
+    branch_id         = neon_project.app.default_branch_id
+    function_id       = neon_function.api.function_id
+    deployment_id     = neon_function.api.current_deployment_id
+    native_url        = neon_function.api.invocation_url
+    custom_url        = "https://${neon_custom_branch_domain.api.domain}"
+    cname_target      = neon_custom_branch_domain.api.cname_target
+    auth_base_url     = neon_branch_auth.app.base_url
+    auth_jwks_url     = neon_branch_auth.app.jwks_url
+    activation_status = neon_custom_branch_domain.api.status
+  }
+}

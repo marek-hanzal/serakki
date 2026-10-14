@@ -1081,7 +1081,7 @@ check() {
 # @arg environment! Target environment: dev or prod
 web-build() (
 	local environment target output
-	_infra_target web-build "$@"
+	_infra_target web-build "$@" || return $?
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY
 	for target in my studio game; do
@@ -1107,12 +1107,17 @@ web-build() (
 	fi
 	SERAKKI_API_BUNDLE="$output/api/index.mjs" node --input-type=module <<'NODE'
 import { pathToFileURL } from "node:url";
+import { readFile, writeFile } from "node:fs/promises";
+import { zipSync } from "fflate";
 const { default: app } = await import(pathToFileURL(process.env.SERAKKI_API_BUNDLE).href);
 const response = await app.fetch(new Request("https://api.example.test/health"));
 if (response.status !== 200 || (await response.json()).status !== "ok") {
 	throw new Error("Compiled Neon Fetch handler failed its health request.");
 }
 console.log("Compiled Neon Fetch handler is available.");
+const bundle = await readFile(process.env.SERAKKI_API_BUNDLE);
+const archive = zipSync({ "index.mjs": [bundle, { mtime: new Date(1980, 0, 1) }] });
+await writeFile(new URL("../api.zip", pathToFileURL(process.env.SERAKKI_API_BUNDLE)), archive);
 NODE
 	dependency_check
 	for target in site my studio game; do
@@ -1128,25 +1133,22 @@ NODE
 # @arg environment! Target environment: dev or prod
 deploy() (
 	local _infra_dir _infra_bucket _infra_region _infra_key environment
-	_infra_target deploy "$@"
+	_infra_target deploy "$@" || return $?
 	web-build "$environment"
-	if [[ ! -f infra/app/functions.tf ]]; then
-		echo 'Deployment awaits Neon provider integration in infra/app/functions.tf. No cloud changes were made.' >&2
-		return 1
-	fi
-	_infra_prepare app
-	_infra_require_secrets
-	_infra_require_backend
+	_infra_prepare app || return $?
+	_infra_require_secrets || return $?
+	_infra_require_backend || return $?
 	# SOPS launches only the publisher; build tools never receive decrypted credentials.
 	infra-apply "$environment"
-	export -f _web_publish
+	export -f _web_publish _web_wait_uploads
 	sops exec-env infra/secrets.enc.json "bash -c '_web_publish $environment'"
 )
 
 _web_publish() (
 	set -euo pipefail
 	set +x
-	local environment="$1" output target phase file relative storage prefix bucket pullzone
+	local environment="$1" output target phase file relative storage prefix zone pullzone
+	local -a uploads
 	: "${BUNNYNET_API_KEY:?Missing Bunny API key in encrypted secrets}"
 	: "${NEON_API_KEY:?Missing Neon API key in encrypted secrets}"
 	output="$PWD/.out/web/$environment"
@@ -1156,16 +1158,29 @@ _web_publish() (
 	printf '%s' "$storage" | jq -e --arg prefix "$prefix-$environment-" '
 		. as $storage | all(["site", "my", "studio", "game"][];
 			. as $target | $storage[$target].bucket == ($prefix + $target) and
+			($storage[$target].id | type == "number" and . > 0) and
 			($storage[$target].pullzone | type == "number" and . > 0))
 	' >/dev/null
 	for phase in assets html; do
 		for target in site my studio game; do
-			bucket="$(printf '%s' "$storage" | jq -er --arg target "$target" '.[$target].bucket')"
+			zone="$(printf '%s' "$storage" | jq -er --arg target "$target" '.[$target].id')"
+			uploads=()
+			printf 'Uploading %s for %s...\n' "$phase" "$target"
 			while IFS= read -r -d '' file; do
 				if [[ "$phase" == assets && "$file" == *.html || "$phase" == html && "$file" != *.html ]]; then continue; fi
 				relative="${file#"$output/$target/"}"
-				bunny storage files upload "$file" --zone "$bucket" --to "$relative" --checksum --output json >/dev/null
+				if [[ "$phase" == html ]]; then
+					bunny storage files upload "$file" --zone "$zone" --to "$relative" --checksum --output json >/dev/null
+				else
+					bunny storage files upload "$file" --zone "$zone" --to "$relative" --checksum --output json >/dev/null &
+					uploads+=("$!")
+					if [[ "${#uploads[@]}" -eq 4 ]]; then
+						_web_wait_uploads "${uploads[@]}" || return $?
+						uploads=()
+					fi
+				fi
 			done <"$output/$target.files"
+			if [[ "${#uploads[@]}" -gt 0 ]]; then _web_wait_uploads "${uploads[@]}" || return $?; fi
 		done
 	done
 	for target in site my studio game; do
@@ -1175,11 +1190,17 @@ _web_publish() (
 	printf 'Published all four static websites to %s.\n' "$environment"
 )
 
+_web_wait_uploads() {
+	local pid failed=0
+	for pid in "$@"; do wait "$pid" || failed=1; done
+	return "$failed"
+}
+
 # @cmd Verify public HTTPS for all four sites and the Neon API after DNS/TLS provisioning
 # @arg environment! Target environment: dev or prod
 web-smoke() (
 	local environment target host title
-	_infra_target web-smoke "$@"
+	_infra_target web-smoke "$@" || return $?
 	for target in site my studio game api; do
 		host="$(jq -er --arg environment "$environment" --arg target "$target" '.domain as $domain | .dns[$environment][$target] | if . == "" then $domain else . + "." + $domain end' infra/app.json)"
 		if [[ "$target" == api ]]; then
@@ -1198,11 +1219,72 @@ web-smoke() (
 	done
 )
 
+# @cmd Read public deployment metadata without exporting Terraform secrets
+# @arg environment! Target environment: dev or prod
+infra-info() (
+	local _infra_dir _infra_bucket _infra_region _infra_key environment
+	_infra_target infra-info "$@" || return $?
+	_infra_prepare app || return $?
+	_infra_require_secrets || return $?
+	_infra_require_backend || return $?
+	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=$environment terraform -chdir=infra/app output -json" |
+		jq '{environment: .environment.value, storage: .storage.value, api: .api.value}'
+)
+
+# @cmd Verify native/custom Neon HTTPS and the public managed Auth JWKS endpoint
+# @arg environment! Target environment: dev or prod
+api-smoke() (
+	local environment metadata native custom jwks
+	_infra_target api-smoke "$@" || return $?
+	metadata="$(infra-info "$environment")" || return $?
+	native="$(printf '%s' "$metadata" | jq -er '.api.native_url')"
+	custom="$(printf '%s' "$metadata" | jq -er '.api.custom_url')"
+	jwks="$(printf '%s' "$metadata" | jq -er '.api.auth_jwks_url')"
+	curl --fail --silent --show-error --max-time 30 "${native%/}/health" | jq -e '.status == "ok"' >/dev/null
+	curl --fail --silent --show-error --max-time 30 "${custom%/}/health" | jq -e '.status == "ok"' >/dev/null
+	curl --fail --silent --show-error --max-time 30 "$jwks" | jq -e '.keys | type == "array"' >/dev/null
+	printf 'Native Neon API and managed Auth JWKS are available for %s.\n' "$environment"
+)
+
+# @cmd Read whitelisted live Neon Function identity and deployment metadata
+# @arg environment! Target environment: dev or prod
+api-info() (
+	local _infra_dir _infra_bucket _infra_region _infra_key environment
+	_infra_target api-info "$@" || return $?
+	_infra_prepare app || return $?
+	_infra_require_secrets || return $?
+	_infra_require_backend || return $?
+	export -f _api_info
+	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=$environment bash -c _api_info"
+)
+
+_api_info() (
+	set -euo pipefail
+	set +x
+	local metadata
+	metadata="$(terraform -chdir=infra/app output -json api)" || return $?
+	export SERAKKI_API_METADATA="$metadata"
+	python3 - <<'PY'
+import json, os, urllib.request
+metadata = json.loads(os.environ["SERAKKI_API_METADATA"])
+url = "https://console.neon.tech/api/v2/projects/{project_id}/branches/{branch_id}/functions/api".format(**metadata)
+request = urllib.request.Request(url, headers={"Authorization": "Bearer " + os.environ["NEON_API_KEY"]})
+with urllib.request.urlopen(request, timeout=30) as response:
+    payload = json.load(response)
+function = payload.get("function", payload)
+result = {key: function.get(key) for key in ["id", "slug", "created_at"]}
+for name in ["current_deployment", "active_deployment"]:
+    deployment = function.get(name) or {}
+    result[name] = {key: deployment.get(key) for key in ["id", "created_at", "status"]}
+print(json.dumps(result, indent=2))
+PY
+)
+
 # @cmd Create the private S3 zone required before Terraform backend initialization
 infra-bootstrap-create() (
 	_infra_no_arguments infra-bootstrap-create "$@"
 	local _infra_dir _infra_bucket _infra_region _infra_key zone_id
-	_infra_prepare bootstrap
+	_infra_prepare bootstrap || return $?
 	zone_id="$(_infra_state_zone_id)"
 	if [[ -n "$zone_id" ]]; then
 		printf 'State zone already exists: %s (ID %s)\n' "$_infra_bucket" "$zone_id"
@@ -1232,12 +1314,12 @@ infra-secrets-init() (
 		echo 'SOPS_AGE_KEY_FILE must point to an existing private age identity.' >&2
 		return 1
 	fi
-	_infra_sops_identity
+	_infra_sops_identity || return $?
 	if [[ ! -f "$SOPS_AGE_KEY_FILE" && -e .sops.yaml ]]; then
 		echo 'Restore the existing Serakki age identity before initializing secrets.' >&2
 		return 1
 	fi
-	_infra_state_config
+	_infra_state_config || return $?
 	_infra_environment
 	read -rs -p 'Bunny account API key: ' BUNNYNET_API_KEY
 	printf '\n'
@@ -1286,7 +1368,7 @@ infra-secrets-edit() (
 	_infra_no_arguments infra-secrets-edit "$@"
 	set +x
 	umask 077
-	_infra_require_secrets
+	_infra_require_secrets || return $?
 	sops edit infra/secrets.enc.json
 )
 
@@ -1294,8 +1376,8 @@ infra-secrets-edit() (
 infra-bootstrap-init() (
 	_infra_no_arguments infra-bootstrap-init "$@"
 	local _infra_dir _infra_bucket _infra_region _infra_key
-	_infra_prepare bootstrap
-	_infra_require_secrets
+	_infra_prepare bootstrap || return $?
+	_infra_require_secrets || return $?
 	export TF_WORKSPACE=default
 	_infra_backend_config >"$_infra_dir/.backend.s3.tfbackend"
 	sops exec-env infra/secrets.enc.json 'terraform -chdir=infra/bootstrap init -backend-config=.backend.s3.tfbackend'
@@ -1305,9 +1387,9 @@ infra-bootstrap-init() (
 infra-bootstrap-plan() (
 	_infra_no_arguments infra-bootstrap-plan "$@"
 	local _infra_dir _infra_bucket _infra_region _infra_key
-	_infra_prepare bootstrap
-	_infra_require_secrets
-	_infra_require_backend
+	_infra_prepare bootstrap || return $?
+	_infra_require_secrets || return $?
+	_infra_require_backend || return $?
 	export TF_WORKSPACE=default
 	sops exec-env infra/secrets.enc.json 'terraform -chdir=infra/bootstrap plan'
 )
@@ -1316,9 +1398,9 @@ infra-bootstrap-plan() (
 infra-bootstrap-apply() (
 	_infra_no_arguments infra-bootstrap-apply "$@"
 	local _infra_dir _infra_bucket _infra_region _infra_key
-	_infra_prepare bootstrap
-	_infra_require_secrets
-	_infra_require_backend
+	_infra_prepare bootstrap || return $?
+	_infra_require_secrets || return $?
+	_infra_require_backend || return $?
 	export TF_WORKSPACE=default
 	sops exec-env infra/secrets.enc.json 'terraform -chdir=infra/bootstrap apply'
 )
@@ -1327,9 +1409,9 @@ infra-bootstrap-apply() (
 # @arg environment! Terraform workspace: dev or prod
 infra-init() (
 	local _infra_dir _infra_bucket _infra_region _infra_key environment
-	_infra_target infra-init "$@"
-	_infra_prepare app
-	_infra_require_secrets
+	_infra_target infra-init "$@" || return $?
+	_infra_prepare app || return $?
+	_infra_require_secrets || return $?
 	_infra_backend_config >"$_infra_dir/.backend.s3.tfbackend"
 	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=default terraform -chdir=infra/app init -backend-config=.backend.s3.tfbackend && terraform -chdir=infra/app workspace select -or-create $environment"
 )
@@ -1338,10 +1420,10 @@ infra-init() (
 # @arg environment! Terraform workspace: dev or prod
 infra-plan() (
 	local _infra_dir _infra_bucket _infra_region _infra_key environment
-	_infra_target infra-plan "$@"
-	_infra_prepare app
-	_infra_require_secrets
-	_infra_require_backend
+	_infra_target infra-plan "$@" || return $?
+	_infra_prepare app || return $?
+	_infra_require_secrets || return $?
+	_infra_require_backend || return $?
 	sops exec-env infra/secrets.enc.json "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app plan"
 )
 
@@ -1349,10 +1431,10 @@ infra-plan() (
 # @arg environment! Terraform workspace: dev or prod
 infra-apply() (
 	local _infra_dir _infra_bucket _infra_region _infra_key environment
-	_infra_target infra-apply "$@"
-	_infra_prepare app
-	_infra_require_secrets
-	_infra_require_backend
+	_infra_target infra-apply "$@" || return $?
+	_infra_prepare app || return $?
+	_infra_require_secrets || return $?
+	_infra_require_backend || return $?
 	sops exec-env infra/secrets.enc.json "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app apply"
 )
 
@@ -1362,14 +1444,42 @@ infra-format() {
 	terraform fmt -recursive infra
 }
 
-# @cmd Refresh pinned Bunny provider checksums for supported development platforms
-infra-lock() (
-	_infra_no_arguments infra-lock "$@"
-	local root
+# @cmd Build and verify the pinned unpublished Neon provider in its sibling checkout
+infra-provider-install() (
+	_infra_no_arguments infra-provider-install "$@"
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY
+	local checkout
+	checkout="$(_infra_provider_checkout)" || return $?
+	mise trust "$checkout/mise.toml"
+	mise -C "$checkout" install
+	mise -C "$checkout" run crossbuild
+	_infra_provider_config || return $?
+)
+
+# @cmd Refresh provider checksums, including the pinned local Neon mirror
+infra-lock() (
+	_infra_no_arguments infra-lock "$@"
+	local directory root
+	_infra_environment
+	unset BUNNYNET_API_KEY NEON_API_KEY
+	_infra_provider_config || return $?
+	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-infra-lock.XXXXXX")"
+	trap "$(printf 'rm -rf -- %q' "$directory")" EXIT
+	mkdir -p "$directory/infra/bootstrap" "$directory/infra/app"
+	cp infra/backend.json infra/app.json "$directory/infra/"
 	for root in bootstrap app; do
-		terraform -chdir="infra/$root" providers lock -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 -platform=windows_amd64
+		cp "infra/$root/"*.tf "infra/$root/.terraform.lock.hcl" "$directory/infra/$root/"
+		terraform -chdir="$directory/infra/$root" init -backend=false -upgrade -input=false
+	done
+	for root in bootstrap app; do
+		terraform -chdir="$directory/infra/$root" providers lock -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 -platform=windows_amd64 BunnyWay/bunnynet
+	done
+	terraform -chdir="$directory/infra/app" providers lock -fs-mirror="$_infra_provider_mirror" \
+		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
+		-platform=windows_amd64 -platform=windows_arm64 marek-hanzal/neon
+	for root in bootstrap app; do
+		cp "$directory/infra/$root/.terraform.lock.hcl" "infra/$root/"
 	done
 )
 
@@ -1379,6 +1489,7 @@ infra-check() (
 	local directory root environment
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY
+	_infra_provider_config || return $?
 	bash -n "$0"
 	terraform fmt -check -recursive infra
 	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-infra-check.XXXXXX")"
@@ -1388,8 +1499,14 @@ infra-check() (
 	for root in bootstrap app; do
 		cp "infra/$root/"*.tf "infra/$root/.terraform.lock.hcl" "$directory/infra/$root/"
 		terraform -chdir="$directory/infra/$root" init -backend=false -input=false -lockfile=readonly
-		terraform -chdir="$directory/infra/$root" validate
+		TF_WORKSPACE=$(if [[ "$root" == app ]]; then printf dev; else printf default; fi) terraform -chdir="$directory/infra/$root" validate
 	done
+	export TF_VAR_api_archive="$directory/api.zip"
+	python3 - "$TF_VAR_api_archive" <<'PY'
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1], "w") as archive:
+    archive.writestr("index.mjs", "export default {fetch: () => new Response('hello')};")
+PY
 	mkdir -p "$directory/infra/app/tests"
 	cp test/infra/*.tftest.hcl "$directory/infra/app/tests/"
 	for environment in dev prod; do
@@ -1401,9 +1518,57 @@ _infra_prepare() {
 	set +x
 	umask 077
 	_infra_environment
-	_infra_state_config
+	_infra_state_config || return $?
 	_infra_dir="$PWD/infra/$1"
 	_infra_key="$1/terraform.tfstate"
+	if [[ "$1" == app ]]; then
+		_infra_provider_config || return $?
+		export TF_VAR_api_archive="$PWD/.out/web/$environment/api.zip"
+	fi
+}
+
+_infra_provider_checkout() {
+	local checkout expected
+	checkout="$(jq -er '.checkout' infra/provider.json)" || return $?
+	if [[ ! -d "$checkout/.git" ]]; then
+		echo 'Missing Neon provider checkout. See infra/README.md for the pinned fork.' >&2
+		return 1
+	fi
+	checkout="$(cd "$checkout" && pwd -P)"
+	expected="$(jq -er '.commit' infra/provider.json)" || return $?
+	if [[ "$(git -C "$checkout" rev-parse HEAD)" != "$expected" || -n "$(git -C "$checkout" status --porcelain)" ]]; then
+		echo 'The Neon provider checkout must be clean at the pinned commit in infra/provider.json.' >&2
+		return 1
+	fi
+	printf '%s' "$checkout"
+}
+
+_infra_provider_config() {
+	local checkout
+	checkout="$(_infra_provider_checkout)" || return $?
+	_infra_provider_mirror="$checkout/build/mirror"
+	python3 - "$_infra_provider_mirror" <<'PY' || return $?
+import hashlib, json, pathlib, sys
+config = json.loads(pathlib.Path("infra/provider.json").read_text())
+root = pathlib.Path(sys.argv[1]) / "registry.terraform.io" / config["source"] / config["version"]
+for platform, expected in config["sha256"].items():
+    binary = root / platform / ("terraform-provider-neon_v" + config["version"] + (".exe" if platform.startswith("windows_") else ""))
+    if not binary.is_file() or hashlib.sha256(binary.read_bytes()).hexdigest() != expected:
+        raise SystemExit(f"Neon provider binary missing or changed for {platform}; run argc infra-provider-install.")
+PY
+	mkdir -p .out/terraform
+	export TF_CLI_CONFIG_FILE="$PWD/.out/terraform/provider.tfrc"
+	cat >"$TF_CLI_CONFIG_FILE" <<EOF
+provider_installation {
+  filesystem_mirror {
+    path = $(printf '%s' "$_infra_provider_mirror" | jq -Rs .)
+    include = ["registry.terraform.io/marek-hanzal/neon"]
+  }
+  direct {
+    exclude = ["registry.terraform.io/marek-hanzal/neon"]
+  }
+}
+EOF
 }
 
 _infra_state_config() {
@@ -1412,7 +1577,7 @@ _infra_state_config() {
 		select(.bucket | type == "string" and test("^[a-z0-9-]+$")) |
 		select(.region | type == "string" and test("^[a-z]+$")) |
 		[.bucket, .region] | @tsv
-	' infra/backend.json)"
+	' infra/backend.json)" || return $?
 	IFS=$'\t' read -r _infra_bucket _infra_region <<<"$config"
 }
 
@@ -1436,7 +1601,7 @@ _infra_require_secrets() {
 		echo 'Run argc infra-bootstrap-create, then argc infra-secrets-init.' >&2
 		return 1
 	fi
-	_infra_sops_identity
+	_infra_sops_identity || return $?
 	unset BUNNYNET_API_KEY NEON_API_KEY TF_VAR_state_zone_id
 }
 
@@ -1451,7 +1616,7 @@ _infra_sops_identity() {
 _infra_environment() {
 	local name
 	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@}; do unset "$name"; done
-	unset TF_DATA_DIR TF_WORKSPACE
+	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_api_archive
 	export TF_INPUT=1
 	export AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_EC2_METADATA_DISABLED=true
 }

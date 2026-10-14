@@ -20,14 +20,3 @@ resource "neon_project" "app" {
     prevent_destroy = true
   }
 }
-
-output "api" {
-  description = "Non-secret Neon deployment identity. Functions/Auth and API DNS await the extended Neon provider."
-  value = {
-    project_id   = neon_project.app.id
-    project_name = neon_project.app.name
-    org_id       = neon_project.app.org_id
-    branch_id    = neon_project.app.default_branch_id
-    domain       = try(local.hosts.api, null)
-  }
-}

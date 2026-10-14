@@ -7,8 +7,8 @@ terraform {
       version = "= 0.19.1"
     }
     neon = {
-      source  = "kislerdm/neon"
-      version = "= 0.18.0"
+      source  = "marek-hanzal/neon"
+      version = "= 0.17.0-serakki.2"
     }
   }
 

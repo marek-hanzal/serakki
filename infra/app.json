@@ -26,7 +26,13 @@
 		}
 	},
 	"published": {
-		"dev": [],
+		"dev": [
+			"site",
+			"my",
+			"studio",
+			"game",
+			"assets"
+		],
 		"prod": []
 	}
 }

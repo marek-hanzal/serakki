@@ -8,7 +8,7 @@ mock_provider "bunnynet" {
 
 mock_provider "neon" {}
 
-run "private_storage_and_live_dns_are_not_exposed" {
+run "private_storage_stays_private_and_s3_enabled" {
   command = plan
 
   assert {
@@ -19,11 +19,6 @@ run "private_storage_and_live_dns_are_not_exposed" {
   assert {
     condition     = alltrue([for zone in bunnynet_storage_zone.app : zone.type == "S3"])
     error_message = "Every storage zone must support S3 from creation; it cannot be enabled later."
-  }
-
-  assert {
-    condition     = length(bunnynet_dns_record.public) == 0 && length(bunnynet_pullzone_hostname.public) == 0
-    error_message = "Infrastructure preparation must not reroute existing websites before a release is published."
   }
 }
 

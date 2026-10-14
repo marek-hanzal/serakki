@@ -1,25 +1,14 @@
 import { execFile } from "node:child_process";
-import { chmod, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { delimiter, join, resolve } from "node:path";
+import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
+import { backend, prepareDeployFn, prepareFixtureFn } from "./infra.test/prepareFixture";
 
 const execFileFn = promisify(execFile);
 let root: string;
-const backend = {
-	type: "s3",
-	config: {
-		bucket: "fixture-state",
-		key: "app/terraform.tfstate",
-		region: "de",
-		endpoints: {
-			s3: "https://de-s3.storage.bunnycdn.com",
-		},
-		workspace_key_prefix: "workspaces",
-	},
-};
 const CallSchema = z.object({
 	args: z.array(z.string()),
 	env: z.record(z.string(), z.string()),
@@ -52,84 +41,9 @@ const callsFn = async () =>
 		.filter(Boolean)
 		.map((line) => CallSchema.parse(JSON.parse(line)));
 
-const prepareDeployFn = async () => {
-	await writeFile(
-		join(root, "infra/app.json"),
-		JSON.stringify({
-			prefix: "fixture",
-			domain: "example.test",
-			dns: {
-				dev: {
-					site: "dev",
-					my: "my.dev",
-					studio: "studio.dev",
-					game: "game.dev",
-					api: "api.dev",
-				},
-			},
-		}),
-	);
-	for (const target of [
-		"site",
-		"my",
-		"studio",
-		"game",
-		"api",
-	]) {
-		await mkdir(join(root, "web", target), {
-			recursive: true,
-		});
-		await writeFile(join(root, "web", target, "index.html"), "<html>Hello</html>");
-	}
-	await writeFile(join(root, "infra/app/functions.tf"), "# Future provider integration fixture");
-};
-
 beforeEach(async () => {
 	root = await mkdtemp(join(tmpdir(), "serakki-infra-"));
-	await mkdir(join(root, "bin"));
-	await mkdir(join(root, "infra/app/.terraform"), {
-		recursive: true,
-	});
-	await copyFile(resolve("Argcfile.sh"), join(root, "Argcfile.sh"));
-	await writeFile(join(root, "calls.jsonl"), "");
-	await writeFile(
-		join(root, "infra/backend.json"),
-		JSON.stringify({
-			bucket: "fixture-state",
-			region: "de",
-		}),
-	);
-	await writeFile(
-		join(root, "infra/app/.terraform/terraform.tfstate"),
-		JSON.stringify({
-			backend,
-		}),
-	);
-	await writeFile(
-		join(root, "infra/secrets.enc.json"),
-		JSON.stringify({
-			BUNNYNET_API_KEY: "fixture-provider-key",
-			NEON_API_KEY: "fixture-neon-key",
-			AWS_ACCESS_KEY_ID: "fixture-state",
-			AWS_SECRET_ACCESS_KEY: "fixture-state-secret",
-			AWS_REGION: "de",
-			TF_VAR_state_zone_id: "7",
-		}),
-	);
-	for (const tool of [
-		"sops",
-		"terraform",
-		"vite",
-		"tsx",
-		"tsc",
-		"depcruise",
-		"bunny",
-		"curl",
-	]) {
-		const destination = join(root, "bin", tool);
-		await copyFile(resolve("test/scripts/infra.test/command.mjs"), destination);
-		await chmod(destination, 0o755);
-	}
+	await prepareFixtureFn(root);
 });
 
 afterEach(async () => {
@@ -141,7 +55,7 @@ afterEach(async () => {
 
 describe("Bunny infrastructure command admission", () => {
 	it("checks every public HTTPS target with the platform's Bash", async () => {
-		await prepareDeployFn();
+		await prepareDeployFn(root);
 		await runFn("web-smoke", [
 			"dev",
 		]);
@@ -252,14 +166,20 @@ describe("Bunny infrastructure command admission", () => {
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it("refuses cloud publication while the Neon Terraform integration is absent", async () => {
-		await prepareDeployFn();
-		await rm(join(root, "infra/app/functions.tf"));
+	it("refuses cloud publication when the pinned provider binary was modified", async () => {
+		await prepareDeployFn(root);
+		await writeFile(
+			join(
+				root,
+				"provider/build/mirror/registry.terraform.io/marek-hanzal/neon/1.0.0/linux_amd64/terraform-provider-neon_v1.0.0",
+			),
+			"modified-provider",
+		);
 		await expect(
 			runFn("deploy", [
 				"dev",
 			]),
-		).rejects.toThrow("Deployment awaits Neon provider integration");
+		).rejects.toThrow("Neon provider binary missing or changed");
 		expect(
 			(await callsFn()).some(
 				(call) => call.args[0] === "bunny" || call.args[0] === "-chdir=infra/app",
@@ -267,8 +187,24 @@ describe("Bunny infrastructure command admission", () => {
 		).toBe(false);
 	});
 
+	it("propagates provider admission failure through API smoke command substitution", async () => {
+		await writeFile(
+			join(
+				root,
+				"provider/build/mirror/registry.terraform.io/marek-hanzal/neon/1.0.0/linux_amd64/terraform-provider-neon_v1.0.0",
+			),
+			"modified-provider",
+		);
+		await expect(
+			runFn("api-smoke", [
+				"dev",
+			]),
+		).rejects.toThrow("Neon provider binary missing or changed");
+		expect(await callsFn()).toEqual([]);
+	});
+
 	it("keeps failed builds ahead of every upload", async () => {
-		await prepareDeployFn();
+		await prepareDeployFn(root);
 		await expect(
 			runFn(
 				"deploy",
@@ -283,8 +219,38 @@ describe("Bunny infrastructure command admission", () => {
 		expect((await callsFn()).some((call) => call.args[0] === "bunny")).toBe(false);
 	});
 
+	it("stops before HTML and cache purge when a background asset upload fails", async () => {
+		await prepareDeployFn(root);
+		await expect(
+			runFn(
+				"deploy",
+				[
+					"dev",
+				],
+				{
+					FAIL_WEB_UPLOAD: "asset.js",
+					MULTI_WEB_UPLOAD: "1",
+				},
+			),
+		).rejects.toThrow();
+		const calls = await callsFn();
+		expect(
+			(await readFile(join(root, "settled-uploads.txt"), "utf8")).trim().split("\n"),
+		).toHaveLength(3);
+		expect(calls.some((call) => call.args[0] === "bunny" && call.args.includes("upload"))).toBe(
+			true,
+		);
+		expect(
+			calls.some(
+				(call) =>
+					call.args[0] === "bunny" &&
+					(call.args.includes("index.html") || call.args[1] === "api"),
+			),
+		).toBe(false);
+	});
+
 	it("builds without decrypted credentials and uploads all assets before HTML across all four sites", async () => {
-		await prepareDeployFn();
+		await prepareDeployFn(root);
 		await runFn("deploy", [
 			"dev",
 		]);
@@ -303,11 +269,11 @@ describe("Bunny infrastructure command admission", () => {
 			"index.html",
 		]);
 		expect(uploads.map((call) => call.args[call.args.indexOf("--zone") + 1])).toEqual([
-			"fixture-dev-site",
-			"fixture-dev-site",
-			"fixture-dev-my",
-			"fixture-dev-studio",
-			"fixture-dev-game",
+			"100",
+			"100",
+			"101",
+			"102",
+			"103",
 		]);
 		expect(calls.slice(-4).map((call) => call.args[2])).toEqual([
 			"POST",

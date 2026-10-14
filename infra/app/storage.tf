@@ -25,11 +25,16 @@ resource "bunnynet_storage_zone" "app" {
 resource "bunnynet_pullzone" "public" {
   for_each = local.public
 
-  name                = bunnynet_storage_zone.app[each.key].name
-  block_post_requests = true
-  cache_errors        = false
-  strip_cookies       = true
-  cors_enabled        = each.key == "assets"
+  name                          = bunnynet_storage_zone.app[each.key].name
+  block_post_requests           = true
+  block_no_referer              = false
+  cache_enabled                 = true
+  cache_expiration_time         = each.key == "assets" ? 31536000 : 300
+  cache_expiration_time_browser = each.key == "assets" ? 31536000 : 60
+  cache_errors                  = false
+  log_anonymized                = true
+  strip_cookies                 = true
+  cors_enabled                  = each.key == "assets"
   cors_extensions = each.key == "assets" ? [
     "json", "svg", "png", "webp", "avif", "jpg", "jpeg", "ogg", "opus", "mp3", "wav", "woff", "woff2",
   ] : []

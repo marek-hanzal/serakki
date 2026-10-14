@@ -192,7 +192,8 @@ document or a public MCP endpoint.
 
 `../../PRIVACY.md` is the single text owner for the native page,
 covering the website, Mini, full game and Editor. It distinguishes
-GitHub's hosting/security logs from developer access, automatic local diagnostic
+GitHub's hosting/security logs from developer access, Bunny's development CDN logs
+with IP anonymisation, Neon's development hello API, automatic local diagnostic
 files from voluntary sharing, and user-submitted support from telemetry. No consent
 gate, tracking, upload or new retention mechanism is introduced by this notice.
 

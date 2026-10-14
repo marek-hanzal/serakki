@@ -270,9 +270,11 @@ type-only edges. Dependency Cruiser enforces this terminal dependency direction.
 `my`, `studio`, and `game` currently serve static hello pages; `api` exports a
 bundled Hono hello handler for Neon Functions. They implement no persistence,
 authentication, or hosted multi-user sessions. `infra/` owns Bunny resources and
-Neon projects; Function/Auth/domain ownership awaits the extended Neon provider.
-`argc deploy dev|prod` builds all targets and fails before cloud writes until that
-provider is integrated. DNS activation remains explicit to protect the live site.
+Neon projects, Functions, managed Better Auth and custom domains through a pinned
+provider fork. The custom domain's returned CNAME feeds Bunny DNS directly.
+`argc deploy dev|prod` builds all targets and a deterministic API ZIP before
+Terraform apply and static publication. DNS activation remains explicit to protect
+the live site. Infrastructure plan/apply requires the prebuilt API archive.
 
 ## Public website
 

@@ -36,19 +36,21 @@ The hello pages intentionally have no framework or runtime dependencies.
 
 `argc deploy dev|prod` is the common release entrypoint. It builds every target
 before changing cloud resources, applies the environment's Terraform (including
-the API deployment once its provider is integrated), uploads non-HTML files across
-all four static targets before HTML, and purges their Bunny pull-zone caches.
-Old files remain available to open tabs. This is a coordinated command, not an
+the API deployment), uploads non-HTML files in batches of four across all static
+targets before HTML, and purges their Bunny pull-zone caches.
+Each failed batch is drained before publication stops; HTML and cache purge never
+follow a failed asset upload. Old files remain available to open tabs. This is a coordinated command, not an
 atomic transaction across CDN hosts; HTML publication or purge failure can leave
 a partial release.
 
-The extended Neon provider is being implemented in the separate
-`../terraform-provider-neon` repository. Deployment currently stops before any
-cloud operation until `infra/app/functions.tf` integrates its Function, custom
-domain and Auth resources. There is no imperative Neon CLI or API-DNS fallback.
-The Hono bundle is ready; a running Neon backend is still pending that integration
-and real credentials. `argc web-smoke dev|prod` verifies public HTTPS responses
-for all five targets after publication and domain provisioning.
+The pinned fork in `../terraform-provider-neon` owns Function deployments, managed
+Better Auth and custom-domain registration. Terraform feeds its returned CNAME
+directly into Bunny DNS. `infra/provider.json` pins the exact source commit,
+version and binary digests; a project-local mirror replaces the registry for this
+unpublished provider. No Neon CLI or API-DNS fallback is used.
+`argc web-smoke dev|prod` verifies public HTTPS after publication and DNS/TLS
+provisioning. Build outputs include a deterministic `api.zip` with `index.mjs`
+at its root, which must exist before infrastructure plan/apply.
 
 [`../infra/README.md`](../infra/README.md) owns secrets, Terraform, DNS activation
 and the existing website cutover. [`../DEVELOPMENT.md`](../DEVELOPMENT.md) maps

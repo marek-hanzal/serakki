@@ -13,9 +13,10 @@ validates isolated configuration and mocked plans without cloud credentials.
 [`web/README.md`](web/README.md) maps `site`, `my`, `studio`, `game` and `api`.
 `argc web-build dev|prod` builds the real site, three static hello pages and the
 bundled Hono hello API. `argc deploy dev|prod` builds all targets before Terraform
-apply or uploads, then publishes all static targets together. Deployment is
-currently blocked before cloud changes while the separate Neon provider fork is
-being integrated. `argc web-smoke dev|prod` checks public HTTPS after deployment.
+apply or uploads, then publishes all static targets together. The pinned local
+Neon provider mirror is verified before cloud operations; run
+`argc infra-provider-install` if its binaries are missing. `argc web-smoke
+dev|prod` checks public HTTPS after deployment.
 The moved public site keeps its `website-*` commands and current Pages workflow
 until the explicit Bunny DNS cutover.
 
