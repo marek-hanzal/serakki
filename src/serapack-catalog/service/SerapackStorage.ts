@@ -1,13 +1,11 @@
 import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import { Context, type Effect } from "effect";
-import type { SerapackProvenanceSchema } from "~/serapack-artifact/schema/SerapackProvenanceSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
 export namespace SerapackStorage {
 	interface Identity {
 		readonly packageId: string;
 		readonly filename: string;
-		readonly provenance: SerapackProvenanceSchema.Type;
 		readonly source: "bundled" | "user";
 		/** Host designation of the fixed bundled game.serapack slot, inherited by its user override. */
 		readonly isDefault?: boolean;

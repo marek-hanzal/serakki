@@ -121,13 +121,6 @@ export namespace SerakkiElectronApi {
 		readonly version: string;
 		readonly serakki: string;
 		readonly projectRevision: number;
-		readonly provenance:
-			| {
-					readonly type: "official";
-			  }
-			| {
-					readonly type: "community";
-			  };
 		readonly source: "bundled" | "user";
 		/** Host designation of the fixed bundled game.serapack slot, inherited by its user override. */
 		readonly isDefault?: boolean;

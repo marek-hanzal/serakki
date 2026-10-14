@@ -35,9 +35,6 @@ describe("SerapackSelector pending actions", () => {
 					version: "1.0",
 					serakki: "1",
 					projectRevision: 1,
-					provenance: {
-						type: "community",
-					} as const,
 					source: "user" as const,
 					overridesBundled: false,
 					filename: "local.serapack",

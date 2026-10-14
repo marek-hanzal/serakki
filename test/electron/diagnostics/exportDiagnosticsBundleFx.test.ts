@@ -176,122 +176,118 @@ describe("exportDiagnosticsBundleFx", () => {
 		expect(terminateFn).toHaveBeenCalledOnce();
 	});
 
-	it.each([
-		"official",
-		"community",
-	] as const)(
-		"zips support logs and last-played %s saves without a Serapack",
-		async (provenance) => {
-			const root = await mkdtemp(join(tmpdir(), "serakki-support-export-"));
-			temporaryDirectories.push(root);
-			const target = join(root, "support.zip");
-			electron.showSaveDialog.mockResolvedValue({
-				canceled: false,
-				filePath: target,
-			});
-			const snapshotSave = vi.fn(() =>
-				Effect.succeed([
-					{
-						slot: "current" as const,
-						savedAt: 1,
-						bytes: new Uint8Array([
-							7,
-							8,
-						]),
-					},
-				]),
-			);
-			const saves = {
-				readFx: () => Effect.succeed(null),
-				writeFx: () => Effect.void,
-				clearFx: () => Effect.void,
-				listFx: () => Effect.succeed([]),
-				restoreFx: () => Effect.void,
-				snapshotFx: snapshotSave,
-			} satisfies FilesystemGameSaveFiles;
-			const diagnostics = {
-				readLastGameFx: Effect.succeed({
-					provenance,
-					packageId: "official-game",
-					contentHash: "a".repeat(64),
-					version: "1.0.0",
-					serakki: "0.5.1",
-				}),
-				snapshotFx: Effect.succeed([
-					{
-						name: "support.md",
-						bytes: new TextEncoder().encode("support-ready log"),
-					},
-				]),
-			} satisfies Pick<DiagnosticLog, "readLastGameFx" | "snapshotFx">;
-
-			const clock = Effect.runSync(Clock.Clock);
-			const exportedAtMs = 1_000;
-			await expect(
-				Effect.runPromise(
-					exportDiagnosticsBundleFx({
-						diagnostics,
-						display: {
-							width: 1920,
-							height: 1080,
-							scaleFactor: 2,
-						},
-						saves,
-						// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked native dialog only receives its parent identity; a real BrowserWindow is unavailable in this headless test.
-						window: {} as BrowserWindow,
-					}).pipe(
-						Effect.provideService(Clock.Clock, {
-							monotonicTimeNanos: clock.monotonicTimeNanos,
-							monotonicTimeNanosUnsafe: () => clock.monotonicTimeNanosUnsafe(),
-							currentTimeNanos: clock.currentTimeNanos,
-							currentTimeNanosUnsafe: () => clock.currentTimeNanosUnsafe(),
-							sleep: (duration) => clock.sleep(duration),
-							currentTimeMillis: Effect.succeed(exportedAtMs),
-							currentTimeMillisUnsafe: () => exportedAtMs,
-						}),
-					),
-				),
-			).resolves.toBe(true);
-
-			const archive = unzipSync(new Uint8Array(await readFile(target)));
-			expect(Object.keys(archive).sort()).toEqual([
-				"diagnostics/support.md",
-				"manifest.json",
-				"saves/official-game/current.serasave",
-			]);
-			expect(Object.keys(archive).some((name) => name.endsWith(".serapack"))).toBe(false);
-			expect(snapshotSave).toHaveBeenCalledWith({
-				packageId: "official-game",
-			});
-			const manifest = z
-				.object({
-					exportedAt: z.string(),
-					lastPlayed: z.unknown(),
-					saves: z.array(z.unknown()),
-					serapackBytesIncluded: z.boolean(),
-				})
-				.parse(JSON.parse(new TextDecoder().decode(archive["manifest.json"])));
-			expect(manifest.exportedAt).toBe(new Date(exportedAtMs).toISOString());
-			expect(manifest.lastPlayed).toMatchObject({
-				provenance,
-			});
-			expect(manifest.saves).toEqual([
+	it("zips support logs and last-played saves without a Serapack", async () => {
+		const root = await mkdtemp(join(tmpdir(), "serakki-support-export-"));
+		temporaryDirectories.push(root);
+		const target = join(root, "support.zip");
+		electron.showSaveDialog.mockResolvedValue({
+			canceled: false,
+			filePath: target,
+		});
+		const snapshotSave = vi.fn(() =>
+			Effect.succeed([
 				{
-					path: "saves/official-game/current.serasave",
-					savedAt: new Date(1).toISOString(),
-					slot: "current",
+					slot: "current" as const,
+					savedAt: 1,
+					bytes: new Uint8Array([
+						7,
+						8,
+					]),
 				},
-			]);
-			expect(manifest.serapackBytesIncluded).toBe(false);
-		},
-	);
+			]),
+		);
+		const saves = {
+			readFx: () => Effect.succeed(null),
+			writeFx: () => Effect.void,
+			clearFx: () => Effect.void,
+			listFx: () => Effect.succeed([]),
+			restoreFx: () => Effect.void,
+			snapshotFx: snapshotSave,
+		} satisfies FilesystemGameSaveFiles;
+		const diagnostics = {
+			readLastGameFx: Effect.succeed({
+				packageId: "played-game",
+				contentHash: "a".repeat(64),
+				version: "1.0.0",
+				serakki: "0.5.1",
+			}),
+			snapshotFx: Effect.succeed([
+				{
+					name: "support.md",
+					bytes: new TextEncoder().encode("support-ready log"),
+				},
+			]),
+		} satisfies Pick<DiagnosticLog, "readLastGameFx" | "snapshotFx">;
+
+		const clock = Effect.runSync(Clock.Clock);
+		const exportedAtMs = 1_000;
+		await expect(
+			Effect.runPromise(
+				exportDiagnosticsBundleFx({
+					diagnostics,
+					display: {
+						width: 1920,
+						height: 1080,
+						scaleFactor: 2,
+					},
+					saves,
+					// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked native dialog only receives its parent identity; a real BrowserWindow is unavailable in this headless test.
+					window: {} as BrowserWindow,
+				}).pipe(
+					Effect.provideService(Clock.Clock, {
+						monotonicTimeNanos: clock.monotonicTimeNanos,
+						monotonicTimeNanosUnsafe: () => clock.monotonicTimeNanosUnsafe(),
+						currentTimeNanos: clock.currentTimeNanos,
+						currentTimeNanosUnsafe: () => clock.currentTimeNanosUnsafe(),
+						sleep: (duration) => clock.sleep(duration),
+						currentTimeMillis: Effect.succeed(exportedAtMs),
+						currentTimeMillisUnsafe: () => exportedAtMs,
+					}),
+				),
+			),
+		).resolves.toBe(true);
+
+		const archive = unzipSync(new Uint8Array(await readFile(target)));
+		expect(Object.keys(archive).sort()).toEqual([
+			"diagnostics/support.md",
+			"manifest.json",
+			"saves/played-game/current.serasave",
+		]);
+		expect(Object.keys(archive).some((name) => name.endsWith(".serapack"))).toBe(false);
+		expect(snapshotSave).toHaveBeenCalledWith({
+			packageId: "played-game",
+		});
+		const manifest = z
+			.object({
+				exportedAt: z.string(),
+				lastPlayed: z.unknown(),
+				saves: z.array(z.unknown()),
+				serapackBytesIncluded: z.boolean(),
+			})
+			.parse(JSON.parse(new TextDecoder().decode(archive["manifest.json"])));
+		expect(manifest.exportedAt).toBe(new Date(exportedAtMs).toISOString());
+		expect(manifest.lastPlayed).toEqual({
+			packageId: "played-game",
+			contentHash: "a".repeat(64),
+			version: "1.0.0",
+			serakki: "0.5.1",
+		});
+		expect(manifest.saves).toEqual([
+			{
+				path: "saves/played-game/current.serasave",
+				savedAt: new Date(1).toISOString(),
+				slot: "current",
+			},
+		]);
+		expect(manifest.serapackBytesIncluded).toBe(false);
+	});
 
 	it("does not read saves when no game has been played", async () => {
 		const root = await mkdtemp(join(tmpdir(), "serakki-support-export-"));
 		temporaryDirectories.push(root);
 		electron.showSaveDialog.mockResolvedValue({
 			canceled: false,
-			filePath: join(root, "community.zip"),
+			filePath: join(root, "support.zip"),
 		});
 		const snapshotSave = vi.fn(() => Effect.die("save requested without game identity"));
 		await Effect.runPromise(

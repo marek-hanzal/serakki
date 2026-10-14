@@ -71,16 +71,14 @@ describe("SerapackSelector", () => {
 		expect(container.querySelector('[data-ui="YourGamesSerapackImport"]')).not.toBeNull();
 	});
 
-	it("keeps full packages visible after playable community games in Mini and blocks their navigation", async () => {
+	it("keeps full packages visible after playable Mini games and blocks their navigation", async () => {
 		build.SERAKKI_MODE = "mini";
 		const descriptorFn = (
 			packageId: string,
 			runtime: SerapackDescriptor["runtime"],
-			provenance: SerapackDescriptor["provenance"],
 		): SerapackDescriptor => ({
 			packageId,
 			runtime,
-			provenance,
 			title: packageId,
 			contentHash: "a".repeat(64),
 			version: "1.0",
@@ -94,15 +92,8 @@ describe("SerapackSelector", () => {
 				SubscriptionRef.make<SerapackCatalog.State>({
 					type: "ready",
 					serapacks: [
-						descriptorFn("a-full-official", "game", {
-							type: "official",
-						}),
-						descriptorFn("z-mini-community", "mini", {
-							type: "community",
-						}),
-						descriptorFn("b-full-community", "game", {
-							type: "community",
-						}),
+						descriptorFn("a-full", "game"),
+						descriptorFn("z-mini", "mini"),
 					],
 				}),
 			),
@@ -118,9 +109,8 @@ describe("SerapackSelector", () => {
 			container.querySelectorAll<HTMLAnchorElement>('[data-ui="YourGamesCardOpen"]'),
 		);
 		expect(cards.map((card) => new URL(card.href).pathname)).toEqual([
-			"/action/load-game/z-mini-community",
-			"/action/load-game/a-full-official",
-			"/action/load-game/b-full-community",
+			"/action/load-game/z-mini",
+			"/action/load-game/a-full",
 		]);
 		for (const card of cards.slice(1)) {
 			expect(card.dataset.uiDisabled).toBe("true");
@@ -128,7 +118,7 @@ describe("SerapackSelector", () => {
 			expect(router.state.location.pathname).toBe("/serapacks");
 		}
 		await act(async () => cards[0]?.click());
-		expect(router.state.location.pathname).toBe("/action/load-game/z-mini-community");
+		expect(router.state.location.pathname).toBe("/action/load-game/z-mini");
 	});
 
 	it("keeps Editor projects available when the Serapack catalog fails", async () => {
@@ -223,9 +213,6 @@ describe("SerapackSelector", () => {
 							version: "1.0",
 							serakki: "1",
 							projectRevision: 1,
-							provenance: {
-								type: "community",
-							},
 							source: "user",
 							overridesBundled: false,
 						},
@@ -237,9 +224,6 @@ describe("SerapackSelector", () => {
 							version: "1.0",
 							serakki: "1",
 							projectRevision: 1,
-							provenance: {
-								type: "community",
-							},
 							source: "user",
 							overridesBundled: false,
 						},
@@ -286,44 +270,15 @@ describe("SerapackSelector", () => {
 		expect(router.state.location.pathname).toBe("/action/load-game/game%3Ashared");
 	});
 
-	it("shows catalog provenance and returns to the main menu", async () => {
-		const catalogState = {
-			type: "ready" as const,
-			serapacks: [
-				{
-					packageId: "package:built-in",
-					contentHash: "a".repeat(64),
-					title: "Serakki",
-					runtime: "mini" as const,
-					version: "1.0",
-					serakki: "1",
-					projectRevision: 1,
-					provenance: {
-						type: "official",
-					} as const,
-					source: "bundled" as const,
-					overridesBundled: false,
-				},
-				{
-					packageId: "package:local",
-					contentHash: "b".repeat(64),
-					title: "Local package",
-					runtime: "mini" as const,
-					version: "1.0",
-					serakki: "1",
-					projectRevision: 1,
-					provenance: {
-						type: "community",
-					} as const,
-					source: "user" as const,
-					overridesBundled: false,
-					filename: "local.serapack",
-				},
-			],
-		};
+	it("returns from the catalog to the main menu", async () => {
 		const catalog: SerapackCatalog = {
 			awaitIdleFx: Effect.void,
-			state: Effect.runSync(SubscriptionRef.make<SerapackCatalog.State>(catalogState)),
+			state: Effect.runSync(
+				SubscriptionRef.make<SerapackCatalog.State>({
+					type: "ready",
+					serapacks: [],
+				}),
+			),
 			refreshFx: Effect.void,
 			importFileFx: () => Effect.die("unused"),
 			installFx: () => Effect.die("unused"),
@@ -334,13 +289,6 @@ describe("SerapackSelector", () => {
 		});
 
 		const layout = container.querySelector('[data-ui="SerapackSelector"]');
-		const catalogList = container.querySelector<HTMLElement>('[data-ui="YourGamesList"]');
-		const catalogRows = Array.from(
-			catalogList?.querySelectorAll<HTMLElement>('[data-ui="YourGamesRow"]') ?? [],
-		);
-		expect(catalogRows).toHaveLength(2);
-		expect(catalogRows[0]?.textContent).toContain("Community");
-		expect(catalogRows[1]?.textContent).toContain("Official");
 		const returnButton = layout?.lastElementChild?.querySelector("button");
 
 		await act(async () => returnButton?.click());

@@ -95,9 +95,6 @@ const createStorages = async (version = "1.0", introduction?: string) => {
 				url: "serakki://test/asset-water",
 			},
 		],
-		provenance: {
-			type: "community",
-		},
 		source: "user",
 		overridesBundled: false,
 	};

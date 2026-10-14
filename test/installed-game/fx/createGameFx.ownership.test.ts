@@ -62,9 +62,6 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 		projectRevision: 1,
 		config,
 		resources: [],
-		provenance: {
-			type: "community",
-		},
 		source: "user",
 		overridesBundled: false,
 	};

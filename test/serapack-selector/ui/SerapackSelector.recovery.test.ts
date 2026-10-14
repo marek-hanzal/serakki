@@ -35,9 +35,6 @@ describe("SerapackSelector action recovery", () => {
 							version: "1.0",
 							serakki: "1",
 							projectRevision: 1,
-							provenance: {
-								type: "community",
-							} as const,
 							source: "user" as const,
 							overridesBundled: false,
 							filename: "local.serapack",
@@ -87,9 +84,6 @@ describe("SerapackSelector action recovery", () => {
 			version: "1.0",
 			serakki: "1",
 			projectRevision: 1,
-			provenance: {
-				type: "community",
-			},
 			source: "user",
 			overridesBundled: false,
 			filename: "imported.serapack",

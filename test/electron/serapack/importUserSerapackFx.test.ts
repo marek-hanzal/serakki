@@ -61,7 +61,6 @@ describe("importUserSerapackFx", () => {
 			"source.serapack",
 		]);
 		expect(new Uint8Array(await readFile(join(userRoot, imported.filename)))).toEqual(bytes);
-		expect(imported.provenance.type).toBe("community");
 		expect(await readdir(stagingRoot)).toEqual([]);
 	});
 

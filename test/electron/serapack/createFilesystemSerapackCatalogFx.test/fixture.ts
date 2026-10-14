@@ -72,9 +72,6 @@ export const readFileRecord = ({
 		version: source === "bundled" ? "1.0" : "1.1",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,
-		provenance: {
-			type: "community",
-		},
 		source,
 		overridesBundled,
 		isDefault: isDefault ?? (source === "bundled" && filename === "game.serapack"),

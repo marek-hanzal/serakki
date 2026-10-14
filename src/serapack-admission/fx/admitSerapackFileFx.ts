@@ -9,9 +9,6 @@ import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameCo
 import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
 import { readSerapackFileConfigFx } from "~/serapack-artifact/fx/readSerapackFileConfigFx";
-import { verifySerapackFileProvenanceFx } from "~/serapack-artifact/fx/verifySerapackFileProvenanceFx";
-import type { SerapackFileLayout } from "~/serapack-artifact/type/SerapackFileLayout";
-import type { SerapackProvenanceSchema } from "~/serapack-artifact/schema/SerapackProvenanceSchema";
 import { createSerapackSourceProvenanceFn } from "~/serapack-admission/fn/createSerapackSourceProvenanceFn";
 import { admitSerapackRuntimeFx } from "./admitSerapackRuntimeFx";
 
@@ -20,10 +17,6 @@ export namespace admitSerapackFileFx {
 		readonly serapackPath: string;
 		readonly expectedPackageId?: string;
 		readonly runtime?: GameRuntimeEnumSchema.Type;
-		/** Hosts may select explicit trust; canonical configuration admission always runs first. */
-		readonly verifyProvenanceFx?: (
-			layout: SerapackFileLayout,
-		) => Effect.Effect<SerapackProvenanceSchema.Type>;
 	}
 }
 
@@ -32,7 +25,6 @@ export const admitSerapackFileFx = Effect.fn("admitSerapackFileFx")(function* ({
 	serapackPath,
 	expectedPackageId,
 	runtime,
-	verifyProvenanceFx = verifySerapackFileProvenanceFx,
 }: admitSerapackFileFx.Props) {
 	const layout = yield* readSerapackFileLayoutFx(serapackPath);
 	const config = yield* readSerapackFileConfigFx(layout);
@@ -72,6 +64,5 @@ export const admitSerapackFileFx = Effect.fn("admitSerapackFileFx")(function* ({
 	return {
 		layout,
 		config,
-		provenance: yield* verifyProvenanceFx(layout),
 	};
 });

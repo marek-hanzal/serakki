@@ -3,7 +3,6 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
 import { Command } from "effect/cli";
 
-import { SerapackCommand } from "~/serakki-cli/command/SerapackCommand";
 import { DiagnosticsCommand } from "~/serakki-cli/command/DiagnosticsCommand";
 import { EditorImportCommand } from "~/serakki-cli/command/EditorImportCommand";
 import { PackCommand } from "~/serakki-cli/command/PackCommand";
@@ -41,7 +40,6 @@ const EditorCommand = Command.make("editor")
 const SerakkiCommand = Command.make("serakki-cli")
 	.pipe(
 		Command.withSubcommands([
-			SerapackCommand,
 			DiagnosticsCommand,
 			EditorCommand,
 			GameCommand,

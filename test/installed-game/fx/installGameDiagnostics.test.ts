@@ -34,9 +34,6 @@ const testSerapack = {
 	serakki: "1",
 	projectRevision: 1,
 	source: "bundled",
-	provenance: {
-		type: "official",
-	},
 } satisfies SerapackDescriptor;
 
 afterEach(() => {

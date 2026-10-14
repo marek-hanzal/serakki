@@ -31,9 +31,6 @@ const descriptor = (
 	version,
 	serakki: SerakkiAppVersion,
 	projectRevision: 1,
-	provenance: {
-		type: "community",
-	},
 	source,
 });
 

@@ -108,9 +108,6 @@ const defaultDescriptor = {
 	version: "1.0",
 	serakki: "0.5.2",
 	projectRevision: 1,
-	provenance: {
-		type: "community" as const,
-	},
 	source: "bundled" as const,
 	isDefault: true,
 	overridesBundled: false,

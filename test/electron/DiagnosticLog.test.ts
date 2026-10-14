@@ -43,9 +43,8 @@ afterEach(() => {
 });
 
 describe("Diagnostic log", () => {
-	const nonofficialIdentities: ReadonlyArray<Record<string, DiagnosticValue>> = [
+	const sessionIdentities: ReadonlyArray<Record<string, DiagnosticValue>> = [
 		{
-			provenance: "community",
 			packageId: "custom-game",
 			contentHash: "b".repeat(64),
 			gameVersion: "1.0.0",
@@ -56,8 +55,8 @@ describe("Diagnostic log", () => {
 			projectRevision: 17,
 		},
 	];
-	it.each(nonofficialIdentities)(
-		"retains nonofficial failure evidence for export and CLI inspection: %j",
+	it.each(sessionIdentities)(
+		"retains game and Editor failure evidence for export and CLI inspection: %j",
 		async (identity) => {
 			const directory = mkdtempSync(join(tmpdir(), "serakki-session-diagnostics-"));
 			temporaryDirectories.push(directory);
@@ -217,7 +216,6 @@ describe("Diagnostic log", () => {
 				sessionId: "session:test",
 				data: {
 					applicationVersion: SerakkiAppVersion,
-					provenance: "official",
 					packageId: "serakki",
 					contentHash: "a".repeat(64),
 					gameVersion: "1.0.0",
@@ -303,10 +301,9 @@ describe("Diagnostic log", () => {
 				],
 				event: "session-started",
 				level: "info",
-				sessionId: "session:community",
+				sessionId: "session:user-game",
 				data: {
-					provenance: "community",
-					packageId: "community-game",
+					packageId: "user-game",
 					contentHash: "b".repeat(64),
 					gameVersion: "2.0.0",
 					serakki: "0.5.2",
@@ -333,8 +330,7 @@ describe("Diagnostic log", () => {
 		);
 		const snapshot = await Effect.runPromise(diagnostics.snapshotFx);
 		await expect(Effect.runPromise(diagnostics.readLastGameFx)).resolves.toEqual({
-			provenance: "community",
-			packageId: "community-game",
+			packageId: "user-game",
 			contentHash: "b".repeat(64),
 			version: "2.0.0",
 			serakki: "0.5.2",
@@ -415,7 +411,7 @@ describe("Diagnostic log", () => {
 		});
 		expect(JSON.stringify(currentRecords)).toContain('"error":"<redacted>"');
 		expect(JSON.stringify(currentRecords)).not.toContain("private failure text");
-		expect(JSON.stringify(currentRecords)).toContain("session:community");
+		expect(JSON.stringify(currentRecords)).toContain("session:user-game");
 		expect(JSON.stringify(currentRecords)).toContain("private-player-item");
 		expect(JSON.stringify(currentRecords)).not.toContain("private-player-project");
 		expect(JSON.stringify(currentRecords)).not.toContain("private-commit-project");

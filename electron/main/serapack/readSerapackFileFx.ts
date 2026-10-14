@@ -7,8 +7,6 @@ import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { ElectronMainError } from "../ElectronMainError";
 import { readSerapackFileConfigFx } from "~/serapack-artifact/fx/readSerapackFileConfigFx";
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
-import { verifySerapackFileProvenanceFx } from "~/serapack-artifact/fx/verifySerapackFileProvenanceFx";
-import type { SerapackProvenanceSchema } from "~/serapack-artifact/schema/SerapackProvenanceSchema";
 
 export namespace readSerapackFileFx {
 	export interface Props {
@@ -16,31 +14,16 @@ export namespace readSerapackFileFx {
 		readonly fileSystem: FileSystem.FileSystem;
 		readonly source: SerakkiElectronApi.SerapackFile["source"];
 		readonly includeIcon?: boolean;
-		readonly verifyProvenanceFx?: (props: {
-			readonly serapackPath: string;
-		}) => Effect.Effect<SerapackProvenanceSchema.Type, never, never>;
 	}
 }
 
 /** Inspects package metadata and optionally reads its bounded authored icon. */
 export const readSerapackFileFx = Effect.fn("readSerapackFileFx")(
-	({
-		serapackPath,
-		fileSystem,
-		source,
-		verifyProvenanceFx,
-		includeIcon = false,
-	}: readSerapackFileFx.Props) =>
+	({ serapackPath, fileSystem, source, includeIcon = false }: readSerapackFileFx.Props) =>
 		Effect.gen(function* () {
 			if (!(yield* fileSystem.exists(serapackPath))) return null;
 			const layout = yield* readSerapackFileLayoutFx(serapackPath);
 			const config = yield* readSerapackFileConfigFx(layout);
-			const provenance =
-				verifyProvenanceFx === undefined
-					? yield* verifySerapackFileProvenanceFx(layout)
-					: yield* verifyProvenanceFx({
-							serapackPath,
-						});
 			const icon = layout.resources.find(
 				(resource) =>
 					includeIcon &&
@@ -87,7 +70,6 @@ export const readSerapackFileFx = Effect.fn("readSerapackFileFx")(
 				version: layout.manifest.version,
 				serakki: layout.manifest.serakki,
 				projectRevision: layout.manifest.projectRevision,
-				provenance,
 				source,
 				overridesBundled: false,
 				isDefault: source === "bundled" && basename(serapackPath) === "game.serapack",

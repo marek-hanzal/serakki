@@ -150,7 +150,7 @@ install_game_serapack() (
 			if [[ -n "$target" ]]; then
 				record=$(printf '%s\n' "$fingerprint"; coreutils sha256sum --binary "$target") || return $?
 			fi
-			if [[ "${SERAKKI_RELEASE_SIGN:-}" != 1 && -n "$target" && -f "$cache" &&
+			if [[ -n "$target" && -f "$cache" &&
 				! -e "$project/editor.lock" && "$record" == "$(cat "$cache")" ]]; then
 				echo "Serapack unchanged; reusing $target."
 			else
@@ -164,24 +164,19 @@ install_game_serapack() (
 		sources+=("$source")
 		fingerprints+=("$fingerprint")
 	done
-	stage_arguments=(serapack stage "${sources[0]}" --output .out/desktop/game
-		--expected-provenance "${SERAKKI_EXPECTED_PROVENANCE:-community}")
+	stage_arguments=(serapack stage "${sources[0]}" --output .out/desktop/game)
 	if [[ ${#sources[@]} == 2 ]]; then
 		stage_arguments+=(--additional "${sources[1]}")
 	fi
 	run_repo_utils "${stage_arguments[@]}" || return $?
 	for index in "${!sources[@]}"; do
-		if [[ -n "${fingerprints[$index]}" && "${SERAKKI_RELEASE_SIGN:-}" != 1 ]]; then
+		if [[ -n "${fingerprints[$index]}" ]]; then
 			{ printf '%s\n' "${fingerprints[$index]}"; coreutils sha256sum --binary "${sources[$index]}"; } > "${sources[$index]}.cache" || return $?
 		fi
 	done
 )
 
 prepare_development() {
-	if [[ "${SERAKKI_RELEASE_SIGN:-}" == 1 ]]; then
-		echo "Development uses the unsigned source CLI; release signing requires a compiled build." >&2
-		return 1
-	fi
 	start-build
 	install_game_serapack --source-cli --with-mini
 }
@@ -207,8 +202,7 @@ copy_paste_check() {
 }
 
 package_macos_artifacts() {
-	local packaged_asar packaged_cli version bundled
-	bundled=$(bundled_serapack)
+	local packaged_asar packaged_cli version
 	version=$(desktop_version)
 	packaged_cli=.out/desktop/release/mac-arm64/Serakki.app/Contents/MacOS/serakki-cli
 	packaged_asar=.out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/app.asar
@@ -219,8 +213,6 @@ package_macos_artifacts() {
 		--publish never
 	"$packaged_cli" --version | grep -F "$version"
 	verify_packaged_serapacks .out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game
-	"$packaged_cli" serapack verify "$bundled" |
-		grep -Fx "{\"type\":\"${SERAKKI_EXPECTED_PROVENANCE:-community}\"}"
 	if grep -aEq '"[^"]+\.js\.map"' "$packaged_asar"; then
 		echo "Packaged application contains JavaScript source maps." >&2
 		exit 1
@@ -289,11 +281,6 @@ utils() {
 		shift
 	fi
 	run_repo_utils "$@"
-}
-
-# @cmd Refresh the offline Sigstore trusted-root snapshot through TUF
-signing-update-trusted-root() {
-	run_repo_utils serapack trusted-root update --output src/serapack-artifact/constant/trusted-root.json
 }
 
 llm_lock_hash() {
@@ -1110,8 +1097,6 @@ platform-check() {
 		test/game-config-source/fx/collectSourceFilesFx.test.ts \
 		test/game-config-resource/fx/transcodeAudioResourceFileFx.test.ts \
 		test/game-config-resource/fx/prepareCachedVisualResourceFx.test.ts \
-		test/serapack-artifact/fx/signSerapackFileFx.test.ts \
-		test/serapack-artifact/fx/verifySerapackProvenanceFx.electron.test.ts \
 		test/scripts/desktopArchive.test.ts
 }
 

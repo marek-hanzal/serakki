@@ -239,7 +239,7 @@ jq "$@" | awk '{ printf "%s\\r\\n", $0 }'
 		);
 	});
 
-	it("rejects another run's draft at planning, upload and finalization before mixing signing outputs", async () => {
+	it("rejects another run's draft at planning, upload and finalization before mixing release outputs", async () => {
 		await sourceDraftFn();
 		await stageMacFn();
 		const before = await harness.stateFn();

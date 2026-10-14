@@ -299,8 +299,6 @@ Clear:
 Close:
   value: Close
   dynamic: true
-Community:
-  value: Community
 Condition:
   value: Condition
   dynamic: true
@@ -1268,8 +1266,6 @@ Nothing produces this item:
 Nothing requires this item:
   value: Nothing requires this item
   dynamic: true
-Official:
-  value: Official
 Offset X (%):
   value: Offset X (%)
 Offset Y (%):
@@ -2062,8 +2058,6 @@ near-close:
   dynamic: true
 ngrok tunnel:
   value: ngrok tunnel
-official:
-  value: official
 projects:
   value: projects
 random:

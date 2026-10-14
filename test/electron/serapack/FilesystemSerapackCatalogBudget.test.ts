@@ -35,7 +35,7 @@ describe("Serapack catalog budget admission", () => {
 		});
 		const fileSystem = await createNodeFileSystem();
 		const inspectedPaths: string[] = [];
-		// The scan owns metadata admission; keep actual codec/provenance reads small and real.
+		// The scan owns metadata admission; keep actual codec reads small and real.
 		const catalog = await createCatalog(root, {
 			...fileSystem,
 			stat: (path) =>

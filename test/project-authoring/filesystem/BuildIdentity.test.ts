@@ -57,9 +57,6 @@ const setupFn = async (installedMajor?: number) => {
 						projectRevision: project.revision,
 						serakki: SerakkiAppVersion,
 						source: "user",
-						provenance: {
-							type: "community",
-						},
 					},
 				];
 	const consumeFx = vi.fn((path: string) =>
@@ -74,9 +71,6 @@ const setupFn = async (installedMajor?: number) => {
 					projectRevision: layout.manifest.projectRevision,
 					serakki: layout.manifest.serakki,
 					source: "user",
-					provenance: {
-						type: "community",
-					},
 				};
 				installed = [
 					descriptor,

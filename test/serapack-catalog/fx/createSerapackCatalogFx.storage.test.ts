@@ -15,9 +15,6 @@ it("pins one storage for default catalog mutations and their recovery reads desp
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,
-		provenance: {
-			type: "community",
-		},
 		source: "user",
 		overridesBundled: false,
 	};

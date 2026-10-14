@@ -45,7 +45,7 @@ export const extractSerapackFileFx = Effect.fn("extractSerapackFileFx")(function
 	outputRoot,
 	runtime,
 }: extractSerapackFileFx.Props) {
-	const { layout, config, provenance } = yield* admitSerapackFileFx({
+	const { layout, config } = yield* admitSerapackFileFx({
 		serapackPath,
 		expectedPackageId,
 		runtime,
@@ -77,7 +77,6 @@ export const extractSerapackFileFx = Effect.fn("extractSerapackFileFx")(function
 		config,
 		contentHash: layout.contentHash,
 		packageId,
-		provenance,
 		resources,
 		version: layout.manifest.version,
 		projectRevision: layout.manifest.projectRevision,

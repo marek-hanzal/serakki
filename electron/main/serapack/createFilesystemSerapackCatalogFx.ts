@@ -55,7 +55,6 @@ export namespace createFilesystemSerapackCatalogFx {
 		readonly maxCatalogCandidates?: number;
 		readonly userRoot: string;
 		readonly fileSystem?: FileSystem.FileSystem;
-		readonly verifyProvenanceFx?: readSerapackFileFx.Props["verifyProvenanceFx"];
 	}
 }
 
@@ -70,7 +69,6 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 		maxCatalogCandidates = SerapackLimits.maxCatalogCandidates,
 		userRoot,
 		fileSystem: providedFileSystem,
-		verifyProvenanceFx,
 	}: createFilesystemSerapackCatalogFx.Props) {
 		const installationsRoot =
 			requestedInstallationsRoot ?? join(dirname(userRoot), "installed");
@@ -100,7 +98,6 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 							maxCandidates: maxCatalogCandidates / 2,
 							maxTotalBytes: maxCatalogBytes / 2,
 							requireCompleteScan: true,
-							verifyProvenanceFx,
 						});
 						for (const file of files) {
 							if (file.packageId === packageId) hashes.add(file.contentHash);
@@ -132,7 +129,6 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 					maxCandidates: rootCandidateLimit,
 					maxTotalBytes: rootBudget,
 					source: "bundled",
-					verifyProvenanceFx,
 					includeIcons: true,
 				}),
 				user: listSerapackFilesFx({
@@ -141,7 +137,6 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 					maxCandidates: rootCandidateLimit,
 					maxTotalBytes: rootBudget,
 					source: "user",
-					verifyProvenanceFx,
 					includeIcons: true,
 				}),
 			},
@@ -199,7 +194,6 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 						serapackPath: path,
 						fileSystem,
 						source,
-						verifyProvenanceFx,
 					});
 					if (file === null) return null;
 					if (file.packageId !== packageId) return null;
@@ -212,7 +206,6 @@ export const createFilesystemSerapackCatalogFx = Effect.fn("createFilesystemSera
 					if (installed.contentHash !== file.contentHash) return null;
 					return {
 						...file,
-						provenance: installed.provenance,
 						config: installed.config,
 						resources: installed.resources.map((resource) => ({
 							uid: resource.uid,

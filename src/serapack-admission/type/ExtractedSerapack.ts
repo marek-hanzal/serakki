@@ -1,4 +1,3 @@
-import type { SerapackProvenanceSchema } from "~/serapack-artifact/schema/SerapackProvenanceSchema";
 import type { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
@@ -19,7 +18,6 @@ export interface ExtractedSerapack {
 	readonly config: GameConfigSchema.Type;
 	readonly contentHash: string;
 	readonly packageId: string;
-	readonly provenance: SerapackProvenanceSchema.Type;
 	readonly resources: ReadonlyArray<ExtractedSerapackResource>;
 	readonly version: GameVersionSchema.Type;
 	readonly projectRevision: number;

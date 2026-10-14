@@ -119,10 +119,10 @@ export const decodeTestSerapackPayloadFx = Effect.fn("decodeTestSerapackPayloadF
 });
 
 export const encodeTestSerapackEnvelopeFx = Effect.fn("encodeTestSerapackEnvelopeFx")(
-	({ payload, proof = new Uint8Array() }: { payload: Uint8Array; proof?: Uint8Array }) =>
+	({ payload }: { payload: Uint8Array }) =>
 		Effect.sync(() => {
 			const headerLength = Magic.byteLength + 4;
-			const output = new Uint8Array(headerLength + payload.byteLength + proof.byteLength);
+			const output = new Uint8Array(headerLength + payload.byteLength);
 			output.set(Magic, 0);
 			new DataView(output.buffer, output.byteOffset, output.byteLength).setUint32(
 				Magic.byteLength,
@@ -130,7 +130,6 @@ export const encodeTestSerapackEnvelopeFx = Effect.fn("encodeTestSerapackEnvelop
 				true,
 			);
 			output.set(payload, headerLength);
-			output.set(proof, headerLength + payload.byteLength);
 			return output;
 		}),
 );
@@ -151,13 +150,10 @@ export const decodeTestSerapackEnvelopeFx = Effect.fn("decodeTestSerapackEnvelop
 				bytes.byteLength,
 			).getUint32(Magic.byteLength, true);
 			const payloadEnd = headerLength + payloadLength;
+			if (payloadEnd !== bytes.byteLength)
+				throw new Error("Invalid Serapack: payload length does not match envelope.");
 			return {
 				payload: bytes.slice(headerLength, payloadEnd),
-				...(payloadEnd === bytes.byteLength
-					? {}
-					: {
-							proof: bytes.slice(payloadEnd),
-						}),
 			};
 		}),
 );

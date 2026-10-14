@@ -29,7 +29,7 @@ const EditorBuildContent = () => {
 	const artifactSummary =
 		controller.artifact === undefined
 			? undefined
-			: `${readSerapackArtifactNameFn(controller.artifact.projectId)} · ${formatByteSizeFn(controller.artifact.size)} · v${controller.artifact.version} · Serakki ${SerakkiAppVersion} · Community`;
+			: `${readSerapackArtifactNameFn(controller.artifact.projectId)} · ${formatByteSizeFn(controller.artifact.size)} · v${controller.artifact.version} · Serakki ${SerakkiAppVersion}`;
 
 	return (
 		<EditorSectionPage

@@ -23,7 +23,6 @@ export const readSerapackDescriptorFn = (
 		version: version.data,
 		serakki: serakki.data,
 		projectRevision: file.projectRevision,
-		provenance: file.provenance,
 		source: file.source,
 		overridesBundled: file.overridesBundled,
 		isDefault: file.isDefault,

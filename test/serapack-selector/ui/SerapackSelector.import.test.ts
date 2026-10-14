@@ -31,9 +31,6 @@ describe("SerapackSelector import settlement", () => {
 			version: "1.0",
 			serakki: "1",
 			projectRevision: 1,
-			provenance: {
-				type: "community",
-			},
 			source: "user",
 			overridesBundled: false,
 			filename: "imported.serapack",

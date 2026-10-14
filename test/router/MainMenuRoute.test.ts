@@ -119,16 +119,13 @@ describe("MainMenu", () => {
 			type: "ready" as const,
 			serapacks: [
 				{
-					packageId: "competing-official",
+					packageId: "competing-bundled",
 					contentHash: "b".repeat(64),
 					title: "Other Game",
 					runtime: "mini" as const,
 					version: "1.0",
 					serakki: "1",
 					projectRevision: 1,
-					provenance: {
-						type: "official",
-					} as const,
 					source: "bundled" as const,
 				},
 				{
@@ -139,9 +136,6 @@ describe("MainMenu", () => {
 					version: "1.0",
 					serakki: "1",
 					projectRevision: 1,
-					provenance: {
-						type: "official",
-					} as const,
 					source: "bundled" as const,
 				},
 			],
@@ -253,12 +247,7 @@ describe("MainMenu", () => {
 				SubscriptionRef.set(catalogStateRef, {
 					type: "ready",
 					serapacks: [
-						{
-							...catalogState.serapacks[1]!,
-							provenance: {
-								type: "community",
-							},
-						},
+						catalogState.serapacks[1]!,
 					],
 				}),
 			);

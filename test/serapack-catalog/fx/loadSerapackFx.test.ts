@@ -32,9 +32,6 @@ const createFileFn = (
 		},
 	},
 	resources: [],
-	provenance: {
-		type: "community",
-	},
 	source: "user",
 	overridesBundled: true,
 	...props,
@@ -107,7 +104,7 @@ describe("loadSerapackFx", () => {
 		expect(loaded.payload.config.meta.id).toBe(packageId);
 	});
 
-	it("falls back from a Game user override to Official Mini content in the bundled installation", async () => {
+	it("falls back from a Game user override to Mini content in the bundled installation", async () => {
 		const packageId = "package:runtime-fallback";
 		const loaded = await Effect.runPromise(
 			Effect.scoped(
@@ -120,9 +117,6 @@ describe("loadSerapackFx", () => {
 							createFileFn(packageId, {
 								source: "bundled",
 								overridesBundled: false,
-								provenance: {
-									type: "official",
-								},
 							}),
 							createFileFn(packageId, {
 								config: {
@@ -156,9 +150,6 @@ describe("loadSerapackFx", () => {
 							createFileFn(packageId, {
 								source: "bundled",
 								overridesBundled: false,
-								provenance: {
-									type: "official",
-								},
 							}),
 							createFileFn(packageId, {
 								config: {
@@ -177,9 +168,6 @@ describe("loadSerapackFx", () => {
 
 		expect(loaded.descriptor).toMatchObject({
 			source: "bundled",
-			provenance: {
-				type: "official",
-			},
 		});
 	});
 

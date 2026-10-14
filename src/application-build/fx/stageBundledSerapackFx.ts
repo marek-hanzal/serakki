@@ -1,10 +1,7 @@
 import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import { admitSerapackFileFx } from "~/serapack-admission/fx/admitSerapackFileFx";
-import type { SerapackProvenanceSchema } from "~/serapack-artifact/schema/SerapackProvenanceSchema";
 import { FileSystem, Effect, Exit } from "effect";
 import { basename, join } from "node:path";
-import { verifySerapackFileProvenanceWithFx } from "~/serapack-artifact/fx/verifySerapackFileProvenanceFx";
-import trustedRoot from "~/serapack-artifact/constant/trusted-root.json";
 
 export namespace stageBundledSerapackFx {
 	export interface Props {
@@ -12,8 +9,6 @@ export namespace stageBundledSerapackFx {
 		readonly additional?: ReadonlyArray<string>;
 		readonly runtime: GameRuntimeEnumSchema.Type;
 		readonly outputDirectory: string;
-		readonly expectedProvenance: SerapackProvenanceSchema.Type["type"];
-		readonly channel: verifySerapackFileProvenanceWithFx.Props["channel"];
 	}
 }
 
@@ -23,8 +18,6 @@ export const stageBundledSerapackFx = Effect.fn("stageBundledSerapackFx")(functi
 	additional,
 	runtime,
 	outputDirectory,
-	expectedProvenance,
-	channel,
 }: stageBundledSerapackFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	yield* fileSystem.remove(outputDirectory, {
@@ -34,33 +27,15 @@ export const stageBundledSerapackFx = Effect.fn("stageBundledSerapackFx")(functi
 	yield* fileSystem.makeDirectory(outputDirectory, {
 		recursive: true,
 	});
-	if (expectedProvenance === "official" && channel === null) {
-		return yield* Effect.fail(
-			new Error("Official staging requires a configured release channel."),
-		);
-	}
 	const admitPendingFx = Effect.fn("stageBundledSerapackFx.admitPendingFx")(function* (
 		input: string,
 		pending: string,
 	) {
 		yield* fileSystem.copyFile(input, pending);
-		const { config, provenance } = yield* admitSerapackFileFx({
+		const { config } = yield* admitSerapackFileFx({
 			serapackPath: pending,
 			runtime,
-			verifyProvenanceFx: (layout) =>
-				verifySerapackFileProvenanceWithFx({
-					layout,
-					channel,
-					trustedRoot,
-				}),
 		});
-		if (provenance.type !== expectedProvenance) {
-			return yield* Effect.fail(
-				new Error(
-					`Expected ${expectedProvenance} bundled Serapack, received ${provenance.type}.`,
-				),
-			);
-		}
 		return config.meta.id;
 	});
 	const pending = join(outputDirectory, ".bundle.pending");

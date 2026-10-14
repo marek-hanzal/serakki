@@ -36,10 +36,6 @@ export const GameDiagnosticSessionStartedDataSchema = z.union([
 		.extend({
 			packageId: z.string().min(1),
 			contentHash: z.string().min(1),
-			provenance: z.enum([
-				"official",
-				"community",
-			]),
 			serakki: z.string().min(1),
 			gameVersion: z.string().min(1),
 		})

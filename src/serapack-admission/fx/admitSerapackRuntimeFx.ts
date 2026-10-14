@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import { SerapackRuntimeIncompatibleError } from "~/serapack-admission/error/SerapackRuntimeIncompatibleError";
 
-/** Runtime admission is independent of package identity, location and provenance. */
+/** Runtime admission is independent of package identity and location. */
 export const admitSerapackRuntimeFx = Effect.fn("admitSerapackRuntimeFx")(function* (
 	runtime: GameRuntimeEnumSchema.Type,
 	requiredRuntime: GameRuntimeEnumSchema.Type,

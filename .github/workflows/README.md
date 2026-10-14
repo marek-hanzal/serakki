@@ -6,7 +6,7 @@ Start here before another CI optimization pass. The workflow YAML and
 [`ARCHITECTURE.md`](../../ARCHITECTURE.md#hosted-validation-and-delivery) owns delivery
 boundaries. [`DEVELOPMENT.md`](../../DEVELOPMENT.md) owns operator commands and retry
 instructions; [`VERSION.md`](../../VERSION.md#release-commits) owns immutable release
-commits and provenance. Keep current behavior separate from the dated measurements below.
+commits and package compatibility. Keep current behavior separate from the dated measurements below.
 
 ## Current topology
 
@@ -16,17 +16,17 @@ commits and provenance. Keep current behavior separate from the dated measuremen
 | [Game](game.yml) | Development-branch pushes for bundled project or compiler inputs; manual dispatch | 1 Linux job. Push validates Serakki then Mini sequentially. Dispatch validates exactly the selected project. Current config and typed resource references are checked; no Serapack is built. |
 | [Dependencies](dependencies.yml) | Relevant dependency/toolchain changes on `main`; manual dispatch | 4 warmers: Linux x64/arm64, macOS arm64, Windows x64. Exact hits use lookup only. |
 | [Media cache](media-cache.yml) | Relevant media/conversion/setup changes on `main`; manual dispatch | 3 Linux warmers: Serakki, Mini, Web. All seed original media; Serakki and Mini also prepare packed Artwork. Custom projects populate original-media cache when used. |
-| [Release](release.yml) | Explicit dispatch with an existing immutable tag, normally through `argc release` | 13: one plan, two compile/sign prepare jobs, eight native packaging cells, source publication, public Mini publication. Development versions follow the complete release path. |
+| [Release](release.yml) | Explicit dispatch with an existing immutable tag, normally through `argc release` | 13: one plan, two compile/pack prepare jobs, eight native packaging cells, source publication, public Mini publication. Development versions follow the complete release path. |
 | [Website](website.yml) | Manual dispatch from a selected branch | 1 Linux job checks/builds the exact selected commit and pushes static output to `serakki-game:gh-pages`. Pages serves `serakki.dev`. |
 
 Development branches own source/test/platform validation. `main` seeds caches;
-Release trusts the operator's tag and immediately builds, signs, packages and publishes
+Release trusts the operator's tag and immediately builds, packages and publishes
 without rerunning or waiting for branch gates. Tag pushes alone do not start Release.
 Website publication is explicit and independent from game releases.
 
-Release compiles each application mode once and creates fresh canonical Official
-Serapacks. Native jobs consume exact compiled and signed handoffs from that run's
-unpublished release draft. Publication verifies the complete installer matrix,
+Release compiles each application mode once and creates fresh canonical
+Serapacks. Native jobs consume exact compiled application and Serapack handoffs from
+that run's unpublished release draft. Publication verifies the complete installer matrix,
 deletes internal handoffs, then publishes 12 installers in the source repository.
 Public Mini verifies and publishes the same six Mini installer bytes. Run ownership,
 integrity checks, native package smoke and immutable published assets remain mandatory.
@@ -43,7 +43,7 @@ The exact formats live in the linked composite actions.
 | --- | --- | --- |
 | [Installed dependencies](../actions/dependencies/action.yml) | `node-modules-<OS>-<arch>-<fingerprint>`. Fingerprint includes normalized manifest/lock, `mise.toml`, the setup action and [normalizer](../actions/dependencies/fingerprint.mjs). Only `package.json.version`, lock root version and lock root-package version are ignored. Dependency versions and install scripts/policy remain inputs. | Exact restore only. Miss runs `argc install`. Warmers probe without downloading. Test shards and release jobs use `save: false`, avoiding duplicate dependency/toolchain uploads. |
 | [Toolchain](../actions/dependencies/action.yml) | `mise-<OS>-<arch>-<hash>` binds root `mise.toml` and the setup action explicitly. | Consumers set up mise before restoring `node_modules`. A warm dependency warmer skips both. The explicit key and order prevent restored dependencies' mise files from affecting toolchain discovery/cache identity. |
-| [Original media](../actions/game-source/action.yml) | `source-media-<project>-<hash>` binds Git path, mode and blob identities of flat Artwork/Images AVIF and Music/SFX Ogg bodies. Edit, rename or deletion invalidates the project snapshot. | Exact restore only. Small JSON, sidecars, Notes and other metadata always come from the selected Git checkout. Miss fetches/saves untouched bodies before generated output, version stamping or signing. Warm lookup skips downloading cached bodies. |
+| [Original media](../actions/game-source/action.yml) | `source-media-<project>-<hash>` binds Git path, mode and blob identities of flat Artwork/Images AVIF and Music/SFX Ogg bodies. Edit, rename or deletion invalidates the project snapshot. | Exact restore only. Small JSON, sidecars, Notes and other metadata always come from the selected Git checkout. Miss fetches/saves untouched bodies before generated output or version stamping. Warm lookup skips downloading cached bodies. |
 | [Packed Artwork](../actions/serapack-artwork-cache/action.yml) | Project, OS/arch, dependency fingerprint, precise conversion owners and AVIF source identities. | Exact lookup for warmers; a source-set miss can restore a prior snapshot under the same dependency/recipe prefix. Per-resource identity and checksum checks decide reuse; only missing valid derivatives are prepared and the exact new snapshot is saved. |
 | [Website visuals](../actions/website-media-cache/action.yml) | OS/arch, dependency fingerprint, authored web AVIFs and actual shared/web conversion owners. CSS/text/config-only changes reuse the visual snapshot. | App and Website share `.out/cache/website-media`. Compatible prefix restore is allowed; per-resource source/recipe/encoder/checksum validation decides every reused result. Current config validation and browser builds always run. |
 
@@ -60,7 +60,7 @@ per-resource upload/download orchestration layer would require a measured benefi
 
 - Seven workflows became six; separate Source and Artwork warmers became one Media
   workflow with three jobs instead of six. Release became 13 jobs instead of 15 by
-  combining compilation and canonical signing for each project.
+  combining compilation and canonical packing for each project.
 - One Game job removes a second checkout/setup, but extends the critical path.
   Failure in Serakki stops Mini validation in that run. The hosted gate still fails.
 - Editing one original media file creates a new whole-project snapshot. JSON/title/

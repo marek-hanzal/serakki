@@ -9,7 +9,7 @@
 | [`installSerapackFileFx`](installSerapackFileFx.ts) | Exact content-hash reuse and streamed pending extraction publication |
 | [`schema/InstallationSchema`](schema/InstallationSchema.ts) | Shared value contract for native installation records |
 | [`importUserSerapackFx`](importUserSerapackFx.ts), [`removeUserSerapackFx`](removeUserSerapackFx.ts) | Archive-only user import after config admission, and removal under its exact file lock |
-| [`resolveSerapackFileFx`](resolveSerapackFileFx.ts), [`listSerapackFilesFx`](listSerapackFilesFx.ts), [`readSerapackFileFx`](readSerapackFileFx.ts) | Bounded source discovery and package identity/provenance admission |
+| [`resolveSerapackFileFx`](resolveSerapackFileFx.ts), [`listSerapackFilesFx`](listSerapackFilesFx.ts), [`readSerapackFileFx`](readSerapackFileFx.ts) | Bounded source discovery and package identity admission |
 
 [`registerSerakkiElectronIpcFx`](../registerSerakkiElectronIpcFx.ts) binds trusted renderer generations to catalog leases and starts/stops housekeeping. [`loadSerapackFx`](../../../src/serapack-catalog/fx/loadSerapackFx.ts) attaches release to the consumer Scope. [`createGameFx`](../../../src/installed-game/fx/createGameFx.ts) owns the installed Game's longer lifetime. These are behavior/lifecycle edges; the preload token is a transport identity, never a filesystem path.
 

@@ -14,7 +14,6 @@ export interface SerapackFileLayout {
 	readonly manifest: ManifestSchema.Type;
 	readonly payloadLength: number;
 	readonly payloadOffset: number;
-	readonly proof?: Uint8Array;
 	readonly resources: ReadonlyArray<SerapackFileResourceLayout>;
 	readonly size: number;
 }

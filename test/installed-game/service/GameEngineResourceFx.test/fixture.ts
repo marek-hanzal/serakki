@@ -47,9 +47,6 @@ export const makeResource = ({
 				version: "1.0",
 				serakki: SerakkiAppVersion,
 				projectRevision: 1,
-				provenance: {
-					type: "community",
-				},
 				source: "user",
 			},
 			config: prepareGameConfigFn(testSerapackConfig),

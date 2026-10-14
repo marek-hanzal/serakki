@@ -628,9 +628,6 @@ describe("EditorBuild", () => {
 					version: "2.0",
 					serakki: "0.5.0",
 					projectRevision: 1,
-					provenance: {
-						type: "community",
-					},
 					source: "user",
 				},
 			],
@@ -664,9 +661,6 @@ describe("EditorBuild", () => {
 					runtime: "mini" as const,
 					serakki: "0.5.0",
 					projectRevision: 1,
-					provenance: {
-						type: "community",
-					},
 					source: "user",
 				},
 			],
@@ -688,17 +682,6 @@ describe("EditorBuild", () => {
 		});
 	});
 
-	it("builds the current local revision without signing input", async () => {
-		await renderController();
-		controller?.buildFn();
-		expect(state.commandSetters.get("build:editor-test")).toHaveBeenCalledWith({
-			version: {
-				major: 1,
-				minor: 0,
-			},
-		});
-	});
-
 	it("keeps a major bundled-package update cancellable before command admission", async () => {
 		const artifact = createArtifact("b".repeat(64), 0);
 		state.buildResult = buildSuccessFn(artifact);
@@ -713,9 +696,6 @@ describe("EditorBuild", () => {
 					version: "2.0",
 					serakki: "1.0.0",
 					projectRevision: 1,
-					provenance: {
-						type: "community",
-					},
 					source: "bundled",
 				},
 			],
@@ -755,9 +735,6 @@ describe("EditorBuild", () => {
 					version: "1.9",
 					serakki: "1.0.0",
 					projectRevision: 1,
-					provenance: {
-						type: "community",
-					},
 					source: "user",
 				},
 			],

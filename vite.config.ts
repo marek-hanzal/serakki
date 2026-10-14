@@ -1,5 +1,4 @@
 import { createEditorRouteTreeGeneratorFn } from "./src/application-build/plugin/createEditorRouteTreeGeneratorFn.ts";
-import { SerapackReleaseChannelInputSchema } from "./src/serapack-artifact/schema/SerapackReleaseChannelInputSchema.ts";
 import { SerakkiBuildEnvironmentSchema } from "./src/application-build/schema/SerakkiBuildEnvironmentSchema.ts";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -12,17 +11,10 @@ import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginF
 const serakkiBuild = SerakkiBuildEnvironmentSchema.parse({
 	SERAKKI_MODE: process.env.SERAKKI_MODE,
 });
-const releaseChannel = SerapackReleaseChannelInputSchema.parse({
-	issuer: process.env.SERAKKI_RELEASE_ISSUER,
-	workflow: process.env.SERAKKI_RELEASE_IDENTITY,
-});
-if (process.env.SERAKKI_RELEASE_SIGN === "1" && releaseChannel === null)
-	throw new Error("Release signing requires a configured release channel.");
 
 export default defineConfig({
 	define: {
 		__SERAKKI_BUILD__: JSON.stringify(serakkiBuild),
-		__SERAKKI_RELEASE_CHANNEL__: JSON.stringify(releaseChannel),
 	},
 	resolve: {
 		alias: {

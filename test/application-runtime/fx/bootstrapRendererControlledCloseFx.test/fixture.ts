@@ -42,9 +42,6 @@ export const createResource = async (
 			version: "1.0",
 			serakki: SerakkiAppVersion,
 			projectRevision: 1,
-			provenance: {
-				type: "community" as const,
-			},
 			source: "user" as const,
 		},
 		saveKey: {

@@ -293,7 +293,6 @@ describe("filesystem Editor project build", () => {
 			Effect.runSync(
 				encodeTestSerapackEnvelopeFx({
 					payload: changedPayload,
-					proof: envelope.proof,
 				}),
 			),
 		);

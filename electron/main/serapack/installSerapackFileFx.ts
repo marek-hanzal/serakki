@@ -7,7 +7,6 @@ import { extractSerapackFileFx } from "~/serapack-admission/fx/extractSerapackFi
 import type { ExtractedSerapack } from "~/serapack-admission/type/ExtractedSerapack";
 import { readSerapackFileConfigFx } from "~/serapack-artifact/fx/readSerapackFileConfigFx";
 import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
-import { verifySerapackFileProvenanceFx } from "~/serapack-artifact/fx/verifySerapackFileProvenanceFx";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 
 import { InstallationSchema } from "./schema/InstallationSchema";
@@ -80,12 +79,10 @@ export const installSerapackFileFx = Effect.fn("installSerapackFileFx")(function
 		),
 		Effect.catch(() => Effect.succeed(undefined)),
 	);
-	const provenance = yield* verifySerapackFileProvenanceFx(layout);
 	if (existing !== undefined)
 		return {
 			...existing,
 			config,
-			provenance,
 		} satisfies ExtractedSerapack;
 
 	yield* Effect.tryPromise({
@@ -141,10 +138,7 @@ export const installSerapackFileFx = Effect.fn("installSerapackFileFx")(function
 			catch: (cause) => cause,
 		});
 		const installed = yield* readInstallationFx(target);
-		return {
-			...installed,
-			provenance: extracted.provenance,
-		} satisfies ExtractedSerapack;
+		return installed;
 	}).pipe(
 		Effect.ensuring(
 			Effect.tryPromise({

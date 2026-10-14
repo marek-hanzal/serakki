@@ -127,7 +127,7 @@ the application version; GHA stamps the selected game projects during build.
 The command creates or verifies the immutable tag, atomically pushes `main`
 and the tag, dispatches GHA, and prints its exact run URL. `--wait` waits through
 builds and both publications and returns the hosted result. GHA owns building,
-signing, packaging, and publication; the local command transfers no artifacts.
+packaging, and publication; the local command transfers no artifacts.
 Tag pushes alone do not start Release.
 
 The source release uses the unchanged tagged changelog as its body. Public Mini
@@ -135,7 +135,7 @@ notes prepend the website download/sharing notice to that same changelog. Both u
 the tag alone as the title. [`changelog/README.md`](changelog/README.md) owns
 release-note conventions. [`.github/workflows/release.yml`](.github/workflows/release.yml)
 owns the game/platform matrix; add a game there as one project/mode pair.
-The full application embeds the same signed Mini Serapack as the standalone
+The full application embeds the same canonical Mini Serapack as the standalone
 Mini application. GitHub Releases publish only application installers and portable
 binaries; standalone Serapacks remain temporary internal packaging inputs. The
 source repository publishes applications for every game, while `marek-hanzal/serakki-game`
@@ -150,9 +150,9 @@ nonempty, with no extra assets. Mini downloads only its exact installer names fr
 the published source release and checks SHA-256 digests and sizes before publishing
 identical bytes through a public draft.
 
-Compiled applications and signed Serapacks are temporary assets in the same unpublished
+Compiled applications and canonical Serapacks are temporary assets in the same unpublished
 source draft, with names scoped to its run ID. Native packaging downloads those exact
-assets; signing uses the freshly compiled CLI in its prepare runner. Actions artifacts
+assets. Actions artifacts
 are not used. Publication first admits the complete
 installer matrix, deletes only that run's named internal assets, and rechecks that exactly
 the installers remain before making the draft public.
@@ -169,12 +169,11 @@ publication. After source publication, Mini retries use the published installers
 The source draft title includes its run ID until publication sets the tag alone.
 A new dispatch cannot take over another run's unfinished draft: retry the original
 run, or discard its unpublished draft before starting again.
-This prevents packages from different canonical signing runs from being mixed.
+This prevents packages from different canonical build runs from being mixed.
 
 [`ARCHITECTURE.md`](ARCHITECTURE.md#hosted-validation-and-delivery) owns staging,
 hosted validation, caches, and distribution boundaries.
-[`VERSION.md`](VERSION.md) owns compatibility and release provenance; local
-builds remain unsigned Community without release configuration.
+[`VERSION.md`](VERSION.md) owns compatibility and Serapack envelopes.
 
 `argc game-cache-artwork --project game/serakki` prepares only missing 512px
 Artwork derivatives in `.serakki-cache/artwork`; it does not compile config,
@@ -197,9 +196,9 @@ jobs restore without duplicate uploads.
 Release restores Artwork derivatives before fresh packing and saves additions.
 Transport keys use normalized dependencies, exact conversion owners and AVIF
 sources. A changed visual set restores a compatible prior snapshot; the per-image
-content cache converts only missing entries. Config compilation, archive generation,
-signing and verification still run on every release. Each release project compiles
-and signs on one prepare runner; native packaging reuses exact handoffs.
+content cache converts only missing entries. Config compilation, archive generation
+and verification still run on every release. Each release project compiles
+and packs on one prepare runner; native packaging reuses exact handoffs.
 
 ## Website
 

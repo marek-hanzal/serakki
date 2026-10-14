@@ -34,9 +34,6 @@ const createCatalog = ({
 					version: "1.0",
 					serakki: "1",
 					projectRevision: 1,
-					provenance: {
-						type: "community",
-					},
 					source: "user",
 					overridesBundled: true,
 					filename: "serakki.serapack",
@@ -61,7 +58,6 @@ describe("SerapackSelector catalog tools", () => {
 			openUserDirectory,
 		});
 
-		expect(container.textContent).toContain("Community");
 		expect(container.textContent).toContain("User override");
 		expect(buttonByText(container, "Remove")).toBeInstanceOf(HTMLButtonElement);
 

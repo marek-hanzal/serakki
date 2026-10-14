@@ -89,7 +89,7 @@ const diagnosticLogLine = ({
 	});
 
 beforeEach(async () => {
-	root = await mkdtemp(join(tmpdir(), "serakki-signing-cli-"));
+	root = await mkdtemp(join(tmpdir(), "serakki-cli-"));
 });
 
 afterEach(async () => {
@@ -97,31 +97,6 @@ afterEach(async () => {
 		force: true,
 		recursive: true,
 	});
-});
-
-describe("Serapack provenance CLI", () => {
-	it("offline-classifies a local artifact without a proof as Community", async () => {
-		const serapackPath = join(root, "fixture.serapack");
-		await writeFile(serapackPath, createTestSerapack());
-
-		const result = await execFileAsync(
-			process.execPath,
-			[
-				"node_modules/tsx/dist/cli.mjs",
-				"src/serakki-cli/serakki.ts",
-				"serapack",
-				"verify",
-				serapackPath,
-			],
-			{
-				env: process.env,
-			},
-		);
-
-		expect(JSON.parse(result.stdout.trim())).toEqual({
-			type: "community",
-		});
-	}, 15_000);
 });
 
 describe("game incident CLI", () => {
@@ -330,7 +305,6 @@ describe("game incident CLI", () => {
 					applicationVersion: "0.5.0",
 					packageId: "game:test",
 					contentHash: "hash:test",
-					provenance: "official",
 					gameVersion: "1.0",
 					serakki: "0.5.0",
 					restored: true,

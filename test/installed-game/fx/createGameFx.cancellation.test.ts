@@ -30,9 +30,6 @@ it.effect(
 				projectRevision: 1,
 				config,
 				resources: [],
-				provenance: {
-					type: "community",
-				},
 				source: "user",
 				overridesBundled: false,
 				installationLeaseId: "installation:cancelled-bootstrap",

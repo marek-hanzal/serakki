@@ -33,7 +33,7 @@ afterEach(async () => {
 });
 
 describe("saveEditorProjectBuildFx", () => {
-	it("publishes one local Editor Serapack without release provenance", async () => {
+	it("publishes one local Editor Serapack", async () => {
 		const root = await mkdtemp(join(tmpdir(), "serakki-editor-build-save-"));
 		temporaryRoots.push(root);
 		const repository = createEditorProjectIpcRepository();

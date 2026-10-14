@@ -44,9 +44,6 @@ const createGame = ({
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,
-		provenance: {
-			type: "community",
-		} as const,
 		source: "user",
 	},
 	config: prepareGameConfigFn(testSerapackConfig),

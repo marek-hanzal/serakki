@@ -47,7 +47,6 @@ export namespace DiagnosticLog {
 	}
 
 	export interface LastGame {
-		readonly provenance: "official" | "community";
 		readonly packageId: string;
 		readonly contentHash: string;
 		readonly version: string;
@@ -76,10 +75,6 @@ const sensitiveDiagnosticKeys = new Set([
 
 const LastGameSchema = z
 	.object({
-		provenance: z.enum([
-			"official",
-			"community",
-		]),
 		packageId: z.string().min(1),
 		contentHash: z.string().min(1),
 		version: z.string().min(1),
@@ -166,7 +161,6 @@ const writeApplicationRecordFn = (logger: Logger, record: ApplicationLogRecordSc
 const readLastGameFn = (record: DiagnosticRecord): DiagnosticLog.LastGame | undefined => {
 	if (record.event !== "session-started") return undefined;
 	const candidate = {
-		provenance: record.data?.provenance,
 		packageId: record.data?.packageId,
 		contentHash: record.data?.contentHash,
 		version: record.data?.gameVersion,

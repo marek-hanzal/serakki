@@ -8,9 +8,6 @@ export const builtIn: SerapackDescriptor = {
 	version: "1.0",
 	serakki: "1",
 	projectRevision: 1,
-	provenance: {
-		type: "official",
-	},
 	source: "bundled",
 };
 
@@ -22,8 +19,5 @@ export const imported: SerapackDescriptor = {
 	version: "1.0",
 	serakki: "1",
 	projectRevision: 1,
-	provenance: {
-		type: "community",
-	},
 	source: "user",
 };

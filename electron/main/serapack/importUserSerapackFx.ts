@@ -43,7 +43,7 @@ export const importUserSerapackFx = Effect.fn("importUserSerapackFx")(function* 
 				Effect.andThen(fileSystem.copyFile(sourcePath, stagedSource)),
 				Effect.uninterruptible,
 			);
-		const { layout, config, provenance } = yield* admitSerapackFileFx({
+		const { layout, config } = yield* admitSerapackFileFx({
 			serapackPath: stagedSource,
 			runtime,
 		});
@@ -99,7 +99,6 @@ export const importUserSerapackFx = Effect.fn("importUserSerapackFx")(function* 
 			version: layout.manifest.version,
 			serakki: layout.manifest.serakki,
 			projectRevision: layout.manifest.projectRevision,
-			provenance,
 			source: "user",
 			overridesBundled: false,
 			isDefault: false,

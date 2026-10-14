@@ -24,9 +24,6 @@ describe("listSerapacksFx", () => {
 				version: "1.0",
 				serakki: SerakkiAppVersion,
 				projectRevision: 1,
-				provenance: {
-					type: "community",
-				},
 				source: "user",
 				overridesBundled: true,
 			},
@@ -57,9 +54,6 @@ describe("listSerapacksFx", () => {
 				version: "1.0",
 				serakki: SerakkiAppVersion,
 				projectRevision: 1,
-				provenance: {
-					type: "official",
-				},
 				source: "bundled",
 				overridesBundled: false,
 			},
@@ -72,9 +66,6 @@ describe("listSerapacksFx", () => {
 				version: "invalid",
 				serakki: SerakkiAppVersion,
 				projectRevision: 1,
-				provenance: {
-					type: "community",
-				},
 				source: "user",
 				overridesBundled: true,
 			},

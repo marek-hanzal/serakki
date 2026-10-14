@@ -40,7 +40,7 @@ const hashRangeFx = Effect.fn("readSerapackFileLayoutFx.hashRangeFx")(
 		}),
 );
 
-/** Reads only Serapack headers/proof and hashes its payload incrementally. */
+/** Reads Serapack headers and hashes its exact payload incrementally. */
 export const readSerapackFileLayoutFx = Effect.fn("readSerapackFileLayoutFx")(function* (
 	serapackPath: string,
 ) {
@@ -84,13 +84,9 @@ export const readSerapackFileLayoutFx = Effect.fn("readSerapackFileLayoutFx")(fu
 				const payloadEnd = payloadOffset + payloadLength;
 				if (payloadEnd > size)
 					return yield* Effect.fail(new Error("Invalid Serapack: truncated payload."));
-				const proofLength = size - payloadEnd;
-				// biome-ignore lint/plugin/review-if-heavy-block: Each ordered envelope guard protects the next byte range and reports its own invalid-pack boundary.
-				if (proofLength > SerapackLimits.maxProofBytes)
+				if (payloadEnd !== size)
 					return yield* Effect.fail(
-						new Error(
-							`Serapack proof exceeds the ${SerapackLimits.maxProofBytes} byte limit.`,
-						),
+						new Error(`Invalid Serapack: trailing ${size - payloadEnd} bytes.`),
 					);
 				if (payloadLength < 4)
 					return yield* Effect.fail(new Error("Invalid pack: truncated header."));
@@ -160,11 +156,6 @@ export const readSerapackFileLayoutFx = Effect.fn("readSerapackFileLayoutFx")(fu
 					manifest,
 					payloadLength,
 					payloadOffset,
-					...(proofLength === 0
-						? {}
-						: {
-								proof: yield* readExactFx(file, payloadEnd, proofLength),
-							}),
 					resources,
 					size,
 				} satisfies SerapackFileLayout;

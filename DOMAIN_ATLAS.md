@@ -107,7 +107,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `application-version` | Serakki writer provenance and major-only admission | [`src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts`](src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts) |
 | `game-version` | Project-owned gameplay compatibility | [`src/game-version/schema/VersionSchema.ts`](src/game-version/schema/VersionSchema.ts) |
 | `filesystem-write` | Shared Node-only lock, path validation and file writes | [`src/filesystem-write/fx/createFilesystemWriteFx.ts`](src/filesystem-write/fx/createFilesystemWriteFx.ts) |
-| `serapack-artifact` | Package bytes, envelope, compression, signing and provenance | [`src/serapack-artifact/fx/packDirectoryFx.ts`](src/serapack-artifact/fx/packDirectoryFx.ts) |
+| `serapack-artifact` | Package bytes, envelope, compression and content integrity | [`src/serapack-artifact/fx/packDirectoryFx.ts`](src/serapack-artifact/fx/packDirectoryFx.ts) |
 | `serapack-admission` | Bounded extraction and semantic package admission | [`src/serapack-admission/fx/extractSerapackFileFx.ts`](src/serapack-admission/fx/extractSerapackFileFx.ts) |
 | `serapack-catalog` | Renderer catalog state, storage and mutation lifecycle | [`src/serapack-catalog/service/SerapackCatalog.ts`](src/serapack-catalog/service/SerapackCatalog.ts) |
 | `serapack-selector` | Launcher game-list projection across Editor projects and installed Serapacks | [`src/serapack-selector/ui/YourGamesList.tsx`](src/serapack-selector/ui/YourGamesList.tsx) |
@@ -172,5 +172,5 @@ The filesystem Project Repository and Electron IPC composition are mapped in [`e
 | `electron/preload` | Transport-only context bridge | [`electron/preload/index.ts`](electron/preload/index.ts) |
 | `electron/security` | Trusted URL, frame and renderer admission | [`electron/security`](electron/security) |
 | `shared` | Immutable cross-process metadata and hard limits | [`shared`](shared) |
-| `game/serakki` | Official portable game project | [`game/serakki`](game/serakki) |
+| `game/serakki` | Bundled portable game project | [`game/serakki`](game/serakki) |
 | `test` | Focused regression proofs mirroring production owners | [`test`](test) |
