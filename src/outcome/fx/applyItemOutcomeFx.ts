@@ -10,6 +10,7 @@ import { planDropPlacementFx } from "~/item-placement/fx/planDropPlacementFx";
 import { planBestEffortDropPlacementFx } from "~/item-placement/fx/planBestEffortDropPlacementFx";
 import { assertDropPlacementCapacityFx } from "~/item-placement/fx/assertDropPlacementCapacityFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
+import { applyPositionedItemMergesFx } from "./applyPositionedItemMergesFx";
 
 export namespace applyItemOutcomeFx {
 	export interface Props {
@@ -17,6 +18,7 @@ export namespace applyItemOutcomeFx {
 		readonly overflow?: "discard";
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
+		readonly visitedMerges?: ReadonlySet<string>;
 	}
 }
 
@@ -32,6 +34,7 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 	overflow,
 	origin,
 	runtime,
+	visitedMerges,
 }: applyItemOutcomeFx.Props) {
 	// Conditions retain the owner's origin; only placement uses the addressed Board.
 	const usesRandomBoardPlacement = drop.placement === PlacementSchema.enum.Random;
@@ -114,11 +117,25 @@ export const applyItemOutcomeFx = Effect.fn("applyItemOutcomeFx")(function* ({
 		quantity -= resolvedDrop.quantity;
 	}
 
+	const plan = {
+		spawn: placement.results.flatMap(({ spawn }) => spawn),
+	} satisfies PlacementPlan;
+	const merged =
+		drop.position === undefined
+			? {
+					runtime: placement.draft,
+					facts: [],
+				}
+			: yield* applyPositionedItemMergesFx({
+					placement: plan,
+					origin: placementOrigin,
+					runtime: placement.draft,
+					visitedMerges,
+				});
 	return [
-		{
-			spawn: placement.results.flatMap(({ spawn }) => spawn),
-		} satisfies PlacementPlan,
-		placement.draft,
+		plan,
+		merged.runtime,
 		placement.discarded,
+		merged.facts,
 	] as const;
 });

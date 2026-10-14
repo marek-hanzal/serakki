@@ -25,6 +25,8 @@ import type { PlacementPlanInvalidError } from "~/item-placement/error/Placement
 import type { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
 import type { PreviousSpaceUnavailableError } from "~/item-merge/error/PreviousSpaceUnavailableError";
 
+import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
+
 interface MergeRuntimeProps {
 	readonly rule: MergeSchema.Type;
 	readonly ruleIndex: number;
@@ -58,7 +60,8 @@ type MergeRuntimeError =
 	| JobQueueFullError
 	| PreviousSpaceUnavailableError
 	| MergeTransportUnavailableError
-	| InventorySpaceUnavailableError;
+	| InventorySpaceUnavailableError
+	| ItemOutcomeMergeUnavailableError;
 
 interface MergeRuntimeFxService {
 	readonly applyFx: (

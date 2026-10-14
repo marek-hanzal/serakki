@@ -1,3 +1,4 @@
+import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
 import type { InventorySpaceUnavailableError } from "~/space/error/InventorySpaceUnavailableError";
 import { Effect } from "effect";
 
@@ -16,7 +17,10 @@ export namespace attemptJobCompletionFx {
 	export type Result =
 		| {
 				type: "blocked";
-				error: PlacementUnavailableError | InventorySpaceUnavailableError;
+				error:
+					| PlacementUnavailableError
+					| InventorySpaceUnavailableError
+					| ItemOutcomeMergeUnavailableError;
 				runtime: RuntimeSchema.Type;
 		  }
 		| {
@@ -44,6 +48,12 @@ export const attemptJobCompletionFx = Effect.fn("attemptJobCompletionFx")(functi
 				}) satisfies attemptJobCompletionFx.Result,
 		),
 		Effect.catchTags({
+			ItemOutcomeMergeUnavailableError: (error) =>
+				Effect.succeed({
+					type: "blocked",
+					error,
+					runtime,
+				} satisfies attemptJobCompletionFx.Result),
 			PlacementUnavailableError: (error) =>
 				Effect.succeed({
 					type: "blocked",

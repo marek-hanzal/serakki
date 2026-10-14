@@ -1,3 +1,4 @@
+import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
 import { settleTerminalItemRuntimeFx } from "~/item-terminal/fx/settleTerminalItemRuntimeFx";
 import { Effect } from "effect";
 
@@ -27,7 +28,7 @@ interface AttemptTerminalItemProps {
 type AttemptTerminalItemResult =
 	| {
 			type: "blocked";
-			error: PlacementUnavailableError;
+			error: PlacementUnavailableError | ItemOutcomeMergeUnavailableError;
 			runtime: RuntimeSchema.Type;
 	  }
 	| {
@@ -364,12 +365,19 @@ export const attemptTerminalItemFx = Effect.fn("attemptTerminalItemFx")(function
 					claimedSourceItemIds: completion.claimedSourceItemIds ?? [],
 				}) satisfies AttemptTerminalItemResult,
 		),
-		Effect.catchTag("PlacementUnavailableError", (error) =>
-			Effect.succeed({
-				type: "blocked",
-				error,
-				runtime,
-			} satisfies AttemptTerminalItemResult),
-		),
+		Effect.catchTags({
+			PlacementUnavailableError: (error) =>
+				Effect.succeed({
+					type: "blocked",
+					error,
+					runtime,
+				} satisfies AttemptTerminalItemResult),
+			ItemOutcomeMergeUnavailableError: (error) =>
+				Effect.succeed({
+					type: "blocked",
+					error,
+					runtime,
+				} satisfies AttemptTerminalItemResult),
+		}),
 	);
 });

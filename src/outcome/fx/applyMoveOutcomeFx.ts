@@ -1,6 +1,8 @@
 import type { InventorySpaceUnavailableError } from "~/space/error/InventorySpaceUnavailableError";
 import { Effect, Random } from "effect";
-import { MoveCascadeFx } from "~/outcome/context/MoveCascadeFx";
+import { OutcomeCascadeFx } from "~/outcome/context/OutcomeCascadeFx";
+import { withOutcomeCascadeFx } from "./withOutcomeCascadeFx";
+import type { ItemOutcomeMergeUnavailableError } from "~/outcome/error/ItemOutcomeMergeUnavailableError";
 import { ItemJobScopedError } from "~/game-runtime/error/ItemJobScopedError";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
@@ -38,9 +40,6 @@ import { readMergeVisitKeyFn } from "~/item-merge/fn/readMergeVisitKeyFn";
 import { readBoardLocationsFn } from "~/item-placement/fn/readBoardLocationsFn";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
-// A finite board does not bound cascades that keep spawning fresh identities.
-const MaxMoveCascadeSteps = 128;
-
 type MoveOutcomeError =
 	| ItemJobScopedError
 	| ItemNotFoundError
@@ -58,7 +57,8 @@ type MoveOutcomeError =
 	| JobNotFoundError
 	| JobNotReadyError
 	| JobQueueFullError
-	| InventorySpaceUnavailableError;
+	| InventorySpaceUnavailableError
+	| ItemOutcomeMergeUnavailableError;
 
 /** Picks one legal Board cell uniformly, then uses canonical movement or directional merge settlement. */
 export const applyMoveOutcomeFx: (props: {
@@ -89,24 +89,15 @@ export const applyMoveOutcomeFx: (props: {
 			runtime,
 			facts: [],
 		};
-	const admitMoveFx = yield* MoveCascadeFx;
-	if (admitMoveFx === undefined) {
-		let remaining = MaxMoveCascadeSteps;
-		return yield* applyMoveOutcomeFx({
-			outcome,
-			runtime,
-			visitedMerges,
-		}).pipe(
-			Effect.provideService(
-				MoveCascadeFx,
-				Effect.sync(() => {
-					if (remaining === 0) return false;
-					remaining -= 1;
-					return true;
-				}),
-			),
+	const admitMoveFx = yield* OutcomeCascadeFx;
+	if (admitMoveFx === undefined)
+		return yield* withOutcomeCascadeFx(
+			applyMoveOutcomeFx({
+				outcome,
+				runtime,
+				visitedMerges,
+			}),
 		);
-	}
 	// Exhaustion stops only further Move evaluations. The already admitted
 	// merge and its remaining non-Move outcomes still settle atomically.
 	if (!(yield* admitMoveFx))

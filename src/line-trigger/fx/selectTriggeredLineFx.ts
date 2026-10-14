@@ -1,3 +1,4 @@
+import { MergeRandomSeedFx } from "~/item-merge/context/MergeRandomSeedFx";
 import { Effect, Random } from "effect";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -49,7 +50,12 @@ export const selectTriggeredLineFx = Effect.fn("selectTriggeredLineFx")(function
 	}
 	if (pool.length < 2) return pool[0];
 	const totalWeight = pool.reduce((total, line) => total + line.weight, 0);
-	let draw = yield* Random.nextBetween(0, totalWeight).pipe(Random.withSeed(randomSeed));
+	const inheritedSeedFx = yield* MergeRandomSeedFx;
+	const seed =
+		inheritedSeedFx === undefined
+			? randomSeed
+			: `serakki:placement-terminal-line:v1:${yield* inheritedSeedFx}`;
+	let draw = yield* Random.nextBetween(0, totalWeight).pipe(Random.withSeed(seed));
 	for (const line of pool) {
 		draw -= line.weight;
 		if (draw < 0) return line;

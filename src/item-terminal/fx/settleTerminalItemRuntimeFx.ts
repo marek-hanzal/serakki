@@ -1,3 +1,4 @@
+import { MergeRandomSeedFx } from "~/item-merge/context/MergeRandomSeedFx";
 import { abortJobRuntimeFx } from "~/production-job/fx/abortJobRuntimeFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { Effect, Random } from "effect";
@@ -71,6 +72,11 @@ export const settleTerminalItemRuntimeFx = Effect.fn("settleTerminalItemRuntimeF
 	let outcomeEffects: readonly AppliedOutcome[] = [];
 	let outcomeDiscarded: readonly GameEventSchema.Type[] = [];
 	if (outcome !== undefined) {
+		const inheritedSeedFx = yield* MergeRandomSeedFx;
+		const seed =
+			inheritedSeedFx === undefined
+				? randomSeed
+				: `serakki:placement-terminal-outcome:v1:${yield* inheritedSeedFx}`;
 		const placed = yield* Effect.gen(function* () {
 			const resolved = yield* resolveOutcomeTableFx({
 				ownerItemId: item.id,
@@ -108,7 +114,7 @@ export const settleTerminalItemRuntimeFx = Effect.fn("settleTerminalItemRuntimeF
 			Effect.provideService(RuntimeFx, {
 				read: Effect.succeed(runtime),
 			}),
-			Random.withSeed(randomSeed),
+			Random.withSeed(seed),
 		);
 		draft = placed.runtime;
 		outcomeEffects = placed.effects;

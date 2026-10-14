@@ -14,24 +14,29 @@ type LifecycleFact = Extract<
 >;
 type Candidate = GameEventSchema.Type | LifecycleFact;
 
-const expandMoveFactsFn = (facts: readonly EngineFact[]): EngineFact[] =>
+const expandOutcomeFactsFn = (facts: readonly EngineFact[]): EngineFact[] =>
 	facts.flatMap((fact): EngineFact[] =>
 		fact.type !== "outcome:applied"
 			? [
 					fact,
 				]
-			: fact.effects.flatMap((effect): EngineFact[] =>
-					effect.type === "move"
-						? expandMoveFactsFn(effect.facts)
+			: fact.effects.flatMap((effect): EngineFact[] => {
+					if (effect.type === "move") return expandOutcomeFactsFn(effect.facts);
+					const applied: EngineFact = {
+						...fact,
+						effects: [
+							effect,
+						],
+					};
+					return effect.type === "item" && effect.facts !== undefined
+						? [
+								applied,
+								...expandOutcomeFactsFn(effect.facts),
+							]
 						: [
-								{
-									...fact,
-									effects: [
-										effect,
-									],
-								},
-							],
-				),
+								applied,
+							];
+				}),
 	);
 
 const projectTemplateEventsFn = (effect: AppliedOutcome.Template): GameEventSchema.Type[] => [
@@ -65,7 +70,7 @@ export const projectCommittedEngineFactsFn = ({
 		]),
 	);
 	const candidates: Candidate[] = [];
-	for (const fact of expandMoveFactsFn(facts)) {
+	for (const fact of expandOutcomeFactsFn(facts)) {
 		match(fact)
 			.with(
 				{

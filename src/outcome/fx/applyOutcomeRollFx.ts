@@ -80,16 +80,18 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 				},
 				(drop) =>
 					Effect.gen(function* () {
-						const [placement, next, loss] = yield* applyItemOutcomeFx({
+						const [placement, next, loss, facts] = yield* applyItemOutcomeFx({
 							drop,
 							origin: roll.origin,
 							runtime: draft,
 							overflow,
+							visitedMerges,
 						});
 						draft = next;
 						effects.push({
 							type: "item",
 							placement,
+							facts,
 						});
 						discarded.push(...loss);
 					}),

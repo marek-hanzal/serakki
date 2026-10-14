@@ -153,7 +153,12 @@ const itemMergedEventSchema = z
 		action: SourceActionSchema,
 		effect: TargetEffectSchema,
 		resultItemUid: IdSchema.optional(),
-		via: z.literal("move").optional(),
+		via: z
+			.enum([
+				"move",
+				"placement",
+			])
+			.optional(),
 		targetLocation: BoardLocationSchema.optional(),
 	})
 	.strict();

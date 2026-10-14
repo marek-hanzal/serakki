@@ -15,6 +15,7 @@ export namespace AppliedOutcome {
 	export interface Item {
 		readonly type: "item";
 		readonly placement: PlacementPlan;
+		readonly facts?: readonly EngineFact[];
 	}
 	export interface Template {
 		readonly type: "template";

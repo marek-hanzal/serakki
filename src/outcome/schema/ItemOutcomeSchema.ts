@@ -63,7 +63,7 @@ export const ItemOutcomeSchema = z
 				"Drop",
 			]).default(PlacementSchema.enum.Drop),
 			position: PositionSchema.describe(
-				"Zero-based drop origin in an explicit destination space. Authoring validates destination bounds, never occupancy; runtime uses ordinary nearest-empty placement even if the destination dimensions later change.",
+				"Zero-based drop origin in an explicit destination space. After ordinary full-quantity nearest-empty placement, each spawned item attempts the standard directional merge at this address; no matching rule leaves placement unchanged. Authoring validates destination bounds, never occupancy; runtime still places if later dimensions change.",
 			),
 		}),
 	])
