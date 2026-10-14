@@ -23,10 +23,12 @@ const optimizeResourcesResultSchema = z
 	})
 	.strict();
 /** Owns native SFX silent-edge trimming and its admitted progress stream. */
-export const createHttpEditorResourceOptimizationFx = Effect.gen(function* () {
+export const createHttpEditorResourceOptimizationFx = Effect.fn(
+	"createHttpEditorResourceOptimizationFx",
+)(function* (events: BackendConnection.LocalEvents) {
 	const connection = yield* BackendConnection;
 	const client = hc<ProjectApi>(`${connection.baseUrl}/projects`, {
-		fetch: connection.fetchFn,
+		fetch: events.fetchFn,
 	});
 	const admission = yield* ProjectWriteAdmission;
 	const writeFx = <Value>(
@@ -41,7 +43,7 @@ export const createHttpEditorResourceOptimizationFx = Effect.gen(function* () {
 					Effect.sync(() =>
 						onProgressFn === undefined
 							? undefined
-							: connection.subscribeFn((event) => {
+							: events.subscribeFn((event) => {
 									if (
 										event.type === "optimization-progress" &&
 										event.projectId === request.projectId &&
@@ -52,7 +54,7 @@ export const createHttpEditorResourceOptimizationFx = Effect.gen(function* () {
 					),
 					() =>
 						invokeProjectTransportFx({
-							readyFx: connection.readyFx,
+							readyFx: events.readyFx,
 							operation: "optimize-resources",
 							callFn: () =>
 								client.resources.optimize

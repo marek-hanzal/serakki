@@ -6,7 +6,7 @@ import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createBackendConnectionFx } from "~/backend-connection/fx/createBackendConnectionFx";
 
-it("uses real SSE generations, rejects late mutation settlement, and cannot send after disposal", async () => {
+it("keeps finite requests usable across SSE reconnect while rejecting obsolete live commands and disposed requests", async () => {
 	const streams: SSEStreamingApi[] = [];
 	const generations: string[] = [];
 	let releaseReconnectFn = () => {};
@@ -62,16 +62,20 @@ it("uses real SSE generations, rejects late mutation settlement, and cannot send
 		const connection = await Effect.runPromise(
 			createBackendConnectionFx({
 				baseUrl,
+				localEvents: true,
 			}).pipe(Scope.provide(scope)),
 		);
 		await Effect.runPromise(connection.readyFx);
+		const events = connection.localEvents;
+		if (events === undefined) throw new Error("Missing local events");
+		await Effect.runPromise(events.readyFx);
 		expect(openFn).toHaveBeenCalledOnce();
 		const received: string[] = [];
-		connection.subscribeFn((event) => received.push(event.type));
+		events.subscribeFn((event) => received.push(event.type));
 		await streams[0]?.writeSSE({
 			data: "malformed-json",
 		});
-		const request = connection.fetchFn(`${baseUrl}/write`, {
+		const request = events.fetchFn(`${baseUrl}/write`, {
 			method: "POST",
 		});
 		const rejected = expect(request).rejects.toThrow("connection changed");
@@ -81,12 +85,22 @@ it("uses real SSE generations, rejects late mutation settlement, and cannot send
 		releaseResponseFn?.();
 		await rejected;
 		expect(received).not.toContain("reconnected");
+		expect(await (await connection.fetchFn(`${baseUrl}/read`)).json()).toEqual({});
 		expect(mutationFn).toHaveBeenCalledOnce();
+		const finite = connection.fetchFn(`${baseUrl}/write`, {
+			method: "POST",
+		});
+		await vi.waitFor(() => expect(mutationFn).toHaveBeenCalledTimes(2));
 		releaseReconnectFn();
 		await vi.waitFor(() => expect(received).toContain("reconnected"));
 		expect(openFn).toHaveBeenCalledOnce();
 		expect(generations[1]).not.toBe(generations[0]);
-		expect(await (await connection.fetchFn(`${baseUrl}/read`)).json()).toEqual({
+		releaseResponseFn?.();
+		expect(await (await finite).json()).toEqual({
+			saved: true,
+		});
+		expect(await (await connection.fetchFn(`${baseUrl}/read`)).json()).toEqual({});
+		expect(await (await events.fetchFn(`${baseUrl}/read`)).json()).toEqual({
 			generation: generations[1],
 		});
 		await Effect.runPromise(Scope.close(scope, Exit.void));
@@ -95,7 +109,7 @@ it("uses real SSE generations, rejects late mutation settlement, and cannot send
 				method: "POST",
 			}),
 		).rejects.toThrow("connection is closed");
-		expect(mutationFn).toHaveBeenCalledOnce();
+		expect(mutationFn).toHaveBeenCalledTimes(2);
 	} finally {
 		releaseReconnectFn();
 		releaseResponseFn?.();
@@ -105,12 +119,13 @@ it("uses real SSE generations, rejects late mutation settlement, and cannot send
 	}
 });
 
-it("fails readiness for a rejected event stream instead of pretending to connect", async () => {
+it("fails only local event readiness for a rejected stream while finite HTTP remains ready", async () => {
 	const scope = Effect.runSync(Scope.make());
 	try {
 		const connection = await Effect.runPromise(
 			createBackendConnectionFx({
 				baseUrl: "https://data.serakki.test/api",
+				localEvents: true,
 				fetchFn: async (input) =>
 					String(input).endsWith("/client/open")
 						? Response.json(null)
@@ -119,7 +134,9 @@ it("fails readiness for a rejected event stream instead of pretending to connect
 							}),
 			}).pipe(Scope.provide(scope)),
 		);
-		await expect(Effect.runPromise(connection.readyFx)).rejects.toBeDefined();
+		await Effect.runPromise(connection.readyFx);
+		if (connection.localEvents === undefined) throw new Error("Missing local events");
+		await expect(Effect.runPromise(connection.localEvents.readyFx)).rejects.toBeDefined();
 	} finally {
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 	}
@@ -181,18 +198,21 @@ it.each([
 			const connection = await Effect.runPromise(
 				createBackendConnectionFx({
 					baseUrl,
+					localEvents: replacement === "event",
 				}).pipe(Scope.provide(scope)),
 			);
 			await Effect.runPromise(connection.readyFx);
 			const received: string[] = [];
-			connection.subscribeFn((event) => received.push(event.type));
-			if (replacement === "event")
+			connection.subscribeSessionReplacedFn(() => received.push("session-replaced"));
+			if (replacement === "event") {
+				if (connection.localEvents === undefined) throw new Error("Missing local events");
+				await Effect.runPromise(connection.localEvents.readyFx);
 				await stream?.writeSSE({
 					data: JSON.stringify({
 						type: "session-replaced",
 					}),
 				});
-			else
+			} else
 				await expect(connection.fetchFn(`${baseUrl}/replaced`)).rejects.toThrow(
 					"session was replaced",
 				);
@@ -205,10 +225,8 @@ it.each([
 				"session was replaced",
 			);
 			const late = vi.fn();
-			connection.subscribeFn(late);
-			expect(late).toHaveBeenCalledExactlyOnceWith({
-				type: "session-replaced",
-			});
+			connection.subscribeSessionReplacedFn(late);
+			expect(late).toHaveBeenCalledExactlyOnceWith();
 			await expect(
 				connection.fetchFn(`${baseUrl}/write`, {
 					method: "POST",
@@ -216,7 +234,7 @@ it.each([
 			).rejects.toThrow("connection is closed");
 			await new Promise<void>((resolveFn) => setTimeout(resolveFn, 30));
 			expect(openFn).toHaveBeenCalledOnce();
-			expect(eventFn).toHaveBeenCalledOnce();
+			expect(eventFn).toHaveBeenCalledTimes(replacement === "event" ? 1 : 0);
 			expect(writeFn).not.toHaveBeenCalled();
 			await Effect.runPromise(Scope.close(scope, Exit.void));
 			expect(closeFn).not.toHaveBeenCalled();
@@ -227,3 +245,54 @@ it.each([
 		}
 	},
 );
+
+it("rejects a finite response body that completes after scope disposal without acquiring an event stream", async () => {
+	const scope = Effect.runSync(Scope.make());
+	let finishFn = () => {};
+	let readingFn = () => {};
+	const reading = new Promise<void>((resolveFn) => {
+		readingFn = resolveFn;
+	});
+	const requests: string[] = [];
+	const connection = await Effect.runPromise(
+		createBackendConnectionFx({
+			baseUrl: "https://data.serakki.test/api",
+			fetchFn: async (input) => {
+				requests.push(String(input));
+				if (!String(input).endsWith("/held")) return Response.json(null);
+				return new Response(
+					new ReadableStream<Uint8Array>({
+						start(controller) {
+							finishFn = () => {
+								finishFn = () => {};
+								controller.enqueue(new TextEncoder().encode("late"));
+								controller.close();
+							};
+						},
+						pull() {
+							readingFn();
+						},
+					}),
+				);
+			},
+		}).pipe(Scope.provide(scope)),
+	);
+	try {
+		await Effect.runPromise(connection.readyFx);
+		expect(connection.localEvents).toBeUndefined();
+		const pending = connection.fetchFn(`${connection.baseUrl}/held`);
+		const rejected = expect(pending).rejects.toThrow("connection changed");
+		await reading;
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		finishFn();
+		await rejected;
+		expect(requests).toEqual([
+			`${connection.baseUrl}/client/open`,
+			`${connection.baseUrl}/held`,
+			`${connection.baseUrl}/client/close`,
+		]);
+	} finally {
+		finishFn();
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+	}
+});

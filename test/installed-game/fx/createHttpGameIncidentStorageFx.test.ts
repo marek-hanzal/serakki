@@ -33,7 +33,7 @@ it("sends opaque incident save bytes as a file and isolates a rejected HTTP requ
 			baseUrl: "https://data.serakki.test/api",
 			clientId: "browser",
 			readyFx: Effect.void,
-			subscribeFn: () => () => {},
+			subscribeSessionReplacedFn: () => () => {},
 			fetchFn,
 		}),
 	);

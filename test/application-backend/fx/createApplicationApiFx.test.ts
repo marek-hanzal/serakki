@@ -190,10 +190,8 @@ it("rejects old JSON project and binary save bodies that finish after app sessio
 			"x-serakki-client": idA,
 		},
 	});
-	const clientA = clients.connectFn(idA);
 	const headers = {
 		"x-serakki-client": idA,
-		"x-serakki-generation": clientA.generation,
 	};
 	const json = createDelayedBodyFn(
 		JSON.stringify({

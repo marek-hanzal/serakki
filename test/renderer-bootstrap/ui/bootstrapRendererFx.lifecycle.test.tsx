@@ -77,11 +77,8 @@ it("shows the terminal route before held retirement finishes and rejects late bo
 		clientId: "browser",
 		fetchFn: fetch,
 		readyFx: Effect.void,
-		subscribeFn: (listenerFn: (event: { readonly type: "session-replaced" }) => void) => {
-			replaceFn = () =>
-				listenerFn({
-					type: "session-replaced",
-				});
+		subscribeSessionReplacedFn: (listenerFn: () => void) => {
+			replaceFn = listenerFn;
 			return () => {
 				replaceFn = undefined;
 			};
@@ -205,7 +202,7 @@ it.each([
 						clientId: "browser",
 						fetchFn: fetch,
 						readyFx: Effect.void,
-						subscribeFn: () => () => {},
+						subscribeSessionReplacedFn: () => () => {},
 					}),
 				),
 			),

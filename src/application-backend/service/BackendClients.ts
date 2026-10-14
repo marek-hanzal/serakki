@@ -22,6 +22,11 @@ export interface BackendClients {
 		generation: string | undefined,
 		releaseFx: (id: string) => Effect.Effect<void, E, R>,
 	) => Effect.Effect<void, E, R>;
+	/** Native death revokes admission immediately; cleanup waits for accepted operations. */
+	readonly retireFx: <E, R>(
+		id: string,
+		releaseFx: (id: string) => Effect.Effect<void, E, R>,
+	) => Effect.Effect<void, E, R>;
 	readonly withActiveFx: <A, E, R>(
 		client: BackendClient,
 		operation: Effect.Effect<A, E, R>,

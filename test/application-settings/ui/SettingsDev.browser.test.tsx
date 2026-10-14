@@ -26,7 +26,7 @@ vi.mock("~/backend-connection/fx/createRendererBackendConnectionFx", () => ({
 			clientId: "browser",
 			fetchFn: requests,
 			readyFx: Effect.void,
-			subscribeFn: () => () => {},
+			subscribeSessionReplacedFn: () => () => {},
 		}),
 }));
 

@@ -12,7 +12,7 @@ it("correlates progress to the exact project and revision and releases the liste
 	const onProgressFn = vi.fn();
 	const admission = Effect.runSync(createProjectWriteAdmissionFx);
 	const optimizer = Effect.runSync(
-		createHttpEditorResourceOptimizationFx.pipe(
+		createHttpEditorResourceOptimizationFx(fixture.events).pipe(
 			Effect.provideService(BackendConnection, fixture.connection),
 			Effect.provideService(ProjectWriteAdmission, admission),
 		),

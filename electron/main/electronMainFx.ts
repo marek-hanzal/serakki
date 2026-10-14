@@ -323,7 +323,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		clients,
 		games,
 		saves,
-		mcpFetchFn,
 		editorProjects: editorProjectServiceOwnership,
 		releaseClientFn,
 		runPromiseFn: runBackendPromiseFn,
@@ -376,15 +375,18 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 					},
 				}),
 		},
-		mcpBackend: {
-			ownership: editorMcpOwnership,
-			bridge: mcpRequestBridge,
-			setContextFn: (client, projectId) => {
-				contextClient = client;
-				editorMcpOwnership.setProjectContextFn(projectId);
-				mcpRequestBridge.setOwnerFn(client, projectId);
+		localEditor: {
+			mcpFetchFn,
+			mcpBackend: {
+				ownership: editorMcpOwnership,
+				bridge: mcpRequestBridge,
+				setContextFn: (client, projectId) => {
+					contextClient = client;
+					editorMcpOwnership.setProjectContextFn(projectId);
+					mcpRequestBridge.setOwnerFn(client, projectId);
+				},
+				clearContextFn,
 			},
-			clearContextFn,
 		},
 	});
 	const uninstallApplicationApiHandlerFn = yield* installApplicationApiHandlerFx({

@@ -6,10 +6,12 @@ import { BackendConnection } from "~/backend-connection/service/BackendConnectio
 import { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import { EditorMcpCommandResultSchema } from "~/authoring-mcp/schema/EditorMcpCommandResultSchema";
 
-export const createHttpEditorMcpFx = Effect.fn("createHttpEditorMcpFx")(function* () {
+export const createHttpEditorMcpFx = Effect.fn("createHttpEditorMcpFx")(function* (
+	events: BackendConnection.LocalEvents,
+) {
 	const connection = yield* BackendConnection;
 	const api = hc<EditorMcpApi>(`${connection.baseUrl}/editor-mcp`, {
-		fetch: connection.fetchFn,
+		fetch: events.fetchFn,
 	});
 	const writes = yield* Semaphore.make(1);
 	const runPromiseFn = yield* FiberSet.makeRuntimePromise<never>();
@@ -19,7 +21,7 @@ export const createHttpEditorMcpFx = Effect.fn("createHttpEditorMcpFx")(function
 		projectId: undefined,
 	};
 	const publishContextFx = (intent: typeof desired, clearedProjectId?: string) =>
-		connection.readyFx.pipe(
+		events.readyFx.pipe(
 			Effect.andThen(
 				writes.withPermits(1)(
 					Effect.uninterruptible(
@@ -55,7 +57,7 @@ export const createHttpEditorMcpFx = Effect.fn("createHttpEditorMcpFx")(function
 		});
 	yield* Effect.acquireRelease(
 		Effect.sync(() =>
-			connection.subscribeFn((event) => {
+			events.subscribeFn((event) => {
 				if (event.type === "reconnected" && desired.projectId !== undefined)
 					void runPromiseFn(publishContextFx(desired)).catch((cause) =>
 						console.warn("Serakki could not restore the Editor context.", cause),
@@ -65,7 +67,7 @@ export const createHttpEditorMcpFx = Effect.fn("createHttpEditorMcpFx")(function
 		(unsubscribeFn) => Effect.sync(unsubscribeFn),
 	);
 	return {
-		readOverviewFx: connection.readyFx.pipe(
+		readOverviewFx: events.readyFx.pipe(
 			Effect.andThen(
 				Effect.tryPromise(async () =>
 					EditorMcpOverviewSchema.parse(await parseResponse(api.overview.$get())),
@@ -73,7 +75,7 @@ export const createHttpEditorMcpFx = Effect.fn("createHttpEditorMcpFx")(function
 			),
 		),
 		configureFx: (configuration) =>
-			connection.readyFx.pipe(
+			events.readyFx.pipe(
 				Effect.andThen(
 					Effect.tryPromise(async () =>
 						EditorMcpOverviewSchema.parse(
@@ -87,7 +89,7 @@ export const createHttpEditorMcpFx = Effect.fn("createHttpEditorMcpFx")(function
 				),
 			),
 		executeCommandFx: (command) =>
-			connection.readyFx.pipe(
+			events.readyFx.pipe(
 				Effect.andThen(
 					Effect.tryPromise(async () =>
 						EditorMcpCommandResultSchema.parse(
@@ -112,7 +114,7 @@ export const createHttpEditorMcpFx = Effect.fn("createHttpEditorMcpFx")(function
 		subscribeOverviewFx: (listenerFn) =>
 			Effect.acquireRelease(
 				Effect.sync(() =>
-					connection.subscribeFn((event) => {
+					events.subscribeFn((event) => {
 						if (event.type === "mcp-overview-changed") listenerFn(event.overview);
 					}),
 				),

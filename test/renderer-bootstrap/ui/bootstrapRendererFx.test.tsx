@@ -64,7 +64,7 @@ const runBootstrapFx = () =>
 				clientId: crypto.randomUUID(),
 				fetchFn: fetch,
 				readyFx: Effect.void,
-				subscribeFn: () => () => undefined,
+				subscribeSessionReplacedFn: () => () => undefined,
 			}),
 			Effect.provideService(AtomRegistry.AtomRegistry, RendererAtomRegistry),
 			Effect.provideService(

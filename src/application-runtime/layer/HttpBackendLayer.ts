@@ -41,10 +41,11 @@ import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngi
 import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
-/** Desktop and browser select these exact data capabilities over one HTTP/SSE connection. */
+/** Desktop and browser share finite HTTP data capabilities; only a local event port enables desktop integrations. */
 export const HttpBackendLayer = Layer.unwrap(
 	Effect.gen(function* () {
 		const connection = yield* BackendConnection;
+		const events = connection.localEvents;
 		const dataLayer = Layer.mergeAll(
 			Layer.effect(GameDirectoryStorage, createHttpGameDirectoryStorageFx(connection)),
 			Layer.effect(GameSaveStorage, createHttpGameSaveStorageFx(connection)),
@@ -68,8 +69,15 @@ export const HttpBackendLayer = Layer.unwrap(
 			Layer.effect(EditorProjectDirectories, createHttpEditorProjectDirectoriesFx),
 			Layer.effect(EditorBuildRepository, createHttpEditorBuildRepositoryFx),
 			Layer.effect(EditorResourceFiles, createHttpEditorResourceFilesFx),
-			Layer.effect(EditorResourceOptimization, createHttpEditorResourceOptimizationFx),
-			Layer.effect(EditorMcp, createHttpEditorMcpFx()),
+			events === undefined
+				? Layer.empty
+				: Layer.mergeAll(
+						Layer.effect(
+							EditorResourceOptimization,
+							createHttpEditorResourceOptimizationFx(events),
+						),
+						Layer.effect(EditorMcp, createHttpEditorMcpFx(events)),
+					),
 		).pipe(Layer.provideMerge(EditorLayer), Layer.provideMerge(dataLayer));
 		const installedFactoryLayer = Layer.effect(
 			InstalledGameFactory,

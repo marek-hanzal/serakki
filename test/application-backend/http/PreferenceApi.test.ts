@@ -51,7 +51,7 @@ it("uses the same HTTP preference capabilities from an independent browser API o
 			baseUrl: "https://data.serakki.test/api",
 			clientId: "browser",
 			readyFx: Effect.void,
-			subscribeFn: () => () => {},
+			subscribeSessionReplacedFn: () => () => {},
 			fetchFn: (input: string | URL | Request, init?: RequestInit) =>
 				Promise.resolve(app.fetch(new Request(input, init))),
 		};

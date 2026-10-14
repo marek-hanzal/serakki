@@ -3,20 +3,23 @@ import { EventSource } from "eventsource";
 import { BackendEventSchema } from "~/application-backend/schema/BackendEventSchema";
 import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
 
-/** One scoped SSE subscription and ordinary fetch requests share the selected API origin. */
+/** Finite HTTP owns the session; desktop may additionally acquire a local event channel. */
 export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(function* ({
 	baseUrl,
 	clientId = crypto.randomUUID(),
 	fetchFn = fetch,
 	bindClientFn,
+	localEvents = false,
 }: {
 	readonly baseUrl: string;
 	readonly clientId?: string;
 	readonly fetchFn?: typeof fetch;
 	readonly bindClientFn?: (clientId: string) => Promise<void>;
+	readonly localEvents?: boolean;
 }) {
-	const ready = yield* Deferred.make<void, unknown>();
-	const listeners = new Set<(event: BackendEventSchema.Type) => void>();
+	const eventReady = yield* Deferred.make<void, unknown>();
+	const listeners = new Set<() => void>();
+	const eventListeners = new Set<(event: BackendEventSchema.Type) => void>();
 	let generation: string | undefined;
 	let connected = false;
 	let closed = false;
@@ -29,20 +32,20 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 		closed = true;
 		generation = undefined;
 		source?.close();
-		Effect.runSync(Deferred.fail(ready, replacedError));
-		for (const listenerFn of listeners)
+		Effect.runSync(Deferred.fail(eventReady, replacedError));
+		for (const listenerFn of listeners) listenerFn();
+		listeners.clear();
+		for (const listenerFn of eventListeners)
 			listenerFn({
 				type: "session-replaced",
 			});
-		listeners.clear();
+		eventListeners.clear();
 	};
-	const requestFn: typeof fetch = async (input, init) => {
+	const sendFn: typeof fetch = async (input, init) => {
 		if (closed) throw new Error("The backend connection is closed.");
-		const sentGeneration = generation;
 		const headers = new Headers(input instanceof Request ? input.headers : undefined);
 		new Headers(init?.headers).forEach((value, key) => headers.set(key, value));
 		headers.set("x-serakki-client", clientId);
-		if (generation !== undefined) headers.set("x-serakki-generation", generation);
 		const response = await fetchFn(input, {
 			...init,
 			headers,
@@ -52,11 +55,13 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 			replaceSessionFn();
 			throw replacedError;
 		}
-		const url = input instanceof Request ? input.url : String(input);
-		if (url === `${baseUrl}/events`) return response;
-		// Data responses are finite JSON or opaque save bytes. Media and SSE keep their own streaming path.
+		return response;
+	};
+	const requestFn: typeof fetch = async (input, init) => {
+		const response = await sendFn(input, init);
+		// Consume finite responses before publication; retirement also rejects a delayed response body.
 		const body = await response.arrayBuffer();
-		if (closed || generation !== sentGeneration)
+		if (closed)
 			throw new Error(
 				"The backend connection changed before this request settled. Reread current state before retrying.",
 			);
@@ -75,6 +80,23 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 			},
 		);
 	};
+	const eventRequestFn: typeof fetch = async (input, init) => {
+		const sentGeneration = generation;
+		if (sentGeneration === undefined)
+			throw new Error("The local event channel is disconnected.");
+		const headers = new Headers(input instanceof Request ? input.headers : undefined);
+		new Headers(init?.headers).forEach((value, key) => headers.set(key, value));
+		headers.set("x-serakki-generation", sentGeneration);
+		const response = await requestFn(input, {
+			...init,
+			headers,
+		});
+		if (generation !== sentGeneration)
+			throw new Error(
+				"The backend connection changed before this request settled. Reread current state before retrying.",
+			);
+		return response;
+	};
 	// Opening can claim the server session before a response or SSE connection exists.
 	yield* Effect.addFinalizer(() =>
 		Effect.promise(async () => {
@@ -87,7 +109,11 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 			closed = true;
 			generation = undefined;
 			source?.close();
+			Effect.runSync(
+				Deferred.fail(eventReady, new Error("The backend connection is closed.")),
+			);
 			listeners.clear();
+			eventListeners.clear();
 			await closing;
 		}),
 	);
@@ -101,66 +127,81 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 		if (!response.ok) throw new Error("The backend session could not be opened.");
 	}).pipe(Effect.forkScoped);
 	yield* Fiber.join(opening).pipe(Effect.onInterrupt(() => Fiber.interrupt(opening)));
-	yield* Effect.sync(() => {
-		const eventSource = new EventSource(`${baseUrl}/events`, {
-			fetch: requestFn,
-			withCredentials: true,
+	if (localEvents)
+		yield* Effect.sync(() => {
+			const eventSource = new EventSource(`${baseUrl}/events`, {
+				fetch: sendFn,
+				withCredentials: true,
+			});
+			source = eventSource;
+			eventSource.onmessage = (message) => {
+				if (closed) return;
+				let candidate: unknown;
+				try {
+					candidate = JSON.parse(message.data);
+				} catch {
+					return;
+				}
+				const parsed = BackendEventSchema.safeParse(candidate);
+				if (!parsed.success) return;
+				const event = parsed.data;
+				if (event.type === "session-replaced") {
+					replaceSessionFn();
+					return;
+				}
+				if (event.type === "connected") {
+					generation = event.generation;
+					Effect.runSync(Deferred.succeed(eventReady, undefined));
+					if (connected)
+						for (const listenerFn of eventListeners)
+							listenerFn({
+								type: "reconnected",
+							});
+					connected = true;
+				}
+				for (const listenerFn of eventListeners) listenerFn(event);
+			};
+			eventSource.onerror = (error) => {
+				if (closed) return;
+				if (error.code === 410) {
+					replaceSessionFn();
+					return;
+				}
+				generation = undefined;
+				for (const listenerFn of eventListeners)
+					listenerFn({
+						type: "disconnected",
+					});
+				if (eventSource.readyState === EventSource.CLOSED)
+					Effect.runSync(Deferred.fail(eventReady, error));
+			};
 		});
-		source = eventSource;
-		eventSource.onmessage = (message) => {
-			if (closed) return;
-			let candidate: unknown;
-			try {
-				candidate = JSON.parse(message.data);
-			} catch {
-				return;
-			}
-			const parsed = BackendEventSchema.safeParse(candidate);
-			if (!parsed.success) return;
-			const event = parsed.data;
-			if (event.type === "session-replaced") {
-				replaceSessionFn();
-				return;
-			}
-			if (event.type === "connected") {
-				generation = event.generation;
-				Effect.runSync(Deferred.succeed(ready, undefined));
-				if (connected)
-					for (const listenerFn of listeners)
-						listenerFn({
-							type: "reconnected",
-						});
-				connected = true;
-			}
-			for (const listenerFn of listeners) listenerFn(event);
-		};
-		eventSource.onerror = (error) => {
-			if (closed) return;
-			if (error.code === 410) {
-				replaceSessionFn();
-				return;
-			}
-			generation = undefined;
-			for (const listenerFn of listeners)
-				listenerFn({
-					type: "disconnected",
-				});
-			if (eventSource.readyState === EventSource.CLOSED)
-				Effect.runSync(Deferred.fail(ready, error));
-		};
+	const readyFx = Effect.suspend(() => {
+		if (replaced) return Effect.fail(replacedError);
+		if (closed) return Effect.fail(new Error("The backend connection is closed."));
+		return Effect.void;
 	});
 	return {
 		baseUrl,
 		clientId,
 		fetchFn: requestFn,
-		readyFx: Effect.suspend(() =>
-			replaced ? Effect.fail(replacedError) : Deferred.await(ready),
-		),
-		subscribeFn: (listenerFn) => {
+		readyFx,
+		...(localEvents
+			? {
+					localEvents: {
+						fetchFn: eventRequestFn,
+						readyFx: readyFx.pipe(Effect.andThen(Deferred.await(eventReady))),
+						subscribeFn: (listenerFn: (event: BackendEventSchema.Type) => void) => {
+							if (closed) return () => {};
+							eventListeners.add(listenerFn);
+							return () => eventListeners.delete(listenerFn);
+						},
+					},
+				}
+			: {}),
+		subscribeSessionReplacedFn: (listenerFn) => {
 			if (replaced) {
-				listenerFn({
-					type: "session-replaced",
-				});
+				listenerFn();
 				return () => {};
 			}
 			listeners.add(listenerFn);

@@ -9,6 +9,7 @@ import type { ServerOwnership } from "~/authoring-mcp/http/createEditorMcpOwners
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { BackendClients } from "~/application-backend/service/BackendClients";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import type { EditorMcpApi } from "~/authoring-mcp/http/EditorMcpApi";
 import type { ProjectApi } from "~/project-authoring/http/ProjectApi";
 
 /** Unused capabilities fail if a request escapes its tested backend boundary. */
@@ -18,6 +19,9 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 		editorProjects: EditorProjectServiceOwnership,
 		provided: {
 			readonly clients?: BackendClients;
+			readonly localEvents?: boolean;
+			readonly mcpBackend?: Partial<EditorMcpApi.Backend>;
+			readonly readGameFn?: (packageId: string, clientId: string | undefined) => void;
 			readonly saves?: GameSaveStorage;
 			readonly projectBackend?: Partial<ProjectApi.Backend>;
 			readonly releaseClientFn?: (id: string) => Promise<void>;
@@ -36,13 +40,17 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 			clients,
 			editorProjects,
 			runPromiseFn,
-			mcpFetchFn: toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
-				if (!ownership.handleRequestFn(request, response)) response.writeHead(404).end();
-			}),
+
 			releaseClientFn: provided.releaseClientFn ?? (async () => {}),
 			games: {
 				listFx: unusedFx,
-				readFx: () => unusedFx,
+				readFx: (packageId, clientId) =>
+					provided.readGameFn === undefined
+						? unusedFx
+						: Effect.sync(() => {
+								provided.readGameFn?.(packageId, clientId);
+								return [];
+							}),
 				importFx: () => unusedFx,
 				removeFx: () => unusedFx,
 				releaseResourcesFx: () => unusedFx,
@@ -95,12 +103,24 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 				publishOptimizationProgressFn: () => {},
 				...provided.projectBackend,
 			},
-			mcpBackend: {
-				ownership,
-				bridge,
-				setContextFn: () => {},
-				clearContextFn: () => {},
-			},
+			localEditor:
+				provided.localEvents === false
+					? undefined
+					: {
+							mcpFetchFn: toFetchHandler(
+								(request: IncomingMessage, response: ServerResponse) => {
+									if (!ownership.handleRequestFn(request, response))
+										response.writeHead(404).end();
+								},
+							),
+							mcpBackend: {
+								ownership,
+								bridge,
+								setContextFn: () => {},
+								clearContextFn: () => {},
+								...provided.mcpBackend,
+							},
+						},
 		});
 	},
 );

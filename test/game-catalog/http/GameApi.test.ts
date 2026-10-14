@@ -58,7 +58,7 @@ it("captures exact game identity and resources for the requesting HTTP client an
 		baseUrl: "http://localhost/api",
 		clientId,
 		readyFx: Effect.void,
-		subscribeFn: () => () => {},
+		subscribeSessionReplacedFn: () => () => {},
 		fetchFn: (input, init) => {
 			const headers = new Headers(init?.headers);
 			headers.set("X-Serakki-Client", clientId);

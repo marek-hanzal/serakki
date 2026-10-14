@@ -86,11 +86,7 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 				);
 		};
 		yield* Effect.acquireRelease(
-			Effect.sync(() =>
-				connection.subscribeFn((event) => {
-					if (event.type === "session-replaced") onSessionReplacedFn();
-				}),
-			),
+			Effect.sync(() => connection.subscribeSessionReplacedFn(onSessionReplacedFn)),
 			(unsubscribeFn) => Effect.sync(unsubscribeFn),
 		);
 
@@ -128,39 +124,44 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 				const router = yield* createSerakkiRouterFx({
 					rendererRuntime: RendererRuntime,
 				});
-				const boardOwner = yield* Effect.sync(() =>
-					RendererRuntime.runSync(EditorBoardGameResource),
-				);
-				// Register after router creation in the host Scope: backend producers stop before Board disposal.
-				yield* Effect.acquireRelease(
-					createClientEditorMcpRequestBridgeFx({
-						api: yield* createHttpEditorMcpRequestTransportFx(),
-						owner: boardOwner,
-						router,
-						unsavedChanges: RendererRuntime.runSync(EditorUnsavedChanges),
-						writeAdmission: RendererRuntime.runSync(ProjectWriteAdmission),
-						refreshProjectFn: (projectId, options) =>
-							RendererRuntime.runPromise(
-								refreshEditorProjectFx({
-									projectId,
-									allowProjectIdChange: false,
-									isNavigationPendingFn: () => router.state.status === "pending",
-								}).pipe(
-									Effect.map((fresh) => ({
-										status: "refreshed" as const,
-										projectId: fresh.projectId,
-										revision: fresh.revision,
-										itemCount: fresh.config.itemById.size,
-										resourceCount: fresh.resources.length,
-									})),
-								),
-								options,
+				if (connection.localEvents !== undefined) {
+					const boardOwner = yield* Effect.sync(() =>
+						RendererRuntime.runSync(EditorBoardGameResource),
+					);
+					// Register after router creation in the host Scope: backend producers stop before Board disposal.
+					yield* Effect.acquireRelease(
+						createClientEditorMcpRequestBridgeFx({
+							api: yield* createHttpEditorMcpRequestTransportFx(
+								connection.localEvents,
 							),
-						runEffectFn: (effect, options) =>
-							RendererRuntime.runPromise(effect, options),
-					}),
-					(bridge) => bridge.shutdownFx,
-				);
+							owner: boardOwner,
+							router,
+							unsavedChanges: RendererRuntime.runSync(EditorUnsavedChanges),
+							writeAdmission: RendererRuntime.runSync(ProjectWriteAdmission),
+							refreshProjectFn: (projectId, options) =>
+								RendererRuntime.runPromise(
+									refreshEditorProjectFx({
+										projectId,
+										allowProjectIdChange: false,
+										isNavigationPendingFn: () =>
+											router.state.status === "pending",
+									}).pipe(
+										Effect.map((fresh) => ({
+											status: "refreshed" as const,
+											projectId: fresh.projectId,
+											revision: fresh.revision,
+											itemCount: fresh.config.itemById.size,
+											resourceCount: fresh.resources.length,
+										})),
+									),
+									options,
+								),
+							runEffectFn: (effect, options) =>
+								RendererRuntime.runPromise(effect, options),
+						}),
+						(bridge) => bridge.shutdownFx,
+					);
+				}
 				if (native !== undefined)
 					yield* bootstrapRendererControlledCloseFx({
 						lifecycle: native.lifecycle,

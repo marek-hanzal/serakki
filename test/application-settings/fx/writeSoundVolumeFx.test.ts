@@ -16,7 +16,7 @@ const createPreferencesFx = (
 		baseUrl: "https://data.serakki.test/api",
 		clientId: "browser",
 		readyFx: Effect.void,
-		subscribeFn: () => () => {},
+		subscribeSessionReplacedFn: () => () => {},
 		fetchFn: async (input, init) => {
 			const request = new Request(input, init);
 			const api = getApiFn();

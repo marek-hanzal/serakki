@@ -14,7 +14,7 @@ const connectionFn = (fetchFn: typeof fetch): BackendConnection => ({
 	baseUrl: "https://data.serakki.test/api",
 	clientId: "browser",
 	readyFx: Effect.void,
-	subscribeFn: () => () => {},
+	subscribeSessionReplacedFn: () => () => {},
 	fetchFn,
 });
 const diagnostic = {

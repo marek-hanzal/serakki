@@ -6,21 +6,21 @@ import { BackendConnection } from "~/backend-connection/service/BackendConnectio
 
 export const createHttpEditorMcpRequestTransportFx = Effect.fn(
 	"createHttpEditorMcpRequestTransportFx",
-)(function* () {
+)(function* (events: BackendConnection.LocalEvents) {
 	const connection = yield* BackendConnection;
 	const api = hc<EditorMcpApi>(`${connection.baseUrl}/editor-mcp`, {
-		fetch: connection.fetchFn,
+		fetch: events.fetchFn,
 	});
 	const activeIds = new Set<string>();
 	return {
 		onRequestFn: (listenerFn) =>
-			connection.subscribeFn((event) => {
+			events.subscribeFn((event) => {
 				if (event.type !== "mcp-request") return;
 				activeIds.add(event.request.id);
 				listenerFn(event.request);
 			}),
 		onRequestCancelFn: (listenerFn) =>
-			connection.subscribeFn((event) => {
+			events.subscribeFn((event) => {
 				if (event.type === "mcp-cancel") listenerFn(event.id);
 				if (event.type === "disconnected") {
 					for (const id of activeIds) listenerFn(id);

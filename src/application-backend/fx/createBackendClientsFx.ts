@@ -83,6 +83,14 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 							}),
 						),
 			),
+		retireFx: (id, releaseFx) =>
+			Effect.suspend(() => {
+				// Termination cannot wait behind unadmitted requests; already accepted work keeps its permit.
+				if (activeId === id) activeId = undefined;
+				const client = clients.get(id);
+				if (client !== undefined) disconnectFn(client);
+				return operations.withPermits(1)(releaseFx(id));
+			}),
 		withActiveFx: (client, operation) => admitFx(client.id, operation, client),
 		withActiveIdFx: (id, operation) => admitFx(id, operation),
 		connectFn: (id) => {

@@ -46,7 +46,7 @@ it.effect(
 				baseUrl: "https://data.serakki.test/api",
 				clientId: "browser",
 				readyFx: Effect.void,
-				subscribeFn: () => () => {},
+				subscribeSessionReplacedFn: () => () => {},
 				fetchFn,
 			}).pipe(Effect.provideService(Scope.Scope, scope));
 			const ordinary = {
@@ -126,7 +126,7 @@ it.effect(
 					baseUrl: "https://data.serakki.test/api",
 					clientId: "browser",
 					readyFx: Effect.void,
-					subscribeFn: () => () => {},
+					subscribeSessionReplacedFn: () => () => {},
 					fetchFn,
 				});
 				const config = prepareGameConfigFn(startTestConfig);

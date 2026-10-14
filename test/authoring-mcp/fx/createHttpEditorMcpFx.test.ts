@@ -22,16 +22,20 @@ it("late set response cannot restore a cleared or subsequently opened project on
 	};
 	try {
 		const mcp = await Effect.runPromise(
-			createHttpEditorMcpFx().pipe(
+			createHttpEditorMcpFx({
+				readyFx: Effect.void,
+				fetchFn,
+				subscribeFn: (listenerFn) => {
+					listeners.add(listenerFn);
+					return () => listeners.delete(listenerFn);
+				},
+			}).pipe(
 				Effect.provideService(BackendConnection, {
 					baseUrl: "https://data.serakki.test/api",
 					clientId: crypto.randomUUID(),
 					fetchFn,
 					readyFx: Effect.void,
-					subscribeFn: (listenerFn) => {
-						listeners.add(listenerFn);
-						return () => listeners.delete(listenerFn);
-					},
+					subscribeSessionReplacedFn: () => () => {},
 				}),
 				Scope.provide(scope),
 			),

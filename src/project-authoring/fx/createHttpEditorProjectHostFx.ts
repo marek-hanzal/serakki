@@ -24,9 +24,10 @@ const serviceStatusSchema = z.discriminatedUnion("type", [
 		.strict(),
 ]);
 
-/** Binds project readiness and invalidation to the selected HTTP/SSE backend. */
+/** Binds project readiness and invalidation to the selected HTTP backend and optional local invalidations. */
 export const createHttpEditorProjectHostFx = Effect.gen(function* () {
 	const connection = yield* BackendConnection;
+	const events = connection.localEvents;
 	const client = hc<ProjectApi>(`${connection.baseUrl}/projects`, {
 		fetch: connection.fetchFn,
 	});
@@ -86,23 +87,34 @@ export const createHttpEditorProjectHostFx = Effect.gen(function* () {
 				requestMessage: "The editor project refresh request failed.",
 				responseMessage: "The editor project refresh response is invalid.",
 			}),
-		subscribeProjectChangesFx: (listenerFn, projectId) =>
-			Effect.acquireRelease(
-				Effect.try({
-					try: () =>
-						connection.subscribeFn((event) => {
-							if (event.type === "project-changed") listenerFn(event.projectId);
-							else if (event.type === "reconnected" && projectId !== undefined)
-								listenerFn(projectId);
-						}),
-					catch: (cause) =>
-						new EditorProjectHostError({
-							operation: "subscribe-project-changes",
-							message: "The editor project change subscription failed.",
-							cause,
-						}),
+		...(events === undefined
+			? {}
+			: {
+					subscribeProjectChangesFx: (
+						listenerFn: (projectId: string) => void,
+						projectId?: string,
+					) =>
+						Effect.acquireRelease(
+							Effect.try({
+								try: () =>
+									events.subscribeFn((event) => {
+										if (event.type === "project-changed")
+											listenerFn(event.projectId);
+										else if (
+											event.type === "reconnected" &&
+											projectId !== undefined
+										)
+											listenerFn(projectId);
+									}),
+								catch: (cause) =>
+									new EditorProjectHostError({
+										operation: "subscribe-project-changes",
+										message: "The editor project change subscription failed.",
+										cause,
+									}),
+							}),
+							(unsubscribeFn) => Effect.sync(unsubscribeFn),
+						).pipe(Effect.asVoid),
 				}),
-				(unsubscribeFn) => Effect.sync(unsubscribeFn),
-			).pipe(Effect.asVoid),
 	} satisfies EditorProjectHost.Service;
 });

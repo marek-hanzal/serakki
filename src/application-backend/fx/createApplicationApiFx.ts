@@ -35,14 +35,16 @@ export const createApplicationApiFx = Effect.fn("createApplicationApiFx")(functi
 	saves,
 	editorProjects,
 	projectBackend,
-	mcpBackend,
+	localEditor,
 	releaseClientFn,
 	runPromiseFn,
 	preferences,
 	diagnosticsBackend,
-	mcpFetchFn,
 }: {
-	readonly mcpFetchFn: (request: Request) => Response | Promise<Response>;
+	readonly localEditor?: {
+		readonly mcpFetchFn: (request: Request) => Response | Promise<Response>;
+		readonly mcpBackend: EditorMcpApi.Backend;
+	};
 	readonly clients: BackendClients;
 	readonly runPromiseFn: <A, E>(
 		operation: Effect.Effect<A, E, FileSystem.FileSystem | Path.Path>,
@@ -53,7 +55,6 @@ export const createApplicationApiFx = Effect.fn("createApplicationApiFx")(functi
 	readonly saves: SaveApiEnvironment["Variables"]["saves"];
 	readonly editorProjects: GameApiEnvironment["Variables"]["editorProjects"];
 	readonly projectBackend: ProjectApi.Backend;
-	readonly mcpBackend: EditorMcpApi.Backend;
 	readonly releaseClientFn: (clientId: string) => Promise<void>;
 }) {
 	const api = new Hono<Environment>();
@@ -66,7 +67,9 @@ export const createApplicationApiFx = Effect.fn("createApplicationApiFx")(functi
 		"/api/oauth/*",
 		"/.well-known/*",
 	])
-		api.all(path, (c) => mcpFetchFn(c.req.raw));
+		api.all(path, (c) =>
+			localEditor === undefined ? c.notFound() : localEditor.mcpFetchFn(c.req.raw),
+		);
 	api.onError((error, c) =>
 		error instanceof HTTPException
 			? error.getResponse()
@@ -115,35 +118,43 @@ export const createApplicationApiFx = Effect.fn("createApplicationApiFx")(functi
 		c.set("saves", saves);
 		c.set("editorProjects", editorProjects);
 		c.set("projectBackend", projectBackend);
-		c.set("mcpBackend", mcpBackend);
+		if (localEditor !== undefined) c.set("mcpBackend", localEditor.mcpBackend);
 		if (
 			c.req.path === "/api/events" ||
 			c.req.path === "/api/client/close" ||
 			c.req.path.startsWith("/api/media/")
 		)
 			return next();
+		const requiresEvents =
+			c.req.path.startsWith("/api/editor-mcp/") ||
+			c.req.path === "/api/projects/resources/optimize";
+		if (requiresEvents && localEditor === undefined) return c.notFound();
 		const id = c.req.header("x-serakki-client");
 		const generation = c.req.header("x-serakki-generation");
-		if (id !== undefined && !clients.isActiveFn(id)) throw replacedFn();
-		const client =
-			id === undefined || generation === undefined
-				? undefined
-				: clients.readFn(id, generation);
-		if (client === undefined)
+		if (id === undefined || !clients.isActiveFn(id)) throw replacedFn();
+		const client = generation === undefined ? undefined : clients.readFn(id, generation);
+		if (requiresEvents && client === undefined)
 			throw new HTTPException(409, {
 				message: "The backend connection changed. Reread current state before retrying.",
 			});
-		c.set("clientId", client.id);
-		c.set("clientGeneration", client.generation);
-		c.set("backendClient", client);
+		c.set("clientId", id);
+		c.set("clientGeneration", client?.generation);
 		c.set(
 			"isClientActiveFn",
-			() => clients.isActiveFn(client.id) && clients.readFn(client.id) === client,
+			() => clients.isActiveFn(id) && (!requiresEvents || clients.readFn(id) === client),
 		);
+		if (client !== undefined) {
+			c.set("backendClient", client);
+		}
 		const runClientPromiseFn = async <A, E>(
 			operation: Effect.Effect<A, E, FileSystem.FileSystem | Path.Path>,
 		) => {
-			const result = await runPromiseFn(clients.withActiveFx(client, operation));
+			// Body parsing precedes this admission. A takeover cannot race an accepted operation.
+			const result = await runPromiseFn(
+				requiresEvents && client !== undefined
+					? clients.withActiveFx(client, operation)
+					: clients.withActiveIdFx(id, operation),
+			);
 			if (result.type === "replaced") throw replacedFn();
 			if (result.type === "reconnected")
 				throw new HTTPException(409, {
@@ -159,36 +170,37 @@ export const createApplicationApiFx = Effect.fn("createApplicationApiFx")(functi
 		});
 		return next();
 	});
-	api.get("/api/events", (c) => {
-		const id = z.uuid().safeParse(c.req.header("x-serakki-client"));
-		if (!id.success) return c.text("Invalid client identity", 400);
-		if (!clients.isActiveFn(id.data)) throw replacedFn();
-		const client = clients.connectFn(id.data);
-		return streamSSE(
-			c,
-			async (stream) => {
-				stream.onAbort(() => clients.disconnectFn(client));
-				try {
-					await stream.writeSSE({
-						data: JSON.stringify({
-							type: "connected",
-							generation: client.generation,
-						}),
-					});
-					while (!stream.aborted) {
-						const event = await runPromiseFn(Queue.take(client.events));
+	if (localEditor !== undefined)
+		api.get("/api/events", (c) => {
+			const id = z.uuid().safeParse(c.req.header("x-serakki-client"));
+			if (!id.success) return c.text("Invalid client identity", 400);
+			if (!clients.isActiveFn(id.data)) throw replacedFn();
+			const client = clients.connectFn(id.data);
+			return streamSSE(
+				c,
+				async (stream) => {
+					stream.onAbort(() => clients.disconnectFn(client));
+					try {
 						await stream.writeSSE({
-							data: JSON.stringify(event),
+							data: JSON.stringify({
+								type: "connected",
+								generation: client.generation,
+							}),
 						});
-						if (event.type === "session-replaced") break;
+						while (!stream.aborted) {
+							const event = await runPromiseFn(Queue.take(client.events));
+							await stream.writeSSE({
+								data: JSON.stringify(event),
+							});
+							if (event.type === "session-replaced") break;
+						}
+					} finally {
+						clients.disconnectFn(client);
 					}
-				} finally {
-					clients.disconnectFn(client);
-				}
-			},
-			async () => {},
-		);
-	});
+				},
+				async () => {},
+			);
+		});
 	api.post("/api/client/close", async (c) => {
 		const id = z.uuid().safeParse(c.req.header("x-serakki-client"));
 		if (!id.success) return c.text("Invalid client identity", 400);
@@ -201,7 +213,7 @@ export const createApplicationApiFx = Effect.fn("createApplicationApiFx")(functi
 	api.route("/api", GameApi);
 	api.route("/api", SaveApi);
 	api.route("/api", ResourceApi);
-	api.route("/api/editor-mcp", EditorMcpApi);
+	if (localEditor !== undefined) api.route("/api/editor-mcp", EditorMcpApi);
 	api.route("/api", PreferenceApi);
 	api.route("/api", DiagnosticsApi);
 	return api;

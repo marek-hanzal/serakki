@@ -24,6 +24,7 @@ export const registerBackendClientIpcFx = Effect.fn("registerBackendClientIpcFx"
 				{
 					readonly id: string;
 					readonly releaseFn: () => void;
+					readonly unbindFn: () => void;
 				}
 			>();
 			ipcMain.handle(
@@ -36,7 +37,7 @@ export const registerBackendClientIpcFx = Effect.fn("registerBackendClientIpcFx"
 					const sender = event.sender;
 					const previous = bindings.get(sender);
 					if (previous?.id === id) return;
-					previous?.releaseFn();
+					previous?.unbindFn();
 					const onNavigationFn = (
 						_event: Electron.Event,
 						_url: string,
@@ -45,7 +46,7 @@ export const registerBackendClientIpcFx = Effect.fn("registerBackendClientIpcFx"
 					) => {
 						if (isMainFrame && !isInPlace) releaseFn();
 					};
-					const releaseFn = () => {
+					const releaseBindingFn = (retire: boolean) => {
 						if (bindings.get(sender)?.releaseFn !== releaseFn) return;
 						bindings.delete(sender);
 						sender.removeListener("destroyed", releaseFn);
@@ -53,16 +54,22 @@ export const registerBackendClientIpcFx = Effect.fn("registerBackendClientIpcFx"
 						sender.removeListener("did-start-navigation", onNavigationFn);
 						const client = clients.readFn(id);
 						if (client !== undefined) clients.disconnectFn(client);
-						void releaseClientFn(id).catch((cause) =>
+						const releaseFx = (clientId: string) =>
+							Effect.tryPromise(() => releaseClientFn(clientId));
+						void ElectronMainRuntime.runPromise(
+							retire ? clients.retireFx(id, releaseFx) : releaseFx(id),
+						).catch((cause) =>
 							console.error(
 								"Serakki could not release the renderer's resource grants.",
 								cause,
 							),
 						);
 					};
+					const releaseFn = () => releaseBindingFn(true);
 					bindings.set(sender, {
 						id,
 						releaseFn,
+						unbindFn: () => releaseBindingFn(false),
 					});
 					sender.once("destroyed", releaseFn);
 					sender.once("render-process-gone", releaseFn);

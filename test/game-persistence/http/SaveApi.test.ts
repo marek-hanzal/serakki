@@ -39,7 +39,7 @@ it("round-trips opaque save bytes and exact game identities without conflating m
 			baseUrl: "http://localhost/api",
 			clientId: "client",
 			readyFx: Effect.void,
-			subscribeFn: () => () => {},
+			subscribeSessionReplacedFn: () => () => {},
 			fetchFn: (input, init) => Promise.resolve(app.fetch(new Request(input, init))),
 		}),
 	);
@@ -100,7 +100,7 @@ it("uses the same browser HTTP save client for game bootstrap, manual save and v
 			baseUrl: "https://data.serakki.test/api",
 			clientId: "browser-client",
 			readyFx: Effect.void,
-			subscribeFn: () => () => {},
+			subscribeSessionReplacedFn: () => () => {},
 			fetchFn: (input, init) => Promise.resolve(app.fetch(new Request(input, init))),
 		}),
 	);

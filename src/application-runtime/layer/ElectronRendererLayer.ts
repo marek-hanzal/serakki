@@ -83,7 +83,10 @@ const NativeHostLayer = Layer.mergeAll(
 );
 const ConnectionLayer = Layer.effect(
 	BackendConnection,
-	createRendererBackendConnectionFx((clientId) => window.serakki.backend.bindClientFn(clientId)),
+	createRendererBackendConnectionFx(
+		(clientId) => window.serakki.backend.bindClientFn(clientId),
+		true,
+	),
 );
 
 /** Electron contributes OS capabilities; all client data operations use the shared HTTP Layer. */

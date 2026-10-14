@@ -68,6 +68,11 @@ export const createProjectApiFixtureFn = (unavailableMessage?: string) => {
 		clientId: "client-one",
 		readyFx: Effect.void,
 		fetchFn: vi.fn(async (input, init) => app.fetch(new Request(input, init))),
+		subscribeSessionReplacedFn: () => () => {},
+	};
+	const events: BackendConnection.LocalEvents = {
+		readyFx: Effect.void,
+		fetchFn: connection.fetchFn,
 		subscribeFn: vi.fn((listenerFn) => {
 			listeners.add(listenerFn);
 			return () => listeners.delete(listenerFn);
@@ -76,6 +81,7 @@ export const createProjectApiFixtureFn = (unavailableMessage?: string) => {
 	return {
 		backend,
 		connection,
+		events,
 		repository,
 		app,
 		emitFn: (event: BackendEventSchema.Type) => {

@@ -9,7 +9,7 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-it("rejects a delayed body from an old SSE generation while keeping the active app identity usable", async () => {
+it("accepts a finite save across local SSE reconnect and without any event channel", async () => {
 	const written = vi.fn();
 	const released = vi.fn(async (_id: string) => {});
 	const { api, clients } = await createSessionHarnessFn(
@@ -43,9 +43,10 @@ it("rejects a delayed body from an old SSE generation while keeping the active a
 		await input.reading;
 		clients.disconnectFn(oldClient);
 		const successor = clients.connectFn(id);
+		clients.disconnectFn(successor);
 		input.releaseFn();
-		expect((await pending).status).toBe(409);
-		expect(written).not.toHaveBeenCalled();
+		expect((await pending).status).toBe(200);
+		expect(written).toHaveBeenCalledTimes(1);
 		expect(clients.isActiveFn(id)).toBe(true);
 		expect(released).not.toHaveBeenCalled();
 		expect(
@@ -54,13 +55,12 @@ it("rejects a delayed body from an old SSE generation while keeping the active a
 					method: "POST",
 					headers: {
 						"x-serakki-client": id,
-						"x-serakki-generation": successor.generation,
 					},
 					body: "new save",
 				})
 			).status,
 		).toBe(200);
-		expect(written).toHaveBeenCalledTimes(1);
+		expect(written).toHaveBeenCalledTimes(2);
 	} finally {
 		clients.closeFn();
 	}

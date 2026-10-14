@@ -21,7 +21,7 @@ const BrowserHostLayer = Layer.mergeAll(
 );
 const ConnectionLayer = Layer.effect(BackendConnection, createRendererBackendConnectionFx());
 
-/** A regular browser uses the exact desktop data Layer and supplies only its own document capabilities. */
+/** Browser Studio shares finite HTTP data and supplies document capabilities without local MCP or optimization. */
 export const BrowserRendererLayer = HttpBackendLayer.pipe(
 	Layer.provideMerge(ConnectionLayer),
 	Layer.provideMerge(BrowserHostLayer),

@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import type { WebContents } from "electron";
-import { Effect } from "effect";
+import { Deferred, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
@@ -15,18 +15,30 @@ vi.mock("electron", () => ({
 }));
 import { registerBackendClientIpcFx } from "~electron/main/registerBackendClientIpcFx";
 
-afterEach(() => handlers.clear());
+import { cleanupMcpHarnesses } from "~test/authoring-mcp/http/support/createMcpHarness";
+import {
+	createSessionHarnessFn,
+	createDelayedBodyFn,
+	unusedSaves,
+} from "~test/application-backend/fx/createApplicationApiFx.test/createSessionHarnessFn";
+
+afterEach(async () => {
+	handlers.clear();
+	await cleanupMcpHarnesses();
+});
+
+const trustedRenderer: TrustedRenderer = {
+	rendererUrl: "http://127.0.0.1:1234",
+	isTrustedUrlFn: () => true,
+	isTrustedIpcSenderFn: () => true,
+	assertTrustedIpcSenderFx: () => Effect.void,
+	registerWindowFx: () => Effect.void,
+};
 
 it("rebinds native client lifetimes without letting death or stale callbacks release a successor or another renderer", async () => {
 	const clients = Effect.runSync(createBackendClientsFx());
 	const releaseClientFn = vi.fn(async () => {});
-	const trustedRenderer: TrustedRenderer = {
-		rendererUrl: "http://127.0.0.1:1234",
-		isTrustedUrlFn: () => true,
-		isTrustedIpcSenderFn: () => true,
-		assertTrustedIpcSenderFx: () => Effect.void,
-		registerWindowFx: () => Effect.void,
-	};
+
 	Effect.runSync(
 		registerBackendClientIpcFx({
 			clients,
@@ -127,6 +139,7 @@ it("rebinds native client lifetimes without letting death or stale callbacks rel
 	expect(sender.eventNames()).toEqual([]);
 	otherSender.emit("destroyed");
 	expect(clients.readFn(otherId)).toBeUndefined();
+	await vi.waitFor(() => expect(releaseClientFn).toHaveBeenCalledTimes(4));
 	expect(releaseClientFn.mock.calls).toEqual([
 		[
 			idA,
@@ -144,3 +157,116 @@ it("rebinds native client lifetimes without letting death or stale callbacks rel
 	expect(otherSender.eventNames()).toEqual([]);
 	clients.closeFn();
 });
+
+it.each([
+	"render-process-gone",
+	"destroyed",
+	"navigation",
+])(
+	"revokes finite HTTP admission on native %s while an accepted save settles",
+	async (termination) => {
+		const entered = Effect.runSync(Deferred.make<void>());
+		const finish = Effect.runSync(Deferred.make<void>());
+		const events: string[] = [];
+		const written: string[] = [];
+		const releaseClientFn = vi.fn(async () => {
+			events.push("released");
+		});
+		const { api, clients } = await createSessionHarnessFn(
+			{
+				...unusedSaves,
+				writeFx: (_key, bytes) =>
+					Effect.gen(function* () {
+						events.push("admitted");
+						yield* Deferred.succeed(entered, undefined);
+						yield* Deferred.await(finish);
+						written.push(new TextDecoder().decode(bytes));
+						events.push("committed");
+					}),
+			},
+			releaseClientFn,
+		);
+		Effect.runSync(
+			registerBackendClientIpcFx({
+				clients,
+				releaseClientFn,
+				trustedRenderer,
+			}),
+		);
+		const bindFn = handlers.get(SerakkiElectronApi.channels.backendClientBind);
+		if (bindFn === undefined) throw new Error("Missing native binding");
+		const sender = new EventEmitter();
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: This boundary uses only EventEmitter methods on native WebContents.
+		const nativeSender = sender as unknown as WebContents;
+		const id = crypto.randomUUID();
+		const headers = {
+			"x-serakki-client": id,
+		};
+		await bindFn(
+			{
+				sender: nativeSender,
+			},
+			id,
+		);
+		await api.request("/api/client/open", {
+			method: "POST",
+			headers,
+		});
+		const admit = vi.spyOn(clients, "withActiveIdFx");
+		const path = `http://localhost/api/saves/write?packageId=${encodeURIComponent(JSON.stringify("game"))}`;
+		const delayed = createDelayedBodyFn("late body");
+		try {
+			const accepted = api.request(path, {
+				method: "POST",
+				headers,
+				body: "accepted",
+			});
+			await Effect.runPromise(Deferred.await(entered));
+			const queued = api.request(path, {
+				method: "POST",
+				headers,
+				body: "queued",
+			});
+			await vi.waitFor(() => expect(admit).toHaveBeenCalledTimes(2));
+			const init = {
+				method: "POST",
+				headers,
+				body: delayed.body,
+				duplex: "half",
+			};
+			const late = api.fetch(new Request(path, init));
+			await delayed.reading;
+			if (termination === "navigation")
+				sender.emit("did-start-navigation", {}, "http://localhost/next", false, true);
+			else sender.emit(termination);
+			expect(clients.isActiveFn(id)).toBe(false);
+			expect(releaseClientFn).not.toHaveBeenCalled();
+			delayed.releaseFn();
+			Effect.runSync(Deferred.succeed(finish, undefined));
+			expect((await accepted).status).toBe(200);
+			expect((await queued).status).toBe(410);
+			expect((await late).status).toBe(410);
+			await vi.waitFor(() => expect(releaseClientFn).toHaveBeenCalledOnce());
+			expect(written).toEqual([
+				"accepted",
+			]);
+			expect(events).toEqual([
+				"admitted",
+				"committed",
+				"released",
+			]);
+			const successor = crypto.randomUUID();
+			await api.request("/api/client/open", {
+				method: "POST",
+				headers: {
+					"x-serakki-client": successor,
+				},
+			});
+			sender.emit("destroyed");
+			expect(clients.isActiveFn(successor)).toBe(true);
+		} finally {
+			Effect.runSync(Deferred.succeed(finish, undefined));
+			clients.closeFn();
+		}
+	},
+);

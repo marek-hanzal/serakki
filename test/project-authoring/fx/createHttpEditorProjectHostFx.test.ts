@@ -66,14 +66,17 @@ describe("createHttpEditorProjectHostFx", () => {
 		const listenerFn = vi.fn();
 		const host = Effect.runSync(
 			createHttpEditorProjectHostFx.pipe(
-				Effect.provideService(BackendConnection, fixture.connection),
+				Effect.provideService(BackendConnection, {
+					...fixture.connection,
+					localEvents: fixture.events,
+				}),
 			),
 		);
 		const scope = Effect.runSync(Scope.make());
 		Effect.runSync(
-			host
-				.subscribeProjectChangesFx(listenerFn, "deleted-project")
-				.pipe(Effect.provideService(Scope.Scope, scope)),
+			host.subscribeProjectChangesFx!(listenerFn, "deleted-project").pipe(
+				Effect.provideService(Scope.Scope, scope),
+			),
 		);
 		fixture.emitFn({
 			type: "project-changed",

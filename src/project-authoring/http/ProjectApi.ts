@@ -60,7 +60,7 @@ export namespace ProjectApi {
 		readonly Variables: {
 			readonly projectBackend: Backend;
 			readonly clientId: string;
-			readonly clientGeneration: string;
+			readonly clientGeneration: string | undefined;
 		};
 	}
 }
