@@ -15,15 +15,41 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 		}
 		Effect.runSync(Queue.shutdown(client.events));
 	};
+	const admitFx = <A, E, R>(
+		id: string,
+		operation: Effect.Effect<A, E, R>,
+		client?: BackendClient,
+	) =>
+		operations.withPermits(1)(
+			Effect.suspend((): Effect.Effect<BackendClients.Admission<A>, E, R> => {
+				if (activeId !== id)
+					return Effect.succeed({
+						type: "replaced",
+					});
+				if (client !== undefined && clients.get(id) !== client)
+					return Effect.succeed({
+						type: "reconnected",
+					});
+				return operation.pipe(
+					Effect.map(
+						(value): BackendClients.Admission<A> => ({
+							type: "accepted",
+							value,
+						}),
+					),
+				);
+			}),
+		);
 	const ownership: BackendClients = {
 		isActiveFn: (id) => activeId === id,
-		openFx: (id, releasePreviousFx) =>
+		openFx: (id, releasePreviousFx, signal) =>
 			operations.withPermits(1)(
 				Effect.gen(function* () {
-					if (activeId === id) return;
+					if (signal?.aborted) return false;
+					if (activeId === id) return true;
 					const previousId = activeId;
 					activeId = id;
-					if (previousId === undefined) return;
+					if (previousId === undefined) return true;
 					const previous = clients.get(previousId);
 					if (previous !== undefined) {
 						previous.sendFn({
@@ -34,40 +60,31 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 						// The old stream closes its own queue after writing this terminal notification.
 					}
 					yield* releasePreviousFx(previousId);
+					return true;
 				}),
 			),
 		closeActiveFx: (id, generation, releaseFx) =>
-			operations.withPermits(1)(
-				Effect.gen(function* () {
-					if (activeId !== id) return;
-					const client = clients.get(id);
-					if (client !== undefined && client.generation !== generation) return;
-					activeId = undefined;
-					if (client !== undefined) disconnectFn(client);
-					yield* releaseFx(id);
-				}),
-			),
-		withActiveFx: <A, E, R>(client: BackendClient, operation: Effect.Effect<A, E, R>) =>
-			operations.withPermits(1)(
-				Effect.suspend((): Effect.Effect<BackendClients.Admission<A>, E, R> => {
-					if (activeId !== client.id)
-						return Effect.succeed({
-							type: "replaced",
-						} as const);
-					if (clients.get(client.id) !== client)
-						return Effect.succeed({
-							type: "reconnected",
-						} as const);
-					return operation.pipe(
-						Effect.map(
-							(value): BackendClients.Admission<A> => ({
-								type: "accepted",
-								value,
+			Effect.suspend(() =>
+				activeId !== id
+					? Effect.void
+					: operations.withPermits(1)(
+							Effect.gen(function* () {
+								if (activeId !== id) return;
+								const client = clients.get(id);
+								if (
+									client !== undefined &&
+									generation !== undefined &&
+									client.generation !== generation
+								)
+									return;
+								activeId = undefined;
+								if (client !== undefined) disconnectFn(client);
+								yield* releaseFx(id);
 							}),
 						),
-					);
-				}),
 			),
+		withActiveFx: (client, operation) => admitFx(client.id, operation, client),
+		withActiveIdFx: (id, operation) => admitFx(id, operation),
 		connectFn: (id) => {
 			const previous = clients.get(id);
 			if (previous !== undefined) disconnectFn(previous);

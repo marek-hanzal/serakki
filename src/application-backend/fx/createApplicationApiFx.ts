@@ -96,7 +96,11 @@ export const createApplicationApiFx = Effect.fn("createApplicationApiFx")(functi
 	api.post("/api/client/open", async (c) => {
 		const id = z.uuid().safeParse(c.req.header("x-serakki-client"));
 		if (!id.success) return c.text("Invalid client identity", 400);
-		await runPromiseFn(clients.openFx(id.data, releaseFx));
+		const opened = await runPromiseFn(clients.openFx(id.data, releaseFx, c.req.raw.signal));
+		if (!opened)
+			return new Response(null, {
+				status: 499,
+			});
 		return c.json(null);
 	});
 	api.use("/api/*", async (c, next) => {

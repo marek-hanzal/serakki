@@ -1,4 +1,4 @@
-import { Deferred, Effect } from "effect";
+import { Deferred, Effect, Fiber } from "effect";
 import { EventSource } from "eventsource";
 import { BackendEventSchema } from "~/application-backend/schema/BackendEventSchema";
 import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
@@ -75,77 +75,80 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 			},
 		);
 	};
-	if (bindClientFn !== undefined) yield* Effect.tryPromise(() => bindClientFn(clientId));
-	// Opening belongs to this renderer UUID once; an SSE retry can only resume that same owner.
-	yield* Effect.tryPromise(async () => {
-		const response = await requestFn(`${baseUrl}/client/open`, {
-			method: "POST",
-		});
-		if (!response.ok) throw new Error("The backend session could not be opened.");
-	});
-	yield* Effect.acquireRelease(
-		Effect.sync(() => {
-			const eventSource = new EventSource(`${baseUrl}/events`, {
-				fetch: requestFn,
-				withCredentials: true,
-			});
-			source = eventSource;
-			eventSource.onmessage = (message) => {
-				if (closed) return;
-				let candidate: unknown;
-				try {
-					candidate = JSON.parse(message.data);
-				} catch {
-					return;
-				}
-				const parsed = BackendEventSchema.safeParse(candidate);
-				if (!parsed.success) return;
-				const event = parsed.data;
-				if (event.type === "session-replaced") {
-					replaceSessionFn();
-					return;
-				}
-				if (event.type === "connected") {
-					generation = event.generation;
-					Effect.runSync(Deferred.succeed(ready, undefined));
-					if (connected)
-						for (const listenerFn of listeners)
-							listenerFn({
-								type: "reconnected",
-							});
-					connected = true;
-				}
-				for (const listenerFn of listeners) listenerFn(event);
-			};
-			eventSource.onerror = (error) => {
-				if (closed) return;
-				if (error.code === 410) {
-					replaceSessionFn();
-					return;
-				}
-				generation = undefined;
-				for (const listenerFn of listeners)
-					listenerFn({
-						type: "disconnected",
-					});
-				if (eventSource.readyState === EventSource.CLOSED)
-					Effect.runSync(Deferred.fail(ready, error));
-			};
-			return eventSource;
-		}),
-		(source) =>
-			Effect.sync(() => {
-				if (!closed)
-					void requestFn(`${baseUrl}/client/close`, {
+	// Opening can claim the server session before a response or SSE connection exists.
+	yield* Effect.addFinalizer(() =>
+		Effect.promise(async () => {
+			const closing = closed
+				? undefined
+				: requestFn(`${baseUrl}/client/close`, {
 						method: "POST",
 						keepalive: true,
 					}).catch(() => undefined);
-				closed = true;
-				generation = undefined;
-				source.close();
-				listeners.clear();
-			}),
+			closed = true;
+			generation = undefined;
+			source?.close();
+			listeners.clear();
+			await closing;
+		}),
 	);
+	if (bindClientFn !== undefined) yield* Effect.tryPromise(() => bindClientFn(clientId));
+	// Opening belongs to this renderer UUID once; an SSE retry can only resume that same owner.
+	const opening = yield* Effect.tryPromise(async (signal) => {
+		const response = await requestFn(`${baseUrl}/client/open`, {
+			method: "POST",
+			signal,
+		});
+		if (!response.ok) throw new Error("The backend session could not be opened.");
+	}).pipe(Effect.forkScoped);
+	yield* Fiber.join(opening).pipe(Effect.onInterrupt(() => Fiber.interrupt(opening)));
+	yield* Effect.sync(() => {
+		const eventSource = new EventSource(`${baseUrl}/events`, {
+			fetch: requestFn,
+			withCredentials: true,
+		});
+		source = eventSource;
+		eventSource.onmessage = (message) => {
+			if (closed) return;
+			let candidate: unknown;
+			try {
+				candidate = JSON.parse(message.data);
+			} catch {
+				return;
+			}
+			const parsed = BackendEventSchema.safeParse(candidate);
+			if (!parsed.success) return;
+			const event = parsed.data;
+			if (event.type === "session-replaced") {
+				replaceSessionFn();
+				return;
+			}
+			if (event.type === "connected") {
+				generation = event.generation;
+				Effect.runSync(Deferred.succeed(ready, undefined));
+				if (connected)
+					for (const listenerFn of listeners)
+						listenerFn({
+							type: "reconnected",
+						});
+				connected = true;
+			}
+			for (const listenerFn of listeners) listenerFn(event);
+		};
+		eventSource.onerror = (error) => {
+			if (closed) return;
+			if (error.code === 410) {
+				replaceSessionFn();
+				return;
+			}
+			generation = undefined;
+			for (const listenerFn of listeners)
+				listenerFn({
+					type: "disconnected",
+				});
+			if (eventSource.readyState === EventSource.CLOSED)
+				Effect.runSync(Deferred.fail(ready, error));
+		};
+	});
 	return {
 		baseUrl,
 		clientId,

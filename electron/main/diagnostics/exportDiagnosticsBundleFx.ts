@@ -10,6 +10,7 @@ import type { DiagnosticLog } from "~/application-diagnostics/service/Diagnostic
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import type { FilesystemGameSaveFiles } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
+import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";
 
 export namespace exportDiagnosticsBundleFx {
 	export interface Display {
@@ -19,6 +20,7 @@ export namespace exportDiagnosticsBundleFx {
 	}
 
 	export interface Props {
+		readonly client: NativeClientAdmission;
 		readonly diagnostics: Pick<DiagnosticLog, "readLastGameFx" | "snapshotFx">;
 		readonly display: Display;
 		readonly saves: Pick<FilesystemGameSaveFiles, "snapshotFx">;
@@ -47,7 +49,7 @@ const zipFilesFx = (files: AsyncZippable) =>
 
 /** Zips the already support-safe diagnostics plus saves for the last played game. */
 export const exportDiagnosticsBundleFx = Effect.fn("exportDiagnosticsBundleFx")(
-	({ diagnostics, display, saves, window }: exportDiagnosticsBundleFx.Props) =>
+	({ client, diagnostics, display, saves, window }: exportDiagnosticsBundleFx.Props) =>
 		Effect.gen(function* () {
 			const exportedAt = new Date(yield* Clock.currentTimeMillis);
 			const selection = yield* Effect.promise(() =>
@@ -66,82 +68,90 @@ export const exportDiagnosticsBundleFx = Effect.fn("exportDiagnosticsBundleFx")(
 				}),
 			);
 			if (selection.canceled || selection.filePath === undefined) return false;
+			return yield* client.withActiveFx(
+				Effect.gen(function* () {
+					const [lastGame, diagnosticFiles] = yield* Effect.all(
+						[
+							diagnostics.readLastGameFx,
+							diagnostics.snapshotFx,
+						] as const,
+						{
+							concurrency: "unbounded",
+						},
+					);
+					const archive: AsyncZippable = Object.fromEntries(
+						diagnosticFiles.map((file) => [
+							`diagnostics/${file.name}`,
+							file.bytes,
+						]),
+					);
+					const saveFiles: Array<{
+						readonly path: string;
+						readonly savedAt: string;
+						readonly slot: string;
+					}> = [];
+					if (lastGame !== null) {
+						const directory = encodeGameProjectFileStemFn(lastGame.packageId);
+						for (const save of yield* saves.snapshotFx({
+							packageId: lastGame.packageId,
+						})) {
+							const path = `saves/${directory}/${save.slot}.serasave`;
+							archive[path] = save.bytes;
+							saveFiles.push({
+								path,
+								savedAt: new Date(save.savedAt).toISOString(),
+								slot: save.slot,
+							});
+						}
+					}
+					const manifest = {
+						exportedAt: exportedAt.toISOString(),
+						applicationVersion: SerakkiAppVersion,
+						system: {
+							platform: process.platform,
+							architecture: arch(),
+							release: release(),
+							display,
+						},
+						lastPlayed: lastGame,
+						saves: saveFiles,
+						directoryBytesIncluded: false,
+						files: [
+							...Object.keys(archive),
+							"manifest.json",
+						].sort(),
+					};
+					archive["manifest.json"] = encoder.encode(
+						`${JSON.stringify(manifest, null, 2)}\n`,
+					);
 
-			const [lastGame, diagnosticFiles] = yield* Effect.all(
-				[
-					diagnostics.readLastGameFx,
-					diagnostics.snapshotFx,
-				] as const,
-				{
-					concurrency: "unbounded",
-				},
-			);
-			const archive: AsyncZippable = Object.fromEntries(
-				diagnosticFiles.map((file) => [
-					`diagnostics/${file.name}`,
-					file.bytes,
-				]),
-			);
-			const saveFiles: Array<{
-				readonly path: string;
-				readonly savedAt: string;
-				readonly slot: string;
-			}> = [];
-			if (lastGame !== null) {
-				const directory = encodeGameProjectFileStemFn(lastGame.packageId);
-				for (const save of yield* saves.snapshotFx({
-					packageId: lastGame.packageId,
-				})) {
-					const path = `saves/${directory}/${save.slot}.serasave`;
-					archive[path] = save.bytes;
-					saveFiles.push({
-						path,
-						savedAt: new Date(save.savedAt).toISOString(),
-						slot: save.slot,
-					});
-				}
-			}
-			const manifest = {
-				exportedAt: exportedAt.toISOString(),
-				applicationVersion: SerakkiAppVersion,
-				system: {
-					platform: process.platform,
-					architecture: arch(),
-					release: release(),
-					display,
-				},
-				lastPlayed: lastGame,
-				saves: saveFiles,
-				directoryBytesIncluded: false,
-				files: [
-					...Object.keys(archive),
-					"manifest.json",
-				].sort(),
-			};
-			archive["manifest.json"] = encoder.encode(`${JSON.stringify(manifest, null, 2)}\n`);
-
-			const bytes = yield* zipFilesFx(archive);
-			const target = selection.filePath;
-			const pending = join(dirname(target), `.${basename(target)}.${randomUUID()}.pending`);
-			yield* Effect.tryPromise({
-				try: async () => {
-					await writeFile(pending, bytes);
-					await rename(pending, target);
-				},
-				catch: (cause) => cause,
-			}).pipe(
-				// Once native artifact writing starts, join publication before staging cleanup.
-				Effect.uninterruptible,
-				Effect.ensuring(
-					Effect.tryPromise({
-						try: () =>
-							rm(pending, {
-								force: true,
-							}),
+					const bytes = yield* zipFilesFx(archive);
+					const target = selection.filePath;
+					const pending = join(
+						dirname(target),
+						`.${basename(target)}.${randomUUID()}.pending`,
+					);
+					yield* Effect.tryPromise({
+						try: async () => {
+							await writeFile(pending, bytes);
+							await rename(pending, target);
+						},
 						catch: (cause) => cause,
-					}).pipe(Effect.ignore),
-				),
+					}).pipe(
+						// Once native artifact writing starts, join publication before staging cleanup.
+						Effect.uninterruptible,
+						Effect.ensuring(
+							Effect.tryPromise({
+								try: () =>
+									rm(pending, {
+										force: true,
+									}),
+								catch: (cause) => cause,
+							}).pipe(Effect.ignore),
+						),
+					);
+					return true;
+				}),
 			);
-			return true;
 		}),
 );

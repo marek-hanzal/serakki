@@ -1,9 +1,10 @@
-import { app, ipcMain, type IpcMainInvokeEvent } from "electron";
+import { app, ipcMain, type IpcMainInvokeEvent, type WebContents } from "electron";
 import { Effect } from "effect";
 
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { ElectronMainRuntime } from "../ElectronMainRuntime";
 import type { TrustedRenderer } from "../security/TrustedRenderer";
+import type { NativeClientAdmission } from "../security/NativeClientAdmission";
 import type { Completion } from "./createCompletionFx";
 import type { Installation } from "./createInstallationFx";
 
@@ -12,10 +13,12 @@ let registered = false;
 /** Registers CLI filesystem capabilities behind the trusted renderer boundary. */
 export const registerCliIpcFx = Effect.fn("registerCliIpcFx")(
 	({
+		captureClientFn,
 		completion,
 		installation,
 		trustedRenderer,
 	}: {
+		readonly captureClientFn: (sender: WebContents) => NativeClientAdmission;
 		readonly completion: Completion;
 		readonly installation: Installation;
 		readonly trustedRenderer: TrustedRenderer;
@@ -26,10 +29,14 @@ export const registerCliIpcFx = Effect.fn("registerCliIpcFx")(
 			const runAuthorizedFn = <Value, Error>(
 				event: IpcMainInvokeEvent,
 				operation: Effect.Effect<Value, Error, never>,
-			) =>
-				ElectronMainRuntime.runPromise(
-					trustedRenderer.assertTrustedIpcSenderFx(event).pipe(Effect.andThen(operation)),
+			) => {
+				const client = captureClientFn(event.sender);
+				return ElectronMainRuntime.runPromise(
+					trustedRenderer
+						.assertTrustedIpcSenderFx(event)
+						.pipe(Effect.andThen(client.withActiveFx(operation))),
 				);
+			};
 			const handlers = [
 				[
 					SerakkiElectronApi.channels.cliStatus,

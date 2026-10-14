@@ -91,6 +91,9 @@ export const createRegisteredIpcHarness = async () => {
 						),
 			});
 			return yield* registerSerakkiElectronIpcFx({
+				captureClientFn: () => ({
+					withActiveFx: (operation) => operation,
+				}),
 				saves: yield* createFilesystemGameSaveFilesFx({
 					root: userDataPaths.game.saves,
 				}),

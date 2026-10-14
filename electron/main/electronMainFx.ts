@@ -475,7 +475,13 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		launcherPath: packagedCliLauncherPath,
 		unavailableMessage: cliUnavailableMessage,
 	});
+	const nativeClients = yield* registerBackendClientIpcFx({
+		trustedRenderer,
+		clients,
+		releaseClientFn,
+	});
 	yield* registerSerakkiElectronIpcFx({
+		captureClientFn: nativeClients.captureFn,
 		trustedRenderer,
 		windowModeControllerOwnership,
 		windowPreferences,
@@ -483,19 +489,15 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		userDataPaths,
 		saves,
 	});
-	yield* registerBackendClientIpcFx({
-		trustedRenderer,
-		clients,
-		releaseClientFn,
-	});
-
 	yield* registerEditorProjectIpcFx({
+		captureClientFn: nativeClients.captureFn,
 		diagnostics,
 		trustedRenderer,
 		ownership: editorProjectServiceOwnership,
 		sourceTransfers,
 	});
 	yield* registerCliIpcFx({
+		captureClientFn: nativeClients.captureFn,
 		completion: cliCompletion,
 		installation: cliInstallation,
 		trustedRenderer,

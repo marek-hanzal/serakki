@@ -46,6 +46,9 @@ describe("importEditorJsonDirectoryFx", () => {
 
 		const project = await Effect.runPromise(
 			importEditorJsonDirectoryFx({
+				client: {
+					withActiveFx: (operation) => operation,
+				},
 				repository,
 				window,
 			}),
@@ -68,6 +71,9 @@ describe("importEditorJsonDirectoryFx", () => {
 		await expect(
 			Effect.runPromise(
 				importEditorJsonDirectoryFx({
+					client: {
+						withActiveFx: (operation) => operation,
+					},
 					repository,
 					window,
 				}),

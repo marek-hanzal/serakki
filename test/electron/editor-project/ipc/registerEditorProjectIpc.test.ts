@@ -121,6 +121,9 @@ const register = (
 ) =>
 	Effect.runSync(
 		registerEditorProjectIpcFx({
+			captureClientFn: () => ({
+				withActiveFx: (operation) => operation,
+			}),
 			diagnostics,
 			sourceTransfers: Effect.runSync(Semaphore.make(1)),
 			ownership,

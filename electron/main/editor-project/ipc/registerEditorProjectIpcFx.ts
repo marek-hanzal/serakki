@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent } from "electron";
+import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent, type WebContents } from "electron";
 import { Effect, FileSystem, type Semaphore } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 import { z } from "zod";
@@ -6,6 +6,7 @@ import { z } from "zod";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
 import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
+import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { executeEditorProjectRepositoryFx } from "~/project-authoring/fx/executeEditorProjectRepositoryFx";
 import { parseEditorProjectRequestFx } from "~/project-authoring/fx/parseEditorProjectRequestFx";
@@ -43,6 +44,7 @@ const readEditorWindowFx = (
 let registered = false;
 export namespace registerEditorProjectIpcFx {
 	export interface Props {
+		readonly captureClientFn: (sender: WebContents) => NativeClientAdmission;
 		readonly diagnostics: DiagnosticLog;
 		readonly trustedRenderer: TrustedRenderer;
 		readonly ownership: EditorProjectServiceOwnership;
@@ -53,6 +55,7 @@ export namespace registerEditorProjectIpcFx {
 /** IPC retains only native directory and dialog flows; project data uses the HTTP backend. */
 export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx")(
 	({
+		captureClientFn,
 		diagnostics,
 		trustedRenderer,
 		ownership,
@@ -66,39 +69,47 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 				runFx: (
 					event: IpcMainInvokeEvent,
 					candidate: unknown,
+					client: NativeClientAdmission,
 				) => Effect.Effect<Value, never, ChildProcessSpawner | FileSystem.FileSystem>,
 			) =>
-				ipcMain.handle(channel, (event, candidate) =>
-					ElectronMainRuntime.runPromise(
+				ipcMain.handle(channel, (event, candidate) => {
+					const client = captureClientFn(event.sender);
+					return ElectronMainRuntime.runPromise(
 						trustedRenderer
 							.assertTrustedIpcSenderFx(event)
-							.pipe(Effect.andThen(runFx(event, candidate))),
-					),
-				);
-			handleFn(SerakkiElectronApi.channels.editorProjectBuildSave, (event, candidate) =>
-				executeEditorProjectRepositoryFx(
-					"save-project-build",
-					ownership,
-					diagnostics,
-					Effect.all({
-						request: parseEditorProjectRequestFx(
-							"save-project-build",
-							readBuildSchema,
-							candidate,
-						),
-						window: readEditorWindowFx(event, "save-project-build"),
-					}),
-					(repository, { request, window }) =>
-						saveEditorProjectBuildFx({
-							repository,
-							request,
-							window,
+							.pipe(
+								Effect.andThen(client.withActiveFx(Effect.void)),
+								Effect.andThen(runFx(event, candidate, client)),
+							),
+					);
+				});
+			handleFn(
+				SerakkiElectronApi.channels.editorProjectBuildSave,
+				(event, candidate, client) =>
+					executeEditorProjectRepositoryFx(
+						"save-project-build",
+						ownership,
+						diagnostics,
+						Effect.all({
+							request: parseEditorProjectRequestFx(
+								"save-project-build",
+								readBuildSchema,
+								candidate,
+							),
+							window: readEditorWindowFx(event, "save-project-build"),
 						}),
-				),
+						(repository, { request, window }) =>
+							saveEditorProjectBuildFx({
+								client,
+								repository,
+								request,
+								window,
+							}),
+					),
 			);
 			handleFn(
 				SerakkiElectronApi.channels.editorProjectExportJsonDirectory,
-				(event, candidate) =>
+				(event, candidate, client) =>
 					executeEditorProjectRepositoryFx(
 						"export-json-directory",
 						ownership,
@@ -112,27 +123,30 @@ export const registerEditorProjectIpcFx = Effect.fn("registerEditorProjectIpcFx"
 							window: readEditorWindowFx(event, "export-json-directory"),
 						}),
 						(repository, { projectId, window }) =>
-							sourceTransfers.withPermits(1)(
-								exportEditorJsonDirectoryFx({
-									repository,
-									projectId,
-									window,
-								}),
-							),
+							exportEditorJsonDirectoryFx({
+								client,
+								sourceTransfers,
+								repository,
+								projectId,
+								window,
+							}),
 					),
 			);
-			handleFn(SerakkiElectronApi.channels.editorProjectImportJsonDirectory, (event) =>
-				executeEditorProjectRepositoryFx(
-					"import-json-directory",
-					ownership,
-					diagnostics,
-					readEditorWindowFx(event, "import-json-directory"),
-					(repository, window) =>
-						importEditorJsonDirectoryFx({
-							repository,
-							window,
-						}),
-				),
+			handleFn(
+				SerakkiElectronApi.channels.editorProjectImportJsonDirectory,
+				(event, _candidate, client) =>
+					executeEditorProjectRepositoryFx(
+						"import-json-directory",
+						ownership,
+						diagnostics,
+						readEditorWindowFx(event, "import-json-directory"),
+						(repository, window) =>
+							importEditorJsonDirectoryFx({
+								client,
+								repository,
+								window,
+							}),
+					),
 			);
 			handleFn(SerakkiElectronApi.channels.editorProjectOpenDirectory, (_event, candidate) =>
 				executeEditorProjectRepositoryFx(

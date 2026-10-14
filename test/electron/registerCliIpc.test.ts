@@ -95,6 +95,9 @@ describe("CLI installation IPC", () => {
 		};
 		Effect.runSync(
 			registerCliIpcFx({
+				captureClientFn: () => ({
+					withActiveFx: (operation) => operation,
+				}),
 				completion: cliCompletion,
 				installation: cliInstallation,
 				trustedRenderer,

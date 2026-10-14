@@ -4,9 +4,11 @@ import { Effect } from "effect";
 import type { ProjectDescriptor } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";
 
 export namespace importEditorJsonDirectoryFx {
 	export interface Props {
+		readonly client: NativeClientAdmission;
 		readonly repository: OwnedEditorProjectRepository;
 		readonly window: BrowserWindow;
 	}
@@ -14,7 +16,7 @@ export namespace importEditorJsonDirectoryFx {
 
 /** Opens one valid Editor project folder directly in its selected filesystem location. */
 export const importEditorJsonDirectoryFx = Effect.fn("importEditorJsonDirectoryFx")(
-	({ repository, window }: importEditorJsonDirectoryFx.Props) =>
+	({ client, repository, window }: importEditorJsonDirectoryFx.Props) =>
 		Effect.gen(function* () {
 			const selection = yield* Effect.tryPromise({
 				try: () =>
@@ -30,9 +32,11 @@ export const importEditorJsonDirectoryFx = Effect.fn("importEditorJsonDirectoryF
 			const root = selection.filePaths[0];
 			if (selection.canceled || root === undefined) return null;
 
-			const project = yield* repository.openProjectFx({
-				root,
-			});
+			const project = yield* client.withActiveFx(
+				repository.openProjectFx({
+					root,
+				}),
+			);
 			return {
 				projectId: project.projectId,
 				title: project.title,

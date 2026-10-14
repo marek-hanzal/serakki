@@ -15,7 +15,8 @@ export interface BackendClients {
 	readonly openFx: <E, R>(
 		id: string,
 		releasePreviousFx: (id: string) => Effect.Effect<void, E, R>,
-	) => Effect.Effect<void, E, R>;
+		signal?: AbortSignal,
+	) => Effect.Effect<boolean, E, R>;
 	readonly closeActiveFx: <E, R>(
 		id: string,
 		generation: string | undefined,
@@ -23,6 +24,10 @@ export interface BackendClients {
 	) => Effect.Effect<void, E, R>;
 	readonly withActiveFx: <A, E, R>(
 		client: BackendClient,
+		operation: Effect.Effect<A, E, R>,
+	) => Effect.Effect<BackendClients.Admission<A>, E, R>;
+	readonly withActiveIdFx: <A, E, R>(
+		id: string,
 		operation: Effect.Effect<A, E, R>,
 	) => Effect.Effect<BackendClients.Admission<A>, E, R>;
 	readonly connectFn: (id: string) => BackendClient;

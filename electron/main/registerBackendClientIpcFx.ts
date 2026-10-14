@@ -4,6 +4,7 @@ import { z } from "zod";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
 import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
+import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";
 import type { BackendClients } from "~/application-backend/service/BackendClients";
 
 /** Native process death ends the client lifetime; transient SSE reconnect only replaces its generation. */
@@ -68,5 +69,44 @@ export const registerBackendClientIpcFx = Effect.fn("registerBackendClientIpcFx"
 					sender.on("did-start-navigation", onNavigationFn);
 				},
 			);
+			return {
+				captureFn: (sender: WebContents): NativeClientAdmission => {
+					const binding = bindings.get(sender);
+					return {
+						withActiveFx: <A, E, R>(operation: Effect.Effect<A, E, R>) =>
+							Effect.suspend((): Effect.Effect<A, E | Error, R> => {
+								if (binding === undefined)
+									return Effect.fail(
+										new Error("The native application session is unavailable."),
+									);
+								return clients
+									.withActiveIdFx(
+										binding.id,
+										Effect.suspend(
+											(): Effect.Effect<A, E | Error, R> =>
+												bindings.get(sender) === binding
+													? operation
+													: Effect.fail(
+															new Error(
+																"The native application session was replaced.",
+															),
+														),
+										),
+									)
+									.pipe(
+										Effect.flatMap((result) =>
+											result.type === "accepted"
+												? Effect.succeed(result.value)
+												: Effect.fail(
+														new Error(
+															"The native application session was replaced.",
+														),
+													),
+										),
+									);
+							}),
+					};
+				},
+			};
 		}),
 );

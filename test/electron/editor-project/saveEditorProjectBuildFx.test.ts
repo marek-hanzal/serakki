@@ -68,6 +68,9 @@ describe("saveEditorProjectBuildFx", () => {
 		expect(
 			await Effect.runPromise(
 				saveEditorProjectBuildFx({
+					client: {
+						withActiveFx: (operation) => operation,
+					},
 					repository,
 					request,
 					window,
@@ -97,6 +100,9 @@ describe("saveEditorProjectBuildFx", () => {
 		expect(
 			await Effect.runPromise(
 				saveEditorProjectBuildFx({
+					client: {
+						withActiveFx: (operation) => operation,
+					},
 					repository,
 					request,
 					window,
@@ -126,6 +132,9 @@ describe("saveEditorProjectBuildFx", () => {
 		await expect(
 			Effect.runPromise(
 				saveEditorProjectBuildFx({
+					client: {
+						withActiveFx: (operation) => operation,
+					},
 					repository,
 					request,
 					window,

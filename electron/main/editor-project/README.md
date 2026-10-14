@@ -28,6 +28,8 @@ TSS owns one listener. HTTP handlers call the captured repository also used by M
 
 Desktop and browser select the same HTTP data capabilities for CRUD, Notes, Refresh, Build, uploads, replacement, and optimization. Native dialogs, opening folders, and exporting into a selected local directory remain optional host capabilities. UI checks each method's availability. Absent integrations do not acquire listeners or silently install native defaults.
 
+Native import and source/build export capture their original renderer binding at IPC entry. Dialog selection runs outside backend admission; the selected repository/output operation rechecks that exact binding and active application revision under the shared backend permit. Accepted work settles before takeover. Source export acquires the source-transfer permit inside this admission, after the dialog, preserving one lock order with HTTP operations.
+
 Mutations return serialized canonical payloads; clients validate and prepare them before publishing into the existing projection. Typed revision conflicts retain their reason. Domain UI consumes neither transport envelopes nor native paths.
 
 One scoped SSE connection carries project invalidations, optimization progress, MCP overview changes, and client Board requests/cancellation. Request/result IDs and client generations remain exact; results return over HTTP. Recovery rereads current state and never replays mutations. Backend work belongs to the application Scope.

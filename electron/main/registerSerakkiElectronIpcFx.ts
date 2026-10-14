@@ -8,6 +8,7 @@ import {
 	screen,
 	shell,
 	type IpcMainInvokeEvent,
+	type WebContents,
 } from "electron";
 import { Effect } from "effect";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
@@ -15,6 +16,7 @@ import { ElectronMainRuntime } from "./ElectronMainRuntime";
 import type { FilesystemGameSaveFiles } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
 import type { SerakkiUserDataPaths } from "~/application-data/fn/createSerakkiUserDataPathsFn";
 import type { TrustedRenderer } from "./security/TrustedRenderer";
+import type { NativeClientAdmission } from "./security/NativeClientAdmission";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import { WindowModeSchema } from "../contract/window/WindowModeSchema";
 import type { WindowPreferences } from "./window/createFilesystemWindowPreferencesFx";
@@ -28,6 +30,7 @@ const maxClipboardTextLength = 65_536;
 
 export namespace registerSerakkiElectronIpcFx {
 	export interface Props {
+		readonly captureClientFn: (sender: WebContents) => NativeClientAdmission;
 		readonly saves: FilesystemGameSaveFiles;
 		readonly trustedRenderer: TrustedRenderer;
 		readonly windowModeControllerOwnership: WindowModeControllerOwnership;
@@ -40,6 +43,7 @@ export namespace registerSerakkiElectronIpcFx {
 /** Registers the narrow Serakki Electron capabilities exposed through preload. */
 export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIpcFx")(
 	({
+		captureClientFn,
 		saves,
 		trustedRenderer,
 		windowModeControllerOwnership,
@@ -102,10 +106,12 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 				ipcMain.handle(SerakkiElectronApi.channels.diagnosticsOpenDirectory, (event) =>
 					runAuthorizedFn(event, diagnostics.openDirectoryFx),
 				);
-				ipcMain.handle(SerakkiElectronApi.channels.diagnosticsExport, (event) =>
-					runAuthorizedFn(
+				ipcMain.handle(SerakkiElectronApi.channels.diagnosticsExport, (event) => {
+					const client = captureClientFn(event.sender);
+					return runAuthorizedFn(
 						event,
 						Effect.gen(function* () {
+							yield* client.withActiveFx(Effect.void);
 							const window = BrowserWindow.fromWebContents(event.sender);
 							if (window === null)
 								return yield* Effect.fail(
@@ -113,6 +119,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 								);
 							const display = screen.getDisplayMatching(window.getBounds());
 							return yield* exportDiagnosticsBundleFx({
+								client,
 								diagnostics,
 								display: {
 									width: display.size.width,
@@ -123,10 +130,13 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 								window,
 							});
 						}),
-					),
-				);
+					);
+				});
 				ipcMain.handle(SerakkiElectronApi.channels.userDataHardReset, (event) =>
-					runAuthorizedFn(event, requestApplicationHardResetFx),
+					runAuthorizedFn(
+						event,
+						captureClientFn(event.sender).withActiveFx(requestApplicationHardResetFx),
+					),
 				);
 				ipcMain.handle(SerakkiElectronApi.channels.userDataOpenDirectory, (event) =>
 					runAuthorizedFn(
@@ -146,21 +156,25 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 				ipcMain.handle(SerakkiElectronApi.channels.windowModeWrite, (event, candidate) =>
 					runAuthorizedFn(
 						event,
-						Effect.gen(function* () {
-							const mode = yield* Effect.try({
-								try: () => WindowModeSchema.parse(candidate),
-								catch: (cause) => cause,
-							});
-							const window = BrowserWindow.fromWebContents(event.sender);
-							if (window === null) {
-								return yield* Effect.fail(
-									new Error("The trusted renderer has no owning BrowserWindow."),
-								);
-							}
-							const controller =
-								yield* windowModeControllerOwnership.readControllerFx(window);
-							yield* controller.requestModeFx(mode);
-						}),
+						captureClientFn(event.sender).withActiveFx(
+							Effect.gen(function* () {
+								const mode = yield* Effect.try({
+									try: () => WindowModeSchema.parse(candidate),
+									catch: (cause) => cause,
+								});
+								const window = BrowserWindow.fromWebContents(event.sender);
+								if (window === null) {
+									return yield* Effect.fail(
+										new Error(
+											"The trusted renderer has no owning BrowserWindow.",
+										),
+									);
+								}
+								const controller =
+									yield* windowModeControllerOwnership.readControllerFx(window);
+								yield* controller.requestModeFx(mode);
+							}),
+						),
 					),
 				);
 

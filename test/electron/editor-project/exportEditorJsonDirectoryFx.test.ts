@@ -1,6 +1,6 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import type { BrowserWindow } from "electron";
-import { Effect, FileSystem, Path } from "effect";
+import { Effect, Semaphore, FileSystem, Path } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { vi } from "vitest";
 
@@ -45,6 +45,10 @@ describe("exportEditorJsonDirectoryFx", () => {
 			});
 
 			const exported = yield* exportEditorJsonDirectoryFx({
+				client: {
+					withActiveFx: (operation) => operation,
+				},
+				sourceTransfers: Effect.runSync(Semaphore.make(1)),
 				projectId: "project-one",
 				repository,
 				window,
@@ -71,6 +75,10 @@ describe("exportEditorJsonDirectoryFx", () => {
 
 			expect(
 				yield* exportEditorJsonDirectoryFx({
+					client: {
+						withActiveFx: (operation) => operation,
+					},
+					sourceTransfers: Effect.runSync(Semaphore.make(1)),
 					projectId: "project-one",
 					repository,
 					window,

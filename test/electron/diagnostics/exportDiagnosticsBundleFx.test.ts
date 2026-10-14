@@ -41,6 +41,9 @@ import type { FilesystemGameSaveFiles } from "~/game-persistence/fx/createFilesy
 const temporaryDirectories: string[] = [];
 const nativeFs = await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
 const emptyExportProps = {
+	client: {
+		withActiveFx: (operation) => operation,
+	},
 	diagnostics: {
 		readLastGameFx: Effect.succeed(null),
 		snapshotFx: Effect.succeed([]),
@@ -147,6 +150,9 @@ describe("exportDiagnosticsBundleFx", () => {
 		});
 		const exporting = Effect.runFork(
 			exportDiagnosticsBundleFx({
+				client: {
+					withActiveFx: (operation) => operation,
+				},
 				diagnostics: {
 					readLastGameFx: Effect.succeed(null),
 					snapshotFx: Effect.succeed([]),
@@ -224,6 +230,9 @@ describe("exportDiagnosticsBundleFx", () => {
 		await expect(
 			Effect.runPromise(
 				exportDiagnosticsBundleFx({
+					client: {
+						withActiveFx: (operation) => operation,
+					},
 					diagnostics,
 					display: {
 						width: 1920,
@@ -292,6 +301,9 @@ describe("exportDiagnosticsBundleFx", () => {
 		const snapshotSave = vi.fn(() => Effect.die("save requested without game identity"));
 		await Effect.runPromise(
 			exportDiagnosticsBundleFx({
+				client: {
+					withActiveFx: (operation) => operation,
+				},
 				diagnostics: {
 					readLastGameFx: Effect.succeed(null),
 					snapshotFx: Effect.succeed([]),
@@ -321,6 +333,9 @@ describe("exportDiagnosticsBundleFx", () => {
 		await expect(
 			Effect.runPromise(
 				exportDiagnosticsBundleFx({
+					client: {
+						withActiveFx: (operation) => operation,
+					},
 					diagnostics: {
 						readLastGameFx: Effect.suspend(readLastGameFx),
 						snapshotFx: Effect.suspend(snapshotFx),
