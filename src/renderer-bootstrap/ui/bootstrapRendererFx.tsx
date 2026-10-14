@@ -11,7 +11,7 @@ import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteA
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 
 import { SerakkiWindowTitle } from "~/application-build/constant/SerakkiWindowTitle";
-import { bootstrapSerapackCatalogFx } from "~/serapack-catalog/fx/bootstrapSerapackCatalogFx";
+import { bootstrapGameDirectoryCatalogFx } from "~/game-catalog/fx/bootstrapGameDirectoryCatalogFx";
 import { bootstrapRendererLifecycleFx } from "~/application-runtime/fx/bootstrapRendererLifecycleFx";
 import { bootstrapRendererControlledCloseFx } from "~/application-runtime/fx/bootstrapRendererControlledCloseFx";
 import { installRendererNativeDragGuardFx } from "~/application-runtime/fx/installRendererNativeDragGuardFx";
@@ -72,7 +72,7 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 						/>
 					);
 
-				yield* bootstrapSerapackCatalogFx();
+				yield* bootstrapGameDirectoryCatalogFx();
 				yield* refreshEditorServiceStatusFx.pipe(Effect.forkScoped);
 				yield* Effect.acquireRelease(
 					installRendererNativeDragGuardFx({

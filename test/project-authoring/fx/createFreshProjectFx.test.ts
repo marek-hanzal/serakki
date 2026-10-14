@@ -9,7 +9,7 @@ import {
 	ProjectRepository,
 	type ProjectRepositoryService,
 } from "~/project-authoring/service/ProjectRepository";
-import { installTestAvifDecoder } from "~test/serapack-support/fn/createTestAvifBytes";
+import { installTestAvifDecoder } from "~test/game-directory-support/fn/createTestAvifBytes";
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 
 const createRepository = (

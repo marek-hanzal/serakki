@@ -120,7 +120,10 @@ export const createReleaseHarnessFn = async () => {
 				"-o",
 				"pipefail",
 				"-c",
-				script,
+				script.replaceAll(
+					"${{ matrix.game.project }}",
+					env.SERAKKI_RELEASE_PROJECT ?? "serakki",
+				),
 			],
 			{
 				cwd: root,
@@ -135,6 +138,8 @@ export const createReleaseHarnessFn = async () => {
 					]),
 					GITHUB_OUTPUT: join(root, "output"),
 					GITHUB_RUN_ID: runId,
+					GITHUB_WORKSPACE: root,
+					GITHUB_ENV: join(root, "environment"),
 					GH_REPO:
 						job === "publish_mini" && name === "Publish Mini GitHub release"
 							? miniRepo

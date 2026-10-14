@@ -1,6 +1,6 @@
 import { Effect } from "effect";
-import { loadSerapackFx } from "~/serapack-catalog/fx/loadSerapackFx";
-import type { LoadedSerapackResource } from "~/serapack-catalog/fx/readSerapackCandidatesFx";
+import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
+import type { LoadedGameDirectoryResource } from "~/game-catalog/fx/readGameDirectoryCandidatesFx";
 
 const avatarRoles = [
 	"avatar-01",
@@ -17,7 +17,7 @@ const readAboutPortraitResourcesFn = (payload: {
 	readonly config: {
 		readonly resources: Readonly<Record<string, string>>;
 	};
-	readonly resources: ReadonlyArray<LoadedSerapackResource>;
+	readonly resources: ReadonlyArray<LoadedGameDirectoryResource>;
 }) => {
 	const resourceById = new Map(
 		payload.resources.map((resource) => [
@@ -42,7 +42,7 @@ export const createAboutPortraitImagesFx = Effect.fn("createAboutPortraitImagesF
 	(packageId: string | null) =>
 		Effect.gen(function* () {
 			if (packageId === null) return [];
-			const loaded = yield* loadSerapackFx({
+			const loaded = yield* loadGameDirectoryFx({
 				packageId,
 			});
 			return readAboutPortraitResourcesFn(loaded.payload).map(({ url }) => url);

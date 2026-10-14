@@ -1,22 +1,14 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { copyFile } from "node:fs/promises";
 import { dialog, type BrowserWindow } from "electron";
 import { Effect } from "effect";
 
 import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { readSerapackArtifactNameFn } from "~/serapack-artifact/fn/readSerapackArtifactNameFn";
+import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
+import { createEditorJsonExportDirectoryFx } from "./createEditorJsonExportDirectoryFx";
 
-const copyFileFx = Effect.fn("saveEditorProjectBuildFx.copyFileFx")(
-	(source: string, target: string) =>
-		Effect.tryPromise({
-			try: () => copyFile(source, target),
-			catch: (cause) => cause,
-		}),
-);
-
-/** Saves the exact current local Editor build through one native file choice. */
+/** Exports the selected exact build as another directly openable game directory. */
 export const saveEditorProjectBuildFx = Effect.fn("saveEditorProjectBuildFx")(
 	({
 		repository,
@@ -30,28 +22,24 @@ export const saveEditorProjectBuildFx = Effect.fn("saveEditorProjectBuildFx")(
 		Effect.gen(function* () {
 			const selection = yield* Effect.tryPromise({
 				try: () =>
-					dialog.showSaveDialog(window, {
-						title: "Save Serapack",
-						buttonLabel: "Save Serapack",
-						defaultPath: readSerapackArtifactNameFn(request.projectId),
-						filters: [
-							{
-								name: "Serakki package",
-								extensions: [
-									"serapack",
-								],
-							},
+					dialog.showOpenDialog(window, {
+						title: "Export game directory",
+						buttonLabel: "Export here",
+						properties: [
+							"openDirectory",
+							"createDirectory",
 						],
 					}),
 				catch: (cause) => cause,
 			});
-			if (selection.canceled || selection.filePath === undefined) return false;
-
-			const serapackPath = selection.filePath.endsWith(".serapack")
-				? selection.filePath
-				: `${selection.filePath}.serapack`;
-			yield* repository.withProjectBuildPathFx(request, (sourcePath) =>
-				sourcePath === serapackPath ? Effect.void : copyFileFx(sourcePath, serapackPath),
+			const parent = selection.filePaths[0];
+			if (selection.canceled || parent === undefined) return false;
+			yield* repository.withProjectBuildPathFx(request, (source) =>
+				createEditorJsonExportDirectoryFx({
+					source,
+					parent,
+					directoryName: encodeGameProjectFileStemFn(request.projectId),
+				}).pipe(Effect.provide(NodeServices.layer)),
 			);
 			return true;
 		}).pipe(
@@ -64,7 +52,7 @@ export const saveEditorProjectBuildFx = Effect.fn("saveEditorProjectBuildFx")(
 							message:
 								cause instanceof Error
 									? cause.message
-									: "The Editor build could not be saved.",
+									: "The game directory could not be exported.",
 							cause,
 						}),
 			),

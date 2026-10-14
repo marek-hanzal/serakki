@@ -9,7 +9,7 @@ export const SerakkiBuildEnvironmentSchema = z
 	.meta({
 		id: "SerakkiBuildEnvironmentSchema",
 		description:
-			"Immutable application mode, independent of the bundled Serapack and its metadata.",
+			"Immutable application mode, independent of the bundled game and its metadata.",
 	});
 
 export type SerakkiBuildEnvironmentSchema = typeof SerakkiBuildEnvironmentSchema;

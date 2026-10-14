@@ -85,7 +85,7 @@ describe("editor project route lifecycle", () => {
 		expect(switched.resource.game.projectId).toBe("project-b");
 
 		await harness.router.navigate({
-			to: "/serapacks",
+			to: "/games",
 		});
 		await expect
 			.poll(() =>
@@ -134,7 +134,7 @@ describe("editor project route lifecycle", () => {
 		]);
 
 		await harness.router.navigate({
-			to: "/serapacks",
+			to: "/games",
 		});
 		expect(
 			await harness.rendererRuntime.runPromise(SubscriptionRef.get(harness.owner.state)),
@@ -191,7 +191,7 @@ describe("editor project route lifecycle", () => {
 		expect(state.resource.game.projectRevision).toBe(2);
 
 		await harness.router.navigate({
-			to: "/serapacks",
+			to: "/games",
 		});
 		await expect
 			.poll(() =>

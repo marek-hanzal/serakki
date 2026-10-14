@@ -8,8 +8,6 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "electron-vite";
 import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
 import { RendererDevelopmentServer } from "./electron/security/RendererDevelopmentUrl";
-import { Effect } from "effect";
-import { readVisualResourcePolicyFingerprintFx } from "./src/game-config-resource/fx/readVisualResourcePolicyFingerprintFx";
 
 const sourceAlias = {
 	"~": fileURLToPath(new URL("./src", import.meta.url)),
@@ -20,15 +18,11 @@ const sourceAlias = {
 const serakkiBuild = SerakkiBuildEnvironmentSchema.parse({
 	SERAKKI_MODE: process.env.SERAKKI_MODE,
 });
-const visualCachePolicy = await Effect.runPromise(
-	readVisualResourcePolicyFingerprintFx(resolve("src/game-config-resource")),
-);
 
 export default defineConfig({
 	main: {
 		define: {
 			__SERAKKI_BUILD__: JSON.stringify(serakkiBuild),
-			__SERAKKI_VISUAL_CACHE_POLICY__: JSON.stringify(visualCachePolicy),
 		},
 		resolve: {
 			alias: sourceAlias,

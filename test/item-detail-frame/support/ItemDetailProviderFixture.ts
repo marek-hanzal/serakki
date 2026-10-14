@@ -10,7 +10,7 @@ import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
@@ -71,14 +71,14 @@ const Probe = ({ onControl }: { readonly onControl: (control: ItemDetailControl)
 
 export const renderProvider = async (initialGame: Partial<GameEngine> = {}) => {
 	const session = await createTestGameSession({
-		config: prepareGameConfigFn(testSerapackConfig),
+		config: prepareGameConfigFn(testGameDirectoryConfig),
 		tickIntervalMs: 60_000,
 	});
 	sessions.push(session);
 	const providerGame = Effect.runSync(
 		createGameEngineResourceFx({
 			...session,
-			config: prepareGameConfigFn(testSerapackConfig),
+			config: prepareGameConfigFn(testGameDirectoryConfig),
 			resources: [],
 			getResourceUrlFn: (id: string) => id,
 		}),

@@ -87,7 +87,7 @@ jobs:
       - name: Run repository gate
         run: |
           if [[ "${{ matrix.command }}" == check ]]; then
-            argc check --skip-serapack --skip-tests
+            argc check --skip-game --skip-tests
           else
             argc platform-check
           fi

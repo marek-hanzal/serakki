@@ -11,7 +11,7 @@ import {
 	type DiagnosticRecord,
 	DiagnosticRecordSchema,
 } from "~electron/contract/diagnostics/DiagnosticRecord";
-import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import type {
 	GameSession,
 	GameTransition,
@@ -25,7 +25,7 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 const originalWindow = globalThis.window;
 const runRendererEffectFn = <Value>(effect: Effect.Effect<Value>) => Effect.runSync(effect);
 
-const testSerapack = {
+const testGameDirectory = {
 	packageId: "package:test",
 	contentHash: "0".repeat(64),
 	title: "Test",
@@ -34,7 +34,7 @@ const testSerapack = {
 	serakki: "1",
 	projectRevision: 1,
 	source: "bundled",
-} satisfies SerapackDescriptor;
+} satisfies GameDirectoryDescriptor;
 
 afterEach(() => {
 	Object.defineProperty(globalThis, "window", {
@@ -138,7 +138,7 @@ describe("Game diagnostics", () => {
 		const diagnostics = Effect.runSync(
 			installGameDiagnosticsFx({
 				...{
-					serapack: testSerapack,
+					directory: testGameDirectory,
 					config: prepareGameConfigFn(createJobTestConfig()),
 					restored: true,
 					runRendererEffectFn,

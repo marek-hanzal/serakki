@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { importEditorRemoteArtworkFx } from "~/resource-authoring/fx/importEditorRemoteArtworkFx";
 import { downloadEditorArtworkFileFx } from "~/resource-authoring/fx/downloadEditorArtworkFileFx";
-import { createTestPngBytes } from "~test/serapack-support/fn/createTestPngBytes";
+import { createTestPngBytes } from "~test/game-directory-support/fn/createTestPngBytes";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,

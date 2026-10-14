@@ -5,7 +5,7 @@ import { match } from "ts-pattern";
 type VisualRouteId =
 	| "about"
 	| "action"
-	| "serapacks"
+	| "games"
 	| "board"
 	| "cheats"
 	| "editor"
@@ -21,7 +21,7 @@ const resolveVisualRouteIdFn = (
 		.with("/_launcher/main-menu", () => "main-menu" as const)
 		.with("/_launcher/settings", () => "settings" as const)
 		.with("/_launcher/about", () => "about" as const)
-		.with("/_launcher/serapacks", "/editor", () => "serapacks" as const)
+		.with("/_launcher/games", "/editor", () => "games" as const)
 		.with("/editor/$projectId", () => "editor" as const)
 		.with("/game/$packageId/_scene/board", () => "board" as const)
 		.with("/game/$packageId/cheats", () => "cheats" as const)

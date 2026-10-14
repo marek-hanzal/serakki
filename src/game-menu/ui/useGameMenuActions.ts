@@ -144,7 +144,7 @@ export const useGameMenuActions = ({
 			navigateFn({
 				to: "/game/$packageId/cheats",
 				params: {
-					packageId: game.serapack.packageId,
+					packageId: game.directory.packageId,
 				},
 			}),
 		);
@@ -154,7 +154,7 @@ export const useGameMenuActions = ({
 			navigateFn({
 				to: "/game/$packageId/action/leave",
 				params: {
-					packageId: game.serapack.packageId,
+					packageId: game.directory.packageId,
 				},
 				search: {
 					destination: "main-menu",
@@ -190,7 +190,7 @@ export const useGameMenuActions = ({
 			return navigateFn({
 				to: "/game/$packageId/action/load",
 				params: {
-					packageId: game.serapack.packageId,
+					packageId: game.directory.packageId,
 				},
 				search: {
 					slot,
@@ -213,7 +213,7 @@ export const useGameMenuActions = ({
 			navigateFn({
 				to: "/game/$packageId/action/reset",
 				params: {
-					packageId: game.serapack.packageId,
+					packageId: game.directory.packageId,
 				},
 			}),
 		);

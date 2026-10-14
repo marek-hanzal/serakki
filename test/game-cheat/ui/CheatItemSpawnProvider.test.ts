@@ -60,7 +60,7 @@ const makeGame = (session: GameSession, suffix: string): Game => ({
 	manualSaveFx: Effect.void,
 	listSavesFx: Effect.succeed([]),
 	prepareRestoreFx: () => Effect.succeed(Effect.void),
-	serapack: {
+	directory: {
 		packageId: `package:spawn-${suffix}`,
 		contentHash: `content:spawn-${suffix}`,
 		title: `Spawn ${suffix}`,

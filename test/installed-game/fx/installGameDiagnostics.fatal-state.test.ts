@@ -1,3 +1,5 @@
+import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
@@ -13,7 +15,7 @@ import {
 	type GameIncidentWrite,
 	GameIncidentWriteSchema,
 } from "~electron/contract/incident/GameIncidentWrite";
-import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
 import type { GameTransition } from "~/game-session/type/GameSession";
@@ -145,16 +147,16 @@ describe("Game fatal-state diagnostics", () => {
 		const diagnostics = Effect.runSync(
 			installGameDiagnosticsFx({
 				...{
-					serapack: {
+					directory: {
 						packageId: "package:test",
 						contentHash: "0".repeat(64),
 						title: "Test",
 						runtime: "mini" as const,
 						version: "1.0",
-						serakki: "1",
+						serakki: SerakkiAppVersion,
 						projectRevision: 1,
 						source: "bundled",
-					} satisfies SerapackDescriptor,
+					} satisfies GameDirectoryDescriptor,
 					config: prepareGameConfigFn(config),
 					restored: true,
 					runRendererEffectFn: Effect.runSync,
@@ -247,9 +249,7 @@ describe("Game fatal-state diagnostics", () => {
 		});
 		expect(writeIncident).toHaveBeenCalledWith(
 			expect.objectContaining({
-				serapack: expect.objectContaining({
-					packageId: "package:test",
-				}),
+				gameJson: expect.any(String),
 				text: expect.objectContaining({
 					incident: expect.stringContaining("# Serakki game incident"),
 					failure: expect.stringContaining("config-uid producer:finite"),
@@ -259,6 +259,10 @@ describe("Game fatal-state diagnostics", () => {
 		);
 		const incident = writeIncident.mock.calls[0]?.[0];
 		if (incident === undefined) throw new Error("Expected a failed-session incident.");
+		const captured = GameIncidentSnapshotSchema.parse(JSON.parse(incident.gameJson));
+		expect(captured.config).toEqual(config);
+		expect(captured.version).toBe("1.0");
+		expect(captured.serakki).toBe(SerakkiAppVersion);
 		expect(incident.text.runtimeState).not.toContain("Revision:");
 		const saved = Effect.runSync(decodeSerakkiSaveFx(incident.saveBytes));
 		expect(saved).toMatchObject({

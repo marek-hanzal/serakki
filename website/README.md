@@ -205,7 +205,7 @@ logging for security; the owner confirms no access to those logs.
 The standard menu export is owned by
 [`exportDiagnosticsBundleFx.ts`](../electron/main/diagnostics/exportDiagnosticsBundleFx.ts):
 a user-chosen local ZIP containing a technical manifest, filtered support logs and
-saves/backups for the last played installed game. Serapack bytes,
+saves/backups for the last played installed game. Game project directories,
 Editor projects, detailed application/MCP logs and local incident snapshots are
 excluded. [`createDiagnosticLogFx.ts`](../electron/main/diagnostics/createDiagnosticLogFx.ts)
 owns the export whitelist, bounded local rotation and structured-field redaction.
@@ -273,10 +273,9 @@ backup/inspection rights, third-party licenses and authorized store features tak
 priority over conflicting restrictions. The repository's root `LICENSE` remains
 the separate source-available license and grants no application entitlement.
 
-Every Serapack is a playable world package, not a source or asset library,
-regardless of its author. Official resources are inside integrity-checked Official
-Serapacks, separately from application code. Neither project nor resource authoring
-imports those packages. Inspection permission grants no right to reuse their
+Serapack remains the license term for a playable world distributed as a game
+project directory. Official resources are inside validated game directories,
+separately from application code, using the same layout as Editor projects. Inspection permission grants no right to reuse their
 protected resources in community worlds or unrelated projects; independent licenses
 and mandatory rights keep their own scope. This is a product and rights boundary,
 not a promise that extraction is technically impossible.
@@ -321,7 +320,7 @@ integration work.
 `argc desktop-build` copies `EULA.md` and `PRIVACY.md` unchanged into
 `.out/desktop/legal/`. Desktop archive/restore requires and transports both files,
 and native packages carry them under their `licenses/` resources beside third-party
-notices. Packaging verifies both documents' bytes as well as the staged Serapacks. This
+notices. Packaging verifies both documents' bytes as well as the staged game directories. This
 supplies the license; it does not track or prove acceptance. Browsing, a footer link
 or downloading without advance notice is not treated as proof of acceptance.
 The Privacy Policy is informational; the download license notice is not consent
@@ -412,7 +411,7 @@ Decorative props have no ambient movement. Footer lighting is static.
 
 [`game/serakki-web`](../game/serakki-web/README.md) is the only authored game input.
 The website compiles and validates its authored project through the same application
-owners as CLI `game validate`, without creating or extracting a Serapack. The
+owners as CLI `game validate`, directly from its source directory. The
 compiled config, resource catalog, version/revision and web bindings become
 `.out/website-playground/data.json`, injected into both browser builds. Gameplay
 values come from the canonical compiler; media comes directly from imported
@@ -428,7 +427,7 @@ and remains available for ordinary project Markdown.
 `playground/schema/WebsiteImagesSchema.ts` owns the exact illustration roles.
 Each role selects exactly one Image whose authored `Title` matches it, such as
 `hero`, `marek`, `animal`, `animal-corrupted` or `world-unicorn`. These sidecars
-also become resource metadata in Serapack exports; the website reads the same
+also remain resource metadata in optimized game directories; the website reads the same
 source titles directly. Only Images participate, so an Artwork with the same
 title cannot select a page illustration. Extra Images may remain unused.
 UIDs retain resource identity. The website owns compression and layout;

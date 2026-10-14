@@ -6,8 +6,7 @@ export interface SerakkiUserDataPaths {
 	readonly diagnostics: string;
 	readonly game: {
 		readonly root: string;
-		readonly serapacks: string;
-		readonly installations: string;
+		readonly games: string;
 		readonly incidents: string;
 		readonly preferences: string;
 		readonly saves: string;
@@ -29,8 +28,7 @@ export const createSerakkiUserDataPathsFn = (root: string): SerakkiUserDataPaths
 		diagnostics: join(root, "diagnostics"),
 		game: {
 			root: gameRoot,
-			serapacks: join(gameRoot, "serapacks"),
-			installations: join(gameRoot, "installed"),
+			games: join(gameRoot, "games"),
 			incidents: join(gameRoot, "incidents"),
 			preferences: join(gameRoot, "preferences"),
 			saves: join(gameRoot, "saves"),

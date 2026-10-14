@@ -18,7 +18,7 @@ import {
 
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 
-import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 
 import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
 
@@ -39,17 +39,17 @@ export const makeResource = ({
 }) =>
 	Effect.runSync(
 		createGameEngineResourceFx<Game>({
-			serapack: {
+			directory: {
 				packageId,
 				contentHash: `content:${packageId}`,
-				title: testSerapackConfig.meta.title,
+				title: testGameDirectoryConfig.meta.title,
 				runtime: "mini" as const,
 				version: "1.0",
 				serakki: SerakkiAppVersion,
 				projectRevision: 1,
 				source: "user",
 			},
-			config: prepareGameConfigFn(testSerapackConfig),
+			config: prepareGameConfigFn(testGameDirectoryConfig),
 			disposeFx,
 			disposeWithoutSaveFx,
 			flushSaveFx: Effect.void,

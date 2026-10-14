@@ -16,7 +16,7 @@ describe("Editor project file admission", () => {
 		const harness = await createProjectFilesHarness();
 		openHarnesses.push(harness);
 		await harness.write({
-			serapack: parseVersionFn(editorTestPayload.version),
+			version: parseVersionFn(editorTestPayload.version),
 			marker: {
 				serakki: SerakkiAppVersion,
 				revision: 1,
@@ -38,7 +38,7 @@ describe("Editor project file admission", () => {
 		const harness = await createProjectFilesHarness();
 		openHarnesses.push(harness);
 		await harness.write({
-			serapack: parseVersionFn(editorTestPayload.version),
+			version: parseVersionFn(editorTestPayload.version),
 			marker: {
 				serakki: SerakkiAppVersion,
 				revision: 1,
@@ -55,7 +55,7 @@ describe("Editor project file admission", () => {
 		const harness = await createProjectFilesHarness();
 		openHarnesses.push(harness);
 		await harness.write({
-			serapack: parseVersionFn(editorTestPayload.version),
+			version: parseVersionFn(editorTestPayload.version),
 			marker: {
 				serakki: SerakkiAppVersion,
 				revision: 1,

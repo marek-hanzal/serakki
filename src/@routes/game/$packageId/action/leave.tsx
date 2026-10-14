@@ -40,11 +40,11 @@ export const Route = createFileRoute("/game/$packageId/action/leave")({
 			)
 			.with(
 				{
-					destination: "serapacks",
+					destination: "games",
 				},
 				() => {
 					throw redirect({
-						to: "/serapacks",
+						to: "/games",
 						replace: true,
 					});
 				},

@@ -5,11 +5,11 @@ import { createTestGameSession } from "~test/support/createTestGameSession";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { startFx } from "~/game-start/fx/startFx";
-import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 
 it("creates a detached complete state that constructs one fresh session", async () => {
 	const first = await createTestGameSession({
-		config: prepareGameConfigFn(testSerapackConfig),
+		config: prepareGameConfigFn(testGameDirectoryConfig),
 		tickIntervalMs: 60_000,
 	});
 	try {
@@ -36,7 +36,7 @@ it("creates a detached complete state that constructs one fresh session", async 
 		expect(state.items.some(({ id }) => id === "runtime:later")).toBe(false);
 
 		const restored = await createTestGameSession({
-			config: prepareGameConfigFn(testSerapackConfig),
+			config: prepareGameConfigFn(testGameDirectoryConfig),
 			state,
 			tickIntervalMs: 60_000,
 		});

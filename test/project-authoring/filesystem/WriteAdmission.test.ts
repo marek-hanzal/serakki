@@ -9,7 +9,7 @@ import { GameProjectManifestSchema } from "~/game-config-source/schema/GameProje
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { createTestAvifBytes } from "~test/serapack-support/fn/createTestAvifBytes";
+import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,

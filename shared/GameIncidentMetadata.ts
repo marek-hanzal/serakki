@@ -1,7 +1,7 @@
 /** Fixed disposable files written for the most recent failed installed-game session. */
 export const GameIncidentFiles = {
 	directory: "latest",
-	serapack: "game.serapack",
+	game: "game.json",
 	save: "save.serasave",
 	incident: "incident.md",
 	failure: "failure.md",

@@ -31,32 +31,30 @@ run_repo_utils() {
 	tsx src/serakki-utils/serakki-utils.ts "$@"
 }
 
-selected_serapack() {
-	local -a artifacts
-	artifacts=("${argc_project:-game/serakki}/build/"*.serapack)
-	if [[ ${#artifacts[@]} != 1 || ! -f "${artifacts[0]}" ]]; then
-		echo "Expected exactly one built Serapack in ${argc_project:-game/serakki}/build/." >&2
+selected_game_directory() {
+	local directory
+	directory="${argc_project:-game/serakki}/build"
+	if [[ ! -f "$directory/game.json" ]]; then
+		echo "Expected a built game directory at $directory." >&2
 		return 1
 	fi
-	printf '%s\n' "${artifacts[0]}"
+	printf '%s\n' "$directory"
 }
 
-bundled_serapack() {
-	if [[ ! -f .out/desktop/game/game.serapack ]]; then
-		echo "Expected a staged default game.serapack." >&2
+bundled_game_directory() {
+	if [[ ! -f .out/desktop/game/default/game.json ]]; then
+		echo "Expected a staged default game directory." >&2
 		return 1
 	fi
-	printf '%s\n' .out/desktop/game/game.serapack
+	printf '%s\n' .out/desktop/game/default
 }
 
-verify_packaged_serapacks() {
+verify_packaged_games() {
 	local artifact
 	for artifact in .out/desktop/legal/*.md; do
 		cmp "$artifact" "$1/../licenses/$(basename -- "$artifact")" || return $?
 	done
-	for artifact in .out/desktop/game/*.serapack; do
-		cmp "$artifact" "$1/$(basename -- "$artifact")" || return $?
-	done
+	diff -rq .out/desktop/game "$1"
 }
 
 desktop_version() {
@@ -76,47 +74,13 @@ build_desktop() {
 	cp EULA.md PRIVACY.md .out/desktop/legal/
 }
 
-# @cmd Print the canonical SHA-256 key for the repository game build
-# @option --project <PATH> Portable project directory (defaults to game/serakki)
-serapack-fingerprint() {
-	local project directory
-	project=${argc_project:-game/serakki}
-	# Hash paths as well as bytes; Notes, Git state and generated builds are excluded.
-	{
-		find src shared electron -type f ! -name _route.ts -print0 || return $?
-		# Empty libraries may be absent; malformed roots must not reuse a valid cache.
-		for directory in "$project/items" "$project/artwork" "$project/image" "$project/music" "$project/sfx"; do
-			if [[ ! -e "$directory" && ! -L "$directory" ]]; then
-				continue
-			fi
-			if [[ ! -d "$directory" ]]; then
-				echo "Expected source directory: $directory" >&2
-				return 1
-			fi
-			case "$directory" in
-				"$project/items") find "$directory" -type f -name '*.json' -print0 ;;
-				"$project/artwork"|"$project/image") find "$directory" -type f \( -name '*.avif' -o -name '*.json' \) -print0 ;;
-				*) find "$directory" -type f \( -name '*.ogg' -o -name '*.json' \) -print0 ;;
-			esac || return $?
-		done
-		printf '%s\0' "$project/game.json" "$project/schema.json" \
-			Argcfile.sh mise.toml package.json package-lock.json electron.vite.config.ts tsconfig*.json
-	} | LC_ALL=C coreutils sort -z | xargs -0 coreutils sha256sum --binary --zero |
-		{
-			printf '%s\0' "$OSTYPE" "$HOSTTYPE" "$project"
-			cat
-			coreutils sha256sum --binary "$project/project.json" || return $?
-		} |
-		coreutils sha256sum | coreutils cut -d ' ' -f 1
-}
-
-install_game_serapack() (
-	local source target fingerprint cache record project index argument with_mini=0 silent=0
-	local -a pack_arguments pack_command projects prebuilt sources fingerprints stage_arguments
-	pack_command=(node .out/desktop/build/main/cli/serakki.js)
+stage_game_directories() (
+	local source project index argument with_mini=0 silent=0
+	local -a build_arguments build_command projects prebuilt sources stage_arguments
+	build_command=(node .out/desktop/build/main/cli/serakki.js)
 	for argument in "$@"; do
 		case "$argument" in
-			--source-cli) pack_command=(tsx src/serakki-cli/serakki.ts) ;;
+			--source-cli) build_command=(tsx src/serakki-cli/serakki.ts) ;;
 			--with-mini) with_mini=1 ;;
 			--silent) silent=1 ;;
 			*) echo "Unexpected bundled preparation argument: $argument" >&2; return 1 ;;
@@ -125,60 +89,36 @@ install_game_serapack() (
 	# Failed selection/build must not leave another distribution ready for packaging.
 	rm -rf .out/desktop/game
 	projects=("${argc_project:-game/serakki}")
-	prebuilt=("${SERAKKI_PREBUILT_SERAPACK:-}")
+	prebuilt=("${SERAKKI_PREBUILT_GAME_DIRECTORY:-}")
 	if [[ "$with_mini" == 1 && "$SERAKKI_MODE" == game &&
-		("${projects[0]}" == game/serakki || -n "${SERAKKI_PREBUILT_MINI_SERAPACK:-}") ]]; then
+		("${projects[0]}" == game/serakki || -n "${SERAKKI_PREBUILT_MINI_GAME_DIRECTORY:-}") ]]; then
 		projects+=(game/serakki-mini)
-		prebuilt+=("${SERAKKI_PREBUILT_MINI_SERAPACK:-}")
-	elif [[ -n "${SERAKKI_PREBUILT_MINI_SERAPACK:-}" ]]; then
-		echo "An additional Mini Serapack is only accepted by full application preparation." >&2
+		prebuilt+=("${SERAKKI_PREBUILT_MINI_GAME_DIRECTORY:-}")
+	elif [[ -n "${SERAKKI_PREBUILT_MINI_GAME_DIRECTORY:-}" ]]; then
+		echo "An additional Mini directory is only accepted by full application preparation." >&2
 		return 1
 	fi
 	for index in "${!projects[@]}"; do
 		project=${projects[$index]}
 		argc_project=$project
-		pack_arguments=(game pack "$project")
-		if [[ "$silent" == 1 ]]; then
-			pack_arguments+=(--silent)
-		fi
-		fingerprint=
 		if [[ -z "${prebuilt[$index]}" ]]; then
-			fingerprint=$(serapack-fingerprint) || return $?
-			target=$(selected_serapack 2>/dev/null) || target=
-			cache=$target.cache
-			record=
-			if [[ -n "$target" ]]; then
-				record=$(printf '%s\n' "$fingerprint"; coreutils sha256sum --binary "$target") || return $?
-			fi
-			if [[ -n "$target" && -f "$cache" &&
-				! -e "$project/editor.lock" && "$record" == "$(cat "$cache")" ]]; then
-				echo "Serapack unchanged; reusing $target."
-			else
-				"${pack_command[@]}" "${pack_arguments[@]}" || return $?
-				target=$(selected_serapack) || return $?
-			fi
-			source=$target
+			build_arguments=(game build "$project")
+			if [[ "$silent" == 1 ]]; then build_arguments+=(--silent); fi
+			"${build_command[@]}" "${build_arguments[@]}" || return $?
+			source=$(selected_game_directory) || return $?
 		else
 			source=${prebuilt[$index]}
 		fi
 		sources+=("$source")
-		fingerprints+=("$fingerprint")
 	done
-	stage_arguments=(serapack stage "${sources[0]}" --output .out/desktop/game)
-	if [[ ${#sources[@]} == 2 ]]; then
-		stage_arguments+=(--additional "${sources[1]}")
-	fi
-	run_repo_utils "${stage_arguments[@]}" || return $?
-	for index in "${!sources[@]}"; do
-		if [[ -n "${fingerprints[$index]}" ]]; then
-			{ printf '%s\n' "${fingerprints[$index]}"; coreutils sha256sum --binary "${sources[$index]}"; } > "${sources[$index]}.cache" || return $?
-		fi
-	done
+	stage_arguments=(game-directory stage "${sources[0]}" --output .out/desktop/game)
+	if [[ ${#sources[@]} == 2 ]]; then stage_arguments+=(--additional "${sources[1]}"); fi
+	run_repo_utils "${stage_arguments[@]}"
 )
 
 prepare_development() {
 	start-build
-	install_game_serapack --source-cli --with-mini
+	stage_game_directories --source-cli --with-mini
 }
 
 format_check() {
@@ -212,7 +152,7 @@ package_macos_artifacts() {
 		--arm64 \
 		--publish never
 	"$packaged_cli" --version | grep -F "$version"
-	verify_packaged_serapacks .out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game
+	verify_packaged_games .out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game
 	if grep -aEq '"[^"]+\.js\.map"' "$packaged_asar"; then
 		echo "Packaged application contains JavaScript source maps." >&2
 		exit 1
@@ -220,18 +160,18 @@ package_macos_artifacts() {
 }
 
 package_windows_artifacts() {
-	bundled_serapack >/dev/null
+	bundled_game_directory >/dev/null
 	electron-builder \
 		--config electron-builder.yml \
 		--win \
 		--x64 \
 		--publish never
-	verify_packaged_serapacks .out/desktop/release/win-unpacked/resources/game
+	verify_packaged_games .out/desktop/release/win-unpacked/resources/game
 }
 
 package_linux_artifacts() {
 	local architecture unpacked
-	bundled_serapack >/dev/null
+	bundled_game_directory >/dev/null
 	architecture=$1
 	unpacked=linux-unpacked
 	if [[ "$architecture" == "arm64" ]]; then
@@ -242,7 +182,7 @@ package_linux_artifacts() {
 		--linux AppImage \
 		"--$architecture" \
 		--publish never
-	verify_packaged_serapacks ".out/desktop/release/$unpacked/resources/game"
+	verify_packaged_games ".out/desktop/release/$unpacked/resources/game"
 }
 
 # @cmd Install exact JavaScript dependencies from the lockfile
@@ -777,7 +717,7 @@ try {
 NODE
 }
 
-# @cmd Restore a compiled desktop archive before packing or native packaging
+# @cmd Restore a compiled desktop archive before game preparation or native packaging
 # @arg archive! Tar archive produced by desktop-archive
 desktop-restore() {
 	clean_desktop
@@ -786,7 +726,7 @@ desktop-restore() {
 	assert_desktop
 }
 
-# @cmd Validate the authored game without building a Serapack
+# @cmd Validate the authored game without building output
 # @flag --silent Suppress warning diagnostics
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
 game-validate() {
@@ -798,7 +738,7 @@ game-validate() {
 	tsx src/serakki-cli/serakki.ts "${validate_arguments[@]}"
 }
 
-# @cmd Prepare only missing Serapack Artwork derivatives without building an archive
+# @cmd Prepare only missing Artwork derivatives without building a game directory
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
 game-cache-artwork() {
 	SERAKKI_ARTWORK_CACHE_PROJECT="${argc_project:-game/serakki}" tsx --input-type=module <<'NODE'
@@ -807,18 +747,17 @@ import { join, resolve } from "node:path";
 import { Effect } from "effect";
 import { ArtworkLimits } from "./src/game-config-resource/constant/ArtworkLimits.ts";
 import { ResourceProcessingConcurrency } from "./src/game-config-resource/constant/ResourceProcessingConcurrency.ts";
-import { createSerapackVisualCacheFx } from "./src/game-config-resource/fx/createSerapackVisualCacheFx.ts";
-import { preparePackedArtworkFx } from "./src/game-config-resource/fx/preparePackedArtworkFx.ts";
+import { createArtworkCacheFn } from "./src/game-config-resource/fn/createArtworkCacheFn.ts";
+import { prepareGameArtworkFx } from "./src/game-config-resource/fx/prepareGameArtworkFx.ts";
 
 const project = resolve(process.env.SERAKKI_ARTWORK_CACHE_PROJECT);
-const cache = await Effect.runPromise(createSerapackVisualCacheFx(project));
-if (cache === undefined) throw new Error("Serapack Artwork cache policy is unavailable.");
+const cache = createArtworkCacheFn(project);
 await mkdir(cache.directory, { recursive: true });
 const directory = join(project, "artwork");
 const files = (await readdir(directory, { withFileTypes: true }))
   .filter((file) => file.isFile() && file.name.endsWith(".avif"));
 const prepared = await Effect.runPromise(Effect.forEach(files, (file) =>
-  preparePackedArtworkFx({
+  prepareGameArtworkFx({
     source: join(directory, file.name),
     width: ArtworkLimits.packedMaxDimension,
     cache,
@@ -827,23 +766,23 @@ const prepared = await Effect.runPromise(Effect.forEach(files, (file) =>
 ));
 const hits = prepared.filter((resource) => resource.cacheHit).length;
 const conversions = prepared.filter((resource) => resource.resized && !resource.cacheHit).length;
-console.log(`Packed Artwork resize cache: ${hits} hits, ${conversions} conversions, ${prepared.length - hits - conversions} unchanged sources.`);
+console.log(`Artwork resize cache: ${hits} hits, ${conversions} conversions, ${prepared.length - hits - conversions} unchanged sources.`);
 NODE
 }
 
-# @cmd Build or verify the game Serapack using the compiled CLI
+# @cmd Build and stage the game directory using the compiled CLI
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
-game-pack() {
-	install_game_serapack
+game-build() {
+	stage_game_directories
 }
 
-# @cmd Build Electron and verify the bundled game Serapack
+# @cmd Build Electron and verify the bundled game directory
 # @option --mini <NAME> Build Mini mode from game/<NAME>
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
 build() (
 	select_mini "${argc_mini:-}"
 	desktop-build
-	install_game_serapack --with-mini
+	stage_game_directories --with-mini
 )
 
 assert_desktop() {
@@ -867,7 +806,7 @@ prepare_package() {
 	if [[ "${argc_reuse_desktop:-0}" == 1 ]]; then
 		assert_desktop
 		rm -rf .out/desktop/release
-		install_game_serapack --with-mini
+		stage_game_directories --with-mini
 	else
 		clean_desktop
 		build
@@ -877,7 +816,7 @@ prepare_package() {
 # @cmd Open the unpacked macOS arm64 application
 # @flag --build Force a rebuild before opening the application
 # @option --install <DIR?> Replace Serakki Preview.app in this directory (defaults to /Applications) and open it; close the installed app first
-# @flag --skip-serapack Skip bundled game Serapack packing and verification
+# @flag --skip-game Skip bundled game preparation and verification
 # @option --port Port for the local app server (defaults to 32310)
 # @option --mini <NAME> Preview Mini mode from game/<NAME> (always rebuilds the app)
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
@@ -891,11 +830,11 @@ preview-macos() (
 	if [[ "${argc_build:-0}" == 1 || ! -d "$application" ]]; then
 		clean_desktop
 		build_desktop
-		if [[ "${argc_skip_serapack:-0}" == 1 ]]; then
-			echo "Skipping bundled game Serapack packing and verification (--skip-serapack)."
+		if [[ "${argc_skip_game:-0}" == 1 ]]; then
+			echo "Skipping bundled game preparation and verification (--skip-game)."
 			mkdir -p .out/desktop/game
 		else
-			install_game_serapack --with-mini
+			stage_game_directories --with-mini
 		fi
 		electron-builder \
 			--config electron-builder.yml \
@@ -1088,22 +1027,21 @@ platform-check() {
 		test/project-authoring/filesystem/ProjectFiles.test.ts \
 		test/project-authoring/filesystem/Deletion.test.ts \
 		test/electron/editor-project/createEditorJsonExportDirectoryFx.test.ts \
-		test/electron/serapack/createFilesystemSerapackCatalogFx.test.ts \
-		test/electron/serapack/FilesystemSerapackImportPublication.test.ts \
-		test/electron/serapack/createInstallationStorageFx.test.ts \
+		test/electron/game-catalog/createFilesystemGameDirectoryCatalogFx.test.ts \
 		test/electron/CliInstallation.test.ts \
 		test/electron/CliRemovalClaim.test.ts \
-		test/application-build/fx/stageBundledSerapackFx.test.ts \
+		test/application-build/fx/stageBundledGamesFx.test.ts \
 		test/game-config-source/fx/collectSourceFilesFx.test.ts \
 		test/game-config-resource/fx/transcodeAudioResourceFileFx.test.ts \
 		test/game-config-resource/fx/prepareCachedVisualResourceFx.test.ts \
+		test/game-config-resource/fx/prepareGameArtworkFx.test.ts \
 		test/scripts/desktopArchive.test.ts
 }
 
 # @cmd Run the complete repository gate
-# @flag --skip-serapack Skip bundled game Serapack packing and verification
+# @flag --skip-game Skip bundled game preparation and verification
 # @flag --skip-tests Run source and build checks without the test suite
-# @flag --silent Suppress bundled game warning diagnostics during Serapack packing
+# @flag --silent Suppress bundled game warning diagnostics during game preparation
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
 check() {
 	format_check
@@ -1112,12 +1050,12 @@ check() {
 	translations-check
 	typecheck
 	build_desktop
-	if [[ "${argc_skip_serapack:-0}" == 1 ]]; then
-		echo "Skipping bundled game Serapack packing and verification (--skip-serapack)."
+	if [[ "${argc_skip_game:-0}" == 1 ]]; then
+		echo "Skipping bundled game preparation and verification (--skip-game)."
 	elif [[ "${argc_silent:-0}" == 1 ]]; then
-		install_game_serapack --with-mini --silent
+		stage_game_directories --with-mini --silent
 	else
-		install_game_serapack --with-mini
+		stage_game_directories --with-mini
 	fi
 	dependency_check
 	copy_paste_check

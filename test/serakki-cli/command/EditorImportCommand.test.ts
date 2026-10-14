@@ -6,7 +6,7 @@ import { Command } from "effect/cli";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { EditorImportCommand } from "~/serakki-cli/command/EditorImportCommand";
-import { createTestPngBytes } from "~test/serapack-support/fn/createTestPngBytes";
+import { createTestPngBytes } from "~test/game-directory-support/fn/createTestPngBytes";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,

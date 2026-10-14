@@ -17,8 +17,8 @@ import { RendererLifecycle } from "~/application-runtime/service/RendererLifecyc
 
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
-import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
+import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { Route as StartupRouteDefinition } from "~/@routes/index";
@@ -32,7 +32,7 @@ if (StartupSplash === undefined) throw new Error("Startup route component is mis
 export namespace renderStartupSplashFx {
 	export interface Props {
 		readonly bootstrapFx: Effect.Effect<LauncherStartup.Result, unknown>;
-		readonly catalog: SerapackCatalog;
+		readonly catalog: GameDirectoryCatalog;
 		readonly visualReady?: boolean;
 		readonly onFailureFn?: (cause: unknown) => void;
 	}
@@ -46,7 +46,7 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 			const visible = new Promise<number>((resolve) => {
 				resolveVisible = resolve;
 			});
-			const selectedSerapackCatalog0 = catalog;
+			const selectedGameDirectoryCatalog0 = catalog;
 			const selectedRendererLifecycle0 = Effect.runSync(
 				createRendererLifecycleFx(() => ({
 					onSystemPauseFn: () => () => undefined,
@@ -61,7 +61,7 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 					[
 						RendererCommandRuntime.layer,
 						Layer.mergeAll(
-							Layer.succeed(SerapackCatalog, selectedSerapackCatalog0),
+							Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog0),
 							Layer.succeed(RendererLifecycle, selectedRendererLifecycle0),
 						).pipe(Layer.provideMerge(Reactivity.layer)),
 					],
@@ -78,7 +78,7 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 				defaultIdleTTL: 400,
 				scheduleTask,
 			});
-			registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog0);
+			registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog0);
 			registry.set(RendererLifecycleOwnerAtom, selectedRendererLifecycle0);
 			registry.set(LauncherStartupConfigAtom, {
 				bootstrapFx,

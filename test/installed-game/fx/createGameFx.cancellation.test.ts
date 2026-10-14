@@ -10,7 +10,7 @@ import { createGameFx } from "~/installed-game/fx/createGameFx";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { TickFx } from "~/game-tick/service/TickFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
@@ -19,9 +19,9 @@ it.effect(
 	() =>
 		Effect.gen(function* () {
 			const config = createJobTestConfig();
-			const file: SerapackStorage.LoadedFile = {
+			const file: GameDirectoryStorage.LoadedFile = {
 				packageId: config.meta.id,
-				filename: "test.serapack",
+				filename: "test-game",
 				contentHash: "a".repeat(64),
 				title: config.meta.title,
 				runtime: "mini",
@@ -32,10 +32,10 @@ it.effect(
 				resources: [],
 				source: "user",
 				overridesBundled: false,
-				installationLeaseId: "installation:cancelled-bootstrap",
+				resourceSessionId: "installation:cancelled-bootstrap",
 			};
-			const releaseInstallationsFx = vi.fn(() => Effect.void);
-			const storage: SerapackStorage = {
+			const releaseResourcesFx = vi.fn(() => Effect.void);
+			const storage: GameDirectoryStorage = {
 				listFx: Effect.succeed([
 					file,
 				]),
@@ -44,8 +44,7 @@ it.effect(
 						file,
 					]),
 				removeFx: () => Effect.void,
-				openUserDirectoryFx: Effect.void,
-				releaseInstallationsFx,
+				releaseResourcesFx,
 			};
 			const writeFx = vi.fn(() => Effect.void);
 			const save: GameSaveStorage = {
@@ -93,7 +92,7 @@ it.effect(
 				});
 			}).pipe(
 				Effect.provideService(Tracer.Tracer, tracer),
-				Effect.provideService(SerapackStorage, storage),
+				Effect.provideService(GameDirectoryStorage, storage),
 				Effect.provideService(GameSaveStorage, save),
 				Effect.provideService(
 					ApplicationDiagnostics,
@@ -116,7 +115,7 @@ it.effect(
 				expect(
 					Exit.isFailure(bootstrapExit) && Cause.hasInterruptsOnly(bootstrapExit.cause),
 				).toBe(true);
-				expect(releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+				expect(releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
 					"installation:cancelled-bootstrap",
 				]);
 				expect(writeFx).not.toHaveBeenCalled();

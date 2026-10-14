@@ -12,7 +12,7 @@ export const SerakkiSaveSchema = z
 	.strict()
 	.meta({
 		id: "SerakkiSaveSchema",
-		description: "An Serakki gameplay save tied to its serapack and writer versions.",
+		description: "An Serakki gameplay save tied to its directory and writer versions.",
 	});
 export type SerakkiSaveSchema = typeof SerakkiSaveSchema;
 export namespace SerakkiSaveSchema {

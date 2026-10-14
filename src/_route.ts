@@ -14,8 +14,8 @@ import { Route as LauncherRouteImport } from "./@routes/_launcher"
 import { Route as EditorRouteImport } from "./@routes/editor"
 import { Route as DotwellKnownSplatRouteImport } from "./@routes/[.]well-known/$"
 import { Route as LauncherAboutRouteImport } from "./@routes/_launcher/about"
+import { Route as LauncherGamesRouteImport } from "./@routes/_launcher/games"
 import { Route as LauncherMainMenuRouteImport } from "./@routes/_launcher/main-menu"
-import { Route as LauncherSerapacksRouteImport } from "./@routes/_launcher/serapacks"
 import { Route as LauncherSettingsRouteImport } from "./@routes/_launcher/settings"
 import { Route as ActionDiscardFailedGameRouteImport } from "./@routes/action/discard-failed-game"
 import { Route as ActionRecoverGameSaveRouteImport } from "./@routes/action/recover-game-save"
@@ -123,14 +123,14 @@ const LauncherAboutRoute = LauncherAboutRouteImport.update({
   path: "/about",
   getParentRoute: () => LauncherRoute,
 } as any)
+const LauncherGamesRoute = LauncherGamesRouteImport.update({
+  id: "/games",
+  path: "/games",
+  getParentRoute: () => LauncherRoute,
+} as any)
 const LauncherMainMenuRoute = LauncherMainMenuRouteImport.update({
   id: "/main-menu",
   path: "/main-menu",
-  getParentRoute: () => LauncherRoute,
-} as any)
-const LauncherSerapacksRoute = LauncherSerapacksRouteImport.update({
-  id: "/serapacks",
-  path: "/serapacks",
   getParentRoute: () => LauncherRoute,
 } as any)
 const LauncherSettingsRoute = LauncherSettingsRouteImport.update({
@@ -598,8 +598,8 @@ export interface FileRoutesByFullPath {
   "/editor": typeof EditorRouteWithChildren
   "/.well-known/$": typeof DotwellKnownSplatRoute
   "/about": typeof LauncherAboutRoute
+  "/games": typeof LauncherGamesRoute
   "/main-menu": typeof LauncherMainMenuRoute
-  "/serapacks": typeof LauncherSerapacksRoute
   "/settings": typeof LauncherSettingsRouteWithChildren
   "/action/discard-failed-game": typeof ActionDiscardFailedGameRoute
   "/action/recover-game-save": typeof ActionRecoverGameSaveRoute
@@ -686,8 +686,8 @@ export interface FileRoutesByTo {
   "/": typeof IndexRoute
   "/.well-known/$": typeof DotwellKnownSplatRoute
   "/about": typeof LauncherAboutRoute
+  "/games": typeof LauncherGamesRoute
   "/main-menu": typeof LauncherMainMenuRoute
-  "/serapacks": typeof LauncherSerapacksRoute
   "/action/discard-failed-game": typeof ActionDiscardFailedGameRoute
   "/action/recover-game-save": typeof ActionRecoverGameSaveRoute
   "/api/$": typeof ApiSplatRoute
@@ -761,8 +761,8 @@ export interface FileRoutesById {
   "/editor": typeof EditorRouteWithChildren
   "/.well-known/$": typeof DotwellKnownSplatRoute
   "/_launcher/about": typeof LauncherAboutRoute
+  "/_launcher/games": typeof LauncherGamesRoute
   "/_launcher/main-menu": typeof LauncherMainMenuRoute
-  "/_launcher/serapacks": typeof LauncherSerapacksRoute
   "/_launcher/settings": typeof LauncherSettingsRouteWithChildren
   "/action/discard-failed-game": typeof ActionDiscardFailedGameRoute
   "/action/recover-game-save": typeof ActionRecoverGameSaveRoute
@@ -853,8 +853,8 @@ export interface FileRouteTypes {
     | "/editor"
     | "/.well-known/$"
     | "/about"
+    | "/games"
     | "/main-menu"
-    | "/serapacks"
     | "/settings"
     | "/action/discard-failed-game"
     | "/action/recover-game-save"
@@ -941,8 +941,8 @@ export interface FileRouteTypes {
     | "/"
     | "/.well-known/$"
     | "/about"
+    | "/games"
     | "/main-menu"
-    | "/serapacks"
     | "/action/discard-failed-game"
     | "/action/recover-game-save"
     | "/api/$"
@@ -1015,8 +1015,8 @@ export interface FileRouteTypes {
     | "/editor"
     | "/.well-known/$"
     | "/_launcher/about"
+    | "/_launcher/games"
     | "/_launcher/main-menu"
-    | "/_launcher/serapacks"
     | "/_launcher/settings"
     | "/action/discard-failed-game"
     | "/action/recover-game-save"
@@ -1151,18 +1151,18 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof LauncherAboutRouteImport
       parentRoute: typeof LauncherRoute
     }
+    "/_launcher/games": {
+      id: "/_launcher/games"
+      path: "/games"
+      fullPath: "/games"
+      preLoaderRoute: typeof LauncherGamesRouteImport
+      parentRoute: typeof LauncherRoute
+    }
     "/_launcher/main-menu": {
       id: "/_launcher/main-menu"
       path: "/main-menu"
       fullPath: "/main-menu"
       preLoaderRoute: typeof LauncherMainMenuRouteImport
-      parentRoute: typeof LauncherRoute
-    }
-    "/_launcher/serapacks": {
-      id: "/_launcher/serapacks"
-      path: "/serapacks"
-      fullPath: "/serapacks"
-      preLoaderRoute: typeof LauncherSerapacksRouteImport
       parentRoute: typeof LauncherRoute
     }
     "/_launcher/settings": {
@@ -1763,15 +1763,15 @@ const LauncherSettingsRouteWithChildren =
 
 interface LauncherRouteChildren {
   LauncherAboutRoute: typeof LauncherAboutRoute
+  LauncherGamesRoute: typeof LauncherGamesRoute
   LauncherMainMenuRoute: typeof LauncherMainMenuRoute
-  LauncherSerapacksRoute: typeof LauncherSerapacksRoute
   LauncherSettingsRoute: typeof LauncherSettingsRouteWithChildren
 }
 
 const LauncherRouteChildren: LauncherRouteChildren = {
   LauncherAboutRoute: LauncherAboutRoute,
+  LauncherGamesRoute: LauncherGamesRoute,
   LauncherMainMenuRoute: LauncherMainMenuRoute,
-  LauncherSerapacksRoute: LauncherSerapacksRoute,
   LauncherSettingsRoute: LauncherSettingsRouteWithChildren,
 }
 

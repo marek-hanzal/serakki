@@ -19,8 +19,8 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
-import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
+import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
@@ -117,7 +117,7 @@ describe("MainMenu", () => {
 		);
 		const catalogState = {
 			type: "ready" as const,
-			serapacks: [
+			games: [
 				{
 					packageId: "competing-bundled",
 					contentHash: "b".repeat(64),
@@ -141,9 +141,9 @@ describe("MainMenu", () => {
 			],
 		};
 		const catalogStateRef = Effect.runSync(
-			SubscriptionRef.make<SerapackCatalog.State>(catalogState),
+			SubscriptionRef.make<GameDirectoryCatalog.State>(catalogState),
 		);
-		const catalog: SerapackCatalog = {
+		const catalog: GameDirectoryCatalog = {
 			awaitIdleFx: Effect.void,
 			state: catalogStateRef,
 			refreshFx: Effect.void,
@@ -151,7 +151,7 @@ describe("MainMenu", () => {
 			installFx: () => Effect.die("unused"),
 			removeFx: () => Effect.die("unused"),
 		};
-		const selectedSerapackCatalog0 = catalog;
+		const selectedGameDirectoryCatalog0 = catalog;
 		const selectedRendererLifecycle0 = Effect.runSync(
 			createRendererLifecycleFx(() => ({
 				onSystemPauseFn: () => () => undefined,
@@ -166,7 +166,7 @@ describe("MainMenu", () => {
 				[
 					RendererCommandRuntime.layer,
 					Layer.mergeAll(
-						Layer.succeed(SerapackCatalog, selectedSerapackCatalog0),
+						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog0),
 						Layer.succeed(RendererLifecycle, selectedRendererLifecycle0),
 						Layer.effect(
 							ApplicationDiagnostics,
@@ -182,7 +182,7 @@ describe("MainMenu", () => {
 			scheduleTask,
 		});
 		registries.push(registry);
-		registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog0);
+		registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog0);
 		registry.set(RendererLifecycleOwnerAtom, selectedRendererLifecycle0);
 		registry.set(LauncherStartupConfigAtom, {
 			heroUrl: "/hero.png",
@@ -246,8 +246,8 @@ describe("MainMenu", () => {
 			await Effect.runPromise(
 				SubscriptionRef.set(catalogStateRef, {
 					type: "ready",
-					serapacks: [
-						catalogState.serapacks[1]!,
+					games: [
+						catalogState.games[1]!,
 					],
 				}),
 			);
@@ -258,7 +258,7 @@ describe("MainMenu", () => {
 		const games = Array.from(container.querySelectorAll("a")).find(
 			(link) => link.textContent === "My Games",
 		);
-		expect(games?.getAttribute("href")).toBe("/serapacks");
+		expect(games?.getAttribute("href")).toBe("/games");
 		expect(
 			Array.from(container.querySelectorAll("a")).some(
 				(link) => link.textContent?.trim() === (saved ? "Continue" : "New Game"),
@@ -270,14 +270,14 @@ describe("MainMenu", () => {
 			await Effect.runPromise(
 				SubscriptionRef.set(catalogStateRef, {
 					type: "ready",
-					serapacks: [],
+					games: [],
 				}),
 			);
 		});
 		await vi.waitFor(() => {
 			expect(container.querySelector('a[href*="/action/load-game/"]')).toBeNull();
 		});
-		expect(container.querySelector('a[href="/serapacks"]')).not.toBeNull();
+		expect(container.querySelector('a[href="/games"]')).not.toBeNull();
 		const continueShortcut = new KeyboardEvent("keydown", {
 			key: "c",
 			cancelable: true,

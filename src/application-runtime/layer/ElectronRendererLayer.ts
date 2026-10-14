@@ -17,8 +17,8 @@ import { createElectronProjectRepositoryFx } from "~/project-authoring/fx/create
 import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
-import { createElectronSerapackStorageFx } from "~/serapack-catalog/fx/createElectronSerapackStorageFx";
+import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
+import { createElectronGameDirectoryStorageFx } from "~/game-catalog/fx/createElectronGameDirectoryStorageFx";
 import { createElectronGameSaveStorageFx } from "~/game-persistence/fx/createElectronGameSaveStorageFx";
 
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
@@ -47,8 +47,8 @@ import { createElectronCheatAvailabilityPreferencesFx } from "~/application-sett
 import { createElectronAppearanceAccentPreferencesFx } from "~/application-settings/fx/createElectronAppearanceAccentPreferencesFx";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 
-import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
-import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
+import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 
@@ -116,8 +116,8 @@ const EditorCapabilitiesLayer = Layer.mergeAll(
 
 const InstalledStorageLayer = Layer.mergeAll(
 	Layer.effect(
-		SerapackStorage,
-		createElectronSerapackStorageFx(() => window.serakki.serapack),
+		GameDirectoryStorage,
+		createElectronGameDirectoryStorageFx(() => window.serakki.directory),
 	),
 	Layer.effect(
 		GameSaveStorage,
@@ -190,7 +190,7 @@ const InstalledGameLayer = Layer.unwrap(
 ).pipe(Layer.provideMerge(InstalledGameFactoryLayer));
 
 const RendererProcessCapabilitiesLayer = Layer.mergeAll(
-	Layer.effect(SerapackCatalog, createSerapackCatalogFx()),
+	Layer.effect(GameDirectoryCatalog, createGameDirectoryCatalogFx()),
 	Layer.effect(
 		RendererLifecycle,
 		createRendererLifecycleFx(() => window.serakki.lifecycle),

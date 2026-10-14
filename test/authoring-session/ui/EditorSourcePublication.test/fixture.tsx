@@ -15,8 +15,8 @@ import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
 import { useEditorBuildController } from "~/editor-build/ui/useEditorBuildController";
 import { BuildCommandAtoms } from "~/editor-build/atom/BuildCommandAtoms";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
-import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
+import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -29,7 +29,10 @@ export const createFixture = async (projectId: string) => {
 	const projectRoot = await Effect.runPromise(repository.readProjectRootFx(projectId));
 	if (projectRoot === null) throw new Error("Missing project root.");
 	const releaseProjectFn = RendererAtomRegistry.mount(EditorProjectAtom(projectId));
-	RendererAtomRegistry.set(SerapackCatalogOwnerAtom, RendererRuntime.runSync(SerapackCatalog));
+	RendererAtomRegistry.set(
+		GameDirectoryCatalogOwnerAtom,
+		RendererRuntime.runSync(GameDirectoryCatalog),
+	);
 	let changedFn: ((projectId: string) => void) | undefined;
 	let delayNextRead = false;
 	let finishReadFn = () => {};

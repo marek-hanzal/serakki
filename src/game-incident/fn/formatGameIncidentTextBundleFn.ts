@@ -116,7 +116,7 @@ export const formatGameIncidentTextBundleFn = (
 		"- [Failure](./failure.md) — fatal source, related item identities and bounded error tree.",
 		"- [Semantic history](./history.md) — bounded available events and identity deltas.",
 		"- [Runtime state](./runtime-state.md) — complete latest committed runtime projection.",
-		"- [Serapack](./game.serapack) — exact gameplay package loaded by the failed session.",
+		"- [Game configuration](./game.json) — exact configuration and version loaded by the failed session.",
 		"- [Save](./save.serasave) — exact latest committed state for replay.",
 		...(source.issues.length === 0
 			? []

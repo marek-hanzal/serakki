@@ -7,16 +7,16 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import type { Root } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
+import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { LauncherSplashCompletedAtom } from "~/launcher/atom/LauncherSplashCompletedAtom";
 import { renderStartupSplashFx } from "~test/router/renderStartupSplashFx";
 
 const roots: Root[] = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
-const catalog: SerapackCatalog = {
+const catalog: GameDirectoryCatalog = {
 	awaitIdleFx: Effect.void,
 	state: Effect.runSync(
-		SubscriptionRef.make<SerapackCatalog.State>({
+		SubscriptionRef.make<GameDirectoryCatalog.State>({
 			type: "loading",
 		}),
 	),

@@ -1,8 +1,8 @@
 import { Effect, SubscriptionRef } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { readDefaultPackageIdFx } from "~/serapack-catalog/fx/readDefaultPackageIdFx";
+import { readDefaultPackageIdFx } from "~/game-catalog/fx/readDefaultPackageIdFx";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
 import { WindowModeReadyAtom } from "~/window-mode/atom/WindowModeReadyAtom";
 import { readAppearanceAccentFx } from "~/application-settings/fx/readAppearanceAccentFx";
@@ -72,7 +72,7 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 		return Effect.fail(new Error("Launcher startup is not configured."));
 	}
 	return Effect.gen(function* () {
-		const catalog = yield* SerapackCatalog;
+		const catalog = yield* GameDirectoryCatalog;
 
 		const accentFx = readAppearanceAccentFx().pipe(Effect.tap(applyLauncherAccentHydrationFx));
 		const cheatAvailabilityFx = readCheatAvailabilityFx().pipe(
@@ -98,9 +98,11 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 			Effect.flatMap((state) =>
 				state.type === "ready"
 					? readDefaultPackageIdFx({
-							candidates: state.serapacks,
+							candidates: state.games,
 						})
-					: Effect.fail(new Error("Serapack catalog did not publish a ready snapshot.")),
+					: Effect.fail(
+							new Error("GameDirectory catalog did not publish a ready snapshot."),
+						),
 			),
 		);
 		const lifecycleReadyFx = RendererLifecycle.pipe(Effect.asVoid);

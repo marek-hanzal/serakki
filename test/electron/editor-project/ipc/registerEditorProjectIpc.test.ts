@@ -110,7 +110,7 @@ vi.mock("electron", () => electron.module);
 const event = {
 	sender: {},
 	senderFrame: {
-		url: "serakki://app/serapacks",
+		url: "serakki://app/games",
 	},
 	// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked trust guard consumes only senderFrame URL; no native IPC event exists in this headless test.
 } as IpcMainInvokeEvent;

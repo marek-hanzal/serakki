@@ -229,22 +229,20 @@ const api: SerakkiElectronApi.Api = {
 		respondRequestFn: (response) =>
 			ipcRenderer.send(SerakkiElectronApi.channels.editorMcpResponse, response),
 	},
-	serapack: {
-		listFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.serapackList),
+	directory: {
+		listFn: () => ipcRenderer.invoke(SerakkiElectronApi.channels.directoryList),
 		readFn: (packageId) =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.serapackRead, packageId),
-		releaseInstallationFn: (leaseIds) =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.serapackReleaseInstallations, leaseIds),
+			ipcRenderer.invoke(SerakkiElectronApi.channels.directoryRead, packageId),
+		releaseResourcesFn: (sessionIds) =>
+			ipcRenderer.invoke(SerakkiElectronApi.channels.directoryReleaseResources, sessionIds),
 		selectImportFileFn: () =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.serapackSelectImportFile),
+			ipcRenderer.invoke(SerakkiElectronApi.channels.directorySelectImportFile),
 		importFn: (sourcePath) =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.serapackImport, sourcePath),
+			ipcRenderer.invoke(SerakkiElectronApi.channels.directoryImport, sourcePath),
 		installEditorBuildFn: (record) =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.serapackInstallEditorBuild, record),
+			ipcRenderer.invoke(SerakkiElectronApi.channels.directoryInstallEditorBuild, record),
 		removeFn: (packageId) =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.serapackRemove, packageId),
-		openUserDirectoryFn: () =>
-			ipcRenderer.invoke(SerakkiElectronApi.channels.serapackOpenUserDirectory),
+			ipcRenderer.invoke(SerakkiElectronApi.channels.directoryRemove, packageId),
 	},
 	save: {
 		readFn: (key, slot) => ipcRenderer.invoke(SerakkiElectronApi.channels.saveRead, key, slot),

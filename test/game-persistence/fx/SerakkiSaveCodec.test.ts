@@ -21,7 +21,7 @@ const writerMajor = SerakkiAppVersion.slice(0, SerakkiAppVersion.indexOf("."));
 const encodeJsonFn = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
 
 describe("Serakki save codec", () => {
-	it("round-trips serapack and writer compatibility with canonical state", async () => {
+	it("round-trips directory and writer compatibility with canonical state", async () => {
 		const bytes = encodeSerakkiSaveFn({
 			version: "1.2",
 			state,

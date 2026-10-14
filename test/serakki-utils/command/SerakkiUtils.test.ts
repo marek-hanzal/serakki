@@ -1,49 +1,38 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-
-import { createTestSerapack } from "~test/serapack-support/fx/createTestSerapack";
+import {
+	createProjectTestHarness,
+	type ProjectTestHarness,
+} from "~test/project-authoring/filesystem/support/createProjectTestHarness";
 
 const execFileFn = promisify(execFile);
-let root = "";
-
+let harness: ProjectTestHarness;
 beforeEach(async () => {
-	root = await mkdtemp(join(tmpdir(), "serakki-utils-cli-"));
+	harness = await createProjectTestHarness("serakki-utils-cli-");
 });
+afterEach(async () => harness.close());
 
-afterEach(async () => {
-	await rm(root, {
-		force: true,
-		recursive: true,
-	});
-});
-
-const stageFn = (source: string, output: string) =>
-	execFileFn(process.execPath, [
-		"node_modules/tsx/dist/cli.mjs",
-		"src/serakki-utils/serakki-utils.ts",
-		"serapack",
-		"stage",
-		source,
-		"--output",
-		output,
-	]);
-
-describe("repository Serapack utility boundary", () => {
+describe("repository game directory utility boundary", () => {
 	it("passes explicit source and creation destination through the source CLI", async () => {
-		const source = join(root, "chosen-source.serapack");
-		const output = join(root, "nested", "selected-output");
-		const bytes = createTestSerapack();
-		await writeFile(source, bytes);
-
-		await stageFn(source, output);
-
-		expect(await readdir(output)).toEqual([
-			"game.serapack",
+		const source = await harness.createExternalProject("chosen-game");
+		const output = join(harness.temporaryDirectory, "nested", "selected-output");
+		await execFileFn(process.execPath, [
+			"node_modules/tsx/dist/cli.mjs",
+			"src/serakki-utils/serakki-utils.ts",
+			"game-directory",
+			"stage",
+			source,
+			"--output",
+			output,
 		]);
-		expect(await readFile(join(output, "game.serapack"))).toEqual(Buffer.from(bytes));
+		expect(await readdir(output)).toEqual([
+			"default",
+		]);
+		expect(await readFile(join(output, "default/game.json"))).toEqual(
+			await readFile(join(source, "game.json")),
+		);
 	}, 15_000);
 });

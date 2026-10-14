@@ -59,9 +59,9 @@ import { createElectronEditorBuildExportFx } from "~/editor-build/fx/createElect
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 
-import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
-import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
-import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
+import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
+import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
@@ -74,8 +74,8 @@ import { createElectronAppearanceAccentPreferencesFx } from "~/application-setti
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 
-import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
-import { createElectronSerapackStorageFx } from "~/serapack-catalog/fx/createElectronSerapackStorageFx";
+import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
+import { createElectronGameDirectoryStorageFx } from "~/game-catalog/fx/createElectronGameDirectoryStorageFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { createElectronGameSaveStorageFx } from "~/game-persistence/fx/createElectronGameSaveStorageFx";
 import { InstalledGameFactory } from "~/installed-game/service/InstalledGameFactory";
@@ -104,9 +104,9 @@ export interface TestRendererRuntimeProps {
 	readonly shellCompletionInstallation?: ShellCompletionInstallation;
 	readonly applicationUserData?: ApplicationUserData;
 
-	readonly serapackStorage?: SerapackStorage;
+	readonly directoryStorage?: GameDirectoryStorage;
 	readonly gameSaveStorage?: GameSaveStorage;
-	readonly serapackCatalog?: SerapackCatalog;
+	readonly directoryCatalog?: GameDirectoryCatalog;
 	readonly rendererLifecycle?: RendererLifecycle;
 	readonly soundPreferences?: SoundPreferences;
 	readonly cheatAvailabilityPreferences?: CheatAvailabilityPreferences;
@@ -181,8 +181,8 @@ export const createTestRendererRuntime = ({
 		createElectronApplicationUserDataFx(() => window.serakki.userData),
 	),
 
-	serapackStorage = Effect.runSync(
-		createElectronSerapackStorageFx(() => window.serakki.serapack),
+	directoryStorage = Effect.runSync(
+		createElectronGameDirectoryStorageFx(() => window.serakki.directory),
 	),
 	gameSaveStorage = Effect.runSync(createElectronGameSaveStorageFx(() => window.serakki.save)),
 	clearSaveFx = () => Effect.void,
@@ -209,7 +209,7 @@ export const createTestRendererRuntime = ({
 	editorProjectRepository = UnavailableEditorProjectRepository,
 	projectResourceUrls = Effect.runSync(createElectronProjectResourceUrlsFx()),
 	editorBoardGameResource,
-	serapackCatalog,
+	directoryCatalog,
 	rendererLifecycle,
 	soundPreferences = Effect.runSync(createElectronSoundPreferencesFx(() => window.serakki.sound)),
 	cheatAvailabilityPreferences = Effect.runSync(
@@ -279,20 +279,20 @@ export const createTestRendererRuntime = ({
 			Layer.succeed(ShellCompletionInstallation, shellCompletionInstallation),
 			Layer.succeed(ApplicationUserData, applicationUserData),
 
-			Layer.succeed(SerapackStorage, serapackStorage),
+			Layer.succeed(GameDirectoryStorage, directoryStorage),
 			Layer.succeed(GameSaveStorage, gameSaveStorage),
 			Layer.succeed(InstalledGameFactory, {
 				createFx: () =>
 					Effect.die("This fixture supplies exact installed resources directly."),
 			}),
 			Layer.effect(
-				SerapackCatalog,
-				(serapackCatalog === undefined
-					? createSerapackCatalogFx().pipe(
-							Effect.provideService(SerapackStorage, serapackStorage),
+				GameDirectoryCatalog,
+				(directoryCatalog === undefined
+					? createGameDirectoryCatalogFx().pipe(
+							Effect.provideService(GameDirectoryStorage, directoryStorage),
 						)
-					: Effect.succeed(serapackCatalog)
-				).pipe(Effect.tap((owner) => Atom.set(SerapackCatalogOwnerAtom, owner))),
+					: Effect.succeed(directoryCatalog)
+				).pipe(Effect.tap((owner) => Atom.set(GameDirectoryCatalogOwnerAtom, owner))),
 			).pipe(Layer.provide(Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry))),
 			Layer.effect(
 				RendererLifecycle,

@@ -3,14 +3,14 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
 import { Command } from "effect/cli";
 
-import { SerapackCommand } from "~/serakki-utils/command/SerapackCommand";
+import { GameDirectoryCommand } from "~/serakki-utils/command/GameDirectoryCommand";
 import { RepositoryCommand } from "~/serakki-utils/command/RepositoryCommand";
 import { TranslationsCommand } from "~/serakki-utils/command/TranslationsCommand";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const SerakkiUtilsCommand = Command.make("serakki-utils").pipe(
 	Command.withSubcommands([
-		SerapackCommand,
+		GameDirectoryCommand,
 		TranslationsCommand,
 		RepositoryCommand,
 	]),

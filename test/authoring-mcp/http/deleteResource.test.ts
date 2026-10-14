@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
-import { createTestAvifBytes } from "~test/serapack-support/fn/createTestAvifBytes";
+import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 import {
 	cleanupMcpHarnesses,

@@ -6,11 +6,7 @@ import type { GameIncidentWrite } from "~electron/contract/incident/GameIncident
 afterEach(() => vi.restoreAllMocks());
 
 const incident: GameIncidentWrite = {
-	serapack: {
-		packageId: "package:failed",
-		contentHash: "a".repeat(64),
-		source: "user",
-	},
+	gameJson: "{}",
 	saveBytes: new Uint8Array([
 		1,
 	]),

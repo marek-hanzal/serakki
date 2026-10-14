@@ -21,7 +21,7 @@ The Graph Engine describes the relationships authored in a project. Its primary 
 | [`createEditorGraphWorkerFx`](worker/createEditorGraphWorkerFx.ts), [`EditorGraphProvider`](ui/EditorGraphProvider.tsx) | Scoped worker owner; shared lazy publication per Project, retired on interrupted compilation or hard Refresh |
 | [`useEditorGraphQuery`](ui/useEditorGraphQuery.ts) | Cancels obsolete requests and suppresses stale query/revision results |
 
-Graph compilation reads the authored config directly. UI and MCP do not parse relationship semantics. Runtime execution, Tick, placement, persistence, Serapack encoding and project mutations remain independent; changes here do not change gameplay admission or settlement.
+Graph compilation reads the authored config directly. UI and MCP do not parse relationship semantics. Runtime execution, Tick, placement, persistence, game-directory preparation and project mutations remain independent; changes here do not change gameplay admission or settlement.
 
 ## Facts and identities
 

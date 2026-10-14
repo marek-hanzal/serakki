@@ -586,14 +586,14 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 			const validateResourceFx = Effect.fn("GameEngineAcquisitionFx.validateResourceFx")(
 				(owner: AcquisitionOwner, resource: InstalledGameEngineResource) =>
 					Effect.gen(function* () {
-						if (resource.game.serapack.packageId === owner.packageId) {
+						if (resource.game.directory.packageId === owner.packageId) {
 							return resource;
 						}
 						return yield* Effect.fail(
 							new CriticalGameLifecycleError({
 								operation: "engine-ownership",
 								cause: new Error(
-									`Game Engine creation returned package ${resource.game.serapack.packageId} for requested package ${owner.packageId}.`,
+									`Game Engine creation returned package ${resource.game.directory.packageId} for requested package ${owner.packageId}.`,
 								),
 							}),
 						);
@@ -692,7 +692,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 									};
 								}
 								if (state._tag === "Active") {
-									return state.resource.game.serapack.packageId === packageId
+									return state.resource.game.directory.packageId === packageId
 										? {
 												_tag: "Resource" as const,
 												resource: state.resource,

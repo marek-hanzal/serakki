@@ -6,8 +6,9 @@ import { join } from "node:path";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { GameIncidentFiles } from "~shared/GameIncidentMetadata";
-import { readSerapackFileConfigFx } from "~/serapack-artifact/fx/readSerapackFileConfigFx";
-import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
+import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
+import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
+import { admitSerakkiVersionFx } from "~/application-version/fx/admitSerakkiVersionFx";
 import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { GAME_DIAGNOSTIC_HISTORY_LIMIT } from "~/game-incident/constant/GameDiagnosticHistoryLimit";
@@ -25,10 +26,18 @@ import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { readMajorFn as readGameVersionMajorFn } from "~/game-version/fn/readMajorFn";
 
-interface ReplayPaths {
-	readonly serapack: string;
+type ReplayPaths = {
 	readonly save: string;
-}
+} & (
+	| {
+			readonly game: string;
+			readonly snapshot?: never;
+	  }
+	| {
+			readonly snapshot: string;
+			readonly game?: never;
+	  }
+);
 
 const toReplayUserErrorFn = (cause: unknown) =>
 	new CliError.UserError({
@@ -37,17 +46,17 @@ const toReplayUserErrorFn = (cause: unknown) =>
 	});
 
 const resolveReplayPathsFn = ({
-	serapack,
+	game,
 	incident,
 	save,
 }: {
-	readonly serapack: Option.Option<string>;
+	readonly game: Option.Option<string>;
 	readonly incident: Option.Option<string>;
 	readonly save: Option.Option<string>;
 }): ReplayPaths | Error => {
 	return match({
 		incident,
-		serapack,
+		game,
 		save,
 	})
 		.with(
@@ -55,7 +64,7 @@ const resolveReplayPathsFn = ({
 				incident: {
 					_tag: "Some",
 				},
-				serapack: {
+				game: {
 					_tag: "None",
 				},
 				save: {
@@ -63,7 +72,7 @@ const resolveReplayPathsFn = ({
 				},
 			},
 			({ incident }) => ({
-				serapack: join(incident.value, GameIncidentFiles.serapack),
+				snapshot: join(incident.value, GameIncidentFiles.game),
 				save: join(incident.value, GameIncidentFiles.save),
 			}),
 		)
@@ -72,22 +81,22 @@ const resolveReplayPathsFn = ({
 				incident: {
 					_tag: "None",
 				},
-				serapack: {
+				game: {
 					_tag: "Some",
 				},
 				save: {
 					_tag: "Some",
 				},
 			},
-			({ serapack, save }) => ({
-				serapack: serapack.value,
+			({ game, save }) => ({
+				game: game.value,
 				save: save.value,
 			}),
 		)
 		.otherwise(
 			() =>
 				new Error(
-					"Use either --incident <directory> or both --serapack <file> and --save <file>.",
+					"Use either --incident <directory> or both --game <directory> and --save <file>.",
 				),
 		);
 };
@@ -115,13 +124,13 @@ const waitForFatalFx = (session: GameSession, timeoutMs: number) =>
 	});
 
 const runReplayFx = Effect.fn("runReplayFx")(function* ({
-	serapack: serapackOption,
+	game: gameOption,
 	incident,
 	save: saveOption,
 	timeoutMs,
 	untilFatal,
 }: {
-	readonly serapack: Option.Option<string>;
+	readonly game: Option.Option<string>;
 	readonly incident: Option.Option<string>;
 	readonly save: Option.Option<string>;
 	readonly timeoutMs: number;
@@ -134,29 +143,40 @@ const runReplayFx = Effect.fn("runReplayFx")(function* ({
 		return yield* Effect.fail(new Error("--timeout-ms must be between 1 and 300000."));
 	}
 	const paths = resolveReplayPathsFn({
-		serapack: serapackOption,
+		game: gameOption,
 		incident,
 		save: saveOption,
 	});
 	if (paths instanceof Error) return yield* Effect.fail(paths);
 	const fileSystem = yield* FileSystem.FileSystem;
 	const clock = yield* Clock.Clock;
-	const layout = yield* readSerapackFileLayoutFx(paths.serapack).pipe(
-		Effect.mapError(() => new Error("Could not read the replay Serapack.")),
-	);
-	const config = prepareGameConfigFn(yield* readSerapackFileConfigFx(layout));
-	const version = layout.manifest.version;
-	const contentHash = layout.contentHash;
+	const snapshot = yield* (
+		paths.snapshot === undefined
+			? readGameDirectoryFx({
+					input: paths.game,
+				})
+			: fileSystem.readFileString(paths.snapshot).pipe(
+					Effect.flatMap((json) =>
+						Effect.try({
+							try: () => GameIncidentSnapshotSchema.parse(JSON.parse(json)),
+							catch: (cause) => cause,
+						}),
+					),
+					Effect.tap((captured) => admitSerakkiVersionFx("Game", captured.serakki)),
+				)
+	).pipe(Effect.mapError(() => new Error("Could not read the replay game.")));
+	const config = prepareGameConfigFn(snapshot.config);
+	const { version, contentHash } = snapshot;
 	const saveBytes = yield* fileSystem
 		.readFile(paths.save)
 		.pipe(Effect.mapError(() => new Error("Could not read the replay save.")));
 	const saved = yield* decodeSerakkiSaveFx(saveBytes);
-	const serapackVersion = readGameVersionMajorFn(version);
+	const gameVersion = readGameVersionMajorFn(version);
 	const saveVersion = readGameVersionMajorFn(saved.version);
-	if (saveVersion.major !== serapackVersion.major) {
+	if (saveVersion.major !== gameVersion.major) {
 		return yield* Effect.fail(
 			new Error(
-				`Save version ${saved.version} is incompatible with serapack version ${version}.`,
+				`Save version ${saved.version} is incompatible with game version ${version}.`,
 			),
 		);
 	}
@@ -252,19 +272,19 @@ const runReplayFx = Effect.fn("runReplayFx")(function* ({
 	);
 });
 
-/** Replays an exact Serapack/save pair through the production GameSession without persistence. */
+/** Replays a game directory or captured session configuration with a save through the production GameSession without persistence. */
 export const ReplayCommand = Command.make(
 	"replay",
 	{
 		incident: Flag.optional(
 			Flag.Directory("incident").pipe(
 				Flag.withDescription(
-					"Latest incident directory containing game.serapack and save.serasave.",
+					"Latest incident directory containing captured game.json and save.serasave.",
 				),
 			),
 		),
-		serapack: Flag.optional(
-			Flag.File("serapack").pipe(Flag.withDescription("Exact Serapack to replay.")),
+		game: Flag.optional(
+			Flag.Directory("game").pipe(Flag.withDescription("Game directory to replay.")),
 		),
 		save: Flag.optional(Flag.File("save").pipe(Flag.withDescription("Exact save to replay."))),
 		untilFatal: Flag.Boolean("until-fatal").pipe(
@@ -275,9 +295,9 @@ export const ReplayCommand = Command.make(
 			Flag.withDescription("Maximum replay duration in milliseconds."),
 		),
 	},
-	({ serapack, incident, save, timeoutMs, untilFatal }) =>
+	({ game, incident, save, timeoutMs, untilFatal }) =>
 		runReplayFx({
-			serapack,
+			game,
 			incident,
 			save,
 			timeoutMs,

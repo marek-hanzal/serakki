@@ -270,7 +270,7 @@ export const registerNoteToolsFn = ({
 		{
 			annotations: EditorToolAnnotations.create,
 			description:
-				"Create a Markdown Note with Item/resource links. Notes stay outside Serapacks.",
+				"Create a Markdown Note with Item/resource links. Notes stay outside Games.",
 			inputSchema: createCatalogInputSchemaFn(CreateNoteInputSchema),
 		},
 		async ({ content, itemUids, resourceUids }) =>

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Resource sidecar shared by source files and Serapack entries; the containing identity owns UID. */
+/** Resource sidecar shared by source files and game directories; the containing identity owns UID. */
 export const ResourceMetadataSchema = z
 	.object({
 		title: z.string().trim().min(1, "Title is required."),

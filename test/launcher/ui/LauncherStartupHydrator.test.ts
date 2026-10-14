@@ -10,8 +10,8 @@ import * as Reactivity from "effect/reactivity/Reactivity";
 import { StrictMode, act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
-import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
+import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { AccentAtom } from "~/application-settings/atom/AccentAtom";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { AccentDataset } from "~/application-settings/ui/AccentDataset";
@@ -36,10 +36,10 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
-const catalog: SerapackCatalog = {
+const catalog: GameDirectoryCatalog = {
 	awaitIdleFx: Effect.void,
 	state: Effect.runSync(
-		SubscriptionRef.make<SerapackCatalog.State>({
+		SubscriptionRef.make<GameDirectoryCatalog.State>({
 			type: "loading",
 		}),
 	),
@@ -60,14 +60,14 @@ afterEach(async () => {
 
 describe("LauncherStartupHydrator", () => {
 	it("mounts one bootstrap under StrictMode and publishes the shared registry values", async () => {
-		const selectedSerapackCatalog0 = catalog;
+		const selectedGameDirectoryCatalog0 = catalog;
 		const registry = AtomRegistry.make({
 			initialValues: [
 				[
 					RendererCommandRuntime.layer,
-					Layer.mergeAll(Layer.succeed(SerapackCatalog, selectedSerapackCatalog0)).pipe(
-						Layer.provideMerge(Reactivity.layer),
-					),
+					Layer.mergeAll(
+						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog0),
+					).pipe(Layer.provideMerge(Reactivity.layer)),
 				],
 			],
 
@@ -75,7 +75,7 @@ describe("LauncherStartupHydrator", () => {
 			scheduleTask,
 		});
 		registries.push(registry);
-		registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog0);
+		registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog0);
 		const bootstrap = vi.fn();
 		registry.set(LauncherStartupConfigAtom, {
 			heroUrl: "/hero.png",

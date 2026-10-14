@@ -83,10 +83,10 @@ const createSnapshotFx = Effect.fn("writeProjectFilesFx.createSnapshotFx")(funct
 				cause,
 			}),
 	});
-	const serapack = yield* Effect.try({
-		try: () => VersionPartsSchema.parse(files.serapack),
+	const version = yield* Effect.try({
+		try: () => VersionPartsSchema.parse(files.version),
 		catch: (cause) =>
-			new Error("The Editor Serapack version is invalid.", {
+			new Error("The Editor game version is invalid.", {
 				cause,
 			}),
 	});
@@ -102,7 +102,7 @@ const createSnapshotFx = Effect.fn("writeProjectFilesFx.createSnapshotFx")(funct
 		try: () =>
 			GameFileSchema.parse({
 				$schema: GameProjectGameSchemaReference,
-				version: serapack,
+				version,
 				...gameCandidate,
 			}),
 		catch: (cause) =>

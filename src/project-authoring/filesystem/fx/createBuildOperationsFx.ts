@@ -9,12 +9,12 @@ import type { EditorBuildRepositoryService } from "~/editor-build/service/Editor
 import type { ReadEditorBuildProps } from "~/editor-build/service/EditorBuildRepository";
 import { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { packDirectoryFx } from "~/serapack-artifact/fx/packDirectoryFx";
-import { createSerapackVisualCacheFx } from "~/game-config-resource/fx/createSerapackVisualCacheFx";
-import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
+import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
+import { createArtworkCacheFn } from "~/game-config-resource/fn/createArtworkCacheFn";
+import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
-import { readSerapackArtifactNameFn } from "~/serapack-artifact/fn/readSerapackArtifactNameFn";
+
 import { withProjectLockFx } from "./withProjectLockFx";
 import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
@@ -188,8 +188,8 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 			builtProjects.delete(state.project);
 			const build = yield* providePlatformFx(
 				Effect.gen(function* () {
-					const visualCache = yield* createSerapackVisualCacheFx(state.paths.root);
-					return yield* packDirectoryFx({
+					const visualCache = createArtworkCacheFn(state.paths.root);
+					return yield* buildGameDirectoryFx({
 						input: state.paths.root,
 						visualCache,
 					}).pipe(
@@ -265,21 +265,22 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 						const build = state.paths.build;
 						if (!(yield* fileSystem.exists(build)))
 							return yield* Effect.fail(new Error("No Editor project build exists."));
-						const serapackPath = path.join(
-							build,
-							readSerapackArtifactNameFn(projectId),
+						const directoryPath = build;
+						const layout = yield* providePlatformFx(
+							readGameDirectoryFx({
+								input: directoryPath,
+							}),
 						);
-						const layout = yield* readSerapackFileLayoutFx(serapackPath);
 						if (
 							layout.contentHash !== contentHash ||
-							layout.manifest.projectRevision !== expectedRevision
+							layout.projectRevision !== expectedRevision
 						)
 							return yield* Effect.fail(
 								new Error(
 									"The current Editor build does not match the requested artifact.",
 								),
 							);
-						return yield* useFx(serapackPath);
+						return yield* useFx(directoryPath);
 					}),
 				);
 			}).pipe(

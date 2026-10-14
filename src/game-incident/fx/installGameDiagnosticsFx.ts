@@ -3,7 +3,7 @@ import { Clock, Effect, Exit } from "effect";
 
 import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import {
 	toDiagnosticValueFn,
 	toDiagnosticValueResultFn,
@@ -44,7 +44,7 @@ export namespace installGameDiagnosticsFx {
 		readonly session: GameDiagnosticsSession;
 	} & (
 		| {
-				readonly serapack: SerapackDescriptor;
+				readonly directory: GameDirectoryDescriptor;
 				readonly incidentStorage: GameIncidentStorage;
 		  }
 		| {
@@ -84,12 +84,12 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 		sessionId,
 		data: {
 			applicationVersion: SerakkiAppVersion,
-			...("serapack" in props
+			...("directory" in props
 				? {
-						packageId: props.serapack.packageId,
-						contentHash: props.serapack.contentHash,
-						serakki: props.serapack.serakki,
-						gameVersion: props.serapack.version,
+						packageId: props.directory.packageId,
+						contentHash: props.directory.contentHash,
+						serakki: props.directory.serakki,
+						gameVersion: props.directory.version,
 					}
 				: {
 						projectId: props.projectId,
@@ -232,19 +232,19 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 				lastCommittedTruncated: lastCommitted.truncated,
 			});
 			runRendererEffectFn(writeRecordFx(fatalRecord));
-			// Board sessions have project identity and logs, but no installed package to archive.
-			if (!("serapack" in props)) return;
-			const { serapack } = props;
+			// Board sessions have project identity and logs, but no installed game to capture.
+			if (!("directory" in props)) return;
+			const { directory } = props;
 			const report = {
 				capturedAt: observedAt,
 				diagnostics: {
 					identity: {
 						sessionId,
 						applicationVersion: SerakkiAppVersion,
-						packageId: serapack.packageId,
-						contentHash: serapack.contentHash,
-						gameVersion: serapack.version,
-						serakkiVersion: serapack.serakki,
+						packageId: directory.packageId,
+						contentHash: directory.contentHash,
+						gameVersion: directory.version,
+						serakkiVersion: directory.serakki,
 						restored,
 						startedAt,
 					},
@@ -264,9 +264,10 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 			} satisfies GameIncidentReport;
 			runRendererEffectFn(
 				writeLastGameIncidentFx({
-					serapack,
+					directory,
+					config,
 					saveBytes: encodeSerakkiSaveFn({
-						version: serapack.version,
+						version: directory.version,
 						state: fromRuntimeFn({
 							runtime: transition.runtime,
 						}),

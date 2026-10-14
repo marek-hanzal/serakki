@@ -66,8 +66,8 @@ describe("selected save route lifecycle", () => {
 		expect(
 			rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			)?.game.serapack,
-		).toBe(restored.serapack);
+			)?.game.directory,
+		).toBe(restored.directory);
 	});
 
 	it("keeps the active resource available when the selected save fails validation", async () => {
@@ -98,8 +98,8 @@ describe("selected save route lifecycle", () => {
 		expect(
 			rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			)?.game.serapack,
-		).toBe(game.serapack);
+			)?.game.directory,
+		).toBe(game.directory);
 		await router.navigate({
 			to: "/game/$packageId/board",
 			params: {

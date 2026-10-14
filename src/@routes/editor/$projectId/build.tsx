@@ -6,7 +6,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Download, PackageCheck, PackagePlus } from "lucide-react";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { readSerapackArtifactNameFn } from "~/serapack-artifact/fn/readSerapackArtifactNameFn";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
@@ -29,7 +28,7 @@ const EditorBuildContent = () => {
 	const artifactSummary =
 		controller.artifact === undefined
 			? undefined
-			: `${readSerapackArtifactNameFn(controller.artifact.projectId)} · ${formatByteSizeFn(controller.artifact.size)} · v${controller.artifact.version} · Serakki ${SerakkiAppVersion}`;
+			: `build/ · ${formatByteSizeFn(controller.artifact.size)} · v${controller.artifact.version} · Serakki ${SerakkiAppVersion}`;
 
 	return (
 		<EditorSectionPage

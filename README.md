@@ -4,7 +4,7 @@
   <img src="game/serakki/image/t7gotajnzi1aokgvtn405yng.avif" alt="Serakki logo with winged unicorns and magical machinery" width="100%" />
 </p>
 
-Serakki is an offline desktop economy game about merging items and building production chains. Its Editor lets authors create portable source projects and test them on the same engine players use. Build produces one-way playable Serapacks; source sharing uses portable project import/export.
+Serakki is an offline desktop economy game about merging items and building production chains. Its Editor lets authors create portable projects and test them on the same engine players use. Game opens those project directories directly; Build produces an optimized copy in the same layout.
 
 ## Run locally
 
@@ -25,9 +25,9 @@ Run `argc --help` to discover commands and `argc check` for the complete reposit
 | Development, previews, packaging, and releases | [`DEVELOPMENT.md`](DEVELOPMENT.md) |
 | GitHub Actions, cache policy, and measured tradeoffs | [`.github/workflows/README.md`](.github/workflows/README.md) |
 | Gameplay rules | [`GAME.MD`](GAME.MD) |
-| Game projects, Editor authoring, validation, and CLI import/pack | [`CONFIG.md`](CONFIG.md) |
+| Game projects, Editor authoring, validation, and CLI import/build | [`CONFIG.md`](CONFIG.md) |
 | Runtime, Electron, persistence, security, and delivery | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
-| Versions, saves, Serapack format, and provenance | [`VERSION.md`](VERSION.md) |
+| Versions, saves, and playable game directories | [`VERSION.md`](VERSION.md) |
 | Application license and privacy information | [`EULA.md`](EULA.md), [`PRIVACY.md`](PRIVACY.md) |
 | An owning domain or its local map | [`DOMAIN_ATLAS.md`](DOMAIN_ATLAS.md) |
 | Editor MCP tools and graph queries | [`src/authoring-mcp/README.md`](src/authoring-mcp/README.md), [`src/graph/README.md`](src/graph/README.md) |

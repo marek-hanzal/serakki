@@ -1,6 +1,6 @@
 import { Effect, Exit, type ManagedRuntime, Option, Scope } from "effect";
 
-import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
@@ -23,7 +23,7 @@ interface Props {
 	>;
 	readonly rendererRuntime: Pick<
 		ManagedRuntime.ManagedRuntime<
-			ProjectRepository | SerapackCatalog | EditorUnsavedChanges | GameEngineResourceFx,
+			ProjectRepository | GameDirectoryCatalog | EditorUnsavedChanges | GameEngineResourceFx,
 			never
 		>,
 		"runPromise" | "runPromiseExit"
@@ -97,7 +97,7 @@ export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererCo
 						Effect.flatMap(ProjectRepository, (repository) => repository.awaitIdleFx),
 					);
 					await rendererRuntime.runPromise(
-						SerapackCatalog.pipe(Effect.flatMap((catalog) => catalog.awaitIdleFx)),
+						GameDirectoryCatalog.pipe(Effect.flatMap((catalog) => catalog.awaitIdleFx)),
 					);
 				};
 				const requestEditorLeaveFn = async () => {
@@ -143,7 +143,7 @@ export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererCo
 							await router.navigate({
 								to: "/game/$packageId/action/exit",
 								params: {
-									packageId: resource.game.serapack.packageId,
+									packageId: resource.game.directory.packageId,
 								},
 								replace: true,
 							});

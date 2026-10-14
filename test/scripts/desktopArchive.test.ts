@@ -86,7 +86,7 @@ describe("compiled desktop archive", () => {
 			const staleFiles = [
 				".out/desktop/build/stale.js",
 				".output/server/stale.js",
-				".out/desktop/game/game.serapack",
+				".out/desktop/game/default/game.json",
 				".out/desktop/release/old release.bin",
 			];
 			for (const file of staleFiles) {

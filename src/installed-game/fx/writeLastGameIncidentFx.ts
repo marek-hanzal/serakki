@@ -2,13 +2,17 @@ import { Effect } from "effect";
 
 import { formatGameIncidentTextBundleFn } from "~/game-incident/fn/formatGameIncidentTextBundleFn";
 import type { GameIncidentReport } from "~/game-incident/type/GameIncidentReport";
-import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
 
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 
 export namespace writeLastGameIncidentFx {
 	export interface Props {
-		readonly serapack: SerapackDescriptor;
+		readonly directory: GameDirectoryDescriptor;
+		readonly config: GameConfig;
 		readonly report: GameIncidentReport;
 		readonly saveBytes: Uint8Array;
 	}
@@ -16,17 +20,19 @@ export namespace writeLastGameIncidentFx {
 
 /** Starts the best-effort renderer-to-main write of one disposable failed-session environment. */
 export const writeLastGameIncidentFx = Effect.fnUntraced(function* ({
-	serapack,
+	directory,
+	config,
 	report,
 	saveBytes,
 }: writeLastGameIncidentFx.Props) {
 	const storage = yield* GameIncidentStorage;
 	yield* storage.writeFx({
-		serapack: {
-			packageId: serapack.packageId,
-			contentHash: serapack.contentHash,
-			source: serapack.source,
-		},
+		gameJson: JSON.stringify({
+			config: serializeGameConfigFn(config),
+			version: directory.version,
+			serakki: directory.serakki,
+			contentHash: directory.contentHash,
+		} satisfies GameIncidentSnapshotSchema.Type),
 		saveBytes: new Uint8Array(saveBytes),
 		text: formatGameIncidentTextBundleFn(report),
 	});

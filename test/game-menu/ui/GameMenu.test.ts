@@ -22,7 +22,7 @@ import type { Game } from "~/installed-game/type/Game";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { GameMenu } from "~/game-menu/ui/GameMenu";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
-import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
 import { motionTestRuntime } from "~test/ui/support/motionReactMock";
 import { testGameRead } from "~test/support/testGameRead";
@@ -95,7 +95,7 @@ const createGame = (
 	flushSaveFx: Game["flushSaveFx"] = Effect.void,
 	cheatEnabled = false,
 ): Game => ({
-	serapack: {
+	directory: {
 		packageId: "package:menu",
 		contentHash: "content:menu",
 		title: "Menu game",
@@ -105,7 +105,7 @@ const createGame = (
 		projectRevision: 1,
 		source: "user",
 	},
-	config: prepareGameConfigFn(testSerapackConfig),
+	config: prepareGameConfigFn(testGameDirectoryConfig),
 	saveKey: {
 		packageId: "package:menu",
 	},

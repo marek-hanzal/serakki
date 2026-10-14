@@ -14,7 +14,7 @@ import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { createGameFx } from "~/installed-game/fx/createGameFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 it("rejects a cyclic selected save without discarding the live Game or replacing Current", async () => {
@@ -51,9 +51,9 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 			],
 		}),
 	});
-	const file: SerapackStorage.LoadedFile = {
+	const file: GameDirectoryStorage.LoadedFile = {
 		packageId: config.meta.id,
-		filename: "test.serapack",
+		filename: "test-game",
 		contentHash: "a".repeat(64),
 		title: config.meta.title,
 		runtime: "mini" as const,
@@ -65,7 +65,7 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 		source: "user",
 		overridesBundled: false,
 	};
-	const serapackStorage: SerapackStorage = {
+	const directoryStorage: GameDirectoryStorage = {
 		listFx: Effect.succeed([
 			file,
 		]),
@@ -74,7 +74,6 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 				file,
 			]),
 		removeFx: () => Effect.void,
-		openUserDirectoryFx: Effect.void,
 	};
 	let current: Uint8Array | null = null;
 	const restoreFx = vi.fn((_key: GameSaveStorage.Key, bytes: Uint8Array) =>
@@ -116,7 +115,7 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 				),
 			)
 			.pipe(
-				Effect.provideService(SerapackStorage, serapackStorage),
+				Effect.provideService(GameDirectoryStorage, directoryStorage),
 				Effect.provideService(GameSaveStorage, saveStorage),
 			)
 			.pipe(Effect.flatMap(createGameEngineResourceFx)),

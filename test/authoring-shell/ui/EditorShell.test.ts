@@ -197,7 +197,7 @@ const createTestRouter = ({
 		routeTree: rootRoute.addChildren([
 			createRoute({
 				getParentRoute: () => rootRoute,
-				path: "/serapacks",
+				path: "/games",
 				component: () => createElement("p", null, "Your games"),
 			}),
 			createRoute({
@@ -252,7 +252,7 @@ const renderRouter = async (router: ReturnType<typeof createTestRouter>) => {
 							value: {
 								leaveFn: (reason) =>
 									router.navigate({
-										to: reason === "back" ? "/serapacks" : "/main-menu",
+										to: reason === "back" ? "/games" : "/main-menu",
 									}),
 							},
 						},
@@ -306,7 +306,7 @@ describe("EditorShell", () => {
 			expect(router.state.location.pathname).toBe("/editor/editor-test/build");
 			expect(close.disabled).toBe(true);
 			await act(async () => writes.resolve());
-			await vi.waitFor(() => expect(router.state.location.pathname).toBe("/serapacks"));
+			await vi.waitFor(() => expect(router.state.location.pathname).toBe("/games"));
 		} finally {
 			writes.resolve();
 		}

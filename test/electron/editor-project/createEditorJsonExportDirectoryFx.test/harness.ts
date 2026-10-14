@@ -22,7 +22,7 @@ export const writeReimportableProjectFx = (root: string, revision: number, withA
 	writeProjectFilesFx({
 		root,
 		next: {
-			serapack: parseVersionFn(editorTestPayload.version),
+			version: parseVersionFn(editorTestPayload.version),
 			config: editorTestPayload.config,
 			marker: GameProjectManifestSchema.parse({
 				serakki: SerakkiAppVersion,

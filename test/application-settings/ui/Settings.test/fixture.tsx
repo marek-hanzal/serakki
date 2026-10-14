@@ -220,7 +220,7 @@ export const renderSettings = async (
 			manualSaveFx: Effect.void,
 			listSavesFx: Effect.succeed([]),
 			prepareRestoreFx: () => Effect.succeed(Effect.void),
-			serapack: {
+			directory: {
 				packageId: "package:settings",
 				contentHash: "content:settings",
 				title: "Settings game",
@@ -243,7 +243,7 @@ export const renderSettings = async (
 		runtimeHarnesses.push(runtimeHarness);
 		game = (
 			await runtimeHarness.rendererRuntime.runPromise(
-				adoptTestGameEngineResourceFx(createdGame.serapack.packageId),
+				adoptTestGameEngineResourceFx(createdGame.directory.packageId),
 			)
 		).game;
 	}

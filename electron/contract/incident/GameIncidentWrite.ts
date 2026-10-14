@@ -2,16 +2,8 @@ import { z } from "zod";
 
 export const GameIncidentWriteSchema = z
 	.object({
-		serapack: z
-			.object({
-				packageId: z.string().min(1),
-				contentHash: z.string().regex(/^[a-f0-9]{64}$/),
-				source: z.enum([
-					"bundled",
-					"user",
-				]),
-			})
-			.strict(),
+		// Native admission owns the domain snapshot schema; transport carries only its JSON.
+		gameJson: z.string().min(1),
 		saveBytes: z.instanceof(Uint8Array),
 		text: z
 			.object({

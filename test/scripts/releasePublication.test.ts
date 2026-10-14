@@ -1,4 +1,4 @@
-import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -40,8 +40,8 @@ const sourceDraftFn = async (draft = true) => {
 const handoffNames = [
 	`internal-${runId}-desktop-game.tar`,
 	`internal-${runId}-desktop-mini.tar`,
-	`internal-${runId}-serakki.serapack`,
-	`internal-${runId}-serakki-mini.serapack`,
+	`internal-${runId}-serakki-game.tar`,
+	`internal-${runId}-serakki-mini-game.tar`,
 ];
 const downloadMiniFn = () => harness.runFn("publish_mini", "Download Mini release assets");
 const publishMiniFn = (env: Record<string, string> = {}) =>
@@ -66,6 +66,47 @@ const stageMacFn = async () => {
 const uploadFn = () => harness.runFn("package", "Upload installers directly to release draft");
 
 describe("release publication boundary", () => {
+	it("transports exact canonical game files through the internal tar handoff", async () => {
+		const source = join(harness.root, ".out/desktop/game/default");
+		await mkdir(join(source, "artwork"), {
+			recursive: true,
+		});
+		await writeFile(join(source, "game.json"), "canonical config");
+		await writeFile(
+			join(source, "artwork/a.avif"),
+			Buffer.from([
+				0,
+				255,
+				128,
+				10,
+			]),
+		);
+		await writeFile(join(source, ".hidden"), "hidden canonical file");
+		await harness.runFn("prepare", "Archive the canonical game directory");
+		await mkdir(join(harness.root, ".release/game"));
+		await copyFile(
+			join(harness.root, `.release/internal-${runId}-serakki-game.tar`),
+			join(harness.root, `.release/game/internal-${runId}-serakki-game.tar`),
+		);
+		await rm(source, {
+			recursive: true,
+		});
+		await harness.runFn("package", "Restore the canonical game directory");
+		const restored = join(harness.root, ".release/game/default");
+		expect(await readFile(join(restored, "game.json"), "utf8")).toBe("canonical config");
+		expect(await readFile(join(restored, "artwork/a.avif"))).toEqual(
+			Buffer.from([
+				0,
+				255,
+				128,
+				10,
+			]),
+		);
+		expect(await readFile(join(restored, ".hidden"), "utf8")).toBe("hidden canonical file");
+		expect(await readFile(join(harness.root, "environment"), "utf8")).toContain(
+			`SERAKKI_PREBUILT_GAME_DIRECTORY=${restored}`,
+		);
+	});
 	it("names installers when Windows jq emits CRLF-separated extensions", async () => {
 		await writeFile(
 			join(harness.root, "bin/jq"),
@@ -133,7 +174,7 @@ jq "$@" | awk '{ printf "%s\\r\\n", $0 }'
 						join(directory, `Serakki.${extension}`),
 						`installer ${game.project}/${platform.artifact}/${extension}`,
 					);
-				await writeFile(join(directory, "game.serapack"), "internal input");
+				await writeFile(join(directory, "game-data.tar"), "internal input");
 				await harness.runFn("package", "Name the installer assets by game", {
 					SERAKKI_RELEASE_PROJECT: game.project,
 					SERAKKI_RELEASE_PLATFORM: platform.artifact,
@@ -287,7 +328,7 @@ jq "$@" | awk '{ printf "%s\\r\\n", $0 }'
 			if (defect === "missing") assets.pop();
 			if (defect === "extra" || defect === "foreign-handoff") {
 				const extra = completeReleaseFn([
-					defect === "extra" ? "serakki.serapack" : "internal-other-run-serakki.serapack",
+					defect === "extra" ? "serakki-game.tar" : "internal-other-run-serakki-game.tar",
 				]).assets[0];
 				if (!extra) throw new Error("Missing extra fixture asset");
 				assets.push(extra);

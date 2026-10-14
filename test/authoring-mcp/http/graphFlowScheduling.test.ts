@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { createTestAvifBytes } from "~test/serapack-support/fn/createTestAvifBytes";
+import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
 import { afterEach, expect, it } from "vitest";
 import {
 	configFn,

@@ -1,3 +1,6 @@
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { Effect } from "effect";
+import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
 import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -8,7 +11,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { GameIncidentFiles } from "~shared/GameIncidentMetadata";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { createTestSerapack } from "~test/serapack-support/fx/createTestSerapack";
+import { startTestConfig } from "~test/game-start/support/startTestConfig";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const readRejectedOutputFn = (
 	cause: unknown,
@@ -100,66 +104,99 @@ afterEach(async () => {
 });
 
 describe("game incident CLI", () => {
-	it("replays a fixed incident environment through the production GameSession", async () => {
-		const incident = join(root, GameIncidentFiles.directory);
-		await mkdir(incident);
-		await writeFile(join(incident, GameIncidentFiles.serapack), createTestSerapack());
-		await writeFile(
-			join(incident, GameIncidentFiles.save),
-			encodeSerakkiSaveFn({
-				version: "1.0",
-				state: StateSchema.parse({
-					cheats: {
-						enabled: false,
-						everEnabled: false,
-						speedUpGameplay: false,
-					},
-					currentSpace: 0,
-					templateUidBySpace: {},
-					items: [
-						{
-							id: "runtime:item:water",
-							itemUid: "water",
-							location: {
-								scope: "board",
-								space: 0,
-								position: {
-									x: 1,
-									y: 0,
+	it.each([
+		"incident",
+		"directory",
+	] as const)(
+		"replays %s input through the production GameSession",
+		async (input) => {
+			const incident = join(root, GameIncidentFiles.directory);
+			await mkdir(incident);
+			await writeFile(
+				join(incident, GameIncidentFiles.game),
+				JSON.stringify({
+					config: startTestConfig,
+					version: "1.0",
+					serakki: SerakkiAppVersion,
+					contentHash: "a".repeat(64),
+				}),
+			);
+			await writeFile(
+				join(incident, GameIncidentFiles.save),
+				encodeSerakkiSaveFn({
+					version: "1.0",
+					state: StateSchema.parse({
+						cheats: {
+							enabled: false,
+							everEnabled: false,
+							speedUpGameplay: false,
+						},
+						currentSpace: 0,
+						templateUidBySpace: {},
+						items: [
+							{
+								id: "runtime:item:water",
+								itemUid: "tree",
+								location: {
+									scope: "board",
+									space: 0,
+									position: {
+										x: 1,
+										y: 0,
+									},
 								},
 							},
-						},
-					],
-					jobs: [],
-					jobQueue: [],
+						],
+						jobs: [],
+						jobQueue: [],
+					}),
 				}),
-			}),
-		);
+			);
 
-		const result = await execFileAsync(
-			process.execPath,
-			[
-				"node_modules/tsx/dist/cli.mjs",
-				"src/serakki-cli/serakki.ts",
-				"game",
-				"replay",
-				"--incident",
-				incident,
-				"--until-fatal",
-				"--timeout-ms",
-				"20",
-			],
-			{
-				env: process.env,
-			},
-		);
+			const gameRoot = join(root, "game-source");
+			if (input === "directory") {
+				await Effect.runPromise(
+					writeTestGameDirectoryFx(gameRoot, startTestConfig).pipe(
+						Effect.provide(NodeServices.layer),
+					),
+				);
+			}
 
-		expect(result.stdout).toContain("# Serakki game replay");
-		expect(result.stdout).toContain("No fatal failure was observed");
-		expect(result.stdout).toContain("- Package: game:test");
-		expect(result.stdout).toContain("# Semantic history");
-		expect(result.stdout.trimStart()).not.toMatch(/^\{/);
-	}, 15_000);
+			const result = await execFileAsync(
+				process.execPath,
+				[
+					"node_modules/tsx/dist/cli.mjs",
+					"src/serakki-cli/serakki.ts",
+					"game",
+					"replay",
+					...(input === "incident"
+						? [
+								"--incident",
+								incident,
+							]
+						: [
+								"--game",
+								gameRoot,
+								"--save",
+								join(incident, GameIncidentFiles.save),
+							]),
+					"--until-fatal",
+					"--timeout-ms",
+					"20",
+				],
+				{
+					env: process.env,
+				},
+			);
+
+			expect(result.stdout).toContain("# Serakki game replay");
+			expect(result.stdout).toContain("No fatal failure was observed");
+			expect(result.stdout).toContain("- Package: game:start");
+			expect(result.stdout).toContain("# Semantic history");
+			expect(result.stdout.trimStart()).not.toMatch(/^\{/);
+		},
+		15_000,
+	);
 
 	it("reports invalid replay requests without framework stacks or physical paths", async () => {
 		const missingIncident = join(root, "missing-incident");
@@ -195,7 +232,7 @@ describe("game incident CLI", () => {
 		const missingInputOutput = `${missingInput.stdout}${missingInput.stderr}`;
 
 		expect(invalidTimeoutOutput).toContain("--timeout-ms must be between 1 and 300000");
-		expect(missingInputOutput).toContain("Could not read the replay Serapack");
+		expect(missingInputOutput).toContain("Could not read the replay game");
 		for (const output of [
 			invalidTimeoutOutput,
 			missingInputOutput,
@@ -398,7 +435,6 @@ describe("CLI completion", () => {
 			expect(result.stdout).toContain("serakki-cli");
 			expect(result.stdout).toContain("editor");
 			expect(result.stdout).toContain("game");
-			expect(result.stdout).toContain("serapack");
 			expect(result.stdout).toContain("project");
 			expect(result.stdout).toContain("list");
 		}

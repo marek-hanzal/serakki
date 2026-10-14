@@ -22,8 +22,8 @@ vi.mock("~/translation/fx/bootstrapTranslationFx", () => ({
 vi.mock("~/tile-rendering/fx/readGraphicsAvailabilityFx", () => ({
 	readGraphicsAvailabilityFx: () => Effect.succeed(true),
 }));
-vi.mock("~/serapack-catalog/fx/bootstrapSerapackCatalogFx", () => ({
-	bootstrapSerapackCatalogFx: () => Effect.void,
+vi.mock("~/game-catalog/fx/bootstrapGameDirectoryCatalogFx", () => ({
+	bootstrapGameDirectoryCatalogFx: () => Effect.void,
 }));
 vi.mock("~/application-runtime/fx/bootstrapRendererLifecycleFx", () => ({
 	bootstrapRendererLifecycleFx: () => Effect.void,

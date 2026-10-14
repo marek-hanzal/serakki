@@ -73,7 +73,7 @@ extraResources:
   - from: .out/desktop/game
     to: game
     filter:
-      - "*.serapack"
+      - "**/*"
 mac:
   category: public.app-category.games
   icon: icon.png

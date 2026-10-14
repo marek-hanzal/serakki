@@ -55,7 +55,7 @@ Important invariants:
 | `game-persistence` | Serializable State, hydration, save codec and autosave | [`../game-persistence/schema/StateSchema.ts`](../game-persistence/schema/StateSchema.ts) |
 | `game-session` | One Runtime/Tick/save scope, command admission, subscriptions and fail-stop | [`../game-session/fx/createGameSessionFx.ts`](../game-session/fx/createGameSessionFx.ts) |
 | `playable-game` | Package-independent Game capability, semantic Resource catalog and URLs | [`../playable-game/type/PlayableGame.ts`](../playable-game/type/PlayableGame.ts) |
-| `installed-game` | Serapack/save bootstrap, resource leases, recovery, incident and finalization | [`../installed-game/fx/createGameEngineResourceServiceFx.ts`](../installed-game/fx/createGameEngineResourceServiceFx.ts) |
+| `installed-game` | Directory/save bootstrap, scoped resource URLs, recovery, incident and finalization | [`../installed-game/fx/createGameEngineResourceServiceFx.ts`](../installed-game/fx/createGameEngineResourceServiceFx.ts) |
 
 ## Dependency shape
 
@@ -78,14 +78,14 @@ GameConfig or State
 → GameSessionLayerFx (Runtime + Tick)
 → createGameSessionFx (commands + subscriptions + save + disposal)
 → PlayableGame (resources and presentation guard)
-→ InstalledGame (Serapack/save identity and process lifecycle)
+→ InstalledGame (Directory/save identity and process lifecycle)
 ```
 
 Runtime commits are immediate. Tick, persistence, diagnostics, audio and Pixi observe committed facts and may lag without becoming truth.
 
 Installed Game starts paused until its Board mounts with a closed menu, including after load, restore or reset. It keeps durable save admission closed through complete bootstrap, including initial world creation and diagnostics acquisition; failed or interrupted bootstrap writes no save. It may defer its initial `startFx` behind an authored first-game introduction. That pending session has an empty Runtime and continues suppressing durable writes; Continue rebases the paused Tick cursor, initializes the world and opens save admission in one joined command. This is installed-package bootstrap policy, not a second Runtime or a general pause mode.
 
-Installed package and save persistence use the host-selected [`SerapackStorage`](../serapack-catalog/service/SerapackStorage.ts) and [`GameSaveStorage`](../game-persistence/service/GameSaveStorage.ts) Context capabilities. [`createInstalledGameFactoryFx`](../installed-game/fx/createInstalledGameFactoryFx.ts) retains those exact capabilities and the host Clock/Runtime Identity, returning a fresh Game for every creation. Catalog, reset and failed-save recovery use the same selected stores. The factory owns creation policy; [`createGameEngineResourceServiceFx`](../installed-game/fx/createGameEngineResourceServiceFx.ts) still owns serialized acquisition, leases and terminal finalization. Storage selection changes neither save codecs nor the canonical Runtime and does not add package identity to Editor Board.
+Installed package and save persistence use the host-selected [`GameDirectoryStorage`](../game-catalog/service/GameDirectoryStorage.ts) and [`GameSaveStorage`](../game-persistence/service/GameSaveStorage.ts) Context capabilities. [`createInstalledGameFactoryFx`](../installed-game/fx/createInstalledGameFactoryFx.ts) retains those exact capabilities and the host Clock/Runtime Identity, returning a fresh Game for every creation. Catalog, reset and failed-save recovery use the same selected stores. The factory owns creation policy; [`createGameEngineResourceServiceFx`](../installed-game/fx/createGameEngineResourceServiceFx.ts) still owns serialized acquisition, leases and terminal finalization. Storage selection changes neither save codecs nor the canonical Runtime and does not add package identity to Editor Board.
 
 Ordinary session shutdown order is:
 
@@ -113,10 +113,10 @@ Likely affected:
 Usually not affected:
 
 - Portable Editor project persistence and Version object storage.
-- Authored source parsing, compiler diagnostics or Serapack envelope/provenance.
+- Authored source parsing, compiler diagnostics or playable-directory admission/provenance.
 - Pixi geometry and motion tuning unless the committed Runtime/Event projection changes.
 
-If a Runtime schema changes, the last two groups can become affected through State, Serapack or renderer contracts. Follow the changed field rather than trusting this default.
+If a Runtime schema changes, the last two groups can become affected through State, game-directory or renderer contracts. Follow the changed field rather than trusting this default.
 
 Game and Editor inject the fixed `GameplaySpeedUpMultiplier` from `game-cheat` into `createGameSessionFx`, then `GameSessionLayerFx` and `TickLayerFx`. `TickLayerFx` reads the saved switches and converts the injected multiplier into the wall cadence. Each accelerated wake advances at most one ordinary 100 ms step and drops overdue accelerated wall-time debt. `GameLoopLayerFx` uses Tick's next-delay result, compensates computation time, and yields between wakes; overload slows playback instead of creating catch-up batches. Normal gameplay replays at most 10 minutes per observed elapsed gap and immediately discards any excess. `advanceRuntimeElapsedFx` accepts simulation time only. Jobs, deliveries, Intervals and lifetimes keep their ordinary simulation-step logic; toggling speed-up never settles work. Generic sessions default to normal speed when no multiplier is supplied. Every due fixed step is replayed; no cached idle-runtime proof skips future steps. Desktop injects `TickClockFx` backed by one native main-process clock. It freezes during system suspend or screen lock and excludes their combined span after both conditions end; every wake reads main through preload before admitting elapsed time, independently of renderer power notifications. The same capability is retained by Installed Game factory, Editor Board owner and Game Session. Manual pause rebases this clock without changing the host pause policy. The installed Game shell uses [`useGameMenuPlayback`](../game-menu/ui/useGameMenuPlayback.ts) to open Game Menu on native pause and stop automatic Tick through every menu phase until closure completes. The playable route also pauses its exact session on committed leave; Settings tabs, Cheats and other pages keep it paused until Board returns with a closed menu. GameLoop rejects superseded pause/resume requests across pending Tick or clock rebasing. Editor has no such menu or route binding and retains its original playback mode.
 

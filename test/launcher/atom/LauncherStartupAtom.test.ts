@@ -19,8 +19,8 @@ import { WindowModePreferences } from "~/window-mode/service/WindowModePreferenc
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
-import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
+import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { AccentAtom } from "~/application-settings/atom/AccentAtom";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
@@ -59,10 +59,10 @@ vi.mock("~/launcher/fx/prepareLauncherHeroFx", () => ({
 }));
 
 const registries: AtomRegistry.AtomRegistry[] = [];
-const catalog: SerapackCatalog = {
+const catalog: GameDirectoryCatalog = {
 	awaitIdleFx: Effect.void,
 	state: Effect.runSync(
-		SubscriptionRef.make<SerapackCatalog.State>({
+		SubscriptionRef.make<GameDirectoryCatalog.State>({
 			type: "loading",
 		}),
 	),
@@ -79,12 +79,12 @@ afterEach(() => {
 });
 
 const prepareDefaultStartupFn = () => {
-	const selectedSerapackCatalog0 = {
+	const selectedGameDirectoryCatalog0 = {
 		...catalog,
 		state: Effect.runSync(
-			SubscriptionRef.make<SerapackCatalog.State>({
+			SubscriptionRef.make<GameDirectoryCatalog.State>({
 				type: "ready",
-				serapacks: [],
+				games: [],
 			}),
 		),
 	};
@@ -100,7 +100,7 @@ const prepareDefaultStartupFn = () => {
 			[
 				RendererCommandRuntime.layer,
 				Layer.mergeAll(
-					Layer.succeed(SerapackCatalog, selectedSerapackCatalog0),
+					Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog0),
 					Layer.succeed(RendererLifecycle, selectedRendererLifecycle0),
 					Layer.effect(
 						ApplicationDiagnostics,
@@ -132,7 +132,7 @@ const prepareDefaultStartupFn = () => {
 		scheduleTask,
 	});
 	registries.push(registry);
-	registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog0);
+	registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog0);
 	registry.set(RendererLifecycleOwnerAtom, selectedRendererLifecycle0);
 	registry.set(LauncherStartupConfigAtom, {
 		heroUrl: "hero.png",
@@ -201,13 +201,13 @@ describe("LauncherStartupAtom", () => {
 	});
 
 	it("runs one initial bootstrap and records idempotent splash completion", async () => {
-		const selectedSerapackCatalog1 = catalog;
+		const selectedGameDirectoryCatalog1 = catalog;
 		const registry = AtomRegistry.make({
 			initialValues: [
 				[
 					RendererCommandRuntime.layer,
 					Layer.mergeAll(
-						Layer.succeed(SerapackCatalog, selectedSerapackCatalog1),
+						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog1),
 						Layer.effect(
 							SoundPreferences,
 							createElectronSoundPreferencesFx(() => window.serakki.sound),
@@ -236,7 +236,7 @@ describe("LauncherStartupAtom", () => {
 			scheduleTask,
 		});
 		registries.push(registry);
-		registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog1);
+		registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog1);
 		const bootstrap = vi.fn();
 		registry.set(LauncherStartupConfigAtom, {
 			heroUrl: "hero.png",
@@ -282,13 +282,13 @@ describe("LauncherStartupAtom", () => {
 	});
 
 	it("keeps a failed bootstrap retryable through the same AsyncResult Atom", async () => {
-		const selectedSerapackCatalog2 = catalog;
+		const selectedGameDirectoryCatalog2 = catalog;
 		const registry = AtomRegistry.make({
 			initialValues: [
 				[
 					RendererCommandRuntime.layer,
 					Layer.mergeAll(
-						Layer.succeed(SerapackCatalog, selectedSerapackCatalog2),
+						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog2),
 						Layer.effect(
 							SoundPreferences,
 							createElectronSoundPreferencesFx(() => window.serakki.sound),
@@ -317,7 +317,7 @@ describe("LauncherStartupAtom", () => {
 			scheduleTask,
 		});
 		registries.push(registry);
-		registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog2);
+		registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog2);
 		let attempt = 0;
 		const failure = new Error("catalog unavailable");
 		registry.set(LauncherStartupConfigAtom, {
@@ -358,13 +358,13 @@ describe("LauncherStartupAtom", () => {
 	});
 
 	it("joins duplicate retry requests without restarting the active attempt", async () => {
-		const selectedSerapackCatalog3 = catalog;
+		const selectedGameDirectoryCatalog3 = catalog;
 		const registry = AtomRegistry.make({
 			initialValues: [
 				[
 					RendererCommandRuntime.layer,
 					Layer.mergeAll(
-						Layer.succeed(SerapackCatalog, selectedSerapackCatalog3),
+						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog3),
 						Layer.effect(
 							SoundPreferences,
 							createElectronSoundPreferencesFx(() => window.serakki.sound),
@@ -393,7 +393,7 @@ describe("LauncherStartupAtom", () => {
 			scheduleTask,
 		});
 		registries.push(registry);
-		registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog3);
+		registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog3);
 		let attempt = 0;
 		let resolveRetry!: () => void;
 		const retryGate = new Promise<void>((resolve) => {
@@ -440,13 +440,13 @@ describe("LauncherStartupAtom", () => {
 	});
 
 	it("never reapplies consumed persisted preferences on retry", async () => {
-		const selectedSerapackCatalog4 = catalog;
+		const selectedGameDirectoryCatalog4 = catalog;
 		const registry = AtomRegistry.make({
 			initialValues: [
 				[
 					RendererCommandRuntime.layer,
 					Layer.mergeAll(
-						Layer.succeed(SerapackCatalog, selectedSerapackCatalog4),
+						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog4),
 						Layer.effect(
 							SoundPreferences,
 							createElectronSoundPreferencesFx(() => window.serakki.sound),
@@ -475,7 +475,7 @@ describe("LauncherStartupAtom", () => {
 			scheduleTask,
 		});
 		registries.push(registry);
-		registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog4);
+		registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog4);
 		registry.set(LauncherStartupConfigAtom, {
 			heroUrl: "hero.png",
 			bootstrapFx: Effect.succeed({
@@ -510,13 +510,13 @@ describe("LauncherStartupAtom", () => {
 	});
 
 	it("interrupts pending bootstrap work when the registry is disposed", async () => {
-		const selectedSerapackCatalog5 = catalog;
+		const selectedGameDirectoryCatalog5 = catalog;
 		const registry = AtomRegistry.make({
 			initialValues: [
 				[
 					RendererCommandRuntime.layer,
 					Layer.mergeAll(
-						Layer.succeed(SerapackCatalog, selectedSerapackCatalog5),
+						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog5),
 						Layer.effect(
 							SoundPreferences,
 							createElectronSoundPreferencesFx(() => window.serakki.sound),
@@ -545,7 +545,7 @@ describe("LauncherStartupAtom", () => {
 			scheduleTask,
 		});
 		registries.push(registry);
-		registry.set(SerapackCatalogOwnerAtom, selectedSerapackCatalog5);
+		registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog5);
 		const started = vi.fn();
 		const interrupted = vi.fn();
 		registry.set(LauncherStartupConfigAtom, {

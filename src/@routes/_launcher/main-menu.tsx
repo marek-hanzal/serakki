@@ -10,7 +10,7 @@ import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { useSerapacks } from "~/serapack-selector/ui/useSerapacks";
+import { useGames } from "~/game-selector/ui/useGames";
 import { Button, ButtonLink, PrimaryButton, PrimaryButtonLink } from "~/ui/ui/Button";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
@@ -47,7 +47,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 		const hasSave = saves.some((save) => save.savedAt !== null);
 		const canContinue = saves.some((save) => save.slot === "current" && save.savedAt !== null);
 		const [confirmingNewGame, setConfirmingNewGameFn] = useState(false);
-		const { state: catalogState } = useSerapacks();
+		const { state: catalogState } = useGames();
 		const [exitState, requestExitFn] = useAtom(MainMenuExitCommandAtom);
 		const [diagnosticsExportState, exportDiagnosticsFn] = useAtom(ExportDiagnosticsAtom);
 		const exitPending = exitState.kind === "pending";
@@ -55,7 +55,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 		const defaultPackageAvailable =
 			packageId !== null &&
 			catalogState.type === "ready" &&
-			catalogState.serapacks.some((serapack) => serapack.packageId === packageId);
+			catalogState.games.some((directory) => directory.packageId === packageId);
 		const playUnavailable = catalogState.type !== "loading";
 
 		useEffect(() => {
@@ -83,7 +83,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 					.with("g", () => {
 						event.preventDefault();
 						void navigateFn({
-							to: "/serapacks",
+							to: "/games",
 						});
 					})
 					.with("s", () => {
@@ -261,7 +261,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 						</PrimaryButton>
 					)}
 					<ButtonLink
-						to="/serapacks"
+						to="/games"
 						className="main-menu-tinted-action rounded-xl"
 					>
 						<Tx label="My Games" />

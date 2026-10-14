@@ -47,7 +47,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-persistence` | Serializable State, hydration, save codec and autosave | [`src/game-persistence/schema/StateSchema.ts`](src/game-persistence/schema/StateSchema.ts) |
 | `game-session` | One Runtime/Tick/save execution scope and fail-stop lifecycle | [`src/game-session/fx/createGameSessionFx.ts`](src/game-session/fx/createGameSessionFx.ts) |
 | `playable-game` | Package-independent live Game capability and resource URLs | [`src/playable-game/type/PlayableGame.ts`](src/playable-game/type/PlayableGame.ts) |
-| `installed-game` | Serapack/save bootstrap, leases, diagnostics and finalization | [`src/installed-game/fx/createGameEngineResourceServiceFx.ts`](src/installed-game/fx/createGameEngineResourceServiceFx.ts) |
+| `installed-game` | Directory/save bootstrap, scoped resource URLs, diagnostics and finalization | [`src/installed-game/fx/createGameEngineResourceServiceFx.ts`](src/installed-game/fx/createGameEngineResourceServiceFx.ts) |
 | `game-incident` | Session diagnostics, failed-session model and text rendering | [`src/game-incident/fx/installGameDiagnosticsFx.ts`](src/game-incident/fx/installGameDiagnosticsFx.ts) |
 | `game-start` | Initial placement plan and atomic empty-runtime start | [`src/game-start/fx/planStartFx.ts`](src/game-start/fx/planStartFx.ts) |
 | `runtime-identity` | Injectable opaque identity entropy, independent of seeded gameplay rolls | [`src/runtime-identity/context/RuntimeIdentityFx.ts`](src/runtime-identity/context/RuntimeIdentityFx.ts) |
@@ -107,10 +107,10 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `application-version` | Serakki writer provenance and major-only admission | [`src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts`](src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts) |
 | `game-version` | Project-owned gameplay compatibility | [`src/game-version/schema/VersionSchema.ts`](src/game-version/schema/VersionSchema.ts) |
 | `filesystem-write` | Shared Node-only lock, path validation and file writes | [`src/filesystem-write/fx/createFilesystemWriteFx.ts`](src/filesystem-write/fx/createFilesystemWriteFx.ts) |
-| `serapack-artifact` | Package bytes, envelope, compression and content integrity | [`src/serapack-artifact/fx/packDirectoryFx.ts`](src/serapack-artifact/fx/packDirectoryFx.ts) |
-| `serapack-admission` | Bounded extraction and semantic package admission | [`src/serapack-admission/fx/extractSerapackFileFx.ts`](src/serapack-admission/fx/extractSerapackFileFx.ts) |
-| `serapack-catalog` | Renderer catalog state, storage and mutation lifecycle | [`src/serapack-catalog/service/SerapackCatalog.ts`](src/serapack-catalog/service/SerapackCatalog.ts) |
-| `serapack-selector` | Launcher game-list projection across Editor projects and installed Serapacks | [`src/serapack-selector/ui/YourGamesList.tsx`](src/serapack-selector/ui/YourGamesList.tsx) |
+| `game-build` | Optimized same-layout directory output and incremental file publication | [`src/game-build/fx/buildGameDirectoryFx.ts`](src/game-build/fx/buildGameDirectoryFx.ts) |
+| `game-directory` | Canonical compiler admission, resource inventory and current content identity | [`src/game-directory/fx/readGameDirectoryFx.ts`](src/game-directory/fx/readGameDirectoryFx.ts) |
+| `game-catalog` | Renderer catalog state, storage and mutation lifecycle | [`src/game-catalog/service/GameDirectoryCatalog.ts`](src/game-catalog/service/GameDirectoryCatalog.ts) |
+| `game-selector` | Launcher game-list projection across Editor projects and registered games | [`src/game-selector/ui/YourGamesList.tsx`](src/game-selector/ui/YourGamesList.tsx) |
 | `serakki-cli` | Product CLI, replay, diagnostic slicing and Node root | [`src/serakki-cli/serakki.ts`](src/serakki-cli/serakki.ts) |
 
 [`CONFIG.md`](CONFIG.md) owns portable authoring semantics. [`VERSION.md`](VERSION.md) owns compatibility and external envelopes.
@@ -153,7 +153,7 @@ The filesystem Project Repository and Electron IPC composition are mapped in [`e
 | `application-data` | Canonical system-user Serakki data root and complete path tree | [`src/application-data/fn/createSerakkiUserDataPathsFn.ts`](src/application-data/fn/createSerakkiUserDataPathsFn.ts) |
 | `serakki-utils` | Repository-only Effect CLI for build, authoring and maintenance utilities | [`src/serakki-utils/serakki-utils.ts`](src/serakki-utils/serakki-utils.ts) |
 | `translation-tooling` | Source discovery and offline catalog check/synchronization | [`src/translation-tooling/fx/syncTranslationCatalogsFx.ts`](src/translation-tooling/fx/syncTranslationCatalogsFx.ts) |
-| `application-build` | Validated distribution inputs, immutable compiled metadata and exact bundled Serapack staging | [`src/application-build/schema/SerakkiBuildEnvironmentSchema.ts`](src/application-build/schema/SerakkiBuildEnvironmentSchema.ts) |
+| `application-build` | Validated distribution inputs, immutable compiled metadata and exact bundled game-directory staging | [`src/application-build/schema/SerakkiBuildEnvironmentSchema.ts`](src/application-build/schema/SerakkiBuildEnvironmentSchema.ts) |
 | `application-diagnostics` | Shared failure extraction, bounded formatting and transport | [`src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts`](src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts) |
 | `application-runtime` | Renderer ManagedRuntime, Atom bridge and native lifecycle | [`src/application-runtime/service/RendererRuntime.ts`](src/application-runtime/service/RendererRuntime.ts) |
 | `application-settings` | Accent, Cheat availability and Settings | [`src/application-settings/atom/SettingsCommandAtom.ts`](src/application-settings/atom/SettingsCommandAtom.ts) |
@@ -168,7 +168,7 @@ The filesystem Project Repository and Electron IPC composition are mapped in [`e
 | `@routes` | Route registration, loaders, actions and leaf composition | [`src/@routes`](src/@routes) |
 | `electron/contract` | Pure typed renderer/main transport seam | [`electron/contract/SerakkiElectronApi.ts`](electron/contract/SerakkiElectronApi.ts) |
 | `electron/main` | Native window, protocol, GUI composition and privileged IPC authority | [`electron/main/electronMainFx.ts`](electron/main/electronMainFx.ts) |
-| `electron/main/serapack` | Native catalog, extraction, exact installation leases and bounded reclamation | [`electron/main/serapack/README.md`](electron/main/serapack/README.md) |
+| `electron/main/game-catalog` | Native bundled/external directory catalog and scoped resource URL grants | [`electron/main/game-catalog/README.md`](electron/main/game-catalog/README.md) |
 | `electron/preload` | Transport-only context bridge | [`electron/preload/index.ts`](electron/preload/index.ts) |
 | `electron/security` | Trusted URL, frame and renderer admission | [`electron/security`](electron/security) |
 | `shared` | Immutable cross-process metadata and hard limits | [`shared`](shared) |

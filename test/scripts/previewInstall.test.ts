@@ -35,7 +35,7 @@ const files = new Map([
 		"retained Electron code",
 	],
 	[
-		"Contents/Resources/game/game.serapack",
+		"Contents/Resources/game/default/game.json",
 		"retained game",
 	],
 ]);

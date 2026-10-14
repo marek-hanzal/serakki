@@ -22,14 +22,13 @@ import type { SoundVolumeSchema } from "./sound/SoundVolumeSchema";
 
 export namespace SerakkiElectronApi {
 	export const channels = {
-		serapackList: "serakki:serapack:list",
-		serapackRead: "serakki:serapack:read",
-		serapackReleaseInstallations: "serakki:serapack:release-installations",
-		serapackSelectImportFile: "serakki:serapack:select-import-file",
-		serapackImport: "serakki:serapack:import",
-		serapackInstallEditorBuild: "serakki:serapack:install-editor-build",
-		serapackRemove: "serakki:serapack:remove",
-		serapackOpenUserDirectory: "serakki:serapack:open-user-directory",
+		directoryList: "serakki:directory:list",
+		directoryRead: "serakki:directory:read",
+		directoryReleaseResources: "serakki:directory:release-resources",
+		directorySelectImportFile: "serakki:directory:select-import-file",
+		directoryImport: "serakki:directory:import",
+		directoryInstallEditorBuild: "serakki:directory:install-editor-build",
+		directoryRemove: "serakki:directory:remove",
 		saveRead: "serakki:save:read",
 		saveWrite: "serakki:save:write",
 		saveClear: "serakki:save:clear",
@@ -111,7 +110,7 @@ export namespace SerakkiElectronApi {
 		forceClose: "serakki:lifecycle:force-close",
 	} as const;
 
-	export interface SerapackFile {
+	export interface GameDirectoryFile {
 		readonly packageId: string;
 		readonly filename: string;
 		readonly contentHash: string;
@@ -122,13 +121,13 @@ export namespace SerakkiElectronApi {
 		readonly serakki: string;
 		readonly projectRevision: number;
 		readonly source: "bundled" | "user";
-		/** Host designation of the fixed bundled game.serapack slot, inherited by its user override. */
+		/** Host designation of the fixed bundled default directory slot, inherited by its user override. */
 		readonly isDefault?: boolean;
 		readonly overridesBundled: boolean;
 	}
 
-	export interface SerapackLoadedFile extends SerapackFile {
-		readonly installationLeaseId?: string;
+	export interface GameDirectoryLoadedFile extends GameDirectoryFile {
+		readonly resourceSessionId?: string;
 		readonly config: unknown;
 		readonly resources: ReadonlyArray<{
 			readonly uid: string;
@@ -137,7 +136,7 @@ export namespace SerakkiElectronApi {
 		}>;
 	}
 
-	export interface SerapackEditorBuildInstall {
+	export interface GameDirectoryEditorBuildInstall {
 		readonly packageId: string;
 		readonly expectedRevision: number;
 		readonly contentHash: string;
@@ -157,17 +156,16 @@ export namespace SerakkiElectronApi {
 		readonly file: {
 			readonly readPathFn: (file: File) => string;
 		};
-		readonly serapack: {
-			readonly listFn: () => Promise<ReadonlyArray<SerapackFile>>;
-			readonly readFn: (packageId: string) => Promise<ReadonlyArray<SerapackLoadedFile>>;
-			readonly releaseInstallationFn: (leaseIds: ReadonlyArray<string>) => Promise<void>;
+		readonly directory: {
+			readonly listFn: () => Promise<ReadonlyArray<GameDirectoryFile>>;
+			readonly readFn: (packageId: string) => Promise<ReadonlyArray<GameDirectoryLoadedFile>>;
+			readonly releaseResourcesFn: (sessionIds: ReadonlyArray<string>) => Promise<void>;
 			readonly selectImportFileFn: () => Promise<string | null>;
-			readonly importFn: (sourcePath: string) => Promise<SerapackFile>;
+			readonly importFn: (sourcePath: string) => Promise<GameDirectoryFile>;
 			readonly installEditorBuildFn: (
-				record: SerapackEditorBuildInstall,
-			) => Promise<SerapackFile>;
+				record: GameDirectoryEditorBuildInstall,
+			) => Promise<GameDirectoryFile>;
 			readonly removeFn: (packageId: string) => Promise<void>;
-			readonly openUserDirectoryFn: () => Promise<void>;
 		};
 		readonly appearance: {
 			readonly readAccentFn: () => Promise<AppearanceAccentSchema.Type>;

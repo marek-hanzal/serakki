@@ -56,12 +56,12 @@ export const acquireGameEngineResourceFx = Effect.fn("acquireGameEngineResourceF
 						const adoptionExit = yield* Effect.exit(
 							restoreFx(
 								Effect.gen(function* () {
-									if (game.serapack.packageId !== packageId) {
+									if (game.directory.packageId !== packageId) {
 										return yield* Effect.fail(
 											new CriticalGameLifecycleError({
 												operation: "engine-ownership",
 												cause: new Error(
-													`Game Engine creation returned package ${game.serapack.packageId} for requested package ${packageId}.`,
+													`Game Engine creation returned package ${game.directory.packageId} for requested package ${packageId}.`,
 												),
 											}),
 										);

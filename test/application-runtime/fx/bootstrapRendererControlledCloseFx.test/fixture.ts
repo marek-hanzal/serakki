@@ -5,7 +5,7 @@ import type { InstalledGameEngineResource, Game } from "~/installed-game/type/Ga
 import type { GameSession } from "~/game-session/type/GameSession";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 
@@ -18,7 +18,7 @@ export const createResource = async (
 	saveError?: Error,
 ): Promise<InstalledGameEngineResource> => {
 	const session = await createTestGameSession({
-		config: prepareGameConfigFn(testSerapackConfig),
+		config: prepareGameConfigFn(testGameDirectoryConfig),
 		tickIntervalMs: 60_000,
 		save: {
 			intervalMs: 60_000,
@@ -28,16 +28,16 @@ export const createResource = async (
 	sessions.push(session);
 	const game = {
 		...session,
-		config: prepareGameConfigFn(testSerapackConfig),
+		config: prepareGameConfigFn(testGameDirectoryConfig),
 		resources: [],
 		getResourceUrlFn: (id: string) => id,
 		manualSaveFx: Effect.void,
 		listSavesFx: Effect.succeed([]),
 		prepareRestoreFx: () => Effect.succeed(Effect.void),
-		serapack: {
+		directory: {
 			packageId,
 			contentHash: `content:${packageId}`,
-			title: testSerapackConfig.meta.title,
+			title: testGameDirectoryConfig.meta.title,
 			runtime: "mini" as const,
 			version: "1.0",
 			serakki: SerakkiAppVersion,

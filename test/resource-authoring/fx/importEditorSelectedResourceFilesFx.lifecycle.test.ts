@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { prepareVisualResourceFileFx } from "~/game-config-resource/fx/prepareVisualResourceFileFx";
 import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
-import { createTestPngBytes } from "~test/serapack-support/fn/createTestPngBytes";
+import { createTestPngBytes } from "~test/game-directory-support/fn/createTestPngBytes";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,

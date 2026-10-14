@@ -1,9 +1,9 @@
-import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
-import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
+import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
+import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
-import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
-import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
+import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 // @vitest-environment jsdom
@@ -35,8 +35,8 @@ vi.mock("~/tile-rendering/fx/readGraphicsAvailabilityFx", () => ({
 vi.mock("~/translation/fx/bootstrapTranslationFx", () => ({
 	bootstrapTranslationFx: bootstrapTranslationFn,
 }));
-vi.mock("~/serapack-catalog/fx/bootstrapSerapackCatalogFx", () => ({
-	bootstrapSerapackCatalogFx: bootstrapCatalogFn,
+vi.mock("~/game-catalog/fx/bootstrapGameDirectoryCatalogFx", () => ({
+	bootstrapGameDirectoryCatalogFx: bootstrapCatalogFn,
 }));
 
 const installLifecycleFn = (forceCloseFn: () => void) => {
@@ -67,13 +67,15 @@ const runBootstrapFx = () =>
 				Effect.runSync(createElectronWindowModePreferencesFx(() => window.serakki.window)),
 			),
 			Effect.provideService(
-				SerapackCatalog,
+				GameDirectoryCatalog,
 				Effect.runSync(
-					createSerapackCatalogFx({
+					createGameDirectoryCatalogFx({
 						listFx: Effect.die(
 							"Catalog reads must not precede the fatal renderer checks.",
 						),
-					}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
+					}).pipe(
+						Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage),
+					),
 				),
 			),
 			Effect.provideService(

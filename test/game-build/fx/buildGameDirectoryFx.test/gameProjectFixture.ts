@@ -1,0 +1,110 @@
+import { Effect, FileSystem, Path } from "effect";
+import sharp from "sharp";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
+
+export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(function* () {
+	const fileSystem = yield* FileSystem.FileSystem;
+	const path = yield* Path.Path;
+	const input = yield* fileSystem.makeTempDirectoryScoped();
+	const config = GameConfigSchema.parse({
+		meta: {
+			runtime: "mini",
+			id: "project-game",
+			title: "Project game",
+			board: {
+				width: 2,
+				height: 2,
+			},
+		},
+		resources: {
+			hero: "hero",
+		},
+		music: {
+			playlist: [
+				"theme",
+			],
+		},
+		sfx: {
+			events: {
+				"job:started": "job-start",
+			},
+		},
+		templates: [
+			{
+				uid: "initial",
+				title: "Initial",
+				width: 2,
+				height: 2,
+				board: [],
+			},
+		],
+		start: {
+			currentSpace: 0,
+			spaces: [
+				{
+					space: 0,
+					templateUid: "initial",
+				},
+			],
+		},
+		items: {
+			water: {
+				uid: "water",
+				title: "Water",
+				description: "Water",
+				lines: [],
+				artwork: {
+					default: [
+						"item-water",
+					],
+					scale: 0.65,
+				},
+			},
+		},
+	});
+	yield* writeTestGameDirectoryFx(input, config, config.meta.id, "2.3");
+	const artwork = yield* Effect.promise(() =>
+		sharp({
+			create: {
+				width: 520,
+				height: 520,
+				channels: 4,
+				background: "#e6502880",
+			},
+		})
+			.avif({
+				lossless: true,
+				effort: 0,
+			})
+			.toBuffer(),
+	);
+	const image = yield* Effect.promise(() =>
+		sharp({
+			create: {
+				width: 16,
+				height: 8,
+				channels: 4,
+				background: "#e6502880",
+			},
+		})
+			.avif({
+				lossless: true,
+				effort: 0,
+			})
+			.toBuffer(),
+	);
+	yield* fileSystem.writeFile(path.join(input, "artwork", "item-water.avif"), artwork);
+	yield* fileSystem.writeFile(path.join(input, "image", "hero.avif"), image);
+	yield* fileSystem.writeFileString(
+		path.join(input, "music", "unused-theme.ogg"),
+		"unused music",
+	);
+	yield* fileSystem.writeFileString(
+		path.join(input, "music", "unused-theme.json"),
+		JSON.stringify({
+			title: "Unused theme",
+		}),
+	);
+	return input;
+});

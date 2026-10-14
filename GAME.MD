@@ -33,13 +33,13 @@ Each Board cell holds one item identity or one delivery-origin lease. Birth, out
 
 A new game expands each authored space-to-template assignment against one evolving candidate Runtime. The template defines that space's dimensions and cells; reusing one template creates independent item identities in every assigned space. Unmapped spaces are empty and use the project fallback dimensions. Space and coordinates are exact; every cell uses canonical placement, and `currentSpace` and the complete initial item state commit atomically or not at all.
 
-**Board dimensions always come from the loaded Serapack:** the assigned template, or project fallback for an unmapped space. Saves store gameplay state, never board dimensions; loading restores existing items without reapplying template placements or comparing saved coordinates against current board dimensions. Version compatibility governs content updates. Bounds are enforced when placing or moving items, not by revalidating all existing positions after an update.
+**Board dimensions always come from the loaded game configuration:** the assigned template, or project fallback for an unmapped space. Saves store gameplay state, never board dimensions; loading restores existing items without reapplying template placements or comparing saved coordinates against current board dimensions. Version compatibility governs content updates. Bounds are enforced when placing or moving items, not by revalidating all existing positions after an update.
 
 ### Template replacement
 
 Applying a template replaces **exactly one space, atomically**. All its physical items, deliveries, nested input buffers, consumed/reserved material, jobs, queued work, selected lines and item schedules are discarded without refunds or completion/expiry outputs. Fresh item identities are created from the template. Rooms owned by discarded identities are recursively destroyed too.
 
-Other surviving spaces and global switches remain unchanged; an already admitted delivery whose producer travelled into the reset space returns to its original leased cell. New-game start uses this same operation for every initial assignment. Runtime and saves retain only each space’s active template UID; its dimensions remain Serapack-owned.
+Other surviving spaces and global switches remain unchanged; an already admitted delivery whose producer travelled into the reset space returns to its original leased cell. New-game start uses this same operation for every initial assignment. Runtime and saves retain only each space’s active template UID; its dimensions remain configuration-owned.
 
 A Template outcome invokes this operation in its optional explicit `space`, creating that addressed space from the selected template when it has no runtime state yet; without `space` it resets the outcome origin space, even while another space is viewed. Outcomes retain authored order: earlier item outputs are discarded by a later reset of their space; later item outputs settle against the resulting boards. Captured cleanup obligations for identities destroyed by the reset are dropped, never resurrected.
 

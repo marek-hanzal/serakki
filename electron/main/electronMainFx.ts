@@ -362,8 +362,23 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 					isTrustedUrlFn: trustedRenderer.isTrustedUrlFn,
 				})
 			: undefined;
+	const games = yield* registerSerakkiElectronIpcFx({
+		bundledGamesRoot: app.isPackaged
+			? join(process.resourcesPath, "game")
+			: resolve(".out/desktop/game"),
+		trustedRenderer,
+		appearancePreferences,
+		cheatPreferences,
+		launcherPreferences,
+		soundPreferences,
+		windowModeControllerOwnership,
+		windowPreferences,
+		diagnostics,
+		userDataPaths,
+		editorProjectServiceOwnership,
+	});
 	const gameResourceProtocol = yield* createGameResourceProtocolFx({
-		installationsRoot: userDataPaths.game.installations,
+		readResourceFn: games.readResourceFn,
 		isTrustedUrlFn: trustedRenderer.isTrustedUrlFn,
 	});
 	yield* Effect.sync(() => {
@@ -378,21 +393,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 			),
 		);
 	});
-	yield* registerSerakkiElectronIpcFx({
-		bundledSerapacksRoot: app.isPackaged
-			? join(process.resourcesPath, "game")
-			: resolve(".out/desktop/game"),
-		trustedRenderer,
-		appearancePreferences,
-		cheatPreferences,
-		launcherPreferences,
-		soundPreferences,
-		windowModeControllerOwnership,
-		windowPreferences,
-		diagnostics,
-		userDataPaths,
-		editorProjectServiceOwnership,
-	});
+
 	yield* registerEditorProjectIpcFx({
 		diagnostics,
 		trustedRenderer,

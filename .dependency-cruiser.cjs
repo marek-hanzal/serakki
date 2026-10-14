@@ -291,7 +291,7 @@ module.exports = {
 		{
 			name: "playable-game-stays-package-independent",
 			comment:
-				"Package-independent live Game capabilities provide behavior to installed-game bootstrap and lifecycle without importing Serapack/save ownership.",
+				"Package-independent live Game capabilities provide behavior to installed-game bootstrap and lifecycle without importing game-directory/save ownership.",
 			severity: "error",
 			from: {
 				path: "^src/playable-game(?:/|$)",
@@ -367,7 +367,7 @@ module.exports = {
 		{
 			name: "active-code-does-not-import-unpacked-game-resources",
 			comment:
-				"Application code consumes authored Game resources only through validated Serapacks.",
+				"Application code consumes authored Game resources only through validated game directories.",
 			severity: "error",
 			from: {
 				path: "^(?:src|electron)(?:/|$)",

@@ -1,0 +1,290 @@
+import { execFile } from "node:child_process";
+import { copyFile, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { delimiter, dirname, join, resolve } from "node:path";
+import { promisify } from "node:util";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+const execFileFn = promisify(execFile);
+let root: string;
+const runFn = (command: string, env: NodeJS.ProcessEnv = {}, args: string[] = []) =>
+	execFileFn(
+		"bash",
+		[
+			"Argcfile.sh",
+			command,
+			...args,
+		],
+		{
+			cwd: root,
+			env: {
+				...process.env,
+				SERAKKI_PREBUILT_GAME_DIRECTORY: "",
+				SERAKKI_PREBUILT_MINI_GAME_DIRECTORY: "",
+				SERAKKI_MODE: "game",
+				SERAKKI_DEV_CONTROL: "",
+				...env,
+				SERAKKI_MISE_ACTIVE: "1",
+				PATH: `${join(root, "bin")}${delimiter}${process.env.PATH}`,
+			},
+		},
+	);
+const writeFn = async (path: string, text: string, executable = false) => {
+	await mkdir(dirname(join(root, path)), {
+		recursive: true,
+	});
+	await writeFile(
+		join(root, path),
+		text,
+		executable
+			? {
+					mode: 0o755,
+				}
+			: {},
+	);
+};
+
+beforeEach(async () => {
+	root = await mkdtemp(join(tmpdir(), "serakki directory build "));
+	await copyFile(resolve("Argcfile.sh"), join(root, "Argcfile.sh"));
+	await writeFn("package.json", '{"version":"0.5.2-dev.1"}');
+	await writeFn("EULA.md", "license bytes");
+	await writeFn("PRIVACY.md", "privacy bytes");
+	await writeFn("game/serakki/game.json", '{"meta":{"id":"serakki"}}');
+	await writeFn("game/serakki-mini/game.json", '{"meta":{"id":"serakki-mini"}}');
+	await writeFn(
+		"bin/compiled-serakki.js",
+		`
+const fs = require("node:fs");
+if (process.argv.includes("--version")) {
+  console.log("serakki-cli v0.5.2-dev.1");
+} else if (process.argv[2] === "game" && process.argv[3] === "build") {
+  const project = process.argv[4];
+  fs.appendFileSync("build-invocations.jsonl", JSON.stringify({cli: process.env.SERAKKI_TEST_CLI ?? "compiled", project}) + "\\n");
+  if (process.env.FAIL_BUILD) process.exit(1);
+  fs.mkdirSync(project + "/build/artwork", { recursive: true });
+  fs.copyFileSync(project + "/game.json", project + "/build/game.json");
+  fs.writeFileSync(project + "/build/artwork/a.avif", "prepared bytes");
+} else process.exit(1);
+`,
+	);
+	await writeFn(
+		"bin/tsx",
+		`#!/usr/bin/env bash
+if [[ "$1" == src/serakki-cli/serakki.ts ]]; then
+  shift
+  SERAKKI_TEST_CLI=source node bin/compiled-serakki.js "$@"
+  exit $?
+fi
+[[ "$1" == src/serakki-utils/serakki-utils.ts && "$2" == game-directory && "$3" == stage ]] || exit 1
+[[ "$5" == --output ]] || exit 1
+[[ -z "\${FAIL_STAGE:-}" ]] || exit 1
+mkdir -p "$6"
+cp -R "$4" "$6/default"
+if [[ "\${7:-}" == --additional ]]; then
+  mkdir -p "$6/additional"
+  cp -R "$8" "$6/additional/serakki-mini"
+fi
+`,
+		true,
+	);
+	await writeFn(
+		"bin/vite",
+		"#!/usr/bin/env bash\nmkdir -p .output/server\ntouch .output/server/index.mjs\n".replaceAll(
+			"\\n",
+			"\n",
+		),
+		true,
+	);
+	await writeFn(
+		"bin/electron-vite",
+		`#!/usr/bin/env bash
+if [[ "$1" == build ]]; then
+  echo "$SERAKKI_MODE" > compiled-mode
+  mkdir -p .out/desktop/build/main/cli .out/desktop/build/renderer .out/desktop/build/preload
+  cp bin/compiled-serakki.js .out/desktop/build/main/cli/serakki.js
+  touch .out/desktop/build/main/index.js .out/desktop/build/renderer/electron-renderer.html .out/desktop/build/preload/index.cjs
+elif [[ "$1" == dev ]]; then
+  printf '%s' "$SERAKKI_DEV_CONTROL" > dev-control
+else exit 1; fi
+`,
+		true,
+	);
+	await writeFn(
+		"bin/electron-builder",
+		`#!/usr/bin/env bash
+case "$*" in
+  *--linux*) destination=.out/desktop/release/linux-unpacked/resources ;;
+  *) destination=.out/desktop/release/mac-arm64/Serakki.app/Contents/Resources ;;
+esac
+mkdir -p "$destination/licenses"
+cp -R .out/desktop/game "$destination/"
+cp .out/desktop/legal/*.md "$destination/licenses/"
+if [[ -n "\${TAMPER_GAME:-}" ]]; then printf changed >> "$destination/game/additional/serakki-mini/artwork/a.avif"; fi
+if [[ -n "\${EXTRA_GAME:-}" ]]; then printf stale > "$destination/game/stale.json"; fi
+if [[ -n "\${TAMPER_LEGAL:-}" ]]; then printf changed >> "$destination/licenses/EULA.md"; fi
+`,
+		true,
+	);
+	await writeFn(
+		"bin/open",
+		'#!/usr/bin/env bash\nprintf "%s\\n" "$@" > preview-launch\n'.replaceAll("\\n", "\n"),
+		true,
+	);
+	await writeFn(".out/desktop/build/main/index.js", "");
+	await writeFn(".out/desktop/build/preload/index.cjs", "");
+	await writeFn(".out/desktop/build/renderer/index.html", "");
+	await writeFn(".out/desktop/legal/EULA.md", "license bytes");
+	await writeFn(".out/desktop/legal/PRIVACY.md", "privacy bytes");
+	await writeFn(".output/server/index.mjs", "");
+	await mkdir(join(root, ".out/desktop/build/main/cli"), {
+		recursive: true,
+	});
+	await copyFile(
+		join(root, "bin/compiled-serakki.js"),
+		join(root, ".out/desktop/build/main/cli/serakki.js"),
+	);
+});
+afterEach(async () =>
+	rm(root, {
+		recursive: true,
+		force: true,
+	}),
+);
+const callsFn = async () =>
+	(await readFile(join(root, "build-invocations.jsonl"), "utf8"))
+		.trim()
+		.split("\n")
+		.map((line) => JSON.parse(line));
+
+describe("repository game directory preparation", () => {
+	it("compiles fresh config on every invocation and stages an optimized directory", async () => {
+		await runFn("game-build");
+		await writeFn("game/serakki/game.json", '{"meta":{"id":"serakki","title":"Fresh"}}');
+		await runFn("game-build");
+		expect(await callsFn()).toHaveLength(2);
+		expect(
+			JSON.parse(await readFile(join(root, ".out/desktop/game/default/game.json"), "utf8"))
+				.meta.title,
+		).toBe("Fresh");
+		expect(await readFile(join(root, ".out/desktop/game/default/artwork/a.avif"), "utf8")).toBe(
+			"prepared bytes",
+		);
+	});
+	it("prepares full development using the source CLI and both games", async () => {
+		await runFn("dev-control");
+		expect(await callsFn()).toEqual([
+			{
+				cli: "source",
+				project: "game/serakki",
+			},
+			{
+				cli: "source",
+				project: "game/serakki-mini",
+			},
+		]);
+		expect(await readFile(join(root, "dev-control"), "utf8")).toBe("1");
+		expect((await readdir(join(root, ".out/desktop/game"))).sort()).toEqual([
+			"additional",
+			"default",
+		]);
+	});
+	it("rebuilds a selected Mini preview and retains its default in a folder containing spaces", async () => {
+		await cp(join(root, "game/serakki-mini"), join(root, "game/tiny world"), {
+			recursive: true,
+		});
+		await runFn("preview-macos", {}, [
+			"--mini",
+			"tiny world",
+			"--port",
+			"32311",
+		]);
+		expect(await callsFn()).toEqual([
+			{
+				cli: "compiled",
+				project: "game/tiny world",
+			},
+		]);
+		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("mini\n");
+		expect(await readdir(join(root, ".out/desktop/game"))).toEqual([
+			"default",
+		]);
+		expect(await readFile(join(root, "preview-launch"), "utf8")).toContain("32311");
+	});
+	it("prepares no game when preview explicitly skips it", async () => {
+		await runFn("preview-macos", {}, [
+			"--build",
+			"--skip-game",
+		]);
+		expect(await readdir(join(root, ".out/desktop/game"))).toEqual([]);
+		await expect(readFile(join(root, "build-invocations.jsonl"))).rejects.toThrow();
+	});
+	it("clears stale staging on a build or admission failure", async () => {
+		for (const env of [
+			{
+				FAIL_BUILD: "1",
+			},
+			{
+				FAIL_STAGE: "1",
+			},
+		]) {
+			await writeFn(".out/desktop/game/stale.json", "previous game");
+			await expect(runFn("game-build", env)).rejects.toThrow();
+			await expect(readFile(join(root, ".out/desktop/game/stale.json"))).rejects.toThrow();
+		}
+	});
+	it("packages exact prebuilt trees without requiring authored projects or invoking a build", async () => {
+		await writeFn("release inputs/main/game.json", '{"meta":{"id":"main"}}');
+		await writeFn("release inputs/main/artwork/a.avif", "exact source bytes");
+		await writeFn("release inputs/mini/game.json", '{"meta":{"id":"serakki-mini"}}');
+		await writeFn("release inputs/mini/artwork/a.avif", "exact mini bytes");
+		await rm(join(root, "game"), {
+			recursive: true,
+		});
+		await runFn(
+			"package-linux",
+			{
+				SERAKKI_PREBUILT_GAME_DIRECTORY: join(root, "release inputs/main"),
+				SERAKKI_PREBUILT_MINI_GAME_DIRECTORY: join(root, "release inputs/mini"),
+			},
+			[
+				"--reuse-desktop",
+			],
+		);
+		expect(
+			await readFile(
+				join(
+					root,
+					".out/desktop/release/linux-unpacked/resources/game/default/artwork/a.avif",
+				),
+				"utf8",
+			),
+		).toBe("exact source bytes");
+		await expect(readFile(join(root, "build-invocations.jsonl"))).rejects.toThrow();
+	});
+	it.each([
+		"TAMPER_GAME",
+		"EXTRA_GAME",
+		"TAMPER_LEGAL",
+	])("rejects changed or extra packaged content: %s", async (flag) => {
+		await expect(
+			runFn(
+				"package-linux",
+				{
+					[flag]: "1",
+				},
+				[
+					"--reuse-desktop",
+				],
+			),
+		).rejects.toThrow();
+	});
+	it("rejects an extra Mini directory in Mini-only preparation", async () => {
+		await expect(
+			runFn("game-build", {
+				SERAKKI_MODE: "mini",
+				SERAKKI_PREBUILT_MINI_GAME_DIRECTORY: "extra",
+			}),
+		).rejects.toThrow("additional Mini directory");
+	});
+});

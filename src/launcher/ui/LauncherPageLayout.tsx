@@ -8,11 +8,11 @@ const launcherPagePresentation = {
 		panel: "max-h-full w-full max-w-xl overflow-hidden border border-line bg-surface shadow-2xl",
 		viewTransitionName: "serakki-panel-about",
 	},
-	serapacks: {
+	games: {
 		content: "flex h-full min-h-0 flex-col",
 		layout: "overlaid-hero",
 		panel: "mt-[6cqh] flex h-[calc(100%-6cqh)] max-h-full w-full max-w-5xl flex-col",
-		viewTransitionName: "serakki-panel-serapacks",
+		viewTransitionName: "serakki-panel-games",
 	},
 	"main-menu": {
 		content: "max-h-full overflow-y-auto p-[var(--ak-panel-padding)]",

@@ -14,7 +14,7 @@ import type { ItemDetailState } from "~/item-detail-frame/type/ItemDetailControl
 import { useItemDetailMusic } from "~/item-detail-frame/ui/useItemDetailMusic";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { testGameRuntime } from "~test/support/testGameRuntime";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
@@ -26,7 +26,7 @@ it("replaces detail requests directly and releases them for missing music, vanis
 		scheduleTask,
 	});
 	const session = await createTestGameSession({
-		config: prepareGameConfigFn(testSerapackConfig),
+		config: prepareGameConfigFn(testGameDirectoryConfig),
 		tickIntervalMs: 60_000,
 	});
 	const runtime = {
@@ -66,7 +66,7 @@ it("replaces detail requests directly and releases them for missing music, vanis
 	const base = Effect.runSync(
 		createGameEngineResourceFx({
 			...session,
-			config: prepareGameConfigFn(testSerapackConfig),
+			config: prepareGameConfigFn(testGameDirectoryConfig),
 			resources: [],
 			getResourceUrlFn: (id: string) => id,
 		}),
@@ -86,9 +86,9 @@ it("replaces detail requests directly and releases them for missing music, vanis
 		...base,
 		committedTransitionAtom: transition,
 		config: prepareGameConfigFn({
-			...testSerapackConfig,
+			...testGameDirectoryConfig,
 			items: {
-				...testSerapackConfig.items,
+				...testGameDirectoryConfig.items,
 				"definition:second": definition,
 				"definition:same": {
 					...definition,

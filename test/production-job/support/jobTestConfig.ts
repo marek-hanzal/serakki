@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { createTestAvifBytes } from "~test/serapack-support/fn/createTestAvifBytes";
+import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
 
 /** Resource inventory for repository tests that save the shared job fixture's Items. */
 export const jobTestResources = [

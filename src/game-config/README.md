@@ -11,12 +11,12 @@ This map separates authored values, portable source, diagnostics, semantic valid
 | `board-template` | Space-less authored boards with immutable UID and independent dimensions; shared partial-layout geometry admission | [`../board-template/schema/TemplateSchema.ts`](../board-template/schema/TemplateSchema.ts), [`../board-template/schema/TemplateLayoutSchema.ts`](../board-template/schema/TemplateLayoutSchema.ts) |
 | `sfx-event` | Exact assignable SFX vocabulary across committed gameplay and explicit presentation interactions | [`../sfx-event/schema/SfxEventEnumSchema.ts`](../sfx-event/schema/SfxEventEnumSchema.ts) |
 | `game-config-source` | Portable filenames, source schemas, discovery, parsing and generated JSON Schema | [`../game-config-source/schema/ProjectSchema.ts`](../game-config-source/schema/ProjectSchema.ts), [`../game-config-source/fx/collectSourceFilesFx.ts`](../game-config-source/fx/collectSourceFilesFx.ts) |
-| `game-config-resource` | Typed source descriptors, usage, metadata, discovery, square Artwork checks, lossless AVIF preparation, Ogg/Opus edge trimming and delivery image resizing | [`../game-config-resource/schema/ResourceSchema.ts`](../game-config-resource/schema/ResourceSchema.ts), [`../game-config-resource/fx/transcodeAudioResourceFileFx.ts`](../game-config-resource/fx/transcodeAudioResourceFileFx.ts), [`../game-config-resource/fx/preparePackedArtworkFx.ts`](../game-config-resource/fx/preparePackedArtworkFx.ts) |
+| `game-config-resource` | Typed source descriptors, usage, metadata, discovery, square Artwork checks, lossless AVIF preparation, Ogg/Opus edge trimming and delivery image resizing | [`../game-config-resource/schema/ResourceSchema.ts`](../game-config-resource/schema/ResourceSchema.ts), [`../game-config-resource/fx/transcodeAudioResourceFileFx.ts`](../game-config-resource/fx/transcodeAudioResourceFileFx.ts), [`../game-config-resource/fx/prepareGameArtworkFx.ts`](../game-config-resource/fx/prepareGameArtworkFx.ts) |
 | `game-config-diagnostic` | Provenance-aware diagnostic vocabulary and presentation | [`../game-config-diagnostic/schema/GameDiagnosticsSchema.ts`](../game-config-diagnostic/schema/GameDiagnosticsSchema.ts), [`../game-config-diagnostic/fn/readGameDiagnosticPresentationFn.ts`](../game-config-diagnostic/fn/readGameDiagnosticPresentationFn.ts) |
 | `game-config-validation` | Completed-config semantic validation and blocking diagnostics | [`../game-config-validation/fx/validateGameConfigFx.ts`](../game-config-validation/fx/validateGameConfigFx.ts) |
 | `game-config-compiler` | Deterministic source assembly, validation orchestration and compilation result | [`../game-config-compiler/fx/compileGameDirectoryFx.ts`](../game-config-compiler/fx/compileGameDirectoryFx.ts) |
 
-Serapack, Editor Build and CLI consume this pipeline. None of them owns another source reader, config assembler or semantic validator.
+Game Directory, Editor Build and CLI consume this pipeline. [`readGameDirectoryFx`](../game-directory/fx/readGameDirectoryFx.ts) admits the existing portable tree; [`buildGameDirectoryFx`](../game-build/fx/buildGameDirectoryFx.ts) writes an optimized copy of that same layout. None of them owns another source reader, config assembler or semantic validator.
 
 ## Dependency shape
 
@@ -51,7 +51,7 @@ project.json + schema.json + game.json + items + typed visual/Music resources
 → resize only oversized delivery images, or lazy Editor preview
 ```
 
-Source, validation, Editor Build, CLI and packing must not create variants of this flow. Conflicts remain diagnostics with exact source provenance and never silently overwrite another provider.
+Source, validation, Editor Build, CLI and directory Build must not create variants of this flow. Conflicts remain diagnostics with exact source provenance and never silently overwrite another provider.
 
 ## Prepared catalog boundary
 
@@ -61,15 +61,15 @@ Source, validation, Editor Build, CLI and packing must not create variants of th
 
 [`serializeGameConfigFn`](fn/serializeGameConfigFn.ts) creates a detached canonical DTO only at a JSON/IPC/write boundary. Its co-located `encodeGameConfigJsonFn` shares the same private canonical composition and returns only JSON, avoiding a detached DTO clone when no object crosses the boundary. Both preserve canonical field and catalog property order; no record mirror is retained alongside the map. A changed configuration creates a replacement snapshot through existing ownership; no-op Editor revision advancement keeps its existing session lifecycle. Map values are owned snapshot definitions, not aliases to a mutable form or wire input. The read-only interface is an ownership contract, not a JavaScript deep-freeze mechanism.
 
-Compiler assembly keeps Item and provider membership in local maps, then publishes the existing source/provenance DTO. Semantic validation prepares that provenance for exact source lookups. Source and Game Config schemas, generated JSON Schema, Serapack and State formats do not change.
+Compiler assembly keeps Item and provider membership in local maps, then publishes the existing source/provenance DTO. Semantic validation prepares that provenance for exact source lookups. Source and Game Config schemas, generated JSON Schema and State formats do not change.
 
 ## Important invariants
 
 - `game-config` owns values only; it imports no source, validation, compiler, Editor, renderer, route or Electron behavior.
-- [`GameRuntimeEnumSchema`](schema/GameRuntimeEnumSchema.ts) owns the shared `game`/`mini` vocabulary for authored `meta.runtime` and immutable application mode. Serapack runtime admission compares them before native import/installation and gameplay bootstrap.
+- [`GameRuntimeEnumSchema`](schema/GameRuntimeEnumSchema.ts) owns the shared `game`/`mini` vocabulary for authored `meta.runtime` and immutable application mode. Game directory runtime admission compares them before native registration/load and gameplay bootstrap.
 - `game-value` owns only reusable scalar schemas and imports no Serakki domain.
 - Source reads exact allowlisted paths. Arbitrary recursive JSON is not game source.
-- Source descriptors derive semantic type from `artwork/`, `image/`, `music/`, or `sfx/`. The completed config owns the explicit global Music playlist and the mapping from exact SFX events to resources; those events comprise committed gameplay plus explicit presentation interactions without converting UI lifecycle into gameplay history. Validation resolves every assigned ID against the SFX semantic type. Item `music` is an exact Music reference for its open detail; validation and resource usage include it. Serapack compilation includes playlist-selected and item-requested Music and every SFX source. Artwork and Image sources are AVIF. CLI and Editor import converts image inputs, checks only square Artwork dimensions and preserves AVIF filenames without decoding their bodies; byte, pixel, maximum-dimension, codec, depth and page-count admission checks are absent. Audio admission retains its own rules. Packing trusts imported media: it only resizes oversized Artwork to 512 × 512 with lossless AVIF; smaller Artwork and every Image keep exact source bytes. Config validation never decodes or stages media. Canonical Ogg/Opus bytes are preserved unless the author explicitly optimizes SFX silent edges.
+- Source descriptors derive semantic type from `artwork/`, `image/`, `music/`, or `sfx/`. The completed config owns the explicit global Music playlist and the mapping from exact SFX events to resources; those events comprise committed gameplay plus explicit presentation interactions without converting UI lifecycle into gameplay history. Validation resolves every assigned ID against the SFX semantic type. Item `music` is an exact Music reference for its open detail; validation and resource usage include it. Directory Build includes playlist-selected and item-requested Music and every SFX source. Artwork and Image sources are AVIF. CLI and Editor import converts image inputs, checks only square Artwork dimensions and preserves AVIF filenames without decoding their bodies; byte, pixel, maximum-dimension, codec, depth and page-count admission checks are absent. Audio admission retains its own rules. Build trusts imported media: it only resizes oversized Artwork to 512 × 512 with lossless AVIF; smaller Artwork and every Image keep exact source bytes. Config validation never decodes or stages media. Canonical Ogg/Opus bytes are preserved unless the author explicitly optimizes SFX silent edges.
 - Audio preparation uses the host-provided `ChildProcessSpawner`. Each FFmpeg analysis or conversion owns its process Scope and bounded diagnostic streams; interruption terminates and awaits that process before temporary output cleanup. Analysis must settle before conversion is admitted. Accepted GUI writes retain their existing uninterruptible lifetime.
 - The generated `schema.json` comes from the current project source-schema union and uses stable references.
 - Canonical Items have one immutable `uid`; completed `items` records are keyed by it and authored references use `itemUid`. Runtime instance IDs remain separate. Source assembly rejects duplicate UID providers before publishing a config.
@@ -83,7 +83,7 @@ Likely affected:
 
 - Generated project JSON Schema and source admission.
 - Semantic validation and diagnostic variants.
-- CLI validation/packing, Editor Build and Serapack admission.
+- CLI validation/build, Editor Build and game-directory admission.
 - Project Authoring forms and every current-format authored-data writer.
 - Runtime and Graph Engine when the completed Game Config shape or semantics change.
 
@@ -91,7 +91,7 @@ Changing a `game-value` scalar has a wider blast radius than changing the comple
 
 Usually not affected:
 
-- Game Session disposal, Tick timing or installed-package lease ownership for a source-only change.
+- Game Session disposal, Tick timing or installed Game lifecycle for a source-only change.
 - Electron Editor current-tree write mechanics when the portable path set is unchanged.
 - Pixi lifecycle and interaction when completed runtime facts are unchanged.
 

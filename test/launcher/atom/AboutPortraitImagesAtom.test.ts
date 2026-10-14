@@ -89,10 +89,10 @@ vi.mock("~/launcher/atom/LauncherStartupAtom", async () => {
 	};
 });
 
-vi.mock("~/serapack-catalog/fx/loadSerapackFx", async () => {
+vi.mock("~/game-catalog/fx/loadGameDirectoryFx", async () => {
 	const { Effect } = await import("effect");
 	return {
-		loadSerapackFx: ({ packageId }: { readonly packageId: string }) =>
+		loadGameDirectoryFx: ({ packageId }: { readonly packageId: string }) =>
 			Effect.suspend(() => {
 				harness.loadedPackageIds.push(packageId);
 				return harness.loadFailure === undefined

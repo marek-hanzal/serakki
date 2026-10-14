@@ -1,5 +1,5 @@
-import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
-import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
+import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
+import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, SubscriptionRef } from "effect";
 import { readFile, writeFile } from "node:fs/promises";
@@ -8,12 +8,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { GameFileSchema } from "~/game-config-source/schema/GameFileSchema";
 
-import { installBuiltEditorSerapackFx } from "~/editor-build/fx/installBuiltEditorSerapackFx";
+import { installBuiltEditorGameDirectoryFx } from "~/editor-build/fx/installBuiltEditorGameDirectoryFx";
 import { readEditorBuildInstallPlanFn } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
-import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
-import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
+import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
+import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
@@ -44,7 +44,7 @@ const setupFn = async (installedMajor?: number) => {
 	const project = await harness.createProject(repository, "project-identity");
 	const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 	if (root === null) throw new Error("Missing project root.");
-	let installed: ReadonlyArray<SerapackDescriptor> =
+	let installed: ReadonlyArray<GameDirectoryDescriptor> =
 		installedMajor === undefined
 			? []
 			: [
@@ -60,16 +60,18 @@ const setupFn = async (installedMajor?: number) => {
 					},
 				];
 	const consumeFx = vi.fn((path: string) =>
-		readSerapackFileLayoutFx(path).pipe(
+		readGameDirectoryFx({
+			input: path,
+		}).pipe(
 			Effect.map((layout) => {
-				const descriptor: SerapackDescriptor = {
+				const descriptor: GameDirectoryDescriptor = {
 					packageId: project.projectId,
 					title: "Installed",
 					runtime: "mini" as const,
-					version: layout.manifest.version,
+					version: layout.version,
 					contentHash: layout.contentHash,
-					projectRevision: layout.manifest.projectRevision,
-					serakki: layout.manifest.serakki,
+					projectRevision: layout.projectRevision,
+					serakki: layout.serakki,
 					source: "user",
 				};
 				installed = [
@@ -81,7 +83,7 @@ const setupFn = async (installedMajor?: number) => {
 		),
 	);
 	const catalog = Effect.runSync(
-		createSerapackCatalogFx({
+		createGameDirectoryCatalogFx({
 			listFx: Effect.sync(() => installed),
 			installFx: (request) =>
 				repository.withProjectBuildPathFx(
@@ -93,7 +95,7 @@ const setupFn = async (installedMajor?: number) => {
 					},
 					consumeFx,
 				),
-		}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
+		}).pipe(Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage)),
 	);
 	await Effect.runPromise(catalog.refreshFx);
 	const replaceFromDiskFn = async () => {
@@ -123,14 +125,14 @@ it("reuses exact native builds across detached reads and Notes, then installs re
 		}),
 	);
 	await Effect.runPromise(
-		installBuiltEditorSerapackFx({
+		installBuiltEditorGameDirectoryFx({
 			artifact,
 			catalog,
 		}),
 	);
 	const first = Effect.runSync(SubscriptionRef.get(catalog.state));
 	if (first.type !== "ready") throw new Error("Missing installed package.");
-	expect(first.serapacks[0]?.contentHash).toBe(artifact.contentHash);
+	expect(first.games[0]?.contentHash).toBe(artifact.contentHash);
 	const reads = sourceReadFn.mock.calls.length;
 	expect(reads).toBeGreaterThan(0);
 	await Effect.runPromise(repository.readProjectFx(project.projectId));
@@ -160,7 +162,7 @@ it("reuses exact native builds across detached reads and Notes, then installs re
 		}),
 	);
 	await Effect.runPromise(
-		installBuiltEditorSerapackFx({
+		installBuiltEditorGameDirectoryFx({
 			artifact: rebuilt,
 			catalog,
 		}),
@@ -169,9 +171,9 @@ it("reuses exact native builds across detached reads and Notes, then installs re
 	expect(consumeFx).toHaveBeenCalledTimes(2);
 	const next = Effect.runSync(SubscriptionRef.get(catalog.state));
 	if (next.type !== "ready") throw new Error("Missing installed replacement.");
-	expect(next.serapacks[0]?.contentHash).toBe(rebuilt.contentHash);
-	expect(next.serapacks[0]?.contentHash).not.toBe(first.serapacks[0]?.contentHash);
-	expect(next.serapacks[0]?.projectRevision).toBe(project.revision);
+	expect(next.games[0]?.contentHash).toBe(rebuilt.contentHash);
+	expect(next.games[0]?.contentHash).not.toBe(first.games[0]?.contentHash);
+	expect(next.games[0]?.projectRevision).toBe(project.revision);
 });
 
 it.each([
@@ -190,7 +192,7 @@ it.each([
 		const before = Effect.runSync(SubscriptionRef.get(catalog.state));
 		if (before.type !== "ready") throw new Error("Missing installed package.");
 		const plan = readEditorBuildInstallPlanFn({
-			serapacks: before.serapacks,
+			games: before.games,
 			artifact,
 		});
 		if (plan.confirmation === undefined) throw new Error("Expected major confirmation.");
@@ -221,7 +223,7 @@ it.each([
 			);
 		await expect(
 			Effect.runPromise(
-				installBuiltEditorSerapackFx({
+				installBuiltEditorGameDirectoryFx({
 					artifact,
 					confirmation: plan.confirmation,
 					catalog,

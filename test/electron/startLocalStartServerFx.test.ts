@@ -16,7 +16,7 @@ import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
 } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
-import { createTestPngBytes } from "~test/serapack-support/fn/createTestPngBytes";
+import { createTestPngBytes } from "~test/game-directory-support/fn/createTestPngBytes";
 
 const electronState = vi.hoisted(
 	(): {

@@ -24,7 +24,7 @@ describe("filesystem Editor project current tree", () => {
 		const harness = await createProjectFilesHarness();
 		openHarnesses.push(harness);
 		const initial = {
-			serapack: parseVersionFn(editorTestPayload.version),
+			version: parseVersionFn(editorTestPayload.version),
 			marker: {
 				serakki: SerakkiAppVersion,
 				revision: 1,
@@ -132,7 +132,7 @@ describe("filesystem Editor project current tree", () => {
 		await expectCurrentTreeFn(repaired);
 
 		const next = {
-			serapack: repaired.serapack,
+			version: repaired.version,
 			marker: {
 				...repaired.marker,
 				revision: 3,

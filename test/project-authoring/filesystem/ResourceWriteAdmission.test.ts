@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { createTestAvifBytes } from "~test/serapack-support/fn/createTestAvifBytes";
+import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,

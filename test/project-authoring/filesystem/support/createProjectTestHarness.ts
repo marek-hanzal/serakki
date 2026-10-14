@@ -66,7 +66,7 @@ export const createProjectTestHarness = async (temporaryPrefix: string) => {
 				writeProjectFilesFx({
 					root,
 					next: {
-						serapack: parseVersionFn(editorTestPayload.version),
+						version: parseVersionFn(editorTestPayload.version),
 						marker: GameProjectManifestSchema.parse({
 							serakki: SerakkiAppVersion,
 							revision: 1,

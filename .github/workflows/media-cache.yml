@@ -17,11 +17,11 @@ on:
       - game/serakki-web/image/*.avif
       - game/serakki-web/music/*.ogg
       - game/serakki-web/sfx/*.ogg
-      - src/game-config-resource/fx/preparePackedArtworkFx.ts
+      - src/game-config-resource/fx/prepareGameArtworkFx.ts
       - src/game-config-resource/fx/prepareCachedVisualResourceFx.ts
       - src/game-config-resource/constant/ArtworkLimits.ts
       - .github/actions/game-source/**
-      - .github/actions/serapack-artwork-cache/**
+      - .github/actions/artwork-cache/**
       - .github/actions/dependencies/**
       - .github/workflows/media-cache.yml
       - Argcfile.sh
@@ -60,7 +60,7 @@ jobs:
       - name: Check prepared Artwork
         if: matrix.project != 'serakki-web'
         id: artwork
-        uses: ./.github/actions/serapack-artwork-cache
+        uses: ./.github/actions/artwork-cache
         with:
           project: game/${{ matrix.project }}
           lookup-only: "true"
@@ -71,7 +71,7 @@ jobs:
           lookup-only: ${{ matrix.project == 'serakki-web' || steps.artwork.outputs.cache-hit == 'true' }}
       - name: Restore compatible Artwork on cache miss
         if: matrix.project != 'serakki-web' && steps.artwork.outputs.cache-hit != 'true'
-        uses: ./.github/actions/serapack-artwork-cache
+        uses: ./.github/actions/artwork-cache
         with:
           project: game/${{ matrix.project }}
       - name: Prepare repository dependencies

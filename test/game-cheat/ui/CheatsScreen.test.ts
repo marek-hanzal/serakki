@@ -42,7 +42,7 @@ vi.mock("~/game-shell/ui/PlayableGameResources", async () => {
 });
 vi.mock("~/game-presentation/ui/useGameEngine", () => {
 	const useGameEngine = () => ({
-		serapack: {
+		directory: {
 			packageId: "package:cheats",
 		},
 		saveKey: {

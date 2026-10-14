@@ -7,7 +7,7 @@ import { vi } from "vitest";
 import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import type { Game } from "~/installed-game/type/Game";
-import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
 import { testGameRead } from "~test/support/testGameRead";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -19,17 +19,17 @@ const createGame = ({
 	readonly packageId?: string;
 	readonly disposeWithoutSaveFx?: Game["disposeWithoutSaveFx"];
 } = {}): Game => ({
-	serapack: {
+	directory: {
 		packageId,
 		contentHash: "content:acquire",
-		title: testSerapackConfig.meta.title,
+		title: testGameDirectoryConfig.meta.title,
 		runtime: "mini" as const,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,
 		source: "user",
 	},
-	config: prepareGameConfigFn(testSerapackConfig),
+	config: prepareGameConfigFn(testGameDirectoryConfig),
 	disposeFx: Effect.void,
 	disposeWithoutSaveFx,
 	flushSaveFx: Effect.void,
@@ -90,7 +90,7 @@ describe("acquireGameEngineResourceFx", () => {
 				"create:package:acquire",
 				"remember:package:acquire",
 			]);
-			expect(resource.game.serapack).toBe(game.serapack);
+			expect(resource.game.directory).toBe(game.directory);
 			yield* resource.game.disposeWithoutSaveFx;
 		}),
 	);

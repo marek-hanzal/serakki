@@ -1,4 +1,4 @@
-import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import type { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
 import { readMajorFn as readGameVersionMajorFn } from "~/game-version/fn/readMajorFn";
 import type { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
@@ -14,20 +14,20 @@ interface EditorBuildInstallPlan {
 	readonly action: "install" | "update";
 	readonly confirmation?: EditorBuildMajorUpdateConfirmation;
 	readonly expectedCurrent: Pick<
-		SerapackDescriptor,
+		GameDirectoryDescriptor,
 		"packageId" | "contentHash" | "version"
 	> | null;
 }
 
 /** Classifies one exact build against the effective canonical package catalog. */
 export const readEditorBuildInstallPlanFn = ({
-	serapacks,
+	games,
 	artifact,
 }: {
-	readonly serapacks: ReadonlyArray<SerapackDescriptor>;
+	readonly games: ReadonlyArray<GameDirectoryDescriptor>;
 	readonly artifact: EditorProjectBuildSchema.Type;
 }): EditorBuildInstallPlan => {
-	const installed = serapacks.find(({ packageId }) => packageId === artifact.projectId);
+	const installed = games.find(({ packageId }) => packageId === artifact.projectId);
 	if (installed === undefined) {
 		return {
 			action: "install",

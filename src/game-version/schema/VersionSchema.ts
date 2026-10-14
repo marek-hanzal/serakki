@@ -15,8 +15,8 @@ export const VersionSchema = z
 		);
 	}, "Version components must be safe non-negative integers.")
 	.meta({
-		id: "SerapackVersionSchema",
-		description: "The serapack gameplay compatibility version.",
+		id: "GameDirectoryVersionSchema",
+		description: "The directory gameplay compatibility version.",
 	});
 
 export type VersionSchema = typeof VersionSchema;

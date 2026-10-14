@@ -1,15 +1,12 @@
-import { Effect, Logger } from "effect";
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { Effect } from "effect";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { createProjectTestHarness } from "./support/createProjectTestHarness";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { readSerapackFileLayoutFx } from "~/serapack-artifact/fx/readSerapackFileLayoutFx";
-import {
-	decodeTestSerapackEnvelopeFx,
-	decodeTestSerapackPayloadFx,
-} from "~test/serapack-support/fx/testSerapackCodecFx";
+import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 
 it("filesystem Editor shares persistent resize cache without reusing a stale Build projection", async () => {
 	const harness = await createProjectTestHarness("serakki-editor-resize-cache-");
@@ -37,18 +34,13 @@ it("filesystem Editor shares persistent resize cache without reusing a stale Bui
 				root,
 			}),
 		);
-		const messages: unknown[] = [];
-		const logger = Logger.layer([
-			Logger.make(({ message }) => messages.push(message)),
-		]);
+		const encodeFn = vi.spyOn(sharp.prototype, "toBuffer");
 		const initial = await Effect.runPromise(
-			repository
-				.buildProjectFx({
-					projectId: project.projectId,
-				})
-				.pipe(Effect.provide(logger)),
+			repository.buildProjectFx({
+				projectId: project.projectId,
+			}),
 		);
-		expect(messages.flat()).toContain("Packed Artwork resize cache: 0 hits, 1 conversions.");
+		expect(encodeFn).toHaveBeenCalledTimes(1);
 		await rm(join(root, "build"), {
 			recursive: true,
 		});
@@ -66,21 +58,21 @@ it("filesystem Editor shares persistent resize cache without reusing a stale Bui
 			}),
 		);
 		const current = await Effect.runPromise(
-			repository
-				.buildProjectFx({
-					projectId: project.projectId,
-				})
-				.pipe(Effect.provide(logger)),
+			repository.buildProjectFx({
+				projectId: project.projectId,
+			}),
 		);
-		expect(messages.flat()).toContain("Packed Artwork resize cache: 1 hits, 0 conversions.");
+		expect(encodeFn).toHaveBeenCalledTimes(1);
+		encodeFn.mockRestore();
 		expect(current.revision).toBe(commit.revision);
 		expect(current.contentHash).not.toBe(initial.contentHash);
-		const artifact = join(root, "build", "editor-resize-cache.serapack");
-		const layout = await Effect.runPromise(readSerapackFileLayoutFx(artifact));
-		expect(layout.manifest.projectRevision).toBe(commit.revision);
-		const envelope = Effect.runSync(decodeTestSerapackEnvelopeFx(await readFile(artifact)));
-		const payload = Effect.runSync(decodeTestSerapackPayloadFx(envelope.payload));
-		expect(payload.config.meta.title).toBe("Fresh Editor config");
+		const directory = await Effect.runPromise(
+			readGameDirectoryFx({
+				input: join(root, "build"),
+			}).pipe(Effect.provide(NodeServices.layer)),
+		);
+		expect(directory.projectRevision).toBe(commit.revision);
+		expect(directory.config.meta.title).toBe("Fresh Editor config");
 	} finally {
 		await harness.close();
 	}

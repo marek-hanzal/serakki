@@ -104,7 +104,7 @@ describe("Editor entry Game handoff", () => {
 			expect(
 				rendererRuntime.runSync(
 					GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-				)?.game.serapack.packageId,
+				)?.game.directory.packageId,
 			).toBe(nextPackageId);
 		} finally {
 			Effect.runSync(Deferred.succeed(disposalGate, undefined));

@@ -5,7 +5,7 @@ import { Command } from "effect/cli";
 
 import { DiagnosticsCommand } from "~/serakki-cli/command/DiagnosticsCommand";
 import { EditorImportCommand } from "~/serakki-cli/command/EditorImportCommand";
-import { PackCommand } from "~/serakki-cli/command/PackCommand";
+import { BuildCommand } from "~/serakki-cli/command/BuildCommand";
 import { ProjectCommand } from "~/serakki-cli/command/ProjectCommand";
 import { ReplayCommand } from "~/serakki-cli/command/ReplayCommand";
 import { SchemaCommand } from "~/serakki-cli/command/SchemaCommand";
@@ -16,7 +16,7 @@ const GameCommand = Command.make("game")
 	.pipe(
 		Command.withSubcommands([
 			ReplayCommand,
-			PackCommand({
+			BuildCommand({
 				input: ".",
 			}),
 			SchemaCommand({
@@ -27,7 +27,7 @@ const GameCommand = Command.make("game")
 			}),
 		]),
 	)
-	.pipe(Command.withDescription("Game authoring, validation and package commands."));
+	.pipe(Command.withDescription("Game authoring, validation and build commands."));
 
 const EditorCommand = Command.make("editor")
 	.pipe(
@@ -46,7 +46,7 @@ const SerakkiCommand = Command.make("serakki-cli")
 			ProjectCommand,
 		]),
 	)
-	.pipe(Command.withDescription("Serakki game authoring and Serapack commands."));
+	.pipe(Command.withDescription("Serakki game authoring and game commands."));
 
 Command.run(SerakkiCommand, {
 	version: SerakkiAppVersion,

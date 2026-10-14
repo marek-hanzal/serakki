@@ -60,7 +60,7 @@ SERAKKI_MODE=mini argc build --project game/serakki-mini
 Always pass `--build` to preview the current source. Mini launches a fresh
 process and shares regular preview output and user data paths. Use a distinct
 `--port` for concurrent previews; return to the regular application with
-`argc preview-macos --build`. macOS preview accepts `--skip-serapack` when no
+`argc preview-macos --build`. macOS preview accepts `--skip-game` when no
 bundled game is needed.
 
 Use `--install` to copy the complete build bundle to
@@ -69,7 +69,7 @@ that installed copy. The released `Serakki.app` remains untouched.
 An optional directory selects another location;
 relative directories resolve from the current checkout. Installation inside
 `.out/desktop` is rejected. Installed previews keep their server modules, client
-assets and bundled Serapacks when later builds or CLI imports clean desktop
+assets and bundled game directories when later builds or CLI imports clean desktop
 output. Without `--install`, preview still launches from the shared build output.
 
 Close the installed application before installing another preview into the same
@@ -83,14 +83,19 @@ arguments, including `--port` and Mini mode.
 Run `argc test <paths...>` for focused regression feedback, `argc typecheck`
 for types, and `argc check` for the complete repository gate.
 
-`argc build` compiles the desktop and verifies the selected game's Serapack.
-The project artifact lives in its `build/` directory; packaging stages the
-verified bundle at `.out/desktop/game/game.serapack` and embeds it in the
-application's `game/` resources. Default full Serakki builds also include
-`game/serakki-mini` as `serakki-mini.serapack`; Mini and custom-project builds
-retain their selected default. Only `game.serapack` designates the default;
-other bundled `*.serapack` files are available through Your games. Build and
-preview stop when packing or admission fails.
+`argc build` compiles the desktop and prepares the selected game directory.
+`argc game-build` uses the compiled CLI to build and stage only the game;
+`argc preview-cli --build -- game build <directory>` builds an optimized copy at
+`<directory>/build/`. The copy retains the portable project format. Artwork
+preparation reuses a best-effort cache keyed only by input bytes; fresh config,
+sidecars and references are validated on every build.
+
+Packaging stages the default at `.out/desktop/game/default/` and embeds the
+complete tree in the application's `game/` resources. Default full Serakki
+builds also include `game/serakki-mini` under `additional/<encoded-package-id>/`;
+Mini and custom-project builds retain their selected default. Only `default/`
+designates the default; additional directories are available through Your games.
+Build and preview stop when preparation or admission fails.
 
 Native packaging commands are `argc package-macos`, `argc package-windows`,
 `argc package-linux`, and `argc package-linux-arm64`. They normally clean and
@@ -101,7 +106,7 @@ modes and verifying entrypoints and the exact CLI version. The build also copies
 the canonical `EULA.md` and `PRIVACY.md` unchanged into `.out/desktop/legal/`.
 Archive/restore requires and transports both files; each native package includes
 them in its `licenses/` resources and verifies their bytes alongside the staged
-Serapacks. The website pre-renders these same Markdown documents as native HTML.
+game directories. The website pre-renders these same Markdown documents as native HTML.
 Mini has no first-run EULA dialog: the official website presents the notice before
 download.
 
@@ -135,9 +140,9 @@ notes prepend the website download/sharing notice to that same changelog. Both u
 the tag alone as the title. [`changelog/README.md`](changelog/README.md) owns
 release-note conventions. [`.github/workflows/release.yml`](.github/workflows/release.yml)
 owns the game/platform matrix; add a game there as one project/mode pair.
-The full application embeds the same canonical Mini Serapack as the standalone
+The full application embeds the same canonical Mini game tree as the standalone
 Mini application. GitHub Releases publish only application installers and portable
-binaries; standalone Serapacks remain temporary internal packaging inputs. The
+binaries; standard tar archives transport game directories between release jobs. The
 source repository publishes applications for every game, while `marek-hanzal/serakki-game`
 receives only the Mini application. Configure `SERAKKI_GAME_RELEASE_TOKEN` in the source
 repository with Contents write access only to that public repository.
@@ -150,7 +155,7 @@ nonempty, with no extra assets. Mini downloads only its exact installer names fr
 the published source release and checks SHA-256 digests and sizes before publishing
 identical bytes through a public draft.
 
-Compiled applications and canonical Serapacks are temporary assets in the same unpublished
+Compiled applications and canonical game-directory tar archives are temporary assets in the same unpublished
 source draft, with names scoped to its run ID. Native packaging downloads those exact
 assets. Actions artifacts
 are not used. Publication first admits the complete
@@ -173,12 +178,12 @@ This prevents packages from different canonical build runs from being mixed.
 
 [`ARCHITECTURE.md`](ARCHITECTURE.md#hosted-validation-and-delivery) owns staging,
 hosted validation, caches, and distribution boundaries.
-[`VERSION.md`](VERSION.md) owns compatibility and Serapack envelopes.
+[`VERSION.md`](VERSION.md) owns compatibility and portable project fields.
 
 `argc game-cache-artwork --project game/serakki` prepares only missing 512px
 Artwork derivatives in `.serakki-cache/artwork`; it does not compile config,
-build the application or create a Serapack. The **Media cache** workflow seeds
-Serakki, Mini and web media on `main`; Serakki and Mini also seed packed Artwork.
+build the application or output directory. The **Media cache** workflow seeds
+Serakki, Mini and web media on `main`; Serakki and Mini also seed Artwork.
 Exact seed hits are lookup-only and download no media, dependencies or toolchain.
 Only default-branch entries are shared across release tags. Custom projects use
 manual Game validation and populate original-media cache when used.
@@ -193,12 +198,14 @@ manifest including install policy. Only root application versions are ignored.
 Dependency warmers seed all four native platforms on `main`; test shards and release
 jobs restore without duplicate uploads.
 
-Release restores Artwork derivatives before fresh packing and saves additions.
-Transport keys use normalized dependencies, exact conversion owners and AVIF
-sources. A changed visual set restores a compatible prior snapshot; the per-image
-content cache converts only missing entries. Config compilation, archive generation
-and verification still run on every release. Each release project compiles
-and packs on one prepare runner; native packaging reuses exact handoffs.
+Release restores Artwork derivatives before fresh preparation and saves additions.
+Transport snapshots use the project and authored AVIF identities; a changed source
+set may restore a prior snapshot for that project. Each derivative uses only the
+input image's SHA-256, with a marker for an unchanged small source. Hits skip
+metadata decoding and encoding. The cache is best effort; discard it when conversion
+rules change. Config compilation, directory preparation and verification still run
+on every release. Each release project builds its game on one prepare runner;
+native packaging reuses exact handoffs.
 
 ## Website
 
@@ -213,24 +220,25 @@ Every run still validates current config and builds its browser outputs.
 
 Web preparation runs the same config compiler/reference validation as `game validate`,
 then publishes browser input and media directly from the project under
-`.out/website-playground`; it never creates or extracts a Serapack. Both desktop
+`.out/website-playground`. Both desktop
 and mobile use its illustrations; Boards, production and the browser Editor use
 the compiled gameplay catalog. Imported media is trusted. Web visuals use one lossy
 AVIF profile at quality 60, effort 2 and 4:4:4, directly from the authored sources.
 Each visual has one published AVIF shared by both page compositions and browser
 demos. Board Artwork is capped at 512px; Images retain source dimensions. CSS
 owns displayed sizes, without `srcset` or generated size variants. Audio is copied
-unchanged. This website policy does not change authored files or Serapack delivery.
+unchanged. This website policy does not change authored files or desktop delivery.
 Outputs reuse `.out/cache/website-media/renditions`, keyed by source bytes, recipe,
 web policy fingerprint and Sharp/codec versions. Preparation logs validation, media
 and total durations plus encode hit/miss and original audio copy counts.
-Serapack resource preparation and website media publication run at most four
+Game resource preparation and website media publication run at most four
 resource operations concurrently, retaining source order. Accepted native writes
-settle before a failed or interrupted batch returns. Explicit Serapack Build clears
-`build/` first and writes the final archive directly from sources or cached Artwork
-derivatives. Keep project sources unchanged and do not overlap builds or authoring
-writes until Build settles; it uses no project lock or media staging. Failure may
-leave an empty build directory or an incomplete archive.
+settle before a failed or interrupted batch returns. Game Build prepares
+`build/` in the same portable format and preserves unchanged output files.
+It removes obsolete output files after preparing the current source set.
+Keep project sources unchanged and do not overlap builds or authoring writes
+until Build settles; it uses no project lock. A failed build may leave partial
+output, which is never admitted for bundled publication.
 
 - `argc website-prepare` validates the project and generates web input/media.
 - `argc website-dev` prepares that input and starts Vite on http://127.0.0.1:4173/.

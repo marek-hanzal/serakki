@@ -123,7 +123,7 @@ const materializeProjectFx = Effect.fn("materializeProjectFx")(function* (
 				project: {
 					projectId,
 					title: files.config.meta.title,
-					version: files.serapack,
+					version: files.version,
 					createdAtMs: Math.min(catalog.createdAtMs, files.marker.revision),
 					updatedAtMs: files.marker.revision,
 					revision: files.marker.revision,
@@ -416,7 +416,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 										yield* writeProjectFx({
 											root: pendingRoot,
 											next: {
-												serapack: version,
+												version,
 												marker,
 												config,
 												resources,

@@ -1,5 +1,5 @@
 import type { Effect } from "effect";
-import type { SerapackDescriptor } from "~/serapack-catalog/type/SerapackDescriptor";
+import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
@@ -16,7 +16,7 @@ export interface Game extends PlayableGame {
 		slot: GameSaveSlotSchema.Type,
 	) => Effect.Effect<Effect.Effect<void, unknown>, unknown>;
 	/** Exact package identity and launcher metadata for this live game. */
-	readonly serapack: SerapackDescriptor;
+	readonly directory: GameDirectoryDescriptor;
 	/** Stable filesystem save identity owned by this live game. */
 	readonly saveKey: GameSaveStorage.Key;
 	/** Pending first-game welcome; stays acknowledged across scene remounts in this session. */

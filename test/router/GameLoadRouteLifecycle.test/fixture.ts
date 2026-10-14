@@ -13,7 +13,7 @@ import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoard
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
 import { testGameRead } from "~test/support/testGameRead";
@@ -33,17 +33,17 @@ export const createGame = ({
 	readonly createdPackageId?: string;
 	readonly disposeWithoutSaveFx?: Game["disposeWithoutSaveFx"];
 } = {}): Game => ({
-	serapack: {
+	directory: {
 		packageId: createdPackageId,
 		contentHash: "content-route-load",
-		title: testSerapackConfig.meta.title,
+		title: testGameDirectoryConfig.meta.title,
 		runtime: "mini" as const,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,
 		source: "user",
 	},
-	config: prepareGameConfigFn(testSerapackConfig),
+	config: prepareGameConfigFn(testGameDirectoryConfig),
 	disposeFx: Effect.void,
 	disposeWithoutSaveFx,
 	manualSaveFx: Effect.void,

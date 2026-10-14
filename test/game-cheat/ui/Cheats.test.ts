@@ -95,7 +95,7 @@ describe("Cheats", () => {
 			manualSaveFx: Effect.void,
 			listSavesFx: Effect.succeed([]),
 			prepareRestoreFx: () => Effect.succeed(Effect.void),
-			serapack: {
+			directory: {
 				packageId: "package:cheats",
 				contentHash: "content:cheats",
 				title: "Cheats game",
@@ -175,7 +175,7 @@ describe("Cheats", () => {
 			manualSaveFx: Effect.void,
 			listSavesFx: Effect.succeed([]),
 			prepareRestoreFx: () => Effect.succeed(Effect.void),
-			serapack: {
+			directory: {
 				packageId: "package:cheats-race",
 				contentHash: "content:cheats-race",
 				title: "Cheats race game",

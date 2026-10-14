@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, Outlet, useRouter } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
-import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { Effect } from "effect";
 
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -14,10 +14,10 @@ const DesktopEditorContainer = () => {
 		() => ({
 			leaveFn: async (reason: "exit" | "back") => {
 				await router.options.context.rendererRuntime.runPromise(
-					SerapackCatalog.pipe(Effect.flatMap((catalog) => catalog.awaitIdleFx)),
+					GameDirectoryCatalog.pipe(Effect.flatMap((catalog) => catalog.awaitIdleFx)),
 				);
 				await router.navigate({
-					to: reason === "back" ? "/serapacks" : "/main-menu",
+					to: reason === "back" ? "/games" : "/main-menu",
 				});
 			},
 		}),
@@ -55,10 +55,10 @@ export const Route = createFileRoute("/editor")({
 			throw redirect({
 				to: "/game/$packageId/action/leave",
 				params: {
-					packageId: resource.game.serapack.packageId,
+					packageId: resource.game.directory.packageId,
 				},
 				search: {
-					destination: "serapacks",
+					destination: "games",
 				},
 				replace: true,
 			});

@@ -233,7 +233,7 @@ Build failed:
   value: Build failed
 Build help:
   value: |
-    Build checks the saved project and creates a portable Serapack.
+    Build checks the saved project and creates an optimized game folder.
 
     1. Choose **Major**, **Minor** and an optional **Suffix**.
     2. Fix any errors that link back into the Editor.
@@ -245,9 +245,9 @@ Build major update warning:
 Build output:
   value: Build output
 Build ready description:
-  value: Validate the **saved project** and create an Serapack you can install or save.
+  value: Validate the **saved project** and create a game folder you can play or share.
 Build stale description:
-  value: Your project has changed since the last build. **Build again** to replace the previous Serapack.
+  value: Your project has changed since the last build. **Build again** to update the game folder.
 Build validation blocked description:
   value: Fix the **errors below**, then try Build again.
 Byte size:
@@ -1128,11 +1128,11 @@ My Games:
   value: My Games
 My Games Editor description:
   value: |
-    Make your own games, shape their economies, and share them as **Serapacks**.
+    Make your own games, shape their economies, and share them as **Games**.
 My Games create description:
   value: Start from scratch and make it yours
 My Games import description:
-  value: Bring in a Serapack to play
+  value: Choose a game project folder to play
 My Games open description:
   value: Jump back into a game you're making
 Name:
@@ -1257,7 +1257,7 @@ Notes help:
 
     A note may link to several Items or Resources. Their Notes tabs show the same shared note, already filtered for that entry.
 
-    Removing a link keeps the note. Deleting a note removes it everywhere. Notes travel with the Editor project but are left out of Serapack builds.
+    Removing a link keeps the note. Deleting a note removes it everywhere. Notes travel with the Editor project but are left out of built game folders.
 Notes unavailable:
   value: Notes are unavailable.
 Nothing produces this item:
@@ -1276,8 +1276,6 @@ Only part of the graph is shown.:
   value: Only part of the graph is shown.
 Open:
   value: Open
-Open Serapack folder:
-  value: Open Serapack folder
 Open artwork:
   value: Open artwork
 Open folder:
@@ -1803,7 +1801,7 @@ Templates help:
 
     Each template has a stable **UID**. Changing its title or contents keeps that identity. Templates have their own dimensions; the project board size only supplies the initial dimensions when creating one.
 
-    A template has no Space number. The same layout can be used for different spaces. Templates are included in the Serapack. A new game creates independent items for each assigned Space. Saved games keep their existing items. Board dimensions always come from the loaded Serapack’s assigned template, or the project defaults for unassigned spaces.
+    A template has no Space number. The same layout can be used for different spaces. Templates are included in the game configuration. A new game creates independent items for each assigned Space. Saved games keep their existing items. Board dimensions always come from the loaded game configuration’s assigned template, or the project defaults for unassigned spaces.
 Termination cause:
   value: Termination cause
 Termination kill-switch help:
@@ -2040,6 +2038,8 @@ from:
   value: from
 from the game.:
   value: from the game.
+games:
+  value: games
 image:
   value: image
 item-termination:
@@ -2074,8 +2074,6 @@ rules:
   value: rules
 self:
   value: self
-serapacks:
-  value: serapacks
 simple:
   value: simple
 space:

@@ -9,15 +9,15 @@ import { it } from "@effect/vitest";
 import { afterEach, beforeEach, describe, expect, vi } from "vitest";
 
 import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
-import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createGameFx as createGameFromPackageFx } from "~/installed-game/fx/createGameFx";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
-import { installTestPngDecoder } from "~test/serapack-support/fn/createTestPngBytes";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
+import { installTestPngDecoder } from "~test/game-directory-support/fn/createTestPngBytes";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import {
@@ -30,11 +30,11 @@ import { startLineFx } from "~test/production-job/support/startLineTestFx";
 const encodeJsonFn = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));
 
 const createGameFx = ({
-	serapackStorage,
+	directoryStorage,
 	saveStorage,
 	...props
 }: Omit<createGameFromPackageFx.Props, "runRendererEffectFn"> & {
-	readonly serapackStorage: SerapackStorage;
+	readonly directoryStorage: GameDirectoryStorage;
 	readonly saveStorage: GameSaveStorage;
 }) =>
 	createGameFromPackageFx({
@@ -60,26 +60,26 @@ const createGameFx = ({
 			),
 		)
 		.pipe(
-			Effect.provideService(SerapackStorage, serapackStorage),
+			Effect.provideService(GameDirectoryStorage, directoryStorage),
 			Effect.provideService(GameSaveStorage, saveStorage),
 		);
 
 const createStorages = async (version = "1.0", introduction?: string) => {
-	const releaseInstallationsFx = vi.fn(() => Effect.void);
-	const file: SerapackStorage.LoadedFile = {
-		installationLeaseId: "installation:test",
-		packageId: testSerapackConfig.meta.id,
-		filename: "test.serapack",
+	const releaseResourcesFx = vi.fn(() => Effect.void);
+	const file: GameDirectoryStorage.LoadedFile = {
+		resourceSessionId: "installation:test",
+		packageId: testGameDirectoryConfig.meta.id,
+		filename: "test-game",
 		contentHash: "a".repeat(64),
-		title: testSerapackConfig.meta.title,
+		title: testGameDirectoryConfig.meta.title,
 		runtime: "mini" as const,
 		version,
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,
 		config: {
-			...testSerapackConfig,
+			...testGameDirectoryConfig,
 			meta: {
-				...testSerapackConfig.meta,
+				...testGameDirectoryConfig.meta,
 				introduction,
 			},
 		},
@@ -98,8 +98,8 @@ const createStorages = async (version = "1.0", introduction?: string) => {
 		source: "user",
 		overridesBundled: false,
 	};
-	const serapackStorage: SerapackStorage = {
-		releaseInstallationsFx,
+	const directoryStorage: GameDirectoryStorage = {
+		releaseResourcesFx,
 		listFx: Effect.succeed([
 			file,
 		]),
@@ -112,7 +112,6 @@ const createStorages = async (version = "1.0", introduction?: string) => {
 					: [],
 			),
 		removeFx: () => Effect.void,
-		openUserDirectoryFx: Effect.void,
 	};
 	let saved: Uint8Array | null = null;
 	let clears = 0;
@@ -134,8 +133,8 @@ const createStorages = async (version = "1.0", introduction?: string) => {
 			}),
 	};
 	return {
-		serapackStorage,
-		releaseInstallationsFx,
+		directoryStorage,
+		releaseResourcesFx,
 		descriptor: file,
 		packageId: file.packageId,
 		saveKey: {
@@ -157,8 +156,8 @@ describe("createGameFx", () => {
 			const config = createJobTestConfig();
 			const loadFx = createGameFx({
 				packageId: config.meta.id,
-				serapackStorage: {
-					...storages.serapackStorage,
+				directoryStorage: {
+					...storages.directoryStorage,
 					readFx: () =>
 						Effect.succeed([
 							{
@@ -209,7 +208,7 @@ describe("createGameFx", () => {
 		const game = await Effect.runPromise(
 			createGameFx({
 				packageId: storages.packageId,
-				serapackStorage: storages.serapackStorage,
+				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
 			}),
 		);
@@ -270,16 +269,16 @@ describe("createGameFx", () => {
 		const first = await Effect.runPromise(
 			createGameFx({
 				packageId: storages.packageId,
-				serapackStorage: storages.serapackStorage,
+				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
 			}),
 		);
 
-		expect(first.serapack.packageId).toBe(storages.packageId);
-		expect(serializeGameConfigFn(first.config)).toEqual(testSerapackConfig);
+		expect(first.directory.packageId).toBe(storages.packageId);
+		expect(serializeGameConfigFn(first.config)).toEqual(testGameDirectoryConfig);
 		expect(first.getSnapshotFn().items).toEqual([
 			expect.objectContaining({
-				item: testSerapackConfig.items.water,
+				item: testGameDirectoryConfig.items.water,
 				location: {
 					scope: "board",
 					space: 0,
@@ -297,7 +296,7 @@ describe("createGameFx", () => {
 		const restored = await Effect.runPromise(
 			createGameFx({
 				packageId: storages.packageId,
-				serapackStorage: storages.serapackStorage,
+				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
 			}),
 		);
@@ -316,7 +315,7 @@ describe("createGameFx", () => {
 			Effect.runPromise(
 				createGameFx({
 					packageId: storages.packageId,
-					serapackStorage: storages.serapackStorage,
+					directoryStorage: storages.directoryStorage,
 					saveStorage: storages.saveStorage,
 				}),
 			);
@@ -356,7 +355,7 @@ describe("createGameFx", () => {
 		const game = await Effect.runPromise(
 			createGameFx({
 				packageId: storages.packageId,
-				serapackStorage: storages.serapackStorage,
+				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
 			}),
 		);
@@ -369,12 +368,12 @@ describe("createGameFx", () => {
 		expect(storages.readSaved()).not.toBeNull();
 	});
 
-	it("restores an older compatible minor save and stamps the current serapack version", async () => {
+	it("restores an older compatible minor save and stamps the current directory version", async () => {
 		const storages = await createStorages("1.1");
 		const first = await Effect.runPromise(
 			createGameFx({
 				packageId: storages.packageId,
-				serapackStorage: storages.serapackStorage,
+				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
 			}),
 		);
@@ -392,7 +391,7 @@ describe("createGameFx", () => {
 		const restored = await Effect.runPromise(
 			createGameFx({
 				packageId: storages.packageId,
-				serapackStorage: storages.serapackStorage,
+				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
 			}),
 		);
@@ -407,7 +406,7 @@ describe("createGameFx", () => {
 		const first = await Effect.runPromise(
 			createGameFx({
 				packageId: storages.packageId,
-				serapackStorage: storages.serapackStorage,
+				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
 			}),
 		);
@@ -439,7 +438,7 @@ describe("createGameFx", () => {
 			Effect.runPromise(
 				createGameFx({
 					packageId: storages.packageId,
-					serapackStorage: storages.serapackStorage,
+					directoryStorage: storages.directoryStorage,
 					saveStorage: storages.saveStorage,
 				}),
 			),
@@ -476,7 +475,7 @@ describe("createGameFx", () => {
 		const game = await Effect.runPromise(
 			createGameFx({
 				packageId: storages.packageId,
-				serapackStorage: storages.serapackStorage,
+				directoryStorage: storages.directoryStorage,
 				saveStorage,
 			}),
 		);
@@ -498,7 +497,7 @@ describe("createGameFx", () => {
 
 		await expect(Effect.runPromise(game.disposeFx)).rejects.toThrow("disk full");
 		expect(writes).toBe(1);
-		expect(storages.releaseInstallationsFx).not.toHaveBeenCalled();
+		expect(storages.releaseResourcesFx).not.toHaveBeenCalled();
 		expect(diagnosticWrites.some(({ event }) => event === "session-ended")).toBe(false);
 		expect(game.getResourceUrlFn("artwork:water")).toBe(resourceUrl);
 		expect(revokeObjectUrl).not.toHaveBeenCalled();
@@ -521,7 +520,7 @@ describe("createGameFx", () => {
 
 		await expect(Effect.runPromise(game.disposeFx)).resolves.toBeUndefined();
 		expect(writes).toBe(2);
-		expect(storages.releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+		expect(storages.releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
 			"installation:test",
 		]);
 		expect(diagnosticWrites.filter(({ event }) => event === "session-ended")).toEqual([
@@ -562,15 +561,15 @@ describe("createGameFx", () => {
 		const game = await Effect.runPromise(
 			createGameFx({
 				packageId: storages.packageId,
-				serapackStorage: storages.serapackStorage,
+				directoryStorage: storages.directoryStorage,
 				saveStorage,
 			}),
 		);
 		await expect(Effect.runPromise(game.disposeFx)).rejects.toThrow("disk still full");
-		expect(storages.releaseInstallationsFx).not.toHaveBeenCalled();
+		expect(storages.releaseResourcesFx).not.toHaveBeenCalled();
 		expect(revokeObjectUrl).not.toHaveBeenCalled();
 		await expect(Effect.runPromise(game.disposeWithoutSaveFx)).resolves.toBeUndefined();
-		expect(storages.releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+		expect(storages.releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
 			"installation:test",
 		]);
 		expect(revokeObjectUrl).not.toHaveBeenCalled();
@@ -593,7 +592,7 @@ describe("createGameFx", () => {
 		const exit = await Effect.runPromiseExit(
 			createGameFx({
 				packageId: storages.packageId,
-				serapackStorage: storages.serapackStorage,
+				directoryStorage: storages.directoryStorage,
 				saveStorage: storages.saveStorage,
 			}),
 		);
@@ -606,7 +605,7 @@ describe("createGameFx", () => {
 		if (!(failure.value instanceof GameSaveBootstrapError))
 			throw new Error("Expected GameSaveBootstrapError.");
 		expect(failure.value.saveKey).toEqual(storages.saveKey);
-		expect(storages.releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+		expect(storages.releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
 			"installation:test",
 		]);
 
@@ -620,7 +619,7 @@ describe("createGameFx", () => {
 		const fiber = Effect.runFork(
 			createGameFx({
 				packageId: storages.packageId,
-				serapackStorage: storages.serapackStorage,
+				directoryStorage: storages.directoryStorage,
 				saveStorage: {
 					...storages.saveStorage,
 					readFx: () =>
@@ -631,9 +630,9 @@ describe("createGameFx", () => {
 			}),
 		);
 		await vi.waitFor(() => expect(readingSave).toBe(true));
-		expect(storages.releaseInstallationsFx).not.toHaveBeenCalled();
+		expect(storages.releaseResourcesFx).not.toHaveBeenCalled();
 		await Effect.runPromise(Fiber.interrupt(fiber));
-		expect(storages.releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+		expect(storages.releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
 			"installation:test",
 		]);
 	});
@@ -649,7 +648,7 @@ describe("createGameFx", () => {
 				const writeFx = vi.fn(storages.saveStorage.writeFx);
 				const loadFx = createGameFx({
 					packageId: storages.packageId,
-					serapackStorage: storages.serapackStorage,
+					directoryStorage: storages.directoryStorage,
 					saveStorage: {
 						...storages.saveStorage,
 						writeFx,
@@ -675,7 +674,7 @@ describe("createGameFx", () => {
 				}).pipe(Effect.ensuring(Fiber.interrupt(fiber)));
 				const exit = yield* Fiber.await(fiber);
 				expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
-				expect(storages.releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+				expect(storages.releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
 					"installation:test",
 				]);
 				expect(writeFx).not.toHaveBeenCalled();
@@ -698,16 +697,16 @@ describe("createGameFx", () => {
 
 	it("does not mark package validation failures as clearable save failures", async () => {
 		const storages = await createStorages();
-		const corruptStorage: SerapackStorage = {
-			...storages.serapackStorage,
+		const corruptStorage: GameDirectoryStorage = {
+			...storages.directoryStorage,
 			readFx: () =>
 				Effect.succeed([
 					{
 						...storages.descriptor,
 						config: {
-							...testSerapackConfig,
+							...testGameDirectoryConfig,
 							meta: {
-								...testSerapackConfig.meta,
+								...testGameDirectoryConfig.meta,
 								id: "wrong-package",
 							},
 						},
@@ -718,7 +717,7 @@ describe("createGameFx", () => {
 		const exit = await Effect.runPromiseExit(
 			createGameFx({
 				packageId: storages.packageId,
-				serapackStorage: corruptStorage,
+				directoryStorage: corruptStorage,
 				saveStorage: storages.saveStorage,
 			}),
 		);
@@ -728,7 +727,7 @@ describe("createGameFx", () => {
 		expect(Option.isSome(failure)).toBe(true);
 		if (Option.isNone(failure)) throw new Error("Expected package failure.");
 		expect(failure.value).not.toBeInstanceOf(GameSaveBootstrapError);
-		expect(storages.releaseInstallationsFx).toHaveBeenCalledExactlyOnceWith([
+		expect(storages.releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
 			"installation:test",
 		]);
 	});

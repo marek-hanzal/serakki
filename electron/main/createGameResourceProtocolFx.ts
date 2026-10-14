@@ -1,36 +1,27 @@
 import { net } from "electron";
-import { readFile, stat } from "node:fs/promises";
-import { join, relative, resolve } from "node:path";
+import { stat } from "node:fs/promises";
+import { relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect } from "effect";
 
-import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { readResourceContentTypeFn } from "~/game-config-resource/fn/readResourceContentTypeFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { readByteRangeFn } from "../protocol/readByteRangeFn";
-import { InstallationSchema } from "./serapack/schema/InstallationSchema";
-
-// Resource requests use canonical records; config admission belongs to installation.
-const InstallationResourceSchema = InstallationSchema.pick({
-	contentHash: true,
-	packageId: true,
-	resources: true,
-}).passthrough();
+import type { FilesystemGameDirectoryCatalog } from "./game-catalog/createFilesystemGameDirectoryCatalogFx";
 
 export namespace createGameResourceProtocolFx {
 	export interface Props {
-		readonly installationsRoot: string;
+		readonly readResourceFn: FilesystemGameDirectoryCatalog["readResourceFn"];
 		readonly isTrustedUrlFn: (url: string) => boolean;
 	}
 }
 
 /** Streams requested installed-game resources from the native filesystem. */
 export const createGameResourceProtocolFx = Effect.fn("createGameResourceProtocolFx")(
-	({ installationsRoot, isTrustedUrlFn }: createGameResourceProtocolFx.Props) =>
+	({ readResourceFn, isTrustedUrlFn }: createGameResourceProtocolFx.Props) =>
 		Effect.succeed({
 			handleRequestFx: (request: Request) =>
 				Effect.tryPromise({
-					// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One request owns ordered trust, installation identity, containment, range, and response checks before streaming native bytes.
 					try: async () => {
 						if (request.method !== "GET" && request.method !== "HEAD")
 							return new Response("Method not allowed.", {
@@ -48,52 +39,29 @@ export const createGameResourceProtocolFx = Effect.fn("createGameResourceProtoco
 								status: 403,
 							});
 						const url = new URL(request.url);
-						// JSON preserves exact UTF-16 identities through the URL UTF-8 boundary.
-						const packageId = IdSchema.parse(
-							JSON.parse(url.searchParams.get("packageId") ?? "null"),
-						);
-						const contentHash = url.searchParams.get("contentHash");
+						const sessionId = url.searchParams.get("sessionId");
 						const resourceUid = IdSchema.parse(
 							JSON.parse(url.searchParams.get("resourceUid") ?? "null"),
 						);
 						if (
-							// biome-ignore lint/plugin/review-long-condition: Native resources require the exact protocol route and three complete identity fields.
+							// biome-ignore lint/plugin/review-long-condition: Route and its two identity fields form one native resource URL contract.
 							url.protocol !== "serakki:" ||
 							url.host !== "app" ||
 							url.pathname !== "/game/resource" ||
-							!packageId ||
-							!contentHash ||
-							!resourceUid ||
-							Array.from(url.searchParams.keys()).length !== 3
+							!sessionId ||
+							Array.from(url.searchParams.keys()).length !== 2
 						)
 							return new Response("Game resource was not found.", {
 								status: 404,
 							});
-						const root = join(
-							installationsRoot,
-							encodeGameProjectFileStemFn(packageId),
-							contentHash,
-						);
-						const installation = InstallationResourceSchema.parse(
-							JSON.parse(await readFile(join(root, "installation.json"), "utf8")),
-						);
-						if (
-							installation.packageId !== packageId ||
-							installation.contentHash !== contentHash
-						)
-							return new Response("Game resource was not found.", {
-								status: 404,
-							});
-						const resource = installation.resources.find(
-							({ uid }) => uid === resourceUid,
-						);
+						const resource = readResourceFn(sessionId, resourceUid);
 						if (resource === undefined)
 							return new Response("Game resource was not found.", {
 								status: 404,
 							});
-						const resourcePath = resolve(root, resource.path);
+						const root = resource.root;
+						const resourcePath = resolve(resource.path);
 						const contained = relative(root, resourcePath);
-						// biome-ignore lint/plugin/review-if-heavy-block: Resource admission rejects each distinct package, manifest, path, file, or range failure before native fetch.
 						if (
 							contained === "" ||
 							contained.startsWith("..") ||
@@ -103,6 +71,7 @@ export const createGameResourceProtocolFx = Effect.fn("createGameResourceProtoco
 								status: 404,
 							});
 						const info = await stat(resourcePath);
+						// biome-ignore lint/plugin/review-if-heavy-block: Ordered method, trust, URL, resource, containment and file guards reject independent request failures before streaming.
 						if (!info.isFile())
 							return new Response("Game resource was not found.", {
 								status: 404,

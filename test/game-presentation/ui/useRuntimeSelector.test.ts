@@ -13,7 +13,7 @@ import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
 import { useGameFx } from "~test/support/useGameFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { startFx } from "~/game-start/fx/startFx";
-import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import {
 	type TestGameTransitionFields,
@@ -33,17 +33,17 @@ const makeTestGameFx = Effect.fn("makeRuntimeSelectorTestGameFx")(
 		Effect.gen(function* () {
 			const transitions = yield* makeTestGameTransitionFieldsFx(runtime);
 			const game = {
-				serapack: {
+				directory: {
 					packageId,
 					contentHash: `content:${packageId}`,
-					title: testSerapackConfig.meta.title,
+					title: testGameDirectoryConfig.meta.title,
 					runtime: "mini" as const,
 					version: "1.0",
 					serakki: SerakkiAppVersion,
 					projectRevision: 1,
 					source: "user" as const,
 				},
-				config: prepareGameConfigFn(testSerapackConfig),
+				config: prepareGameConfigFn(testGameDirectoryConfig),
 				saveKey: {
 					packageId,
 				},
@@ -72,7 +72,7 @@ const makeTestGameFx = Effect.fn("makeRuntimeSelectorTestGameFx")(
 const initialRuntime = Effect.runSync(
 	startFx().pipe(
 		useGameFx({
-			config: testSerapackConfig,
+			config: testGameDirectoryConfig,
 		}),
 	),
 );

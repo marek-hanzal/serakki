@@ -2,7 +2,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUpMultiplier";
 import { Effect, Exit, Scope, Semaphore } from "effect";
 import { TickFx } from "~/game-tick/service/TickFx";
-import { loadSerapackFx } from "~/serapack-catalog/fx/loadSerapackFx";
+import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import type { Game } from "~/installed-game/type/Game";
 import { GameSaveRestoreError } from "~/installed-game/error/GameSaveRestoreError";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
@@ -49,7 +49,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 	const installationScope = yield* Scope.make();
 	const releaseInstallationFx = Scope.close(installationScope, Exit.void);
 	return yield* Effect.gen(function* () {
-		const loaded = yield* loadSerapackFx({
+		const loaded = yield* loadGameDirectoryFx({
 			packageId,
 		}).pipe(Effect.provideService(Scope.Scope, installationScope));
 		const saveStorage = yield* GameSaveStorage;
@@ -70,13 +70,13 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 						}),
 				),
 			);
-			const serapackVersion = readGameVersionMajorFn(loaded.payload.version);
+			const directoryVersion = readGameVersionMajorFn(loaded.payload.version);
 			const saveVersion = readGameVersionMajorFn(saved.version);
-			if (saveVersion.major !== serapackVersion.major) {
+			if (saveVersion.major !== directoryVersion.major) {
 				return yield* Effect.fail(
 					new GameSaveBootstrapError({
 						cause: new Error(
-							`Save version ${saved.version} is incompatible with serapack version ${loaded.payload.version}.`,
+							`Save version ${saved.version} is incompatible with directory version ${loaded.payload.version}.`,
 						),
 						saveKey,
 					}),
@@ -150,7 +150,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 
 					const diagnostics = yield* installGameDiagnosticsFx({
 						incidentStorage,
-						serapack: loaded.descriptor,
+						directory: loaded.descriptor,
 						config,
 						restored: state !== undefined,
 						runRendererEffectFn,
@@ -162,7 +162,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 						);
 					const game = {
 						...session,
-						serapack: loaded.descriptor,
+						directory: loaded.descriptor,
 						config,
 						resources: loaded.payload.resources.map(({ uid, type }) => ({
 							uid,

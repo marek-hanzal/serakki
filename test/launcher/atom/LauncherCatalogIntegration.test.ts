@@ -1,5 +1,5 @@
-import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
-import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
+import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
+import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -9,9 +9,9 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CatalogAtom } from "~/serapack-catalog/atom/CatalogAtom";
-import { SerapackCatalogOwnerAtom } from "~/serapack-catalog/atom/SerapackCatalogOwnerAtom";
-import { createSerapackCatalogFx } from "~/serapack-catalog/fx/createSerapackCatalogFx";
+import { CatalogAtom } from "~/game-catalog/atom/CatalogAtom";
+import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
+import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
@@ -21,8 +21,8 @@ import { routeTree } from "~/_route";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 
 const packageLoad = vi.hoisted(() => vi.fn());
-vi.mock("~/serapack-catalog/fx/loadSerapackFx", () => ({
-	loadSerapackFx: ({ packageId }: { readonly packageId: string }) =>
+vi.mock("~/game-catalog/fx/loadGameDirectoryFx", () => ({
+	loadGameDirectoryFx: ({ packageId }: { readonly packageId: string }) =>
 		Effect.sync(() => {
 			packageLoad(packageId);
 			return {
@@ -101,7 +101,7 @@ afterEach(async () => {
 
 const defaultDescriptor = {
 	packageId: "metadata-owned-game",
-	filename: "game.serapack",
+	filename: "default",
 	contentHash: "a".repeat(64),
 	title: "Selected mini game",
 	runtime: "mini" as const,
@@ -115,7 +115,7 @@ const defaultDescriptor = {
 const companionDescriptor = {
 	...defaultDescriptor,
 	packageId: "companion-mini",
-	filename: "serakki-mini.serapack",
+	filename: "serakki-mini.directory",
 	isDefault: false,
 };
 
@@ -148,7 +148,7 @@ describe("Launcher catalog integration", () => {
 				{
 					...defaultDescriptor,
 					source: "user" as const,
-					filename: "custom download.serapack",
+					filename: "custom download.directory",
 					overridesBundled: true,
 				},
 			],
@@ -164,11 +164,11 @@ describe("Launcher catalog integration", () => {
 	])("$name", async ({ candidates, expectedId }) => {
 		const list = vi.fn(() => candidates);
 		const catalog = Effect.runSync(
-			createSerapackCatalogFx({
+			createGameDirectoryCatalogFx({
 				listFx: Effect.sync(list),
-			}).pipe(Effect.provideService(SerapackStorage, UnusedSerapackStorage)),
+			}).pipe(Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage)),
 		);
-		const selectedSerapackCatalog0 = catalog;
+		const selectedGameDirectoryCatalog0 = catalog;
 		const selectedRendererLifecycle0 = Effect.runSync(
 			createRendererLifecycleFx(() => ({
 				onSystemPauseFn: () => () => undefined,
@@ -180,7 +180,7 @@ describe("Launcher catalog integration", () => {
 		);
 		const runtime = createTestRendererRuntime({
 			createResourceFx: () => Effect.die("Unexpected Game acquisition."),
-			serapackCatalog: selectedSerapackCatalog0,
+			directoryCatalog: selectedGameDirectoryCatalog0,
 			rendererLifecycle: selectedRendererLifecycle0,
 		});
 		runtimes.push(runtime);
@@ -189,7 +189,7 @@ describe("Launcher catalog integration", () => {
 		Object.defineProperty(window, "serakki", {
 			configurable: true,
 			value: {
-				serapack: {
+				directory: {
 					listFn: list,
 				},
 				save: {
@@ -197,7 +197,7 @@ describe("Launcher catalog integration", () => {
 				},
 			},
 		});
-		registry.set(SerapackCatalogOwnerAtom, catalog);
+		registry.set(GameDirectoryCatalogOwnerAtom, catalog);
 		registry.set(RendererLifecycleOwnerAtom, selectedRendererLifecycle0);
 		registry.set(LauncherStartupConfigAtom, {
 			heroUrl: "/hero.png",
@@ -214,10 +214,10 @@ describe("Launcher catalog integration", () => {
 		const startup = registry.get(LauncherStartupAtom);
 		if (!AsyncResult.isSuccess(startup)) throw new Error("Expected successful startup.");
 		expect(startup.value.defaultPackageId).toBe(expectedId);
-		expect(registry.get(SerapackCatalogOwnerAtom)).toBe(catalog);
+		expect(registry.get(GameDirectoryCatalogOwnerAtom)).toBe(catalog);
 		expect(registry.get(CatalogAtom)).toEqual({
 			type: "ready",
-			serapacks: candidates,
+			games: candidates,
 		});
 		expect(list).toHaveBeenCalledOnce();
 

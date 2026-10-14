@@ -1,3 +1,4 @@
+import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
 import type { GameIncidentWrite } from "~electron/contract/incident/GameIncidentWrite";
@@ -10,13 +11,13 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createInstalledGameFactoryFx } from "~/installed-game/fx/createInstalledGameFactoryFx";
 import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { SerapackStorage } from "~/serapack-catalog/service/SerapackStorage";
+import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { installTestPngDecoder } from "~test/serapack-support/fn/createTestPngBytes";
+import { installTestPngDecoder } from "~test/game-directory-support/fn/createTestPngBytes";
 import { createHarness } from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
-import { UnusedSerapackStorage } from "~test/support/UnusedSerapackStorage";
+import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 
 beforeEach(() => {
@@ -35,24 +36,24 @@ afterEach(() => {
 });
 
 const createFixture = () => {
-	const file: SerapackStorage.LoadedFile = {
-		packageId: testSerapackConfig.meta.id,
-		filename: "test.serapack",
+	const file: GameDirectoryStorage.LoadedFile = {
+		packageId: testGameDirectoryConfig.meta.id,
+		filename: "test-game",
 		contentHash: "a".repeat(64),
 		title: "Factory",
-		runtime: testSerapackConfig.meta.runtime,
+		runtime: testGameDirectoryConfig.meta.runtime,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,
 		source: "user",
 		overridesBundled: false,
-		config: testSerapackConfig,
+		config: testGameDirectoryConfig,
 		resources: [],
 	};
 	const calls: string[] = [];
 	let current: Uint8Array | null = null;
-	const serapackStorage: SerapackStorage = {
-		...UnusedSerapackStorage,
+	const directoryStorage: GameDirectoryStorage = {
+		...UnusedGameDirectoryStorage,
 		readFx: (packageId) =>
 			Effect.sync(() => {
 				calls.push(`load:${packageId}`);
@@ -97,7 +98,7 @@ const createFixture = () => {
 	};
 	return {
 		calls,
-		serapackStorage,
+		directoryStorage,
 		saveStorage,
 		decoySaveStorage,
 		packageId: file.packageId,
@@ -144,7 +145,7 @@ it("creates fresh isolated sessions and pins storage, runtime services and diagn
 
 	const factory = await Effect.runPromise(
 		createInstalledGameFactoryFx(Effect.runSync).pipe(
-			Effect.provideService(SerapackStorage, fixture.serapackStorage),
+			Effect.provideService(GameDirectoryStorage, fixture.directoryStorage),
 			Effect.provideService(GameSaveStorage, fixture.saveStorage),
 			Effect.provideService(Clock.Clock, clock),
 			Effect.provideService(RuntimeIdentityFx, identityFx),
@@ -156,7 +157,7 @@ it("creates fresh isolated sessions and pins storage, runtime services and diagn
 	const run = <A, E>(effect: Effect.Effect<A, E>) =>
 		Effect.runPromise(
 			effect.pipe(
-				Effect.provideService(SerapackStorage, UnusedSerapackStorage),
+				Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage),
 				Effect.provideService(GameSaveStorage, fixture.decoySaveStorage),
 				Effect.provideService(RuntimeIdentityFx, Effect.die("Decoy identity")),
 				Effect.provideService(TickClockFx, Effect.die("Decoy Tick clock")),
@@ -215,7 +216,10 @@ it("creates fresh isolated sessions and pins storage, runtime services and diagn
 		expect(records.filter((record) => record.event === "session-started")).toHaveLength(2);
 		expect(records.some((record) => record.event === "session-failed")).toBe(true);
 		expect(incidents).toHaveLength(1);
-		expect(incidents[0]?.serapack.packageId).toBe(fixture.packageId);
+		expect(
+			GameIncidentSnapshotSchema.parse(JSON.parse(incidents[0]?.gameJson ?? "{}")).config.meta
+				.id,
+		).toBe(fixture.packageId);
 	} finally {
 		await run(first.disposeWithoutSaveFx);
 		await run(second.disposeWithoutSaveFx);
@@ -245,7 +249,7 @@ it("resets and recovers failed bootstrap in the same captured save store used by
 				),
 			)
 			.pipe(
-				Effect.provideService(SerapackStorage, fixture.serapackStorage),
+				Effect.provideService(GameDirectoryStorage, fixture.directoryStorage),
 				Effect.provideService(GameSaveStorage, fixture.saveStorage),
 			),
 	);

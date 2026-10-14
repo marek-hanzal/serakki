@@ -176,7 +176,7 @@ describe("exportDiagnosticsBundleFx", () => {
 		expect(terminateFn).toHaveBeenCalledOnce();
 	});
 
-	it("zips support logs and last-played saves without a Serapack", async () => {
+	it("zips support logs and last-played saves without a GameDirectory", async () => {
 		const root = await mkdtemp(join(tmpdir(), "serakki-support-export-"));
 		temporaryDirectories.push(root);
 		const target = join(root, "support.zip");
@@ -253,7 +253,7 @@ describe("exportDiagnosticsBundleFx", () => {
 			"manifest.json",
 			"saves/played-game/current.serasave",
 		]);
-		expect(Object.keys(archive).some((name) => name.endsWith(".serapack"))).toBe(false);
+		expect(Object.keys(archive).some((name) => name.endsWith(".directory"))).toBe(false);
 		expect(snapshotSave).toHaveBeenCalledWith({
 			packageId: "played-game",
 		});
@@ -262,7 +262,7 @@ describe("exportDiagnosticsBundleFx", () => {
 				exportedAt: z.string(),
 				lastPlayed: z.unknown(),
 				saves: z.array(z.unknown()),
-				serapackBytesIncluded: z.boolean(),
+				directoryBytesIncluded: z.boolean(),
 			})
 			.parse(JSON.parse(new TextDecoder().decode(archive["manifest.json"])));
 		expect(manifest.exportedAt).toBe(new Date(exportedAtMs).toISOString());
@@ -279,7 +279,7 @@ describe("exportDiagnosticsBundleFx", () => {
 				slot: "current",
 			},
 		]);
-		expect(manifest.serapackBytesIncluded).toBe(false);
+		expect(manifest.directoryBytesIncluded).toBe(false);
 	});
 
 	it("does not read saves when no game has been played", async () => {

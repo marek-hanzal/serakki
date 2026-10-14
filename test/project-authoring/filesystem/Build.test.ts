@@ -1,5 +1,7 @@
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { Effect } from "effect";
 import { readFile, readdir, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -8,14 +10,11 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
 	createTestAvifBytes,
 	createAlternateTestAvifBytes,
-} from "~/../test/serapack-support/fn/createTestAvifBytes";
+} from "~/../test/game-directory-support/fn/createTestAvifBytes";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
 } from "./support/createProjectTestHarness";
-import { decodeTestSerapackEnvelopeFx } from "~test/serapack-support/fx/testSerapackCodecFx";
-import { decodeTestSerapackPayloadFx } from "~test/serapack-support/fx/testSerapackCodecFx";
-import { encodeTestSerapackEnvelopeFx } from "~test/serapack-support/fx/testSerapackCodecFx";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -218,7 +217,7 @@ describe("filesystem Editor project build", () => {
 		).toEqual(updated.resources);
 	});
 
-	it("publishes and reads the one canonical artifact while ignoring build output", async () => {
+	it("publishes and reads a canonical game directory while ignoring authoring extras", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository, "project.build");
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
@@ -233,8 +232,13 @@ describe("filesystem Editor project build", () => {
 			projectId: "project.build",
 			revision: project.revision,
 		});
-		expect(await readdir(join(root, "build"))).toEqual([
-			"project%2Ebuild.serapack",
+		expect((await readdir(join(root, "build"))).sort()).toEqual([
+			"artwork",
+			"game.json",
+			"image",
+			"items",
+			"project.json",
+			"schema.json",
 		]);
 		expect(await readFile(join(root, ".gitignore"), "utf8")).toContain("/build/\n");
 		const content = await Effect.runPromise(
@@ -244,10 +248,13 @@ describe("filesystem Editor project build", () => {
 					expectedRevision: artifact.revision,
 					contentHash: artifact.contentHash,
 				},
-				(path) => Effect.promise(() => readFile(path)),
+				(path) =>
+					readGameDirectoryFx({
+						input: path,
+					}).pipe(Effect.provide(NodeServices.layer)),
 			),
 		);
-		expect(content.byteLength).toBe(artifact.size);
+		expect(content.contentHash).toBe(artifact.contentHash);
 		await Effect.runPromise(
 			repository.createNoteFx({
 				projectId: project.projectId,
@@ -264,7 +271,15 @@ describe("filesystem Editor project build", () => {
 			}),
 		);
 		expect(rebuilt.contentHash).toBe(artifact.contentHash);
-		expect(await readFile(join(root, "build", "project%2Ebuild.serapack"))).toEqual(content);
+		expect(
+			(
+				await Effect.runPromise(
+					readGameDirectoryFx({
+						input: join(root, "build"),
+					}).pipe(Effect.provide(NodeServices.layer)),
+				)
+			).contentHash,
+		).toBe(content.contentHash);
 	});
 
 	it("rejects changed artifact bytes without editing the project gitignore", async () => {
@@ -281,21 +296,7 @@ describe("filesystem Editor project build", () => {
 				projectId: project.projectId,
 			}),
 		);
-		const serapackPath = join(root, "build", "project-tamper.serapack");
-		const envelope = Effect.runSync(
-			decodeTestSerapackEnvelopeFx(new Uint8Array(await readFile(serapackPath))),
-		);
-		const changedPayload = envelope.payload.slice();
-		changedPayload[changedPayload.byteLength - 1] =
-			(changedPayload[changedPayload.byteLength - 1] ?? 0) ^ 1;
-		await writeFile(
-			serapackPath,
-			Effect.runSync(
-				encodeTestSerapackEnvelopeFx({
-					payload: changedPayload,
-				}),
-			),
-		);
+		await writeFile(join(root, "build", "image", "hero.avif"), "changed image bytes");
 
 		await expect(
 			Effect.runPromise(
@@ -399,14 +400,11 @@ describe("filesystem Editor project build", () => {
 				projectId: project.projectId,
 			}),
 		);
-		const envelope = Effect.runSync(
-			decodeTestSerapackEnvelopeFx(
-				new Uint8Array(
-					await readFile(join(root, "build", "project%2Eexternal-change.serapack")),
-				),
-			),
+		const payload = await Effect.runPromise(
+			readGameDirectoryFx({
+				input: join(root, "build"),
+			}).pipe(Effect.provide(NodeServices.layer)),
 		);
-		const payload = Effect.runSync(decodeTestSerapackPayloadFx(envelope.payload));
 		expect(payload.config.meta.title).toBe("Current saved title");
 		expect(artifact.revision).toBe(project.revision + 1);
 		await expect(
@@ -417,13 +415,18 @@ describe("filesystem Editor project build", () => {
 						expectedRevision: artifact.revision,
 						contentHash: artifact.contentHash,
 					},
-					(path) => Effect.promise(() => readFile(path)),
+					(path) =>
+						readGameDirectoryFx({
+							input: path,
+						}).pipe(Effect.provide(NodeServices.layer)),
 				),
 			),
-		).resolves.toHaveLength(artifact.size);
+		).resolves.toMatchObject({
+			contentHash: artifact.contentHash,
+		});
 	});
 
-	it("rejects invalid saved source and never reuses the artifact cleared by a failed rebuild", async () => {
+	it("rejects invalid saved source and never reuses a previous output after a failed rebuild", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository, "project.invalid-external-change");
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
@@ -444,7 +447,7 @@ describe("filesystem Editor project build", () => {
 		).rejects.toMatchObject({
 			operation: "build-project",
 		});
-		expect(await readdir(join(root, "build"))).toEqual([]);
+		expect(await readdir(join(root, "build"))).toContain("game.json");
 		await expect(
 			Effect.runPromise(
 				repository.buildProjectFx({

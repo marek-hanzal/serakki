@@ -169,8 +169,8 @@ describe("game load failure recovery", () => {
 		expect(
 			rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			)?.game.serapack,
-		).toBe(game.serapack);
+			)?.game.directory,
+		).toBe(game.directory);
 		expect(createGameFxMock).toHaveBeenCalledTimes(createCallsBeforeCleanup + 1);
 	});
 

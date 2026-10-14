@@ -63,7 +63,7 @@ it("admits the Mini catalog while rejecting deep Editor entry without authoring 
 	for (const path of [
 		"/editor",
 		"/editor/project-a/editor/items/list",
-		"/serapacks",
+		"/games",
 	]) {
 		const router = createRouter({
 			routeTree,
@@ -78,9 +78,7 @@ it("admits the Mini catalog while rejecting deep Editor entry without authoring 
 			}),
 		});
 		await router.load();
-		expect(router.state.location.pathname).toBe(
-			path === "/serapacks" ? "/serapacks" : "/main-menu",
-		);
+		expect(router.state.location.pathname).toBe(path === "/games" ? "/games" : "/main-menu");
 		expect(router.state.matches.at(-1)?.status).toBe("success");
 	}
 	expect(authoringAccess).not.toHaveBeenCalled();
@@ -101,7 +99,7 @@ it("keeps a provisional Play lease intact when Mini rejects Editor entry", async
 			GameEngineResourceFx.pipe(
 				Effect.flatMap((service) =>
 					service.acquireLeaseFx({
-						packageId: game.serapack.packageId,
+						packageId: game.directory.packageId,
 					}),
 				),
 				Effect.provideService(Scope.Scope, scope),

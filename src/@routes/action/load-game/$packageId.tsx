@@ -57,11 +57,11 @@ export const Route = createFileRoute("/action/load-game/$packageId")({
 		);
 		if (resource === null) return;
 		resource.assertUsableFn();
-		if (resource.game.serapack.packageId === params.packageId) return;
+		if (resource.game.directory.packageId === params.packageId) return;
 		throw redirect({
 			to: "/game/$packageId/action/leave",
 			params: {
-				packageId: resource.game.serapack.packageId,
+				packageId: resource.game.directory.packageId,
 			},
 			search: {
 				destination: "game",
@@ -112,11 +112,11 @@ export const Route = createFileRoute("/action/load-game/$packageId")({
 			throw completed.cause;
 		}
 		const resource = completed.value;
-		if (resource.game.serapack.packageId !== params.packageId) {
+		if (resource.game.directory.packageId !== params.packageId) {
 			throw redirect({
 				to: "/game/$packageId/action/leave",
 				params: {
-					packageId: resource.game.serapack.packageId,
+					packageId: resource.game.directory.packageId,
 				},
 				search: {
 					destination: "game",

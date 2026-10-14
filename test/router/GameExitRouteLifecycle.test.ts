@@ -13,7 +13,7 @@ import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLi
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
 import {
 	adoptTestGameEngineResourceFx,
@@ -40,17 +40,17 @@ const deferred = () => {
 };
 
 const createGame = (disposeFx: Game["disposeFx"]): Game => ({
-	serapack: {
+	directory: {
 		packageId,
 		contentHash: "content-exit",
-		title: testSerapackConfig.meta.title,
+		title: testGameDirectoryConfig.meta.title,
 		runtime: "mini" as const,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,
 		source: "user",
 	},
-	config: prepareGameConfigFn(testSerapackConfig),
+	config: prepareGameConfigFn(testGameDirectoryConfig),
 	disposeFx,
 	disposeWithoutSaveFx: Effect.void,
 	manualSaveFx: Effect.void,

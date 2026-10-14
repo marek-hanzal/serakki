@@ -42,7 +42,7 @@ export const Route = createFileRoute("/game/$packageId/cheats")({
 						navigateFn({
 							to: "/game/$packageId/board",
 							params: {
-								packageId: game.serapack.packageId,
+								packageId: game.directory.packageId,
 							},
 							replace: true,
 						}),
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/game/$packageId/cheats")({
 				}).pipe(Effect.asVoid);
 			},
 			[
-				game.serapack.packageId,
+				game.directory.packageId,
 				navigateFn,
 				router,
 			],

@@ -38,7 +38,7 @@ describe("Serakki data root selection", () => {
 		expect(paths.root).toBe(root);
 		expect(paths.diagnostics).toBe(join(root, "diagnostics"));
 		expect(paths.game.saves).toBe(join(root, "game", "saves"));
-		expect(paths.game.serapacks).toBe(join(root, "game", "serapacks"));
+		expect(paths.game.games).toBe(join(root, "game", "games"));
 		expect(paths.editor.catalog).toBe(join(root, "editor", "projects.json"));
 		expect(paths.editor.runtime).toBe(join(root, "editor", "runtime.json"));
 		expect(harness.userInfo).not.toHaveBeenCalled();

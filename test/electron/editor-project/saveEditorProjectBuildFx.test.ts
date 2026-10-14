@@ -1,27 +1,40 @@
 import type { BrowserWindow } from "electron";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { saveEditorProjectBuildFx } from "~electron/main/editor-project/saveEditorProjectBuildFx";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { createEditorProjectIpcRepository } from "./ipc/support/createEditorProjectIpcRepository";
+import { writeReimportableProjectFx } from "./createEditorJsonExportDirectoryFx.test/harness";
 
 const electron = vi.hoisted(() => ({
-	showSaveDialog: vi.fn(),
+	showOpenDialog: vi.fn(),
 }));
-
 vi.mock("electron", () => ({
 	dialog: {
-		showSaveDialog: electron.showSaveDialog,
+		showOpenDialog: electron.showOpenDialog,
 	},
 }));
-
 const temporaryRoots: string[] = [];
+const request = {
+	projectId: "project.local",
+	expectedRevision: 1,
+	contentHash: "a".repeat(64),
+};
+// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked directory dialog only receives parent identity; a real BrowserWindow is unavailable in this headless test.
+const window = {} as BrowserWindow;
+const createRootFn = async () => {
+	const root = await mkdtemp(join(tmpdir(), "serakki-editor-build-export-"));
+	temporaryRoots.push(root);
+	return root;
+};
 
 afterEach(async () => {
-	electron.showSaveDialog.mockReset();
+	electron.showOpenDialog.mockReset();
 	await Promise.all(
 		temporaryRoots.splice(0).map((root) =>
 			rm(root, {
@@ -33,45 +46,94 @@ afterEach(async () => {
 });
 
 describe("saveEditorProjectBuildFx", () => {
-	it("publishes one local Editor Serapack", async () => {
-		const root = await mkdtemp(join(tmpdir(), "serakki-editor-build-save-"));
-		temporaryRoots.push(root);
+	it("exports the exact selected build as a fresh playable folder without replacing parent content", async () => {
+		const root = await createRootFn();
+		const source = join(root, "source");
+		const parent = join(root, "destination");
+		await mkdir(parent);
+		await writeFile(join(parent, "keep.txt"), "retained");
+		await Effect.runPromise(
+			writeReimportableProjectFx(source, 1).pipe(Effect.provide(NodeServices.layer)),
+		);
 		const repository = createEditorProjectIpcRepository();
-		const source = join(root, "source.serapack");
-		await writeFile(source, Uint8Array.of(1, 2, 3));
 		vi.mocked(repository.withProjectBuildPathFx).mockImplementation((_request, useFx) =>
 			useFx(source),
 		);
-		electron.showSaveDialog.mockResolvedValue({
+		electron.showOpenDialog.mockResolvedValue({
 			canceled: false,
-			filePath: join(root, "custom-name"),
+			filePaths: [
+				parent,
+			],
 		});
-		const request = {
-			projectId: "project.local",
-			expectedRevision: 1,
-			contentHash: "a".repeat(64),
-		};
-
+		expect(
+			await Effect.runPromise(
+				saveEditorProjectBuildFx({
+					repository,
+					request,
+					window,
+				}),
+			),
+		).toBe(true);
+		expect(repository.withProjectBuildPathFx).toHaveBeenCalledWith(
+			request,
+			expect.any(Function),
+		);
+		const exported = (await readdir(parent)).find((entry) => entry !== "keep.txt");
+		if (exported === undefined) throw new Error("Expected an exported game directory.");
+		expect(await readFile(join(parent, exported, "game.json"))).toEqual(
+			await readFile(join(source, "game.json")),
+		);
+		expect(await readFile(join(parent, exported, "artwork/item-water.avif"))).toEqual(
+			await readFile(join(source, "artwork/item-water.avif")),
+		);
+		expect(await readFile(join(parent, "keep.txt"), "utf8")).toBe("retained");
+	});
+	it("cancels before reading the selected build", async () => {
+		const repository = createEditorProjectIpcRepository();
+		electron.showOpenDialog.mockResolvedValue({
+			canceled: true,
+			filePaths: [],
+		});
+		expect(
+			await Effect.runPromise(
+				saveEditorProjectBuildFx({
+					repository,
+					request,
+					window,
+				}),
+			),
+		).toBe(false);
+		expect(repository.withProjectBuildPathFx).not.toHaveBeenCalled();
+	});
+	it("rejects a stale build after folder selection without publishing output", async () => {
+		const parent = await createRootFn();
+		await writeFile(join(parent, "keep.txt"), "retained");
+		const repository = createEditorProjectIpcRepository();
+		vi.mocked(repository.withProjectBuildPathFx).mockReturnValue(
+			Effect.fail(
+				new ProjectRepositoryError({
+					operation: "read-project-build",
+					message: "The selected build is stale.",
+				}),
+			),
+		);
+		electron.showOpenDialog.mockResolvedValue({
+			canceled: false,
+			filePaths: [
+				parent,
+			],
+		});
 		await expect(
 			Effect.runPromise(
 				saveEditorProjectBuildFx({
 					repository,
 					request,
-					// biome-ignore lint/nursery/noUnsafeTypeAssertion: The mocked save dialog only receives its parent identity; a real BrowserWindow is unavailable in this headless test.
-					window: {} as BrowserWindow,
+					window,
 				}),
 			),
-		).resolves.toBe(true);
-		expect(repository.withProjectBuildPathFx).toHaveBeenCalledWith(
-			request,
-			expect.any(Function),
-		);
-		await expect(readFile(join(root, "custom-name.serapack"))).resolves.toEqual(
-			Buffer.from([
-				1,
-				2,
-				3,
-			]),
-		);
+		).rejects.toThrow("The selected build is stale.");
+		expect(await readdir(parent)).toEqual([
+			"keep.txt",
+		]);
 	});
 });

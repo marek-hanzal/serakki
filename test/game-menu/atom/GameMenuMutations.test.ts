@@ -12,7 +12,7 @@ import { RendererLifecycle } from "~/application-runtime/service/RendererLifecyc
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { readRendererLifecycleFx } from "~/application-runtime/fx/readRendererLifecycleFx";
 import { gameMenuCommandAtom } from "~/game-menu/atom/gameMenuCommandAtom";
-import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
 import { testGameRead } from "~test/support/testGameRead";
 import { testGameRuntime } from "~test/support/testGameRuntime";
@@ -36,7 +36,7 @@ const makeRegistry = () => {
 };
 
 const createGame = (explicitSaveFx: Effect.Effect<void, unknown> = Effect.void): Game => ({
-	serapack: {
+	directory: {
 		packageId: "package:menu",
 		contentHash: "content:menu",
 		title: "Menu game",
@@ -46,7 +46,7 @@ const createGame = (explicitSaveFx: Effect.Effect<void, unknown> = Effect.void):
 		projectRevision: 1,
 		source: "user",
 	},
-	config: prepareGameConfigFn(testSerapackConfig),
+	config: prepareGameConfigFn(testGameDirectoryConfig),
 	saveKey: {
 		packageId: "package:menu",
 	},

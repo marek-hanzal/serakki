@@ -60,7 +60,7 @@ describe("registerSerakkiElectronIpcFx authorization", () => {
 		});
 		await expect(
 			harness.invoke(
-				SerakkiElectronApi.channels.serapackInstallEditorBuild,
+				SerakkiElectronApi.channels.directoryInstallEditorBuild,
 				harness.trustedEvent,
 				{
 					packageId: "project-one",

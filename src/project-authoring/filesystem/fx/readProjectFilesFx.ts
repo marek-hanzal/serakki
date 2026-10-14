@@ -166,7 +166,7 @@ export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (pro
 	yield* admitSerakkiVersionFx("Editor project", marker.serakki);
 
 	return {
-		serapack: version,
+		version,
 		marker,
 		config,
 		resources,

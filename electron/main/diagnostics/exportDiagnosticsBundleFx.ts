@@ -112,7 +112,7 @@ export const exportDiagnosticsBundleFx = Effect.fn("exportDiagnosticsBundleFx")(
 				},
 				lastPlayed: lastGame,
 				saves: saveFiles,
-				serapackBytesIncluded: false,
+				directoryBytesIncluded: false,
 				files: [
 					...Object.keys(archive),
 					"manifest.json",

@@ -139,28 +139,28 @@ jobs:
           gh release upload "$SERAKKI_RELEASE_TAG" "internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar" --clobber
       - name: Restore prepared Artwork
         id: artwork
-        uses: ./.github/actions/serapack-artwork-cache
+        uses: ./.github/actions/artwork-cache
         with:
           project: game/${{ matrix.game.project }}
-      - name: Pack and verify canonical Serapack
-        run: ./Argcfile.sh game-pack --project "game/${{ matrix.game.project }}"
+      - name: Build and verify canonical game directory
+        run: ./Argcfile.sh game-build --project "game/${{ matrix.game.project }}"
       - name: Save prepared Artwork
         if: steps.artwork.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: game/${{ matrix.game.project }}/.serakki-cache/artwork
           key: ${{ steps.artwork.outputs.cache-primary-key }}
-      - name: Name the canonical packaging input by game
+      - name: Archive the canonical game directory
         run: |
-          test -f .out/desktop/game/game.serapack
+          test -f .out/desktop/game/default/game.json
           mkdir -p .release
-          cp .out/desktop/game/game.serapack ".release/internal-$GITHUB_RUN_ID-${{ matrix.game.project }}.serapack"
-      - name: Upload canonical Serapack to release draft
+          tar -C .out/desktop/game/default -cf ".release/internal-$GITHUB_RUN_ID-${{ matrix.game.project }}-game.tar" .
+      - name: Upload canonical game directory to release draft
         run: |
           release=$(gh release view "$SERAKKI_RELEASE_TAG" --json isDraft,name)
           jq -e --arg title "$SERAKKI_RELEASE_TAG (run $GITHUB_RUN_ID)" \
             '.isDraft == true and .name == $title' <<< "$release"
-          gh release upload "$SERAKKI_RELEASE_TAG" ".release/internal-$GITHUB_RUN_ID-${{ matrix.game.project }}.serapack" --clobber
+          gh release upload "$SERAKKI_RELEASE_TAG" ".release/internal-$GITHUB_RUN_ID-${{ matrix.game.project }}-game.tar" --clobber
 
   package:
     name: ${{ matrix.game.project }} · ${{ matrix.platform.name }}
@@ -203,24 +203,28 @@ jobs:
         run: ./Argcfile.sh desktop-restore ".release/desktop/internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar"
       - name: Smoke reused application on the native runner
         run: ./Argcfile.sh desktop-smoke
-      - name: Download canonical Serapack
-        run: gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-${{ matrix.game.project }}.serapack" --dir .release/serapack
-      - name: Select the canonical Serapack
+      - name: Download canonical game directory
+        run: gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-${{ matrix.game.project }}-game.tar" --dir .release/game
+      - name: Restore the canonical game directory
         run: |
-          artifacts=("$GITHUB_WORKSPACE"/.release/serapack/*.serapack)
-          test "${#artifacts[@]}" = 1 && test -f "${artifacts[0]}"
-          printf 'SERAKKI_PREBUILT_SERAPACK=%s\n' "${artifacts[0]}" >> "$GITHUB_ENV"
+          directory="$GITHUB_WORKSPACE/.release/game/default"
+          mkdir -p "$directory"
+          tar -xf ".release/game/internal-$GITHUB_RUN_ID-${{ matrix.game.project }}-game.tar" -C "$directory"
+          test -f "$directory/game.json"
+          printf 'SERAKKI_PREBUILT_GAME_DIRECTORY=%s\n' "$directory" >> "$GITHUB_ENV"
       - name: Download Mini for the full application
         if: matrix.game.mode == 'game'
         run: |
           mkdir -p .release/additional
-          gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-serakki-mini.serapack" --output .release/additional/serakki-mini.serapack
-      - name: Select the additional Mini Serapack
+          gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-serakki-mini-game.tar" --dir .release/additional
+      - name: Restore the additional Mini directory
         if: matrix.game.mode == 'game'
         run: |
-          additional="$GITHUB_WORKSPACE/.release/additional/serakki-mini.serapack"
-          test -f "$additional"
-          printf 'SERAKKI_PREBUILT_MINI_SERAPACK=%s\n' "$additional" >> "$GITHUB_ENV"
+          additional="$GITHUB_WORKSPACE/.release/additional/mini"
+          mkdir -p "$additional"
+          tar -xf .release/additional/internal-$GITHUB_RUN_ID-serakki-mini-game.tar -C "$additional"
+          test -f "$additional/game.json"
+          printf 'SERAKKI_PREBUILT_MINI_GAME_DIRECTORY=%s\n' "$additional" >> "$GITHUB_ENV"
       - name: Package release artifacts without recompiling
         run: ./Argcfile.sh "${{ matrix.platform.command }}" --reuse-desktop
       - name: Name the installer assets by game
@@ -281,7 +285,7 @@ jobs:
             handoffs=$(jq -cn --arg run "$GITHUB_RUN_ID" \
               --argjson games "$SERAKKI_RELEASE_GAMES" --argjson modes "$SERAKKI_RELEASE_MODES" '
               [$modes[] | "internal-\($run)-desktop-\(.).tar"] +
-              [$games[].project | "internal-\($run)-\(.).serapack"]')
+              [$games[].project | "internal-\($run)-\(.)-game.tar"]')
             # Admit all installers before deleting handoffs; retries may find some already deleted.
             if ! jq -e --argjson expected "$SERAKKI_RELEASE_ASSETS" --argjson handoffs "$handoffs" '
               [$expected[][]] as $installers |

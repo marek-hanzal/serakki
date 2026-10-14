@@ -3,7 +3,7 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 
-import { CatalogAtom } from "~/serapack-catalog/atom/CatalogAtom";
+import { CatalogAtom } from "~/game-catalog/atom/CatalogAtom";
 import {
 	type EditorBuildMajorUpdateConfirmation,
 	readEditorBuildInstallPlanFn,
@@ -46,7 +46,7 @@ export const useEditorBuildInstallController = ({
 	const installPlan =
 		artifact !== undefined && catalogState.type === "ready"
 			? readEditorBuildInstallPlanFn({
-					serapacks: catalogState.serapacks,
+					games: catalogState.games,
 					artifact,
 				})
 			: undefined;

@@ -5,9 +5,9 @@ import * as Atom from "effect/reactivity/Atom";
 import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
-import { SerapackCatalog } from "~/serapack-catalog/service/SerapackCatalog";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import type { EditorBuildMajorUpdateConfirmation } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
-import { installBuiltEditorSerapackFx } from "~/editor-build/fx/installBuiltEditorSerapackFx";
+import { installBuiltEditorGameDirectoryFx } from "~/editor-build/fx/installBuiltEditorGameDirectoryFx";
 import { EditorBuildExport } from "~/editor-build/service/EditorBuildExport";
 import type { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
 import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
@@ -76,8 +76,8 @@ export const BuildCommandAtoms = {
 				if (artifact.contentHash !== contentHash)
 					return Effect.fail(new Error("The selected editor build artifact is stale."));
 				return Effect.gen(function* () {
-					const catalog = yield* SerapackCatalog;
-					return yield* installBuiltEditorSerapackFx({
+					const catalog = yield* GameDirectoryCatalog;
+					return yield* installBuiltEditorGameDirectoryFx({
 						...request,
 						catalog,
 					});

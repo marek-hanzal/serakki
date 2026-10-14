@@ -20,14 +20,14 @@ export const Route = createFileRoute("/_launcher")({
 		throw redirect({
 			to: "/game/$packageId/action/leave",
 			params: {
-				packageId: resource.game.serapack.packageId,
+				packageId: resource.game.directory.packageId,
 			},
 			search: match(matches.at(-1)?.routeId)
 				.with("/_launcher/about", () => ({
 					destination: "about" as const,
 				}))
-				.with("/_launcher/serapacks", () => ({
-					destination: "serapacks" as const,
+				.with("/_launcher/games", () => ({
+					destination: "games" as const,
 				}))
 				.otherwise(() => ({
 					destination: "main-menu" as const,

@@ -95,7 +95,7 @@ describe("Editor Board createEditorBoardGameFx", () => {
 			}),
 		);
 		expect(createObjectUrl).not.toHaveBeenCalled();
-		expect("serapack" in game).toBe(false);
+		expect("directory" in game).toBe(false);
 		expect("saveKey" in game).toBe(false);
 
 		await game.runFn(

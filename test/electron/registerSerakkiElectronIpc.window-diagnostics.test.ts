@@ -62,10 +62,6 @@ describe("registerSerakkiElectronIpcFx native presentation", () => {
 		).resolves.toBeUndefined();
 		expect(harness.openPath).toHaveBeenCalledWith(harness.userDataPaths.root);
 		await expect(
-			harness.invoke(SerakkiElectronApi.channels.serapackOpenUserDirectory, event),
-		).resolves.toBeUndefined();
-		expect(harness.openPath).toHaveBeenCalledWith(harness.userDataPaths.game.serapacks);
-		await expect(
 			harness.invoke(SerakkiElectronApi.channels.diagnosticsWrite, event, {
 				...diagnosticRecord,
 				event: "",

@@ -1,8 +1,8 @@
 import { Effect } from "effect";
-import { loadSerapackFx } from "~/serapack-catalog/fx/loadSerapackFx";
+import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import { readLastPackageIdFx } from "~/installed-game/fx/readLastPackageIdFx";
 import { preloadLauncherHeroFx } from "~/launcher/fx/preloadLauncherHeroFx";
-import type { LoadedSerapackResource } from "~/serapack-catalog/fx/readSerapackCandidatesFx";
+import type { LoadedGameDirectoryResource } from "~/game-catalog/fx/readGameDirectoryCandidatesFx";
 
 interface PrepareLauncherHeroProps {
 	readonly fallbackUrl: string;
@@ -16,14 +16,12 @@ const readHeroResourceFx = Effect.fn("prepareLauncherHeroFx.readResourceFx")(fun
 	readonly config: {
 		readonly resources: Readonly<Record<string, string>>;
 	};
-	readonly resources: ReadonlyArray<LoadedSerapackResource>;
+	readonly resources: ReadonlyArray<LoadedGameDirectoryResource>;
 }) {
 	const resourceUid = payload.config.resources.hero;
 	const resource = payload.resources.find((candidate) => candidate.uid === resourceUid);
 	if (resource === undefined) {
-		return yield* Effect.fail(
-			new Error(`Serapack Hero resource ${resourceUid} is unavailable.`),
-		);
+		return yield* Effect.fail(new Error(`Game Hero resource ${resourceUid} is unavailable.`));
 	}
 	return resource;
 });
@@ -38,7 +36,7 @@ export const prepareLauncherHeroFx = Effect.fn("prepareLauncherHeroFx")(
 					url: fallbackUrl,
 				} satisfies PreparedLauncherHero;
 			}
-			const loaded = yield* loadSerapackFx({
+			const loaded = yield* loadGameDirectoryFx({
 				packageId,
 			});
 			const resource = yield* readHeroResourceFx(loaded.payload);

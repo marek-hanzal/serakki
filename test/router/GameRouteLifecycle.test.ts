@@ -15,7 +15,7 @@ import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAv
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
 import {
 	adoptTestGameEngineResourceFx,
@@ -35,17 +35,17 @@ const createGame = (
 	disposeFx: Game["disposeFx"] = Effect.void,
 	subscribeEventsFn: Game["subscribeEventsFn"] = () => () => undefined,
 ): Game => ({
-	serapack: {
+	directory: {
 		packageId: "package-route",
 		contentHash: "content-route",
-		title: testSerapackConfig.meta.title,
+		title: testGameDirectoryConfig.meta.title,
 		runtime: "mini" as const,
 		version: "1.0",
 		serakki: SerakkiAppVersion,
 		projectRevision: 1,
 		source: "user",
 	},
-	config: prepareGameConfigFn(testSerapackConfig),
+	config: prepareGameConfigFn(testGameDirectoryConfig),
 	disposeFx,
 	disposeWithoutSaveFx: Effect.void,
 	manualSaveFx: Effect.void,
@@ -81,7 +81,7 @@ const createHarness = async (
 	const usesFakeTimers = vi.isFakeTimers();
 	if (usesFakeTimers) vi.useRealTimers();
 	const resource = await rendererRuntime
-		.runPromise(adoptTestGameEngineResourceFx(game.serapack.packageId))
+		.runPromise(adoptTestGameEngineResourceFx(game.directory.packageId))
 		.finally(() => {
 			if (usesFakeTimers) vi.useFakeTimers();
 		});
@@ -225,7 +225,7 @@ describe("game route lifecycle", () => {
 		expect(
 			rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			)?.game.serapack.packageId,
+			)?.game.directory.packageId,
 		).toBe("package-route");
 
 		await router.navigate({
@@ -239,7 +239,7 @@ describe("game route lifecycle", () => {
 		expect(
 			rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			)?.game.serapack.packageId,
+			)?.game.directory.packageId,
 		).toBe("package-route");
 	});
 
@@ -332,7 +332,7 @@ describe("game route lifecycle", () => {
 		await router.load();
 
 		const navigation = router.navigate({
-			to: "/serapacks",
+			to: "/games",
 		});
 		await vi.advanceTimersByTimeAsync(2_500);
 		await navigation;
@@ -343,7 +343,7 @@ describe("game route lifecycle", () => {
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
 			),
 		).toBeNull();
-		expect(router.state.location.pathname).toBe("/serapacks");
+		expect(router.state.location.pathname).toBe("/games");
 	});
 
 	it("keeps one parent Game while moving from board into its action sibling", async () => {

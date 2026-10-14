@@ -85,33 +85,33 @@ export const invokeArguments = new Map<string, ReadonlyArray<unknown>>([
 		],
 	],
 	[
-		SerakkiElectronApi.channels.serapackList,
+		SerakkiElectronApi.channels.directoryList,
 		[],
 	],
 	[
-		SerakkiElectronApi.channels.serapackRead,
+		SerakkiElectronApi.channels.directoryRead,
 		[
 			placeholderPackageId,
 		],
 	],
 	[
-		SerakkiElectronApi.channels.serapackReleaseInstallations,
+		SerakkiElectronApi.channels.directoryReleaseResources,
 		[
 			[],
 		],
 	],
 	[
-		SerakkiElectronApi.channels.serapackSelectImportFile,
+		SerakkiElectronApi.channels.directorySelectImportFile,
 		[],
 	],
 	[
-		SerakkiElectronApi.channels.serapackImport,
+		SerakkiElectronApi.channels.directoryImport,
 		[
-			"/selected/game.serapack",
+			"/selected/game",
 		],
 	],
 	[
-		SerakkiElectronApi.channels.serapackInstallEditorBuild,
+		SerakkiElectronApi.channels.directoryInstallEditorBuild,
 		[
 			{
 				packageId: placeholderPackageId,
@@ -121,14 +121,10 @@ export const invokeArguments = new Map<string, ReadonlyArray<unknown>>([
 		],
 	],
 	[
-		SerakkiElectronApi.channels.serapackRemove,
+		SerakkiElectronApi.channels.directoryRemove,
 		[
 			placeholderPackageId,
 		],
-	],
-	[
-		SerakkiElectronApi.channels.serapackOpenUserDirectory,
-		[],
 	],
 	[
 		SerakkiElectronApi.channels.saveRead,
@@ -183,7 +179,7 @@ export const invokeArguments = new Map<string, ReadonlyArray<unknown>>([
 		SerakkiElectronApi.channels.incidentWrite,
 		[
 			{
-				serapack: {
+				directory: {
 					packageId: "game:test",
 					contentHash: "0".repeat(64),
 					source: "user",

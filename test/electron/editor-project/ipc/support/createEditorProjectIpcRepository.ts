@@ -110,7 +110,7 @@ export const createEditorProjectIpcRepository = (): OwnedEditorProjectRepository
 	openProjectFx: vi.fn(() => Effect.succeed(editorProjectIpcProject)),
 	readProjectFx: vi.fn(() => Effect.succeed(editorProjectIpcProject)),
 	withProjectBuildPathFx: vi.fn((_request, useFx) =>
-		useFx("/editor/project-one/build/project-one.serapack"),
+		useFx("/editor/project-one/build/project-one.directory"),
 	),
 	readProjectRootFx: vi.fn(() => Effect.succeed("/editor/project-one")),
 	refreshProjectFx: vi.fn(() => Effect.succeed(editorProjectIpcProject)),

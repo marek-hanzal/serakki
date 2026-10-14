@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi, beforeAll, afterAll } from "vitest
 
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { testSerapackConfig } from "~test/serapack-support/fx/createTestSerapack";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
@@ -86,14 +86,14 @@ const GameMenuProbe = ({
 
 const renderShell = async () => {
 	const session = await createTestGameSession({
-		config: prepareGameConfigFn(testSerapackConfig),
+		config: prepareGameConfigFn(testGameDirectoryConfig),
 		tickIntervalMs: 60_000,
 	});
 	sessions.push(session);
 	const game = Effect.runSync(
 		createGameEngineResourceFx({
 			...session,
-			config: prepareGameConfigFn(testSerapackConfig),
+			config: prepareGameConfigFn(testGameDirectoryConfig),
 			resources: [],
 			getResourceUrlFn: (id: string) => id,
 		}),

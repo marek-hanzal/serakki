@@ -83,7 +83,7 @@ export const createRegisteredIpcHarness = async (
 	const writeApplicationLog = vi.fn();
 	const openDiagnosticDirectory = vi.fn();
 
-	await Effect.runPromise(
+	const games = await Effect.runPromise(
 		Effect.gen(function* () {
 			const appearancePreferences = yield* createFilesystemAppearancePreferencesFx({
 				root: userDataPaths.game.preferences,
@@ -111,8 +111,8 @@ export const createRegisteredIpcHarness = async (
 							),
 						),
 			});
-			yield* registerSerakkiElectronIpcFx({
-				bundledSerapacksRoot: join(userDataPath, "bundled-serapacks"),
+			return yield* registerSerakkiElectronIpcFx({
+				bundledGamesRoot: join(userDataPath, "bundled-games"),
 				editorProjectServiceOwnership,
 				trustedRenderer,
 				appearancePreferences,
@@ -149,6 +149,7 @@ export const createRegisteredIpcHarness = async (
 	disposers.push(dispose);
 
 	return {
+		games,
 		assertTrustedIpcSenderFx,
 		relaunch: electronHarness.relaunch,
 		exit: electronHarness.exit,

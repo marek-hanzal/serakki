@@ -183,7 +183,7 @@ vi.mock("@effect/atom-react", () => ({
 			.otherwise(() => AsyncResult.initial()),
 }));
 
-vi.mock("~/serapack-catalog/atom/CatalogAtom", () => ({
+vi.mock("~/game-catalog/atom/CatalogAtom", () => ({
 	CatalogAtom: {
 		kind: "catalog",
 		key: "canonical",
@@ -312,7 +312,7 @@ beforeEach(() => {
 	state.buildResult = AsyncResult.initial();
 	state.catalogState = {
 		type: "ready",
-		serapacks: [],
+		games: [],
 	};
 	state.commandSetters.clear();
 	state.dismissedValidations.clear();
@@ -619,7 +619,7 @@ describe("EditorBuild", () => {
 		state.buildResult = buildSuccessFn(artifact);
 		state.catalogState = {
 			type: "ready",
-			serapacks: [
+			games: [
 				{
 					packageId: artifact.projectId,
 					contentHash: "b".repeat(64),
@@ -652,7 +652,7 @@ describe("EditorBuild", () => {
 		state.buildResult = buildSuccessFn(artifact);
 		state.catalogState = {
 			type: "ready",
-			serapacks: [
+			games: [
 				{
 					packageId: artifact.projectId,
 					contentHash: "a".repeat(64),
@@ -687,7 +687,7 @@ describe("EditorBuild", () => {
 		state.buildResult = buildSuccessFn(artifact);
 		state.catalogState = {
 			type: "ready",
-			serapacks: [
+			games: [
 				{
 					packageId: "editor-test",
 					contentHash: "a".repeat(64),
@@ -726,7 +726,7 @@ describe("EditorBuild", () => {
 		state.buildResult = buildSuccessFn(artifact);
 		state.catalogState = {
 			type: "ready",
-			serapacks: [
+			games: [
 				{
 					packageId: "editor-test",
 					contentHash: "a".repeat(64),

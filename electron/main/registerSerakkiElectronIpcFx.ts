@@ -12,10 +12,9 @@ import {
 	type WebContents,
 } from "electron";
 import { Effect, FileSystem } from "effect";
-import { mkdir } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
-import { createFilesystemSerapackCatalogFx } from "./serapack/createFilesystemSerapackCatalogFx";
+import { createFilesystemGameDirectoryCatalogFx } from "./game-catalog/createFilesystemGameDirectoryCatalogFx";
 import type { AppearancePreferences } from "./appearance/createFilesystemAppearancePreferencesFx";
 import type { CheatPreferences } from "./cheat/createFilesystemCheatPreferencesFx";
 import { ElectronMainRuntime } from "./ElectronMainRuntime";
@@ -47,7 +46,7 @@ const maxClipboardTextLength = 65_536;
 
 export namespace registerSerakkiElectronIpcFx {
 	export interface Props {
-		readonly bundledSerapacksRoot: string;
+		readonly bundledGamesRoot: string;
 		readonly trustedRenderer: TrustedRenderer;
 		readonly appearancePreferences: AppearancePreferences;
 		readonly cheatPreferences: CheatPreferences;
@@ -64,7 +63,7 @@ export namespace registerSerakkiElectronIpcFx {
 /** Registers the narrow Serakki Electron capabilities exposed through preload. */
 export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIpcFx")(
 	({
-		bundledSerapacksRoot,
+		bundledGamesRoot,
 		trustedRenderer,
 		appearancePreferences,
 		cheatPreferences,
@@ -77,7 +76,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 		editorProjectServiceOwnership,
 	}: registerSerakkiElectronIpcFx.Props) =>
 		Effect.gen(function* () {
-			if (registered) return;
+			if (registered) throw new Error("Serakki IPC is already registered.");
 			registered = true;
 			const fileSystem = yield* FileSystem.FileSystem;
 			const tickClock = yield* createSystemTickClockFx(powerMonitor, () => {
@@ -90,17 +89,10 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						webContents.send(SerakkiElectronApi.channels.systemPaused);
 				}
 			});
-			const serapacks = yield* createFilesystemSerapackCatalogFx({
+			const games = yield* createFilesystemGameDirectoryCatalogFx({
 				runtime: SerakkiBuild.SERAKKI_MODE,
-				bundledRoot: bundledSerapacksRoot,
-				installationsRoot: userDataPaths.game.installations,
-				userRoot: userDataPaths.game.serapacks,
-				reportMaintenanceFx: (stats) =>
-					diagnostics.writeApplicationFx({
-						level: stats.failures > 0 ? "warning" : "debug",
-						message: "Installation maintenance pass",
-						body: JSON.stringify(stats),
-					}),
+				bundledRoot: bundledGamesRoot,
+				userRoot: userDataPaths.game.games,
 			});
 			const saves = yield* createFilesystemGameSaveFilesFx({
 				root: userDataPaths.game.saves,
@@ -232,10 +224,8 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						Effect.sync(() => GameIncidentWriteSchema.parse(candidate)).pipe(
 							Effect.flatMap((incident) =>
 								writeLatestGameIncidentFx({
-									bundledSerapacksRoot,
 									incidentsRoot: userDataPaths.game.incidents,
 									incident,
-									userSerapacksRoot: userDataPaths.game.serapacks,
 								}).pipe(Effect.provideService(FileSystem.FileSystem, fileSystem)),
 							),
 						),
@@ -285,8 +275,8 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 					),
 				);
 
-				ipcMain.handle(SerakkiElectronApi.channels.serapackList, (event) =>
-					runAuthorizedFn(event, serapacks.listFx),
+				ipcMain.handle(SerakkiElectronApi.channels.directoryList, (event) =>
+					runAuthorizedFn(event, games.listFx),
 				);
 				// Pins belong to one renderer generation, including acquisition before a crash.
 				const leaseConsumers = new WeakMap<
@@ -296,7 +286,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						closed: boolean;
 					}
 				>();
-				ipcMain.handle(SerakkiElectronApi.channels.serapackRead, (event, candidate) =>
+				ipcMain.handle(SerakkiElectronApi.channels.directoryRead, (event, candidate) =>
 					runAuthorizedFn(
 						event,
 						Effect.gen(function* () {
@@ -321,7 +311,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 										releaseConsumerFn,
 									);
 									void ElectronMainRuntime.runPromise(
-										serapacks.releaseConsumerFx(registeredConsumer.id),
+										games.releaseConsumerFx(registeredConsumer.id),
 									).catch((cause) =>
 										console.warn(
 											"Serakki could not release closed renderer installations.",
@@ -332,9 +322,9 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 								event.sender.once("destroyed", releaseConsumerFn);
 								event.sender.once("render-process-gone", releaseConsumerFn);
 							}
-							const files = yield* serapacks.readFx(packageId, consumer.id);
+							const files = yield* games.readFx(packageId, consumer.id);
 							if (consumer.closed || event.sender.isDestroyed()) {
-								yield* serapacks.releaseConsumerFx(consumer.id);
+								yield* games.releaseConsumerFx(consumer.id);
 								return yield* Effect.fail(
 									new Error(
 										"The installation consumer closed during acquisition.",
@@ -346,7 +336,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 					),
 				);
 				ipcMain.handle(
-					SerakkiElectronApi.channels.serapackReleaseInstallations,
+					SerakkiElectronApi.channels.directoryReleaseResources,
 					(event, candidate) =>
 						runAuthorizedFn(
 							event,
@@ -355,7 +345,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 								catch: (cause) => cause,
 							}).pipe(
 								Effect.flatMap((leaseIds) =>
-									serapacks.releaseInstallationsFx(
+									games.releaseResourcesFx(
 										leaseConsumers.get(event.sender)?.id ?? "",
 										leaseIds,
 									),
@@ -363,27 +353,19 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 							),
 						),
 				);
-				ipcMain.handle(SerakkiElectronApi.channels.serapackSelectImportFile, (event) =>
+				ipcMain.handle(SerakkiElectronApi.channels.directorySelectImportFile, (event) =>
 					runAuthorizedFn(
 						event,
 						Effect.gen(function* () {
 							const window = BrowserWindow.fromWebContents(event.sender);
 							if (window === null)
 								return yield* Effect.fail(
-									new Error("The Serapack picker window is unavailable."),
+									new Error("The game directory picker window is unavailable."),
 								);
 							const selection = yield* Effect.promise(() =>
 								dialog.showOpenDialog(window, {
 									properties: [
-										"openFile",
-									],
-									filters: [
-										{
-											name: "Serapack",
-											extensions: [
-												"serapack",
-											],
-										},
+										"openDirectory",
 									],
 								}),
 							);
@@ -394,7 +376,7 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						}),
 					),
 				);
-				ipcMain.handle(SerakkiElectronApi.channels.serapackImport, (event, candidate) =>
+				ipcMain.handle(SerakkiElectronApi.channels.directoryImport, (event, candidate) =>
 					runAuthorizedFn(
 						event,
 						Effect.gen(function* () {
@@ -402,13 +384,13 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 								try: () => z.string().min(1).parse(candidate),
 								catch: (cause) => cause,
 							});
-							return yield* serapacks.importFx(sourcePath);
+							return yield* games.importFx(sourcePath);
 						}),
 					),
 				);
 
 				ipcMain.handle(
-					SerakkiElectronApi.channels.serapackInstallEditorBuild,
+					SerakkiElectronApi.channels.directoryInstallEditorBuild,
 					(event, candidate) =>
 						runAuthorizedFn(
 							event,
@@ -432,30 +414,14 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 										contentHash: request.contentHash,
 										requireCurrentProject: true,
 									},
-									serapacks.importFx,
+									games.importFx,
 								);
 							}),
 						),
 				);
 				ipcMain.handle(
-					SerakkiElectronApi.channels.serapackRemove,
-					(event, packageId: string) =>
-						runAuthorizedFn(event, serapacks.removeFx(packageId)),
-				);
-				ipcMain.handle(SerakkiElectronApi.channels.serapackOpenUserDirectory, (event) =>
-					runAuthorizedFn(
-						event,
-						Effect.tryPromise({
-							try: async () => {
-								await mkdir(userDataPaths.game.serapacks, {
-									recursive: true,
-								});
-								const error = await shell.openPath(userDataPaths.game.serapacks);
-								if (error !== "") throw new Error(error);
-							},
-							catch: (cause) => cause,
-						}),
-					),
+					SerakkiElectronApi.channels.directoryRemove,
+					(event, packageId: string) => runAuthorizedFn(event, games.removeFx(packageId)),
 				);
 				ipcMain.handle(
 					SerakkiElectronApi.channels.saveRead,
@@ -499,14 +465,13 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 						SerakkiElectronApi.channels.launcherLastPackageIdRead,
 						SerakkiElectronApi.channels.launcherLastPackageIdWrite,
 						SerakkiElectronApi.channels.localizationPreferredLanguagesRead,
-						SerakkiElectronApi.channels.serapackList,
-						SerakkiElectronApi.channels.serapackRead,
-						SerakkiElectronApi.channels.serapackReleaseInstallations,
-						SerakkiElectronApi.channels.serapackSelectImportFile,
-						SerakkiElectronApi.channels.serapackImport,
-						SerakkiElectronApi.channels.serapackInstallEditorBuild,
-						SerakkiElectronApi.channels.serapackRemove,
-						SerakkiElectronApi.channels.serapackOpenUserDirectory,
+						SerakkiElectronApi.channels.directoryList,
+						SerakkiElectronApi.channels.directoryRead,
+						SerakkiElectronApi.channels.directoryReleaseResources,
+						SerakkiElectronApi.channels.directorySelectImportFile,
+						SerakkiElectronApi.channels.directoryImport,
+						SerakkiElectronApi.channels.directoryInstallEditorBuild,
+						SerakkiElectronApi.channels.directoryRemove,
 						SerakkiElectronApi.channels.saveRead,
 						SerakkiElectronApi.channels.saveWrite,
 						SerakkiElectronApi.channels.saveClear,
@@ -527,12 +492,12 @@ export const registerSerakkiElectronIpcFx = Effect.fn("registerSerakkiElectronIp
 					}
 					registered = false;
 					ElectronMainRuntime.runSync(tickClock.closeFx);
-					return ElectronMainRuntime.runPromise(serapacks.closeFx).catch((cause) =>
+					return ElectronMainRuntime.runPromise(games.closeFx).catch((cause) =>
 						console.warn("Serakki installation maintenance could not close.", cause),
 					);
 				};
 				app.once("will-quit", cleanupFn);
 			});
-			yield* serapacks.startMaintenanceFx;
+			return games;
 		}),
 );
