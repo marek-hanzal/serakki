@@ -1,18 +1,73 @@
-import { Effect, Queue } from "effect";
+import { Effect, Queue, Semaphore } from "effect";
 import type { BackendEventSchema } from "~/application-backend/schema/BackendEventSchema";
 import type { BackendClient, BackendClients } from "~/application-backend/service/BackendClients";
 
-/** Streams carry current notifications only; disconnect settles pending commands without replay. */
+/** One app identity owns data operations; SSE generations only reconnect its notification transport. */
 export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(function* () {
+	const operations = yield* Semaphore.make(1);
+	let activeId: string | undefined;
 	const clients = new Map<string, BackendClient>();
 	const listeners = new Set<(client: BackendClient) => void>();
 	const disconnectFn = (client: BackendClient) => {
-		if (clients.get(client.id) !== client) return;
-		clients.delete(client.id);
+		if (clients.get(client.id) === client) {
+			clients.delete(client.id);
+			for (const listenerFn of listeners) listenerFn(client);
+		}
 		Effect.runSync(Queue.shutdown(client.events));
-		for (const listenerFn of listeners) listenerFn(client);
 	};
 	const ownership: BackendClients = {
+		isActiveFn: (id) => activeId === id,
+		openFx: (id, releasePreviousFx) =>
+			operations.withPermits(1)(
+				Effect.gen(function* () {
+					if (activeId === id) return;
+					const previousId = activeId;
+					activeId = id;
+					if (previousId === undefined) return;
+					const previous = clients.get(previousId);
+					if (previous !== undefined) {
+						previous.sendFn({
+							type: "session-replaced",
+						});
+						clients.delete(previousId);
+						for (const listenerFn of listeners) listenerFn(previous);
+						// The old stream closes its own queue after writing this terminal notification.
+					}
+					yield* releasePreviousFx(previousId);
+				}),
+			),
+		closeActiveFx: (id, generation, releaseFx) =>
+			operations.withPermits(1)(
+				Effect.gen(function* () {
+					if (activeId !== id) return;
+					const client = clients.get(id);
+					if (client !== undefined && client.generation !== generation) return;
+					activeId = undefined;
+					if (client !== undefined) disconnectFn(client);
+					yield* releaseFx(id);
+				}),
+			),
+		withActiveFx: <A, E, R>(client: BackendClient, operation: Effect.Effect<A, E, R>) =>
+			operations.withPermits(1)(
+				Effect.suspend((): Effect.Effect<BackendClients.Admission<A>, E, R> => {
+					if (activeId !== client.id)
+						return Effect.succeed({
+							type: "replaced",
+						} as const);
+					if (clients.get(client.id) !== client)
+						return Effect.succeed({
+							type: "reconnected",
+						} as const);
+					return operation.pipe(
+						Effect.map(
+							(value): BackendClients.Admission<A> => ({
+								type: "accepted",
+								value,
+							}),
+						),
+					);
+				}),
+			),
 		connectFn: (id) => {
 			const previous = clients.get(id);
 			if (previous !== undefined) disconnectFn(previous);
@@ -46,6 +101,7 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 			return () => listeners.delete(listenerFn);
 		},
 		closeFn: () => {
+			activeId = undefined;
 			for (const client of clients.values()) disconnectFn(client);
 			listeners.clear();
 		},

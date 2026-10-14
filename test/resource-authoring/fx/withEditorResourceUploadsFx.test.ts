@@ -1,20 +1,35 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { Effect, Fiber, FileSystem, type Path, Semaphore } from "effect";
+import { Cause, Effect, Exit, Fiber, FileSystem, type Path, Semaphore } from "effect";
 import { expect, it, vi } from "vitest";
 import { withEditorResourceUploadsFx } from "~/resource-authoring/fx/withEditorResourceUploadsFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
 const createFilesystemProbeFn = () => {
 	const native = Effect.runSync(FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)));
-	const handles: FileSystem.File[] = [];
+	const handles: Array<{
+		closed: boolean;
+	}> = [];
 	const roots: string[] = [];
-	const handleStatesAtCleanup: unknown[] = [];
+	const handleStatesAtCleanup: boolean[][] = [];
 	const fileSystem = FileSystem.make({
 		...native,
 		open: (...args) =>
-			native.open(...args).pipe(Effect.tap((file) => Effect.sync(() => handles.push(file)))),
+			Effect.gen(function* () {
+				const handle = {
+					closed: false,
+				};
+				// Register first: the actual Node close finalizer completes before this observer.
+				yield* Effect.addFinalizer(() =>
+					Effect.sync(() => {
+						handle.closed = true;
+					}),
+				);
+				const file = yield* native.open(...args);
+				handles.push(handle);
+				return file;
+			}),
 		makeTempDirectoryScoped: (options) =>
 			Effect.acquireRelease(
 				native
@@ -22,11 +37,7 @@ const createFilesystemProbeFn = () => {
 					.pipe(Effect.tap((root) => Effect.sync(() => roots.push(root)))),
 				(root) =>
 					Effect.gen(function* () {
-						// The real descriptor must be closed before native temporary-directory removal starts.
-						const states = yield* Effect.forEach(handles, (file) =>
-							Effect.result(file.stat),
-						);
-						handleStatesAtCleanup.push(states);
+						handleStatesAtCleanup.push(handles.map(({ closed }) => closed));
 						yield* native.remove(root, {
 							recursive: true,
 						});
@@ -94,7 +105,11 @@ it("closes native file handles before removing staging and releasing the transfe
 		const root = probe.roots[0];
 		if (root === undefined) throw new Error("Upload staging has not started.");
 		expect((await readFile(join(root, "track.ogg"))).length).toBeGreaterThan(0);
-		expect(probe.handles).toHaveLength(1);
+		expect(probe.handles).toEqual([
+			{
+				closed: false,
+			},
+		]);
 	});
 	source.failFn();
 	expect(await uploading).toMatchObject({
@@ -102,18 +117,9 @@ it("closes native file handles before removing staging and releasing the transfe
 		message: "The resource upload could not be read.",
 	});
 	expect(consumeFn).not.toHaveBeenCalled();
-	expect(probe.handleStatesAtCleanup).toMatchObject([
+	expect(probe.handleStatesAtCleanup).toEqual([
 		[
-			{
-				_tag: "Failure",
-				failure: {
-					reason: {
-						cause: {
-							code: "EBADF",
-						},
-					},
-				},
-			},
+			true,
 		],
 	]);
 	await expect(stat(probe.roots[0]!)).rejects.toMatchObject({
@@ -144,21 +150,19 @@ it("joins native file closure before scoped staging removal and permit release o
 		const root = probe.roots[0];
 		if (root === undefined) throw new Error("Upload staging has not started.");
 		expect((await readFile(join(root, "track.ogg"))).length).toBeGreaterThan(0);
-		expect(probe.handles).toHaveLength(1);
-	});
-	await Effect.runPromise(Fiber.interrupt(uploading));
-	expect(probe.handleStatesAtCleanup).toMatchObject([
-		[
+		expect(probe.handles).toEqual([
 			{
-				_tag: "Failure",
-				failure: {
-					reason: {
-						cause: {
-							code: "EBADF",
-						},
-					},
-				},
+				closed: false,
 			},
+		]);
+	});
+	const interrupted = await Effect.runPromise(
+		Fiber.interrupt(uploading).pipe(Effect.andThen(Fiber.await(uploading))),
+	);
+	expect(Exit.isFailure(interrupted) && Cause.hasInterruptsOnly(interrupted.cause)).toBe(true);
+	expect(probe.handleStatesAtCleanup).toEqual([
+		[
+			true,
 		],
 	]);
 	expect(consumeFn).not.toHaveBeenCalled();

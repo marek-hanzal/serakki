@@ -7,6 +7,11 @@ import { EditorMcpRequestSchema } from "~/authoring-mcp/schema/EditorMcpRequestS
 export const BackendEventSchema = z.discriminatedUnion("type", [
 	z
 		.object({
+			type: z.literal("session-replaced"),
+		})
+		.strict(),
+	z
+		.object({
 			type: z.literal("connected"),
 			generation: z.uuid(),
 		})

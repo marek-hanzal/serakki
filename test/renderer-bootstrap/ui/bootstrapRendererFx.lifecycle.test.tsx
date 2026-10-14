@@ -3,13 +3,15 @@
 import { Deferred, Effect, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
+import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 
 const mocks = vi.hoisted(() => ({
 	routerFx: vi.fn(),
+	renderFn: vi.fn(),
 }));
 vi.mock("react-dom/client", () => ({
 	createRoot: () => ({
-		render: vi.fn(),
+		render: mocks.renderFn,
 	}),
 }));
 vi.mock("~/translation/fx/bootstrapTranslationFx", () => ({
@@ -40,6 +42,8 @@ vi.mock("~/createSerakkiRouterFx", () => ({
 
 beforeEach(() => {
 	vi.resetModules();
+	mocks.renderFn.mockReset();
+	window.history.replaceState(null, "", "/");
 	document.body.innerHTML = '<div id="root"><a href="/">Drag</a></div>';
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
@@ -50,6 +54,116 @@ beforeEach(() => {
 			},
 		},
 	});
+});
+
+it("shows the terminal route before held retirement finishes and rejects late bootstrap publication", async () => {
+	const { RendererRuntime } = await import("~/application-runtime/service/RendererRuntime");
+	const { bootstrapRendererFx } = await import("~/renderer-bootstrap/ui/bootstrapRendererFx");
+	const { SessionReplacedView } = await import("~/application-shell/ui/SessionReplacedView");
+	const { GameEngineResourceFx } = await import("~/installed-game/service/GameEngineResourceFx");
+	const { createGameEngineResourceServiceFx } = await import(
+		"~/installed-game/fx/createGameEngineResourceServiceFx"
+	);
+	const events: string[] = [];
+	const retiring = Effect.runSync(Deferred.make<void>());
+	const started = Effect.runSync(Deferred.make<void>());
+	let releaseRouterFn: (() => void) | undefined;
+	const lateRouter = new Promise<void>((resolve) => {
+		releaseRouterFn = resolve;
+	});
+	let replaceFn: (() => void) | undefined;
+	const connection = {
+		baseUrl: "http://localhost/api",
+		clientId: "browser",
+		fetchFn: fetch,
+		readyFx: Effect.void,
+		subscribeFn: (listenerFn: (event: { readonly type: "session-replaced" }) => void) => {
+			replaceFn = () =>
+				listenerFn({
+					type: "session-replaced",
+				});
+			return () => {
+				replaceFn = undefined;
+			};
+		},
+	};
+	const gameLayer = Layer.effect(
+		GameEngineResourceFx,
+		createGameEngineResourceServiceFx({
+			createResourceFx: () =>
+				Effect.die("No Game acquisition belongs to this bootstrap proof."),
+			clearSaveFx: () => Effect.void,
+		}).pipe(
+			Effect.map((owner) => ({
+				...owner,
+				retireFx: Effect.sync(() => {
+					events.push("retire-intent");
+				}).pipe(Effect.andThen(Deferred.await(retiring)), Effect.andThen(owner.retireFx)),
+			})),
+		),
+	);
+	const hostLayer = Layer.effect(
+		EditorProjectHost,
+		Effect.acquireRelease(
+			Effect.succeed({
+				readServiceStatusFx: Effect.succeed({
+					type: "ready" as const,
+				}),
+			}),
+			() =>
+				Effect.sync(() => {
+					events.push("host-released");
+				}),
+		),
+	);
+	Effect.runSync(
+		RendererRuntime.installFx(
+			Layer.mergeAll(gameLayer, hostLayer, Layer.succeed(BackendConnection, connection)),
+		),
+	);
+	mocks.routerFx.mockReturnValue(
+		Deferred.succeed(started, undefined).pipe(
+			Effect.andThen(Effect.promise(() => lateRouter)),
+			Effect.andThen(Effect.die("Late bootstrap must stay interrupted.")),
+		),
+	);
+	mocks.renderFn.mockImplementation(() => {
+		events.push("terminal-render");
+	});
+	const bootstrap = RendererRuntime.runPromiseExit(
+		bootstrapRendererFx().pipe(Effect.provideService(Scope.Scope, RendererRuntime.scope)),
+	);
+	try {
+		await Effect.runPromise(Deferred.await(started));
+		replaceFn?.();
+		expect(events).toEqual([
+			"retire-intent",
+			"terminal-render",
+		]);
+		expect(window.location.pathname).toBe("/session-replaced");
+		expect(mocks.renderFn).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({
+				type: SessionReplacedView,
+			}),
+		);
+		replaceFn?.();
+		releaseRouterFn?.();
+		await bootstrap;
+		expect(mocks.renderFn).toHaveBeenCalledOnce();
+		expect(events).not.toContain("host-released");
+		Effect.runSync(Deferred.succeed(retiring, undefined));
+		await vi.waitFor(() => expect(events).toContain("host-released"));
+		expect(events).toEqual([
+			"retire-intent",
+			"terminal-render",
+			"host-released",
+		]);
+		expect(RendererRuntime.scope.state._tag).toBe("Closed");
+	} finally {
+		releaseRouterFn?.();
+		Effect.runSync(Deferred.succeed(retiring, undefined));
+		await RendererRuntime.dispose();
+	}
 });
 
 it.each([
@@ -83,6 +197,16 @@ it.each([
 				EditorProjectHost,
 				Effect.acquireRelease(Effect.succeed(host), () =>
 					Effect.sync(() => events.push("host-released")),
+				),
+			).pipe(
+				Layer.provideMerge(
+					Layer.succeed(BackendConnection, {
+						baseUrl: "http://localhost/api",
+						clientId: "browser",
+						fetchFn: fetch,
+						readyFx: Effect.void,
+						subscribeFn: () => () => {},
+					}),
 				),
 			),
 		),

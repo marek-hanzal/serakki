@@ -1,8 +1,9 @@
 import { createHttpEditorMcpRequestTransportFx } from "~/authoring-mcp/fx/createHttpEditorMcpRequestTransportFx";
 import { RegistryContext } from "@effect/atom-react";
 import { RouterProvider } from "@tanstack/react-router";
-import { Cause, Effect, Exit, Scope } from "effect";
+import { Cause, Deferred, Effect, Exit, Option, Scope } from "effect";
 import { StrictMode } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 
 import { createClientEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createClientEditorMcpRequestBridgeFx";
@@ -18,8 +19,11 @@ import { bootstrapRendererControlledCloseFx } from "~/application-runtime/fx/boo
 import { installRendererNativeDragGuardFx } from "~/application-runtime/fx/installRendererNativeDragGuardFx";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { AccentDataset } from "~/application-settings/ui/AccentDataset";
 import { GraphicsUnavailablePage } from "~/application-shell/ui/GraphicsUnavailablePage";
+import { SessionReplacedView } from "~/application-shell/ui/SessionReplacedView";
 import { renderRendererFx } from "~/application-shell/ui/renderRendererFx";
 import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
 import { bootstrapLauncherFx } from "~/launcher/fx/bootstrapLauncherFx";
@@ -58,10 +62,42 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 		const root = yield* Effect.sync(() => createRoot(rootElement));
 		// All bootstrap producers retire together before the host, including failed partial admission.
 		const bootstrapScope = yield* Scope.fork(yield* Scope.Scope);
+		const connection = yield* BackendConnection;
+		const gameOwner = yield* Effect.serviceOption(GameEngineResourceFx);
+		const replaced = yield* Deferred.make<void>();
+		let current = true;
+		const onSessionReplacedFn = () => {
+			if (!current) return;
+			current = false;
+			const retirement = Effect.runPromise(
+				Option.isSome(gameOwner) ? gameOwner.value.retireFx : Effect.void,
+			);
+			window.history.replaceState(null, "", "/session-replaced");
+			flushSync(() => root.render(<SessionReplacedView onCloseFn={onCloseFn} />));
+			Effect.runSync(Deferred.succeed(replaced, undefined));
+			// Retirement marks the owner before unmount; disposal joins cleanup outside its ManagedRuntime fiber.
+			void retirement
+				.then(async () => {
+					await Effect.runPromise(Scope.close(bootstrapScope, Exit.void));
+					await RendererRuntime.dispose();
+				})
+				.catch((cause) =>
+					console.error("Serakki could not retire its replaced session.", cause),
+				);
+		};
+		yield* Effect.acquireRelease(
+			Effect.sync(() =>
+				connection.subscribeFn((event) => {
+					if (event.type === "session-replaced") onSessionReplacedFn();
+				}),
+			),
+			(unsubscribeFn) => Effect.sync(unsubscribeFn),
+		);
 
 		yield* renderRendererFx({
 			onCloseFn,
 			root,
+			isCurrentFn: () => current,
 			viewFx: Effect.gen(function* () {
 				const translation = yield* bootstrapTranslationFx({
 					readPreferredLanguagesFn:
@@ -146,6 +182,7 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 			}).pipe(
 				Effect.provideService(Scope.Scope, bootstrapScope),
 				Effect.onError((cause) => Scope.close(bootstrapScope, Exit.failCause(cause))),
+				Effect.raceFirst(Deferred.await(replaced).pipe(Effect.as(null))),
 			),
 		}).pipe(Effect.onError((cause) => Scope.close(bootstrapScope, Exit.failCause(cause))));
 	}).pipe(

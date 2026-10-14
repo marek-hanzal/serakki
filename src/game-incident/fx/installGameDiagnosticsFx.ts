@@ -99,7 +99,9 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 			startedAt,
 		},
 	} satisfies DiagnosticRecord;
-	yield* writeRecordFx(sessionStartedRecord);
+	yield* writeRecordFx(sessionStartedRecord, {
+		flush: true,
+	});
 
 	const tick = session.readFn(TickFx);
 	const unsubscribePerformanceFn = Exit.isSuccess(tick)
@@ -231,7 +233,11 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 				lastCommitted: lastCommitted.value,
 				lastCommittedTruncated: lastCommitted.truncated,
 			});
-			runRendererEffectFn(writeRecordFx(fatalRecord));
+			runRendererEffectFn(
+				writeRecordFx(fatalRecord, {
+					flush: true,
+				}),
+			);
 			// Board sessions have project identity and logs, but no installed game to capture.
 			if (!("directory" in props)) return;
 			const { directory } = props;

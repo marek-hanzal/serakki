@@ -22,7 +22,7 @@ interface Props<Error = unknown> {
  * layer only converts the latest committed snapshot into persisted state.
  */
 export const RuntimeSaveLayerFx = <Error>({
-	intervalMs = 250,
+	intervalMs = 300_000,
 	isEnabledFn = () => true,
 	onFatalErrorFn = () => undefined,
 	saveFx,

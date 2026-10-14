@@ -128,6 +128,10 @@ export const createHarness = (
 	);
 
 	return {
+		retire: () =>
+			runtime.runPromise(
+				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.retireFx)),
+			),
 		prepareEditorHandoff: () =>
 			runtime.runPromise(
 				GameEngineResourceFx.pipe(

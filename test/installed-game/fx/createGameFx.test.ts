@@ -672,8 +672,8 @@ describe("createGameFx", () => {
 				);
 				yield* Effect.gen(function* () {
 					yield* Deferred.await(startEntered);
-					// Use the production autosave interval; only identity acquisition is suspended.
-					yield* TestClock.adjust(500);
+					// Cross two production autosave windows while identity acquisition remains suspended.
+					yield* TestClock.adjust("10 minutes");
 					expect(writeFx).not.toHaveBeenCalled();
 					expect(storages.readSaved()).toBeNull();
 				}).pipe(Effect.ensuring(Fiber.interrupt(fiber)));
@@ -691,7 +691,7 @@ describe("createGameFx", () => {
 					expect(reopened.getSnapshotFn().templateUidBySpace).toEqual({
 						0: "initial",
 					});
-					yield* TestClock.adjust(250);
+					yield* TestClock.adjust("5 minutes");
 					const bytes = storages.readSaved();
 					expect(bytes).not.toBeNull();
 					if (bytes === null) throw new Error("Expected initialized autosave bytes.");

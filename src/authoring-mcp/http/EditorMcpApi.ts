@@ -23,6 +23,7 @@ export namespace EditorMcpApi {
 			readonly runPromiseFn: <A, E>(operation: Effect.Effect<A, E, never>) => Promise<A>;
 			readonly mcpBackend: Backend;
 			readonly backendClient: BackendClient;
+			readonly isClientActiveFn: () => boolean;
 		};
 	}
 }
@@ -60,8 +61,24 @@ export const EditorMcpApi = new Hono<EditorMcpApi.Env>()
 				})
 				.strict(),
 		),
-		(c) => {
-			c.get("mcpBackend").setContextFn(c.get("backendClient"), c.req.valid("json").projectId);
+		async (c) => {
+			const accepted = await c.get("runPromiseFn")(
+				Effect.sync(() => {
+					if (!c.get("isClientActiveFn")()) return false;
+					c.get("mcpBackend").setContextFn(
+						c.get("backendClient"),
+						c.req.valid("json").projectId,
+					);
+					return true;
+				}),
+			);
+			if (!accepted)
+				return c.json(
+					{
+						error: "The backend connection changed. Reread current state before retrying.",
+					},
+					409,
+				);
 			return c.json(null);
 		},
 	)
@@ -75,10 +92,13 @@ export const EditorMcpApi = new Hono<EditorMcpApi.Env>()
 				})
 				.strict(),
 		),
-		(c) => {
-			c.get("mcpBackend").clearContextFn(
-				c.get("backendClient"),
-				c.req.valid("json").projectId,
+		async (c) => {
+			await c.get("runPromiseFn")(
+				Effect.sync(() =>
+					c
+						.get("mcpBackend")
+						.clearContextFn(c.get("backendClient"), c.req.valid("json").projectId),
+				),
 			);
 			return c.json(null);
 		},
@@ -94,8 +114,14 @@ export const EditorMcpApi = new Hono<EditorMcpApi.Env>()
 				})
 				.strict(),
 		),
-		(c) => {
-			c.get("mcpBackend").bridge.respondFn(c.get("backendClient"), c.req.valid("json"));
+		async (c) => {
+			await c.get("runPromiseFn")(
+				Effect.sync(() =>
+					c
+						.get("mcpBackend")
+						.bridge.respondFn(c.get("backendClient"), c.req.valid("json")),
+				),
+			);
 			return c.json(null);
 		},
 	);

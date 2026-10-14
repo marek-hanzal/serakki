@@ -20,7 +20,7 @@ import {
 import { executeEditorProjectRepositoryFx } from "~/project-authoring/fx/executeEditorProjectRepositoryFx";
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import { ProjectResourceReplacementSchema } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
+import { ProjectResourceMetadataReplacementSchema } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
@@ -91,7 +91,7 @@ const resourceMetadataSchema = resourceSchema.extend({
 	title: ResourceMetadataSchema.shape.title,
 });
 const replaceResourceSchema = resourceSchema.extend({
-	resource: ProjectResourceReplacementSchema,
+	resource: ProjectResourceMetadataReplacementSchema,
 });
 const configSchema = projectIdSchema.extend({
 	expectedRevision: revisionSchema,

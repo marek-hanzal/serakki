@@ -11,31 +11,37 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 
-it.effect("autosaves while an ordinary long-running job keeps the runtime changing", () => {
-	const saves: StateSchema.Type[] = [];
-	const core = GameSessionLayerFx({
-		config: prepareGameConfigFn(createJobTestConfig(2, 60_000)),
-	});
-	const save = RuntimeSaveLayerFx({
-		saveFx: (state) =>
-			Effect.sync(() => {
-				saves.push(state);
-			}),
-	}).pipe(Layer.provide(core));
-	return Effect.gen(function* () {
-		const owner = yield* prepareJobLineFx();
-		yield* startLineFx({
-			ownerItemId: owner.id,
-			lineUid: "line:forge:run",
+it.effect(
+	"waits five minutes before autosaving ongoing gameplay and saves the latest snapshot",
+	() => {
+		const saves: StateSchema.Type[] = [];
+		const core = GameSessionLayerFx({
+			config: prepareGameConfigFn(createJobTestConfig(2, 600_000)),
 		});
-		yield* TestClock.adjust(5_000);
-		expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(55_000);
-		const writesWhileRunning = saves.length;
-		yield* (yield* RuntimeSaveFx).discard;
-		expect(writesWhileRunning).toBeGreaterThan(0);
-		expect(saves.at(-1)?.jobs[0]?.remainingMs).toBeLessThanOrEqual(55_300);
-	}).pipe(Effect.provide(Layer.merge(core, save)));
-});
+		const save = RuntimeSaveLayerFx({
+			saveFx: (state) =>
+				Effect.sync(() => {
+					saves.push(state);
+				}),
+		}).pipe(Layer.provide(core));
+		return Effect.gen(function* () {
+			const owner = yield* prepareJobLineFx();
+			yield* startLineFx({
+				ownerItemId: owner.id,
+				lineUid: "line:forge:run",
+			});
+			yield* TestClock.adjust(299_000);
+			expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(301_000);
+			expect(saves).toEqual([]);
+			yield* TestClock.adjust(1_000);
+			expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(300_000);
+			const writesWhileRunning = saves.length;
+			yield* (yield* RuntimeSaveFx).discard;
+			expect(writesWhileRunning).toBe(1);
+			expect(saves.at(-1)?.jobs[0]?.remainingMs).toBeLessThanOrEqual(300_100);
+		}).pipe(Effect.provide(Layer.merge(core, save)));
+	},
+);
 
 it.effect(
 	"coalesces Tick changes during a slow autosave and then saves the latest snapshot",
@@ -48,6 +54,7 @@ it.effect(
 			const releaseFirstWrite = yield* Deferred.make<void>();
 			let writes = 0;
 			const save = RuntimeSaveLayerFx({
+				intervalMs: 250,
 				saveFx: (state) =>
 					Effect.gen(function* () {
 						writes += 1;

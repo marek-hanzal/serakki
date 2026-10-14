@@ -20,6 +20,22 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 	let generation: string | undefined;
 	let connected = false;
 	let closed = false;
+	let replaced = false;
+	let source: EventSource | undefined;
+	const replacedError = new Error("This application session was replaced.");
+	const replaceSessionFn = () => {
+		if (closed) return;
+		replaced = true;
+		closed = true;
+		generation = undefined;
+		source?.close();
+		Effect.runSync(Deferred.fail(ready, replacedError));
+		for (const listenerFn of listeners)
+			listenerFn({
+				type: "session-replaced",
+			});
+		listeners.clear();
+	};
 	const requestFn: typeof fetch = async (input, init) => {
 		if (closed) throw new Error("The backend connection is closed.");
 		const sentGeneration = generation;
@@ -32,6 +48,10 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 			headers,
 			credentials: "include",
 		});
+		if (response.status === 410) {
+			replaceSessionFn();
+			throw replacedError;
+		}
 		const url = input instanceof Request ? input.url : String(input);
 		if (url === `${baseUrl}/events`) return response;
 		// Data responses are finite JSON or opaque save bytes. Media and SSE keep their own streaming path.
@@ -56,13 +76,22 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 		);
 	};
 	if (bindClientFn !== undefined) yield* Effect.tryPromise(() => bindClientFn(clientId));
+	// Opening belongs to this renderer UUID once; an SSE retry can only resume that same owner.
+	yield* Effect.tryPromise(async () => {
+		const response = await requestFn(`${baseUrl}/client/open`, {
+			method: "POST",
+		});
+		if (!response.ok) throw new Error("The backend session could not be opened.");
+	});
 	yield* Effect.acquireRelease(
 		Effect.sync(() => {
-			const source = new EventSource(`${baseUrl}/events`, {
+			const eventSource = new EventSource(`${baseUrl}/events`, {
 				fetch: requestFn,
 				withCredentials: true,
 			});
-			source.onmessage = (message) => {
+			source = eventSource;
+			eventSource.onmessage = (message) => {
+				if (closed) return;
 				let candidate: unknown;
 				try {
 					candidate = JSON.parse(message.data);
@@ -72,6 +101,10 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 				const parsed = BackendEventSchema.safeParse(candidate);
 				if (!parsed.success) return;
 				const event = parsed.data;
+				if (event.type === "session-replaced") {
+					replaceSessionFn();
+					return;
+				}
 				if (event.type === "connected") {
 					generation = event.generation;
 					Effect.runSync(Deferred.succeed(ready, undefined));
@@ -84,23 +117,31 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 				}
 				for (const listenerFn of listeners) listenerFn(event);
 			};
-			source.onerror = (error) => {
+			eventSource.onerror = (error) => {
+				if (closed) return;
+				if (error.code === 410) {
+					replaceSessionFn();
+					return;
+				}
+				generation = undefined;
 				for (const listenerFn of listeners)
 					listenerFn({
 						type: "disconnected",
 					});
-				if (source.readyState === EventSource.CLOSED)
+				if (eventSource.readyState === EventSource.CLOSED)
 					Effect.runSync(Deferred.fail(ready, error));
 			};
-			return source;
+			return eventSource;
 		}),
 		(source) =>
 			Effect.sync(() => {
-				void requestFn(`${baseUrl}/client/close`, {
-					method: "POST",
-					keepalive: true,
-				}).catch(() => undefined);
+				if (!closed)
+					void requestFn(`${baseUrl}/client/close`, {
+						method: "POST",
+						keepalive: true,
+					}).catch(() => undefined);
 				closed = true;
+				generation = undefined;
 				source.close();
 				listeners.clear();
 			}),
@@ -109,8 +150,16 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 		baseUrl,
 		clientId,
 		fetchFn: requestFn,
-		readyFx: Deferred.await(ready),
+		readyFx: Effect.suspend(() =>
+			replaced ? Effect.fail(replacedError) : Deferred.await(ready),
+		),
 		subscribeFn: (listenerFn) => {
+			if (replaced) {
+				listenerFn({
+					type: "session-replaced",
+				});
+				return () => {};
+			}
 			listeners.add(listenerFn);
 			return () => listeners.delete(listenerFn);
 		},

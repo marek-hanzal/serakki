@@ -60,6 +60,9 @@ export const createApplicationApiFx = Effect.fn("createApplicationApiFx")(functi
 	for (const path of [
 		"/api/mcp",
 		"/api/mcp/status",
+		"/api/artworks/:id/preview",
+		"/api/artworks/atlas",
+		"/api/board/screenshots/:image{[A-Za-z0-9_-]{32}\\.png}",
 		"/api/oauth/*",
 		"/.well-known/*",
 	])
@@ -74,6 +77,28 @@ export const createApplicationApiFx = Effect.fn("createApplicationApiFx")(functi
 					500,
 				),
 	);
+	const replacedFn = () =>
+		new HTTPException(410, {
+			res: Response.json(
+				{
+					error: "This application session was replaced.",
+				},
+				{
+					status: 410,
+				},
+			),
+		});
+	const releaseFx = (id: string) =>
+		Effect.tryPromise({
+			try: () => releaseClientFn(id),
+			catch: (cause) => cause,
+		});
+	api.post("/api/client/open", async (c) => {
+		const id = z.uuid().safeParse(c.req.header("x-serakki-client"));
+		if (!id.success) return c.text("Invalid client identity", 400);
+		await runPromiseFn(clients.openFx(id.data, releaseFx));
+		return c.json(null);
+	});
 	api.use("/api/*", async (c, next) => {
 		c.set("runPromiseFn", runPromiseFn);
 		c.set("appearancePreferences", preferences.appearancePreferences);
@@ -95,6 +120,7 @@ export const createApplicationApiFx = Effect.fn("createApplicationApiFx")(functi
 			return next();
 		const id = c.req.header("x-serakki-client");
 		const generation = c.req.header("x-serakki-generation");
+		if (id !== undefined && !clients.isActiveFn(id)) throw replacedFn();
 		const client =
 			id === undefined || generation === undefined
 				? undefined
@@ -106,12 +132,33 @@ export const createApplicationApiFx = Effect.fn("createApplicationApiFx")(functi
 		c.set("clientId", client.id);
 		c.set("clientGeneration", client.generation);
 		c.set("backendClient", client);
-		c.set("isClientActiveFn", () => clients.readFn(client.id) === client);
+		c.set(
+			"isClientActiveFn",
+			() => clients.isActiveFn(client.id) && clients.readFn(client.id) === client,
+		);
+		const runClientPromiseFn = async <A, E>(
+			operation: Effect.Effect<A, E, FileSystem.FileSystem | Path.Path>,
+		) => {
+			const result = await runPromiseFn(clients.withActiveFx(client, operation));
+			if (result.type === "replaced") throw replacedFn();
+			if (result.type === "reconnected")
+				throw new HTTPException(409, {
+					message:
+						"The backend connection changed. Reread current state before retrying.",
+				});
+			return result.value;
+		};
+		c.set("runPromiseFn", runClientPromiseFn);
+		c.set("projectBackend", {
+			...projectBackend,
+			runPromiseFn: runClientPromiseFn,
+		});
 		return next();
 	});
 	api.get("/api/events", (c) => {
 		const id = z.uuid().safeParse(c.req.header("x-serakki-client"));
 		if (!id.success) return c.text("Invalid client identity", 400);
+		if (!clients.isActiveFn(id.data)) throw replacedFn();
 		const client = clients.connectFn(id.data);
 		return streamSSE(
 			c,
@@ -129,6 +176,7 @@ export const createApplicationApiFx = Effect.fn("createApplicationApiFx")(functi
 						await stream.writeSSE({
 							data: JSON.stringify(event),
 						});
+						if (event.type === "session-replaced") break;
 					}
 				} finally {
 					clients.disconnectFn(client);
@@ -140,11 +188,9 @@ export const createApplicationApiFx = Effect.fn("createApplicationApiFx")(functi
 	api.post("/api/client/close", async (c) => {
 		const id = z.uuid().safeParse(c.req.header("x-serakki-client"));
 		if (!id.success) return c.text("Invalid client identity", 400);
-		const client = clients.readFn(id.data);
-		if (client !== undefined && client.generation !== c.req.header("x-serakki-generation"))
-			return c.json(null);
-		if (client !== undefined) clients.disconnectFn(client);
-		await releaseClientFn(id.data);
+		await runPromiseFn(
+			clients.closeActiveFx(id.data, c.req.header("x-serakki-generation"), releaseFx),
+		);
 		return c.json(null);
 	});
 	api.route("/api/projects", ProjectApi);

@@ -133,6 +133,53 @@ describe("ProjectApi", () => {
 		});
 		expect(fixture.backend.notifyProjectChangedFn).not.toHaveBeenCalled();
 	});
+	it("rejects native file paths before replacement while admitting metadata through the same JSON route", async () => {
+		const fixture = createProjectApiFixtureFn();
+		const request = {
+			projectId: "project-one",
+			expectedRevision: 3,
+			resourceUid: "image-one",
+			resource: {
+				uid: "image-one",
+				type: "image",
+				title: "Updated",
+			},
+		};
+		const rejected = await fixture.app.request("/api/projects/resources/replace", {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+			},
+			body: JSON.stringify({
+				...request,
+				resource: {
+					...request.resource,
+					path: "/private/source.png",
+					size: 3,
+				},
+			}),
+		});
+		expect(await rejected.json()).toMatchObject({
+			type: "failure",
+			error: {
+				operation: "replace-resource",
+				message: "The editor project request is invalid.",
+			},
+		});
+		expect(fixture.repository.replaceResourceFx).not.toHaveBeenCalled();
+		expect(fixture.backend.notifyProjectChangedFn).not.toHaveBeenCalled();
+		const accepted = await fixture.app.request("/api/projects/resources/replace", {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+			},
+			body: JSON.stringify(request),
+		});
+		expect(await accepted.json()).toMatchObject({
+			type: "success",
+		});
+		expect(fixture.repository.replaceResourceFx).toHaveBeenCalledExactlyOnceWith(request);
+	});
 	it("rejects malformed project and commit publications as typed HTTP failures", async () => {
 		const fixture = createProjectApiFixtureFn();
 		const connection = {

@@ -1,4 +1,4 @@
-import type { Queue } from "effect";
+import type { Effect, Queue } from "effect";
 import type { BackendEventSchema } from "~/application-backend/schema/BackendEventSchema";
 
 /** Object identity is the generation boundary for commands sent to a live client. */
@@ -9,11 +9,40 @@ export interface BackendClient {
 	readonly sendFn: (event: BackendEventSchema.Type) => boolean;
 }
 
+/** Activation waits for admitted operations; reconnect never changes the active app identity. */
 export interface BackendClients {
+	readonly isActiveFn: (id: string) => boolean;
+	readonly openFx: <E, R>(
+		id: string,
+		releasePreviousFx: (id: string) => Effect.Effect<void, E, R>,
+	) => Effect.Effect<void, E, R>;
+	readonly closeActiveFx: <E, R>(
+		id: string,
+		generation: string | undefined,
+		releaseFx: (id: string) => Effect.Effect<void, E, R>,
+	) => Effect.Effect<void, E, R>;
+	readonly withActiveFx: <A, E, R>(
+		client: BackendClient,
+		operation: Effect.Effect<A, E, R>,
+	) => Effect.Effect<BackendClients.Admission<A>, E, R>;
 	readonly connectFn: (id: string) => BackendClient;
 	readonly disconnectFn: (client: BackendClient) => void;
 	readonly readFn: (id: string, generation?: string) => BackendClient | undefined;
 	readonly broadcastFn: (event: BackendEventSchema.Type, excludeClient?: BackendClient) => void;
 	readonly subscribeDisconnectFn: (listenerFn: (client: BackendClient) => void) => () => void;
 	readonly closeFn: () => void;
+}
+
+export namespace BackendClients {
+	export type Admission<A> =
+		| {
+				readonly type: "accepted";
+				readonly value: A;
+		  }
+		| {
+				readonly type: "replaced";
+		  }
+		| {
+				readonly type: "reconnected";
+		  };
 }

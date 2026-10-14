@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from "./@routes/__root"
 import { Route as IndexRouteImport } from "./@routes/index"
 import { Route as LauncherRouteImport } from "./@routes/_launcher"
 import { Route as EditorRouteImport } from "./@routes/editor"
+import { Route as SessionReplacedRouteImport } from "./@routes/session-replaced"
 import { Route as DotwellKnownSplatRouteImport } from "./@routes/[.]well-known/$"
 import { Route as LauncherAboutRouteImport } from "./@routes/_launcher/about"
 import { Route as LauncherGamesRouteImport } from "./@routes/_launcher/games"
@@ -111,6 +112,11 @@ const LauncherRoute = LauncherRouteImport.update({
 const EditorRoute = EditorRouteImport.update({
   id: "/editor",
   path: "/editor",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SessionReplacedRoute = SessionReplacedRouteImport.update({
+  id: "/session-replaced",
+  path: "/session-replaced",
   getParentRoute: () => rootRouteImport,
 } as any)
 const DotwellKnownSplatRoute = DotwellKnownSplatRouteImport.update({
@@ -596,6 +602,7 @@ const EditorProjectIdEditorItemsItemUidFormSectionIdRoute =
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
   "/editor": typeof EditorRouteWithChildren
+  "/session-replaced": typeof SessionReplacedRoute
   "/.well-known/$": typeof DotwellKnownSplatRoute
   "/about": typeof LauncherAboutRoute
   "/games": typeof LauncherGamesRoute
@@ -684,6 +691,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
+  "/session-replaced": typeof SessionReplacedRoute
   "/.well-known/$": typeof DotwellKnownSplatRoute
   "/about": typeof LauncherAboutRoute
   "/games": typeof LauncherGamesRoute
@@ -759,6 +767,7 @@ export interface FileRoutesById {
   "/": typeof IndexRoute
   "/_launcher": typeof LauncherRouteWithChildren
   "/editor": typeof EditorRouteWithChildren
+  "/session-replaced": typeof SessionReplacedRoute
   "/.well-known/$": typeof DotwellKnownSplatRoute
   "/_launcher/about": typeof LauncherAboutRoute
   "/_launcher/games": typeof LauncherGamesRoute
@@ -851,6 +860,7 @@ export interface FileRouteTypes {
   fullPaths:
     | "/"
     | "/editor"
+    | "/session-replaced"
     | "/.well-known/$"
     | "/about"
     | "/games"
@@ -939,6 +949,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/"
+    | "/session-replaced"
     | "/.well-known/$"
     | "/about"
     | "/games"
@@ -1013,6 +1024,7 @@ export interface FileRouteTypes {
     | "/"
     | "/_launcher"
     | "/editor"
+    | "/session-replaced"
     | "/.well-known/$"
     | "/_launcher/about"
     | "/_launcher/games"
@@ -1105,6 +1117,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LauncherRoute: typeof LauncherRouteWithChildren
   EditorRoute: typeof EditorRouteWithChildren
+  SessionReplacedRoute: typeof SessionReplacedRoute
   DotwellKnownSplatRoute: typeof DotwellKnownSplatRoute
   ActionDiscardFailedGameRoute: typeof ActionDiscardFailedGameRoute
   ActionRecoverGameSaveRoute: typeof ActionRecoverGameSaveRoute
@@ -1135,6 +1148,13 @@ declare module "@tanstack/react-router" {
       path: "/editor"
       fullPath: "/editor"
       preLoaderRoute: typeof EditorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/session-replaced": {
+      id: "/session-replaced"
+      path: "/session-replaced"
+      fullPath: "/session-replaced"
+      preLoaderRoute: typeof SessionReplacedRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/.well-known/$": {
@@ -2233,6 +2253,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LauncherRoute: LauncherRouteWithChildren,
   EditorRoute: EditorRouteWithChildren,
+  SessionReplacedRoute: SessionReplacedRoute,
   DotwellKnownSplatRoute: DotwellKnownSplatRoute,
   ActionDiscardFailedGameRoute: ActionDiscardFailedGameRoute,
   ActionRecoverGameSaveRoute: ActionRecoverGameSaveRoute,

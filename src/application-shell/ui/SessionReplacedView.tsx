@@ -1,0 +1,28 @@
+import { Button, PrimaryButton } from "~/ui/ui/Button";
+import { Canvas } from "~/ui/ui/Canvas";
+
+/** Remains usable after the replaced renderer's router and runtime have been disposed. */
+export const SessionReplacedView = ({ onCloseFn }: { readonly onCloseFn?: () => void }) => (
+	<Canvas>
+		<main
+			className="grid h-full place-items-center p-[var(--ak-viewport-padding)]"
+			data-ui="SessionReplacedPage"
+		>
+			<section className="grid w-full max-w-lg gap-4 rounded-2xl border border-border bg-surface p-[var(--ak-panel-padding)] text-center shadow-2xl">
+				<h1 className="text-xl font-semibold">Serakki's already running elsewhere.</h1>
+				<p className="text-sm text-muted">
+					This one's off duty. Carry on in the other window, or take over here.
+				</p>
+				<p className="text-sm text-muted">
+					Unsaved changes here are gone. Taking over stops the other window.
+				</p>
+				<PrimaryButton onClick={() => window.location.assign("/")}>
+					Continue here
+				</PrimaryButton>
+				{onCloseFn === undefined ? null : (
+					<Button onClick={onCloseFn}>Close Serakki</Button>
+				)}
+			</section>
+		</main>
+	</Canvas>
+);

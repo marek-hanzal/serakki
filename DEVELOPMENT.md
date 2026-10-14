@@ -65,6 +65,10 @@ bundled game is needed.
 frontend without an Electron window. Open the printed localhost address in a
 regular browser. Desktop and browser share projects, catalog, preferences and
 save/load behavior through the same HTTP/SSE client; native OS actions are omitted.
+Each backend admits one active application session. Opening another tab or native
+renderer replaces the previous session, which stops and discards unsaved changes.
+The retired renderer shows `/session-replaced`; opening or reloading that page
+does not claim ownership. Its Continue here action explicitly opens a new session.
 
 ```bash
 argc preview-macos --build --headless --port 32310

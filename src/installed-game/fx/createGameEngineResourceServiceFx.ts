@@ -140,6 +140,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				lastFinalized: undefined,
 			});
 			const leaseRecords = new WeakMap<GameEngineLease, LeaseRecord>();
+			let retired = false;
 
 			const withLifecycleLockFx = Effect.fn("GameEngineResourceFx.withLifecycleLockFx")(
 				<Result, Error, Requirements>(effect: Effect.Effect<Result, Error, Requirements>) =>
@@ -147,6 +148,12 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 			);
 
 			const { clearSaveFx, createResourceFx } = dependencies;
+			const disposeForReleaseFx = Effect.fn("GameEngineResourceFx.disposeForReleaseFx")(
+				(resource: InstalledGameEngineResource) =>
+					Effect.suspend(() =>
+						retired ? resource.game.disposeWithoutSaveFx : resource.game.disposeFx,
+					),
+			);
 
 			const completeFinalizationFx = Effect.fn(
 				"GameEngineFinalizationFx.completeFinalizationFx",
@@ -217,6 +224,12 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 							withLifecycleLockFx(
 								// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Finalization admission resolves exact lifecycle ownership under one lock before publishing its completion fiber.
 								Effect.gen(function* () {
+									if (retired && operation !== "release") {
+										return {
+											_tag: "Failure" as const,
+											cause: new Error("The renderer Game owner is retired."),
+										};
+									}
 									const state = yield* Ref.get(stateRef);
 									if (state._tag === "Idle") {
 										return state.lastFinalized === resource &&
@@ -325,7 +338,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				finalizeFx(
 					resource,
 					"release",
-					Effect.suspend(() => resource.game.disposeFx),
+					disposeForReleaseFx(resource),
 					allowAlreadyFinalized,
 				),
 			);
@@ -684,6 +697,12 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 						withLifecycleLockFx(
 							// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Lease admission checks lifecycle variants and package identity under one lock before it creates or joins the acquisition owner.
 							Effect.gen(function* () {
+								if (retired) {
+									return {
+										_tag: "Failure" as const,
+										cause: new Error("The renderer Game owner is retired."),
+									};
+								}
 								const state = yield* Ref.get(stateRef);
 								if (state._tag === "OwnershipFailed") {
 									return {
@@ -718,13 +737,13 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 										waitFx: Deferred.await(state.cancellation.completion),
 									};
 								}
+								// biome-ignore lint/plugin/review-if-heavy-block: Independent retirement, identity and transition guards admit wait, reuse or replacement under the same lock; nesting a variant match would obscure the shared acquisition tail.
 								if (state._tag === "RecoveringFailedSave") {
 									return {
 										_tag: "Wait" as const,
 										waitFx: Deferred.await(state.recovery.completion),
 									};
 								}
-								// biome-ignore lint/plugin/review-if-heavy-block: These lifecycle guards choose wait, reuse, replacement, or new ownership while the same lock protects every state transition.
 								if (
 									(state._tag === "Acquiring" || state._tag === "Provisional") &&
 									state.owner.packageId !== packageId
@@ -886,6 +905,10 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 			)((lease) =>
 				withLifecycleLockFx(
 					Effect.gen(function* () {
+						if (retired)
+							return yield* Effect.fail(
+								new Error("The renderer Game owner is retired."),
+							);
 						const record = leaseRecords.get(lease);
 						if (record === undefined) {
 							return yield* Effect.fail(new Error("Unknown Game Engine lease."));
@@ -993,6 +1016,12 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 					Effect.uninterruptibleMask((restoreFx) =>
 						withLifecycleLockFx(
 							Effect.gen(function* () {
+								if (retired) {
+									return {
+										_tag: "Failure" as const,
+										cause: new Error("The renderer Game owner is retired."),
+									};
+								}
 								const state = yield* Ref.get(stateRef);
 								if (state._tag === "OwnershipFailed") {
 									return {
@@ -1033,6 +1062,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 										),
 									} as const;
 								}
+								// biome-ignore lint/plugin/review-if-heavy-block: Retirement, state, failure kind and exact package identity are sequential admission checks, not interchangeable decision variants.
 								if (
 									state.packageId !== packageId ||
 									failure.value.saveKey.packageId !== packageId
@@ -1098,6 +1128,10 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				Effect.suspend(() =>
 					withLifecycleLockFx(
 						Effect.gen(function* () {
+							if (retired)
+								return {
+									_tag: "None",
+								} as const;
 							const state = yield* Ref.get(stateRef);
 							return yield* match(state)
 								.returnType<
@@ -1213,6 +1247,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 											Effect.flatMap((resource) =>
 												withLifecycleLockFx(
 													Effect.gen(function* () {
+														if (retired) return null;
 														const state = yield* Ref.get(stateRef);
 														if (
 															state._tag === "Provisional" &&
@@ -1257,114 +1292,159 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				),
 			)();
 
-			const shutdownFx = Effect.fn("GameEngineResourceFx.shutdownFx")(() =>
-				Effect.suspend(() =>
-					withLifecycleLockFx(
-						Effect.gen(function* () {
-							const state = yield* Ref.get(stateRef);
-							return match(state)
-								.with(
-									{
-										_tag: "Acquiring",
-									},
-									{
-										_tag: "Provisional",
-									},
-									(state) => ({
-										_tag: "Cancel" as const,
-										owner: state.owner,
-									}),
-								)
-								.with(
-									{
-										_tag: "Cancelling",
-									},
-									(state) => ({
-										_tag: "Wait" as const,
-										waitFx: Deferred.await(state.cancellation.completion),
-									}),
-								)
-								.with(
-									{
-										_tag: "Active",
-									},
-									(state) => ({
-										_tag: "Release" as const,
-										resource: state.resource,
-									}),
-								)
-								.with(
-									{
-										_tag: "Finalizing",
-									},
-									(state) => ({
-										_tag: "Wait" as const,
-										waitFx: Deferred.await(state.finalization.completion),
-									}),
-								)
-								.with(
-									{
-										_tag: "RecoveringFailedSave",
-									},
-									(state) => ({
-										_tag: "Wait" as const,
-										waitFx: Deferred.await(state.recovery.completion),
-									}),
-								)
-								.with(
-									{
-										_tag: "Idle",
-									},
-									{
-										_tag: "BootstrapFailed",
-									},
-									{
-										_tag: "OwnershipFailed",
-									},
-									() => ({
-										_tag: "Done" as const,
-									}),
-								)
-								.exhaustive();
-						}),
-					).pipe(
-						Effect.flatMap((decision) => {
-							return match(decision)
-								.with(
-									{
-										_tag: "Cancel",
-									},
-									(decision) => beginCancellationFx(decision.owner, true),
-								)
-								.with(
-									{
-										_tag: "Wait",
-									},
-									(decision) => decision.waitFx,
-								)
-								.with(
-									{
-										_tag: "Release",
-									},
-									(decision) =>
-										finalizeFx(
-											decision.resource,
-											"release",
-											Effect.suspend(() => decision.resource.game.disposeFx),
-											true,
-										),
-								)
-								.with(
-									{
-										_tag: "Done",
-									},
-									() => Effect.void,
-								)
-								.exhaustive();
-						}),
-						Effect.catchCause(() => Effect.void),
+			const shutdownFx = Effect.fn("GameEngineResourceFx.shutdownFx")(
+				(): Effect.Effect<void> =>
+					Effect.suspend(() =>
+						withLifecycleLockFx(
+							Effect.gen(function* () {
+								const state = yield* Ref.get(stateRef);
+								return match(state)
+									.with(
+										{
+											_tag: "Acquiring",
+										},
+										{
+											_tag: "Provisional",
+										},
+										(state) => ({
+											_tag: "Cancel" as const,
+											owner: state.owner,
+										}),
+									)
+									.with(
+										{
+											_tag: "Cancelling",
+										},
+										(state) => ({
+											_tag: "Wait" as const,
+											waitFx: Deferred.await(state.cancellation.completion),
+										}),
+									)
+									.with(
+										{
+											_tag: "Active",
+										},
+										(state) => ({
+											_tag: "Release" as const,
+											resource: state.resource,
+										}),
+									)
+									.with(
+										{
+											_tag: "Finalizing",
+										},
+										(state) => ({
+											_tag: "Wait" as const,
+											waitFx: Deferred.await(state.finalization.completion),
+										}),
+									)
+									.with(
+										{
+											_tag: "RecoveringFailedSave",
+										},
+										(state) => ({
+											_tag: "Wait" as const,
+											waitFx: Deferred.await(state.recovery.completion),
+										}),
+									)
+									.with(
+										{
+											_tag: "Idle",
+										},
+										{
+											_tag: "BootstrapFailed",
+										},
+										() => ({
+											_tag: "Done" as const,
+										}),
+									)
+									.with(
+										{
+											_tag: "OwnershipFailed",
+										},
+										(state) =>
+											retired && state.finalization !== undefined
+												? {
+														_tag: "Discard" as const,
+														resource: state.finalization.resource,
+													}
+												: {
+														_tag: "Done" as const,
+													},
+									)
+									.exhaustive();
+							}),
+						).pipe(
+							Effect.flatMap((decision) => {
+								return match(decision)
+									.with(
+										{
+											_tag: "Cancel",
+										},
+										(decision) => beginCancellationFx(decision.owner, true),
+									)
+									.with(
+										{
+											_tag: "Wait",
+										},
+										(decision) =>
+											Effect.exit(decision.waitFx).pipe(
+												Effect.andThen(
+													Effect.suspend(() =>
+														retired ? shutdownFx() : Effect.void,
+													),
+												),
+											),
+									)
+									.with(
+										{
+											_tag: "Release",
+										},
+										(decision) =>
+											finalizeFx(
+												decision.resource,
+												"release",
+												disposeForReleaseFx(decision.resource),
+												true,
+											).pipe(
+												Effect.exit,
+												Effect.andThen(
+													Effect.suspend(() =>
+														retired ? shutdownFx() : Effect.void,
+													),
+												),
+											),
+									)
+									.with(
+										{
+											_tag: "Discard",
+										},
+										(decision) =>
+											// A failed final save leaves a frozen child runtime alive; takeover must release it too.
+											Effect.exit(
+												decision.resource.game.disposeWithoutSaveFx,
+											).pipe(
+												Effect.andThen(
+													withLifecycleLockFx(
+														Ref.set(stateRef, {
+															_tag: "Idle",
+															lastFinalized: decision.resource,
+														}),
+													),
+												),
+											),
+									)
+									.with(
+										{
+											_tag: "Done",
+										},
+										() => Effect.void,
+									)
+									.exhaustive();
+							}),
+							Effect.catchCause(() => Effect.void),
+						),
 					),
-				),
 			);
 
 			const readCurrentFx = Effect.fn("GameEngineResourceFx.currentFx")(() =>
@@ -1473,13 +1553,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				"GameEngineResourceFx.closeFx",
 			)((resource) =>
 				Effect.exit(
-					finalizeFx(
-						resource,
-						"release",
-						Effect.suspend(() => resource.game.disposeFx),
-						true,
-						true,
-					),
+					finalizeFx(resource, "release", disposeForReleaseFx(resource), true, true),
 				).pipe(
 					Effect.flatMap(
 						(exit): Effect.Effect<GameEngineResourceFx.CloseResult, never, never> => {
@@ -1499,6 +1573,10 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 			);
 
 			const service = {
+				retireFx: Effect.sync(() => {
+					// Mark permanent retirement before React unmount, even while a lifecycle transition holds the lock.
+					retired = true;
+				}).pipe(Effect.andThen(shutdownFx()), Effect.uninterruptible),
 				currentFx: readCurrentFx(),
 				prepareEditorHandoffFx,
 				acquireLeaseFx,

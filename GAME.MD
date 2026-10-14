@@ -203,7 +203,7 @@ Without an eligible startable termination line, the owner is removed immediately
 
 Cancellation, removal, all placements, and all loss facts form one candidate Runtime and commit together with its events. No intermediate removal or partial placement is published. Unexpected failures abort the entire transition; they never become silent capacity loss.
 
-`job:aborted` identifies the canceled job, owner, line and cause; `item:discarded` identifies the owner, canonical item, existing runtime identity when applicable, quantity, source and reason. Every such committed fact is also retained in the `game.removal` diagnostics log, independently of the bounded on-screen history.
+`job:aborted` identifies the canceled job, owner, line and cause; `item:discarded` identifies the owner, canonical item, existing runtime identity when applicable, quantity, source and reason. Every such committed fact also emits a `game.removal` diagnostic independently of the bounded on-screen history. Renderer diagnostic delivery is batched and best effort; a full buffer drops its oldest records.
 
 ## Material ownership
 
@@ -365,7 +365,7 @@ Do not add queue reordering, wall-clock job timestamps, reverse reservation hist
 Production jobs never dim item artwork. Timed jobs project production progress; instant jobs preserve the item’s lifetime indicator without flashing a production state.
 
 
-Installed games keep Current, a separate Manual save, and independent 5-minute, 30-minute and 4-hour checkpoints. Current follows autosave and final save; explicit Game Menu Save writes only Manual. Checkpoint intervals use real elapsed time and persisted snapshot timestamps, unaffected by Speed up. Each missing checkpoint is initialized on the first successful Current save; only due checkpoints are replaced on later saves, including after restart or a long gap. These are refresh intervals, not exact historical ages.
+Installed games keep Current, a separate Manual save, and independent 5-minute, 30-minute and 4-hour checkpoints. Current autosaves changed gameplay every five minutes and flushes immediately on ordinary session finalization; explicit Game Menu Save writes only Manual immediately. Abrupt browser-tab closure may lose changes since the last successful save. Opening a new Game or Editor tab replaces the backend's previous application session; its unsaved progress is discarded without a final save. Checkpoint intervals use real elapsed time and persisted snapshot timestamps, unaffected by Speed up. Each missing checkpoint is initialized on the first successful Current save; only due checkpoints are replaced on later saves, including after restart or a long gap. These are refresh intervals, not exact historical ages.
 
 Game Menu Load lists every slot, including unavailable ones, with the relative age of each available save. Loading validates the selected save against the installed game's compatibility and runtime rules before discarding the live session. It restores the pinned selected snapshot as Current without first saving the abandoned world or rotating checkpoints. Normal startup still uses Current, with no silent fallback. Editor Board sessions remain ephemeral.
 

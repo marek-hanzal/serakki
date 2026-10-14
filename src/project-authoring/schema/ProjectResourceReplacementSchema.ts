@@ -4,24 +4,31 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
-const identitySchema = z
+export const ProjectResourceMetadataReplacementSchema = z
 	.object({
 		uid: IdSchema,
 		type: ResourceTypeSchema,
 		title: z.string().trim().min(1),
 	})
 	.strict();
+export type ProjectResourceMetadataReplacementSchema =
+	typeof ProjectResourceMetadataReplacementSchema;
+export namespace ProjectResourceMetadataReplacementSchema {
+	export type Type = z.infer<ProjectResourceMetadataReplacementSchema>;
+}
 
-export const ProjectResourceFileReplacementSchema = identitySchema.extend({
-	path: z.string().min(1),
-	size: NonNegativeIntegerSchema,
-});
+export const ProjectResourceFileReplacementSchema = ProjectResourceMetadataReplacementSchema.extend(
+	{
+		path: z.string().min(1),
+		size: NonNegativeIntegerSchema,
+	},
+);
 
 /** Metadata or native file-backed content replacement. */
 export const ProjectResourceReplacementSchema = z
 	.union([
 		ProjectResourceFileReplacementSchema,
-		identitySchema,
+		ProjectResourceMetadataReplacementSchema,
 	])
 	.meta({
 		id: "ProjectResourceReplacementSchema",

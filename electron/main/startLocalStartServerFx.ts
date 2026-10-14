@@ -130,6 +130,9 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 					pathname === "/api/health" ||
 					pathname === "/api/mcp" ||
 					pathname === "/api/mcp/status" ||
+					/^\/api\/artworks\/[^/]+\/preview$/u.test(pathname) ||
+					pathname === "/api/artworks/atlas" ||
+					/^\/api\/board\/screenshots\/[A-Za-z0-9_-]{32}\.png$/u.test(pathname) ||
 					pathname.startsWith("/api/oauth/");
 				const oauthMetadata =
 					/^\/\.well-known\/oauth-(?:authorization-server|protected-resource)(?:\/|$)/u.test(

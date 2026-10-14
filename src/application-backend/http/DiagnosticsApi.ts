@@ -3,8 +3,7 @@ import { Effect } from "effect";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
-import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecord";
-import { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecord";
+import { DiagnosticBatchSchema } from "~/application-diagnostics/schema/DiagnosticBatchSchema";
 import {
 	GameIncidentWriteSchema,
 	type GameIncidentWrite,
@@ -20,22 +19,23 @@ export interface DiagnosticsApiEnvironment {
 
 /** Files use multipart transport; their game snapshot and report text stay ordinary JSON. */
 export const DiagnosticsApi = new Hono<DiagnosticsApiEnvironment>()
-	.post("/diagnostics/record", zValidator("json", DiagnosticRecordSchema), async (context) => {
+	.post("/diagnostics/batch", zValidator("json", DiagnosticBatchSchema), async (context) => {
+		const diagnostics = context.get("diagnostics");
 		await context.get("runPromiseFn")(
-			context.get("diagnostics").writeFx(context.req.valid("json")),
+			Effect.forEach(
+				context.req.valid("json").records,
+				(entry) =>
+					entry.type === "application"
+						? diagnostics.writeApplicationFx(entry.record)
+						: diagnostics.writeFx(entry.record),
+				{
+					concurrency: 1,
+					discard: true,
+				},
+			),
 		);
 		return context.json(null);
 	})
-	.post(
-		"/diagnostics/application",
-		zValidator("json", ApplicationLogRecordSchema),
-		async (context) => {
-			await context.get("runPromiseFn")(
-				context.get("diagnostics").writeApplicationFx(context.req.valid("json")),
-			);
-			return context.json(null);
-		},
-	)
 	.post(
 		"/diagnostics/incident",
 		zValidator(

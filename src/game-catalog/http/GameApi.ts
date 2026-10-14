@@ -31,23 +31,23 @@ export const GameApi = new Hono<GameApiEnvironment>()
 		const games = context.get("games");
 		const clientId = context.get("clientId");
 		const files = await context.get("runPromiseFn")(
-			games.readFx(context.req.valid("json").packageId, clientId),
-		);
-		if (!context.get("isClientActiveFn")(clientId)) {
-			await context.get("runPromiseFn")(
-				games.releaseResourcesFx(
+			Effect.gen(function* () {
+				const loaded = yield* games.readFx(context.req.valid("json").packageId, clientId);
+				if (context.get("isClientActiveFn")(clientId)) return loaded;
+				yield* games.releaseResourcesFx(
 					clientId,
-					files.flatMap(({ resourceSessionId }) =>
+					loaded.flatMap(({ resourceSessionId }) =>
 						resourceSessionId === undefined
 							? []
 							: [
 									resourceSessionId,
 								],
 					),
-				),
-			);
+				);
+			}),
+		);
+		if (files === undefined)
 			throw new Error("The game resource consumer closed during acquisition.");
-		}
 		return context.json(files);
 	})
 	.post(
