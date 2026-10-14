@@ -339,6 +339,8 @@ describe("texture readiness", () => {
 					color: "#FFD48A",
 					scale: 1.5,
 					intensity: 0.6,
+					offsetX: 0,
+					offsetY: 0,
 					blend: "screen",
 				},
 			}),

@@ -459,6 +459,14 @@
 					"maximum": 3,
 					"description": "Effect canvas size relative to the full tile, independent of artwork.scale."
 				},
+				"offsetX": {
+					"type": "number",
+					"description": "Horizontal offset from the tile center, as a percentage of the full tile; positive moves right."
+				},
+				"offsetY": {
+					"type": "number",
+					"description": "Vertical offset from the tile center, as a percentage of the full tile; positive moves down."
+				},
 				"intensity": {
 					"type": "number",
 					"minimum": 0,
@@ -478,6 +486,8 @@
 				"artworkUid",
 				"color",
 				"scale",
+				"offsetX",
+				"offsetY",
 				"intensity",
 				"blend"
 			],

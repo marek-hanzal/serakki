@@ -15,6 +15,8 @@
 				"color": "#383142",
 				"scale": 1.35,
 				"intensity": 0.35,
+				"offsetX": 0,
+				"offsetY": 0,
 				"blend": "multiply"
 			}
 		},

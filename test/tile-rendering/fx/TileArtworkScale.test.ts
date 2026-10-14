@@ -42,6 +42,8 @@ it("keeps overflowing effects bound to visual pose and alpha while drawing above
 			color: "#FFD48A",
 			scale: 2,
 			intensity: 0.6,
+			offsetX: 15,
+			offsetY: -20,
 			blend: "screen" as const,
 		},
 	};
@@ -56,14 +58,24 @@ it("keeps overflowing effects bound to visual pose and alpha while drawing above
 	expect(sprite.parent).toBe(actor.currentVisual.container);
 	expect(sprite.parentRenderLayer).toBe(effectLayers.screen);
 	expect(sprite.width).toBe(200);
+	expect(sprite.position).toMatchObject({
+		x: 65,
+		y: 30,
+	});
+	updateFn(item, 200);
+	expect(sprite.position).toMatchObject({
+		x: 130,
+		y: 60,
+	});
+	updateFn(item, 100);
 	expect(actor.container.hitArea?.contains(101, 50)).toBe(false);
 	actor.container.position.set(40, 20);
 	actor.lifecycleLayer.scale.set(0.5);
 	actor.container.alpha = 0.5;
 	actor.currentVisual.container.alpha = 0.5;
 	expect(sprite.getGlobalPosition()).toMatchObject({
-		x: 90,
-		y: 70,
+		x: 97.5,
+		y: 60,
 	});
 	expect(sprite.getGlobalAlpha()).toBeCloseTo(0.15);
 	Effect.runSync(destroyTileActorFx(actor));
@@ -71,6 +83,65 @@ it("keeps overflowing effects bound to visual pose and alpha while drawing above
 	stage.destroy({
 		children: true,
 	});
+});
+
+it("crossfades an offset-only effect change and preserves both poses through resize", async () => {
+	const item = {
+		...createItemFn(0.5),
+		effect: {
+			sourceUrl: "resource:light",
+			color: "#FFD48A",
+			scale: 2,
+			offsetX: 0,
+			offsetY: 0,
+			intensity: 0.6,
+			blend: "screen" as const,
+		},
+	};
+	const completions: Array<() => void> = [];
+	const { actor, updateFn } = createHarnessFn(item, (completeFn) => completions.push(completeFn));
+	await vi.waitFor(() => expect(actor.currentVisual.textureState).toBe("ready"));
+	updateFn(item, 100);
+	for (const offsets of [
+		{
+			offsetX: -25,
+			offsetY: 0,
+		},
+		{
+			offsetX: -25,
+			offsetY: 30,
+		},
+	]) {
+		const outgoing = actor.currentVisual;
+		const outgoingPosition = {
+			x: outgoing.effectSprite?.x,
+			y: outgoing.effectSprite?.y,
+		};
+		const next = {
+			...item,
+			effect: {
+				...item.effect,
+				...offsets,
+			},
+		};
+		updateFn(next, 100);
+		await vi.waitFor(() => expect(actor.currentVisual).not.toBe(outgoing));
+		expect(outgoing.effectSprite?.position).toMatchObject(outgoingPosition);
+		expect(actor.currentVisual.effectSprite?.position).toMatchObject({
+			x: 50 + offsets.offsetX,
+			y: 50 + offsets.offsetY,
+		});
+		updateFn(next, 200);
+		expect(actor.currentVisual.effectSprite?.position).toMatchObject({
+			x: 100 + offsets.offsetX * 2,
+			y: 100 + offsets.offsetY * 2,
+		});
+		expect(outgoing.effectSprite?.x).toBe((outgoingPosition.x ?? 0) * 2);
+		expect(outgoing.effectSprite?.y).toBe((outgoingPosition.y ?? 0) * 2);
+		completions.shift()?.();
+		updateFn(next, 100);
+	}
+	Effect.runSync(destroyTileActorFx(actor));
 });
 
 it("retires an effect through artwork crossfade even when the base texture stays unchanged", async () => {
@@ -81,6 +152,8 @@ it("retires an effect through artwork crossfade even when the base texture stays
 			color: "#FFD48A",
 			scale: 1.5,
 			intensity: 0.6,
+			offsetX: 0,
+			offsetY: 0,
 			blend: "screen" as const,
 		},
 	};

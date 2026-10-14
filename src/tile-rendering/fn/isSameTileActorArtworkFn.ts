@@ -7,5 +7,7 @@ export const isSameTileActorArtworkFn = (left: TileActorVisual, right: TileActor
 	left.effect?.sourceUrl === right.effect?.sourceUrl &&
 	left.effect?.color === right.effect?.color &&
 	left.effect?.scale === right.effect?.scale &&
+	left.effect?.offsetX === right.effect?.offsetX &&
+	left.effect?.offsetY === right.effect?.offsetY &&
 	left.effect?.intensity === right.effect?.intensity &&
 	left.effect?.blend === right.effect?.blend;

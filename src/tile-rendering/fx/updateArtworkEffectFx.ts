@@ -15,7 +15,10 @@ export const updateArtworkEffectFx = Effect.fn("updateArtworkEffectFx")(
 	}) =>
 		Effect.sync(() => {
 			sprite.anchor.set(0.5);
-			sprite.position.set(size / 2, size / 2);
+			sprite.position.set(
+				size / 2 + (size * effect.offsetX) / 100,
+				size / 2 + (size * effect.offsetY) / 100,
+			);
 			sprite.width = size * effect.scale;
 			sprite.height = size * effect.scale;
 			sprite.tint = effect.color;

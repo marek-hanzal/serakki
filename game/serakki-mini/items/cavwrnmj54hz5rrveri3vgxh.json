@@ -16,6 +16,8 @@
 				"color": "#F3D394",
 				"scale": 1.8,
 				"intensity": 0.18,
+				"offsetX": 0,
+				"offsetY": 0,
 				"blend": "screen"
 			}
 		},

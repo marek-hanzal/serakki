@@ -17,6 +17,16 @@ export const ArtworkEffectSchema = z
 			.describe(
 				"Effect canvas size relative to the full tile, independent of artwork.scale.",
 			),
+		offsetX: z
+			.number()
+			.describe(
+				"Horizontal offset from the tile center, as a percentage of the full tile; positive moves right.",
+			),
+		offsetY: z
+			.number()
+			.describe(
+				"Vertical offset from the tile center, as a percentage of the full tile; positive moves down.",
+			),
 		intensity: z.number().min(0).max(1).describe("The effect opacity, from 0 through 1."),
 		blend: z
 			.enum([

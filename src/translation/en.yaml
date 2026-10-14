@@ -70,6 +70,8 @@ Artwork effect help:
 
     **Effect tile scale** sizes the effect against the full tile, independently of the base artwork. Values above `1` extend into neighboring tiles. **Intensity** controls opacity from `0` to `1`.
 
+    **Offset X (%)** and **Offset Y (%)** move the effect from the tile center by a percentage of the full tile, independently of artwork and effect scale. Positive X moves right; positive Y moves down. Negative values move left or up.
+
     Compare the tinted effect on its own with the complete Item render. The effect follows the Item's movement, appearance transitions, and disappearance.
 Artwork image replacement help:
   value: Choose a square image to replace the current Artwork bytes.
@@ -1268,6 +1270,10 @@ Nothing requires this item:
   dynamic: true
 Official:
   value: Official
+Offset X (%):
+  value: Offset X (%)
+Offset Y (%):
+  value: Offset Y (%)
 One batch is in progress. This is how long it has left.:
   value: One batch is in progress. This is how long it has left.
 Only part of the graph is shown.:

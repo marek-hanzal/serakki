@@ -22,6 +22,8 @@ export const readTileActorVisualFx = Effect.fn("readTileActorVisualFx")(function
 					effect: {
 						color: item.artwork.effect.color,
 						scale: item.artwork.effect.scale,
+						offsetX: item.artwork.effect.offsetX,
+						offsetY: item.artwork.effect.offsetY,
 						intensity: item.artwork.effect.intensity,
 						blend: item.artwork.effect.blend,
 						sourceUrl: game.getResourceUrlFn(item.artwork.effect.artworkUid),

@@ -60,7 +60,12 @@ export const createArtworkPreviewFx = Effect.fn("createArtworkPreviewFx")(functi
 	let closed = false;
 	const layoutFx = Effect.gen(function* () {
 		const { width, height } = application.app.screen;
-		const span = Math.max(1.35, (artwork.effect?.scale ?? 1) + 0.25);
+		const effect = artwork.effect;
+		const offsetSpan =
+			effect === undefined
+				? 0
+				: (2 * Math.max(Math.abs(effect.offsetX), Math.abs(effect.offsetY))) / 100;
+		const span = Math.max(1.35, (effect?.scale ?? 1) + offsetSpan + 0.25);
 		const tileSize = Math.min(width, height) / span;
 		root.position.set((width - tileSize) / 2, (height - tileSize) / 2);
 		background.clear();

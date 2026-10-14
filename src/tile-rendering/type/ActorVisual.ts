@@ -41,6 +41,8 @@ export interface ActorVisual {
 	effectLayout?: {
 		readonly center: number;
 		readonly size: number;
+		readonly offsetX: number;
+		readonly offsetY: number;
 		readonly color: NonNullable<TileActorItem["effect"]>["color"];
 		readonly intensity: number;
 		readonly blend: NonNullable<TileActorItem["effect"]>["blend"];

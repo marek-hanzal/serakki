@@ -152,6 +152,8 @@ it("keeps pending and outgoing faces laid out through palette/resize without sup
 			color: "#FFD48A",
 			scale: 1.5,
 			intensity: 0.6,
+			offsetX: 0,
+			offsetY: 0,
 			blend: "screen" as const,
 		},
 	};

@@ -21,18 +21,47 @@ const readMainActor = (runtime: RuntimeSchema.Type) =>
 	)[0];
 
 describe("readTileActorsFx", () => {
-	it("projects the complete default artwork composition with its authored scale", () => {
-		const empty = readMainActor(
-			createTileActorRuntime({
-				owner: "blueprint",
-				artworkScale: 0.625,
-			}),
-		);
+	it("projects the complete artwork composition with its authored scale and effect offsets", () => {
+		const runtime = createTileActorRuntime({
+			owner: "blueprint",
+			artworkScale: 0.625,
+		});
+		const effect = {
+			artworkUid: "artwork:light",
+			color: "#FFD48A",
+			scale: 2,
+			offsetX: 15,
+			offsetY: -20,
+			intensity: 0.6,
+			blend: "screen" as const,
+		};
+		const empty = readMainActor({
+			...runtime,
+			items: runtime.items.map((entry) => ({
+				...entry,
+				item: {
+					...entry.item,
+					artwork: {
+						...entry.item.artwork,
+						effect,
+					},
+				},
+			})),
+		});
 
 		expect(empty).toMatchObject({
 			artworkScale: 0.625,
 			sourceUrl: "resource:artwork:blueprint-base",
 			compositeUrl: "resource:artwork:blueprint-overlay",
+			effect: {
+				color: effect.color,
+				scale: effect.scale,
+				offsetX: effect.offsetX,
+				offsetY: effect.offsetY,
+				intensity: effect.intensity,
+				blend: effect.blend,
+				sourceUrl: "resource:artwork:light",
+			},
 		});
 	});
 

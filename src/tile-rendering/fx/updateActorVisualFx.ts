@@ -61,6 +61,8 @@ export const updateActorVisualFx = Effect.fn("updateActorVisualFx")(function* ({
 			effect === undefined ||
 			effect.center !== size / 2 ||
 			effect.size !== effectSize ||
+			effect.offsetX !== item.effect.offsetX ||
+			effect.offsetY !== item.effect.offsetY ||
 			effect.color !== item.effect.color ||
 			effect.intensity !== item.effect.intensity ||
 			effect.blend !== item.effect.blend;
@@ -73,6 +75,8 @@ export const updateActorVisualFx = Effect.fn("updateActorVisualFx")(function* ({
 			visual.effectLayout = {
 				center: size / 2,
 				size: effectSize,
+				offsetX: item.effect.offsetX,
+				offsetY: item.effect.offsetY,
 				color: item.effect.color,
 				intensity: item.effect.intensity,
 				blend: item.effect.blend,

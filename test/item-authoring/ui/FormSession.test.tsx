@@ -760,6 +760,8 @@ describe("item section form session", () => {
 			color: "#FFD48A",
 			scale: 1.75,
 			intensity: 0.6,
+			offsetX: 15,
+			offsetY: -20,
 			blend: "screen" as const,
 		};
 		state.persisted = {
@@ -782,6 +784,8 @@ describe("item section form session", () => {
 		};
 		expect(inputFn("artwork.effect.color").value).toBe(effect.color);
 		expect(inputFn("artwork.effect.scale").value).toBe("1.75");
+		expect(inputFn("artwork.effect.offsetX").value).toBe("15");
+		expect(inputFn("artwork.effect.offsetY").value).toBe("-20");
 		await changeInput(inputFn("artwork.scale"), "0.7");
 		await act(async () => {
 			await state.unsavedSession?.saveFn();
@@ -794,6 +798,8 @@ describe("item section form session", () => {
 		await renderSection(<ArtworkSection />);
 		await changeInput(inputFn("artwork.effect.color"), "#66CCFF");
 		await changeInput(inputFn("artwork.effect.intensity"), "0.4");
+		await changeInput(inputFn("artwork.effect.offsetX"), "-12.5");
+		await changeInput(inputFn("artwork.effect.offsetY"), "25");
 		await act(async () => {
 			await state.unsavedSession?.saveFn();
 		});
@@ -801,6 +807,8 @@ describe("item section form session", () => {
 			...effect,
 			color: "#66CCFF",
 			intensity: 0.4,
+			offsetX: -12.5,
+			offsetY: 25,
 		});
 		await renderSection(<ArtworkSection />);
 		const remove = container.querySelector<HTMLButtonElement>('button[title="Remove effect"]');

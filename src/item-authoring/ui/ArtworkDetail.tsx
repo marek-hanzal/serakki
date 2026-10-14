@@ -60,7 +60,15 @@ export const ArtworkDetail = ({
 					</figure>
 				)}
 			</div>
-			<dl className="grid min-w-0 gap-5 text-left group-data-[ui-layout=detail]/artwork:order-first group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:max-w-[80dvh] group-data-[ui-layout=detail]/artwork:grid-cols-2">
+			<dl
+				className="grid min-w-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-5 text-left data-[ui-effect=true]:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] group-data-[ui-layout=detail]/artwork:order-first group-data-[ui-layout=detail]/artwork:w-full group-data-[ui-layout=detail]/artwork:max-w-[80dvh]"
+				{...readDataUiFn({
+					dataUi: "EditorArtworkFacts",
+					state: {
+						effect: item.artwork.effect !== undefined,
+					},
+				})}
+			>
 				<div className="grid min-w-0 content-start gap-4">
 					{item.artwork.default.map((resourceUid, index) => (
 						<DetailFact
@@ -125,12 +133,32 @@ export const ArtworkDetail = ({
 							}
 						/>
 						<DetailFact
+							label={translator.textFn("Intensity")}
+							value={item.artwork.effect.intensity}
+						/>
+					</div>
+				)}
+				<div className="grid min-w-0 content-start gap-4">
+					<DetailFact
+						label={translator.textFn("Base tile scale")}
+						value={item.artwork.scale}
+					/>
+					{item.artwork.effect === undefined ? null : (
+						<DetailFact
 							label={translator.textFn("Effect tile scale")}
 							value={item.artwork.effect.scale}
 						/>
+					)}
+				</div>
+				{item.artwork.effect === undefined ? null : (
+					<div className="grid min-w-0 content-start gap-4">
 						<DetailFact
-							label={translator.textFn("Intensity")}
-							value={item.artwork.effect.intensity}
+							label={translator.textFn("Offset X (%)")}
+							value={`${item.artwork.effect.offsetX} %`}
+						/>
+						<DetailFact
+							label={translator.textFn("Offset Y (%)")}
+							value={`${item.artwork.effect.offsetY} %`}
 						/>
 					</div>
 				)}

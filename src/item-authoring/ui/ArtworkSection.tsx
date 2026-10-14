@@ -98,6 +98,8 @@ const ArtworkEffectFields = () => {
 											artworkUid: "",
 											color: "#FFD48A",
 											scale: 1.5,
+											offsetX: 0,
+											offsetY: 0,
 											intensity: 0.6,
 											blend: "screen",
 										})
@@ -227,6 +229,34 @@ const ArtworkEffectFields = () => {
 											min={0}
 											max={1}
 											step={0.05}
+											name={field.name}
+											value={field.state.value ?? Number.NaN}
+											onBlurFn={field.handleBlur}
+											onChangeFn={field.handleChange}
+										/>
+									)}
+								</form.AppField>
+							</div>
+							<div className="col-span-2 grid grid-cols-2 gap-2">
+								<form.AppField name="artwork.effect.offsetX">
+									{(field) => (
+										<EditorNumberControl
+											label={translator.textFn("Offset X (%)")}
+											error={readEditorFieldErrorFn(field.state.meta.errors)}
+											step={1}
+											name={field.name}
+											value={field.state.value ?? Number.NaN}
+											onBlurFn={field.handleBlur}
+											onChangeFn={field.handleChange}
+										/>
+									)}
+								</form.AppField>
+								<form.AppField name="artwork.effect.offsetY">
+									{(field) => (
+										<EditorNumberControl
+											label={translator.textFn("Offset Y (%)")}
+											error={readEditorFieldErrorFn(field.state.meta.errors)}
+											step={1}
 											name={field.name}
 											value={field.state.value ?? Number.NaN}
 											onBlurFn={field.handleBlur}
