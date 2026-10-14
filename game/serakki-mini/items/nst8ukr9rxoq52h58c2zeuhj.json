@@ -14,9 +14,9 @@
 				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
 				"color": "#FFB35C",
 				"scale": 2.4,
+				"offsetX": 7,
+				"offsetY": 5,
 				"intensity": 0.55,
-				"offsetX": 0,
-				"offsetY": 0,
 				"blend": "screen"
 			}
 		},

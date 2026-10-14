@@ -43,7 +43,7 @@
 											"min": 1,
 											"max": 1
 										},
-										"placement": "random",
+										"placement": "drop",
 										"rules": []
 									}
 								]
@@ -75,7 +75,7 @@
 											"min": 1,
 											"max": 1
 										},
-										"placement": "random",
+										"placement": "drop",
 										"rules": []
 									}
 								]
@@ -107,7 +107,7 @@
 											"min": 1,
 											"max": 1
 										},
-										"placement": "random",
+										"placement": "drop",
 										"rules": []
 									}
 								]
@@ -139,7 +139,7 @@
 											"min": 1,
 											"max": 1
 										},
-										"placement": "random",
+										"placement": "drop",
 										"rules": []
 									}
 								]

@@ -14,10 +14,10 @@
 			"effect": {
 				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
 				"color": "#FFC778",
-				"scale": 2.3,
-				"intensity": 0.48,
+				"scale": 2.85,
 				"offsetX": 0,
-				"offsetY": 0,
+				"offsetY": -20,
+				"intensity": 0.48,
 				"blend": "screen"
 			}
 		},
