@@ -8,7 +8,7 @@ export const SessionReplacedView = ({ onCloseFn }: { readonly onCloseFn?: () => 
 			className="grid h-full place-items-center p-[var(--ak-viewport-padding)]"
 			data-ui="SessionReplacedPage"
 		>
-			<section className="grid w-full max-w-lg gap-4 rounded-2xl border border-border bg-surface p-[var(--ak-panel-padding)] text-center shadow-2xl">
+			<section className="grid w-full max-w-lg gap-4 rounded-2xl bg-surface p-[var(--ak-panel-padding)] text-center shadow-2xl">
 				<h1 className="text-xl font-semibold">Serakki's already running elsewhere.</h1>
 				<p className="text-sm text-muted">
 					This one's off duty. Carry on in the other window, or take over here.
