@@ -1,5 +1,5 @@
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -249,5 +249,5 @@ it("drains admitted artwork commit and publication before hard Refresh", async (
 	}
 });
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());

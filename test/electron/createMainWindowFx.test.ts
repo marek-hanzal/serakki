@@ -154,10 +154,10 @@ const createTestMainWindowFx = Effect.fn("createTestMainWindowFx")(
 );
 
 describe("createMainWindowFx", () => {
-	it("loads the packaged Start root", async () => {
+	it("loads the actual Start root", async () => {
 		electronState.loadSucceeds = true;
 		const trustedRenderer = {
-			packagedRendererUrl: "http://127.0.0.1:32310/",
+			rendererUrl: "http://127.0.0.1:32310/",
 			isTrustedIpcSenderFn: () => false,
 			registerWindowFx: () => Effect.void,
 		} satisfies createMainWindowFx.Props["trustedRenderer"];
@@ -186,7 +186,7 @@ describe("createMainWindowFx", () => {
 	it("destroys a failed hidden window and releases its lifecycle listeners", async () => {
 		const trustedWindowRemoved = vi.fn();
 		const trustedRenderer = {
-			developmentRendererUrl: undefined,
+			rendererUrl: "http://127.0.0.1:32310/",
 			isTrustedIpcSenderFn: () => false,
 			registerWindowFx: (window: BrowserWindow) =>
 				Effect.sync(() => {
@@ -224,7 +224,7 @@ describe("createMainWindowFx", () => {
 
 	it("restores exclusive fullscreen without maximizing the bordered shell", async () => {
 		const trustedRenderer = {
-			developmentRendererUrl: undefined,
+			rendererUrl: "http://127.0.0.1:32310/",
 			isTrustedIpcSenderFn: () => false,
 			registerWindowFx: () => Effect.void,
 		} satisfies createMainWindowFx.Props["trustedRenderer"];

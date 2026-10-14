@@ -1,4 +1,4 @@
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
 import { RegistryContext } from "@effect/atom-react";
 import {
@@ -266,5 +266,5 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	};
 };
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());

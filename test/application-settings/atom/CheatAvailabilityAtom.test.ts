@@ -1,3 +1,4 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -22,15 +23,15 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { CheatAvailabilityPreferences } = await import(
 		"~/application-settings/service/CheatAvailabilityPreferences"
 	);
-	const { createElectronCheatAvailabilityPreferencesFx } = await import(
-		"~/application-settings/fx/createElectronCheatAvailabilityPreferencesFx"
+	const { createTestCheatAvailabilityPreferencesFx } = await import(
+		"~test/support/fx/createTestCheatAvailabilityPreferencesFx"
 	);
 	return {
 		RendererRuntime: Object.assign(
 			ManagedRuntime.make(
 				Layer.effect(
 					CheatAvailabilityPreferences,
-					createElectronCheatAvailabilityPreferencesFx(() => window.serakki.cheats),
+					createTestCheatAvailabilityPreferencesFx(() => readTestRendererApiFn().cheats),
 				),
 			),
 			{

@@ -3,7 +3,7 @@ import {
 	DiagnosticValueSchema,
 	type DiagnosticRecord,
 	type DiagnosticValue,
-} from "~electron/contract/diagnostics/DiagnosticRecord";
+} from "~/application-diagnostics/schema/DiagnosticRecord";
 import type { GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistorySchema";
 import type { GameDiagnosticFailure } from "~/game-incident/type/GameDiagnosticFailure";
 

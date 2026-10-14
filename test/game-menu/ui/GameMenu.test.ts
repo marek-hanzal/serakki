@@ -1,7 +1,7 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RegistryContext } from "@effect/atom-react";
 import {
@@ -19,6 +19,8 @@ import { afterEach, beforeEach, describe, expect, it, vi, beforeAll, afterAll } 
 
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import type { Game } from "~/installed-game/type/Game";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { GameMenu } from "~/game-menu/ui/GameMenu";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
@@ -203,6 +205,10 @@ const renderMenu = async ({
 	const container = document.createElement("div");
 	document.body.append(container);
 	RendererAtomRegistry.set(CheatAvailabilityAtom, cheatsAvailable);
+	RendererAtomRegistry.set(
+		RendererLifecycleOwnerAtom,
+		RendererRuntime.runSync(RendererLifecycle),
+	);
 	vi.stubGlobal("serakki", {
 		lifecycle: {
 			onCloseFailedFn: () => () => undefined,
@@ -940,7 +946,7 @@ describe("GameMenu", () => {
 });
 
 beforeAll(() => {
-	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
 	RendererRuntime.runSync(Effect.void);
 });
 

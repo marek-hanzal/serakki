@@ -6,6 +6,7 @@ import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectF
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { ProjectDescriptor } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
+import { EditorProjectDirectoryHost } from "~/project-authoring/service/EditorProjectDirectoryHost";
 import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
@@ -135,8 +136,9 @@ const ProjectCatalogCommandRunnerAtom = RendererCommandRuntime.fn(
 				return;
 			}
 			if (command.action === "open-project-folder") {
+				const directoryHost = yield* EditorProjectDirectoryHost;
 				const result = yield* Effect.exit(
-					directories?.openProjectDirectoryFx?.(command.root) ??
+					directoryHost.openProjectDirectoryFx?.(command.root) ??
 						Effect.fail(
 							new ProjectRepositoryError({
 								operation: "open-project-directory",

@@ -1,0 +1,72 @@
+import { ipcMain, type WebContents } from "electron";
+import { Effect } from "effect";
+import { z } from "zod";
+import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
+import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
+import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
+import type { BackendClients } from "~/application-backend/service/BackendClients";
+
+/** Native process death ends the client lifetime; transient SSE reconnect only replaces its generation. */
+export const registerBackendClientIpcFx = Effect.fn("registerBackendClientIpcFx")(
+	({
+		trustedRenderer,
+		clients,
+		releaseClientFn,
+	}: {
+		readonly trustedRenderer: TrustedRenderer;
+		readonly clients: BackendClients;
+		readonly releaseClientFn: (id: string) => Promise<void>;
+	}) =>
+		Effect.sync(() => {
+			const bindings = new Map<
+				WebContents,
+				{
+					readonly id: string;
+					readonly releaseFn: () => void;
+				}
+			>();
+			ipcMain.handle(
+				SerakkiElectronApi.channels.backendClientBind,
+				async (event, candidate) => {
+					await ElectronMainRuntime.runPromise(
+						trustedRenderer.assertTrustedIpcSenderFx(event),
+					);
+					const id = z.uuid().parse(candidate);
+					const sender = event.sender;
+					const previous = bindings.get(sender);
+					if (previous?.id === id) return;
+					previous?.releaseFn();
+					const onNavigationFn = (
+						_event: Electron.Event,
+						_url: string,
+						isInPlace: boolean,
+						isMainFrame: boolean,
+					) => {
+						if (isMainFrame && !isInPlace) releaseFn();
+					};
+					const releaseFn = () => {
+						if (bindings.get(sender)?.releaseFn !== releaseFn) return;
+						bindings.delete(sender);
+						sender.removeListener("destroyed", releaseFn);
+						sender.removeListener("render-process-gone", releaseFn);
+						sender.removeListener("did-start-navigation", onNavigationFn);
+						const client = clients.readFn(id);
+						if (client !== undefined) clients.disconnectFn(client);
+						void releaseClientFn(id).catch((cause) =>
+							console.error(
+								"Serakki could not release the renderer's resource grants.",
+								cause,
+							),
+						);
+					};
+					bindings.set(sender, {
+						id,
+						releaseFn,
+					});
+					sender.once("destroyed", releaseFn);
+					sender.once("render-process-gone", releaseFn);
+					sender.on("did-start-navigation", onNavigationFn);
+				},
+			);
+		}),
+);

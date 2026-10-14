@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect } from "effect";
 import { beforeAll, expect, it, vi, afterAll } from "vitest";
@@ -147,7 +147,7 @@ it("keeps command rejections recoverable without swallowing defects", async () =
 });
 
 beforeAll(() => {
-	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
 	RendererRuntime.runSync(Effect.void);
 });
 

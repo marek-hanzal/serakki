@@ -1,7 +1,8 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
+import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
@@ -26,13 +27,13 @@ import {
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 
 const diagnostics = vi.hoisted<{
-	records: Array<import("~electron/contract/diagnostics/DiagnosticRecord").DiagnosticRecord>;
+	records: Array<import("~/application-diagnostics/schema/DiagnosticRecord").DiagnosticRecord>;
 }>(() => ({
 	records: [],
 }));
 vi.mock("~/application-diagnostics/fx/writeDiagnosticRecordFx", () => ({
 	writeDiagnosticRecordFx: (
-		record: import("~electron/contract/diagnostics/DiagnosticRecord").DiagnosticRecord,
+		record: import("~/application-diagnostics/schema/DiagnosticRecord").DiagnosticRecord,
 	) =>
 		Effect.sync(() => {
 			diagnostics.records.push(record);
@@ -143,10 +144,10 @@ describe("saveFx", () => {
 					Effect.provideService(
 						ApplicationDiagnostics,
 						Effect.runSync(
-							createElectronApplicationDiagnosticsFx(() =>
+							createTestApplicationDiagnosticsFx(() =>
 								typeof window === "undefined"
 									? undefined
-									: window.serakki?.diagnostics,
+									: readTestRendererApiFn()?.diagnostics,
 							),
 						),
 					),
@@ -159,15 +160,19 @@ describe("saveFx", () => {
 							createEditorBoardGameResourceFx().pipe(
 								Effect.provideService(
 									ProjectResourceUrls,
-									Effect.runSync(createElectronProjectResourceUrlsFx()),
+									Effect.runSync(
+										createHttpProjectResourceUrlsFx({
+											baseUrl: "http://localhost/api",
+										}),
+									),
 								),
 								Effect.provideService(
 									ApplicationDiagnostics,
 									Effect.runSync(
-										createElectronApplicationDiagnosticsFx(() =>
+										createTestApplicationDiagnosticsFx(() =>
 											typeof window === "undefined"
 												? undefined
-												: window.serakki?.diagnostics,
+												: readTestRendererApiFn()?.diagnostics,
 										),
 									),
 								),
@@ -227,10 +232,10 @@ describe("saveFx", () => {
 					Effect.provideService(
 						ApplicationDiagnostics,
 						Effect.runSync(
-							createElectronApplicationDiagnosticsFx(() =>
+							createTestApplicationDiagnosticsFx(() =>
 								typeof window === "undefined"
 									? undefined
-									: window.serakki?.diagnostics,
+									: readTestRendererApiFn()?.diagnostics,
 							),
 						),
 					),
@@ -243,15 +248,19 @@ describe("saveFx", () => {
 							createEditorBoardGameResourceFx().pipe(
 								Effect.provideService(
 									ProjectResourceUrls,
-									Effect.runSync(createElectronProjectResourceUrlsFx()),
+									Effect.runSync(
+										createHttpProjectResourceUrlsFx({
+											baseUrl: "http://localhost/api",
+										}),
+									),
 								),
 								Effect.provideService(
 									ApplicationDiagnostics,
 									Effect.runSync(
-										createElectronApplicationDiagnosticsFx(() =>
+										createTestApplicationDiagnosticsFx(() =>
 											typeof window === "undefined"
 												? undefined
-												: window.serakki?.diagnostics,
+												: readTestRendererApiFn()?.diagnostics,
 										),
 									),
 								),
@@ -297,10 +306,10 @@ describe("saveFx", () => {
 					Effect.provideService(
 						ApplicationDiagnostics,
 						Effect.runSync(
-							createElectronApplicationDiagnosticsFx(() =>
+							createTestApplicationDiagnosticsFx(() =>
 								typeof window === "undefined"
 									? undefined
-									: window.serakki?.diagnostics,
+									: readTestRendererApiFn()?.diagnostics,
 							),
 						),
 					),
@@ -313,15 +322,19 @@ describe("saveFx", () => {
 							createEditorBoardGameResourceFx().pipe(
 								Effect.provideService(
 									ProjectResourceUrls,
-									Effect.runSync(createElectronProjectResourceUrlsFx()),
+									Effect.runSync(
+										createHttpProjectResourceUrlsFx({
+											baseUrl: "http://localhost/api",
+										}),
+									),
 								),
 								Effect.provideService(
 									ApplicationDiagnostics,
 									Effect.runSync(
-										createElectronApplicationDiagnosticsFx(() =>
+										createTestApplicationDiagnosticsFx(() =>
 											typeof window === "undefined"
 												? undefined
-												: window.serakki?.diagnostics,
+												: readTestRendererApiFn()?.diagnostics,
 										),
 									),
 								),
@@ -368,10 +381,10 @@ describe("saveFx", () => {
 						Effect.provideService(
 							ApplicationDiagnostics,
 							Effect.runSync(
-								createElectronApplicationDiagnosticsFx(() =>
+								createTestApplicationDiagnosticsFx(() =>
 									typeof window === "undefined"
 										? undefined
-										: window.serakki?.diagnostics,
+										: readTestRendererApiFn()?.diagnostics,
 								),
 							),
 						),
@@ -384,15 +397,19 @@ describe("saveFx", () => {
 								createEditorBoardGameResourceFx().pipe(
 									Effect.provideService(
 										ProjectResourceUrls,
-										Effect.runSync(createElectronProjectResourceUrlsFx()),
+										Effect.runSync(
+											createHttpProjectResourceUrlsFx({
+												baseUrl: "http://localhost/api",
+											}),
+										),
 									),
 									Effect.provideService(
 										ApplicationDiagnostics,
 										Effect.runSync(
-											createElectronApplicationDiagnosticsFx(() =>
+											createTestApplicationDiagnosticsFx(() =>
 												typeof window === "undefined"
 													? undefined
-													: window.serakki?.diagnostics,
+													: readTestRendererApiFn()?.diagnostics,
 											),
 										),
 									),

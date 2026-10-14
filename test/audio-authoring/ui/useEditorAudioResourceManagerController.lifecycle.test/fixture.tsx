@@ -1,3 +1,4 @@
+import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
 import { RegistryContext } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -12,7 +13,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
 
-import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
+import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/useEditorAudioResourceManagerController";
@@ -93,7 +94,7 @@ export const mountFn = async (type: "music" | "sfx") => {
 	const imports: Array<{
 		readonly request: EditorProjectTransport.ImportResourcesRequest;
 		readonly resolveFn: (
-			result: EditorProjectTransport.Result<EditorProjectTransport.ImportResourcesResult>,
+			result: EditorProjectTransport.Result<TestEditorProjectTransport.ImportResourcesResult>,
 		) => void;
 	}> = [];
 	vi.stubGlobal("serakki", {
@@ -103,7 +104,7 @@ export const mountFn = async (type: "music" | "sfx") => {
 		editor: {
 			importResourcesFn: (request: EditorProjectTransport.ImportResourcesRequest) =>
 				new Promise<
-					EditorProjectTransport.Result<EditorProjectTransport.ImportResourcesResult>
+					EditorProjectTransport.Result<TestEditorProjectTransport.ImportResourcesResult>
 				>((resolveFn) =>
 					imports.push({
 						request,
@@ -227,7 +228,7 @@ export const mountFn = async (type: "music" | "sfx") => {
 			}),
 		finishFn: (
 			index: number,
-			result: EditorProjectTransport.Result<EditorProjectTransport.ImportResourcesResult>,
+			result: EditorProjectTransport.Result<TestEditorProjectTransport.ImportResourcesResult>,
 		) =>
 			act(async () => {
 				const call = imports[index];

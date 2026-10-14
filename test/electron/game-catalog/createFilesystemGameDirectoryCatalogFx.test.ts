@@ -4,7 +4,7 @@ import { access, mkdir, mkdtemp, realpath, readFile, rm, writeFile } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { createFilesystemGameDirectoryCatalogFx } from "~electron/main/game-catalog/createFilesystemGameDirectoryCatalogFx";
+import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/filesystem/fx/createFilesystemGameDirectoryCatalogFx";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { readDefaultPackageIdFx } from "~/game-catalog/fx/readDefaultPackageIdFx";
@@ -21,6 +21,7 @@ const createCatalog = () =>
 	Effect.runPromise(
 		createFilesystemGameDirectoryCatalogFx({
 			bundledRoot: join(root, "bundled"),
+			apiBaseUrl: "http://127.0.0.1:1234/api",
 			userRoot: join(root, "catalog"),
 			runtime: "game",
 		}).pipe(Effect.provide(NodeServices.layer)),
@@ -122,6 +123,7 @@ it("rejects Game content in Mini before changing the path catalog", async () => 
 	const catalog = await Effect.runPromise(
 		createFilesystemGameDirectoryCatalogFx({
 			bundledRoot: join(root, "bundled"),
+			apiBaseUrl: "http://127.0.0.1:1234/api",
 			userRoot: join(root, "catalog"),
 			runtime: "mini",
 		}).pipe(Effect.provide(NodeServices.layer)),

@@ -1,10 +1,11 @@
+import { createHttpEditorMcpRequestTransportFx } from "~/authoring-mcp/fx/createHttpEditorMcpRequestTransportFx";
 import { RegistryContext } from "@effect/atom-react";
 import { RouterProvider } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Scope } from "effect";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import { createElectronEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createElectronEditorMcpRequestBridgeFx";
+import { createClientEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createClientEditorMcpRequestBridgeFx";
 import { refreshEditorProjectFx } from "~/authoring-session/fx/refreshEditorProjectFx";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
@@ -36,7 +37,7 @@ const readRendererRootFx = Effect.sync(() => {
 });
 
 const forceCloseUnrenderableRendererFx = Effect.sync(() =>
-	window.serakki.lifecycle.forceCloseFn(),
+	window.serakki?.lifecycle.forceCloseFn(),
 ).pipe(
 	Effect.catchCause((cause) =>
 		Effect.sync(() => {
@@ -51,37 +52,41 @@ const forceCloseUnrenderableRendererFx = Effect.sync(() =>
 /** Owns the ordered renderer-process bootstrap from platform adapters to React. */
 export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 	Effect.gen(function* () {
+		const native = window.serakki;
+		const onCloseFn = native === undefined ? undefined : () => native.lifecycle.forceCloseFn();
 		const rootElement = yield* readRendererRootFx;
 		const root = yield* Effect.sync(() => createRoot(rootElement));
 		// All bootstrap producers retire together before the host, including failed partial admission.
 		const bootstrapScope = yield* Scope.fork(yield* Scope.Scope);
 
 		yield* renderRendererFx({
-			onCloseFn: () => window.serakki.lifecycle.forceCloseFn(),
+			onCloseFn,
 			root,
 			viewFx: Effect.gen(function* () {
 				const translation = yield* bootstrapTranslationFx({
-					readPreferredLanguagesFn: window.serakki.localization.readPreferredLanguagesFn,
+					readPreferredLanguagesFn:
+						native?.localization.readPreferredLanguagesFn ??
+						(() =>
+							Promise.resolve([
+								...navigator.languages,
+							])),
 				});
 				document.title = SerakkiWindowTitle;
 				document.documentElement.lang = translation.locale;
 				if (!(yield* readGraphicsAvailabilityFx()))
-					return (
-						<GraphicsUnavailablePage
-							onCloseFn={() => window.serakki.lifecycle.forceCloseFn()}
-						/>
-					);
+					return <GraphicsUnavailablePage onCloseFn={onCloseFn} />;
 
 				yield* bootstrapGameDirectoryCatalogFx();
 				yield* refreshEditorServiceStatusFx.pipe(Effect.forkScoped);
-				yield* Effect.acquireRelease(
-					installRendererNativeDragGuardFx({
-						root: rootElement,
-					}),
-					(removeFn) => Effect.sync(removeFn),
-				);
+				if (native !== undefined)
+					yield* Effect.acquireRelease(
+						installRendererNativeDragGuardFx({
+							root: rootElement,
+						}),
+						(removeFn) => Effect.sync(removeFn),
+					);
 				yield* bootstrapRendererLifecycleFx();
-				yield* bootstrapWindowModeSyncFx();
+				if (native !== undefined) yield* bootstrapWindowModeSyncFx();
 				yield* bootstrapLauncherFx();
 
 				const router = yield* createSerakkiRouterFx({
@@ -90,10 +95,10 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 				const boardOwner = yield* Effect.sync(() =>
 					RendererRuntime.runSync(EditorBoardGameResource),
 				);
-				// Register after router creation in the host Scope: native producers stop before Board disposal.
+				// Register after router creation in the host Scope: backend producers stop before Board disposal.
 				yield* Effect.acquireRelease(
-					createElectronEditorMcpRequestBridgeFx({
-						api: window.serakki.editorMcp,
+					createClientEditorMcpRequestBridgeFx({
+						api: yield* createHttpEditorMcpRequestTransportFx(),
 						owner: boardOwner,
 						router,
 						unsavedChanges: RendererRuntime.runSync(EditorUnsavedChanges),
@@ -120,11 +125,12 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 					}),
 					(bridge) => bridge.shutdownFx,
 				);
-				yield* bootstrapRendererControlledCloseFx({
-					lifecycle: window.serakki.lifecycle,
-					rendererRuntime: RendererRuntime,
-					router,
-				});
+				if (native !== undefined)
+					yield* bootstrapRendererControlledCloseFx({
+						lifecycle: native.lifecycle,
+						rendererRuntime: RendererRuntime,
+						router,
+					});
 
 				return (
 					<StrictMode>

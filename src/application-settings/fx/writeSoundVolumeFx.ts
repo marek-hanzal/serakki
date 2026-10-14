@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
-import type { SoundChannel } from "~electron/contract/sound/SoundSettings";
-import type { SoundVolumeSchema } from "~electron/contract/sound/SoundVolumeSchema";
+import type { SoundChannel } from "~/application-settings/type/SoundSettings";
+import type { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSchema";
 
 /** Persists sound changes through the host's single write admission boundary. */
 export const writeSoundVolumeFx = Effect.fn("writeSoundVolumeFx")(

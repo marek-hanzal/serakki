@@ -6,9 +6,7 @@ pins the toolchain. There are no repository npm scripts.
 
 ## Local development and CLI
 
-Start with the setup in [`README.md`](README.md). `argc dev` and
-`argc dev-control` prepare the selected game before starting Electron;
-`dev-control` also exposes the loopback Chromium control endpoint.
+Start with the setup in [`README.md`](README.md). Make changes, run focused checks, and use a real application build for UI verification. HMR is not required.
 
 ```bash
 argc preview-cli --build -- --help
@@ -33,7 +31,7 @@ Set `SERAKKI_DATA_ROOT` before launching desktop or CLI to replace the default
 preferences, and diagnostics:
 
 ```bash
-SERAKKI_DATA_ROOT="$HOME/serakki-sandbox" argc dev
+SERAKKI_DATA_ROOT="$HOME/serakki-sandbox" argc preview-macos --build
 SERAKKI_DATA_ROOT="$HOME/serakki-sandbox" argc preview-cli -- project list
 ```
 
@@ -62,6 +60,22 @@ process and shares regular preview output and user data paths. Use a distinct
 `--port` for concurrent previews; return to the regular application with
 `argc preview-macos --build`. macOS preview accepts `--skip-game` when no
 bundled game is needed.
+
+`--headless` is an application mode: it starts the same Start backend and built
+frontend without an Electron window. Open the printed localhost address in a
+regular browser. Desktop and browser share projects, catalog, preferences and
+save/load behavior through the same HTTP/SSE client; native OS actions are omitted.
+
+```bash
+argc preview-macos --build --headless --port 32310
+```
+
+Packaged applications accept `--headless` and `--port` directly on every platform.
+Only one process should own a data root. For isolated parallel runs, select a
+separate `SERAKKI_DATA_ROOT` and port. To target a separately hosted API, build the
+frontend with `VITE_SERAKKI_API_URL` set to its complete API base URL (including
+`/api`); that deployment supplies its authentication and CORS policy. No alternate
+save or project client is needed.
 
 Use `--install` to copy the complete build bundle to
 `/Applications/Serakki Preview.app`, replacing the previous preview, and launch

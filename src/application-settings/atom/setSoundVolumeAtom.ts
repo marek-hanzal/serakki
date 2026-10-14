@@ -2,8 +2,8 @@ import { RendererCommandRuntime } from "~/application-runtime/atom/RendererComma
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
-import type { SoundChannel } from "~electron/contract/sound/SoundSettings";
-import { SoundVolumeSchema } from "~electron/contract/sound/SoundVolumeSchema";
+import type { SoundChannel } from "~/application-settings/type/SoundSettings";
+import { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSchema";
 import { writeSoundVolumeFx } from "~/application-settings/fx/writeSoundVolumeFx";
 import { SoundSettingsAtom } from "./SoundSettingsAtom";
 

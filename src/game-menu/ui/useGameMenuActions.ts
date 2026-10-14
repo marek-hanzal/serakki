@@ -1,7 +1,8 @@
 import { match, P } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
-import { useAtom } from "@effect/atom-react";
+import { useAtom, useAtomValue } from "@effect/atom-react";
+import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { useNavigate } from "@tanstack/react-router";
 import { Cause, Exit, Option } from "effect";
 import { useEffect, useRef, useState } from "react";
@@ -29,7 +30,7 @@ export namespace useGameMenuActions {
 		readonly requestMainMenuFn: () => void;
 		readonly requestSaveFn: () => void;
 		readonly requestLoadFn: (slot: GameSaveSlotSchema.Type) => void;
-		readonly requestSaveAndExitFn: () => void;
+		readonly requestSaveAndExitFn?: () => void;
 		readonly requestHardResetFn: () => void;
 	}
 }
@@ -49,6 +50,7 @@ export const useGameMenuActions = ({
 	readonly phase: GameMenuPhase;
 }): useGameMenuActions.Output => {
 	const menu = useGameMenuControl();
+	const lifecycle = useAtomValue(RendererLifecycleOwnerAtom);
 	const ownerRef = useRef<object | null>(null);
 	useEffect(() => {
 		ownerRef.current = {};
@@ -305,7 +307,8 @@ export const useGameMenuActions = ({
 		requestMainMenuFn,
 		requestSaveFn,
 		requestLoadFn,
-		requestSaveAndExitFn,
+		requestSaveAndExitFn:
+			lifecycle?.requestCloseFx === undefined ? undefined : requestSaveAndExitFn,
 		requestHardResetFn,
 	};
 };

@@ -1,5 +1,5 @@
 import { Context, type Effect } from "effect";
-import type { LastPackageIdSchema } from "~electron/contract/launcher/LastPackageIdSchema";
+import type { LastPackageIdSchema } from "~/installed-game/schema/LastPackageIdSchema";
 import type { LastPackageIdError } from "~/installed-game/error/LastPackageIdError";
 
 /** The selected durable launcher preference, independent of any live Game session. */

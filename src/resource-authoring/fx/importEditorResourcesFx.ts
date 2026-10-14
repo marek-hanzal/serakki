@@ -14,7 +14,7 @@ export namespace importEditorResourcesFx {
 	}
 }
 
-/** Imports one semantic resource type by native path and publishes the resulting project. */
+/** Uploads one semantic resource type and publishes the resulting project. */
 export const importEditorResourcesFx = Effect.fn("importEditorResourcesFx")(function* (
 	props: importEditorResourcesFx.Props,
 ) {

@@ -1,7 +1,7 @@
 import { TickFx } from "~/game-tick/service/TickFx";
 import { Clock, Effect, Exit } from "effect";
 
-import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
+import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import {

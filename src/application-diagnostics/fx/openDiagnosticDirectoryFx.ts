@@ -1,7 +1,9 @@
 import { Effect } from "effect";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
 
 export const openDiagnosticDirectoryFx = Effect.fn("openDiagnosticDirectoryFx")(function* () {
-	const diagnostics = yield* ApplicationDiagnostics;
+	const diagnostics = yield* DiagnosticsFiles;
+	if (diagnostics.openDirectoryFx === undefined)
+		return yield* Effect.fail(new Error("Opening diagnostics is unavailable in this host."));
 	yield* diagnostics.openDirectoryFx;
 });

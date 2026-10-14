@@ -1,7 +1,7 @@
 import { Cause, Effect, Exit, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
@@ -24,8 +24,11 @@ const stateAtom = Atom.make<ExportDiagnosticsState>({
 
 const runnerAtom = RendererCommandRuntime.fn((_: void) =>
 	Effect.gen(function* () {
-		const diagnostics = yield* ApplicationDiagnostics;
-		const result = yield* Effect.exit(diagnostics.exportFx);
+		const diagnostics = yield* DiagnosticsFiles;
+		const result = yield* Effect.exit(
+			diagnostics.exportFx ??
+				Effect.fail(new Error("Exporting diagnostics is unavailable in this host.")),
+		);
 		if (Exit.isFailure(result)) {
 			if (Cause.hasInterruptsOnly(result.cause)) return yield* Effect.failCause(result.cause);
 			const failure = readExactCauseFailureFn(result.cause);

@@ -1,6 +1,7 @@
-import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
+import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TickFx } from "~/game-tick/service/TickFx";
 import type { TickPerformance } from "~/game-tick/type/TickPerformance";
@@ -10,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	type DiagnosticRecord,
 	DiagnosticRecordSchema,
-} from "~electron/contract/diagnostics/DiagnosticRecord";
+} from "~/application-diagnostics/schema/DiagnosticRecord";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import type {
 	GameSession,
@@ -145,16 +146,20 @@ describe("Game diagnostics", () => {
 					session,
 				},
 				incidentStorage: Effect.runSync(
-					createElectronGameIncidentStorageFx(() =>
-						typeof window === "undefined" ? undefined : window.serakki?.incident,
+					createTestGameIncidentStorageFx(() =>
+						typeof window === "undefined"
+							? undefined
+							: readTestRendererApiFn()?.incident,
 					),
 				),
 			}).pipe(
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
-						createElectronApplicationDiagnosticsFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						createTestApplicationDiagnosticsFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.diagnostics,
 						),
 					),
 				),

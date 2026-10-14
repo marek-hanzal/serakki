@@ -3,7 +3,7 @@
 import { Effect } from "effect";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
@@ -14,7 +14,7 @@ import {
 	mountFn,
 } from "./useEditorAudioResourceManagerController.lifecycle.test/fixture";
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 
 it("keeps a retired Music import failure out of the successor SFX library and accepts its own import", async () => {

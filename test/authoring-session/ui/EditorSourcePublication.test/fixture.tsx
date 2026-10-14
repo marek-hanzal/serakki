@@ -1,3 +1,4 @@
+import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
 import { RegistryContext } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -7,7 +8,6 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
 
-import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
@@ -54,7 +54,7 @@ export const createFixture = async (projectId: string) => {
 		} as const;
 	});
 	const saveBuildVersionFn = vi.fn(
-		async (request: EditorProjectTransport.SaveBuildVersionRequest) => ({
+		async (request: TestEditorProjectTransport.SaveBuildVersionRequest) => ({
 			type: "success" as const,
 			value: await Effect.runPromise(repository.saveBuildVersionFx(request)),
 		}),

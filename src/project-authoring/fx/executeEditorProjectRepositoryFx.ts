@@ -1,0 +1,171 @@
+import { Effect } from "effect";
+
+import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
+import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
+import {
+	ProjectRepositoryError,
+	type ProjectRepositoryOperation,
+} from "~/project-authoring/error/ProjectRepositoryError";
+import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
+
+import type {
+	EditorProjectServiceOwnership,
+	OwnedEditorProjectRepository,
+} from "~/project-authoring/service/EditorProjectServiceOwnership";
+
+type EditorProjectOperationPhase =
+	| "request validation"
+	| "service availability"
+	| "repository execution";
+
+const toTransportFailureFn = (
+	error: ProjectRepositoryError,
+): EditorProjectTransport.Result<never> => ({
+	type: "failure",
+	error: {
+		operation: error.operation,
+		...(error.reason === undefined
+			? {}
+			: {
+					reason: error.reason,
+				}),
+		message: error.message,
+		...(error.diagnostics === undefined
+			? {}
+			: {
+					diagnostics: error.diagnostics,
+				}),
+	},
+});
+
+const toApplicationFailureDetailFn = (error: ProjectRepositoryError) => ({
+	name: error.name,
+	message: error.message,
+	...(error.stack === undefined
+		? {}
+		: {
+				stack: error.stack,
+			}),
+	...(error.cause === undefined
+		? {}
+		: {
+				cause: error.cause,
+			}),
+	...(error.diagnostics === undefined
+		? {}
+		: {
+				diagnostics: error.diagnostics,
+			}),
+});
+
+const reportFailureFx = (
+	diagnostics: Pick<DiagnosticLog, "writeApplicationFx">,
+	phase: EditorProjectOperationPhase,
+	error: ProjectRepositoryError,
+) =>
+	diagnostics
+		.writeApplicationFx({
+			level: "error",
+			message: `Editor operation failed: ${error.operation}`,
+			body: formatApplicationDiagnosticTextFn({
+				value: toApplicationFailureDetailFn(error),
+				prefix: `Phase: ${phase}`,
+			}),
+		})
+		.pipe(
+			Effect.catch(() => Effect.void),
+			Effect.as(toTransportFailureFn(error)),
+		);
+
+// Deliberately whitelist identities and revision tokens, never authored content or resource bodies.
+const readRevisionContextFn = (value: unknown) => {
+	if (typeof value === "string")
+		return {
+			projectId: value,
+		};
+	if (typeof value !== "object" || value === null) return {};
+	const context: Record<string, string | number> = {};
+	for (const key of [
+		"projectId",
+		"expectedRevision",
+		"previousRevision",
+		"revision",
+		"uid",
+		"resourceUid",
+	] as const) {
+		if (!(key in value)) continue;
+		const field = Reflect.get(value, key);
+		if (typeof field === "string" || typeof field === "number") context[key] = field;
+	}
+	return context;
+};
+
+const reportSuccessFx = (
+	diagnostics: Pick<DiagnosticLog, "writeApplicationFx">,
+	operation: ProjectRepositoryOperation,
+	request: unknown,
+	value: unknown,
+) => {
+	const result =
+		typeof value === "object" && value !== null && "project" in value ? value.project : value;
+	const resultContext = readRevisionContextFn(result);
+	if (
+		operation === "read-project" ||
+		operation === "read-project-build" ||
+		resultContext.revision === undefined
+	)
+		return Effect.void;
+	return diagnostics
+		.writeApplicationFx({
+			level: "info",
+			message: `Editor operation completed: ${operation}`,
+			body: JSON.stringify({
+				source: "project-backend",
+				request: readRevisionContextFn(request),
+				result: resultContext,
+			}),
+		})
+		.pipe(Effect.catch(() => Effect.void));
+};
+
+/** Admits and runs one editor-project operation, then exposes its stable transport envelope. */
+export const executeEditorProjectRepositoryFx = <Request, Value, Requirements>(
+	operation: ProjectRepositoryOperation,
+	ownership: EditorProjectServiceOwnership,
+	diagnostics: Pick<DiagnosticLog, "writeApplicationFx">,
+	requestFx: Effect.Effect<Request, ProjectRepositoryError, never>,
+	runFx: (
+		repository: OwnedEditorProjectRepository,
+		request: Request,
+	) => Effect.Effect<Value, ProjectRepositoryError, Requirements>,
+): Effect.Effect<EditorProjectTransport.Result<Value>, never, Requirements> =>
+	requestFx.pipe(
+		Effect.matchEffect({
+			onFailure: (error) => reportFailureFx(diagnostics, "request validation", error),
+			onSuccess: (request) => {
+				if (ownership.type === "unavailable") {
+					return reportFailureFx(
+						diagnostics,
+						"service availability",
+						new ProjectRepositoryError({
+							operation,
+							message: ownership.message,
+						}),
+					);
+				}
+				return runFx(ownership.repository, request).pipe(
+					Effect.matchEffect({
+						onFailure: (error) =>
+							reportFailureFx(diagnostics, "repository execution", error),
+						onSuccess: (value) =>
+							reportSuccessFx(diagnostics, operation, request, value).pipe(
+								Effect.as({
+									type: "success" as const,
+									value,
+								}),
+							),
+					}),
+				);
+			},
+		}),
+	);

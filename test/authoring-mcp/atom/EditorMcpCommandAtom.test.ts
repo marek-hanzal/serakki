@@ -1,3 +1,4 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { scheduleTask } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -41,10 +42,8 @@ beforeEach(() => {
 vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { Effect } = await import("effect");
 	const { EditorMcp } = await import("~/authoring-mcp/service/EditorMcp");
-	const { createElectronEditorMcpFx } = await import(
-		"~/authoring-mcp/fx/createElectronEditorMcpFx"
-	);
-	const service = Effect.runSync(createElectronEditorMcpFx(() => window.serakki.editorMcp));
+	const { createTestEditorMcpFx } = await import("~test/support/fx/createTestEditorMcpFx");
+	const service = Effect.runSync(createTestEditorMcpFx(() => readTestRendererApiFn().editorMcp));
 	return {
 		RendererRuntime: {
 			runAtomCommandFx: <A, E, R>(effect: import("effect").Effect.Effect<A, E, R>) => effect,

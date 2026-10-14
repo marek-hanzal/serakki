@@ -32,11 +32,13 @@ const renderAuxiliaryActionFn = async (cause: Cause.Cause<unknown>) => {
 		listFx: Effect.die("Unexpected list"),
 		readFx: () => Effect.die("Unexpected read"),
 		removeFx: () => Effect.die("Unexpected storage removal"),
-		selectImportFileFx: Effect.failCause(cause),
 	};
 	const result = await renderGameDirectorySelector({
 		catalog,
 		directoryStorage: storage,
+		directorySelection: {
+			selectImportDirectoryFx: Effect.failCause(cause),
+		},
 	});
 	const actionButton = result.container.querySelector<HTMLButtonElement>(
 		'[data-ui="YourGamesGameDirectoryImport"]',

@@ -30,8 +30,6 @@ it("wires real memory creation and authoring publication into the same routed Bo
 					Layer.succeed(ApplicationDiagnostics, {
 						writeApplicationLogFx: () => Effect.void,
 						writeDiagnosticRecordFx: () => Effect.void,
-						openDirectoryFx: Effect.die("No native diagnostic directory"),
-						exportFx: Effect.die("No native diagnostic export"),
 					}),
 				),
 			),

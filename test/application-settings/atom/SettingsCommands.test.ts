@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { scheduleTask } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -135,7 +135,7 @@ describe("Settings feature commands", () => {
 });
 
 beforeAll(() => {
-	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
 	RendererRuntime.runSync(Effect.void);
 });
 

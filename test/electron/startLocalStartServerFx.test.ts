@@ -1,4 +1,5 @@
 import { createServer } from "node:net";
+import { get } from "node:http";
 import { connect } from "node:net";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -234,7 +235,7 @@ describe("packaged local Start server", () => {
 		).toBeNull();
 	});
 
-	it("keeps UI private, leaves API public, and survives malformed request targets", async () => {
+	it("admits browser navigation, protects data/media by session and origin, and leaves MCP public", async () => {
 		root = await mkdtemp(join(tmpdir(), "serakki-start-server-"));
 		await mkdir(join(root, "server"));
 		await writeFile(
@@ -259,6 +260,56 @@ describe("packaged local Start server", () => {
 			sameSite: "strict",
 		});
 		expect((await fetch(server.origin)).status).toBe(404);
+		for (const path of [
+			"/api/projects/list",
+			"/api/saves/read",
+			"/api/events",
+			"/api/media/game",
+		])
+			expect((await fetch(`${server.origin}${path}`)).status).toBe(404);
+		const navigation = await new Promise<{
+			readonly status: number | undefined;
+			readonly cookie: string | undefined;
+		}>((resolveFn, rejectFn) => {
+			get(
+				server!.origin,
+				{
+					headers: {
+						"Sec-Fetch-Mode": "navigate",
+						"Sec-Fetch-Dest": "document",
+					},
+				},
+				(response) => {
+					response.resume();
+					resolveFn({
+						status: response.statusCode,
+						cookie: response.headers["set-cookie"]?.[0],
+					});
+				},
+			).on("error", rejectFn);
+		});
+		expect(navigation.status).toBe(200);
+		const cookie = navigation.cookie?.split(";")[0];
+		expect(cookie).toBeDefined();
+		expect(
+			(
+				await fetch(`${server.origin}/api/projects/list`, {
+					headers: {
+						Cookie: cookie ?? "",
+					},
+				})
+			).status,
+		).toBe(200);
+		expect(
+			(
+				await fetch(`${server.origin}/api/projects/list`, {
+					headers: {
+						Cookie: cookie ?? "",
+						Origin: "http://foreign.example",
+					},
+				})
+			).status,
+		).toBe(404);
 		expect((await fetch(`${server.origin}/api/health`)).status).toBe(200);
 		expect((await fetch(`${server.origin}/api/mcp`)).status).toBe(200);
 		expect(

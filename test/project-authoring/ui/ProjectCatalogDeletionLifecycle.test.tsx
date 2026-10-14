@@ -1,3 +1,4 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import type { EditorProjectTransfer as EditorProjectTransferContext } from "~/project-authoring/service/EditorProjectTransfer";
 import type { EditorProjectDirectories as EditorProjectDirectoriesContext } from "~/project-authoring/service/EditorProjectDirectories";
 // @vitest-environment jsdom
@@ -45,10 +46,12 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { Effect } = await import("effect");
 	const { ProjectRepository } = await import("~/project-authoring/service/ProjectRepository");
 	const { EditorProjectHost } = await import("~/project-authoring/service/EditorProjectHost");
-	const { createElectronEditorProjectHostFx } = await import(
-		"~/project-authoring/fx/createElectronEditorProjectHostFx"
+	const { createTestEditorProjectHostFx } = await import(
+		"~test/support/fx/createTestEditorProjectHostFx"
 	);
-	const host = Effect.runSync(createElectronEditorProjectHostFx(() => window.serakki.editor));
+	const host = Effect.runSync(
+		createTestEditorProjectHostFx(() => readTestRendererApiFn().editor),
+	);
 	const { EditorProjectTransfer } = await import(
 		"~/project-authoring/service/EditorProjectTransfer"
 	);
@@ -58,14 +61,14 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { createElectronEditorProjectTransferFx } = await import(
 		"~/project-authoring/fx/createElectronEditorProjectTransferFx"
 	);
-	const { createElectronEditorProjectDirectoriesFx } = await import(
-		"~/project-authoring/fx/createElectronEditorProjectDirectoriesFx"
+	const { createTestEditorProjectDirectoriesFx } = await import(
+		"~test/support/fx/createTestEditorProjectDirectoriesFx"
 	);
 	const transfer = Effect.runSync(
-		createElectronEditorProjectTransferFx(() => window.serakki.editor),
+		createElectronEditorProjectTransferFx(() => readTestRendererApiFn().editor),
 	);
 	const directories = Effect.runSync(
-		createElectronEditorProjectDirectoriesFx(() => window.serakki.editor),
+		createTestEditorProjectDirectoriesFx(() => readTestRendererApiFn().editor),
 	);
 
 	const { UnavailableEditorProjectRepository } = await import(

@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
+import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
 import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 

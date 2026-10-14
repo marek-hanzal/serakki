@@ -17,10 +17,7 @@ export namespace createMainWindowFx {
 	export interface Props {
 		readonly trustedRenderer: Pick<
 			TrustedRenderer,
-			| "registerWindowFx"
-			| "isTrustedIpcSenderFn"
-			| "packagedRendererUrl"
-			| "developmentRendererUrl"
+			"registerWindowFx" | "isTrustedIpcSenderFn" | "rendererUrl"
 		>;
 		readonly windowMode: WindowModeSchema.Type;
 		readonly windowModeControllerOwnership: WindowModeControllerOwnership;
@@ -88,23 +85,7 @@ export const createMainWindowFx = Effect.fn("createMainWindowFx")(
 				window.once("ready-to-show", onReadyToShowFn);
 
 				yield* Effect.tryPromise({
-					try: async () => {
-						if (trustedRenderer.packagedRendererUrl !== undefined) {
-							await window.loadURL(trustedRenderer.packagedRendererUrl);
-						} else if (trustedRenderer.developmentRendererUrl !== undefined) {
-							await window.loadURL(
-								new URL(
-									"electron-renderer.html",
-									trustedRenderer.developmentRendererUrl,
-								).href,
-							);
-							window.webContents.openDevTools({
-								mode: "detach",
-							});
-						} else {
-							await window.loadURL("serakki://app/");
-						}
-					},
+					try: () => window.loadURL(trustedRenderer.rendererUrl),
 					catch: (cause) =>
 						new ElectronMainError({
 							operation: "load the Serakki renderer",

@@ -44,34 +44,9 @@ describe("registerSerakkiElectronIpcFx native presentation", () => {
 			harness.invoke(SerakkiElectronApi.channels.windowModeWrite, event, "floating"),
 		).rejects.toThrow();
 
-		const diagnosticRecord = {
-			level: "info",
-			category: [
-				"game",
-				"test",
-			],
-			event: "trusted-record",
-		} as const;
-		const applicationRecord = {
-			level: "error",
-			message: "Renderer failed",
-			body: "Route: /editor",
-		} as const;
 		await expect(
 			harness.invoke(SerakkiElectronApi.channels.userDataOpenDirectory, event),
 		).resolves.toBeUndefined();
 		expect(harness.openPath).toHaveBeenCalledWith(harness.userDataPaths.root);
-		await expect(
-			harness.invoke(SerakkiElectronApi.channels.diagnosticsWrite, event, {
-				...diagnosticRecord,
-				event: "",
-			}),
-		).rejects.toThrow();
-		await expect(
-			harness.invoke(SerakkiElectronApi.channels.diagnosticsWriteApplication, event, {
-				...applicationRecord,
-				message: "invalid\nheading",
-			}),
-		).rejects.toThrow();
 	});
 });

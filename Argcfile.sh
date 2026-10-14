@@ -814,6 +814,7 @@ prepare_package() {
 }
 
 # @cmd Open the unpacked macOS arm64 application
+# @flag --headless Serve the application without opening an Electron window
 # @flag --build Force a rebuild before opening the application
 # @option --install <DIR?> Replace Serakki Preview.app in this directory (defaults to /Applications) and open it; close the installed app first
 # @flag --skip-game Skip bundled game preparation and verification
@@ -858,12 +859,22 @@ preview-macos() (
 		cp -a "$application" "$install_directory/Serakki Preview.app"
 		application="$install_directory/Serakki Preview.app"
 	fi
+	local launch_arguments=()
 	if [[ -n "${argc_port:-}" ]]; then
-		open -n "$application" --args --port "$argc_port" --serakki-parallel-preview
+		launch_arguments+=(--port "$argc_port" --serakki-parallel-preview)
 	elif [[ -n "${argc_mini:-}" ]]; then
-		open -n "$application" --args --serakki-parallel-preview
+		launch_arguments+=(--serakki-parallel-preview)
+	fi
+	if [[ "${argc_headless:-0}" == 1 ]]; then
+		launch_arguments+=(--headless)
+	fi
+	if [[ ${#launch_arguments[@]} -gt 0 ]]; then
+		open -n "$application" --args "${launch_arguments[@]}"
 	else
 		open "$application"
+	fi
+	if [[ "${argc_headless:-0}" == 1 ]]; then
+		echo "Headless Serakki: http://127.0.0.1:${argc_port:-32310}/"
 	fi
 )
 
@@ -1033,6 +1044,7 @@ platform-check() {
 		test/application-build/fx/stageBundledGamesFx.test.ts \
 		test/game-config-source/fx/collectSourceFilesFx.test.ts \
 		test/game-config-resource/fx/transcodeAudioResourceFileFx.test.ts \
+		test/resource-authoring/fx/withEditorResourceUploadsFx.test.ts \
 		test/game-config-resource/fx/prepareCachedVisualResourceFx.test.ts \
 		test/game-config-resource/fx/prepareGameArtworkFx.test.ts \
 		test/scripts/desktopArchive.test.ts

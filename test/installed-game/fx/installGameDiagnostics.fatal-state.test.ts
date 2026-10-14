@@ -1,8 +1,9 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
+import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Effect, Exit } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -10,11 +11,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	type DiagnosticRecord,
 	DiagnosticRecordSchema,
-} from "~electron/contract/diagnostics/DiagnosticRecord";
+} from "~/application-diagnostics/schema/DiagnosticRecord";
 import {
 	type GameIncidentWrite,
 	GameIncidentWriteSchema,
-} from "~electron/contract/incident/GameIncidentWrite";
+} from "~/game-incident/schema/GameIncidentWrite";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
@@ -180,16 +181,20 @@ describe("Game fatal-state diagnostics", () => {
 					},
 				},
 				incidentStorage: Effect.runSync(
-					createElectronGameIncidentStorageFx(() =>
-						typeof window === "undefined" ? undefined : window.serakki?.incident,
+					createTestGameIncidentStorageFx(() =>
+						typeof window === "undefined"
+							? undefined
+							: readTestRendererApiFn()?.incident,
 					),
 				),
 			}).pipe(
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
-						createElectronApplicationDiagnosticsFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						createTestApplicationDiagnosticsFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.diagnostics,
 						),
 					),
 				),

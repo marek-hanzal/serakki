@@ -1,4 +1,4 @@
-import type { DiagnosticValue } from "~electron/contract/diagnostics/DiagnosticRecord";
+import type { DiagnosticValue } from "~/application-diagnostics/schema/DiagnosticRecord";
 import { formatDiagnosticValueTextFn } from "~/application-diagnostics/fn/formatDiagnosticValueTextFn";
 import type { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticReferenceSchema";
 

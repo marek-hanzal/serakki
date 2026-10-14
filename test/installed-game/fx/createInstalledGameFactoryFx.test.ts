@@ -1,11 +1,12 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
-import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
-import type { GameIncidentWrite } from "~electron/contract/incident/GameIncidentWrite";
+import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { GameIncidentWrite } from "~/game-incident/schema/GameIncidentWrite";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
-import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
+import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { Clock, Effect, Exit } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createInstalledGameFactoryFx } from "~/installed-game/fx/createInstalledGameFactoryFx";
@@ -133,8 +134,6 @@ it("creates fresh isolated sessions and pins storage, runtime services and diagn
 			Effect.sync(() => {
 				records.push(record);
 			}),
-		openDirectoryFx: Effect.die("Unused directory"),
-		exportFx: Effect.die("Unused export"),
 	};
 	const incidentStorage: GameIncidentStorage = {
 		writeFx: (incident) =>
@@ -234,16 +233,20 @@ it("resets and recovers failed bootstrap in the same captured save store used by
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
-						createElectronApplicationDiagnosticsFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						createTestApplicationDiagnosticsFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.diagnostics,
 						),
 					),
 				),
 				Effect.provideService(
 					GameIncidentStorage,
 					Effect.runSync(
-						createElectronGameIncidentStorageFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.incident,
+						createTestGameIncidentStorageFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.incident,
 						),
 					),
 				),

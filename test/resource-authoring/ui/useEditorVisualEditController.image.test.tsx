@@ -1,4 +1,4 @@
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
@@ -110,5 +110,5 @@ it("guards an unsaved Image title when leaving Edit for Project and preserves th
 	}
 });
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());

@@ -1,9 +1,10 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
-import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
+import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
+import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Clock, Deferred, Effect, Exit, Fiber, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
@@ -65,8 +66,6 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 				Effect.sync(() => {
 					records.push(record);
 				}),
-			openDirectoryFx: Effect.die("Unused directory"),
-			exportFx: Effect.die("Unused export"),
 		};
 		const identities: ProjectResourceUrls.Identity[] = [];
 		const urls: ProjectResourceUrls = {
@@ -146,13 +145,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			createEditorBoardGameResourceFx().pipe(
 				Effect.provideService(
 					ProjectResourceUrls,
-					Effect.runSync(createElectronProjectResourceUrlsFx()),
+					Effect.runSync(
+						createHttpProjectResourceUrlsFx({
+							baseUrl: "http://localhost/api",
+						}),
+					),
 				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
-						createElectronApplicationDiagnosticsFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						createTestApplicationDiagnosticsFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.diagnostics,
 						),
 					),
 				),
@@ -215,11 +220,15 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 				const owner = yield* createEditorBoardGameResourceFx().pipe(
 					Effect.provideService(
 						ProjectResourceUrls,
-						Effect.runSync(createElectronProjectResourceUrlsFx()),
+						Effect.runSync(
+							createHttpProjectResourceUrlsFx({
+								baseUrl: "http://localhost/api",
+							}),
+						),
 					),
 					Effect.provideService(
 						ApplicationDiagnostics,
-						Effect.runSync(createElectronApplicationDiagnosticsFx(() => undefined)),
+						Effect.runSync(createTestApplicationDiagnosticsFx(() => undefined)),
 					),
 				);
 				const project = createProject(1);
@@ -285,15 +294,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 				const owner = yield* createEditorBoardGameResourceFx().pipe(
 					Effect.provideService(
 						ProjectResourceUrls,
-						Effect.runSync(createElectronProjectResourceUrlsFx()),
+						Effect.runSync(
+							createHttpProjectResourceUrlsFx({
+								baseUrl: "http://localhost/api",
+							}),
+						),
 					),
 					Effect.provideService(
 						ApplicationDiagnostics,
 						Effect.runSync(
-							createElectronApplicationDiagnosticsFx(() =>
+							createTestApplicationDiagnosticsFx(() =>
 								typeof window === "undefined"
 									? undefined
-									: window.serakki?.diagnostics,
+									: readTestRendererApiFn()?.diagnostics,
 							),
 						),
 					),
@@ -355,15 +368,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 				const owner = yield* createEditorBoardGameResourceFx().pipe(
 					Effect.provideService(
 						ProjectResourceUrls,
-						Effect.runSync(createElectronProjectResourceUrlsFx()),
+						Effect.runSync(
+							createHttpProjectResourceUrlsFx({
+								baseUrl: "http://localhost/api",
+							}),
+						),
 					),
 					Effect.provideService(
 						ApplicationDiagnostics,
 						Effect.runSync(
-							createElectronApplicationDiagnosticsFx(() =>
+							createTestApplicationDiagnosticsFx(() =>
 								typeof window === "undefined"
 									? undefined
-									: window.serakki?.diagnostics,
+									: readTestRendererApiFn()?.diagnostics,
 							),
 						),
 					),
@@ -435,13 +452,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			const owner = yield* createEditorBoardGameResourceFx().pipe(
 				Effect.provideService(
 					ProjectResourceUrls,
-					Effect.runSync(createElectronProjectResourceUrlsFx()),
+					Effect.runSync(
+						createHttpProjectResourceUrlsFx({
+							baseUrl: "http://localhost/api",
+						}),
+					),
 				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
-						createElectronApplicationDiagnosticsFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						createTestApplicationDiagnosticsFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.diagnostics,
 						),
 					),
 				),
@@ -525,13 +548,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			const owner = yield* createEditorBoardGameResourceFx().pipe(
 				Effect.provideService(
 					ProjectResourceUrls,
-					Effect.runSync(createElectronProjectResourceUrlsFx()),
+					Effect.runSync(
+						createHttpProjectResourceUrlsFx({
+							baseUrl: "http://localhost/api",
+						}),
+					),
 				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
-						createElectronApplicationDiagnosticsFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						createTestApplicationDiagnosticsFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.diagnostics,
 						),
 					),
 				),
@@ -595,13 +624,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			const owner = yield* createEditorBoardGameResourceFx().pipe(
 				Effect.provideService(
 					ProjectResourceUrls,
-					Effect.runSync(createElectronProjectResourceUrlsFx()),
+					Effect.runSync(
+						createHttpProjectResourceUrlsFx({
+							baseUrl: "http://localhost/api",
+						}),
+					),
 				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
-						createElectronApplicationDiagnosticsFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						createTestApplicationDiagnosticsFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.diagnostics,
 						),
 					),
 				),
@@ -672,15 +707,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					}).pipe(
 						Effect.provideService(
 							ProjectResourceUrls,
-							Effect.runSync(createElectronProjectResourceUrlsFx()),
+							Effect.runSync(
+								createHttpProjectResourceUrlsFx({
+									baseUrl: "http://localhost/api",
+								}),
+							),
 						),
 						Effect.provideService(
 							ApplicationDiagnostics,
 							Effect.runSync(
-								createElectronApplicationDiagnosticsFx(() =>
+								createTestApplicationDiagnosticsFx(() =>
 									typeof window === "undefined"
 										? undefined
-										: window.serakki?.diagnostics,
+										: readTestRendererApiFn()?.diagnostics,
 								),
 							),
 						),
@@ -720,13 +759,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			}).pipe(
 				Effect.provideService(
 					ProjectResourceUrls,
-					Effect.runSync(createElectronProjectResourceUrlsFx()),
+					Effect.runSync(
+						createHttpProjectResourceUrlsFx({
+							baseUrl: "http://localhost/api",
+						}),
+					),
 				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
-						createElectronApplicationDiagnosticsFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						createTestApplicationDiagnosticsFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.diagnostics,
 						),
 					),
 				),
@@ -782,15 +827,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					}).pipe(
 						Effect.provideService(
 							ProjectResourceUrls,
-							Effect.runSync(createElectronProjectResourceUrlsFx()),
+							Effect.runSync(
+								createHttpProjectResourceUrlsFx({
+									baseUrl: "http://localhost/api",
+								}),
+							),
 						),
 						Effect.provideService(
 							ApplicationDiagnostics,
 							Effect.runSync(
-								createElectronApplicationDiagnosticsFx(() =>
+								createTestApplicationDiagnosticsFx(() =>
 									typeof window === "undefined"
 										? undefined
-										: window.serakki?.diagnostics,
+										: readTestRendererApiFn()?.diagnostics,
 								),
 							),
 						),
@@ -813,13 +862,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			}).pipe(
 				Effect.provideService(
 					ProjectResourceUrls,
-					Effect.runSync(createElectronProjectResourceUrlsFx()),
+					Effect.runSync(
+						createHttpProjectResourceUrlsFx({
+							baseUrl: "http://localhost/api",
+						}),
+					),
 				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
-						createElectronApplicationDiagnosticsFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						createTestApplicationDiagnosticsFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.diagnostics,
 						),
 					),
 				),
@@ -876,15 +931,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					}).pipe(
 						Effect.provideService(
 							ProjectResourceUrls,
-							Effect.runSync(createElectronProjectResourceUrlsFx()),
+							Effect.runSync(
+								createHttpProjectResourceUrlsFx({
+									baseUrl: "http://localhost/api",
+								}),
+							),
 						),
 						Effect.provideService(
 							ApplicationDiagnostics,
 							Effect.runSync(
-								createElectronApplicationDiagnosticsFx(() =>
+								createTestApplicationDiagnosticsFx(() =>
 									typeof window === "undefined"
 										? undefined
-										: window.serakki?.diagnostics,
+										: readTestRendererApiFn()?.diagnostics,
 								),
 							),
 						),
@@ -907,13 +966,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			}).pipe(
 				Effect.provideService(
 					ProjectResourceUrls,
-					Effect.runSync(createElectronProjectResourceUrlsFx()),
+					Effect.runSync(
+						createHttpProjectResourceUrlsFx({
+							baseUrl: "http://localhost/api",
+						}),
+					),
 				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
-						createElectronApplicationDiagnosticsFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						createTestApplicationDiagnosticsFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.diagnostics,
 						),
 					),
 				),
@@ -952,15 +1017,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 						}).pipe(
 							Effect.provideService(
 								ProjectResourceUrls,
-								Effect.runSync(createElectronProjectResourceUrlsFx()),
+								Effect.runSync(
+									createHttpProjectResourceUrlsFx({
+										baseUrl: "http://localhost/api",
+									}),
+								),
 							),
 							Effect.provideService(
 								ApplicationDiagnostics,
 								Effect.runSync(
-									createElectronApplicationDiagnosticsFx(() =>
+									createTestApplicationDiagnosticsFx(() =>
 										typeof window === "undefined"
 											? undefined
-											: window.serakki?.diagnostics,
+											: readTestRendererApiFn()?.diagnostics,
 									),
 								),
 							),
@@ -988,15 +1057,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 				}).pipe(
 					Effect.provideService(
 						ProjectResourceUrls,
-						Effect.runSync(createElectronProjectResourceUrlsFx()),
+						Effect.runSync(
+							createHttpProjectResourceUrlsFx({
+								baseUrl: "http://localhost/api",
+							}),
+						),
 					),
 					Effect.provideService(
 						ApplicationDiagnostics,
 						Effect.runSync(
-							createElectronApplicationDiagnosticsFx(() =>
+							createTestApplicationDiagnosticsFx(() =>
 								typeof window === "undefined"
 									? undefined
-									: window.serakki?.diagnostics,
+									: readTestRendererApiFn()?.diagnostics,
 							),
 						),
 					),
@@ -1055,15 +1128,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					}).pipe(
 						Effect.provideService(
 							ProjectResourceUrls,
-							Effect.runSync(createElectronProjectResourceUrlsFx()),
+							Effect.runSync(
+								createHttpProjectResourceUrlsFx({
+									baseUrl: "http://localhost/api",
+								}),
+							),
 						),
 						Effect.provideService(
 							ApplicationDiagnostics,
 							Effect.runSync(
-								createElectronApplicationDiagnosticsFx(() =>
+								createTestApplicationDiagnosticsFx(() =>
 									typeof window === "undefined"
 										? undefined
-										: window.serakki?.diagnostics,
+										: readTestRendererApiFn()?.diagnostics,
 								),
 							),
 						),
@@ -1075,13 +1152,19 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			}).pipe(
 				Effect.provideService(
 					ProjectResourceUrls,
-					Effect.runSync(createElectronProjectResourceUrlsFx()),
+					Effect.runSync(
+						createHttpProjectResourceUrlsFx({
+							baseUrl: "http://localhost/api",
+						}),
+					),
 				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
-						createElectronApplicationDiagnosticsFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						createTestApplicationDiagnosticsFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.diagnostics,
 						),
 					),
 				),

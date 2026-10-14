@@ -1,5 +1,5 @@
 import { Effect, Option } from "effect";
-import { EditorResourceSourcePath } from "~/resource-authoring/service/EditorResourceSourcePath";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
@@ -60,37 +60,38 @@ export const editEditorVisualFx = Effect.fn("editEditorVisualFx")(function* ({
 							message: `${type === "artwork" ? "Artwork" : "Image"} ${resourceUid} no longer exists.`,
 						}),
 					);
-				const resource =
+				const saved =
 					file === undefined
-						? {
-								type,
-								uid: resourceUid,
-								title,
-							}
-						: {
-								type,
-								uid: resourceUid,
-								size: file.size,
-								path: yield* Effect.flatMap(
-									Effect.serviceOption(EditorResourceSourcePath),
-									(source) =>
-										Option.getOrUndefined(source)?.readSourcePathFx(file) ??
-										Effect.fail(
-											new ProjectRepositoryError({
-												operation: "replace-resource",
-												message:
-													"Replacing resource files is unavailable in this Editor.",
-											}),
-										),
-								),
-								title,
-							};
-				const saved = yield* repository.replaceResourceFx({
-					resourceUid,
-					expectedRevision,
-					projectId,
-					resource,
-				});
+						? yield* repository.replaceResourceFx({
+								resourceUid,
+								expectedRevision,
+								projectId,
+								resource: {
+									type,
+									uid: resourceUid,
+									title,
+								},
+							})
+						: yield* Effect.flatMap(
+								Effect.serviceOption(EditorResourceFiles),
+								(files) =>
+									Option.getOrUndefined(files)?.replaceResourceFx?.({
+										projectId,
+										resourceUid,
+										expectedRevision,
+										title,
+										type,
+										file,
+									}) ??
+									Effect.fail(
+										new ProjectRepositoryError({
+											operation: "replace-resource",
+											message:
+												"Replacing resource files is unavailable in this Editor.",
+										}),
+									),
+							);
+
 				yield* publishEditorProjectFx(projectId, {
 					project: saved,
 				});

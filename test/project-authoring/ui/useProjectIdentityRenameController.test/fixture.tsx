@@ -1,4 +1,5 @@
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import type { TestRendererApi } from "~test/support/type/TestRendererApi";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { RegistryContext } from "@effect/atom-react";
@@ -50,7 +51,7 @@ export const mountIdentityRenameFn = async (outcome: "success" | "failure" = "su
 	const routeGate = Effect.runSync(Deferred.make<void>());
 	const routeStarted = Effect.runSync(Deferred.make<void>());
 	let physicalId = project.projectId;
-	const replaceConfigFn = vi.fn<Window["serakki"]["editor"]["replaceConfigFn"]>(
+	const replaceConfigFn = vi.fn<TestRendererApi.Api["editor"]["replaceConfigFn"]>(
 		async (request) => {
 			await Effect.runPromise(Deferred.await(commitGate));
 			if (outcome === "failure")
@@ -160,5 +161,5 @@ export const mountIdentityRenameFn = async (outcome: "success" | "failure" = "su
 	};
 };
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());

@@ -10,7 +10,7 @@ import {
 	useRef,
 } from "react";
 
-import type { SoundSettings } from "~electron/contract/sound/SoundSettings";
+import type { SoundSettings } from "~/application-settings/type/SoundSettings";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";

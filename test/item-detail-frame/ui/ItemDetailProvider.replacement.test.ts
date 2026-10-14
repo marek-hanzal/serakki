@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { act } from "react";
 import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameTransition } from "~/game-session/type/GameSession";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -273,7 +273,7 @@ it("closes on Board reset and never revives an exiting detail through replacemen
 });
 
 beforeAll(() => {
-	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
 	RendererRuntime.runSync(Effect.void);
 });
 

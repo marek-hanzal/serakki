@@ -57,28 +57,6 @@ const reportWindowVisible = () => {
 	handler();
 };
 
-const reportEditorProjectChanged = (projectId: string) => {
-	const handler = electron.handlers.get(SerakkiElectronContract.channels.editorProjectChanged);
-	if (handler === undefined) throw new Error("Expected editor-project listener registration.");
-	handler(undefined, projectId);
-};
-
-const reportEditorResourceOptimizationProgress = (
-	progress: SerakkiElectronApi.Api["editor"] extends {
-		readonly onOptimizeResourcesProgressFn: (
-			listenerFn: (value: infer Progress) => void,
-		) => () => void;
-	}
-		? Progress
-		: never,
-) => {
-	const handler = electron.handlers.get(
-		SerakkiElectronContract.channels.editorProjectOptimizeResourcesProgress,
-	);
-	if (handler === undefined) throw new Error("Expected resource optimization listener.");
-	handler(undefined, progress);
-};
-
 describe("Electron preload lifecycle", () => {
 	beforeEach(() => {
 		electron.reset();
@@ -114,40 +92,6 @@ describe("Electron preload lifecycle", () => {
 		const visibleAtMs = await visible;
 		expect(visibleAtMs).toBeTypeOf("number");
 		expect(await api.lifecycle.waitUntilVisibleFn()).toBe(visibleAtMs);
-	});
-
-	it("subscribes the renderer to main-process editor project mutations", async () => {
-		const api = await loadPreload();
-		const listener = vi.fn();
-		const unsubscribe = api.editor.onProjectChangedFn(listener);
-
-		reportEditorProjectChanged("project-one");
-		unsubscribe();
-		reportEditorProjectChanged("project-two");
-
-		expect(listener).toHaveBeenCalledExactlyOnceWith("project-one");
-	});
-
-	it("subscribes the renderer to resource optimization progress", async () => {
-		const api = await loadPreload();
-		const listener = vi.fn();
-		const unsubscribe = api.editor.onOptimizeResourcesProgressFn(listener);
-		const progress = {
-			completedResourceCount: 3,
-			expectedRevision: 7,
-			phase: "optimizing" as const,
-			projectId: "project-one",
-			totalResourceCount: 8,
-		};
-
-		reportEditorResourceOptimizationProgress(progress);
-		unsubscribe();
-		reportEditorResourceOptimizationProgress({
-			...progress,
-			completedResourceCount: 4,
-		});
-
-		expect(listener).toHaveBeenCalledExactlyOnceWith(progress);
 	});
 
 	it("shares one pending native close request", async () => {

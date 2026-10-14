@@ -2,13 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { Effect } from "effect";
 
-import { readMcpApiHandlerFx } from "~/authoring-mcp/http/McpApiHandler";
+import { readApplicationApiHandlerFx } from "~/application-backend/http/ApplicationApiHandler";
 
 export const Route = createFileRoute("/api/$")({
 	server: {
 		handlers: {
 			ANY: ({ request }) => {
-				const handler = Effect.runSync(readMcpApiHandlerFx);
+				const handler = Effect.runSync(readApplicationApiHandlerFx);
 				return (
 					handler?.fetchFn(request) ??
 					new Response("Not found", {

@@ -2,7 +2,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { dialog, type BrowserWindow } from "electron";
 import { Effect } from "effect";
 
-import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
+import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";

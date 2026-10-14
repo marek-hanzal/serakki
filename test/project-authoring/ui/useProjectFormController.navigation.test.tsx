@@ -1,4 +1,4 @@
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
 // @vitest-environment jsdom
 
@@ -163,5 +163,5 @@ it("retains an encoded project's dirty draft when its form index redirects to Ge
 	}
 });
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());

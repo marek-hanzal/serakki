@@ -1,5 +1,6 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 // @vitest-environment jsdom
 
 import { Deferred, Effect } from "effect";
@@ -21,8 +22,10 @@ describe("useEditorNavigationBlocker", () => {
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
-						createElectronApplicationDiagnosticsFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						createTestApplicationDiagnosticsFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.diagnostics,
 						),
 					),
 				),
@@ -95,10 +98,10 @@ describe("useEditorNavigationBlocker", () => {
 					Effect.provideService(
 						ApplicationDiagnostics,
 						Effect.runSync(
-							createElectronApplicationDiagnosticsFx(() =>
+							createTestApplicationDiagnosticsFx(() =>
 								typeof window === "undefined"
 									? undefined
-									: window.serakki?.diagnostics,
+									: readTestRendererApiFn()?.diagnostics,
 							),
 						),
 					),

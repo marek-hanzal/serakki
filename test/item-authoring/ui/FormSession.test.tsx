@@ -1,5 +1,5 @@
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -1743,7 +1743,7 @@ it("generates a fresh UID when duplicating a production line", async () => {
 });
 
 beforeAll(() => {
-	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
 	RendererRuntime.runSync(Effect.void);
 });
 afterAll(() => RendererRuntime.dispose());

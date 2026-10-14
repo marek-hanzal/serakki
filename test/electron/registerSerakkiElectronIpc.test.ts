@@ -1,7 +1,4 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { Effect } from "effect";
-import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { createEditorProjectIpcRepository } from "./editor-project/ipc/support/createEditorProjectIpcRepository";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { readElectronHarness } from "./registerSerakkiElectronIpc.test/electron";
 import {
@@ -32,43 +29,6 @@ describe("registerSerakkiElectronIpcFx authorization", () => {
 		powerListeners.get("unlock-screen")?.();
 		await harness.dispose();
 		expect(powerListeners.size).toBe(0);
-	});
-	it("requires current native project admission before installing Editor build bytes", async () => {
-		const repository = createEditorProjectIpcRepository();
-		const withProjectBuildPathFx = (
-			request: Parameters<typeof repository.withProjectBuildPathFx>[0],
-		) => {
-			expect(request).toEqual({
-				projectId: "project-one",
-				expectedRevision: 1,
-				contentHash: "a".repeat(64),
-				requireCurrentProject: true,
-			});
-			return Effect.fail(
-				new ProjectRepositoryError({
-					operation: "read-project-build",
-					message: "Native project admission rejected",
-				}),
-			);
-		};
-		const harness = await createRegisteredIpcHarness({
-			type: "ready",
-			repository: {
-				...repository,
-				withProjectBuildPathFx,
-			},
-		});
-		await expect(
-			harness.invoke(
-				SerakkiElectronApi.channels.directoryInstallEditorBuild,
-				harness.trustedEvent,
-				{
-					packageId: "project-one",
-					expectedRevision: 1,
-					contentHash: "a".repeat(64),
-				},
-			),
-		).rejects.toThrow("Native project admission rejected");
 	});
 	it("registers every capability behind the trusted-renderer boundary", async () => {
 		const harness = await createRegisteredIpcHarness();
@@ -112,34 +72,6 @@ describe("registerSerakkiElectronIpcFx authorization", () => {
 			).rejects.toThrow("Clipboard text is invalid or too large");
 		}
 		expect(harness.writeClipboardText).toHaveBeenCalledTimes(1);
-	});
-
-	it("persists validated application sound levels", async () => {
-		const harness = await createRegisteredIpcHarness();
-
-		await expect(
-			harness.invoke(
-				SerakkiElectronApi.channels.soundWrite,
-				harness.trustedEvent,
-				"master",
-				37,
-			),
-		).resolves.toBeUndefined();
-		await expect(
-			harness.invoke(SerakkiElectronApi.channels.soundRead, harness.trustedEvent),
-		).resolves.toEqual({
-			master: 37,
-			music: 10,
-			sfx: 5,
-		});
-		await expect(
-			harness.invoke(
-				SerakkiElectronApi.channels.soundWrite,
-				harness.trustedEvent,
-				"unknown",
-				50,
-			),
-		).rejects.toThrow();
 	});
 
 	it("waits for native clipboard settlement and propagates a rejected write", async () => {

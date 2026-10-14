@@ -1,11 +1,11 @@
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
 import { RegistryContext } from "@effect/atom-react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
 
-import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
@@ -60,7 +60,7 @@ export const createFixture = async () => {
 	RendererAtomRegistry.set(projectAtom, {
 		replacement: project,
 	});
-	const writeFn = vi.fn(async (request: EditorProjectTransport.UpsertItemRequest) => {
+	const writeFn = vi.fn(async (request: TestEditorProjectTransport.UpsertItemRequest) => {
 		if (request.expectedRevision !== project.revision)
 			return {
 				type: "failure",
@@ -169,5 +169,5 @@ export const createFixture = async () => {
 	};
 };
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());

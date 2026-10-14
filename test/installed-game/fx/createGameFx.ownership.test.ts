@@ -1,7 +1,8 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
-import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
+import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
@@ -100,16 +101,20 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
-						createElectronApplicationDiagnosticsFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						createTestApplicationDiagnosticsFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.diagnostics,
 						),
 					),
 				),
 				Effect.provideService(
 					GameIncidentStorage,
 					Effect.runSync(
-						createElectronGameIncidentStorageFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.incident,
+						createTestGameIncidentStorageFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.incident,
 						),
 					),
 				),

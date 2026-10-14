@@ -9,23 +9,25 @@ import type { ReactNode } from "react";
 import { Effect } from "effect";
 import { Canvas } from "~/ui/ui/Canvas";
 import { RootFatalErrorView } from "~/application-shell/ui/RootFatalErrorView";
-import { readRendererLifecycleFx } from "~/application-runtime/fx/readRendererLifecycleFx";
+import { useAtomValue } from "@effect/atom-react";
+import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import type { RootContext } from "~/application-shell/context/RootContext";
 import { SerakkiWindowTitle } from "~/application-build/constant/SerakkiWindowTitle";
 
 const RootRouteFatalErrorView = ({ error }: { readonly error: unknown }) => {
 	const router = useRouter();
+	const forceCloseFx = useAtomValue(RendererLifecycleOwnerAtom)?.forceCloseFx;
 
 	return (
 		<RootFatalErrorView
 			error={error}
-			onCloseFn={() =>
-				router.options.context.rendererRuntime.runSync(
-					readRendererLifecycleFx().pipe(
-						Effect.flatMap((lifecycle) => lifecycle.forceCloseFx),
-						Effect.orDie,
-					),
-				)
+			onCloseFn={
+				forceCloseFx === undefined
+					? undefined
+					: () =>
+							router.options.context.rendererRuntime.runSync(
+								forceCloseFx.pipe(Effect.orDie),
+							)
 			}
 		/>
 	);

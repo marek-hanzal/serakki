@@ -18,7 +18,7 @@ export const createRendererLifecycleFx = Effect.fn("createRendererLifecycleFx")(
 			| "onSystemPauseFn"
 		>,
 	) =>
-		Effect.succeed<RendererLifecycle>({
+		Effect.succeed({
 			subscribeSystemPauseFx: (listenerFn) =>
 				Effect.acquireRelease(
 					Effect.try({
@@ -67,5 +67,5 @@ export const createRendererLifecycleFx = Effect.fn("createRendererLifecycleFx")(
 						cause,
 					}),
 			}),
-		}),
+		} satisfies RendererLifecycle),
 );

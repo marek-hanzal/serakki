@@ -1,12 +1,13 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { Clock, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
 import {
 	type DiagnosticRecord,
 	DiagnosticRecordSchema,
-} from "~electron/contract/diagnostics/DiagnosticRecord";
+} from "~/application-diagnostics/schema/DiagnosticRecord";
 import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -75,8 +76,10 @@ const createDiagnosticSessionFn = async (
 			Effect.provideService(
 				ApplicationDiagnostics,
 				Effect.runSync(
-					createElectronApplicationDiagnosticsFx(() =>
-						typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+					createTestApplicationDiagnosticsFx(() =>
+						typeof window === "undefined"
+							? undefined
+							: readTestRendererApiFn()?.diagnostics,
 					),
 				),
 			),

@@ -1,6 +1,6 @@
 import { Context, type Effect } from "effect";
-import type { ApplicationLogRecordSchema } from "~electron/contract/diagnostics/ApplicationLogRecord";
-import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
+import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecord";
+import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
 
 /** Process-selected diagnostics transport; log writes return before native persistence settles. */
 export interface ApplicationDiagnostics {
@@ -8,8 +8,6 @@ export interface ApplicationDiagnostics {
 		record: ApplicationLogRecordSchema.Type,
 	) => Effect.Effect<void>;
 	readonly writeDiagnosticRecordFx: (record: DiagnosticRecord) => Effect.Effect<void>;
-	readonly openDirectoryFx: Effect.Effect<void, unknown>;
-	readonly exportFx: Effect.Effect<boolean, unknown>;
 }
 
 export const ApplicationDiagnostics =

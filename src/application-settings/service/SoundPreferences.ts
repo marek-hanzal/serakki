@@ -1,6 +1,6 @@
 import { Context, type Effect } from "effect";
-import type { SoundChannel, SoundSettings } from "~electron/contract/sound/SoundSettings";
-import type { SoundVolumeSchema } from "~electron/contract/sound/SoundVolumeSchema";
+import type { SoundChannel, SoundSettings } from "~/application-settings/type/SoundSettings";
+import type { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSchema";
 
 export interface SoundPreferences {
 	readonly readFx: Effect.Effect<SoundSettings, unknown>;

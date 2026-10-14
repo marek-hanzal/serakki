@@ -1,6 +1,6 @@
 import { Effect, Layer } from "effect";
-import type { ApplicationLogRecordSchema } from "~electron/contract/diagnostics/ApplicationLogRecord";
-import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
+import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecord";
+import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
 
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
@@ -52,8 +52,6 @@ export const createBrowserEditorHostFx = Effect.fn("createBrowserEditorHostFx")(
 	const diagnostics: ApplicationDiagnostics = {
 		writeApplicationLogFx: writeBrowserDiagnosticFx,
 		writeDiagnosticRecordFx: writeBrowserDiagnosticFx,
-		openDirectoryFx: Effect.die("The browser Editor has no diagnostic directory."),
-		exportFx: Effect.die("The browser Editor has no native diagnostic export."),
 	};
 	const clipboard: Clipboard = {
 		writeTextFx: (text) =>

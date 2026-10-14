@@ -1,11 +1,12 @@
+import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
 import {
 	DiagnosticRecordSchema,
 	type DiagnosticRecord,
-} from "~electron/contract/diagnostics/DiagnosticRecord";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+} from "~/application-diagnostics/schema/DiagnosticRecord";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -55,7 +56,7 @@ const createSessionFn = async (title: string, itemUid = "tree") => {
 	);
 	const accepted: DiagnosticRecord[] = [];
 	const rejected: DiagnosticRecord[] = [];
-	const api: Window["serakki"]["diagnostics"] = {
+	const api: TestRendererApi.Api["diagnostics"] = {
 		writeFn: (record) => {
 			const parsed = DiagnosticRecordSchema.safeParse(record);
 			if (parsed.success) accepted.push(parsed.data);
@@ -83,7 +84,7 @@ const createSessionFn = async (title: string, itemUid = "tree") => {
 		}).pipe(
 			Effect.provideService(
 				ApplicationDiagnostics,
-				Effect.runSync(createElectronApplicationDiagnosticsFx(() => api)),
+				Effect.runSync(createTestApplicationDiagnosticsFx(() => api)),
 			),
 		),
 	);

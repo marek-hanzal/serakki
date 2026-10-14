@@ -3,9 +3,9 @@ import { TestClock } from "effect/testing";
 import { expect, it } from "@effect/vitest";
 import { vi } from "vitest";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
-import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
+import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { createGameFx } from "~/installed-game/fx/createGameFx";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { TickFx } from "~/game-tick/service/TickFx";
@@ -96,11 +96,11 @@ it.effect(
 				Effect.provideService(GameSaveStorage, save),
 				Effect.provideService(
 					ApplicationDiagnostics,
-					yield* createElectronApplicationDiagnosticsFx(() => undefined),
+					yield* createTestApplicationDiagnosticsFx(() => undefined),
 				),
 				Effect.provideService(
 					GameIncidentStorage,
-					yield* createElectronGameIncidentStorageFx(() => undefined),
+					yield* createTestGameIncidentStorageFx(() => undefined),
 				),
 				Effect.forkChild,
 			);

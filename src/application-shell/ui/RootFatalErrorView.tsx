@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 
+import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
 import { openDiagnosticDirectoryFx } from "~/application-diagnostics/fx/openDiagnosticDirectoryFx";
 import { writeApplicationLogFx } from "~/application-diagnostics/fx/writeApplicationLogFx";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
@@ -9,11 +10,13 @@ import { Canvas } from "~/ui/ui/Canvas";
 
 interface RootFatalErrorViewProps {
 	readonly error: unknown;
-	readonly onCloseFn: () => void;
+	readonly onCloseFn?: () => void;
 }
 
 /** Renders and closes the application from the unrecoverable renderer boundary. */
 export const RootFatalErrorView = ({ error, onCloseFn }: RootFatalErrorViewProps) => {
+	const canOpenDiagnostics =
+		RendererRuntime.runSync(DiagnosticsFiles).openDirectoryFx !== undefined;
 	useEffect(() => {
 		console.error("Serakki renderer entered the fatal lifecycle boundary.", error);
 		RendererRuntime.runSync(
@@ -46,18 +49,22 @@ export const RootFatalErrorView = ({ error, onCloseFn }: RootFatalErrorViewProps
 						game again.
 					</p>
 					<div className="flex flex-wrap justify-center gap-3">
-						<Button
-							onClick={() => {
-								void RendererRuntime.runPromise(openDiagnosticDirectoryFx()).catch(
-									(cause) => {
+						{canOpenDiagnostics ? (
+							<Button
+								onClick={() => {
+									void RendererRuntime.runPromise(
+										openDiagnosticDirectoryFx(),
+									).catch((cause) => {
 										console.error("Serakki could not open diagnostics.", cause);
-									},
-								);
-							}}
-						>
-							Open diagnostics
-						</Button>
-						<DangerButton onClick={onCloseFn}>Close Serakki</DangerButton>
+									});
+								}}
+							>
+								Open diagnostics
+							</Button>
+						) : null}
+						{onCloseFn === undefined ? null : (
+							<DangerButton onClick={onCloseFn}>Close Serakki</DangerButton>
+						)}
 					</div>
 				</section>
 			</main>

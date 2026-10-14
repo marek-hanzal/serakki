@@ -1,6 +1,6 @@
 import { Effect, Random } from "effect";
 
-import type { SoundSettings } from "~electron/contract/sound/SoundSettings";
+import type { SoundSettings } from "~/application-settings/type/SoundSettings";
 import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";

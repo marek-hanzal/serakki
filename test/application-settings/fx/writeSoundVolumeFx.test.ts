@@ -1,12 +1,36 @@
 import { Cause, Effect, Exit, Fiber, Option } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import { createElectronSoundPreferencesFx } from "~/application-settings/fx/createElectronSoundPreferencesFx";
+import { createHttpSoundPreferencesFx } from "~/application-settings/fx/createHttpSoundPreferencesFx";
+import type { SoundSettings, SoundChannel } from "~/application-settings/type/SoundSettings";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { writeSoundVolumeFx } from "~/application-settings/fx/writeSoundVolumeFx";
 
+const createPreferencesFx = (
+	getApiFn: () => {
+		readFn: () => Promise<SoundSettings>;
+		writeFn: (channel: SoundChannel, volume: number) => Promise<void>;
+	},
+) =>
+	createHttpSoundPreferencesFx({
+		baseUrl: "https://data.serakki.test/api",
+		clientId: "browser",
+		readyFx: Effect.void,
+		subscribeFn: () => () => {},
+		fetchFn: async (input, init) => {
+			const request = new Request(input, init);
+			const api = getApiFn();
+			if (new URL(request.url).pathname.endsWith("/write")) {
+				const { channel, volume } = await request.json();
+				await api.writeFn(channel, volume);
+				return Response.json(null);
+			}
+			return Response.json(await api.readFn());
+		},
+	});
+
 describe("sound preference host admission", () => {
-	it("resolves preload late and holds an interrupted admitted write until settlement without blocking another host", async () => {
+	it("resolves the HTTP endpoint lazily and holds an interrupted admitted write until settlement without blocking another host", async () => {
 		let ready = false;
 		let releaseFirstFn: () => void = () => undefined;
 		const gate = new Promise<void>((resolve) => {
@@ -17,7 +41,7 @@ describe("sound preference host admission", () => {
 			.mockImplementationOnce(() => gate)
 			.mockResolvedValue(undefined);
 		const getApiFn = vi.fn(() => {
-			if (!ready) throw new Error("Preload is not installed yet.");
+			if (!ready) throw new Error("The HTTP endpoint is not ready.");
 			return {
 				readFn: async () => ({
 					master: 100,
@@ -27,7 +51,7 @@ describe("sound preference host admission", () => {
 				writeFn,
 			};
 		});
-		const preferences = Effect.runSync(createElectronSoundPreferencesFx(getApiFn));
+		const preferences = Effect.runSync(createPreferencesFx(getApiFn));
 		expect(getApiFn).not.toHaveBeenCalled();
 		ready = true;
 		const first = Effect.runSync(
@@ -55,7 +79,7 @@ describe("sound preference host admission", () => {
 
 		const otherWriteFn = vi.fn().mockResolvedValue(undefined);
 		const otherHost = Effect.runSync(
-			createElectronSoundPreferencesFx(() => ({
+			createPreferencesFx(() => ({
 				readFn: async () => ({
 					master: 0,
 					music: 0,
@@ -87,10 +111,10 @@ describe("sound preference host admission", () => {
 	});
 
 	it("reports a failed admitted write and releases its permit for the next change", async () => {
-		const failure = new Error("Sound IPC failed.");
+		const failure = new Error("Sound HTTP transport failed.");
 		const writeFn = vi.fn().mockRejectedValueOnce(failure).mockResolvedValue(undefined);
 		const preferences = Effect.runSync(
-			createElectronSoundPreferencesFx(() => ({
+			createPreferencesFx(() => ({
 				readFn: async () => ({
 					master: 100,
 					music: 100,
@@ -110,7 +134,7 @@ describe("sound preference host admission", () => {
 			),
 		);
 		const exit = await failed;
-		if (Exit.isSuccess(exit)) throw new Error("Expected failed native write.");
+		if (Exit.isSuccess(exit)) throw new Error("Expected failed HTTP write.");
 		expect(Cause.findErrorOption(exit.cause)).toEqual(Option.some(failure));
 		await next;
 		expect(writeFn.mock.calls).toEqual([

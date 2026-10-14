@@ -126,7 +126,11 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 					});
 					return;
 				}
-				const publicApi = pathname === "/api" || pathname.startsWith("/api/");
+				const publicApi =
+					pathname === "/api/health" ||
+					pathname === "/api/mcp" ||
+					pathname === "/api/mcp/status" ||
+					pathname.startsWith("/api/oauth/");
 				const oauthMetadata =
 					/^\/\.well-known\/oauth-(?:authorization-server|protected-resource)(?:\/|$)/u.test(
 						pathname,
@@ -134,10 +138,30 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 				const localUi = request.headers.cookie
 					?.split(";")
 					.some((cookie) => cookie.trim() === `${uiCookieName}=${uiToken}`);
-				if (!publicApi && !oauthMetadata && !localUi) {
+				const browserNavigation =
+					request.method === "GET" &&
+					request.headers["sec-fetch-mode"] === "navigate" &&
+					request.headers["sec-fetch-dest"] === "document" &&
+					!pathname.startsWith("/api/") &&
+					request.headers.host === new URL(origin).host;
+				if (
+					!publicApi &&
+					!oauthMetadata &&
+					request.headers.origin !== undefined &&
+					request.headers.origin !== origin
+				) {
 					response.writeHead(404).end();
 					return;
 				}
+				if (!publicApi && !oauthMetadata && !localUi && !browserNavigation) {
+					response.writeHead(404).end();
+					return;
+				}
+				if (browserNavigation && !localUi)
+					response.setHeader(
+						"Set-Cookie",
+						`${uiCookieName}=${uiToken}; Path=/; HttpOnly; SameSite=Strict`,
+					);
 				middleware(request, response);
 			});
 			try {

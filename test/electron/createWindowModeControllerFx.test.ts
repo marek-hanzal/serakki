@@ -2,7 +2,7 @@ import { Clock, Deferred, Effect, Result } from "effect";
 import { TestClock } from "effect/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
-import { ElectronMainError } from "~electron/main/ElectronMainError";
+import { PreferenceError } from "~/application-settings/error/PreferenceError";
 import { createHarness as createWindowHarness } from "./createWindowModeControllerFx.test/fixture";
 
 vi.mock("electron", () => ({
@@ -124,7 +124,7 @@ describe("createWindowModeControllerFx", () => {
 	});
 
 	it("propagates a preference failure without claiming or applying the unsaved mode", async () => {
-		const failure = new ElectronMainError({
+		const failure = new PreferenceError({
 			operation: "write preference",
 			cause: new Error("disk full"),
 		});

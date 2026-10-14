@@ -1,5 +1,6 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 // @vitest-environment jsdom
 
 import { scheduleTask } from "@effect/atom-react";
@@ -10,11 +11,11 @@ import { RendererCommandRuntime } from "~/application-runtime/atom/RendererComma
 import * as Reactivity from "effect/reactivity/Reactivity";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
-import { createElectronSoundPreferencesFx } from "~/application-settings/fx/createElectronSoundPreferencesFx";
+import { createTestSoundPreferencesFx } from "~test/support/fx/createTestSoundPreferencesFx";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
-import { createElectronCheatAvailabilityPreferencesFx } from "~/application-settings/fx/createElectronCheatAvailabilityPreferencesFx";
+import { createTestCheatAvailabilityPreferencesFx } from "~test/support/fx/createTestCheatAvailabilityPreferencesFx";
 import { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
-import { createElectronAppearanceAccentPreferencesFx } from "~/application-settings/fx/createElectronAppearanceAccentPreferencesFx";
+import { createTestAppearanceAccentPreferencesFx } from "~test/support/fx/createTestAppearanceAccentPreferencesFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 
@@ -33,7 +34,7 @@ import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfig
 import { completeLauncherSplashAtom } from "~/launcher/atom/completeLauncherSplashAtom";
 import { retryLauncherStartupAtom } from "~/launcher/atom/retryLauncherStartupAtom";
 
-import { defaultSoundSettings } from "~electron/contract/sound/SoundSettings";
+import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import * as soundReader from "~/application-settings/fx/readSoundSettingsFx";
@@ -78,7 +79,7 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-const prepareDefaultStartupFn = () => {
+const prepareDefaultStartupFn = (includeWindowMode = true) => {
 	const selectedGameDirectoryCatalog0 = {
 		...catalog,
 		state: Effect.runSync(
@@ -104,26 +105,34 @@ const prepareDefaultStartupFn = () => {
 					Layer.succeed(RendererLifecycle, selectedRendererLifecycle0),
 					Layer.effect(
 						ApplicationDiagnostics,
-						createElectronApplicationDiagnosticsFx(() => window.serakki?.diagnostics),
-					),
-					Layer.effect(
-						SoundPreferences,
-						createElectronSoundPreferencesFx(() => window.serakki.sound),
-					),
-					Layer.effect(
-						CheatAvailabilityPreferences,
-						createElectronCheatAvailabilityPreferencesFx(() => window.serakki.cheats),
-					),
-					Layer.effect(
-						AppearanceAccentPreferences,
-						createElectronAppearanceAccentPreferencesFx(
-							() => window.serakki.appearance,
+						createTestApplicationDiagnosticsFx(
+							() => readTestRendererApiFn()?.diagnostics,
 						),
 					),
 					Layer.effect(
-						WindowModePreferences,
-						createElectronWindowModePreferencesFx(() => window.serakki.window),
+						SoundPreferences,
+						createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
 					),
+					Layer.effect(
+						CheatAvailabilityPreferences,
+						createTestCheatAvailabilityPreferencesFx(
+							() => readTestRendererApiFn().cheats,
+						),
+					),
+					Layer.effect(
+						AppearanceAccentPreferences,
+						createTestAppearanceAccentPreferencesFx(
+							() => readTestRendererApiFn().appearance,
+						),
+					),
+					includeWindowMode
+						? Layer.effect(
+								WindowModePreferences,
+								createElectronWindowModePreferencesFx(
+									() => readTestRendererApiFn().window,
+								),
+							)
+						: Layer.empty,
 				).pipe(Layer.provideMerge(Reactivity.layer)),
 			],
 		],
@@ -187,6 +196,17 @@ describe("LauncherStartupAtom", () => {
 		);
 	});
 
+	it("admits browser startup without reading or inventing a native window preference", async () => {
+		const { registry } = prepareDefaultStartupFn(false);
+		registry.mount(LauncherStartupAtom);
+		await vi.waitFor(() => {
+			const startup = registry.get(LauncherStartupAtom);
+			expect(AsyncResult.isSuccess(startup) && !startup.waiting).toBe(true);
+			if (AsyncResult.isSuccess(startup)) expect(startup.value.windowMode).toBeUndefined();
+		});
+		expect(registry.get(WindowModeReadyAtom)).toBe(false);
+	});
+
 	it("does not turn sound-reader defects into a successful startup", async () => {
 		const { registry, writeLogFn } = prepareDefaultStartupFn();
 		const defect = new Error("Unexpected sound-reader defect");
@@ -210,23 +230,25 @@ describe("LauncherStartupAtom", () => {
 						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog1),
 						Layer.effect(
 							SoundPreferences,
-							createElectronSoundPreferencesFx(() => window.serakki.sound),
+							createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
 						),
 						Layer.effect(
 							CheatAvailabilityPreferences,
-							createElectronCheatAvailabilityPreferencesFx(
-								() => window.serakki.cheats,
+							createTestCheatAvailabilityPreferencesFx(
+								() => readTestRendererApiFn().cheats,
 							),
 						),
 						Layer.effect(
 							AppearanceAccentPreferences,
-							createElectronAppearanceAccentPreferencesFx(
-								() => window.serakki.appearance,
+							createTestAppearanceAccentPreferencesFx(
+								() => readTestRendererApiFn().appearance,
 							),
 						),
 						Layer.effect(
 							WindowModePreferences,
-							createElectronWindowModePreferencesFx(() => window.serakki.window),
+							createElectronWindowModePreferencesFx(
+								() => readTestRendererApiFn().window,
+							),
 						),
 					).pipe(Layer.provideMerge(Reactivity.layer)),
 				],
@@ -291,23 +313,25 @@ describe("LauncherStartupAtom", () => {
 						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog2),
 						Layer.effect(
 							SoundPreferences,
-							createElectronSoundPreferencesFx(() => window.serakki.sound),
+							createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
 						),
 						Layer.effect(
 							CheatAvailabilityPreferences,
-							createElectronCheatAvailabilityPreferencesFx(
-								() => window.serakki.cheats,
+							createTestCheatAvailabilityPreferencesFx(
+								() => readTestRendererApiFn().cheats,
 							),
 						),
 						Layer.effect(
 							AppearanceAccentPreferences,
-							createElectronAppearanceAccentPreferencesFx(
-								() => window.serakki.appearance,
+							createTestAppearanceAccentPreferencesFx(
+								() => readTestRendererApiFn().appearance,
 							),
 						),
 						Layer.effect(
 							WindowModePreferences,
-							createElectronWindowModePreferencesFx(() => window.serakki.window),
+							createElectronWindowModePreferencesFx(
+								() => readTestRendererApiFn().window,
+							),
 						),
 					).pipe(Layer.provideMerge(Reactivity.layer)),
 				],
@@ -367,23 +391,25 @@ describe("LauncherStartupAtom", () => {
 						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog3),
 						Layer.effect(
 							SoundPreferences,
-							createElectronSoundPreferencesFx(() => window.serakki.sound),
+							createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
 						),
 						Layer.effect(
 							CheatAvailabilityPreferences,
-							createElectronCheatAvailabilityPreferencesFx(
-								() => window.serakki.cheats,
+							createTestCheatAvailabilityPreferencesFx(
+								() => readTestRendererApiFn().cheats,
 							),
 						),
 						Layer.effect(
 							AppearanceAccentPreferences,
-							createElectronAppearanceAccentPreferencesFx(
-								() => window.serakki.appearance,
+							createTestAppearanceAccentPreferencesFx(
+								() => readTestRendererApiFn().appearance,
 							),
 						),
 						Layer.effect(
 							WindowModePreferences,
-							createElectronWindowModePreferencesFx(() => window.serakki.window),
+							createElectronWindowModePreferencesFx(
+								() => readTestRendererApiFn().window,
+							),
 						),
 					).pipe(Layer.provideMerge(Reactivity.layer)),
 				],
@@ -449,23 +475,25 @@ describe("LauncherStartupAtom", () => {
 						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog4),
 						Layer.effect(
 							SoundPreferences,
-							createElectronSoundPreferencesFx(() => window.serakki.sound),
+							createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
 						),
 						Layer.effect(
 							CheatAvailabilityPreferences,
-							createElectronCheatAvailabilityPreferencesFx(
-								() => window.serakki.cheats,
+							createTestCheatAvailabilityPreferencesFx(
+								() => readTestRendererApiFn().cheats,
 							),
 						),
 						Layer.effect(
 							AppearanceAccentPreferences,
-							createElectronAppearanceAccentPreferencesFx(
-								() => window.serakki.appearance,
+							createTestAppearanceAccentPreferencesFx(
+								() => readTestRendererApiFn().appearance,
 							),
 						),
 						Layer.effect(
 							WindowModePreferences,
-							createElectronWindowModePreferencesFx(() => window.serakki.window),
+							createElectronWindowModePreferencesFx(
+								() => readTestRendererApiFn().window,
+							),
 						),
 					).pipe(Layer.provideMerge(Reactivity.layer)),
 				],
@@ -519,23 +547,25 @@ describe("LauncherStartupAtom", () => {
 						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog5),
 						Layer.effect(
 							SoundPreferences,
-							createElectronSoundPreferencesFx(() => window.serakki.sound),
+							createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
 						),
 						Layer.effect(
 							CheatAvailabilityPreferences,
-							createElectronCheatAvailabilityPreferencesFx(
-								() => window.serakki.cheats,
+							createTestCheatAvailabilityPreferencesFx(
+								() => readTestRendererApiFn().cheats,
 							),
 						),
 						Layer.effect(
 							AppearanceAccentPreferences,
-							createElectronAppearanceAccentPreferencesFx(
-								() => window.serakki.appearance,
+							createTestAppearanceAccentPreferencesFx(
+								() => readTestRendererApiFn().appearance,
 							),
 						),
 						Layer.effect(
 							WindowModePreferences,
-							createElectronWindowModePreferencesFx(() => window.serakki.window),
+							createElectronWindowModePreferencesFx(
+								() => readTestRendererApiFn().window,
+							),
 						),
 					).pipe(Layer.provideMerge(Reactivity.layer)),
 				],

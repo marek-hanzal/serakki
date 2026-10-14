@@ -1,10 +1,14 @@
-import { useAtomSet } from "@effect/atom-react";
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Exit, Option, type Cause } from "effect";
 
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import { selectGameDirectoryImportFileAtom } from "~/game-selector/atom/selectGameDirectoryImportFileAtom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import {
+	GameDirectorySelectionAvailableAtom,
+	selectGameDirectoryImportFileAtom,
+} from "~/game-selector/atom/selectGameDirectoryImportFileAtom";
 import { importGameDirectoryFileAtom } from "~/game-selector/atom/importGameDirectoryFileAtom";
 import { refreshGameDirectoryCatalogAtom } from "~/game-selector/atom/refreshGameDirectoryCatalogAtom";
 import { removeGameDirectoryAtom } from "~/game-selector/atom/removeGameDirectoryAtom";
@@ -17,6 +21,8 @@ type ActiveAction = BusyAction | "exit";
 /** Owns selector actions, exit navigation, mounted guards, and Escape lifecycle. */
 export const useGameDirectorySelectorActions = ({ externallyBlocked = false } = {}) => {
 	const { state } = useGames();
+	const directorySelection = useAtomValue(GameDirectorySelectionAvailableAtom);
+	const canImport = AsyncResult.isSuccess(directorySelection) && directorySelection.value;
 	// Promise-mode command results are atom-wide, so the selector claims one exclusive action
 	// before invoking a setter and owns the complete awaited catalog or storage action.
 	const selectFileFn = useAtomSet(selectGameDirectoryImportFileAtom, {
@@ -179,6 +185,7 @@ export const useGameDirectorySelectorActions = ({ externallyBlocked = false } = 
 
 	return {
 		state,
+		canImport,
 		importCard,
 		blocked: externallyBlocked || active !== null || state.type === "loading",
 		actionError,

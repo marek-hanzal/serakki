@@ -1,0 +1,350 @@
+import { Effect } from "effect";
+import { randomUUID } from "node:crypto";
+
+import type { BackendClient, BackendClients } from "~/application-backend/service/BackendClients";
+import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
+import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
+import { BoardCommandRequestFailureSchema } from "~/editor-board/schema/BoardCommandRequestFailureSchema";
+import { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
+import { EditorMcpResultSchema } from "~/authoring-mcp/schema/EditorMcpResultSchema";
+import type { EditorMcpRequestSchema } from "~/authoring-mcp/schema/EditorMcpRequestSchema";
+import type { ProjectRefreshResultSchema } from "~/authoring-mcp/schema/ProjectRefreshResultSchema";
+
+type EditorMcpSender = BackendClient;
+
+export interface EditorMcpRequestBridge {
+	readonly setOwnerFn: (sender: EditorMcpSender, projectId: string) => void;
+	readonly clearOwnerFn: (sender: EditorMcpSender, projectId: string) => void;
+	readonly runFx: (
+		projectId: string,
+		commands: BoardCommandSchema.Type["commands"],
+	) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
+	readonly refreshProjectFx: (
+		projectId: string,
+	) => Effect.Effect<ProjectRefreshResultSchema.Type, unknown, never>;
+	readonly respondFn: (client: BackendClient, candidate: unknown) => void;
+	readonly closeFn: () => void;
+}
+
+/** Correlates MCP requests with the exact connected client that owns the open project. */
+export const createEditorMcpRequestBridgeFx = Effect.fn("createEditorMcpRequestBridgeFx")(
+	function* ({
+		writeDiagnosticRecordFx,
+		clients,
+	}: {
+		readonly clients: BackendClients;
+		readonly writeDiagnosticRecordFx: (
+			record: DiagnosticRecord,
+		) => Effect.Effect<void, unknown>;
+	}) {
+		const runPromiseFn = Effect.runPromiseWith(yield* Effect.context<never>());
+		return yield* Effect.sync((): EditorMcpRequestBridge => {
+			const recordFn = (
+				event: string,
+				requestId: string,
+				data: DiagnosticRecord["data"] = {},
+			) => {
+				void runPromiseFn(
+					Effect.suspend(() =>
+						writeDiagnosticRecordFx({
+							category: [
+								"editor",
+								"mcp",
+							],
+							level: event === "mcp-request-failed" ? "warning" : "info",
+							event,
+							data: {
+								requestId,
+								...data,
+							},
+						}),
+					).pipe(Effect.catchCause(() => Effect.void)),
+				);
+			};
+			const failureFn = (
+				failure: BoardCommandRequestFailureSchema.Type,
+			): BoardCommandBatchResultSchema.Type => ({
+				status: "failed",
+				steps: [],
+				screenshots: [],
+				text: failure.message,
+				failure,
+			});
+			let owner:
+				| {
+						sender: EditorMcpSender;
+						projectId: string;
+				  }
+				| undefined;
+			const pending = new Map<
+				string,
+				{
+					sender: EditorMcpSender;
+					projectId: string;
+					resolveFn: (result: EditorMcpResultSchema.Type) => void;
+
+					cleanupFn: () => void;
+				}
+			>();
+			const rejectPendingFn = (
+				id: string,
+				code: BoardCommandRequestFailureSchema.Type["code"],
+				message: string,
+			) => {
+				const request = pending.get(id);
+				if (request === undefined) return;
+				pending.delete(id);
+				request.cleanupFn();
+				let cancellation: BoardCommandRequestFailureSchema.Type["cancellation"] =
+					"not_requested";
+				if (clients.readFn(request.sender.id) === request.sender) {
+					try {
+						request.sender.sendFn({
+							type: "mcp-cancel",
+							id,
+						});
+						cancellation = "requested";
+					} catch {
+						/* A disconnected client cannot acknowledge cancellation. */
+					}
+				}
+				recordFn("mcp-request-failed", id, {
+					code,
+					executionStatus: "unknown",
+					cancellation,
+					message,
+				});
+				request.resolveFn(
+					failureFn({
+						requestId: id,
+						code,
+						executionStatus: "unknown",
+						cancellation,
+						message,
+					}),
+				);
+			};
+			const clearOwnerFn = (sender: EditorMcpSender, projectId: string) => {
+				if (owner?.sender === sender && owner.projectId === projectId) owner = undefined;
+				for (const [id, request] of pending) {
+					if (request.sender !== sender || request.projectId !== projectId) continue;
+					rejectPendingFn(
+						id,
+						"owner_changed",
+						"The Editor project changed before the MCP request completed.",
+					);
+				}
+			};
+			const onResponseFn = (sender: BackendClient, candidate: unknown) => {
+				if (
+					typeof candidate !== "object" ||
+					candidate === null ||
+					!("id" in candidate) ||
+					typeof candidate.id !== "string"
+				)
+					return;
+				const request = pending.get(candidate.id);
+				const result = EditorMcpResultSchema.safeParse(
+					"result" in candidate ? candidate.result : undefined,
+				);
+				if (request === undefined) {
+					// A late response is evidence, never a second settlement or cancellation confirmation for the caller.
+					if (owner?.sender === sender && result.success)
+						recordFn("mcp-request-late-response", candidate.id, {
+							executionStatus:
+								"failure" in result.data
+									? result.data.failure.executionStatus
+									: result.data.status,
+							cancellation:
+								"failure" in result.data
+									? result.data.failure.cancellation
+									: "not_requested",
+						});
+					return;
+				}
+				if (request.sender !== sender) return;
+				pending.delete(candidate.id);
+				request.cleanupFn();
+				if (result.success) {
+					recordFn("mcp-request-settled", candidate.id, {
+						executionStatus:
+							"failure" in result.data
+								? result.data.failure.executionStatus
+								: result.data.status,
+						cancellation:
+							"failure" in result.data
+								? result.data.failure.cancellation
+								: "not_requested",
+					});
+					request.resolveFn(result.data);
+				} else {
+					recordFn("mcp-request-failed", candidate.id, {
+						code: "invalid_response",
+						executionStatus: "unknown",
+					});
+					request.resolveFn(
+						failureFn({
+							requestId: candidate.id,
+							code: "invalid_response",
+							executionStatus: "unknown",
+							cancellation: "not_requested",
+							message: "Invalid Editor MCP response.",
+						}),
+					);
+				}
+			};
+			const unsubscribeFn = clients.subscribeDisconnectFn((client) => {
+				if (owner?.sender === client) clearOwnerFn(client, owner.projectId);
+			});
+			const runRequestFx = (
+				projectId: string,
+				request:
+					| Omit<
+							Extract<
+								EditorMcpRequestSchema.Type,
+								{
+									kind: "board";
+								}
+							>,
+							"id" | "projectId"
+					  >
+					| {
+							readonly kind: "refresh";
+					  },
+			) =>
+				Effect.tryPromise({
+					try: (signal) =>
+						new Promise<EditorMcpResultSchema.Type>((resolveFn) => {
+							const id = randomUUID();
+							recordFn("mcp-request-started", id, {
+								kind: request.kind,
+								commandCount:
+									request.kind === "board" ? request.commands.length : 0,
+								timeoutMs: 120_000,
+							});
+							const target = owner;
+							if (
+								target === undefined ||
+								target.projectId !== projectId ||
+								clients.readFn(target.sender.id) !== target.sender
+							) {
+								recordFn("mcp-request-failed", id, {
+									code: "admission",
+									executionStatus: "not_started",
+									kind: request.kind,
+								});
+								resolveFn(
+									failureFn({
+										code: "admission",
+										executionStatus: "not_started",
+										cancellation: "not_requested",
+										requestId: id,
+										message:
+											"Open this project in the Editor before requesting Board execution or Refresh.",
+									}),
+								);
+								return;
+							}
+							const timeout = setTimeout(
+								() =>
+									rejectPendingFn(
+										id,
+										"timeout",
+										"Editor MCP request timed out. Renderer settlement is unknown; reread source and runtime state before retrying.",
+									),
+								120_000,
+							);
+							const onAbortFn = () =>
+								rejectPendingFn(
+									id,
+									"cancelled",
+									"Editor MCP cancellation was requested; renderer settlement is unknown.",
+								);
+							signal.addEventListener("abort", onAbortFn, {
+								once: true,
+							});
+							pending.set(id, {
+								sender: target.sender,
+								projectId,
+								resolveFn,
+								cleanupFn: () => {
+									clearTimeout(timeout);
+									signal.removeEventListener("abort", onAbortFn);
+								},
+							});
+							try {
+								target.sender.sendFn({
+									type: "mcp-request",
+									request: {
+										...request,
+										id,
+										projectId,
+									},
+								});
+							} catch (cause) {
+								rejectPendingFn(
+									id,
+									"transport",
+									cause instanceof Error ? cause.message : String(cause),
+								);
+							}
+						}),
+					catch: (cause) => cause,
+				});
+			return {
+				setOwnerFn: (sender, projectId) => {
+					if (
+						owner !== undefined &&
+						(owner.sender !== sender || owner.projectId !== projectId)
+					)
+						clearOwnerFn(owner.sender, owner.projectId);
+					owner = {
+						sender,
+						projectId,
+					};
+				},
+				clearOwnerFn,
+				runFx: (projectId, commands) =>
+					runRequestFx(projectId, {
+						kind: "board",
+						commands,
+					}).pipe(
+						Effect.flatMap((result) =>
+							result.status === "refreshed"
+								? Effect.fail(
+										new Error("Invalid Refresh response to a Board request."),
+									)
+								: Effect.succeed(result),
+						),
+					),
+				refreshProjectFx: (projectId) =>
+					runRequestFx(projectId, {
+						kind: "refresh",
+					}).pipe(
+						Effect.flatMap((result) =>
+							result.status === "refreshed" && result.projectId === projectId
+								? Effect.succeed(result)
+								: Effect.fail(
+										new Error(
+											result.status === "failed"
+												? result.text
+												: "Invalid Editor Refresh response.",
+										),
+									),
+						),
+					),
+				respondFn: onResponseFn,
+				closeFn: () => {
+					unsubscribeFn();
+					for (const id of pending.keys())
+						rejectPendingFn(
+							id,
+							"cancelled",
+							"Editor MCP stopped; renderer settlement is unknown.",
+						);
+					owner = undefined;
+				},
+			};
+		});
+	},
+);

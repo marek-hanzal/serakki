@@ -115,14 +115,16 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 						disabled={actions.actionDisabled}
 						onLoadFn={actions.requestLoadFn}
 					/>
-					<Button
-						className="w-full shadow-none"
-						cursorIntent={actionCursorIntent}
-						disabled={actions.actionDisabled}
-						onClick={actions.requestSaveAndExitFn}
-					>
-						Save and exit
-					</Button>
+					{actions.requestSaveAndExitFn === undefined ? null : (
+						<Button
+							className="w-full shadow-none"
+							cursorIntent={actionCursorIntent}
+							disabled={actions.actionDisabled}
+							onClick={actions.requestSaveAndExitFn}
+						>
+							Save and exit
+						</Button>
+					)}
 
 					<div className="my-2 border-t border-line" />
 

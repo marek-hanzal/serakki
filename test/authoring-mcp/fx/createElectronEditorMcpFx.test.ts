@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
-import { createElectronEditorMcpFx } from "~/authoring-mcp/fx/createElectronEditorMcpFx";
+import { createTestEditorMcpFx } from "~test/support/fx/createTestEditorMcpFx";
 
 const overview: EditorMcpOverviewSchema.Type = {
 	port: 32310,
@@ -27,7 +27,7 @@ const createApi = () => ({
 	),
 });
 
-describe("createElectronEditorMcpFx", () => {
+describe("createTestEditorMcpFx", () => {
 	it("admits native responses only at execution and rejects malformed overview payloads", async () => {
 		const api = createApi();
 		api.readOverviewFn.mockResolvedValue({
@@ -35,7 +35,7 @@ describe("createElectronEditorMcpFx", () => {
 			port: 0,
 		});
 		const readApiFn = vi.fn(() => api);
-		const service = await Effect.runPromise(createElectronEditorMcpFx(readApiFn));
+		const service = await Effect.runPromise(createTestEditorMcpFx(readApiFn));
 		expect(readApiFn).not.toHaveBeenCalled();
 		const result = await Effect.runPromise(Effect.exit(service.readOverviewFx));
 		expect(result._tag).toBe("Failure");
@@ -54,7 +54,7 @@ describe("createElectronEditorMcpFx", () => {
 			return unsubscribeFn;
 		});
 		const listenerFn = vi.fn();
-		const service = await Effect.runPromise(createElectronEditorMcpFx(() => api));
+		const service = await Effect.runPromise(createTestEditorMcpFx(() => api));
 		await Effect.runPromise(Effect.scoped(service.subscribeOverviewFx(listenerFn)));
 		expect(listenerFn).toHaveBeenCalledExactlyOnceWith(overview);
 		expect(unsubscribeFn).toHaveBeenCalledOnce();
@@ -64,7 +64,7 @@ describe("createElectronEditorMcpFx", () => {
 		const api = createApi();
 		const failure = new Error("The MCP port is occupied.");
 		api.commandFn.mockRejectedValue(failure);
-		const service = await Effect.runPromise(createElectronEditorMcpFx(() => api));
+		const service = await Effect.runPromise(createTestEditorMcpFx(() => api));
 		const result = await Effect.runPromise(
 			Effect.result(service.executeCommandFx("start-local")),
 		);

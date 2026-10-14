@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
 	APPLICATION_LOG_BODY_MAX_LENGTH,
 	ApplicationLogRecordSchema,
-} from "~electron/contract/diagnostics/ApplicationLogRecord";
+} from "~/application-diagnostics/schema/ApplicationLogRecord";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { formatDiagnosticValueTextFn } from "~/application-diagnostics/fn/formatDiagnosticValueTextFn";
 

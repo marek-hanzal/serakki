@@ -21,7 +21,7 @@ The densest islands have local maps:
 | Retained scene | Game Scene, Tile Presentation, Rendering and Interaction | [`src/game-scene/README.md`](src/game-scene/README.md) |
 | Authored config | Foundational values, completed Config, source, resources, diagnostics, validation and compiler | [`src/game-config/README.md`](src/game-config/README.md) |
 | Authored relationships | Typed graph facts and bounded relationship queries | [`src/graph/README.md`](src/graph/README.md) |
-| Editor persistence | Project Authoring filesystem repository, transactions, renderer projection, MCP and Electron IPC | [`electron/main/editor-project/README.md`](electron/main/editor-project/README.md) |
+| Editor persistence | Project Authoring filesystem repository, transactions, renderer projection, MCP and HTTP/SSE | [`electron/main/editor-project/README.md`](electron/main/editor-project/README.md) |
 
 ## Change impact
 
@@ -109,7 +109,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `filesystem-write` | Shared Node-only lock, path validation and file writes | [`src/filesystem-write/fx/createFilesystemWriteFx.ts`](src/filesystem-write/fx/createFilesystemWriteFx.ts) |
 | `game-build` | Optimized same-layout directory output and incremental file publication | [`src/game-build/fx/buildGameDirectoryFx.ts`](src/game-build/fx/buildGameDirectoryFx.ts) |
 | `game-directory` | Canonical compiler admission, resource inventory and current content identity | [`src/game-directory/fx/readGameDirectoryFx.ts`](src/game-directory/fx/readGameDirectoryFx.ts) |
-| `game-catalog` | Renderer catalog state, storage and mutation lifecycle | [`src/game-catalog/service/GameDirectoryCatalog.ts`](src/game-catalog/service/GameDirectoryCatalog.ts) |
+| `game-catalog` | HTTP catalog, backend directory admission and client resource lifetime | [`src/game-catalog/README.md`](src/game-catalog/README.md) |
 | `game-selector` | Launcher game-list projection across Editor projects and registered games | [`src/game-selector/ui/YourGamesList.tsx`](src/game-selector/ui/YourGamesList.tsx) |
 | `serakki-cli` | Product CLI, replay, diagnostic slicing and Node root | [`src/serakki-cli/serakki.ts`](src/serakki-cli/serakki.ts) |
 
@@ -144,7 +144,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `item-chain` | Authored consequence presentation in Item detail | [`src/item-chain/ui/ItemChain.tsx`](src/item-chain/ui/ItemChain.tsx), [`src/graph/fn/readItemChainQueryFn.ts`](src/graph/fn/readItemChainQueryFn.ts) |
 | `graph` | Authored relationships, DataScript snapshots and shared bounded queries | [`src/graph/README.md`](src/graph/README.md) |
 
-The filesystem Project Repository and Electron IPC composition are mapped in [`electron/main/editor-project/README.md`](electron/main/editor-project/README.md).
+The filesystem Project Repository and HTTP/SSE composition are mapped in [`electron/main/editor-project/README.md`](electron/main/editor-project/README.md).
 
 ## Application and platform
 
@@ -164,11 +164,13 @@ The filesystem Project Repository and Electron IPC composition are mapped in [`e
 | `translation` | Locale catalogs, negotiation, translator and Markdown | [`src/translation/fx/bootstrapTranslationFx.ts`](src/translation/fx/bootstrapTranslationFx.ts) |
 | `fuzzy-search` | App-wide exact-first Fuse search over explicit domain terms | [`src/fuzzy-search/fn/createFuzzySearchFn.ts`](src/fuzzy-search/fn/createFuzzySearchFn.ts) |
 | `ui` | Cross-product presentation primitives only | [`src/ui/ui`](src/ui/ui) |
+| `application-backend` | Process-owned Hono HTTP/SSE API and connected-client generations | [`src/application-backend/fx/createApplicationApiFx.ts`](src/application-backend/fx/createApplicationApiFx.ts) |
+| `backend-connection` | Shared desktop/browser HTTP connection and scoped EventSource | [`src/backend-connection/fx/createBackendConnectionFx.ts`](src/backend-connection/fx/createBackendConnectionFx.ts) |
+| `resource-delivery` | HTTP streaming for admitted Game and versioned Editor media | [`src/resource-delivery/http/ResourceApi.ts`](src/resource-delivery/http/ResourceApi.ts) |
 | `tss` | Documented TanStack Router/Start API gaps and missing public types | [`src/tss/README.md`](src/tss/README.md) |
 | `@routes` | Route registration, loaders, actions and leaf composition | [`src/@routes`](src/@routes) |
 | `electron/contract` | Pure typed renderer/main transport seam | [`electron/contract/SerakkiElectronApi.ts`](electron/contract/SerakkiElectronApi.ts) |
-| `electron/main` | Native window, protocol, GUI composition and privileged IPC authority | [`electron/main/electronMainFx.ts`](electron/main/electronMainFx.ts) |
-| `electron/main/game-catalog` | Native bundled/external directory catalog and scoped resource URL grants | [`electron/main/game-catalog/README.md`](electron/main/game-catalog/README.md) |
+| `electron/main` | Native window, local/headless backend composition and privileged IPC authority | [`electron/main/electronMainFx.ts`](electron/main/electronMainFx.ts) |
 | `electron/preload` | Transport-only context bridge | [`electron/preload/index.ts`](electron/preload/index.ts) |
 | `electron/security` | Trusted URL, frame and renderer admission | [`electron/security`](electron/security) |
 | `shared` | Immutable cross-process metadata and hard limits | [`shared`](shared) |

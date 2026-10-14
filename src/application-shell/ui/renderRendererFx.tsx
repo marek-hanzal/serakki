@@ -5,7 +5,7 @@ import type { Root } from "react-dom/client";
 import { RootFatalErrorView } from "~/application-shell/ui/RootFatalErrorView";
 
 interface RenderRendererFxProps<Requirements> {
-	readonly onCloseFn: () => void;
+	readonly onCloseFn?: () => void;
 	readonly root: Root;
 	readonly viewFx: Effect.Effect<ReactNode, unknown, Requirements>;
 }

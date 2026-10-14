@@ -1,7 +1,8 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
+import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 // @vitest-environment jsdom
 
 import { scheduleTask } from "@effect/atom-react";
@@ -11,9 +12,9 @@ import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorB
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
+import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
-import { createElectronEditorResourceFilesFx } from "~/resource-authoring/fx/createElectronEditorResourceFilesFx";
+import { createTestEditorResourceFilesFx } from "~test/support/fx/createTestEditorResourceFilesFx";
 import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorResourcesFx";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
@@ -40,7 +41,7 @@ afterEach(() => {
 
 describe("Artwork Authoring importEditorResourcesFx from PNG files", () => {
 	it("passes only native paths over IPC and publishes the imported project", async () => {
-		const importResourcesFn = vi.fn<SerakkiElectronApi.Api["editor"]["importResourcesFn"]>(
+		const importResourcesFn = vi.fn<TestRendererApi.Api["editor"]["importResourcesFn"]>(
 			async () => ({
 				type: "success",
 				value: {
@@ -84,15 +85,19 @@ describe("Artwork Authoring importEditorResourcesFx from PNG files", () => {
 						createEditorBoardGameResourceFx().pipe(
 							Effect.provideService(
 								ProjectResourceUrls,
-								Effect.runSync(createElectronProjectResourceUrlsFx()),
+								Effect.runSync(
+									createHttpProjectResourceUrlsFx({
+										baseUrl: "http://localhost/api",
+									}),
+								),
 							),
 							Effect.provideService(
 								ApplicationDiagnostics,
 								Effect.runSync(
-									createElectronApplicationDiagnosticsFx(() =>
+									createTestApplicationDiagnosticsFx(() =>
 										typeof window === "undefined"
 											? undefined
-											: window.serakki?.diagnostics,
+											: readTestRendererApiFn()?.diagnostics,
 									),
 								),
 							),
@@ -102,7 +107,7 @@ describe("Artwork Authoring importEditorResourcesFx from PNG files", () => {
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 				Effect.provideService(
 					EditorResourceFiles,
-					Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki)),
+					Effect.runSync(createTestEditorResourceFilesFx(() => readTestRendererApiFn())),
 				),
 				Effect.provideService(
 					ProjectWriteAdmission,

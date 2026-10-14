@@ -1,6 +1,6 @@
 import { Effect, Result } from "effect";
 
-import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
+import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
 import {
 	ProjectRepositoryError,
 	type ProjectRepositoryOperation,
@@ -11,7 +11,7 @@ const parseEnvelopeFn = <Value>(
 	candidate: EditorProjectTransport.Result<Value>,
 ): Result.Result<EditorProjectTransport.Result<Value>, Error> => {
 	if (typeof candidate !== "object" || candidate === null || !("type" in candidate)) {
-		return Result.fail(new Error("Editor IPC returned no result envelope."));
+		return Result.fail(new Error("Project backend returned no result envelope."));
 	}
 	if (candidate.type === "success" && "value" in candidate) {
 		return Result.succeed(candidate);
@@ -30,7 +30,7 @@ const parseEnvelopeFn = <Value>(
 		return Result.succeed(candidate);
 	}
 	// biome-ignore-end lint/plugin/review-long-condition: Failure envelope admission ends here.
-	return Result.fail(new Error("Editor IPC returned an invalid result envelope."));
+	return Result.fail(new Error("Project backend returned an invalid result envelope."));
 };
 
 export const invokeProjectTransportFx = <Value, Output>({
@@ -39,70 +39,86 @@ export const invokeProjectTransportFx = <Value, Output>({
 	parseFn,
 	requestMessage,
 	responseMessage,
+	readyFx = Effect.void,
 }: {
 	readonly callFn: () => Promise<EditorProjectTransport.Result<Value>>;
 	readonly operation: ProjectRepositoryOperation;
 	readonly parseFn: (value: Value) => Output;
 	readonly requestMessage: string;
 	readonly responseMessage: string;
+	readonly readyFx?: Effect.Effect<void, unknown>;
 }) =>
-	Effect.tryPromise({
-		try: callFn,
-		catch: (cause) =>
-			new ProjectRepositoryError({
-				operation,
-				message: requestMessage,
-				cause,
-			}),
-	}).pipe(
-		Effect.flatMap((candidate) =>
-			Effect.fromResult(parseEnvelopeFn<Value>(candidate)).pipe(
-				Effect.mapError(
-					(cause) =>
+	readyFx
+		.pipe(
+			Effect.mapError(
+				(cause) =>
+					new ProjectRepositoryError({
+						operation,
+						message: requestMessage,
+						cause,
+					}),
+			),
+			Effect.andThen(
+				Effect.tryPromise({
+					try: callFn,
+					catch: (cause) =>
 						new ProjectRepositoryError({
 							operation,
-							message: responseMessage,
+							message: requestMessage,
 							cause,
 						}),
+				}),
+			),
+		)
+		.pipe(
+			Effect.flatMap((candidate) =>
+				Effect.fromResult(parseEnvelopeFn<Value>(candidate)).pipe(
+					Effect.mapError(
+						(cause) =>
+							new ProjectRepositoryError({
+								operation,
+								message: responseMessage,
+								cause,
+							}),
+					),
 				),
 			),
-		),
-		Effect.flatMap((result) => {
-			if (result.type === "success") {
+			Effect.flatMap((result) => {
+				if (result.type === "success") {
+					return Effect.try({
+						try: () => parseFn(result.value),
+						catch: (cause) =>
+							new ProjectRepositoryError({
+								operation,
+								message: responseMessage,
+								cause,
+							}),
+					});
+				}
 				return Effect.try({
-					try: () => parseFn(result.value),
+					try: () =>
+						new ProjectRepositoryError({
+							operation: result.error.operation,
+							...(result.error.reason === "revision-conflict"
+								? {
+										reason: result.error.reason,
+									}
+								: {}),
+							message: result.error.message,
+							...(result.error.diagnostics === undefined
+								? {}
+								: {
+										diagnostics: GameDiagnosticsSchema.parse(
+											result.error.diagnostics,
+										),
+									}),
+						}),
 					catch: (cause) =>
 						new ProjectRepositoryError({
 							operation,
 							message: responseMessage,
 							cause,
 						}),
-				});
-			}
-			return Effect.try({
-				try: () =>
-					new ProjectRepositoryError({
-						operation: result.error.operation,
-						...(result.error.reason === "revision-conflict"
-							? {
-									reason: result.error.reason,
-								}
-							: {}),
-						message: result.error.message,
-						...(result.error.diagnostics === undefined
-							? {}
-							: {
-									diagnostics: GameDiagnosticsSchema.parse(
-										result.error.diagnostics,
-									),
-								}),
-					}),
-				catch: (cause) =>
-					new ProjectRepositoryError({
-						operation,
-						message: responseMessage,
-						cause,
-					}),
-			}).pipe(Effect.flatMap((failure) => Effect.fail(failure)));
-		}),
-	);
+				}).pipe(Effect.flatMap((failure) => Effect.fail(failure)));
+			}),
+		);

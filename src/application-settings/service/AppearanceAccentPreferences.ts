@@ -1,5 +1,5 @@
 import { Context, type Effect } from "effect";
-import type { AppearanceAccentSchema } from "~electron/contract/appearance/AppearanceAccentSchema";
+import type { AppearanceAccentSchema } from "~/application-settings/schema/AppearanceAccentSchema";
 import type { AppearanceAccentError } from "~/application-settings/error/AppearanceAccentError";
 
 export interface AppearanceAccentPreferences {

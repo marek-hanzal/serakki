@@ -1,6 +1,13 @@
+import { EditorProjectDirectoryHost } from "~/project-authoring/service/EditorProjectDirectoryHost";
+import { createElectronEditorProjectDirectoryHostFx } from "~/project-authoring/fx/createElectronEditorProjectDirectoryHostFx";
+import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
+import { createElectronGameDirectorySelectionFx } from "~/game-catalog/fx/createElectronGameDirectorySelectionFx";
+import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
+import { createElectronDiagnosticsFilesFx } from "~/application-diagnostics/fx/createElectronDiagnosticsFilesFx";
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { EditorLayer } from "~/authoring-session/layer/EditorLayer";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
+import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { scheduleTask } from "@effect/atom-react";
 import { Effect, Layer, ManagedRuntime } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -29,28 +36,23 @@ import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProj
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
+import { createTestEditorProjectHostFx } from "~test/support/fx/createTestEditorProjectHostFx";
 import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
 import { createElectronEditorProjectTransferFx } from "~/project-authoring/fx/createElectronEditorProjectTransferFx";
 import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
-import { createElectronEditorProjectDirectoriesFx } from "~/project-authoring/fx/createElectronEditorProjectDirectoriesFx";
+import { createTestEditorProjectDirectoriesFx } from "~test/support/fx/createTestEditorProjectDirectoriesFx";
 import { EditorMcp, type EditorMcpService } from "~/authoring-mcp/service/EditorMcp";
-import { createElectronEditorMcpFx } from "~/authoring-mcp/fx/createElectronEditorMcpFx";
+import { createTestEditorMcpFx } from "~test/support/fx/createTestEditorMcpFx";
 import {
 	EditorResourceFiles,
 	type EditorResourceFilesService,
 } from "~/resource-authoring/service/EditorResourceFiles";
-import { createElectronEditorResourceFilesFx } from "~/resource-authoring/fx/createElectronEditorResourceFilesFx";
-import {
-	EditorResourceSourcePath,
-	type EditorResourceSourcePathService,
-} from "~/resource-authoring/service/EditorResourceSourcePath";
-import { createElectronEditorResourceSourcePathFx } from "~/resource-authoring/fx/createElectronEditorResourceSourcePathFx";
+import { createTestEditorResourceFilesFx } from "~test/support/fx/createTestEditorResourceFilesFx";
 import {
 	EditorResourceOptimization,
 	type EditorResourceOptimizationService,
 } from "~/resource-authoring/service/EditorResourceOptimization";
-import { createElectronEditorResourceOptimizationFx } from "~/resource-authoring/fx/createElectronEditorResourceOptimizationFx";
+import { createTestEditorResourceOptimizationFx } from "~test/support/fx/createTestEditorResourceOptimizationFx";
 import {
 	EditorBuildExport,
 	type EditorBuildExportService,
@@ -66,26 +68,26 @@ import { RendererLifecycle } from "~/application-runtime/service/RendererLifecyc
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
-import { createElectronSoundPreferencesFx } from "~/application-settings/fx/createElectronSoundPreferencesFx";
+import { createTestSoundPreferencesFx } from "~test/support/fx/createTestSoundPreferencesFx";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
-import { createElectronCheatAvailabilityPreferencesFx } from "~/application-settings/fx/createElectronCheatAvailabilityPreferencesFx";
+import { createTestCheatAvailabilityPreferencesFx } from "~test/support/fx/createTestCheatAvailabilityPreferencesFx";
 import { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
-import { createElectronAppearanceAccentPreferencesFx } from "~/application-settings/fx/createElectronAppearanceAccentPreferencesFx";
+import { createTestAppearanceAccentPreferencesFx } from "~test/support/fx/createTestAppearanceAccentPreferencesFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import { createElectronGameDirectoryStorageFx } from "~/game-catalog/fx/createElectronGameDirectoryStorageFx";
+import { createTestGameDirectoryStorageFx } from "~test/support/fx/createTestGameDirectoryStorageFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { createElectronGameSaveStorageFx } from "~/game-persistence/fx/createElectronGameSaveStorageFx";
+import { createTestGameSaveStorageFx } from "~test/support/fx/createTestGameSaveStorageFx";
 import { InstalledGameFactory } from "~/installed-game/service/InstalledGameFactory";
 
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
-import { createElectronLastPlayedPackageFx } from "~/installed-game/fx/createElectronLastPlayedPackageFx";
+import { createTestLastPlayedPackageFx } from "~test/support/fx/createTestLastPlayedPackageFx";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
-import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
+import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { Clipboard } from "~/clipboard/service/Clipboard";
 import { createElectronClipboardFx } from "~/clipboard/fx/createElectronClipboardFx";
 import { CliInstallation } from "~/cli-installation/service/CliInstallation";
@@ -97,6 +99,8 @@ import { createElectronApplicationUserDataFx } from "~/application-data/fx/creat
 
 export interface TestRendererRuntimeProps {
 	readonly applicationDiagnostics?: ApplicationDiagnostics;
+	readonly diagnosticsFiles?: DiagnosticsFiles;
+	readonly gameDirectorySelection?: GameDirectorySelection;
 	readonly lastPlayedPackage?: LastPlayedPackage;
 	readonly gameIncidentStorage?: GameIncidentStorage;
 	readonly clipboard?: Clipboard;
@@ -118,9 +122,9 @@ export interface TestRendererRuntimeProps {
 	readonly editorProjectHost?: EditorProjectHost.Service | null;
 	readonly editorProjectTransfer?: EditorProjectTransfer.Service | null;
 	readonly editorProjectDirectories?: EditorProjectDirectories.Service | null;
+	readonly editorProjectDirectoryHost?: EditorProjectDirectoryHost;
 	readonly editorMcp?: EditorMcpService | null;
 	readonly editorResourceFiles?: EditorResourceFilesService | null;
-	readonly editorResourceSourcePath?: EditorResourceSourcePathService | null;
 	readonly editorResourceOptimization?: EditorResourceOptimizationService | null;
 	readonly editorBuildExport?: EditorBuildExportService | null;
 	readonly clearSaveFx?: Parameters<typeof GameEngineResourceLayer>[0]["clearSaveFx"];
@@ -159,67 +163,87 @@ const UnavailableEditorBuildRepository: EditorBuildRepositoryService = {
 
 /** Creates one isolated renderer runtime with fresh Atom and Game lifecycle authorities. */
 export const createTestRendererRuntime = ({
+	editorProjectDirectoryHost = Effect.runSync(
+		createElectronEditorProjectDirectoryHostFx(() => readTestRendererApiFn().editor),
+	),
+	diagnosticsFiles = Effect.runSync(
+		createElectronDiagnosticsFilesFx(() => readTestRendererApiFn().diagnostics),
+	),
+	gameDirectorySelection = Effect.runSync(
+		createElectronGameDirectorySelectionFx(() =>
+			readTestRendererApiFn().directory.selectImportFileFn(),
+		),
+	),
 	applicationDiagnostics = Effect.runSync(
-		createElectronApplicationDiagnosticsFx(() =>
-			typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+		createTestApplicationDiagnosticsFx(() =>
+			typeof window === "undefined" ? undefined : readTestRendererApiFn()?.diagnostics,
 		),
 	),
 	lastPlayedPackage = Effect.runSync(
-		createElectronLastPlayedPackageFx(() => window.serakki.launcher),
+		createTestLastPlayedPackageFx(() => readTestRendererApiFn().launcher),
 	),
 	gameIncidentStorage = Effect.runSync(
-		createElectronGameIncidentStorageFx(() =>
-			typeof window === "undefined" ? undefined : window.serakki?.incident,
+		createTestGameIncidentStorageFx(() =>
+			typeof window === "undefined" ? undefined : readTestRendererApiFn()?.incident,
 		),
 	),
-	clipboard = Effect.runSync(createElectronClipboardFx(() => window.serakki.clipboard)),
-	cliInstallation = Effect.runSync(createElectronCliInstallationFx(() => window.serakki.cli)),
+	clipboard = Effect.runSync(createElectronClipboardFx(() => readTestRendererApiFn().clipboard)),
+	cliInstallation = Effect.runSync(
+		createElectronCliInstallationFx(() => readTestRendererApiFn().cli),
+	),
 	shellCompletionInstallation = Effect.runSync(
-		createElectronShellCompletionInstallationFx(() => window.serakki.cli.completion),
+		createElectronShellCompletionInstallationFx(() => readTestRendererApiFn().cli.completion),
 	),
 	applicationUserData = Effect.runSync(
-		createElectronApplicationUserDataFx(() => window.serakki.userData),
+		createElectronApplicationUserDataFx(() => readTestRendererApiFn().userData),
 	),
 
 	directoryStorage = Effect.runSync(
-		createElectronGameDirectoryStorageFx(() => window.serakki.directory),
+		createTestGameDirectoryStorageFx(() => readTestRendererApiFn().directory),
 	),
-	gameSaveStorage = Effect.runSync(createElectronGameSaveStorageFx(() => window.serakki.save)),
+	gameSaveStorage = Effect.runSync(
+		createTestGameSaveStorageFx(() => readTestRendererApiFn().save),
+	),
 	clearSaveFx = () => Effect.void,
 	createResourceFx,
 	editorProjectHost = Effect.runSync(
-		createElectronEditorProjectHostFx(() => window.serakki.editor),
+		createTestEditorProjectHostFx(() => readTestRendererApiFn().editor),
 	),
 	editorProjectTransfer = Effect.runSync(
-		createElectronEditorProjectTransferFx(() => window.serakki.editor),
+		createElectronEditorProjectTransferFx(() => readTestRendererApiFn().editor),
 	),
 	editorProjectDirectories = Effect.runSync(
-		createElectronEditorProjectDirectoriesFx(() => window.serakki.editor),
+		createTestEditorProjectDirectoriesFx(() => readTestRendererApiFn().editor),
 	),
-	editorMcp = Effect.runSync(createElectronEditorMcpFx(() => window.serakki.editorMcp)),
-	editorResourceFiles = Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki)),
-	editorResourceSourcePath = Effect.runSync(
-		createElectronEditorResourceSourcePathFx(() => window.serakki.file),
+	editorMcp = Effect.runSync(createTestEditorMcpFx(() => readTestRendererApiFn().editorMcp)),
+	editorResourceFiles = Effect.runSync(
+		createTestEditorResourceFilesFx(() => readTestRendererApiFn()),
 	),
 	editorResourceOptimization,
 	editorBuildExport = Effect.runSync(
-		createElectronEditorBuildExportFx(() => window.serakki.editor),
+		createElectronEditorBuildExportFx(() => readTestRendererApiFn().editor),
 	),
 	editorBuildRepository = UnavailableEditorBuildRepository,
 	editorProjectRepository = UnavailableEditorProjectRepository,
-	projectResourceUrls = Effect.runSync(createElectronProjectResourceUrlsFx()),
+	projectResourceUrls = Effect.runSync(
+		createHttpProjectResourceUrlsFx({
+			baseUrl: "http://localhost/api",
+		}),
+	),
 	editorBoardGameResource,
 	directoryCatalog,
 	rendererLifecycle,
-	soundPreferences = Effect.runSync(createElectronSoundPreferencesFx(() => window.serakki.sound)),
+	soundPreferences = Effect.runSync(
+		createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
+	),
 	cheatAvailabilityPreferences = Effect.runSync(
-		createElectronCheatAvailabilityPreferencesFx(() => window.serakki.cheats),
+		createTestCheatAvailabilityPreferencesFx(() => readTestRendererApiFn().cheats),
 	),
 	appearanceAccentPreferences = Effect.runSync(
-		createElectronAppearanceAccentPreferencesFx(() => window.serakki.appearance),
+		createTestAppearanceAccentPreferencesFx(() => readTestRendererApiFn().appearance),
 	),
 	windowModePreferences = Effect.runSync(
-		createElectronWindowModePreferencesFx(() => window.serakki.window),
+		createElectronWindowModePreferencesFx(() => readTestRendererApiFn().window),
 	),
 }: TestRendererRuntimeProps) => {
 	const atomRegistry = AtomRegistry.make({
@@ -270,6 +294,9 @@ export const createTestRendererRuntime = ({
 	);
 	const rendererRuntime = ManagedRuntime.make(
 		Layer.mergeAll(
+			Layer.succeed(EditorProjectDirectoryHost, editorProjectDirectoryHost),
+			Layer.succeed(DiagnosticsFiles, diagnosticsFiles),
+			Layer.succeed(GameDirectorySelection, gameDirectorySelection),
 			Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry),
 			Layer.succeed(ApplicationDiagnostics, applicationDiagnostics),
 			Layer.succeed(LastPlayedPackage, lastPlayedPackage),
@@ -297,7 +324,7 @@ export const createTestRendererRuntime = ({
 			Layer.effect(
 				RendererLifecycle,
 				(rendererLifecycle === undefined
-					? createRendererLifecycleFx(() => window.serakki.lifecycle)
+					? createRendererLifecycleFx(() => readTestRendererApiFn().lifecycle)
 					: Effect.succeed(rendererLifecycle)
 				).pipe(Effect.tap((owner) => Atom.set(RendererLifecycleOwnerAtom, owner))),
 			).pipe(Layer.provide(Layer.succeed(AtomRegistry.AtomRegistry, atomRegistry))),
@@ -320,17 +347,31 @@ export const createTestRendererRuntime = ({
 			editorMcp === null ? Layer.empty : Layer.succeed(EditorMcp, editorMcp),
 			editorResourceFiles === null
 				? Layer.empty
-				: Layer.succeed(EditorResourceFiles, editorResourceFiles),
-			editorResourceSourcePath === null
-				? Layer.empty
-				: Layer.succeed(EditorResourceSourcePath, editorResourceSourcePath),
+				: Layer.succeed(EditorResourceFiles, {
+						...editorResourceFiles,
+						replaceResourceFx:
+							editorResourceFiles.replaceResourceFx ??
+							(({ projectId, expectedRevision, resourceUid, title, type, file }) =>
+								editorProjectRepository.replaceResourceFx({
+									projectId,
+									expectedRevision,
+									resourceUid,
+									resource: {
+										uid: resourceUid,
+										title,
+										type,
+										path: readTestRendererApiFn().file.readPathFn(file),
+										size: file.size,
+									},
+								})),
+					}),
 			editorResourceOptimization === null
 				? Layer.empty
 				: Layer.effect(
 						EditorResourceOptimization,
 						editorResourceOptimization === undefined
-							? createElectronEditorResourceOptimizationFx(
-									() => window.serakki.editor,
+							? createTestEditorResourceOptimizationFx(
+									() => readTestRendererApiFn().editor,
 								)
 							: Effect.succeed(editorResourceOptimization),
 					).pipe(Layer.provide(editorCoreLayer)),

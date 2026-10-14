@@ -1,3 +1,4 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -46,8 +47,8 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { createElectronEditorProjectTransferFx } = await import(
 		"~/project-authoring/fx/createElectronEditorProjectTransferFx"
 	);
-	const { createElectronEditorProjectDirectoriesFx } = await import(
-		"~/project-authoring/fx/createElectronEditorProjectDirectoriesFx"
+	const { createTestEditorProjectDirectoriesFx } = await import(
+		"~test/support/fx/createTestEditorProjectDirectoriesFx"
 	);
 	const { UnavailableEditorProjectRepository } = await import(
 		"~test/support/createTestRendererRuntime"
@@ -60,10 +61,10 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 			}),
 	};
 	const transfer = Effect.runSync(
-		createElectronEditorProjectTransferFx(() => window.serakki.editor),
+		createElectronEditorProjectTransferFx(() => readTestRendererApiFn().editor),
 	);
 	const directories = Effect.runSync(
-		createElectronEditorProjectDirectoriesFx(() => window.serakki.editor),
+		createTestEditorProjectDirectoriesFx(() => readTestRendererApiFn().editor),
 	);
 	const readContextFn = (): ContextModule.Context<never> => {
 		const core = Context.make(ProjectRepository, repository);

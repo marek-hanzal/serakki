@@ -1,0 +1,21 @@
+export namespace readProjectResourceUrlFn {
+	export interface Props {
+		readonly apiBaseUrl: string;
+		readonly projectId: string;
+		readonly resourceUid: string;
+		readonly version: string;
+	}
+}
+
+/** The resource version gives every replacement a distinct renderer URL identity. */
+export const readProjectResourceUrlFn = ({
+	apiBaseUrl,
+	projectId,
+	resourceUid,
+	version,
+}: readProjectResourceUrlFn.Props): string =>
+	`${apiBaseUrl}/media/editor?${new URLSearchParams({
+		projectId: JSON.stringify(projectId),
+		resourceUid: JSON.stringify(resourceUid),
+		version,
+	})}`;

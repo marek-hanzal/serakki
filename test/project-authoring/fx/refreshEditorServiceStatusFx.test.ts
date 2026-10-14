@@ -1,3 +1,4 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -6,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EditorServiceStatusAtom } from "~/project-authoring/atom/EditorServiceStatusAtom";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
+import { createTestEditorProjectHostFx } from "~test/support/fx/createTestEditorProjectHostFx";
 import { refreshEditorServiceStatusFx } from "~/project-authoring/fx/refreshEditorServiceStatusFx";
 
 const EditorServiceReadinessTimeoutMs = 2_000;
@@ -37,7 +38,9 @@ describe("refreshEditorServiceStatusFx", () => {
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 				Effect.provideService(
 					EditorProjectHost,
-					Effect.runSync(createElectronEditorProjectHostFx(() => window.serakki.editor)),
+					Effect.runSync(
+						createTestEditorProjectHostFx(() => readTestRendererApiFn().editor),
+					),
 				),
 			),
 		);
@@ -64,7 +67,9 @@ describe("refreshEditorServiceStatusFx", () => {
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 				Effect.provideService(
 					EditorProjectHost,
-					Effect.runSync(createElectronEditorProjectHostFx(() => window.serakki.editor)),
+					Effect.runSync(
+						createTestEditorProjectHostFx(() => readTestRendererApiFn().editor),
+					),
 				),
 			),
 		);
@@ -95,7 +100,9 @@ describe("refreshEditorServiceStatusFx", () => {
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 				Effect.provideService(
 					EditorProjectHost,
-					Effect.runSync(createElectronEditorProjectHostFx(() => window.serakki.editor)),
+					Effect.runSync(
+						createTestEditorProjectHostFx(() => readTestRendererApiFn().editor),
+					),
 				),
 			),
 		);

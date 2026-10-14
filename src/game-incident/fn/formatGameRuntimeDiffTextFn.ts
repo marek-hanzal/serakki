@@ -3,7 +3,7 @@ import {
 	formatGameDiagnosticItemReferenceTextFn,
 	formatGameDiagnosticValueTextFn,
 } from "~/game-incident/fn/formatGameDiagnosticValueTextFn";
-import type { DiagnosticValue } from "~electron/contract/diagnostics/DiagnosticRecord";
+import type { DiagnosticValue } from "~/application-diagnostics/schema/DiagnosticRecord";
 import type { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticReferenceSchema";
 import type { GameDiagnosticRuntime } from "~/game-incident/type/GameDiagnosticRuntime";
 

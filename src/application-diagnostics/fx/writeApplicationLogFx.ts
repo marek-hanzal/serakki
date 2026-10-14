@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import type { ApplicationLogRecordSchema } from "~electron/contract/diagnostics/ApplicationLogRecord";
+import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecord";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 
 /** Resolves the selected diagnostics authority without joining native persistence. */

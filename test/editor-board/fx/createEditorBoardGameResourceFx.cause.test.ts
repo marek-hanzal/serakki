@@ -11,8 +11,6 @@ const HostLayer = Layer.mergeAll(
 	Layer.succeed(ApplicationDiagnostics, {
 		writeApplicationLogFx: () => Effect.void,
 		writeDiagnosticRecordFx: () => Effect.void,
-		openDirectoryFx: Effect.void,
-		exportFx: Effect.succeed(false),
 	}),
 	Layer.succeed(ProjectResourceUrls, {
 		openSessionFx: Effect.succeed({

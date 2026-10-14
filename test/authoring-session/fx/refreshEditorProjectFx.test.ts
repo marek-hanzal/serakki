@@ -1,5 +1,7 @@
+import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Effect, Exit, Option, SubscriptionRef } from "effect";
@@ -7,10 +9,10 @@ import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { describe, expect, it, vi } from "vitest";
 
-import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
+import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
+import { createTestEditorProjectHostFx } from "~test/support/fx/createTestEditorProjectHostFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
@@ -89,8 +91,8 @@ const runRefresh = async (
 		serakki: {
 			editor: {
 				refreshProjectFn: async (
-					request: EditorProjectTransport.RefreshProjectRequest,
-				): Promise<EditorProjectTransport.Result<EditorProjectTransport.Project>> => {
+					request: TestEditorProjectTransport.RefreshProjectRequest,
+				): Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Project>> => {
 					events.push("refresh");
 					if (mode === "failure" || (mode === "renamed" && !request.allowProjectIdChange))
 						return {
@@ -153,10 +155,10 @@ const runRefresh = async (
 					Effect.provideService(
 						ApplicationDiagnostics,
 						Effect.runSync(
-							createElectronApplicationDiagnosticsFx(() =>
+							createTestApplicationDiagnosticsFx(() =>
 								typeof window === "undefined"
 									? undefined
-									: window.serakki?.diagnostics,
+									: readTestRendererApiFn()?.diagnostics,
 							),
 						),
 					),
@@ -169,7 +171,9 @@ const runRefresh = async (
 						mode === "unavailable"
 							? {}
 							: Effect.runSync(
-									createElectronEditorProjectHostFx(() => window.serakki.editor),
+									createTestEditorProjectHostFx(
+										() => readTestRendererApiFn().editor,
+									),
 								),
 					),
 					Effect.provideService(ProjectWriteAdmission, writeAdmission),

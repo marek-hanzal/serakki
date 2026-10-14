@@ -1,3 +1,6 @@
+import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
+import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -7,16 +10,16 @@ import {
 	RouterProvider,
 } from "@tanstack/react-router";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import { createElectronGameDirectoryStorageFx } from "~/game-catalog/fx/createElectronGameDirectoryStorageFx";
+import { createTestGameDirectoryStorageFx } from "~test/support/fx/createTestGameDirectoryStorageFx";
 import { Effect, Layer } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
 import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
 import { createElectronEditorProjectTransferFx } from "~/project-authoring/fx/createElectronEditorProjectTransferFx";
-import { createElectronEditorProjectDirectoriesFx } from "~/project-authoring/fx/createElectronEditorProjectDirectoriesFx";
+import { createTestEditorProjectDirectoriesFx } from "~test/support/fx/createTestEditorProjectDirectoriesFx";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
+import { createTestEditorProjectHostFx } from "~test/support/fx/createTestEditorProjectHostFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -26,7 +29,7 @@ import * as Reactivity from "effect/reactivity/Reactivity";
 import { act, Component, createElement, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
@@ -81,12 +84,14 @@ export const renderGameDirectorySelector = async ({
 	projects = [],
 	loadProjectsFn = () => projects,
 	directoryStorage,
+	directorySelection,
 }: {
 	readonly catalog: GameDirectoryCatalog;
 	readonly selectImportFileFn?: () => Promise<string | null>;
 	readonly projects?: ReadonlyArray<ProjectCandidate>;
 	readonly loadProjectsFn?: () => ReadonlyArray<ProjectCandidate>;
 	readonly directoryStorage?: GameDirectoryStorage;
+	readonly directorySelection?: GameDirectorySelection;
 }) => {
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
@@ -100,7 +105,7 @@ export const renderGameDirectorySelector = async ({
 				releaseResourcesFn: vi.fn(),
 				removeFn: vi.fn(),
 			},
-		} satisfies Pick<Window["serakki"], "directory">,
+		} satisfies Pick<TestRendererApi.Api, "directory">,
 	});
 	Object.defineProperty(window, "scrollTo", {
 		configurable: true,
@@ -114,25 +119,34 @@ export const renderGameDirectorySelector = async ({
 				RendererCommandRuntime.layer,
 				Layer.mergeAll(
 					Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog0),
+					Layer.succeed(
+						GameDirectorySelection,
+						directorySelection ?? {
+							selectImportDirectoryFx: Effect.tryPromise({
+								try: selectImportFileFn,
+								catch: (cause) => cause,
+							}),
+						},
+					),
 					directoryStorage === undefined
 						? Layer.effect(
 								GameDirectoryStorage,
-								createElectronGameDirectoryStorageFx(
-									() => window.serakki.directory,
+								createTestGameDirectoryStorageFx(
+									() => readTestRendererApiFn().directory,
 								),
 							)
 						: Layer.succeed(GameDirectoryStorage, directoryStorage),
 					Layer.effect(
 						EditorProjectHost,
-						createElectronEditorProjectHostFx(() => window.serakki.editor),
+						createTestEditorProjectHostFx(() => readTestRendererApiFn().editor),
 					),
 					Layer.effect(
 						EditorProjectTransfer,
-						createElectronEditorProjectTransferFx(() => window.serakki.editor),
+						createElectronEditorProjectTransferFx(() => readTestRendererApiFn().editor),
 					),
 					Layer.effect(
 						EditorProjectDirectories,
-						createElectronEditorProjectDirectoriesFx(() => window.serakki.editor),
+						createTestEditorProjectDirectoriesFx(() => readTestRendererApiFn().editor),
 					),
 					Layer.succeed(ProjectRepository, UnavailableEditorProjectRepository),
 				).pipe(Layer.provideMerge(Reactivity.layer)),

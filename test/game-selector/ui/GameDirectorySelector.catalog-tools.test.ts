@@ -1,3 +1,4 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 // @vitest-environment jsdom
 
 import { Effect, SubscriptionRef } from "effect";
@@ -112,7 +113,7 @@ describe("GameDirectorySelector catalog tools", () => {
 			catalog: createCatalog(),
 			loadProjectsFn: () => projects,
 		});
-		Object.defineProperty(window.serakki, "editor", {
+		Object.defineProperty(readTestRendererApiFn(), "editor", {
 			configurable: true,
 			value: {
 				importJsonDirectoryFn,

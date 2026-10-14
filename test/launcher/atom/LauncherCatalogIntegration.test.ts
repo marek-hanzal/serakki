@@ -76,9 +76,6 @@ vi.mock("~/application-settings/fx/readSoundSettingsFx", () => ({
 			sfx: 100,
 		}),
 }));
-vi.mock("~/window-mode/fx/readWindowModeFx", () => ({
-	readWindowModeFx: () => Effect.succeed("bordered"),
-}));
 vi.mock("~/launcher/atom/LauncherHeroAtom", () => ({
 	LauncherHeroAtom: Atom.make(
 		Effect.succeed({
@@ -182,6 +179,12 @@ describe("Launcher catalog integration", () => {
 			createResourceFx: () => Effect.die("Unexpected Game acquisition."),
 			directoryCatalog: selectedGameDirectoryCatalog0,
 			rendererLifecycle: selectedRendererLifecycle0,
+			windowModePreferences: {
+				readFx: Effect.succeed("bordered"),
+				writeFx: () =>
+					Effect.die("The catalog fixture does not change native window mode."),
+				subscribeFx: () => Effect.void,
+			},
 		});
 		runtimes.push(runtime);
 		const registry = runtime.atomRegistry;

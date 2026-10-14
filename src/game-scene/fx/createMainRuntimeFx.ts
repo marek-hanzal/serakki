@@ -34,7 +34,7 @@ import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { MainSurface } from "~/game-scene/service/MainSurface";
 import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
-import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
+import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
 
 interface CreateMainRuntimeProps {
 	readonly dragThreshold: number;

@@ -4,7 +4,7 @@ import * as Atom from "effect/reactivity/Atom";
 
 import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
 import { writeCheatAvailabilityFx } from "~/application-settings/fx/writeCheatAvailabilityFx";
-import type { CheatAvailabilitySchema } from "~electron/contract/cheat/CheatAvailabilitySchema";
+import type { CheatAvailabilitySchema } from "~/application-settings/schema/CheatAvailabilitySchema";
 
 /**
  * Publishes cheat availability only after persistence succeeds.

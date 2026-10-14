@@ -1,5 +1,6 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 // @vitest-environment jsdom
 
@@ -115,7 +116,7 @@ it("keeps the refreshed Board when cached route data has a higher revision", asy
 		},
 	};
 	harness.setProject(fresh);
-	Object.assign(window.serakki.editor, {
+	Object.assign(readTestRendererApiFn().editor, {
 		refreshProjectFn: async () => ({
 			type: "success",
 			value: serializeProjectFn(fresh),
@@ -129,8 +130,10 @@ it("keeps the refreshed Board when cached route data has a higher revision", asy
 			Effect.provideService(
 				ApplicationDiagnostics,
 				Effect.runSync(
-					createElectronApplicationDiagnosticsFx(() =>
-						typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+					createTestApplicationDiagnosticsFx(() =>
+						typeof window === "undefined"
+							? undefined
+							: readTestRendererApiFn()?.diagnostics,
 					),
 				),
 			),

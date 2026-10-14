@@ -9,65 +9,39 @@ import type {
 	WebContentsWillRedirectEventParams,
 } from "electron";
 import { Effect } from "effect";
-import { RendererDevelopmentServer } from "~electron/security/RendererDevelopmentUrl";
-import { parseRendererDevelopmentUrlFx } from "~electron/security/parseRendererDevelopmentUrlFx";
 import { ElectronMainError } from "../ElectronMainError";
 import type { TrustedRenderer } from "./TrustedRenderer";
 
 export namespace createTrustedRendererFx {
 	export interface Props {
-		readonly isPackaged: boolean;
-		readonly developmentRendererUrl?: string;
-		readonly packagedRendererUrl?: string;
-		readonly expectedDevelopmentOrigin?: string;
+		readonly rendererUrl: string;
 	}
 }
 
 export const createTrustedRendererFx = Effect.fn("createTrustedRendererFx")(
 	(props: createTrustedRendererFx.Props) =>
 		Effect.gen(function* () {
-			const packagedRendererUrl =
-				props.isPackaged && props.packagedRendererUrl !== undefined
-					? (yield* parseRendererDevelopmentUrlFx(props.packagedRendererUrl)).href
-					: undefined;
-			const developmentRendererUrl =
-				props.isPackaged || props.developmentRendererUrl === undefined
-					? undefined
-					: (yield* parseRendererDevelopmentUrlFx(props.developmentRendererUrl)).href;
-			if (
-				developmentRendererUrl !== undefined &&
-				new URL(developmentRendererUrl).origin !==
-					(props.expectedDevelopmentOrigin ?? RendererDevelopmentServer.origin)
-			) {
-				return yield* Effect.fail(
-					new Error(
-						`Electron development renderer must use ${props.expectedDevelopmentOrigin ?? RendererDevelopmentServer.origin}.`,
-					),
-				);
-			}
 			return yield* Effect.try({
 				try: (): TrustedRenderer => {
-					const trustedOrigin = new URL(
-						packagedRendererUrl ?? developmentRendererUrl ?? "serakki://app/",
-					);
+					const trustedOrigin = new URL(props.rendererUrl);
+					if (
+						// biome-ignore lint/plugin/review-long-condition: One origin admission rejects non-HTTP protocols and embedded credentials.
+						(trustedOrigin.protocol !== "http:" &&
+							trustedOrigin.protocol !== "https:") ||
+						trustedOrigin.username !== "" ||
+						trustedOrigin.password !== ""
+					)
+						throw new Error(
+							"The Serakki renderer requires a credential-free HTTP origin.",
+						);
+
 					const trustedWebContents = new Map<number, WebContents>();
 					const isTrustedUrlFn = (candidate: string) => {
 						try {
 							const parsed = new URL(candidate);
 							if (parsed.username !== "" || parsed.password !== "") return false;
-							if (
-								packagedRendererUrl !== undefined ||
-								developmentRendererUrl !== undefined
-							) {
-								return (
-									(parsed.protocol === "http:" || parsed.protocol === "https:") &&
-									parsed.origin === trustedOrigin.origin
-								);
-							}
 							return (
-								parsed.protocol === "serakki:" &&
-								parsed.hostname === "app" &&
-								parsed.port === "" &&
+								(parsed.protocol === "http:" || parsed.protocol === "https:") &&
 								parsed.origin === trustedOrigin.origin
 							);
 						} catch {
@@ -189,8 +163,7 @@ export const createTrustedRendererFx = Effect.fn("createTrustedRendererFx")(
 					);
 
 					return {
-						developmentRendererUrl,
-						packagedRendererUrl,
+						rendererUrl: trustedOrigin.href,
 						isTrustedUrlFn,
 						isTrustedIpcSenderFn,
 						assertTrustedIpcSenderFx,

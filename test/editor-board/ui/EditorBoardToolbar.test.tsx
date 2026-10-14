@@ -74,8 +74,6 @@ it("applies the viewed Space's template, follows MCP and navigation, and leaves 
 			Effect.provideService(ApplicationDiagnostics, {
 				writeApplicationLogFx: () => Effect.void,
 				writeDiagnosticRecordFx: () => Effect.void,
-				openDirectoryFx: Effect.void,
-				exportFx: Effect.succeed(false),
 			}),
 		),
 	);

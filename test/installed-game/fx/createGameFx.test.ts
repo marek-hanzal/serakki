@@ -1,14 +1,15 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
-import { createElectronGameIncidentStorageFx } from "~/installed-game/fx/createElectronGameIncidentStorageFx";
+import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";
 import { TestClock } from "effect/testing";
 import { it } from "@effect/vitest";
 import { afterEach, beforeEach, describe, expect, vi } from "vitest";
 
-import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
+import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createGameFx as createGameFromPackageFx } from "~/installed-game/fx/createGameFx";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
@@ -45,16 +46,20 @@ const createGameFx = ({
 			Effect.provideService(
 				ApplicationDiagnostics,
 				Effect.runSync(
-					createElectronApplicationDiagnosticsFx(() =>
-						typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+					createTestApplicationDiagnosticsFx(() =>
+						typeof window === "undefined"
+							? undefined
+							: readTestRendererApiFn()?.diagnostics,
 					),
 				),
 			),
 			Effect.provideService(
 				GameIncidentStorage,
 				Effect.runSync(
-					createElectronGameIncidentStorageFx(() =>
-						typeof window === "undefined" ? undefined : window.serakki?.incident,
+					createTestGameIncidentStorageFx(() =>
+						typeof window === "undefined"
+							? undefined
+							: readTestRendererApiFn()?.incident,
 					),
 				),
 			),

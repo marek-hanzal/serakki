@@ -7,7 +7,7 @@ import { Effect } from "effect";
 
 import { GameIncidentFiles } from "~shared/GameIncidentMetadata";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { writeLatestGameIncidentFx } from "~electron/main/incident/writeLatestGameIncidentFx";
+import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameIncidentFx";
 import { startTestConfig } from "~test/game-start/support/startTestConfig";
 
 let root = "";

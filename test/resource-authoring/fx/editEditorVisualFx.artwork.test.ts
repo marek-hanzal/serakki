@@ -1,7 +1,8 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
+import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
@@ -19,8 +20,8 @@ import {
 	type ProjectRepositoryService,
 } from "~/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { EditorResourceSourcePath } from "~/resource-authoring/service/EditorResourceSourcePath";
-import { createElectronEditorResourceSourcePathFx } from "~/resource-authoring/fx/createElectronEditorResourceSourcePathFx";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
+import { createTestEditorResourceReplacementFx } from "~test/support/fx/createTestEditorResourceReplacementFx";
 import { editEditorVisualFx } from "~/resource-authoring/fx/editEditorVisualFx";
 import {
 	editorTestResources,
@@ -111,15 +112,19 @@ describe("Resource Authoring editEditorVisualFx: artwork", () => {
 						createEditorBoardGameResourceFx().pipe(
 							Effect.provideService(
 								ProjectResourceUrls,
-								Effect.runSync(createElectronProjectResourceUrlsFx()),
+								Effect.runSync(
+									createHttpProjectResourceUrlsFx({
+										baseUrl: "http://localhost/api",
+									}),
+								),
 							),
 							Effect.provideService(
 								ApplicationDiagnostics,
 								Effect.runSync(
-									createElectronApplicationDiagnosticsFx(() =>
+									createTestApplicationDiagnosticsFx(() =>
 										typeof window === "undefined"
 											? undefined
-											: window.serakki?.diagnostics,
+											: readTestRendererApiFn()?.diagnostics,
 									),
 								),
 							),
@@ -186,15 +191,19 @@ describe("Resource Authoring editEditorVisualFx: artwork", () => {
 							createEditorBoardGameResourceFx().pipe(
 								Effect.provideService(
 									ProjectResourceUrls,
-									Effect.runSync(createElectronProjectResourceUrlsFx()),
+									Effect.runSync(
+										createHttpProjectResourceUrlsFx({
+											baseUrl: "http://localhost/api",
+										}),
+									),
 								),
 								Effect.provideService(
 									ApplicationDiagnostics,
 									Effect.runSync(
-										createElectronApplicationDiagnosticsFx(() =>
+										createTestApplicationDiagnosticsFx(() =>
 											typeof window === "undefined"
 												? undefined
-												: window.serakki?.diagnostics,
+												: readTestRendererApiFn()?.diagnostics,
 										),
 									),
 								),
@@ -203,9 +212,12 @@ describe("Resource Authoring editEditorVisualFx: artwork", () => {
 					),
 					Effect.provideService(AtomRegistry.AtomRegistry, registry),
 					Effect.provideService(
-						EditorResourceSourcePath,
+						EditorResourceFiles,
 						Effect.runSync(
-							createElectronEditorResourceSourcePathFx(() => window.serakki.file),
+							createTestEditorResourceReplacementFx(
+								(file) => readTestRendererApiFn().file.readPathFn(file),
+								replaceResourceFx,
+							),
 						),
 					),
 					Effect.provideService(

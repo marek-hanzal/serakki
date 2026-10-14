@@ -1,7 +1,7 @@
 import type { Effect } from "effect";
-import type { AppearanceAccentSchema } from "~electron/contract/appearance/AppearanceAccentSchema";
+import type { AppearanceAccentSchema } from "~/application-settings/schema/AppearanceAccentSchema";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import type { SoundSettings } from "~electron/contract/sound/SoundSettings";
+import type { SoundSettings } from "~/application-settings/type/SoundSettings";
 
 export namespace LauncherStartup {
 	export interface Result {
@@ -9,7 +9,7 @@ export namespace LauncherStartup {
 		readonly defaultPackageId: string | null;
 		readonly cheatsAvailable: boolean;
 		readonly sound: SoundSettings;
-		readonly windowMode: WindowModeSchema.Type;
+		readonly windowMode?: WindowModeSchema.Type;
 	}
 
 	export interface Props {

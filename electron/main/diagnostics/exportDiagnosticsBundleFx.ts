@@ -6,7 +6,7 @@ import { rename, rm, writeFile } from "node:fs/promises";
 import { arch, release } from "node:os";
 import { basename, dirname, join } from "node:path";
 
-import type { DiagnosticLog } from "~electron/main/diagnostics/createDiagnosticLogFx";
+import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import type { FilesystemGameSaveFiles } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";

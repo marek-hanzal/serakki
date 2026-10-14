@@ -1,5 +1,5 @@
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import {
@@ -214,7 +214,7 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 };
 
 beforeAll(() => {
-	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
 	RendererRuntime.runSync(Effect.void);
 });
 afterAll(() => RendererRuntime.dispose());

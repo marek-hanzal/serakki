@@ -97,8 +97,6 @@ beforeAll(async () => {
 						Layer.succeed(ApplicationDiagnostics, {
 							writeApplicationLogFx: () => Effect.void,
 							writeDiagnosticRecordFx: () => Effect.void,
-							openDirectoryFx: Effect.die("Unexpected directory"),
-							exportFx: Effect.die("Unexpected export"),
 						}),
 						Layer.succeed(ProjectResourceUrls, {
 							openSessionFx: Effect.succeed({

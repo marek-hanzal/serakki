@@ -1,33 +1,38 @@
+import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
+import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameIncidentFx";
+import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
+import type { BackendClient } from "~/application-backend/service/BackendClients";
+import { createApplicationApiFx } from "~/application-backend/fx/createApplicationApiFx";
+import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/filesystem/fx/createFilesystemGameDirectoryCatalogFx";
+import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
+import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
+import { importEditorResourceFilesFx } from "./editor-project/importEditorResourceFilesFx";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { registerBackendClientIpcFx } from "./registerBackendClientIpcFx";
 import { match } from "ts-pattern";
-import { app, BrowserWindow, dialog, nativeTheme, protocol } from "electron";
-import { fileURLToPath } from "node:url";
+import { app, BrowserWindow, dialog, nativeTheme } from "electron";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { basename, dirname, join, resolve } from "node:path";
-import { Effect, Semaphore } from "effect";
+import { Effect, Semaphore, FiberSet, Scope, Exit, FileSystem, Path } from "effect";
 import { toFetchHandler } from "srvx/node";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
-import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
-import type { ApplicationLogRecordSchema } from "../contract/diagnostics/ApplicationLogRecord";
+import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecord";
 import { createMainWindowFx } from "./createMainWindowFx";
 import { ElectronMainRuntime } from "./ElectronMainRuntime";
-import { createEditorResourceProtocolFx } from "./createEditorResourceProtocolFx";
-import { handleSerakkiProtocolRequestFx } from "./handleSerakkiProtocolRequestFx";
-import { createGameResourceProtocolFx } from "./createGameResourceProtocolFx";
 import { registerSerakkiElectronIpcFx } from "./registerSerakkiElectronIpcFx";
-import { createFilesystemAppearancePreferencesFx } from "./appearance/createFilesystemAppearancePreferencesFx";
-import { createFilesystemCheatPreferencesFx } from "./cheat/createFilesystemCheatPreferencesFx";
-import { createFilesystemLauncherPreferencesFx } from "./launcher/createFilesystemLauncherPreferencesFx";
+import { createFilesystemAppearancePreferencesFx } from "~/application-settings/filesystem/fx/createFilesystemAppearancePreferencesFx";
+import { createFilesystemCheatPreferencesFx } from "~/application-settings/filesystem/fx/createFilesystemCheatPreferencesFx";
+import { createFilesystemLauncherPreferencesFx } from "~/installed-game/filesystem/fx/createFilesystemLauncherPreferencesFx";
 import { createTrustedRendererFx } from "./security/createTrustedRendererFx";
 import { createDiagnosticLogFx } from "./diagnostics/createDiagnosticLogFx";
 import { createFilesystemWindowPreferencesFx } from "./window/createFilesystemWindowPreferencesFx";
-import { createFilesystemSoundPreferencesFx } from "./sound/createFilesystemSoundPreferencesFx";
+import { createFilesystemSoundPreferencesFx } from "~/application-settings/filesystem/fx/createFilesystemSoundPreferencesFx";
 import { createWindowModeControllerOwnershipFx } from "./window/createWindowModeControllerOwnershipFx";
 import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import { registerEditorMcpPreferencesIpcFx } from "./editor-mcp/ipc/registerEditorMcpPreferencesIpcFx";
 import { createFilesystemEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createFilesystemEditorMcpOwnershipFx";
-import { installMcpApiHandlerFx } from "~/authoring-mcp/http/McpApiHandler";
-import { createEditorMcpRequestBridgeFx } from "./editor-mcp/fx/createEditorMcpRequestBridgeFx";
+import { installApplicationApiHandlerFx } from "~/application-backend/http/ApplicationApiHandler";
+import { createEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createEditorMcpRequestBridgeFx";
 import { registerEditorProjectIpcFx } from "./editor-project/ipc/registerEditorProjectIpcFx";
 import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
 import { createInstallationFx } from "./cli/createInstallationFx";
@@ -205,11 +210,30 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	const soundPreferences = yield* createFilesystemSoundPreferencesFx({
 		root: userDataPaths.game.preferences,
 	});
-	const notifyProjectChangedFn = (projectId: string) => {
-		for (const window of BrowserWindow.getAllWindows()) {
-			if (window.isDestroyed()) continue;
-			window.webContents.send(SerakkiElectronApi.channels.editorProjectChanged, projectId);
-		}
+	const mainContext = yield* Effect.context<
+		FileSystem.FileSystem | Path.Path | ChildProcessSpawner
+	>();
+	const backendScope = yield* Scope.make();
+	const runBackendPromiseFn = yield* FiberSet.makeRuntimePromise<
+		FileSystem.FileSystem | Path.Path
+	>().pipe(Scope.provide(backendScope));
+	const clients = yield* createBackendClientsFx();
+	const notifyProjectChangedFn = (
+		projectId: string,
+		excludeClientId?: string,
+		excludeGeneration?: string,
+	) => {
+		const excluded =
+			excludeClientId === undefined
+				? undefined
+				: clients.readFn(excludeClientId, excludeGeneration);
+		clients.broadcastFn(
+			{
+				type: "project-changed",
+				projectId,
+			},
+			excluded,
+		);
 	};
 	const sourceTransfers = yield* Semaphore.make(1);
 	const localServer = yield* startLocalStartServerFx({
@@ -250,6 +274,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	});
 	yield* Effect.sync(() => app.once("will-quit", localServer.closeFn));
 	const mcpRequestBridge = yield* createEditorMcpRequestBridgeFx({
+		clients,
 		writeDiagnosticRecordFx: diagnostics.writeFx,
 	});
 	const editorMcpOwnership = yield* createFilesystemEditorMcpOwnershipFx({
@@ -258,38 +283,134 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		refreshProjectFx: mcpRequestBridge.refreshProjectFx,
 		writeMcpLogFx: diagnostics.writeEditorMcpFx,
 		editor: editorProjectServiceOwnership,
-		notifyOverviewChangedFn: (overview) => {
-			for (const window of BrowserWindow.getAllWindows()) {
-				if (window.isDestroyed()) continue;
-				window.webContents.send(
-					SerakkiElectronApi.channels.editorMcpOverviewChanged,
-					overview,
-				);
-			}
-		},
+		notifyOverviewChangedFn: (overview) =>
+			clients.broadcastFn({
+				type: "mcp-overview-changed",
+				overview,
+			}),
 		notifyProjectChangedFn,
 		root: userDataPaths.editor.root,
 	});
-	// Start routes own the paths; srvx carries the existing Node MCP/OAuth handler across the Fetch boundary.
-	const uninstallMcpApiHandlerFn = yield* installMcpApiHandlerFx({
-		fetchFn: toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
-			if (!editorMcpOwnership.handleRequestFn(request, response))
-				response.writeHead(404).end();
-		}),
+	const games = yield* createFilesystemGameDirectoryCatalogFx({
+		runtime: SerakkiBuild.SERAKKI_MODE,
+		apiBaseUrl: `${localServer.origin}/api`,
+		bundledRoot: app.isPackaged
+			? join(process.resourcesPath, "game")
+			: resolve(".out/desktop/game"),
+		userRoot: userDataPaths.game.games,
 	});
-	yield* Effect.sync(() => app.once("will-quit", uninstallMcpApiHandlerFn));
-	yield* Effect.sync(() => app.once("will-quit", editorMcpOwnership.closeSyncFn));
-	yield* Effect.sync(() => app.once("will-quit", mcpRequestBridge.closeFn));
+	const saves = yield* createFilesystemGameSaveFilesFx({
+		root: userDataPaths.game.saves,
+	});
+	let contextClient: BackendClient | undefined;
+	const clearContextFn = (client: BackendClient, projectId: string) => {
+		mcpRequestBridge.clearOwnerFn(client, projectId);
+		if (contextClient !== client || editorMcpOwnership.readProjectContextFn() !== projectId)
+			return;
+		editorMcpOwnership.clearProjectContextFn(projectId);
+		contextClient = undefined;
+	};
+	clients.subscribeDisconnectFn((client) => {
+		if (contextClient !== client) return;
+		editorMcpOwnership.resetProjectContextFn();
+		contextClient = undefined;
+	});
+	const releaseClientFn = (id: string) => runBackendPromiseFn(games.releaseConsumerFx(id));
+	const mcpFetchFn = toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
+		if (!editorMcpOwnership.handleRequestFn(request, response)) response.writeHead(404).end();
+	});
+	const api = yield* createApplicationApiFx({
+		clients,
+		games,
+		saves,
+		mcpFetchFn,
+		editorProjects: editorProjectServiceOwnership,
+		releaseClientFn,
+		runPromiseFn: runBackendPromiseFn,
+		preferences: {
+			appearancePreferences,
+			cheatPreferences,
+			soundPreferences,
+			launcherPreferences,
+		},
+		diagnosticsBackend: {
+			diagnostics,
+			writeIncidentFx: (incident) =>
+				writeLatestGameIncidentFx({
+					incident,
+					incidentsRoot: userDataPaths.game.incidents,
+				}).pipe(Effect.provide(mainContext)),
+		},
+		projectBackend: {
+			ownership: editorProjectServiceOwnership,
+			diagnostics,
+			runPromiseFn: runBackendPromiseFn,
+			sourceTransfers,
+			awaitIdleFx: sourceTransfers.withPermits(1)(
+				editorProjectServiceOwnership.type === "ready"
+					? editorProjectServiceOwnership.repository.awaitIdleFx
+					: Effect.void,
+			),
+			importResourcesFx: (request) =>
+				editorProjectServiceOwnership.type !== "ready"
+					? Effect.fail(
+							new ProjectRepositoryError({
+								operation: "upsert-resource",
+								message: editorProjectServiceOwnership.message,
+							}),
+						)
+					: importEditorResourceFilesFx({
+							repository: editorProjectServiceOwnership.repository,
+							request,
+						}).pipe(Effect.provide(mainContext)),
+			notifyProjectChangedFn,
+			publishOptimizationProgressFn: (id, progress, generation) =>
+				clients.readFn(id, generation)?.sendFn({
+					type: "optimization-progress",
+					projectId: progress.projectId,
+					expectedRevision: progress.expectedRevision,
+					progress: {
+						completedResourceCount: progress.completedResourceCount,
+						phase: progress.phase,
+						totalResourceCount: progress.totalResourceCount,
+					},
+				}),
+		},
+		mcpBackend: {
+			ownership: editorMcpOwnership,
+			bridge: mcpRequestBridge,
+			setContextFn: (client, projectId) => {
+				contextClient = client;
+				editorMcpOwnership.setProjectContextFn(projectId);
+				mcpRequestBridge.setOwnerFn(client, projectId);
+			},
+			clearContextFn,
+		},
+	});
+	const uninstallApplicationApiHandlerFn = yield* installApplicationApiHandlerFx({
+		fetchFn: (request) => api.fetch(request),
+	});
+	yield* Effect.sync(() =>
+		app.once("will-quit", () => {
+			uninstallApplicationApiHandlerFn();
+			clients.closeFn();
+			mcpRequestBridge.closeFn();
+			editorMcpOwnership.closeSyncFn();
+			ElectronMainRuntime.runSync(games.closeFx);
+			void ElectronMainRuntime.runPromise(Scope.close(backendScope, Exit.void));
+		}),
+	);
+	if (process.argv.includes("--headless")) {
+		console.log(`Serakki is running at ${localServer.origin}/`);
+		return;
+	}
 	const windowModeControllerOwnership = yield* createWindowModeControllerOwnershipFx();
 	yield* Effect.sync(() => {
 		nativeTheme.themeSource = "dark";
 	});
 
-	const rendererRoot = fileURLToPath(new URL("../renderer", import.meta.url));
 	const trustedRenderer = yield* createTrustedRendererFx({
-		isPackaged: app.isPackaged,
-		developmentRendererUrl: process.env.ELECTRON_RENDERER_URL,
-		packagedRendererUrl: app.isPackaged ? `${localServer.origin}/` : undefined,
+		rendererUrl: `${localServer.origin}/`,
 	});
 	const packagedCliLauncherPath = join(dirname(process.execPath), "serakki-cli");
 	const transientMacAppPath =
@@ -354,44 +475,18 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		launcherPath: packagedCliLauncherPath,
 		unavailableMessage: cliUnavailableMessage,
 	});
-	const editorResourceProtocol =
-		editorProjectServiceOwnership.type === "ready"
-			? yield* createEditorResourceProtocolFx({
-					readResourceLocationFx:
-						editorProjectServiceOwnership.repository.readResourceLocationFx,
-					isTrustedUrlFn: trustedRenderer.isTrustedUrlFn,
-				})
-			: undefined;
-	const games = yield* registerSerakkiElectronIpcFx({
-		bundledGamesRoot: app.isPackaged
-			? join(process.resourcesPath, "game")
-			: resolve(".out/desktop/game"),
+	yield* registerSerakkiElectronIpcFx({
 		trustedRenderer,
-		appearancePreferences,
-		cheatPreferences,
-		launcherPreferences,
-		soundPreferences,
 		windowModeControllerOwnership,
 		windowPreferences,
 		diagnostics,
 		userDataPaths,
-		editorProjectServiceOwnership,
+		saves,
 	});
-	const gameResourceProtocol = yield* createGameResourceProtocolFx({
-		readResourceFn: games.readResourceFn,
-		isTrustedUrlFn: trustedRenderer.isTrustedUrlFn,
-	});
-	yield* Effect.sync(() => {
-		protocol.handle("serakki", (request) =>
-			ElectronMainRuntime.runPromise(
-				handleSerakkiProtocolRequestFx({
-					request,
-					rendererRoot,
-					handleEditorResourceRequestFx: editorResourceProtocol?.handleRequestFx,
-					handleGameResourceRequestFx: gameResourceProtocol.handleRequestFx,
-				}),
-			),
-		);
+	yield* registerBackendClientIpcFx({
+		trustedRenderer,
+		clients,
+		releaseClientFn,
 	});
 
 	yield* registerEditorProjectIpcFx({
@@ -399,11 +494,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		trustedRenderer,
 		ownership: editorProjectServiceOwnership,
 		sourceTransfers,
-	});
-	yield* registerEditorMcpPreferencesIpcFx({
-		trustedRenderer,
-		ownership: editorMcpOwnership,
-		mcpRequestBridge,
 	});
 	yield* registerCliIpcFx({
 		completion: cliCompletion,

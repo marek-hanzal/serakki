@@ -23,6 +23,7 @@ export namespace EditorProjectHost {
 		) => Effect.Effect<Project, ProjectRepositoryError>;
 		readonly subscribeProjectChangesFx?: (
 			listenerFn: (projectId: string) => void,
+			projectId?: string,
 		) => Effect.Effect<void, EditorProjectHostError, Scope.Scope>;
 	}
 }

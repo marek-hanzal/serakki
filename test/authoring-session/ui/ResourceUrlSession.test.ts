@@ -12,9 +12,9 @@ import {
 import { Effect, Layer } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
+import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import type { Project } from "~/project-authoring/type/Project";
-import { readProjectResourceUrlFn } from "~/project-authoring/fn/readProjectResourceUrlFn";
+import { readProjectResourceUrlFn } from "~/project-resource/fn/readProjectResourceUrlFn";
 
 const state = vi.hoisted(
 	(): {
@@ -39,7 +39,11 @@ const leases: Array<{
 	closed: boolean;
 }> = [];
 const identities: ProjectResourceUrls.Identity[] = [];
-const nativeUrls = Effect.runSync(createElectronProjectResourceUrlsFx());
+const nativeUrls = Effect.runSync(
+	createHttpProjectResourceUrlsFx({
+		baseUrl: "http://localhost/api",
+	}),
+);
 const resourceUrls: ProjectResourceUrls = {
 	openSessionFx: Effect.acquireRelease(
 		Effect.sync(() => {
@@ -118,6 +122,7 @@ const resourceFn = (uid: string, version = "1"): Project.Resource => ({
 });
 const urlFn = (resourceUid: string, version = "1", projectId = "project-one") =>
 	readProjectResourceUrlFn({
+		apiBaseUrl: "http://localhost/api",
 		projectId,
 		resourceUid,
 		version,

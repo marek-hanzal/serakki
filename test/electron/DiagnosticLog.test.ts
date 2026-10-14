@@ -8,7 +8,7 @@ import { z } from "zod";
 import type {
 	DiagnosticRecord,
 	DiagnosticValue,
-} from "~electron/contract/diagnostics/DiagnosticRecord";
+} from "~/application-diagnostics/schema/DiagnosticRecord";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const electron = vi.hoisted(() => ({

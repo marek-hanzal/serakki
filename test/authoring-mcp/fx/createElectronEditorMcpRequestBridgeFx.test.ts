@@ -2,23 +2,21 @@ import { ProjectRepository } from "~/project-authoring/service/ProjectRepository
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
-import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
-import { createElectronEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createElectronEditorMcpRequestBridgeFx";
+import type { EditorMcpRequestTransport } from "~/authoring-mcp/service/EditorMcpRequestTransport";
+import { createClientEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createClientEditorMcpRequestBridgeFx";
 import type { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 
 it("cancels the exact native request and stops command producers before shutdown aborts remaining work", async () => {
 	const unsubscribeFn = vi.fn();
 	const unsubscribeCancelFn = vi.fn();
-	const onRequestFn = vi.fn<SerakkiElectronApi.Api["editorMcp"]["onRequestFn"]>(
-		() => unsubscribeFn,
-	);
-	const onRequestCancelFn = vi.fn<SerakkiElectronApi.Api["editorMcp"]["onRequestCancelFn"]>(
+	const onRequestFn = vi.fn<EditorMcpRequestTransport["onRequestFn"]>(() => unsubscribeFn);
+	const onRequestCancelFn = vi.fn<EditorMcpRequestTransport["onRequestCancelFn"]>(
 		() => unsubscribeCancelFn,
 	);
-	const respondRequestFn = vi.fn<SerakkiElectronApi.Api["editorMcp"]["respondRequestFn"]>();
+	const respondRequestFn = vi.fn<EditorMcpRequestTransport["respondRequestFn"]>();
 	const signals: AbortSignal[] = [];
 	const bridge = await Effect.runPromise(
-		createElectronEditorMcpRequestBridgeFx({
+		createClientEditorMcpRequestBridgeFx({
 			refreshProjectFn: async () => {
 				throw new Error("Unexpected Refresh in Board-only fixture.");
 			},
@@ -127,7 +125,7 @@ it("releases an admitted request stream when cancellation stream registration fa
 	const failure = new Error("Native cancellation subscription failed.");
 	const result = await Effect.runPromise(
 		Effect.exit(
-			createElectronEditorMcpRequestBridgeFx({
+			createClientEditorMcpRequestBridgeFx({
 				refreshProjectFn: async () => {
 					throw new Error("Unexpected Refresh in Board-only fixture.");
 				},
@@ -163,13 +161,11 @@ it("releases an admitted request stream when cancellation stream registration fa
 });
 
 it("does not confirm cancellation while the inner Refresh still owns replacement", async () => {
-	const onRequestFn = vi.fn<SerakkiElectronApi.Api["editorMcp"]["onRequestFn"]>(
+	const onRequestFn = vi.fn<EditorMcpRequestTransport["onRequestFn"]>(() => () => undefined);
+	const onRequestCancelFn = vi.fn<EditorMcpRequestTransport["onRequestCancelFn"]>(
 		() => () => undefined,
 	);
-	const onRequestCancelFn = vi.fn<SerakkiElectronApi.Api["editorMcp"]["onRequestCancelFn"]>(
-		() => () => undefined,
-	);
-	const respondRequestFn = vi.fn<SerakkiElectronApi.Api["editorMcp"]["respondRequestFn"]>();
+	const respondRequestFn = vi.fn<EditorMcpRequestTransport["respondRequestFn"]>();
 	let finishFn: (() => void) | undefined;
 	let innerSignal: AbortSignal | undefined;
 	const unexpectedFn = () => Effect.die("Refresh must use the host rather than the repository.");
@@ -200,7 +196,7 @@ it("does not confirm cancellation while the inner Refresh still owns replacement
 		},
 	);
 	const bridge = await Effect.runPromise(
-		createElectronEditorMcpRequestBridgeFx({
+		createClientEditorMcpRequestBridgeFx({
 			api: {
 				onRequestFn,
 				onRequestCancelFn,

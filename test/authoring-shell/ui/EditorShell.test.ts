@@ -1,6 +1,7 @@
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { createSimpleItem } from "~test/game-config-validation/support/gameValidationTestSource";
 // @vitest-environment jsdom
 
@@ -291,7 +292,7 @@ describe("EditorShell", () => {
 				value: undefined,
 			};
 		});
-		Object.defineProperty(window.serakki, "editor", {
+		Object.defineProperty(readTestRendererApiFn(), "editor", {
 			configurable: true,
 			value: {
 				awaitIdleFn,
@@ -410,7 +411,7 @@ describe("EditorShell", () => {
 				value: undefined,
 			};
 		});
-		Object.defineProperty(window.serakki, "editor", {
+		Object.defineProperty(readTestRendererApiFn(), "editor", {
 			configurable: true,
 			value: {
 				awaitIdleFn,
@@ -427,8 +428,10 @@ describe("EditorShell", () => {
 			Effect.provideService(
 				ApplicationDiagnostics,
 				Effect.runSync(
-					createElectronApplicationDiagnosticsFx(() =>
-						typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+					createTestApplicationDiagnosticsFx(() =>
+						typeof window === "undefined"
+							? undefined
+							: readTestRendererApiFn()?.diagnostics,
 					),
 				),
 			),
@@ -535,5 +538,5 @@ describe("EditorShell", () => {
 	});
 });
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());

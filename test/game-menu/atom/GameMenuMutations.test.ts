@@ -1,4 +1,4 @@
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { scheduleTask } from "@effect/atom-react";
@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi, beforeAll, afterAll } from "vitest
 import type { Game } from "~/installed-game/type/Game";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
-import { readRendererLifecycleFx } from "~/application-runtime/fx/readRendererLifecycleFx";
+import { requestRendererCloseFx } from "~/application-runtime/fx/requestRendererCloseFx";
 import { gameMenuCommandAtom } from "~/game-menu/atom/gameMenuCommandAtom";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
@@ -192,8 +192,7 @@ describe("game menu command atoms", () => {
 		);
 
 		const exit = await Effect.runPromiseExit(
-			readRendererLifecycleFx().pipe(
-				Effect.flatMap((lifecycle) => lifecycle.requestCloseFx),
+			requestRendererCloseFx.pipe(
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 				Effect.provideService(RendererLifecycle, lifecycle),
 			),
@@ -288,7 +287,7 @@ describe("game menu command atoms", () => {
 });
 
 beforeAll(() => {
-	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
 	RendererRuntime.runSync(Effect.void);
 });
 

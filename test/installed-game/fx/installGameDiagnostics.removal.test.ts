@@ -1,5 +1,6 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Exit } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
@@ -7,7 +8,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import {
 	DiagnosticRecordSchema,
 	type DiagnosticRecord,
-} from "~electron/contract/diagnostics/DiagnosticRecord";
+} from "~/application-diagnostics/schema/DiagnosticRecord";
 import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticSessionTextFn";
 import { readGameDiagnosticHistoryEntryFn } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
@@ -107,8 +108,10 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 			Effect.provideService(
 				ApplicationDiagnostics,
 				Effect.runSync(
-					createElectronApplicationDiagnosticsFx(() =>
-						typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+					createTestApplicationDiagnosticsFx(() =>
+						typeof window === "undefined"
+							? undefined
+							: readTestRendererApiFn()?.diagnostics,
 					),
 				),
 			),

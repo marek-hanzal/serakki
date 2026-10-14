@@ -1,5 +1,5 @@
 import { Context, type Effect } from "effect";
-import type { GameIncidentWrite } from "~electron/contract/incident/GameIncidentWrite";
+import type { GameIncidentWrite } from "~/game-incident/schema/GameIncidentWrite";
 
 /** Best-effort archive transport for installed-package failed sessions only. */
 export interface GameIncidentStorage {

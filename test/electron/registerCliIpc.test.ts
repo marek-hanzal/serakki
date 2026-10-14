@@ -81,6 +81,7 @@ describe("CLI installation IPC", () => {
 			}),
 		};
 		const trustedRenderer: TrustedRenderer = {
+			rendererUrl: "http://127.0.0.1:32310/",
 			isTrustedUrlFn: () => false,
 			isTrustedIpcSenderFn: () => false,
 			assertTrustedIpcSenderFx: () =>

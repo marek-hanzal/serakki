@@ -1,7 +1,7 @@
 import {
 	APPLICATION_LOG_BODY_MAX_LENGTH,
 	type ApplicationLogRecordSchema,
-} from "~electron/contract/diagnostics/ApplicationLogRecord";
+} from "~/application-diagnostics/schema/ApplicationLogRecord";
 
 import { formatDiagnosticValueTextFn } from "./formatDiagnosticValueTextFn";
 import { toDiagnosticValueResultFn } from "./toDiagnosticValueFn";

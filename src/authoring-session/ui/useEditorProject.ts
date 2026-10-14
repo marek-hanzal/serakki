@@ -107,7 +107,7 @@ export const EditorProjectProvider = ({
 						yield* Effect.serviceOption(EditorProjectHost),
 					)?.subscribeProjectChangesFx;
 					if (subscribeProjectChangesFx === undefined) return;
-					yield* subscribeProjectChangesFx(onProjectChangedFn);
+					yield* subscribeProjectChangesFx(onProjectChangedFn, loaded.projectId);
 					yield* Effect.never;
 				}),
 			),

@@ -1,4 +1,5 @@
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
@@ -93,7 +94,7 @@ const createHarness = async ({
 	const { rendererRuntime } = createTestRendererRuntime({
 		clearSaveFx: (key) =>
 			Effect.tryPromise({
-				try: () => window.serakki.save.clearFn(key),
+				try: () => readTestRendererApiFn().save.clearFn(key),
 				catch: (cause) => cause,
 			}),
 		createResourceFx: () =>
@@ -233,5 +234,5 @@ describe("critical Game route lifecycle", () => {
 	});
 });
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());

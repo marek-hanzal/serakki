@@ -1,9 +1,10 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 // @vitest-environment jsdom
 
@@ -30,7 +31,7 @@ import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
 import { refreshEditorProjectFx } from "~/authoring-session/fx/refreshEditorProjectFx";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
+import { createTestEditorProjectHostFx } from "~test/support/fx/createTestEditorProjectHostFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
@@ -82,13 +83,19 @@ it("rereads retained Notes after hard Refresh without an authoring revision chan
 		createEditorBoardGameResourceFx().pipe(
 			Effect.provideService(
 				ProjectResourceUrls,
-				Effect.runSync(createElectronProjectResourceUrlsFx()),
+				Effect.runSync(
+					createHttpProjectResourceUrlsFx({
+						baseUrl: "http://localhost/api",
+					}),
+				),
 			),
 			Effect.provideService(
 				ApplicationDiagnostics,
 				Effect.runSync(
-					createElectronApplicationDiagnosticsFx(() =>
-						typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+					createTestApplicationDiagnosticsFx(() =>
+						typeof window === "undefined"
+							? undefined
+							: readTestRendererApiFn()?.diagnostics,
 					),
 				),
 			),
@@ -131,10 +138,10 @@ it("rereads retained Notes after hard Refresh without an authoring revision chan
 						Effect.provideService(
 							ApplicationDiagnostics,
 							Effect.runSync(
-								createElectronApplicationDiagnosticsFx(() =>
+								createTestApplicationDiagnosticsFx(() =>
 									typeof window === "undefined"
 										? undefined
-										: window.serakki?.diagnostics,
+										: readTestRendererApiFn()?.diagnostics,
 								),
 							),
 						),
@@ -145,7 +152,7 @@ it("rereads retained Notes after hard Refresh without an authoring revision chan
 						Effect.provideService(
 							EditorProjectHost,
 							Effect.runSync(
-								createElectronEditorProjectHostFx(() => window.serakki.editor),
+								createTestEditorProjectHostFx(() => readTestRendererApiFn().editor),
 							),
 						),
 						Effect.provideService(ProjectRepository, {
@@ -182,7 +189,7 @@ it("rereads retained Notes after hard Refresh without an authoring revision chan
 });
 
 beforeAll(() => {
-	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
 	RendererRuntime.runSync(Effect.void);
 });
 afterAll(() => RendererRuntime.dispose());

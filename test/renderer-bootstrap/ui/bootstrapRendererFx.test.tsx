@@ -1,3 +1,5 @@
+import { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
@@ -13,7 +15,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { createElectronEditorProjectHostFx } from "~/project-authoring/fx/createElectronEditorProjectHostFx";
+import { createTestEditorProjectHostFx } from "~test/support/fx/createTestEditorProjectHostFx";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { GraphicsUnavailablePage } from "~/application-shell/ui/GraphicsUnavailablePage";
 import { bootstrapRendererFx } from "~/renderer-bootstrap/ui/bootstrapRendererFx";
@@ -57,14 +59,23 @@ const runBootstrapFx = () =>
 	Effect.runPromise(
 		bootstrapRendererFx().pipe(
 			Effect.scoped,
+			Effect.provideService(BackendConnection, {
+				baseUrl: "http://localhost/api",
+				clientId: crypto.randomUUID(),
+				fetchFn: fetch,
+				readyFx: Effect.void,
+				subscribeFn: () => () => undefined,
+			}),
 			Effect.provideService(AtomRegistry.AtomRegistry, RendererAtomRegistry),
 			Effect.provideService(
 				RendererLifecycle,
-				Effect.runSync(createRendererLifecycleFx(() => window.serakki.lifecycle)),
+				Effect.runSync(createRendererLifecycleFx(() => readTestRendererApiFn().lifecycle)),
 			),
 			Effect.provideService(
 				WindowModePreferences,
-				Effect.runSync(createElectronWindowModePreferencesFx(() => window.serakki.window)),
+				Effect.runSync(
+					createElectronWindowModePreferencesFx(() => readTestRendererApiFn().window),
+				),
 			),
 			Effect.provideService(
 				GameDirectoryCatalog,
@@ -80,7 +91,7 @@ const runBootstrapFx = () =>
 			),
 			Effect.provideService(
 				EditorProjectHost,
-				Effect.runSync(createElectronEditorProjectHostFx(() => window.serakki.editor)),
+				Effect.runSync(createTestEditorProjectHostFx(() => readTestRendererApiFn().editor)),
 			),
 		),
 	);

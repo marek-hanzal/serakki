@@ -3,12 +3,12 @@
 import { Deferred, Effect } from "effect";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
+import type { EditorMcpRequestTransport } from "~/authoring-mcp/service/EditorMcpRequestTransport";
 
 import {
-	createElectronEditorMcpRequestBridgeFx,
+	createClientEditorMcpRequestBridgeFx,
 	type EditorMcpRequestBridge,
-} from "~/authoring-mcp/fx/createElectronEditorMcpRequestBridgeFx";
+} from "~/authoring-mcp/fx/createClientEditorMcpRequestBridgeFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createFixture } from "./useEditorNavigationBlocker.test/fixture";
 
@@ -19,8 +19,8 @@ afterEach(async () => {
 
 const createBridge = async () => {
 	const fixture = await createFixture();
-	const respondRequestFn = vi.fn<SerakkiElectronApi.Api["editorMcp"]["respondRequestFn"]>();
-	let requestFn: Parameters<SerakkiElectronApi.Api["editorMcp"]["onRequestFn"]>[0] | undefined;
+	const respondRequestFn = vi.fn<EditorMcpRequestTransport["respondRequestFn"]>();
+	let requestFn: Parameters<EditorMcpRequestTransport["onRequestFn"]>[0] | undefined;
 	const runCommandsFx = vi.fn(() =>
 		Effect.succeed({
 			status: "success" as const,
@@ -30,7 +30,7 @@ const createBridge = async () => {
 		}),
 	);
 	const bridge = await Effect.runPromise(
-		createElectronEditorMcpRequestBridgeFx({
+		createClientEditorMcpRequestBridgeFx({
 			refreshProjectFn: async () => {
 				throw new Error("Unexpected Refresh in Board-only fixture.");
 			},

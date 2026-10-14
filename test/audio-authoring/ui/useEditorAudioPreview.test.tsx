@@ -3,7 +3,7 @@
 import { Effect, Layer } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
+import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 
 import { act, useMemo } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -12,7 +12,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { AudioStub } from "./useEditorAudioPreview.test/AudioStub";
 import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
 import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSession";
-import { readProjectResourceUrlFn } from "~/project-authoring/fn/readProjectResourceUrlFn";
+import { readProjectResourceUrlFn } from "~/project-resource/fn/readProjectResourceUrlFn";
 import type { Project } from "~/project-authoring/type/Project";
 
 const state = vi.hoisted(
@@ -53,6 +53,7 @@ const resourceFn = (
 });
 const urlFn = (resourceUid: string, version = "1") =>
 	readProjectResourceUrlFn({
+		apiBaseUrl: "http://localhost/api",
 		projectId: "preview-project",
 		resourceUid,
 		version,
@@ -118,7 +119,12 @@ const expectResetFn = () => {
 beforeAll(() => {
 	Effect.runSync(
 		RendererRuntime.installFx(
-			Layer.effect(ProjectResourceUrls, createElectronProjectResourceUrlsFx()),
+			Layer.effect(
+				ProjectResourceUrls,
+				createHttpProjectResourceUrlsFx({
+					baseUrl: "http://localhost/api",
+				}),
+			),
 		),
 	);
 });

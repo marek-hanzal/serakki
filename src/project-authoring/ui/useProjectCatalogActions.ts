@@ -1,6 +1,7 @@
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
+import { EditorProjectDirectoryHost } from "~/project-authoring/service/EditorProjectDirectoryHost";
 import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
 import { useAtom } from "@effect/atom-react";
 import { useRouter } from "@tanstack/react-router";
@@ -16,6 +17,7 @@ export const useProjectCatalogActions = () => {
 	const directories = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(EditorProjectDirectories)),
 	);
+	const directoryHost = RendererRuntime.runSync(EditorProjectDirectoryHost);
 	const router = useRouter();
 	const [state, runCommandFn] = useAtom(ProjectCatalogCommandAtom);
 	const [deletedProjectIds, setDeletedProjectIdsFn] = useState<ReadonlySet<string>>(
@@ -150,7 +152,7 @@ export const useProjectCatalogActions = () => {
 		importJsonDirectoryFn:
 			transfer?.importJsonDirectoryFx === undefined ? undefined : importJsonDirectoryFn,
 		openProjectFolderFn:
-			directories?.openProjectDirectoryFx === undefined ? undefined : openProjectFolderFn,
+			directoryHost.openProjectDirectoryFx === undefined ? undefined : openProjectFolderFn,
 		projectRefreshError,
 		refreshingProjects,
 		refreshProjectsFn,

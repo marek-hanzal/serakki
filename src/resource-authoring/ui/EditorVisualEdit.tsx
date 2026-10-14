@@ -1,6 +1,6 @@
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorResourceSourcePath } from "~/resource-authoring/service/EditorResourceSourcePath";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { FileQuestion } from "lucide-react";
 
 import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
@@ -28,7 +28,7 @@ export const EditorVisualEdit = ({
 }: useEditorVisualEditController.Props) => {
 	const artwork = type === "artwork";
 	const replacementCapability = Option.getOrUndefined(
-		RendererRuntime.runSync(Effect.serviceOption(EditorResourceSourcePath)),
+		RendererRuntime.runSync(Effect.serviceOption(EditorResourceFiles)),
 	);
 	const translator = useTranslator();
 	const controller = useEditorVisualEditController({
@@ -140,7 +140,7 @@ export const EditorVisualEdit = ({
 						/>
 					}
 				>
-					{replacementCapability === undefined ? (
+					{replacementCapability?.replaceResourceFx === undefined ? (
 						<img
 							src={controller.currentUrl}
 							className="max-h-64 object-contain"

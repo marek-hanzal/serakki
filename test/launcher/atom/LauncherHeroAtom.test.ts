@@ -66,9 +66,6 @@ vi.mock("~/application-settings/fx/readSoundSettingsFx", () => ({
 			sfx: 100,
 		}),
 }));
-vi.mock("~/window-mode/fx/readWindowModeFx", () => ({
-	readWindowModeFx: () => Effect.succeed("bordered"),
-}));
 vi.mock("~/installed-game/fx/readLastPackageIdFx", () => ({
 	readLastPackageIdFx: () => Effect.succeed(harness.lastPackageId),
 }));

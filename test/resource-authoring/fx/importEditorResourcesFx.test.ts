@@ -1,7 +1,8 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
+import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
@@ -16,7 +17,7 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
-import { createElectronEditorResourceFilesFx } from "~/resource-authoring/fx/createElectronEditorResourceFilesFx";
+import { createTestEditorResourceFilesFx } from "~test/support/fx/createTestEditorResourceFilesFx";
 import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorResourcesFx";
 import {
 	editorTestPayload,
@@ -76,7 +77,7 @@ describe("native resource import settlement", () => {
 						Effect.provideService(
 							EditorResourceFiles,
 							Effect.runSync(
-								createElectronEditorResourceFilesFx(() => window.serakki),
+								createTestEditorResourceFilesFx(() => readTestRendererApiFn()),
 							),
 						),
 						Effect.provideService(
@@ -85,15 +86,19 @@ describe("native resource import settlement", () => {
 								createEditorBoardGameResourceFx().pipe(
 									Effect.provideService(
 										ProjectResourceUrls,
-										Effect.runSync(createElectronProjectResourceUrlsFx()),
+										Effect.runSync(
+											createHttpProjectResourceUrlsFx({
+												baseUrl: "http://localhost/api",
+											}),
+										),
 									),
 									Effect.provideService(
 										ApplicationDiagnostics,
 										Effect.runSync(
-											createElectronApplicationDiagnosticsFx(() =>
+											createTestApplicationDiagnosticsFx(() =>
 												typeof window === "undefined"
 													? undefined
-													: window.serakki?.diagnostics,
+													: readTestRendererApiFn()?.diagnostics,
 											),
 										),
 									),
@@ -140,7 +145,7 @@ describe("native resource import settlement", () => {
 				Effect.provideService(ProjectWriteAdmission, admission),
 				Effect.provideService(
 					EditorResourceFiles,
-					Effect.runSync(createElectronEditorResourceFilesFx(() => window.serakki)),
+					Effect.runSync(createTestEditorResourceFilesFx(() => readTestRendererApiFn())),
 				),
 				Effect.provideService(
 					EditorBoardGameResource,
@@ -148,15 +153,19 @@ describe("native resource import settlement", () => {
 						createEditorBoardGameResourceFx().pipe(
 							Effect.provideService(
 								ProjectResourceUrls,
-								Effect.runSync(createElectronProjectResourceUrlsFx()),
+								Effect.runSync(
+									createHttpProjectResourceUrlsFx({
+										baseUrl: "http://localhost/api",
+									}),
+								),
 							),
 							Effect.provideService(
 								ApplicationDiagnostics,
 								Effect.runSync(
-									createElectronApplicationDiagnosticsFx(() =>
+									createTestApplicationDiagnosticsFx(() =>
 										typeof window === "undefined"
 											? undefined
-											: window.serakki?.diagnostics,
+											: readTestRendererApiFn()?.diagnostics,
 									),
 								),
 							),

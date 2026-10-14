@@ -7,7 +7,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import {
@@ -22,7 +22,7 @@ import type { EditorProjectSearch } from "~/project-search/type/EditorProjectSea
 import { projectFn } from "~test/artwork-authoring/ui/useEditorArtworkLibrary.test/fixtures";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 
 it("shares one index across consumers and retires it on same-marker publication, Refresh replacement and project switch", async () => {

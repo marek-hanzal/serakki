@@ -1,3 +1,4 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 // @vitest-environment jsdom
 
 import { Deferred, Effect, Exit, Scope } from "effect";
@@ -29,7 +30,7 @@ const installEditorApis = () => {
 			port: 32_310,
 		}),
 	);
-	Object.assign(window.serakki, {
+	Object.assign(readTestRendererApiFn(), {
 		editor: {
 			status,
 		},

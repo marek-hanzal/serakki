@@ -1,5 +1,7 @@
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
-import type { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { useCallback, useEffect } from "react";
 
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
@@ -9,7 +11,7 @@ import {
 	SettingsCommandAtom,
 	type SettingsCommandState,
 } from "~/application-settings/atom/SettingsCommandAtom";
-import type { SoundChannel, SoundSettings } from "~electron/contract/sound/SoundSettings";
+import type { SoundChannel, SoundSettings } from "~/application-settings/type/SoundSettings";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { setSoundVolumeAtom } from "~/application-settings/atom/setSoundVolumeAtom";
 
@@ -21,7 +23,7 @@ export namespace useSettingsModel {
 		readonly sound: SoundSettings;
 		readonly windowMode: WindowModeSchema.Type;
 		readonly goBackFn: () => void;
-		readonly selectWindowModeFn: (mode: WindowModeSchema.Type) => void;
+		readonly selectWindowModeFn?: (mode: WindowModeSchema.Type) => void;
 		readonly setCheatToolsAvailableFn: (available: boolean) => void;
 		readonly setSoundVolumeFn: (channel: SoundChannel, volume: number) => void;
 	}
@@ -34,6 +36,9 @@ export const useSettingsModel = ({
 	readonly onBackFx: Effect.Effect<void, unknown, never>;
 }): useSettingsModel.Output => {
 	const cheatAvailability = useCheatAvailability();
+	const windowModeAvailable = Option.isSome(
+		RendererRuntime.runSync(Effect.serviceOption(WindowModePreferences)),
+	);
 	const windowMode = useAtomValue(WindowModeAtom);
 	const sound = useAtomValue(SoundSettingsAtom);
 	const setSoundVolumeFn = useAtomSet(setSoundVolumeAtom);
@@ -68,12 +73,14 @@ export const useSettingsModel = ({
 		sound,
 		windowMode,
 		goBackFn,
-		selectWindowModeFn: (mode: WindowModeSchema.Type) => {
-			runCommandFn({
-				action: "window-mode",
-				mode,
-			});
-		},
+		selectWindowModeFn: !windowModeAvailable
+			? undefined
+			: (mode: WindowModeSchema.Type) => {
+					runCommandFn({
+						action: "window-mode",
+						mode,
+					});
+				},
 		setCheatToolsAvailableFn: (available: boolean) => {
 			runCommandFn({
 				action: "cheat-tools",

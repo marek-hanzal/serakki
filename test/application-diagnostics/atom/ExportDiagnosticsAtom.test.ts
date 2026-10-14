@@ -4,7 +4,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiagnosticsAtom";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
 const exportFx = vi.fn<() => Effect.Effect<boolean, unknown>>();
@@ -21,9 +21,7 @@ const makeRegistryFn = () => {
 beforeAll(() =>
 	Effect.runSync(
 		RendererRuntime.installFx(
-			Layer.succeed(ApplicationDiagnostics, {
-				writeApplicationLogFx: () => Effect.void,
-				writeDiagnosticRecordFx: () => Effect.void,
+			Layer.succeed(DiagnosticsFiles, {
 				openDirectoryFx: Effect.void,
 				exportFx: Effect.suspend(() => exportFx()),
 			}),

@@ -2,17 +2,17 @@ import { FileSystem } from "effect";
 import { Effect } from "effect";
 import { join } from "node:path";
 import { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import type { ElectronMainError } from "../ElectronMainError";
-import { readElectronPreferenceFx } from "../preference/readElectronPreferenceFx";
-import { writeElectronPreferenceFx } from "../preference/writeElectronPreferenceFx";
+import type { PreferenceError } from "~/application-settings/error/PreferenceError";
+import { readFilesystemPreferenceFx } from "~/application-settings/filesystem/fx/readFilesystemPreferenceFx";
+import { writeFilesystemPreferenceFx } from "~/application-settings/filesystem/fx/writeFilesystemPreferenceFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 
-/** Effect-native main-process capability for the global native window mode. */
+/** Effect-native filesystem capability for the global native window mode. */
 export interface WindowPreferences {
-	readonly readModeFx: Effect.Effect<WindowModeSchema.Type, ElectronMainError, never>;
+	readonly readModeFx: Effect.Effect<WindowModeSchema.Type, PreferenceError, never>;
 	readonly writeModeFx: (
 		mode: WindowModeSchema.Type,
-	) => Effect.Effect<void, ElectronMainError, never>;
+	) => Effect.Effect<void, PreferenceError, never>;
 }
 
 export namespace createFilesystemWindowPreferencesFx {
@@ -35,7 +35,7 @@ export const createFilesystemWindowPreferencesFx = Effect.fn("createFilesystemWi
 		);
 		const writeModeFx = Effect.fn("FilesystemWindowPreferences.writeModeFx")(
 			(mode: WindowModeSchema.Type) =>
-				writeElectronPreferenceFx({
+				writeFilesystemPreferenceFx({
 					filesystemWrite,
 					lock: join(root, ".window-mode.lock"),
 					target: path,
@@ -46,7 +46,7 @@ export const createFilesystemWindowPreferencesFx = Effect.fn("createFilesystemWi
 		);
 
 		return {
-			readModeFx: readElectronPreferenceFx({
+			readModeFx: readFilesystemPreferenceFx({
 				fileSystem,
 				path,
 				fallback: "default" as const,

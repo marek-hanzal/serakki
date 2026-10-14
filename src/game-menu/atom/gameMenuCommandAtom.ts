@@ -6,7 +6,7 @@ import type { Game } from "~/installed-game/type/Game";
 import { makeExactGameAtomFamilyFx } from "~/game-presentation/fx/makeExactGameAtomFamilyFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { readRendererLifecycleFx } from "~/application-runtime/fx/readRendererLifecycleFx";
+import { requestRendererCloseFx } from "~/application-runtime/fx/requestRendererCloseFx";
 
 type GameMenuCommand = "save" | "save-and-exit";
 
@@ -16,11 +16,7 @@ export const gameMenuCommandAtom = Effect.runSync(
 		RendererCommandRuntime.fn((command: GameMenuCommand) => {
 			const commandFx = match(command)
 				.with("save", () => game.manualSaveFx)
-				.with("save-and-exit", () =>
-					readRendererLifecycleFx().pipe(
-						Effect.flatMap((lifecycle) => lifecycle.requestCloseFx),
-					),
-				)
+				.with("save-and-exit", () => requestRendererCloseFx)
 				.exhaustive();
 
 			return commandFx.pipe(

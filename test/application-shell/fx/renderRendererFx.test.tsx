@@ -7,9 +7,9 @@ import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } 
 
 import { renderRendererFx } from "~/application-shell/ui/renderRendererFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);

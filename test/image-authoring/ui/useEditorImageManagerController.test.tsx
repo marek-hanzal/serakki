@@ -7,7 +7,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
 import * as fuzzySearch from "~/fuzzy-search/fn/createFuzzySearchFn";
@@ -33,7 +33,7 @@ vi.mock("~/project-note/ui/useProjectNotes", () => ({
 }));
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 
 it("filters Image ranking by live Notes and usage without rebuilding or mixing the catalog", async () => {

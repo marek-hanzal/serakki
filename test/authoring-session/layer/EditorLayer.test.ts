@@ -39,8 +39,6 @@ it("owns host-injected Board resources and exact UI projections until the Editor
 			Effect.sync(() => {
 				events.push(record.event);
 			}),
-		openDirectoryFx: Effect.die("Unused directory"),
-		exportFx: Effect.die("Unused export"),
 	};
 	const runtime = ManagedRuntime.make(
 		EditorLayer.pipe(

@@ -1,7 +1,8 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
+import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
@@ -19,7 +20,7 @@ import type {
 	ProjectRepositoryService,
 } from "~/project-authoring/service/ProjectRepository";
 import type { EditorBoardGameResource as EditorBoardGameResourceContext } from "~/editor-board/service/EditorBoardGameResource";
-import type { EditorResourceSourcePath as EditorResourceSourcePathContext } from "~/resource-authoring/service/EditorResourceSourcePath";
+import type { EditorResourceFiles as EditorResourceFilesContext } from "~/resource-authoring/service/EditorResourceFiles";
 import type { ProjectWriteAdmission as ProjectWriteAdmissionContext } from "~/project-authoring/service/ProjectWriteAdmission";
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import type { EditorUnsavedChangesSession } from "~/authoring-session/service/EditorUnsavedChanges";
@@ -72,11 +73,11 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { createProjectWriteAdmissionFx } = await import(
 		"~/project-authoring/fx/createProjectWriteAdmissionFx"
 	);
-	const { EditorResourceSourcePath } = await import(
-		"~/resource-authoring/service/EditorResourceSourcePath"
+	const { EditorResourceFiles } = await import(
+		"~/resource-authoring/service/EditorResourceFiles"
 	);
-	const { createElectronEditorResourceSourcePathFx } = await import(
-		"~/resource-authoring/fx/createElectronEditorResourceSourcePathFx"
+	const { createTestEditorResourceReplacementFx } = await import(
+		"~test/support/fx/createTestEditorResourceReplacementFx"
 	);
 	const { EditorBoardGameResource } = await import(
 		"~/editor-board/service/EditorBoardGameResource"
@@ -88,20 +89,29 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 		createEditorBoardGameResourceFx().pipe(
 			EffectModule.provideService(
 				ProjectResourceUrls,
-				EffectModule.runSync(createElectronProjectResourceUrlsFx()),
+				EffectModule.runSync(
+					createHttpProjectResourceUrlsFx({
+						baseUrl: "http://localhost/api",
+					}),
+				),
 			),
 			Effect.provideService(
 				ApplicationDiagnostics,
 				Effect.runSync(
-					createElectronApplicationDiagnosticsFx(() =>
-						typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+					createTestApplicationDiagnosticsFx(() =>
+						typeof window === "undefined"
+							? undefined
+							: readTestRendererApiFn()?.diagnostics,
 					),
 				),
 			),
 		),
 	);
 	const resourceFiles = Effect.runSync(
-		createElectronEditorResourceSourcePathFx(() => window.serakki.file),
+		createTestEditorResourceReplacementFx(
+			(file) => readTestRendererApiFn().file.readPathFn(file),
+			(props) => repository.replaceResourceFx(props),
+		),
 	);
 	const admission = Effect.runSync(createProjectWriteAdmissionFx);
 	const repository = {
@@ -115,14 +125,14 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 			unknown,
 			| ProjectRepositoryContext
 			| ProjectWriteAdmissionContext
-			| EditorResourceSourcePathContext
+			| EditorResourceFilesContext
 			| EditorBoardGameResourceContext
 		>,
 	) =>
 		effect.pipe(
 			Effect.provideService(ProjectRepository, repository),
 			Effect.provideService(ProjectWriteAdmission, admission),
-			Effect.provideService(EditorResourceSourcePath, resourceFiles),
+			Effect.provideService(EditorResourceFiles, resourceFiles),
 			Effect.provideService(EditorBoardGameResource, board),
 		);
 	return {
@@ -132,7 +142,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 				Effect.context<
 					| ProjectRepositoryContext
 					| ProjectWriteAdmissionContext
-					| EditorResourceSourcePathContext
+					| EditorResourceFilesContext
 					| EditorBoardGameResourceContext
 				>(),
 			),
@@ -142,7 +152,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 					unknown,
 					| ProjectRepositoryContext
 					| ProjectWriteAdmissionContext
-					| EditorResourceSourcePathContext
+					| EditorResourceFilesContext
 					| EditorBoardGameResourceContext
 				>,
 			) => Effect.runPromise(provideRepositoryFn(effect)),
@@ -152,7 +162,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 					unknown,
 					| ProjectRepositoryContext
 					| ProjectWriteAdmissionContext
-					| EditorResourceSourcePathContext
+					| EditorResourceFilesContext
 					| EditorBoardGameResourceContext
 				>,
 			) => Effect.runPromiseExit(provideRepositoryFn(effect)),
@@ -162,7 +172,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 					unknown,
 					| ProjectRepositoryContext
 					| ProjectWriteAdmissionContext
-					| EditorResourceSourcePathContext
+					| EditorResourceFilesContext
 					| EditorBoardGameResourceContext
 				>,
 			) => Effect.runSync(provideRepositoryFn(effect)),

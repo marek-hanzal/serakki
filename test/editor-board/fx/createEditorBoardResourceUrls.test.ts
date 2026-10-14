@@ -2,7 +2,7 @@ import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { createEditorBoardGameFx } from "~/editor-board/fx/createEditorBoardGameFx";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
@@ -40,7 +40,7 @@ vi.mock("~/game-start/fx/startFx", async (importOriginal) => {
 	};
 });
 
-const diagnostics = Effect.runSync(createElectronApplicationDiagnosticsFx(() => undefined));
+const diagnostics = Effect.runSync(createTestApplicationDiagnosticsFx(() => undefined));
 const games: GameSession[] = [];
 beforeEach(() => {
 	state.session = undefined;

@@ -93,8 +93,6 @@ it("retains Detail across a metadata noop and retires it when a coalesced reset 
 			Effect.provideService(ApplicationDiagnostics, {
 				writeApplicationLogFx: () => Effect.void,
 				writeDiagnosticRecordFx: () => Effect.void,
-				openDirectoryFx: Effect.void,
-				exportFx: Effect.succeed(false),
 			}),
 			Effect.provideService(
 				RuntimeIdentityFx,

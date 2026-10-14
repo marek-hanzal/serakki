@@ -46,7 +46,6 @@ export interface GameDirectoryStorage {
 	readonly releaseResourcesFx?: (
 		sessionIds: ReadonlyArray<string>,
 	) => Effect.Effect<void, unknown, never>;
-	readonly selectImportFileFx?: Effect.Effect<string | null, unknown, never>;
 	readonly importFx?: (
 		sourcePath: string,
 	) => Effect.Effect<GameDirectoryStorage.FilesystemFile, unknown, never>;

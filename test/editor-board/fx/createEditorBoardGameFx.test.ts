@@ -1,12 +1,13 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
+import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { readProjectResourceUrlFn } from "~/project-authoring/fn/readProjectResourceUrlFn";
+import { readProjectResourceUrlFn } from "~/project-resource/fn/readProjectResourceUrlFn";
 import type { Project } from "~/project-authoring/type/Project";
 import { createEditorBoardGameFx } from "~/editor-board/fx/createEditorBoardGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -14,7 +15,7 @@ import {
 	editorTestResources,
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
-import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
+import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
 
 const project: Project = {
 	projectId: "editor-board",
@@ -60,13 +61,19 @@ describe("Editor Board createEditorBoardGameFx", () => {
 			}).pipe(
 				Effect.provideService(
 					ProjectResourceUrls,
-					Effect.runSync(createElectronProjectResourceUrlsFx()),
+					Effect.runSync(
+						createHttpProjectResourceUrlsFx({
+							baseUrl: "http://localhost/api",
+						}),
+					),
 				),
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
-						createElectronApplicationDiagnosticsFx(() =>
-							typeof window === "undefined" ? undefined : window.serakki?.diagnostics,
+						createTestApplicationDiagnosticsFx(() =>
+							typeof window === "undefined"
+								? undefined
+								: readTestRendererApiFn()?.diagnostics,
 						),
 					),
 				),
@@ -89,6 +96,7 @@ describe("Editor Board createEditorBoardGameFx", () => {
 		]);
 		expect(game.getResourceUrlFn("item-water")).toBe(
 			readProjectResourceUrlFn({
+				apiBaseUrl: "http://localhost/api",
 				projectId: project.projectId,
 				resourceUid: "item-water",
 				version: "1",

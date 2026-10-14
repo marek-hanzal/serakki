@@ -7,12 +7,9 @@ export namespace EditorProjectDirectories {
 		readonly dismissInvalidProjectFx?: (
 			root: string,
 		) => Effect.Effect<void, ProjectRepositoryError>;
-		readonly openProjectDirectoryFx?: (
-			root: string,
-		) => Effect.Effect<void, ProjectRepositoryError>;
 	}
 }
-/** Optional host actions; operation presence is their availability. */
+/** Backend catalog actions; physical source ownership remains in the repository. */
 export class EditorProjectDirectories extends Context.Service<
 	EditorProjectDirectories,
 	EditorProjectDirectories.Service

@@ -3,7 +3,7 @@ import * as Atom from "effect/reactivity/Atom";
 
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { readRendererLifecycleFx } from "~/application-runtime/fx/readRendererLifecycleFx";
+import { requestRendererCloseFx } from "~/application-runtime/fx/requestRendererCloseFx";
 
 type MainMenuExitCommandState =
 	| {
@@ -30,9 +30,7 @@ const MainMenuExitCommandStateAtom = Atom.make<MainMenuExitCommandState>({
 
 const MainMenuExitCommandRunnerAtom = RendererCommandRuntime.fn((_input: void) =>
 	Effect.gen(function* () {
-		const exit = yield* Effect.exit(
-			readRendererLifecycleFx().pipe(Effect.flatMap((lifecycle) => lifecycle.requestCloseFx)),
-		);
+		const exit = yield* Effect.exit(requestRendererCloseFx);
 		if (Exit.isFailure(exit)) {
 			if (Cause.hasInterruptsOnly(exit.cause)) {
 				return yield* Effect.failCause(exit.cause);

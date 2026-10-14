@@ -1,4 +1,5 @@
-import { Effect, SubscriptionRef } from "effect";
+import type { LauncherStartup } from "~/launcher/type/LauncherStartup";
+import { Effect, Option, SubscriptionRef } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { readDefaultPackageIdFx } from "~/game-catalog/fx/readDefaultPackageIdFx";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
@@ -6,19 +7,19 @@ import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalo
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
 import { WindowModeReadyAtom } from "~/window-mode/atom/WindowModeReadyAtom";
 import { readAppearanceAccentFx } from "~/application-settings/fx/readAppearanceAccentFx";
-import type { AppearanceAccentSchema } from "~electron/contract/appearance/AppearanceAccentSchema";
+import type { AppearanceAccentSchema } from "~/application-settings/schema/AppearanceAccentSchema";
 import { AccentAtom } from "~/application-settings/atom/AccentAtom";
 import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
 import { readCheatAvailabilityFx } from "~/application-settings/fx/readCheatAvailabilityFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { readWindowModeFx } from "~/window-mode/fx/readWindowModeFx";
+import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { LauncherHeroAtom } from "~/launcher/atom/LauncherHeroAtom";
 import { LauncherAccentReadyAtom } from "~/launcher/atom/LauncherAccentReadyAtom";
 import { LauncherCheatAvailabilityReadyAtom } from "~/launcher/atom/LauncherCheatAvailabilityReadyAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
-import { defaultSoundSettings } from "~electron/contract/sound/SoundSettings";
+import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
 import { writeApplicationLogFx } from "~/application-diagnostics/fx/writeApplicationLogFx";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { readSoundSettingsFx } from "~/application-settings/fx/readSoundSettingsFx";
@@ -78,8 +79,12 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 		const cheatAvailabilityFx = readCheatAvailabilityFx().pipe(
 			Effect.tap(applyLauncherCheatAvailabilityHydrationFx),
 		);
-		const windowModeFx = readWindowModeFx().pipe(
-			Effect.tap(applyLauncherWindowModeHydrationFx),
+		const windowModeFx = Effect.serviceOption(WindowModePreferences).pipe(
+			Effect.flatMap((preferences) =>
+				Option.isSome(preferences)
+					? preferences.value.readFx.pipe(Effect.tap(applyLauncherWindowModeHydrationFx))
+					: Effect.succeed(undefined),
+			),
 		);
 		const soundFx = readSoundSettingsFx().pipe(
 			Effect.catch((cause) =>
@@ -122,13 +127,21 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 				concurrency: "unbounded",
 			},
 		).pipe(
-			Effect.map(({ accent, catalog, cheatsAvailable, sound, windowMode }) => ({
-				accent,
-				defaultPackageId: catalog,
-				cheatsAvailable,
-				sound,
-				windowMode,
-			})),
+			Effect.map(
+				({
+					accent,
+					catalog,
+					cheatsAvailable,
+					sound,
+					windowMode,
+				}): LauncherStartup.Result => ({
+					accent,
+					defaultPackageId: catalog,
+					cheatsAvailable,
+					sound,
+					windowMode,
+				}),
+			),
 		);
 
 		return yield* (config.bootstrapFx ?? defaultBootstrapFx).pipe(
@@ -138,7 +151,9 @@ export const LauncherStartupAtom = RendererCommandRuntime.atom((get) => {
 						applyLauncherAccentHydrationFx(result.accent),
 						applyLauncherCheatAvailabilityHydrationFx(result.cheatsAvailable),
 						Atom.set(SoundSettingsAtom, result.sound),
-						applyLauncherWindowModeHydrationFx(result.windowMode),
+						result.windowMode === undefined
+							? Effect.void
+							: applyLauncherWindowModeHydrationFx(result.windowMode),
 						Atom.getResult(LauncherHeroAtom, {
 							suspendOnWaiting: true,
 						}),

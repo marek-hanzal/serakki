@@ -4,7 +4,7 @@ import { Button } from "~/ui/ui/Button";
 import { Canvas } from "~/ui/ui/Canvas";
 
 interface GraphicsUnavailablePageProps {
-	readonly onCloseFn: () => void;
+	readonly onCloseFn?: () => void;
 }
 
 /** Terminal startup surface when Pixi has no supported GPU renderer. */
@@ -28,12 +28,14 @@ export const GraphicsUnavailablePage = ({ onCloseFn }: GraphicsUnavailablePagePr
 					Enable hardware acceleration or update your graphics driver, then restart
 					Serakki.
 				</p>
-				<Button
-					className="mx-auto"
-					onClick={onCloseFn}
-				>
-					Close Serakki
-				</Button>
+				{onCloseFn === undefined ? null : (
+					<Button
+						className="mx-auto"
+						onClick={onCloseFn}
+					>
+						Close Serakki
+					</Button>
+				)}
 			</section>
 		</main>
 	</Canvas>

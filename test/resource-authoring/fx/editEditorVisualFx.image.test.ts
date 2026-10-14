@@ -1,7 +1,8 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
+import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createElectronApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createElectronApplicationDiagnosticsFx";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
@@ -11,8 +12,8 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it, vi } from "vitest";
 
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorResourceSourcePath } from "~/resource-authoring/service/EditorResourceSourcePath";
-import { createElectronEditorResourceSourcePathFx } from "~/resource-authoring/fx/createElectronEditorResourceSourcePathFx";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
+import { createTestEditorResourceReplacementFx } from "~test/support/fx/createTestEditorResourceReplacementFx";
 import { editEditorVisualFx } from "~/resource-authoring/fx/editEditorVisualFx";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import {
@@ -99,15 +100,19 @@ it("commits an Image title and native-aspect PNG together while preserving the c
 						createEditorBoardGameResourceFx().pipe(
 							Effect.provideService(
 								ProjectResourceUrls,
-								Effect.runSync(createElectronProjectResourceUrlsFx()),
+								Effect.runSync(
+									createHttpProjectResourceUrlsFx({
+										baseUrl: "http://localhost/api",
+									}),
+								),
 							),
 							Effect.provideService(
 								ApplicationDiagnostics,
 								Effect.runSync(
-									createElectronApplicationDiagnosticsFx(() =>
+									createTestApplicationDiagnosticsFx(() =>
 										typeof window === "undefined"
 											? undefined
-											: window.serakki?.diagnostics,
+											: readTestRendererApiFn()?.diagnostics,
 									),
 								),
 							),
@@ -116,9 +121,12 @@ it("commits an Image title and native-aspect PNG together while preserving the c
 				),
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 				Effect.provideService(
-					EditorResourceSourcePath,
+					EditorResourceFiles,
 					Effect.runSync(
-						createElectronEditorResourceSourcePathFx(() => window.serakki.file),
+						createTestEditorResourceReplacementFx(
+							(file) => readTestRendererApiFn().file.readPathFn(file),
+							replaceResourceFx,
+						),
 					),
 				),
 				Effect.provideService(

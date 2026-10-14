@@ -8,19 +8,14 @@ import { Effect } from "effect";
 import { vi } from "vitest";
 import { ElectronMainError } from "~electron/main/ElectronMainError";
 import type { TrustedRenderer } from "~electron/main/security/TrustedRenderer";
-import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import { readElectronHarness } from "./electron";
-import { saveKey } from "./invokeArguments";
 
 export { invokeArguments } from "./invokeArguments";
 
-import { createFilesystemAppearancePreferencesFx } from "~electron/main/appearance/createFilesystemAppearancePreferencesFx";
-import { createFilesystemCheatPreferencesFx } from "~electron/main/cheat/createFilesystemCheatPreferencesFx";
-import { createFilesystemLauncherPreferencesFx } from "~electron/main/launcher/createFilesystemLauncherPreferencesFx";
 import { registerSerakkiElectronIpcFx } from "~electron/main/registerSerakkiElectronIpcFx";
 import { createSerakkiUserDataPathsFn } from "~/application-data/fn/createSerakkiUserDataPathsFn";
+import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
 import { createFilesystemWindowPreferencesFx } from "~electron/main/window/createFilesystemWindowPreferencesFx";
-import { createFilesystemSoundPreferencesFx } from "~electron/main/sound/createFilesystemSoundPreferencesFx";
 import { createWindowModeControllerOwnershipFx } from "~electron/main/window/createWindowModeControllerOwnershipFx";
 
 const electronHarness = readElectronHarness();
@@ -49,12 +44,7 @@ export const cleanupRegisteredIpcHarnesses = async () => {
 	for (const dispose of disposers.splice(0)) await dispose();
 };
 
-export const createRegisteredIpcHarness = async (
-	editorProjectServiceOwnership: EditorProjectServiceOwnership = {
-		type: "unavailable",
-		message: "Editor storage is unavailable in this IPC harness.",
-	},
-) => {
+export const createRegisteredIpcHarness = async () => {
 	vi.clearAllMocks();
 	electronHarness.handlers.clear();
 	electronHarness.appListeners.clear();
@@ -74,6 +64,7 @@ export const createRegisteredIpcHarness = async (
 				),
 	);
 	const trustedRenderer: TrustedRenderer = {
+		rendererUrl: "http://127.0.0.1:32310/",
 		isTrustedUrlFn: () => true,
 		isTrustedIpcSenderFn: () => true,
 		assertTrustedIpcSenderFx,
@@ -83,21 +74,9 @@ export const createRegisteredIpcHarness = async (
 	const writeApplicationLog = vi.fn();
 	const openDiagnosticDirectory = vi.fn();
 
-	const games = await Effect.runPromise(
+	await Effect.runPromise(
 		Effect.gen(function* () {
-			const appearancePreferences = yield* createFilesystemAppearancePreferencesFx({
-				root: userDataPaths.game.preferences,
-			});
-			const cheatPreferences = yield* createFilesystemCheatPreferencesFx({
-				root: userDataPaths.game.preferences,
-			});
-			const launcherPreferences = yield* createFilesystemLauncherPreferencesFx({
-				root: userDataPaths.game.preferences,
-			});
 			const windowPreferences = yield* createFilesystemWindowPreferencesFx({
-				root: userDataPaths.game.preferences,
-			});
-			const soundPreferences = yield* createFilesystemSoundPreferencesFx({
 				root: userDataPaths.game.preferences,
 			});
 			const windowModeControllerOwnership = yield* createWindowModeControllerOwnershipFx();
@@ -112,13 +91,10 @@ export const createRegisteredIpcHarness = async (
 						),
 			});
 			return yield* registerSerakkiElectronIpcFx({
-				bundledGamesRoot: join(userDataPath, "bundled-games"),
-				editorProjectServiceOwnership,
+				saves: yield* createFilesystemGameSaveFilesFx({
+					root: userDataPaths.game.saves,
+				}),
 				trustedRenderer,
-				appearancePreferences,
-				cheatPreferences,
-				launcherPreferences,
-				soundPreferences,
 				windowModeControllerOwnership,
 				windowPreferences,
 				diagnostics: {
@@ -149,7 +125,6 @@ export const createRegisteredIpcHarness = async (
 	disposers.push(dispose);
 
 	return {
-		games,
 		assertTrustedIpcSenderFx,
 		relaunch: electronHarness.relaunch,
 		exit: electronHarness.exit,
@@ -164,7 +139,6 @@ export const createRegisteredIpcHarness = async (
 		openPath: electronHarness.openPath,
 		preferredSystemLanguages: electronHarness.preferredSystemLanguages,
 		requestWindowMode: electronHarness.requestWindowMode,
-		saveKey,
 		trustedEvent: createInvokeEvent("serakki://app/game/serakki"),
 		untrustedEvent: createInvokeEvent("https://example.com/"),
 		userDataPaths,

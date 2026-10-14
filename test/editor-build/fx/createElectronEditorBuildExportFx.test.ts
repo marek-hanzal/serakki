@@ -1,3 +1,4 @@
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -24,7 +25,7 @@ describe("Editor Build export transport", () => {
 
 		await Effect.runPromise(
 			Effect.runSync(
-				createElectronEditorBuildExportFx(() => window.serakki.editor),
+				createElectronEditorBuildExportFx(() => readTestRendererApiFn().editor),
 			).saveArtifactFx({
 				projectId: "project",
 				version: "1.0",

@@ -1,6 +1,6 @@
 import { Tx } from "~/translation/ui/Tx";
 import { match } from "ts-pattern";
-import { useAtom } from "@effect/atom-react";
+import { useAtom, useAtomValue } from "@effect/atom-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, LoaderCircle } from "lucide-react";
@@ -13,8 +13,11 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { useGames } from "~/game-selector/ui/useGames";
 import { Button, ButtonLink, PrimaryButton, PrimaryButtonLink } from "~/ui/ui/Button";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
+import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
+import { DiagnosticsFilesAvailabilityAtom } from "~/application-diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiagnosticsAtom";
 
 export const Route = createFileRoute("/_launcher/main-menu")({
@@ -43,6 +46,11 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 		),
 	component: () => {
 		const navigateFn = useNavigate();
+		const lifecycle = useAtomValue(RendererLifecycleOwnerAtom);
+		const canExit = lifecycle?.requestCloseFx !== undefined;
+		const diagnosticsFiles = useAtomValue(DiagnosticsFilesAvailabilityAtom);
+		const canExportDiagnostics =
+			AsyncResult.isSuccess(diagnosticsFiles) && diagnosticsFiles.value.canExport;
 		const { packageId, saves } = Route.useLoaderData();
 		const hasSave = saves.some((save) => save.savedAt !== null);
 		const canContinue = saves.some((save) => save.slot === "current" && save.savedAt !== null);
@@ -99,7 +107,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 						});
 					})
 					.with("e", () => {
-						if (exitPending) return;
+						if (!canExit || exitPending) return;
 						event.preventDefault();
 						requestExitFn(undefined);
 					})
@@ -108,6 +116,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 			window.addEventListener("keydown", onKeyDownFn);
 			return () => window.removeEventListener("keydown", onKeyDownFn);
 		}, [
+			canExit,
 			canContinue,
 			defaultPackageAvailable,
 			packageId,
@@ -278,14 +287,16 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 					>
 						About
 					</ButtonLink>
-					<Button
-						className="main-menu-tinted-action rounded-xl"
-						cursorIntent={exitPending ? "progress" : undefined}
-						disabled={exitPending}
-						onClick={() => requestExitFn(undefined)}
-					>
-						Exit
-					</Button>
+					{canExit ? (
+						<Button
+							className="main-menu-tinted-action rounded-xl"
+							cursorIntent={exitPending ? "progress" : undefined}
+							disabled={exitPending}
+							onClick={() => requestExitFn(undefined)}
+						>
+							Exit
+						</Button>
+					) : null}
 					<div className="flex items-center justify-center gap-4 pt-1">
 						<p
 							className="text-xs text-subtle"
@@ -293,18 +304,20 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 						>
 							v{SerakkiAppVersion}
 						</p>
-						<button
-							type="button"
-							className="inline-flex cursor-pointer items-center gap-2 text-xs font-normal text-foreground underline-offset-4 transition-colors hover:text-accent hover:underline disabled:cursor-progress disabled:opacity-70"
-							data-ui="ExportDiagnostics"
-							disabled={diagnosticsExportPending}
-							onClick={() => exportDiagnosticsFn(undefined)}
-						>
-							{diagnosticsExportPending ? (
-								<LoaderCircle className="size-4 animate-spin" />
-							) : null}
-							Export diagnostics
-						</button>
+						{canExportDiagnostics ? (
+							<button
+								type="button"
+								className="inline-flex cursor-pointer items-center gap-2 text-xs font-normal text-foreground underline-offset-4 transition-colors hover:text-accent hover:underline disabled:cursor-progress disabled:opacity-70"
+								data-ui="ExportDiagnostics"
+								disabled={diagnosticsExportPending}
+								onClick={() => exportDiagnosticsFn(undefined)}
+							>
+								{diagnosticsExportPending ? (
+									<LoaderCircle className="size-4 animate-spin" />
+								) : null}
+								Export diagnostics
+							</button>
+						) : null}
 					</div>
 					{match({
 						catalogState,

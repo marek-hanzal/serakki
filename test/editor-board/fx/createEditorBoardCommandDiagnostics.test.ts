@@ -1,9 +1,9 @@
 import { Effect, Fiber, SubscriptionRef } from "effect";
 import { expect, it } from "@effect/vitest";
-import type { DiagnosticRecord } from "~electron/contract/diagnostics/DiagnosticRecord";
+import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createElectronProjectResourceUrlsFx } from "~/project-resource/fx/createElectronProjectResourceUrlsFx";
+import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { Project } from "~/project-authoring/type/Project";
@@ -20,7 +20,9 @@ it.effect(
 			const owner = yield* createEditorBoardGameResourceFx().pipe(
 				Effect.provideService(
 					ProjectResourceUrls,
-					yield* createElectronProjectResourceUrlsFx(),
+					yield* createHttpProjectResourceUrlsFx({
+						baseUrl: "http://localhost/api",
+					}),
 				),
 				Effect.provideService(ApplicationDiagnostics, {
 					writeApplicationLogFx: () => Effect.void,
@@ -35,8 +37,6 @@ it.effect(
 									: Effect.void,
 							),
 						),
-					openDirectoryFx: Effect.void,
-					exportFx: Effect.succeed(false),
 				}),
 			);
 			const project: Project = {

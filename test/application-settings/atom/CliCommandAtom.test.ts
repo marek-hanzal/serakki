@@ -8,9 +8,9 @@ import { afterAll, beforeAll, afterEach, describe, expect, it, vi } from "vitest
 
 import { CliCommandAtom } from "~/application-settings/atom/CliCommandAtom";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer)));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 
 let registry: AtomRegistry.AtomRegistry | undefined;

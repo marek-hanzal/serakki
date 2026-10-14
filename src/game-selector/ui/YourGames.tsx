@@ -250,14 +250,16 @@ export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => 
 						importCard={actions.importCard}
 						actionCards={
 							collection === "games" ? (
-								<CatalogActionCard
-									icon={PackageOpen}
-									title={<Tx label="Add a game" />}
-									description={<Tx label="My Games import description" />}
-									blocked={blocked}
-									dataUi="YourGamesGameDirectoryImport"
-									onClickFn={() => void actions.uploadFn()}
-								/>
+								actions.canImport && (
+									<CatalogActionCard
+										icon={PackageOpen}
+										title={<Tx label="Add a game" />}
+										description={<Tx label="My Games import description" />}
+										blocked={blocked}
+										dataUi="YourGamesGameDirectoryImport"
+										onClickFn={() => void actions.uploadFn()}
+									/>
+								)
 							) : (
 								<>
 									<CatalogActionCard

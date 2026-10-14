@@ -17,8 +17,16 @@ export namespace EditorResourceFiles {
 	}
 }
 
-/** Selected source files cross the host boundary; resource bodies stay outside renderer IPC. */
+/** Selected source files cross the backend boundary through ordinary uploads. */
 export interface EditorResourceFilesService {
+	readonly replaceResourceFx?: (props: {
+		readonly expectedRevision: number;
+		readonly projectId: string;
+		readonly resourceUid: string;
+		readonly title: string;
+		readonly type: "artwork" | "image";
+		readonly file: File;
+	}) => Effect.Effect<Project, ProjectRepositoryError>;
 	readonly importResourcesFx: (
 		props: EditorResourceFiles.ImportProps,
 	) => Effect.Effect<EditorResourceFiles.ImportResult, ProjectRepositoryError>;

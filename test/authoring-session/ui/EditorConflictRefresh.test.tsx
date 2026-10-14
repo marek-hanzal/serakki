@@ -1,3 +1,4 @@
+import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -5,15 +6,15 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 
 beforeAll(() => {
-	Effect.runSync(RendererRuntime.installFx(ElectronRendererLayer));
+	Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
 	RendererRuntime.runSync(Effect.void);
 });
 afterAll(() => RendererRuntime.dispose());
 
-import type { EditorProjectTransport } from "~electron/contract/editor/EditorProjectTransport";
+import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -109,7 +110,9 @@ it.each([
 						},
 		);
 		const refreshFn = vi.fn(
-			async (): Promise<EditorProjectTransport.Result<EditorProjectTransport.Project>> => ({
+			async (): Promise<
+				EditorProjectTransport.Result<TestEditorProjectTransport.Project>
+			> => ({
 				type: "success",
 				value: serializeProjectFn(fresh),
 			}),
