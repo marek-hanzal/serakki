@@ -7,6 +7,10 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 	const operations = yield* Semaphore.make(1);
 	let activeId: string | undefined;
 	const clients = new Map<string, BackendClient>();
+	const openings = new Set<{
+		readonly id: string;
+		retired: boolean;
+	}>();
 	const listeners = new Set<(client: BackendClient) => void>();
 	const disconnectFn = (client: BackendClient) => {
 		if (clients.get(client.id) === client) {
@@ -43,25 +47,40 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 	const ownership: BackendClients = {
 		isActiveFn: (id) => activeId === id,
 		openFx: (id, releasePreviousFx, signal) =>
-			operations.withPermits(1)(
-				Effect.gen(function* () {
-					if (signal?.aborted) return false;
-					if (activeId === id) return true;
-					const previousId = activeId;
-					activeId = id;
-					if (previousId === undefined) return true;
-					const previous = clients.get(previousId);
-					if (previous !== undefined) {
-						previous.sendFn({
-							type: "session-replaced",
-						});
-						clients.delete(previousId);
-						for (const listenerFn of listeners) listenerFn(previous);
-						// The old stream closes its own queue after writing this terminal notification.
-					}
-					yield* releasePreviousFx(previousId);
-					return true;
+			Effect.acquireUseRelease(
+				Effect.sync(() => {
+					const opening = {
+						id,
+						retired: false,
+					};
+					openings.add(opening);
+					return opening;
 				}),
+				(opening) =>
+					operations.withPermits(1)(
+						Effect.gen(function* () {
+							if (opening.retired || signal?.aborted) return false;
+							if (activeId === id) return true;
+							const previousId = activeId;
+							activeId = id;
+							if (previousId === undefined) return true;
+							const previous = clients.get(previousId);
+							if (previous !== undefined) {
+								previous.sendFn({
+									type: "session-replaced",
+								});
+								clients.delete(previousId);
+								for (const listenerFn of listeners) listenerFn(previous);
+								// The old stream closes its own queue after writing this terminal notification.
+							}
+							yield* releasePreviousFx(previousId);
+							return true;
+						}),
+					),
+				(opening) =>
+					Effect.sync(() => {
+						openings.delete(opening);
+					}),
 			),
 		closeActiveFx: (id, generation, releaseFx) =>
 			Effect.suspend(() =>
@@ -86,6 +105,7 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 		retireFx: (id, releaseFx) =>
 			Effect.suspend(() => {
 				// Termination cannot wait behind unadmitted requests; already accepted work keeps its permit.
+				for (const opening of openings) if (opening.id === id) opening.retired = true;
 				if (activeId === id) activeId = undefined;
 				const client = clients.get(id);
 				if (client !== undefined) disconnectFn(client);
@@ -126,6 +146,8 @@ export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(functi
 			return () => listeners.delete(listenerFn);
 		},
 		closeFn: () => {
+			for (const opening of openings) opening.retired = true;
+			openings.clear();
 			activeId = undefined;
 			for (const client of clients.values()) disconnectFn(client);
 			listeners.clear();
