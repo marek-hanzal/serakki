@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "am94qd89s6t40uvvbafeqq5a",
 		"title": "Ghost",
-		"description": "A restless gallery visitor. It takes any loose orb, coloured or colourless, and carries one at a time. A clean brush or burning torch can persuade it to let go.",
+		"description": "A restless gallery visitor. It takes any loose orb, coloured or colourless, and carries one at a time. A clean brush or burning torch can persuade it to let go. It also picks up runaway socks and puts them in the urn before looking for its receptionist cap. It must put on the loose cap before it can open the ticket booth.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -14,9 +14,9 @@
 				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
 				"color": "#C1D3FF",
 				"scale": 2.1,
-				"intensity": 0.18,
 				"offsetX": 0,
 				"offsetY": 0,
+				"intensity": 0.18,
 				"blend": "screen"
 			}
 		},
@@ -53,6 +53,68 @@
 										},
 										"placement": "drop",
 										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "npc99xurvptsdbvyk2mup1ky",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 90,
+										"rules": [
+											{
+												"when": [
+													{
+														"query": {
+															"selector": {
+																"type": "item",
+																"itemUid": "npc99xurvptsdbvyk2mup1ky"
+															},
+															"distance": "spaces"
+														},
+														"type": "exists"
+													}
+												],
+												"type": "disable"
+											}
+										],
+										"position": {
+											"x": 5,
+											"y": 1
+										}
+									},
+									{
+										"type": "item",
+										"itemUid": "er2vs33ra4fg4o6sqhuc9sae",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 90,
+										"rules": [
+											{
+												"when": [
+													{
+														"query": {
+															"selector": {
+																"type": "item",
+																"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+															},
+															"distance": "spaces"
+														},
+														"type": "exists"
+													}
+												],
+												"type": "disable"
+											}
+										],
+										"position": {
+											"x": 3,
+											"y": 2
+										}
 									}
 								]
 							}
@@ -95,6 +157,68 @@
 										},
 										"placement": "drop",
 										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "npc99xurvptsdbvyk2mup1ky",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 90,
+										"rules": [
+											{
+												"when": [
+													{
+														"query": {
+															"selector": {
+																"type": "item",
+																"itemUid": "npc99xurvptsdbvyk2mup1ky"
+															},
+															"distance": "spaces"
+														},
+														"type": "exists"
+													}
+												],
+												"type": "disable"
+											}
+										],
+										"position": {
+											"x": 5,
+											"y": 1
+										}
+									},
+									{
+										"type": "item",
+										"itemUid": "er2vs33ra4fg4o6sqhuc9sae",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 90,
+										"rules": [
+											{
+												"when": [
+													{
+														"query": {
+															"selector": {
+																"type": "item",
+																"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+															},
+															"distance": "spaces"
+														},
+														"type": "exists"
+													}
+												],
+												"type": "disable"
+											}
+										],
+										"position": {
+											"x": 3,
+											"y": 2
+										}
 									}
 								]
 							}
@@ -127,6 +251,68 @@
 										},
 										"placement": "drop",
 										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "npc99xurvptsdbvyk2mup1ky",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 90,
+										"rules": [
+											{
+												"when": [
+													{
+														"query": {
+															"selector": {
+																"type": "item",
+																"itemUid": "npc99xurvptsdbvyk2mup1ky"
+															},
+															"distance": "spaces"
+														},
+														"type": "exists"
+													}
+												],
+												"type": "disable"
+											}
+										],
+										"position": {
+											"x": 5,
+											"y": 1
+										}
+									},
+									{
+										"type": "item",
+										"itemUid": "er2vs33ra4fg4o6sqhuc9sae",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 90,
+										"rules": [
+											{
+												"when": [
+													{
+														"query": {
+															"selector": {
+																"type": "item",
+																"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+															},
+															"distance": "spaces"
+														},
+														"type": "exists"
+													}
+												],
+												"type": "disable"
+											}
+										],
+										"position": {
+											"x": 3,
+											"y": 2
+										}
 									}
 								]
 							}
@@ -159,6 +345,68 @@
 										},
 										"placement": "drop",
 										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "npc99xurvptsdbvyk2mup1ky",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 90,
+										"rules": [
+											{
+												"when": [
+													{
+														"query": {
+															"selector": {
+																"type": "item",
+																"itemUid": "npc99xurvptsdbvyk2mup1ky"
+															},
+															"distance": "spaces"
+														},
+														"type": "exists"
+													}
+												],
+												"type": "disable"
+											}
+										],
+										"position": {
+											"x": 5,
+											"y": 1
+										}
+									},
+									{
+										"type": "item",
+										"itemUid": "er2vs33ra4fg4o6sqhuc9sae",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"space": 90,
+										"rules": [
+											{
+												"when": [
+													{
+														"query": {
+															"selector": {
+																"type": "item",
+																"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
+															},
+															"distance": "spaces"
+														},
+														"type": "exists"
+													}
+												],
+												"type": "disable"
+											}
+										],
+										"position": {
+											"x": 3,
+											"y": 2
+										}
 									}
 								]
 							}
@@ -221,6 +469,58 @@
 				"action": "consume",
 				"effect": "replace",
 				"result": "adn0xqd6xibh0xnk6h10opvk"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "oqr5aym8iww0eod05msorkuo"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ew6w5wyygh95u8520d25vv0v"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "lnc0uhgopzli54qppyiztd68"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "u6sdobbolsu213fq4war3g78"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "l31vckd67yxxcnk8wtks1ffc"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "pf0eeialqvunfhp5pr484j90"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "as67f0wzbiuzdx7eopl49rk8"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "kc7fnovnspe3jgu30ah18bit"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vdc874vgio2kyqn8gp0y4190"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "a7m7tvdey3hdwtobjezx30d1"
 			}
 		],
 		"interval": {

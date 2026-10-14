@@ -1,0 +1,21 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "er2vs33ra4fg4o6sqhuc9sae",
+		"title": "Magpie Memorial",
+		"description": "A very grand stone for a very small bird. Someone has carved a shiny trinket beneath her feet. Even here, she has kept it.",
+		"keywords": "magpie memorial gravestone fireside consequence",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"ahmzha5nsm1g4pdku87yz8d6"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

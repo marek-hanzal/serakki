@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "w7qhnt71tos4x2htyuearpr5",
+		"title": "Moon Nap Gravestone",
+		"description": "A memorial to a particularly excellent nap. The occupant has requested five more minutes.",
+		"keywords": "underworld decoration whimsical spooky decor podsvětí výzdoba",
+		"ui": "simple",
+		"artwork": {
+			"scale": 0.9,
+			"default": [
+				"ustskyopm5x3uk9hix6rw7qp"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "zkhok3eyg205ggu9kaz22loo",
+		"title": "Winged Sock Gravestone",
+		"description": "In fond memory of a sock last seen entering the wash. Its partner still refuses to move on.",
+		"keywords": "underworld decoration gravestone missing sock náhrobek ponožka",
+		"ui": "simple",
+		"artwork": {
+			"scale": 0.9,
+			"default": [
+				"e1v44u6gpz8lie7pwja4dle4"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

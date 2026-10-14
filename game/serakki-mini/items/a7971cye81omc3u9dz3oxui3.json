@@ -3,21 +3,21 @@
 	"item": {
 		"uid": "a7971cye81omc3u9dz3oxui3",
 		"title": "Pumpkin Crate",
-		"description": "Replacement pumpkins and loan equipment. Ask for one thing at a time. Return scooped seeds here for compost; the crate keeps no count of favours.",
+		"description": "Pumpkin seeds and loan equipment. Reception must be staffed before the crate lends supplies. Plant the seeds in the pumpkin field, then harvest your own pumpkin. Return unwanted seeds here for compost.",
 		"ui": "default",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"iqnraopr2163zsy8noi7falp"
+				"tkecnac923irx30phdybqbb1"
 			]
 		},
 		"maxQueueSize": 1,
 		"lines": [
 			{
 				"uid": "u0agu6u6v1i501a2rct7h3mh",
-				"title": "Request A Pumpkin",
-				"artwork": "qdztzabn0rdckmb7a85x0ir2",
-				"description": "One at a time. Nobody wants a queue.",
+				"title": "Request Pumpkin Seeds",
+				"artwork": "hjdb3e1r0rsripz10q6y8c24",
+				"description": "Plant these in the little pumpkin field. Reception supplies replacement seeds if an earlier crop goes missing.",
 				"trigger": "manual",
 				"weight": 1,
 				"default": true,
@@ -35,7 +35,7 @@
 								"outcome": [
 									{
 										"type": "item",
-										"itemUid": "yysfssairwqs76mbrzi6ytf1",
+										"itemUid": "smsg3yk0rlockgnmyne2vuxe",
 										"quantity": {
 											"min": 1,
 											"max": 1
@@ -48,7 +48,23 @@
 						]
 					}
 				],
-				"rules": []
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "nk992hmqcwqgyi63h0t1bkja"
+									},
+									"distance": "any"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
 			},
 			{
 				"uid": "djluovv3qb6gya76ljk85z5x",
@@ -85,7 +101,23 @@
 						]
 					}
 				],
-				"rules": []
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "nk992hmqcwqgyi63h0t1bkja"
+									},
+									"distance": "any"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
 			},
 			{
 				"uid": "ql5jldaynydyyjn24ewz9zrt",
@@ -122,7 +154,23 @@
 						]
 					}
 				],
-				"rules": []
+				"rules": [
+					{
+						"when": [
+							{
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "nk992hmqcwqgyi63h0t1bkja"
+									},
+									"distance": "any"
+								},
+								"type": "exists"
+							}
+						],
+						"type": "enable"
+					}
+				]
 			}
 		]
 	}

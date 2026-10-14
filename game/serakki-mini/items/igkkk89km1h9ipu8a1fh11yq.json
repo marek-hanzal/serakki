@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "igkkk89km1h9ipu8a1fh11yq",
+		"title": "Curled Iron Fence With Sleepy Bat",
+		"description": "A very serious fence, supervised by a bat who is clearly asleep on the job.",
+		"keywords": "underworld decoration whimsical spooky decor podsvětí výzdoba",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"avkutgc6efuqei08cyy2teyg"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "jb9xm1tkpjn6epu3nyxlzaoe",
+		"title": "Reconciled Leafstone Sprout",
+		"description": "A leafy garden visitor has settled beside the fire, stone cap and all. The acorn cup fits neatly between both little hands.",
+		"keywords": "ending reconciliation fireside leafstone sprout garden",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"eu1vripk26lny1ascypj6lqg"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

@@ -1,5 +1,5 @@
 {
-	"content": "# Straka — hravé volby a následky\n\nStraka je živý tutorialový protějšek: krade klíč, nechá se nakrmit nebo zabavit sochou. Klíč může znovu získat, takže odměna není definitivně „vyřízená“. Peří má být dostupné mírumilovně — hráč si o ně může říct nebo straku nakrmit, ne čekat na vzácný drop či být tlačený do zabíjení.\n\nVolitelné gagy: straka v bedýnce, na tyčce, uhýbání kameni a opečená straka vyléčitelná jablkem. Uvěznění má být dočasné a fyzické rekvizity nezmizí bez důvodu. Socha zůstává; neláká hráče k dalšímu násilí a nevyrábí nové klíče.\n\nHrubé násilí ničí nesený klíč. Zvlášť pila a pokus upálit straku dávají Corruption jako odpověď na čin; léčení straky ji nesmaže. Přímé spálení a groteskní „opečení na tyčce“ jsou záměrně jiné výsledky. Straka může do některých situací vstoupit sama; nechráníme ji před každým hráčovým nepořádkem.\n\nNení to systém dobrého/špatného konce: zkusil jsi něco, svět fyzicky odpověděl. Konkrétní stavy, dropy a pohyb jsou v editoru. Očista Corruption a další využití kostí zatím otevřené. Duch se strakou je skrytá odbočka do Underworld, jehož poznámka vlastní tento quest.",
+	"content": "# Straka — hravé volby a následky\n\nStraka je živý tutorialový protějšek: krade klíč, nechá se nakrmit nebo zabavit sochou. Klíč může znovu získat, takže odměna není definitivně „vyřízená“. Peří má být dostupné mírumilovně — hráč si o ně může říct nebo straku nakrmit, ne čekat na vzácný drop či být tlačený do zabíjení.\n\nVolitelné gagy: straka v bedýnce, na tyčce, uhýbání kameni a opečená straka vyléčitelná jablkem. Uvěznění má být dočasné a fyzické rekvizity nezmizí bez důvodu. Socha zůstává; neláká hráče k dalšímu násilí a nevyrábí nové klíče.\n\nHrubé násilí ničí nesený klíč. Zvlášť pila a pokus upálit straku dávají Corruption jako odpověď na čin; léčení straky ji nesmaže. Přímé spálení a groteskní „opečení na tyčce“ jsou záměrně jiné výsledky. Straka může do některých situací vstoupit sama; nechráníme ji před každým hráčovým nepořádkem.\n\nNení to systém dobrého/špatného konce: zkusil jsi něco, svět fyzicky odpověděl. Konkrétní stavy, dropy a pohyb jsou v editoru. Očista Corruption a další využití kostí zatím otevřené. Duch se strakou je skrytá odbočka do Underworld, jehož poznámka vlastní tento quest.\n\nÚvodní klíčová straka je jedna konkrétní postava napříč všemi živými proměnami. Její smrt včetně spojení s duchem má trvalý následek: u závěrečného ohně její místo drží náhrobek. Finále ji nevzkřísí; přesunutí rekvizit ani úklid Corruption výsledek nevrátí.",
 	"itemUids": [
 		"hr8p0fx87k74vpru36vb5re3",
 		"ne8x68xsxv4ioy613xnhhg8p",
@@ -34,14 +34,17 @@
 		"clbgw2l30pu62mysfvfu1qud",
 		"e5q441m1zarxzufguenz2tzk",
 		"cp9ljb89klnl27ycgni4gnxi",
-		"h617a3axy9idgi61vbnjuq9n"
+		"h617a3axy9idgi61vbnjuq9n",
+		"er2vs33ra4fg4o6sqhuc9sae",
+		"gi4n3yjkrqpvq80j8njwvdmm"
 	],
 	"resourceUids": [
 		"xeo8vju5c1nmq18ckw8ub796",
 		"x4vk23ldhsfmhxbv5sclb6cu",
 		"p5hmr6jj0csjuehmtk03hmx7",
-		"it405pxlw0idc808t8jj8d20"
+		"it405pxlw0idc808t8jj8d20",
+		"ahmzha5nsm1g4pdku87yz8d6"
 	],
 	"createdAtMs": 1791239673508,
-	"updatedAtMs": 1791530853606
+	"updatedAtMs": 1791911580871
 }

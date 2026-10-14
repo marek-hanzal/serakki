@@ -134,6 +134,33 @@
 				"action": "consume",
 				"effect": "replace",
 				"result": "h617a3axy9idgi61vbnjuq9n"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "wzetx9bku6z5hftfah9s55i2"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "msfiuc1nb4o4slk88b618yxt"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "bkpd9o8sjzr2naiql7fawnsu"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "yflfzq87ewg63uyb80suvh27"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "vksw9p7erelocgby14908eug"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "p0djbew7jfnoduqgpjsodzbr"
 			}
 		],
 		"interval": {

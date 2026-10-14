@@ -1,0 +1,83 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "n48dv3yj6ji4xze20ule4mtn",
+		"title": "Ripe Pumpkin Field",
+		"description": "Your pumpkin is ready. Harvest it, then plant seeds in the empty patch again.",
+		"keywords": "underworld ripe pumpkin harvest dýně sklizeň",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"d90d238jb24qpu9d85ffic0t"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"terminationMode": "loose-kill",
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "u18gh0gy7y5oh7n2b46tn1ml",
+				"title": "Harvest Pumpkin",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "n48dv3yj6ji4xze20ule4mtn"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "m20yqi22dqyr64qwc6pu5dmd",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "yysfssairwqs76mbrzi6ytf1",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

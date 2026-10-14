@@ -1,0 +1,27 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "u4ebrsp1p7bah41pap5kdky0",
+		"title": "Twisted Brass Candelabrum",
+		"description": "The candles have been waiting so long that even the brass has given up standing straight.",
+		"keywords": "underworld decoration whimsical spooky decor podsvětí výzdoba",
+		"ui": "simple",
+		"artwork": {
+			"scale": 0.85,
+			"default": [
+				"ajgfjydh1xhlsauax6yt10iy"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#FFC778",
+				"scale": 2.3,
+				"intensity": 0.48,
+				"offsetX": 0,
+				"offsetY": 0,
+				"blend": "screen"
+			}
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

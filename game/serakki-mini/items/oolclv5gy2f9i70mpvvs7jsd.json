@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "oolclv5gy2f9i70mpvvs7jsd",
 		"title": "Grim's Dismissal Notice",
-		"description": "Your work here is done. Grim will collect this official-looking notice when he reaches the same board, then leave quietly.",
+		"description": "Your work here is done. Leave this official-looking notice where Grim can stumble across it.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,

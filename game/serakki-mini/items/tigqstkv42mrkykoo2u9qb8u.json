@@ -1,0 +1,18 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "tigqstkv42mrkykoo2u9qb8u",
+		"title": "Reconciled Knight",
+		"description": "The knight's watch is over for the evening. One gauntlet rests on a knee; the other has found a much smaller handle.",
+		"keywords": "ending reconciliation fireside knight armour",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"rqxogmnigka9x0biv2xjz5a1"
+			]
+		},
+		"maxQueueSize": 1,
+		"lines": []
+	}
+}

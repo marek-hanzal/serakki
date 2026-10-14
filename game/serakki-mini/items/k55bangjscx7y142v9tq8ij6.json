@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "k55bangjscx7y142v9tq8ij6",
 		"title": "Grim",
-		"description": "A restless official of the mildly inconvenient underworld. He wanders until his dismissal notice arrives on the same board, then collects it and leaves.",
+		"description": "A restless official of the mildly inconvenient underworld. There is somewhere warm he means to be, but he still has a little wandering left to do.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -11,8 +11,20 @@
 				"eke23k68c4ynerugfj0h60w0"
 			]
 		},
-		"units": {
-			"amount": 1
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "oolclv5gy2f9i70mpvvs7jsd"
+				},
+				"action": "use",
+				"effect": "remove"
+			}
+		],
+		"lifetime": {
+			"durationMs": 180000,
+			"enable": true,
+			"rules": []
 		},
 		"interval": {
 			"intervalMs": 1500
@@ -59,81 +71,7 @@
 						]
 					}
 				],
-				"rules": [
-					{
-						"when": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "oolclv5gy2f9i70mpvvs7jsd"
-									},
-									"distance": "far"
-								},
-								"type": "exists"
-							}
-						],
-						"type": "disable"
-					}
-				]
-			},
-			{
-				"uid": "acdeigc3qhventvc734ej288",
-				"title": "Clock Out",
-				"artwork": "enm7sxwhn7b03eh0nuuy9e1s",
-				"trigger": "clock-interval",
-				"weight": 1,
-				"default": false,
-				"show": false,
-				"enable": false,
-				"runtimeMs": 0,
-				"input": [
-					{
-						"units": {
-							"cost": 1,
-							"from": "target"
-						},
-						"type": "units",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "oolclv5gy2f9i70mpvvs7jsd"
-							},
-							"distance": "far"
-						}
-					},
-					{
-						"units": {
-							"cost": 1,
-							"from": "self"
-						},
-						"type": "units",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "k55bangjscx7y142v9tq8ij6"
-							},
-							"distance": "self"
-						}
-					}
-				],
-				"rules": [
-					{
-						"when": [
-							{
-								"query": {
-									"selector": {
-										"type": "item",
-										"itemUid": "oolclv5gy2f9i70mpvvs7jsd"
-									},
-									"distance": "far"
-								},
-								"type": "exists"
-							}
-						],
-						"type": "enable"
-					}
-				]
+				"rules": []
 			}
 		]
 	}

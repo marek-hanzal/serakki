@@ -2,24 +2,15 @@
 	"$schema": "../schema.json",
 	"item": {
 		"uid": "oqr5aym8iww0eod05msorkuo",
-		"title": "Ticket Booth",
-		"description": "Take a blank ticket. Your place in the queue is a matter of considerable philosophical debate.",
+		"title": "Closed Ticket Booth",
+		"description": "The window is closed while the receptionist wanders. The ghost must first find its loose purple cap; only a ghost wearing the cap opens the booth when it bumps into it. The pumpkin crate lends supplies only while reception is staffed.",
 		"keywords": "underworld ticket booth waiting room podsvětí čekárna",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
 			"default": [
-				"dvnc1l9c4fdj06ps2pbkerb0"
-			],
-			"effect": {
-				"artworkUid": "jd8ijorfqgbx84nn6bgmnazv",
-				"color": "#FFD08A",
-				"scale": 1.65,
-				"intensity": 0.75,
-				"offsetX": 0,
-				"offsetY": 0,
-				"blend": "screen"
-			}
+				"g9hu0bfsgyzvdxn20y5c5x07"
+			]
 		},
 		"maxQueueSize": 1,
 		"lines": []

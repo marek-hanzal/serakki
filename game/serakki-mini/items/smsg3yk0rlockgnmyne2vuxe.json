@@ -3,7 +3,7 @@
 	"item": {
 		"uid": "smsg3yk0rlockgnmyne2vuxe",
 		"title": "Scooped Pumpkin Seeds",
-		"description": "The physical leftovers of carving a pumpkin. Drag them back onto the pumpkin crate for compost, or take them home.",
+		"description": "Seeds for another pumpkin. Drag them onto the empty pumpkin field to plant a crop, or return them to the crate for compost.",
 		"ui": "simple",
 		"artwork": {
 			"scale": 1,
@@ -19,6 +19,15 @@
 				},
 				"action": "consume",
 				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "m20yqi22dqyr64qwc6pu5dmd"
+				},
+				"action": "consume",
+				"effect": "replace",
+				"result": "oy0det9rwp39vxjcaozyvtkr"
 			}
 		],
 		"maxQueueSize": 1,

@@ -1,0 +1,207 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "kc7fnovnspe3jgu30ah18bit",
+		"title": "Ghost Carrying Purple Sock",
+		"description": "One lost sock, one distracted receptionist. The ghost carries it around until it can put it in the urn, then returns to ordinary duties.",
+		"keywords": "ghost sock cleanup receptionist duch ponožka úklid recepce",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"mdfm6u85tl1qxgr1sumslt72"
+			],
+			"effect": {
+				"artworkUid": "roiqhx0qg9qrlh960me7vwej",
+				"color": "#C1D3FF",
+				"scale": 2.1,
+				"offsetX": 0,
+				"offsetY": 0,
+				"intensity": 0.18,
+				"blend": "screen"
+			}
+		},
+		"merge": [
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "d4oujala00guptfz5rqd75db"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "am94qd89s6t40uvvbafeqq5a",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "ni1njyqjqgv73ccxau8i2xk1"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "gohic2b8s1kdbu7axhmh7m7d"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "am94qd89s6t40uvvbafeqq5a",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "buent2xuisf0oggapj8ovbqi"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "u86p15s87t25x512z45cqm0x"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "am94qd89s6t40uvvbafeqq5a",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "bf123q9f11h0njhac2d7fmom"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "rhcy9t6o4drqmo11qwf7q9vp"
+				},
+				"action": "consume",
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "am94qd89s6t40uvvbafeqq5a",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"effect": "replace",
+				"result": "k1kjvos7i75u1l8c22ttmb0b"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "ew6w5wyygh95u8520d25vv0v"
+				},
+				"action": "use",
+				"effect": "keep"
+			},
+			{
+				"target": {
+					"type": "item",
+					"itemUid": "oqr5aym8iww0eod05msorkuo"
+				},
+				"action": "use",
+				"effect": "keep"
+			}
+		],
+		"interval": {
+			"intervalMs": 1800
+		},
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "b29ga9e0y112as14ab8emeby",
+				"title": "Find The Socks Urn",
+				"trigger": "clock-interval",
+				"weight": 1,
+				"default": false,
+				"show": false,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "move",
+										"distance": "close",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}

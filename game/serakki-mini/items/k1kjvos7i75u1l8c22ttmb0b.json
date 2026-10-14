@@ -1,0 +1,103 @@
+{
+	"$schema": "../schema.json",
+	"item": {
+		"uid": "k1kjvos7i75u1l8c22ttmb0b",
+		"title": "Urn With Three Socks",
+		"description": "A lost-sock hideout. Shake it to send its occupants wandering again.",
+		"keywords": "underworld urn socks vase ponožky váza",
+		"ui": "simple",
+		"artwork": {
+			"scale": 1,
+			"default": [
+				"tf19nsga3j2rfjtithuy2qoe"
+			]
+		},
+		"units": {
+			"amount": 1
+		},
+		"terminationMode": "loose-kill",
+		"maxQueueSize": 1,
+		"lines": [
+			{
+				"uid": "f5a5jq25rmbwdpcsideiuz1l",
+				"title": "Shake Out Socks",
+				"trigger": "manual",
+				"weight": 1,
+				"default": true,
+				"show": true,
+				"enable": true,
+				"runtimeMs": 0,
+				"input": [
+					{
+						"units": {
+							"cost": 1,
+							"from": "self"
+						},
+						"type": "units",
+						"query": {
+							"selector": {
+								"type": "item",
+								"itemUid": "k1kjvos7i75u1l8c22ttmb0b"
+							},
+							"distance": "self"
+						}
+					}
+				],
+				"outcome": [
+					{
+						"weight": 1,
+						"rules": [],
+						"roll": [
+							{
+								"type": "guaranteed",
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "d4oujala00guptfz5rqd75db",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "drop",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "lnc0uhgopzli54qppyiztd68",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "l31vckd67yxxcnk8wtks1ffc",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"rules": []
+									},
+									{
+										"type": "item",
+										"itemUid": "as67f0wzbiuzdx7eopl49rk8",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"rules": []
+									}
+								]
+							}
+						]
+					}
+				],
+				"rules": []
+			}
+		]
+	}
+}
