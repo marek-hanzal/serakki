@@ -1,0 +1,12 @@
+{
+	"extends": "../../tsconfig.json",
+	"include": [
+		"../../src",
+		"src/board-demo/ui/main.tsx",
+		"src/editor-demo/fx",
+		"src/editor-demo/ui/main.tsx",
+		"src/editor-demo/ui/mountBrowserEditorFx.ts",
+		"editor-demo.vite.config.ts",
+		"src/playground/type"
+	]
+}

@@ -36,7 +36,7 @@ Semantic ownership is not access control. Import an exact well-designed owner di
 
 The stable graph-wide constraints are:
 
-- The website may reuse application owners, but owns its frame scaling and responsive presentation. Website-only layout requirements must never change native Game or Editor UI; keep those adaptations under `website/`.
+- The website may reuse application owners, but owns its frame scaling and responsive presentation. Website-only layout requirements must never change native Game or Editor UI; keep those adaptations under `web/site/`.
 - Non-UI code never imports a `ui/` module.
 - Platform-neutral domains do not import Electron transport or process code.
 - Renderer code may consume only the pure `electron/contract` seam, never Electron main/preload or the Electron package.
@@ -260,9 +260,23 @@ outputs; discard an abandoned unpublished draft before starting another run.
 Mini publication can be retried from the durable source release without Actions artifacts. Website builds and pushes `gh-pages` in one job without uploaded
 Actions artifacts. GitHub Releases and the published site own durable outputs.
 
+## Hosted deployment targets
+
+[`web/README.md`](web/README.md) maps the hosted composition roots: the existing
+public `web/site` and prepared `my`, `studio`, `game`, and `api` boundaries. Shared
+application/domain behavior stays in root `src/`. Web targets may import those
+owners directly; code outside `web/` never imports web code or resources, including
+type-only edges. Dependency Cruiser enforces this terminal dependency direction.
+`my`, `studio`, and `game` currently serve static hello pages; `api` exports a
+bundled Hono hello handler for Neon Functions. They implement no persistence,
+authentication, or hosted multi-user sessions. `infra/` owns Bunny resources and
+Neon projects; Function/Auth/domain ownership awaits the extended Neon provider.
+`argc deploy dev|prod` builds all targets and fails before cloud writes until that
+provider is integrated. DNS activation remains explicit to protect the live site.
+
 ## Public website
 
-[`website/README.md`](website/README.md) owns the standalone public website.
+[`web/site/README.md`](web/site/README.md) owns the standalone public website.
 TanStack Start prerenders native HTML documents with SPA mode disabled. React
 composes shallow website domains; the site uses the repository's dependencies
 and Tailwind 4 semantic tokens. The website may directly reuse application owners;
@@ -288,8 +302,8 @@ with its own Renderer Runtime, canonical registry and memory repository. It reus
 the authored Editor routes and revision-pinned Board; native capabilities are
 absent. The iframe isolates application styles and router execution from the
 public document. Its curated project and local resource URLs belong to the website.
-Only `.out/website/client` is published. `website/assets` holds candidate media;
-`website/public` holds selected public resources.
+Only `.out/website/client` is published. `web/site/assets` holds candidate media;
+`web/site/public` holds selected public resources.
 The Website workflow runs only by manual dispatch from a selected branch,
 checks and builds that run's exact commit, then publishes only the static client
 directory to `marek-hanzal/serakki-game` on `gh-pages`. It uses the existing

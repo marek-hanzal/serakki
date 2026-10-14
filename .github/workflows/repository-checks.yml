@@ -10,7 +10,7 @@ on:
     # GitHub checks only the first 3,000 changed paths; revisit for bulk mixed pushes.
     paths-ignore:
       - game/**
-      - website/**
+      - web/site/**
       - changelog/**
       - obs/**
       - .llm/**

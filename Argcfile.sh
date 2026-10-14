@@ -131,9 +131,8 @@ lint_check() {
 
 dependency_check() {
 	depcruise \
-		src electron shared test website/src website/build \
+		src electron shared test web \
 		electron.vite.config.ts vite.config.ts vitest.config.ts \
-		website/vite.config.ts website/editor-demo.vite.config.ts \
 		--output-type err-long
 }
 
@@ -929,41 +928,41 @@ package-linux-arm64() {
 
 # @cmd Validate the authored website project and prepare browser input/media
 website-prepare() {
-	tsx website/build/main.ts
+	tsx web/site/build/main.ts
 }
 
 # @cmd Develop the website from current source
 website-dev() {
 	website-prepare || return $?
-	(cd website && vite --host 127.0.0.1 --port 4173 --strictPort)
+	(cd web/site && vite --host 127.0.0.1 --port 4173 --strictPort)
 }
 
 build_website() {
 	website-prepare || return $?
-	(cd website && vite build)
-	(cd website && vite build --config editor-demo.vite.config.ts)
+	(cd web/site && vite build)
+	(cd web/site && vite build --config editor-demo.vite.config.ts)
 }
 
 # @cmd Prerender and typecheck the static website
 website-build() {
 	build_website
-	tsc -p website/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
-	tsc -p website/tsconfig.editor-demo.json --noEmit --noUnusedLocals --noUnusedParameters
+	tsc -p web/site/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
+	tsc -p web/site/tsconfig.editor-demo.json --noEmit --noUnusedLocals --noUnusedParameters
 }
 
 # @cmd Check and build the static website
 website-check() {
-	biome format website
-	biome lint website
+	biome format web/site
+	biome lint web/site
 	website-build
-	depcruise website/src website/build website/vite.config.ts website/editor-demo.vite.config.ts \
-		--ts-config "$PWD/website/tsconfig.json" --output-type err-long
-	jscpd --config jscpd.json website/src website/build website/vite.config.ts website/editor-demo.vite.config.ts
+	depcruise web/site/src web/site/build web/site/vite.config.ts web/site/editor-demo.vite.config.ts \
+		--ts-config "$PWD/web/site/tsconfig.json" --output-type err-long
+	jscpd --config jscpd.json web/site/src web/site/build web/site/vite.config.ts web/site/editor-demo.vite.config.ts
 }
 
 # @cmd Format website source and build tooling
 website-format() {
-	biome format --write website
+	biome format --write web/site
 }
 
 # @cmd Build current website source and serve the static documents
@@ -998,8 +997,9 @@ typecheck() {
 	tsc -p tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p tsconfig.test.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p tsconfig.electron.json --noEmit --noUnusedLocals --noUnusedParameters
-	tsc -p website/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
-	tsc -p website/tsconfig.editor-demo.json --noEmit --noUnusedLocals --noUnusedParameters
+	tsc -p web/site/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
+	tsc -p web/site/tsconfig.editor-demo.json --noEmit --noUnusedLocals --noUnusedParameters
+	tsc -p web/api/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
 }
 
 # @cmd Validate the complete active dependency graph
@@ -1058,6 +1058,7 @@ platform-check() {
 check() {
 	format_check
 	lint_check
+	infra-check
 	build_website
 	translations-check
 	typecheck
@@ -1075,5 +1076,427 @@ check() {
 		test
 	fi
 }
+
+# @cmd Build the site, three hello pages and the bundled Neon API without cloud credentials
+# @arg environment! Target environment: dev or prod
+web-build() (
+	local environment target output
+	_infra_target web-build "$@"
+	_infra_environment
+	unset BUNNYNET_API_KEY NEON_API_KEY
+	for target in my studio game; do
+		if [[ ! -f "web/$target/index.html" ]]; then
+			printf 'Web deployment is not ready: missing web/%s/index.html. No files were uploaded.\n' "$target" >&2
+			return 1
+		fi
+	done
+	output="$PWD/.out/web/$environment"
+	rm -rf "$output"
+	mkdir -p "$output/site"
+	website-build
+	cp -R .out/website/client/. "$output/site/"
+	for target in my studio game; do
+		mkdir -p "$output/$target"
+		cp "web/$target/index.html" "$output/$target/"
+	done
+	(cd web/api && vite build --outDir "$output/api" --emptyOutDir)
+	tsc -p web/api/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
+	if [[ ! -f "$output/api/index.mjs" ]]; then
+		echo 'Missing bundled Neon API. No files were uploaded.' >&2
+		return 1
+	fi
+	SERAKKI_API_BUNDLE="$output/api/index.mjs" node --input-type=module <<'NODE'
+import { pathToFileURL } from "node:url";
+const { default: app } = await import(pathToFileURL(process.env.SERAKKI_API_BUNDLE).href);
+const response = await app.fetch(new Request("https://api.example.test/health"));
+if (response.status !== 200 || (await response.json()).status !== "ok") {
+	throw new Error("Compiled Neon Fetch handler failed its health request.");
+}
+console.log("Compiled Neon Fetch handler is available.");
+NODE
+	dependency_check
+	for target in site my studio game; do
+		if [[ ! -f "$output/$target/index.html" ]]; then
+			printf 'Missing %s/index.html. No files were uploaded.\n' "$target" >&2
+			return 1
+		fi
+		find "$output/$target" -type f -print0 >"$output/$target.files"
+	done
+)
+
+# @cmd Build every hosted target, apply its Terraform infrastructure and publish all four Bunny websites
+# @arg environment! Target environment: dev or prod
+deploy() (
+	local _infra_dir _infra_bucket _infra_region _infra_key environment
+	_infra_target deploy "$@"
+	web-build "$environment"
+	if [[ ! -f infra/app/functions.tf ]]; then
+		echo 'Deployment awaits Neon provider integration in infra/app/functions.tf. No cloud changes were made.' >&2
+		return 1
+	fi
+	_infra_prepare app
+	_infra_require_secrets
+	_infra_require_backend
+	# SOPS launches only the publisher; build tools never receive decrypted credentials.
+	infra-apply "$environment"
+	export -f _web_publish
+	sops exec-env infra/secrets.enc.json "bash -c '_web_publish $environment'"
+)
+
+_web_publish() (
+	set -euo pipefail
+	set +x
+	local environment="$1" output target phase file relative storage prefix bucket pullzone
+	: "${BUNNYNET_API_KEY:?Missing Bunny API key in encrypted secrets}"
+	: "${NEON_API_KEY:?Missing Neon API key in encrypted secrets}"
+	output="$PWD/.out/web/$environment"
+	prefix="$(jq -er '.prefix' infra/app.json)"
+	storage="$(TF_WORKSPACE="$environment" terraform -chdir=infra/app output -json storage)"
+	# Check every destination before the first upload, including the exact environment prefix.
+	printf '%s' "$storage" | jq -e --arg prefix "$prefix-$environment-" '
+		. as $storage | all(["site", "my", "studio", "game"][];
+			. as $target | $storage[$target].bucket == ($prefix + $target) and
+			($storage[$target].pullzone | type == "number" and . > 0))
+	' >/dev/null
+	for phase in assets html; do
+		for target in site my studio game; do
+			bucket="$(printf '%s' "$storage" | jq -er --arg target "$target" '.[$target].bucket')"
+			while IFS= read -r -d '' file; do
+				if [[ "$phase" == assets && "$file" == *.html || "$phase" == html && "$file" != *.html ]]; then continue; fi
+				relative="${file#"$output/$target/"}"
+				bunny storage files upload "$file" --zone "$bucket" --to "$relative" --checksum --output json >/dev/null
+			done <"$output/$target.files"
+		done
+	done
+	for target in site my studio game; do
+		pullzone="$(printf '%s' "$storage" | jq -er --arg target "$target" '.[$target].pullzone')"
+		bunny api POST "/pullzone/$pullzone/purgeCache" --output json >/dev/null
+	done
+	printf 'Published all four static websites to %s.\n' "$environment"
+)
+
+# @cmd Verify public HTTPS for all four sites and the Neon API after DNS/TLS provisioning
+# @arg environment! Target environment: dev or prod
+web-smoke() (
+	local environment target host title
+	_infra_target web-smoke "$@"
+	for target in site my studio game api; do
+		host="$(jq -er --arg environment "$environment" --arg target "$target" '.domain as $domain | .dns[$environment][$target] | if . == "" then $domain else . + "." + $domain end' infra/app.json)"
+		if [[ "$target" == api ]]; then
+			curl --fail --silent --show-error --max-time 20 "https://$host/health" | jq -e '.status == "ok"' >/dev/null
+		elif [[ "$target" == site ]]; then
+			curl --fail --silent --show-error --max-time 20 "https://$host/" | rg -i '<title>[^<]*Serakki' >/dev/null
+		else
+			case "$target" in
+			my) title=My ;;
+			studio) title=Studio ;;
+			game) title=Game ;;
+			esac
+			curl --fail --silent --show-error --max-time 20 "https://$host/" | rg "Hello from Serakki $title" >/dev/null
+		fi
+		printf 'HTTPS OK: %s\n' "$host"
+	done
+)
+
+# @cmd Create the private S3 zone required before Terraform backend initialization
+infra-bootstrap-create() (
+	_infra_no_arguments infra-bootstrap-create "$@"
+	local _infra_dir _infra_bucket _infra_region _infra_key zone_id
+	_infra_prepare bootstrap
+	zone_id="$(_infra_state_zone_id)"
+	if [[ -n "$zone_id" ]]; then
+		printf 'State zone already exists: %s (ID %s)\n' "$_infra_bucket" "$zone_id"
+		return
+	fi
+	if [[ -e "$_infra_dir/.terraform/terraform.tfstate" || -e infra/secrets.enc.json ]]; then
+		echo 'State zone missing but bootstrap metadata or secrets exist. Recover the original backend.' >&2
+		return 1
+	fi
+	printf 'Creating private S3 state zone: %s (%s)\n' "$_infra_bucket" "$_infra_region"
+	# The creation response can contain passwords; never publish it to the terminal.
+	bunny storage zones create "$_infra_bucket" --region "$(printf '%s' "$_infra_region" | tr '[:lower:]' '[:upper:]')" \
+		--tier hdd --s3 --no-pull-zone --no-link --force --profile "${BUNNYNET_PROFILE:-default}" --output json >/dev/null
+)
+
+# @cmd Encrypt a supplied Bunny API key and import the state zone's S3 credentials
+infra-secrets-init() (
+	_infra_no_arguments infra-secrets-init "$@"
+	set +x
+	umask 077
+	local _infra_bucket _infra_region zone_id recipients encrypted
+	if [[ -e infra/secrets.enc.json ]]; then
+		echo 'Secrets already exist. Use argc infra-secrets-edit.' >&2
+		return 1
+	fi
+	if [[ -n "${SOPS_AGE_KEY_FILE:-}" && ! -f "$SOPS_AGE_KEY_FILE" ]]; then
+		echo 'SOPS_AGE_KEY_FILE must point to an existing private age identity.' >&2
+		return 1
+	fi
+	_infra_sops_identity
+	if [[ ! -f "$SOPS_AGE_KEY_FILE" && -e .sops.yaml ]]; then
+		echo 'Restore the existing Serakki age identity before initializing secrets.' >&2
+		return 1
+	fi
+	_infra_state_config
+	_infra_environment
+	read -rs -p 'Bunny account API key: ' BUNNYNET_API_KEY
+	printf '\n'
+	: "${BUNNYNET_API_KEY:?Bunny account API key is required}"
+	export BUNNYNET_API_KEY
+	read -rs -p 'Neon organization API key: ' NEON_API_KEY
+	printf '\n'
+	: "${NEON_API_KEY:?Neon organization API key is required}"
+	export NEON_API_KEY
+	zone_id="$(_infra_state_zone_id)"
+	if [[ -z "$zone_id" ]]; then
+		echo 'State zone missing. Run argc infra-bootstrap-create first.' >&2
+		return 1
+	fi
+	if [[ ! -f "$SOPS_AGE_KEY_FILE" ]]; then
+		mkdir -p "$(dirname "$SOPS_AGE_KEY_FILE")"
+		age-keygen -o "$SOPS_AGE_KEY_FILE"
+	fi
+	if [[ ! -e .sops.yaml ]]; then
+		recipients="$(age-keygen -y "$SOPS_AGE_KEY_FILE" | jq -Rsc 'split("\n") | map(select(length > 0)) | join(",")')"
+		printf 'creation_rules:\n  - path_regex: ^infra/.*\\.enc\\.json$\n    age: %s\n' "$recipients" >.sops.yaml
+	fi
+	encrypted="$(mktemp infra/.secrets.enc.XXXXXX)"
+	trap "$(printf 'rm -f -- %q' "$encrypted")" EXIT
+	# Credentials cross stdin and process environments, never arguments or plaintext files.
+	bunny storage zones credentials "$zone_id" --connection s3 --show-secret --no-save-env \
+		--profile "${BUNNYNET_PROFILE:-default}" --output json |
+		jq -e --arg id "$zone_id" --arg bucket "$_infra_bucket" --arg region "$_infra_region" '
+			select(.accessKeyId == $bucket and .region == $region and (.secretAccessKey | type == "string" and length > 0)) |
+			{
+				BUNNYNET_API_KEY: env.BUNNYNET_API_KEY,
+				NEON_API_KEY: env.NEON_API_KEY,
+				AWS_ACCESS_KEY_ID: .accessKeyId,
+				AWS_SECRET_ACCESS_KEY: .secretAccessKey,
+				AWS_REGION: .region,
+				TF_VAR_state_zone_id: $id
+			}
+		' | sops encrypt --filename-override infra/secrets.enc.json >"$encrypted"
+	sops decrypt --input-type json --output-type json "$encrypted" >/dev/null
+	mv "$encrypted" infra/secrets.enc.json
+	printf 'Encrypted: infra/secrets.enc.json\nPrivate age identity: %s\n' "$SOPS_AGE_KEY_FILE"
+)
+
+# @cmd Edit encrypted provider/backend credentials with SOPS
+infra-secrets-edit() (
+	_infra_no_arguments infra-secrets-edit "$@"
+	set +x
+	umask 077
+	_infra_require_secrets
+	sops edit infra/secrets.enc.json
+)
+
+# @cmd Initialize the bootstrap directly against its private S3 state
+infra-bootstrap-init() (
+	_infra_no_arguments infra-bootstrap-init "$@"
+	local _infra_dir _infra_bucket _infra_region _infra_key
+	_infra_prepare bootstrap
+	_infra_require_secrets
+	export TF_WORKSPACE=default
+	_infra_backend_config >"$_infra_dir/.backend.s3.tfbackend"
+	sops exec-env infra/secrets.enc.json 'terraform -chdir=infra/bootstrap init -backend-config=.backend.s3.tfbackend'
+)
+
+# @cmd Preview the state-zone import and read the existing DNS zone
+infra-bootstrap-plan() (
+	_infra_no_arguments infra-bootstrap-plan "$@"
+	local _infra_dir _infra_bucket _infra_region _infra_key
+	_infra_prepare bootstrap
+	_infra_require_secrets
+	_infra_require_backend
+	export TF_WORKSPACE=default
+	sops exec-env infra/secrets.enc.json 'terraform -chdir=infra/bootstrap plan'
+)
+
+# @cmd Apply the bootstrap after Terraform's interactive plan review
+infra-bootstrap-apply() (
+	_infra_no_arguments infra-bootstrap-apply "$@"
+	local _infra_dir _infra_bucket _infra_region _infra_key
+	_infra_prepare bootstrap
+	_infra_require_secrets
+	_infra_require_backend
+	export TF_WORKSPACE=default
+	sops exec-env infra/secrets.enc.json 'terraform -chdir=infra/bootstrap apply'
+)
+
+# @cmd Initialize one environment's S3-backed Terraform workspace
+# @arg environment! Terraform workspace: dev or prod
+infra-init() (
+	local _infra_dir _infra_bucket _infra_region _infra_key environment
+	_infra_target infra-init "$@"
+	_infra_prepare app
+	_infra_require_secrets
+	_infra_backend_config >"$_infra_dir/.backend.s3.tfbackend"
+	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=default terraform -chdir=infra/app init -backend-config=.backend.s3.tfbackend && terraform -chdir=infra/app workspace select -or-create $environment"
+)
+
+# @cmd Preview Bunny storage/CDN and explicitly published domains for one environment
+# @arg environment! Terraform workspace: dev or prod
+infra-plan() (
+	local _infra_dir _infra_bucket _infra_region _infra_key environment
+	_infra_target infra-plan "$@"
+	_infra_prepare app
+	_infra_require_secrets
+	_infra_require_backend
+	sops exec-env infra/secrets.enc.json "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app plan"
+)
+
+# @cmd Apply one environment after Terraform's interactive plan review
+# @arg environment! Terraform workspace: dev or prod
+infra-apply() (
+	local _infra_dir _infra_bucket _infra_region _infra_key environment
+	_infra_target infra-apply "$@"
+	_infra_prepare app
+	_infra_require_secrets
+	_infra_require_backend
+	sops exec-env infra/secrets.enc.json "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app apply"
+)
+
+# @cmd Format the Bunny Terraform configuration
+infra-format() {
+	_infra_no_arguments infra-format "$@"
+	terraform fmt -recursive infra
+}
+
+# @cmd Refresh pinned Bunny provider checksums for supported development platforms
+infra-lock() (
+	_infra_no_arguments infra-lock "$@"
+	local root
+	_infra_environment
+	unset BUNNYNET_API_KEY NEON_API_KEY
+	for root in bootstrap app; do
+		terraform -chdir="infra/$root" providers lock -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 -platform=windows_amd64
+	done
+)
+
+# @cmd Validate Terraform in an isolated directory without cloud credentials or remote state
+infra-check() (
+	_infra_no_arguments infra-check "$@"
+	local directory root environment
+	_infra_environment
+	unset BUNNYNET_API_KEY NEON_API_KEY
+	bash -n "$0"
+	terraform fmt -check -recursive infra
+	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-infra-check.XXXXXX")"
+	trap "$(printf 'rm -rf -- %q' "$directory")" EXIT
+	mkdir -p "$directory/infra/bootstrap" "$directory/infra/app"
+	cp infra/backend.json infra/app.json "$directory/infra/"
+	for root in bootstrap app; do
+		cp "infra/$root/"*.tf "infra/$root/.terraform.lock.hcl" "$directory/infra/$root/"
+		terraform -chdir="$directory/infra/$root" init -backend=false -input=false -lockfile=readonly
+		terraform -chdir="$directory/infra/$root" validate
+	done
+	mkdir -p "$directory/infra/app/tests"
+	cp test/infra/*.tftest.hcl "$directory/infra/app/tests/"
+	for environment in dev prod; do
+		TF_WORKSPACE="$environment" terraform -chdir="$directory/infra/app" test
+	done
+)
+
+_infra_prepare() {
+	set +x
+	umask 077
+	_infra_environment
+	_infra_state_config
+	_infra_dir="$PWD/infra/$1"
+	_infra_key="$1/terraform.tfstate"
+}
+
+_infra_state_config() {
+	local config
+	config="$(jq -er '
+		select(.bucket | type == "string" and test("^[a-z0-9-]+$")) |
+		select(.region | type == "string" and test("^[a-z]+$")) |
+		[.bucket, .region] | @tsv
+	' infra/backend.json)"
+	IFS=$'\t' read -r _infra_bucket _infra_region <<<"$config"
+}
+
+_infra_state_zone_id() {
+	bunny storage zones list --profile "${BUNNYNET_PROFILE:-default}" --output json |
+		jq -r --arg name "$_infra_bucket" 'first(.[] | select(.Name == $name) | .Id) // ""'
+}
+
+_infra_target() {
+	local task="$1"
+	shift
+	if [[ "$#" -ne 1 || ! "$1" =~ ^(dev|prod)$ ]]; then
+		printf 'Usage: argc %s <dev|prod>\n' "$task" >&2
+		return 2
+	fi
+	environment="$1"
+}
+
+_infra_require_secrets() {
+	if [[ ! -f infra/secrets.enc.json ]]; then
+		echo 'Run argc infra-bootstrap-create, then argc infra-secrets-init.' >&2
+		return 1
+	fi
+	_infra_sops_identity
+	unset BUNNYNET_API_KEY NEON_API_KEY TF_VAR_state_zone_id
+}
+
+_infra_sops_identity() {
+	export SOPS_AGE_KEY_FILE="${SOPS_AGE_KEY_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/sops/age/serakki.agekey}"
+	if [[ "$SOPS_AGE_KEY_FILE" != /* || "$SOPS_AGE_KEY_FILE" == "$PWD/"* ]]; then
+		echo 'The private Serakki age identity must use an absolute path outside the repository.' >&2
+		return 1
+	fi
+}
+
+_infra_environment() {
+	local name
+	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@}; do unset "$name"; done
+	unset TF_DATA_DIR TF_WORKSPACE
+	export TF_INPUT=1
+	export AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_EC2_METADATA_DISABLED=true
+}
+
+_infra_backend_config() {
+	cat <<EOF
+bucket = "$_infra_bucket"
+key = "$_infra_key"
+region = "$_infra_region"
+endpoints = { s3 = "https://$_infra_region-s3.storage.bunnycdn.com" }
+use_path_style = true
+use_lockfile = true
+skip_credentials_validation = true
+skip_region_validation = true
+skip_requesting_account_id = true
+skip_metadata_api_check = true
+EOF
+	if [[ "$_infra_key" == app/terraform.tfstate ]]; then
+		printf 'workspace_key_prefix = "workspaces"\n'
+	fi
+}
+
+_infra_require_backend() {
+	# Refuse another account endpoint, bucket, key or workspace layout before reading/writing state.
+	if ! jq -e --arg bucket "$_infra_bucket" --arg key "$_infra_key" --arg region "$_infra_region" '
+		.backend.type == "s3" and .backend.config.bucket == $bucket and .backend.config.key == $key and
+		.backend.config.region == $region and .backend.config.endpoints.s3 == ("https://" + $region + "-s3.storage.bunnycdn.com") and
+		($key != "app/terraform.tfstate" or .backend.config.workspace_key_prefix == "workspaces")
+	' "$_infra_dir/.terraform/terraform.tfstate" >/dev/null 2>&1; then
+		echo 'Backend missing or mismatched. Initialize this checkout against the configured Serakki S3 backend.' >&2
+		return 1
+	fi
+}
+
+_infra_no_arguments() {
+	local task="$1"
+	shift
+	if [[ "$#" -ne 0 ]]; then
+		printf 'Usage: argc %s (no arguments)\n' "$task" >&2
+		return 2
+	fi
+}
+
+if [[ "$#" -eq 2 && "$1" == infra-* && ( "$2" == "--help" || "$2" == "-h" ) ]]; then
+	set -- help "$1"
+fi
 
 eval "$(argc --argc-eval "$0" "$@")"

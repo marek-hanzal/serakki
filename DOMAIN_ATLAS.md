@@ -2,6 +2,9 @@
 
 This is an on-demand navigation index, not another global semantic contract. Search for the exact domain, then open its local map or the smallest owning contract. The source graph and [`.dependency-cruiser.cjs`](.dependency-cruiser.cjs) remain the authority for exact imports.
 
+Hosted composition roots live under [`web/`](web/README.md); shared domain owners
+remain in root `src/`. [`infra/`](infra/README.md) owns Bunny provisioning and secrets.
+
 ## How to read an edge
 
 | Label | Meaning |

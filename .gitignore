@@ -20,3 +20,18 @@ yarn.lock
 
 .llm/
 .playwright-cli/
+
+# Terraform metadata, state and plans can contain storage credentials.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+infra/*/.backend.s3.tfbackend
+
+# Commit SOPS ciphertext and public recipients; keep private identities outside Git.
+*.agekey
+infra/.secrets.enc.*

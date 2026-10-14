@@ -55,7 +55,7 @@ jobs:
           sparse-checkout: |
             /*
             !/game/
-            !/website/
+            !/web/
           sparse-checkout-cone-mode: false
       - name: Check prepared Artwork
         if: matrix.project != 'serakki-web'

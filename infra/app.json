@@ -1,0 +1,32 @@
+{
+	"prefix": "serakki",
+	"domain": "serakki.dev",
+	"dns_zone_id": 925582,
+	"region": "de",
+	"neon": {
+		"org": "org-ancient-grass-37795644",
+		"region": "aws-eu-central-1"
+	},
+	"dns": {
+		"dev": {
+			"site": "dev",
+			"my": "my.dev",
+			"studio": "studio.dev",
+			"game": "game.dev",
+			"assets": "cdn.dev",
+			"api": "api.dev"
+		},
+		"prod": {
+			"site": "",
+			"my": "my",
+			"studio": "studio",
+			"game": "game",
+			"assets": "cdn",
+			"api": "api"
+		}
+	},
+	"published": {
+		"dev": [],
+		"prod": []
+	}
+}

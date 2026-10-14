@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@source "../../../../../src";
+
+@theme {
+	--color-canvas: #1c1223;
+	--color-ink: #28192e;
+	--color-paper: #f7f0e4;
+	--color-paper-tint: color-mix(in srgb, var(--color-paper) 85%, var(--color-accent));
+	--color-accent: #f3a0cc;
+	--color-accent-hover: #ffd0e8;
+	--color-accent-paper: #a54277;
+	--color-accent-soft: #f3a0cc45;
+	--color-portal-glow: #ffe1a4;
+	--color-workshop-glow: #b8a0ff;
+	--color-meadow-glow: #b5d9a9;
+	--color-muted: #c9bacb;
+	--color-muted-paper: #685969;
+	--color-link-hover: #b95087;
+	--color-media: #191120;
+	--color-panel: #302037;
+	--color-panel-text: #dacbd9;
+	--color-border-dark: #ffffff20;
+	--color-border-paper: #28192e30;
+	--color-border-accent: #a5427740;
+	--color-board-danger: #d75c73;
+	--color-board-success: #75ae91;
+	--color-scrollbar: #a5427760;
+	--color-surface: var(--color-media);
+	--color-surface-raised: var(--color-panel);
+	--color-foreground: var(--color-paper);
+	--color-line: var(--color-border-dark);
+	--color-line-strong: var(--color-muted);
+	--color-selection: var(--color-panel);
+	--color-subtle: var(--color-muted);
+	--color-danger: var(--color-board-danger);
+	--color-overlay: var(--color-canvas);
+	--color-overlay-foreground: var(--color-paper);
+	--font-body: "Avenir Next", Avenir, "Segoe UI", Arial, sans-serif;
+	--font-display: var(--font-body);
+	--container-page: 1200px;
+	--text-hero: 69px;
+	--text-home-hero: 92px;
+	--text-home-question: 76px;
+	--radius-home-scene: 20px;
+	--text-heading: 56px;
+	--text-story-heading: 34px;
+	--radius-media: 8px;
+	--spacing-section: 90px;
+}
+
+:root {
+	color-scheme: dark;
+}

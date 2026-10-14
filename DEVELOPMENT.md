@@ -4,6 +4,21 @@
 and `argc <command> --help` for current arguments. [`mise.toml`](mise.toml)
 pins the toolchain. There are no repository npm scripts.
 
+## Web infrastructure and deployment
+
+[`infra/README.md`](infra/README.md) owns Terraform, Bunny S3/CDN/DNS, Neon projects,
+SOPS credentials and the `dev`/`prod` Frankfurt environments. `argc infra-check`
+validates isolated configuration and mocked plans without cloud credentials.
+
+[`web/README.md`](web/README.md) maps `site`, `my`, `studio`, `game` and `api`.
+`argc web-build dev|prod` builds the real site, three static hello pages and the
+bundled Hono hello API. `argc deploy dev|prod` builds all targets before Terraform
+apply or uploads, then publishes all static targets together. Deployment is
+currently blocked before cloud changes while the separate Neon provider fork is
+being integrated. `argc web-smoke dev|prod` checks public HTTPS after deployment.
+The moved public site keeps its `website-*` commands and current Pages workflow
+until the explicit Bunny DNS cutover.
+
 ## Local development and CLI
 
 Start with the setup in [`README.md`](README.md). Make changes, run focused checks, and use a real application build for UI verification. HMR is not required.
@@ -268,7 +283,7 @@ output, which is never admitted for bundled publication.
   plain static server. Native links and documents work without JavaScript.
 
 After editing the source project during a running dev session, restart
-`argc website-dev`. Vite captures the generated data when it loads its configuration. The Introduction JSON and named Template/Item/Line contracts are documented in [website/README.md](website/README.md).
+`argc website-dev`. Vite captures the generated data when it loads its configuration. The Introduction JSON and named Template/Item/Line contracts are documented in [web/site/README.md](web/site/README.md).
 Invalid Introduction JSON or missing Image resources stop the build. Missing Board or production placements appear as diagnostics at their page slots and build warnings. Normal game
 builds and the application do not depend on website content.
 

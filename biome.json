@@ -21,7 +21,7 @@
 			"!**/node_modules",
 			"!src/_route.ts",
 			"!src/editor-entry/ui/_route.ts",
-			"!website/src/_route.ts"
+			"!web/site/src/_route.ts"
 		]
 	},
 	"formatter": {

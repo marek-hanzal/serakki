@@ -49,7 +49,7 @@ Large illustrations are Images; smaller gameplay compositions use Artwork.
 The original lossless AVIF bodies, two Ogg/Opus Music examples, Hero and author
 portrait remain project resources. No screenshots replace live Boards.
 
-See [website ownership](../../website/README.md#authored-playground-and-media)
+See [website ownership](../../web/site/README.md#authored-playground-and-media)
 and [development commands](../../DEVELOPMENT.md#website). Website output never
 becomes a new source project.
 

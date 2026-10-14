@@ -115,7 +115,7 @@ jobs:
           sparse-checkout: |
             /*
             !/game/
-            !/website/
+            !/web/
           sparse-checkout-cone-mode: false
       - name: Prepare game source
         uses: ./.github/actions/game-source
@@ -189,7 +189,7 @@ jobs:
           sparse-checkout: |
             /*
             !/game/
-            !/website/
+            !/web/
           sparse-checkout-cone-mode: false
       - name: Prepare repository dependencies
         uses: ./.github/actions/dependencies
